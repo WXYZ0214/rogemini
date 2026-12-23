@@ -1,0 +1,137 @@
+//===== rAthena Script =======================================
+//= Moscovia Town
+//===== By: ==================================================
+//= Kisuka
+//===== Current Version: =====================================
+//= 1.2
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= Moscovia 城鎮腳本
+//===== Additional Comments: =================================
+//= 1.0 First Version. [Kisuka]
+//= 1.1 Removed villagers (they are part of a quest). [Kisuka]
+//= 1.2 Moved Alberta NPC to pre-re/re paths. [Euphy]
+//============================================================
+
+// Moscovia Transportation :: mosk_trans
+//============================================================
+-	script	::PR_Officer_moscovia	-1,{
+	mes "[Moscovia 公關官]";
+	mes "Moscovia！你知道 Moscovia 嗎？";
+	mes "那片蔓延在無盡大海上的樂園……";
+	mes "歡迎來到 Moscovia";
+	mes "這裡充滿冒險與神秘。";
+	next;
+	switch(select("關於 Moscovia……:前往 Moscovia.:取消")) {
+		case 1:
+			mes "[Moscovia 公關官]";
+			mes "Moscovia 是一個美麗的王國";
+			mes "位於 Rune-Midgarts 北方的島嶼上。";
+			next;
+			mes "[Moscovia 公關官]";
+			mes "我相信你一定會";
+			mes "被 Moscovia 美麗的風景";
+			mes "和華麗的宮殿";
+			mes "深深著迷。";
+			next;
+			mes "[Moscovia 公關官]";
+			mes "如今漫長的冬天";
+			mes "已經過去了，";
+			mes "我很高興能帶你";
+			mes "看看我們美麗的家鄉。";
+			next;
+			mes "[Moscovia 公關官]";
+			mes "如果你想去 Moscovia";
+			mes "就趁現在吧！";
+			mes "我會幫你安排一趟";
+			mes "愉快的 Moscovia 之旅！";
+			close;
+
+		case 2:
+			mes "[Moscovia 公關官]";
+			mes "好的，那我們現在就出發吧。";
+			mes "你需要支付 10,000 Zeny";
+			mes "才能前往 Moscovia。";
+			mes "不過回程的時候，";
+			mes "你不需要付費。";
+			next;
+			mes "[Moscovia 公關官]";
+			mes "我們現在可以出發了嗎？";
+			next;
+			if (select("出發吧！:取消") == 2) {
+				mes "[Moscovia 公關官]";
+				mes "如果你現在太忙，";
+				mes "請隨時再來找我。";
+				mes "我隨時準備好帶任何人前往 Moscovia。";
+				close;
+			}
+			if (Zeny < 10000) {
+				mes "[Moscovia 公關官]";
+				mes "很抱歉，你的 Zeny";
+				mes "不夠呢。";
+				mes "你需要 10,000 Zeny";
+				mes "才能前往 Moscovia。";
+				mes "謝謝你。";
+				close;
+			} else {
+				mes "[Moscovia 公關官]";
+				mes "好的，我們現在出發。";
+				close2;
+				set Zeny,Zeny - 10000;
+				warp "moscovia",163,55;
+				end;
+			}
+		case 3:
+			mes "[Moscovia 公關官]";
+			mes "如果你現在太忙，";
+			mes "請隨時再來找我。";
+			mes "我隨時準備好帶任何人前往 Moscovia。";
+			close;
+	}
+}
+
+moscovia,166,53,4	script	Moscovia P.R. Officer#2	960,{
+	mes "[Moscovia 公關官]";
+	mes "你的旅程怎麼樣？";
+	mes "在 Moscovia 有美好的回憶嗎？";
+	mes "現在有一艘船";
+	mes "準備前往 Rune-Midgarts。";
+	next;
+	if (select("返回 Alberta:取消") == 2) {
+		mes "[Moscovia 公關官]";
+		mes "如果你想多看看，";
+		mes "請慢慢享受。";
+		close;
+	}
+	mes "[Moscovia 公關官]";
+	mes "請早日再來拜訪。";
+	mes "好的，我們出發吧。";
+	close2;
+	if (checkre(0))
+		warp "alberta",244,52;
+	else
+		warp "alberta",243,67;
+	end;
+}
+
+
+// Moscovia Palace :: mos_swan
+//============================================================
+moscovia,253,166,4	script	Soldier#mosk1	966,{
+	mes "[士兵]";
+	mes "我們敬愛的 Csar Alexsay III 就在宮殿裡。";
+	mes "他統治著 Moscovia。";
+	mes "請小心不要給他添麻煩。";
+	close;
+}
+
+-	script	Soldier#mosk::MoscSoldier	966,{
+	mes "[士兵]";
+	mes "請保持安靜，否則 Csar 會生氣的。";
+	close;
+}
+mosk_in,118,66,5	duplicate(MoscSoldier)	Soldier#mosk02	966
+mosk_in,133,110,3	duplicate(MoscSoldier)	Soldier#mosk03	966
+mosk_in,133,73,3	duplicate(MoscSoldier)	Soldier#mosk04	966
+mosk_in,113,124,5	duplicate(MoscSoldier)	Soldier#mosk05	966

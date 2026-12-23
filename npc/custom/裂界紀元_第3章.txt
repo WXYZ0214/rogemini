@@ -1,0 +1,268 @@
+//============================================================
+//= 《裂界紀元》第 3 章：黑棘修道院（地底聖堂）
+//=   prt_maze01/02/03 = 三層（暫用迷宮，避開無名島高等 abbey）
+//=   Rift_Ch3 0~5   Rift_Ch3Kills
+//= 稱號 1012 時之守護者
+//= 39033 時之沙漏（劇情）  39034 守誓之劍／咒杖／長弓
+//============================================================
+
+prt_monk,236,132,3	script	賽蓮娜#rift_ch3	727,{
+	if (Rift_Ch3 >= 5) {
+		mes "[賽蓮娜]";
+		mes "凱恩用自己換我們的路......沙漏不能再丟。";
+		close;
+	}
+	if (Rift_Ch2 < 5) {
+		mes "[賽蓮娜]";
+		mes "請先完成斷劍峽谷的事。";
+		close;
+	}
+	if (Rift_Ch3 < 1) {
+		mes "[賽蓮娜]";
+		mes "凱恩、還有你......我們潛入地底，奪回時之沙漏。";
+		next;
+		if (select("進入一層:離開") == 1) {
+			Rift_Ch3 = 1;
+			Rift_Ch3Kills = 0;
+			warp "prt_maze01",176,8;
+		}
+		close;
+	}
+	if (Rift_Ch3 < 5) {
+		mes "[賽蓮娜]";
+		mes "我會在入口接應。小心莫爾德。";
+		next;
+		if (select("進入目前層:離開") == 1) {
+			if (Rift_Ch3 <= 2) warp "prt_maze01",176,8;
+			else if (Rift_Ch3 == 3) warp "prt_maze02",93,20;
+			else warp "prt_maze03",183,52;
+		}
+		close;
+	}
+
+}
+
+prt_maze01,178,10,4	script	凱恩#rift_ch3a	732,{
+	if (Rift_Ch3 < 1) {
+		mes "[凱恩]";
+		mes "先從修道院外圍進來。";
+		close;
+	}
+	if (Rift_Ch3 == 1) {
+		mes "[凱恩]";
+		mes "一層有教派信徒把守。清掉 ^FF00006 名黑棘信徒^000000。";
+		next;
+		Rift_Ch3 = 2;
+		Rift_Ch3Kills = 0;
+		close2;
+		donpcevent "裂界紀元_Ch3控制::OnFloor1";
+		end;
+	}
+	if (Rift_Ch3 == 2) {
+		if (Rift_Ch3Kills < 6) {
+			mes "[凱恩]";
+			mes "進度 " + Rift_Ch3Kills + " / 6。還能再佈署一批。";
+			next;
+			.@s = select("再佈署信徒:前往二層（未清完會被擋）:離開");
+			if (.@s == 1)
+				donpcevent "裂界紀元_Ch3控制::OnFloor1";
+			close;
+		}
+		mes "[凱恩]";
+		mes "下去。我會斷後。";
+		next;
+		Rift_Ch3 = 3;
+		Rift_Ch3Kills = 0;
+		warp "prt_maze02",93,20;
+		close;
+	}
+	mes "[凱恩]";
+	mes "你不該停在這一層。";
+	next;
+	if (select("前往二層:離開") == 1)
+		warp "prt_maze02",93,20;
+	close;
+}
+
+prt_maze02,95,22,4	script	凱恩#rift_ch3b	732,{
+	if (Rift_Ch3 < 3) {
+		mes "[凱恩]";
+		mes "先清完一層。";
+		close;
+	}
+	if (Rift_Ch3 == 3) {
+		if (Rift_Ch3Kills < 5) {
+			mes "[凱恩]";
+			mes "二層的腐化更重。再清 ^FF00005 隻虛淵腐化體^000000。";
+			mes "（" + Rift_Ch3Kills + " / 5）";
+			next;
+			if (select("佈署腐化體:離開") == 1)
+				donpcevent "裂界紀元_Ch3控制::OnFloor2";
+			close;
+		}
+		mes "[凱恩]";
+		mes "三層有莫爾德的氣息......走。";
+		next;
+		Rift_Ch3 = 4;
+		warp "prt_maze03",183,52;
+		close;
+	}
+	mes "[凱恩]";
+	mes "莫爾德在更深處。";
+	next;
+	if (select("前往三層:離開") == 1)
+		warp "prt_maze03",183,52;
+	close;
+}
+
+prt_maze03,183,52,4	script	莫爾德#rift_ch3	739,{
+	if (Rift_Ch3 < 4) {
+		mes "[莫爾德]";
+		mes "迷途的羔羊......回去吧。";
+		close;
+	}
+	if (Rift_Ch3 == 4) {
+		if (Rift_Ch2 < 5) {
+			mes "[莫爾德]";
+			mes "……你身上還纏著未了結的因果。先回斷劍峽谷向凱恩結算第 2 章。";
+			close;
+		}
+		mes "[莫爾德]";
+		mes "時之沙漏？那只是讓你們多看幾秒末日的玩具。";
+		mes "國王之死只是開始。虛淵者即將降臨--";
+		mes "艾爾帕蘭會化為虛無。";
+		next;
+		mes "[莫爾德]";
+		mes "（巨大虛影自他背後張開。）";
+		next;
+		mes "[系統]";
+		mes "虛淵之力壓來，這是一場無法取勝的劇情戰......";
+		next;
+		heal -400,0;
+		specialeffect2 EF_SCREEN_QUAKE;
+		mes "[凱恩]";
+		mes "走！！沙漏給你們--我來擋！";
+		next;
+		mes "[凱恩]";
+		mes "告訴賽蓮娜......騎士團沒有全滅。";
+		next;
+		getitem 39033,1;
+		callfunc "F_Rift_GiveSet", 2;
+		setchartitle 1012;
+		Rift_Ch3 = 5;
+		announce "[裂界紀元] " + strcharinfo(0) + " 完成第 3 章「黑棘修道院」，帶回時之沙漏。", 0, "0x99CCFF", FW_NORMAL, 12;
+		mes "[系統]";
+		mes "稱號「時之守護者」。凱恩犧牲斷後。";
+		mes "獲得「時之沙漏」，並可選凱恩留下的劍／杖／弓。";
+		close2;
+		warp "prt_monk",245,136;
+		end;
+	}
+	mes "[虛影]";
+	mes "（莫爾德已離開這裡，只剩紫色殘響。）";
+	close;
+}
+
+prt_monk,238,139,5	script	凱恩的斷劍碑#rift3	844,{
+	if (Rift_Ch3 < 5) {
+		mes "[石碑]";
+		mes "（空白的石座，像在等一個名字。）";
+		close;
+	}
+	mes "[石碑]";
+	mes "凱恩--亡國的騎士，斷後的人。";
+	mes "持有時之沙漏者，記得他的劍。";
+	next;
+	.@s = select("更換第3章武器:重設稱號時之守護者:離開");
+	if (.@s == 1) callfunc "F_Rift_SwapSet", 2;
+	else if (.@s == 2) setchartitle 1012;
+	close;
+}
+
+-	script	裂界紀元_Ch3控制	-1,{
+OnInit:
+	bindatcmd "riftch3", strnpcinfo(0) + "::OnGM", 60, 60;
+	if ($Rift_Ch3_Raid) {
+		killmonster "moc_ruins", strnpcinfo(0) + "::OnRaidA";
+		killmonster "glast_01", strnpcinfo(0) + "::OnRaidB";
+		$Rift_Ch3_Raid = 0;
+	}
+	end;
+OnGM:
+	dispbottom "[Ch3] Rift_Ch3=" + Rift_Ch3 + " Kills=" + Rift_Ch3Kills;
+	end;
+
+OnFloor1:
+	killmonster "prt_maze01", "裂界紀元_Ch3控制::OnF1Dead";
+	monster "prt_maze01",172,10,"黑棘信徒",31001,1,"裂界紀元_Ch3控制::OnF1Dead";
+	monster "prt_maze01",180,10,"黑棘信徒",31001,1,"裂界紀元_Ch3控制::OnF1Dead";
+	monster "prt_maze01",174,14,"黑棘信徒",31001,1,"裂界紀元_Ch3控制::OnF1Dead";
+	monster "prt_maze01",178,6,"黑棘信徒",31001,1,"裂界紀元_Ch3控制::OnF1Dead";
+	monster "prt_maze01",176,12,"黑棘信徒",31001,1,"裂界紀元_Ch3控制::OnF1Dead";
+	monster "prt_maze01",182,12,"黑棘信徒",31001,1,"裂界紀元_Ch3控制::OnF1Dead";
+	mapannounce "prt_maze01", "[裂界紀元] 黑棘信徒自暗處湧出！", bc_map, "0xCC66FF";
+	end;
+OnF1Dead:
+	if (playerattached() && Rift_Ch3 == 2) {
+		Rift_Ch3Kills += 1;
+		if (Rift_Ch3Kills > 6) Rift_Ch3Kills = 6;
+		dispbottom "[裂界紀元] 信徒 " + Rift_Ch3Kills + " / 6";
+	}
+	end;
+
+OnFloor2:
+	killmonster "prt_maze02", "裂界紀元_Ch3控制::OnF2Dead";
+	monster "prt_maze02",90,18,"虛淵腐化體",31001,1,"裂界紀元_Ch3控制::OnF2Dead";
+	monster "prt_maze02",96,18,"虛淵腐化體",31001,1,"裂界紀元_Ch3控制::OnF2Dead";
+	monster "prt_maze02",90,24,"虛淵腐化體",31001,1,"裂界紀元_Ch3控制::OnF2Dead";
+	monster "prt_maze02",98,24,"虛淵腐化體",31001,1,"裂界紀元_Ch3控制::OnF2Dead";
+	monster "prt_maze02",93,26,"虛淵腐化體",31001,1,"裂界紀元_Ch3控制::OnF2Dead";
+	mapannounce "prt_maze02", "[裂界紀元] 虛淵腐化體出現！", bc_map, "0xCC66FF";
+	end;
+OnF2Dead:
+	if (playerattached() && Rift_Ch3 == 3) {
+		Rift_Ch3Kills += 1;
+		if (Rift_Ch3Kills > 5) Rift_Ch3Kills = 5;
+		dispbottom "[裂界紀元] 腐化體 " + Rift_Ch3Kills + " / 5";
+	}
+	end;
+
+// 每 6 小時：教派反撲灰燼村＋斷劍峽谷
+OnMinute00:
+	if (gettime(3) % 6 != 0) end;
+	if ($Rift_Ch3_Raid) end;
+	$Rift_Ch3_Raid = 1;
+	$Rift_Ch3_A = 3;
+	$Rift_Ch3_B = 3;
+	killmonster "moc_ruins", "裂界紀元_Ch3控制::OnRaidA";
+	killmonster "glast_01", "裂界紀元_Ch3控制::OnRaidB";
+	monster "moc_ruins",140,120,"黑棘信徒",31001,1,"裂界紀元_Ch3控制::OnRaidA";
+	monster "moc_ruins",170,150,"黑棘信徒",31001,1,"裂界紀元_Ch3控制::OnRaidA";
+	monster "moc_ruins",155,125,"黑棘信徒",31001,1,"裂界紀元_Ch3控制::OnRaidA";
+	monster "glast_01",352,292,"黑棘信徒",31001,1,"裂界紀元_Ch3控制::OnRaidB";
+	monster "glast_01",360,300,"黑棘信徒",31001,1,"裂界紀元_Ch3控制::OnRaidB";
+	monster "glast_01",346,296,"黑棘信徒",31001,1,"裂界紀元_Ch3控制::OnRaidB";
+	announce "[裂界紀元] 教派反撲！請同時支援灰燼村（moc_ruins）與斷劍峽谷（glast_01），10 分鐘。", 0, "0xFF9966", FW_NORMAL, 12;
+	initnpctimer;
+	end;
+
+OnTimer600000:
+	stopnpctimer;
+	if (!$Rift_Ch3_Raid) end;
+	if ($Rift_Ch3_A > 0)
+		announce "[裂界紀元] 灰燼村防線吃緊，村民暫時躲藏。", 0, "0xFF6666", FW_NORMAL, 12;
+	if ($Rift_Ch3_B > 0)
+		announce "[裂界紀元] 斷劍峽谷防線吃緊。", 0, "0xFF6666", FW_NORMAL, 12;
+	if ($Rift_Ch3_A <= 0 && $Rift_Ch3_B <= 0)
+		announce "[裂界紀元] 兩地教派反撲皆已擊退！", 0, "0x66FF99", FW_NORMAL, 12;
+	killmonster "moc_ruins", "裂界紀元_Ch3控制::OnRaidA";
+	killmonster "glast_01", "裂界紀元_Ch3控制::OnRaidB";
+	$Rift_Ch3_Raid = 0;
+	end;
+OnRaidA:
+	if ($Rift_Ch3_A > 0) $Rift_Ch3_A -= 1;
+	end;
+OnRaidB:
+	if ($Rift_Ch3_B > 0) $Rift_Ch3_B -= 1;
+	end;
+}

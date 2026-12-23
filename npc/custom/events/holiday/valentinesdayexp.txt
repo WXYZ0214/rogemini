@@ -1,0 +1,285 @@
+//===== rAthena 腳本 =======================================
+//= 情人節活動腳本 + 經驗值加成
+//===== 作者：==================================================
+//= Lupus（基於 Muad_Dib 的作品）
+//===== 目前版本：============================================
+//= 1.1
+//===== 相容於：==============================================
+//= rAthena 專案；SVN r4500+
+//===== 描述：================================================
+// 接近其他官方聖情人節活動（新增了白巧克力）
+// 自訂：手工巧克力給予已婚者一些經驗值加成
+//===== 額外備註：============================================
+//= 警告！！要使用此活動，請停用原始的 valentinesday.txt
+//= 您可以在 2 月 12 日至 16 日使用此活動 8) [Lupus]
+//= 1.1 移除了重複項 [Silent]
+//============================================================
+
+// Tine - 情人節活動巧克力活動指南 ------------------
+prontera,156,172,4	script	Tine	58,{
+//  道具效果與棘手條件的除錯資訊 8)
+//	mes "@dsv: "+@dsv;
+//	mes "ispartneron()=="+ispartneron();
+//	mes "Sex == "+Sex;
+//	if(@dsv == gettime(DT_HOUR)+1) mes "@dsv == gettime(DT_HOUR)+1";
+
+	mes "[Tine]";
+	mes "傳說在 2 月 14 日……在聖情人節這一天……";
+	mes "只有在盧恩－米德加爾特王國……";
+	next;
+	specialeffect EF_HITBODY;
+	mes "[Tine]";
+	mes "一些已婚的巧克力愛好者在訓練時幾乎能獲得雙倍的經驗值！";
+	mes "但事情並沒有那麼簡單……";
+	next;
+	menu "哇！告訴我更多！",M_INFO,"結……什麼？",-;
+
+	mes "[Tine]";
+	mes "你是單身嗎？";
+	mes "今天是向你心愛的另一半求婚的好日子！";
+	next;
+	mes "[Tine]";
+	mes "現在的結婚費用低得離譜！";
+	close;
+
+M_INFO:
+	mes "[Tine]";
+	mes "魔法效果只存在於用祖傳秘方製作的手工巧克力！";
+	next;
+	mes "[Tine]";
+	mes "眾所周知，黑色手工巧克力對已婚男性有效……而白色的對已婚女性有效！";
+	mes "如果你弄丟了結婚戒指……那麼唉，它對你不會生效。";
+	next;
+	mes "[Tine]";
+	mes "拿到巧克力後，你應該先脫下戒指……再戴回去……如果你的伴侶在線上，那麼魔法效果會持續到下一個整點！";
+	next;
+	mes "[Tine]";
+	mes "傳聞說男性和女性對五種不同種族的魔物有 +50% 的經驗值加成……當然，不包括血腥的首領魔物。";
+	next;
+	mes "[Tine]";
+	mes "在普隆德拉城堡裡有一位著名的甜點師！他就是你需要找的人。";
+	close;
+
+OnInit:
+	//559,手工巧克力
+	setitemscript 559,"{ itemheal 50,50; if(Sex==SEX_FEMALE || @dsv == gettime(DT_HOUR)+1 || ispartneron()==0)end; set @dsv,gettime(DT_HOUR)+1; misceffect EF_MAGNUS; }";
+	//560,手工白巧克力
+	setitemscript 560,"{ itemheal 50,50; if(Sex==SEX_MALE || @dsv == gettime(DT_HOUR)+1 || ispartneron()==0)end; set @dsv,gettime(DT_HOUR)+1; misceffect EF_MAGNUS; }";
+
+	//2634,結婚戒指_男,Wedding Ring,5,,10,0,,0,,0,127918079,7,1,136,,0,0,0,{ skill 334,1; skill 335,1; skill 336,1; }
+	setitemscript 2634,"{ skill 334,1; skill 335,1; skill 336,1; if(@dsv == gettime(DT_HOUR)+1 && ispartneron()){ bonus2 bExpAddRace,5,50; bonus2 bExpAddRace,6,50; bonus2 bExpAddRace,7,50; bonus2 bExpAddRace,8,50; bonus2 bExpAddRace,1,50; } }";
+	//2635,結婚戒指_女,Wedding Ring,5,,10,0,,0,,0,127918079,7,0,136,,0,0,0,{ skill 334,1; skill 335,1; skill 336,1; }
+	setitemscript 2635,"{ skill 334,1; skill 335,1; skill 336,1; if(@dsv == gettime(DT_HOUR)+1 && ispartneron()){ bonus2 bExpAddRace,0,50; bonus2 bExpAddRace,9,50; bonus2 bExpAddRace,2,50; bonus2 bExpAddRace,3,50; bonus2 bExpAddRace,4,50; } }";
+	end;
+}
+
+// Stephen - 情人節活動巧克力販賣商 ------------------
+alberta,26,243,4	script	Stephen#val1	58,{
+	mes "[Stephen]";
+	mes "猜猜我有什麼？";
+	mes "在米德加爾特不易找到的美味佳餚……";
+	next;
+	mes "[Stephen]";
+	mes "巧克力！";
+	mes "沒錯，你不喜歡巧克力嗎……我可是很喜歡的。";
+	mes "你很幸運，因為我只以每個 5,000 zenys 的價格出售！";
+	next;
+	menu "我想要一些巧克力！",M_CHOCO,"不用了，謝謝。",-;
+
+	mes "[Stephen]";
+	mes "你不要巧克力嗎？";
+	mes "我告訴你！你會後悔的！";
+	mes "你最好現在就買一些……你再也不會遇到這樣的巧克力了！";
+	mes "考慮一下，改天再來找我吧。";
+	close;
+
+M_CHOCO:
+	mes "[Stephen]";
+	mes "哈！";
+	mes "我就知道！";
+	mes "但我一次最多只能賣給你 5 個……不過，如果你真的需要更多……";
+	mes "你可以再回來買。";
+	mes "那你想要多少個？";
+	next;
+	set @needmon,0;
+	input @flag_num;
+	if (@flag_num <= 0) goto L_NONE;
+	if (@flag_num > 5) goto L_ERR;
+	set @needmon,@flag_num*5000;
+	if (Zeny < @needmon) goto L_NOTENO;
+	set Zeny,Zeny - @needmon;
+	getitem 558,@flag_num;
+	mes "[Stephen]";
+	mes "給你！";
+	mes "你可以把它當作禮物送給別人，或者自己享用！";
+	mes "嗯……甜甜的巧克力……";
+	mes "隨時來找我……！";
+	close;
+
+L_ERR:
+	mes "[Stephen]";
+	mes "很抱歉，我不能給你那麼多。";
+L_NONE:
+	close;
+
+L_NOTENO:
+	mes "[Stephen]";
+	mes "很抱歉，看來你買不起這些。";
+	close;
+}
+
+// Jainie -- 提供情人節活動資訊 ------------------------
+alberta,29,243,4	script	Jainie#val1	53,{
+	mes "[Jainie]";
+	mes "你知道嗎？我男朋友賣的巧克力是我做的！";
+	mes "我自己親手做的。現在我需要一些牛奶來做我的特製白巧克力。";
+	next;
+	mes "[Jainie]";
+	mes "你知道……在某些國家，有向心愛之人贈送巧克力的傳統……";
+	mes "他們稱之為^3355FF情人節^000000。";
+	next;
+	mes "[Jainie]";
+	mes "所以我給了他我美味的巧克力……";
+	mes "然後他讓我做了更多……";
+	mes "現在他把它們賣給所有人。";
+	mes "我想他真的很享受。";
+	mes "但是，當人們買了我做的東西時，我確實感覺很好。";
+	next;
+	mes "[Jainie]";
+	mes "如果你也買一些就好了……";
+	mes "我會做一陣子白巧克力，所以……";
+	next;
+	menu "我想要一些白巧克力！",M_CHOCO,"不用了，謝謝。",-;
+
+	mes "[Jainie]";
+	mes "你不喜歡白巧克力嗎？";
+	mes "那就去買 Stephen 的黑巧克力吧！";
+	close;
+
+M_CHOCO:
+	mes "[Jainie]";
+	mes "我一次最多只能賣給你 5 個……不過，如果你真的需要更多……";
+	mes "你可以再回來買。";
+	mes "那你想要多少個？1 份是 4500z + 1 個牛奶。";
+	next;
+	set @needmon,0;
+	input @flag_num;
+	if (@flag_num == 0) goto L_NONE;
+	if (@flag_num > 5) goto L_ERR;
+	set @needmon,@flag_num*4500;
+	if (Zeny < @needmon) goto L_NOTENO;
+	if (countitem(519) < @flag_num) goto L_NOMILK;
+	set Zeny,Zeny - @needmon;
+	delitem 519,@flag_num;
+	getitem 561,@flag_num;
+	mes "[Jainie]";
+	mes "給你！";
+	mes "你可以把它當作禮物送給別人，或者自己享用！";
+	mes "嗯……甜甜的巧克力……";
+	mes "隨時來找我……！";
+	close;
+
+L_ERR:
+	mes "[Jainie]";
+	mes "很抱歉，我不能給你那麼多。";
+L_NONE:
+	close;
+
+L_NOTENO:
+	mes "[Jainie]";
+	mes "很抱歉，看來你買不起這些。";
+	close;
+
+L_NOMILK:
+	mes "[Jainie]";
+	mes "你需要 "+@flag_num+" 個牛奶來換取 "+@flag_num+" 份我的特製白巧克力……";
+	close;
+}
+
+// Carl Orleans -- 情人節活動巧克力製作師 ------------------
+prt_castle,54,34,4	script	Carl Orleans#val1	47,{
+	mes "[Carl Orleans]";
+	mes "是的？我能為你做什麼？";
+	next;
+	menu "請給我黑色手工巧克力",-,"我想要白色手工巧克力……",M_WHITE,"我迷路了，抱歉打擾你。",M_END;
+     
+	mes "[Carl Orleans]";
+	mes "嗯，我也許能滿足你的需求……";
+	next;
+	if (countitem(558)<3) {
+		mes "[Carl Orleans]";
+		mes "很抱歉，你沒有足夠的巧克力棒來做這個。";
+		if(rand(2))mes "聽說艾爾帕蘭的 Stephen 以前賣的巧克力不錯。";
+		close;
+	}
+	delitem 558,3;
+	mes "[Carl Orleans]";
+	mes "我看你有 3 塊純巧克力。";
+	mes "把它們給我……";
+	next;
+	mes "[Carl Orleans]";
+	mes "好的，現在我只在你承諾明智使用的情況下，才會製作我的特製手工巧克力。";
+	next;
+	mes "[Carl Orleans]";
+	mes "……嗯嗯嗯嗯……";
+	mes "那麼……";
+	next;
+	getitem 559,1;
+	mes "[Carl Orleans]";
+	mes "給你。";
+	if(rand(2))close;
+	mes "我希望你把它送給特別的人，因為這是特別的巧克力。";
+	mes "如你所知……只有我能製作這個。";
+	next;
+	mes "[Carl Orleans]";
+	mes "好好享受吧。";
+	close;
+
+M_WHITE:
+	mes "[Carl Orleans]";
+	mes "嗯，我也許能滿足你的需求……";
+	next;
+	if (countitem(561)<3) {
+		mes "[Carl Orleans]";
+		mes "很抱歉，你沒有足夠的白巧克力棒來做這個。";
+		if(rand(2))mes "聽說艾爾帕蘭的 Jainie 以前賣的白巧克力不錯。";
+		close;
+	}
+	delitem 561,3;
+	mes "[Carl Orleans]";
+	mes "我看你有 3 塊純白巧克力。";
+	mes "把它們給我……";
+	next;
+	mes "[Carl Orleans]";
+	mes "好的，現在我只在你承諾明智使用的情況下，才會製作我的特製手工巧克力。";
+	next;
+	mes "[Carl Orleans]";
+	mes "……嗯嗯嗯嗯……";
+	mes "那麼……";
+	next;
+	getitem 560,1;
+	mes "[Carl Orleans]";
+	mes "給你。";
+	if(rand(2))close;
+	mes "我希望你把它送給特別的人，因為這是特別的巧克力。";
+	mes "如你所知……只有我能製作這個。";
+	next;
+	mes "[Carl Orleans]";
+	mes "好好享受吧。";
+	close;
+
+M_END:
+	mes "[Carl Orleans]";
+	mes "哦……好吧，如果你要我製作一些特製手工巧克力……";
+	mes "你至少需要給我 ^0000FF 3 個巧克力^000000 或 ^0000FF 3 個白巧克力^000000。";
+	if(rand(2))close;
+	next;
+	mes "[Carl Orleans]";
+	mes "沒錯，只要 ^0000FF 3 個巧克力^000000 或 ^0000FF 3 個白巧克力^000000。";
+	mes "把它們帶來給我，你就會得到你想要的。";
+	if(rand(2))close;
+	next;
+	mes "[Carl Orleans]";
+	mes "再見。";
+	close;
+}

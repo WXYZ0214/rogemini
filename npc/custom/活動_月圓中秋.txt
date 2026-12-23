@@ -1,0 +1,302 @@
+//===== 自由仙境｜月圓中秋-集字大作戰 =======================
+//= 預設關閉：.event_enabled = 0
+//= 開啟：改下方常數後 @reloadscript
+//=   .event_enabled = 1; 並設定 .event_start / .event_end（YYYYMMDD）
+//= NPC 保留至 .npc_keep_end（可晚於活動結束，仍可兌換）
+//= 掉落／刷兔／Zeny+30% 僅活動期；與星芒碎片 mob_db 掉落互不干擾
+//= 中秋累積額外：midautumn_donate_extra（達 6k/10k/20k 另給星芒／套裝；可隨活動開關）
+//= GM：@midautumn status|on|off|spawn|clear
+//============================================================
+
+-	script	中秋活動控制	-1,{
+OnInit:
+	.event_enabled = 1;
+	.event_start = 20260920;
+	.event_end = 20261005;
+	.npc_keep_end = 20261010;
+	.rabbit_mob = 31020;
+	.rabbit_per_map = 10;
+	.moon_mvp_rate = 50;
+	.moon_rabbit_rate = 200;
+	.redpack_rate = 3000;
+	.box_rate = 1000;
+	setarray .spawn_map$[0], "prontera","geffen","payon","morocc","alberta","izlude","aldebaran","comodo","yuno","umbala","amatsu","gonryun","louyang","ayothaya","einbroch","lighthalzen","hugel","rachel","veins";
+	setarray .spawn_name$[0], "普隆德拉","吉芬","斐揚","夢羅克","艾伯坦","依斯魯得","艾爾帕蘭","克魔島","朱諾","汶巴拉","天津町","崑崙","洛陽","艾悠托亞","艾音布洛克","里希塔樂鎮","惠民","拉赫","菲音斯";
+	if (.event_enabled) {
+		.@d = gettime(DT_YYYYMMDD);
+		if (.@d >= .event_start && .@d <= .event_end) {
+			announce "【月圓中秋】集字大作戰進行中！打怪集「中秋節快樂」，找普隆德拉月兔使者兌換禮盒！", bc_all, 0xFFAA00;
+			initnpctimer;
+		}
+	}
+	end;
+
+OnTimer3600000:
+	stopnpctimer;
+	if (callfunc("midautumn_event_active")) {
+		donpcevent strnpcinfo(3) + "::OnSpawnRabbits";
+		initnpctimer;
+	}
+	end;
+
+OnClock0000:
+	if (!.event_enabled) end;
+	.@d = gettime(DT_YYYYMMDD);
+	if (.@d == .event_start) {
+		announce "【月圓中秋】集字大作戰開始！LV60+ 魔物有機會掉文字；每小時隨機城鎮出現搗蛋月兔；全服打怪 Zeny +30%！", bc_all, 0xFFAA00;
+		initnpctimer;
+	}
+	if (.@d == .event_end + 1) {
+		announce "【月圓中秋】掉落與 Zeny 加成已結束；月兔使者仍開放兌換至保留期結束。", bc_all, 0xFF8800;
+		stopnpctimer;
+		donpcevent strnpcinfo(3) + "::OnClearRabbits";
+	}
+	if (.@d == .npc_keep_end + 1)
+		announce "【月圓中秋】月兔使者兌換已關閉，感謝參與！", bc_all, 0xFF8800;
+	end;
+
+OnSpawnRabbits:
+	.@n = getarraysize(.spawn_map$);
+	.@i = 0;
+	while (.@i < .@n) {
+		killmonster .spawn_map$[.@i], strnpcinfo(3) + "::OnRabbitDead";
+		.@i++;
+	}
+	.@r = rand(.@n);
+	.@map$ = .spawn_map$[.@r];
+	.@mapname$ = .spawn_name$[.@r];
+	if (.@mapname$ == "") .@mapname$ = .@map$;
+	monster .@map$, 0, 0, "搗蛋月兔", .rabbit_mob, .rabbit_per_map, strnpcinfo(3) + "::OnRabbitDead";
+	announce "【月圓中秋】搗蛋月兔出現在 " + .@mapname$ + "！快去找牠們！", bc_all, 0xFFCC66;
+	end;
+
+OnClearRabbits:
+	.@n = getarraysize(.spawn_map$);
+	.@i = 0;
+	while (.@i < .@n) {
+		killmonster .spawn_map$[.@i], strnpcinfo(3) + "::OnRabbitDead";
+		.@i++;
+	}
+	end;
+
+OnRabbitDead:
+	if (!callfunc("midautumn_event_active")) end;
+	setarray .@ids[0], 39123, 39124, 39125, 39126, 39127;
+	.@idx = rand(0, 4);
+	getitem .@ids[.@idx], 1;
+	dispbottom "[搗蛋月兔] 獲得活動文字：" + getitemname(.@ids[.@idx]);
+	if (rand(1, 10000) <= .redpack_rate) {
+		getitem 39130, 1;
+		dispbottom "[搗蛋月兔] 額外獲得：月兔紅包";
+	}
+	if (rand(1, 10000) <= .box_rate) {
+		getitem 39129, 1;
+		dispbottom "[搗蛋月兔] 額外獲得：中秋團圓禮盒";
+	}
+	if (rand(1, 10000) <= .moon_rabbit_rate) {
+		getitem 39128, 1;
+		announce "[月圓中秋] " + strcharinfo(0) + " 從搗蛋月兔獲得稀有「月」！", bc_all, 0xFFD700;
+	}
+	end;
+}
+
+function	script	midautumn_event_active	{
+	.@en = getvariableofnpc(.event_enabled, "中秋活動控制");
+	if (.@en <= 0) return 0;
+	.@d = gettime(DT_YYYYMMDD);
+	.@s = getvariableofnpc(.event_start, "中秋活動控制");
+	.@e = getvariableofnpc(.event_end, "中秋活動控制");
+	if (.@d < .@s || .@d > .@e) return 0;
+	return 1;
+}
+
+function	script	midautumn_donate_extra	{
+	// getarg(0)=6000|10000|20000; midautumn-only extra star/suit; does not replace normal donate pack
+	// claim key: donate_tier_claim 906000/910000/920000
+	if (callfunc("midautumn_event_active") == 0)
+		return 0;
+	.@tier = getarg(0);
+	.@aid = getcharid(3);
+	.@star = 0; .@suit = 0; .@key = 0;
+	if (.@tier == 6000) { .@star = 300; .@suit = 200; .@key = 906000; }
+	else if (.@tier == 10000) { .@star = 600; .@suit = 300; .@key = 910000; }
+	else if (.@tier == 20000) { .@star = 900; .@suit = 500; .@key = 920000; }
+	else
+		return 0;
+	.@claimed = 0;
+	query_sql("SELECT 1 FROM `donate_tier_claim` WHERE `account_id` = " + .@aid + " AND `tier` = " + .@key + " LIMIT 1", .@claimed);
+	if (.@claimed)
+		return 0;
+	if (checkweight(39117, .@star, 39118, .@suit) == 0) {
+		dispbottom "[月圓中秋] 背包或負重不足，無法領取中秋累積額外贈與。";
+		return 0;
+	}
+	getitem 39117, .@star;
+	getitem 39118, .@suit;
+	query_sql("INSERT INTO `donate_tier_claim` (`account_id`,`tier`) VALUES (" + .@aid + "," + .@key + ")");
+	query_sql("INSERT INTO `gm_tool_log` (`account_id`,`char_id`,`char_name`,`item_id`,`action`,`detail`,`ip`,`created_at`) VALUES (" + getcharid(3) + "," + getcharid(0) + ",'" + escape_sql(strcharinfo(0)) + "',39117,'midautumn_donate','tier=" + .@tier + " star=" + .@star + " suit=" + .@suit + "','" + escape_sql(getcharip()) + "'," + gettimetick(2) + ")");
+	dispbottom "[月圓中秋] 累積贊助額外贈與：星芒碎片×" + .@star + "、套裝碎片×" + .@suit + "（門檻 NT$" + .@tier + "）。";
+	return 1;
+}
+function	script	midautumn_npc_active	{
+	.@en = getvariableofnpc(.event_enabled, "中秋活動控制");
+	if (.@en <= 0) return 0;
+	.@d = gettime(DT_YYYYMMDD);
+	.@s = getvariableofnpc(.event_start, "中秋活動控制");
+	.@k = getvariableofnpc(.npc_keep_end, "中秋活動控制");
+	if (.@d < .@s || .@d > .@k) return 0;
+	return 1;
+}
+
+function	script	midautumn_onkill	{
+	if (!callfunc("midautumn_event_active")) return;
+	if (killedrid <= 0) return;
+	.@mob = killedrid;
+	.@mlv = getmonsterinfo(.@mob, MOB_LV);
+	.@rabbit = getvariableofnpc(.rabbit_mob, "中秋活動控制");
+	.@is_rabbit = (.@mob == .@rabbit);
+	.@mvp = 0;
+	if ((getmonsterinfo(.@mob, MOB_MODE) & MD_MVP) || getmonsterinfo(.@mob, MOB_MVPEXP) > 0)
+		.@mvp = 1;
+	.@mul = 1;
+	if (.@mvp) .@mul = 5;
+
+	if (!.@is_rabbit && .@mlv >= 60) {
+		// 中/秋/節/快/樂 = 50/50/100/100/200（基準 10000）；MVP×5
+		setarray .@ids[0], 39123, 39124, 39125, 39126, 39127;
+		setarray .@rates[0], 50, 50, 100, 100, 200;
+		.@i = 0;
+		while (.@i < 5) {
+			if (rand(1, 10000) <= (.@rates[.@i] * .@mul)) {
+				getitem .@ids[.@i], 1;
+				dispbottom "[月圓中秋] 獲得活動文字：" + getitemname(.@ids[.@i]);
+			}
+			.@i++;
+		}
+		if (.@mvp) {
+			.@mr = getvariableofnpc(.moon_mvp_rate, "中秋活動控制");
+			if (rand(1, 10000) <= .@mr) {
+				getitem 39128, 1;
+				announce "[月圓中秋] " + strcharinfo(0) + " 擊敗 MVP 獲得稀有「月」！", bc_all, 0xFFD700;
+			}
+		}
+	}
+
+	.@lv = getmonsterinfo(.@mob, MOB_LV);
+	if (.@lv > 0) {
+		.@bonus = (.@lv + rand(0, .@lv)) * 30 / 100;
+		if (.@bonus > 0)
+			Zeny += .@bonus;
+	}
+	return;
+}
+
+-	script	atcmd_midautumn	-1,{
+OnInit:
+	bindatcmd "midautumn", strnpcinfo(3) + "::OnAtcommand", 60, 60;
+	end;
+OnAtcommand:
+	if (.@atcmd_numparameters < 1) {
+		dispbottom "[midautumn] 用法：@midautumn status | on | off | spawn | clear";
+		end;
+	}
+	.@a$ = .@atcmd_parameters$[0];
+	if (.@a$ == "status") {
+		dispbottom "enabled=" + getvariableofnpc(.event_enabled, "中秋活動控制") + " start=" + getvariableofnpc(.event_start, "中秋活動控制") + " end=" + getvariableofnpc(.event_end, "中秋活動控制") + " npc_keep=" + getvariableofnpc(.npc_keep_end, "中秋活動控制") + " active=" + callfunc("midautumn_event_active") + " npc=" + callfunc("midautumn_npc_active");
+		end;
+	}
+	if (.@a$ == "on") {
+		set getvariableofnpc(.event_enabled, "中秋活動控制"), 1;
+		set getvariableofnpc(.event_start, "中秋活動控制"), gettime(DT_YYYYMMDD);
+		set getvariableofnpc(.event_end, "中秋活動控制"), 20991231;
+		set getvariableofnpc(.npc_keep_end, "中秋活動控制"), 20991231;
+		initnpctimer "中秋活動控制";
+		announce "【月圓中秋】GM 強制開啟活動（測試用）！", bc_all, 0xFFAA00;
+		dispbottom "[midautumn] 已強制開啟。正式上線請改腳本常數後 reload。";
+		end;
+	}
+	if (.@a$ == "off") {
+		set getvariableofnpc(.event_enabled, "中秋活動控制"), 0;
+		stopnpctimer "中秋活動控制";
+		donpcevent "中秋活動控制::OnClearRabbits";
+		dispbottom "[midautumn] 已關閉。";
+		end;
+	}
+	if (.@a$ == "spawn") {
+		donpcevent "中秋活動控制::OnSpawnRabbits";
+		end;
+	}
+	if (.@a$ == "clear") {
+		donpcevent "中秋活動控制::OnClearRabbits";
+		dispbottom "[midautumn] 已清除月兔。";
+		end;
+	}
+	dispbottom "[midautumn] 未知參數。";
+	end;
+}
+
+prontera,156,222,4	script	月兔使者	4_SPRING_RABBIT,{
+	if (!callfunc("midautumn_npc_active")) {
+		mes "[月兔使者]";
+		mes "中秋集字活動目前未開放，";
+		mes "時間請留意官方公告喔～";
+		close;
+	}
+	.@evt = callfunc("midautumn_event_active");
+	mes "[月兔使者]";
+	mes "自由仙境｜^FF6600月圓中秋-集字大作戰^000000";
+	if (.@evt)
+		mes "活動進行中：打怪集字／搗蛋月兔／Zeny+30%。";
+	else
+		mes "^777777掉落期已結束，仍可兌換至保留截止日。^000000";
+	mes " ";
+	mes "中秋團圓禮盒：中秋節快樂 各×1";
+	mes "月圓中秋限定禮盒：月×10 + 中秋節快樂 各×10";
+	next;
+	switch(select("兌換：中秋團圓禮盒","兌換：月圓中秋限定禮盒","活動說明","取消")) {
+	case 1:
+		if (countitem(39123) < 1 || countitem(39124) < 1 || countitem(39125) < 1 || countitem(39126) < 1 || countitem(39127) < 1) {
+			mes "[月兔使者]";
+			mes "需要「中」「秋」「節」「快」「樂」各 1 個。";
+			close;
+		}
+		delitem 39123, 1;
+		delitem 39124, 1;
+		delitem 39125, 1;
+		delitem 39126, 1;
+		delitem 39127, 1;
+		getitem 39129, 1;
+		mes "[月兔使者]";
+		mes "兌換成功！獲得 ^0000FF中秋團圓禮盒^000000 ×1。";
+		close;
+	case 2:
+		if (countitem(39128) < 10 || countitem(39123) < 10 || countitem(39124) < 10 || countitem(39125) < 10 || countitem(39126) < 10 || countitem(39127) < 10) {
+			mes "[月兔使者]";
+			mes "需要「月」×10，以及「中秋節快樂」各 ×10。";
+			close;
+		}
+		delitem 39128, 10;
+		delitem 39123, 10;
+		delitem 39124, 10;
+		delitem 39125, 10;
+		delitem 39126, 10;
+		delitem 39127, 10;
+		getitem 39131, 1;
+		mes "[月兔使者]";
+		mes "兌換成功！獲得 ^FF0000月圓中秋限定禮盒^000000 ×1。";
+		close;
+	case 3:
+		mes "[月兔使者]";
+		mes "- LV>=60 魔物掉「中秋節快樂」（機率不同）";
+		mes "- MVP 掉字機率 x5，並有機會掉「月」";
+		mes "- 搗蛋月兔必掉文字，另有紅包／團圓禮盒／月";
+		mes "- 文字可交易；活動結束後停掉落與 Zeny 加成";
+		mes "- 本使者保留期內仍可兌換";
+		close;
+	default:
+		close;
+	}
+OnInit:
+	waitingroom "月圓中秋集字", 0;
+	end;
+}

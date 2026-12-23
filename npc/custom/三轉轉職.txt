@@ -1,0 +1,123 @@
+//===== FreeRO Custom ========================================
+//= 簡化三轉轉職（收 39502 三轉轉職之證 ×3）
+//= 2026-12-03 測服；入口改「自由仙境輔助人員」callfunc F_JobChange3rd
+//= 強制進階二轉（EAJL_2 + EAJL_UPPER）→ roclass|EAJL_THIRD
+//= 條件：BaseLv>=99、JobLv>=50、證 x3；轉前下坐騎／車／鷹／狼／機甲
+//= 轉前 callfunc F_T1SlotComp 補償，再清 talent_skill／801-803；resetskill
+//= 成功才 delitem；初版不含 Baby；擴展職若 roclass 無對應則拒轉
+//= 廣場獨立 NPC 僅導向輔助人員（避免兩處可轉）
+//============================================================
+
+function	script	F_JobChange3rd	{
+	mes "[自由仙境輔助人員]";
+	mes "我可以協助進階二轉轉為三轉。";
+	mes "需要：^0000FF三轉轉職之證^000000 ×3";
+	mes "條件：Base Lv 99↑、Job Lv 50↑。";
+	mes "請先卸下坐騎／手推車／獵鷹／狼／機甲。";
+	next;
+	if (select("進行轉職","離開") == 2)
+		close;
+
+	if (checkfalcon() || checkcart() || checkriding() || ismounting() || checkwug() || checkmadogear() || checkdragon()) {
+		mes "[自由仙境輔助人員]";
+		mes "請先卸下坐騎／手推車／獵鷹／狼／龍／機甲後再來。";
+		close;
+	}
+
+	.@eac = eaclass();
+	if (.@eac & EAJL_BABY) {
+		mes "[自由仙境輔助人員]";
+		mes "嬰兒職業暫不支援此處三轉。";
+		close;
+	}
+	if (.@eac & EAJL_FOURTH) {
+		mes "[自由仙境輔助人員]";
+		mes "你已經是四轉職業。";
+		close;
+	}
+	if (.@eac & EAJL_THIRD) {
+		mes "[自由仙境輔助人員]";
+		mes "你已經是三轉職業。";
+		close;
+	}
+	// 強制進階二轉（轉生 Upper）；與台詞一致
+	if (!(.@eac & EAJL_2) || !(.@eac & EAJL_UPPER)) {
+		mes "[自由仙境輔助人員]";
+		mes "請先成為進階二轉。";
+		close;
+	}
+	if (BaseLevel < 99) {
+		mes "[自由仙境輔助人員]";
+		mes "Base Level 需達 99。";
+		close;
+	}
+	if (JobLevel < 50) {
+		mes "[自由仙境輔助人員]";
+		mes "Job Level 需達 50。";
+		close;
+	}
+	.@have = countitem(39502);
+	if (.@have < 3) {
+		mes "[自由仙境輔助人員]";
+		mes "三轉轉職需要 ^0000FF三轉轉職之證^000000 ×3。";
+		mes "你目前只有 ^FF0000" + .@have + "^000000 張，請備齊再來。";
+		close;
+	}
+
+	.@to = roclass(.@eac|EAJL_THIRD);
+	if (.@to < 0) {
+		mes "[自由仙境輔助人員]";
+		mes "你的職業無法在此轉三轉（擴展職等請另循管道）。";
+		close;
+	}
+
+	mes "[自由仙境輔助人員]";
+	mes "確認轉職為 ^0000FF" + jobname(.@to) + "^000000？";
+	mes "將消耗三轉轉職之證 ×3，重置職業技能，";
+	mes "並清除天賦「三轉技能格」授予的技能（先返還點數）。";
+	next;
+	if (select("確認轉職","取消") == 2)
+		close;
+
+	if (checkfalcon() || checkcart() || checkriding() || ismounting() || checkwug() || checkmadogear() || checkdragon()) {
+		mes "[自由仙境輔助人員]";
+		mes "偵測到仍有坐騎／載具，已取消。";
+		close;
+	}
+	.@have = countitem(39502);
+	if (.@have < 3) {
+		mes "[自由仙境輔助人員]";
+		mes "三轉轉職之證不足（需要 ×3，目前 " + .@have + " 張），未扣除。";
+		close;
+	}
+
+	// 先 callfunc F_T1SlotComp（同步），再清殘留，避免 doevent 排隊蒸發
+	callfunc "F_T1SlotComp";
+
+	.@cid = getcharid(0);
+	.@n = query_sql("SELECT `skill_id` FROM `talent_skill` WHERE `char_id`=" + .@cid, .@tsid);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (.@tsid[.@i] > 0)
+			skill .@tsid[.@i], 0;
+	}
+	if (.@n > 0)
+		query_sql("DELETE FROM `talent_skill` WHERE `char_id`=" + .@cid);
+	query_sql("DELETE FROM `talent_data` WHERE `char_id`=" + .@cid + " AND `node_id` IN (801,802,803)");
+	setarray TALENT_SLOT_SK[1], 0, 0, 0;
+	setarray TALENT_SLOT_LV[1], 0, 0, 0;
+
+	jobchange .@to;
+	if (Class != .@to) {
+		mes "[自由仙境輔助人員]";
+		mes "轉職失敗，^FF0000未扣除^000000三轉轉職之證。";
+		close;
+	}
+	delitem 39502, 3;
+	resetskill;
+	specialeffect2 EF_ANGEL2;
+	mes "[自由仙境輔助人員]";
+	mes "轉職完成：^0000FF" + jobname(Class) + "^000000。";
+	mes "請重新分配技能點。";
+	close;
+}
+

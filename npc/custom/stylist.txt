@@ -1,0 +1,51 @@
+//===== rAthena 腳本 =========================================
+//= 造型師
+//===== 作者: =================================================
+//= Euphy
+//===== 目前版本: =============================================
+//= 1.1
+//===== 相容於: ===============================================
+//= rAthena 專案
+//===== 說明: =================================================
+//= 變更你的髮型、髮色和服裝顏色。
+//===== 額外說明: =============================================
+//= 1.0 初版腳本。
+//= 1.1 改用 'getbattleflag'，感謝 Saithis。 [Euphy]
+//============================================================
+
+prontera,170,180,1	script	Stylist#custom_stylist	122,{
+	setarray .@Styles[1],
+		getbattleflag("max_cloth_color"),
+		getbattleflag("max_hair_style"),
+		getbattleflag("max_hair_color");
+	setarray .@Look[1],
+		LOOK_CLOTHES_COLOR,
+		LOOK_HAIR,
+		LOOK_HAIR_COLOR;
+	set .@s, select(" ~ 服裝顏色: ~ 髮型: ~ 髮色");
+	set .@Revert, getlook(.@Look[.@s]);
+	set .@Style,1;
+	while(1) {
+		setlook .@Look[.@s], .@Style;
+		message strcharinfo(0),"這是第 "+.@Style+" 號造型。";
+		set .@menu$, " ~ 下一個 (^0055FF"+((.@Style!=.@Styles[.@s])?.@Style+1:1)+"^000000): ~ 上一個 (^0055FF"+((.@Style!=1)?.@Style-1:.@Styles[.@s])+"^000000): ~ 跳至...: ~ 還原為原始造型 (^0055FF"+.@Revert+"^000000)";
+		switch(select(.@menu$)) {
+		case 1:
+			set .@Style, ((.@Style != .@Styles[.@s]) ? .@Style+1 : 1);
+			break;
+		case 2:
+			set .@Style, ((.@Style != 1) ? .@Style-1 : .@Styles[.@s]);
+			break;
+		case 3:
+			message strcharinfo(0),"請選擇 1 到 "+.@Styles[.@s]+" 之間的造型。";
+			input .@Style,0,.@Styles[.@s];
+			if (!.@Style)
+				set .@Style, rand(1,.@Styles[.@s]);
+			break;
+		case 4:
+			set .@Style, .@Revert;
+			setlook .@Look[.@s], .@Revert;
+			break;
+		}
+	}
+}

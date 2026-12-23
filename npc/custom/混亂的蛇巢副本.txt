@@ -1,0 +1,134 @@
+//=============================================================================
+// 自由仙境 T5 進階副本：混亂的蛇巢／黏稠的海（Confused Snake's Nest，Id 75）
+// 編碼：Big5 / CP950 + CRLF
+// 門檻：四轉且 Base Lv.200 以上，24 小時冷卻（86400 秒）
+// 獎勵：擊敗最終王呼叫 F_InstanceReward(5, 23, 35) → T5 雪花結晶(40426)
+//=============================================================================
+
+prontera,76,50,4	script	蛇巢引導員#jor75	4_M_SAGE_A,{
+	.@cd_left = 0;
+	mes "[蛇巢引導員]";
+	mes "此處通往 ^0066CCT5 進階副本「混亂的蛇巢」^000000。";
+	mes "入場門檻：四轉且 ^FF6600Base Lv.200^000000 以上。";
+	mes "無冷卻｜材料每帳號每日 ^0066CC1 次^000000（04:00 重置；打倒最終王才扣次數，每次 40426 雪花結晶 20～60 個）。";
+	if (.@cd_left > 0) {
+		.@hh = .@cd_left / 3600;
+		.@mm = (.@cd_left % 3600) / 60;
+		mes "剩餘冷卻：^FF0000" + .@hh + " 小時 " + .@mm + " 分鐘^000000";
+	} else {
+		mes "冷卻狀態：^009900可挑戰^000000";
+	}
+	next;
+	switch (select("開啟混亂的蛇巢（隊長）", "進入混亂的蛇巢", "離開")) {
+	case 1:
+		if (BaseLevel < 200 || !(eaclass() & EAJL_FOURTH)) {
+			mes "[蛇巢引導員]"; mes "^FF0000需要四轉且 Base Lv.200 以上。^000000"; close;
+		}
+		if (.@cd_left > 0) {
+			mes "[蛇巢引導員]"; mes "^FF0000冷卻尚未結束！^000000"; close;
+		}
+		.@pid = getcharid(1);
+		if (!.@pid) {
+			mes "[蛇巢引導員]"; mes "^FF0000請先組成隊伍！^000000"; close;
+		}
+		if (getpartyleader(.@pid, 2) != getcharid(0)) {
+			mes "[蛇巢引導員]"; mes "^FF0000只有隊長可以開啟副本！^000000"; close;
+		}
+		.@res = instance_create("Confused Snake's Nest");
+		if (.@res < 0) {
+			mes "[蛇巢引導員]"; mes "^FF0000副本建立失敗^000000（代碼：" + .@res + "）。"; close;
+		}
+		mes "[蛇巢引導員]"; mes "^009900混亂的蛇巢已開啟！^000000請選擇「進入混亂的蛇巢」。"; close;
+	case 2:
+		if (BaseLevel < 200 || !(eaclass() & EAJL_FOURTH)) {
+			mes "[蛇巢引導員]"; mes "^FF0000需要四轉且 Base Lv.200 以上。^000000"; close;
+		}
+		if (.@cd_left > 0) {
+			mes "[蛇巢引導員]"; mes "^FF0000冷卻尚未結束！^000000"; close;
+		}
+		if (instance_enter("Confused Snake's Nest") == IE_OK) {
+			end;
+		}
+		mes "[蛇巢引導員]"; mes "無法進入副本，請確認已開啟。"; close;
+	default:
+		close;
+	}
+
+OnInit:
+	waitingroom "[T5] 混亂的蛇巢", 0;
+	end;
+}
+
+1@jorchs,1,1,0	script	#jor75_ctrl	-1,{
+	end;
+OnInstanceInit:
+	'jor75_step = 0;
+	'jor75_left = 0;
+	'jor75_map$ = instance_mapname("1@jorchs");
+	end;
+}
+
+1@jorchs,272,24,4	script	冰晶祭壇#jor75_start	4_ENERGY_BLUE,{
+	if ('jor75_step == 0) {
+		mes "[冰晶祭壇]";
+		mes "蛇巢深處傳來不安的波動，是否展開討伐？";
+		next;
+		if (select("展開討伐", "離開副本") == 2) {
+			warp "prontera", 76, 48; end;
+		}
+		if ('jor75_step != 0) close;
+		'jor75_step = 1;
+		'jor75_left = 12;
+		mapannounce 'jor75_map$, "[混亂的蛇巢] 第 1 階段：清除 12 隻蛇巢守衛！", bc_map, "0xFFFF00";
+		.@ev$ = instance_npcname("#jor75_ev") + "::OnWave1Dead";
+		areamonster 'jor75_map$, 262, 16, 282, 32, "蛇巢守衛", 21310, 6, .@ev$;
+		areamonster 'jor75_map$, 262, 16, 282, 32, "寒冰魔僕", 21311, 6, .@ev$;
+		close;
+	}
+	if ('jor75_step == 3) {
+		mes "[冰晶祭壇]"; mes "^009900恭喜通關混亂的蛇巢！^000000要返回普隆德拉嗎？";
+		next;
+		if (select("返回普隆德拉", "留在副本內") == 1) warp "prontera", 76, 48;
+		close;
+	}
+	mes "[冰晶祭壇]"; mes "討伐進度：階段 " + 'jor75_step + " / 2，剩餘：" + 'jor75_left;
+	next;
+	if (select("繼續戰鬥", "退出副本") == 2) warp "prontera", 76, 48;
+	close;
+}
+
+1@jorchs,1,2,0	script	#jor75_ev	-1,{
+	end;
+OnWave1Dead:
+	if ('jor75_step != 1) end;
+	'jor75_left--;
+	if ('jor75_left > 0) {
+		mapannounce 'jor75_map$, "[混亂的蛇巢] 剩餘蛇巢守衛：" + 'jor75_left + " 隻", bc_map, "0x00CCFF";
+		end;
+	}
+	'jor75_step = 2;
+	'jor75_left = 1;
+	mapannounce 'jor75_map$, "[混亂的蛇巢] 最終階段：蛇神化身現身！", bc_map, "0xFF3333";
+	monster 'jor75_map$, 272, 20, "蛇神化身", 2104, 1, instance_npcname("#jor75_ev") + "::OnBossDead";
+	.@gid = $@mobid[0];
+	if (.@gid > 0 && unitexists(.@gid)) {
+		getunitdata .@gid, .@d;
+		.@hp = min(2000000000, max(.@d[UMOB_MAXHP] * 2, 30000000));
+		setunitdata .@gid, UMOB_MAXHP, .@hp;
+		setunitdata .@gid, UMOB_HP, .@hp;
+		callfunc "F_FR_BossScale", .@gid, 5;	// FreeRO 2026-12-22：T5 強度下限
+	}
+	end;
+OnBossDead:
+	if ('jor75_step != 2) end;
+	'jor75_step = 3;
+	'jor75_left = 0;
+	mapannounce 'jor75_map$, "[混亂的蛇巢] 恭喜通關！正在發放 T5 雪花結晶獎勵……", bc_map, "0x33FF66";
+	if (!playerattached()) {
+		.@n = getmapunits(BL_PC, 'jor75_map$, .@pc);
+		if (.@n > 0) attachrid(.@pc[0]);
+	}
+	if (playerattached())
+		callfunc "F_InstanceReward", 5, 20, 60, "JOR", 1;
+	end;
+}

@@ -1,0 +1,83 @@
+//============================================================
+// 12/21～12/22 副本世代材料補發（RODEX 信箱寄送）
+// 原因：套裝世代材料掛鉤 #SetUniDropHook（OnNPCKillEvent）上線後，官方副本最終王
+//       以死亡事件標籤召喚、always_trigger_npc_killevent: 0 → 掛鉤不觸發，未發材料
+// 名單：backup/世代材料補發名單_20261222.csv（當日備份 quest／char_reg_num 冷卻反推進場時間）
+// 期間：2026-12-21 08:42 起；T4～T6 至 2026-12-22 13:45、T1～T3 至 2026-12-22 13:49
+// 共 4 角色；材料順序 40422,40423,40424,40425,40426,39956（每角色 6 格數量）
+// 寄送：載入時 OnInit 直接 mail 到角色（離線也收得到，在線有新信提示）
+// 防重寄：$WMAT1222_N＝已處理筆數（重載從此續）＋寄前查 mail 表標題標記 SU1222
+//============================================================
+
+-	script	WMatComp20261222	-1,{
+OnInit:
+	.sender$ = "世代材料工坊";
+	.title$ = "副本世代材料補發 SU1222";
+	.body$ = "您好！12/21 起官方副本（T1～T6）最終王的世代材料因系統掛鉤未觸發而沒有發放。依您在這段期間的副本進場紀錄，補發本信附件的世代材料（數量取原區間中間值，同一副本以一次計）。造成不便，敬請見諒。自由仙境營運團隊 敬上";
+	setarray .mat[0], 40422, 40423, 40424, 40425, 40426, 39956;
+	setarray .cid[0], 2000354, 2000758, 2000815, 2001124;
+	setarray .amt[0], 56, 0, 0, 0, 15, 80, 28, 29, 0, 15, 15, 0, 0, 29, 0, 29, 0, 80, 28, 29, 0, 0, 0, 0;
+	.@n = getarraysize(.cid);
+	for (.@i = 0; .@i < .@n * 6; .@i++)
+		.@sum += .amt[.@i];
+	if (.@n != 4 || .@sum != 433) {
+		debugmes "WMatComp20261222: data mismatch n=" + .@n + " sum=" + .@sum;
+		end;
+	}
+	if ($WMAT1222_N >= .@n) {
+		debugmes "WMatComp20261222: already done n=" + .@n;
+		end;
+	}
+	.@k = query_sql("SELECT DISTINCT `dest_id` FROM `mail` WHERE `title` LIKE '%SU1222%'", .@done);
+	freeloop(1);
+	.@start = $WMAT1222_N;
+	for (.@i = .@start; .@i < .@n; .@i++) {
+		.@c = .cid[.@i];
+		.@dup = 0;
+		for (.@j = 0; .@j < .@k; .@j++) {
+			if (.@done[.@j] == .@c) {
+				.@dup = 1;
+				break;
+			}
+		}
+		if (.@dup) {
+			.@skip++;
+			$WMAT1222_N = .@i + 1;
+			continue;
+		}
+		deletearray .@it1;
+		deletearray .@am1;
+		deletearray .@it2;
+		deletearray .@am2;
+		.@m1 = 0;
+		.@m2 = 0;
+		for (.@t = 0; .@t < 6; .@t++) {
+			.@a = .amt[.@i * 6 + .@t];
+			if (.@a <= 0)
+				continue;
+			if (.@m1 < 5) {
+				.@it1[.@m1] = .mat[.@t];
+				.@am1[.@m1] = .@a;
+				.@m1++;
+			} else {
+				.@it2[.@m2] = .mat[.@t];
+				.@am2[.@m2] = .@a;
+				.@m2++;
+			}
+			.@tot[.@t] += .@a;
+		}
+		if (.@m1 > 0) {
+			mail .@c, .sender$, .title$, .body$, 0, .@it1, .@am1;
+			.@mails++;
+		}
+		if (.@m2 > 0) {
+			mail .@c, .sender$, .title$, .body$, 0, .@it2, .@am2;
+			.@mails++;
+		}
+		$WMAT1222_N = .@i + 1;
+		.@sent++;
+	}
+	freeloop(0);
+	debugmes "WMatComp20261222: total=" + .@n + " from=" + .@start + " chars=" + .@sent + " mails=" + .@mails + " skip_dup=" + .@skip + " T1=" + .@tot[0] + " T2=" + .@tot[1] + " T3=" + .@tot[2] + " T4=" + .@tot[3] + " T5=" + .@tot[4] + " T6=" + .@tot[5];
+	end;
+}

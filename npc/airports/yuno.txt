@@ -1,0 +1,158 @@
+//===== rAthena 腳本 =======================================
+//= 朱諾機場服務人員
+//===== 作者： ==================================================
+//= L0ne_W0lf, Muad_Dib
+//===== 目前版本： ============================================
+//= 1.0
+//===== 相容於： ==============================================
+//= rAthena 專案
+//===== 說明： ================================================
+//= 朱諾機場服務人員
+//===== 額外備註： ============================================
+//= 1.0 首個版本。
+//============================================================
+
+y_airport,143,43,5	script	Airport Staff#y_air1a::y_airport1	90,{
+	mes "[機場服務人員]";
+	mes "歡迎光臨朱諾機場，我們提供國內航班前往艾恩布魯克、萊特海爾珍與休格爾，";
+	mes "以及國際航班前往伊斯魯德與拉赫。";
+	mes "請問需要什麼服務呢？";
+	next;
+	if (select("搭乘飛行船。:取消。") == 1) {
+		mes "[機場服務人員]";
+		mes "所有航班的";
+		mes "搭乘費用為 1,200 zeny。若是";
+		mes "使用免費飛行船票，";
+		mes "則可免除搭乘費用。您是否要出發呢？";
+		next;
+		if (select("是:否") == 1) {
+			if (countitem(7311) > 0) {
+				delitem 7311,1; //Free_Flying_Ship_Ticket
+				warp "y_airport",148,51;
+				end;
+			}
+			if (Zeny >= 1200) {
+				set Zeny, Zeny - 1200;
+				warp "y_airport",148,51;
+				end;
+			}
+			mes "[機場服務人員]";
+			mes "很抱歉，您沒有";
+			mes "1,200 zeny 來支付";
+			mes "搭乘費用。";
+			close;
+		}
+	}
+	mes "[機場服務人員]";
+	mes "謝謝您，";
+	mes "祝您有美好的一天。";
+	close;
+}
+
+y_airport,158,43,5	duplicate(y_airport1)	Airport Staff#y_air1b	90
+y_airport,126,43,5	duplicate(y_airport1)	Airport Staff#y_air1c	90
+
+y_airport,143,49,3	script	Arrival Staff#y_air2a::y_airport2	90,{
+	mes "[機場服務人員]";
+	mes "歡迎光臨朱諾機場。若您剛從航班";
+	mes "抵達，請讓我引導您前往主航廈。否則，請";
+	mes "搭乘出發的飛行船前往您的目的地。";
+	next;
+	if (select("前往主航廈:取消") == 1) {
+		mes "[機場服務人員]";
+		mes "進入主航廈後，您必須再次支付費用";
+		mes "才能搭乘出發的飛行船。您應該只在您的目的地";
+		mes "是朱諾時才離開。是否";
+		mes "前往主航廈？";
+		next;
+		if (select("是:否") == 1) {
+			warp "y_airport",142,40;
+			end;
+		}
+	}
+	mes "[機場服務人員]";
+	mes "好的，謝謝您";
+	mes "的光顧，";
+	mes "祝您有個";
+	mes "愉快的旅程~";
+	close;
+}
+
+y_airport,126,51,3	duplicate(y_airport2)	Arrival Staff#y_air2b	90
+y_airport,158,50,3	duplicate(y_airport2)	Arrival Staff#y_air2c	90
+
+y_airport,145,63,5	script	Domestic Boarding	91,{
+	mes "[登機服務人員]";
+	mes "您是否要搭乘";
+	mes "飛往艾恩布魯克、";
+	mes "萊特海爾珍與休格爾的飛行船？若是，";
+	mes "請讓我引導您前往";
+	mes "該飛行船的登機區。";
+	next;
+	if (select("是:否") == 1) {
+		warp "yuno",59,244;
+		end;
+	}
+	mes "[登機服務人員]";
+	mes "那麼好吧。";
+	mes "謝謝您的";
+	mes "光顧，祝您";
+	mes "旅途愉快~";
+	close;
+}
+
+y_airport,140,63,5	script	International Boarding	91,{
+	mes "[登機服務人員]";
+	mes "您是否要搭乘";
+	mes "飛往朱諾、";
+	mes "伊斯魯德與拉赫的飛行船？";
+	mes "若是，請讓我引導";
+	mes "您前往登機區。";
+	next;
+	if (select("是:否") == 1) {
+		warp "yuno",47,244;
+		end;
+	}
+	mes "[登機服務人員]";
+	mes "好的，那麼。";
+	mes "謝謝您搭乘";
+	mes "我們的航班，祝您";
+	mes "在我們先進的";
+	mes "飛行船上旅途愉快。";
+	close;
+}
+
+yuno,14,262,5	script	Airship Staff#yuno01	91,{
+	mes "[飛行船服務人員]";
+	mes "歡迎光臨朱諾機場。";
+	mes "請由此門搭乘";
+	mes "一路飛往盧恩-米德加爾特王國";
+	mes "伊斯魯德，";
+	mes "以及亞魯納菲爾茲";
+	mes "共和國拉赫的飛行船。";
+	next;
+	mes "[飛行船服務人員]";
+	mes "另外，若朱諾";
+	mes "是您的目的地，";
+	mes "請下樓並請抵達服務人員";
+	mes "引導您前往主航廈。謝謝";
+	mes "您，祝您旅途愉快。";
+	close;
+}
+
+yuno,88,263,3	script	Airship Staff#yuno02	91,{
+	mes "[飛行船服務人員]";
+	mes "歡迎光臨朱諾機場。";
+	mes "請由此門搭乘";
+	mes "停靠修瓦爾茲共和國境內";
+	mes "艾恩布魯克、萊特海爾珍與";
+	mes "休格爾的飛行船。";
+	next;
+	mes "[飛行船服務人員]";
+	mes "另外，若朱諾";
+	mes "是您的目的地，";
+	mes "請下樓並請抵達服務人員";
+	mes "引導您前往主航廈。謝謝";
+	mes "您，祝您旅途愉快。";
+	close;
+}

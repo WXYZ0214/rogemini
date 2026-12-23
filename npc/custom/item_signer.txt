@@ -1,0 +1,134 @@
+//===== rAthena 腳本 =========================================
+//= 簽名你的物品
+//===== 作者: =================================================
+//= Lupus
+//===== 目前版本: =============================================
+//= 1.1a
+//===== 相容於: ===============================================
+//= rAthena 專案
+//===== 說明: =================================================
+//= 在你的稀有裝備或武器上簽上你的名字 ^_-
+//===== 額外說明: =============================================
+//= 1.1 清理並編輯為通用版本。 [Euphy]
+//= 1.1a 新增 'disable_items' 指令。 [Euphy]
+//============================================================
+
+prt_in,24,61,7	script	Perchik	47,{
+
+	setarray .@Item[0],644,3;	// 物品需求：<ID>,<數量>{,...}（0 為停用）
+	setarray .@Cost[0],0,5000;	// Zeny 需求：<基本價格>,<每精煉一次的價格>
+
+	disable_items;
+	mes "[Perchik]";
+	mes "我可以在你持有的幾乎任何稀有物品上^0055FF簽上你的名字^000000。";
+	next;
+	if(select("再多說一點…:請幫我的物品簽名！") == 1) {
+		mes "[Perchik]";
+		mes "我可以在任何無插槽的裝備或武器上簽上你的名字。";
+		emotion ET_AHA;
+		next;
+		mes "[Perchik]";
+		if (getarraysize(.@Item) || getarraysize(.@Cost)) {
+			mes "我的工作接受以下報酬：";
+			if (getarraysize(.@Item)) for(set .@i,0; .@i<getarraysize(.@Item); set .@i,.@i+2)
+				mes " ~ "+.@Item[.@i+1]+"x "+getitemname(.@Item[.@i]);
+			if (.@Cost[0]) mes " ~ "+callfunc("F_InsertComma",.@Cost[0])+" Zeny";
+			if (.@Cost[1]) mes " ~ 每精煉一級 "+callfunc("F_InsertComma",.@Cost[1])+" Zeny";
+		}
+		else mes "我免費工作，不過…";
+		next;
+		emotion ET_CRY;
+		mes "[Perchik]";
+		mes "唉，我有 12 個挨餓的孩子";
+		mes "和一個非常生氣的老婆。";
+		next;
+		mes "[Perchik]";
+		mes "或者是 12 個生氣的孩子";
+		mes "和一個非常飢餓的老婆…";
+		emotion ET_SCRATCH;
+		close;
+	}
+	mes "[Perchik]";
+	mes "讓我看看你要簽名的物品…";
+	next;
+	setarray .@indices[1], EQI_HEAD_TOP, EQI_ARMOR, EQI_HAND_L, EQI_HAND_R, EQI_GARMENT, EQI_SHOES, EQI_ACC_L, EQI_ACC_R, EQI_HEAD_MID, EQI_HEAD_LOW;
+	for (set .@i,1; .@i<=10; set .@i,.@i+1) {
+		if (getequipisequiped(.@indices[.@i]))
+			set .@menu$, .@menu$ + F_getpositionname(.@indices[.@i]) +" [^0055FF"+getequipname(.@indices[.@i])+"^000000]";
+		set .@menu$, .@menu$+":";
+	}
+	set .@part, .@indices[ select(.@menu$) ];
+	set .@id, getequipid(.@part);
+	set .@ref, getequiprefinerycnt(.@part);
+	mes "[Perchik]";
+	if (!getequipisequiped(.@part)) {
+		mes "那個位置沒有裝備任何東西！";
+		emotion ET_KEK;
+		close;
+	}
+	for(set .@i,0; .@i<4; set .@i,.@i+1)
+		set .@slot[.@i], getequipcardid(.@part,.@i);
+	if (.@slot[0]==255 || .@slot[0]==254 || .@slot[0]<0) {
+		mes "唉，這件物品已經簽名過了。";
+		mes "我絕不會碰大師的作品。";
+		emotion ET_SCRATCH;
+		close;
+	}
+	if (.@slot[0]>4000 && .@slot[0]<5000) {
+		mes "卡片？在這裡？！";
+		mes "正如我之前所說，我不在有卡片的物品上簽名。";
+		emotion ET_SCRATCH;
+		close;
+	}
+	if (getiteminfo(.@id, ITEMINFO_SLOT)) {
+		mes "抱歉，我不在有插槽的物品上簽名。";
+		emotion ET_SORRY;
+		close;
+	}
+	getinventorylist;
+	for(set .@i,0; .@i<@inventorylist_count; set .@i,.@i+1)
+		if (@inventorylist_expire[.@i] != 0) {
+			mes "抱歉，我不在租賃物品上簽名！";
+			emotion ET_SCRATCH;
+			close;
+		}
+	set .@price, .@Cost[0]+(.@Cost[1]*.@ref);
+	if (getarraysize(.@Item) || .@price) {
+		mes "我需要：";
+		if (getarraysize(.@Item)) for(set .@i,0; .@i<getarraysize(.@Item); set .@i,.@i+2) {
+			mes " ~ "+.@Item[.@i+1]+"x "+getitemname(.@Item[.@i]);
+			if (countitem(.@Item[.@i]) < .@Item[.@i+1]) set .@nr,1;
+		}
+		if (.@price) mes " ~ "+.@price+" Zeny";
+	}
+	mes "要我幫你的 ^0055FF"+getitemname(.@id)+"^000000 簽名嗎？";
+	next;
+	if(select("好的！:離開")==2) {
+		mes "[Perchik]";
+		mes "再見…";
+		emotion ET_SLEEPY;
+		close;
+	}
+	mes "[Perchik]";
+	if (Zeny < .@price || .@nr) {
+		mes "我不為『謝謝』而工作。";
+		emotion ET_SORRY;
+		close;
+	}
+	if (!countitem2(.@id,1,.@ref,0,.@slot[0],.@slot[1],.@slot[2],.@slot[3])) {
+		mes "你的 "+getitemname(@id)+" 在哪裡…？";
+		npctalk "Perchik : 你這個狡猾的騙子！";
+		logmes "Hack: Tried to sign an item not having it: "+getitemname(@id);
+		emotion ET_KEK;
+		close;
+	}
+	if (.@price) set Zeny, Zeny-.@price;
+	if (getarraysize(.@Item))  for(set .@i,0; .@i<getarraysize(.@Item); set .@i,.@i+2)
+		delitem .@Item[.@i], .@Item[.@i+1];
+	delitem2 .@id,1,1,.@ref,0,.@slot[0],.@slot[1],.@slot[2],.@slot[3];
+	mes "完成了！";
+	emotion ET_OK;
+	getitem2 .@id,1,1,.@ref,0,254,0,getcharid(0)&0xffff,(getcharid(0)>>16)&0xffff;
+	equip .@id;
+	close;
+}

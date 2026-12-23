@@ -1,0 +1,146 @@
+//===== rAthena Script ======================================= 
+//= Falcon & Wolf Flute Trader
+//===== By: ================================================== 
+//= Masao, Muad_Dib, Ziu
+//===== Current Version: ===================================== 
+//= 1.2a
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Sells Falcon Flute and Wolf Flute.
+//===== Additional Comments: ================================= 
+//= 1.0 First Version. [Masao]
+//= 1.1 Added Baby Hunter and Baby Ranger check. bugreport:5728 [Masao]
+//= 1.2 Added Wolf Flute trader, optimized. [Euphy]
+//= 1.2a Fixed some conditions. [Euphy]
+//============================================================ 
+
+// Falcon Flute :: falcon_flute
+//============================================================
+-	script	Falcon Flute Trader::fflute	-1,{
+	mes "[獵鷹長笛商人]";
+	if (BaseJob == Job_Hunter) {
+		mes "你需要獵鷹嗎？";
+		mes "有了魔法長笛，你隨時隨地都能呼喚你的獵鷹！";
+		next;
+		mes "[獵鷹長笛商人]";
+		mes "很神奇吧？哈哈哈！";
+		next;
+		mes "[獵鷹長笛商人]";
+		mes "我為什麼要賣這些獵鷹長笛？";
+		mes "因為我完全不知道它們是怎麼運作的。";
+		mes "哈哈哈！";
+		next;
+		mes "[獵鷹長笛商人]";
+		mes "當然，你需要有^ff0000獵鷹精通^000000技能。";
+		mes "我沒有這個技能，所以不知道怎麼駕馭獵鷹。";
+		mes "照這樣看來，我可能永遠不會有獵鷹。";
+		next;
+		mes "[獵鷹長笛商人]";
+		mes "不過我不能免費送給你！";
+		mes "我也得吃飯，所以得賺點錢！";
+		next;
+		mes "[獵鷹長笛商人]";
+		mes "如果你需要獵鷹長笛，我算你 12,500 Zeny。還是太貴了嗎？";
+		next;
+		if (eaclass()&EAJL_THIRD) {
+			mes "[獵鷹長笛商人]";
+			mes "不過如果是遊俠，我給你特別價 10,000 Zeny！";
+			set .@price,10000;
+			next;
+		} else
+			set .@price,12500;
+		if(select("不買:買一支獵鷹長笛") == 1) {
+			mes "[獵鷹長笛商人]";
+			mes "真可惜。需要的話再來！";
+			close;
+		}
+		if (Zeny >= .@price) {
+			if (countitem(12848) >= 1) {
+				mes "[獵鷹長笛商人]";
+				mes "看來你已經有一支獵鷹長笛了！";
+				mes "別擔心，年輕的朋友，獵鷹長笛買過一次就不用再買了，";
+				mes "因為獵鷹長笛使用後不會消失，很棒吧？";
+				close;
+			}
+			mes "[獵鷹長笛商人]";
+			mes "來，這支長笛拿去。";
+			mes "有了它，你隨時隨地都能吹哨呼喚你的獵鷹。";
+		  	set Zeny, Zeny - .@price;
+			getitem 12848,1; //Falcon_Flute
+			next;
+			mes "[獵鷹長笛商人]";
+			mes "提醒你一下。";
+			mes "要使用它，你需要有^ff0000獵鷹精通^000000技能！";
+			close;
+		}
+		mes "[獵鷹長笛商人]";
+		mes "很抱歉，你的錢不夠買獵鷹長笛，錢多一點的時候再來吧！";
+		close;
+	}
+	if (BaseJob == Job_Archer) {
+		mes "你好啊，年輕人！";
+		mes "目前我幫不上你的忙，";
+		mes "不過等你成為了不起的獵人，學會怎麼正確駕馭獵鷹之後，再來找我吧？";
+		close;
+	}
+	mes "今天天氣真好，不是嗎？";
+	close;
+}
+hu_in01,386,306,3	duplicate(fflute)	Falcon Flute Trader#fft	51
+pay_arche,91,134,3	duplicate(fflute)	Falcon Flute Trader#fft2	51
+
+// Wolf Flute :: job_ranger
+//============================================================
+tur_dun01,89,170,5	script	Expert Flute Crafter	59,{
+	if (Class == Job_Ranger || Class == Job_Ranger_T || Class == Job_Baby_Ranger) {
+		if (countitem(6124)) {
+			mes "[長笛製作專家]";
+			mes "你手上的狼笛是我親手用木頭做的。";
+			mes "如果你的狼笛弄丟了，可以回來這裡找我！";
+			next;
+			mes "[長笛製作專家]";
+			mes "這種長笛只有我會做。";
+			mes "要我再做一支只是小事一樁！！";
+			close;
+		}
+		mes "[長笛製作專家]";
+		mes "你有什麼需要嗎？";
+		mes "要一支新的狼笛？";
+		next;
+		switch(select("請給我一支新的狼笛。:不用。")) {
+		case 1:
+			if (countitem(7150) && Zeny >= 100000) {
+				mes "[長笛製作專家]";
+				mes "材料都帶來了嗎？";
+				mes "哇！你的材料都還不錯！";
+				mes "這樣就夠了。";
+				next;
+				mes "[長笛製作專家]";
+				mes "這是新的狼笛。";
+				mes "希望你已經準備好要使用它了。";
+				delitem 7150,1; //Bamboo_Cut
+				set Zeny, Zeny-100000;
+				getitem 6124,1; //Wolf's_Flute
+				close;
+			}
+			mes "[長笛製作專家]";
+			mes "如果你想製作新的狼笛，請帶^4d4dff1 個竹筒和 100,000 Zeny^000000來給我。";
+			next;
+			mes "[長笛製作專家]";
+			mes "^4d4dff竹筒可以從河童或唐傘小僧那裡取得。^000000";
+			close;
+		case 2:
+			mes "[長笛製作專家]";
+			mes "如果你不召喚狼，就不需要狼笛。";
+			mes "如果改變主意的話，可以回來這裡找我。";
+			mes "對吧？";
+			close;
+		}
+	}
+	mes "[長笛製作專家]";
+	mes "咦？你不是遊俠？";
+	mes "那這支長笛對你完全沒有用處！";
+	close;
+}

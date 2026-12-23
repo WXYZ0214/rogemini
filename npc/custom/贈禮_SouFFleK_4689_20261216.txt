@@ -1,0 +1,20 @@
+//============================================================
+//= 一次性贈禮：SouFFleK (aid 2000305 / cid 2000354) 4689 x1
+//= 老闆 2026-12-16 22:09 指示「寄信給 SouFFleK 4689一張」
+//= 旗標：$GIFT_SOUFFLEK_4689_1216 防止重複寄出
+//= 不掛 scripts_custom.conf，用 @loadnpc 載入一次後 @unloadnpcfile
+//============================================================
+
+-	script	GiftSouFFleK4689	-1,{
+OnInit:
+	if ($GIFT_SOUFFLEK_4689_1216) {
+		debugmes "GiftSouFFleK4689: already done, skip";
+		end;
+	}
+	$GIFT_SOUFFLEK_4689_1216 = 1;
+	setarray .@items[0], 4689;
+	setarray .@qtys[0], 1;
+	mail 2000354, "GM", "GM 贈禮", "老闆贈送，請查收", 0, .@items, .@qtys;
+	debugmes "GiftSouFFleK4689: DONE mail cid=2000354 4689x1";
+	end;
+}

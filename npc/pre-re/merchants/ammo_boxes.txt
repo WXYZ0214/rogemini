@@ -1,0 +1,128 @@
+//===== rAthena Script =======================================
+//= Magazine Dealers
+//===== Description: =========================================
+//= Turns bullets into magazines/packs.
+//===== Changelogs: ==========================================
+//= 1.0 First version. [SinSloth]
+//= 1.1 Optimized version - Reduced to only one function [SinSloth]
+//= 1.2 Optimized^2, corrected npc's name [ultramage]
+//= 1.2a Optimized. Please, ommit extra NPC names [Lupus]
+//= 1.3 Updated to match AEGIS script. [Kisuka]
+//= 1.4 Updated to match AEGIS script again. [Masao]
+//= 1.5 Moved Izlude duplicate to pre-re/re paths. [Euphy]
+//= 2.0 Clean-up. [Capuche]
+//= 2.1 Fixes Issue #1482, where Rebellion jobs cannot use this npc. [Limestone]
+//============================================================
+
+que_ng,187,149,3	script	彈匣商人肯尼::mdk	4_M_01,{
+	mes "[肯尼]";
+	if (BaseClass == Job_Gunslinger) {
+		mes "歡迎來到我的彈匣商店。";
+		mes "您可能知道，大量";
+		mes "的子彈裝在彈匣裡";
+		mes "更容易攜帶。現在，您對";
+		mes "什麼特別感興趣嗎？";
+		next;
+		switch(select("風之彈匣:暗之彈匣:毒之彈匣:水之彈匣:火之彈匣:彈夾:血彈夾:銀彈夾:取消")) {
+		case 1: callsub S_Casing,13204,12144;// <bullet id>, <pack id>
+		case 2: callsub S_Casing,13206,12145;
+		case 3: callsub S_Casing,13205,12146;
+		case 4: callsub S_Casing,13207,12147;
+		case 5: callsub S_Casing,13203,12148;
+		case 6: callsub S_Casing,13200,12149;
+		case 7: callsub S_Casing,13202,12150;
+		case 8: callsub S_Casing,13201,12151;
+		case 9:
+			mes "[肯尼]";
+			mes "嗯，如果您以後發現";
+			mes "子彈太多，";
+			mes "來找我吧。";
+			mes "把子彈存進";
+			mes "我的彈匣是個明智之舉。";
+			close;
+		}
+	}
+	mes "歡迎來到我的商店。";
+	mes "這裡我為槍手";
+	mes "提供彈匣和彈夾。";
+	mes "抱歉，但看起來";
+	mes "我的服務對";
+	mes "您沒什麼用處，冒險者。";
+	next;
+	mes "[肯尼]";
+	mes "呃，但如果您剛好";
+	mes "認識任何槍手，請";
+	mes "介紹他們來。子彈";
+	mes "永遠不嫌多。";
+	close;
+
+S_Casing:
+	.@bullet_id = getarg(0);
+	.@pack_id = getarg(1);
+
+	mes "[肯尼]";
+	mes "現在，您可以用";
+	mes callfunc("F_InsertPlural",500,getitemname(.@bullet_id));
+	mes "和 500 zenys 換取 1 個 "+getitemname(.@pack_id)+"，所以請確保";
+	mes "您有足夠的子彈";
+	mes "和 zenys 來進行交換。";
+	next;
+	mes "[肯尼]";
+	mes "您可以用 "+callfunc("F_InsertPlural",500,getitemname(.@bullet_id))+" 和 500 zenys";
+	mes "換取 1 個 "+getitemname(.@pack_id)+"。";
+	next;
+	mes "[肯尼]";
+	mes "請記住我一次";
+	mes "不能給您超過 50 個彈匣。";
+	mes "現在請輸入";
+	mes "您想接收的";
+	mes "彈匣數量。如果想取消，請輸入''0''。";
+	next;
+	input .@amount;
+	mes "[肯尼]";
+	if (.@amount > 50 || .@amount == 0) {
+		mes "嘿，我不能給您";
+		mes "那麼多彈匣。";
+		mes "請再試一次，";
+		mes "輸入一個不超過";
+		mes "50 的數字。";
+	}
+	else if (countitem(.@bullet_id) >= (500*.@amount)) {
+		if (Zeny >= (500*.@amount)) {
+			if (checkweight(.@pack_id,.@amount) == 0) {
+				mes "嘿，您";
+				mes "背包裡塞了";
+				mes "太多雜物。騰出";
+				mes "一些空間，然後再回來";
+				mes "用子彈換";
+				mes "彈匣吧，好嗎？";
+			} else {
+				mes "好了，這是";
+				mes "您的彈匣。謝謝";
+				mes "您光臨我的商店，";
+				mes "希望您能明智地";
+				mes "使用所有彈藥。";
+				Zeny = Zeny -500*.@amount;
+				delitem .@bullet_id,(500*.@amount);
+				getitem .@pack_id,.@amount;
+			}
+		} else {
+			mes "抱歉，但您的";
+			mes "zenys 不足以";
+			mes "進行這次彈匣交換。";
+			mes "存夠了錢";
+			mes "再來我的商店吧。";
+			mes "。";
+		}
+	} else {
+		mes "抱歉，但您的";
+		mes "子彈不足以";
+		mes "進行這次彈匣交換。";
+		mes "也許您應該再";
+		mes "檢查一下您的背包，";
+		mes "然後再來找我。";
+	}
+	close;
+}
+
+izlude,171,127,3	duplicate(mdk)	彈匣商人肯尼#iz	4_M_01

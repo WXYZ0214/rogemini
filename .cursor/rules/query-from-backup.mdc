@@ -1,0 +1,60 @@
+---
+description: 查數據（分析／統計／picklog 等）必須走當日備份，禁止對正式庫 3306 跑重查詢以免 LAG／斷線
+alwaysApply: true
+---
+
+# 查數據走當日備份（2026-11-17 主人定案）
+
+**目的**：避免再對正式庫做 picklog 重 JOIN／長查詢，導致 LAG、鎖表、玩家斷線。
+
+## 必守
+
+1. **正式庫 `127.0.0.1:3306`**：禁止為了分析／統計／監控／稽核／外流掃描，直接對線上庫跑**重查詢**（尤其 `picklog`／`zenylog`／`chatlog`／大表 JOIN、`GROUP BY`、全表掃、長時間排序）。
+2. **查數據前**：先確認 `D:\RO_DB_backup\` 是否已有**當天**可用備份；沒有就先產備份（見下），再從**備份還原的庫／檔**查。
+3. **禁止再犯**：對 3306 的 `picklog` 大 JOIN、長時間鎖表、未限範圍的 log 掃描（2026-11-15／11-16 已造成斷線）。
+
+## 例外（才可碰 3306）
+
+- 主人**明確**說要「即時線上查／查正式現況」。
+- **極輕量單表 SELECT**：單表、走主鍵／明確索引、`WHERE` 限少數 ID、`LIMIT` 小（例如 ≤100）、**無 JOIN**、**不碰** `picklog`／`zenylog`／`chatlog` 全表或大範圍。例：用 `char_id` 查一列 `char`、用 `account_id` 查 `login` 一列。
+- 寫入／補償仍依 `database-safety.mdc`（須主人同意；預設只 SELECT）。
+
+## 測服 `3308`
+
+測服與正式分開，重點仍是正式。但測服大查若與遊戲同機搶 I/O，也**建議**走備份／匯入另一 schema，不要長時間鎖測服庫。
+
+## 當日備份實際位置（勿發明路徑）
+
+根目錄：`D:\RO_DB_backup\`
+
+| 型態 | 真實範例 | 用途 |
+|---|---|---|
+| 逐表分段目錄（全庫含 log） | `D:\RO_DB_backup\20261219_030629_full\`（約 2.6 GiB，160 表、1726 檔） | `dump.ps1` 產出；大表（picklog／zenylog）為 `*.partNNNN.sql`；`_manifest.csv` 列每表筆數 |
+| 整庫單檔（含 log） | 目前無（`sql_maint_*` 已於 2026-12-19 清除，內容由上列逐表全庫取代） | 維護時整庫 dump 到 `D:\RO_DB_backup\sql_maint_<yyyyMMdd_HHmm>\` |
+| 快速單檔（排除 log） | `D:\RO_DB_backup\ragnarok_fast_20261219_032550.sql`（約 46 MiB，152 表） | **不含** picklog／zenylog／npclog／atcommandlog／chatlog／loginlog／feedinglog／branchlog；角色／道具／郵件夠用 |
+| 腳本 | `D:\RO_DB_backup\scripts\dump.ps1`、`env.ps1` | 帳密讀開服 `inter_athena.conf`；`--single-transaction --quick --skip-lock-tables`；BelowNormal |
+
+**現況**：沒有自動「每天排程備份」；多為維護／刪號前臨產。2026-12-19 已整理為「每型態只留最新」。查數據當天若資料夾／檔名日期≠今天 → 視為**沒有當日備份**，須先產再查。
+
+## 如何產當日備份（線上可做，仍須小心）
+
+1. **只要角色／背包／郵件等（不要 log）**：對 3306 做快速 dump（參數對齊 2026-11-07 紀錄：`--single-transaction --quick --hex-blob --no-tablespaces`，並 `--ignore-table=ragnarok.picklog` 等 8 個 log 表），輸出到  
+   `D:\RO_DB_backup\ragnarok_fast_<yyyyMMdd_HHmmss>.sql`。  
+   **產檔本身仍吃 I/O**；用 BelowNormal、勿與其他重查並行；非緊急可請主人排維護時段。
+2. **要查 picklog／zenylog**：用 `D:\RO_DB_backup\scripts\dump.ps1 -Chunk 20000 -Out D:\RO_DB_backup\<yyyyMMdd_HHmmss>_full`（2026-12-19 起支援 `-Out` 參數，不必改腳本；每段 20000 筆符合 AGENTS.md picklog 禁令；連線 2002／10048 與單段 20 秒逾時會自動重試最多 5 次；要用獨立程序 `Start-Process` 跑，工具背景 shell 會被中途結束），或整庫慢備份到 `D:\RO_DB_backup\sql_maint_<yyyyMMdd_HHmm>\`。分段 dump 較不易一次鎖死，但仍須 Health 檢查、勿對線上再跑分析 SQL。
+3. 帳密：跟 `env.ps1`／`tools\db.py` 一樣只從 conf 讀、用 `MYSQL_PWD`，**禁止**寫進檔案或對話。
+
+## 如何從備份查（推薦流程）
+
+1. Listing 確認當日檔／目錄存在且完整（逐表看 `_manifest.csv`／「Dump completed」；單檔看大小合理、開頭為 MariaDB dump）。
+2. **匯入測服實例 `127.0.0.1:3308` 的獨立 schema**（例如 `ragnarok_bak_YYYYMMDD`），**不要**蓋掉測服正在用的 `ragnarok`，也**不要**匯回 3306 的 `ragnarok`。  
+   - `CREATE DATABASE ragnarok_bak_YYYYMMDD;`  
+   - 單檔：`mysql -h 127.0.0.1 -P 3308 -u … ragnarok_bak_YYYYMMDD < D:\RO_DB_backup\….sql`  
+   - 逐表目錄：依需要只匯相關表（含 picklog 的 `part*` 依序）；帳密用測服 conf（Pandas `inter_athena`／import），勿印出。
+3. 分析 SQL 全部打在 **`ragnarok_bak_*`＠3308**。`tools\db.py` 預設連開服＝**3306**，備份查詢勿直接拿它打正式；改用臨時指令指定 `-P 3308` 與庫名，用完刪暫存腳本。
+4. 查完可保留當日 schema／檔供覆核；長期清理由主人決定。若只要抽少數列且 dump 已是純文字，小範圍可用檔案搜尋，但 JOIN／聚合仍應匯入後查。
+
+## 與其他規則
+
+- 寫入、帳密、中文名：`database-safety.mdc`
+- GM 員工外流掃描：同樣禁止對 3306 重查 picklog；改走當日備份

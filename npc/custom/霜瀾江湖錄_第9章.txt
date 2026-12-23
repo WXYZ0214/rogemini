@@ -1,0 +1,69 @@
+//============================================================
+//= 《霜瀾江湖錄》第 9 章：霜瀾抉擇｜ama_fild01｜#JH_END_ROUTE｜39620
+//============================================================
+
+ama_fild01,190,140,4	script	霜瀾沙洲使者#jh9	844,{
+	if (JH_Ch8 < 5) { mes "[沙洲使者]"; mes "夜襲未了，沙洲不開。"; close; }
+	if (JH_Ch9 < 1) JH_Ch9 = 1;
+	if (JH_Ch9 >= 5) {
+		mes "[沙洲使者]"; mes "抉擇已定（結局檔 "+#JH_END_ROUTE+"）。去終章談判席。";
+		next; if (select("前往終章點:離開") == 1) warp "amatsu",210,120;
+		close;
+	}
+	if (JH_Ch9 == 1) {
+		mes "[沙洲使者]"; mes "全員到齊。先總驗真偽。"; next;
+		if (!countitem(39613) && !countitem(39612)) {
+			mes "[沙洲使者]"; mes "你缺少全譜或真印物證。"; close;
+		}
+		mes "[裴星疏]"; mes "假印鏈金主……指向夜市與賬房以外的朝堂掮客。";
+		JH_Ch9 = 2; close;
+	}
+	if (JH_Ch9 == 2) {
+		mes "[沙洲使者]"; mes "門派最終選邊："; next;
+		.@s = select("青瀾:鐵砂:無弦:強行中立");
+		if (.@s == 1) #JH_SECT = 1;
+		else if (.@s == 2) #JH_SECT = 2;
+		else if (.@s == 3) #JH_SECT = 3;
+		else #JH_SECT = 4;
+		JH_Ch9 = 3; close;
+	}
+	if (JH_Ch9 == 3) {
+		mes "[沙洲使者]"; mes "印交何方？"; next;
+		.@c = select("交朝廷（梁戍）:扣押自管（抗旨）:交商盟共管");
+		if (.@c == 1) { #JH_COURT = 1; #JH_END_ROUTE = 1; }
+		else if (.@c == 2) { #JH_COURT = 2; #JH_END_ROUTE = 2; }
+		else { #JH_COURT = 3; #JH_END_ROUTE = 3; }
+		JH_Ch9 = 4; next;
+		mes "[斷潮]"; mes "金主不會善罷甘休。護印！";
+		close2; donpcevent "霜瀾江湖錄_Ch9控制::OnSpawn"; end;
+	}
+	if (JH_Ch9 == 4) {
+		if (mobcount("ama_fild01","霜瀾江湖錄_Ch9控制::OnDead") > 0) {
+			mes "[沙洲使者]"; mes "護印戰未結束！"; close;
+		}
+		if (!callfunc("F_JH_CheckWeight",39620,1)) close;
+		getitem 39620,1; getexp 250000,125000;
+		JH_Ch9 = 5; if (JH_Ch10 < 1) JH_Ch10 = 1;
+		callfunc "F_JH_AnnounceClear",9,"霜瀾抉擇";
+		mes "[沙洲使者]"; mes "結局檔已鎖。前往 amatsu 終章談判席。"; close;
+	}
+	close;
+}
+
+ama_fild01,195,138,3	script	沈青瀾#jh9	727,{
+	if (JH_Ch9 < 2 || JH_Ch9 >= 5) { mes "[沈青瀾]"; mes "沙洲風好大。"; close; }
+	mes "[沈青瀾]"; mes "青瀾要活路，不要屈辱。"; close;
+}
+
+ama_fild01,186,138,5	script	賀鐵舟#jh9	753,{
+	if (JH_Ch9 < 2 || JH_Ch9 >= 5) { mes "[賀鐵舟]"; mes "……"; close; }
+	mes "[賀鐵舟]"; mes "鐵砂要吃飯，也要臉。"; close;
+}
+
+-	script	霜瀾江湖錄_Ch9控制	-1,{
+OnSpawn:
+	monster "ama_fild01",190,150,"斷潮死士",1275,5,"霜瀾江湖錄_Ch9控制::OnDead";
+	end;
+OnDead:
+	end;
+}

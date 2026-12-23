@@ -1,0 +1,183 @@
+//===== rAthena Script =======================================
+//= Point Exchanger
+//===== By: ==================================================
+//= L0ne_W0lf
+//===== Current Version: =====================================
+//= 1.0
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Point exchanger: Turbo track points -> Arena Points
+//===== Additional Comments: =================================
+//= 1.0 First version. [L0ne_W0lf]
+//============================================================
+
+prt_are_in,103,11,3	script	Arena Point Manager	732,{
+	mes "[競技場點數管理員]";
+	mes "希望你在競技場";
+	mes "玩得開心。如果你在";
+	mes "艾爾帕蘭的競速跑道";
+	mes "賺到了跑道點數，";
+	mes "我可以幫你換成競技場點數。";
+	next;
+	switch(select("查詢點數:兌換點數:^660000兌換說明^000000")) {
+	case 1:
+		mes "[競技場點數管理員]";
+		mes "" + strcharinfo(0) + ",";
+		mes "你目前擁有";
+		mes "" + arena_point + " 點競技場點數";
+		mes "以及 " + tt_point + " 點跑道點數。";
+		close;
+	case 2:
+		mes "[競技場點數管理員]";
+		mes "" + strcharinfo(0) + ",";
+		mes "你目前擁有";
+		mes "" + arena_point + " 點競技場點數";
+		mes "以及 " + tt_point + " 點跑道點數。";
+		next;
+		mes "[競技場點數管理員]";
+		mes "請從下列跑道點數";
+		mes "兌換競技場點數的";
+		mes "方案中選擇。請注意，";
+		mes "一次兌換超過 10 點跑道點數時，";
+		mes "只能以 ^4D4DFF10 的倍數^000000 兌換。";
+		next;
+		switch(select("跑道 2 點 -> 競技 1 點:跑道 4 點 -> 競技 2 點:跑道 6 點 -> 競技 3 點:跑道 8 點 -> 競技 4 點:10 點以上:取消")) {
+		case 1:
+			callsub S_ExchangePoints,28999,2,1;
+		case 2:
+			callsub S_ExchangePoints,28998,4,2;
+		case 3:
+			callsub S_ExchangePoints,28997,6,2;
+		case 4:
+			callsub S_ExchangePoints,28996,8,4;
+		case 5:
+			mes "[競技場點數管理員]";
+			mes "請輸入你想把 10 點";
+			mes "跑道點數兌換成";
+			mes "競技場點數的次數，";
+			mes "可輸入的最大值";
+			mes "是 20。";
+			mes "想取消請輸入『^3355FF0^000000』。";
+			next;
+			input .@input;
+			if (.@input <= 0) {
+				mes "[競技場點數管理員]";
+				mes "你有";
+				mes "取消了";
+				mes "這項服務。";
+				close;
+			}
+			else if (.@input > 20) {
+				mes "[競技場點數管理員]";
+				mes "你的要求超過了";
+				mes "已超過上限，請輸入";
+				mes "不大於 20 的數值。";
+				close;
+			}
+			else {
+				set .@want_point1,10 * .@input;
+				set .@want_point,5 * .@input;
+				set .@my_arena_all,arena_point + .@want_point;
+				set .@my_turbo_all,tt_point - .@want_point1;
+				if (.@my_arena_all > 28999) {
+					mes "[競技場點數管理員]";
+					mes "照這樣兌換下去，";
+					mes "你的競技場點數";
+					mes "會超過上限。";
+					mes "競技場點數最多";
+					mes "只能持有 29,000 點。";
+					mes " ";
+					next;
+					mes "[競技場點數管理員]";
+					mes "請先花掉一些";
+					mes "競技場點數，";
+					mes "再來使用這項服務。";
+					mes "感謝您的惠顧。";
+					close;
+				}
+				if (.@my_turbo_all < 0) {
+					mes "[競技場點數管理員]";
+					mes "很抱歉，";
+					mes "你的跑道點數不足，";
+					mes "沒辦法進行這次的";
+					mes "競技場點數";
+					mes "兌換。";
+					close;
+				}
+				else {
+					mes "[競技場點數管理員]";
+					mes "你把 10 點跑道點數";
+					mes "兌換成 5 點競技場點數，";
+					mes "總共兌換了 " + .@input + " 次。";
+					mes "總共 " + .@want_point1 + " 點跑道點數被兌換成";
+					mes "" + .@want_point +" 點競技場點數。";
+					set tt_point, .@my_turbo_all;
+					set arena_point, .@my_arena_all;
+					next;
+					mes "[競技場點數管理員]";
+					mes "" + strcharinfo(0) + ",";
+					mes "你現在擁有";
+					mes "^4682B4" + arena_point + "^000000 點競技場點數";
+					mes "以及 ^00688B" + tt_point + "^000000 點跑道點數。";
+					mes "感謝您的惠顧。";
+					close;
+				}
+			}
+		case 6:
+			mes "[競技場點數管理員]";
+			mes "你有";
+			mes "取消了";
+			mes "這項服務。";
+			close;
+		}
+	case 3:
+		// Again. no dialog for this option.
+		close;
+	}
+	close;
+
+S_ExchangePoints:
+	if (arena_point > getarg(0) ) {
+		mes "[競技場點數管理員]";
+		mes "照這樣兌換下去，";
+		mes "你的競技場點數";
+		mes "會超過上限。";
+		mes "競技場點數最多";
+		mes "只能持有 29,000 點。";
+		mes " ";
+		next;
+		mes "[競技場點數管理員]";
+		mes "請先花掉一些";
+		mes "競技場點數，";
+		mes "再來使用這項服務。";
+		mes "感謝您的惠顧。";
+		close;
+	}
+	.@track_point = getarg(1);
+	if (tt_point >= .@track_point) {
+		.@arena_point = getarg(2);
+		mes "[競技場點數管理員]";
+		mes "" + strcharinfo(0) + ",";
+		mes "你把 "+ .@track_point +" 點跑道";
+		mes "點數兌換成 "+ .@arena_point +" 點競技場點數。";
+		tt_point = tt_point - .@track_point;
+		arena_point = arena_point + .@arena_point;
+		next;
+		mes "[競技場點數管理員]";
+		mes "" + strcharinfo(0) + ",";
+		mes "你現在擁有";
+		mes "^4682B4" + arena_point + "^000000 點競技場點數";
+		mes "以及 ^00688B" + tt_point + "^000000 點跑道點數。";
+		mes "感謝您的惠顧。";
+		close;
+	}
+	else {
+		mes "[競技場點數管理員]";
+		mes "很抱歉，你的跑道點數";
+		mes "不夠。";
+		mes "使用這項兌換服務至少需要 2 點跑道點數。";
+		close;
+	}
+}

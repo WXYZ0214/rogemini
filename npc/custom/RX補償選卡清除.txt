@@ -1,0 +1,299 @@
+//============================================================
+//= RX N-card purge compensation: pick up to 2 MVP cards (getitem)
+//= Menu = purge-deleted MVP cards (mvp_by_mob_reward_exp.txt)
+//= backup/rx_keep2_purge_plan_20261215/menu_options_per_account.csv
+//= Same-person groups: first login with menu claims $FR_RX_NCOMP_G* lock
+//= Flag #FR_RX_N_COMP2 when done / no options / sibling already claimed
+//= Separate from 補償_RX舊王卡還原 / #FR_RX10MVP_KEEP
+//============================================================
+
+-	script	FrRxNComp2	-1,{
+OnInit:
+	setarray .aids[0], 2000000, 2000001, 2000008, 2000066, 2000088, 2000124, 2000131, 2000142, 2000305, 2000316, 2000323, 2000326, 2000328, 2000372, 2000502, 2000521, 2000531, 2000597, 2000655, 2000674, 2000813, 2000822, 9000033;
+	setarray .opt_aid[0], 2000001, 2000001, 2000001, 2000001, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000008, 2000305, 2000305, 2000316, 2000316, 2000316, 2000316, 2000316, 2000316, 2000316, 2000316, 2000316, 2000316, 2000316, 2000316, 2000316, 2000316, 2000316, 2000326, 2000326, 2000326, 2000326, 2000326, 2000326, 2000326, 2000326, 2000326, 2000326, 2000326, 2000326, 2000326, 2000326, 2000326, 2000326, 2000502, 2000502, 2000502, 2000502, 2000502, 2000502, 2000502, 2000502, 2000531, 2000531, 2000597, 2000597, 2000655, 2000655, 2000655, 2000655, 2000655, 2000655, 2000655, 2000655, 2000655, 2000655, 2000655, 2000655, 2000655, 2000655, 2000655, 2000655, 2000655, 2000655, 2000655, 2000655, 2000813, 2000822;
+	setarray .opt_nid[0], 4074, 4565, 27362, 27363, 4121, 4123, 4128, 4131, 4142, 4144, 4147, 4236, 4246, 4305, 4330, 4386, 4425, 4441, 4509, 4560, 4562, 4563, 4564, 4566, 4576, 4580, 4592, 4648, 4652, 27126, 27150, 27362, 27363, 300078, 4146, 4576, 4005, 4145, 4246, 4305, 4430, 4561, 4563, 4564, 4576, 27150, 27151, 27362, 27363, 300100, 300103, 4005, 4127, 4147, 4168, 4246, 4376, 4410, 4564, 4574, 4576, 4592, 4648, 27362, 27363, 31023, 300103, 4128, 4144, 4403, 27126, 27362, 27363, 300100, 300217, 4236, 4302, 4127, 27363, 4121, 4302, 4305, 4359, 4399, 4441, 4456, 4520, 4562, 4566, 4574, 4578, 4580, 4649, 27150, 27164, 27362, 27363, 31026, 300217, 4210, 4123;
+	setarray .opt_name$[0], "Bigfoot卡片", "闇●聖殿十字軍 蘭達卡片", "汙染蜘蛛女王卡片", "汙染黑暗之王卡片", "皮里恩卡片", "虎王卡片", "黃金蟲卡片", "月夜貓卡片";
+	setarray .opt_name$[8], "多變的影子卡片", "歐西里斯卡片", "巴風特卡片", "古埃及王卡片", "突擊兵卡片", "烏龜將軍卡片", "墨蛇君卡片", "迪塔勒泰晤勒斯卡片";
+	setarray .opt_name$[16], "阿特羅斯卡片", "墮落大神官卡片", "黃金女王甲蟲卡片", "闇●搞笑藝人 雅歐帕奇爾卡片", "闇●武術宗師 陳理歐卡片", "闇●創造者 普拉梅姆卡片", "闇●神行太保 科迪卡片", "闇●冷豔舞姬 特蘭提尼卡片";
+	setarray .opt_name$[24], "喬伊亞卡片", "亡靈的守護者卡德斯卡片", "寶箱巨鱷卡片", "無限虎王卡片", "滅絕古埃及王卡片", "波伊塔塔卡片", "劇毒凱美拉卡片", "汙染蜘蛛女王卡片";
+	setarray .opt_name$[32], "汙染黑暗之王卡片", "斯威蒂卡片", "瑪雅卡片", "喬伊亞卡片", "Santa Poring卡片", "貝雷傑卡片", "突擊兵卡片", "烏龜將軍卡片";
+	setarray .opt_name$[40], "伊夫利特卡片", "闇●智者 西里亞卡片", "闇●創造者 普拉梅姆卡片", "闇●神行太保 科迪卡片", "喬伊亞卡片", "劇毒凱美拉卡片", "邪心獵人 伊芙卡片", "汙染蜘蛛女王卡片";
+	setarray .opt_name$[48], "汙染黑暗之王卡片", "格蘭帕皮利亞卡片", "青琴公主卡片", "Santa Poring卡片", "夢魘卡片", "巴風特卡片", "黑暗領主卡片", "突擊兵卡片";
+	setarray .opt_name$[56], "嗒妮小姐卡片", "埃奇歐卡片", "闇●神行太保 科迪卡片", "將軍大賢卡片", "喬伊亞卡片", "寶箱巨鱷卡片", "無限虎王卡片", "汙染蜘蛛女王卡片";
+	setarray .opt_name$[64], "汙染黑暗之王卡片", "席琳基米卡片", "青琴公主卡片", "黃金蟲卡片", "歐西里斯卡片", "齊爾-D-01卡片", "波伊塔塔卡片", "汙染蜘蛛女王卡片";
+	setarray .opt_name$[72], "汙染黑暗之王卡片", "格蘭帕皮利亞卡片", "炙熱炎狼卡片", "古埃及王卡片", "塔奧群卡卡片", "夢魘卡片", "汙染黑暗之王卡片", "皮里恩卡片";
+	setarray .opt_name$[80], "塔奧群卡卡片", "烏龜將軍卡片", "闇●十字刺客 艾勒梅斯卡片", "魔劍士 達納托斯的記憶卡片", "墮落大神官卡片", "尼德霍格幻影卡", "讓特卡片", "闇●武術宗師 陳理歐卡片";
+	setarray .opt_name$[88], "闇●冷豔舞姬 特蘭提尼卡片", "將軍大賢卡片", "淘汰者傅立葉卡片", "亡靈的守護者卡德斯卡片", "無限皮里恩卡片", "劇毒凱美拉卡片", "驚駭森靈皇后卡片", "汙染蜘蛛女王卡片";
+	setarray .opt_name$[96], "汙染黑暗之王卡片", "歐內斯特 斯特凡˙傑克卡片", "炙熱炎狼卡片", "流浪者卡片", "虎王卡片";
+	.opt_n = 101;
+	setarray .grp_aid[0], 2000008, 2000088, 2000124, 2000131, 2000142, 2000323, 2000001, 2000066, 2000326, 2000328, 2000655, 2000674;
+	setarray .grp_gid[0], 1, 1, 1, 1, 1, 1, 2, 2, 3, 3, 4, 4;
+	.grp_sql1$ = "SELECT `account_id` FROM `acc_reg_num` WHERE `key`='#FR_RX_N_COMP2' AND CAST(`value` AS SIGNED)>0 AND `account_id` IN (2000008,2000088,2000124,2000131,2000142,2000323) LIMIT 1";
+	.grp_sql2$ = "SELECT `account_id` FROM `acc_reg_num` WHERE `key`='#FR_RX_N_COMP2' AND CAST(`value` AS SIGNED)>0 AND `account_id` IN (2000001,2000066) LIMIT 1";
+	.grp_sql3$ = "SELECT `account_id` FROM `acc_reg_num` WHERE `key`='#FR_RX_N_COMP2' AND CAST(`value` AS SIGNED)>0 AND `account_id` IN (2000326,2000328) LIMIT 1";
+	.grp_sql4$ = "SELECT `account_id` FROM `acc_reg_num` WHERE `key`='#FR_RX_N_COMP2' AND CAST(`value` AS SIGNED)>0 AND `account_id` IN (2000655,2000674) LIMIT 1";
+	debugmes "FrRxNComp2: aids=" + getarraysize(.aids) + " opts=" + .opt_n;
+	end;
+
+OnPCLoginEvent:
+	if (#FR_RX_N_COMP2)
+		end;
+	if (!callsub(L_IsWL))
+		end;
+	if (callsub(L_SiblingClaimedQuiet))
+		end;
+	if (callsub(L_WouldBlockLock)) {
+		dispbottom "【RX補償】同人另一帳號已先登入選卡，本帳請稍後再試或用該帳完成領取。";
+		end;
+	}
+	if (callsub(L_CountMenu) < 1) {
+		#FR_RX_N_COMP2 = 1;
+		dispbottom "本帳號本次清除沒有可補償的 MVP 卡品項。";
+		end;
+	}
+	dispbottom "【RX補償】約 15 秒後開啟選卡視窗（亦可至普隆德拉 156,179 RX補償選卡 NPC 手動領取）。";
+	deltimer "FrRxNComp2::OnMenu";
+	addtimer 15000, "FrRxNComp2::OnMenu";
+	end;
+
+OnMenu:
+	if (#FR_RX_N_COMP2)
+		end;
+	if (!callsub(L_IsWL))
+		end;
+	if (@fr_rx_ncomp_busy) {
+		if (gettimetick(2) - @fr_rx_ncomp_busy_ts < 60)
+			end;
+		@fr_rx_ncomp_busy = 0;
+	}
+	@fr_rx_ncomp_busy = 1;
+	@fr_rx_ncomp_busy_ts = gettimetick(2);
+	if (callsub(L_SiblingClaimedQuiet)) {
+		@fr_rx_ncomp_busy = 0;
+		end;
+	}
+	callsub L_Start;
+	@fr_rx_ncomp_busy = 0;
+	end;
+
+L_IsWL:
+	.@aid = getcharid(3);
+	for (.@i = 0; .@i < getarraysize(.aids); .@i++) {
+		if (.aids[.@i] == .@aid)
+			return 1;
+	}
+	return 0;
+
+L_MyGroupId:
+	.@aid = getcharid(3);
+	.@g = 0;
+	for (.@i = 0; .@i < getarraysize(.grp_aid); .@i++) {
+		if (.grp_aid[.@i] == .@aid) {
+			.@g = .grp_gid[.@i];
+			break;
+		}
+	}
+	return .@g;
+
+L_SiblingClaimed:
+	.@aid = getcharid(3);
+	.@g = callsub(L_MyGroupId);
+	if (.@g < 1)
+		return 0;
+	if (.@g == 1) .@sql$ = .grp_sql1$;
+	else if (.@g == 2) .@sql$ = .grp_sql2$;
+	else if (.@g == 3) .@sql$ = .grp_sql3$;
+	else if (.@g == 4) .@sql$ = .grp_sql4$;
+	else return 0;
+	.@done = 0;
+	query_sql(.@sql$, .@done);
+	if (.@done < 1 || .@done == .@aid)
+		return 0;
+	mes "【RX補償】";
+	mes "同人帳號已完成補償選卡，本帳無法重複領取。";
+	mes "若有疑問請找 GM。";
+	#FR_RX_N_COMP2 = 1;
+	close;
+	return 1;
+
+L_SiblingClaimedQuiet:
+	.@aid = getcharid(3);
+	.@g = callsub(L_MyGroupId);
+	if (.@g < 1)
+		return 0;
+	if (.@g == 1) .@sql$ = .grp_sql1$;
+	else if (.@g == 2) .@sql$ = .grp_sql2$;
+	else if (.@g == 3) .@sql$ = .grp_sql3$;
+	else if (.@g == 4) .@sql$ = .grp_sql4$;
+	else return 0;
+	.@done = 0;
+	query_sql(.@sql$, .@done);
+	if (.@done < 1 || .@done == .@aid)
+		return 0;
+	#FR_RX_N_COMP2 = 1;
+	dispbottom "同人帳號已完成補償選卡，本帳無法重複領取。";
+	return 1;
+
+L_CountMenu:
+	.@aid = getcharid(3);
+	.@n = 0;
+	for (.@i = 0; .@i < .opt_n; .@i++) {
+		if (.opt_aid[.@i] == .@aid)
+			.@n++;
+	}
+	return .@n;
+
+L_WouldBlockLock:
+	if (callsub(L_CountMenu) < 1)
+		return 0;
+	.@aid = getcharid(3);
+	.@g = callsub(L_MyGroupId);
+	if (.@g < 1)
+		return 0;
+	.@lock = callsub(L_GetLock, .@g);
+	if (.@lock > 0 && .@lock != .@aid)
+		return 1;
+	return 0;
+
+L_GetLock:
+	if (getarg(0) == 1) return $FR_RX_NCOMP_G1;
+	if (getarg(0) == 2) return $FR_RX_NCOMP_G2;
+	if (getarg(0) == 3) return $FR_RX_NCOMP_G3;
+	if (getarg(0) == 4) return $FR_RX_NCOMP_G4;
+	return 0;
+
+L_SetLock:
+	if (getarg(0) == 1) { $FR_RX_NCOMP_G1 = getarg(1); return; }
+	if (getarg(0) == 2) { $FR_RX_NCOMP_G2 = getarg(1); return; }
+	if (getarg(0) == 3) { $FR_RX_NCOMP_G3 = getarg(1); return; }
+	if (getarg(0) == 4) { $FR_RX_NCOMP_G4 = getarg(1); return; }
+	return;
+
+L_Start:
+	if (#FR_RX_N_COMP2)
+		return;
+	if (callsub(L_SiblingClaimed))
+		return;
+	.@aid = getcharid(3);
+	deletearray .@nid[0], 128;
+	deletearray .@nm$[0], 128;
+	.@n = 0;
+	for (.@i = 0; .@i < .opt_n; .@i++) {
+		if (.opt_aid[.@i] != .@aid)
+			continue;
+		.@nid[.@n] = .opt_nid[.@i];
+		.@nm$[.@n] = .opt_name$[.@i] + "(" + .opt_nid[.@i] + ")";
+		.@n++;
+	}
+	if (.@n < 1) {
+		mes "【RX補償】";
+		mes "本帳號本次清除沒有可補償的 MVP 卡品項。";
+		mes "若有疑問請找 GM。";
+		#FR_RX_N_COMP2 = 1;
+		@fr_rx_ncomp_busy = 0;
+		close;
+		return;
+	}
+	.@g = callsub(L_MyGroupId);
+	if (.@g > 0) {
+		.@lock = callsub(L_GetLock, .@g);
+		if (.@lock > 0 && .@lock != .@aid) {
+			mes "【RX補償】";
+			mes "同人另一帳號已先登入使用補償選卡。";
+			mes "請用該帳號完成選卡，或稍後再試。";
+			@fr_rx_ncomp_busy = 0;
+			close;
+			return;
+		}
+		if (.@lock < 1)
+			callsub L_SetLock, .@g, .@aid;
+	}
+	mes "【RX補償】";
+	mes "因 RX 卡片異常，本帳被清除的 MVP 卡可補領。";
+	mes "請從下列「本帳被刪 MVP」中選 ^0000FF2^000000 張（種類不足則選 1 張）。";
+	mes "沒列在清單的不能選。";
+	next;
+	.@menu$ = "";
+	for (.@i = 0; .@i < .@n; .@i++)
+		.@menu$ += .@nm$[.@i] + ":";
+	.@menu$ += "取消";
+	if (.@n < 1 || getstrlen(.@menu$) < 2) {
+		#FR_RX_N_COMP2 = 1;
+		@fr_rx_ncomp_busy = 0;
+		dispbottom "【RX補償】選單異常，請至普隆德拉 156,179 RX補償選卡 NPC 重試或找 GM。";
+		end;
+		return;
+	}
+L_Pick1:
+	.@s1 = prompt(.@menu$);
+	if (.@s1 < 1 || .@s1 > .@n || .@s1 == 255) {
+		mes "請完成選擇（不可取消）。";
+		next;
+		goto L_Pick1;
+	}
+	.@id1 = .@nid[.@s1-1];
+	.@nm1$ = .@nm$[.@s1-1];
+	if (.@n == 1) {
+		.@id2 = 0;
+		goto L_Give;
+	}
+	mes "已選第 1 張：" + .@nm1$;
+	mes "請再選第 2 張（不可與第 1 張相同 nameid）。";
+	next;
+	.@menu2$ = "";
+	deletearray .@nid2[0], 128;
+	deletearray .@nm2$[0], 128;
+	.@n2 = 0;
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (.@nid[.@i] == .@id1)
+			continue;
+		.@nid2[.@n2] = .@nid[.@i];
+		.@nm2$[.@n2] = .@nm$[.@i];
+		.@menu2$ += .@nm$[.@i] + ":";
+		.@n2++;
+	}
+	.@menu2$ += "取消";
+	if (.@n2 < 1) {
+		.@id2 = 0;
+		goto L_Give;
+	}
+L_Pick2:
+	if (.@n2 < 1 || getstrlen(.@menu2$) < 2) {
+		.@id2 = 0;
+		goto L_Give;
+	}
+	.@s2 = prompt(.@menu2$);
+	if (.@s2 < 1 || .@s2 > .@n2 || .@s2 == 255) {
+		mes "請完成第 2 張選擇。";
+		next;
+		goto L_Pick2;
+	}
+	.@id2 = .@nid2[.@s2-1];
+L_Give:
+	if ((.@id2 > 0 && !checkweight(.@id1, 1, .@id2, 1)) || (.@id2 < 1 && !checkweight(.@id1, 1))) {
+		mes "負重或空格不足，請清出空間後重登再領。";
+		@fr_rx_ncomp_busy = 0;
+		close;
+		return;
+	}
+	getitem .@id1, 1;
+	if (.@id2 > 0)
+		getitem .@id2, 1;
+	#FR_RX_N_COMP2 = 1;
+	logmes "FrRxNComp2 aid=" + .@aid + " c1=" + .@id1 + " c2=" + .@id2;
+	mes "補償已發放。感謝配合。";
+	@fr_rx_ncomp_busy = 0;
+	close;
+	return;
+}
+
+prontera,156,179,4	script	RX補償選卡#frn	4_F_KAFRA1,{
+	if (#FR_RX_N_COMP2) {
+		mes "【RX補償】";
+		mes "本帳號已處理過補償（已領或無品項）。";
+		close;
+	}
+	doevent "FrRxNComp2::OnMenu";
+	end;
+}
+

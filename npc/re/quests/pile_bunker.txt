@@ -1,0 +1,124 @@
+//===== rAthena Script ======================================= 
+//= Pile Bunker Quest
+//===== By: ================================================== 
+//= JayPee Mateo
+//===== Current Version: ===================================== 
+//= 2.2
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= 1.0 A Pile Bunker quest based on iRO WiKi. [JayPee Mateo]
+//= 2.0 Rewrited the Script a little so it looks a bit better. [Masao]
+//= 2.1 Switched to official script, coded by Gennosuke Kouga. [Euphy]
+//= 2.2 Updated to match the official script. [Euphy]
+//============================================================ 
+
+// Main NPC :: mech_book
+//============================================================
+yuno,179,174,4	script	Gomer	851,{
+	if (checkweight(1201,1) == 0 || MaxWeight - Weight < 1000) {
+		mes "[戈默]";
+		mes "你帶的東西太多了。先把行李放一些再回來找我。";
+		close;
+	}
+	if (countitem(1549)) {
+		mes "[戈默]";
+		mes "衝擊椎用得怎麼樣？";
+		close;
+	}
+	if (Class != Job_Mechanic && Class != Job_Mechanic_T && Class != Job_Baby_Mechanic) {
+		mes "[戈默]";
+		mes "我是退休的機匠，跟你沒什麼好談的。";
+		close;
+	}
+	mes "[戈默]";
+	mes "那麼？騎乘魔導機甲的感覺如何？";
+	mes "那不是尋路失敗的人能碰的東西。";
+	next;
+	mes "[戈默]";
+	mes "我？我很久以前就退休了。因為出了意外……傷得很重，再也無法騎乘。真讓人沮喪。";
+	next;
+	mes "[戈默]";
+	mes "所以我決定留在這裡，為魔導機甲鍛造零件。";
+	mes "嗯？我不是說對這份工作有抱怨。";
+	next;
+	mes "[戈默]";
+	mes "被迫做自己不喜歡的事，沒有比那更悲慘的了。";
+	next;
+	mes "[戈默]";
+	mes "也有人樂於當個支撐別人的道具，你知道的，像是讓人倚靠的牆壁。";
+	next;
+	mes "[戈默]";
+	mes "那讓我感覺不錯，而我正要做一個新零件。希望你能幫忙。怎麼樣？";
+	next;
+	switch(select("我沒什麼興趣。:你要做什麼？:材料去哪裡找？:我把材料帶來了。")) {
+	case 1:
+		mes "[戈默]";
+		mes "那我也";
+		mes "無能為力了。";
+		mes "下次見！";
+		close;
+	case 2:
+		mes "[戈默]";
+		mes "嗯，一根能一擊砸爛對手的巨大金屬棒！";
+		next;
+		mes "[戈默]";
+		mes "看起來不華麗，但我設計了彈簧裝置，能以強大力量攻擊。";
+		next;
+		mes "[戈默]";
+		mes "它是隱藏式的，找到機會時，一擊就能讓對手陷入危急！";
+		mes "我等不及看它實戰了！";
+		next;
+		mes "[戈默]";
+		mes "如果你能想像這種武器有多厲害，我會把它變成現實。";
+		next;
+		mes "[戈默]";
+		mes "帶 200 個鋼鐵、30 根軟管和 1 支魔力之矛來。有這些材料我就能做出剛才說的東西。";
+		close;
+	case 3:
+		mes "[戈默]";
+		mes "鋼鐵可以從許多魔物身上取得，例如哥布靈。";
+		next;
+		mes "[戈默]";
+		mes "軟管比較稀有，艾音布洛克與來培雅登附近的金屬精會掉落。";
+		next;
+		mes "[戈默]";
+		mes "最後，魔力之矛很難找，但你總有辦法的。哈哈，去弄來吧！";
+		close;
+	case 4:
+		if (countitem(999) < 200 || countitem(7325) < 30 || countitem(1415) < 1) {
+			mes "[戈默]";
+			mes "你還沒帶齊我要求的材料。";
+			next;
+			mes "[戈默]";
+			mes "我有個習慣，靈感一來就會放棄手邊正在做的東西，改去做新的。";
+			mes "你最好快一點！";
+			close;
+		} else {
+			mes "[戈默]";
+			mes "喔，我等很久了。你沒準時來，我還以為你忘了。請在那裡稍等一下。";
+			specialeffect EF_REPAIRWEAPON;
+			next;
+			mes "[戈默]";
+			mes "做好了。覺得如何？不錯吧？雖然是我自己做的，但不得不說完成得挺像樣。";
+			next;
+			mes "[戈默]";
+			mes "重量、體積，再看看它的色澤與光澤。真讓我心動！";
+			next;
+			mes "[戈默]";
+			mes "...........";
+			next;
+			mes "[戈默]";
+			mes "呃，再稍微改進一點，或許就能量產交貨。我確信還能再做，所以這個就送給你。";
+			next;
+			mes "[戈默]";
+			mes "喔，而且結果鋼鐵其實用不了那麼多。所以大部分還給你。";
+			delitem 999,50; //Steel
+			delitem 7325,30; //Tube
+			delitem 1415,1; //Skewer
+			getitem 1549,1; //Pilebuncker
+			getitem 1360,1; //Two_Handed_Axe
+			close;
+		}
+	}
+}

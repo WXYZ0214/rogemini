@@ -1,0 +1,216 @@
+//===== FreeRO 自訂腳本 =======================================
+//= 三轉／四轉變身卷軸（39308 三轉變身卷軸／39309 四轉變身卷軸）
+//===== 說明: =================================================
+//= 2026-12-03：只給 SC 屬性加成，不再 changebase 改外觀；職業、技能、
+//= 裝備限制不變。同時給狀態 SC_FR_JOBLOOK3／SC_FR_JOBLOOK4（30 分鐘，
+//= 加成由原始碼 Pandas_FreeRO_JobLook_Scroll_Bonus 依近戰／法系／忍者計算）。
+//= SC 常數以 getconstant 取得：舊 map-server 沒有此常數時只變外觀不給狀態
+//=（直接寫常數名在舊 exe 會被當成值 0 的變數＝SC_STONE 石化）。
+//= 持續 30 分鐘；重登保留到時間結束（登入延遲 1.5 秒補回，避開
+//= 舊套裝外觀 NPC 在 OnPCLoginEvent 執行的 changebase Class）；
+//= 死亡不結束；不可主動解除；
+//= 再次使用任一卷軸＝覆蓋屬性加成並重新計時 30 分鐘（扣一張）。
+//= 無對應職業（初心者、一轉、跆拳家等）提示且不扣道具。
+//= 轉生、養子依 BaseJob 對應；養子一律套成人三轉／四轉外觀。
+//= 轉生職業的三轉外觀用進階三轉 ID（*_T），避免轉生二轉技能在技能視窗消失。
+//= 騎乘中（十字軍系騎大嘴鳥）改用騎乘版 ID（JOB_ROYAL_GUARD2 等），變身期間
+//= 上下騎乘由原始碼 Pandas_FreeRO_JobLook_Riding_Look（pc_setoption）切換。
+//= 騎士系維持一般版 ID：原始碼把送給客戶端的騎乘旗標換成騎龍旗標
+//=（客戶端只依龍旗標畫龍，送 JOB_RUNE_KNIGHT2 會顯示成沒騎）。
+//= 角色變數：JOBLOOK_TIER（3 或 4）、JOBLOOK_EXP（到期 Unix 秒）、
+//= JOBLOOK_HP／JOBLOOK_SP（登出時 HP／SP，登入補回狀態後補回被上限壓掉的量）
+//============================================================
+
+function	script	F_JobLookId	{
+	.@j3 = 0;
+	.@j4 = 0;
+	switch (BaseJob) {
+	case JOB_KNIGHT:		.@j3 = JOB_RUNE_KNIGHT;		.@j4 = JOB_DRAGON_KNIGHT;	break;
+	case JOB_WIZARD:		.@j3 = JOB_WARLOCK;		.@j4 = JOB_ARCH_MAGE;		break;
+	case JOB_HUNTER:		.@j3 = JOB_RANGER;		.@j4 = JOB_WINDHAWK;		break;
+	case JOB_PRIEST:		.@j3 = JOB_ARCH_BISHOP;		.@j4 = JOB_CARDINAL;		break;
+	case JOB_BLACKSMITH:	.@j3 = JOB_MECHANIC;		.@j4 = JOB_MEISTER;		break;
+	case JOB_ASSASSIN:		.@j3 = JOB_GUILLOTINE_CROSS;	.@j4 = JOB_SHADOW_CROSS;	break;
+	case JOB_CRUSADER:		.@j3 = JOB_ROYAL_GUARD;		.@j4 = JOB_IMPERIAL_GUARD;	break;
+	case JOB_SAGE:		.@j3 = JOB_SORCERER;		.@j4 = JOB_ELEMENTAL_MASTER;	break;
+	case JOB_BARD:		.@j3 = JOB_MINSTREL;		.@j4 = JOB_TROUBADOUR;		break;
+	case JOB_DANCER:		.@j3 = JOB_WANDERER;		.@j4 = JOB_TROUVERE;		break;
+	case JOB_MONK:		.@j3 = JOB_SURA;		.@j4 = JOB_INQUISITOR;		break;
+	case JOB_ALCHEMIST:		.@j3 = JOB_GENETIC;		.@j4 = JOB_BIOLO;		break;
+	case JOB_ROGUE:		.@j3 = JOB_SHADOW_CHASER;	.@j4 = JOB_ABYSS_CHASER;	break;
+	case JOB_STAR_GLADIATOR:	.@j3 = JOB_STAR_EMPEROR;	.@j4 = JOB_SKY_EMPEROR;		break;
+	case JOB_SOUL_LINKER:	.@j3 = JOB_SOUL_REAPER;		.@j4 = JOB_SOUL_ASCETIC;	break;
+	case JOB_GUNSLINGER:	.@j3 = JOB_REBELLION;		.@j4 = JOB_NIGHT_WATCH;		break;
+	case JOB_SUPER_NOVICE:	.@j3 = JOB_SUPER_NOVICE_E;	.@j4 = JOB_HYPER_NOVICE;	break;
+	case JOB_NINJA:
+		if (Sex == SEX_MALE) {
+			.@j3 = JOB_KAGEROU;
+			.@j4 = JOB_SHINKIRO;
+		} else {
+			.@j3 = JOB_OBORO;
+			.@j4 = JOB_SHIRANUI;
+		}
+		break;
+	}
+	// 轉生職業改用進階三轉 ID（外觀相同）：客戶端技能樹只有進階三轉繼承轉生二轉，
+	// 一般三轉只繼承一般二轉 → 轉生二轉專屬技能（狂暴、螺旋擊刺等）在變身期間從技能視窗消失
+	if (Upper == 1) {
+		switch (.@j3) {
+		case JOB_RUNE_KNIGHT:		.@j3 = JOB_RUNE_KNIGHT_T;		break;
+		case JOB_WARLOCK:		.@j3 = JOB_WARLOCK_T;		break;
+		case JOB_RANGER:		.@j3 = JOB_RANGER_T;		break;
+		case JOB_ARCH_BISHOP:	.@j3 = JOB_ARCH_BISHOP_T;		break;
+		case JOB_MECHANIC:		.@j3 = JOB_MECHANIC_T;		break;
+		case JOB_GUILLOTINE_CROSS:	.@j3 = JOB_GUILLOTINE_CROSS_T;		break;
+		case JOB_ROYAL_GUARD:	.@j3 = JOB_ROYAL_GUARD_T;		break;
+		case JOB_SORCERER:		.@j3 = JOB_SORCERER_T;		break;
+		case JOB_MINSTREL:		.@j3 = JOB_MINSTREL_T;		break;
+		case JOB_WANDERER:		.@j3 = JOB_WANDERER_T;		break;
+		case JOB_SURA:		.@j3 = JOB_SURA_T;		break;
+		case JOB_GENETIC:		.@j3 = JOB_GENETIC_T;		break;
+		case JOB_SHADOW_CHASER:	.@j3 = JOB_SHADOW_CHASER_T;		break;
+		}
+	}
+	if (checkriding() && .@j3 == JOB_ROYAL_GUARD) {
+		.@j3 = JOB_ROYAL_GUARD2;
+		.@j4 = JOB_IMPERIAL_GUARD2;
+	}
+	if (checkriding() && .@j3 == JOB_ROYAL_GUARD_T) {
+		.@j3 = JOB_ROYAL_GUARD_T2;
+		.@j4 = JOB_IMPERIAL_GUARD2;
+	}
+	if (getarg(0) == 4)
+		return .@j4;
+	return .@j3;
+}
+
+// callfunc "F_JobLookSC",<3|4>,<毫秒>;  毫秒 <= 0 時結束兩個狀態
+function	script	F_JobLookSC	{
+	.@sc3 = getconstant("SC_FR_JOBLOOK3");
+	.@sc4 = getconstant("SC_FR_JOBLOOK4");
+	if (.@sc3 < 0 || .@sc4 < 0)
+		return;
+	if (getarg(1) <= 0) {
+		sc_end .@sc3;
+		sc_end .@sc4;
+		return;
+	}
+	.@sc = .@sc3;
+	if (getarg(0) == 4)
+		.@sc = .@sc4;
+	sc_start .@sc, getarg(1), 0, 10000, SCSTART_NOAVOID|SCSTART_NOTICKDEF|SCSTART_NORATEDEF;
+	return;
+}
+
+// callfunc "F_JobLookScroll",<3|4>,<道具ID>;
+function	script	F_JobLookScroll	{
+	.@tier = getarg(0);
+	.@item = getarg(1);
+	.@look = callfunc("F_JobLookId", .@tier);
+	if (.@look == 0) {
+		dispbottom "你的職業沒有對應的屬性卷軸效果。";
+		return;
+	}
+	.@name$ = "戰鬥卷軸I";
+	if (.@tier == 4)
+		.@name$ = "戰鬥卷軸II";
+	delitem .@item, 1;
+	JOBLOOK_TIER = .@tier;
+	JOBLOOK_EXP = gettimetick(2) + 1800;
+	callfunc "F_JobLookSC", .@tier, 1800000;
+	deltimer "JobLookScroll::OnRestore";
+	deltimer "JobLookScroll::OnExpire";
+	addtimer 1800000, "JobLookScroll::OnExpire";
+	dispbottom "已使用 " + .@name$ + "，獲得屬性加成持續 30 分鐘（無變身效果；重登保留、死亡不結束）。";
+	return;
+}
+
+-	script	JobLookScroll	-1,{
+	end;
+
+OnExpire:
+	JOBLOOK_TIER = 0;
+	JOBLOOK_EXP = 0;
+	JOBLOOK_HP = 0;
+	JOBLOOK_SP = 0;
+	callfunc "F_JobLookSC", 0, 0;
+	dispbottom "屬性加成已結束。";
+	end;
+
+OnPCDieEvent:
+	if (JOBLOOK_EXP == 0)
+		end;
+	// Keep JOBLOOK_* / SC; poll until revive then restore look
+	deltimer "JobLookScroll::OnDeadWatch";
+	addtimer 500, "JobLookScroll::OnDeadWatch";
+	end;
+
+OnDeadWatch:
+	if (JOBLOOK_EXP == 0)
+		end;
+	if (isdead()) {
+		addtimer 500, "JobLookScroll::OnDeadWatch";
+		end;
+	}
+	.@left = JOBLOOK_EXP - gettimetick(2);
+	.@look = callfunc("F_JobLookId", JOBLOOK_TIER);
+	if (.@left <= 0 || .@look == 0) {
+		JOBLOOK_TIER = 0;
+		JOBLOOK_EXP = 0;
+		JOBLOOK_HP = 0;
+		JOBLOOK_SP = 0;
+		callfunc "F_JobLookSC", 0, 0;
+		dispbottom "屬性加成已結束。";
+		end;
+	}
+	callfunc "F_JobLookSC", JOBLOOK_TIER, .@left * 1000;
+	deltimer "JobLookScroll::OnExpire";
+	addtimer .@left * 1000, "JobLookScroll::OnExpire";
+	dispbottom "屬性加成於死亡後仍持續。";
+	end;
+
+OnPCLogoutEvent:
+	if (JOBLOOK_EXP == 0)
+		end;
+	JOBLOOK_HP = Hp;
+	JOBLOOK_SP = Sp;
+	end;
+
+OnPCLoginEvent:
+	if (JOBLOOK_EXP == 0)
+		end;
+	deltimer "JobLookScroll::OnRestore";
+	addtimer 1500, "JobLookScroll::OnRestore";
+	end;
+
+OnRestore:
+	if (JOBLOOK_EXP == 0)
+		end;
+	.@left = JOBLOOK_EXP - gettimetick(2);
+	.@look = callfunc("F_JobLookId", JOBLOOK_TIER);
+	if (.@left <= 0 || .@look == 0) {
+		JOBLOOK_TIER = 0;
+		JOBLOOK_EXP = 0;
+		JOBLOOK_HP = 0;
+		JOBLOOK_SP = 0;
+		callfunc "F_JobLookSC", 0, 0;
+		dispbottom "屬性加成已結束。";
+		end;
+	}
+	callfunc "F_JobLookSC", JOBLOOK_TIER, .@left * 1000;
+	// 登入時 HP／SP 先被無加成的上限壓低；狀態補回後補回登出時的量（不超過上限）
+	.@hp = JOBLOOK_HP - Hp;
+	.@sp = JOBLOOK_SP - Sp;
+	if (.@hp < 0)
+		.@hp = 0;
+	if (.@sp < 0)
+		.@sp = 0;
+	if (Hp > 0 && (.@hp > 0 || .@sp > 0))
+		heal .@hp, .@sp;
+	JOBLOOK_HP = 0;
+	JOBLOOK_SP = 0;
+	deltimer "JobLookScroll::OnExpire";
+	addtimer .@left * 1000, "JobLookScroll::OnExpire";
+	dispbottom "屬性加成剩餘 " + (.@left / 60) + " 分 " + (.@left % 60) + " 秒（死亡不結束）。";
+	end;
+}

@@ -1,0 +1,361 @@
+//===== rAthena Script =======================================
+//= Kagerou/Oboro Equipment Quests
+//===== By: ==================================================
+//= Euphy
+//===== Current Version: =====================================
+//= 1.1
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= [Official Conversion]
+//= Quests for Kagerou/Oboro weapons and armor.
+//===== Additional Comments: =================================
+//= 1.0 First version. [Euphy]
+//= 1.1 Little clean-up. [Capuche]
+//============================================================
+
+// Armor and Weapon NPCs :: kaboro_gearmix
+//============================================================
+que_ng,21,72,6	script	Master Armor Craftsman	4_M_RASWORD,{
+	mes "[喬]";
+	mes "你如何定義勝利？";
+	mes "打倒敵人……";
+	mes "然而，最重要的是……";
+	mes "自己絕不能倒下！";
+	next;
+	mes "[喬]";
+	mes "為此，你必須先好好保護自己。";
+	mes "若連「自己」都保護不好，就無法保護「他人」。";
+	next;
+	if(select("組合防具。:結束對話。") == 2) {
+		mes "[喬]";
+		mes "審慎也是戰鬥中重要的美德。";
+		close;
+	}
+	switch(select("野狼圖騰護腕[1]:上弦月圖騰護腕[1]:忍者鱗片鎧甲[1]:霧中暗影[1]:離開。")) {
+	case 1:
+		mes "[喬]";
+		mes "野狼圖騰護腕……一件充滿野獸氣息的防具。";
+		next;
+		callsub L_Select,2172;
+		if (countitem(2171) > 0 && countitem(6252) > 9) {  //custom translation
+			delitem 2171,1; //Fox_Armguard
+			delitem 6252,10; //Wolf_Blood
+			getitem 2172,1; //Wolf_Armguard
+			mes "[喬]";
+			mes "感覺得到狼的本質嗎？";
+			mes "既狂野又迷人……";
+			close;
+		}
+		break;
+	case 2:
+		mes "[喬]";
+		mes "上弦月圖騰護腕……美麗與力量兼具，兩者不差。";
+		next;
+		callsub L_Select,2173;
+		if (countitem(2171) > 0 && countitem(7321) > 99) {  //custom translation
+			delitem 2171,1; //Fox_Armguard
+			delitem 7321,100; //Fragment_Of_Crystal
+			getitem 2173,1; //Crescent_Armguard
+			mes "[喬]";
+			mes "如此美麗……";
+			mes "彷彿全身洋溢著魔力。";
+			close;
+		}
+		break;
+	case 3:
+		mes "[喬]";
+		mes "忍者鱗片鎧甲……據說傳說中的忍者曾穿過它。";
+		next;
+		callsub L_Select,15054;
+		if (countitem(7451) > 29 && countitem(7562) > 29 && countitem(6091) > 29) {  //custom translation
+			delitem 7451,30; //Scale_Of_Red_Dragon
+			delitem 7562,30; //Ice_Scale
+			delitem 6091,30; //Dark_Red_Scale
+			getitem 15054,1; //Ninja_Scale_Armor
+			mes "[喬]";
+			mes "這確實是傳說中的鎧甲……";
+			mes "即使我不相信傳說……";
+			close;
+		}
+		break;
+	case 4:
+		mes "[喬]";
+		mes "霧中暗影……為了保護他人而製作。";
+		next;
+		callsub L_Select,15055;
+		if (countitem(15056) > 0 && countitem(6089) > 9) {  //custom translation
+			delitem 15056,1; //Special_Ninja_Suit_
+			delitem 6089,10; //Piece_Of_Darkness
+			getitem 15055,1; //Tenebris_Latitantes
+			mes "[喬]";
+			mes "怎麼樣？";
+			mes "這鎧甲看起來是不是像有兩層？";
+			close;
+		}
+		break;
+	case 5:
+		close;
+	}
+	mes "[喬]";
+	mes "材料不夠。";
+	mes "再看一次……";
+	close;
+
+L_Select:
+	.@string1$ = "查看材料。";
+	.@string2$ = "查看能力值。";
+	while(1) {
+		switch(select(.@string1$,.@string2$,"組合。","取消。")) {
+		case 1:
+			.@string1$ = "";
+			callsub L_Ingredients, getarg(0);
+			break;
+		case 2:
+			.@string2$ = "";
+			callsub L_Stats, getarg(0);
+			break;
+		case 3:
+			callsub L_Combine;
+			return;
+		case 4:
+			mes "[喬]";
+			mes "看來你還需要時間決定。";
+			close;
+		}
+	}
+
+L_Ingredients:
+	mes "[喬]";
+	switch (getarg(0)) {
+	case 2172:	//Wolf_Armguard
+		mes "製作 ^ff0000野狼圖騰護腕，需要 1 個狐狸圖騰護腕與 10 個沙漠之狼血^000000。";
+		mes "感覺得到嗎？狼血的鼓動……";
+		break;
+	case 2173:	//Crescent_Armguard
+		mes "製作 ^ff0000上弦月圖騰護腕，需要 1 個狐狸圖騰護腕與 100 個水晶碎片^000000。";
+		mes "會在上面刻上一輪如水晶般美麗清澈的新月。";
+		break;
+	case 15054:	//Ninja_Scale_Armor
+		mes "製作 ^ff0000忍者鱗片鎧甲，需要 30 個火龍的麟片、30 個冰鱗片，以及 30 個血紅鱗片^000000。";
+		mes "能感受到它的傳說之力。";
+		break;
+	case 15055:	//Tenebris_Latitantes
+		mes "製作 ^ff0000霧中暗影，需要帶插槽的特殊忍服 血櫻與 10 個神秘黑珠^000000。";
+		mes "以黑暗抹消存在本身……";
+		break;
+	}
+	next;
+	return;
+
+L_Stats:
+	mes "[" + getitemname(getarg(0)) + "]";
+	switch (getarg(0)) {
+	case 2172:	//Wolf_Armguard
+		mes "近戰攻擊時有機率獲得 5 秒 ATK+100、FLEE -50。";
+		mes "盾類型，防禦 45，插槽 1";
+		mes "需要等級 100，限忍者系";
+		break;
+	case 2173:	//Crescent_Armguard
+		mes "每強化 1 次，技能後延遲減少 2%。";
+		mes "盾類型，防禦 70，插槽 1";
+		mes "需要等級 100，限忍者系";
+		break;
+	case 15054:	//Ninja_Scale_Armor
+		mes "MHP+15%, MSP-30%";
+		mes "鎧甲類型，防禦 90，插槽 1";
+		mes "需要等級 100，限忍者系";
+		break;
+	case 15055:	//Tenebris_Latitantes
+		mes "受到近戰攻擊時有機率發動 Lv.1 幻術－影。";
+		mes "鎧甲類型，防禦 60，插槽 1";
+		mes "需要等級 100，限忍者系";
+		break;
+	}
+	next;
+	return;
+
+L_Combine:
+	mes "[喬]";
+	mes "請確認 ^ff0000你手上有正確的材料與裝備^000000。";
+	mes "事後哭也沒用。";
+	next;
+	switch(select("組合。:離開。")) {
+	case 1:
+		if (checkweight(1201,1) == 0 || MaxWeight - Weight < 2000) {
+			mes "- 且慢！！ -";
+			mes "- 無法領取道具 -";
+			mes "- 因為你帶太多東西了。 -";
+			mes "- 請減輕一些重量 -";
+			mes "- 請減輕負擔後再來。 -";
+			close;
+		}
+		return;
+	case 2:
+		mes "[喬]";
+		mes "看來你還需要時間決定。";
+		close;
+	}
+	end;
+}
+
+que_ng,23,70,3	script	Master Weapon Craftsman	4_DST_SOLDIER,{
+	mes "[奇]";
+	mes "攻擊才是最好的防禦。";
+	mes "強大的武器會讓你真正完整。";
+	next;
+	mes "[奇]";
+	mes "當然，手邊有點特別的東西會更好。";
+	next;
+	if(select("組合武器。:結束對話。") == 2) {
+		mes "[奇]";
+		mes "有時候太過謹慎反而致命。";
+		close;
+	}
+	switch(select("羅釵短劍[1]:彎月短劍[1]:風魔飛鏢之飄花[2]:離開。")) {
+	case 1:
+		mes "[奇]";
+		mes "羅釵短劍得經過充分鍛鍊才能使用。";
+		next;
+		callsub L_Select,13076;
+		if (countitem(13013) > 0 && countitem(718) > 0) {  //custom translation
+			delitem 13013,1; //Murasame_
+			delitem 718,1; //Dark_Red_Jewel
+			getitem 13076,1; //Raksasa_Dagger
+			mes "[奇]";
+			mes "啊……";
+			mes "多麼美麗的光澤……";
+			close;
+		}
+		mes "[奇]";
+		mes "嗯……你沒有足夠材料製作羅釵短劍。";
+		break;
+	case 2:
+		mes "[奇]";
+		mes "彎月短劍……如弦月般優美的曲線……";
+		mes "能製作它們的人並不多。";
+		next;
+		callsub L_Select,13078;
+		if (countitem(13015) > 0 && countitem(727) > 0) {  //custom translation
+			delitem 13015,1; //Hakujin_
+			delitem 727,1; //White_Jewel
+			getitem 13078,1; //Mikatsuki
+			mes "[奇]";
+			mes "真的好美……";
+			mes "能見到如此華麗的短劍，真是幸運。";
+			close;
+		}
+		mes "[奇]";
+		mes "嗯……你沒有足夠材料製作彎月短劍。";
+		break;
+	case 3:
+		mes "[奇]";
+		mes "風魔飛鏢之飄花……你見過花瓣飛旋嗎？";
+		next;
+		callsub L_Select,13313;
+		if (countitem(13304) > 0 && countitem(7156) > 99) {  //custom translation
+			delitem 13304,1; //Huuma_Calm_Mind
+			delitem 7156,100; //Broken_Shuriken
+			getitem 13313,1; //Huuma_Swirling_Petal
+			mes "[奇]";
+			mes "飛舞的……花瓣！！";
+			close;
+		}
+		mes "[奇]";
+		mes "嗯……你沒有足夠材料製作風魔飛鏢之飄花。";
+		break;
+	case 4:
+		close;
+	}
+	mes "何不再確認一次？";
+	mes "有些人就是放不下手中的東西。";
+	close;
+
+L_Select:
+	.@string1$ = "查看材料。";
+	.@string2$ = "查看能力值。";
+	while(1) {
+		switch(select(.@string1$,.@string2$,"組合。","取消。")) {
+		case 1:
+			.@string1$ = "";
+			callsub L_Ingredients, getarg(0);
+			break;
+		case 2:
+			.@string2$ = "";
+			callsub L_Stats, getarg(0);
+			break;
+		case 3:
+			callsub L_Combine;
+			return;
+		case 4:
+			mes "[奇]";
+			mes "想清楚喔~~";
+			close;
+		}
+	}
+
+L_Ingredients:
+	mes "[奇]";
+	switch (getarg(0)) {
+	case 13076:	//Raksasa_Dagger
+		mes "製作 ^ff0000羅釵短劍，需要 1 把雙插槽利劍與 1 個深紅寶石^000000。";
+		mes "深紅寶石賦予羅釵短劍獨特的色澤。";
+		break;
+	case 13078:	//Mikatsuki
+		mes "製作 ^ff0000彎月短劍，需要帶插槽的白骨劍與 1 個白寶石^000000。";
+		mes "白寶石帶來半透明的光輝。";
+		break;
+	case 13313:	//Huuma_Swirling_Petal
+		mes "製作 ^ff0000風魔飛鏢之飄花，需要 1 把風魔明淨飛鏢與 100 個破舊之手裡劍^000000。";
+		mes "需要的飛鏢數量看起來很多……但那是美麗飄花效果所必需的。";
+		break;
+	}
+	next;
+	return;
+
+L_Stats:
+	mes "[" + getitemname(getarg(0)) + "]";
+	switch (getarg(0)) {
+	case 13076:	//Raksasa_Dagger
+		mes "INT+3 MATK+100.";
+		mes "短劍類型，ATK 120，插槽 1";
+		mes "需要等級 110，限忍者系";
+		break;
+	case 13078:	//Mikatsuki
+		mes "MATK + 120，使用技能時變動詠唱與 SP 消耗減少 5%。";
+		mes "短劍類型，ATK 50，武器等級 4，插槽 1";
+		mes "需要等級 100，限忍者系";
+		break;
+	case 13313:	//Huuma_Swirling_Petal
+		mes "MATK + 50，風魔飛鏢之飄花技能傷害增加 20%。";
+		mes "手裏劍類型，ATK 150";
+		mes "武器等級 3，插槽 2";
+		mes "需要等級 110，限忍者系";
+		break;
+	}
+	next;
+	return;
+
+L_Combine:
+	mes "[奇]";
+	mes "請確認 ^ff0000你手上有正確的材料與裝備^000000。";
+	mes "一旦完成就無法復原。";
+	next;
+	switch(select("組合。:離開。")) {
+	case 1:
+		if (checkweight(1201,1) == 0 || MaxWeight - Weight < 2000) {
+			mes "- 且慢！！ -";
+			mes "- 無法領取道具 -";
+			mes "- 因為你帶太多東西了。 -";
+			mes "- 請減輕一些重量 -";
+			mes "- 請減輕負擔後再來。 -";
+			close;
+		}
+		return;
+	case 2:
+		mes "[奇]";
+		mes "想清楚喔~~";
+		close;
+	}
+	end;
+}

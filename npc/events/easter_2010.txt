@@ -1,0 +1,620 @@
+//===== rAthena Script =======================================
+//= Easter Event (2010)
+//===== By: ==================================================
+//= Euphy
+//===== Current Version: =====================================
+//= 1.0
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= Lift Lina's curse for an Easter Egg Shell.
+//===== Additional Comments: =================================
+//= 1.0 First version. [Euphy]
+//============================================================
+
+prontera,202,297,3	script	莉娜#Easter	727,{
+	disable_items;
+	if (BaseLevel < 40) {
+		mes "[莉娜]";
+		mes "嗨~！";
+		mes "你是和我一樣的冒險者。";
+		next;
+		mes "[莉娜]";
+		mes "我被施了詛咒。";
+		mes "我知道你想幫我，";
+		mes "但你的經驗還不夠。";
+		next;
+		consumeitem 607; //Yggdrasilberry
+		consumeitem 12068; //Luk_Dish03
+		consumeitem 12063; //Dex_Dish03
+		consumeitem 12053; //Vit_Dish03
+		npcskill "AL_INCAGI",1,0,0;
+		npcskill "AL_BLESSING",1,0,0;
+		mes "[莉娜]";
+		mes "我狀態不太好，";
+		mes "所以我能為你做的";
+		mes "只有這樣。";
+		mes "那麼，再見。";
+		mes "保重~！";
+		close;
+	}
+	set .@quest1, checkquest(9117);
+	if (.@quest1 == -1) {
+		playbgm "30.mp3"; // One Step Closer
+		mes "[莉娜]";
+		mes "嗨~！";
+		mes "你是和我一樣的冒險者。";
+		mes "嗯... 其實，我";
+		mes "被施了奇怪的詛咒。";
+		next;
+		mes "[莉娜]";
+		mes "要解除這個詛咒，";
+		mes "需要有人和我進行^800080誓約儀式^000000";
+		mes "，";
+		mes "然後需要代替我";
+		mes "解決幾個問題。";
+		next;
+		if (select("幫助^800080莉娜^000000。:跳過。") == 2) {
+			emotion ET_OHNO;
+			mes "[莉娜]";
+			mes "要幫我的話，";
+			mes "我需要一個有能力的冒險者。";
+			mes "如果你認識那樣的人，";
+			mes "希望之後介紹給我。";
+			close;
+		}
+		emotion ET_COOL;
+		mes "[莉娜]";
+		mes "你真的要幫我嗎？";
+		mes "謝謝你。";
+		mes "你真勇敢。";
+		next;
+		playbgm "01.mp3"; // Title
+		mes "[莉娜]";
+		mes "那麼我開始^800080誓約儀式^000000了。";
+		mes " ";
+		mes "^787878( 空氣中瀰漫著神秘的氛圍。 )^000000";
+		next;
+		specialeffect2 EF_COUPLECASTING;
+		next;
+		mes "[莉娜]";
+		mes "巴拉巴拉巴拉...";
+		mes " ";
+		mes "巴拉巴拉巴拉...";
+		mes " ";
+		mes "^787878( ... 這是個奇怪的咒語。 )^000000";
+		next;
+		specialeffect2 EF_SIGNUM;
+		mes "[莉娜]";
+		mes "哈啊啊~";
+		mes "^800080誓約儀式^000000已經完成了。";
+		mes "是不是很簡單？";
+		next;
+		emotion ET_HUM;
+		mes "[莉娜]";
+		mes "好了，從現在起，";
+		mes "你需要去^006400展開真正的冒險";
+		mes "來解除我的詛咒^000000。";
+		mes "準備好了告訴我。";
+		setquest 9117;
+		close;
+	} else if (.@quest1 == 0 || .@quest1 == 1) {
+	L_HuntingInfo:
+		mes "[莉娜]";
+		mes "你需要做的是";
+		mes "從以下怪物中選一個：";
+		mes "^FF0000惡魔侍者,^000000 ^FF0000死靈,^000000";
+		mes "^FF0000杜蘭,^000000 ^FF0000夢魘恐懼^000000";
+		mes "然後殺^0000FF50^000000隻怪物";
+		mes "再回來找我。";
+		next;
+		mes "[莉娜]";
+		mes "這一定是個艱難的任務，";
+		mes "但你是進行了";
+		mes "誓約儀式的合適人選。";
+		mes "希望你成功。";
+		if (.@quest1 < 2) {
+			completequest 9117;
+			setquest 9118;
+			setquest 9119;
+			setquest 9120;
+			setquest 9121;
+		}
+		close2;
+		npcskill "AL_INCAGI",1,0,0;
+		npcskill "AL_BLESSING",1,0,0;
+		end;
+	} else if (.@quest1 == 2) {
+		if (checkquest(9118) < 2 || checkquest(9119) < 2 || checkquest(9120) < 2 || checkquest(9121) < 2) {
+			if (checkquest(9118,HUNTING) == 2 || checkquest(9119,HUNTING) == 2 || checkquest(9120,HUNTING) == 2 || checkquest(9121,HUNTING) == 2) {
+				mes "[莉娜]";
+				mes "你做到了。";
+				mes "我感覺身體在恢復。";
+				mes "但還不夠。";
+				next;
+				mes "[莉娜]";
+				mes "^006400你還有一件事要做。^000000";
+				mes "準備好了告訴我。";
+				close2;
+				completequest 9118;
+				completequest 9119;
+				completequest 9120;
+				completequest 9121;
+				setquest 9122;
+			} else
+				goto L_HuntingInfo;
+			end;
+		}
+	}
+	set .@quest2, checkquest(9122);
+	if (.@quest2 == 0 || .@quest2 == 1) {
+		mes "[莉娜]";
+		mes "我要確認一件事。";
+		mes "這個任務，";
+		mes "你需要感受音樂。";
+		next;
+		mes "[莉娜]";
+		mes "沒有音樂";
+		mes "你無法完成任務。";
+		mes "有什麼問題嗎？";
+		next;
+		mes "- 確認！ -";
+		mes "^787878- BGM選項應該開啟 -^000000";
+		mes "^787878- 在遊戲選項選單中。 -^000000";
+		mes "^787878- 請確認 -^000000";
+		mes "^787878- 你是否能聽到 -^000000";
+		mes "^787878- 音樂聲。 -^000000";
+		next;
+		if(select("[我準備好聽BGM了。]:[我聽不到BGM。]") == 2) {
+			mes "[莉娜]";
+			mes "我很震驚";
+			mes "你無法感受音樂。";
+			mes "現在該怎麼辦...";
+			close2;
+			emotion ET_CRY;
+			end;
+		}
+		mes "[莉娜]";
+		mes "仔細聆聽";
+		mes "其中的感受...";
+		mes "我聽不到，";
+		mes "但你能聽到聲音。";
+		next;
+		if (oversea_event2 < 520 || oversea_event3 < 270 || oversea_event6 < 245 || oversea_event9 < 197) {
+			     if (oversea_event2 == 520) playbgm "13.mp3"; // Theme of Geffen
+			else if (oversea_event3 == 270) playbgm "59.mp3"; // Theme of Lutie
+			else if (oversea_event6 == 245) playbgm "70.mp3"; // Theme of Juno
+			else if (oversea_event9 == 197) playbgm "94.mp3"; // Theme of Rachel
+			else {
+				switch(rand(1,4)) {
+					case 1: playbgm "13.mp3"; set oversea_event2,520; break;
+					case 2: playbgm "59.mp3"; set oversea_event3,270; break;
+					case 3: playbgm "70.mp3"; set oversea_event6,245; break;
+					case 4: playbgm "94.mp3"; set oversea_event9,197; break;
+				}
+			}
+		}
+		mes "[莉娜]";
+		mes "^006400你現在聽到的音樂^000000";
+		mes "和某個特定城市有關。";
+		mes "仔細想想^006400什麼樣的城市^000000";
+		mes "和這音樂有相似的感覺。";
+		next;
+		mes "[莉娜]";
+		mes "然後...";
+		mes "去^006400這音樂讓你";
+		mes "想起的那個城市^000000。";
+		next;
+		mes "[莉娜]";
+		mes "之後，";
+		mes "在城市入口附近";
+		mes "找到^FF0000奇怪的標記^000000。";
+		mes "這樣就能解除我的詛咒了。";
+		next;
+		mes "[莉娜]";
+		mes "一定很辛苦";
+		mes "但祝你好運。";
+		close2;
+		emotion ET_OHNO;
+		end;
+	} else {
+		set .@quest3, checkquest(9123);
+		if (.@quest3 == 0 || .@quest3 == 1) {
+			emotion ET_CHUP;
+			mes "[莉娜]";
+			mes "你回來了~！";
+			mes "我的詛咒解除了。";
+			mes "非常感謝你。";
+			next;
+			if (checkweight(5852,1) == 0) {
+				mes "[莉娜]";
+				mes "你的背包太滿了。";
+				mes "我有禮物要給你";
+				mes "所以把背包減輕些。";
+				mes "我等你。";
+				close;
+			}
+			completequest 9123;
+			getitem 5852,1; //Easter_Egg_Shell
+			set .@BaseExp, (BaseLevel * (BaseLevel / 4)) * ((BaseLevel / 29) + (BaseLevel / 6)) + (5 * BaseLevel / 2);
+			if (ADVJOB == 0) {
+				     if (BaseLevel < 40) set .@nBaseExp, .@BaseExp;
+				else if (BaseLevel < 50) set .@nBaseExp, .@BaseExp + (BaseLevel * BaseLevel);
+				else if (BaseLevel < 60) set .@nBaseExp, .@BaseExp + (BaseLevel * BaseLevel * (BaseLevel / 20));
+				else if (BaseLevel < 70) set .@nBaseExp, .@BaseExp + (BaseLevel * BaseLevel * (BaseLevel / 10));
+				else if (BaseLevel < 80) set .@nBaseExp, .@BaseExp + (BaseLevel * BaseLevel * (BaseLevel / 5));
+				else if (BaseLevel < 90) set .@nBaseExp, .@BaseExp + (BaseLevel * BaseLevel * (BaseLevel / 3));
+				else if (BaseLevel < 99) set .@nBaseExp, .@BaseExp + (BaseLevel * BaseLevel * (BaseLevel / 2));
+				else set .@nBaseExp, .@BaseExp + (BaseLevel * BaseLevel * (BaseLevel / 2) * 2);
+
+				set .@nJobExp, (JobLevel * (JobLevel - 3) * (JobLevel / 25 + 1) + (16 - (JobLevel * 2))) * 2;
+			} else {
+				     if (BaseLevel < 30) set .@nBaseExp, .@BaseExp;
+				else if (BaseLevel < 40) set .@nBaseExp, .@BaseExp + (BaseLevel * 10);
+				else if (BaseLevel < 50) set .@nBaseExp, .@BaseExp + (BaseLevel * BaseLevel * 2);
+				else if (BaseLevel < 60) set .@nBaseExp, .@BaseExp + (BaseLevel * BaseLevel * (BaseLevel / 10));
+				else if (BaseLevel < 70) set .@nBaseExp, .@BaseExp + (BaseLevel * BaseLevel * (BaseLevel / 5));
+				else if (BaseLevel < 80) set .@nBaseExp, .@BaseExp + (BaseLevel * BaseLevel * (BaseLevel / 3));
+				else if (BaseLevel < 90) set .@nBaseExp, .@BaseExp + (BaseLevel * BaseLevel * (BaseLevel / 2));
+				else if (BaseLevel < 98) set .@nBaseExp, .@BaseExp + (BaseLevel * BaseLevel * BaseLevel);
+				else set .@nBaseExp, .@BaseExp + (BaseLevel * BaseLevel * BaseLevel * 2);
+
+				set .@nJobExp, (JobLevel * JobLevel * (JobLevel / 5 + 2) + (20 - JobLevel)) * 3;
+			}
+			getexp .@nBaseExp,.@nJobExp;
+			mes "[莉娜]";
+			mes "這是給你的禮物。";
+			mes "不是什麼大東西";
+			mes "但請收下";
+			mes "作為我的感謝。";
+			next;
+			mes "[莉娜]";
+			mes "我會休息幾天";
+			mes "然後去冒險。";
+			mes "再見。";
+			close2;
+			consumeitem 607; //Yggdrasilberry
+			consumeitem 12068; //Luk_Dish03
+			consumeitem 12063; //Dex_Dish03
+			consumeitem 12053; //Vit_Dish03
+			npcskill "AL_INCAGI",1,0,0;
+			npcskill "AL_BLESSING",1,0,0;
+			end;
+		} else {
+			mes "[莉娜]";
+			mes "謝謝你解除了我的詛咒。";
+			mes "我會休息幾天";
+			mes "然後再去冒險。";
+			mes "祝你有美好的一天~！";
+			close2;
+			consumeitem 607; //Yggdrasilberry
+			npcskill "AL_INCAGI",1,0,0;
+			npcskill "AL_BLESSING",1,0,0;
+			end;
+		}
+	}
+}
+
+geffen,207,114,4	script	#Hiddne01Easter	844,{
+	if (oversea_event2 > 519) {
+	OnRelease:
+		specialeffect EF_PATTACK;
+		mes "- 我找到了^0000FF奇怪的標記^000000。 -";
+		next;
+		specialeffect2 EF_HOLYHIT;
+		mes "- 我確實感覺到";
+		mes "- ^0000FF莉娜^000000已經";
+		mes "- 解除詛咒了。";
+		mes "- ^006400回去找莉娜吧！^000000";
+		if (checkquest(9122) < 2) {
+			completequest 9122;
+			setquest 9123;
+		}
+		close;
+	}
+	end;
+}
+
+xmas,144,52,4	script	#Hiddne02Easter	844,{
+	if (oversea_event3 > 269)
+		doevent "#Hiddne01Easter::OnRelease";
+	end;
+}
+
+yuno,164,46,4	script	#Hiddne03Easter	844,{
+	if (oversea_event6 > 244)
+		doevent "#Hiddne01Easter::OnRelease";
+	end;
+}
+
+rachel,36,132,4	script	#Hiddne04Easter	844,{
+	if (oversea_event9 > 196)
+		doevent "#Hiddne01Easter::OnRelease";
+	end;
+}
+
+prontera,204,297,3	script	莉娜的小朋友	463,{
+	disable_items;
+	if (checkquest(9117) == -1) {
+		emotion ET_PROFUSELY_SWEAT;
+		mes "[莉娜的小朋友]";
+		mes ".......";
+		mes " ";
+		mes "^787878( 沒有回應。 )^000000";
+		close;
+	}
+	if (checkquest(9123) == 2) {
+		emotion ET_MERONG;
+		mes "[莉娜的小朋友]";
+		mes "嗨。";
+		mes "我猜你就是那個值得信賴的朋友。";
+		mes "你是來和我做交易的嗎？";
+		next;
+		switch(select("是的。:不是。:什麼意思？")) {
+		case 1:
+			if (ADVJOB == 0) {
+				if (BaseLevel < 70)
+					set .@nCharge,400000;
+				else if (BaseLevel < 90)
+					set .@nCharge,450000;
+				else
+					set .@nCharge,480000;
+			} else
+				set .@nCharge,500000;
+			if (countitem(574) < 1 || countitem(1001) < 20 || Zeny < .@nCharge) {
+				mes "[莉娜的小朋友]";
+				mes "嗯。";
+				mes "材料不夠。";
+				mes "請確認你需要的東西。";
+				close;
+			}
+			mes "[莉娜的小朋友]";
+			mes "好... 如果你給我材料";
+			mes "我馬上開始。";
+			mes "你準備好了嗎？";
+			next;
+			if(select("是的，開始吧。:不，停下來。") == 2) {
+				mes "[莉娜的小朋友]";
+				mes "哼。真無聊。";
+				close;
+			}
+			mes "[莉娜的小朋友]";
+			mes "好，我現在開始。";
+			mes " ";
+			mes "^787878( 空氣中瀰漫著神秘的氛圍。 )^000000";
+			next;
+			specialeffect EF_ASPERSIO;
+			delitem 574,1; //Egg
+			delitem 1001,20; //Sparkling_Dust
+			set Zeny, Zeny - .@nCharge;
+			set .@nPercentage, rand(1,100);
+			if (.@nPercentage <= 41) {
+				mes "[莉娜的小朋友]";
+				mes "蛋被賦予了生命。";
+				mes "啊啊啊~ 我得休息一下。";
+				mes "再見~！";
+				if (.@nPercentage <= 12)
+					getitem 9003,1; //Poporing_Egg
+				else if (.@nPercentage <= 24)
+					getitem 9005,1; //Picky_Egg
+				else if (.@nPercentage <= 36)
+					getitem 9009,1; //Savage_Bebe_Egg
+				else
+					getitem 9023,1; //Deviruchi_Egg
+				close2;
+				emotion ET_SLEEPY;
+				end;
+			} else if (.@nPercentage <= 60) {
+				if (.@nPercentage >= 42 && .@nPercentage <= 45)
+					getitem 5852,1; //Easter_Egg_Shell
+				else
+					getitem 12019,5; //Holy_Egg
+				mes "[莉娜的小朋友]";
+				mes "看來你得到了相當有趣的東西。";
+				mes "我需要休息一下。";
+				mes "再見~！";
+				close2;
+				emotion ET_SLEEPY;
+				end;
+			} else if (.@nPercentage <= 85) {
+				if (.@nPercentage >= 61 && .@nPercentage <= 75) {
+					getitem 1001,20; //Sparkling_Dust
+					getitem 607,1; //Yggdrasilberry
+				} else {
+					getitem 574,1; //Egg
+					getitem 608,2; //Seed_Of_Yggdrasil
+				}
+				mes "[莉娜的小朋友]";
+				mes "沒有變化。";
+				mes "我不是故意的，";
+				mes "但很抱歉...";
+				mes "希望能再見到你，我的朋友。";
+				emotion ET_HUM;
+				close;
+			} else {
+				getitem 12093,2; //Dex_Dish08
+				mes "[莉娜的小朋友]";
+				mes "嗯。";
+				mes "變成了一道菜。";
+				mes "看起來很好吃。";
+				mes "那麼，再見~！";
+				close2;
+				emotion ET_HUNGRY;
+				end;
+			}
+		case 2:
+			mes "[莉娜的小朋友]";
+			mes "你來只是為了看我可愛的樣子嗎？";
+			mes "你不是假裝來看我";
+			mes "其實在偷看莉娜嗎？";
+			mes "真有趣... 哈哈~";
+			close2;
+			emotion ET_KIK;
+			end;
+		case 3:
+			playbgm "23.mp3"; // Travel
+			mes "[莉娜的小朋友]";
+			mes "啊？！";
+			mes "我之前沒告訴過你嗎？";
+			mes "那仔細聽好了。";
+			next;
+			mes "[莉娜的小朋友]";
+			mes "我有一個";
+			mes "特殊能力。";
+			mes "就是給^0000FF蛋^000000";
+			mes "賦予特殊力量。";
+			next;
+			mes "[莉娜的小朋友]";
+			mes "嗯，我不能無限制地做。";
+			mes "沒有永遠免費的魔法。";
+			mes "所以我需要一些額外的費用。";
+			next;
+			mes "[莉娜的小朋友]";
+			mes "而且我不能確定";
+			mes "蛋會變成什麼。";
+			mes "可能會失敗，";
+			mes "也可能變成寵物蛋之類的。";
+			next;
+			if(select("詢問費用。:感覺像騙局，不聽了。") == 2) {
+				mes "[莉娜的小朋友]";
+				mes "嗯... 我不太在意。";
+				mes "再見。";
+				close2;
+				playbgm "08.mp3"; // Theme of Prontera
+				end;
+			}
+			mes "[莉娜的小朋友]";
+			mes "你想交易嗎？";
+			mes "你需要";
+			mes "^0000FF1個蛋^000000, ^0000FF20個光粒^000000 和";
+			if (ADVJOB == 0) {
+				if (BaseLevel < 70)
+					mes "^B8860B400,000 Zeny。";
+				else if (BaseLevel < 90)
+					mes "^B8860B450,000 Zeny^000000。";
+				else
+					mes "^B8860B480,000 Zeny^000000。";
+			} else
+				mes "^B8860B500,000 Zeny^000000。";
+			next;
+			mes "[莉娜的小朋友]";
+			mes "如果有興趣";
+			mes "準備好zeny再來。";
+			mes "哈哈...";
+			mes "我等你。";
+			close2;
+			playbgm "08.mp3"; // Theme of Prontera
+			emotion ET_KIK;
+			end;
+		}
+	}
+	emotion ET_MERONG;
+	mes "[莉娜的小朋友]";
+	mes "咳咳！";
+	mes "怎麼？看到我說話很驚訝嗎？";
+	mes "嗯，我理解你。";
+	mes "只有進行了";
+	mes "誓約儀式的人才能和我說話。";
+	next;
+	mes "[莉娜的小朋友]";
+	mes "如果莉娜的詛咒解除了，";
+	mes "我也能";
+	mes "向你";
+	mes "提議一件有趣的事。";
+	next;
+	mes "[莉娜的小朋友]";
+	mes "我會之後";
+	mes "再詳細說明。";
+	mes "那麼回頭見，我的朋友。";
+	close;
+}
+
+prontera,116,82,5	script	旅行者#01Easter	85,{
+	mes "[旅行者]";
+	mes "我是個旅行者";
+	mes "常來^8B4513普隆德拉^000000。";
+	mes "嗯，我好像";
+	mes "在這附近見過你。";
+	next;
+	if(select("繼續聽。:不理會。") == 2) {
+		mes "[旅行者]";
+		mes "果然，";
+		mes "你是個沉默的人。哈哈。";
+		mes "再見。";
+		close;
+	}
+	mes "[旅行者]";
+	mes "幾天前，";
+	mes "我看到一個新冒險者";
+	mes "站在";
+	mes "^8B4513大教堂^000000附近。";
+	next;
+	emotion ET_THROB;
+	mes "[旅行者]";
+	mes "那個冒險者看起來很漂亮。";
+	mes "但...";
+	mes "我感覺到一些奇怪的氣場";
+	mes "所以我沒靠近那個人。";
+	next;
+	mes "[旅行者]";
+	mes "看起來";
+	mes "你對";
+	mes "那個新冒險者有興趣？";
+	mes "還是那只是你的表情。哈哈。";
+	next;
+	if(select("我有興趣。:我完全不在乎。") == 2) {
+		mes "[旅行者]";
+		mes "啊~ 我明白了~！";
+		mes "那麼，再見。";
+		close;
+	}
+	mes "[旅行者]";
+	mes "果然如此！";
+	mes "你可以在";
+	mes "^8B4513普隆德拉^0000001點鐘方向";
+	mes "往^8B4513大教堂^000000的路上";
+	mes "找到那個新冒險者。";
+	next;
+	mes "[旅行者]";
+	mes "她帶著";
+	mes "^800080一個大蛋之類的東西^000000。";
+	mes "這就是我知道的。";
+	close;
+OnInit:
+	initnpctimer;
+	end;
+OnTimer5000:
+	emotion ET_SURPRISE;
+	stopnpctimer;
+	initnpctimer;
+	end;
+}
+
+prontera,163,194,5	script	旅行者#02Easter	92,{
+	mes "[旅行者]";
+	mes "剛才，";
+	mes "我遇到了一位女士";
+	mes "她說她";
+	mes "被施了奇怪的詛咒。";
+	next;
+	mes "[旅行者]";
+	mes "我想幫她";
+	mes "但我的經驗不夠。";
+	mes "所以我幫不了她。";
+	next;
+	mes "[旅行者]";
+	mes "如果你超過";
+	mes "等級^0000FF40^000000，";
+	mes "去^8B4513大教堂^000000";
+	mes "1點鐘方向。";
+	mes "希望你能幫她...";
+	close;
+OnInit:
+	initnpctimer;
+	end;
+OnTimer5000:
+	emotion ET_SURPRISE;
+	stopnpctimer;
+	initnpctimer;
+	end;
+}

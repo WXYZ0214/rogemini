@@ -1,0 +1,2943 @@
+//===== rAthena Script =======================================
+//= Brasilis Quests
+//===== By ===================================================
+//= L0ne_W0lf
+//===== Version ==============================================
+//= 1.3
+//===== Compatible With ======================================
+//= rAthena Project
+//===== Description ==========================================
+//= [Official Conversion]
+//= Lost Puppies (Repeatable, 24 hours.)
+//= Suspicious Beach (Repeatable, 24 hours. iRO/cRO version.)
+//= Guarana Candy Quest
+//= Brasilis Water Lily Quest
+//= Brasilis Dungeon Access Quest
+//= Iara (Buff reward. Repeatable, 24 hours.)
+//===== Comments =============================================
+//= 1.0 First version.
+//= 1.1 Hydra Ball (12408)
+//= 1.2 Optimization. [Euphy]
+//= 1.2a Added 'consumeitem' command. [Euphy]
+//= 1.3 Added VIP features and fixed some EXP values. [Euphy]
+//= 1.3a Clean-up. [Capuche]
+//============================================================
+
+// Lost Puppies :: dogdog.sc
+//============================================================
+brasilis,297,307,5	script	Angelo#br	1_M_04,{
+	if (BaseLevel < 40) {
+		mes "[安傑洛]";
+		mes "寵物們跑出村子了～！！";
+		mes "天哪……我該怎麼辦……？";
+		close;
+	}
+	if (checkquest(9032,PLAYTIME) == 2) {
+		erasequest 9032;
+	}
+	if (checkquest(9032,PLAYTIME) == 0) {
+		mes "[安傑洛]";
+		mes "今天還沒結束。";
+		mes "一天只能幫忙一次喔。呵呵。";
+		close;
+	}
+	if (checkquest(9030) == 1) {
+		mes "[安傑洛]";
+		mes "我的寵物在村子外面的原野上。";
+		mes "牠們為什麼離開？請幫我找回來。";
+		close;
+	}
+	if (checkquest(9031) == 1) {
+		mes "[安傑洛]";
+		mes "喔，謝謝你。三隻小狗都找到了。";
+		mes "非常感謝。";
+		mes "希望這個對你有用。呵呵。";
+		if (VIP_SCRIPT && vip_status(VIP_STATUS_ACTIVE))
+			getexp 75000,0;
+		else
+			getexp 50000,0;
+		erasequest 9031;
+		setquest 9032;
+		specialeffect2 EF_ASSUMPTIO;
+		consumeitem 607; //Yggdrasilberry
+		.@rand = rand(1,10);
+		if (.@rand > 4 && .@rand < 9) getitem 504,2; //White_Potion
+		else if (.@rand > 8) getitem 608,1; //Seed_Of_Yggdrasil
+		close;
+	}
+	mes "[安傑洛]";
+	mes "你是冒險者嗎？來得正好。";
+	mes "小狗們一直在消失。";
+	mes "而且有人說在村子外的原野上看見牠們……";
+	next;
+	mes "[安傑洛]";
+	mes "要找到牠們挺難又危險。";
+	mes "你必須找到 ^0000FF3 隻小狗^000000。";
+	setquest 9030;
+	close;
+
+OnInit:
+	initnpctimer;
+	end;
+
+OnTimer10000:
+	stopnpctimer;
+	donpcevent "Angelo#br::OnGo";
+	end;
+
+OnGo:
+	emotion ET_SURPRISE;
+	initnpctimer;
+	end;
+}
+
+-	script	Puppy#bra	-1,{
+	mes "[小狗]";
+	mes "汪！汪汪！";
+	if (checkquest(9030) == 1) {
+		if (brazil_kid < 3) {
+			next;
+			brazil_kid++;
+			mes "[" + strcharinfo(0) + "]";
+			if (brazil_kid == 3) {
+				mes "好。三隻小狗都找到了。";
+				mes "現在該去告訴安傑洛了。";
+				brazil_kid = 0;
+				erasequest 9030;
+				setquest 9031;
+			}
+			else {
+				mes "啊……誰是乖狗狗？";
+				mes "好，其他的在哪？";
+			}
+			if (compare(strnpcinfo(2),"1")) setarray .@i[0],2,3;
+			else if (compare(strnpcinfo(2),"2")) setarray .@i[0],1,3;
+			else setarray .@i[0],1,2;
+			donpcevent "Puppy#"+charat(strnpcinfo(2),0)+.@i[rand(2)]+"::OnEnable";
+			hideonnpc strnpcinfo(0);
+		}
+	}
+	close;
+
+OnInit:
+	if (!compare(strnpcinfo(2),"1")) hideonnpc strnpcinfo(0);
+	end;
+
+OnEnable:
+	hideoffnpc strnpcinfo(0);
+	end;
+
+OnDisable:
+	hideonnpc strnpcinfo(0);
+	end;
+}
+
+bra_fild01,98,96,3	duplicate(Puppy#bra)	Puppy#a1	4_DOG01
+bra_fild01,59,116,5	duplicate(Puppy#bra)	Puppy#a2	4_DOG01
+bra_fild01,62,142,3	duplicate(Puppy#bra)	Puppy#a3	4_DOG01
+bra_fild01,80,163,3	duplicate(Puppy#bra)	Puppy#b1	4_DOG01
+bra_fild01,73,210,3	duplicate(Puppy#bra)	Puppy#b2	4_DOG01
+bra_fild01,80,210,3	duplicate(Puppy#bra)	Puppy#b3	4_DOG01
+bra_fild01,38,235,3	duplicate(Puppy#bra)	Puppy#c1	4_DOG01
+bra_fild01,307,64,3	duplicate(Puppy#bra)	Puppy#c2	4_DOG01
+bra_fild01,260,60,3	duplicate(Puppy#bra)	Puppy#c3	4_DOG01
+bra_fild01,234,101,3	duplicate(Puppy#bra)	Puppy#d1	4_DOG01
+bra_fild01,200,84,3	duplicate(Puppy#bra)	Puppy#d2	4_DOG01
+bra_fild01,176,63,5	duplicate(Puppy#bra)	Puppy#d3	4_DOG01
+
+// Suspicious Beach :: Suspicious_Beach.sc
+//============================================================
+brasilis,192,133,6	script	Lucia#brasilis	4_F_BRZ_WOMAN,{
+	/* -------------- Hydra Ball -------------------------
+	if (countitem(12408) > 0) {
+		delitem 12408,1; //Leaf_Cat_Ball
+		getitem 12408,1; //Leaf_Cat_Ball
+	}
+	else if (countitem(6221) > 0) {
+		delitem 6221,1; //Mystic_Leaf_Cat_Ball
+		getitem 6221,1; //Mystic_Leaf_Cat_Ball
+	}
+	--------------------------------------------------- */
+	if (BaseLevel < 40) {
+		mes "[露西亞]";
+		mes "您好。";
+		mes "我很擔心南方海灘上的 ^FF0000奇怪的海葵^000000";
+		mes "。";
+		mes "希望有經驗的冒險者";
+		mes "能來幫忙。";
+		emotion ET_OHNO;
+		close;
+	}
+	.@nQState1 = checkquest(9028);
+	.@nQState2 = checkquest(9029);
+	if (.@nQState1 == -1) {
+		mes "[露西亞]";
+		mes "您好。";
+		mes "你是來獵捕 ^FF0000奇怪的海葵^000000 的嗎？";
+		next;
+		switch(select("是。:否。:^006400這裡發生了什麼事？^000000")) {
+		case 1:
+			setquest 9028;
+			getitem 12408,1; //Hydra_Ball
+			mes "[露西亞]";
+			mes "來，拿著這個 ^006400海葵球^000000。";
+			mes "用它去捕捉 ^FF0000奇怪的海葵^8B4513。^000000";
+			mes "希望你辦得到～！";
+			close;
+		case 2:
+			mes "[露西亞]";
+			mes "啊，我誤會了。";
+			mes "那就再見。";
+			close;
+		case 3:
+		L_WhatHappen:
+			mes "[露西亞]";
+			mes "有一天 ^FF0000奇怪的海葵^000000";
+			mes "來到這裡包圍了城鎮。";
+			mes "不確定是什麼吸引牠們，但有人說是因為你們冒險者。";
+			next;
+			mes "[露西亞]";
+			mes "無論如何，要控制 ^FF0000奇怪的海葵^000000，";
+			mes "你必須使用這個特製工具，也就是 ^8B4513海葵球^000000";
+			next;
+			mes "[露西亞]";
+			mes "如果你還有 ^006400海葵球^000000，";
+			mes "請對海灘上的 ^FF0000奇怪的海葵^000000";
+			mes "使用它。";
+			mes "運氣好的話，工具會完美生效。";
+			next;
+			mes "[露西亞]";
+			mes "希望有許多冒險者";
+			mes "自願接下這份工作。";
+			mes " ";
+			mes "我真的很討厭海葵！";
+			emotion ET_CRY;
+			close;
+		}
+	}
+	else if ((.@nQState1 == 0) || (.@nQState1 == 1)) {
+		if (countitem(6221) > 0) {
+			mes "[露西亞]";
+			mes "你好，你真的做到了！";
+			if (checkweight(11502,3)) {
+				//mes "I don't have enough ^006400Hydra Ball^000000s to give you."; //Poorly translated by iRO?
+				mes "希望你還會";
+				mes "再來幫我。";
+				mes "祝你有美好的一天～！";
+				delitem 6221,1; //Mystic_Leaf_Cat_Ball
+				completequest 9028;
+				//recall_completequest 9029;
+				if (.@nQState2 > -1) erasequest 9029;
+				setquest 9029;
+				consumeitem 607; //Yggdrasilberry
+				consumeitem 12070; //Luk_Dish05
+				consumeitem 12055; //Vit_Dish05
+				consumeitem 12065; //Dex_Dish05
+				getitem 11502,3; //Light_Blue_Pot
+				close;
+			}
+			else {
+				mes " ";
+				mes "我想給你獎勵，";
+				mes "可是你的背包滿了。";
+				mes "請整理空間再回來！";
+				close;
+			}
+		}
+		else {
+			mes "[露西亞]";
+			if (countitem(12408) < 1) {
+				mes "你還需要另一個 ^006400海葵球^000000 嗎？";
+				mes "我再給你一個。";
+				getitem 12408,1; //Leaf_Cat_Ball
+				close;
+			}
+			else {
+				mes "有什麼問題嗎？";
+				next;
+				switch(select("沒有。:^006400再跟我說一次發生了什麼^000000")) {
+				case 1:
+					mes "[露西亞]";
+					mes "好，拜託你了。";
+					close;
+				case 2:
+					goto L_WhatHappen;
+				}
+			}
+		}
+	}
+	else {
+		mes "[露西亞]";
+		mes "喔，^0000FF"+strcharinfo(0)+"^000000 你回來了。";
+		.@nCheckTime = checkquest(9029,PLAYTIME);
+		if ((.@nCheckTime == 0) || (.@nCheckTime == 1)) {
+			mes "非常感謝你的幫忙。";
+			mes "每個 ^006400海葵球^000000 都是 ^006400每 24 小時^000000 提供一次";
+			mes "請在適當的時間再來。";
+			close;
+		}
+		else {
+			//recall_completequest 9028;
+			if (.@nQState1 > -1) erasequest 9028;
+			completequest 9029;
+			mes "你是來獵捕 ^FF0000奇怪的海葵^000000 的嗎？";
+			next;
+			switch(select("是。:否。:^006400這裡發生了什麼事？^000000")) {
+			case 1:
+				setquest 9028;
+				getitem 12408,1; //Leaf_Cat_Ball
+				mes "[露西亞]";
+				mes "來，拿著這個 ^006400海葵球^000000。";
+				mes "用它去捕捉 ^FF0000奇怪的海葵^8B4513。^000000";
+				mes "希望你辦得到～！";
+				close;
+			case 2:
+				mes "[露西亞]";
+				mes "啊，我誤會了。";
+				mes "那就再見。";
+				close;
+			case 3:
+				goto L_WhatHappen;
+			}
+		}
+	}
+	end;
+
+OnInit:
+	initnpctimer;
+	end;
+
+OnTimer7000:
+	emotion ET_SURPRISE;
+	stopnpctimer;
+	initnpctimer;
+	end;
+}
+
+// Guarana Quest :: brazil_tre.sc
+//============================================================
+brasilis,187,162,5	script	Candy Maker	4_M_BRZ_MAN1,{
+	if (!checkweight(1201,1)) {
+		mes "- 無法開始任務。請減輕背包重量。 -";
+		close;
+	}
+	if (brazil_gua == 0) {
+		mes "[糖果師傅]";
+		mes "喂，你知道一種叫 ^FF0000瓜拿那^000000 的莓果嗎？";
+		next;
+		mes "[糖果師傅]";
+		mes "瓜拿那是只在特定地區種植的特殊莓果，能消除身體疲勞、為身體帶來力量，甚至能排除體內廢物。";
+		next;
+		mes "[糖果師傅]";
+		mes "以前我賣用它做的糖果。";
+		mes "每年的 <年度最佳產品比賽> 有時還得過獎。那真是美好的舊時光。";
+		next;
+		mes "[糖果師傅]";
+		mes "從那以後，那種果實產量減少、價格上漲，現在糖果原料改成椰子或其他熱帶水果了。好懷念瓜拿那糖果。";
+		next;
+		switch(select("怎麼才能嚐到瓜拿那糖果？:結束對話。")) {
+		case 1:
+			mes "[糖果師傅]";
+			mes "嗯？我舊存貨早就賣光了。";
+			next;
+			mes "[糖果師傅]";
+			mes "但如果你能找到瓜拿那，我可以幫你做。";
+			next;
+			switch(select("要怎麼找到瓜拿那？:結束對話。")) {
+			case 1:
+				mes "[糖果師傅]";
+				mes "你願意去找瓜拿那嗎？？呼喔喔～";
+				next;
+				mes "[糖果師傅]";
+				mes "你找得到嗎？";
+				mes "大概很貴。";
+				mes "買賣不是我的強項。讓我想想。";
+				next;
+				mes "[糖果師傅]";
+				mes "介紹你認識以前跟我做瓜拿那生意的人。";
+				mes "他可能還在做這行。";
+				next;
+				mes "[糖果師傅]";
+				mes "他叫切爾托。";
+				mes "如果城裡找不到他，就去博物館。";
+				mes "他很愛虛榮，喜歡擺架子。";
+				mes "肯定在博物館晃來晃去，想跟人炫耀。";
+				brazil_gua = 1;
+				setquest 2192;
+				close;
+			case 2:
+				mes "[糖果師傅]";
+				mes "你不想嚐嚐瓜拿那糖果嗎？";
+				close;
+			}
+		case 2:
+			mes "[糖果師傅]";
+			mes "那真是美好的舊時光……";
+			close;
+		}
+	}
+	else if (brazil_gua == 1) {
+		mes "[糖果師傅]";
+		mes "想拿到瓜拿那，就去找切爾托。";
+		mes "他大概在博物館。";
+		close;
+	}
+	else if (brazil_gua == 10) {
+		if (!countitem(6237)) {
+			mes "- 我帶著的瓜拿那消失了。 -";
+			close;
+		}
+		delitem 6237,1; //Guarana_Fruit
+		mes "[糖果師傅]";
+		mes "你拿到瓜拿那了嗎？";
+		next;
+		mes "- 你把瓜拿那交給他。 -";
+		next;
+		mes "[糖果師傅]";
+		mes "哇！你真有特別的才能。";
+		mes "這是我看過最好的。酷～！";
+		next;
+		mes "[糖果師傅]";
+		mes "好，來做糖果吧～！";
+		mes "好久不見了，我美妙的瓜拿那糖果……";
+		next;
+		mes "- 喀嚓喀嚓喀嚓喀嚓喀嚓喀嚓 -";
+		mes "- 喀嚓喀嚓喀嚓喀嚓喀嚓喀嚓 -";
+		next;
+		mes "[糖果師傅]";
+		mes "看！這就是受歡迎的瓜拿那糖果。";
+		mes "好好品嚐那神奇的味道嘿～別急。哈哈哈！！";
+		brazil_gua = 11;
+		completequest 2200;
+		getitem 12414,1; //Guarana_Candy
+		if (VIP_SCRIPT && vip_status(VIP_STATUS_ACTIVE))
+			getexp 105000,15000;
+		else
+			getexp 70000,10000;
+		close;
+	}
+	else if (brazil_gua == 11) {
+		mes "[糖果師傅]";
+		mes "瓜拿那糖果。那絕對是我這輩子最獨特的傑作！";
+		next;
+		mes "[糖果師傅]";
+		mes "自從你幫忙之後，瓜拿那供應一直穩定上升。";
+		mes "所以我自然又開始做瓜拿那糖果了。";
+		next;
+		mes "[糖果師傅]";
+		mes "怎麼樣？想買嗎？";
+		mes "一顆 4000 Zeny。";
+		next;
+		switch(select("買一顆瓜拿那糖果。:取消。")) {
+		case 1:
+			if (Zeny > 3999) {
+				mes "[糖果師傅]";
+				mes "這是美味的瓜拿那糖果。";
+				Zeny = Zeny-4000;
+				getitem 12414,1; //Guarana_Candy
+				close;
+			}
+			else {
+				mes "[糖果師傅]";
+				mes "什麼？沒錢的話早點說啊！";
+				mes "就算你窮，這也不能白送。";
+				close;
+			}
+		case 2:
+			mes "[糖果師傅]";
+			mes "有時有人會因為它的提神效果而不喜歡。";
+			close;
+		}
+		close;
+	}
+	else {
+		mes "[糖果師傅]";
+		mes "瓜拿那糖果。那絕對是我這輩子最獨特的傑作！";
+		close;
+	}
+}
+
+bra_in01,95,179,3	script	Cherto	4_M_BRZ_MAN2,{
+	if (brazil_gua <= 1) {
+		mes "[切爾托]";
+		mes "嗯……嘿，你是外來的吧？";
+		next;
+		mes "[切爾托]";
+		mes "就算第一次見面，切爾托也看得出來。騙不了切爾托。";
+		mes "切爾托的眼睛像老鷹一樣銳利！哈哈哈！";
+		next;
+		mes "[切爾托]";
+		mes "好，好。對，對。我懂了！";
+		next;
+		mes "[切爾托]";
+		mes "總之，你到了巴西卻不知道該做什麼？";
+		mes "我說對了嗎？";
+		mes "你該慶幸找到我這種真正合適的幫手。";
+		next;
+		mes "[切爾托]";
+		mes "切爾托從你的表情看出來，你想說『你是大師！』對吧？";
+		mes "切爾托，我能一次讀懂一切！都寫在你臉上！";
+		next;
+		if (brazil_gua == 0) {
+			mes "[切爾托]";
+			mes "切爾托很想待在這跟你解釋一切，但他是大忙人。";
+			close;
+		}
+		else {// brazil_gua == 1
+			mes "[切爾托]";
+			mes "如果你有好奇的事想問切爾托，切爾托會好心回答。";
+			next;
+			select("瓜拿那？");
+			mes "[切爾托]";
+			mes "什麼？你想找瓜拿那？";
+			next;
+			mes "[切爾托]";
+			mes "瓜拿那只在這一帶種植，果肉柔軟，外面包著一層細毛。";
+			mes "看起來有點怪，但花很大，氣味也很美。";
+			next;
+			mes "[切爾托]";
+			mes "很久以前瓜拿那用來緩解疾病與口渴。但最近流行用來恢復體力、促進血液循環。";
+			next;
+			mes "[切爾托]";
+			mes "雖然效果這麼好，切爾托很遺憾地告訴你：我們再也拿不到了。";
+			next;
+			select("什麼？？");
+			mes "[切爾托]";
+			mes "一陣子以來，這裡的瓜拿那莓果都不長了。";
+			next;
+			mes "[切爾托]";
+			mes "就算切爾托好不容易找到一顆，也會很快腐爛。";
+			next;
+			mes "[切爾托]";
+			mes "要是那件事沒發生就好了！";
+			next;
+			select("你在說什麼？");
+			mes "[切爾托]";
+			mes "安靜！！！！！！！！！！！！！！！";
+			mes "這故事被禁止了！可能有人在聽我們說話……";
+			next;
+			mes "[切爾托]";
+			mes "如果切爾托告訴你，可能會害我們惹上麻煩。但你看起來真的很想知道，就給你一點提示。";
+			mes "靠近點。切爾托會小聲說，免得被人聽到。";
+			brazil_gua = 2;
+			close;
+		}
+	}
+	else if (brazil_gua == 2) {
+		mes "[切爾托]";
+		mes "瓜拿那男孩誕生了。";
+		next;
+		select("瓜拿那孩子？");
+		mes "[切爾托]";
+		mes "曾經有位女植物學專家。";
+		mes "那位女人對所有生物都很有人緣。";
+		next;
+		mes "[切爾托]";
+		mes "大約在她孩子出生時，她開始經營瓜拿那農場。不知為何她的兄弟們嫉妒，毀了農場後就消失了。";
+		mes "那種故事……";
+		next;
+		mes "[切爾托]";
+		mes "我們無法確定那個孩子是否真的來到世上，但從那時起，巴西的瓜拿那全都消失了。";
+		next;
+		mes "[切爾托]";
+		mes "誰是瓜拿那孩子？";
+		mes "以貪婪聞名的佩德羅？";
+		mes "對所有果實都忍不住的梅托？";
+		mes "陰鬱的霍維紐？";
+		mes "他們或許知道～！";
+		next;
+		mes "[切爾托]";
+		mes "那你呢？";
+		mes "誰是瓜拿那孩子？";
+		mes "你會去查清楚嗎？呵呵呵呵～";
+		brazil_gua = 3;
+		changequest 2192,2193;
+		close;
+	}
+	else if (brazil_gua == 3) {
+		mes "[切爾托]";
+		mes "你找得到瓜拿那孩子嗎？";
+		mes "也許可以？也許不行？";
+		close;
+	}
+	else if (brazil_gua == 4) {
+		mes "[切爾托]";
+		mes "你找到瓜拿那孩子了嗎？";
+		next;
+		mes "- 我告訴切爾托那個孩子會發動物般的聲音。 -";
+		next;
+		mes "[切爾托]";
+		mes "呼喔。真令人難以置信。";
+		mes "那孩子可能就是瓜拿那孩子。當然……";
+		mes "依故事所說，那孩子能跟動物對話。";
+		next;
+		mes "[切爾托]";
+		mes "如果他能發出動物的哭叫聲，牠們或許就能交談！";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "現在我該怎麼辦？";
+		mes "如果他是傳說中的孩子，有沒有辦法再種出瓜拿那？";
+		next;
+		mes "[切爾托]";
+		mes "哈哈！！切爾托說什麼來著？";
+		mes "切爾托什麼都知道～！！";
+		mes "切爾托早就想好";
+		mes "下一步了。";
+		next;
+		mes "[切爾托]";
+		mes "巴西有位專業法師。";
+		mes "他叫帕傑。";
+		mes "把這張紙條帶給他。";
+		mes "他會為你和那孩子指出解決辦法。";
+		brazil_gua = 5;
+		changequest 2194,2195;
+		close;
+	}
+	else {
+		mes "[切爾托]";
+		mes "呵呵搔搔～搔搔~~~~！！！";
+		close;
+	}
+}
+
+brasilis,203,64,3	script	Strange Kid#bra	4_M_KID1,{
+	if (brazil_gua < 3) {
+		mes "[奇怪的孩子]";
+		mes "................";
+		close;
+	}
+	else if (brazil_gua == 3) {
+		mes "[奇怪的孩子]";
+		mes "................";
+		next;
+		if(select("試著說話。:假裝路過。") == 2) {
+			mes "[奇怪的孩子]";
+			mes "................";
+			close;
+		}
+		mes "我該跟他說什麼？";
+		next;
+		while(1) {
+			switch(select("你叫什麼名字？:你幾歲？:你在做什麼？:結束對話。")) {
+			case 1:
+				mes "[奇怪的孩子]";
+				mes "喀啊啊啊啊嗚～";
+				mes "咕嚕嚕嚕嚕 - 喀啊安-";
+				next;
+				break;
+			case 2:
+				mes "[奇怪的孩子]";
+				mes "汪嗚嗚嗚嗚-";
+				mes "汪嗚嗚嗚嗚- -";
+				next;
+				break;
+			case 3:
+				mes "[奇怪的孩子]";
+				mes "便盆嗚欸便盆嗚欸便盆嗚欸 -";
+				mes "嗶咿咿嗶咿咿 -";
+				next;
+				break;
+			case 4:
+				mes "[奇怪的孩子]";
+				mes "喀啊啊啊啊嗚～";
+				mes "咕嚕嚕嚕嚕 - 喀啊安-";
+				next;
+				mes "["+strcharinfo(0)+"]";
+				mes "他發出像動物一樣的奇怪聲音。";
+				mes "該去向切爾托請教嗎？";
+				brazil_gua = 4;
+				changequest 2193,2194;
+				close;
+			}
+		}
+	}
+	else if (brazil_gua == 4) {
+		mes "["+strcharinfo(0)+"]";
+		mes "他發出像動物一樣的奇怪聲音。";
+		mes "該去向切爾托請教嗎？";
+		close;
+	}
+	else if ((brazil_gua > 4) && (brazil_gua < 9)) {
+		mes "[奇怪的孩子]";
+		mes "啊……？啊……？";
+		close;
+	}
+	else if (brazil_gua == 9) {
+		mes "[奇怪的孩子]";
+		mes "啊……啊啊……";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "我沒有故事，但外面有很多朋友在等。";
+		next;
+		mes "- 你把羽毛、新鮮的肉和葡萄枝交給孩子 -";
+		next;
+		mes "[奇怪的孩子]";
+		mes "啊…………";
+		next;
+		mes "[奇怪的孩子]";
+		mes "嗯，呃……";
+		mes "媽……媽媽……";
+		next;
+		mes "[奇怪的孩子]";
+		mes "啊…………";
+		mes "鳥……";
+		mes "猴，猴，猴……子……";
+		mes "汪，汪汪…………";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "狗？！";
+		mes "呵呵對。很多朋友想見你。";
+		mes "別再孤單了，跟朋友們一起開心吧。";
+		next;
+		mes "[奇怪的孩子]";
+		mes "啊……呵……呵呵……";
+		next;
+		mes "- 他開始輕輕微笑並笑出來。 -";
+		next;
+		mes "[奇怪的孩子]";
+		mes "嗯……嗯……";
+		mes "謝……謝……謝謝……你……";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "好啊，這麼可愛的笑容！";
+		mes "永遠當個快樂的孩子。";
+		next;
+		mes "[奇怪的孩子]";
+		mes "呃……";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "什麼？";
+		next;
+		mes "[奇怪的孩子]";
+		mes "嘿…………";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "你想說什麼嗎？";
+		next;
+		mes "- 你靠近並假裝小心戒備。 -";
+		next;
+		emotion ET_CHUP;
+		mes "（啾～）";
+		next;
+		mes "- 孩子再次輕輕笑著，把什麼東西放進你手裡。 -";
+		next;
+		mes "- 那是一顆鮮紅又硬實的新鮮莓果。 -";
+		next;
+		mes "[奇怪的孩子]";
+		mes "瓜……拿……那……";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "喔，瓜拿那莓果？";
+		mes "啊！非常感謝你！";
+		emotion ET_CHUPCHUP, playerattached();
+		emotion ET_SMILE;
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "有了這個，我就能做瓜拿那糖果了。";
+		mes "該去找那位糖果師傅了！";
+		brazil_gua = 10;
+		changequest 2199,2200;
+		getitem 6237,1; //Guarana_Fruit
+		close;
+	}
+	else if (brazil_gua == 10) {
+		if (!countitem(6237)) {
+			mes "[奇怪的孩子]";
+			mes "他……";
+			getitem 6237,1; //Guarana_Fruit
+			close;
+		}
+	}
+	else {
+		mes "- 孩子在微笑。 -";
+		close;
+	}
+}
+
+brasilis,56,224,7	script	Mage Paje#bra	4_M_BIBI,{
+	mes "[法師帕傑]";
+	mes "阿布拉卡達布拉～";
+	specialeffect EF_POISONHIT,AREA,"Poring#bra";
+	setarray .@display[0],800,876,909;
+	setnpcdisplay "Poring#bra",.@display[rand(3)];
+	if (brazil_gua != 5) close;
+	next;
+	mes "[法師帕傑]";
+	mes "喔呼呼～！";
+	mes "我有客人了。";
+	mes "很高興見到你。";
+	mes "我是法師帕傑。";
+	next;
+	mes "["+strcharinfo(0)+"]";
+	mes "你好。切爾托先生叫我來找你。";
+	next;
+	mes "[法師帕傑]";
+	mes "嗯……切爾托先生？發生什麼事了？";
+	mes "你是來問那些離奇謠言的嗎？";
+	next;
+	mes "- 你把紙條交給帕傑-";
+	next;
+	mes "[法師帕傑]";
+	mes "喔呼呼～";
+	mes "嗯天哪……原來是這樣。";
+	next;
+	mes "[法師帕傑]";
+	mes "我沒辦法直接幫你。";
+	mes "但我會給你簡單的魔法，讓你自己想辦法。";
+	next;
+	select("什麼樣的魔法？");
+	mes "[法師帕傑]";
+	mes "是種會讓你在動物眼中看起來像動物的魔法。很酷吧？";
+	next;
+	mes "[法師帕傑]";
+	mes "好～我把魔法給你。";
+	mes "多數動物很敏感，可能會察覺。去原野找一隻對這咒語遲鈍的巨嘴鳥。跟它說話時你就會知道。";
+	next;
+	mes "[法師帕傑]";
+	mes "祝你好運～！";
+	brazil_gua = 6;
+	changequest 2195,2196;
+	specialeffect2 EF_ASSUMPTIO;
+	close;
+}
+
+brasilis,59,226,3	script	Poring#bra	4_PORING,{}
+
+bra_fild01,75,83,5	script	Toucan#bra	2073,2,2,{
+OnTouch:
+	if (brazil_gua == 6) {
+		mes "[巨嘴鳥]";
+		mes "叭咿！";
+		mes "我沒見過你。";
+		mes "叭咿！";
+		next;
+		mes "[巨嘴鳥]";
+		mes "這是新舊大陸的交界……我知道沒見過你，但你很眼熟，像個跳森巴的女人。";
+		next;
+		select("你在說什麼？");
+		mes "[巨嘴鳥]";
+		mes "我能感覺到類似瓜拿那孩子的力量。叭啊咿！！";
+		next;
+		mes "[巨嘴鳥]";
+		mes "那孩子過了很孤單的日子，叭咿！也許你是他的朋友？叭咿！！";
+		next;
+		select("還沒……但我想當朋友。");
+		mes "[巨嘴鳥]";
+		mes "受瓜拿那女人照料的孩子也是動物們的朋友。叭啊咿！";
+		next;
+		mes "[巨嘴鳥]";
+		mes "我想代表巨嘴鳥把友情交給那孩子。叭啊咿！";
+		next;
+		mes "[巨嘴鳥]";
+		mes "如果你想緩解他的孤單，可以幫我嗎？";
+		next;
+		select("當然！");
+		mes "[巨嘴鳥]";
+		mes "這是我的羽毛。";
+		mes "送給那孩子。";
+		mes "我們會永遠守護瓜拿那孩子與巨嘴鳥之間的友情約定。叭啊咿！";
+		next;
+		mes "- 你從巨嘴鳥那裡拿到一根羽毛。 -";
+		next;
+		mes "[巨嘴鳥]";
+		mes "這附近一定還有像我這樣的。";
+		mes "你何不去找美洲虎叭啊咿！";
+		next;
+		mes "[巨嘴鳥]";
+		mes "我會把巨嘴鳥的祝福給你。";
+		next;
+		mes "[巨嘴鳥]";
+		mes "飛啊飛啊飛遠一點。叭啊咿——！";
+		brazil_gua = 7;
+		changequest 2196,2197;
+		specialeffect2 EF_SEISMICWEAPON;
+		close2;
+		warp "bra_fild01",68,146;
+		end;
+	}
+	else {
+		mes "[巨嘴鳥]";
+		mes "叭叭咿～！叭咿～！";
+		close;
+	}
+	end;
+}
+
+bra_fild01,34,184,5	script	Jaguar#bra	2072,2,2,{
+OnTouch_:
+	if (brazil_gua == 7) {
+		mes "[美洲虎]";
+		mes "呼嗚……呼嗚……";
+		next;
+		mes "[美洲虎]";
+		mes "味道！這味道是人類！";
+		mes "某處，有人類！";
+		mes "我懂了。你是！！！";
+		specialeffect EF_HIT1,AREA,"Jaguar#bra";
+		emotion ET_HUK, playerattached();
+		next;
+		mes "[美洲虎]";
+		mes "別害怕，人類。";
+		mes "我沒有足夠力量獵殺人類，只是在這叢林裡等生命結束。";
+		next;
+		mes "[美洲虎]";
+		mes "總之你能跟我說話，你是瓜拿那孩子嗎？";
+		next;
+		select("是？不……不是……其實……");
+		mes "[美洲虎]";
+		mes "瓜拿那女人的兒子也成了我們的朋友。";
+		mes "她們珍惜所有生命。";
+		mes "希望你也和她一樣。";
+		next;
+		mes "[美洲虎]";
+		mes "鳥的鳴叫告訴我了。";
+		mes "瓜拿那女人的兒子內心有病。";
+		mes "是她的兄弟讓他孤單，你不覺得嗎？";
+		next;
+		mes "[美洲虎]";
+		mes "這是我幾天前剛獵到的新鮮的肉。";
+		mes "拿去給那可憐的孩子。";
+		next;
+		mes "[美洲虎]";
+		mes "我只能給你這點小東西，別忘了。";
+		mes "叢林隨時歡迎你！";
+		next;
+		mes "- 你從美洲虎那裡拿到新鮮的肉。 -";
+		next;
+		mes "[美洲虎]";
+		mes "總愛多管閒事的猴子想見你。";
+		next;
+		mes "[美洲虎]";
+		mes "我會給你美洲虎的崇高祝福。";
+		mes "像蜜蜂一樣乘風去找猴子吧。";
+		mes "再見了，我的朋友！";
+		brazil_gua = 8;
+		changequest 2197,2198;
+		close2;
+		consumeitem 12016; //Speed_Up_Potion
+		end;
+	}
+	else {
+		mes "[美洲虎]";
+		mes "咕嚕嚕……";
+		close;
+	}
+	end;
+}
+
+bra_fild01,245,53,3	script	#Monkeybra	1057,{}
+
+bra_fild01,245,52,3	script	Monkey#bra	HIDDEN_NPC,{
+	if (brazil_gua == 8) {
+		mes "[猴子]";
+		mes "什麼事？？！！";
+		mes "我們不容忍人類？滾出去～！！";
+		next;
+		mes "[猴子]";
+		mes "不不不……等等……那味道！！";
+		mes "我從你身上聞到美洲虎的味道，你是誰？";
+		mes "天哪，難道有沒有毛、形狀奇怪的美洲虎！";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "........................";
+		mes "你是說我長得像動物？！？！";
+		next;
+		mes "[猴子]";
+		mes "呃？你不是美洲虎嗎？";
+		next;
+		mes "[猴子]";
+		mes "啊哈。美洲虎派你來找我的，對吧？？呵呵呵";
+		mes "但你看起來不像瓜拿那孩子。";
+		next;
+		select("我是來幫他的。");
+		mes "[猴子]";
+		mes "我聽說瓜拿那孩子變孤單了，是嗎？";
+		mes "我們是雜技專家，孩子會喜歡嗎？？呵呵呵呵！";
+		next;
+		mes "[猴子]";
+		mes "把這串葡萄枝交給瓜拿那孩子。";
+		mes "只要他來找我們，我們會讓他開心一整晚！！呵呵呵呵！";
+		next;
+		mes "- 你從猴子那裡拿到一串葡萄。 -";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "好～現在該回孩子那裡了～！！";
+		brazil_gua = 9;
+		changequest 2198,2199;
+		close;
+	}
+	else {
+		mes "[猴子]";
+		mes "呵呵呵呵！";
+		close;
+	}
+}
+
+// Water Lily Quest :: brazil_tre.sc
+//============================================================
+brasilis,203,286,3	script	Botanist Karmen#bra	4_F_HUWOMAN,{
+	if (brazil_regia == 0) {
+		mes "[卡門]";
+		mes "巴西的氣候很特別。";
+		mes "這種氣候讓植物學課堂出現與世界其他地區不同的特殊案例。";
+		next;
+		mes "[卡門]";
+		mes "這裡的植物骨架強健，色彩清澈鮮豔。";
+		mes "這裡的植物非常巨大，能感受到它們的存在感。";
+		next;
+		mes "[卡門]";
+		mes "其中之一，睡蓮，是非常華麗又獨特的植物。";
+		mes "這種花相當敏感，不是到處都會開。";
+		next;
+		if(select("有趣。:結束對話。") == 2) {
+			mes "[卡門]";
+			mes "看來你對植物學沒興趣。";
+			close;
+		}
+		mes "[卡門]";
+		mes "它不常出現，對當地人來說也是神秘的花，所以巴西人相信找到它的人會得到很大的幸運。";
+		next;
+		mes "[卡門]";
+		mes "作為植物學家，我一直在這附近尋找這朵幸運之花，但如我所料，它還沒現身。";
+		next;
+		mes "[卡門]";
+		mes "我相信只要夠有毅力，這朵花會向我展現它美麗的光輝。";
+		next;
+		mes "[卡門]";
+		mes "啊，如果你對睡蓮的故事更感興趣，去找一位叫瑪爾塔的人。";
+		mes "她很有智慧，知道很多巴西的故事。";
+		brazil_regia = 1;
+		setquest 2201;
+		close;
+	}
+	else if (brazil_regia == 1) {
+		mes "[卡門]";
+		mes "啊，如果你對睡蓮的故事更感興趣，去找一位叫瑪爾塔的人。";
+		mes "她很有智慧，知道很多巴西的故事。";
+		close;
+	}
+	else if (brazil_regia == 9) {
+		mes "- 你把蓮花拿給卡門看，並說了至今為止的故事。 -";
+		next;
+		mes "[卡門]";
+		mes "哇！！你有過很棒的體驗。";
+		mes "所以~~~睡蓮住在巴西的深處，對吧？";
+		mes "我會再自己去找，絕不放棄！！";
+		next;
+		mes "[卡門]";
+		mes "遇見你真是太感謝了。";
+		mes "睡蓮一定真的是幸運之花。哈哈哈";
+		brazil_regia = 10;
+		completequest 2207;
+		if (VIP_SCRIPT && vip_status(VIP_STATUS_ACTIVE))
+			getexp 75000,15000;
+		else
+			getexp 50000,10000;
+		close;
+	}
+	else {
+		mes "[卡門]";
+		mes "這種氣候讓植物學課堂出現與世界其他地區不同的特殊案例。";
+		next;
+		mes "[卡門]";
+		mes "這裡的植物骨架強健，色彩清澈鮮豔。";
+		mes "這裡的植物非常巨大，能感受到它們的存在感。";
+		next;
+		mes "[卡門]";
+		mes "這是植物學家的夢想。";
+		close;
+	}
+}
+
+bra_in01,142,27,5	script	Marta#bra	4_F_BRZ_INDOLD,{
+	if (brazil_regia == 1) {
+		mes "[巴西男孩]";
+		mes "奶奶！那個人身上有奇怪的味道。";
+		next;
+		mes "[瑪爾塔]";
+		mes "這個人不是本地人。";
+		mes "跟我們的客人打聲招呼。";
+		next;
+		mes "[巴西男孩]";
+		mes "嘿～嗨！！";
+		mes "我是卡卡！！";
+		mes "你叫什麼名字？";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "我是"+strcharinfo(0)+".";
+		next;
+		mes "[巴西男孩]";
+		mes "外來的人名字好奇怪！";
+		mes "沒關係！只要一直聊天我們就會變朋友！加油！";
+		next;
+		mes "[瑪爾塔]";
+		mes "呵呵……";
+		mes "那麼，陌生人～你為什麼來這裡？";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "聽說你知道很多故事，是真的嗎？";
+		next;
+		mes "[卡卡]";
+		mes "哇！你怎麼知道我奶奶知道很多故事，好厲害～？";
+		mes "奶奶真的又聰明又溫柔，所以我聽過好多事。";
+		next;
+		mes "[瑪爾塔]";
+		mes "呵呵。卡卡每晚都聽很多故事，他真的很喜歡我的故事。";
+		mes "卡卡總是問很多好奇的事，讓我很開心。那是純粹的幸福。";
+		next;
+		mes "[瑪爾塔]";
+		mes "好，卡卡，今天何不邀請我們的客人參加小小聚會？";
+		next;
+		mes "[卡卡]";
+		mes "好的奶奶～！！";
+		next;
+		mes "[瑪爾塔]";
+		mes "嘿～你有特別想聽的故事嗎？";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "關於神秘的睡蓮？";
+		next;
+		mes "[瑪爾塔]";
+		mes "睡蓮……";
+		mes "那是很久很久以前的事。";
+		next;
+		mes "[瑪爾塔]";
+		mes "在巴西建立之前。";
+		mes "一個與巨大瀑布和叢林為友的部落，整日與自然共度。";
+		next;
+		mes "[瑪爾塔]";
+		mes "其中一位部落首領有個漂亮的女兒叫『奈亞』。";
+		next;
+		mes "[瑪爾塔]";
+		mes "奈亞像卡卡一樣喜歡聽故事，所以她媽媽每晚都講自然與神的故事給她聽。";
+		next;
+		mes "[卡卡]";
+		mes "哇，她跟我一樣！";
+		mes "也許她會很漂亮……呵呵。";
+		next;
+		mes "[瑪爾塔]";
+		mes "依她母親所說……";
+		mes "如果天上的月亮愛上地上的某個女人，他就會把她變成星星，好永遠在一起。";
+		next;
+		mes "[瑪爾塔]";
+		mes "奈亞聽完這故事後，去問爸爸是不是真的。";
+		next;
+		mes "[卡卡]";
+		mes "那他怎麼說？";
+		next;
+		mes "[瑪爾塔]";
+		mes "^3131FF『我親愛的奈亞，月亮是最勇敢的男人之一。但他再也無法擁有新娘。所以你不能變成星星……抱歉～。^000000";
+		next;
+		mes "[卡卡]";
+		mes "奈亞想成為那個男人的新娘嗎？";
+		next;
+		mes "[瑪爾塔]";
+		mes "對，卡卡，想像月亮多麼美麗又神秘，那正是女孩們的理想。";
+		next;
+		mes "[卡卡]";
+		mes "但月亮再也不娶人類為妻了？奈亞後來怎麼了？";
+		next;
+		mes "[瑪爾塔]";
+		mes "奈亞真的是個好女孩。";
+		next;
+		mes "[瑪爾塔]";
+		mes "雖然父母試圖阻止，她每晚仍去森林見月亮。";
+		mes "遺憾的是，儘管她那麼努力，月亮對她毫無反應。";
+		next;
+		mes "[瑪爾塔]";
+		mes "有一天她也爬到山頂想離他更近。她決定在湖邊休息一下。";
+		next;
+		mes "[瑪爾塔]";
+		mes "就在那時……奈亞看見了。";
+		mes "那是月亮，美麗地映照在輕輕波動的湖面上。";
+		next;
+		mes "[卡卡]";
+		mes "我知道，那只是月亮映在水裡。對吧？！";
+		next;
+		mes "[瑪爾塔]";
+		mes "對，但對她來說，那景象讓她毫不猶豫地跳進湖裡溺斃了。";
+		next;
+		mes "[卡卡]";
+		mes "喔不。";
+		next;
+		mes "[瑪爾塔]";
+		mes "月亮也從天空看著她。";
+		mes "他感到悲傷與憐惜。於是決定把她變成美麗的花，感謝她的愛。";
+		next;
+		mes "[瑪爾塔]";
+		mes "這就是人們稱為巴西水花的神秘之花的故事。";
+		mes "這朵奈亞之花白天呈現淡白，夜晚因與月亮的愛戀連結而轉成紅色。";
+		next;
+		mes "[卡卡]";
+		mes "好悲傷又美麗！";
+		next;
+		mes "[瑪爾塔]";
+		mes "陌生人，你覺得呢？";
+		mes "你喜歡這個故事嗎？";
+		mes "想聽別的故事就來找我。";
+		mes "如果你不介意跟我孫子玩一下～呵呵呵。";
+		brazil_regia = 2;
+		close;
+	}
+	else if (brazil_regia > 1) {
+		mes "[卡卡]";
+		mes "我奶奶因為部落的事真的有點累了！";
+		mes "你能改天再來嗎？";
+		close;
+	}
+	else {
+		mes "[瑪爾塔]";
+		mes "你不是這一帶的人。";
+		mes "我能感覺到奇怪的泥土氣味。";
+		next;
+		mes "[瑪爾塔]";
+		mes "但你的眼睛閃耀著力量。";
+		mes "的確，你整個人散發出精神與意志。";
+		next;
+		mes "[瑪爾塔]";
+		mes "若你努力，總有一天會成為了不起的人。";
+		close;
+	}
+}
+bra_in01,145,27,3	duplicate(Marta#bra)	Brasilis Boy#bra	472
+
+brasilis,270,145,5	script	Brasilis Girl#bra	4_F_BRZ_INDIAN,5,5,{
+	if (!checkweight(1201,1)) {
+		mes "- 等一下！！ -";
+		mes "- 你的物品太多了 -";
+		mes "- 所以不能再拿任何物品。 -";
+		mes "- 先減輕身體負擔 -";
+		mes "- 然後再試一次。 -";
+		close;
+	}
+	if (brazil_regia == 2) {
+		mes "[遠方的聲音]";
+		mes "賈西拉！！！";
+		mes "你又要去哪？！！";
+		mes "回來～，拜託！！";
+		next;
+		mes "[巴西女孩]";
+		mes "媽，我得出門！！";
+		next;
+		mes "[遠方的聲音]";
+		mes "不行～！！你不可以！！";
+		next;
+		mes "[巴西女孩]";
+		mes "天哪……今天又失敗了。";
+		next;
+		mes "[巴西女孩]";
+		mes "......";
+		mes "怎麼了？為什麼看著我？";
+		mes "我不想當表演女郎！！走開！！";
+		next;
+		if(select("沒什麼，抱歉。:怎麼了？") == 1) {
+			mes "[巴西女孩]";
+			mes "我好難過！！！";
+			close;
+		}
+		mes "[巴西女孩]";
+		mes "不關你的事。";
+		mes "你不過是個外人！";
+		next;
+		if(select("太沒禮貌了！:只是想幫忙。") == 1) {
+			mes "[巴西女孩]";
+			mes "我沒禮貌跟你有什麼關係啊??!!";
+			close;
+		}
+		mes "["+strcharinfo(0)+"]";
+		mes "我知道我只是路過，但說不定能幫上忙。你覺得呢？";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "這種相遇或許不只是巧合。";
+		next;
+		mes "[巴西女孩]";
+		mes "......................";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "嗯……能告訴我你的名字嗎？";
+		next;
+		mes "[巴西女孩]";
+		mes "賈……";
+		mes "賈西拉。";
+		mes "我的名字是賈西拉。";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "好名字～。";
+		mes "賈西拉，發生什麼事了？";
+		next;
+		mes "[賈西拉]";
+		mes ".............";
+		next;
+		mes "[賈西拉]";
+		mes "我必須去見『賈西』，可是我不能出門……";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "賈西是誰？";
+		mes "你的……情人？";
+		next;
+		emotion ET_HUK;
+		mes "[賈西拉]";
+		mes "情……人……情人??!!";
+		mes "才沒有～";
+		next;
+		mes "[賈西拉]";
+		mes "如果他是我的情人就好了……可是……";
+		next;
+		mes "[賈西拉]";
+		mes "賈西是……";
+		mes "偉大的月亮。";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "月亮？";
+		mes "也許……你說的是故事裡的月亮？";
+		next;
+		mes "[賈西拉]";
+		mes "對啊！";
+		mes "親愛的賈西就是天上的月亮！";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "你為什麼會這樣想？";
+		next;
+		mes "[賈西拉]";
+		mes "因為賈西真的好帥，而且最重要的是，他在照顧巴西的睡蓮。";
+		next;
+		emotion ET_HUK, playerattached();
+		mes "["+strcharinfo(0)+"]";
+		mes "巴西睡蓮??!!";
+		mes "不就是那朵獨特的花嗎？";
+		next;
+		mes "[賈西拉]";
+		mes "對。那是非常神秘、也很難找到的花。";
+		mes "可是賈西身邊有好多睡蓮。";
+		mes "所以我才相信賈西就是月亮。";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "賈西在哪裡？";
+		next;
+		mes "[賈西拉]";
+		mes "他在叢林深處。";
+		mes "如你所見我很虛弱，所以一直待在家。但從前我還夠強壯，能離開這個村子。";
+		next;
+		mes "[賈西拉]";
+		mes "我只是在叢林裡徘徊，後來在某處跌倒，就在那裡看見了他。";
+		mes "他人好好。他幫我療傷，還帶我回家。";
+		mes "那真的是非常非常美好的時光。";
+		next;
+		mes "[賈西拉]";
+		mes "自從我回家後，父母就處罰我。";
+		mes "我懂他們為什麼擔心，但我好想賈西！";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "為什麼不先恢復體力再去見他？";
+		next;
+		mes "[賈西拉]";
+		mes ".................";
+		mes "我想現在立刻見他……";
+		next;
+		if(select("幫助賈西拉。:不理她。") == 2) {
+			mes "["+strcharinfo(0)+"]";
+			mes "抱歉，我幫不了你。加油！";
+			next;
+			mes "[賈西拉]";
+			mes "哭哭…………";
+			close;
+		}
+		mes "["+strcharinfo(0)+"]";
+		mes "賈西拉，我來這裡是為了找巴西睡蓮。";
+		mes "你不覺得命運把我們湊在一起了嗎？";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "如果你告訴我怎麼找到賈西，我可以幫你。";
+		next;
+		mes "[賈西拉]";
+		mes "真的嗎？可是我也不太清楚怎麼去。我當時只是隨便亂走就遇見他了。";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "你完全不記得了嗎？";
+		mes "只要知道什麼，就一定要告訴我。";
+		next;
+		mes "[賈西拉]";
+		mes "我想想……我在瀑布附近徘徊，然後掉進水裡，接著就被吸到某處去了。";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "好，總比什麼都不知道好！我會去找類似的地方。";
+		next;
+		mes "[賈西拉]";
+		mes "資訊都告訴你了，那你能幫我一個忙嗎？";
+		mes "其實很簡單……";
+		next;
+		mes "[賈西拉]";
+		mes "我想送他好吃的水果。";
+		mes "賈西待的地方看起來很舒適，但我沒看到附近有食物……所以如果他看到好吃的水果，一定會開心！";
+		next;
+		mes "[賈西拉]";
+		mes "請給他 10 根香蕉，並告訴他我真的很想他。";
+		mes "抱歉之前對你那麼兇。拜託，只有你能幫我了！";
+		brazil_regia = 3;
+		changequest 2201,2202;
+		close;
+	}
+	else if ((brazil_regia == 3) || (brazil_regia == 4)) {
+		mes "[賈西拉]";
+		mes "如果你遇見賈西，請給他 10 根香蕉。";
+		mes "我想想……我在瀑布附近徘徊，然後掉進水裡，接著就被吸到某處去了。";
+		next;
+		mes "[賈西拉]";
+		mes "如果找不到路，就往瀑布上去，問問巴西村的孩子們。";
+		mes "我聽說有個小孩以前去過奇怪的地方。他搞不好跟我去過同一個地方！";
+		close;
+	}
+	else if (brazil_regia == 5) {
+		mes "[賈西拉]";
+		mes "你見到賈西了嗎？";
+		mes "你有談到我嗎？";
+		mes "沒有？呃？笨蛋！天哪～！";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "喂，女孩～你脾氣還真急。";
+		mes "我有見到他，也談到你了！";
+		next;
+		mes "[賈西拉]";
+		mes "真的嗎？";
+		mes "他說了什麼？";
+		mes "他還記得我嗎？";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "你說你心地真的很好～";
+		mes "我告訴他，等你身體好些，你會試著去見他。";
+		next;
+		mes "[賈西拉]";
+		mes "耶————！！";
+		mes "謝謝你！你比我想的還可靠。";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "不過，我在找一種褐色、外殼很硬的水果。";
+		mes "裡面有汁，吃完還能當杯子用。";
+		next;
+		mes "[賈西拉]";
+		mes "呃！你說的是椰子對吧？！";
+		mes "在巴西到處都是。";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "謝謝你，賈西拉！";
+		brazil_regia = 6;
+		changequest 2204,2205;
+		close;
+	}
+	else if ((brazil_regia == 6) || (brazil_regia == 7)) {
+		mes "[賈西拉]";
+		mes "我得自己照顧好自己的體力！";
+		mes "我不能永遠躺在床上。你說對吧？";
+		close;
+	}
+	else if (brazil_regia == 8) {
+		mes "[賈西拉]";
+		mes "呃？你怎麼又回來了？";
+		next;
+		mes "- 你把賈西要你轉告的話告訴她 -";
+		next;
+		mes "[賈西拉]";
+		mes "喔……真的嗎？";
+		mes "他真的那樣說？";
+		mes "天哪！天哪！！！";
+		mes "喀喀喀啊啊——！！";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "多虧你，我才能拿到一朵花。";
+		mes "非常感謝！！";
+		next;
+		mes "[賈西拉]";
+		mes "哇喔。好漂亮。";
+		next;
+		mes "[賈西拉]";
+		mes "啊……可以讓我看一下嗎？";
+		next;
+		mes "[賈西拉]";
+		mes "驚喜～！！";
+		mes "你不在的時候我一直在做這頂帽子，現在加上睡蓮就完成了！";
+		next;
+		mes "[賈西拉]";
+		mes "我知道、我知道！我最棒了……";
+		delitem 7553,1; //Lotus_Flower - untradable
+		brazil_regia = 9;
+		changequest 2206,2207;
+		setarray .@card[0],4195,4177,4188; //Leaf_Cat_Card, Dryad_Card, Leib_Olmai_Card
+		getitem2 5302,1,1,0,0,.@card[rand(3)],0,0,0; //Lotus_Flower_Hat
+		close;
+	}
+	else if (brazil_regia > 8) {
+		mes "[賈西拉]";
+		mes "我只要再變強壯一點就好！";
+		mes "我不能永遠躺在床上。我的賈西在等我～";
+		close;
+	}
+	else {
+		mes "[遠方的聲音]";
+		mes "賈西拉！！！";
+		mes "你又要去哪？！！";
+		mes "回來～，拜託！！";
+		next;
+		mes "[巴西女孩]";
+		mes "拜託媽媽～！";
+		mes "請讓我出門！";
+		close;
+	}
+	end;
+
+OnTouch:
+	if (brazil_regia == 2)
+		emotion ET_FRET;
+	end;
+}
+
+bra_dun02,67,205,5	script	Recluse#bra	4_M_BRZ_JACI,3,3,{
+	if (brazil_regia == 3) {
+		mes "[隱士]";
+		mes "喔，好一陣子沒見到別人了。";
+		next;
+		if(select("繼續說。:你是月亮嗎？") == 1) {
+			mes "[隱士]";
+			mes "你跟我沒有什麼特別的事。";
+			close;
+		}
+		mes "[隱士]";
+		mes "月亮？";
+		mes "我的名字是賈西。";
+		mes "我們家族世世代代都在照顧睡蓮。";
+		next;
+		mes "[賈西]";
+		mes "基本上，巴西睡蓮太害羞了，不會輕易出現在人面前，所以只在罕見的地方綻放。不過我想它們喜歡這裡，這也是我待在這裡這麼久的原因。";
+		next;
+		mes "[賈西]";
+		mes "我們家族一直靜靜照顧睡蓮，以免被人或魔物傷害。";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "你還記得一個叫賈西拉的女孩嗎？";
+		next;
+		mes "[賈西]";
+		mes "賈……西……拉…………";
+		mes "啊！！那個慌慌張張的女孩。";
+		mes "天哪……因為那個女孩，我可吃了不少苦頭。";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "苦頭？";
+		next;
+		mes "[賈西]";
+		mes "有一天，一個滿身傷痕的少女出現，我幫了她。結果她突然想摘睡蓮，還要我娶她為妻，或把她變成睡蓮——簡直是瘋子！";
+		next;
+		mes "[賈西]";
+		mes "我好不容易安撫她，才把她送回村子。";
+		mes "我的人生就是那朵睡蓮，所以不想發生任何丟臉的事。";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "這是賈西拉送來的禮物，為了那次的事道歉。";
+		mes "她因為私人因素無法親自前來，真的很難過。";
+		next;
+		if (countitem(513) < 10) {
+			mes "[賈西]";
+			mes "你在說什麼？";
+			next;
+			mes "- 啊對了，我忘了帶 10 根香蕉 -";
+			close;
+		}
+		mes "[賈西]";
+		mes "啊！香蕉！哇，好久沒吃了。她還挺貼心的，對吧？";
+		next;
+		mes "[賈西]";
+		mes "那麼，你找我還有別的事嗎？";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "嗯……坦白說我本來是想找睡蓮，才碰巧遇見你。賈西拉跟我說了她的傷心故事，所以我才來到這裡。";
+		next;
+		mes "[賈西]";
+		mes "我明白了。";
+		mes "如你所見，這裡周圍有很多巴西睡蓮。";
+		mes "只要確定不會破壞它們，你可以盡情欣賞。";
+		brazil_regia = 4;
+		changequest 2202,2203;
+		close;
+	}
+	else if (brazil_regia == 4) {
+		mes "[賈西]";
+		mes "你欣賞完睡蓮了嗎？";
+		close;
+	}
+	else if (brazil_regia == 5) {
+		mes "[賈西]";
+		mes "我忘了那種水果叫什麼了……";
+		close;
+	}
+	else if (brazil_regia == 6) {
+		if (countitem(11515) < 5) {
+			mes "[賈西]";
+			mes "我忘了那種水果叫什麼了……";
+			close;
+		}
+		else {
+			mes "[賈西]";
+			mes "你找到那種水果了嗎？";
+			mes "喔對，這是……？";
+			next;
+			mes "["+strcharinfo(0)+"]";
+			mes "這叫『椰子』。";
+			next;
+			mes "[賈西]";
+			mes "啊哈！椰子！！";
+			mes "我現在想起來了，非常感謝。我都不記得上次吃這水果是什麼時候了。";
+			next;
+			mes "[賈西]";
+			mes "看來我該信守諾言了。";
+			mes "你可以拿走一朵睡蓮。";
+			next;
+			mes "[賈西]";
+			mes "希望巴西睡蓮會理解我。";
+			mes "趁還有機會，趕緊把花拿走吧～";
+			next;
+			mes "[賈西]";
+			mes "喔，能請你幫我跟那個女孩賈西拉說幾句話嗎？";
+			mes "告訴她，我不是故事裡的月亮，但我希望能成為只為她閃耀的月亮。";
+			delitem 11515,5; //Coconut
+			brazil_regia = 7;
+			changequest 2205,2206;
+			close;
+		}
+	}
+	else {
+		mes "[賈西]";
+		mes "今天從睡蓮綻放的花好美。";
+		close;
+	}
+	end;
+
+OnTouchNPC:
+	unitwarp 0,"this",67,215;
+	end;
+}
+
+bra_dun02,71,200,3	script	Water lily#bra	HIDDEN_NPC,{
+	if (brazil_regia == 4) {
+		mes "這裡開著一朵不尋常的睡蓮。你忍不住盯著它看，知道很少人見過這朵花盛開。";
+		next;
+		if(select("摘下這朵花。:繼續凝視。") == 2) {
+			mes "- 你無法移開視線，被它的美深深吸引。 -";
+			close;
+		}
+		mes "[賈西]";
+		mes "呃！你在做什麼??!!";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "有個人真的很需要這朵花，我可以只摘一朵嗎？";
+		next;
+		mes "[賈西]";
+		mes "如我先前說的，我是這朵睡蓮的守護者。";
+		mes "我不能站在這裡看著你連一朵花都摘走。";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "喂～我帶了這些好吃的水果給你……嚐嚐看！又熟又新鮮的香蕉。";
+		next;
+		if (countitem(513) < 10) {
+			mes "[賈西]";
+			mes "你在說什麼？";
+			next;
+			mes "- 啊對了，我忘了帶 10 根香蕉 -";
+			close;
+		}
+		mes "[賈西]";
+		mes "嗯……好久沒吃到這種水果了。";
+		next;
+		mes "[賈西]";
+		mes "我就嚐一根。就這樣。";
+		next;
+		mes "- 嚼 -";
+		mes "- 咕噥咕噥咕噥 -";
+		specialeffect EF_POTION7,AREA,"Recluse#bra";
+		next;
+		mes "[賈西]";
+		mes "呃，這味道……是！";
+		mes "我想起媽媽以前會把這些烤成好吃的麵包！";
+		next;
+		mes "[賈西]";
+		mes "讓我想起童年了。";
+		next;
+		emotion ET_HUK, getnpcid(0, "Recluse#bra");
+		mes "[賈西]";
+		mes "呵呵！！！！";
+		mes "從我有記憶以來就一直待在這裡……";
+		mes "連吃點好吃的水果這種簡單的事，我都沒有足夠的時間。";
+		next;
+		mes "[賈西]";
+		mes "真是根很好吃的香蕉。";
+		mes "但規定就是規定！";
+		mes "我必須盡我的職責。";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "拜託！我只要一朵花～我要怎麼才能說服你？";
+		next;
+		mes "[賈西]";
+		mes "規定就是規定，你還想怎樣？";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "那根香蕉有沒有讓你想起童年？我能為你帶什麼來？";
+		next;
+		mes "[賈西]";
+		mes "既然你提到了，確實有一種水果我很想念。";
+		mes "小時候那是我最喜歡的，但我不記得它叫什麼了。";
+		next;
+		mes "[賈西]";
+		mes "它是褐色的，外面有硬殼。裡面有汁，吃完還能當杯子用。";
+		mes "你知道那是什麼嗎？";
+		next;
+		mes "[賈西]";
+		mes "如果你帶來 5 個那種東西，我會重新考慮你的請求。";
+		delitem 513,10; //Banana
+		brazil_regia = 5;
+		changequest 2203,2204;
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "好，所以我得帶 5 個有硬殼的水果。";
+		mes "嗯，那是什麼？";
+		close;
+	}
+	else if (brazil_regia == 5) {
+		mes "[賈西]";
+		mes "小時候那是我最喜歡的，但我不記得它叫什麼了。";
+		next;
+		mes "[賈西]";
+		mes "它是褐色的，外面有硬殼。裡面有汁，吃完還能當杯子用。";
+		mes "你知道那是什麼嗎？";
+		close;
+	}
+	else if (brazil_regia == 7) {
+		if (!checkweight(1201,1)) {
+			mes "- 等一下！！ -";
+			mes "- 你的物品太多了 -";
+			mes "- 所以不能再拿任何物品。 -";
+			mes "- 先減輕身體負擔 -";
+			mes "- 然後再試一次。 -";
+			close;
+		}
+		mes "- 你小心翼翼地把美麗的睡蓮捧在手中。 -";
+		brazil_regia = 8;
+		getitem 7553,1; //Lotus_Flower
+		close;
+	}
+}
+
+// Dungeon Access Quest :: brazil_tre.sc
+//============================================================
+brasilis,185,246,5	script	Pedro#bra	1_M_SIZ,{
+	if (brazil_ghost == 0) {
+		OnTalk:
+		mes "[佩德羅]";
+		mes "哇，這雕像真的好厲害！";
+		next;
+		mes "[瑪麗安娜]";
+		mes "是啊，對吧？";
+		mes "這座雕像叫維拉斯紀念碑。";
+		next;
+		mes "[瑪麗安娜]";
+		mes "很久以前有一位非常勇敢的冒險者叫維拉斯，多虧他盡心盡力的探險，巴西才能發展成這麼棒的城市。";
+		next;
+		mes "[佩德羅]";
+		mes "太厲害了！！";
+		mes "我也想成為像維拉斯那樣的真正男子漢。";
+		next;
+		mes "[瑪麗安娜]";
+		mes "佩德羅，你可以成為任何你想成為的人。";
+		next;
+		mes "[佩德羅]";
+		mes "瑪麗安娜好聰明，對吧？呵呵。";
+		next;
+		mes "[法比奧]";
+		mes "喔喔！你喜歡她對吧！";
+		next;
+		mes "[丹尼爾]";
+		mes "哇啊啊～佩德羅和瑪麗坐在樹上！";
+		next;
+		mes "[法比奧]";
+		mes "哇喔～親～親～親～！！！";
+		next;
+		mes "[丹尼爾]";
+		mes "喵喵喵！";
+		next;
+		mes "[法比奧]";
+		mes "哈哈哈哈哈。";
+		next;
+		mes "[佩德羅]";
+		mes "別再像小嬰兒一樣了！";
+		next;
+		mes "[瑪麗安娜]";
+		mes "男孩們～！";
+		next;
+		mes "[丹尼爾]";
+		mes "是是……";
+		mes "喂，各位，你們有聽說前幾天發生什麼事嗎？";
+		next;
+		mes "[瑪麗安娜]";
+		mes "喔對～我聽說發生了超可怕的事。";
+		next;
+		mes "[法比奧]";
+		mes "呃，對啊，所以瑪麗安娜嚇到三天不敢上廁所，搞得全身臭臭的。噁～";
+		next;
+		mes "[丹尼爾]";
+		mes "哈哈哈！臭瑪麗！";
+		next;
+		mes "[瑪麗安娜]";
+		mes "我恨你們～！";
+		mes "別再散播我的謠言了。我才不怕廁所。";
+		mes "佩德羅，你覺得我很臭嗎？";
+		next;
+		mes "[佩德羅]";
+		mes "呃？呃？";
+		mes "不……不會……才不會。";
+		mes "喂，各位～對她好一點嘛～";
+		next;
+		mes "[法比奧]";
+		mes "踢踢踢踢踢";
+		next;
+		mes "[丹尼爾]";
+		mes "踢踢踢踢";
+		next;
+		if(select("路過。:問問八卦的事。") == 1) {
+			mes "[法比奧]";
+			mes "瑪麗安娜～好臭～喵喵～";
+			next;
+			mes "[丹尼爾]";
+			mes "天啊你也很臭～！喵喵～";
+			close;
+		}
+		mes "[法比奧]";
+		mes "你沒聽說嗎？";
+		mes "美術館的鬼故事。";
+		next;
+		mes "[丹尼爾]";
+		mes "喔喔喔！好可怕~~~！";
+		next;
+		select("能再說詳細一點嗎？");
+		mes "[法比奧]";
+		mes "幾天前我們學校去美術館郊遊。";
+		mes "沒什麼特別的，就是普通的校外教學。";
+		next;
+		mes "[法比奧]";
+		mes "美術館好無聊，所以我和幾個朋友就偷偷離開隊伍～！";
+		next;
+		mes "[法比奧]";
+		mes "就在那時，我們聽到尖叫聲迴盪整座美術館。";
+		next;
+		mes "[丹尼爾]";
+		mes "喀喀喀啊啊啊！！";
+		mes "吱咿咿咿咿！";
+		mes "咳咳……";
+		next;
+		mes "[瑪麗安娜]";
+		mes "我也聽到尖叫了……";
+		mes "你們男生總是在不該吵的地方吵吵鬧鬧。";
+		next;
+		mes "[佩德羅]";
+		mes "不然要怎樣？我們不做也會有別人做。";
+		next;
+		emotion ET_FRET, getnpcid(0, "Mariana#bra");
+		mes "[瑪麗安娜]";
+		mes "啊～男生有時候真的很煩。";
+		next;
+		select("然後發生了什麼？");
+		mes "[法比奧]";
+		mes "丹尼爾和我猜有怪事，就跑向我們覺得尖叫傳來的地方。";
+		next;
+		mes "[法比奧]";
+		mes "聲音是從廁所傳來的。";
+		mes "有些孩子嚇到也跟著尖叫、閉上眼睛。情況變得很糟。";
+		next;
+		mes "[丹尼爾]";
+		mes "我覺得你尿褲子或大便了。味道超噁。";
+		next;
+		mes "[法比奧]";
+		mes "才沒有～你媽才尿褲子～喵！";
+		next;
+		mes "[丹尼爾]";
+		mes "才沒有～是你～尿褲子～";
+		next;
+		mes "[法比奧]";
+		mes "總之，對，美術館有鬼的謠言就是這樣開始的。";
+		next;
+		mes "[丹尼爾]";
+		mes "騙子，根本沒有鬼這種東西～";
+		next;
+		select("所以那是鬼嗎？");
+		mes "[法比奧]";
+		mes "我怎麼會知道？";
+		mes "沒人敢說自己看見了，也沒人想被老師罵。";
+		next;
+		mes "[佩德羅]";
+		mes "我聽說如果你說出特別的咒語，鬼就會出現。";
+		next;
+		mes "[丹尼爾]";
+		mes "佩德羅別再插嘴了。";
+		next;
+		mes "[法比奧]";
+		mes "對啊，佩德羅你在說什麼？";
+		mes "那你有看見鬼嗎？";
+		next;
+		mes "[佩德羅]";
+		mes "沒……沒有。我怕鬼。";
+		mes "但我朋友說他們看見了，他們不是騙子。";
+		next;
+		select("有人告訴你那些咒語嗎？");
+		mes "[佩德羅]";
+		mes "我是用一種像歌的方式聽到的。";
+		mes "特別的咒語是……";
+		next;
+		mes "[佩德羅]";
+		mes "'^3131FF媽媽門打不開！^000000'";
+		mes "'^FF0000把鑰匙轉跟彩虹一樣多的顏色次數。^000000'";
+		mes "'^3131FF媽媽水快滿出來了！^000000'";
+		mes "'^FF0000如果月亮消失 3 次，別擔心。^000000'";
+		mes "'^3131FF媽媽乾旱開始了！^000000'";
+		mes "'^FF0000別擔心，瀑布會幫忙的。^000000'";
+		mes "'^3131FF媽媽我的朋友們在哪？^000000'";
+		mes "'^FF0000你的 7 個朋友正在睡覺。現在該叫醒他們了。^000000'";
+		mes "'^3131FF媽媽你在哪？^000000'";
+		next;
+		mes "[瑪麗安娜]";
+		mes "嗯……聽起來像謎語。";
+		next;
+		select("想幫我找這個鬼嗎？");
+		mes "[佩德羅]";
+		mes "你自己搞定吧～。";
+		next;
+		mes "[瑪麗安娜]";
+		mes "我不喜歡可怕的東西！";
+		next;
+		mes "[法比奧]";
+		mes "噗，真不敢相信你會信那種故事。";
+		next;
+		mes "[丹尼爾]";
+		mes "我永遠都跟著法比奧做！";
+		next;
+		mes "[法比奧]";
+		mes "搞不好你只是害怕……";
+		brazil_ghost = 1;
+		setquest 2208;
+		close;
+	}
+	else if (brazil_ghost == 1) {
+		mes "[佩德羅]";
+		mes "你想再聽一次咒語嗎？";
+		next;
+		mes "[佩德羅]";
+		mes "'^3131FF媽媽門打不開！^000000'";
+		mes "'^FF0000把鑰匙轉跟彩虹一樣多的顏色次數。^000000'";
+		mes "'^3131FF媽媽水快滿出來了！^000000'";
+		mes "'^FF0000如果月亮消失 3 次，別擔心。^000000'";
+		mes "'^3131FF媽媽乾旱開始了！^000000'";
+		mes "'^FF0000別擔心，瀑布會幫忙的。^000000'";
+		mes "'^3131FF媽媽我的朋友們在哪？^000000'";
+		mes "'^FF0000你的 7 個朋友正在睡覺。現在該叫醒他們了。^000000'";
+		mes "'^3131FF媽媽你在哪？^000000'";
+		close;
+	}
+	else {
+		mes "[佩德羅]";
+		mes "不知道要怎麼做才能有一座我的雕像？";
+		close;
+	}
+}
+
+brasilis,187,244,1	script	Mariana#bra	1_F_MARIA,{
+	if (brazil_ghost == 0) {
+		doevent "Pedro#bra::OnTalk";
+		end;
+	}
+	else if (brazil_ghost == 1) {
+		mes "[瑪麗安娜]";
+		mes "你們可以別再講鬼的事嗎？";
+		mes "我已經起雞皮疙瘩了。";
+		close;
+	}
+	else {
+		mes "[瑪麗安娜]";
+		mes "為什麼法比奧和丹尼爾老是來煩我們？";
+		close;
+	}
+}
+
+brasilis,181,250,5	script	Fabio#bra	4_M_KID1,{
+	if (brazil_ghost == 0) {
+		doevent "Pedro#bra::OnTalk";
+		end;
+	}
+	else if (brazil_ghost == 1) {
+		mes "[法比奧]";
+		mes "你還在浪費時間聽那個鬼故事？";
+		close;
+	}
+	else {
+		mes "[法比奧]";
+		mes "瑪麗安娜，想看酷東西嗎？";
+		next;
+		mes "[瑪麗安娜]";
+		mes "喀喀喀啊啊啊！！蟲子！！拿開！！";
+		close;
+	}
+}
+
+brasilis,180,249,5	script	Daniel#bra	4_M_KID1,{
+	if (brazil_ghost == 0) {
+		doevent "Pedro#bra::OnTalk";
+		end;
+	}
+	else if (brazil_ghost == 1) {
+		mes "[丹尼爾]";
+		mes "喵哈哈～";
+		close;
+	}
+	else {
+		mes "[丹尼爾]";
+		mes "呵呵～這裡～我又找到更多蟲子～";
+		close;
+	}
+}
+
+bra_in01,149,184,3	script	Door#bra	CLEAR_NPC,{
+	if (brazil_ghost > 0) {
+		mes "- 一把鑰匙插在上鎖的門上。-";
+		next;
+		switch(select("轉動鑰匙。:不理它。")) {
+		case 1:
+			mes "你開始念咒語的第一句。";
+			input .@input$;
+			next;
+			mes "["+strcharinfo(0)+"]";
+			mes .@input$;
+			next;
+			.@braspell$ = "Mother the door won't open!";
+			.@chkspell = compare(.@braspell$,.@input$);
+			if (!.@chkspell)
+				.@chkspell = compare("媽媽門打不開！", .@input$);
+			if (!.@chkspell) {
+				mes "好像說錯什麼了。";
+				close;
+			}
+			else {
+				if (brazil_ghost == 2) {
+					mes "[啜泣的聲音]";
+					mes "'^FF0000把鑰匙轉跟彩虹一樣多的顏色次數。^000000'";
+					next;
+					switch(select("開門:敲門。:轉動鑰匙。:拔出鑰匙。")) {
+					case 1:
+						mes "門是鎖著的。";
+						mes "所以什麼都沒發生。";
+						close;
+					case 2:
+						mes "我該敲幾次門？";
+						input .@input,0,999;
+						next;
+						mes "你敲了門"+.@input+"次。";
+						next;
+						mes "但是，什麼都沒發生。";
+						close;
+					case 3:
+						mes "我該把鑰匙轉幾次？";
+						input .@input,0,999;
+						next;
+						if (.@input == 7) {
+							mes "你把鑰匙轉了 7 次。";
+							next;
+							mes "喀噠！喀噠！喀噠！";
+							mes "喀噠！喀噠！喀噠！";
+							mes "喀噠……！";
+							next;
+							mes "[遠方的聲音]";
+							mes "^FF0000喀喀嘻——嘻嘻嘻嘻！！！^000000";
+							mes "你聽到沖水的聲音。";
+							next;
+							specialeffect2 EF_VENOMDUST;
+							mes "馬桶方向傳來隱約的笑聲。";
+							brazil_ghost = 3;
+							changequest 2208,60351;
+							close;
+						}
+						else {
+							mes "你把鑰匙轉了"+.@input+"次。";
+							next;
+							mes "但什麼都沒發生。";
+							close;
+						}
+					case 4:
+						mes "我該把鑰匙插入門幾次？";
+						input .@input,0,999;
+						next;
+						mes "你插入了鑰匙"+.@input+"次。";
+						next;
+						mes "但什麼都沒發生。";
+						close;
+					}
+				}
+				else {
+					mes "媽媽門打不開！";
+					close;
+				}
+			}
+		case 2:
+			mes "你什麼都沒做。";
+			close;
+		}
+	}
+	else {
+		mes "- 一把鑰匙插在上鎖的門上。-";
+		close;
+	}
+}
+
+bra_in01,144,187,3	script	Toilet#bra	CLEAR_NPC,{
+	if (brazil_ghost > 0) {
+		mes "- 看起來只是普通的馬桶 -";
+		next;
+		if (brazil_ghost > 6) {
+			switch(select("沖馬桶。:什麼都不做。")) {
+			case 1:
+				mes "沖完馬桶後，你突然感到暈眩，接著被捲到某處。";
+				specialeffect2 EF_WATERFALL_SMALL_T2_90;
+				close2;
+				warp "bra_in01",206,102;
+				end;
+			case 2:
+				mes "馬桶裡的水看起來好噁心。";
+				close;
+			}
+		}
+		switch(select("使用馬桶:不理。")) {
+		case 1:
+			mes "- 咒語的第二句是什麼來著？ -";
+			input .@input$;
+			next;
+			mes "["+strcharinfo(0)+"]";
+			mes .@input$;
+			next;
+			.@braspell$ = "Mother the water is flooding!";
+			.@chkspell = compare(.@braspell$,.@input$);
+			if (!.@chkspell)
+				.@chkspell = compare("媽媽水快滿出來了！", .@input$);
+			if (!.@chkspell) {
+				mes "好像說錯什麼了。";
+				close;
+			}
+			else {
+				if (brazil_ghost == 3) {
+					mes "[啜泣的聲音]";
+					mes "^FF0000如果月亮消失 3 次……別擔心………^000000";
+					next;
+					switch(select("沖馬桶。:蓋上蓋子。")) {
+					case 1:
+						mes "我該沖幾次？";
+						input .@input,0,999;
+						next;
+						if (.@input == 3) {
+							mes "你沖了馬桶 3 次。";
+							next;
+							mes "哇啊啊啊啊啊！";
+							mes "咕哇啊啊啊啊啊！";
+							mes "咕哇啊啊啊啊啊啊啊啊啊！";
+							next;
+							mes "[遠方的聲音]";
+							mes "^FF0000喀喀嘻——嘻嘻嘻嘻！！！^000000";
+							mes "突然，洗手台傳來水自由流淌的聲音。";
+							next;
+							specialeffect2 EF_VENOMDUST;
+							mes "水龍頭方向傳來隱約的笑聲。";
+							brazil_ghost = 4;
+							changequest 60351,60352;
+							close;
+						}
+						else {
+							mes "你沖了馬桶"+.@input+"次。";
+							next;
+							mes "但什麼都沒發生。";
+							close;
+						}
+					case 2:
+						mes "你蓋上了馬桶蓋。";
+						mes "似乎什麼都沒發生。";
+						close;
+					}
+				}
+				else {
+					mes "什麼都沒發生。";
+					close;
+				}
+			}
+		case 2:
+			mes "你什麼都沒做。";
+			close;
+		}
+	}
+	else {
+		mes "- 看起來只是普通的馬桶 -";
+		close;
+	}
+}
+
+bra_in01,134,189,3	script	Faucet#bra	CLEAR_NPC,{
+	if (brazil_ghost > 0) {
+		mes "- 看起來只是普通的水龍頭 -";
+		next;
+		switch(select("檢查它。:不理。")) {
+		case 1:
+			mes "- 咒語的下一句是什麼來著？ -";
+			input .@input$;
+			next;
+			mes "["+strcharinfo(0)+"]";
+			mes .@input$;
+			next;
+			.@braspell$ = "Mother the drought has started!";
+			.@chkspell = compare(.@braspell$,.@input$);
+			if (!.@chkspell)
+				.@chkspell = compare("媽媽乾旱開始了！", .@input$);
+			if (!.@chkspell) {
+				mes "好像說錯什麼了。";
+				close;
+			}
+			else {
+				if (brazil_ghost == 4) {
+					mes "[啜泣的聲音]";
+					mes "^FF0000別擔心……瀑布會幫忙的……。^000000";
+					next;
+					switch(select("輕敲水龍頭。:打開水。")) {
+					case 1:
+						mes "你要敲水龍頭幾次？";
+						input .@input,0,999;
+						next;
+						mes "你敲了水龍頭"+.@input+"次。";
+						next;
+						mes "但什麼都沒發生。";
+						close;
+					case 2:
+						mes "我該開幾次水？";
+						input .@input,0,999;
+						next;
+						if (.@input == 1) {
+							mes "你把水龍頭開了一次。";
+							next;
+							mes "嘶哇啊啊啊——";
+							next;
+							mes "[遠方的聲音]";
+							mes "^FF0000喀喀嘻——嘻嘻嘻嘻！！！^000000";
+							mes "你看到地毯動了。";
+							next;
+							specialeffect2 EF_VENOMDUST;
+							mes "地毯方向傳來隱約的笑聲。";
+							brazil_ghost = 5;
+							changequest 60352,60353;
+							close;
+						}
+						else {
+							mes "你打開了水龍頭"+.@input+"次。";
+							next;
+							mes "但什麼都沒發生。";
+							close;
+						}
+					}
+				}
+				else {
+					mes "什麼都沒發生。";
+					close;
+				}
+			}
+		case 2:
+			mes "你什麼都沒做。";
+			close;
+		}
+	}
+	else {
+		mes "- 看起來只是普通的水龍頭 -";
+		close;
+	}
+}
+
+bra_in01,138,184,3	script	Carpet#bra	CLEAR_NPC,{
+	if (brazil_ghost > 0) {
+		mes "- 一張有複雜圖案的地毯 -";
+		next;
+		switch(select("檢查它。:不理。")) {
+		case 1:
+			mes "- 咒語的下一句是什麼來著？ -";
+			input .@input$;
+			next;
+			mes "["+strcharinfo(0)+"]";
+			mes .@input$;
+			next;
+			.@braspell$ = "Mother where are my friends?";
+			.@chkspell = compare(.@braspell$,.@input$);
+			if (!.@chkspell)
+				.@chkspell = compare("媽媽我的朋友們在哪？", .@input$);
+			if (!.@chkspell) {
+				mes "好像說錯什麼了。";
+				close;
+			}
+			else {
+				if (brazil_ghost == 5) {
+					mes "[啜泣的聲音]";
+					mes "^FF0000你的 7 個朋友……正在……睡覺……現在……該……叫醒他們………^000000";
+					next;
+					switch(select("在地毯上跳。:躺在地毯上。:搖地毯。")) {
+					case 1:
+						mes "我該跳幾次？";
+						input .@input,0,999;
+						next;
+						mes "你在地毯上跳了"+.@input+"次。";
+						next;
+						mes "但什麼都沒發生。";
+						close;
+					case 2:
+						mes "我該在地毯上躺幾次？";
+						input .@input,0,999;
+						next;
+						mes "你在地毯上躺了"+.@input+"次。";
+						next;
+						mes "但什麼都沒發生。";
+						close;
+					case 3:
+						mes "我該搖地毯幾次？";
+						input .@input,0,999;
+						next;
+						if (.@input == 7) {
+							mes "你搖了地毯 7 次。";
+							next;
+							mes "- 飛～飛～飛～飛～飛～飛～飛～ -";
+							next;
+							mes "[遠方的聲音]";
+							mes "^FF0000喀喀嘻——嘻嘻嘻嘻！！！^000000";
+							next;
+							specialeffect2 EF_VENOMDUST;
+							mes "鏡子方向傳來隱約的笑聲。";
+							brazil_ghost = 6;
+							changequest 60353,60354;
+							close;
+						}
+						else {
+							mes "你搖了地毯"+.@input+"次。";
+							next;
+							mes "但什麼都沒發生。";
+							close;
+						}
+					}
+				}
+				else {
+					mes "什麼都沒發生。";
+					close;
+				}
+			}
+		case 2:
+			mes "你什麼都沒做。";
+			close;
+		}
+	}
+	else {
+		mes "- 一張有複雜圖案的地毯 -";
+		close;
+	}
+}
+
+bra_in01,151,180,3	script	Mirror#bra	CLEAR_NPC,{
+	if (brazil_ghost > 0) {
+		mes "- 你看見一面乾淨、沒有痕跡或灰塵的鏡子 -";
+		next;
+		switch(select("檢查它。:不理。")) {
+		case 1:
+			mes "- 咒語的下一句是什麼來著？ -";
+			input .@input$;
+			next;
+			mes "["+strcharinfo(0)+"]";
+			mes .@input$;
+			next;
+			.@braspell$ = "Where are you mom?";
+			.@chkspell = compare(.@braspell$,.@input$);
+			if (!.@chkspell)
+				.@chkspell = compare("媽媽你在哪？", .@input$);
+			if (!.@chkspell) {
+				mes "好像說錯什麼了。";
+				close;
+			}
+			else {
+				if (brazil_ghost == 6) {
+					mes "[遠方的聲音]";
+					mes "^FF0000嘻嘿！嘿！嘿！嘿！嘿！^000000";
+					next;
+					mes "[遠方的聲音]";
+					mes "^FF0000嘻嘿！嘿！嘿！嘿！嘿！^000000";
+					mes "^FF0000嘻嘿！嘿！嘿！嘿！嘿！^000000";
+					next;
+					mes "[遠方的聲音]";
+					mes "在你身後……";
+					enablenpc "Ghost#bra";
+					next;
+					emotion ET_HUK, playerattached();
+					mes "["+strcharinfo(0)+"]";
+					mes "關於鬼的傳聞是真的～！";
+					next;
+					mes "[鬼魂]";
+					mes "^FF0000我的寶寶……。^000000";
+					next;
+					mes "[鬼魂]";
+					mes "^FF0000我看不見……我的眼睛……。^000000";
+					mes "^FF0000怎麼回事……？^000000";
+					next;
+					mes "- 你深吸一口氣，看著鬼魂，發現他戴著眼罩 -";
+					next;
+					mes "[鬼魂]";
+					mes "^FF0000我的眼睛好緊……可以幫我拿掉嗎？^000000";
+					next;
+					mes "你小心翼翼地走向鬼魂。";
+					next;
+					mes "他的臉上覆蓋著灰塵，表情奇怪地扭曲著。";
+					next;
+					mes "[鬼魂]";
+					mes "^FF0000拜託幫幫媽媽………^000000";
+					next;
+					switch(select("拿掉眼罩。:逃走～。")) {
+					case 1:
+						while(1) {
+							.@cpudice = rand(1,6);
+							.@pcdice = rand(1,6);
+							if (.@cpudice != .@pcdice) {
+								emotion (ET_OTL+.@cpudice), getnpcid(0, "Ghost#bra");
+								emotion (ET_OTL+.@pcdice), playerattached();
+								break;
+							}
+						}
+						if (.@cpudice > .@pcdice) {
+							specialeffect2 EF_DEVIL;
+							mes "[鬼魂]";
+							mes "^FF0000走開！^000000";
+							brazil_ghost = 1;
+							changequest 60354,2208;
+							percentheal -50,-50;
+							close2;
+							disablenpc "Ghost#bra";
+							warp "bra_in01",12,183;
+							end;
+						}
+						else {
+							emotion ET_STARE, playerattached();
+							mes "[鬼魂]";
+							mes "^FF0000啊！^000000";
+							mes "鬼魂消失在馬桶裡。";
+							brazil_ghost = 7;
+							changequest 60354,60355;
+							close2;
+							disablenpc "Ghost#bra";
+							warp "bra_in01",206,100;
+							end;
+						}
+					case 2:
+						mes "你從鬼魂身邊逃走了。";
+						close2;
+						brazil_ghost = 1;
+						changequest 60354,2208;
+						warp "bra_in01",12,183;
+						disablenpc "Ghost#bra";
+						end;
+					}
+					close;
+				}
+				else {
+					mes "什麼都沒發生。";
+					close;
+				}
+			}
+		case 2:
+			mes "你什麼都沒做。";
+			close;
+		}
+	}
+	else {
+		mes "- 你看見一面乾淨、沒有痕跡或灰塵的鏡子 -";
+		close;
+	}
+}
+
+bra_in01,136,180,5	script	Ghost#bra	1867,{
+	end;
+
+OnInit:
+	disablenpc "Ghost#bra";
+	end;
+}
+
+bra_in01,7,181,5	script	Curator#bra	4_M_BRZ_MAN2,{
+	if (BaseLevel < 40) {
+		mes "[管理員]";
+		mes "抱歉，這一帶現在正在施工。";
+		close;
+	}
+	if ((brazil_ghost > 0) && (brazil_ghost < 7)) {
+		if (countitem(11515) > 0) {
+			mes "[管理員]";
+			mes "有什麼需要為你服務的嗎？";
+			next;
+			select("我需要用廁所。");
+			mes "[管理員]";
+			mes "抱歉，裡面正在整修，所以關閉中。";
+			mes "請用另一間。";
+			next;
+			switch(select("可是我有東西忘在裡面了。:放棄。")) {
+			case 1:
+				mes "[管理員]";
+				mes "那真是太～糟糕了。";
+				mes "但我的主管命令我阻止任何人進入這間廁所，所以我得服從命令。";
+				next;
+				select("今天好熱啊！");
+				mes "[管理員]";
+				mes "巴西總是很熱，但今天熱得誇張。";
+				mes "也許我該喝點椰子汁降降溫。";
+				next;
+				mes "你給了管理員一顆椰子。";
+				next;
+				mes "[管理員]";
+				mes "喔真的可以給我嗎？";
+				mes "非常感謝！";
+				next;
+				mes "[管理員]";
+				mes "好人有好報對吧？";
+				mes "好，這次就讓你過。";
+				next;
+				mes "管理員平靜地四處張望，然後打開了門。";
+				delitem 11515,1; //Coconut
+				brazil_ghost = 2;
+				close2;
+				warp "bra_in01",138,176;
+				end;
+			case 2:
+				mes "你放棄進入了。";
+				close;
+			}
+		}
+		else {
+			mes "[管理員]";
+			mes "有什麼需要為你服務的嗎？";
+			next;
+			select("我需要用廁所。");
+			mes "[管理員]";
+			mes "抱歉，裡面正在整修，所以關閉中。";
+			mes "請用另一間。";
+			next;
+			switch(select("可是我有東西忘在裡面了。:放棄。")) {
+			case 1:
+				mes "[管理員]";
+				mes "那真是太～糟糕了。";
+				mes "但我的主管命令我阻止任何人進入這間廁所，所以我得服從命令。";
+				next;
+				select("今天好熱啊！");
+				mes "[管理員]";
+				mes "巴西總是很熱，但今天熱得誇張。";
+				mes "也許我該喝點椰子汁降降溫。";
+				close;
+			case 2:
+				mes "你放棄進入了。";
+				close;
+			}
+		}
+	}
+	else if (brazil_ghost > 6) {
+		mes "[管理員]";
+		mes "喂，謝謝你剛才的椰子，真的幫我降溫了。";
+		close;
+	}
+	else {
+		mes "[管理員]";
+		mes "是只有我覺得，還是今天真的熱到破紀錄！";
+		close;
+	}
+}
+
+bra_in01,12,185,0	script	inbathroom#bra	WARPNPC,1,1,{
+OnTouch_:
+	if (brazil_ghost > 6)
+		warp "bra_in01",138,176;
+	else {
+		mes "入口被堵住了。";
+		close;
+	}
+	end;
+}
+
+bra_in01,138,174,0	warp	outbathroom#bra	1,1,bra_in01,12,183
+bra_in01,206,98,0	warp	tobath#bra	1,1,bra_in01,138,176
+
+bra_in01,206,188,1	script	Open Manhole#todunbra	CLEAR_NPC,{
+	if (brazil_ghost == 7) {
+		enablenpc "Ghost#bra_end";
+		mes "[鬼魂]";
+		mes "我是許多年前在叢林徘徊時死去的鬼魂。";
+		next;
+		mes "[鬼魂]";
+		mes "我在叢林裡找到一條管道，跟著一個男人的聲音來到了這個地方。";
+		next;
+		mes "[鬼魂]";
+		mes "也是在那裡，我在黑暗中走動時弄傷了一隻眼睛。";
+		next;
+		mes "[鬼魂]";
+		mes "我在這些下水道徘徊了好幾天，直到發現這條線路的盡頭連到美術館的馬桶。我不斷呼救，但沒有人回應。";
+		next;
+		mes "[鬼魂]";
+		mes "你終於回應了我的呼喚，但已經太遲了。至少謝謝你願意來確認。直到今天都沒有別人肯這麼做。";
+		next;
+		mes "[鬼魂]";
+		mes "這條下水道盡頭有很多危險的生物。";
+		mes "不過你看起來很勇敢。我敢打賭你根本不會擔心那裡的魔物。";
+		next;
+		mes "[鬼魂]";
+		mes "我想現在我終於可以安息了。";
+		mes "謝謝你，朋友。";
+		brazil_ghost = 8;
+		//completequest 2208;
+		completequest 60355;
+		if (VIP_SCRIPT && vip_status(VIP_STATUS_ACTIVE))
+			getexp 135000,0;
+		else
+			getexp 90000,0;
+		disablenpc "Ghost#bra_end";
+		close;
+	}
+	warp "bra_dun01",87,47;
+	end;
+}
+
+
+bra_dun01,87,43,1	script	Pipe#bra	CLEAR_NPC,{
+	warp "bra_in01",206,185;
+	end;
+}
+
+bra_fild01,323,136,1	script	Pipe#brafild	CLEAR_NPC,{
+	if (brazil_ghost > 6) {
+		mes "你看到一根生鏽的管子。似乎連到叢林下方某處。";
+		next;
+		switch(select("檢查它:不理。")) {
+		case 1:
+			mes "你游過管子的縫隙，被突然湧來的水流捲走。";
+			close2;
+			warp "bra_in01",206,182;
+			end;
+		case 2:
+			mes "可能很危險，我最好別輕舉妄動。";
+			close;
+		}
+	}
+	else {
+		mes "你看到一根生鏽的管子。似乎連到叢林下方某處。";
+		close;
+	}
+}
+
+bra_in01,206,190,3	script	Ghost#bra_end	1867,{
+	end;
+
+OnInit:
+	disablenpc "Ghost#bra_end";
+	end;
+}
+
+// Iara :: iara.sc
+//============================================================
+brasilis,315,334,5	script	Shaman#nk	4_F_BRZ_INDOLD,{
+	.@iara_re = checkquest(4135,PLAYTIME);
+	if ((.@iara_re == 0) || (.@iara_re == 1)) {
+		mes "[阿諾里]";
+		mes "我還在準備中。";
+		mes "現在不需要你的幫助。";
+		mes "請稍後再來……";
+		close;
+	}
+	else {
+		if (checkquest(4135) > 1) erasequest 4135;
+		.@iara_q = checkquest(4133);
+		if ((.@iara_q == 0) || (.@iara_q == 1)) {
+			mes "[阿諾里]";
+			mes "為了阻止亞拉";
+			mes "誘惑族人";
+			mes "我們需要凈化藥水……";
+			next;
+			mes "[阿諾里]";
+			mes "你有把製作";
+			mes "凈化藥水的材料帶來嗎？";
+			next;
+			if ((countitem(950) > 19) && (countitem(7172) > 9) && (countitem(1054) > 2)) {
+				mes "[阿諾里]";
+				mes "嗯……看起來還可以。";
+				mes "我會幫你做一瓶能";
+				mes "削弱亞拉力量的藥水。";
+				next;
+				mes "[阿諾里]";
+				mes "讓我看看，磨碎這個……";
+				mes "再混進那個……";
+				mes "然後加上一點魔法……";
+				next;
+				setquest 4135;
+				erasequest 4133;
+				setquest 4134;
+				completequest 4134;
+				delitem 950,20; //Heart_Of_Mermaid
+				delitem 7172,10; //Leopard_Talon
+				delitem 1054,3; //Lip_Of_Ancient_Fish
+				getitem 11517,2; //Puri_Potion
+				mes "[阿諾里]";
+				mes "好，完成了。";
+				mes "拿去吧。";
+				mes "這會讓亞拉";
+				mes "暫時停止在洞穴裡";
+				mes "修煉。";
+				next;
+				mes "[阿諾里]";
+				mes "請阻止威脅部落安全的亞拉。";
+				close;
+			}
+			else {
+				mes "[阿諾里]";
+				mes "你帶的材料還不夠。";
+				mes "光靠這些做不出凈化藥水。";
+				close;
+			}
+		}
+		else {
+			if (BaseLevel < 40) {
+				mes "[阿諾里]";
+				mes "啊……我們需要一位強大的冒險者。";
+				mes "部落正面臨重大威脅。";
+				close;
+			}
+			.@re_q = checkquest(4134);
+			if (.@re_q == 2) {
+				mes "[阿諾里]";
+				mes "你是……";
+				mes "來拿";
+				mes "凈化藥水的冒險者……";
+				next;
+				mes "[阿諾里]";
+				mes "也許是因為凈化藥水……";
+				mes "那之後，亞拉暫時停止誘惑族人，但效果沒有持續很久。";
+				next;
+				mes "[阿諾里]";
+				mes "能不能再去拿跟";
+				mes "之前一樣的材料……";
+				mes "我需要你的力量。";
+				next;
+				switch(select("不要。:好，我去做。")) {
+				case 1:
+					mes "[阿諾里]";
+					mes "這、啊……";
+					mes "沒有別的辦法了。";
+					close;
+				case 2:
+					mes "[阿諾里]";
+					mes "你真的很勇敢！";
+					mes "我代表部落，";
+					mes "向你致上謝意。";
+					next;
+					mes "[阿諾里]";
+					mes "材料跟之前一樣。";
+					mes "只要你取得^ff0000 20 個人魚之心、";
+					mes "10 個花豹指甲和";
+					mes "3 個人魚嘴巴^000000，";
+					mes "我就會用部落流傳的秘方";
+					mes "幫你做一瓶凈化惡靈的藥水。";
+					next;
+					mes "[阿諾里]";
+					mes "部落的命運就靠你了。";
+					mes "請盡快把材料帶來。";
+					mes "我會在這裡準備製作";
+					mes "凈化藥水。";
+					setquest 4133;
+					close;
+				}
+			}
+			else {
+				mes "[阿諾里]";
+				mes "這附近有些我沒見過的人。";
+				mes "這是好兆頭……";
+				next;
+				mes "[阿諾里]";
+				mes "喂，你……";
+				mes "能不能聽我說一下。";
+				mes "我們部落發生了緊急狀況。";
+				next;
+				if(select("不要。:好。") == 1) {
+					mes "[阿諾里]";
+					mes "你真是個沒心沒肺的人……";
+					mes "你看起來也不是愛幫忙的類型。";
+					mes "繼續走你的路吧。";
+					close;
+				}
+				mes "[阿諾里]";
+				mes "謝謝你，我遇見了一個好心人。";
+				mes "這是我們部落的秘密，";
+				mes "你不能告訴任何人。";
+				next;
+				mes "[阿諾里]";
+				mes "最近部落的年輕人";
+				mes "不斷消失。";
+				mes "整個部落都受到威脅。";
+				next;
+				mes "[阿諾里]";
+				mes "很可能是因為一個叫亞拉的魔女。";
+				mes "她是水中的妖精，在瀑布後的洞穴裡誘惑年輕族人的心。";
+				next;
+				mes "[阿諾里]";
+				mes "我該怎麼阻止這些年輕族人？";
+				mes "但我發現了一種製作凈化藥水的方法，可以逆轉亞拉咒語的效果。";
+				next;
+				mes "[阿諾里]";
+				mes "這藥水在我們部落流傳了許多世代。";
+				mes "這凈化藥水擁有淨化惡靈的力量。";
+				next;
+				mes "[阿諾里]";
+				mes "如果你能取得材料";
+				mes "我就會幫你做";
+				mes "凈化藥水。";
+				mes "你可以幫我這個忙嗎？";
+				next;
+				switch(select("不要。:好，我可以。")) {
+				case 1:
+					mes "[阿諾里]";
+					mes "嗯……";
+					mes "那好吧。";
+					mes "如果你改變心意，可以再來找我。";
+					next;
+					mes "[阿諾里]";
+					mes "你不該把";
+					mes "剛才聽到的告訴任何人";
+					mes "有點丟臉……";
+					close;
+				case 2:
+					mes "[阿諾里]";
+					mes "喔！你真是";
+					mes "我們部落的救世主。";
+					mes "我代表部落向你致謝。";
+					next;
+					mes "[阿諾里]";
+					mes "那麼，我們需要的是這些。";
+					mes "這些都能在這附近取得。";
+					mes "好好記下來。";
+					next;
+					mes "[阿諾里]";
+					mes "^ff0000 20 個人魚之心";
+					mes "10 個花豹指甲";
+					mes "3 個人魚嘴巴^000000";
+					mes "就是製作所需的全部材料。";
+					next;
+					mes "[阿諾里]";
+					mes "你拿到那些之後，我會用部落流傳的秘方幫你做一瓶凈化惡靈的藥水。";
+					setquest 4133;
+					next;
+					mes "[阿諾里]";
+					mes "部落的命運就靠你了。";
+					mes "希望你動作快一點。";
+					mes "就在這一刻，村裡的男人們仍被誘惑、悄悄溜走……";
+					close;
+				}
+			}
+		}
+	}
+}
+
+bra_dun02,157,74,5	script	Iara#nk	4_F_BRZ_WOMAN,2,2,{
+	if (countitem(11517) > 0) {
+		mes "[" + strcharinfo(0) + "]";
+		mes "我該使用凈化藥水嗎？";
+		next;
+		switch(select("是。:否。")) {
+		case 1:
+			specialeffect EF_MAPPILLAR;
+			mes "[亞拉]";
+			mes "啊……這光芒是……";
+			mes "就像把內心深處的邪念";
+			mes "一一洗淨。";
+			next;
+			mes "[亞拉]";
+			mes "終於，我可以忘記自己溺水時對自己下的詛咒了。";
+			next;
+			mes "[亞拉]";
+			mes "你覺得我能重生為善良的水妖精嗎？";
+			next;
+			specialeffect EF_GHOST;
+			mes "[亞拉]";
+			mes "啊……謝謝你幫我暫時恢復意識。";
+			mes "可是……我想這詛咒跟著我太久了。";
+			mes "快離我遠一點。";
+			delitem 11517,1; //Puri_Potion
+			percentheal 100,100;
+			sc_start SC_INCFLEE,3600000,20;
+			sc_start SC_INCCRI,3600000,10;
+			consumeitem 12043; //Str_Dish03
+			consumeitem 12063; //Dex_Dish03
+			consumeitem 12058; //Agi_Dish03
+			consumeitem 12053; //Vit_Dish03
+			consumeitem 12048; //Int_Dish03
+			consumeitem 12068; //Luk_Dish03
+			next;
+			mes "[亞拉]";
+			mes "啊啊～……";
+			specialeffect EF_DEVIL;
+			next;
+			mes "[亞拉]";
+			mes "詛咒太強了，我壓不住。";
+			mes "趁你還安全，快離開。";
+			close;
+		case 2:
+			mes "[" + strcharinfo(0) + "]";
+			mes "（我想我該不理她。）";
+			close;
+		}
+	}
+	else {
+		mes "[亞拉]";
+		mes "啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊。";
+		mes "咿咿咿咿咿咿咿咿咿咿咿咿咿咿咿。";
+		mes "喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔。";
+		if (rand(1,2) == 1)
+			sc_start SC_CURSE,60000,0;
+		else
+			sc_start SC_CONFUSION,60000,0;
+		next;
+		mes "[" + strcharinfo(0) + "]";
+		mes "呃！這奇怪的聲音是什麼？";
+		close;
+	}
+	end;
+
+OnTouch:
+	if (countitem(11517) < 1) {
+		mes "[亞拉]";
+		mes "啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊。";
+		mes "咿咿咿咿咿咿咿咿咿咿咿咿咿咿咿。";
+		mes "喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔。";
+		if (rand(1,2) == 1)
+			sc_start SC_CURSE,60000,0;
+		else
+			sc_start SC_CONFUSION,60000,0;
+		next;
+		mes "[" + strcharinfo(0) + "]";
+		mes "呃！這奇怪的聲音是什麼？";
+		close;
+	}
+	end;
+}
+
+bra_fild01,188,301,5	script	Native Warrior#nk	4_M_BRZ_INDIAN,{
+	mes "[原住民戰士]";
+	mes "啊……就算在夢裡也忘不了的臉。";
+	next;
+	mes "[原住民戰士]";
+	mes "她什麼時候才會再從瀑布出來……？";
+	next;
+	if ((checkquest(4133) >= 0) || (checkquest(4134) >= 0)) {
+		mes "[" + strcharinfo(0) + "]";
+		mes "（這……這傢伙是怎麼了？）";
+	}
+	else {
+		mes "[" + strcharinfo(0) + "]";
+		mes "（這傢伙永遠";
+		mes "走不出亞拉的詛咒……）";
+	}
+	close;
+}

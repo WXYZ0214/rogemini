@@ -1,0 +1,65 @@
+//============================================================
+// 2026-11-15 斷線補償（RODEX 腳本 mail；僅用腳本 mail 指令）
+// 對象：map softfreeze 重啟後 23:18:50～23:30 char select 重登帳號（非 @offline）
+// 內容：39309 四轉變身卷軸 x3／每帳號一次 #DC1115_MAIL
+// 期限：2026-11-18 23:59（.deadline = 2026-11-19 00:00 UTC+8）
+// OnInit 寄給當下在線名單內玩家；期限內 OnPCLoginEvent 補寄離線者
+//============================================================
+
+-	script	DcComp20261115	-1,{
+OnInit:
+	.deadline = 1795017600;
+	.sender$ = "自由仙境營運團隊";
+	.title$ = "斷線補償（2026-11-15）";
+	.body$ = "今晚約 23:17 因資料庫查詢導致地圖伺服異常重啟，造成非正常離線。特此補償四轉變身卷軸 x3。請從附件領取。每個帳號限寄一次，發放期限至 2026/11/18 23:59。自由仙境營運團隊 敬上";
+	setarray .items[0], 39309;
+	setarray .amts[0], 3;
+	setarray .aids[0], 2000074, 2000041, 2000043, 2000001, 2000695, 2000502, 2000680, 2000316, 2000552, 2000655;
+	setarray .aids[10], 2000484, 2000326, 2000418, 2000472, 2000419, 2000664, 2000124, 2000691, 2000131, 2000323;
+	setarray .aids[20], 2000142, 2000079, 2000731, 2000594, 2000504, 2000640, 2000361, 2000359, 2000360, 2000610;
+	setarray .aids[30], 2000421, 2000134, 2000597, 2000721, 2000663, 2000583, 2000305, 2000470, 2000008, 2000505;
+	setarray .aids[40], 2000487, 2000538, 2000602;
+	if (gettimetick(2) >= .deadline)
+		end;
+	if (!$DC1115_ANN) {
+		$DC1115_ANN = 1;
+		announce "【斷線補償】因剛才地圖異常重啟，符合條件的冒險者已收到四轉變身卷軸 x3（信箱附件）；未在線者請於 11/18 23:59 前登入領取。", bc_all;
+	}
+	freeloop(1);
+	.@sent = 0;
+	.@n = getunits(BL_PC, .@aids);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (!attachrid(.@aids[.@i]))
+			continue;
+		if (!(checkvending() & 2))
+			.@sent += callsub(L_Send);
+		detachrid;
+	}
+	freeloop(0);
+	debugmes "DcComp20261115: online=" + .@n + " mailed=" + .@sent;
+	end;
+
+OnPCLoginEvent:
+	if (gettimetick(2) >= .deadline)
+		end;
+	callsub L_Send;
+	end;
+
+L_Send:
+	if (#DC1115_MAIL)
+		return 0;
+	.@aid = getcharid(3);
+	.@ok = 0;
+	for (.@i = 0; .@i < getarraysize(.aids); .@i++) {
+		if (.aids[.@i] == .@aid) {
+			.@ok = 1;
+			break;
+		}
+	}
+	if (!.@ok)
+		return 0;
+	mail getcharid(0), .sender$, .title$, .body$, 0, .items, .amts;
+	#DC1115_MAIL = 1;
+	dispbottom "【斷線補償】四轉變身卷軸 x3 已寄到信箱，請打開信箱領取附件。";
+	return 1;
+}

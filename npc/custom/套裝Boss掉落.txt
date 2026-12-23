@@ -1,0 +1,136 @@
+// 套裝 MVP 掉落（測服）
+// 維護清單：只改 OnInit 的 .pool[] —— 新增套裝件把 ID 加進陣列即可（可自己改或跟 AI 說）
+// 判定：MD_MVP 或 MvpExp>0（真正 MVP；不含 Class:Boss／迷你王）
+// 機率：碎片 .frag_rate%、現有套裝隨機一件 .suit_rate%（2026-10-22 起 1%）（獨立擲骰，可同次都中）
+// 掉落：getitem 給擊殺者（對齊本服中秋等自訂掉落）
+// 掛載：autofarm_quest_board OnNPCKillEvent → suit_boss_drop_onkill
+// 打洞石 39313：MVP 1%（2026-10，10月份改動；裝備打洞師用）
+// 裂界材料 39445～39448（2026-10-27，10.25）：MVP 0.7%／0.5%／0.3%／0.1%（萬分之一擲骰；不是 mob_db 掉落，不吃 3 倍 MVP 掉落率）
+// 1 小時重生 Boss（非 MVP，重生 50～60 分鐘，2026-10-03）：只在其重生地圖擊殺才算；碎片 25%（不廣播）＋隨機套裝 10%（全服廣播）
+
+-	script	#SuitBossDrop	-1,{
+OnInit:
+	// ===== 現有套裝池（單一維護清單）=====
+	// 金錢 39100～39104、39134｜嗜血 39105～39109、39135｜巫毒 39111～39115、39136
+	// 游隼 39137～39142｜鳥狩／馴鷹 18985、28321、28322
+	// 2026-10-22（10.21 需求）：新職業套裝（影子 6 套 39404～39439）移出，不再從 MVP 掉落；
+	//   日後新增的職業套裝也「不要」加進這個池（規則：池子只留 10/21 以前的舊套裝）
+	setarray .pool[0],
+		39100,39101,39102,39103,39104,39134,
+		39105,39106,39107,39108,39109,39135,
+		39111,39112,39113,39114,39115,39136,
+		39137,39138,39139,39140,39141,39142,
+		39149,39150,39151,39152,39153,39154,
+		39155,39156,39157,39158,39159,39160,
+		39161,39162,39163,39164,39165,39166,
+		18985,28321,28322;
+	.size = getarraysize(.pool);
+	.frag_id = 39118;
+	.frag_rate = 10;
+	.suit_rate = 1;	// 2026-10-22：5% → 1%（10.21 需求；主人定 1%）。碎片 .frag_rate 10%／.hb_frag_rate 5% 本來就不高於 10%，不動
+	// 打洞石（10月份改動）：MVP 1%，getitem 給擊殺者＋全服廣播
+	.slot_id = 39313;
+	.slot_rate = 1;
+	// 裂界材料（10.25）：MVP 擊殺各自獨立擲骰，單位萬分之一：殘片 0.7%／結晶 0.5%／晶核 0.3%／界源之心 0.1%
+	setarray .rift_id[0], 39445,39446,39447,39448;
+	setarray .rift_rate[0], 70,50,30,10;
+	// ===== 1 小時重生 Boss（非 MVP）：.hb_maps$[怪物ID] = "|地圖|地圖|"；只碎片 =====
+	.hb_frag_rate = 5;
+	.hb_suit_rate = 0;
+	.hb_maps$[1089] = "|cmd_fild03|gef_fild01|";	// TOAD
+	.hb_maps$[1090] = "|pay_fild04|yuno_fild04|";	// MASTERING
+	.hb_maps$[1091] = "|moc_fild18|moc_fild19|moc_fild22b|";	// DRAGON_FLY
+	.hb_maps$[1092] = "|prt_maze01|";	// VAGABOND_WOLF
+	.hb_maps$[1096] = "|pay_fild04|xmas_dun01|yuno_fild03|";	// ANGELING
+	.hb_maps$[1120] = "|pay_fild04|";	// GHOSTRING
+	.hb_maps$[1203] = "|alde_dun04|";	// MYSTELTAINN
+	.hb_maps$[1204] = "|alde_dun04|";	// TIRFING
+	.hb_maps$[1205] = "|alde_dun04|";	// EXECUTIONER
+	.hb_maps$[1259] = "|cmd_fild08|ra_fild01|um_fild03|";	// GRYPHON (um_fild03 58min)
+	.hb_maps$[1283] = "|gl_cas02|";	// CHIMERA
+	.hb_maps$[1302] = "|gl_church|";	// DARK_ILLUSION
+	.hb_maps$[1307] = "|pay_dun04|";	// CAT_O_NINE_TAIL
+	.hb_maps$[1388] = "|yuno_fild05|";	// ARCHANGELING
+	.hb_maps$[1582] = "|yuno_fild03|";	// DEVILING
+	.hb_maps$[1831] = "|thor_v01|";	// SALAMANDER
+	.hb_maps$[1839] = "|thor_v01|";	// BYORGUE
+	.hb_maps$[1991] = "|spl_fild03|";	// TENDRILRION
+	.hb_maps$[1642] = "|lhz_dun03|";	// G_HARWORD 50min
+	.hb_maps$[1643] = "|lhz_dun03|";	// G_MAGALETA 55min
+	.hb_maps$[1720] = "|abyss_03|";	// HYDRO 50min
+	.hb_maps$[2228] = "|lhz_dun04|";	// G_RANDEL 55min
+	.hb_maps$[2229] = "|lhz_dun04|";	// G_FLAMEL 55min
+	.hb_maps$[2230] = "|lhz_dun04|";	// G_CELIA 55min
+	.hb_maps$[2231] = "|lhz_dun04|";	// G_CHEN 55min
+	.hb_maps$[2232] = "|lhz_dun04|";	// G_GERTIE 55min
+	.hb_maps$[2233] = "|lhz_dun04|";	// G_ALPHOCCIO 55min
+	.hb_maps$[2234] = "|lhz_dun04|";	// G_TRENTINI 55min
+	.hb_maps$[20419] = "|mag_dun03|";	// MUSPELLSKOLL_H
+	.hb_maps$[31016] = "|abyss_04|";	// ELITE_HYDRO
+	end;
+}
+
+function	script	suit_boss_drop_onkill	{
+	if (killedrid <= 0)
+		return;
+	.@mode = getmonsterinfo(killedrid, MOB_MODE);
+	if (!(.@mode & MD_MVP) && getmonsterinfo(killedrid, MOB_MVPEXP) <= 0) {
+		.@maps$ = getvariableofnpc(.hb_maps$[killedrid], "#SuitBossDrop");
+		if (.@maps$ == "" || !compare(.@maps$, "|" + strcharinfo(3) + "|"))
+			return;
+		if (killedgid > 0 && unitexists(killedgid)) {
+			getunitdata killedgid, .@ud;
+			if (.@ud[UMOB_MASTERAID] > 0)
+				return;
+		}
+		if (rand(1,100) <= getvariableofnpc(.hb_frag_rate, "#SuitBossDrop")) {
+			.@frag = getvariableofnpc(.frag_id, "#SuitBossDrop");
+			getitem .@frag, 1;
+			dispbottom "[套裝掉落] 擊殺 " + getmonsterinfo(killedrid, MOB_NAME) + " 獲得了 " + callfunc("F_ItemCn_All",.@frag) + "！";
+		}
+		.@sz = getvariableofnpc(.size, "#SuitBossDrop");
+		if (.@sz > 0 && rand(1,100) <= getvariableofnpc(.hb_suit_rate, "#SuitBossDrop")) {
+			.@id = getvariableofnpc(.pool[rand(.@sz)], "#SuitBossDrop");
+			if (.@id > 0) {
+				getitem .@id, 1;
+				announce "[套裝掉落] " + strcharinfo(0) + " 擊殺 " + getmonsterinfo(killedrid, MOB_NAME) + " 獲得了 " + callfunc("F_ItemCn_All",.@id) + "！", bc_all, 0xFFD700;
+			}
+		}
+		return;
+	}
+	// MVP/player summon minion (UMOB_MASTERAID>0): no suit drop
+	if (killedgid > 0 && unitexists(killedgid)) {
+		getunitdata killedgid, .@ud;
+		if (.@ud[UMOB_MASTERAID] > 0)
+			return;
+	}
+		if (rand(1,100) <= getvariableofnpc(.frag_rate, "#SuitBossDrop")) {
+		.@frag = getvariableofnpc(.frag_id, "#SuitBossDrop");
+		getitem .@frag, 1;
+		announce "[套裝掉落] " + strcharinfo(0) + " 擊殺 MVP 獲得了 " + callfunc("F_ItemCn_All",.@frag) + "！", bc_all, 0xFFD700;
+		}
+
+	.@sz = getvariableofnpc(.size, "#SuitBossDrop");
+	if (.@sz > 0 && rand(1,100) <= getvariableofnpc(.suit_rate, "#SuitBossDrop")) {
+		.@id = getvariableofnpc(.pool[rand(.@sz)], "#SuitBossDrop");
+		if (.@id > 0) {
+			getitem .@id, 1;
+			announce "[套裝掉落] " + strcharinfo(0) + " 擊殺 MVP 獲得了 " + callfunc("F_ItemCn_All",.@id) + "！", bc_all, 0xFFD700;
+		}
+	}
+	// 打洞石 MVP 1%
+	if (rand(1,100) <= getvariableofnpc(.slot_rate, "#SuitBossDrop")) {
+		.@sid = getvariableofnpc(.slot_id, "#SuitBossDrop");
+		getitem .@sid, 1;
+		announce "[MVP掉落] " + strcharinfo(0) + " 擊殺 MVP 獲得了 " + callfunc("F_ItemCn_All",.@sid) + "！", bc_all, 0xFFD700;
+	}
+	// 裂界材料（10.25）：各自獨立擲骰（可同次多件），getitem 給擊殺者，不另外廣播
+	for (.@r = 0; .@r < 4; .@r++) {
+		if (rand(1,10000) <= getvariableofnpc(.rift_rate[.@r], "#SuitBossDrop")) {
+			.@rid = getvariableofnpc(.rift_id[.@r], "#SuitBossDrop");
+			getitem .@rid, 1;
+			dispbottom "[裂界材料] 擊殺 MVP 獲得了 " + callfunc("F_ItemCn_All",.@rid) + "！";
+		}
+	}
+	return;
+}

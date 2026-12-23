@@ -1,0 +1,109 @@
+//===== rAthena Script =======================================
+//= NPCs related to Aldebaran Clock Tower (Nightmare)
+//===== By: ==================================================
+//= Ridley8819
+//===== Current Version: =====================================
+//= 1.0
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Additional Comments: =================================
+//= 1.0 Initial release [Ridley8819]
+//= 1.1 Dialogue cleanup [Aleos]
+//============================================================
+
+c_tower1,232,222,5	script	Belljamin Button#ct	968,{
+	mes "[貝爾傑明·巴頓]";
+	mes "這裡的魔物能夠操控時間。";
+	if( BaseLevel < 150 ){
+		mes "等你達到 ^0000FF150 級^000000 再回來吧。";
+		close;
+	}
+	mes "時間、記憶、環境……在這裡都可能被扭曲。";
+	next;
+	mes "[貝爾傑明·巴頓]";
+	mes "求求你別再追問了。那可能會危及你的性命。";
+	next;
+	.@menu = select("不要問:前往扭曲之塔 2 樓:前往扭曲之塔 3 樓");
+	switch(.@menu){
+		case 1:
+			break;
+		case 2:
+		case 3:
+			if( .@menu == 2 ){
+				.@map$ = "c_tower2_";
+				.@x = 268;
+				.@y = 26;
+			}else{
+				.@map$ = "c_tower3_";
+				.@x = 65;
+				.@y = 147;
+			}
+			mes "[貝爾傑明·巴頓]";
+			mes "請小心做出選擇。";
+			next;
+			mes "[貝爾傑明·巴頓]";
+			mes "要進去需要 ^0000FF10,000z^000000。那裡相當危險。";
+			next;
+			switch( select( "算了:支付 10,000z:為什麼要收費？" ) ){
+				case 1:
+					break;
+				case 2:
+					if( Zeny < 10000 ){
+						mes "[貝爾傑明·巴頓]";
+						mes "真的嗎？你沒錢還叫我帶你去？";
+						close;
+					}
+					Zeny -= 10000;
+					mes "[貝爾傑明·巴頓]";
+					mes "我不確定你在裡面要怎麼掌握時間，但請盡可能小心。";
+					close2;
+					warp .@map$, .@x, .@y;
+					end;
+				case 3:
+					mes "[貝爾傑明·巴頓]";
+					mes "我整天都在這裡守護冒險者的安全，總是提醒他們危險。所以需要某種形式的報酬。";
+					emotion ET_SWEAT;
+					close;
+			}
+			break;
+	}
+	mes "[貝爾傑明·巴頓]";
+	mes "呼……你做了好選擇。這地方太殘忍了，你最好先回到安全的地方。";
+	close;
+}
+
+c_tower2_,274,26,3	script	Belljamin Button#nct1	962,{
+	mes "[貝爾傑明·巴頓]";
+	mes "也許你以前見過我？";
+	next;
+	mes "[貝爾傑明·巴頓]";
+	mes "你在別的地方、以別的模樣見過我。";
+	next;
+	if( select( "你是誰？:帶我離開這裡！" ) == 1 ){
+		mes "[貝爾傑明·巴頓]";
+		mes "能跟我說說你看到了什麼、做了什麼嗎？";
+		next;
+		mes "[貝爾傑明·巴頓]";
+		mes "我也是。你或許也是失落的人，毫無所覺、沒有目的、也不知道自己是誰。";
+		next;
+		mes "[貝爾傑明·巴頓]";
+		mes "該回去了。請更加珍惜你的時間。";
+		next;
+		if( select( "再待一下子:請帶我回去" ) == 1 ){
+			mes "[貝爾傑明·巴頓]";
+			mes "你一定很喜歡這裡吧。好吧，隨你便。";
+			close;
+		}
+	}else{
+		mes "[貝爾傑明·巴頓]";
+		mes "該繼續前進了。你有喜歡的飲料嗎？";
+		next;
+	}
+	mes "[貝爾傑明·巴頓]";
+	mes "想像杯中的飲料。慢慢用湯匙攪拌，看著飲料顏色逐漸變化。";
+	close2;
+	warp "c_tower1", 235, 223;
+	end;
+}
+
+c_tower3_,59,148,5	duplicate(Belljamin Button#nct1)	Belljamin Button#nct2	574

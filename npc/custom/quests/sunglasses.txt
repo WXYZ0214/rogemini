@@ -1,0 +1,108 @@
+//===== rAthena 腳本 =======================================
+//= 有洞太陽眼鏡任務
+//===== 作者：=================================================
+//= amichan
+//===== 目前版本：============================================
+//= 1.8
+//===== 相容於：==============================================
+//= rAthena 專案
+//===== 描述：================================================
+//= 取得有洞太陽眼鏡的任務。
+//= 任務完成後會重置。
+//===== 額外註解：============================================
+//= 1.0 by Aegis 1.1 by aichan 1.2 by x[tsk] 1.3 by Darkchild
+//= 1.5 修正漏洞 [Lupus]
+//= 1.6 修正漏洞 [KarLaeda]
+//= 1.7 將 Maseph 遷移至 moc_fild07。[Kisuka]
+//= 1.8 清理。[Euphy]
+//============================================================
+
+alberta,88,193,5	script	Sunglasses Trader	73,{
+	mes "[Sunglasses Trader]";
+	if(SG_QUEST1 == 1) {
+		mes "我沒有什麼能再告訴你的了。";
+		next;
+		mes "[Sunglasses Trader]";
+		mes "去找 Maseph 吧。她在夢羅克北邊的某個地方。";
+		close; }
+	mes "你好。有什麼我能幫你的嗎？";
+	next;
+	if(select("聽說你能製作^0000FF有洞太陽眼鏡^000000。:沒事，打擾了。")==2) {
+		mes "[Sunglasses Trader]";
+		mes "等你準備好了再來找我吧。";
+		close; }
+	mes "[Sunglasses Trader]";
+	mes "不是我做的，但我可以告訴你製作的人在哪裡。不過需要一點小費...";
+	next;
+	if(select("多少錢？:不用了，我自己去找她！")==2) {
+		mes "[Sunglasses Trader]";
+		mes "隨你便，製作者不會幫你做^0000FF有洞太陽眼鏡^000000，除非她知道你要來。";
+		mes "只有我能通知她你要來。";
+		next;
+		mes "[Sunglasses Trader]";
+		mes "等你放棄了再來找我吧。哈哈哈...";
+		close; }
+	mes "[Sunglasses Trader]";
+	mes "要讓我告訴你^0000FF有洞太陽眼鏡^000000的資訊，你需要給我：";
+	mes " - ^0000881 克拉拉鑽石^000000";
+	mes " - ^00008850 根羽毛^000000";
+	mes " - ^000088100000z^000000";
+	next;
+	if(select("好的，給你。:太貴了！")==2) {
+		mes "[Sunglasses Trader]";
+		mes "隨你便。";
+		close; }
+	mes "[Sunglasses Trader]";
+	if (countitem(730) < 1 || countitem(949) < 50 || Zeny < 100000) {
+		mes "你還缺少一些東西。收集齊所有材料後再來吧。";
+		close; }
+	delitem 730,1;
+	delitem 949,50;
+	set Zeny, Zeny-100000;
+	set SG_QUEST1,1;
+	mes "[Sunglasses Trader]";
+	mes "太好了。現在，仔細聽好。";
+	next;
+	mes "[Sunglasses Trader]";
+	mes "在夢羅克北邊某處找一個叫 Maseph 的人。";
+	mes "我會傳訊息給她，讓她知道你要來。";
+	close;
+}
+
+moc_fild07,334,186,5	script	Maseph	702,{
+	mes "[Maseph]";
+	if(SG_QUEST1 != 1) {
+		mes "今天天氣真好，不是嗎？";
+		close; }
+	mes "你好啊。";
+	mes "你是來拿^000088有洞太陽眼鏡^000000的吧？";
+	next;
+	if(select("是的:不是，打擾了。")==2) {
+		mes "[Maseph]";
+		mes "那你就走吧。";
+		close; }
+	mes "[Maseph]";
+	mes "要做一副的話，我需要一副^000088太陽眼鏡^000000和 400000z。";
+	next;
+	if(select("給你。:不用了，謝謝。")==2) {
+		mes "[Maseph]";
+		mes "隨你意。";
+		close; }
+	mes "[Maseph]";
+	if (countitem(2201) < 1) {
+		mes "我需要一副^000088太陽眼鏡^000000。等你有了再來找我。";
+		close; }
+	if (Zeny < 400000) {
+		mes "你的 Zeny 不夠。等你有足夠的 Zeny 再來吧。";
+		close; }
+	delitem 2201,1;
+	set Zeny, Zeny-400000;
+	mes "謝謝你。我馬上開始製作...";
+	next;
+	mes "[Maseph]";
+	mes "給你，我的朋友。";
+	mes "好好享受你的^000088有洞太陽眼鏡^000000吧。";
+	getitem 2202,1;
+	set SG_QUEST1,0;
+	close;
+}

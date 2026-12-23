@@ -1,0 +1,164 @@
+//============================================================
+//= 《裂界紀元》第 16 章：時代旅人
+//=   mid_campin = 千年前王都殘影    mid_camp = 時空夾縫匯合營
+//=   （已遷出 1@gef，供吉芬魔法大賽 instance 使用）
+//=   Rift_Ch16 0~5   Rift_Ch16Kills
+//= 稱號 1025 時代旅人
+//= 39055 千年前的騎士披風    714 歷史碎片（暫代）
+//============================================================
+
+dali02,95,75,4	script	時空觀測者#rift_ch16a	874,{
+	if (Rift_Ch15 < 5) {
+		mes "[時空觀測者]";
+		mes "心之鈴未到手。第 15 章尚未結束。";
+		close;
+	}
+	if (Rift_Ch16 < 1) Rift_Ch16 = 1;
+	if (Rift_Ch16 == 1) {
+		mes "[時空觀測者]";
+		mes "第一次裂界前夜。王都仍繁盛--但滅之神柱已開始低語。";
+		mes "去見年輕的凱恩殘影。記住：過度干涉會招來時空反噬。";
+		next;
+		Rift_Ch16 = 2;
+		warp "mid_campin",88,124;
+		close;
+	}
+	if (Rift_Ch16 < 4) {
+		mes "[時空觀測者]";
+		mes "要回千年前王都嗎？";
+		next;
+		if (select("前往王都殘影:離開") == 1)
+			warp "mid_campin",88,124;
+		close;
+	}
+	if (Rift_Ch16 == 4) {
+		mes "[時空觀測者]";
+		mes "凱恩那邊清完了？去 ^0000FFmid_camp^000000 匯合。";
+		next;
+		if (select("前往匯合營:離開") == 1)
+			warp "mid_camp",180,240;
+		close;
+	}
+	mes "[時空觀測者]";
+	mes "歷史裂痕已標註。下一站：源庭（dali 140,120）。";
+	next;
+	.@s = select("前往源庭入口:重設稱號時代旅人:離開");
+	if (.@s == 1) {
+		warp "dali",140,120;
+		end;
+	}
+	if (.@s == 2)
+		setchartitle 1025;
+	close;
+}
+
+mid_campin,90,126,3	script	見習騎士·凱#rift_ch16b	733,{
+	if (Rift_Ch16 < 2) {
+		mes "[凱]";
+		mes "......你是哪個隊的？城外別亂晃。";
+		close;
+	}
+	if (Rift_Ch16 == 2) {
+		mes "[凱]";
+		mes "我是王都見習騎士凱。今晚宴會有怪影。";
+		mes "幫我幹掉 ^FF00004 隻錯誤歷史幻影^000000--別殺凡人！";
+		next;
+		Rift_Ch16 = 3;
+		Rift_Ch16Kills = 0;
+		close2;
+		donpcevent "裂界紀元_Ch16控制::OnPhantom";
+		end;
+	}
+	if (Rift_Ch16 == 3) {
+		if (Rift_Ch16Kills < 4) {
+			mes "[凱]";
+			mes "進度 " + Rift_Ch16Kills + " / 4。";
+			next;
+			if (select("再佈署幻影:離開") == 1)
+				donpcevent "裂界紀元_Ch16控制::OnPhantom";
+			close;
+		}
+		mes "[凱]";
+		mes "謝了。這塊碎片......像是從牆上掉下來的。";
+		mes "（暫代：放大鏡充當歷史碎片）";
+		next;
+		getitem 714,1;
+		mes "[凱]";
+		mes "觀測者說讓你去 mid_camp 匯合。我也會跟上。";
+		mes "（匯合營西側 ^0000FF178,246^000000 附近。）";
+		next;
+		Rift_Ch16 = 4;
+		close2;
+		warp "mid_camp",180,240;
+		end;
+	}
+	mes "[凱]";
+	mes "去匯合營吧。";
+	next;
+	if (select("前往 mid_camp:離開") == 1)
+		warp "mid_camp",180,240;
+	close;
+}
+
+mid_camp,178,246,4	script	見習騎士·凱#rift_ch16c	733,{
+	if (Rift_Ch16 < 4) {
+		mes "[凱]";
+		mes "（殘影尚未對齊。先去王都。）";
+		close;
+	}
+	if (Rift_Ch16 == 4) {
+		mes "[凱]";
+		mes "這裡是夾縫營。我......好像不該記得你，卻記得。";
+		mes "披風給你。別讓歷史白白裂開。";
+		next;
+		getitem 39055,1;
+		setchartitle 1025;
+		Rift_Ch16 = 5;
+		announce "[裂界紀元] " + strcharinfo(0) + " 完成第 16 章「時代旅人」。", 0, "0x99CCFF", FW_NORMAL, 12;
+		mes "稱號「時代旅人」、裝備「千年前的騎士披風」。";
+		mes "下一站：源庭入口 dali（140,120）時空觀測者。";
+		next;
+		if (select("前往源庭入口:稍後再說") == 1) {
+			close2;
+			warp "dali",140,120;
+			end;
+		}
+		close;
+	}
+	mes "[凱]";
+	mes "源庭的門開了--去 dali（140,120）找時空觀測者。";
+	next;
+	.@s = select("前往源庭入口:重設稱號時代旅人:離開");
+	if (.@s == 1) {
+		warp "dali",140,120;
+		end;
+	}
+	if (.@s == 2)
+		setchartitle 1025;
+	close;
+}
+
+-	script	裂界紀元_Ch16控制	-1,{
+OnInit:
+	bindatcmd "riftch16", strnpcinfo(0) + "::OnGM", 60, 60;
+	end;
+OnGM:
+	dispbottom "[Ch16] Rift_Ch16=" + Rift_Ch16 + " Kills=" + Rift_Ch16Kills;
+	end;
+
+OnPhantom:
+	killmonster "mid_campin", "裂界紀元_Ch16控制::OnPDead";
+	monster "mid_campin",85,120,"錯誤歷史幻影",31005,1,"裂界紀元_Ch16控制::OnPDead";
+	monster "mid_campin",94,118,"錯誤歷史幻影",31005,1,"裂界紀元_Ch16控制::OnPDead";
+	monster "mid_campin",84,128,"錯誤歷史幻影",31005,1,"裂界紀元_Ch16控制::OnPDead";
+	monster "mid_campin",92,128,"錯誤歷史幻影",31005,1,"裂界紀元_Ch16控制::OnPDead";
+	mapannounce "mid_campin", "[裂界紀元] 錯誤歷史幻影出現！", bc_map, "0xCC66FF";
+	end;
+OnPDead:
+	if (playerattached() && Rift_Ch16 == 3) {
+		Rift_Ch16Kills += 1;
+		if (Rift_Ch16Kills > 4) Rift_Ch16Kills = 4;
+		dispbottom "[裂界紀元] 幻影 " + Rift_Ch16Kills + " / 4";
+	}
+	end;
+}

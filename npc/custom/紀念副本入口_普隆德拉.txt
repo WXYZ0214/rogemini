@@ -1,0 +1,167 @@
+//===== 自由仙境 Script =======================================
+//= 紀念副本入口（普隆德拉）
+//= Id 66 Thanatos Tower / Id 49 舊古拉特海姆（挑戰模式）
+//= 免主線；內腳本：紀念副本_達納托斯塔台／紀念副本_古城挑戰
+//============================================================
+
+prontera,100,50,4	script	達納托斯塔台#mem66	4_F_EDEN_MASTER,{
+	.@md_name$ = "Thanatos Tower";
+	.@disp$ = "達納托斯塔台";
+	mes "[記憶守門人]";
+	mes "這裡是^0000FF" + .@disp$ + "^000000（紀念副本）快速入口。";
+	mes "需求等級：Lv 170 以上｜無冷卻｜材料每帳號每日 1 次（04:00 重置）";
+	mes "^777777簡化版內腳本：清怪後與寶箱 NPC 領紀念獎勵。^000000";
+	if (BaseLevel < 170) {
+		mes "^FF0000需要基本等級 170 以上。^000000";
+		close;
+	}
+	if (getcharid(1) < 1) {
+		mes "^FF0000請先組成隊伍（1 人亦可）。^000000";
+		close;
+	}
+	.@reenter = callfunc("F_REInstCanReenter", .@md_name$);
+	if (checkquest(18028,PLAYTIME) >= 0) erasequest 18028; // FreeRO daily-count: no cooldown
+	.@pt = checkquest(18028, PLAYTIME);
+	if (.@pt == 2) {
+		erasequest 18028;
+		.@pt = -1;
+	}
+	if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+		mes "^FF0000冷卻中（任務 18028）。^000000";
+		close;
+	}
+	next;
+	.@menu$ = (is_party_leader() ? "開啟副本" : "") + ":進入副本:取消";
+	switch( select(.@menu$) ) {
+	case 1:
+		if (instance_create(.@md_name$) < 0) {
+			mes "^FF0000副本建立失敗。^000000";
+			close;
+		}
+		mes "副本已開啟，請選擇「進入副本」。";
+		close;
+	case 2:
+		switch( instance_enter(.@md_name$) ) {
+		case IE_NOMEMBER:
+			mes "^FF0000請先組成隊伍。^000000";
+			close;
+		case IE_NOINSTANCE:
+			mes "^FF0000請由隊長先開啟副本。^000000";
+			close;
+		case IE_OTHER:
+			mes "^FF0000發生未知錯誤。^000000";
+			close;
+		case IE_OK:
+			if (!.@reenter) {
+				setquest 18028;
+				callfunc "F_REInstMarkEntered", .@md_name$;
+			}
+			callfunc "F_REInstPullParty", .@md_name$, "prontera", 170, 18028, 0, 0, 0;
+			end;
+		}
+	default:
+		close;
+	}
+OnInit:
+	waitingroom "[T6] 達納托斯塔台",0;
+	end;
+}
+
+prontera,88,50,4	script	克雷斯特漢姆挑戰#mem49	4_M_SAGE_C,{
+	.@md_name$ = "舊古拉特海姆（挑戰模式）";
+	.@disp$ = "克雷斯特漢姆挑戰";
+	mes "[休金的弟子]";
+	mes "這裡是^0000FF" + .@disp$ + "^000000（挑戰模式）快速入口。";
+	mes "需求等級：Lv 170 以上｜無冷卻｜材料每帳號每日 1 次（04:00 重置）";
+	mes "^777777簡化版內腳本：清怪後與寶箱 NPC 領紀念獎勵。^000000";
+	if (BaseLevel < 170) {
+		mes "^FF0000需要基本等級 170 以上。^000000";
+		close;
+	}
+	if (getcharid(1) < 1) {
+		mes "^FF0000請先組成隊伍（1 人亦可）。^000000";
+		close;
+	}
+	.@reenter = callfunc("F_REInstCanReenter", .@md_name$);
+	if (checkquest(18056,PLAYTIME) >= 0) erasequest 18056; // FreeRO daily-count: no cooldown
+	.@pt = checkquest(18056, PLAYTIME);
+	if (.@pt == 2) {
+		erasequest 18056;
+		.@pt = -1;
+	}
+	if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+		mes "^FF0000冷卻中（任務 18056）。^000000";
+		close;
+	}
+	next;
+	.@menu$ = (is_party_leader() ? "開啟副本" : "") + ":進入副本:時光遺物兌換（施密特裝備）:取消";
+	switch( select(.@menu$) ) {
+	case 1:
+		if (instance_create(.@md_name$) < 0) {
+			mes "^FF0000副本建立失敗。^000000";
+			close;
+		}
+		mes "副本已開啟，請選擇「進入副本」。";
+		close;
+	case 2:
+		switch( instance_enter(.@md_name$) ) {
+		case IE_NOMEMBER:
+			mes "^FF0000請先組成隊伍。^000000";
+			close;
+		case IE_NOINSTANCE:
+			mes "^FF0000請由隊長先開啟副本。^000000";
+			close;
+		case IE_OTHER:
+			mes "^FF0000發生未知錯誤。^000000";
+			close;
+		case IE_OK:
+			if (!.@reenter) {
+				setquest 18056;
+				callfunc "F_REInstMarkEntered", .@md_name$;
+			}
+			callfunc "F_REInstPullParty", .@md_name$, "prontera", 170, 18056, 0, 0, 0;
+			end;
+		}
+	case 3:
+		callsub L_GhExchange;
+		end;
+	default:
+		close;
+	}
+OnInit:
+	waitingroom "[T6] 古城挑戰",0;
+	end;
+
+L_GhExchange:
+	mes "[休金的弟子]";
+	mes "可用^0000FF時光碎片(25867)^000000、^0000FF時光魔力(25866)^000000、^0000FF時光寶石原石(25865)^000000 兌換施密特國王系列裝備。";
+	next;
+	setarray .@eid[0], 15388, 15389, 32228, 32229, 32230, 32231, 32232, 32233;
+	setarray .@cf[0], 40, 40, 25, 25, 25, 25, 25, 25;
+	setarray .@cs[0], 20, 20, 12, 12, 12, 12, 12, 12;
+	setarray .@co[0], 5, 5, 3, 3, 3, 3, 3, 3;
+	.@m$ = "";
+	for (.@i = 0; .@i < getarraysize(.@eid); .@i++)
+		.@m$ += getitemname(.@eid[.@i]) + " (碎片" + .@cf[.@i] + "/魔力" + .@cs[.@i] + "/原石" + .@co[.@i] + "):";
+	.@m$ += "取消";
+	.@s = select(.@m$) - 1;
+	if (.@s >= getarraysize(.@eid))
+		close;
+	if (countitem(25867) < .@cf[.@s] || countitem(25866) < .@cs[.@s] || countitem(25865) < .@co[.@s]) {
+		mes "[休金的弟子]";
+		mes "材料不足！需要時光碎片 x" + .@cf[.@s] + "、時光魔力 x" + .@cs[.@s] + "、時光寶石原石 x" + .@co[.@s] + "。";
+		close;
+	}
+	if (!checkweight(.@eid[.@s], 1)) {
+		mes "[休金的弟子]";
+		mes "負重或背包空間不足。";
+		close;
+	}
+	delitem 25867, .@cf[.@s];
+	delitem 25866, .@cs[.@s];
+	delitem 25865, .@co[.@s];
+	getitem .@eid[.@s], 1;
+	mes "[休金的弟子]";
+	mes "兌換完成！獲得 ^0000FF" + getitemname(.@eid[.@s]) + "^000000。";
+	close;
+}

@@ -1,0 +1,106 @@
+// ============================================================
+// Glast Heim Challenge (instance Id49, map 1@gl_he) - boss mechanics driver
+// Phantom Amdarais (20573) / Phantom Himmelmez (20572)
+// 2026-12-14. Pure ASCII, CP950/CRLF safe. Standalone: does NOT modify the dungeon script.
+//
+// Needs (set by the dungeon script, read only):
+//   'mem49_boss_gid  boss unit GID        'mem49_lv  difficulty 1/3/5/7/10
+//   'mem49_boss_type 0=Amdarais 1=Himmelmez 2=fallback(2476, ignored)   'mem49_clear
+//
+// What it does (things mob_skill_db cannot express):
+//   1) Health regeneration (official 300000*Lv per 2s on 450M+150M*Lv HP ~ 0.05%..0.15% maxHP / 2s)
+//   2) Max Pain (NPC_MAXPAIN) when Lv>=3 and HP<70%: 10s on / 30s cycle
+//   3) Timed self element change: Amdarais Dark->Undead, Himmelmez Holy->Dark (30s, every 90s)
+//   4) Optional "damaged healing" (official ~60% of damage healed back ~1s later). Disabled (.@dh=0).
+// Everything else (Immune Property, Reflect Shield, Ganbantein, summons, Hell Judgement,
+// Rain of Meteor, Ground Drive) is in db/import/mob_skill_db.txt.
+//
+// Register in npc/scripts_custom.conf AFTER the dungeon script line, then @loadnpc (prod: console, per file).
+// ============================================================
+1@gl_he,1,1,0	script	#mem49_bossmech	-1,{
+	end;
+
+OnInstanceInit:
+	'bm_gid = 0;
+	'bm_eng = 0;
+	'bm_lasthp = 0;
+	'bm_pain_next = 0;
+	'bm_ele_next = 0;
+	initnpctimer;
+	end;
+
+OnTimer1000:
+	if ('mem49_clear) {
+		stopnpctimer;
+		end;
+	}
+	.@g = 'mem49_boss_gid;
+	if (.@g <= 0 || 'mem49_boss_type > 1 || !unitexists(.@g)) {
+		'bm_gid = 0;
+		initnpctimer;
+		end;
+	}
+	getunitdata .@g, .@d;
+	.@hp = .@d[UMOB_HP];
+	.@mhp = .@d[UMOB_MAXHP];
+	if (.@hp <= 0 || .@mhp <= 0) {
+		initnpctimer;
+		end;
+	}
+	.@now = gettimetick(2);
+	if (.@g != 'bm_gid) {
+		// new boss: reset state
+		'bm_gid = .@g;
+		'bm_eng = 0;
+		'bm_lasthp = .@hp;
+		'bm_pain_next = 0;
+		'bm_ele_next = 0;
+	}
+	if (!'bm_eng) {
+		// engaged = boss has taken damage at least once
+		if (.@hp < .@mhp) {
+			'bm_eng = 1;
+			'bm_lasthp = .@hp;
+			'bm_ele_next = .@now + 20;
+		}
+		initnpctimer;
+		end;
+	}
+
+	.@lv = max(1, 'mem49_lv);
+
+	// --- 4) damaged healing (percent of damage taken since last tick). 0 = off.
+	.@dh = 0;
+	.@dmg = 'bm_lasthp - .@hp;
+	if (.@dh > 0 && .@dmg > 0)
+		.@hp = min(.@mhp, .@hp + (.@dmg / 100) * .@dh);
+
+	// --- 1) regeneration: value = 0.01% of maxHP per 2s, applied every 1s (half)
+	.@rp = 5;
+	if (.@lv >= 10) .@rp = 7;	// ¦¾¬V Lv10 ¦^¦å´î¥b¡]­ì 15¡^
+	else if (.@lv >= 7) .@rp = 14;
+	else if (.@lv >= 5) .@rp = 12;
+	else if (.@lv >= 3) .@rp = 10;
+	if (.@hp < .@mhp)
+		.@hp = min(.@mhp, .@hp + (.@mhp / 20000) * .@rp);
+	if (.@hp != .@d[UMOB_HP])
+		setunitdata .@g, UMOB_HP, .@hp;
+	'bm_lasthp = .@hp;
+
+	// --- 2) Max Pain (Lv3+, HP<70%): 10s duration (skill_db), 30s cycle
+	if (.@lv >= 3 && .@hp < (.@mhp / 100) * 70 && .@now >= 'bm_pain_next) {
+		'bm_pain_next = .@now + 30;
+		unitskilluseid .@g, "NPC_MAXPAIN", (.@lv + 1) / 2, .@g;
+	}
+
+	// --- 3) timed self element change (30s, every 90s)
+	if (.@now >= 'bm_ele_next) {
+		'bm_ele_next = .@now + 90;
+		if ('mem49_boss_type == 0)
+			sc_start SC_CHANGEUNDEAD, 30000, 1, 10000, SCSTART_NOAVOID, .@g;
+		else
+			sc_start4 SC_ELEMENTALCHANGE, 30000, 3, ELE_DARK, 1, 0, 10000, SCSTART_NOAVOID, .@g;
+	}
+	initnpctimer;
+	end;
+}

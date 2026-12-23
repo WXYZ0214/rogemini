@@ -1,0 +1,418 @@
+//=============================================================================
+// 自由仙境 六大世代材料產出系統（39 座有 CD 副本王 100% 掉落 ＋ 每日懸賞）
+// 編碼：Big5 / CP950 + CRLF
+// 獨立隔離核心材料 ID：
+//   T1：40422 凝結的魔力
+//   T2：40423 神秘零件
+//   T3：40424 能量碎片
+//   T4：40425 紫水晶碎片
+//   T5：40426 雪花結晶
+//   T6：39956 星辰結晶
+// 特色：
+//   - 不直接魔改 39 支官方副本檔，透過獨立 OnNPCKillEvent 掛鉤，安全可熱重載
+//   - 嚴格檢查「僅限副本地圖（%04u#%07u＋IM_PARTY/CHAR/GUILD）」（防止野外同名王／枯樹枝洗材料）
+//   - 符合條件之全隊隊友每人各拿 100%（同隊、同地圖、T4+ 須四轉 Lv.200）
+//   - 2026-12-22 改每日次數制：無冷卻，每座副本各自每日次數（帳號計、每天 04:00 重置），打倒最終王領材料才扣次數；保留每日懸賞 15 個
+//   - 2026-12-22 高階副本附帶低階材料（每降一階＝上一階÷2 ±5、最少 3）；次數用完進場只對本人公告（#InsDailyNotice）
+//   - 背包負重不足時自動改走 RODEX 郵件發放，不會掉包遺失
+//=============================================================================
+
+prontera,148,157,4	script	世代材料懸賞#setuni	4_BOARD3,{
+	.@today = atoi(gettimestr("%Y%m%d", 21, gettimetick(2) - 14400));
+	if (#SETUNI_DAY != .@today) {
+		#SETUNI_DAY = .@today;
+		#SETUNI_T1_D = 0; #SETUNI_T1_K = 0;
+		#SETUNI_T2_D = 0; #SETUNI_T2_K = 0;
+		#SETUNI_T3_D = 0; #SETUNI_T3_K = 0;
+		#SETUNI_T4_D = 0; #SETUNI_T4_K = 0;
+		#SETUNI_T5_D = 0; #SETUNI_T5_K = 0;
+		#SETUNI_T6_D = 0; #SETUNI_T6_K = 0;
+	}
+
+	mes "[世代材料懸賞]";
+	mes "每日完成各世代副本王討伐，可領取 ^00990015 個核心材料^000000（帳號每日各 1 次，每日 04:00 重置）：";
+	mes "T1 凝結的魔力：" + (#SETUNI_T1_K >= 1 ? "^009900已達成^000000" : "0/1") + (#SETUNI_T1_D ? " [已領]" : "");
+	mes "T2 神秘零件　：" + (#SETUNI_T2_K >= 1 ? "^009900已達成^000000" : "0/1") + (#SETUNI_T2_D ? " [已領]" : "");
+	mes "T3 能量碎片　：" + (#SETUNI_T3_K >= 1 ? "^009900已達成^000000" : "0/1") + (#SETUNI_T3_D ? " [已領]" : "");
+	mes "T4 紫水晶碎片：" + (#SETUNI_T4_K >= 1 ? "^009900已達成^000000" : "0/1") + (#SETUNI_T4_D ? " [已領]" : "");
+	mes "T5 雪花結晶　：" + (#SETUNI_T5_K >= 1 ? "^009900已達成^000000" : "0/1") + (#SETUNI_T5_D ? " [已領]" : "");
+	mes "T6 星辰結晶　：" + (#SETUNI_T6_K >= 1 ? "^009900已達成^000000" : "0/1") + (#SETUNI_T6_D ? " [已領]" : "");
+	next;
+	switch (select(
+		"領取 T1 懸賞（40422 x15 + 100,000z）",
+		"領取 T2 懸賞（40423 x15 + 200,000z）",
+		"領取 T3 懸賞（40424 x15 + 300,000z）",
+		"領取 T4 懸賞（40425 x15 + 500,000z）",
+		"領取 T5 懸賞（40426 x15 + 800,000z）",
+		"領取 T6 懸賞（39956 x15 + 1,200,000z）",
+		"查看 39 座副本王掉落規則",
+		"離開"
+	)) {
+	case 1: callsub S_Claim, 1, 40422, 15, 100000; break;
+	case 2: callsub S_Claim, 2, 40423, 15, 200000; break;
+	case 3: callsub S_Claim, 3, 40424, 15, 300000; break;
+	case 4: callsub S_Claim, 4, 40425, 15, 500000; break;
+	case 5: callsub S_Claim, 5, 40426, 15, 800000; break;
+	case 6: callsub S_Claim, 6, 39956, 15, 1200000; break;
+	case 7:
+		mes "[世代材料懸賞]";
+		mes "^0066CC=== 副本王材料（無冷卻、每日次數制）===^000000";
+		mes "每座副本各自計次（帳號計），每天 04:00 重置；打倒最終王領到材料才扣 1 次。";
+		mes "T1（40422）：每次 7~34（舊古拉特海姆每日 2 次，其餘 1 次）";
+		mes "T2（40423）：每次 7~45（中央實驗室每日 2 次，其餘 1 次）";
+		mes "T3（40424）：每次 7~60（拜歐斯之島每日 3 次，其餘 1 次）";
+		mes "T4（40425）：每次 20~60；白晝半月每日 3 次（簡單 12~18／困難 26~75）";
+		mes "T5（40426）：巴格／蛇巢 20~60；失落農場 23~35（3 次）；庭園普通 12~18／困難 23~35";
+		mes "T6（39956）：34~46；欺瞞別墅每日 2 次（困難 30~110）";
+		mes "古城挑戰（各汙染等級合計每日 1 次）：Lv.1/3→T4 20~60、Lv.5/7→T5 55~80、Lv.10→T6 34~46";
+		mes "^0066CC高階副本另送低階材料：每降一階＝上一階數量÷2 ±5（最少 3 個），例 T3 拿 40→T2 約 15~25→T1 再減半^000000";
+		mes "^FF6600※ T4 以上需四轉且 Base Lv.200（未達者只拿 T3 以下）；同隊同地圖者各得一份^000000";
+		close;
+	default:
+		close;
+	}
+	close;
+
+S_Claim:
+	.@t = getarg(0);
+	.@mat = getarg(1);
+	.@amt = getarg(2);
+	.@zeny = getarg(3);
+	.@done = getd("#SETUNI_T" + .@t + "_D");
+	.@kill = getd("#SETUNI_T" + .@t + "_K");
+	if (.@done) {
+		mes "[世代材料懸賞]";
+		mes "此帳號今日已領取過 T" + .@t + " 懸賞。";
+		return;
+	}
+	if (.@kill < 1) {
+		mes "[世代材料懸賞]";
+		mes "尚未達成 T" + .@t + " 討伐目標（今日需擊殺該世代任一副本王 1 次）。";
+		return;
+	}
+	if (!checkweight(.@mat, .@amt)) {
+		mes "[世代材料懸賞]";
+		mes "^FF0000負重或背包空間不足！^000000請先清理背包後再領取。";
+		return;
+	}
+	setd "#SETUNI_T" + .@t + "_D", 1;
+	getitem .@mat, .@amt;
+	Zeny += .@zeny;
+	mes "[世代材料懸賞]";
+	mes "^009900領取成功！^000000獲得 " + getitemname(.@mat) + " x" + .@amt + " 與 " + .@zeny + " Zeny。";
+	return;
+
+OnInit:
+	waitingroom "世代材料懸賞", 0;
+	end;
+}
+
+//-----------------------------------------------------------------------------
+// 共用發獎函式（同隊、同地圖之隊友各領一份；每座副本每日次數以帳號計、04:00 重置）
+// 呼叫：callfunc "F_InstanceReward", <tier>, <min_qty>, <max_qty>, "<副本key>", <每日次數>;
+// 防重複：呼叫端須先檢查／寫入 $@SUDONE_<instance_id>
+//-----------------------------------------------------------------------------
+function	script	F_InstanceReward	{
+	.@tier = getarg(0);
+	.@minq = getarg(1);
+	.@maxq = getarg(2);
+	.@key$ = getarg(3, "");
+	.@lim = getarg(4, 1);
+	if (.@key$ == "" || charat(.@key$, 0) == "#") .@key$ = "T" + .@tier;
+	if (.@lim < 1) .@lim = 1;
+	if (.@tier < 1 || .@tier > 6) return;
+	if (!playerattached()) return;
+	.@map$ = strcharinfo(3);
+	.@pid = getcharid(1);
+	.@killer_aid = getcharid(3);
+	.@cday = atoi(gettimestr("%Y%m%d", 21, gettimetick(2) - 14400));
+	.@today = .@cday;
+
+	if (.@pid > 0) {
+		getpartymember .@pid, 1;
+		getpartymember .@pid, 2;
+		.@cnt = $@partymembercount;
+		copyarray .@cids[0], $@partymembercid[0], .@cnt;
+		copyarray .@aids[0], $@partymemberaid[0], .@cnt;
+		for (.@i = 0; .@i < .@cnt; .@i++) {
+			if (!isloggedin(.@aids[.@i], .@cids[.@i])) continue;
+			if (!attachrid(.@aids[.@i])) continue;
+			if (strcharinfo(3) != .@map$) continue;
+			.@qual = (.@tier < 4 || (BaseLevel >= 200 && (eaclass() & EAJL_FOURTH)));
+			callsub S_GiveOne, .@tier, .@minq, .@maxq, .@today, .@key$, .@lim, .@cday, .@qual;
+		}
+		attachrid(.@killer_aid);
+	} else {
+		.@qual = (.@tier < 4 || (BaseLevel >= 200 && (eaclass() & EAJL_FOURTH)));
+		callsub S_GiveOne, .@tier, .@minq, .@maxq, .@today, .@key$, .@lim, .@cday, .@qual;
+	}
+	return;
+
+// 本階先抽數量；往下每一階 = 上一階數量 / 2 再 ±5，最少 3 個。T4 以上未達四轉 Lv.200 者本階（T4+）不發、T3 以下照發
+S_GiveOne:
+	.@gt = getarg(0);
+	.@gmin = getarg(1);
+	.@gmax = getarg(2);
+	.@gday = getarg(3);
+	.@gkey$ = getarg(4);
+	.@glim = getarg(5);
+	.@gcday = getarg(6);
+	.@gqual = getarg(7);
+	if (getd("#INSC_" + .@gkey$ + "_D") != .@gcday) {
+		setd "#INSC_" + .@gkey$ + "_D", .@gcday;
+		setd "#INSC_" + .@gkey$ + "_N", 0;
+	}
+	.@gused = getd("#INSC_" + .@gkey$ + "_N");
+	if (.@gused >= .@glim) {
+		dispbottom "[套裝材料] 此帳號今日本副本材料次數已用完（" + .@gused + "/" + .@glim + "），每天 04:00 重置。", 0xFF6600;
+		return;
+	}
+	setarray .@tm[1], 40422, 40423, 40424, 40425, 40426, 39956;
+	.@amt = (.@gmin == .@gmax) ? .@gmin : rand(.@gmin, .@gmax);
+	.@n = 0;
+	for (.@t = .@gt; .@t >= 1; .@t--) {
+		if (.@t < .@gt) {
+			.@amt = .@amt / 2 + rand(11) - 5;
+			if (.@amt < 3) .@amt = 3;
+		}
+		if (.@t >= 4 && !.@gqual) continue;
+		.@ids[.@n] = .@tm[.@t];
+		.@qs[.@n] = .@amt;
+		.@n++;
+	}
+	if (.@n < 1) return;
+	.@list$ = "";
+	for (.@i = 0; .@i < .@n; .@i++)
+		.@list$ += (.@i ? "、" : "") + getitemname(.@ids[.@i]) + " x" + .@qs[.@i];
+	if (checkweight2(.@ids, .@qs)) {
+		for (.@i = 0; .@i < .@n; .@i++)
+			getitem .@ids[.@i], .@qs[.@i];
+		.@gused++;
+		setd "#INSC_" + .@gkey$ + "_N", .@gused;
+		dispbottom "[套裝材料] 擊殺副本王獲得 " + .@list$ + "（本副本今日 " + .@gused + "/" + .@glim + "）。", 0x00CCFF;
+	} else {
+		.@m1 = (.@n > 5) ? 5 : .@n;
+		copyarray .@mi[0], .@ids[0], .@m1;
+		copyarray .@ma[0], .@qs[0], .@m1;
+		mail getcharid(0), "世代材料工坊", "副本王掉落補發", "背包負重已滿，為您寄送擊殺副本王獲得的套裝材料。", 0, .@mi, .@ma;
+		if (.@n > 5) {
+			deletearray .@mi;
+			deletearray .@ma;
+			copyarray .@mi[0], .@ids[5], .@n - 5;
+			copyarray .@ma[0], .@qs[5], .@n - 5;
+			mail getcharid(0), "世代材料工坊", "副本王掉落補發(2)", "背包負重已滿，為您寄送擊殺副本王獲得的套裝材料（第 2 封）。", 0, .@mi, .@ma;
+		}
+		.@gused++;
+		setd "#INSC_" + .@gkey$ + "_N", .@gused;
+		dispbottom "[套裝材料] 背包負重已滿，已改用郵件寄送 " + .@list$ + "（本副本今日 " + .@gused + "/" + .@glim + "）。", 0xFFAA00;
+	}
+	if (!.@gqual)
+		dispbottom "[套裝材料] T" + .@gt + " 世代核心材料需四轉且 Base Lv.200 以上，本場只獲得 T3 以下材料。", 0xFF6600;
+	if (#SETUNI_DAY != .@gday) {
+		#SETUNI_DAY = .@gday;
+		#SETUNI_T1_D = 0; #SETUNI_T1_K = 0;
+		#SETUNI_T2_D = 0; #SETUNI_T2_K = 0;
+		#SETUNI_T3_D = 0; #SETUNI_T3_K = 0;
+		#SETUNI_T4_D = 0; #SETUNI_T4_K = 0;
+		#SETUNI_T5_D = 0; #SETUNI_T5_K = 0;
+		#SETUNI_T6_D = 0; #SETUNI_T6_K = 0;
+	}
+	if (.@gqual && getd("#SETUNI_T" + .@gt + "_K") < 1) {
+		setd "#SETUNI_T" + .@gt + "_K", 1;
+		dispbottom "[世代懸賞] 已達成今日 T" + .@gt + " 討伐目標！請至普隆德拉 (148,157) 領取 15 個材料獎勵。", 0x33FF66;
+	}
+	return;
+}
+
+//-----------------------------------------------------------------------------
+// 非材料型副本的每日通關獎勵次數（帳號計、04:00 換日；與 S_GiveOne 同一組 #INSC_<key>_D／_N）
+// 呼叫：if (callfunc("F_InsDailyTake", "<key>", <每日次數>)) { 發獎 }
+// 有次數→扣 1 回傳 1；用完→提示並回傳 0（可繼續遊玩，但不發獎勵）
+//-----------------------------------------------------------------------------
+function	script	F_InsDailyTake	{
+	.@key$ = getarg(0);
+	.@lim = getarg(1, 1);
+	if (.@lim < 1) .@lim = 1;
+	.@cday = atoi(gettimestr("%Y%m%d", 21, gettimetick(2) - 14400));
+	if (getd("#INSC_" + .@key$ + "_D") != .@cday) {
+		setd "#INSC_" + .@key$ + "_D", .@cday;
+		setd "#INSC_" + .@key$ + "_N", 0;
+	}
+	.@used = getd("#INSC_" + .@key$ + "_N");
+	if (.@used >= .@lim) {
+		dispbottom "[副本次數] 此帳號今日本副本通關獎勵次數已用完（" + .@used + "/" + .@lim + "），本場不發獎勵；每天 04:00 重置。", 0xFF6600;
+		return 0;
+	}
+	.@used++;
+	setd "#INSC_" + .@key$ + "_N", .@used;
+	dispbottom "[副本次數] 已使用本副本今日通關獎勵次數 " + .@used + "/" + .@lim + "。", 0x00CCFF;
+	return 1;
+}
+
+//-----------------------------------------------------------------------------
+// 全域副本王掉落掛鉤（僅限副本地圖（%04u#%07u＋IM_PARTY/CHAR/GUILD）有效）
+// 先用怪物 ID 判斷是否為最終王，再依副本地圖查 key／次數／數量（.im$ 對照表）
+//-----------------------------------------------------------------------------
+-	script	#SetUniDropHook	-1,{
+OnInit:
+	// 副本基底地圖、key、每日次數、世代、最少、最多（與各副本檔直接呼叫的參數一致）
+	setarray .im$[0],  "2@nyd", "1@cata", "1@ma_b", "1@ma_h", "1@face", "1@spa", "1@gl_k", "1@begi", "1@sara", "1@ma_c", "1@pump";
+	setarray .ik$[0],  "NYD",   "CATA",   "MA_B",   "MA_H",   "FACE",   "SPA",   "GL_K",   "BEGI",   "SARA",   "MA_C",   "PUMP";
+	setarray .il[0],   1,       1,        1,        1,        1,        1,       2,        1,        1,        1,        1;
+	setarray .it[0],   1,       1,        1,        1,        1,        1,       1,        1,        1,        1,        1;
+	setarray .imn[0],  7,       7,        7,        7,        7,        7,       7,        7,        7,        7,        7;
+	setarray .imx[0],  34,      34,       34,       34,       34,       34,      34,       34,       34,       34,       34;
+	setarray .im$[11], "1@air1", "1@mcd", "1@cor", "1@tnm1", "1@xm_d", "1@uns", "1@jtb", "1@os_a", "1@lab", "1@md_gef", "1@md_pay";
+	setarray .ik$[11], "AIR",    "MCD",   "COR",   "TNM",    "XM_D",   "UNS",   "JTB",   "OS_A",   "LAB",   "MD_GEF",   "MD_PAY";
+	setarray .il[11],  1,        1,       1,       1,        1,        1,       1,       1,        2,       1,          1;
+	setarray .it[11],  2,        2,       2,       2,        2,        2,       2,       2,        2,       2,          2;
+	setarray .imn[11], 7,        7,       7,       7,        7,        7,       7,       7,        7,       7,          7;
+	setarray .imx[11], 45,       45,      45,      45,       45,       45,      45,      45,       45,      45,         45;
+	setarray .im$[22], "1@lhz", "1@glast", "1@sthb", "1@dth1", "1@rev", "1@eom";
+	setarray .ik$[22], "LHZ",   "GLAST",   "STHB",   "DTH",    "REV",   "EOM";
+	setarray .il[22],  1,       1,         1,        3,        1,       1;
+	setarray .it[22],  3,       3,         3,        3,        3,       3;
+	setarray .imn[22], 7,       7,         7,        7,        7,       7;
+	setarray .imx[22], 60,      60,        60,       60,       60,      60;
+	setarray .im$[28], "1@pop3", "1@swat", "2@mir", "1@slw", "1@nyr", "1@herbs", "1@ghg", "1@lost", "1@advs", "8@thts";
+	setarray .ik$[28], "POP1",   "SWAT",   "MIR",   "SLW",   "NYR",   "HERBS",   "GHG",   "LOST",   "ADVS",   "THTS";
+	setarray .il[28],  3,        1,        1,       1,       1,       1,         1,       3,        2,        1;
+	setarray .it[28],  4,        4,        4,       4,       4,       5,         5,       5,        6,        6;
+	setarray .imn[28], 26,       20,       20,      20,      20,      23,        23,      23,       34,       34;
+	setarray .imx[28], 75,       60,       60,      60,      60,      35,        35,      35,       46,       46;
+	.imcnt = getarraysize(.im$);
+	end;
+
+OnNPCKillEvent:
+	.@map$ = strcharinfo(3);
+	// 嚴格防範野外同名王或枯樹枝洗材料：本服副本地圖名格式為 "%04u#%07u"
+	if (charat(.@map$, 4) != "#") end;
+	.@iid = instance_id(IM_PARTY);
+	if (.@iid <= 0) .@iid = instance_id(IM_CHAR);
+	if (.@iid <= 0) .@iid = instance_id(IM_GUILD);
+	if (.@iid <= 0) end;
+
+	// 自訂新副本本身已於 OnBossDead 呼叫 F_InstanceReward，避免重複／跨世代發獎
+	if (.@map$ == instance_mapname("1@ch_t", .@iid) || .@map$ == instance_mapname("1@iwp", .@iid) || .@map$ == instance_mapname("1@jorchs", .@iid)) end;
+
+	// 每一座副本實體（instance_id）最多只發放 1 次核心材料，徹底防止小怪／多階段重複灌水
+	if (getd("$@SUDONE_" + .@iid)) end;
+
+	.@mid = killedrid;
+	.@boss = 0;
+
+	// === 古城挑戰（1@gl_he）只認最終王 20572/20573（保底 2476）；各汙染等級合計每日 1 次 ===
+	if (.@map$ == instance_mapname("1@gl_he", .@iid)) {
+		if (.@mid == 20572 || .@mid == 20573 || .@mid == 2476) {
+			.@glv = getd("$@GH49_LV_" + .@iid);
+			if (.@glv >= 10) { .@tier = 6; .@minq = 34; .@maxq = 46; }
+			else if (.@glv >= 5) { .@tier = 5; .@minq = 55; .@maxq = 80; }
+			else { .@tier = 4; .@minq = 20; .@maxq = 60; }
+			setd "$@SUDONE_" + .@iid, 1;
+			callfunc "F_InstanceReward", .@tier, .@minq, .@maxq, "GLHE", 1;
+		}
+		end;
+	}
+	// === 最終王判定（沿用原名單）===
+	if (.@mid == 2476 || .@mid == 2529 || .@mid == 2532 || .@mid == 2961 || .@mid == 2542 || .@mid == 2022 || .@mid == 2322 || .@mid == 2327 || .@mid == 1929) .@boss = 1;
+	else if (.@mid == 2187 || .@mid == 2188 || .@mid == 2189 || .@mid == 2190 || .@mid == 2319) .@boss = 1;
+	else if (.@map$ == instance_mapname("1@begi", .@iid) && .@mid == 3810) .@boss = 1;
+	else if (.@mid == 20340 || .@mid == 20346 || .@mid == 3254 || .@mid == 3124 || .@mid == 3181 || .@mid == 2996 || .@mid == 2942 || .@mid == 3073) .@boss = 1;
+	else if ((.@map$ == instance_mapname("1@lab", .@iid) || .@map$ == instance_mapname("1@md_gef", .@iid) || .@map$ == instance_mapname("1@md_pay", .@iid)) && getmonsterinfo(.@mid, MOB_MVPEXP) > 0) .@boss = 1;
+	else if (.@mid == 3190 || .@mid == 3473 || (.@map$ == instance_mapname("1@lhz", .@iid) && ((.@mid >= 2235 && .@mid <= 2241) || (.@mid >= 1646 && .@mid <= 1651)))) .@boss = 1;
+	else if (.@mid == 3029 || .@mid == 3000 || .@mid == 3097) .@boss = 1;
+	else if (.@mid == 3450 || .@mid == 3628 || .@mid == 3621 || .@mid == 3526 || .@mid == 21313 || .@mid == 3516) .@boss = 1;
+	else if (.@mid == 20620 || .@mid == 20667 || .@mid == 20621 || .@mid == 20659 || .@mid == 20668) .@boss = 1;
+	else if (.@mid == 21317 || .@mid == 21361 || (.@map$ == instance_mapname("8@thts", .@iid) && .@mid == 1708)) .@boss = 1;
+	if (!.@boss) end;
+
+	// === 依副本地圖查 key／次數／數量 ===
+	.@k = -1;
+	for (.@i = 0; .@i < .imcnt; .@i++) {
+		if (.@map$ == instance_mapname(.im$[.@i], .@iid)) {
+			.@k = .@i;
+			break;
+		}
+	}
+	if (.@k < 0) end;
+	.@key$ = .ik$[.@k];
+	.@tier = .it[.@k];
+	.@minq = .imn[.@k];
+	.@maxq = .imx[.@k];
+	// 模式分量：白晝半月簡單（3516）、庭園普通（20620/20667）、欺瞞別墅困難（21361）
+	if (.@mid == 3516) { .@minq = 12; .@maxq = 18; }
+	else if (.@mid == 20620 || .@mid == 20667) { .@minq = 12; .@maxq = 18; }
+	else if (.@mid == 21361) { .@minq = 30; .@maxq = 110; }
+	setd "$@SUDONE_" + .@iid, 1;
+	callfunc "F_InstanceReward", .@tier, .@minq, .@maxq, .@key$, .il[.@k];
+	end;
+}
+
+//-----------------------------------------------------------------------------
+// 進副本提示：此帳號今日該副本材料次數已用完時，進場只對本人公告（仍可照常遊玩，但不會獲得材料）
+// 依副本名稱（instance 名）對應 key／每日次數；同一場副本每角色只提示一次
+//-----------------------------------------------------------------------------
+-	script	#InsDailyNotice	-1,{
+OnInit:
+	setarray .lm$[0], "2@nyd", "1@cata", "1@ma_b", "1@ma_h", "1@face", "1@spa", "1@gl_k", "1@begi", "1@sara", "1@ma_c", "1@pump";
+	setarray .lm$[11], "1@air1", "1@mcd", "1@cor", "1@tnm1", "1@xm_d", "1@uns", "1@jtb", "1@os_a", "1@lab", "1@md_gef", "1@md_pay";
+	setarray .lm$[22], "1@lhz", "1@glast", "1@sthb", "1@dth1", "1@rev", "1@eom", "1@pop1", "1@swat", "2@mir", "1@slw", "1@nyr";
+	setarray .lm$[33], "1@herbs", "1@ghg", "1@lost", "1@advs", "1@thts", "1@gl_he", "1@iwp", "1@jorchs", "1@ch_t", "1@gol1", "1@tower";
+	for (.@i = 0; .@i < getarraysize(.lm$); .@i++)
+		setmapflag .lm$[.@i], mf_loadevent;
+	setarray .nn$[0], "尼德霍格的巢穴", "Sealed Catacomb", "Bakonawa Lake", "Bangungot Hospital 2F", "面蟲之巢", "幽靈皇宮", "舊古拉特海姆", "Poring Village", "Sara's Memories", "Buwaya Cave", "Culvert";
+	setarray .nk$[0], "NYD", "CATA", "MA_B", "MA_H", "FACE", "SPA", "GL_K", "BEGI", "SARA", "MA_C", "PUMP";
+	setarray .nl[0], 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1;
+	setarray .nn$[11], "Assault on the Airship", "危難中的查理斯頓", "柯爾記憶迷宮", "Devil's Tower", "恐怖玩具工廠", "Last room", "Nightmarish Jitterbug", "第二次探查歐斯", "OS 佔領戰", "中央實驗室", "Friday Dungeon", "Weekend Dungeon";
+	setarray .nk$[11], "AIR", "MCD", "COR", "TNM", "XM_D", "UNS", "JTB", "OS_A", "OS_A", "LAB", "MD_GEF", "MD_PAY";
+	setarray .nl[11], 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1;
+	setarray .nn$[23], "Wolfchev's Laboratory", "Fenrir and Sarah", "Sky Fortress Invasion", "Isle of Bios", "Morse's Cave", "魔神殿";
+	setarray .nk$[23], "LHZ", "GLAST", "STHB", "DTH", "REV", "EOM";
+	setarray .nl[23], 1, 1, 1, 3, 1, 1;
+	setarray .nn$[29], "Half Moon In The Daylight", "Heart Hunter War Base 1", "Heart Hunter War Base 2", "Ritual of Blessing", "Werner Laboratory central room#1", "Werner Laboratory central room#2", "Sanctuary Purification";
+	setarray .nk$[29], "POP1", "SWAT", "SWAT", "MIR", "SLW", "SLW", "NYR";
+	setarray .nl[29], 3, 1, 1, 1, 1, 1, 1;
+	setarray .nn$[36], "隱藏花園", "祕密花園（普通）", "祕密花園（困難）", "水花園", "水花園（困難）", "失落時光農場", "Villa of Deception", "Villa of Deception Advanced", "Thanatos Tower";
+	setarray .nk$[36], "HERBS", "HERBS", "HERBS", "GHG", "GHG", "LOST", "ADVS", "ADVS", "THTS";
+	setarray .nl[36], 1, 1, 1, 1, 1, 3, 2, 2, 1;
+	setarray .nn$[45], "舊古拉特海姆（挑戰模式）", "Iwin Patrol", "Confused Snake's Nest", "Constellation Tower";
+	setarray .nk$[45], "GLHE", "IWP", "JOR", "CH_T";
+	setarray .nl[45], 1, 1, 1, 1;
+	setarray .nn$[49], "EDDA活體研究所", "魔物終結塔";
+	setarray .nk$[49], "EDDA_LAB", "ETOWER";
+	setarray .nl[49], 1, 2;
+	.ncnt = getarraysize(.nn$);
+	end;
+
+OnPCLoadMapEvent:
+	.@map$ = strcharinfo(3);
+	if (charat(.@map$, 4) != "#") end;
+	.@iid = instance_id(IM_PARTY);
+	if (.@iid <= 0) .@iid = instance_id(IM_CHAR);
+	if (.@iid <= 0) end;
+	if (@INSC_NOTE_IID == .@iid) end;
+	.@nm$ = instance_live_info(ILI_NAME, .@iid);
+	.@k = -1;
+	for (.@i = 0; .@i < .ncnt; .@i++) {
+		if (.nn$[.@i] == .@nm$) {
+			.@k = .@i;
+			break;
+		}
+	}
+	if (.@k < 0) end;
+	@INSC_NOTE_IID = .@iid;
+	if (.nk$[.@k] == "MD_PAY") {
+		dispbottom "[副本] 週末副本為練功刷寶副本：無冷卻、本副本無套裝材料。", 0x00CCFF;
+		end;
+	}
+	.@cday = atoi(gettimestr("%Y%m%d", 21, gettimetick(2) - 14400));
+	.@key$ = .nk$[.@k];
+	.@used = (getd("#INSC_" + .@key$ + "_D") == .@cday) ? getd("#INSC_" + .@key$ + "_N") : 0;
+	if (.@used >= .nl[.@k]) {
+		announce "【副本】你今日此副本的獎勵次數已用完（" + .@used + "/" + .nl[.@k] + "），本場次不會獲得材料獎勵；每天 04:00 重置。", bc_self, 0xFF6600;
+		dispbottom "[副本次數] 今日此副本獎勵次數已用完（" + .@used + "/" + .nl[.@k] + "），可繼續遊玩但本場不會獲得獎勵，每天 04:00 重置。", 0xFF6600;
+	} else {
+		dispbottom "[副本次數] 今日此副本獎勵次數 " + .@used + "/" + .nl[.@k] + "（通關領獎才扣次數，每天 04:00 重置）。", 0x00CCFF;
+	}
+	end;
+}

@@ -1,0 +1,144 @@
+//===== rAthena Script =======================================
+//= Merchant WoE TE
+//===== Description: =========================================
+//= [Official Conversion]
+//= Merchants and Rental merchant template for WoE TE
+//	(duplicates in re/woe_te/<castle file>).
+//===== Changelogs: ==========================================
+//= 1.0 First Version. [Capuche]
+//============================================================
+
+te_prt_gld,114,153,4	shop	TE Potion Merchant#prt	4_M_TELEPORTER,11557:-1,11558:-1
+te_alde_gld,215,184,4	duplicate(TE Potion Merchant#prt)	TE Potion Merchant#alde	4_M_TELEPORTER
+
+// Rental Items manager
+//=======================================
+-	script	rental_woe_TE	-1,{
+	mes "[租借裝備管理員]";
+	if (jobcanentermap("te_prtcas01") == 1) {
+		.@list01$ = "[盾牌] [鎧甲] [披肩]";
+		.@list02$ = "[頭盔] [飾品] [鞋子]";
+		.@list03$ = "[劍] [槍] [斧] [拳刃]";
+		.@list04$ = "[鈍器] [法杖] [拳套] [書]";
+		.@list05$ = "[弓] [槍械] [樂器] [鞭子]";
+
+		mes "^4d4dff我們依攻城戰 TE 的規則，提供可在葛洛利亞與卡普拉加登地區使用的各種戰鬥裝備。^000000";
+		next;
+		mes "[租借裝備管理員]";
+		mes "^4d4dff我們免費提供 1 天的租借期限。^000000";
+		mes "不過，所提供的租借裝備^4d4dff在攻城戰 TE 區域之外不會生效。^000000";
+		next;
+		mes "[租借裝備管理員]";
+		mes "^4d4dff必須達到 Lv 40 以上才能租借裝備。^000000";
+		mes "請選擇想要的裝備。";
+		next;
+		while(1) {
+			switch( select( "查看租借裝備", .@list01$, .@list02$, .@list03$, .@list04$, .@list05$, "離開" ) ) {
+			case 1:
+				mes "[租借裝備管理員]";
+				mes "以下是租借裝備與說明一覽。";
+				close2;
+				readbook 11059,1;// WoE_TE_Rental_List
+				end;
+			case 2:
+				callsub( S_Rent, "shields, armors, and garments",
+					 2178,"TE Siege Buckler",		// TE_Woe_Buckler
+					 2179,"TE Siege Shield",		// TE_Woe_Shield
+					 2180,"TE Siege Magic Guard",	// TE_Woe_Magic_Guard
+					15062,"TE Siege Long Coat",		// TE_Woe_Coat
+					15063,"TE Siege Mail",			// TE_Woe_Chain_Mail
+					15064,"TE Siege Magic Coat",	// TE_Woe_Mage_Coat
+					20702,"TE Siege Muffler",		// TE_Woe_Muffler
+					20703,"TE Siege Cape",			// TE_Woe_Manteau
+					20704,"TE Siege Magic Cape" );	// TE_Woe_Magic_Manteau
+				break;
+			case 3:
+				callsub( S_Rent, "helmets, accessories, and shoes",
+					2496,"TE Siege Shoes",			// TE_Woe_Shoes
+					2497,"TE Siege Boots",			// TE_Woe_Boots
+					2498,"TE Siege Magic Sandals",	// TE_Woe_Magic_Sandal
+					2944,"TE Guardian Ring",		// TE_Ring_Of_Protection
+					2945,"TE Ring of Wrath",		// TE_Ring_Of_Rage
+					2946,"TE Ring of Rebellion",	// TE_Ring_Of_Defiance
+					18732,"TE Siege Cap",			// TE_Woe_Cap
+					18733,"TE Siege Bone Helm",		// TE_Woe_Bone_Helm
+					18734,"TE Siege Magic Eyes" );	// TE_Woe_Magic_Eyes
+				break;
+			case 4:
+				callsub( S_Rent, "swords, spears, axes, and katars",
+					1299,"TE Siege Katar",				// TE_Woe_Katar
+					1399,"TE Siege Two-Handed Axe",		// TE_Woe_Two_Handed_Axe
+					1495,"TE Siege Lance",				// TE_Woe_Lance
+					13317,"TE Siege Magic Shuriken",	// TE_Woe_Huuma
+					21006,"TE Siege Two-Handed Sword",	// TE_Woe_Two_Hand_Sword
+					1319,"TE Siege Axe",				// TE_Woe_Axe
+					1437,"TE Siege Pike",				// TE_Woe_Pike
+					13083,"TE Siege Knife",				// TE_Woe_Knife
+					13439,"TE Siege Sword" );			// TE_Woe_Sword
+				break;
+			case 5:
+				callsub( S_Rent, "staves, maces, books, and fists",
+					2019,"TE Siege Two-Handed Staff",// TE_Woe_Two_Hand_Staff
+					1591,"TE Siege Book",			// TE_Woe_Book
+					1667,"TE Siege Staff",			// TE_Woe_Staff
+					1834,"TE Siege Fist",			// TE_Woe_Fist
+					16025,"TE Siege Mace" );		// TE_Woe_Mace
+				break;
+			case 6:
+				callsub( S_Rent, "bows, guns, musical instruments, and whips",
+					18118,"TE Siege Bow",			// TE_Woe_Bow
+					13117,"TE Siege Pistol",		// TE_Woe_Pistol
+					13184,"TE Siege Rifle",			// TE_Woe_Rifle
+					13185,"TE Siege Gatling Gun",	// TE_Woe_Gatling
+					13186,"TE Siege Shotgun",		// TE_Woe_Shotgun
+					13187,"TE Siege Grenade Gun",	// TE_Woe_Grenade
+					1932,"TE Siege Guitar",			// TE_Woe_Guitar
+					1987,"TE Siege Rope" );			// TE_Woe_Rope
+				break;
+			case 7:
+				mes "[租借裝備管理員]";
+				mes "歡迎隨時再來。";
+				close;
+			}
+		}
+	}
+	mes "我們依攻城戰 TE 的規則，提供可在葛洛利亞與卡普拉加登地區使用的各種戰鬥裝備。";
+	next;
+	mes "[租借裝備管理員]";
+	mes "很抱歉，您的職業無法參加攻城戰 TE。";
+	mes "恐怕我無法提供任何裝備給您。";
+	close;
+
+S_Rent:
+	mes "[租借裝備管理員]";
+	if (checkweight(1304,3) == 0) {
+		mes "您身上的道具太多，無法再領取新的租借裝備。";
+		mes "請整理一下道具後再試一次。";
+		close;
+	}
+	mes "我們有"+ getarg(0) +"為您準備好了。";
+	mes "請選擇想要的道具。";
+	next;
+	for ( .@i = 1; .@i < getargcount(); .@i += 2 ) {
+		if (rentalcountitem(getarg(.@i)) > isequippedcnt(getarg(.@i)))// don't count item equipped
+			.@menu$ = .@menu$ + "^4d4dff"+ getarg(.@i+1) +" - 已租出^000000:";
+		else
+			.@menu$ = .@menu$ + getarg(.@i+1) + ":";
+	}
+	.@total_item = (getargcount() -1) /2;
+	.@s = select( .@menu$ + ":查看其他道具" ) -1;
+	if (.@s <= .@total_item) {
+		.@index = .@s *2 +1;
+		mes "[租借裝備管理員]";
+		if (rentalcountitem(getarg(.@index)) > isequippedcnt(getarg(.@index)))
+			mes "您已經有了"+ getarg(.@index+1) +".";
+		else {
+			mes "這是"+ getarg(.@index+1) +".";
+			mes "^4d4dff這件裝備在接下來的 24 小時內有效^000000，之後就會失效。";
+			rentitem getarg(.@index),86400;
+		}
+		mes "還需要別的東西嗎？";
+		next;
+	}
+	return;
+}

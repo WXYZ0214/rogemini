@@ -1,0 +1,160 @@
+//===== rAthena Script ========================================
+//= 套裝拆解員（多餘套裝 → 套裝碎片）
+//= 作者: adi / Auto
+//= 版本: 1.0
+//= 說明: 將背包中「可拆套裝件」拆成套裝碎片 39118 ×10。
+//=       可拆清單對齊套裝兌換／Boss 掉落池（7 套自創影子 42 件＋鳥狩 3 件）。
+//=       不含隨機套裝箱 39253（箱子請先開出套裝再拆）。
+//=       防誤拆：穿著中／裝備切換中／綁定／租借／未鑑定不列。
+//============================================================
+
+prontera,256,211,4	script	套裝拆解員	4_M_JOB_BLACKSMITH,{
+	disable_items;
+	.@frag = 39118;
+	.@frag_n = 10;
+
+	mes "[套裝拆解員]";
+	mes "多餘的套裝裝備，我可以拆成 ";
+	mes "^0000FF" + callfunc("F_ItemCn_All",.@frag) + " ×" + .@frag_n + "^000000。";
+	mes "可拆：職業套裝兌換／掉落池裡的套裝件";
+	mes "（含鳥狩三件）。";
+	mes "^777777隨機套裝箱請先開箱再來拆。^000000";
+	mes "^FF0000穿著中、綁定、租借、未鑑定不能拆。^000000";
+	next;
+	if (select("拆解套裝:說明可拆清單:離開") == 3) {
+		mes "[套裝拆解員]";
+		mes "有需要再來。";
+		close;
+	}
+	if (@menu == 2) {
+		mes "[套裝拆解員]";
+		mes "可拆套裝（共 " + getarraysize(.suit) + " 件）：";
+		mes "金錢／嗜血／巫毒／游隼／鬥志／";
+		mes "兄弟會／上古禁咒（各 6 件）＋鳥狩 3 件。";
+		mes "每件 → " + callfunc("F_ItemCn_All",.@frag) + " ×" + .@frag_n + "。";
+		mes "碎片 ID：" + .@frag + "（與兌換員相同）。";
+		close;
+	}
+
+	getinventorylist;
+	.@n = 0;
+	.@worn = 0;
+	.@bound = 0;
+	.@rent = 0;
+	.@unid = 0;
+	deletearray .@c_idx[0], 128;
+	deletearray .@c_id[0], 128;
+	deletearray .@c_ref[0], 128;
+	deletearray .@c_uid$[0], 128;
+	.@menu$ = "";
+	for (.@i = 0; .@i < @inventorylist_count; .@i++) {
+		if (inarray(.suit, @inventorylist_id[.@i]) < 0)
+			continue;
+		if (@inventorylist_equip[.@i] || @inventorylist_equipswitch[.@i]) {
+			.@worn++;
+			continue;
+		}
+		if (@inventorylist_bound[.@i]) {
+			.@bound++;
+			continue;
+		}
+		if (@inventorylist_expire[.@i]) {
+			.@rent++;
+			continue;
+		}
+		if (!@inventorylist_identify[.@i]) {
+			.@unid++;
+			continue;
+		}
+		.@c_idx[.@n] = @inventorylist_idx[.@i];
+		.@c_id[.@n] = @inventorylist_id[.@i];
+		.@c_ref[.@n] = @inventorylist_refine[.@i];
+		.@c_uid$[.@n] = @inventorylist_uid$[.@i];
+		.@label$ = replacestr(callfunc("F_ItemCn_All",.@c_id[.@n]), ":", "：");
+		if (.@c_ref[.@n])
+			.@label$ = "+" + .@c_ref[.@n] + " " + .@label$;
+		.@menu$ = .@menu$ + .@label$ + ":";
+		.@n++;
+		if (.@n >= 120)
+			break;
+	}
+	if (.@n < 1) {
+		mes "[套裝拆解員]";
+		mes "背包裡沒有可拆的套裝。";
+		if (.@worn)
+			mes "（穿著中略過 " + .@worn + " 件）";
+		if (.@bound)
+			mes "（綁定略過 " + .@bound + " 件）";
+		if (.@rent)
+			mes "（租借略過 " + .@rent + " 件）";
+		if (.@unid)
+			mes "（未鑑定略過 " + .@unid + " 件）";
+		close;
+	}
+
+	mes "[套裝拆解員]";
+	mes "請選擇要拆的套裝（共 " + .@n + " 件可拆）：";
+	next;
+	.@sel = select(.@menu$) - 1;
+	if (.@sel < 0 || .@sel >= .@n) {
+		mes "[套裝拆解員]";
+		mes "選擇無效。";
+		close;
+	}
+	.@idx = .@c_idx[.@sel];
+	.@id = .@c_id[.@sel];
+	.@ref = .@c_ref[.@sel];
+	.@uid$ = .@c_uid$[.@sel];
+
+	mes "[套裝拆解員]";
+	mes "確定拆解 ^0000FF" + callfunc("F_ItemCn_All",.@id) + "^000000？";
+	if (.@ref)
+		mes "精煉 +"+ .@ref + " 也會一起消失。";
+	mes "將獲得 ^0000FF" + callfunc("F_ItemCn_All",.@frag) + " ×" + .@frag_n + "^000000。";
+	mes "^FF0000拆了就不能反悔。^000000";
+	next;
+	if (select("確定拆解:取消") == 2) {
+		mes "[套裝拆解員]";
+		mes "好，取消了。";
+		close;
+	}
+
+	// 再核對背包（防換裝／丟棄）
+	getinventorylist;
+	.@found = -1;
+	for (.@i = 0; .@i < @inventorylist_count; .@i++) {
+		if (@inventorylist_idx[.@i] != .@idx)
+			continue;
+		if (@inventorylist_id[.@i] != .@id || @inventorylist_uid$[.@i] != .@uid$ || @inventorylist_refine[.@i] != .@ref)
+			continue;
+		if (@inventorylist_equip[.@i] || @inventorylist_equipswitch[.@i] || @inventorylist_bound[.@i] || @inventorylist_expire[.@i] || !@inventorylist_identify[.@i])
+			continue;
+		.@found = .@i;
+		break;
+	}
+	if (.@found < 0) {
+		mes "[套裝拆解員]";
+		mes "找不到剛才那件裝備，請重新操作。";
+		close;
+	}
+	if (!checkweight(.@frag, .@frag_n)) {
+		mes "[套裝拆解員]";
+		mes "負重或格子不足，裝不下碎片。";
+		close;
+	}
+	if (!delitemidx(.@idx, 1)) {
+		mes "[套裝拆解員]";
+		mes "拆解失敗（無法扣除裝備）。";
+		close;
+	}
+	getitem .@frag, .@frag_n;
+	mes "[套裝拆解員]";
+	mes "拆好了！";
+	mes "獲得 ^0000FF" + callfunc("F_ItemCn_All",.@frag) + " ×" + .@frag_n + "^000000。";
+	close;
+
+OnInit:
+	setarray .suit[0], 39100, 39101, 39102, 39103, 39104, 39134, 39105, 39106, 39107, 39108, 39109, 39135, 39111, 39112, 39113, 39114, 39115, 39136, 39137, 39138, 39139, 39140, 39141, 39142, 39149, 39150, 39151, 39152, 39153, 39154, 39155, 39156, 39157, 39158, 39159, 39160, 39161, 39162, 39163, 39164, 39165, 39166, 18985, 28321, 28322;
+	waitingroom "套裝拆解", 0;
+	end;
+}

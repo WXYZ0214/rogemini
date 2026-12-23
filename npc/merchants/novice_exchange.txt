@@ -1,0 +1,404 @@
+//===== rAthena Script =======================================
+//= Novice Goods Exchanger
+//===== By: ==================================================
+//= ???, rAthena Team
+//===== Current Version: =====================================
+//= 1.4
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= [Official Conversion]
+//= Exchanges your Basic Monster drops for Red Potions.
+//===== Additional Comments: =================================
+//= 1.2 Rescripted to Aegis 10.standards. [L0ne_W0lf[
+//=     Made it easier to add new items to exhange list
+//=     meaning only the exchange is done in a function now.
+//= 1.3 Fixed dialog mix-up in function. [L0ne_W0lf]
+//= 1.4 Added checkweight, and input min/max values. [L0ne_W0lf]
+//============================================================
+
+//prontera,123,102,5	script	Merchant#pron	85,{
+//	if (MaxWeight - Weight < 6301 || checkweight(1201,1) == 0) {
+//		mes "[Merchant]";
+//		mes "Haha!";
+//		mes "What are you, superhuman?";
+//		mes "You're carrying so much stuff!";
+//		mes "You better put some of that";
+//		mes "into Kafra Storage~";
+//		close;
+//	}
+//	mes "[Merchant]";
+//	mes "Good day!";
+//	mes "Have you collected any";
+//	mes "items like Shells or Fluff?";
+//	mes "What about Jellopies? Oh yeah,";
+//	mes "I need those for something.";
+//	next;
+//	mes "[Merchant]";
+//	mes "Of course, I won't ask you";
+//	mes "to give me that stuff for free. What about if I trade a Red Potion for 5 Shells, 10 Fluff,";
+//	mes "or 10 Jellopies?";
+//	next;
+//	switch(select("Sure!:I think it's a rip-off!:No, thanks.")) {
+//	case 1:
+//		mes "[Merchant]";
+//		mes "So which item do";
+//		mes "you want to bring me?";
+//		mes "Shells, Fluffs, or Jellopies?";
+//		next;
+//		switch(select("Shells:Jellopies:Fluff:Cancel")) {
+//		case 1: callfunc "F_PotExchange",935,5;
+//		case 2: callfunc "F_PotExchange",909,10;
+//		case 3: callfunc "F_PotExchange",914,10;
+//		case 4:
+//			mes "[Merchant]";
+//			mes "Sure~";
+//			mes "No problem.";
+//			close;
+//		}
+//	case 2:
+//		mes "[Merchant]";
+//		mes "A rip-off...?";
+//		mes "If you check the market value";
+//		mes "of the items being traded, I'm actually the one getting";
+//		mes "ripped off here.";
+//		close;
+//	case 3:
+//		mes "[Merchant]";
+//		mes "Alright,";
+//		mes "no problem.";
+//		mes "But come back to me";
+//		mes "if you change your mind.";
+//		close;
+//	}
+//}
+
+morocc,180,259,3	script	Merchant#Morocc	85,{
+	if (MaxWeight - Weight < 6301 || checkweight(1201,1) == 0) {
+		mes "[商人]";
+		mes "哈哈！";
+		mes "你是超人嗎？";
+		mes "身上帶了這麼多東西！";
+		mes "還是先把一部分";
+		mes "放進卡普拉倉庫吧～";
+		close;
+	}
+	mes "[商人]";
+	mes "日安！";
+	mes "你有沒有收集到";
+	mes "堅硬外殼或羽毛呢？";
+	mes "傑勒比結晶也可以，對了，";
+	mes "我剛好需要那些東西。";
+	next;
+	mes "[商人]";
+	mes "當然，我不會要你";
+	mes "白白給我。這樣吧，5 個堅硬外殼、7 根羽毛";
+	mes "或 10 個傑勒比結晶，換 1 瓶紅色藥水如何？";
+	next;
+	switch(select("好啊！:我覺得太坑了！:不用了，謝謝。")) {
+	case 1:
+		mes "[商人]";
+		mes "那麼你要拿";
+		mes "哪一種來換呢？";
+		mes "堅硬外殼、羽毛，";
+		mes "還是傑勒比結晶？";
+		next;
+		switch(select("堅硬外殼:羽毛:傑勒比結晶:取消")) {
+		case 1: callfunc "F_PotExchange",935,5;
+		case 2: callfunc "F_PotExchange",916,7;
+		case 3: callfunc "F_PotExchange",909,10;
+		case 4:
+			mes "[商人]";
+			mes "好啊～";
+			mes "沒問題。";
+			close;
+		}
+	case 2:
+		mes "[商人]";
+		mes "太坑了……？";
+		mes "你去查查這些東西的行情";
+		mes "就知道，其實吃虧的";
+		mes "是我才對。";
+		close;
+	case 3:
+		mes "[商人]";
+		mes "好的，";
+		mes "沒關係。";
+		mes "不過你要是改變主意，";
+		mes "隨時回來找我。";
+		close;
+	}
+}
+
+payon,200,134,5	script	Merchant#pay	85,{
+	if (MaxWeight - Weight < 6301 || checkweight(1201,1) == 0) {
+		mes "[商人]";
+		mes "哈哈！";
+		mes "你是超人嗎？";
+		mes "身上帶了這麼多東西！";
+		mes "還是先把一部分";
+		mes "放進卡普拉倉庫吧～";
+		close;
+	}
+	mes "[商人]";
+	mes "日安！";
+	mes "你有沒有收集到";
+	mes "樹根之類的東西呢？";
+	mes "傑勒比結晶也可以，對了，";
+	mes "我剛好需要那些東西。";
+	next;
+	mes "[商人]";
+	mes "當然，我不會要你";
+	mes "白白給我。這樣吧，6 個樹根或 10 個傑勒比結晶，換 1 瓶紅色藥水如何？";
+	next;
+	switch(select("好啊！:我覺得太坑了！:不用了，謝謝。")) {
+	case 1:
+		mes "[商人]";
+		mes "那麼你要拿";
+		mes "哪一種來換呢？";
+		mes "樹根，還是傑勒比結晶？";
+		next;
+		switch(select("樹根:傑勒比結晶:取消")) {
+		case 1: callfunc "F_PotExchange",902,6;
+		case 2: callfunc "F_PotExchange",909,10;
+		case 3:
+			mes "[商人]";
+			mes "好啊～";
+			mes "沒問題。";
+			close;
+		}
+	case 2:
+		mes "[商人]";
+		mes "太坑了……？";
+		mes "你去查查這些東西的行情";
+		mes "就知道，其實吃虧的";
+		mes "是我才對。";
+		close;
+	case 3:
+		mes "[商人]";
+		mes "好的，";
+		mes "沒關係。";
+		mes "不過你要是改變主意，";
+		mes "隨時回來找我。";
+		close;
+	}
+}
+
+aldebaran,152,63,5	script	Merchant#alde	85,{
+	if (MaxWeight - Weight < 6301 || checkweight(1201,1) == 0) {
+		mes "[商人]";
+		mes "哈哈！";
+		mes "你是超人嗎？";
+		mes "身上帶了這麼多東西！";
+		mes "還是先把一部分";
+		mes "放進卡普拉倉庫吧～";
+		close;
+	}
+	mes "[商人]";
+	mes "日安！";
+	mes "你有沒有收集到";
+	mes "昆蟲外殼或羽毛呢？";
+	mes "傑勒比結晶也行，對了，";
+	mes "我剛好需要那些東西。";
+	next;
+	mes "[商人]";
+	mes "當然，我不會要你";
+	mes "白白給我。這樣吧，1 個昆蟲外殼、7 根羽毛或 10 個傑勒比結晶，換 1 瓶紅色藥水如何？";
+	next;
+	switch(select("好啊！:我覺得太坑了！:不用了，謝謝。")) {
+	case 1:
+		mes "[商人]";
+		mes "那麼你要拿";
+		mes "哪一種來換呢？";
+		mes "羽毛？";
+		mes "昆蟲外殼？";
+		mes "還是傑勒比結晶？";
+		next;
+		switch(select("昆蟲外殼:羽毛:傑勒比結晶:取消")) {
+		case 1: callfunc "F_PotExchange",955,1;
+		case 2: callfunc "F_PotExchange",916,7;
+		case 3: callfunc "F_PotExchange",909,10;
+		case 4:
+			mes "[商人]";
+			mes "好啊～";
+			mes "沒問題。";
+			close;
+		}
+	case 2:
+		mes "[商人]";
+		mes "太坑了……？";
+		mes "你去查查這些東西的行情";
+		mes "就知道，其實吃虧的";
+		mes "是我才對。";
+		close;
+	case 3:
+		mes "[商人]";
+		mes "好的，";
+		mes "沒關係。";
+		mes "不過你要是改變主意，";
+		mes "隨時回來找我。";
+		close;
+	}
+}
+
+geffen,173,88,5	script	Merchant#geff	85,{
+	if (MaxWeight - Weight < 6301 || checkweight(1201,1) == 0) {
+		mes "[商人]";
+		mes "哈哈！";
+		mes "你是超人嗎？";
+		mes "身上帶了這麼多東西！";
+		mes "還是先把一部分";
+		mes "放進卡普拉倉庫吧～";
+		close;
+	}
+	mes "[商人]";
+	mes "日安！";
+	mes "你有沒有收集到";
+	mes "堅硬外殼或蛹殼之類的東西呢？";
+	mes "傑勒比結晶也可以，對了，";
+	mes "我剛好需要那些東西。";
+	next;
+	mes "[商人]";
+	mes "當然，我不會要你";
+	mes "白白給我。這樣吧，5 個堅硬外殼、6 個蛹殼或 10 個傑勒比結晶，換 1 瓶紅色藥水如何？";
+	next;
+	switch(select("好啊！:我覺得太坑了！:不用了，謝謝。")) {
+	case 1:
+		mes "[商人]";
+		mes "那麼你要拿";
+		mes "哪一種來換呢？";
+		mes "堅硬外殼、蛹殼，還是傑勒比結晶？";
+		next;
+		switch(select("堅硬外殼:蛹殼:傑勒比結晶:取消")) {
+		case 1: callfunc "F_PotExchange",935,5;
+		case 2: callfunc "F_PotExchange",915,6;
+		case 3: callfunc "F_PotExchange",909,10;
+		case 4:
+			mes "[商人]";
+			mes "好啊～";
+			mes "沒問題。";
+			close;
+		}
+	case 2:
+		mes "[商人]";
+		mes "太坑了……？";
+		mes "你去查查這些東西的行情";
+		mes "就知道，其實吃虧的";
+		mes "是我才對。";
+		close;
+	case 3:
+		mes "[商人]";
+		mes "好的，";
+		mes "沒關係。";
+		mes "不過你要是改變主意，";
+		mes "隨時回來找我。";
+		close;
+	}
+}
+
+function	script	F_PotExchange	{
+	.@item_req = getarg(0);
+	.@req_amount = getarg(1);
+
+	if (countitem(.@item_req) < .@req_amount) {
+		mes "[商人]";
+		mes "喂，你答應要拿來的";
+		mes "那些 "+ callfunc("F_NovEx_ItemCn",.@item_req) +"";
+		mes "跑到哪裡去了？";
+		mes "給我 "+ callfunc("F_NovEx_ItemCn",.@item_req) +"!";
+		close;
+	}
+	else {
+		mes "[商人]";
+		mes "好，讓我看看";
+		mes "你身上有幾個 "+ callfunc("F_NovEx_ItemCn",.@item_req) +"";
+		mes "嗯……";
+		next;
+		mes "[商人]";
+		mes "你有";
+		mes "總共 "+ countitem(.@item_req) +" "+ callfunc("F_NovEx_ItemCn",.@item_req) +".";
+		mes "這些我可以給你";
+		mes "總共 "+ (countitem(.@item_req)/.@req_amount) +" 瓶紅色藥水。";
+		next;
+		mes "[商人]";
+		mes "你覺得怎麼樣？";
+		mes "這筆交易成立嗎？";
+		next;
+		if (select("成交。:不換了。") == 1) {
+			mes "[商人]";
+			mes "你知道自己想用這些 ";
+			mes "換幾瓶紅色藥水";
+			mes "吧？";
+			mes ""+ callfunc("F_NovEx_ItemCn",.@item_req) +"";
+			next;
+			mes "[商人]";
+			mes "我一次最少可以給你";
+			mes "1 瓶紅色藥水，";
+			mes "最多 100 瓶。";
+			mes "如果你改變主意，";
+			mes "輸入『0』就可以取消。";
+			next;
+			while(1) {
+				input .@input,0,101;
+				if (.@input == 0) {
+					mes "[商人]";
+					mes "什麼……？";
+					mes "那你到底幹嘛";
+					mes "來跟我搭話啊？";
+					mes "你還真是優柔寡斷。";
+					close;
+				}
+				else if (.@input > 100) {
+					mes "[商人]";
+					mes "我一次沒辦法給你";
+					mes "超過 100 瓶紅色藥水，";
+					mes "我們再試";
+					mes "一次吧。";
+					next;
+				}
+				else {
+					break;
+				}
+			}
+			.@put_out_item = .@input * .@req_amount;
+			if (countitem(.@item_req) < .@put_out_item) {
+				mes "[商人]";
+				mes "糟糕，你輸入的數字好像不對。再確認一次你能換到幾瓶紅色藥水吧。";
+				close;
+			}
+			mes "[商人]";
+			mes "拿去吧！";
+			mes "數數看我給了你";
+			mes "幾瓶紅色藥水，應該沒錯。謝啦，這筆交易不錯～";
+			delitem .@item_req,.@put_out_item; //Shell
+			getitem 501,.@input; //Red_Potion
+			close;
+		}
+		mes "[商人]";
+		mes "呵～";
+		mes "好的。";
+		mes "不過紅色藥水對你這種";
+		mes "冒險者來說，";
+		mes "不是更有用嗎？";
+		close;
+	}
+}
+
+//============================================================ 
+// Old changelog
+//============================================================ 
+//= 1.1 Made it as a function. U can add your own Merchs [Lupus]
+//= 1.1a Fixed item select [KarLaeda]
+//============================================================ 
+
+// ---- 道具名稱繁體化對照（本服修改）：道具ID→客戶端中文名，查不到退回 getitemname ----
+function	script	F_NovEx_ItemCn	{
+	.@id = getarg(0);
+	switch (.@id) {
+	case 902: return "樹根";
+	case 915: return "蛹殼";
+	case 935: return "堅硬外殼";
+	case 955: return "昆蟲外殼";
+	}
+	return getitemname(.@id);
+}

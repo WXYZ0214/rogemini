@@ -1,0 +1,82 @@
+//===== rAthena Script =======================================
+//= NPCs related to Glastheim (Nightmare)
+//===== By: ==================================================
+//= Ridley8819
+//===== Current Version: =====================================
+//= 1.0
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Additional Comments: =================================
+//= 1.0 Initial release [Ridley8819]
+//= 1.1 Dialogue cleanup [Aleos]
+//============================================================
+
+glast_01,195,273,3	script	Hugin's follower#1	2_F_MAGICMASTER,{
+	mes "[胡金的追隨者]";
+	mes "我雖然無法像師父胡金那樣在時間與次元之間穿梭，但可以假裝做到。";
+	next;
+	mes "[胡金的追隨者]";
+	mes "是什麼讓這座克雷斯特漢姆被如此強大的黑暗之力所浸染？";
+	next;
+	if( select( "我不在乎:聽起來很有趣，請再說詳細一點" ) == 2 ){
+		mes "[胡金的追隨者]";
+		mes "多虧胡金，我找到了通往這座被強大黑暗之力浸染的舊克雷斯特漢姆的方法。";
+		next;
+		mes "[胡金的追隨者]";
+		mes "怎麼樣？想去探索嗎？";
+		next;
+		if( select( "我不想探索:我很想探索！" ) == 2 ){
+			mes "[胡金的追隨者]";
+			mes "當然可以，但這可不是免費服務！我得拿點回報。呵呵……";
+			next;
+			mes "[胡金的追隨者]";
+			mes "我可以送你去兩個地方。你想去哪裡？";
+			next;
+			switch( select( "取消:修道院墓地（Lv100～130）－ 5000z:2 樓迴廊（Lv140 以上）－ 10000z" ) ){
+				case 1:
+					mes "[胡金的追隨者]";
+					mes "好，改變心意隨時再來。我想你會有很多話想跟我說……";
+					close;
+				case 2:
+					.@map$ = "gl_chyard_";
+					.@x = 148;
+					.@y = 144;
+					.@zeny = 5000;
+					break;
+				case 3:
+					.@map$ = "gl_cas02_";
+					.@x = 104;
+					.@y = 31;
+					.@zeny = 10000;
+					break;
+			}
+			if( Zeny < .@zeny ){
+				mes "[胡金的追隨者]";
+				mes "什麼？你以為這服務是免費的嗎？";
+				close;
+			}
+			Zeny -= .@zeny;
+			warp .@map$, .@x, .@y;
+			end;
+		}
+	}
+	mes "[胡金的追隨者]";
+	mes "好吧，若你沒興趣就算了。";
+	close;
+}
+
+gl_chyard_,148,149,4	script	Hugin's Follower#n_gh1	123,{
+	mes "[胡金的追隨者]";
+	mes "你想回去嗎？";
+	mes "好，我們離開這裡吧。";
+	next;
+	if( select( "我不是要跟你說話:請帶我離開這裡" ) == 1 ){
+		mes "[胡金的追隨者]";
+		mes "好，想離開的時候跟我說一聲就行。";
+		close;
+	}
+	warp "glast_01", 210, 269;
+	end;
+}
+
+gl_cas02_,104,36,4	duplicate(Hugin's Follower#n_gh1)	Hugin's Follower#n_gh2	123

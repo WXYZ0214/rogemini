@@ -1,0 +1,124 @@
+//===== rAthena 腳本 =========================================
+//= 自訂萬聖節活動 2006
+//===== 作者: =================================================
+//= Stryker
+//===== 目前版本: =============================================
+//= 1.2
+//===== 相容於: ===============================================
+//= rAthena 專案
+//===== 說明: =================================================
+//= 萬聖節活動腳本
+//===== 額外說明: =============================================
+//= 1.1 - 在腳本中加入惡作劇
+//= 1.2 修正錯誤，最佳化。現在用 1 個變數取代 3 個 [Lupus]
+//============================================================
+
+prontera,151,190,5	script	Hallows' Eve Event	807,{
+	mes "[Hallows' Eve Event]";
+	if(Class == Job_Novice){
+		mes "很抱歉，你必須有職業才能完成此活動。";
+		emotion ET_SWEAT, playerattached();
+		close;
+	}
+	if((EVENT_HALWN06&1) && (EVENT_HALWN06&2)){
+		mes "很抱歉，你已經完成此活動了。";
+		emotion ET_SORRY;
+		close;
+	}
+	mes "你好啊，充滿活力的人類。";
+	next;
+	mes "[Hallows' Eve Event]";
+	mes "萬聖節到了，差不多是時候去冒險探索那些少有人敢去的地方了。";
+	next;
+	mes "[Hallows' Eve Event]";
+	mes "不給糖就搗蛋，你選哪個？";
+	next;
+	menu "惡作劇",-, "招待",L_Treat;
+
+	mes "[Hallows' Eve Event]";
+	if(EVENT_HALWN06&2){
+		mes "很抱歉，你已經惡作劇過了。何不去選招待呢。";
+		emotion ET_SORRY;
+		close;
+	}
+	mes "等一下...";
+	next;
+	set BaseExp,BaseExp+BaseLevel*1000;
+	set EVENT_HALWN06,EVENT_HALWN06|2;
+
+	mes "[Hallows' Eve Event]";
+	mes "這是你的招待。你的基本經驗值已略微增加。";
+	next;
+	mes "[Hallows' Eve Event]";
+	mes "希望你享受你的惡作劇，萬聖節快樂！";
+	close;
+
+L_Treat:
+	mes "[Hallows' Eve Event]";
+	if(EVENT_HALWN06&1){
+		mes "很抱歉，你已經招待過了。何不去選惡作劇呢。";
+		emotion ET_SORRY;
+		close;
+	}
+	if(!(EVENT_HALWN06&4)){
+		mes "太好了！這一定很有趣。";
+		next;
+		mes "[Hallows' Eve Event]";
+		mes "我會派你去搜尋物品。";
+		next;
+		mes "[Hallows' Eve Event]";
+		mes "帶回所有需要的物品，我就會為你製作招待。";
+		next;
+		mes "[Hallows' Eve Event]";
+		mes "不是普通可以吃的招待，而是你可以戴在頭上的東西。";
+		next;
+		mes "[Hallows' Eve Event]";
+		mes "但就像所有製作的東西一樣，需要先準備一些物品。";
+		mes "清單:";
+		mes "1 頂帽子，";
+		mes "30 個南瓜，和";
+		mes "20 個黑色布塊";
+		next;
+		mes "[Hallows' Eve Event]";
+		mes "快去吧。";
+		set EVENT_HALWN06,EVENT_HALWN06|4;
+		close;
+	}
+	mes "你拿到我要的物品了嗎，還是需要再看一次清單？";
+	next;
+	menu "拿到了",-, "還沒有",L_Dont_Have, "看清單",L_List;
+
+	mes "[Hallows' Eve Event]";
+	if((countitem(2220) < 1) || (countitem(535) < 30) || (countitem(7205) < 20)){
+		mes "你的物品不夠。湊齊後再來。";
+		emotion ET_SORRY;
+		close;
+	}
+	delitem 2220,1;
+	delitem 535,30;
+	delitem 7205,20;
+	getitem 5134,1;
+	set EVENT_HALWN06,EVENT_HALWN06|1;
+	mes "做得好！希望你對你的物品滿意。";
+	emotion ET_CONGRATULATION;
+	next;
+	mes "[Hallows' Eve Event]";
+	mes "好好享受剩下的萬聖節吧。";
+	emotion ET_SCISSOR, playerattached();
+	close;
+
+L_Dont_Have:
+	mes "[Hallows' Eve Event]";
+	mes "回去找吧。你想看清單嗎？";
+	next;
+	menu "不用",-, "好",L_List;
+	close;
+
+L_List:
+	mes "[Hallows' Eve Event]";
+	mes "我需要以下物品:";
+	mes "1 頂帽子，";
+	mes "30 個南瓜，和";
+	mes "20 個黑色布塊。";
+	close;
+}

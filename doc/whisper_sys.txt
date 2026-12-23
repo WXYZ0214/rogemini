@@ -1,0 +1,52 @@
+//===== rAthena Documentation ================================
+//= NPC Whisper System
+//===== By: ==================================================
+//= lordalfa
+//===== Last Updated: ========================================
+//= 20120904
+//===== Description: =========================================
+//= A description of rAthena's NPC whispering system.
+//============================================================
+
+This piece of code to allows characters to execute events in NPCs by whispering 
+them up to 十 parameters. The NPC 必須 有 an "OnWhisperGlobal" label, 或 an 
+"event 不 found" error 會 result.
+
+	NPC:<NPC Name>		<String>{#String 2{#...{#String 10}}}
+	
+The whispered strings are separated by the "#" character, 和 are 每個 stored
+into separate temporary character string variables:
+
+	@whispervar0$, @whispervar1$, ... @whispervar9$
+
+---------------------------------------------------------------------------------
+
+Below is an example of how this feature 可能 be used.
+You whisper an NPC "NPCCommander" in-game with the following instructions:
+
+	NPC:NPCCommander	Report#Killstealing#Lordalfa
+
+The parameters are passed on to the "OnWhisperGlobal" label of the NPC, 和 能
+be processed accordingly:
+
+-	script	NPCCommander	-1,{
+OnWhisperGlobal:
+	// Inform player "Lordalfa" that he 有 been reported for killstealing.
+	如果 (@whispervar0$ == "Report")
+		訊息 @whispervar2$,"You 有 been reported for "+@whispervar1$+".";
+	結束;
+}
+
+This 可以 也 be used for hidden event triggers:
+
+-	script	EventManager	-1,{
+OnWhisperGlobal:
+	如果 (getgmlevel() < 80) 結束;
+	如果 (@whispervar0$ == "pvp") {
+		// Script for a PVP event.
+	}
+	其他 如果 (@whispervar0$ == "mvp") {
+		// Script for an MVP summoning event.
+	}
+	結束;
+}

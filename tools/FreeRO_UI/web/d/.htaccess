@@ -1,0 +1,14 @@
+# FreeRO_UI 靜態狀態檔（測試服；2026-10-18 afparity，尚未部署）
+# 部署位置：C:\xampp\htdocs\api\afui_test\d\  ；map_conf afui_data_dir 指到這裡
+# 檔名＝md5(DLL 隨機 token)，128 位元猜不到；不列目錄、不快取、暫存檔與非 .txt 一律拒絕
+Options -Indexes -ExecCGI -Includes
+DirectoryIndex index.html
+RemoveHandler .php .phtml .cgi .pl
+<FilesMatch "^(?![0-9a-f]{32}\.txt$|index\.html$)">
+    Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+    Header set Cache-Control "no-store, no-cache, must-revalidate"
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>
+AddType "text/plain; charset=us-ascii" .txt

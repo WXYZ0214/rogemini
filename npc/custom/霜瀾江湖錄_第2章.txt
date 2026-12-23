@@ -1,0 +1,85 @@
+//============================================================
+//= 《霜瀾江湖錄》第 2 章：殘譜夜市｜louyang｜39611
+//============================================================
+
+louyang,175,112,4	script	赤潮樓紅蘅#jh2	91,{
+	if (JH_Ch1 < 5) { mes "[紅蘅]"; mes "霜瀾過客才進得了今晚拍賣。先完成第 1 章。"; close; }
+	if (JH_Ch2 < 1) JH_Ch2 = 1;
+	if (JH_Ch2 >= 5) { mes "[紅蘅]"; mes "殘譜已落你手。雲篆觀看門人在等測砂。"; close; }
+	if (JH_Ch2 == 1) {
+		mes "[紅蘅]";
+		mes "歡迎來赤潮樓。今晚拍「星砂殘譜」一頁。";
+		mes "籌碼：繳 ^0000FF傑勒比結晶×5^000000（909）或清場外流氓。";
+		next;
+		.@m = select("繳傑勒比結晶×5:去清流氓:離開");
+		if (.@m == 3) close;
+		if (.@m == 1) {
+			if (countitem(909) < 5) { mes "[紅蘅]"; mes "不夠五個。"; close; }
+			delitem 909,5; JH_Ch2 = 2;
+			mes "[紅蘅]"; mes "籌碼收了。進去競價。"; close;
+		}
+		mes "[紅蘅]"; mes "東門外有流氓。清完回來。";
+		JH_Ch2 = 11; close;
+	}
+	if (JH_Ch2 == 11) {
+		if (JH_Ch2Kills < 3) {
+			mes "[紅蘅]"; mes "還差流氓。目前擊殺 "+JH_Ch2Kills+"/3。";
+			close2; donpcevent "霜瀾江湖錄_Ch2控制::OnSpawnThug"; end;
+		}
+		mes "[紅蘅]"; mes "清得乾淨。進場。"; JH_Ch2 = 2; close;
+	}
+	if (JH_Ch2 == 2) {
+		mes "[紅蘅]"; mes "青瀾臥底與鐵砂臥底都在出價。你呢？"; next;
+		.@s = select("公開站青瀾:公開站鐵砂:買雙盲情報（中立）");
+		if (.@s == 1) { #JH_SECT = 1; mes "[紅蘅]"; mes "青瀾高興，鐵砂咬牙。"; }
+		else if (.@s == 2) { #JH_SECT = 2; mes "[紅蘅]"; mes "鐵砂點頭。"; }
+		else { if (#JH_SECT == 0) #JH_SECT = 4; mes "[紅蘅]"; mes "雙盲——誰都不欠。"; }
+		JH_Ch2 = 3; next;
+		mes "[冷硯]"; mes "……朝廷也要這頁。記住我姓冷。";
+		if (#JH_COURT == 0) #JH_COURT = 1;
+		close;
+	}
+	if (JH_Ch2 == 3) {
+		mes "[紅蘅]"; mes "最後一輪。選出價策略。"; next;
+		.@b = select("穩健加價:虛張聲勢:讓冷硯先拿再換情報");
+		if (.@b == 3) {
+			mes "[紅蘅]"; mes "冷硯得譜，但塞你抄本線索。";
+			getitem 39611,1; getexp 30000,15000;
+		} else {
+			mes "[紅蘅]"; mes "鎚音落定——殘譜歸你。";
+			getitem 39611,1; getexp 60000,30000;
+		}
+		JH_Ch2 = 4; next; mes "[系統]"; mes "再與紅蘅對話領章獎並開第 3 章。"; close;
+	}
+	if (JH_Ch2 == 4) {
+		mes "[紅蘅]"; mes "夜市謝禮。去 ^0000FFama_fild01^000000 雲篆觀找裴星疏。";
+		getitem 501,10; getitem 503,5; getexp 40000,20000;
+		JH_Ch2 = 5; if (JH_Ch3 < 1) JH_Ch3 = 1;
+		callfunc "F_JH_AnnounceClear",2,"殘譜夜市"; close;
+	}
+	close;
+}
+
+louyang,182,108,3	script	沈青瀾#jh2	727,{
+	if (JH_Ch2 < 2 || JH_Ch2 >= 5) { mes "[沈青瀾]"; mes "紅蘅的場子，她說了算。"; close; }
+	mes "[沈青瀾]"; mes "別把殘譜賣給只會喊價的人。"; close;
+}
+
+louyang,170,108,5	script	賀鐵舟#jh2	753,{
+	if (JH_Ch2 < 2 || JH_Ch2 >= 5) { mes "[賀鐵舟]"; mes "夜市水太深。"; close; }
+	mes "[賀鐵舟]"; mes "鐵砂要譜是為駁船路條，不是造反。"; close;
+}
+
+-	script	霜瀾江湖錄_Ch2控制	-1,{
+OnSpawnThug:
+	if (mobcount("louyang","霜瀾江湖錄_Ch2控制::OnThugDead") < 1)
+		monster "louyang",190,120,"夜市流氓",1213,3,"霜瀾江湖錄_Ch2控制::OnThugDead";
+	end;
+OnThugDead:
+	if (playerattached() && JH_Ch2 == 11) {
+		JH_Ch2Kills += 1;
+		if (JH_Ch2Kills > 3) JH_Ch2Kills = 3;
+		dispbottom "[霜瀾] 流氓 "+JH_Ch2Kills+"/3";
+	}
+	end;
+}

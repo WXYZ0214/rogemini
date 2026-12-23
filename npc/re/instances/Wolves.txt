@@ -1,0 +1,3597 @@
+//===== rAthena Script =======================================
+//= Instances: A Gathering Place of Wolves and Sanctuary Purification.
+//===== Description: =========================================
+//- [Walkthrough conversion]
+//- A Gathering Place of Wolves is a part of the episode 18.1 main quest.
+//- Sanctuary Purification is a daily quest.
+//===== Changelogs: ==========================================
+//= 1.0 First version. [Capuche]
+//============================================================
+
+// Main Quest: Step 54. (entrance npc is a part of the instance A Gathering Place of Wolves)
+rachel,167,244,5	duplicate(dummy_cloaked_npc)	蘇亞德#sms03::Suad#sms03	4_EP18_SUAD
+
+rachel,169,245,3	script	一般民眾#sms04::Ordinary person#sms04	4_EP18_GW_WOMAN01,{
+	if (ep18_1_main < 0 ) {
+		end;
+	}
+	if (1) {	// ep18 gate bypass (FreeRO memorial)
+		mes "[一般民眾]";
+		mes "這裡正在整修，禁止進入。";
+		next;
+		cutin "ep18_Suad_01.png",2;
+		cloakoffnpcself( "Suad#sms03" );
+		mes "[蘇亞德]";
+		mes "不用緊張，這位冒險者是我們的人。";
+		next;
+		cutin "ep18_miriam_01.png",0;
+		cloakoffnpcself( "Miriam#sms03" );
+		mes "[米莉安]";
+		mes "大家都到齊了嗎？";
+		next;
+		cutin "ep18_Suad_01.png",2;
+		mes "[蘇亞德]";
+		mes "嗯，準備都好了。只要向我們的人發出信號，就能進入神殿。";
+		next;
+		cutin "ep18_miriam_01.png",0;
+		mes "[米莉安]";
+		mes "我得快點行動。";
+		next;
+		cutin "ep18_Suad_01.png",2;
+		mes "[蘇亞德]";
+		mes "從這裡進去，就能從神殿的側門潛入。冒險者，要現在進去嗎？";
+		next;
+		
+		.@md_name$ = "A Gathering Place of Wolves";
+
+		// player has party
+		if (is_party_leader()) {
+			// player is leader of the party
+			.@create$ = "Create " + .@md_name$;
+		}
+
+		switch( select( .@create$, "進入。", "我需要一點時間。" ) ) {
+		case 1:
+			if (instance_create(.@md_name$) < 0) {	// Note: not forced solo
+				mes "隊伍：" + getpartyname(getcharid(1)) + "";
+				mes "隊長：" + strcharinfo(0) + "";
+				mes "^0000ff" + .@md_name$ + " ^000000- 建立失敗（未知錯誤）";
+				close3;
+			}
+			mes "[變裝的米莉安]";
+			mes "你最好再等一下再進去。";
+			close3;
+		case 2:
+			switch( instance_enter(.@md_name$) ) {
+			case IE_OTHER:
+				mes "[蘇亞德]";
+				mes "^ff0000發生未知的錯誤。^000000";
+				close3;
+			case IE_NOINSTANCE:
+				mes "[蘇亞德]";
+				mes "請隊長準備好後發出信號。";
+				close3;
+			case IE_NOMEMBER:
+				mes "[蘇亞德]";
+				mes "^ff0000只有隊伍成員才能進入副本。^000000";
+				close3;
+			case IE_OK:
+				mes "[蘇亞德]";
+				mes "信號來了，走吧，我們出發。";
+				if (ep18_1_main == 50) {
+					changequest 17519,17520;
+					ep18_1_main = 51;
+				}
+				cutin "",255;
+				mapannounce "rachel", "隊伍[" + getpartyname( getcharid(1) ) + "]的成員 " + strcharinfo(0) + " 進入了「" + .@md_name$ + "」。",bc_map,"0x00ff99",FW_NORMAL,12;
+				// warp "1@nyr",194,30;
+				close;
+			}
+			end;
+		case 3:
+			close3;
+		}
+		end;
+	}
+	mes "[一般民眾]";
+	mes "神殿那邊有人在等你。";
+	close2;
+	cloakoffnpcself( "Miriam#sms03" );
+	npctalk "歡迎光臨，先生。", "Miriam#sms03", bc_self;
+	end;
+
+OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(17519) == 1" );
+
+	// Sanctuary Purification
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(17527,PLAYTIME) == 2" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(17527,PLAYTIME) == -1 && isbegin_quest(17522) == 0 && isbegin_quest(17523) == 0" );
+	end;
+}
+
+// Instance Sanctuary Purification entrance
+rachel,167,242,7	script(CLOAKED)	Miriam#sms03	4_EP18_MIRIAM,{
+	if (checkweight(1000405,6) == 0) {
+		mes "- 等一下！！ -";
+		mes "- 你目前身上帶著 -";
+		mes "- 太多東西了。 -";
+		mes "- 請稍後再試 -";
+		mes "- 減輕負重後再來。 -";
+		close;
+	}
+	.@md_name$ = "Sanctuary Purification";
+	if (1) {	// repeatable instance Sanctuary Purification (ep18 gate removed)
+		if (BaseLevel < 170) {
+			mes "[祭司]";
+			mes "此副本需要基本等級 170 以上。";
+			close;
+		}
+		if (isbegin_quest(17524) == 1 || isbegin_quest(17526) == 1) {
+			mes "[祭司]";
+			mes "歡迎回來，冒險者，辛苦了。";
+			if (isbegin_quest(17524) == 1) {
+				erasequest 17524;
+				.@count = 3;
+			}
+			if (isbegin_quest(17526) == 1) {
+				erasequest 17526;
+				.@count += 3;
+			}
+			getitem 1000405,.@count;	// Ep18_Amethyst_Fragment
+			close;
+		}
+		if (checkquest(17527,PLAYTIME) >= 0) erasequest 17527; // FreeRO daily-count: no cooldown
+		switch( checkquest(17527,PLAYTIME) ) {
+		case -1:
+			if (isbegin_quest(17522) == 0 && isbegin_quest(17523) == 0)
+				callsub( S_Take, 0 );
+			break;
+		case 0:
+		case 1:
+			mes "[金萬]";
+			mes "請等待任務冷卻時間結束。";
+			close;
+		case 2:
+			mes "[祭司]";
+			mes "你好！休息得還好嗎？如果今天也能幫忙就太感謝了。請注意，這項作戰一天只能進行一次。";
+			erasequest 17527;
+			if (isbegin_quest(17522) == 0 && isbegin_quest(17523) == 0)
+				callsub( S_Take, 1 );
+			break;
+		}
+		mes "[祭司]";
+		mes "準備好了嗎？我會發信號讓你會合。";
+		next;
+		switch( select( "喂，發出信號", "我要進去。", "還有任務沒領取！", "我還需要再準備一下。" ) ) {
+		case 1:
+			mes "[祭司]";
+			mes "會合地點已經告訴你了。從這個緊急出口過去就能馬上會合，準備好就進去吧。";
+			if (instance_create(.@md_name$) < 0) {
+				mes "隊伍：" + getpartyname(getcharid(1)) + "";
+				mes "隊長：" + strcharinfo(0) + "";
+				mes "^0000ff" + .@md_name$ + " ^000000- 建立失敗（未知錯誤）";
+				close;
+			}
+			close;
+		case 2:
+			switch( instance_enter(.@md_name$) ) {
+			case IE_OTHER:
+				mes "^ff0000發生未知的錯誤。^000000";
+				close;
+			case IE_NOINSTANCE:
+				mes "副本不存在。";
+				mes "隊長還沒有建立副本。";
+				close;
+			case IE_NOMEMBER:
+				mes "^ff0000只有隊伍成員才能進入副本。^000000";
+				close;
+			case IE_OK:
+				mes "[祭司]";
+				mes "信號來了，我們走吧，直接前往會合地點。";
+				mapannounce "rachel", "隊伍[" + getpartyname( getcharid(1) ) + "]的成員 " + strcharinfo(0) + " 進入了「" + .@md_name$ + "」。",bc_map,"0x00ff99",FW_NORMAL,12;
+				setquest 17527;
+				// warp "1@nyr",194,30;
+				close;
+			}
+			end;
+		case 3:
+			callsub( S_Take, 0 );
+		case 4:
+			end;
+		}
+	}
+	end;
+
+S_Take:
+	if (getarg(0) == 0) {
+		mes "[金萬]";
+		mes "潛入神殿的主力雖然撤走了，但倒向心臟獵人那邊的神殿守衛，以及覬覦心臟的心臟獵人殘黨還留著，這才是問題。";
+		next;
+		mes "[金萬]";
+		mes "我們正自己清理內部，但如果有冒險者幫忙就太好了。請注意，肅清作戰一天只進行一次。";
+	}
+	next;
+	switch( select( "兩個任務都要。", "肅清叛變的神殿守衛", "掃蕩心臟獵人", "應該很困難吧" ) ) {
+	case 1:
+		if (isbegin_quest(17522) == 0 && isbegin_quest(17524) == 0)
+			setquest 17522;
+		if (isbegin_quest(17523) == 0 && isbegin_quest(17526) == 0)
+			setquest 17523;
+		mes "[祭司]";
+		mes "非常感謝，那準備好了再告訴我。";
+		close;
+	case 2:
+		if (isbegin_quest(17522) == 0 && isbegin_quest(17524) == 0)
+			setquest 17522;
+		mes "[祭司]";
+		mes "非常感謝，那準備好了再告訴我。";
+		close;
+	case 3:
+		if (isbegin_quest(17523) == 0 && isbegin_quest(17526) == 0)
+			setquest 17523;
+		mes "[祭司]";
+		mes "非常感謝，那準備好了再告訴我。";
+		close;
+	case 4:
+		end;
+	}
+	end;
+}
+
+
+// Define the instance variables and disable the unused NPCs
+1@nyr,1,1,0	script	nyr_starter	-1,{
+	end;
+OnInstanceInit:
+	'nyr_main_step = 0;
+	'nyr_daily_step = 0;
+	'code = 0;
+	'map_1nyr$ = instance_mapname("1@nyr");
+	'map_2nyr$ = instance_mapname("2@nyr");
+
+	if (instance_live_info(ILI_NAME) == "A Gathering Place of Wolves") {	// Gathering Place of Wolves instance : disable the stater NPCs of Sanctuary Purification
+		disablenpc instance_npcname("#qar101sw");
+
+		for ( .@i = 1; .@i < 16; ++.@i ) {
+			if (.@i < 10)
+				.@string$ = "0" + .@i;
+			else
+				.@string$ = "" + .@i;
+			disablenpc instance_npcname("#cell" + .@string$);
+		}
+		disablenpc instance_npcname("#cell42");
+		disablenpc instance_npcname("#cell51");
+		disablenpc instance_npcname("#cell66");
+		
+		// disablenpc instance_npcname("#cell41");	// duplicate of 8
+		disablenpc instance_npcname("#qmobg101");
+	}
+	else {	// Sanctuary Purification instance : disable the stater NPCs of A Gathering Place of Wolves
+		// Step 1 - Gathering Place of Wolves
+		disablenpc instance_npcname("Miriam#dms101");
+		disablenpc instance_npcname("Suad#dms101");
+		disablenpc instance_npcname("Ramachus#dms102");
+		disablenpc instance_npcname("Kun#dms112");
+		disablenpc instance_npcname("Yoppi#dms122");
+		disablenpc instance_npcname("Angry Crowd#dms171");
+		disablenpc instance_npcname("Temple Guard#dms101");
+		disablenpc instance_npcname("Temple Guard#dms111");
+		disablenpc instance_npcname("Temple Guard#dms121");
+		disablenpc instance_npcname("Temple Guard#dms131");
+		disablenpc instance_npcname("Temple Guard#dms141");
+		disablenpc instance_npcname("Temple Guard#dms151");
+		disablenpc instance_npcname("Temple Guard#dms181");
+		disablenpc instance_npcname("Temple Guard#dms191");
+		disablenpc instance_npcname("Angry Crowd#dms101");
+		disablenpc instance_npcname("Angry Crowd#dms111");
+		disablenpc instance_npcname("Angry Crowd#dms121");
+		disablenpc instance_npcname("Angry Crowd#dms131");
+		disablenpc instance_npcname("Angry Crowd#dms141");
+		disablenpc instance_npcname("Angry Crowd#dms151");
+		disablenpc instance_npcname("Angry Crowd#dms161");
+		disablenpc instance_npcname("Angry Crowd#dms181");
+		disablenpc instance_npcname("Angry Crowd#dms191");
+		
+		// walls
+		setcell 'map_1nyr$,89,24,89,153,cell_walkable,0;
+		setcell 'map_1nyr$,150,24,150,153,cell_walkable,0;
+	}
+
+	// Sanctuary Purification instance - 1@nyr
+	disablenpc instance_npcname("Temple Guard#qdms01");
+	disablenpc instance_npcname("Temple Guard#qdms02");
+	disablenpc instance_npcname("Temple Guard#qdms03");
+	disablenpc instance_npcname("Temple Guard#qdms21");
+	disablenpc instance_npcname("Temple Guard#qdms22");
+	disablenpc instance_npcname("Temple Guard#qdms23");
+	disablenpc instance_npcname("Temple Guard#qdms31");
+	disablenpc instance_npcname("Temple Guard#qdms32");
+	disablenpc instance_npcname("Temple Guard#qdms33");
+	disablenpc instance_npcname("Temple Guard#qdms41");
+	disablenpc instance_npcname("Temple Guard#qdms42");
+
+	// disablenpc instance_npcname("#qmobg401");
+	// disablenpc instance_npcname("#qar201sw");
+
+	// warps
+	disablenpc instance_npcname("#qwpto01");
+	disablenpc instance_npcname("#qwpto02");
+	disablenpc instance_npcname("#qwpto03");
+	disablenpc instance_npcname("#areaw03");
+
+	// disablenpc instance_npcname("#qwptora");	// unknown
+
+	disablenpc instance_npcname("Temple Guard#qdms101");
+	disablenpc instance_npcname("Temple Guard#qdms111");
+	disablenpc instance_npcname("Temple Guard#qdms121");
+	disablenpc instance_npcname("Temple Guard#qdms131");
+	disablenpc instance_npcname("Temple Guard#qdms141");
+	disablenpc instance_npcname("Temple Guard#qdms151");
+	disablenpc instance_npcname("Temple Guard#qdms161");
+	disablenpc instance_npcname("Temple Guard#qdms171");
+	disablenpc instance_npcname("Temple Guard#qdms181");
+	disablenpc instance_npcname("Temple Guard#qdms102");
+	disablenpc instance_npcname("Temple Guard#qdms112");
+	disablenpc instance_npcname("Temple Guard#qdms122");
+	disablenpc instance_npcname("Temple Guard#qdms132");
+	disablenpc instance_npcname("Temple Guard#qdms142");
+	disablenpc instance_npcname("Temple Guard#qdms152");
+	disablenpc instance_npcname("Temple Guard#qdms162");
+	disablenpc instance_npcname("Temple Guard#qdms172");
+	disablenpc instance_npcname("Temple Guard#qdms182");
+
+	// Step 2 - Gathering Place of Wolves
+	disablenpc instance_npcname("Miriam#dms201");
+	disablenpc instance_npcname("Temple Guard#dms201");
+	disablenpc instance_npcname("Temple Guard#dms211");
+	disablenpc instance_npcname("Temple Guard#dms221");
+	disablenpc instance_npcname("Temple Guard#dms231");
+	disablenpc instance_npcname("Temple Guard#dms241");
+	disablenpc instance_npcname("#msna01");
+
+	// Step 3 - Gathering Place of Wolves
+	disablenpc instance_npcname("Miriam#dms301");
+	disablenpc instance_npcname("Ramachus#dms201");
+	disablenpc instance_npcname("Yoppi#dms221");
+	disablenpc instance_npcname("Kun#dms211");
+	disablenpc instance_npcname("Temple Guard#dms301");
+	disablenpc instance_npcname("Temple Guard#dms311");
+	disablenpc instance_npcname("Temple Guard#dms321");
+	disablenpc instance_npcname("Temple Guard#dms331");
+	disablenpc instance_npcname("Temple Guard#dms341");
+
+	// Step 4 - Gathering Place of Wolves
+	disablenpc instance_npcname("Miriam#dms401");
+	disablenpc instance_npcname("Ramachus#dms301");
+	disablenpc instance_npcname("Kun#dms311");
+	disablenpc instance_npcname("Yoppi#dms321");
+	disablenpc instance_npcname("Temple Guard#dms401");
+	disablenpc instance_npcname("Temple Guard#dms411");
+	disablenpc instance_npcname("Temple Guard#dms421");
+	disablenpc instance_npcname("Temple Guard#dms431");
+	disablenpc instance_npcname("Temple Guard#dms441");
+
+	// Step 5 - Gathering Place of Wolves
+	disablenpc instance_npcname("Miriam#dms501");
+	disablenpc instance_npcname("Ramachus#dms401");
+	disablenpc instance_npcname("Kun#dms411");
+	disablenpc instance_npcname("Yoppi#dms421");
+	disablenpc instance_npcname("Shulang#dms101");
+	disablenpc instance_npcname("Temple Guard#dms501");
+	disablenpc instance_npcname("Temple Guard#dms511");
+	disablenpc instance_npcname("Temple Guard#dms521");
+	disablenpc instance_npcname("Temple Guard#dms531");
+	disablenpc instance_npcname("Temple Guard#dms541");
+
+	// Step 6 - Gathering Place of Wolves
+	// disablenpc instance_npcname("#dmss101");
+	disablenpc instance_npcname("Miriam#dms601");
+	disablenpc instance_npcname("Ramachus#dms501");
+	disablenpc instance_npcname("Kun#dms511");
+	disablenpc instance_npcname("Yoppi#dms521");
+	disablenpc instance_npcname("Shulang#dms201");
+	disablenpc instance_npcname("Bagot#dms101");
+	disablenpc instance_npcname("Private Officer#dms101");
+	disablenpc instance_npcname("Temple Guard#dms601");
+	disablenpc instance_npcname("Temple Guard#dms611");
+	disablenpc instance_npcname("Temple Guard#dms621");
+	disablenpc instance_npcname("#effc01");
+
+	// Step 7 + 8 - Gathering Place of Wolves
+	// disablenpc instance_npcname("#dms701");
+	disablenpc instance_npcname("Miriam#dms701");
+	disablenpc instance_npcname("Ramachus#dms601");
+	disablenpc instance_npcname("Kun#dms611");
+	disablenpc instance_npcname("Yoppi#dms621");
+	disablenpc instance_npcname("Niren#dms101");
+	disablenpc instance_npcname("Private Officer#dms201");
+	disablenpc instance_npcname("Bagot#dms201");
+	disablenpc instance_npcname("Shulang#dms301");
+	disablenpc instance_npcname("Temple Guard#dms701");
+	disablenpc instance_npcname("Temple Guard#dms711");
+	disablenpc instance_npcname("Temple Guard#dms721");
+	disablenpc instance_npcname("Temple Guard#dms731");
+	disablenpc instance_npcname("Temple Guard#dms741");
+	disablenpc instance_npcname("Temple Guard#dms751");
+	disablenpc instance_npcname("Temple Guard#dms761");
+	disablenpc instance_npcname("Temple Guard#dms771");
+
+	// Step 9 - Gathering Place of Wolves
+	disablenpc instance_npcname("#dmswch02");
+	disablenpc instance_npcname("Miriam#dms801");
+
+	// Step 10 - Gathering Place of Wolves
+	disablenpc instance_npcname("Suad#dms102");
+
+	disablenpc instance_npcname("Zhed#dms101");
+	disablenpc instance_npcname("Niren#dms201");
+
+	disablenpc instance_npcname("Temple Guard#dms802");
+	disablenpc instance_npcname("Temple Guard#dms812");
+	disablenpc instance_npcname("Temple Guard#dms822");
+	disablenpc instance_npcname("Temple Guard#dms832");
+	disablenpc instance_npcname("Temple Guard#dms842");
+
+	disablenpc instance_npcname("Temple Guard#dms801");
+	disablenpc instance_npcname("Temple Guard#dms811");
+	disablenpc instance_npcname("Temple Guard#dms821");
+	disablenpc instance_npcname("Temple Guard#dms831");
+	disablenpc instance_npcname("Temple Guard#dms841");
+	disablenpc instance_npcname("Temple Guard#dms851");
+	disablenpc instance_npcname("Temple Guard#dms861");
+	disablenpc instance_npcname("Temple Guard#dms871");
+	disablenpc instance_npcname("Temple Guard#dms881");
+	disablenpc instance_npcname("Temple Guard#dms891");
+
+	disablenpc instance_npcname("Heart Hunter#dms101");
+	disablenpc instance_npcname("Heart Hunter#dms111");
+	disablenpc instance_npcname("Heart Hunter#dms121");
+	disablenpc instance_npcname("Heart Hunter#dms131");
+	disablenpc instance_npcname("Heart Hunter#dms141");
+	disablenpc instance_npcname("Heart Hunter#dms151");
+	disablenpc instance_npcname("Heart Hunter#dms161");
+	disablenpc instance_npcname("Heart Hunter#dms171");
+	disablenpc instance_npcname("Heart Hunter#dms181");
+	disablenpc instance_npcname("Heart Hunter#dms191");
+
+	disablenpc instance_npcname("Angry Crowd#dms201");
+	disablenpc instance_npcname("Angry Crowd#dms211");
+	disablenpc instance_npcname("Angry Crowd#dms221");
+	disablenpc instance_npcname("Angry Crowd#dms231");
+	disablenpc instance_npcname("Angry Crowd#dms241");
+	disablenpc instance_npcname("Angry Crowd#dms251");
+	disablenpc instance_npcname("Angry Crowd#dms261");
+	disablenpc instance_npcname("Angry Crowd#dms271");
+	disablenpc instance_npcname("Angry Crowd#dms281");
+	disablenpc instance_npcname("Angry Crowd#dms291");
+
+	disablenpc instance_npcname("Angry Crowd#dms202");
+	disablenpc instance_npcname("Angry Crowd#dms212");
+	disablenpc instance_npcname("Angry Crowd#dms222");
+	disablenpc instance_npcname("Angry Crowd#dms232");
+	disablenpc instance_npcname("Angry Crowd#dms242");
+
+	// daily (2@nyr)
+	disablenpc instance_npcname("Temple Guard#2dms221");
+	disablenpc instance_npcname("Temple Guard#2dms231");
+	disablenpc instance_npcname("Temple Guard#2dms241");
+	disablenpc instance_npcname("#2mstep11");
+	disablenpc instance_npcname("Temple Guard#2dms201");
+	disablenpc instance_npcname("Temple Guard#2dms251");
+	disablenpc instance_npcname("Temple Guard#2dms211");
+
+	disablenpc instance_npcname("#2ar101sw");
+	disablenpc instance_npcname("Temple Guard#2dms101");
+	disablenpc instance_npcname("Temple Guard#2dms111");
+	disablenpc instance_npcname("Temple Guard#2dms121");
+	disablenpc instance_npcname("Temple Guard#2dms131");
+	disablenpc instance_npcname("Temple Guard#2dms141");
+	disablenpc instance_npcname("Temple Guard#2dms151");
+	disablenpc instance_npcname("Temple Guard#2dms161");
+	disablenpc instance_npcname("#2mstep01");
+	disablenpc instance_npcname("#2mstep02");
+	disablenpc instance_npcname("Security Device#2dms10");
+	disablenpc instance_npcname("#2mstep03");
+	disablenpc instance_npcname("#2mstep04");
+	disablenpc instance_npcname("Security Device#2dms20");
+	disablenpc instance_npcname("#2mstep05");
+	disablenpc instance_npcname("#2mstep06");
+	disablenpc instance_npcname("Security Device#2dms30");
+	disablenpc instance_npcname("#2mstep07");
+	disablenpc instance_npcname("#2mstep08");
+	disablenpc instance_npcname("#2mstep09");
+	disablenpc instance_npcname("Security Device#2dms40");
+	disablenpc instance_npcname("#2mstep10");
+	disablenpc instance_npcname("#msnavi01");
+	disablenpc instance_npcname("Temple Guard#2dms261");
+
+	disablenpc instance_npcname("#2ar201sw");
+	disablenpc instance_npcname("Heart Hunter#2dms50");
+
+	disablenpc instance_npcname("Heart Hunter#2dms10");
+	disablenpc instance_npcname("Heart Hunter#2dms11");
+	disablenpc instance_npcname("Heart Hunter#2dms12");
+	disablenpc instance_npcname("Heart Hunter#2dms13");
+
+	disablenpc instance_npcname("Heart Hunter#2dms20");
+	disablenpc instance_npcname("Heart Hunter#2dms21");
+	disablenpc instance_npcname("Heart Hunter#2dms22");
+
+	disablenpc instance_npcname("Heart Hunter#2dms30");
+	disablenpc instance_npcname("Heart Hunter#2dms31");
+	disablenpc instance_npcname("Heart Hunter#2dms32");
+
+	disablenpc instance_npcname("Heart Hunter#2dms40");
+	disablenpc instance_npcname("Heart Hunter#2dms41");
+	disablenpc instance_npcname("Heart Hunter#2dms42");
+	disablenpc instance_npcname("Heart Hunter#2dms43");
+	disablenpc instance_npcname("Heart Hunter#2dms44");
+	disablenpc instance_npcname("Heart Hunter#2dms45");
+	disablenpc instance_npcname("Heart Hunter#2dms46");
+	disablenpc instance_npcname("Heart Hunter#2dms47");
+	disablenpc instance_npcname("Heart Hunter#2dms48");
+	disablenpc instance_npcname("Heart Hunter#2dms49");
+
+	// warps
+	disablenpc instance_npcname("#dmswp01");
+	disablenpc instance_npcname("#dmwrp02");
+
+	disablenpc instance_npcname("#mstep01");
+	disablenpc instance_npcname("#mstep02");
+	disablenpc instance_npcname("#mstep03");
+	disablenpc instance_npcname("#mstep04");
+	disablenpc instance_npcname("#mstep05");
+	disablenpc instance_npcname("#mstep06");
+	disablenpc instance_npcname("#mstep07");
+	disablenpc instance_npcname("#mstep08");
+	disablenpc instance_npcname("#mstep09");
+	disablenpc instance_npcname("#mstep10");
+	disablenpc instance_npcname("#mstep11");
+	end;
+}
+
+//------------------------------------------------------------
+// Warp NPCs
+//------------------------------------------------------------
+1@nyr,179,168,0	warp	#dmswp01	1,1,2@nyr,34,221
+
+1@nyr,43,26,0	script	#dmwrp02	WARPNPC,1,1,{
+	end;
+OnTouch_:
+	warp "rachel",117,197;
+	if ('nyr_main_step == 22) {
+		if (ep18_1_main == 51) {
+			changequest 17520,17521;
+			ep18_1_main = 52;
+		}
+	}
+	end;
+}
+
+2@nyr,56,104,0	warp	#mstep01	1,1,2@nyr,49,104
+
+2@nyr,49,55,0	script	#mstep02	WARPNPC,1,1,{
+	end;
+OnTouch_:
+	warp 'map_2nyr$,53,55;
+	if ('nyr_main_step == 8)
+		navigateto("2@nyr",119,73);
+	end;
+}
+
+2@nyr,119,73,0	warp	#mstep03	1,1,2@nyr,119,65
+
+2@nyr,119,67,0	script	#mstep04	WARPNPC,1,1,{
+	end;
+OnTouch_:
+	warp 'map_2nyr$,119,75;
+	if ('nyr_main_step == 10)
+		navigateto("2@nyr",183,104);
+	end;
+}
+
+2@nyr,183,104,0	warp	#mstep05	1,1,2@nyr,190,104
+
+2@nyr,186,104,0	script	#mstep06	WARPNPC,1,1,{
+	end;
+OnTouch_:
+	warp 'map_2nyr$,180,104;
+	if ('nyr_main_step == 12)
+		navigateto("2@nyr",133,109);
+	end;
+}
+
+2@nyr,120,123,0	warp	#mstep07	1,1,2@nyr,120,126
+
+2@nyr,120,137,0	script	#mstep08	WARPNPC,1,1,{
+	end;
+OnTouch_:
+	warp 'map_2nyr$,120,147;
+	if ('nyr_main_step == 13)
+		navigateto("2@nyr",118,199);
+	end;
+}
+
+2@nyr,120,141,0	script	#mstep09	WARPNPC,1,1,{
+	end;
+OnTouch_:
+	warp 'map_2nyr$,120,134;
+	if ('nyr_main_step == 16)
+		navigateto("2@nyr",151,131);
+	end;
+}
+
+2@nyr,151,131,0	script	#mstep10	WARPNPC,1,1,{
+	end;
+OnTouch_:
+	warp 'map_2nyr$,159,131;
+	if ('nyr_main_step == 16)
+		navigateto("2@nyr",203,220);
+	end;
+}
+
+2@nyr,203,220,0	warp	#mstep11	1,1,1@nyr,65,169
+
+
+//------------------------------------------------------------
+// Step 1
+//------------------------------------------------------------
+1@nyr,192,31,3	script	米莉安#dms101::Miriam#dms101	EP18_NPC_MIRIAM,5,5,{
+	end;
+OnTouch:
+	if ('nyr_main_step == 1) {
+		navigateto("1@nyr",125,41);
+		end;
+	}
+	if ('nyr_main_step != 0)
+		end;
+
+	'nyr_main_step = 1;
+	setpcblock PCBLOCK_NPC, true;
+	npctalk "冒險者！";
+	emotion ET_SURPRISE;
+	sleep2 1000;
+	navigateto("1@nyr",125,41);
+	setpcblock PCBLOCK_NPC, false;
+	npctalk "前面就是集合地點。";
+	unitwalk getnpcid(0), 162,31, instance_npcname("Miriam#dms101") + "::OnMove1";
+	sleep 1000;
+	npctalk "跟我來。";
+	end;
+
+OnMove1:
+	unitwalk getnpcid(0), 137,31, instance_npcname("Miriam#dms101") + "::OnMove2";
+	end;
+OnMove2:
+	unitwalk getnpcid(0), 128,41, instance_npcname("Miriam#dms101") + "::OnMove3";
+	npctalk "就在前面。";
+	end;
+OnMove3:
+	if ('nyr_main_step != 1)
+		end;
+	'nyr_main_step = 2;
+
+	npctalk "蘇亞德，現在情況怎麼樣？";
+	npctalk "不准再往前了！", instance_npcname("Temple Guard#dms101");
+	sleep 1000;
+	npctalk "米莉安、冒險者，再往這邊走一點。", instance_npcname("Suad#dms101");
+	sleep 1000;
+	npctalk "真是好樣的！把我們當犯人看！", instance_npcname("Kun#dms112");
+	npctalk "這裡是我們不能進的地方嗎？", instance_npcname("Angry Crowd#dms131");
+	sleep 1000;
+	npctalk "喂，這可是我們曾祖母的土地！", instance_npcname("Angry Crowd#dms121");
+	npctalk "我們也有權利來這裡！", instance_npcname("Angry Crowd#dms161");
+	npctalk "隊長到了嗎？";
+	sleep 1000;
+	npctalk "對！！滾出去！", instance_npcname("Angry Crowd#dms191");
+	npctalk "是你們把我們趕走的！", instance_npcname("Angry Crowd#dms181");
+	sleep 1000;
+	npctalk "我們看起來不像人嗎？", instance_npcname("Angry Crowd#dms101");
+	npctalk "我們看起來很幸福嗎？", instance_npcname("Angry Crowd#dms131");
+	sleep 1000;
+	npctalk "我們要爭取我們的權利！", instance_npcname("Angry Crowd#dms121");
+	npctalk "還來！！把我們的土地還來！！", instance_npcname("Angry Crowd#dms181");
+	sleep 1000;
+	npctalk "我們是這片土地原本的主人，是被移民趕走的流離失所之人。", instance_npcname("Angry Crowd#dms101");
+	npctalk "是誰在妨礙我們！", instance_npcname("Angry Crowd#dms141");
+	sleep 1000;
+	npctalk "我們是以這片土地長久以來的主人身分，前來主張正當權利的。", instance_npcname("Angry Crowd#dms101");
+	npctalk "非法占據我們土地的人滾出去！", instance_npcname("Angry Crowd#dms191");
+	sleep 1000;
+	npctalk "不允許非法抗議！解散！", instance_npcname("Temple Guard#dms101");
+	npctalk "誰說這是非法的？", instance_npcname("Angry Crowd#dms151");
+	npctalk "你剛剛說我們非法？", instance_npcname("Angry Crowd#dms171");
+	sleep 1000;
+	npctalk "我們的訴求如下！", instance_npcname("Angry Crowd#dms101");
+	sleep 1000;
+	npctalk "一！我們才是這片土地的主人！趕走非法占據者！", instance_npcname("Angry Crowd#dms101");
+	npctalk "滾出去！", instance_npcname("Angry Crowd#dms111");
+	npctalk "滾出去！", instance_npcname("Angry Crowd#dms121");
+	npctalk "滾出去！", instance_npcname("Angry Crowd#dms131");
+	npctalk "滾出去！", instance_npcname("Angry Crowd#dms141");
+	npctalk "滾出去！", instance_npcname("Angry Crowd#dms151");
+	sleep 300;
+	npctalk "滾開！", instance_npcname("Angry Crowd#dms161");
+	npctalk "滾出去！", instance_npcname("Angry Crowd#dms171");
+	npctalk "滾出去！", instance_npcname("Angry Crowd#dms181");
+	npctalk "滾出去！", instance_npcname("Angry Crowd#dms191");
+	sleep 1000;
+	npctalk "一！廢除毫無根據的歧視政策，承認我們的權利！", instance_npcname("Angry Crowd#dms101");
+	npctalk "接受訴求！", instance_npcname("Angry Crowd#dms111");
+	npctalk "接受訴求！", instance_npcname("Angry Crowd#dms121");
+	npctalk "接受訴求！", instance_npcname("Angry Crowd#dms131");
+	npctalk "接受訴求！", instance_npcname("Angry Crowd#dms141");
+	sleep 500;
+	npctalk "接受訴求！", instance_npcname("Angry Crowd#dms151");
+	npctalk "接受訴求！", instance_npcname("Angry Crowd#dms161");
+	npctalk "接受訴求！", instance_npcname("Angry Crowd#dms171");
+	npctalk "接受訴求！", instance_npcname("Angry Crowd#dms181");
+	npctalk "接受訴求！", instance_npcname("Angry Crowd#dms191");
+	if ('nyr_main_step == 2) {
+		'nyr_main_step = 3;
+		enablenpc instance_npcname("#dmswp01");
+		enablenpc instance_npcname("Miriam#dms201");
+		donpcevent instance_npcname("Miriam#dms101") + "::OnStartMove2";
+	}
+	end;
+
+OnStartMove2:
+	npcspeed 100;
+	unitwalk getnpcid(0), 137,31, instance_npcname("Miriam#dms101") + "::OnMove4";
+	end;
+OnMove4:
+	disablenpc instance_npcname("Miriam#dms101");
+	end;
+
+OnGuy1:
+	disablenpc instance_npcname("Ramachus#dms102");
+	end;
+OnGuy2:
+	disablenpc instance_npcname("Kun#dms112");
+	end;
+OnGuy3:
+	disablenpc instance_npcname("Yoppi#dms122");
+	end;
+}
+
+1@nyr,125,41,3	script	蘇亞德#dms101::Suad#dms101	4_EP18_SUAD,{
+	if (is_party_leader() == false) {
+		cutin "ep18_Suad_01.png",0;
+		mes "[蘇亞德]";
+		mes "隊長在哪裡？";
+		close3;
+	}
+	if ('nyr_main_step == 2) {
+		if (select("跳過對話（直接推進）:觀看完整劇情") == 1) {
+			if ('nyr_main_step != 2) { end; }
+			unitwalk getnpcid(0,instance_npcname("Ramachus#dms102")), 145,34, instance_npcname("Miriam#dms101") + "::OnGuy1";
+			unitwalk getnpcid(0,instance_npcname("Kun#dms112")), 145,32, instance_npcname("Miriam#dms101") + "::OnGuy2";
+			unitwalk getnpcid(0,instance_npcname("Yoppi#dms122")), 145,31, instance_npcname("Miriam#dms101") + "::OnGuy3";
+			'nyr_main_step = 3;
+			enablenpc instance_npcname("#dmswp01");
+			enablenpc instance_npcname("Miriam#dms201");
+			donpcevent instance_npcname("Miriam#dms101") + "::OnStartMove2";
+			mes "已跳過劇情。";
+			close2;
+			navigateto("1@nyr",179,164);
+			end;
+		}
+		cutin "ep18_Suad_01.png",0;
+		mes "[蘇亞德]";
+		mes "現在情況不太妙，武裝守衛好像加強了戒備……";
+		next;
+		select( "上次的突襲一定讓你們很頭痛吧。" );
+		cutin "ep18_miriam_03.png",2;
+		mes "[米莉安]";
+		mes "不然就是情報外洩了，否則他們不會準備成這樣。";
+		next;
+		cutin "",255;
+		mes "[神殿守衛]";
+		mes "不准再往前。";
+		next;
+		mes "[原住民]";
+		mes "我們做錯了什麼！我們不能進來這裡嗎？";
+		next;
+		mes "[原住民]";
+		mes "這裡本來就是我們的土地！原本的主人想進自己的土地，你憑什麼阻止？";
+		next;
+		mes "[原住民]";
+		mes "現在非法占據的是你們！";
+		next;
+		mes "[原住民]";
+		mes "還來！！把我們的土地還來！！";
+		next;
+		mes "[居民代表]";
+		mes "我們是這片土地長久以來的主人，是被移民趕走的流離失所之人。";
+		next;
+		mes "[居民代表]";
+		mes "我們是以這片土地長久以來的主人身分，前來主張正當權利的。";
+		next;
+		mes "[居民代表]";
+		mes "我們的訴求如下。";
+		next;
+		mes "[居民代表]";
+		mes "第一！我們是……";
+		next;
+		npctalk "就是現在，安靜跟我來。", instance_npcname("Ramachus#dms102");
+		unitwalk getnpcid(0,instance_npcname("Ramachus#dms102")), 145,34, instance_npcname("Miriam#dms101") + "::OnGuy1";
+		sleep2 1000;
+		unitwalk getnpcid(0,instance_npcname("Kun#dms112")), 145,32, instance_npcname("Miriam#dms101") + "::OnGuy2";
+		unitwalk getnpcid(0,instance_npcname("Yoppi#dms122")), 145,31, instance_npcname("Miriam#dms101") + "::OnGuy3";
+		cutin "ep18_miriam_03.png",2;
+		mes "[米莉安]";
+		mes "蘇亞德，你有特別交代那些人什麼嗎？";
+		cutin "ep18_Suad_01.png",0;
+		mes "[蘇亞德]";
+		mes "沒有啊？怎麼了？";
+		next;
+		cutin "ep18_miriam_03.png",2;
+		mes "[米莉安]";
+		mes "喂，看到那些人了嗎？他們行動很謹慎，就是之前襲擊神殿的那群人。";
+		next;
+		cutin "ep18_Suad_03.png",0;
+		mes "[蘇亞德]";
+		mes "我沒有特別交代什麼。他們是想單獨行動嗎？";
+		next;
+		select("他們好像正往神殿的方向去。");
+		cutin "ep18_miriam_03.png",2;
+		mes "[米莉安]";
+		mes "這是事先沒講好的擅自行動。他們本來就有前科，不太可能是好事吧？我得悄悄跟上去，不知道又會出什麼事。";
+		next;
+		cutin "ep18_Suad_01.png",0;
+		mes "[蘇亞德]";
+		mes "妳要一個人去？";
+		next;
+		cutin "ep18_miriam_03.png",2;
+		mes "[米莉安]";
+		mes "跟蹤還需要一大群人一起行動嗎？一個人就夠了。你們留在這裡，有狀況我會發信號。";
+		next;
+		if ('nyr_main_step == 2) {
+			'nyr_main_step = 3;
+			enablenpc instance_npcname("#dmswp01");
+			enablenpc instance_npcname("Miriam#dms201");
+		}
+		donpcevent instance_npcname("Miriam#dms101") + "::OnStartMove2";
+		cutin "ep18_Suad_03.png",0;
+		mes "[蘇亞德]";
+		mes "沒問題嗎？雖然只是跟在後面，但不知道他們的目的。他們雖然解除了武裝，誰知道還藏了什麼……";
+		next;
+		unittalk getcharid(3), "" + strcharinfo(0) + " : 我跟上去看看。";
+		mes "[蘇亞德]";
+		mes "那這樣比較保險。我沒辦法離開這裡。米莉安會留下記號，請沿著記號跟上去。拜託了。";
+		close2;
+		navigateto("1@nyr",179,164);
+		cutin "",255;
+		end;
+	}
+	if ('nyr_main_step == 3) {
+		cutin "ep18_Suad_01.png",0;
+		mes "[蘇亞德]";
+		mes "小心點。";
+		close2;
+		navigateto("1@nyr",179,164);
+		cutin "",255;
+		end;
+	}
+	end;
+}
+
+1@nyr,130,34,1	script	拉瑪卡斯#dms102::Ramachus#dms102	EP18_ARMED_VILLAGER01,{
+	end;
+OnInstanceInit:
+	npcspeed 100;
+	end;
+}
+1@nyr,132,32,1	duplicate(Ramachus#dms102)	昆#dms112::Kun#dms112	EP18_ARMED_VILLAGER02
+1@nyr,130,31,1	duplicate(Ramachus#dms102)	尤皮#dms122::Yoppi#dms122	EP18_ARMED_VILLAGER03
+
+1@nyr,117,38,7	duplicate(dummy_npc)	群眾#dms171::Angry Crowd#dms171	4_EP18_GW_MIDDLE02
+1@nyr,139,46,3	duplicate(dummy_npc)	神殿守衛#dms101::Temple Guard#dms101	4_M_RASWORD
+1@nyr,132,46,3	duplicate(dummy_npc)	神殿守衛#dms111::Temple Guard#dms111	4_M_RASWORD
+1@nyr,126,46,3	duplicate(dummy_npc)	神殿守衛#dms121::Temple Guard#dms121	4_M_RASWORD
+1@nyr,122,46,3	duplicate(dummy_npc)	神殿守衛#dms131::Temple Guard#dms131	4_M_RASWORD
+1@nyr,118,46,5	duplicate(dummy_npc)	神殿守衛#dms141::Temple Guard#dms141	4_M_RASWORD
+1@nyr,110,46,5	duplicate(dummy_npc)	神殿守衛#dms151::Temple Guard#dms151	4_M_RASWORD
+
+1@nyr,120,44,5	duplicate(dummy_npc)	神殿守衛#dms181::Temple Guard#dms181	4_M_RASWORD
+1@nyr,124,44,3	duplicate(dummy_npc)	神殿守衛#dms191::Temple Guard#dms191	4_M_RASWORD
+1@nyr,137,38,1	duplicate(dummy_npc)	群眾#dms101::Angry Crowd#dms101	4_EP18_GW_MAN01
+1@nyr,124,36,1	duplicate(dummy_npc)	群眾#dms111::Angry Crowd#dms111	4_EP18_GW_WOMAN01
+1@nyr,131,38,1	duplicate(dummy_npc)	群眾#dms121::Angry Crowd#dms121	4_EP18_GW_MAN02
+1@nyr,127,34,1	duplicate(dummy_npc)	群眾#dms131::Angry Crowd#dms131	4_M_MIDDLE
+1@nyr,121,40,7	duplicate(dummy_npc)	群眾#dms141::Angry Crowd#dms141	4_EP18_GW_WOMAN02
+1@nyr,122,37,7	duplicate(dummy_npc)	群眾#dms151::Angry Crowd#dms151	4_EP18_GW_MIDDLE01
+1@nyr,118,35,7	duplicate(dummy_npc)	群眾#dms161::Angry Crowd#dms161	4_M_RACHMAN1
+1@nyr,114,36,7	duplicate(dummy_npc)	群眾#dms181::Angry Crowd#dms181	4_F_SHABBY
+1@nyr,116,41,7	duplicate(dummy_npc)	群眾#dms191::Angry Crowd#dms191	4_EP18_GW_WOMAN01
+
+
+//------------------------------------------------------------
+// Step 2
+//------------------------------------------------------------
+// (disabled since we are using Miriam instead)
+// 2@nyr,37,219,0	script	#ar101sw	HIDDEN_WARP_NPC,5,5
+
+2@nyr,37,219,3	script	米莉安#dms201::Miriam#dms201	4_EP18_MIRIAM,5,5,{
+	if (is_party_leader() == false) {
+		npctalk "隊長是誰？";
+		end;
+	}
+	if ('nyr_main_step != 4)
+		end;
+	if (select("跳過對話（直接開戰）:觀看完整劇情") == 1) {
+		if ('nyr_main_step != 4) { end; }
+		'nyr_main_step = 5;
+		mes "已跳過劇情。";
+		close2;
+		donpcevent instance_npcname("nyr_step_2") + "::OnStart";
+		end;
+	}
+	mes "[神殿守衛]";
+	mes "這裡是禁地。";
+	next;
+	cutin "ep18_miriam_01.png",2;
+	mes "[米莉安]";
+	mes "我是大祭司尤斯·阿瑪爾的女兒米莉安。我看到可疑人物，一路追到這裡。";
+	next;
+	cutin "",255;
+	mes "[神殿守衛]";
+	mes "妳是來協助大祭司的嗎？";
+	next;
+	cutin "ep18_miriam_03.png",2;
+	mes "[米莉安]";
+	mes "工作、協助……？我父親在這裡嗎？";
+	next;
+	cutin "",255;
+	mes "[神殿守衛]";
+	mes "啊……";
+	next;
+	mapannounce 'map_2nyr$, "你看。", bc_map, 0xFFCC;
+	mes "[神殿守衛]";
+	mes "這裡沒有什麼可疑的人，回去吧。";
+	next;
+	mapannounce 'map_2nyr$, "小心點。", bc_map, 0xFFCC;
+	cutin "ep18_miriam_03.png",2;
+	mes "[米莉安]";
+	mes "真的沒有可疑的人嗎？他們確實進來這裡了。給我一點時間，我很快就檢查完。";
+	next;
+	cutin "",255;
+	mes "[神殿守衛]";
+	mes "再靠近的話，我就不客氣了。";
+	next;
+	cutin "ep18_miriam_03.png",2;
+	mes "[米莉安]";
+	mes "……沒辦法了。冒險者？";
+	next;
+	select("好，這裡交給我處理，你繼續追蹤。");
+	mes "[米莉安]";
+	mes "那就拜託了！我會留下記號，你再來找我。";
+	next;
+	cutin "",255;
+	mes "[神殿守衛]";
+	mes "入侵者……！呃啊！！！";
+	if ('nyr_main_step == 4) {
+		'nyr_main_step = 5;
+		donpcevent instance_npcname("nyr_step_2") + "::OnStart";
+	}
+	close;
+
+OnTouch:
+	// note: player can move
+	if ('nyr_main_step != 3)
+		end;
+	'nyr_main_step = 4;
+	npctalk "你是冒險者嗎？";
+	npctalk "冒險者？你怎麼會在這裡？";
+	sleep 1000;
+	npctalk "一定是蘇亞德叫你來的吧。不用擔心。";
+	sleep 1000;
+	if ('nyr_main_step != 4) end;
+	enablenpc instance_npcname("Temple Guard#dms201");
+	enablenpc instance_npcname("Temple Guard#dms211");
+	enablenpc instance_npcname("Temple Guard#dms221");
+	enablenpc instance_npcname("Temple Guard#dms231");
+	enablenpc instance_npcname("Temple Guard#dms241");
+	sleep 500;
+	npctalk "你是誰！報上身分。", instance_npcname("Temple Guard#dms201");
+	npctalk "……本來想悄悄通過的，看來是很難了，對吧？";
+	end;
+}
+
+2@nyr,35,215,7	duplicate(dummy_npc)	神殿守衛#dms201::Temple Guard#dms201	4_M_RASWORD
+2@nyr,34,212,7	duplicate(dummy_npc)	神殿守衛#dms211::Temple Guard#dms211	4_M_RASWORD
+2@nyr,36,212,1	duplicate(dummy_npc)	神殿守衛#dms221::Temple Guard#dms221	4_M_RASWORD
+2@nyr,33,209,7	duplicate(dummy_npc)	神殿守衛#dms231::Temple Guard#dms231	4_M_RASWORD
+2@nyr,38,209,1	duplicate(dummy_npc)	神殿守衛#dms241::Temple Guard#dms241	4_M_RASWORD
+
+
+2@nyr,1,1,0	script	nyr_step_2	-1,{
+	end;
+OnStart:
+	// disabled npcs from step 1
+	disablenpc instance_npcname("Miriam#dms101");
+	disablenpc instance_npcname("Suad#dms101");
+	disablenpc instance_npcname("Ramachus#dms102");
+	disablenpc instance_npcname("Kun#dms112");
+	disablenpc instance_npcname("Yoppi#dms122");
+	disablenpc instance_npcname("Angry Crowd#dms171");
+	disablenpc instance_npcname("Temple Guard#dms101");
+	disablenpc instance_npcname("Temple Guard#dms111");
+	disablenpc instance_npcname("Temple Guard#dms121");
+	disablenpc instance_npcname("Temple Guard#dms131");
+	disablenpc instance_npcname("Temple Guard#dms141");
+	disablenpc instance_npcname("Temple Guard#dms151");
+	disablenpc instance_npcname("Temple Guard#dms181");
+	disablenpc instance_npcname("Temple Guard#dms191");
+	disablenpc instance_npcname("Angry Crowd#dms101");
+	disablenpc instance_npcname("Angry Crowd#dms111");
+	disablenpc instance_npcname("Angry Crowd#dms121");
+	disablenpc instance_npcname("Angry Crowd#dms131");
+	disablenpc instance_npcname("Angry Crowd#dms141");
+	disablenpc instance_npcname("Angry Crowd#dms151");
+	disablenpc instance_npcname("Angry Crowd#dms161");
+	disablenpc instance_npcname("Angry Crowd#dms181");
+	disablenpc instance_npcname("Angry Crowd#dms191");
+	disablenpc instance_npcname("#dmswp01");
+
+	disablenpc instance_npcname("Miriam#dms201");
+	disablenpc instance_npcname("Temple Guard#dms201");
+	disablenpc instance_npcname("Temple Guard#dms211");
+	disablenpc instance_npcname("Temple Guard#dms221");
+	disablenpc instance_npcname("Temple Guard#dms231");
+	disablenpc instance_npcname("Temple Guard#dms241");
+	sleep 500;
+	.@label$ = instance_npcname("nyr_step_2") + "::OnMobDead";
+	monster 'map_2nyr$,35,215,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	monster 'map_2nyr$,34,212,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	monster 'map_2nyr$,36,212,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	monster 'map_2nyr$,33,209,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	monster 'map_2nyr$,38,209,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	end;
+OnMobDead:
+	if ('nyr_main_step != 5)
+		end;
+	if (mobcount('map_2nyr$, instance_npcname("nyr_step_2") + "::OnMobDead") < 1) {
+		'nyr_main_step = 6;
+		mapannounce 'map_2nyr$, "有聽到哪裡在打鬥嗎？", bc_map, 0xFFCC;
+		enablenpc instance_npcname("#mstep01");
+		enablenpc instance_npcname("Miriam#dms301");
+		enablenpc instance_npcname("Ramachus#dms201");
+		enablenpc instance_npcname("Yoppi#dms221");
+		enablenpc instance_npcname("Kun#dms211");
+		enablenpc instance_npcname("#msna01");
+	}
+	end;
+}
+
+2@nyr,37,145,0	script	#msna01	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch:
+	if ('nyr_main_step == 6)
+		navigateto("2@nyr",56,104);
+	end;
+}
+
+
+//------------------------------------------------------------
+// Step 3
+//------------------------------------------------------------
+2@nyr,43,94,3	script	米莉安#dms301::Miriam#dms301	4_EP18_MIRIAM,5,5,{
+	end;
+OnTouch:
+	if ('nyr_main_step != 6)
+		end;
+	npctalk "來得正好。噓——看到那邊那些人了嗎？";
+	npctalk "書的味道讓我好想睡。", instance_npcname("Ramachus#dms201");
+	end;
+}
+
+2@nyr,37,93,5	script	拉瑪卡斯#dms201::Ramachus#dms201	EP18_ARMED_VILLAGER01,{
+	if ('nyr_main_step != 6)
+		end;
+	if (is_party_leader() == false)
+		end;
+	if (select("跳過對話（直接開戰）:觀看完整劇情") == 1) {
+		if ('nyr_main_step != 6) { end; }
+		enablenpc instance_npcname("Temple Guard#dms301");
+		enablenpc instance_npcname("Temple Guard#dms311");
+		enablenpc instance_npcname("Temple Guard#dms321");
+		enablenpc instance_npcname("Temple Guard#dms331");
+		enablenpc instance_npcname("Temple Guard#dms341");
+		'nyr_main_step = 7;
+		mes "已跳過劇情。";
+		close2;
+		donpcevent instance_npcname("nyr_step_3") + "::OnStart";
+		end;
+	}
+	mes "[米莉安]";
+	mes "你在這裡做什麼？";
+	next;
+	cutin "",255;
+	mes "[拉瑪卡斯]";
+	mes "啊！嚇我一跳！妳在這裡做什麼？連冒險者都來了？";
+	next;
+	cutin "ep18_miriam_03.png",2;
+	mes "[米莉安]";
+	mes "你們現在不該在這裡。要是被神殿那邊發現，只會讓我們的處境更艱難。";
+	next;
+	cutin "",255;
+	mes "[拉瑪卡斯]";
+	mes "妳看不出來嗎？這裡是書庫。一定藏了很多移民的秘密。";
+	npctalk "想想看，要是這些全落到我們手上呢？", instance_npcname("Kun#dms211");
+	npctalk "我們就能抓住他們的弱點！", instance_npcname("Yoppi#dms221");
+	next;
+	cutin "ep18_miriam_03.png",2;
+	mes "[米莉安]";
+	mes "那是以後的事。現在先回去，回來吧。你們現在的行動只會讓我們更危險。";
+	next;
+	cutin "",255;
+	mes "[尤皮]";
+	mes "妳自己回去吧，米莉安。我不想再跟妳這種讓人心煩的人一起行動了。";
+	npctalk "這樣下去我們還有什麼未來？", instance_npcname("Kun#dms211");
+	next;
+	enablenpc instance_npcname("Temple Guard#dms301");
+	mes "[神殿守衛]";
+	mes "這裡有入侵者！";
+	next;
+	enablenpc instance_npcname("Temple Guard#dms311");
+	enablenpc instance_npcname("Temple Guard#dms321");
+	enablenpc instance_npcname("Temple Guard#dms331");
+	enablenpc instance_npcname("Temple Guard#dms341");
+	mes "[神殿守衛]";
+	mes "全部放下武器，把手舉起來！";
+	next;
+	select("這要怎麼弄？");
+	cutin "ep18_miriam_03.png",2;
+	mes "[米莉安]";
+	mes "總之人不多，先把他們解決掉。";
+	next;
+	cutin "",255;
+	mes "[昆]";
+	mes "你來得正好，上吧！";
+	next;
+	cutin "ep18_miriam_03.png",2;
+	mes "[米莉安]";
+	mes "等等！！冒險者！";
+	next;
+	select("交給我吧！");
+	if ('nyr_main_step == 6) {
+		'nyr_main_step = 7;
+		donpcevent instance_npcname("nyr_step_3") + "::OnStart";
+	}
+	cutin "",255;
+	end;
+}
+
+2@nyr,35,90,5	duplicate(dummy_npc)	尤皮#dms221::Yoppi#dms221	EP18_ARMED_VILLAGER03
+2@nyr,32,93,1	duplicate(dummy_npc)	昆#dms211::Kun#dms211	EP18_ARMED_VILLAGER02
+
+2@nyr,1,1,0	script	nyr_step_3	-1,{
+	end;
+OnStart:
+	disablenpc instance_npcname("Miriam#dms301");
+	disablenpc instance_npcname("Ramachus#dms201");
+	disablenpc instance_npcname("Yoppi#dms221");
+	disablenpc instance_npcname("Kun#dms211");
+	disablenpc instance_npcname("Temple Guard#dms301");
+	disablenpc instance_npcname("Temple Guard#dms311");
+	disablenpc instance_npcname("Temple Guard#dms321");
+	disablenpc instance_npcname("Temple Guard#dms331");
+	disablenpc instance_npcname("Temple Guard#dms341");
+	.@label$ = instance_npcname("nyr_step_3") + "::OnMobDead";
+	monster 'map_2nyr$,45,96,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	monster 'map_2nyr$,47,94,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	monster 'map_2nyr$,43,96,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	monster 'map_2nyr$,47,98,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	monster 'map_2nyr$,44,98,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	end;
+OnMobDead:
+	if ('nyr_main_step != 7)
+		end;
+	if (mobcount('map_2nyr$, instance_npcname("nyr_step_3") + "::OnMobDead") < 1) {
+		'nyr_main_step = 8;
+		mapannounce 'map_2nyr$, "不知怎麼的，背後涼涼的……好像有人在看著……？", bc_map, 0xFFCC;
+		disablenpc instance_npcname("#mstep01");
+		enablenpc instance_npcname("#mstep02");
+		enablenpc instance_npcname("#mstep03");
+		enablenpc instance_npcname("Miriam#dms401");
+		enablenpc instance_npcname("Ramachus#dms301");
+		enablenpc instance_npcname("Kun#dms311");
+		enablenpc instance_npcname("Yoppi#dms321");
+	}
+	end;
+}
+
+2@nyr,45,96,3	duplicate(dummy_npc)	神殿守衛#dms301::Temple Guard#dms301	4_M_RASWORD
+2@nyr,47,94,3	duplicate(dummy_npc)	神殿守衛#dms311::Temple Guard#dms311	4_M_RASWORD
+2@nyr,43,96,3	duplicate(dummy_npc)	神殿守衛#dms321::Temple Guard#dms321	4_M_RASWORD
+2@nyr,47,98,3	duplicate(dummy_npc)	神殿守衛#dms331::Temple Guard#dms331	4_M_RASWORD
+2@nyr,44,98,3	duplicate(dummy_npc)	神殿守衛#dms341::Temple Guard#dms341	4_M_RASWORD
+
+
+//------------------------------------------------------------
+// Step 4
+//------------------------------------------------------------
+2@nyr,87,47,5	script	米莉安#dms401::Miriam#dms401	4_EP18_MIRIAM,5,5,{
+	end;
+OnTouch:
+	npctalk "聲音是從這邊傳來的。";
+	npctalk "心……臟……", instance_npcname("Ramachus#dms301");
+	end;
+}
+
+2@nyr,99,47,1	script	拉瑪卡斯#dms301::Ramachus#dms301	EP18_ARMED_VILLAGER01,{
+	if ('nyr_main_step != 8)
+		end;
+	if (is_party_leader() == false)
+		end;
+	if (select("跳過對話（直接開戰）:觀看完整劇情") == 1) {
+		if ('nyr_main_step != 8) { end; }
+		enablenpc instance_npcname("Temple Guard#dms401");
+		enablenpc instance_npcname("Temple Guard#dms411");
+		enablenpc instance_npcname("Temple Guard#dms421");
+		enablenpc instance_npcname("Temple Guard#dms431");
+		enablenpc instance_npcname("Temple Guard#dms441");
+		'nyr_main_step = 9;
+		mes "已跳過劇情。";
+		close2;
+		donpcevent instance_npcname("nyr_step_4") + "::OnStart";
+		end;
+	}
+	mes "[拉瑪卡斯]";
+	mes "找到了嗎？這裡怎麼全是講教派的書？";
+	next;
+	mes "[昆]";
+	mes "還沒有，我看不在這裡。哦，等等……教皇……？";
+	next;
+	mes "[尤皮]";
+	mes "無關的書別管，那不是我們要找的。";
+	next;
+	cutin "ep18_miriam_03.png",0;
+	mes "[米莉安]";
+	mes "你……！";
+	next;
+	select("噓——等一下。");
+	cutin "",255;
+	mes "[拉瑪卡斯]";
+	mes "就算是秘密書庫，那種書也不可能放在這種地方。";
+	next;
+	mes "[昆]";
+	mes "那秘密書庫裡面還有另一個秘密書庫嗎？";
+	next;
+	mes "[尤皮]";
+	mes "這我就不知道了，總之先找吧。";
+	next;
+	mes "[昆]";
+	mes "要是知道書名就好了。";
+	next;
+	mes "[拉瑪卡斯]";
+	mes "要是知道書名，我們還用得著這樣嗎？他們說看起來像的全部帶回去，快找。";
+	next;
+	select("好像在找什麼特定的東西，不是嗎？");
+	mes "[米莉安]";
+	mes "特定的書……？不是要找抓弱點的書？";
+	next;
+	cutin "ep18_miriam_03.png",0;
+	mes "[米莉安]";
+	mes "等等，你們？喂！你們在找什麼？目的是什麼？";
+	next;
+	cutin "",255;
+	mes "[尤皮]";
+	mes "哦，妳又來了！幹嘛偷聽我們說話？心術不正似的。";
+	npctalk "妳為什麼一直跟著我？為什麼老是來礙事？", instance_npcname("Kun#dms311");
+	next;
+	cutin "ep18_miriam_03.png",0;
+	mes "[米莉安]";
+	mes "你們忘了嗎？真的是懷著不軌的心思潛進來的？你們在找什麼書？";
+	next;
+	cutin "",255;
+	mes "[拉瑪卡斯]";
+	mes "妳這話真傷人。我們只是想好好過日子而已？妳不知道大家都想一起活下去嗎？";
+	npctalk "你們現在是在算計我們嗎？", instance_npcname("Yoppi#dms321");
+	npctalk "妳剛才對我們說什麼？", instance_npcname("Kun#dms311");
+	next;
+	mes "[拉瑪卡斯]";
+	mes "不懂我們誠意的傢伙。總之，時候到了……";
+	next;
+	cutin "ep18_miriam_03.png",0;
+	mes "[米莉安]";
+	mes "得把他們抓起來逼他們開口……！";
+	next;
+	cutin "",255;
+	mes "[神殿守衛]";
+	mes "這裡！入侵者在這裡！！！";
+	enablenpc instance_npcname("Temple Guard#dms401");
+	enablenpc instance_npcname("Temple Guard#dms411");
+	enablenpc instance_npcname("Temple Guard#dms421");
+	enablenpc instance_npcname("Temple Guard#dms431");
+	enablenpc instance_npcname("Temple Guard#dms441");
+	npctalk "來了！！！幹得好！兄弟們上吧！", instance_npcname("Ramachus#dms301");
+	npctalk "我去追他們，冒險者，這些傢伙交給你了！", instance_npcname("Miriam#dms401");
+	next;
+	mes "[神殿守衛]";
+	mes "放下武器！！";
+	if ('nyr_main_step == 8) {
+		'nyr_main_step = 9;
+		donpcevent instance_npcname("nyr_step_4") + "::OnStart";
+	}
+	close;
+}
+
+2@nyr,93,36,3	duplicate(dummy_npc)	昆#dms311::Kun#dms311	EP18_ARMED_VILLAGER02
+2@nyr,99,38,5	duplicate(dummy_npc)	尤皮#dms321::Yoppi#dms321	EP18_ARMED_VILLAGER03
+2@nyr,88,44,5	duplicate(dummy_npc)	神殿守衛#dms401::Temple Guard#dms401	4_M_RASWORD
+2@nyr,87,46,5	duplicate(dummy_npc)	神殿守衛#dms411::Temple Guard#dms411	4_M_RASWORD
+2@nyr,87,42,5	duplicate(dummy_npc)	神殿守衛#dms421::Temple Guard#dms421	4_M_RASWORD
+2@nyr,85,46,5	duplicate(dummy_npc)	神殿守衛#dms431::Temple Guard#dms431	4_M_RASWORD
+2@nyr,85,42,5	duplicate(dummy_npc)	神殿守衛#dms441::Temple Guard#dms441	4_M_RASWORD
+
+
+2@nyr,1,1,0	script	nyr_step_4	-1,{
+	end;
+OnStart:
+	disablenpc instance_npcname("Miriam#dms401");
+	disablenpc instance_npcname("Ramachus#dms301");
+	disablenpc instance_npcname("Kun#dms311");
+	disablenpc instance_npcname("Yoppi#dms321");
+	disablenpc instance_npcname("Temple Guard#dms401");
+	disablenpc instance_npcname("Temple Guard#dms411");
+	disablenpc instance_npcname("Temple Guard#dms421");
+	disablenpc instance_npcname("Temple Guard#dms431");
+	disablenpc instance_npcname("Temple Guard#dms441");
+	.@label$ = instance_npcname("nyr_step_4") + "::OnMobDead";
+	monster 'map_2nyr$,88,44,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	monster 'map_2nyr$,87,46,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	monster 'map_2nyr$,87,42,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	monster 'map_2nyr$,85,46,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	monster 'map_2nyr$,85,42,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	end;
+OnMobDead:
+	if ('nyr_main_step != 9)
+		end;
+	if (mobcount('map_2nyr$, instance_npcname("nyr_step_4") + "::OnMobDead") < 1) {
+		'nyr_main_step = 10;
+		mapannounce 'map_2nyr$, "總覺得不太妙，我看他還在跟著我們。", bc_map, 0xFFCC;
+		disablenpc instance_npcname("#mstep02");
+		disablenpc instance_npcname("#mstep03");
+		enablenpc instance_npcname("#mstep04");
+		enablenpc instance_npcname("#mstep05");
+		enablenpc instance_npcname("Miriam#dms501");
+		enablenpc instance_npcname("Ramachus#dms401");
+		enablenpc instance_npcname("Kun#dms411");
+		enablenpc instance_npcname("Yoppi#dms421");
+	}
+	end;
+}
+
+
+//------------------------------------------------------------
+// Step 5
+//------------------------------------------------------------
+2@nyr,209,98,5	script	米莉安#dms501::Miriam#dms501	4_EP18_MIRIAM,5,5,{
+	if (is_party_leader() == false)
+		npctalk "隊長還沒決定要過來嗎？", instance_npcname("Miriam#dms501");
+	end;
+OnTouch:
+	npctalk "看得到那邊的書架嗎？";
+	npctalk "再這樣下去手指都要磨破了。", instance_npcname("Ramachus#dms401");
+	end;
+}
+
+2@nyr,212,104,1	script	拉瑪卡斯#dms401::Ramachus#dms401	EP18_ARMED_VILLAGER01,{
+	if ('nyr_main_step != 10)
+		end;
+	if (is_party_leader() == false)
+		end;
+	if (select("跳過對話（直接開戰）:觀看完整劇情") == 1) {
+		if ('nyr_main_step != 10) { end; }
+		enablenpc instance_npcname("Temple Guard#dms501");
+		enablenpc instance_npcname("Temple Guard#dms511");
+		enablenpc instance_npcname("Temple Guard#dms521");
+		enablenpc instance_npcname("Temple Guard#dms531");
+		enablenpc instance_npcname("Temple Guard#dms541");
+		enablenpc instance_npcname("Shulang#dms101");
+		disablenpc instance_npcname("Shulang#dms101");
+		'nyr_main_step = 11;
+		mes "已跳過劇情。";
+		close2;
+		donpcevent instance_npcname("nyr_step_5") + "::OnStart";
+		end;
+	}
+	mes "[尤皮]";
+	mes "這應該是最後一處了吧？";
+	next;
+	mes "[拉瑪卡斯]";
+	mes "沒錯，一定還有真正的秘密書庫。";
+	npctalk "嗯哼，真掃興。", instance_npcname("Yoppi#dms421");
+	npctalk "失敗了你不打算負責嗎？", instance_npcname("Kun#dms411");
+	next;
+	mes "[拉瑪卡斯]";
+	mes "又不是我自己想找的，一開始是你們委託我們找的。";
+	next;
+	mes "[昆]";
+	mes "問問看能不能撤退。";
+	next;
+	npctalk "這是狼啊，是狼。", instance_npcname("Ramachus#dms401");
+	sleep2 1000;
+	npctalk "???：找到什麼了嗎？", instance_npcname("Ramachus#dms401");
+	sleep2 1000;
+	npctalk "這是最後一個書庫了，但好像不在這裡。", instance_npcname("Ramachus#dms401");
+	sleep2 1000;
+	npctalk "???：等等。", instance_npcname("Ramachus#dms401");
+	sleep2 1000;
+	npctalk "你們真是難纏，沒想到連守衛都能全部解決掉。", instance_npcname("Yoppi#dms421");
+	mes "[昆]";
+	mes "等等，我是眼花了嗎？那邊有米莉安和冒險者。";
+	next;
+	cutin "ep18_miriam_03.png",2;
+	mes "[米莉安]";
+	mes "你們現在跟誰有聯繫？";
+	next;
+	select("你們是接到命令了嗎？");
+	cutin "",255;
+	mes "[拉瑪卡斯]";
+	mes "情報來源？這種事我們可不會說，對吧？";
+	npctalk "我們重視買家的信任。", instance_npcname("Kun#dms411");
+	npctalk "我們絕不背叛。", instance_npcname("Yoppi#dms421");
+	next;
+	enablenpc instance_npcname("Temple Guard#dms501");
+	enablenpc instance_npcname("Temple Guard#dms511");
+	enablenpc instance_npcname("Temple Guard#dms521");
+	enablenpc instance_npcname("Temple Guard#dms531");
+	enablenpc instance_npcname("Temple Guard#dms541");
+	unitwalk getnpcid(0,instance_npcname("Temple Guard#dms501")),203,95;
+	unitwalk getnpcid(0,instance_npcname("Temple Guard#dms511")),201,96;
+	unitwalk getnpcid(0,instance_npcname("Temple Guard#dms521")),201,93;
+	unitwalk getnpcid(0,instance_npcname("Temple Guard#dms531")),199,98;
+	unitwalk getnpcid(0,instance_npcname("Temple Guard#dms541")),199,92;
+
+	sleep2 500;
+	npctalk "就是這個！", instance_npcname("Temple Guard#dms501");
+	npctalk "喂！！你們在這裡！！", instance_npcname("Ramachus#dms401");
+	sleep2 1000;
+	enablenpc instance_npcname("Shulang#dms101");
+	unitwalk getnpcid(0,instance_npcname("Shulang#dms101")),206,96;
+	npctalk "......", instance_npcname("Shulang#dms101");
+	npctalk "你來了嗎？", instance_npcname("Ramachus#dms401");
+	npctalk "你們在這裡啊！", instance_npcname("Kun#dms411");
+	npctalk "你來了嗎？", instance_npcname("Yoppi#dms421");
+	sleep2 1000;
+
+	cutin "ep18_Shulang.png",0;	// when almost finsh walking
+	mes "[??]";
+	mes "這裡就是最後一個書庫嗎？";
+	next;
+	cutin "",255;
+	mes "[拉瑪卡斯]";
+	mes "是。";
+	next;
+	cutin "ep18_Shulang.png",0;
+	mes "[??]";
+	mes "本來想找到那本書的，但找不到。那邊的事情我已經辦完了，我要離開這裡了。";
+	next;
+	cutin "ep18_miriam_03.png",2;
+	mes "[米莉安]";
+	mes "你是誰！跟這些傢伙是什麼關係？";
+	next;
+	cutin "ep18_Shulang.png",0;
+	mes "[??]";
+	mes "什麼？妳在我身上沾了什麼？";
+	next;
+	cutin "",255;
+	mes "[尤皮]";
+	mes "我就怕有人不是狼，所以一路聞著氣味跟過來了。我馬上處理掉。";
+	next;
+	cutin "ep18_Shulang.png",0;
+	mes "[??]";
+	mes "不必了。你們撤退吧，這裡交給這些新來的。";
+	next;
+	cutin "",255;
+	mes "[拉瑪卡斯]";
+	mes "是！！";
+	next;
+	next;
+	disablenpc instance_npcname("Shulang#dms101");
+	cutin "ep18_miriam_03.png",2;
+	mes "[米莉安]";
+	mes "等等！！！";
+	next;
+	cutin "",255;
+	mes "[神殿守衛]";
+	mes "入侵者全部處理掉！";
+	unittalk getcharid(3), "" + strcharinfo(0) + " : 誰是入侵者？";
+	next;
+	cutin "ep18_miriam_03.png",2;
+	mes "[米莉安]";
+	mes "事情好像變得很詭異？連神殿守衛都被收買了。得查清楚發生了什麼……";
+	unittalk getcharid(3), "" + strcharinfo(0) + " : 這些人交給我。";
+	next;
+	cutin "",255;
+	mes "[神殿守衛]";
+	mes "進入戰鬥陣形！";
+	next;
+	mes "[尤皮]";
+	mes "掰掰～見到你們真倒楣，以後別再見了吧？";
+	if ('nyr_main_step == 10) {
+		'nyr_main_step = 11;
+		donpcevent instance_npcname("nyr_step_5") + "::OnStart";
+	}
+	close;
+}
+
+2@nyr,220,98,5	duplicate(dummy_npc)	昆#dms411::Kun#dms411	EP18_ARMED_VILLAGER02
+2@nyr,220,95,5	duplicate(dummy_npc)	尤皮#dms421::Yoppi#dms421	EP18_ARMED_VILLAGER03
+
+2@nyr,197,96,5	duplicate(dummy_npc)	修朗#dms101::Shulang#dms101	EP18_MD_SCHULANG
+2@nyr,197,95,5	duplicate(dummy_npc)	神殿守衛#dms501::Temple Guard#dms501	EP18_MD_GUARD_A
+2@nyr,197,96,5	duplicate(dummy_npc)	神殿守衛#dms511::Temple Guard#dms511	EP18_MD_GUARD_A
+2@nyr,197,93,5	duplicate(dummy_npc)	神殿守衛#dms521::Temple Guard#dms521	EP18_MD_GUARD_A
+2@nyr,197,98,5	duplicate(dummy_npc)	神殿守衛#dms531::Temple Guard#dms531	EP18_MD_GUARD_A
+2@nyr,197,92,5	duplicate(dummy_npc)	神殿守衛#dms541::Temple Guard#dms541	EP18_MD_GUARD_A
+
+
+2@nyr,1,1,0	script	nyr_step_5	-1,{
+	end;
+OnStart:
+	disablenpc instance_npcname("Temple Guard#dms501");
+	disablenpc instance_npcname("Temple Guard#dms511");
+	disablenpc instance_npcname("Temple Guard#dms521");
+	disablenpc instance_npcname("Temple Guard#dms531");
+	disablenpc instance_npcname("Temple Guard#dms541");
+	disablenpc instance_npcname("Ramachus#dms401");
+	disablenpc instance_npcname("Kun#dms411");
+	disablenpc instance_npcname("Yoppi#dms421");
+	disablenpc instance_npcname("Miriam#dms501");
+	.@label$ = instance_npcname("nyr_step_5") + "::OnMobDead";
+
+	monster 'map_2nyr$,203,95,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	monster 'map_2nyr$,201,96,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	monster 'map_2nyr$,201,93,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	monster 'map_2nyr$,199,98,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	monster 'map_2nyr$,199,92,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	end;
+OnMobDead:
+	if ('nyr_main_step != 11)
+		end;
+	if (mobcount('map_2nyr$, instance_npcname("nyr_step_5") + "::OnMobDead") < 1) {
+		'nyr_main_step = 12;
+		mapannounce 'map_2nyr$, "嗶——啟動倉庫解鎖程序", bc_map, 0xFFCC;
+		disablenpc instance_npcname("#mstep04");
+		disablenpc instance_npcname("#mstep05");
+
+		enablenpc instance_npcname("#mstep06");
+		enablenpc instance_npcname("Miriam#dms601");
+		enablenpc instance_npcname("Ramachus#dms501");
+		enablenpc instance_npcname("Kun#dms511");
+		enablenpc instance_npcname("Yoppi#dms521");
+		enablenpc instance_npcname("Shulang#dms201");
+		enablenpc instance_npcname("Bagot#dms101");
+		enablenpc instance_npcname("Private Officer#dms101");
+		enablenpc instance_npcname("Temple Guard#dms601");
+		enablenpc instance_npcname("Temple Guard#dms611");
+		enablenpc instance_npcname("Temple Guard#dms621");
+	}
+	end;
+}
+
+
+//------------------------------------------------------------
+// Step 6
+//------------------------------------------------------------
+// 2@nyr,132,108,0	duplicate(dummy_npc)	#dmss101	HIDDEN_WARP_NPC,3,3
+
+2@nyr,133,109,3	script	米莉安#dms601::Miriam#dms601	EP18_NPC_MIRIAM,5,5,{
+	if (is_party_leader() == false) {
+		npctalk "隊伍好像還沒到。";
+		end;
+	}
+	if ('nyr_main_step != 12)
+		end;
+	.@miriam$ = instance_npcname("Miriam#dms601");
+	if (select("跳過對話（直接推進）:觀看完整劇情") == 1) {
+		if ('nyr_main_step != 12) { end; }
+		enablenpc instance_npcname("#effc01");
+		'nyr_main_step = 13;
+		disablenpc instance_npcname("#mstep06");
+		enablenpc instance_npcname("#mstep07");
+		enablenpc instance_npcname("#mstep08");
+		enablenpc instance_npcname("Miriam#dms701");
+		enablenpc instance_npcname("Ramachus#dms601");
+		enablenpc instance_npcname("Kun#dms611");
+		enablenpc instance_npcname("Yoppi#dms621");
+		enablenpc instance_npcname("Shulang#dms301");
+		enablenpc instance_npcname("Bagot#dms201");
+		enablenpc instance_npcname("Temple Guard#dms721");
+		enablenpc instance_npcname("Temple Guard#dms731");
+		enablenpc instance_npcname("Temple Guard#dms741");
+		unitwalk getnpcid(0,instance_npcname("Ramachus#dms501")), 120,120, .@miriam$ + "::OnMove1";
+		unitwalk getnpcid(0,instance_npcname("Kun#dms511")), 120,121, .@miriam$ + "::OnMove2";
+		unitwalk getnpcid(0,instance_npcname("Yoppi#dms521")), 122,121, .@miriam$ + "::OnMove3";
+		unitwalk getnpcid(0,instance_npcname("Shulang#dms201")), 120,121, .@miriam$ + "::OnMove4";
+		disablenpc instance_npcname("Bagot#dms101");
+		disablenpc instance_npcname("Private Officer#dms101");
+		unitwalk getnpcid(0,instance_npcname("Temple Guard#dms601")), 118,121, .@miriam$ + "::OnMove5";
+		unitwalk getnpcid(0,instance_npcname("Temple Guard#dms611")), 118,121, .@miriam$ + "::OnMove6";
+		unitwalk getnpcid(0,instance_npcname("Temple Guard#dms621")), 117,121, .@miriam$ + "::OnMove7";
+		mes "已跳過劇情。";
+		close2;
+		unitwalk getnpcid(0,.@miriam$), 122,119, .@miriam$ + "::OnMove8";
+		end;
+	}
+	cutin "ep18_miriam_03.png",2;
+	mes "[米莉安]";
+	mes "他們在做什麼？有幾個人？從這裡看不太清楚，你看得到嗎？";
+	next;
+	select("有些人我不認識。");
+	cutin "ep18_Shulang.png",1;
+	mes "[???]";
+	mes "還很遠嗎？";
+	next;
+	cutin "",255;
+	mes "[拉瑪卡斯]";
+	mes "看來快好了。";
+	next;
+	cutin "ep18_bagot_01.png",1;
+	mes "[???]";
+	mes "真是的，保全也太嚴密了。";
+	next;
+	cutin "",255;
+	mes "[???]";
+	mes "……他們那邊沒有這種保全嗎？";
+	next;
+	cutin "ep18_bagot_02.png",1;
+	mes "[???]";
+	mes "大人，您不懂這有多諷刺嗎？！嚴密的保全可不等於繁瑣又刁難的程序吧？";
+	next;
+	cutin "ep18_miriam_03.png",2;
+	mes "[米莉安]";
+	mes "這個聲音……";
+	emotion ET_HUK, playerattached();
+	donpcevent .@miriam$ + "::OnEffect";
+	next;
+	select("有你認識的人嗎？");
+	mes "[米莉安]";
+	mes "被擋住了，看不太清楚……";
+	next;
+	cutin "",255;
+	mes "[???]";
+	mes "進入。";
+	if ('nyr_main_step != 12)
+		close;
+	next;
+	'nyr_main_step = 13;
+	disablenpc instance_npcname("#mstep06");
+	enablenpc instance_npcname("#mstep07");
+	enablenpc instance_npcname("#mstep08");
+
+	enablenpc instance_npcname("Miriam#dms701");
+	enablenpc instance_npcname("Ramachus#dms601");
+	enablenpc instance_npcname("Kun#dms611");
+	enablenpc instance_npcname("Yoppi#dms621");
+	enablenpc instance_npcname("Shulang#dms301");
+	enablenpc instance_npcname("Bagot#dms201");
+	enablenpc instance_npcname("Temple Guard#dms721");
+	enablenpc instance_npcname("Temple Guard#dms731");
+	enablenpc instance_npcname("Temple Guard#dms741");
+
+	unitwalk getnpcid(0,instance_npcname("Ramachus#dms501")), 120,120, .@miriam$ + "::OnMove1";
+	sleep2 1000;
+	unitwalk getnpcid(0,instance_npcname("Kun#dms511")), 120,121, .@miriam$ + "::OnMove2";
+	unitwalk getnpcid(0,instance_npcname("Yoppi#dms521")), 122,121, .@miriam$ + "::OnMove3";
+	sleep2 1000;
+	unitwalk getnpcid(0,instance_npcname("Shulang#dms201")), 120,121, .@miriam$ + "::OnMove4";
+	sleep2 500;
+	disablenpc instance_npcname("Bagot#dms101");
+	disablenpc instance_npcname("Private Officer#dms101");
+	sleep2 1000;
+	npctalk "這邊！快跟上來！";
+	cutin "ep18_miriam_03.png",2;
+	mes "[米莉安]";
+	mes "我們也進去吧。";
+	sleep2 1000;
+	unitwalk getnpcid(0,instance_npcname("Temple Guard#dms601")), 118,121, .@miriam$ + "::OnMove5";
+	unitwalk getnpcid(0,instance_npcname("Temple Guard#dms611")), 118,121, .@miriam$ + "::OnMove6";
+	unitwalk getnpcid(0,instance_npcname("Temple Guard#dms621")), 117,121, .@miriam$ + "::OnMove7";
+	close2;
+	unitwalk getnpcid(0,.@miriam$), 122,119, .@miriam$ + "::OnMove8";
+	cutin "",255;
+	end;
+
+OnEffect:
+	enablenpc instance_npcname("#effc01");
+	specialeffect EF_MAPPILLAR2, AREA, instance_npcname("#effc01");
+	sleep 1000;
+	npctalk "鏘——啪——", instance_npcname("#effc01");
+	end;
+
+OnMove1:
+	disablenpc instance_npcname("Ramachus#dms501");
+	end;
+OnMove2:
+	disablenpc instance_npcname("Kun#dms511");
+	end;
+OnMove3:
+	disablenpc instance_npcname("Yoppi#dms521");
+	end;
+OnMove4:
+	disablenpc instance_npcname("Shulang#dms201");
+	end;
+OnMove5:
+	disablenpc instance_npcname("Temple Guard#dms601");
+	end;
+OnMove6:
+	disablenpc instance_npcname("Temple Guard#dms611");
+	end;
+OnMove7:
+	disablenpc instance_npcname("Temple Guard#dms621");
+	end;
+OnMove8:
+	disablenpc instance_npcname("Miriam#dms601");
+	end;
+
+OnTouch:
+	if ('nyr_main_step == 12)
+		npctalk "喂，還有其他人？你們在說什麼？";
+	end;
+}
+2@nyr,125,111,3	duplicate(dummy_npc)	拉瑪卡斯#dms501::Ramachus#dms501	EP18_ARMED_VILLAGER01
+2@nyr,128,107,3	duplicate(dummy_npc)	昆#dms511::Kun#dms511	EP18_ARMED_VILLAGER02
+2@nyr,128,104,3	duplicate(dummy_npc)	尤皮#dms521::Yoppi#dms521	EP18_ARMED_VILLAGER03
+2@nyr,125,101,1	duplicate(dummy_npc)	修朗#dms201::Shulang#dms201	EP18_MD_SCHULANG
+2@nyr,122,106,3	duplicate(dummy_npc)	巴格特#dms101::Bagot#dms101	4_EP18_Bagot
+2@nyr,120,107,3	duplicate(dummy_npc)	私人警衛#dms101::Private Officer#dms101	4_M_RACHOLD
+2@nyr,115,102,5	duplicate(dummy_npc)	神殿守衛#dms601::Temple Guard#dms601	EP18_MD_GUARD_A
+2@nyr,116,106,5	duplicate(dummy_npc)	神殿守衛#dms611::Temple Guard#dms611	EP18_MD_GUARD_A
+2@nyr,117,98,7	duplicate(dummy_npc)	神殿守衛#dms621::Temple Guard#dms621	EP18_MD_GUARD_A
+2@nyr,119,103,0	duplicate(dummy_npc)	#effc01	HIDDEN_WARP_NPC
+
+
+
+//------------------------------------------------------------
+// Step 7 + 8
+//------------------------------------------------------------
+// 2@nyr,118,199,0	duplicate(dummy_npc)	#dms701	HIDDEN_WARP_NPC,1,5
+
+2@nyr,118,199,1	script	米莉安#dms701::Miriam#dms701	4_EP18_MIRIAM,5,5,{
+	if (is_party_leader() == false) {
+		npctalk "隊長是誰？";
+		end;
+	}
+	if ('nyr_main_step == 13) {
+		if (select("跳過對話（直接開戰）:觀看完整劇情") == 1) {
+			if ('nyr_main_step != 13) { end; }
+			setnpcdisplay( instance_npcname("Ramachus#dms601"), 21308 );
+			setnpcdisplay( instance_npcname("Kun#dms611"), 21308 );
+			setnpcdisplay( instance_npcname("Yoppi#dms621"), 21308 );
+			enablenpc instance_npcname("Private Officer#dms201");
+			enablenpc instance_npcname("Temple Guard#dms701");
+			enablenpc instance_npcname("Temple Guard#dms711");
+			disablenpc instance_npcname("Private Officer#dms201");
+			disablenpc instance_npcname("Shulang#dms301");
+			disablenpc instance_npcname("Bagot#dms201");
+			'nyr_main_step = 14;
+			mes "已跳過劇情。";
+			close2;
+			donpcevent instance_npcname("nyr_step_7") + "::OnStart";
+			end;
+		}
+		mes "[???]";
+		mes "修朗，到手了沒？本大爺快沒耐心了。";
+		next;
+		mes "[拉瑪卡斯]";
+		mes "可是我們還得穿著這個嗎？";
+		npctalk "好無聊。", instance_npcname("Yoppi#dms621");
+		next;
+		cutin "ep18_Shulang.png",0;
+		mes "[修朗]";
+		mes "有什麼關係？都到這裡了，愛怎樣就怎樣吧。";
+		next;
+		// Requires number as the aegis monster name is not a constant for now
+		setnpcdisplay( instance_npcname("Ramachus#dms601"), 21308 );	// EP18_MD_HEARTHUNTER_A
+		setnpcdisplay( instance_npcname("Kun#dms611"), 21308 );	// EP18_MD_HEARTHUNTER_A
+		setnpcdisplay( instance_npcname("Yoppi#dms621"), 21308 );	// EP18_MD_HEARTHUNTER_A
+		npctalk "穿得我都快悶死了！", instance_npcname("Kun#dms611");
+		cutin "",255;
+		mes "[尤皮]";
+		mes "呼啊——這下活過來了。";
+		next;
+		select("是心臟獵人變裝的。");
+		cutin "ep18_miriam_03.png",2;
+		mes "[米莉安]";
+		mes "心臟獵人……就是你說的那些瘋狂科學家之一……那從一開始就……！";
+		next;
+		cutin "",255;
+		mes "[" + strcharinfo(0) + "]";
+		mes "還有很多被尤彌爾之心改造過的心臟獵人，對吧？";
+		next;
+		cutin "ep18_Shulang.png",0;
+		mes "[修朗]";
+		mes "我們見過嗎？啊，就是那些一直追著你們的小鬼吧，我聽說了。";
+		npctalk "哦，那些人啊？竟然這麼死纏爛打地跟著我們，真讓人意外。你們是不是不知不覺欠了我們什麼？", instance_npcname("Bagot#dms201");
+		next;
+		select("那一定是幻象。");
+		cutin "ep18_bagot_02.png",1;
+		mes "[巴格特]";
+		mes "啊，嚇我一跳。你怎麼會認得？我們明明很少露臉的。";
+		npctalk "有什麼關係？反正都要消失了。", instance_npcname("Shulang#dms301");
+		next;
+		enablenpc instance_npcname("Private Officer#dms201");
+		enablenpc instance_npcname("Temple Guard#dms701");
+		enablenpc instance_npcname("Temple Guard#dms711");
+		cutin "",255;
+		mes "[???]";
+		mes "準備好了。";
+		next;
+		cutin "ep18_miriam_03.png",2;
+		mes "[米莉安]";
+		mes "……父親？？";
+		next;
+		cutin "",255;
+		mes "[尤斯·阿瑪爾]";
+		mes "米莉安，妳到目前為止做得很好。妳的任務已經完成了，回去吧。";
+		next;
+		cutin "ep18_miriam_03.png",2;
+		mes "[米莉安]";
+		mes "您怎麼會……？什麼？";
+		next;
+		cutin "ep18_bagot_03.png",1;
+		mes "[巴格特]";
+		mes "哇，被父親誇獎了呢，真羨慕。教養孩子時稱讚可是很重要的。";
+		mes "我連自己什麼時候被誇過都不記得了。嗯……啊！是因為從來沒被誇過，所以才不記得！";
+		npctalk "都被誇獎了，可以回家洗洗睡了吧。", instance_npcname("Bagot#dms201");
+		next;
+		cutin "ep18_miriam_03.png",2;
+		mes "[米莉安]";
+		mes "怎、怎麼回事？為什麼父親會……我到底做了什麼？";
+		next;
+		cutin "",255;
+		mes "[尤斯·阿瑪爾]";
+		mes "……拿到需要的東西後，處理乾淨就走。";
+		next;
+		cutin "ep18_miriam_03.png",2;
+		mes "[米莉安]";
+		mes "父親！父親！！！";
+		next;
+		cutin "ep18_bagot_01.png",4;
+		disablenpc instance_npcname("Private Officer#dms201");
+		mes "[巴格特]";
+		mes "嘖！會誇獎卻毫無感情的父親？";
+		next;
+		cutin "ep18_miriam_03.png",2;
+		mes "[米莉安]";
+		mes "你們對我父親做了什麼？";
+		next;
+		cutin "ep18_bagot_03.png",1;
+		mes "[巴格特]";
+		mes "哦，妳不知道嗎？他說他的心願是把原住民全部趕出阿魯納貝茲，我們只是幫了點小忙。當然，可不是免費的。";
+		npctalk "想做的事就得花錢去做，不然會憋出病來的。", instance_npcname("Bagot#dms201");
+		npctalk "嘿嘿——學你這樣可以嗎？也誇誇我們嘛。", instance_npcname("Ramachus#dms601");
+		next;
+		cutin "",255;
+		mes "[心臟獵人]";
+		mes "米莉安，多虧了妳和妳的朋友們，我們才能完成這幅暴動藍圖。真是太感謝了！";
+		next;
+		cutin "ep18_miriam_03.png",2;
+		mes "[米莉安]";
+		mes "你們覺得這說得通嗎？";
+		next;
+		cutin "ep18_bagot_01.png",1;
+		mes "[巴格特]";
+		mes "妳在說什麼？妳們跑去神殿抗議過多少次了？";
+		next;
+		cutin "ep18_bagot_03.png",1;
+		mes "[巴格特]";
+		mes "外面的抗議很快就會變成暴動吧？到時候妳父親的心願就實現了。然後他會再許別的願望？我們就又能拿到報酬了？";
+		next;
+		cutin "ep18_Shulang.png",0;
+		mes "[修朗]";
+		mes "還要聊多久？走了。";
+		mes "過來收拾掉。";
+		next;
+		cutin "",255;
+		mes "[拉瑪卡斯]";
+		mes "是！";
+		next;
+		disablenpc instance_npcname("Shulang#dms301");
+		disablenpc instance_npcname("Bagot#dms201");
+		mes "[心臟獵人]";
+		mes "要是蘇亞德也在這裡就好了，我一直想找機會跟他過過招。";
+		next;
+		mes "[心臟獵人]";
+		mes "你好，正式自我介紹一下。我們是心臟獵人，馬上就要把你們埋在這裡了。";
+		npctalk "我可不是普通的心臟獵人，是非常強的心臟獵人。", instance_npcname("Kun#dms611");
+		select("小心，他們是改造過的。");
+		next;
+		cutin "ep18_miriam_03.png",2;
+		specialeffect EF_UNDEADBODY, AREA, instance_npcname("Ramachus#dms601");
+		specialeffect EF_NPC_STOP, AREA, instance_npcname("Ramachus#dms601");
+		mes "[米莉安]";
+		mes "這樣是不是有點不祥的預感了？";
+		next;
+		select("這裡好像跟尤彌爾之心產生了共鳴。");
+		mes "[米莉安]";
+		mes "簡單說就是要清算了？好吧，快點追上去。";
+		if ('nyr_main_step == 13) {
+			'nyr_main_step = 14;
+			donpcevent instance_npcname("nyr_step_7") + "::OnStart";
+			removespecialeffect EF_UNDEADBODY, AREA, instance_npcname("Ramachus#dms601");
+			removespecialeffect EF_NPC_STOP, AREA, instance_npcname("Ramachus#dms601");
+		}
+		close3;
+	}
+	if ('nyr_main_step == 15) {
+		if (select("跳過對話（直接推進）:觀看完整劇情") == 1) {
+			if ('nyr_main_step != 15) { end; }
+			enablenpc instance_npcname("Niren#dms101");
+			enablenpc instance_npcname("Temple Guard#dms751");
+			enablenpc instance_npcname("Temple Guard#dms761");
+			enablenpc instance_npcname("Temple Guard#dms771");
+			mes "已跳過劇情。";
+			close2;
+			'nyr_main_step = 16;
+			disablenpc instance_npcname("Niren#dms101");
+			disablenpc instance_npcname("Temple Guard#dms751");
+			disablenpc instance_npcname("Temple Guard#dms761");
+			disablenpc instance_npcname("Temple Guard#dms771");
+			disablenpc instance_npcname("Miriam#dms701");
+
+			enablenpc instance_npcname("#mstep09");
+			enablenpc instance_npcname("#mstep10");
+			enablenpc instance_npcname("#mstep11");
+			enablenpc instance_npcname("Miriam#dms801");
+			enablenpc instance_npcname("#dmswch02");
+
+			enablenpc instance_npcname("Temple Guard#dms801");
+			enablenpc instance_npcname("Temple Guard#dms811");
+			enablenpc instance_npcname("Temple Guard#dms821");
+			enablenpc instance_npcname("Temple Guard#dms831");
+			enablenpc instance_npcname("Temple Guard#dms841");
+			enablenpc instance_npcname("Temple Guard#dms851");
+			enablenpc instance_npcname("Temple Guard#dms861");
+			enablenpc instance_npcname("Temple Guard#dms871");
+			enablenpc instance_npcname("Temple Guard#dms881");
+			enablenpc instance_npcname("Temple Guard#dms891");
+			enablenpc instance_npcname("Angry Crowd#dms211");
+			enablenpc instance_npcname("Angry Crowd#dms221");
+			enablenpc instance_npcname("Angry Crowd#dms231");
+			enablenpc instance_npcname("Angry Crowd#dms241");
+			enablenpc instance_npcname("Angry Crowd#dms251");
+			enablenpc instance_npcname("Angry Crowd#dms261");
+			enablenpc instance_npcname("Angry Crowd#dms271");
+			enablenpc instance_npcname("Angry Crowd#dms281");
+			enablenpc instance_npcname("Angry Crowd#dms291");
+
+			enablenpc instance_npcname("Angry Crowd#dms202");
+			enablenpc instance_npcname("Angry Crowd#dms212");
+			enablenpc instance_npcname("Angry Crowd#dms222");
+			enablenpc instance_npcname("Angry Crowd#dms232");
+			enablenpc instance_npcname("Angry Crowd#dms242");
+
+			enablenpc instance_npcname("Temple Guard#dms802");
+			enablenpc instance_npcname("Temple Guard#dms812");
+			enablenpc instance_npcname("Temple Guard#dms822");
+			enablenpc instance_npcname("Temple Guard#dms832");
+			enablenpc instance_npcname("Temple Guard#dms842");
+			navigateto("2@nyr",120,141);
+			end;
+		}
+		cutin "ep18_miriam_03.png",2;
+		mes "[米莉安]";
+		mes "哈……哈……冒險者，你還好嗎？";
+		next;
+		select("他們都跑哪去了？");
+		enablenpc instance_npcname("Niren#dms101");
+		enablenpc instance_npcname("Temple Guard#dms751");
+		enablenpc instance_npcname("Temple Guard#dms761");
+		enablenpc instance_npcname("Temple Guard#dms771");
+		npctalk "這到底是怎麼回事？", instance_npcname("Niren#dms101");
+		cutin "ra_gwoman.bmp",0;
+		mes "[尼倫]";
+		mes "怎麼回事，這麼吵吵鬧鬧的。";
+		mes "冒險者……？你怎麼會在這裡？";
+		next;
+		select("這裡……");
+		mes "[尼倫]";
+		mes "妳因為同伴行跡可疑而一路追蹤，結果他們其實是間諜。";
+		next;
+		cutin "ep18_miriam_03.png",2;
+		mes "[米莉安]";
+		mes "您也跟我父親是一夥的嗎？";
+		next;
+		cutin "ra_gwoman.bmp",0;
+		mes "[尼倫]";
+		mes "祭司？？這又是什麼意思？";
+		next;
+		cutin "ep18_miriam_03.png",2;
+		mes "[米莉安]";
+		mes "我想我父親大概也跟這件事有關。";
+		next;
+		cutin "ra_gwoman.bmp",0;
+		mes "[尼倫]";
+		mes "這是怎麼回事……連大祭司都……？一定要調查清楚。";
+		mes "聚集在外面的人群裡，一定也有那些惡徒安插的煽動者……";
+		next;
+		select("神殿守衛裡也有。");
+		mes "[尼倫]";
+		mes "需要徹底整頓。首先要查清楚他們在這裡做了什麼，有沒有危險物品，有沒有東西遺失……";
+		next;
+		mes "[尼倫]";
+		mes "...!!";
+		mes "不用查了，尤彌爾之心的碎片不見了。它原本應該在那裡的。";
+		next;
+		select("還有……");
+		mes "[尼倫]";
+		mes "真不敢想像他們會拿它做什麼……";
+		mes "不能這樣下去，得把真相傳出去並追查下去……！！";
+		next;
+		mes "[尼倫]";
+		mes "啊……！聽說神殿守衛裡也有敵方的人。首先得挑出可靠的人才行。";
+		next;
+		cutin "ep18_miriam_03.png",2;
+		mes "[米莉安]";
+		mes "我去吧。應該是被我父親拿走的，它的去向我大概猜得到。";
+		next;
+		cutin "ra_gwoman.bmp",0;
+		mes "[尼倫]";
+		mes "這件事先出去再說吧，外面的情況也不太好。";
+		close2;
+		cutin "",255;
+		if ('nyr_main_step == 15) {
+			'nyr_main_step = 16;
+			disablenpc instance_npcname("Niren#dms101");
+			disablenpc instance_npcname("Temple Guard#dms751");
+			disablenpc instance_npcname("Temple Guard#dms761");
+			disablenpc instance_npcname("Temple Guard#dms771");
+			disablenpc instance_npcname("Miriam#dms701");
+
+			enablenpc instance_npcname("#mstep09");
+			enablenpc instance_npcname("#mstep10");
+			enablenpc instance_npcname("#mstep11");
+			enablenpc instance_npcname("Miriam#dms801");
+			enablenpc instance_npcname("#dmswch02");
+
+			enablenpc instance_npcname("Miriam#dms801");
+
+			enablenpc instance_npcname("Temple Guard#dms801");
+			enablenpc instance_npcname("Temple Guard#dms811");
+			enablenpc instance_npcname("Temple Guard#dms821");
+			enablenpc instance_npcname("Temple Guard#dms831");
+			enablenpc instance_npcname("Temple Guard#dms841");
+			enablenpc instance_npcname("Temple Guard#dms851");
+			enablenpc instance_npcname("Temple Guard#dms861");
+			enablenpc instance_npcname("Temple Guard#dms871");
+			enablenpc instance_npcname("Temple Guard#dms881");
+			enablenpc instance_npcname("Temple Guard#dms891");
+			enablenpc instance_npcname("Angry Crowd#dms211");
+			enablenpc instance_npcname("Angry Crowd#dms221");
+			enablenpc instance_npcname("Angry Crowd#dms231");
+			enablenpc instance_npcname("Angry Crowd#dms241");
+			enablenpc instance_npcname("Angry Crowd#dms251");
+			enablenpc instance_npcname("Angry Crowd#dms261");
+			enablenpc instance_npcname("Angry Crowd#dms271");
+			enablenpc instance_npcname("Angry Crowd#dms281");
+			enablenpc instance_npcname("Angry Crowd#dms291");
+
+			enablenpc instance_npcname("Angry Crowd#dms202");
+			enablenpc instance_npcname("Angry Crowd#dms212");
+			enablenpc instance_npcname("Angry Crowd#dms222");
+			enablenpc instance_npcname("Angry Crowd#dms232");
+			enablenpc instance_npcname("Angry Crowd#dms242");
+
+			enablenpc instance_npcname("Temple Guard#dms802");
+			enablenpc instance_npcname("Temple Guard#dms812");
+			enablenpc instance_npcname("Temple Guard#dms822");
+			enablenpc instance_npcname("Temple Guard#dms832");
+			enablenpc instance_npcname("Temple Guard#dms842");
+		}
+		navigateto("2@nyr",120,141);
+		end;
+	}
+	end;
+
+OnTouch:
+	if ('nyr_main_step == 13)
+		npctalk "大家都聚集在那邊。";
+	end;
+}
+
+2@nyr,120,206,3	duplicate(dummy_npc)	拉瑪卡斯#dms601::Ramachus#dms601	EP18_ARMED_VILLAGER01
+2@nyr,119,207,3	duplicate(dummy_npc)	昆#dms611::Kun#dms611	EP18_ARMED_VILLAGER02
+2@nyr,111,207,5	duplicate(dummy_npc)	尤皮#dms621::Yoppi#dms621	EP18_ARMED_VILLAGER03
+2@nyr,115,204,5	duplicate(dummy_npc)	修朗#dms301::Shulang#dms301	4_EP18_Shulang
+2@nyr,117,205,3	duplicate(dummy_npc)	巴格特#dms201::Bagot#dms201	4_EP18_Bagot
+
+2@nyr,112,201,5	duplicate(dummy_npc)	神殿守衛#dms721::Temple Guard#dms721	4_M_RASWORD
+2@nyr,121,203,3	duplicate(dummy_npc)	神殿守衛#dms731::Temple Guard#dms731	4_M_RASWORD
+2@nyr,121,201,3	duplicate(dummy_npc)	神殿守衛#dms741::Temple Guard#dms741	4_M_RASWORD
+
+2@nyr,115,202,5	duplicate(dummy_npc)	私人警衛#dms201::Private Officer#dms201	4_M_RACHOLD
+
+2@nyr,113,203,5	duplicate(dummy_npc)	神殿守衛#dms701::Temple Guard#dms701	4_M_RASWORD
+2@nyr,118,203,3	duplicate(dummy_npc)	神殿守衛#dms711::Temple Guard#dms711	4_M_RASWORD
+2@nyr,120,202,3	duplicate(dummy_npc)	神殿守衛#dms751::Temple Guard#dms751	4_M_RASWORD
+2@nyr,114,203,5	duplicate(dummy_npc)	神殿守衛#dms761::Temple Guard#dms761	4_M_RASWORD
+2@nyr,115,199,7	duplicate(dummy_npc)	神殿守衛#dms771::Temple Guard#dms771	4_M_RASWORD
+2@nyr,117,204,3	duplicate(dummy_npc)	尼倫#dms101::Niren#dms101	4_F_MADAME
+
+
+
+2@nyr,1,1,0	script	nyr_step_7	-1,{
+	end;
+OnStart:
+	disablenpc instance_npcname("#mstep07");
+	disablenpc instance_npcname("#mstep08");
+	disablenpc instance_npcname("Miriam#dms701");
+	disablenpc instance_npcname("Ramachus#dms601");
+	disablenpc instance_npcname("Kun#dms611");
+	disablenpc instance_npcname("Yoppi#dms621");
+	disablenpc instance_npcname("Temple Guard#dms701");
+	disablenpc instance_npcname("Temple Guard#dms711");
+	disablenpc instance_npcname("Temple Guard#dms721");
+	disablenpc instance_npcname("Temple Guard#dms731");
+	disablenpc instance_npcname("Temple Guard#dms741");
+	sleep 500;
+	.@label$ = instance_npcname("nyr_step_7") + "::OnMobDead";
+	monster 'map_2nyr$,120,206,"Heart Hunter",21308,1, .@label$;	// EP18_MD_HEARTHUNTER_A
+	monster 'map_2nyr$,119,207,"Heart Hunter",21308,1, .@label$;	// EP18_MD_HEARTHUNTER_A
+	monster 'map_2nyr$,111,207,"Heart Hunter",21308,1, .@label$;	// EP18_MD_HEARTHUNTER_A
+	monster 'map_2nyr$,113,203,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	monster 'map_2nyr$,118,203,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	monster 'map_2nyr$,112,201,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	monster 'map_2nyr$,121,203,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	monster 'map_2nyr$,121,201,"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+	end;
+OnMobDead:
+	if ('nyr_main_step != 14)
+		end;
+	if (mobcount('map_2nyr$, instance_npcname("nyr_step_7") + "::OnMobDead") < 1) {
+		'nyr_main_step = 15;
+		enablenpc instance_npcname("Miriam#dms701");
+	}
+	end;
+}
+
+
+//------------------------------------------------------------
+// Step 9
+//------------------------------------------------------------
+1@nyr,65,169,0	script	#dmswch02	HIDDEN_WARP_NPC,3,3,{
+	end;
+OnTouch:
+	if ('nyr_main_step == 17) {
+		navigateto("1@nyr",129,165);
+		end;
+	}
+	if ('nyr_main_step != 16)
+		end;
+	'nyr_main_step = 17;
+	donpcevent instance_npcname("Miriam#dms801") + "::OnMove1";
+	navigateto("1@nyr",129,165);
+	mapannounce 'map_1nyr$, "我們也是活生生的人！正視我們！", bc_map, 0xFFCC;
+	npctalk "情況不太對勁，我們靠近一點看看。", instance_npcname("Miriam#dms801");
+	sleep 1000;
+	npctalk "就是這樣", instance_npcname("Miriam#dms801");
+	mapannounce 'map_1nyr$, "我們活著！我們活著！", bc_map, 0xFFCC;
+	sleep 1500;
+	mapannounce 'map_1nyr$, "我們存在！我們存在！", bc_map, 0xFFCC;
+	sleep 2000;
+	mapannounce 'map_1nyr$, "把權利還給這片土地的主人！還給我們！", bc_map, 0xFFCC;
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms201");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms211");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms221");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms231");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms241");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms251");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms261");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms271");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms281");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms291");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms202");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms212");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms222");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms232");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms242");
+	sleep 2000;
+	mapannounce 'map_1nyr$, "我們活著！我們活著！", bc_map, 0xFFCC;
+	npctalk "我們活著！", instance_npcname("Angry Crowd#dms201");
+	npctalk "我們活著！", instance_npcname("Angry Crowd#dms211");
+	npctalk "我們活著！", instance_npcname("Angry Crowd#dms221");
+	npctalk "我們活著！", instance_npcname("Angry Crowd#dms231");
+	npctalk "我們活著！", instance_npcname("Angry Crowd#dms241");
+	npctalk "我們活著！", instance_npcname("Angry Crowd#dms251");
+	npctalk "我們活著！", instance_npcname("Angry Crowd#dms261");
+	npctalk "我們活著！", instance_npcname("Angry Crowd#dms271");
+	npctalk "我們活著！", instance_npcname("Angry Crowd#dms281");
+	npctalk "我們活著！", instance_npcname("Angry Crowd#dms291");
+	npctalk "我們活著！", instance_npcname("Angry Crowd#dms202");
+	npctalk "我們活著！", instance_npcname("Angry Crowd#dms212");
+	npctalk "我們活著！", instance_npcname("Angry Crowd#dms222");
+	npctalk "我們活著！", instance_npcname("Angry Crowd#dms232");
+	npctalk "我們活著！", instance_npcname("Angry Crowd#dms242");
+	sleep 2000;
+	mapannounce 'map_1nyr$, "我們存在！我們存在！", bc_map, 0xFFCC;
+	npctalk "我們存在！", instance_npcname("Angry Crowd#dms201");
+	npctalk "我們存在！", instance_npcname("Angry Crowd#dms211");
+	npctalk "我們存在！", instance_npcname("Angry Crowd#dms221");
+	npctalk "我們存在！", instance_npcname("Angry Crowd#dms231");
+	npctalk "我們存在！", instance_npcname("Angry Crowd#dms241");
+	npctalk "我們存在！", instance_npcname("Angry Crowd#dms251");
+	npctalk "我們存在！", instance_npcname("Angry Crowd#dms261");
+	npctalk "我們存在！", instance_npcname("Angry Crowd#dms271");
+	npctalk "我們存在！", instance_npcname("Angry Crowd#dms281");
+	npctalk "我們存在！", instance_npcname("Angry Crowd#dms291");
+	npctalk "我們存在！", instance_npcname("Angry Crowd#dms202");
+	npctalk "我們存在！", instance_npcname("Angry Crowd#dms212");
+	npctalk "我們存在！", instance_npcname("Angry Crowd#dms222");
+	npctalk "我們存在！", instance_npcname("Angry Crowd#dms232");
+	npctalk "我們存在！", instance_npcname("Angry Crowd#dms242");
+	sleep 2000;
+	mapannounce 'map_1nyr$, "把權利還給這片土地的主人！還給我們！", bc_map, 0xFFCC;
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms201");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms211");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms221");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms231");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms241");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms251");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms261");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms271");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms281");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms291");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms202");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms212");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms222");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms232");
+	npctalk "還給我們！", instance_npcname("Angry Crowd#dms242");
+	end;
+}
+
+1@nyr,68,163,5	script	米莉安#dms801::Miriam#dms801	EP18_NPC_MIRIAM,{
+	if (is_party_leader() == false) {
+		npctalk "隊長還沒到嗎？";
+		end;
+	}
+	if ('nyr_main_step == 18) {
+		if (select("跳過對話（直接推進）:觀看完整劇情") == 1) {
+			if ('nyr_main_step != 18) { end; }
+			enablenpc instance_npcname("Niren#dms201");
+			enablenpc instance_npcname("Zhed#dms101");
+			'nyr_main_step = 19;
+			disablenpc instance_npcname("#mstep09");
+			disablenpc instance_npcname("#mstep10");
+			disablenpc instance_npcname("#mstep11");
+			disablenpc instance_npcname("#dmswch02");
+			enablenpc instance_npcname("Suad#dms102");
+			mes "已跳過劇情。";
+			close2;
+			end;
+		}
+		mes "[群眾]";
+		mes "正視我們！";
+		next;
+		mes "[群眾]";
+		mes "我們也是活生生的人！我們就在這裡！！";
+		next;
+		mes "[群眾]";
+		mes "這是我們的土地！";
+		next;
+		mes "[群眾]";
+		mes "把土地還給土地的主人！";
+		next;
+		mes "[神殿守衛]";
+		mes "現在解散的話，就不追究你們闖入神殿的事！";
+		next;
+		mes "[神殿守衛]";
+		mes "只給你們半小時！時間到前回去！";
+		next;
+		mes "[群眾]";
+		mes "你們現在是在威脅我們嗎？";
+		next;
+		mes "[群眾]";
+		mes "你們想把我們怎麼樣？";
+		next;
+		mes "[群眾]";
+		mes "要把我們全部抓去關嗎？";
+		next;
+		mes "[群眾]";
+		mes "既然這樣，我們就先動手！上啊！！！";
+		next;
+		cutin "ep18_miriam_03.png",1;
+		mes "[米莉安]";
+		mes "有點奇怪，大家變得越來越激進";
+		next;
+		mes "[米莉安]";
+		mes "情況不對勁，得找蘇亞德過來。可是大祭司人在哪裡？";
+		npctalk "誰去叫蘇亞德！快！", instance_npcname("Miriam#dms801");
+		next;
+		enablenpc instance_npcname("Niren#dms201");
+		enablenpc instance_npcname("Zhed#dms101");
+		cutin "ra_gwoman.bmp",2;
+		mes "[尼倫]";
+		mes "你們在這裡啊。我把傑德大祭司也帶來了。";
+		next;
+		cutin "ra_gman2.bmp",2;
+		mes "[傑德]";
+		mes "發生什麼事了？跟這裡的群眾有關嗎？還是說，神殿裡面……";
+		next;
+		if ('nyr_main_step == 18) {
+			'nyr_main_step = 19;
+			disablenpc instance_npcname("#mstep09");
+			disablenpc instance_npcname("#mstep10");
+			disablenpc instance_npcname("#mstep11");
+			disablenpc instance_npcname("#dmswch02");
+			enablenpc instance_npcname("Suad#dms102");
+			npctalk "怎麼回事？你說急著找我？", instance_npcname("Suad#dms102");
+		}
+		cutin "ep18_Suad_04.png",0;
+		mes "[蘇亞德]";
+		mes "怎麼回事？你說急著找我？";
+		close3;
+	}
+	if ('nyr_main_step == 21) {
+		'nyr_main_step = 22;
+		disablenpc instance_npcname("Miriam#dms801");
+		enablenpc instance_npcname("#dmwrp02");
+		navigateto("1@nyr",45,28);
+		cutin "ep18_miriam_03.png",2;
+		mes "[米莉安]";
+		mes "大致處理好的話就快點移動，大家都在安全的地方等著。";
+		close3;
+	}
+	end;
+
+OnMove1:
+	unitwalk getnpcid(0),90,153, instance_npcname("Miriam#dms801") + "::OnMove2";
+	end;
+OnMove2:
+	unitwalk getnpcid(0),107,165, instance_npcname("Miriam#dms801") + "::OnMove3";
+	end;
+OnMove3:
+	unitwalk getnpcid(0),128,165, instance_npcname("Miriam#dms801") + "::OnMove4";
+	end;
+OnMove4:
+	'nyr_main_step = 18;
+	end;
+}
+
+
+//------------------------------------------------------------
+// Step 10
+//------------------------------------------------------------
+1@nyr,127,163,5	script	蘇亞德#dms102::Suad#dms102	4_EP18_SUAD,{
+	if (is_party_leader() == false) {
+		npctalk "希望隊長能代表大家跟我說明。";
+		end;
+	}
+	if ('nyr_main_step != 19)
+		end;
+	if (select("跳過對話（直接開戰）:觀看完整劇情") == 1) {
+		if ('nyr_main_step != 19) { end; }
+		setnpcdisplay( instance_npcname("Temple Guard#dms802"), 21308 );
+		setnpcdisplay( instance_npcname("Temple Guard#dms812"), 21308 );
+		setnpcdisplay( instance_npcname("Temple Guard#dms822"), 21308 );
+		setnpcdisplay( instance_npcname("Temple Guard#dms832"), 21308 );
+		setnpcdisplay( instance_npcname("Temple Guard#dms842"), 21308 );
+		setnpcdisplay( instance_npcname("Angry Crowd#dms202"), 21308 );
+		setnpcdisplay( instance_npcname("Angry Crowd#dms212"), 21308 );
+		setnpcdisplay( instance_npcname("Angry Crowd#dms222"), 21308 );
+		setnpcdisplay( instance_npcname("Angry Crowd#dms232"), 21308 );
+		setnpcdisplay( instance_npcname("Angry Crowd#dms242"), 21308 );
+		disablenpc instance_npcname("Temple Guard#dms802");
+		disablenpc instance_npcname("Temple Guard#dms812");
+		disablenpc instance_npcname("Temple Guard#dms822");
+		disablenpc instance_npcname("Temple Guard#dms832");
+		disablenpc instance_npcname("Temple Guard#dms842");
+		disablenpc instance_npcname("Angry Crowd#dms202");
+		disablenpc instance_npcname("Angry Crowd#dms212");
+		disablenpc instance_npcname("Angry Crowd#dms222");
+		disablenpc instance_npcname("Angry Crowd#dms232");
+		disablenpc instance_npcname("Angry Crowd#dms242");
+		enablenpc instance_npcname("Heart Hunter#dms101");
+		enablenpc instance_npcname("Heart Hunter#dms111");
+		enablenpc instance_npcname("Heart Hunter#dms121");
+		enablenpc instance_npcname("Heart Hunter#dms131");
+		enablenpc instance_npcname("Heart Hunter#dms141");
+		enablenpc instance_npcname("Heart Hunter#dms151");
+		enablenpc instance_npcname("Heart Hunter#dms161");
+		enablenpc instance_npcname("Heart Hunter#dms171");
+		enablenpc instance_npcname("Heart Hunter#dms181");
+		enablenpc instance_npcname("Heart Hunter#dms191");
+		'nyr_main_step = 20;
+		mes "已跳過劇情。";
+		close2;
+		donpcevent instance_npcname("nyr_step_10") + "::OnStart";
+		end;
+	}
+	cutin "ep18_Suad_04.png",0;
+	mes "[蘇亞德]";
+	mes "發生什麼事了？";
+	next;
+	cutin "ep18_miriam_03.png",1;
+	mes "[米莉安]";
+	mes "我們之中有間諜。";
+	next;
+	cutin "ep18_Suad_04.png",0;
+	mes "[蘇亞德]";
+	mes "間諜？在哪裡？";
+	next;
+	cutin "ep18_miriam_03.png",1;
+	mes "[米莉安]";
+	mes "蘇亞德，先說明一下這裡的情況。看起來快要爆發暴動了，對吧？傑德大祭司，您好。";
+	next;
+	cutin "ep18_Suad_02.png",0;
+	mes "[蘇亞德]";
+	mes "大祭司怎麼會在這裡？";
+	next;
+	cutin "ra_gman2.bmp",2;
+	mes "[傑德]";
+	mes "米莉安？米莉安也牽涉其中嗎？";
+	next;
+	cutin "ep18_miriam_03.png",1;
+	mes "[米莉安]";
+	mes "另有原因。在那之前，先聽聽這裡的狀況。蘇亞德？";
+	next;
+	cutin "ep18_Suad_03.png",0;
+	mes "[蘇亞德]";
+	mes "現在情況不太好，快要失控了。神殿方面也態度強硬，要求解散。剩下的時間不多了，我們正準備撤退。";
+	next;
+	cutin "ep18_Suad_01.png",0;
+	mes "[蘇亞德]";
+	mes "妳追的那些人呢？結果怎麼樣？";
+	next;
+	select("我來說明。");
+	cutin "",255;
+	mes "- 說明了神殿裡發生的事。 -";
+	next;
+	cutin "ep18_miriam_03.png",1;
+	mes "[米莉安]";
+	mes "是我父親和外部勢力勾結做的。為了分裂阿魯納貝茲、打壓原住民。";
+	next;
+	cutin "ep18_Suad_04.png",0;
+	mes "[蘇亞德]";
+	mes "我們之中……有叛徒？";
+	next;
+	cutin "ep18_miriam_03.png",1;
+	mes "[米莉安]";
+	mes "與其說是叛徒，不如說是潛伏者更準確。他從一開始就不是我們這邊的人。";
+	next;
+	cutin "ep18_Suad_02.png",0;
+	mes "[蘇亞德]";
+	mes "所以我們差點被捲入一場從一開始就計畫好的暴動？";
+	next;
+	cutin "ra_gwoman.bmp",2;
+	mes "[尼倫]";
+	mes "現在不是說這個的時候。聽說神殿那邊也混進了他們的人，我們得先控制住雙方。";
+	next;
+	mapannounce 'map_1nyr$, "嗶————————", bc_map, 0xFF0000;
+	cutin "ep18_Suad_04.png",0;
+	mes "[蘇亞德]";
+	mes "這是什麼哨音？這不是我們的信號吧？";
+	next;
+	cutin "",255;
+	setnpcdisplay( instance_npcname("Temple Guard#dms802"), 21308 );	// EP18_MD_HEARTHUNTER_A
+	setnpcdisplay( instance_npcname("Temple Guard#dms812"), 21308 );	// EP18_MD_HEARTHUNTER_A
+	setnpcdisplay( instance_npcname("Temple Guard#dms822"), 21308 );	// EP18_MD_HEARTHUNTER_A
+	setnpcdisplay( instance_npcname("Temple Guard#dms832"), 21308 );	// EP18_MD_HEARTHUNTER_A
+	setnpcdisplay( instance_npcname("Temple Guard#dms842"), 21308 );	// EP18_MD_HEARTHUNTER_A
+	setnpcdisplay( instance_npcname("Angry Crowd#dms202"), 21308 );	// EP18_MD_HEARTHUNTER_A
+	setnpcdisplay( instance_npcname("Angry Crowd#dms212"), 21308 );	// EP18_MD_HEARTHUNTER_A
+	setnpcdisplay( instance_npcname("Angry Crowd#dms222"), 21308 );	// EP18_MD_HEARTHUNTER_A
+	setnpcdisplay( instance_npcname("Angry Crowd#dms232"), 21308 );	// EP18_MD_HEARTHUNTER_A
+	setnpcdisplay( instance_npcname("Angry Crowd#dms242"), 21308 );	// EP18_MD_HEARTHUNTER_A
+	npctalk "現在嗎？", instance_npcname("Angry Crowd#dms202");
+	npctalk "就是現在！", instance_npcname("Temple Guard#dms832");
+	mes "[群眾]";
+	mes "你們為什麼在脫衣服？";
+	next;
+	disablenpc instance_npcname("Temple Guard#dms802");
+	disablenpc instance_npcname("Temple Guard#dms812");
+	disablenpc instance_npcname("Temple Guard#dms822");
+	disablenpc instance_npcname("Temple Guard#dms832");
+	disablenpc instance_npcname("Temple Guard#dms842");
+	disablenpc instance_npcname("Angry Crowd#dms202");
+	disablenpc instance_npcname("Angry Crowd#dms212");
+	disablenpc instance_npcname("Angry Crowd#dms222");
+	disablenpc instance_npcname("Angry Crowd#dms232");
+	disablenpc instance_npcname("Angry Crowd#dms242");
+
+	enablenpc instance_npcname("Heart Hunter#dms101");
+	enablenpc instance_npcname("Heart Hunter#dms111");
+	enablenpc instance_npcname("Heart Hunter#dms121");
+	enablenpc instance_npcname("Heart Hunter#dms131");
+	enablenpc instance_npcname("Heart Hunter#dms141");
+	enablenpc instance_npcname("Heart Hunter#dms151");
+	enablenpc instance_npcname("Heart Hunter#dms161");
+	enablenpc instance_npcname("Heart Hunter#dms171");
+	enablenpc instance_npcname("Heart Hunter#dms181");
+	enablenpc instance_npcname("Heart Hunter#dms191");
+	mes "[神殿守衛]";
+	mes "別鬆懈！";
+	next;
+	mes "[群眾]";
+	mes "你們在做什麼？你們在做什麼？";
+	next;
+	npctalk "抱歉，這不是針對你們。", instance_npcname("Heart Hunter#dms101");
+	npctalk "叫你們解散的時候就該乖乖解散！", instance_npcname("Heart Hunter#dms121");
+	npctalk "你們到現在還搞不清楚狀況嗎？", instance_npcname("Heart Hunter#dms141");
+	npctalk "什麼女神不女神的？還不如相信我！", instance_npcname("Heart Hunter#dms171");
+	npctalk "被打壓的滋味如何啊？？", instance_npcname("Heart Hunter#dms191");
+	specialeffect EF_M03, AREA, instance_npcname("Heart Hunter#dms101");
+	specialeffect EF_M03, AREA, instance_npcname("Heart Hunter#dms111");
+	specialeffect EF_M02, AREA, instance_npcname("Heart Hunter#dms121");
+	specialeffect EF_M03, AREA, instance_npcname("Heart Hunter#dms131");
+	specialeffect EF_M03, AREA, instance_npcname("Heart Hunter#dms141");
+	specialeffect EF_M02, AREA, instance_npcname("Heart Hunter#dms151");
+	specialeffect EF_M03, AREA, instance_npcname("Heart Hunter#dms161");
+	specialeffect EF_M02, AREA, instance_npcname("Heart Hunter#dms171");
+	specialeffect EF_M02, AREA, instance_npcname("Heart Hunter#dms181");
+	specialeffect EF_M03, AREA, instance_npcname("Heart Hunter#dms191");
+	mes "[群眾]";
+	mes "啊啊啊啊啊啊啊！！！神殿守衛在抓人了！！！";
+	next;
+	mes "[神殿守衛]";
+	mes "暴動了！鎮壓他們！！";
+	next;
+	cutin "ep18_miriam_03.png",1;
+	mes "[米莉安]";
+	mes "啊……來不及了……！！";
+	next;
+	cutin "ep18_Suad_02.png",0;
+	mes "[蘇亞德]";
+	mes "必須阻止這場暴力衝突。";
+	next;
+	cutin "ra_gwoman.bmp",2;
+	mes "[尼倫]";
+	mes "我去疏散民眾。";
+	if ('nyr_main_step == 19) {
+		'nyr_main_step = 20;
+		donpcevent instance_npcname("nyr_step_10") + "::OnStart";
+	}
+	close3;
+}
+
+1@nyr,1,1,0	script	nyr_step_10	-1,{
+	end;
+OnStart:
+	disablenpc instance_npcname("Suad#dms102");
+	disablenpc instance_npcname("Miriam#dms801");
+	disablenpc instance_npcname("Niren#dms201");
+	disablenpc instance_npcname("Zhed#dms101");
+	disablenpc instance_npcname("Temple Guard#dms801");
+	disablenpc instance_npcname("Temple Guard#dms811");
+	disablenpc instance_npcname("Temple Guard#dms821");
+	disablenpc instance_npcname("Temple Guard#dms831");
+	disablenpc instance_npcname("Temple Guard#dms841");
+	disablenpc instance_npcname("Temple Guard#dms851");
+	disablenpc instance_npcname("Temple Guard#dms861");
+	disablenpc instance_npcname("Temple Guard#dms871");
+	disablenpc instance_npcname("Temple Guard#dms881");
+	disablenpc instance_npcname("Temple Guard#dms891");
+
+	disablenpc instance_npcname("Angry Crowd#dms201");
+	disablenpc instance_npcname("Angry Crowd#dms211");
+	disablenpc instance_npcname("Angry Crowd#dms221");
+	disablenpc instance_npcname("Angry Crowd#dms231");
+	disablenpc instance_npcname("Angry Crowd#dms241");
+	disablenpc instance_npcname("Angry Crowd#dms251");
+	disablenpc instance_npcname("Angry Crowd#dms261");
+	disablenpc instance_npcname("Angry Crowd#dms271");
+	disablenpc instance_npcname("Angry Crowd#dms281");
+	disablenpc instance_npcname("Angry Crowd#dms291");
+
+	disablenpc instance_npcname("Heart Hunter#dms101");
+	disablenpc instance_npcname("Heart Hunter#dms111");
+	disablenpc instance_npcname("Heart Hunter#dms121");
+	disablenpc instance_npcname("Heart Hunter#dms131");
+	disablenpc instance_npcname("Heart Hunter#dms141");
+	disablenpc instance_npcname("Heart Hunter#dms151");
+	disablenpc instance_npcname("Heart Hunter#dms161");
+	disablenpc instance_npcname("Heart Hunter#dms171");
+	disablenpc instance_npcname("Heart Hunter#dms181");
+	disablenpc instance_npcname("Heart Hunter#dms191");
+	.@label$ = instance_npcname("nyr_step_10") + "::OnMobDead";
+	monster 'map_1nyr$,123,168,"Heart Hunter",21308,1, .@label$;	// EP18_MD_HEARTHUNTER_A
+	monster 'map_1nyr$,118,168,"Heart Hunter",21308,1, .@label$;	// EP18_MD_HEARTHUNTER_A
+	monster 'map_1nyr$,113,165,"Heart Hunter",21308,1, .@label$;	// EP18_MD_HEARTHUNTER_A
+	monster 'map_1nyr$,114,171,"Heart Hunter",21308,1, .@label$;	// EP18_MD_HEARTHUNTER_A
+	monster 'map_1nyr$,128,170,"Heart Hunter",21308,1, .@label$;	// EP18_MD_HEARTHUNTER_A
+	monster 'map_1nyr$,115,176,"Heart Hunter",21308,1, .@label$;	// EP18_MD_HEARTHUNTER_A
+	monster 'map_1nyr$,120,174,"Heart Hunter",21308,1, .@label$;	// EP18_MD_HEARTHUNTER_A
+	monster 'map_1nyr$,125,175,"Heart Hunter",21308,1, .@label$;	// EP18_MD_HEARTHUNTER_A
+	monster 'map_1nyr$,126,177,"Heart Hunter",21308,1, .@label$;	// EP18_MD_HEARTHUNTER_A
+	monster 'map_1nyr$,128,172,"Heart Hunter",21308,1, .@label$;	// EP18_MD_HEARTHUNTER_A
+	end;
+OnMobDead:
+	if ('nyr_main_step != 20)
+		end;
+	if (mobcount('map_1nyr$, instance_npcname("nyr_step_10") + "::OnMobDead") < 1) {
+		'nyr_main_step = 21;
+		npctalk "冒險者，你沒事吧？", instance_npcname("Miriam#dms801");
+		enablenpc instance_npcname("Miriam#dms801");
+	}
+	end;
+}
+
+1@nyr,113,172,5	duplicate(dummy_npc)	神殿守衛#dms802::Temple Guard#dms802	4_M_RASWORD
+1@nyr,126,172,3	duplicate(dummy_npc)	神殿守衛#dms812::Temple Guard#dms812	4_M_RASWORD
+1@nyr,112,178,5	duplicate(dummy_npc)	神殿守衛#dms822::Temple Guard#dms822	4_M_RASWORD
+1@nyr,127,178,3	duplicate(dummy_npc)	神殿守衛#dms832::Temple Guard#dms832	4_M_RASWORD
+1@nyr,118,172,5	duplicate(dummy_npc)	神殿守衛#dms842::Temple Guard#dms842	4_M_RASWORD
+1@nyr,130,163,1	duplicate(dummy_npc)	尼倫#dms201::Niren#dms201	4_F_MADAME
+1@nyr,131,165,3	duplicate(dummy_npc)	傑德#dms101::Zhed#dms101	4_M_RACHOLD1
+
+1@nyr,130,172,3	duplicate(dummy_npc)	神殿守衛#dms801::Temple Guard#dms801	4_M_RASWORD
+1@nyr,127,174,3	duplicate(dummy_npc)	神殿守衛#dms811::Temple Guard#dms811	4_M_RASWORD
+1@nyr,112,174,5	duplicate(dummy_npc)	神殿守衛#dms821::Temple Guard#dms821	4_M_RASWORD
+1@nyr,109,172,5	duplicate(dummy_npc)	神殿守衛#dms831::Temple Guard#dms831	4_M_RASWORD
+1@nyr,116,172,5	duplicate(dummy_npc)	神殿守衛#dms841::Temple Guard#dms841	4_M_RASWORD
+1@nyr,120,172,3	duplicate(dummy_npc)	神殿守衛#dms851::Temple Guard#dms851	4_M_RASWORD
+1@nyr,123,172,3	duplicate(dummy_npc)	神殿守衛#dms861::Temple Guard#dms861	4_M_RASWORD
+1@nyr,117,176,5	duplicate(dummy_npc)	神殿守衛#dms871::Temple Guard#dms871	4_M_RASWORD
+1@nyr,122,176,3	duplicate(dummy_npc)	神殿守衛#dms881::Temple Guard#dms881	4_M_RASWORD
+1@nyr,119,178,5	duplicate(dummy_npc)	神殿守衛#dms891::Temple Guard#dms891	4_M_RASWORD
+
+1@nyr,123,168,3	duplicate(dummy_npc)	心臟獵人#dms101::Heart Hunter#dms101	EP18_MD_HEARTHUNTER_A
+1@nyr,118,168,5	duplicate(dummy_npc)	心臟獵人#dms111::Heart Hunter#dms111	EP18_MD_HEARTHUNTER_A
+1@nyr,113,165,5	duplicate(dummy_npc)	心臟獵人#dms121::Heart Hunter#dms121	EP18_MD_HEARTHUNTER_A
+1@nyr,114,171,5	duplicate(dummy_npc)	心臟獵人#dms131::Heart Hunter#dms131	EP18_MD_HEARTHUNTER_A
+1@nyr,128,170,3	duplicate(dummy_npc)	心臟獵人#dms141::Heart Hunter#dms141	EP18_MD_HEARTHUNTER_A
+1@nyr,115,176,5	duplicate(dummy_npc)	心臟獵人#dms151::Heart Hunter#dms151	EP18_MD_HEARTHUNTER_A
+1@nyr,120,174,3	duplicate(dummy_npc)	心臟獵人#dms161::Heart Hunter#dms161	EP18_MD_HEARTHUNTER_A
+1@nyr,125,175,3	duplicate(dummy_npc)	心臟獵人#dms171::Heart Hunter#dms171	EP18_MD_HEARTHUNTER_A
+1@nyr,123,177,3	duplicate(dummy_npc)	心臟獵人#dms181::Heart Hunter#dms181	EP18_MD_HEARTHUNTER_A
+1@nyr,128,172,3	duplicate(dummy_npc)	心臟獵人#dms191::Heart Hunter#dms191	EP18_MD_HEARTHUNTER_A
+
+// Note: dms201 and dms231 on the same cells on official
+1@nyr,109,167,7	duplicate(dummy_npc)	群眾#dms201::Angry Crowd#dms201	4_EP18_GW_MAN01
+1@nyr,117,164,1	duplicate(dummy_npc)	群眾#dms211::Angry Crowd#dms211	4_EP18_GW_WOMAN01
+1@nyr,109,167,7	duplicate(dummy_npc)	群眾#dms231::Angry Crowd#dms231	4_M_MIDDLE
+1@nyr,112,166,1	duplicate(dummy_npc)	群眾#dms221::Angry Crowd#dms221	4_EP18_GW_MAN02
+1@nyr,122,166,1	duplicate(dummy_npc)	群眾#dms241::Angry Crowd#dms241	4_EP18_GW_WOMAN02
+1@nyr,115,166,7	duplicate(dummy_npc)	群眾#dms251::Angry Crowd#dms251	4_EP18_GW_MIDDLE01
+1@nyr,120,167,1	duplicate(dummy_npc)	群眾#dms261::Angry Crowd#dms261	4_M_RACHMAN1
+1@nyr,116,170,1	duplicate(dummy_npc)	群眾#dms271::Angry Crowd#dms271	4_EP18_GW_MIDDLE02
+1@nyr,112,168,1	duplicate(dummy_npc)	群眾#dms281::Angry Crowd#dms281	4_F_SHABBY
+1@nyr,124,171,1	duplicate(dummy_npc)	群眾#dms291::Angry Crowd#dms291	4_EP18_GW_WOMAN01
+
+1@nyr,118,171,1	duplicate(dummy_npc)	群眾#dms202::Angry Crowd#dms202	4_M_RACHMAN2
+1@nyr,127,166,7	duplicate(dummy_npc)	群眾#dms212::Angry Crowd#dms212	4_M_DESERT
+1@nyr,125,168,7	duplicate(dummy_npc)	群眾#dms222::Angry Crowd#dms222	4_M_RACHMAN1
+1@nyr,123,164,7	duplicate(dummy_npc)	群眾#dms232::Angry Crowd#dms232	4_M_MIDDLE1
+1@nyr,127,169,7	duplicate(dummy_npc)	群眾#dms242::Angry Crowd#dms242	4_F_SHABBY
+
+
+
+
+//-------------------------------------------------------------------------
+// Daily quest
+//-------------------------------------------------------------------------
+1@nyr,153,145,0	warp	#qwpto01	1,7,1@nyr,146,145
+1@nyr,91,33,0	warp	#qwpto03	1,7,1@nyr,86,33
+1@nyr,120,181,0	script	#qwpto02	WARPNPC,7,1,{
+	end;
+OnTouch:
+	if ('nyr_daily_step > 12 && isbegin_quest(17522) == 1)
+		changequest 17522,17524;
+	warp 'map_2nyr$,35,222;
+	end;
+}
+1@nyr,88,146,0	warp	#areaw03	1,5,1@nyr,94,158
+// 1@nyr,43,26,0	duplicate(dummy_npc)	#qwptora	WARPNPC,7,1	// unknown
+
+// probably starter npcs
+// 1@nyr,194,30,0	script	#mson101	HIDDEN_WARP_NPC,5,5
+1@nyr,196,30,0	script	#qar101sw	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch:
+	if (is_party_leader() == false)
+		end;
+	if ('nyr_daily_step != 0)
+		end;
+	'nyr_daily_step = 1;
+	disablenpc instance_npcname("#qar101sw");
+
+	enablenpc instance_npcname("Temple Guard#qdms101");
+	enablenpc instance_npcname("Temple Guard#qdms111");
+	enablenpc instance_npcname("Temple Guard#qdms121");
+	enablenpc instance_npcname("Temple Guard#qdms131");
+	enablenpc instance_npcname("Temple Guard#qdms141");
+	enablenpc instance_npcname("Temple Guard#qdms151");
+	enablenpc instance_npcname("Temple Guard#qdms161");
+	enablenpc instance_npcname("Temple Guard#qdms171");
+	enablenpc instance_npcname("Temple Guard#qdms181");
+
+	sleep 1000;	// note: player can walk
+	npctalk "歡迎，冒險者。感謝你參加這次的掃蕩作戰", instance_npcname("Temple Guard#qdms101");
+	sleep 1000;
+	npctalk "大家都集合了嗎？", instance_npcname("Temple Guard#qdms101");
+	sleep 1000;
+	npctalk "是！！", instance_npcname("Temple Guard#qdms111");
+	npctalk "是！！", instance_npcname("Temple Guard#qdms121");
+	npctalk "是！！", instance_npcname("Temple Guard#qdms131");
+	npctalk "是！！", instance_npcname("Temple Guard#qdms141");
+	npctalk "是！！", instance_npcname("Temple Guard#qdms151");
+	npctalk "是！！", instance_npcname("Temple Guard#qdms161");
+	npctalk "是！！", instance_npcname("Temple Guard#qdms171");
+	npctalk "是！！", instance_npcname("Temple Guard#qdms181");
+	sleep 1000;
+	npctalk "那些「背棄誓言」、拋下侍奉女神之生涯的叛徒，正在這裡胡作非為！", instance_npcname("Temple Guard#qdms101");
+	sleep 1000;
+	npctalk "對他們執行女神的意志，也是我們的使命！！！", instance_npcname("Temple Guard#qdms101");
+	sleep 1000;
+	npctalk "從這裡開始，三處庭園區、一處神殿入口區和四條通道已經封鎖，把那裡清理乾淨。", instance_npcname("Temple Guard#qdms101");
+	sleep 1000;
+	npctalk "出發！！", instance_npcname("Temple Guard#qdms101");
+	enablenpc instance_npcname("Temple Guard#qdms01");
+	sleep 1000;
+
+	disablenpc instance_npcname("Temple Guard#qdms101");
+	disablenpc instance_npcname("Temple Guard#qdms111");
+	disablenpc instance_npcname("Temple Guard#qdms121");
+	disablenpc instance_npcname("Temple Guard#qdms131");
+	disablenpc instance_npcname("Temple Guard#qdms141");
+	disablenpc instance_npcname("Temple Guard#qdms151");
+	disablenpc instance_npcname("Temple Guard#qdms161");
+	disablenpc instance_npcname("Temple Guard#qdms171");
+	disablenpc instance_npcname("Temple Guard#qdms181");
+	end;
+}
+
+// Guards entrance daily
+1@nyr,190,31,1	duplicate(dummy_npc)	神殿守衛#qdms101::Temple Guard#qdms101	4_M_RASWORD
+1@nyr,186,31,5	duplicate(dummy_npc)	神殿守衛#qdms111::Temple Guard#qdms111	4_M_RASWORD
+1@nyr,187,32,5	duplicate(dummy_npc)	神殿守衛#qdms121::Temple Guard#qdms121	4_M_RASWORD
+1@nyr,188,33,5	duplicate(dummy_npc)	神殿守衛#qdms131::Temple Guard#qdms131	4_M_RASWORD
+1@nyr,189,34,5	duplicate(dummy_npc)	神殿守衛#qdms141::Temple Guard#qdms141	4_M_RASWORD
+1@nyr,185,32,5	duplicate(dummy_npc)	神殿守衛#qdms151::Temple Guard#qdms151	4_M_RASWORD
+1@nyr,186,33,5	duplicate(dummy_npc)	神殿守衛#qdms161::Temple Guard#qdms161	4_M_RASWORD
+1@nyr,187,34,5	duplicate(dummy_npc)	神殿守衛#qdms171::Temple Guard#qdms171	4_M_RASWORD
+1@nyr,188,35,5	duplicate(dummy_npc)	神殿守衛#qdms181::Temple Guard#qdms181	4_M_RASWORD
+
+
+// 1@nyr,120,173,0	duplicate(dummy_npc)	#qar201sw	HIDDEN_WARP_NPC,5,5
+// 1@nyr,108,167,0	duplicate(dummy_npc)	#qmobg401	HIDDEN_WARP_NPC,5,5
+
+// 1@nyr,165,32,0	duplicate(dummy_npc)	#qmobg101	HIDDEN_WARP_NPC,5,5
+1@nyr,1,1,0	script	#qmobg101	-1,{
+	end;
+OnStart01:
+	callsub( S_Call, 1, "Nobody can stop us!", "Temple Guard#qdms01", 165,45, 170,58 );	// basic routine to spawn the monsters
+OnMobDead1:
+	callsub( S_Next, 2, "There are still enemies in Area 1! Search!", "Temple Guard#qdms02" );	// basic routine to enable the next npcs
+
+OnStart02:
+	callsub( S_Call, 2, "We are stronger now!", "Temple Guard#qdms02", 159,114, 183,111, 186,122 );
+OnMobDead2:
+	callsub( S_Next, 3, "There are still enemies in Area 1! Search!", "Temple Guard#qdms03" );
+
+OnStart03:
+	callsub( S_Call, 3, "You're driving us like prey!! I can't stand it!", "Temple Guard#qdms03", 163,141, 164,132 );
+OnMobDead3:
+	callsub( S_Next, 4, "Clear Area 1! Move to Area 2!!", "Temple Guard#qdms21", "#qwpto01" );
+
+OnStart21:
+	callsub( S_Call, 4, "Do you know my heart?", "Temple Guard#qdms21", 137,124 );
+OnMobDead4:
+	callsub( S_Next, 5, "The magic enemy in Area 2 remains! Search for it!", "Temple Guard#qdms22" );
+
+OnStart22:
+	callsub(S_Call, 5, "You must avoid it!", "Temple Guard#qdms22", 114,111, 102,98, 108,78, 120,78, 126,110 );
+OnMobDead5:
+	callsub( S_Next, 6, "There are still enemies in Area 2! Search!", "Temple Guard#qdms23" );
+
+OnStart23:
+	callsub( S_Call, 6, "Do you think I'll just be beaten?", "Temple Guard#qdms23", 138,61, 130,47, 125,36, 105,47, 103,35 );
+OnMobDead6:
+	callsub( S_Next, 7, "Clear Area 2! Move to Area 3!!", "Temple Guard#qdms31", "#qwpto03" );
+
+OnStart31:
+	callsub( S_Call, 7, "Are we wrong??", "Temple Guard#qdms31", 74,39, 60,32, 54,47 );
+OnMobDead7:
+	callsub( S_Next, 8, "There are still enemies in Area 3! Search for it!", "Temple Guard#qdms32" );
+
+OnStart32:
+	callsub( S_Call, 8, "You must avoid it!!", "Temple Guard#qdms32", 62,61, 54,76, 73,97, 73,87 );
+OnMobDead8:
+	callsub( S_Next, 9, "There is another magical enemy in Area 3! Search for it!!", "Temple Guard#qdms33" );
+
+OnStart33:
+	callsub( S_Call, 9, "Ike!!!", "Temple Guard#qdms33", 55,111, 69,114, 54,122, 49,119, 64,141, 80,141 );
+OnMobDead9:
+	callsub( S_Next, 10, "Clear Area 3! Move to Area 4!", "Temple Guard#qdms41", "#areaw03" );
+
+OnStart41:
+	callsub( S_Call, 10, "It's really tough.", "Temple Guard#qdms41", 94,183, 80,180, 62,183 );
+OnMobDead10:
+	callsub( S_Next, 11, "There are still enemies in Area 4!", "Temple Guard#qdms42" );
+
+OnStart42:
+	callsub( S_Call, 11, "You must avoid it!", "Temple Guard#qdms42", 119,173, 146,181, 178,182 );
+OnMobDead11:
+	if ('nyr_daily_step != 12)
+		end;
+	if (mobcount('map_1nyr$, instance_npcname("#qmobg101") + "::OnMobDead11") > 0)
+		end;
+	mapannounce 'map_1nyr$, "所有區域已肅清！到神殿入口集合！", bc_map, 0xFFCC;
+	for ( .@i = 0; .@i < 9; ++.@i )
+		enablenpc instance_npcname("Temple Guard#qdms1" + .@i + "2");
+	end;
+
+S_Next:	// basic routine to mapannounce and enable the npcs
+	if ('nyr_daily_step != getarg(0))
+		end;
+	if (mobcount('map_1nyr$, instance_npcname("#qmobg101") + "::OnMobDead" + ('nyr_daily_step-1)) > 0)
+		end;
+	mapannounce 'map_1nyr$, getarg(1), bc_map, 0xFFCC;
+	for ( .@i = 2; .@i < getargcount(); ++.@i )
+		enablenpc instance_npcname( getarg(.@i) );
+	end;
+
+S_Call:	// basic routine to display the message and spawn the monsters
+	.@num = getarg(0);
+	if ('nyr_daily_step != .@num)
+		end;
+	'nyr_daily_step = .@num + 1;
+	npctalk getarg(1), instance_npcname( getarg(2) );
+	sleep 500;
+	disablenpc instance_npcname( getarg(2) );
+	getmapxy .@map$, .@x, .@y, BL_NPC, getarg(2);
+	.@label$ = instance_npcname("#qmobg101") + "::OnMobDead" + .@num;
+	areamonster 'map_1nyr$, .@x-2, .@y-2, .@x+2, .@y+2, "Abandoned Temple Guard",21311,1, .@label$;	// EP18_MD_GUARD_B
+	for ( .@i = 3; .@i < getargcount(); .@i += 2 ) {
+		if (rand(2))
+			monster 'map_1nyr$, getarg(.@i), getarg(.@i+1),"Temple Guard",21310,1, .@label$;	// EP18_MD_GUARD_A
+		else
+			monster 'map_1nyr$, getarg(.@i), getarg(.@i+1),"Traditional Shrine Guard",21311,1, .@label$;	// EP18_MD_GUARD_B
+	}
+	end;
+}
+
+1@nyr,165,32,5	script	神殿守衛#qdms01::Temple Guard#qdms01	4_M_RASWORD,5,5,{
+	end;
+OnTouch:
+	if (is_party_leader() == false)
+		end;
+	.@string$ = replacestr( strnpcinfo(2), "qdms", "" );
+	donpcevent instance_npcname("#qmobg101") + "::OnStart" + .@string$;
+	end;
+}
+1@nyr,165,98,5	duplicate(Temple Guard#qdms01)	神殿守衛#qdms02::Temple Guard#qdms02	4_M_RASWORD,5,5
+1@nyr,184,141,5	duplicate(Temple Guard#qdms01)	神殿守衛#qdms03::Temple Guard#qdms03	4_M_RASWORD,5,5
+1@nyr,139,134,5	duplicate(Temple Guard#qdms01)	神殿守衛#qdms21::Temple Guard#qdms21	4_M_RASWORD,5,5
+1@nyr,102,109,5	duplicate(Temple Guard#qdms01)	神殿守衛#qdms22::Temple Guard#qdms22	4_M_RASWORD,5,5
+1@nyr,137,78,5	duplicate(Temple Guard#qdms01)	神殿守衛#qdms23::Temple Guard#qdms23	4_M_RASWORD,5,5
+1@nyr,74,32,5	duplicate(Temple Guard#qdms01)	神殿守衛#qdms31::Temple Guard#qdms31	4_M_RASWORD,5,5
+1@nyr,54,61,5	duplicate(Temple Guard#qdms01)	神殿守衛#qdms32::Temple Guard#qdms32	4_M_RASWORD,5,5
+1@nyr,65,108,5	duplicate(Temple Guard#qdms01)	神殿守衛#qdms33::Temple Guard#qdms33	4_M_RASWORD,5,5
+1@nyr,108,167,5	duplicate(Temple Guard#qdms01)	神殿守衛#qdms41::Temple Guard#qdms41	4_M_RASWORD,5,5
+1@nyr,107,178,5	duplicate(Temple Guard#qdms01)	神殿守衛#qdms42::Temple Guard#qdms42	4_M_RASWORD,5,5
+
+// Final map 1
+1@nyr,119,175,3	script	神殿守衛#qdms102::Temple Guard#qdms102	4_M_RASWORD,2,2,{
+	if (is_party_leader() == false)
+		end;
+	if ('nyr_daily_step != 12)
+		end;
+	npctalk "是！！", instance_npcname("Temple Guard#qdms112");
+	npctalk "是！！", instance_npcname("Temple Guard#qdms122");
+	npctalk "是！！", instance_npcname("Temple Guard#qdms132");
+	npctalk "是！！", instance_npcname("Temple Guard#qdms142");
+	npctalk "是！！", instance_npcname("Temple Guard#qdms152");
+	npctalk "是！！", instance_npcname("Temple Guard#qdms162");
+	npctalk "是！！", instance_npcname("Temple Guard#qdms172");
+	npctalk "是！！", instance_npcname("Temple Guard#qdms182");
+
+	mes "[神殿守衛隊長]";
+	mes "辛苦了！掃蕩每天都會持續進行！今天就解散休息吧！";
+	next;
+	mes "[神殿守衛隊長]";
+	mes "冒險者，謝謝你的幫忙。";
+	next;
+	mes "[神殿守衛隊長]";
+	mes "聽說你也參加了神殿內部的另一場掃蕩作戰，真的很感謝！";
+	close2;
+	if ('nyr_daily_step != 12)
+		end;
+	'nyr_daily_step = 13;
+	enablenpc instance_npcname("#qwpto02");
+	enablenpc instance_npcname("#2ar101sw");
+	end;
+}
+1@nyr,116,171,7	duplicate(dummy_npc)	神殿守衛#qdms112::Temple Guard#qdms112	4_M_RASWORD
+1@nyr,118,171,7	duplicate(dummy_npc)	神殿守衛#qdms122::Temple Guard#qdms122	4_M_RASWORD
+1@nyr,120,171,1	duplicate(dummy_npc)	神殿守衛#qdms132::Temple Guard#qdms132	4_M_RASWORD
+1@nyr,122,171,1	duplicate(dummy_npc)	神殿守衛#qdms142::Temple Guard#qdms142	4_M_RASWORD
+1@nyr,116,173,7	duplicate(dummy_npc)	神殿守衛#qdms152::Temple Guard#qdms152	4_M_RASWORD
+1@nyr,118,173,7	duplicate(dummy_npc)	神殿守衛#qdms162::Temple Guard#qdms162	4_M_RASWORD
+1@nyr,120,173,1	duplicate(dummy_npc)	神殿守衛#qdms172::Temple Guard#qdms172	4_M_RASWORD
+1@nyr,122,173,1	duplicate(dummy_npc)	神殿守衛#qdms182::Temple Guard#qdms182	4_M_RASWORD
+
+// nowalk delimiter npcs
+1@nyr,89,24,5	duplicate(dummy_npc)	#cell01	2_MONEMUS
+1@nyr,89,37,5	duplicate(dummy_npc)	#cell02	2_MONEMUS
+1@nyr,89,58,5	duplicate(dummy_npc)	#cell03	2_MONEMUS
+1@nyr,89,65,5	duplicate(dummy_npc)	#cell04	2_MONEMUS
+1@nyr,89,106,5	duplicate(dummy_npc)	#cell05	2_MONEMUS
+1@nyr,89,113,5	duplicate(dummy_npc)	#cell06	2_MONEMUS
+1@nyr,89,134,5	duplicate(dummy_npc)	#cell07	2_MONEMUS
+1@nyr,89,153,5	duplicate(dummy_npc)	#cell08	2_MONEMUS
+1@nyr,150,134,5	duplicate(dummy_npc)	#cell09	2_MONEMUS
+1@nyr,150,153,5	duplicate(dummy_npc)	#cell10	2_MONEMUS
+1@nyr,150,24,5	duplicate(dummy_npc)	#cell11	2_MONEMUS
+1@nyr,150,37,5	duplicate(dummy_npc)	#cell12	2_MONEMUS
+1@nyr,150,58,5	duplicate(dummy_npc)	#cell13	2_MONEMUS
+1@nyr,150,65,5	duplicate(dummy_npc)	#cell14	2_MONEMUS
+1@nyr,150,106,5	duplicate(dummy_npc)	#cell15	2_MONEMUS
+1@nyr,150,113,5	duplicate(dummy_npc)	#cell66	2_MONEMUS
+
+// 1@nyr,89,153,5	duplicate(dummy_npc)	#cell41	2_MONEMUS	// duplicate of 8
+1@nyr,98,153,5	duplicate(dummy_npc)	#cell42	2_MONEMUS
+1@nyr,141,153,5	duplicate(dummy_npc)	#cell51	2_MONEMUS
+
+
+// map 2
+2@nyr,35,200,0	script	#2ar101sw	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch:
+	if (is_party_leader() == false)
+		end;
+	if ('nyr_daily_step != 13)
+		end;
+	'nyr_daily_step = 14;
+	for ( .@i = 0; .@i < 7; ++.@i )
+		enablenpc instance_npcname("Temple Guard#2dms1" + .@i + "1");
+	npctalk "這裡是神殿的中樞！", instance_npcname("Temple Guard#2dms101");
+	sleep 1000;
+	npctalk "徹底檢查設施各處、守住高層入口，處置所有覬覦力量的人！", instance_npcname("Temple Guard#2dms101");
+	sleep 1000;
+	npctalk "是！！", instance_npcname("Temple Guard#2dms111");
+	npctalk "是！！", instance_npcname("Temple Guard#2dms121");
+	npctalk "是！！", instance_npcname("Temple Guard#2dms131");
+	npctalk "是！！", instance_npcname("Temple Guard#2dms141");
+	npctalk "是！！", instance_npcname("Temple Guard#2dms151");
+	npctalk "是！！", instance_npcname("Temple Guard#2dms161");
+	sleep 1000;
+	npctalk "出發！", instance_npcname("Temple Guard#2dms101");
+	sleep 1000;
+	for ( .@i = 1; .@i < 7; ++.@i )
+		disablenpc instance_npcname("Temple Guard#2dms1" + .@i + "1");
+	npctalk "冒險者，感謝你參加掃蕩作戰！", instance_npcname("Temple Guard#2dms101");
+	sleep 1000;
+	npctalk "各位冒險者，除了處理入侵者之外，我還想拜託你們另一項任務。", instance_npcname("Temple Guard#2dms101");
+	sleep 1000;
+	npctalk "我會暫時授予隊長管理員權限，請每天為保全設施設定新的安全密碼。", instance_npcname("Temple Guard#2dms101");
+	sleep 1000;
+	'code = rand(1000,9999);
+	npctalk "今天的安全密碼是" + 'code + "。請務必確認書庫與倉庫內已淨空後再設定。", instance_npcname("Temple Guard#2dms101");
+	sleep 1000;
+	npctalk "那就出發執行任務吧！", instance_npcname("Temple Guard#2dms101");
+	enablenpc instance_npcname("Heart Hunter#2dms10");
+	end;
+}
+
+2@nyr,35,187,7	script	神殿守衛#2dms101::Temple Guard#2dms101	4_M_RASWORD,{
+	if ('code > 0)
+		npctalk "忘了安全密碼嗎？今天的安全密碼是" + 'code + "。快去吧！我馬上就跟上。";
+	end;
+}
+
+2@nyr,37,191,3	duplicate(dummy_npc)	神殿守衛#2dms111::Temple Guard#2dms111	4_M_RASWORD
+2@nyr,35,191,3	duplicate(dummy_npc)	神殿守衛#2dms121::Temple Guard#2dms121	4_M_RASWORD
+2@nyr,33,191,3	duplicate(dummy_npc)	神殿守衛#2dms131::Temple Guard#2dms131	4_M_RASWORD
+2@nyr,33,189,5	duplicate(dummy_npc)	神殿守衛#2dms141::Temple Guard#2dms141	4_M_RASWORD
+2@nyr,35,189,5	duplicate(dummy_npc)	神殿守衛#2dms151::Temple Guard#2dms151	4_M_RASWORD
+2@nyr,37,189,5	duplicate(dummy_npc)	神殿守衛#2dms161::Temple Guard#2dms161	4_M_RASWORD
+
+
+// mobs spawn npcs
+2@nyr,1,1,0	script	#nyr_puri_mob_2	-1,{
+	end;
+OnStart10:
+	callsub( S_Call, 14, "Ah! Surprise!", "Heart Hunter#2dms10" );
+OnMobDead14:
+	callsub( S_Next, 15, "There are still enemies in Area 1! Search for it!!", "Heart Hunter#2dms11" );
+
+OnStart11:
+	callsub( S_Call, 15, "What? Why are they doing this??", "Heart Hunter#2dms11" );
+OnMobDead15:
+	callsub( S_Next, 16, "There are still enemies in Area 1! Search for it!!", "Heart Hunter#2dms12" );
+
+OnStart12:
+	callsub( S_Call, 16, "Ike!!!", "Heart Hunter#2dms12" );
+OnMobDead16:
+	callsub( S_Next, 17, "Corridor clear near the library 1! Move up to library 1!", "Heart Hunter#2dms13", "#2mstep01" );
+
+OnStart13:
+	callsub( S_Call, 17, "Mayu! Annoying! Leave us alone!", "Heart Hunter#2dms13", 33,104, 31,79, 31,67, 18,81 );
+OnMobDead17:
+	callsub( S_Next, 18, "Library 1 clear! Waiting for Security reset", "#2mstep02" );
+
+OnStart20:
+	callsub( S_Call, 20, "Why are you so diligent!!", "Heart Hunter#2dms20" );
+OnMobDead20:
+	callsub( S_Next, 21, "There is a beautiful man in the second area! Search for it!!", "Heart Hunter#2dms21" );
+
+OnStart21:
+	callsub( S_Call, 21, "Leave us alone!", "Heart Hunter#2dms21" );
+OnMobDead21:
+	callsub( S_Next, 22, "Second area clear! 2 sets transferred!!", "Heart Hunter#2dms22", "#2mstep03" );
+
+OnStart22:
+	callsub( S_Call, 22, "If you just find that book...!! Who are you?", "Heart Hunter#2dms22", 94,62, 132,62, 156,48, 156,36, 132,17, 100,16 , 83,33, 91,44);
+OnMobDead22:
+	callsub( S_Next, 23, "Second area clear! Waiting for Security reset", "#2mstep04" );
+
+OnStart30:
+	callsub( S_Call, 25, "I'll just make it!!", "Heart Hunter#2dms30" );
+OnMobDead25:
+	callsub( S_Next, 26, "There are still enemies in Area 3, Search!", "Heart Hunter#2dms31" );
+
+OnStart31:
+	callsub( S_Call, 26, "Really persistent! Tired!", "Heart Hunter#2dms31" );
+OnMobDead26:
+	callsub( S_Next, 27, "Corridor clear near the Library 3! Enter Library 3!", "Heart Hunter#2dms32", "#2mstep05" );
+
+OnStart32:
+	callsub( S_Call, 27, "I need to go to the Mercer archive!!!", "Heart Hunter#2dms32", 195,99, 215,101, 192,80, 205,64, 214,57 );
+OnMobDead27:
+	callsub( S_Next, 28, "Library 3 clear! Waiting for security number reset", "#2mstep06" );
+
+OnStart40:
+	callsub( S_Call, 30, "I haven't gotten what I want yet!", "Heart Hunter#2dms40" );
+OnMobDead30:
+	callsub( S_Next, 31, "Central clear! Enter storage room!", "#2mstep07", "#2mstep08", "Heart Hunter#2dms41", "Heart Hunter#2dms42", "Heart Hunter#2dms43", "Heart Hunter#2dms44", "Heart Hunter#2dms45",
+		"Heart Hunter#2dms46", "Heart Hunter#2dms47", "Heart Hunter#2dms48", "Heart Hunter#2dms49", "#2ar201sw" );
+
+S_Next:
+	if ('nyr_daily_step != getarg(0))
+		end;
+	if (mobcount('map_2nyr$, instance_npcname("#nyr_puri_mob_2") + "::OnMobDead" + ('nyr_daily_step-1)) > 0)
+		end;
+	mapannounce 'map_2nyr$, getarg(1), bc_map, 0xFFCC;
+	for ( .@i = 2; .@i < getargcount(); ++.@i )
+		enablenpc instance_npcname( getarg(.@i) );
+	end;
+
+S_Call:
+	.@num = getarg(0);
+	if ('nyr_daily_step != .@num)
+		end;
+	'nyr_daily_step = .@num + 1;
+	npctalk getarg(1), instance_npcname( getarg(2) );
+	sleep 500;
+	disablenpc instance_npcname( getarg(2) );
+	.@label$ = instance_npcname("#nyr_puri_mob_2") + "::OnMobDead" + .@num;
+	if (getargcount() < 4) {
+		getmapxy .@map$, .@x, .@y, BL_NPC, getarg(2);
+		monster 'map_2nyr$, .@x, .@y,"Heart Hunter at the Villa",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	}
+	else {
+		for ( .@i = 3; .@i < getargcount(); .@i += 2 ) {
+			monster 'map_2nyr$, getarg(.@i), getarg(.@i+1),"Heart Hunter at the Villa",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+		}
+	}
+	end;
+
+OnFinal:
+	if ('nyr_daily_step != 32)
+		end;
+	if (mobcount('map_2nyr$, instance_npcname("#nyr_puri_mob_2") + "::OnFinal") > 0)
+		end;
+	// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+	.@su_iid = instance_id();
+	if (!playerattached()) {
+		.@su_n = getmapunits(BL_PC, 'map_2nyr$, .@su_pc);
+		if (.@su_n > 0) attachrid(.@su_pc[0]);
+	}
+	if (playerattached() && !getd("$@SUDONE_" + .@su_iid)) {
+		setd "$@SUDONE_" + .@su_iid, 1;
+		callfunc "F_InstanceReward", 4, 20, 60, "NYR", 1;
+	}
+	mapannounce 'map_2nyr$, "等待重設金庫密碼！", bc_map, 0xFFCC;
+	disablenpc instance_npcname("#2mstep07");
+	disablenpc instance_npcname("#2mstep08");
+	enablenpc instance_npcname("#2mstep09");
+	enablenpc instance_npcname("#2mstep10");
+	end;
+}
+
+2@nyr,35,171,5	script	心臟獵人#2dms10::Heart Hunter#2dms10	EP18_MD_HEARTHUNTER_R,5,5,{
+	end;
+OnTouch:
+	if (is_party_leader() == false)
+		end;
+	.@string$ = replacestr( strnpcinfo(2), "2dms", "" );
+	donpcevent instance_npcname("#nyr_puri_mob_2") + "::OnStart" + .@string$;
+	end;
+}
+2@nyr,36,146,5	duplicate(Heart Hunter#2dms10)	心臟獵人#2dms11::Heart Hunter#2dms11	EP18_MD_HEARTHUNTER_R,5,5
+2@nyr,64,131,5	duplicate(Heart Hunter#2dms10)	心臟獵人#2dms12::Heart Hunter#2dms12	EP18_MD_HEARTHUNTER_R,5,5
+2@nyr,42,104,5	duplicate(Heart Hunter#2dms10)	心臟獵人#2dms13::Heart Hunter#2dms13	EP18_MD_HEARTHUNTER_R,5,5
+
+2@nyr,69,103,5	duplicate(Heart Hunter#2dms10)	心臟獵人#2dms20::Heart Hunter#2dms20	EP18_MD_HEARTHUNTER_R,5,5
+2@nyr,106,78,5	duplicate(Heart Hunter#2dms10)	心臟獵人#2dms21::Heart Hunter#2dms21	EP18_MD_HEARTHUNTER_R,5,5
+2@nyr,94,62,5	duplicate(Heart Hunter#2dms10)	心臟獵人#2dms22::Heart Hunter#2dms22	EP18_MD_HEARTHUNTER_R,5,5
+
+2@nyr,129,75,5	duplicate(Heart Hunter#2dms10)	心臟獵人#2dms30::Heart Hunter#2dms30	EP18_MD_HEARTHUNTER_R,5,5
+2@nyr,158,104,5	duplicate(Heart Hunter#2dms10)	心臟獵人#2dms31::Heart Hunter#2dms31	EP18_MD_HEARTHUNTER_R,5,5
+2@nyr,195,99,5	duplicate(Heart Hunter#2dms10)	心臟獵人#2dms32::Heart Hunter#2dms32	EP18_MD_HEARTHUNTER_R,5,5
+
+2@nyr,174,109,5	duplicate(Heart Hunter#2dms10)	心臟獵人#2dms40::Heart Hunter#2dms40	EP18_MD_HEARTHUNTER_R,5,5
+
+
+// final battle
+2@nyr,115,177,3	script	心臟獵人#2dms41::Heart Hunter#2dms41	EP18_MD_HEARTHUNTER_R,5,5,{
+	end;
+OnTouch:
+	npctalk "呃～感覺來了～";
+	end;
+}
+
+2@nyr,126,174,5	script	心臟獵人#2dms42::Heart Hunter#2dms42	EP18_MD_HEARTHUNTER_R,5,5,{
+	end;
+OnTouch:
+	npctalk "給我坐好！！";
+	end;
+}
+
+2@nyr,117,207,1	duplicate(dummy_npc)	心臟獵人#2dms43::Heart Hunter#2dms43	EP18_MD_HEARTHUNTER_R,2,2
+2@nyr,115,206,7	duplicate(dummy_npc)	心臟獵人#2dms44::Heart Hunter#2dms44	EP18_MD_HEARTHUNTER_R,2,2
+2@nyr,119,206,1	duplicate(dummy_npc)	心臟獵人#2dms45::Heart Hunter#2dms45	EP18_MD_HEARTHUNTER_R,2,2
+2@nyr,129,199,5	duplicate(dummy_npc)	心臟獵人#2dms46::Heart Hunter#2dms46	EP18_MD_HEARTHUNTER_R,2,2
+2@nyr,113,194,3	duplicate(dummy_npc)	心臟獵人#2dms47::Heart Hunter#2dms47	EP18_MD_HEARTHUNTER_R,2,2
+2@nyr,111,209,5	duplicate(dummy_npc)	心臟獵人#2dms48::Heart Hunter#2dms48	EP18_MD_HEARTHUNTER_R,2,2
+2@nyr,112,206,5	duplicate(dummy_npc)	心臟獵人#2dms49::Heart Hunter#2dms49	EP18_MD_HEARTHUNTER_R,2,2
+2@nyr,115,201,5	duplicate(dummy_npc)	心臟獵人#2dms50::Heart Hunter#2dms50	EP17_1_BELLARE1
+
+2@nyr,118,200,0	script	#2ar201sw	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch:
+	if (is_party_leader() == false)
+		end;
+	if ('nyr_daily_step != 31)
+		end;
+	'nyr_daily_step = 32;
+	disablenpc();
+	enablenpc instance_npcname("Heart Hunter#2dms50");
+	emotion ET_QUESTION, getnpcid(0,instance_npcname("Heart Hunter#2dms50"));
+	sleep 500;
+	npctalk "什麼？有入侵者？", instance_npcname("Heart Hunter#2dms50");
+	sleep 1000;
+	npctalk "你在瞎緊張什麼，根本沒人進得來啦！冷靜點！", instance_npcname("Heart Hunter#2dms50");
+	sleep 1000;
+	npctalk "嗯～醉了～我醉倒在心臟的魔力裡了～", instance_npcname("Heart Hunter#2dms48");
+	sleep 1000;
+	npctalk "那不是國家唯一允許使用的魔力嗎？", instance_npcname("Heart Hunter#2dms48");
+	npctalk "你在說什麼？這根本不是國家允許的，你忘了嗎？", instance_npcname("Heart Hunter#2dms44");
+	sleep 1000;
+	npctalk "哦，對耶。我們是擅自闖進來的嗎？", instance_npcname("Heart Hunter#2dms49");
+	sleep 200;
+	npctalk "是因為有違法的味道才更刺激嗎？", instance_npcname("Heart Hunter#2dms48");
+	npctalk "喂！有點奇怪，都用完了，心臟的魔力怎麼還沒完全釋放出來？", instance_npcname("Heart Hunter#2dms43");
+	npctalk "那讓開！我來試試！！", instance_npcname("Heart Hunter#2dms45");
+	sleep 1000;
+	npctalk "什麼？那現在流過我全身的這股快感是什麼？", instance_npcname("Heart Hunter#2dms48");
+	sleep 1000;
+	npctalk "仔細看看，可能是短路了。", instance_npcname("Heart Hunter#2dms49");
+	npctalk "嘿，偶爾這樣也挺刺激的。", instance_npcname("Heart Hunter#2dms48");
+	npctalk "你說你以前偷看過別人操作？那就全靠你了？", instance_npcname("Heart Hunter#2dms50");
+	sleep 1000;
+	npctalk "這個……等等，上面顯示安全密碼不符？", instance_npcname("Heart Hunter#2dms43");
+	sleep 1000;
+	npctalk "安全密碼不符？嗯……我看跟這裡的冒險者有關吧？是不是？", instance_npcname("Heart Hunter#2dms50");
+	sleep 1000;
+	npctalk "能幫忙輸入一下安全密碼嗎？這樣我們大家都會很開心的。", instance_npcname("Heart Hunter#2dms50");
+	sleep 1000;
+	npctalk "讓開，機器這種東西就是要打才會聽話！", instance_npcname("Heart Hunter#2dms45");
+	npctalk "喂！哪有人這樣對待機器的？", instance_npcname("Heart Hunter#2dms43");
+	specialeffect EF_HIT1, AREA, instance_npcname("Heart Hunter#2dms45");
+	sleep 1000;
+	npctalk "啊！！！突然更刺激了！！就是這種感覺嗎？", instance_npcname("Heart Hunter#2dms48");
+	npctalk "看來你說對了！那傢伙突然發光了！", instance_npcname("Heart Hunter#2dms44");
+	specialeffect EF_MAGICALATTHIT, AREA, instance_npcname("Heart Hunter#2dms48");
+	sleep 1000;
+	npctalk "啊啊啊啊啊啊啊！！！", instance_npcname("Heart Hunter#2dms48");
+	npctalk "啊！！他好帥！！！", instance_npcname("Heart Hunter#2dms44");
+	npctalk "為什麼只有他……？有點奇怪？", instance_npcname("Heart Hunter#2dms43");
+	specialeffect EF_NPC_STOP, AREA, instance_npcname("Heart Hunter#2dms48");
+	specialeffect EF_UNDEADBODY, AREA, instance_npcname("Heart Hunter#2dms48");
+	sleep 1000;
+	npctalk "什麼……？", instance_npcname("Heart Hunter#2dms43");
+	npctalk "這是什麼？", instance_npcname("Heart Hunter#2dms44");
+	npctalk "你也去敲敲那台壞掉的機器啊！", instance_npcname("Heart Hunter#2dms45");
+	specialeffect EF_NPC_STOP, AREA, instance_npcname("Heart Hunter#2dms43");
+	specialeffect EF_NPC_STOP, AREA, instance_npcname("Heart Hunter#2dms44");
+	specialeffect EF_NPC_STOP, AREA, instance_npcname("Heart Hunter#2dms45");
+	sleep 1000;
+	npctalk "我也被電到了？看起來不太妙吧？", instance_npcname("Heart Hunter#2dms49");
+	specialeffect EF_UNDEADBODY, AREA, instance_npcname("Heart Hunter#2dms43");
+	specialeffect EF_UNDEADBODY, AREA, instance_npcname("Heart Hunter#2dms44");
+	specialeffect EF_UNDEADBODY, AREA, instance_npcname("Heart Hunter#2dms45");
+	specialeffect EF_NPC_STOP, AREA, instance_npcname("Heart Hunter#2dms49");
+	sleep 1000;
+	npctalk "這不是成功了嗎？你看，我們大家都能和心臟共鳴耶？", instance_npcname("Heart Hunter#2dms45");
+	specialeffect EF_UNDEADBODY, AREA, instance_npcname("Heart Hunter#2dms49");
+	sleep 200;
+	npctalk "...", instance_npcname("Heart Hunter#2dms48");
+	sleep 1000;
+	specialeffect EF_NPC_STOP, AREA, instance_npcname("Heart Hunter#2dms41");
+	specialeffect EF_NPC_STOP, AREA, instance_npcname("Heart Hunter#2dms42");
+	specialeffect EF_NPC_STOP, AREA, instance_npcname("Heart Hunter#2dms46");
+	specialeffect EF_NPC_STOP, AREA, instance_npcname("Heart Hunter#2dms47");
+	specialeffect EF_NPC_STOP, AREA, instance_npcname("Heart Hunter#2dms50");
+	npctalk "怎麼回事，心臟的魔力放不出來，共鳴倒是很順。那就來試試這股力量吧？", instance_npcname("Heart Hunter#2dms50");
+	npctalk "剛好有冒險者在，太完美了。", instance_npcname("Heart Hunter#2dms49");
+	npctalk "好啊。不然的話，我們的事早就全被看穿了，對吧？", instance_npcname("Heart Hunter#2dms45");
+	npctalk "啊！我去普隆德拉的時候看過，大家都是這樣敲的耶？", instance_npcname("Heart Hunter#2dms44");
+	sleep 1000;
+	specialeffect EF_UNDEADBODY, AREA, instance_npcname("Heart Hunter#2dms41");
+	specialeffect EF_UNDEADBODY, AREA, instance_npcname("Heart Hunter#2dms42");
+	specialeffect EF_UNDEADBODY, AREA, instance_npcname("Heart Hunter#2dms46");
+	specialeffect EF_UNDEADBODY, AREA, instance_npcname("Heart Hunter#2dms47");
+	specialeffect EF_UNDEADBODY, AREA, instance_npcname("Heart Hunter#2dms50");
+	npctalk "這不是針對你們，但就這樣放你們走的話，我們會很麻煩。", instance_npcname("Heart Hunter#2dms50");
+	sleep 1000;
+	npctalk "要是你們什麼都不知道直接走過去就好了，現在也沒辦法了，掰掰。", instance_npcname("Heart Hunter#2dms50");
+
+	for ( .@i = 41; .@i < 51; ++.@i ) {
+		hideonnpc instance_npcname("Heart Hunter#2dms" + .@i );
+		disablenpc instance_npcname("Heart Hunter#2dms" + .@i );
+	}
+
+	.@label$ = instance_npcname("#nyr_puri_mob_2") + "::OnFinal";
+	monster 'map_2nyr$,122,194,"Heart Hunter at the Villa",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	monster 'map_2nyr$,118,196,"Heart Hunter at the Villa",21312,1, .@label$;
+	monster 'map_2nyr$,117,207,"Heart Hunter at the Villa",21312,1, .@label$;
+	monster 'map_2nyr$,115,206,"Heart Hunter at the Villa",21312,1, .@label$;
+	monster 'map_2nyr$,119,206,"Heart Hunter at the Villa",21312,1, .@label$;
+	monster 'map_2nyr$,113,194,"Heart Hunter at the Villa",21312,1, .@label$;
+	monster 'map_2nyr$,111,209,"Heart Hunter at the Villa",21312,1, .@label$;
+	monster 'map_2nyr$,112,206,"Heart Hunter at the Villa",21312,1, .@label$;
+	monster 'map_2nyr$,115,201,"Heart Hunter at the Villa",21313,1, .@label$;	// EP18_MD_HEARTHUNTER_F
+	callfunc "F_FR_BossScale", $@mobid[0], 4;	// FreeRO 2026-12-22：T4 強度下限
+	end;
+}
+
+
+// warp npcs
+2@nyr,56,104,0	warp	#2mstep01	1,1,2@nyr,49,104
+
+2@nyr,49,55,0	script	#2mstep02	WARPNPC,1,1,{
+	end;
+OnTouch:
+	warp 'map_2nyr$,53,55;
+	if (is_party_leader() == false)
+		end;
+	if ('nyr_daily_step != 18)
+		end;
+	'nyr_daily_step = 19;
+	disablenpc instance_npcname("#2mstep01");
+	enablenpc instance_npcname("Security Device#2dms10");
+	end;
+}
+
+2@nyr,119,71,0	warp	#2mstep03	1,1,2@nyr,119,65
+
+2@nyr,119,66,0	script	#2mstep04	WARPNPC,1,1,{
+	end;
+OnTouch:
+	warp 'map_2nyr$,117,73;
+	if (is_party_leader() == false)
+		end;
+	if ('nyr_daily_step != 23)
+		end;
+	'nyr_daily_step = 24;
+	disablenpc instance_npcname("#2mstep03");
+	enablenpc instance_npcname("Security Device#2dms20");
+	end;
+}
+
+2@nyr,183,104,0	warp	#2mstep05	1,1,2@nyr,190,104
+
+2@nyr,186,104,0	script	#2mstep06	WARPNPC,1,1,{
+	end;
+OnTouch:
+	warp 'map_2nyr$,180,104;
+	if (is_party_leader() == false)
+		end;
+	if ('nyr_daily_step != 28)
+		end;
+	'nyr_daily_step = 29;
+	disablenpc instance_npcname("#2mstep05");
+	enablenpc instance_npcname("Security Device#2dms30");
+	end;
+}
+
+2@nyr,120,123,0	script	#2mstep07	WARPNPC,1,1,{
+	end;
+OnTouch:
+	warp 'map_2nyr$,120,126;
+	navigateto("2@nyr",120,137);
+	end;
+}
+
+2@nyr,120,137,0	script	#2mstep08	WARPNPC,1,1,{
+	end;
+OnTouch:
+	warp 'map_2nyr$,120,147;
+	navigateto("2@nyr",120,197);
+	end;
+}
+
+2@nyr,120,141,0	script	#2mstep09	WARPNPC,1,1,{
+	end;
+OnTouch:
+	warp 'map_2nyr$,120,134;
+	if (is_party_leader() == false)
+		end;
+	if ('nyr_daily_step != 32)
+		end;
+	'nyr_daily_step = 33;
+	enablenpc instance_npcname("Security Device#2dms40");
+	end;
+}
+
+2@nyr,151,131,0	script	#2mstep10	WARPNPC,1,1,{
+	end;
+OnTouch:
+	warp 'map_2nyr$,159,131;
+	navigateto("2@nyr",203,220);
+	end;
+}
+
+2@nyr,203,220,0	script	#2mstep11	WARPNPC,1,1,{
+	end;
+OnTouch:
+	if ('nyr_daily_step == 35 && isbegin_quest(17523) == 1)
+		changequest 17523,17526;
+	mes "聖域淨化已完成！要前往哪裡？";
+	mes "（返回普隆德拉即可向入口 NPC 領取紫水晶碎片獎勵）";
+	next;
+	switch( select( "返回普隆德拉", "返回拉赫神殿前", "留在副本內" ) ) {
+	case 1:
+		warp "prontera",112,52;
+		end;
+	case 2:
+		warp "rachel",167,240;
+		end;
+	default:
+		close;
+	}
+}
+
+
+// Code
+2@nyr,51,57,5	script	保全裝置#2dms10::Security Device#2dms10	4_POINT_BLUE,5,5,{
+	if (is_party_leader() == false)
+		end;
+	switch( atoi( replacestr( strnpcinfo(2), "2dms", "" ) ) ) {
+	case 10:
+		.@step = 19;
+		.@mes$ = "第一圖書館的安全密碼已重設。";
+		.@enable$ = "Heart Hunter#2dms20";
+		setarray .@xy[0],119,71;
+		break;
+	case 20:
+		.@step = 24;
+		.@mes$ = "第二圖書館的安全密碼已重設。";
+		.@enable$ = "Heart Hunter#2dms30";
+		setarray .@xy[0],183,104;
+		break;
+	case 30:
+		.@step = 29;
+		.@mes$ = "第三圖書館的安全密碼已重設。";
+		.@enable$ = "Heart Hunter#2dms40";
+		setarray .@xy[0],120,123;
+		break;
+	default:
+		end;
+	}
+	if ('nyr_daily_step != .@step)
+		end;
+	mes "等待重設安全密碼。請輸入新的安全密碼。";
+	next;
+	input .@num;
+	if (.@num != 'code) {
+		mes "取消輸入";
+		close;
+	}
+	mes .@mes$;
+	if ('nyr_daily_step == .@step) {
+		'nyr_daily_step = .@step + 1;
+		enablenpc instance_npcname( .@enable$ );
+	}
+	navigateto("2@nyr",.@xy[0],.@xy[1]);
+	close;
+OnTouch:
+	npctalk "等待重設安全密碼";
+	end;
+}
+2@nyr,115,69,5	duplicate(Security Device#2dms10)	保全裝置#2dms20::Security Device#2dms20	4_POINT_BLUE,5,5
+2@nyr,184,100,5	duplicate(Security Device#2dms10)	保全裝置#2dms30::Security Device#2dms30	4_POINT_BLUE,5,5
+
+2@nyr,124,138,5	script	保全裝置#2dms40::Security Device#2dms40	4_POINT_BLUE,5,5,{
+	if (is_party_leader() == false)
+		end;
+	if ('nyr_daily_step != 33)
+		end;
+	mes "等待重設安全密碼。請輸入新的安全密碼。";
+	next;
+	input .@num;
+	if (.@num != 'code) {
+		mes "取消輸入";
+		close;
+	}
+	mes "置物間的安全密碼已重設。";
+	if ('nyr_daily_step == 33) {
+		'nyr_daily_step = 34;
+		enablenpc instance_npcname("#2mstep10");
+		enablenpc instance_npcname("#2mstep11");
+		enablenpc instance_npcname("Temple Guard#2dms201");
+		enablenpc instance_npcname("Temple Guard#2dms211");
+		enablenpc instance_npcname("Temple Guard#2dms221");
+		enablenpc instance_npcname("Temple Guard#2dms231");
+		enablenpc instance_npcname("Temple Guard#2dms241");
+		enablenpc instance_npcname("Temple Guard#2dms251");
+		enablenpc instance_npcname("Temple Guard#2dms261");
+		enablenpc instance_npcname("#msnavi01");
+		mapannounce 'map_2nyr$, "以為拖延時間群眾就會放棄嗎？以為他們會吃了閉門羹就認了？別管他們了！", bc_map, 0xFFCC;
+		sleep2 1000;
+		mapannounce 'map_2nyr$, "看，整個區域都在朝著掃蕩部隊吶喊！", bc_map, 0xFFCC;
+	}
+	navigateto("2@nyr",151,131);
+	close;
+OnTouch:
+	npctalk "等待重設安全密碼。";
+	end;
+}
+
+2@nyr,174,135,5	script	神殿守衛#2dms201::Temple Guard#2dms201	4_M_RASWORD,5,5,{
+	end;
+OnTouch:
+	if (is_party_leader() == false)
+		end;
+	if ('nyr_daily_step != 34)
+		end;
+	'nyr_daily_step = 35;
+	npctalk "大家辛苦了！";
+	sleep 1000;
+	npctalk "每天都要有人負責淨化神殿！";
+	sleep 1000;
+	npctalk "是！！", instance_npcname("Temple Guard#2dms211");
+	npctalk "是！！", instance_npcname("Temple Guard#2dms221");
+	npctalk "是！！", instance_npcname("Temple Guard#2dms231");
+	npctalk "是！！", instance_npcname("Temple Guard#2dms241");
+	npctalk "是！！", instance_npcname("Temple Guard#2dms251");
+	npctalk "是！！", instance_npcname("Temple Guard#2dms261");
+	// npctalk "全員解散！";
+	sleep 1000;
+	npctalk "神殿的麻煩事很多，我會再來幫忙的。";
+	end;
+}
+
+2@nyr,177,134,1	duplicate(dummy_npc)	神殿守衛#2dms211::Temple Guard#2dms211	4_M_RASWORD,3,0
+2@nyr,176,133,1	duplicate(dummy_npc)	神殿守衛#2dms221::Temple Guard#2dms221	4_M_RASWORD
+2@nyr,175,132,1	duplicate(dummy_npc)	神殿守衛#2dms231::Temple Guard#2dms231	4_M_RASWORD
+2@nyr,178,133,1	duplicate(dummy_npc)	神殿守衛#2dms241::Temple Guard#2dms241	4_M_RASWORD
+2@nyr,177,132,1	duplicate(dummy_npc)	神殿守衛#2dms251::Temple Guard#2dms251	4_M_RASWORD
+2@nyr,176,131,1	duplicate(dummy_npc)	神殿守衛#2dms261::Temple Guard#2dms261	4_M_RASWORD
+
+// 2@nyr,179,131,0	duplicate(dummy_npc)	#msnavi01	WARPNPC,3,3
+2@nyr,179,131,0	script	#msnavi01	HIDDEN_WARP_NPC,3,3,{
+	end;
+OnTouch_:
+	navigateto("2@nyr",203,220);
+	end;
+}
+
+//============================================================
+// 普隆德拉快速入口：聖域淨化（EP18 日常本）
+//============================================================
+prontera,112,54,4	script	聖域淨化	4_EP18_MIRIAM,{
+	.@md_name$ = "Sanctuary Purification";
+	.@disp$ = "聖域淨化";
+	if (isbegin_quest(17524) == 1 || isbegin_quest(17526) == 1) {
+		if (checkweight(1000405, 6) == 0) {
+			mes "[米莉安]";
+			mes "^FF0000背包負重或空間不足，請清出空間後再來領取獎勵。^000000";
+			close;
+		}
+		.@count = 0;
+		if (isbegin_quest(17524) == 1) {
+			erasequest 17524;
+			.@count += 3;
+		}
+		if (isbegin_quest(17526) == 1) {
+			erasequest 17526;
+			.@count += 3;
+		}
+		getitem 1000405, .@count;
+		mes "[米莉安]";
+		mes "辛苦了！這是本次聖域淨化的獎勵：^0000FF紫水晶碎片 ×" + .@count + "^000000。";
+		close;
+	}
+	mes "[米莉安]";
+	mes "這裡是^0000FF" + .@disp$ + "^000000快速入口。";
+	mes "需求等級：Lv 170 以上｜無冷卻｜材料每帳號每日 1 次（04:00 重置）";
+	mes "通關獎勵：^0000FF紫水晶碎片 ×6^000000（兩項日常各 3 個，進場自動接取）";
+	if (BaseLevel < 170) {
+		mes "^FF0000需要基本等級 170 以上才可挑戰。^000000";
+		close;
+	}
+	if (getcharid(1) < 1) {
+		mes "^FF0000請先組成隊伍（1 人亦可）再前來挑戰。^000000";
+		close;
+	}
+	.@reenter = callfunc("F_REInstCanReenter", .@md_name$);
+	if (checkquest(17527,PLAYTIME) >= 0) erasequest 17527; // FreeRO daily-count: no cooldown
+	.@pt = checkquest(17527, PLAYTIME);
+	if (.@pt == 2) {
+		erasequest 17527;
+		.@pt = -1;
+	}
+	if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+		mes "^FF0000你目前仍在冷卻時間中（每日 04:00 重置）。^000000";
+		close;
+	}
+	next;
+	.@menu$ = (is_party_leader() ? "開啟副本" : "") + ":進入副本:取消";
+	switch( select(.@menu$) ) {
+	case 1:
+		if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+			mes "[米莉安]";
+			mes "^FF0000你目前仍在冷卻時間中。^000000";
+			close;
+		}
+		if (instance_create(.@md_name$) < 0) {
+			mes "[米莉安]";
+			mes "^FF0000副本建立失敗，請確認隊伍尚未開啟其他副本。^000000";
+			close;
+		}
+		mes "[米莉安]";
+		mes "副本已開啟！請選擇「進入副本」出發。";
+		close;
+	case 2:
+		switch( instance_enter(.@md_name$) ) {
+		case IE_NOMEMBER:
+			mes "[米莉安]";
+			mes "^FF0000請先組成隊伍。^000000";
+			close;
+		case IE_NOINSTANCE:
+			mes "[米莉安]";
+			mes "^FF0000隊伍尚未開啟此副本，請由隊長先開啟。^000000";
+			close;
+		case IE_OTHER:
+			mes "[米莉安]";
+			mes "^FF0000發生未知錯誤，請稍後再試。^000000";
+			close;
+		case IE_OK:
+			if (!.@reenter) {
+				setquest 17527;
+				callfunc "F_REInstMarkEntered", .@md_name$;
+				if (isbegin_quest(17522) == 0 && isbegin_quest(17524) == 0)
+					setquest 17522;
+				if (isbegin_quest(17523) == 0 && isbegin_quest(17526) == 0)
+					setquest 17523;
+			}
+			callfunc "F_REInstPullParty", .@md_name$, "prontera", 170, 17527, 0, 0, 16;
+			end;
+		}
+	default:
+		close;
+	}
+OnInit:
+	waitingroom "[T4] 聖域淨化",0;
+	end;
+}
+
+//============================================================
+// Prontera: A Gathering Place of Wolves (no EP18 mainline)
+//============================================================
+prontera,78,46,4	script	灰狼的聚集地	4_EP18_SUAD,{
+	mes "[系統]";
+	mes "此副本入口已暫時關閉。";
+	close;
+OnInit:
+	disablenpc strnpcinfo(0);
+	end;
+}

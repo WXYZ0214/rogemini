@@ -1,0 +1,1001 @@
+//===== rAthena Script ======================================= 
+//= Assassin Skills Quests
+//===== By: ================================================== 
+//= Lupus, Reddozen
+//===== Current Version: ===================================== 
+//= 1.5
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Quests for skills: Venom Knife, Sonic Acceleration
+//===== Additional Comments: ================================= 
+//= 1.4 Rescripted to Aegis 10.3 stadards. [L0ne_W0lf]
+//= 1.5 Replaced effect numerics with constants. [L0ne_W0lf]
+//============================================================
+
+in_moc_16,14,27,5	script	Assassin#realman	884,{
+	if (BaseJob == Job_Assassin && ASSN_SK2 == 1) {
+		if (getskilllv("AS_VENOMKNIFE") == 0) {
+			mes "[基爾汀]";
+			mes "啊，沒錯，難怪你";
+			mes "看起來這麼眼熟。";
+			mes "你是我教過";
+			mes "^990099毒刃^000000 這個技能的人之一。";
+			mes "那麼，這次找我有什麼事？";
+			next;
+			mes "[基爾汀]";
+			mes "什麼……？！";
+			mes "你要我";
+			mes "再教你一次？";
+			mes "你忘記了實在可惜，";
+			mes "不過也沒辦法。好吧、好吧，我教你。";
+			next;
+			mes "[基爾汀]";
+			mes "首先，你必須裝備";
+			mes "匕首類的武器，";
+			mes "然後對匕首施放";
+			mes "淬毒攻擊。至於投擲刀刃？";
+			mes "關鍵全在手腕。來，";
+			mes "仔細看好並記住。";
+			next;
+			mes "[基爾汀]";
+			mes "看到了嗎？姿勢正確";
+			mes "是施展完美技巧";
+			mes "不可或缺的";
+			mes "要素。永遠先掌握基礎，";
+			mes "再談細節。那麼，";
+			mes "你要不要試試看？";
+			specialeffect EF_INVENOM;
+			next;
+			mes "[基爾汀]";
+			mes "不錯……非常好……";
+			mes "姿勢完美。沒錯……";
+			mes "唔，你確定你真的";
+			mes "忘了這個技能怎麼用？";
+			mes "我看你只是需要";
+			mes "稍微複習一下而已。";
+			specialeffect2 EF_INVENOM;
+			next;
+			mes "[基爾汀]";
+			mes "好，我想可以說";
+			mes "你已經精通";
+			mes "毒刃這個技能了。";
+			mes "你可以走了，";
+			mes "永遠為刺客公會的榮譽";
+			mes "而戰！";
+			skill "AS_VENOMKNIFE",1,SKILL_PERM;
+			close;
+		}
+		else {
+			mes "[基爾汀]";
+			mes "那麼，^990099毒刃^000000";
+			mes "這個技能";
+			mes "用得如何？";
+			mes "小心一點，也要確保";
+			mes "你下手的對象";
+			mes "確實罪有應得！";
+			close;
+		}
+	}
+	else if (ASSN_SK2 == 1 && ASSN_SK == 7) {
+		mes "[基爾汀]";
+		mes "所以你已經學會所有";
+		mes "刺客的專屬技能了？";
+		mes "可別因此變得自大。";
+		mes "為了刺客公會的榮譽，";
+		mes "繼續追求";
+		mes "更強大的力量吧。";
+		close;
+	}
+	else if (ASSN_SK2 == 1) {
+		mes "[基爾汀]";
+		mes "那麼，^990099毒刃^000000";
+		mes "這個技能";
+		mes "用得如何？";
+		mes "小心一點，也要確保";
+		mes "你下手的對象";
+		mes "確實罪有應得！";
+		close;
+	}
+	else {
+		if (BaseJob == Job_Assassin) {
+			mes "[基爾汀]";
+			mes "嗯？啊，你確實是";
+			mes "刺客公會的成員。";
+			mes "太好了，你來得";
+			mes "正是時候。";
+			next;
+			mes "[基爾汀]";
+			mes "我們的公會長最近";
+			mes "成功為刺客開發出";
+			mes "兩個新技能。";
+			mes "我被指派負責";
+			mes "把這些新技能教給";
+			mes "公會的所有成員。";
+			next;
+			select("新技能？");
+			mes "[基爾汀]";
+			mes "沒錯，"+ strcharinfo(0) +".";
+			mes "第一個技能專門";
+			mes "強化音速衝擊，";
+			mes "第二個則是遠距離攻擊技能，";
+			mes "名字叫做";
+			mes "『^990099毒刃^000000』。";
+			next;
+			mes "[基爾汀]";
+			mes "如果你有任何疑問，";
+			mes "儘管問我";
+			mes "關於這些新技能的事。";
+			mes "盡我所能地教你，";
+			mes "就是我的工作。";
+			next;
+			while(1) {
+				switch(select("^0000FF音速衝擊強化^000000:^990099毒刃^000000:繼續對話")) {
+				case 1:
+					mes "[基爾汀]";
+					mes "如果你當刺客";
+					mes "有一段時間了，";
+					mes "應該很熟悉音速衝擊";
+					mes "這個技能——它能在一次";
+					mes "快得看不見的攻擊中";
+					mes "對敵人造成 8 段強力打擊。";
+					next;
+					mes "[基爾汀]";
+					mes "不過，正因為那個技能";
+					mes "速度太快，音速衝擊的";
+					mes "命中率並不理想。";
+					mes "經過多年的測試";
+					mes "與研究，我們的公會長";
+					mes "找到了解決辦法。";
+					next;
+					mes "[基爾汀]";
+					mes "他創造了一個名為";
+					mes "『音速加速』的新技能，";
+					mes "刺客可以對自己施放，";
+					mes "藉此迅速察覺";
+					mes "並精準打擊";
+					mes "目標的要害。";
+					next;
+					mes "[基爾汀]";
+					mes "實際上，音速加速";
+					mes "大約能讓你用音速衝擊";
+					mes "造成的傷害";
+					mes "翻倍。如果你經常使用";
+					mes "音速衝擊，這個技能";
+					mes "會非常有用。";
+					next;
+					mes "[基爾汀]";
+					mes "我建議你先跟我";
+					mes "學毒刃這個技能，";
+					mes "之後再去找我旁邊";
+					mes "那位美麗的十字刺客";
+					mes "艾絲蜜兒，學習音速加速。";
+					next;
+					break;
+				case 2:
+					mes "[基爾汀]";
+					mes "你應該很清楚，我們這個職業";
+					mes "向來不以遠距離攻擊";
+					mes "著稱。當然，我們能用弓，";
+					mes "也有幾個遠距離技能，";
+					mes "可是用途";
+					mes "相當有限。";
+					next;
+					mes "[基爾汀]";
+					mes "毒刃這個技能，";
+					mes "正是為了彌補";
+					mes "遠距離攻擊的弱點而開發的。簡單來說，就是對匕首";
+					mes "施放淬毒攻擊，再朝遠處的敵人投擲，讓他們中毒。";
+					next;
+					break;
+				case 3:
+					mes "[基爾汀]";
+					mes "現在，如果你願意，我可以";
+					mes "馬上教你 ^009900毒刃^000000";
+					mes "這個技能。不會花";
+					mes "太多時間，你覺得如何？";
+					mes "準備好要學了嗎？";
+					next;
+					while(1) {
+						if (select("學習毒刃:我、我不想學！") == 1) {
+							mes "[基爾汀]";
+							mes "首先，你必須裝備";
+							mes "匕首類的武器，";
+							mes "然後對匕首施放";
+							mes "淬毒攻擊。至於投擲刀刃？";
+							mes "關鍵全在手腕。來，";
+							mes "仔細看好並記住。";
+							next;
+							mes "[基爾汀]";
+							mes "看到了嗎？姿勢正確";
+							mes "是施展完美技巧";
+							mes "不可或缺的";
+							mes "要素。永遠先掌握基礎，";
+							mes "再談細節。那麼，";
+							mes "你要不要試試看？";
+							specialeffect EF_INVENOM;
+							next;
+							mes "[基爾汀]";
+							mes "嘿，做得相當不錯。";
+							mes "你上手得";
+							mes "真快。嘿嘿，不過話說回來，";
+							mes "我優秀的教學";
+							mes "應該也有";
+							mes "一點功勞吧。啊，非常好。";
+							next;
+							specialeffect2 EF_INVENOM;
+							next;
+							mes "[基爾汀]";
+							mes "好了，這個技能你可能";
+							mes "還需要多練習一下，";
+							mes "不過大致上，你已經能在戰鬥中";
+							mes "輕鬆使用";
+							mes "毒刃了。";
+							set ASSN_SK2,1;
+							set ASSN_SK,1;
+							skill "AS_VENOMKNIFE",1,SKILL_PERM;
+							next;
+							mes "[基爾汀]";
+							mes "好了，我能教你的就這些。";
+							mes "好好精通這個技能，";
+							mes "為了刺客公會的榮譽，";
+							mes "讓你的敵人嚐嚐苦頭。";
+							mes "而戰！";
+							close;
+						}
+						if (.@teach ==1) {
+							mes "[基爾汀]";
+							mes "你、你不想學？";
+							mes "真可惜！把毒刃這個技能";
+							mes "教給刺客公會的每一位成員，";
+							mes "可是我的工作！";
+							mes "在我說可以之前，你^FFFFFFaaaaa^000000 哪裡都別想去！";
+							next;
+						}
+						else {
+							mes "[基爾汀]";
+							mes "你不能違抗";
+							mes "公會長的命令……";
+							mes "不管你喜不喜歡，這個技能";
+							mes "都會讓你成為更好的刺客。";
+							mes "相信我，就答應";
+							mes "學這個技能吧，好嗎？";
+							next;
+						}
+					}
+				}
+			}
+		}
+		else if (BaseJob == Job_Thief) {
+			mes "[基爾汀]";
+			mes "盜賊……？哼，";
+			mes "那是個值得尊敬的";
+			mes "職業。不過聽好，";
+			mes "如果你想讓我";
+			mes "教你任何東西，";
+			mes "就得先變強一點。";
+			close;
+		}
+		else {
+			mes "[刺客]";
+			mes "...............................";
+			mes "繼續走你的路吧。";
+			close;
+		}
+	}
+}
+
+in_moc_16,23,27,5	script	Assassin#realgirl	885,{
+	if (BaseJob == Job_Assassin && ASSN_SK == 7) {
+		if (getskilllv("AS_SONICACCEL") == 0) {
+			mes "[艾絲蜜兒]";
+			mes "嗯？啊，你也已經超越自我，";
+			mes "成為十字刺客了。";
+			mes "我能體會你為了以嶄新的力量重生，";
+			mes "所經歷過的那些磨難。";
+			next;
+			mes "[艾絲蜜兒]";
+			mes "失去部分記憶之後，";
+			mes "你大概需要重新學習";
+			mes "音速加速這個技能吧。";
+			mes "我由衷同情你，";
+			mes "也願意";
+			mes "再教你一次。";
+			next;
+			if (getskilllv("AS_SONICBLOW") == 0) {
+				mes "[艾絲蜜兒]";
+				mes "首先，去學會";
+				mes "音速衝擊這個技能。";
+				mes "除非你懂得如何施展音速衝擊，";
+				mes "否則我要教你的技能";
+				mes "完全派不上用場。在那之前，我會在這裡等你。";
+				close;
+			}
+			mes "[艾絲蜜兒]";
+			mes "現在，就在你施展";
+			mes "音速衝擊之前，";
+			mes "確認你的雙腳";
+			mes "像這樣站定。接著，";
+			mes "盡可能流暢而迅速地";
+			mes "把重心移到這一側。";
+			specialeffect EF_SONICBLOW;
+			next;
+			mes "[艾絲蜜兒]";
+			mes "仔細看好，這是";
+			mes "最重要的";
+			mes "部分。看到我的雙手";
+			mes "在哪裡、手臂的角度";
+			mes "是多少了嗎？這就是你";
+			mes "必須記住的姿勢。";
+			specialeffect EF_SONICBLOW;
+			next;
+			mes "[艾絲蜜兒]";
+			mes "好，你需要知道的";
+			mes "就這些。現在請試一次，";
+			mes "讓我針對你的姿勢";
+			mes "給你建議。";
+			next;
+			specialeffect2 EF_SONICBLOW;
+			next;
+			mes "[艾絲蜜兒]";
+			mes "唔，你重心轉移得";
+			mes "有點不穩。";
+			mes "如果重心";
+			mes "像這樣，";
+			mes "應該會有幫助……";
+			next;
+			specialeffect2 EF_SONICBLOW;
+			next;
+			mes "[艾絲蜜兒]";
+			mes "啊，你已經非常";
+			mes "接近完美了。";
+			mes "再多專注在如何流暢地";
+			mes "從架式銜接到";
+			mes "出手的動作。";
+			next;
+			mes "[艾絲蜜兒]";
+			mes "沒錯，就是這樣……！";
+			mes "執行得非常好。";
+			mes "做得好，"+ strcharinfo(0) +".";
+			skill "AS_SONICACCEL",1,SKILL_PERM;
+			set ASSN_SK,7;
+			next;
+			mes "[艾絲蜜兒]";
+			mes "現在你明白了嗎？";
+			mes "這個技能你應該";
+			mes "不會再忘記了。";
+			mes "我沒有其他能教你的了，";
+			mes "現在只能祝你";
+			mes "旅途順利。";
+			close;
+		}
+		else {
+			mes "[艾絲蜜兒]";
+			mes "我相信在戰鬥中使用";
+			mes "音速加速，";
+			mes "已經讓你比敵人";
+			mes "更占優勢。";
+			mes "為了刺客公會的榮譽，迅速擊潰你的敵人吧。";
+			mes "更強大的力量吧。";
+			close;
+		}
+	}
+	else if (ASSN_SK == 7) {
+		mes "[艾絲蜜兒]";
+		mes "我相信在戰鬥中使用";
+		mes "音速加速，";
+		mes "已經讓你比敵人";
+		mes "更占優勢。";
+		mes "為了刺客公會的榮譽，迅速擊潰你的敵人吧。";
+		mes "更強大的力量吧。";
+		close;
+	}
+	else if (ASSN_SK == 6) {
+		mes "[艾絲蜜兒]";
+		mes "請專心訓練……";
+		mes "如果一直被打斷，";
+		mes "你永遠也學不會";
+		mes "任何東西。";
+		mes "現在，請仔細聽好。";
+		next;
+		mes "[艾絲蜜兒]";
+		mes "現在，就在你施展";
+		mes "音速衝擊之前，";
+		mes "確認你的雙腳";
+		mes "像這樣站定。接著，";
+		mes "盡可能流暢而迅速地";
+		mes "把重心移到這一側。";
+		specialeffect EF_SONICBLOW;
+		next;
+		mes "[艾絲蜜兒]";
+		mes "仔細看好，這是";
+		mes "最重要的";
+		mes "部分。看到我的雙手";
+		mes "在哪裡、手臂的角度";
+		mes "是多少了嗎？這就是你";
+		mes "必須記住的姿勢。";
+		specialeffect EF_SONICBLOW;
+		next;
+		mes "[艾絲蜜兒]";
+		mes "好，你需要知道的";
+		mes "就這些。現在請試一次，";
+		mes "讓我針對你的姿勢";
+		mes "給你建議。";
+		next;
+		specialeffect2 EF_SONICBLOW;
+		next;
+		mes "[艾絲蜜兒]";
+		mes "唔，你重心轉移得";
+		mes "有點不穩。";
+		mes "如果重心";
+		mes "像這樣，";
+		mes "應該會有幫助……";
+		next;
+		specialeffect2 EF_SONICBLOW;
+		next;
+		mes "[艾絲蜜兒]";
+		mes "這樣好一點了。";
+		mes "唔，試著想像";
+		mes "敵人的弱點，";
+		mes "然後把刺擊的動作";
+		mes "確實貫徹到底。";
+		next;
+		specialeffect2 EF_SONICBLOW;
+		next;
+		mes "[艾絲蜜兒]";
+		mes "啊，你已經非常";
+		mes "接近完美了。";
+		mes "再多專注在如何流暢地";
+		mes "從架式銜接到";
+		mes "出手的動作。";
+		specialeffect2 EF_SONICBLOW;
+		next;
+		mes "[艾絲蜜兒]";
+		mes "沒錯，就是這樣……！";
+		mes "執行得非常好。";
+		mes "做得好，"+ strcharinfo(0) +".";
+		skill "AS_SONICACCEL",1,SKILL_PERM;
+		set ASSN_SK,7;
+		next;
+		mes "[艾絲蜜兒]";
+		mes "現在你明白了嗎？";
+		mes "這個技能你應該";
+		mes "不會再忘記了。";
+		mes "我沒有其他能教你的了，";
+		mes "現在只能祝你";
+		mes "旅途順利。";
+		close;
+	}
+	else if (ASSN_SK == 5) {
+		mes "[艾絲蜜兒]";
+		mes "你那個小任務";
+		mes "進行得如何？";
+		mes "我相信你已經完成";
+		mes "我交代給你的事了。";
+		next;
+		if ((ASSN_SK == 5 && countitem(726) > 0) || (ASSN_SK == 5 && countitem(723) > 0) || (ASSN_SK == 5 && countitem(720) > 0)) {
+			select("這個寶物如何？");
+			mes "[艾絲蜜兒]";
+			mes "喔，那顆寶石……！";
+			mes "真是迷人～";
+			mes "我已經很久沒見過";
+			mes "這麼美的東西了。";
+			mes "你做得非常好……";
+			next;
+			mes "[艾絲蜜兒]";
+			mes "那顆寶石你就";
+			mes "留著吧。老實說，我並不真的";
+			mes "需要什麼寶物，只是要一個證明你資格的憑據。";
+			mes "看來你已經準備好，可以讓我教你音速加速了。";
+			set ASSN_SK,6;
+			next;
+			mes "[艾絲蜜兒]";
+			mes "現在，就在你施展";
+			mes "音速衝擊之前，";
+			mes "確認你的雙腳";
+			mes "像這樣站定。接著，";
+			mes "盡可能流暢而迅速地";
+			mes "把重心移到這一側。";
+			specialeffect EF_SONICBLOW;
+			next;
+			mes "[艾絲蜜兒]";
+			mes "仔細看好，這是";
+			mes "最重要的";
+			mes "部分。看到我的雙手";
+			mes "在哪裡、手臂的角度";
+			mes "是多少了嗎？這就是你";
+			mes "必須記住的姿勢。";
+			specialeffect EF_SONICBLOW;
+			next;
+			mes "[艾絲蜜兒]";
+			mes "好，你需要知道的";
+			mes "就這些。現在請試一次，";
+			mes "讓我針對你的姿勢";
+			mes "給你建議。";
+			next;
+			specialeffect2 EF_SONICBLOW;
+			next;
+			mes "[艾絲蜜兒]";
+			mes "唔，你重心轉移得";
+			mes "有點不穩。";
+			mes "如果重心";
+			mes "像這樣，";
+			mes "應該會有幫助……";
+			next;
+			specialeffect2 EF_SONICBLOW;
+			next;
+			mes "[艾絲蜜兒]";
+			mes "這樣好一點了。";
+			mes "唔，試著想像";
+			mes "敵人的弱點，";
+			mes "然後把刺擊的動作";
+			mes "確實貫徹到底。";
+			next;
+			specialeffect2 EF_SONICBLOW;
+			next;
+			mes "[艾絲蜜兒]";
+			mes "沒錯，就是這樣……！";
+			mes "執行得非常好。";
+			mes "做得好，"+ strcharinfo(0) +".";
+			skill "AS_SONICACCEL",1,SKILL_PERM;
+			set ASSN_SK,7;
+			next;
+			mes "[艾絲蜜兒]";
+			mes "現在你明白了嗎？";
+			mes "這個技能你應該";
+			mes "不會再忘記了。";
+			mes "我沒有其他能教你的了，";
+			mes "現在只能祝你";
+			mes "旅途順利。";
+			close;
+		}
+		else {
+			mes "[艾絲蜜兒]";
+			mes "唔……";
+			close;
+		}
+	}
+	else if (ASSN_SK == 2 || ASSN_SK == 3 || ASSN_SK == 4) {
+		mes "[艾絲蜜兒]";
+		mes "你那個小任務";
+		mes "進行得如何？";
+		mes "如果你忘了我要你";
+		mes "去尋找寶物的地點，";
+		mes "我可以簡短地";
+		mes "提醒你一次。";
+		next;
+		mes "[艾絲蜜兒]";
+		mes "去搜索人面獅身裡的";
+		if (ASSN_SK == 2) {
+			mes "^FF0000棺材^000000，";
+			mes "幫我找些值錢的東西。";
+		}
+		else if (ASSN_SK == 3) {
+			mes "^FF0000棺材^000000，";
+			mes "人面獅身裡的 ^FF0000石像^000000。";
+		}
+		else if (ASSN_SK == 4) {
+			mes "金字塔 ^FF0000最底層那座";
+			mes "淹水的墓室^000000 裡。";
+		}
+		mes "只有強者才能探索那個區域，";
+		mes "所以完成這件事";
+		mes "就能向我證明你的能耐。";
+		close;
+	}
+	else if (ASSN_SK == 1) {
+		mes "[艾絲蜜兒]";
+		mes "啊，你好，同伴。";
+		mes "你聽說刺客公會";
+		mes "最近的";
+		mes "消息了嗎？";
+		mes "啊，你和基爾汀";
+		mes "談過了。很好、很好……";
+		next;
+		mes "[艾絲蜜兒]";
+		mes "我被賦予的職責，";
+		mes "就是把音速加速這個技能";
+		mes "教給所有有興趣的刺客。";
+		mes "如果基爾汀沒有解釋清楚，";
+		mes "我可以再多告訴你一些。";
+		next;
+		while(1) {
+			switch(select("請多告訴我一些……:我想學音速加速！")) {
+			case 1:
+				mes "[艾絲蜜兒]";
+				mes "音速加速是一個";
+				mes "^FF0000搭配音速衝擊使用的";
+				mes "輔助技能^000000。";
+				mes "刺客只能對自己";
+				mes "施放這個技能，";
+				mes "效果也只對自己有效。";
+				next;
+				mes "[艾絲蜜兒]";
+				mes "如果你熟悉音速衝擊，";
+				mes "就會知道那個技能";
+				mes "很難造成";
+				mes "致命傷害。";
+				mes "它實在太快了，";
+				mes "根本無法精準命中……";
+				next;
+				mes "[艾絲蜜兒]";
+				mes "不過只要學會";
+				mes "音速加速，";
+				mes "你就能克服命中率";
+				mes "的缺陷，完整發揮";
+				mes "音速衝擊";
+				mes "的傷害潛力。";
+				next;
+				mes "[艾絲蜜兒]";
+				mes "這個技能真的很了不起。";
+				mes "而發明這個技能的";
+				mes "我們公會長，";
+				mes "更是……我必須說，";
+				mes "他是男人中的男人。";
+				emotion ET_THROB;
+				next;
+				break;
+			case 2:
+				mes "[艾絲蜜兒]";
+				mes "啊，看到你這麼熱衷於";
+				mes "學習這個技能，";
+				mes "我很高興。";
+				mes "不過首先，我們得先";
+				mes "處理前置條件……";
+				next;
+				if (getskilllv("AS_SONICBLOW") == 0) {
+					mes "[艾絲蜜兒]";
+					mes "首先，去學會";
+					mes "音速衝擊這個技能。";
+					mes "除非你懂得如何施展音速衝擊，";
+					mes "否則我要教你的技能";
+					mes "完全派不上用場。在那之前，我會在這裡等你。";
+					close;
+				}
+				mes "[艾絲蜜兒]";
+				mes "你的任務是從人面獅身";
+				switch(rand(1,3)) {
+				case 1:
+					mes "帶回寶物。";
+					mes "去搜索那裡的";
+					mes "^FF0000棺材^000000，找出珍貴的";
+					mes "值錢物品。就把這當作";
+					mes "對你實力的考驗吧。";
+					set ASSN_SK,2;
+					next;
+					mes "[艾絲蜜兒]";
+					mes "你能否完成這項任務，";
+					mes "將決定";
+					mes "你是否有資格";
+					mes "讓我傳授你";
+					mes "音速加速這個技能。";
+					mes "祝你好運，請盡快。";
+					close;
+				case 2:
+					mes "帶回寶物。";
+					mes "去搜索那裡的 ^FF0000石像^000000，";
+					mes "找出珍貴的值錢物品。";
+					mes "就把這趟遠行當作";
+					mes "對你實力的考驗吧。";
+					set ASSN_SK,3;
+					next;
+					mes "[艾絲蜜兒]";
+					mes "你能否完成這項任務，";
+					mes "將決定";
+					mes "你是否有資格";
+					mes "讓我傳授你";
+					mes "音速加速這個技能。";
+					mes "祝你好運，請盡快。";
+					close;
+				case 3:
+					mes "從金字塔帶回寶物。";
+					mes "去搜索 ^FF0000最底層那座淹水的";
+					mes "墓室，找出珍貴的";
+					mes "值錢物品^000000。就把這當作";
+					mes "對你實力的考驗吧。";
+					set ASSN_SK,4;
+					next;
+					mes "[艾絲蜜兒]";
+					mes "你能否完成這項任務，";
+					mes "將決定";
+					mes "你是否有資格";
+					mes "讓我傳授你";
+					mes "音速加速這個技能。";
+					mes "祝你好運，請盡快。";
+					close;
+				}
+			}
+		}
+	}
+	else {
+		if (BaseJob == Job_Assassin) {
+			mes "[刺客]";
+			mes "啊，你好，同伴。";
+			mes "你聽說刺客公會";
+			mes "最近的";
+			mes "消息了嗎？";
+			emotion ET_SMILE;
+			next;
+			select("刺客公會的消息？");
+			mes "[刺客]";
+			mes "唔，看來你還沒";
+			mes "聽說。如果你想";
+			mes "多了解一些，";
+			mes "可以去問我旁邊的";
+			mes "基爾汀，他會把一切";
+			mes "解釋清楚。";
+			close;
+		}
+		mes "[刺客]";
+		mes "唔，你認識其他刺客嗎？";
+		mes "如果他們還沒來過，";
+		mes "就叫他們";
+		mes "來這裡吧。";
+		close;
+	}
+}
+
+in_sphinx2,259,213,0	script	Old Coffin#qsk_as	-1,7,8,{
+OnTouch_:
+	if (ASSN_SK == 2) {
+		mes "^3355FF這是一具古老的棺材，";
+		mes "蓋子破了一角，";
+		mes "微微掀開著。你隱約";
+		mes "瞥見裡面有東西";
+		mes "閃了一下光。^000000";
+		specialeffect EF_CONE;
+		next;
+		while(1) {
+			switch(select("把手伸進去:檢查棺材的縫隙:掀開蓋子:把棺材翻過來:不理它")) {
+			case 1:
+				mes "^3355FF你小心翼翼地把手";
+				mes "伸進棺材裡，";
+				mes "試著取出剛才";
+				mes "瞥見的那個";
+				mes "發亮的東西。";
+				mes "...............................^000000";
+				next;
+				mes "^3355FF棺材裡有東西";
+				mes "狠狠咬了";
+				mes "你的手一口！^000000";
+				sc_start SC_Poison,30000,0;
+				sc_start SC_Bleeding,10000,0;
+				emotion ET_HUK, playerattached();
+				close;
+			case 2:
+				mes "^3355FF你試著從棺材邊緣";
+				mes "與蓋子之間的縫隙，";
+				mes "窺看";
+				mes "棺材";
+				mes "內部。";
+				mes "...............................^000000";
+				next;
+				mes "^3355FF你勉強看得出";
+				mes "有什麼東西";
+				mes "在棺材裡蠕動，";
+				mes "但實在太暗了，";
+				mes "其他什麼都看不見。^000000";
+				sc_start SC_Blind,30000,0;
+				next;
+				break;
+			case 3:
+				mes "^3355FF你的力氣";
+				mes "不足以搬動";
+				mes "像這具棺材蓋";
+				mes "這麼重的東西……^000000";
+				sc_start SC_Curse,30000,0;
+				next;
+				break;
+			case 4:
+				mes "^3355FF你的力氣";
+				mes "力氣把這具棺材";
+				mes "翻過來。^000000";
+				next;
+				break;
+			case 5:
+				close;
+			}
+		}
+	}
+}
+
+in_sphinx2,212,267,0	script	Old Coffin#qsk_as2	-1,5,6,{
+OnTouch_:
+	if (ASSN_SK == 2) {
+		mes "^3355FF這是一具古老的棺材，";
+		mes "蓋子破了一角，";
+		mes "微微掀開著。你隱約";
+		mes "瞥見裡面有東西";
+		mes "閃了一下光。^000000";
+		specialeffect EF_CONE;
+		next;
+		while(1) {
+			switch(select("把手伸進去:檢查棺材的縫隙:掀開蓋子:把棺材翻過來:不理它")) {
+			case 1:
+				mes "^3355FF你小心翼翼地把手";
+				mes "伸進棺材裡，";
+				mes "試著取出剛才";
+				mes "瞥見的那個";
+				mes "發亮的東西。";
+				mes "...............................^000000";
+				next;
+				if (rand(1,3) != 3) {
+					mes "^3355FF你小心翼翼地把手";
+					mes "伸進棺材裡，";
+					mes "試著取出剛才";
+					mes "瞥見的那個";
+					mes "發亮的東西。";
+					mes "...............................^000000";
+					next;
+					mes "^3355FF棺材裡有東西";
+					mes "狠狠咬了";
+					mes "你的手一口！^000000";
+					sc_start SC_Poison,30000,0;
+					sc_start SC_Bleeding,10000,0;
+					emotion ET_HUK, playerattached();
+					close;
+				}
+				else {
+					mes "^3355FF你的手指總算";
+					mes "摸到一個堅硬的物體，";
+					mes "把它從棺材裡";
+					mes "拉了出來。你獲得了";
+					mes "要給艾絲蜜兒的藍寶石。^000000";
+					set ASSN_SK,5;
+					getitem 726,1; //Blue_Jewel
+					close;
+				}
+			case 2:
+				mes "^3355FF你試著從棺材邊緣";
+				mes "與蓋子之間的縫隙，";
+				mes "窺看";
+				mes "棺材";
+				mes "內部。";
+				mes "...............................^000000";
+				next;
+				mes "^3355FF你勉強看得出";
+				mes "有什麼東西";
+				mes "在棺材裡蠕動，";
+				mes "但實在太暗了，";
+				mes "其他什麼都看不見。^000000";
+				sc_start SC_Blind,30000,0;
+				next;
+				break;
+			case 3:
+				mes "^3355FF你的力氣";
+				mes "不足以搬動";
+				mes "像這具棺材蓋";
+				mes "這麼重的東西……^000000";
+				sc_start SC_Curse,30000,0;
+				next;
+				break;
+			case 4:
+				mes "^3355FF你的力氣";
+				mes "力氣把這具棺材";
+				mes "翻過來。^000000";
+				next;
+				break;
+			case 5:
+				close;
+			}
+		}
+	}
+}
+
+in_sphinx2,13,163,0	script	Stone Statue#qsk_as	-1,7,7,{
+OnTouch_:
+	if (ASSN_SK == 3) {
+		specialeffect EF_CONE;
+		mes "^3355FF這座古老的石像";
+		mes "布滿裂痕，";
+		mes "看起來快要崩塌了。";
+		mes "其中一隻腳底下";
+		mes "透出一絲亮光。";
+		mes "地面看起來";
+		mes "夠鬆軟，可以挖開……^000000";
+		specialeffect EF_CONE;
+		next;
+		if (select("挖開取出那個發亮的東西:不理它") == 1) {
+			mes "^3355FF當你的手指挖進";
+			mes "鬆軟的地面時，那裡冒出了^000000";
+			if (rand(1,3) != 3){
+				mes "^3355FF一股黃色氣體，模糊了";
+				mes "你的感官，讓你短暫";
+				mes "失去了意識。^000000";
+				sc_start SC_Sleep,30000,0;
+				close;
+			}
+			mes "^3355FF一股黃色氣體。不過你";
+			mes "及時屏住呼吸，把肺裡的";
+			mes "氣體全部吐出，";
+			mes "成功躲過了它的效果。";
+			mes "你取得了要給艾絲蜜兒的紅寶石。^000000";
+			set ASSN_SK,5;
+			getitem 723,1; //Cardinal_Jewel
+		}
+		close;
+	}
+}
+
+in_sphinx2,13,146,0	script	Stone Statue#qsk_as2	-1,7,7,{
+OnTouch_:
+	if (ASSN_SK == 3) {
+		specialeffect EF_CONE;
+		mes "^3355FF這座古老的石像";
+		mes "布滿裂痕，";
+		mes "看起來快要崩塌了。";
+		mes "其中一隻腳底下";
+		mes "透出一絲亮光。";
+		mes "地面看起來";
+		mes "夠鬆軟，可以挖開……^000000";
+		specialeffect EF_CONE;
+		next;
+		if (select("挖開取出那個發亮的東西:不理它") == 1) {
+			mes "^3355FF當你的手指挖進";
+			mes "鬆軟的地面時，那裡冒出了^000000";
+			if (rand(1,3) != 3) {
+				mes "^3355FF一股黃色氣體，模糊了";
+				mes "你的感官，讓你短暫";
+				mes "失去了意識。^000000";
+				sc_start SC_Sleep,30000,0;
+				close;
+			}
+			mes "^3355FF一股黃色氣體。不過你";
+			mes "及時屏住呼吸，把肺裡的";
+			mes "氣體全部吐出，";
+			mes "成功躲過了它的效果。可惜";
+			mes "你找到的只有一堆碎玻璃。^000000";
+			emotion ET_HUK, playerattached();
+		}
+		close;
+	}
+}
+
+moc_pryd04,85,96,0	script	!!#crypt	-1,3,3,{
+OnTouch_:
+	if (ASSN_SK == 4) {
+		specialeffect EF_CONE;
+		mes "^3355FF水面下";
+		mes "有什麼東西";
+		mes "在閃閃發光……^000000";
+		next;
+		if (select("撿起來:不理它") == 1) {
+			mes "^3355FF你一把手伸進水裡，";
+			mes "刺骨的寒意";
+			mes "就順著手臂";
+			mes "竄了上來。";
+			mes "再不快點你就要被凍住了！^000000";
+			next;
+			if (rand(1,3) != 3) {
+				mes "^3355FF太遲了！";
+				mes "你的身體";
+				mes "已經被凍成冰塊。^000000";
+				sc_start SC_Freeze,10000,0;
+				close;
+			}
+			mes "^3355FF你在被水凍住之前";
+			mes "迅速撿起了";
+			mes "那個發亮的物體。";
+			mes "你取得了要給艾絲蜜兒的";
+			mes "海藍寶石。^000000";
+			set ASSN_SK,5;
+			getitem 720,1; //Skyblue_Jewel
+		}
+		close;
+	}
+}
+
+//============================================================ 
+// Old changelog
+//============================================================ 
+//= 1.0 for fully working skills only [Lupus]
+//= 1.1 Added more new skill quests for more classes [Lupus]
+//= Somehow eA engine doesn't let you keep learn't skill V_V'
+//= 1.2 Added to correct locations, correct NPC's, fixed
+//= some of the items required and made them into real
+//= quests. [Reddozen] 
+//= 1.3 Fixed bugs and minor typos. Optimized [Lupus]
+//= 1.3a fixed an item ID typo, thx 2Spiritual Kid
+//= 1.3b Splitted into different files [DracoRPG]
+//============================================================

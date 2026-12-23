@@ -1,0 +1,269 @@
+//===== rAthena 腳本 =======================================
+//= 自訂塔納托斯塔任務
+//===== 作者：=================================================
+//= Bibilol, Moryagorn
+//===== 目前版本：============================================
+//= 1.1
+//===== 相容於：==============================================
+//= rAthena 專案
+//===== 描述：================================================
+//= 自訂塔納托斯塔任務
+//===== 額外註解：============================================
+//= 1.1 修正對話中錯誤的 NPC 名稱，新增
+//=     Justin84 的 Sox NPC 寶石檢查 [Lupus]
+//============================================================
+
+//雕像（NPC）（U: 上, D: 下, R: 右, L: 左）：
+// 說明 NPC
+tha_t08,69,106,4	script	Statue	111,{
+	mes "你可以在雕像背面讀到：";
+	mes "'藉由古老之靈，牆壁被封閉";
+	mes "上層樓層或外來禁忌";
+	mes "依照雕像的順序你將找到道路";
+	mes "也許有一天它會帶你來到我身邊。";
+	mes ".....塔納托斯'";
+	close;
+}
+
+//Tha_t09：
+//(Thalos)(U,L)-->tha_t09,17,158,4
+//(Mediane)(D,R)-->tha_t09,84,99,4
+//腳本：
+
+tha_t09,17,158,4	script	Thalos	111,{
+	if(TSQ_CHK == 1) goto done;
+	mes "[Thalos]";
+	mes "你現在必須找到第二座雕像。";
+	set TSQ_CHK,1;
+	close;
+done:
+	mes "[Thalos]";
+	mes "去尋找第二座雕像吧！";
+	close;
+
+}
+
+tha_t09,84,99,4	script	Mediane	111,{
+	if(TSQ_CHK != 1) goto nook;
+	mes "[Mediane]";
+	mes "好的，我現在傳送你到下一層。";
+	next;
+	set TSQ_CHK,0;
+	warp "tha_t10",	165,	138;
+	close;
+nook:
+	mes "[Mediane]";
+	mes "你必須先和第一座雕像中的靈體對話。";
+	close;
+}
+
+//Tha_t10：
+//(Melkor)(U)-->tha_t10,130,159,4
+//(Zebrus)(D,R)-->tha_t10,160,98,4
+//(Veriaelle)(D,L)-->tha_t10,99,97,4
+//腳本：
+
+tha_t10,130,159,4	script	Melkor	111,{
+	if(TSQ_CHK == 1) goto done;
+	mes "[Melkor]";
+	mes "你現在必須找到其他靈體。";
+	mes "我們有 3 個。";
+	set TSQ_CHK,1;
+	close;
+done:
+	mes "[Melkor]";
+	mes "去尋找吧，他們就在這一層。";
+	close;
+}
+
+tha_t10,160,98,4	script	Zebrus	111,{
+	if(TSQ_CHK != 1) goto nook;
+	mes "[Zebrus]";
+	mes "繼續走這條路，還剩一個靈體";
+	set TSQ_CHK,2;
+	close;
+nook:
+	mes "[Zebrus]";
+	mes "你似乎迷路了，回去和 Melkor 對話吧。";
+	next;
+	set TSQ_CHK,0;
+	close;
+}
+
+tha_t10,99,97,4	script	Veriaelle	111,{
+	if(TSQ_CHK != 2) goto nook;
+	mes "[Veriaelle]";
+	mes "好的，我現在傳送你到下一層。";
+	next;
+	set TSQ_CHK,0;
+	warp "tha_t11",	86,	38;
+	close;
+nook:
+	mes "[Veriaelle]";
+	mes "你似乎迷路了，回去和 Melkor 對話吧。";
+	next;
+	set TSQ_CHK,0;
+	close;
+}
+
+//Tha_t11：
+//(Throtre)(U,L)-->tha_t11,16,85,4
+//(Klermaz)(D,R)-->tha_t11,85,16,4
+//(Mihane)(D,L)-->tha_t11,16,16,4
+//(Seranes)(U,R)-->tha_t11,85,85,4
+//腳本：
+
+tha_t11,16,85,4	script	Throtre	111,{
+	if(TSQ_CHK == 1) goto done;
+	mes "[Throtre]";
+	mes "你已獲得我對下一層的許可";
+	mes "不過，你必須向其他靈體展現你的強大";
+	set TSQ_CHK,1;
+	close;
+done:
+	mes "[Throtre]";
+	mes "去尋找吧，他們不能離開這一層。";
+	close;
+}
+
+tha_t11,85,16,4	script	Klermaz	111,{
+	if(TSQ_CHK != 1) goto nook;
+	mes "[Klermaz]";
+	mes "嗯，看來 Throtre 允許你通過了。";
+	mes "那麼你得到我的祝福了，還剩 2 個靈體。";
+	set TSQ_CHK,2;
+	close;
+nook:
+	mes "[Klermaz]";
+	mes "你似乎迷路了，回去和 Throtre 對話吧。";
+	next;
+	set TSQ_CHK,0;
+	close;
+}
+
+tha_t11,16,16,4	script	Mihane	111,{
+	if(TSQ_CHK != 2) goto nook;
+	mes "[Mihane]";
+	mes "繼續走這條路，只剩 1 個了。";
+	set TSQ_CHK,3;
+	close;
+nook:
+	mes "[Mihane]";
+	mes "抱歉，你必須從頭開始。";
+	next;
+	set TSQ_CHK,0;
+	close;
+}
+
+tha_t11,85,85,4	script	Seranes	111,{
+	if(TSQ_CHK != 3 ) goto nook;
+	mes "[Seranes]";
+	mes "完美，看來其他靈體已授予你通行權。";
+	mes "我現在傳送你到下一層。";
+	next;
+	set TSQ_CHK,0;
+	warp "tha_t12",	129,	58;
+	close;
+nook:
+	mes "[Seranes]";
+	mes "你沒有按照正確的順序，從頭再來吧。";
+	next;
+	set TSQ_CHK,0;
+	close;
+}
+
+//Tha_t12（M: 中間）：
+//(Nox)(D,L)-->tha_t12,103,18,4
+//(Vox)(R)-->tha_t12,162,58,4
+//(Hox)(L)-->tha_t12,96,57,4
+//(Dox)(D,R)-->tha_t12,153,17,4
+//(Sox)(U)-->tha_t12,128,88,4
+//腳本：
+
+tha_t12,103,18,4	script	Nox	111,{
+	if(TSQ_CHK == 1 ) goto done;
+	mes "[Nox]";
+	mes "好的，還剩 4 個靈體。";
+	set TSQ_CHK,1;
+	close;
+done:
+	mes "[Nox]";
+	mes "去尋找吧，他們不能離開這一層。";
+	close;
+}
+
+tha_t12,162,58,4	script	Vox	111,{
+	if(TSQ_CHK != 1 ) goto nook;
+	mes "[Vox]";
+	mes "繼續走這條路，還剩 3 個靈體！";
+	set TSQ_CHK,2;
+	close;
+nook:
+	mes "[Vox]";
+	mes "抱歉，回去和 Nox 對話吧。";
+	next;
+	set TSQ_CHK,0;
+	close;
+}
+
+tha_t12,96,57,4	script	Hox	111,{
+	if(TSQ_CHK != 2 ) goto nook;
+	mes "[Hox]";
+	mes "你走對路了，還剩 2 個靈體！";
+	set TSQ_CHK,3;
+	close;
+nook:
+	mes "[Hox]";
+	mes "抱歉，回去和 Vox 對話吧。";
+	next;
+	set TSQ_CHK,0;
+	close;
+}
+
+tha_t12,153,17,4	script	Dox	111,{
+	if(TSQ_CHK != 3 ) goto nook;
+	mes "[Dox]";
+	mes "完美，還剩 1 個靈體。";
+	set TSQ_CHK,4;
+	close;
+nook:
+	mes "[Dox]";
+	mes "抱歉，回去和 Hox 對話吧。";
+	next;
+	set TSQ_CHK,0;
+	close;
+}
+
+tha_t12,128,88,4	script	Sox	111,{
+	if(TSQ_CHK != 4 ) goto nook;
+	mes "[Sox]";
+	mes "你已成功通過了考驗。";
+	next;
+	mes "[Sox]";
+	mes "你需要給我紅色魔力寶石、黃色魔力寶石、藍色魔力寶石和綠色魔力寶石。";
+	next;
+	if(countitem(7426) < 1 || countitem(7427) < 1 || countitem(7428) < 1 || countitem(7429) < 1) goto nostone;
+	delitem 7426,1;
+	delitem 7427,1;
+	delitem 7428,1;
+	delitem 7429,1;
+	mes "[Sox]";
+	mes "我現在傳送你到命運的階梯。";
+	mes "再見。";
+	next;
+	set TSQ_CHK,0;
+	warp "thana_step", 186, 223;
+	close;
+
+nostone:
+	mes "[Sox]";
+	mes "唉，看來你的寶石不夠。";
+	close;
+
+nook:
+	mes "[Sox]";
+	mes "抱歉，回去和 Dox 對話吧。";
+	next;
+	set TSQ_CHK,0;
+	close;
+}

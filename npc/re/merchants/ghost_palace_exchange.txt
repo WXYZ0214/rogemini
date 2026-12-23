@@ -1,0 +1,126 @@
+//===== rAthena Script =======================================
+//= Ghost Palace Exchange NPC.
+//===== Description: =========================================
+//= Walkthrough Conversion.
+//===== Changelogs: ==========================================
+//= 1.0 First Version. [Capuche]
+//============================================================
+
+dali02,51,130,4	script	Dimension Traveler	4_F_SHABBY,{
+	if (0) {
+OnInit:
+		if (compare(strnpcinfo(0), "#craft") || compare(strnpcinfo(0), "#bio5"))
+			waitingroom strnpcinfo(1), 0;
+		end;
+	}
+	if (checkweight(28100,1) == 0) {// Thanos Axe
+		mes "- 你身上的道具太多，無法繼續。 -";
+		close;
+	}
+	.@item_name_req$ = getitemname(6672);// Gray_Shard
+	mes "[次元旅人]";
+	mes "冒險者朋友，" + mesitemlink( 6672 ) + "是我需要的東西。要不要拿我有的東西跟你換？";
+	next;
+	.@type = select( "讓我看看你的武器。", "讓我看看你的防具。", "有什麼特別的東西嗎？", "我不需要。" ) - 1;
+	mes "[次元旅人]";
+	switch(.@type) {
+	case 0:
+		mes "喔！你對武器有興趣嗎？幽靈宮殿能取得的武器我這裡通通都有。要不要挑一把？";
+		break;
+	case 1:
+		mes "防具嗎？幽靈宮殿能取得的防具我這裡通通都有。要不要挑一件？";
+		break;
+	case 2:
+		mes "呼！看來已經有很多人聽說我這裡有最好的貨色了。盡管看看我的收藏吧。";
+		break;
+	case 3:
+		mes "再見了，朋友～歡迎再來！";
+		close;
+	}
+	next;
+	mes "[次元旅人]";
+	mes "啊！寫在" + mesitemlink( 6672 ) + "旁邊的數字是需要的。";
+	mes "請記住這一點。";
+
+	switch(.@type) {
+	case 0:
+		setarray .@items[0],
+			13441, 200,		// Thanos Sword
+			21009, 200, 	// Thanos Great Sword
+			1438,  200,		// Thanos Spear
+			1496,  200,		// Thanos Long Spear
+			1669,  200,		// Thanos Staff
+			2023,  200,		// Thanos Rod
+			18119, 200,		// Thanos Bow
+			13093, 200,		// Thanos Dagger
+			28000, 200,		// Thanos Katar
+			1836,  200,		// Thanos Knuckle
+			16028, 200,		// Thanos Hammer
+			28100, 200,		// Thanos Axe
+			1933,  200,		// Thanos Violin
+			1988,  200;		// Thanos Whip
+		break;
+	case 1:
+		setarray .@items[0],
+			2187,  100,		// Shield Of Gray
+			15090, 100, 	// Armor Of Gray
+			15091, 100,		// Gray Robe
+			20721, 100,		// Cloak Of Gray
+			22033, 100,		// Boots Of Gray
+			18820, 100;		// Gray Helmet
+		break;
+	case 2:
+		setarray .@items[0],
+			27184, 10000,		// Knight Sakray Card
+			23676, 50, 			// Gray Charcoal Melee (Melee)
+			23677, 50,			// Gray Charcoal Magic (Magic)
+			23678, 50;			// Gray Charcoal Range (Range)
+		break;
+	}
+	.@size = getarraysize(.@items);
+	for ( .@i = 0; .@i < .@size; .@i += 2 )
+		.@menu$ += getitemname(.@items[.@i]) + " - " + .@items[.@i+1] + ":";
+
+	while(true) {
+		next;
+		.@s = (select(.@menu$) - 1) * 2;
+		mes "[次元旅人]";
+		if (.@type != 1)	// armor type doesn't display item info
+			mes "你是說" + mesitemlink( .@items[.@s] ) + "?";
+		mes "" + .@items[.@s+1] + " ^006400" + .@item_name_req$ + "^000000 才能交換。";
+		next;
+		switch( select( "那就交換吧。", "讓我看看別的東西。", "我晚點再來。" ) ) {
+		case 1:
+			break;
+		case 2:
+			mes "[次元旅人]";
+			switch(.@type) {
+			case 0:
+				mes "我已經有夠多武器了。";
+				break;
+			case 1:
+				mes "我們有很多防具可以給你。要不要挑一件？";
+				break;
+			case 2:
+				mes "如果你帶" + .@item_name_req$ + "來給我，我就跟你換任何你想要的東西。";
+				break;
+			}
+			continue;
+		case 3:
+			mes "[次元旅人]";
+			mes "保重，朋友～下次見！";
+			close;
+		}
+		if (countitem(6672) < .@items[.@s+1]) {
+			mes "[次元旅人]";
+			mes "朋友，你這讓我很為難啊。";
+			mes "我需要" + .@item_name_req$ + "。我會用 ^006400" + .@items[.@s+1] + " " + .@item_name_req$ + "^000000.";
+			close;
+		}
+		mes "[次元旅人]";
+		mes "謝謝你。還需要什麼的話再來找我。";
+		delitem 6672, .@items[.@s+1];
+		getitem .@items[.@s], 1;
+		close;
+	}
+}

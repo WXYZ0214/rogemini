@@ -1,0 +1,218 @@
+//===== rAthena Script =======================================
+//= Eden Group Quests - Mission [91 - 99]
+//===== By: ==================================================
+//= Chilly
+//===== Current Version: =====================================
+//= 1.5
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= Repetable Quests for Players between Baselevel 91 - 99.
+//===== Additional Comments: =================================
+//= 1.0 First Version. [Chilly]
+//= 1.1 Some little improvements here and there. [Masao]
+//= 1.2 Optimized. [Euphy]
+//= 1.3 Updated to match the official script. [Euphy]
+//= 1.4 Added support to Para_Team_Mark_ in Eden Group. [Ragno]
+//= 1.5 Added use of F_HasEdenGroupMark function. [Ragno]
+//============================================================
+
+moc_para01,48,177,3	script	91-99 Mission Board	857,{
+	if (!callfunc("F_HasEdenGroupMark")) {
+		mes "等一下！";
+		mes "-你需要持有-";
+		mes "-^4d4dff'伊甸園徽章'^000000-";
+		mes "-才能領取這些任務。-";
+		next;
+		switch(select("就此離開。:^0000FF伊甸園^000000 任務是什麼？:要如何成為 ^0000FF伊甸園^000000 的成員？")) {
+		case 1:
+			close;
+		case 2:
+			mes "::伊甸園的任務";
+			mes "::基本上是";
+			mes "::來自王國各地的";
+			mes "::人們所委託的任務。";
+			mes "::我們只是加以分類。";
+			next;
+			mes "::在伊甸園裡，";
+			mes "::我們依難度";
+			mes "::將任務整理分級。";
+			mes "::依照這個等級，";
+			mes "::你可以找到";
+			mes "::適合你的";
+			mes "::任務。";
+			next;
+			mes "::完成後，";
+			mes "::你可以回到";
+			mes "::任務看板。";
+			next;
+			mes "::就能領取";
+			mes "::獎勵！！";
+			mes "::很簡單，對吧！！";
+			mes "::不用手續費！！";
+			close;
+		case 3:
+			mes "::你可以找";
+			mes "::伊甸園的成員";
+			mes "::^0000FF萊姆·伊布諾^000000，";
+			mes "::她在 1 樓等候。";
+			next;
+			mes "::若你成為成員，";
+			mes "::你會得到";
+			mes "::\"^006400伊甸園徽章^000000\".";
+			mes "::就能";
+			mes "::查看任務看板。";
+			close;
+		}
+	}
+	if (BaseLevel < 91 || BaseLevel > 99) {
+		// Quest IDs: 4181-4196
+		// Quest cooldown IDs: 4212-4227
+		setarray .@names$[0],
+			"Solider","Freezer","Heater",
+			"Injustice","Rybio","Dark Priest",
+			"Stapo","Roween","Siroma",
+			"Shinobi","Evil Nymph",
+			"Deviruchi","Mineral","Kaho","Neraid","Disguise";
+		setarray .@exp[0],
+			90000,94000,114000,
+			96000,96000,146000,
+			96000,102000,110000,
+			102000,108000,
+			110000,138000,118000,96000,134000;
+		mes "必須在 91～99 等級才能接受這些任務。";
+		for(set .@quest,4181; .@quest<=4196; set .@quest,.@quest+1) {
+			set .@hunting, checkquest(.@quest,HUNTING);
+			if (.@hunting == 0 || .@hunting == 1) {
+				next;
+				mes ":: 你無法繼續進行";
+				mes ":: ^0000FF"+.@names$[.@quest-4181]+"狩獵^000000.";
+				mes ":: 該任務的登記";
+				mes ":: 已取消。";
+				erasequest .@quest;
+				close;
+			} else if (.@hunting == 2) {
+				next;
+				mes ":: 你已在任務看板上";
+				mes ":: 新增了";
+				mes ":: ^0000FF"+.@names$[.@quest-4181]+"狩獵^000000";
+				mes ":: 的任務資訊。";
+				mes ":: 你獲得了";
+				mes ":: 有益的經驗。";
+				erasequest .@quest;
+				getexp .@exp[.@quest-4181],0;
+				close;
+			}
+		}
+		close;
+	}
+	mes "[91-99 任務看板]";
+	mes "這個看板上有好幾則委託。";
+	next;
+	switch(select("^8B4513烏龜島^000000:^8B4513克雷斯特漢姆^000000:^8B4513拉赫／菲音斯^000000:^8B4513擴充城鎮^000000:^8B4513其他地區^000000")) {
+	case 1:
+		mes "^8B4513烏龜島^000000.";
+		mes "你要狩獵哪種魔物，或已經狩獵完成了嗎？";
+		next;
+		switch(select("^0000FF士兵^000000:^0000FF冷凍^000000:^0000FF加熱^000000")) {
+			case 1: callsub L_Quest,4181,"Solider",90000,"?????","There is a monster that only can be found on ^8B4513Turtle Island^000000.";
+			case 2: callsub L_Quest,4182,"Freezer",94000,"?????","There is a monster that only can be found on ^8B4513Turtle Island^000000.";
+			case 3: callsub L_Quest,4183,"Heater",114000,"????","There is a monster that only can be found on ^8B4513Turtle Island^000000.";
+		}
+	case 2:
+		mes "^8B4513克雷斯特漢姆^000000.";
+		mes "你要狩獵哪種魔物，或已經狩獵完成了嗎？";
+		next;
+		switch(select("^0000FF不義^000000:^0000FF利比奧^000000:^0000FF黑暗祭司^000000")) {
+			case 1: callsub L_Quest,4184,"Injustice",96000,"???????","There is a monster only found in ^8B4513Glast Heim prison^000000.";
+			case 2: callsub L_Quest,4185,"Rybio",96000,"?????","There is a monster only found in ^8B4513Glast Heim prison^000000.";
+			case 3: callsub L_Quest,4186,"Dark Priest",146000,"????????","There is a monster only found in ^8B4513Glast Heim prison^000000.";
+		}
+	case 3:
+		mes "^8B4513拉赫／菲音斯^000000.";
+		mes "你要狩獵哪種魔物，或已經狩獵完成了嗎？";
+		next;
+		switch(select("^0000FF斯塔波^000000:^0000FF羅溫^000000:^0000FF西羅馬^000000")) {
+			case 1: callsub L_Quest,4187,"Stapo",96000,"?????","There is a monster only found in ^8B4513Veins^000000.";
+			case 2: callsub L_Quest,4188,"Roween",102000,"?????","There is a monster only found in ^8B4513Rachel^000000.";
+			case 3: callsub L_Quest,4189,"Siroma",110000,"?????","There is a monster only found in ^8B4513Ice Dungeon^000000.";
+		}
+	case 4:
+		mes "^8B4513擴充城鎮^000000.";
+		mes "你要狩獵哪種魔物，或已經狩獵完成了嗎？";
+		next;
+		switch(select("^0000FF忍者^000000:^0000FF惡魔仙女^000000")) {
+			case 1: callsub L_Quest,4190,"Shinobi",102000,"?????","There is a monster only found in ^8B4513Amatsu Dungeon^000000.";
+			case 2: callsub L_Quest,4191,"Evil Nymph",108000,"?????","There is a monster only found in ^8B4513Kunlun Dungeon^000000.";
+		}
+	case 5:
+		mes "其他地區。";
+		mes "你要狩獵哪種魔物，或已經狩獵完成了嗎？";
+		next;
+		switch(select("^0000FF小惡魔^000000:^0000FF礦石^000000:^0000FF卡霍^000000:^0000FF水精靈^000000:^0000FF偽裝者^000000")) {
+			case 1: callsub L_Quest,4192,"Deviruchi",110000,"??????","There is a monster only found in ^8B4513Geffen Dungeon^000000.";
+			case 2: callsub L_Quest,4193,"Mineral",138000,"???","There is a monster only found in ^8B4513Einbech Dungeon^000000.";
+			case 3: callsub L_Quest,4194,"Kaho",118000,"????","There is a monster found in ^8B4513Nogg Road Magma 1^000000.";
+			case 4: callsub L_Quest,4195,"Neraid",96000,"??????","There is a monster only found in ^8B4513Comodo Dungeon^000000.";
+			case 5: callsub L_Quest,4196,"Disguise",134000,"???????","There is a monster only found in ^8B4513Niflheim^000000.";
+		}
+	}
+	end;
+
+//callsub L_Quest,<quest ID>,"<monster name>",<reward EXP>,"<cutin image>","<description>"{,"s"};
+L_Quest:
+	set .@quest1, getarg(0);
+	set .@quest2, .@quest1+31;
+	.@cutin$ = getarg(3);
+	set .@playtime, checkquest(.@quest2,PLAYTIME);
+	if (.@playtime == 0 || .@playtime == 1) {
+		mes "[91-99 任務看板]";
+		mes "再次承接此任務前，需要等待 3 小時。";
+		close;
+	}
+	set .@hunting, checkquest(.@quest1,HUNTING);
+	if (.@hunting == 0 || .@hunting == 1) {
+		mes "[91-99 任務看板]";
+		mes "你已經狩獵完 30 隻"+getarg(1)+getarg(5,"")+"了嗎？";
+		close;
+	} else if (.@hunting == 2) {
+		mes "[91-99 任務看板]";
+		mes "你已完成狩獵。";
+		mes "請收下這份獎勵作為報酬。";
+		erasequest .@quest1;
+		if (.@playtime > -1) erasequest .@quest2;
+		setquest .@quest2;
+
+		// Job Experience calculation.
+		if (JobLevel > 50 && JobLevel < 56) set .@jexp,67000;
+		else if (JobLevel > 55 && JobLevel < 61) set .@jexp,94000;
+		else if (JobLevel > 60 && JobLevel < 66) set .@jexp,141000;
+		else if (JobLevel > 65 && JobLevel < 69) set .@jexp,212000;
+		else if (JobLevel == 69) set .@jexp,311000;
+
+		getexp getarg(2),.@jexp;
+		close;
+	}/* else if (.@hunting == 3) {
+//		recall_completequest .@quest1
+		erasequest .@quest1;
+		mes "[91-99 任務看板]";
+		mes "你重新接受了"+getarg(1)+"狩獵任務。";
+		close;
+	}*/ else {
+		mes "[91-99 任務看板]";
+		mes getarg(4);
+		next;
+		if (.@cutin$ != "") cutin .@cutin$,3;
+		mes "[91-99 任務看板]";
+		mes "請到那裡狩獵 30 隻"+getarg(1)+"，完成後在此看板上登記成果。";
+		next;
+		if (.@cutin$ != "") cutin .@cutin$,255;
+		if(select("我去狩獵。:不用了。") == 1) {
+			mes "[91-99 任務看板]";
+			mes "完成任務後，請在此看板上登記並領取獎勵。";
+			if (.@playtime > -1) erasequest .@quest2;
+			setquest .@quest1;
+		}
+		close;
+	}
+}

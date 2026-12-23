@@ -1,0 +1,177 @@
+//===== rAthena Script =======================================
+//= War of Emperium Managers for N Guild Castles
+//===== By: ==================================================
+//= kobra_k88
+//===== Current Version: =====================================
+//= 1.2
+//===== Compatible With: =====================================
+//= rAthena Project; RO Episode 4+
+//===== Description: =========================================
+//=
+//==============================================
+//= Break down of arguments used in the function:
+//=   arg(0): name of Castle Manager
+//=   arg(1): name of guild castle.
+//=   arg(2): x1 coordinate for warp to treasure room
+//=   arg(3): y1 coordinate for warp to treasure room
+//=   arg(4): guild script suffix for kafra, etc.
+//===== Additional Comments: =================================
+//= 1.0 Based off existing guild scripts.  Do not know if it is accurate.[kobra_k88]
+//= 1.1 Added modified guild manager function. [L0ne_W0lf]
+//= 	Removed guardian summoning.
+//= 1.2 Corrected function name. (bugreport:1728) [L0ne_W0lf]
+//============================================================
+
+//==============================================
+function	script	F_GldManager	{
+	.@npc_name$ = getarg(0);
+	.@map_name$ = getarg(1);
+	.@gid = getcastledata(.@map_name$,1);
+	.@gm_name$ = getguildmaster(.@gid);
+
+	mes "[ "+ .@npc_name$ +" ]";
+	if (.@gid == 0){
+		mes "我在等待我的主人。勇敢的冒險者，追隨你的命運！";
+		return;
+	}
+	if (getcharid(2) != .@gid){
+		mes "我在此聽從^5533FF" + getguildmaster(.@gid) + "^000000的命令！嘿！你根本不是公會成員！！";
+		mes "守護者在哪？消滅這些入侵者！";
+		return;
+	}
+	if (is_guild_leader() == false){
+		mes "你不是^5533FF" + getguildmaster(.@gid) + "^000000！我只聽從^5533FF" + getguildmaster(.@gid) + "^000000的命令";
+		return 0;
+	}
+
+	mes "歡迎主人^5533FF" + getguildmaster(.@gid) + "^000000！我會盡全力協助你！";
+	next;
+
+	menu "卡普拉人員雇用/解雇",M_Kaf, "進入寶物室",M_Treas, "取消",M_End;
+
+	//===========================
+	M_Kaf:
+	//======
+		mes "[ "+ .@npc_name$ +" ]";
+		if (GetCastleData(.@map_name$,9) == 1) goto L_Dismiss;
+		if (getgdskilllv(.@gid,10001) == 0){
+			mes "主人，你沒有和卡普拉人員公司簽約。";
+			mes "要雇用卡普拉，必須先學會公會技能^5533FF與卡普拉簽約^000000。";
+			return;
+		}
+
+		L_Hire:
+			mes "你想雇用卡普拉服務嗎？需要^5533FF10,000 Zeny^000000... ";
+			next;
+			menu "雇用卡普拉。",-,"取消",sM_KafEnd;
+
+				mes "[ "+ .@npc_name$ +" ]";
+				if (Zeny < 10000){
+					mes "主人，你沒有足夠的錢雇用卡普拉。雇用已取消。";
+					return;
+				}
+				set Zeny,Zeny-10000;
+				enablenpc "Kafra Staff#"+getarg(4);
+				SetCastleData .@map_name$,9,1;
+				mes "你已和卡普拉人員公司簽約。";
+				next;
+				cutin "kafra_01",2;
+				mes "[ Kafra Staff ]";
+				mes "你好嗎？我來提供你有用的服務！我會盡全力服務你。";
+				next;
+				cutin "kafra_01",255;
+				mes "[ "+ .@npc_name$ +" ]";
+				//mes "Your employment contract lasts ^5533FF1 month^000000.  After this term is over you will have to create a new contract.";
+				mes "我想卡普拉人員會對我們公會成員有益。";
+				return;
+
+			sM_KafEnd:
+				mes "[ "+ .@npc_name$ +" ]";
+				mes "如你所願主人。但我建議盡快雇用卡普拉！";
+				return;
+
+		L_Dismiss:
+			mes "你想解雇目前的卡普拉嗎？";
+			next;
+			menu "解雇",-,"取消",sM_KafEnd2;
+
+				cutin "kafra_01",2;
+				mes "[ Kafra Staff ]";
+				mes "我做錯了什麼嗎？如果有，請原諒我？";
+				next;
+				menu "解雇",-,"取消",ssM_KafEnd2;
+
+					mes "[ Kafra Staff ]";
+					mes "很遺憾我無法再為你們公會服務....";
+					next;
+					disablenpc "Kafra Staff#"+getarg(4);
+					SetCastleData .@map_name$,9,0;
+					cutin "kafra_01",255;
+					mes "[ "+ .@npc_name$ +" ]";
+					mes "卡普拉已被解雇。但... 我們真的應該盡快雇用卡普拉！";
+					return;
+				ssM_KafEnd2:
+					mes "[ Kafra Staff ]";
+					mes "謝謝主人，我會盡力的！^^。";
+					cutin "kafra_01",255;
+					return;
+			sM_KafEnd2:
+				mes "[ "+ .@npc_name$ +" ]";
+				mes "主人，我覺得你應該留著目前的卡普拉，因為她已經在盡力服務我們了";
+				return;
+
+	//=========================
+	M_Treas:
+	//========
+		mes "[ "+ .@npc_name$ +" ]";
+		mes "你想去我們的寶物室嗎？只有你，公會會長，才能進入此房間。";
+		next;
+		menu "進入寶物室。",-,"取消",sM_TresEnd;
+
+			mes "[ "+ .@npc_name$ +" ]";
+			mes "請跟著我走秘密通道。";
+			mes "你必須拉下秘密開關才能出去。";
+			next;
+			warp .@map_name$,getarg(2),getarg(3);
+			return;
+		sM_TresEnd:
+			mes "[ "+ .@npc_name$ +" ]";
+			mes "物品每天產生。";
+			mes "應盡量拿取，因為在不對的時間拿可能會消失。";
+			return;
+
+
+	//==========================
+	M_End:
+	//=======
+		mes "[ "+ .@npc_name$ +" ]";
+		mes "如你所願，主人。";
+		return;
+}
+
+// Castle 1 ==================================================================================
+nguild_alde,218,175,0	script	弗羅洛	55,{
+	callfunc "F_GldManager","Frolo","nguild_alde",119,223,"N01";
+	close;
+}
+
+
+// Castle 2 ==================================================================================
+nguild_gef,40,48,5	script	萊伯	55,{
+	callfunc "F_GldManager","Leiber","nguild_gef",155,112,"N02";
+	close;
+}
+
+
+// Castle 3 ==================================================================================
+nguild_pay,120,58,4	script	鄧達	55,{
+	callfunc "F_GldManager","Dundar","nguild_pay",290,7,"N03";
+	close;
+}
+
+
+// Castle 4 ==================================================================================
+nguild_prt,112,181,0	script	塞夫頓	55,{
+	callfunc "F_GldManager","Thefton","nguild_prt",15,209,"N04";
+	close;
+}

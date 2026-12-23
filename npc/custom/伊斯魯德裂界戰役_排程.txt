@@ -1,0 +1,31 @@
+//===== 自由仙境 Script =======================================
+//= 伊斯魯德裂界戰役-排程（135 守城／週日第三章）
+//= 2026-11-21 路線 A 實作骨架；週一三五排程僅本檔 OnClock
+//============================================================
+
+-	script	IzludeArcSchedule	-1,{
+OnInit:
+	end;
+OnClock2155:
+	.@wd = gettime(DT_DAYOFWEEK);
+	if (.@wd == 1 || .@wd == 3 || .@wd == 5)
+		donpcevent "SiegeIzlude::OnScheduledWarn";
+	end;
+OnClock2200:
+	.@wd = gettime(DT_DAYOFWEEK);
+	if (.@wd == 1 || .@wd == 3 || .@wd == 5)
+		donpcevent "SiegeIzlude::OnScheduledStart";
+	end;
+OnClock2025:
+	if (gettime(DT_DAYOFWEEK) == 0)
+		donpcevent "IzludeArcCh3::OnScheduledWarn";
+	end;
+OnClock2030:
+	if (gettime(DT_DAYOFWEEK) == 0)
+		donpcevent "IzludeArcCh3::OnScheduledStart";
+	end;
+OnClock2125:
+	if (gettime(DT_DAYOFWEEK) == 0)
+		donpcevent "IzludeArcCh3::OnScheduledEnd";
+	end;
+}

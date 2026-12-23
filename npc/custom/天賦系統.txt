@@ -1,0 +1,1010 @@
+// =============================================================
+// 天賦系統（Talent）核心
+// 與「星盤系統」完全獨立：變數前綴 TALENT_、NPC 名 TalentCore
+// 節點資料在 npc/custom/天賦系統_節點.txt（NPC: TalentData，自動產生）
+// 介面：網頁（@talent web 一次性連結，C:\xampp\htdocs\talent\）或 @talent；私訊 NPC:TalentCore 內容 action#id
+// SQL 為唯一真相：talent_points／talent_data／talent_skill（sql-files/talent.sql）；登入時讀回角色變數，網頁改完重登或 @talent sync 生效
+// 三轉技能格：2026-12-03 起停用（已開放真三轉）；擋節點 801～803／F_TalentSlotMenu；殘留由 T1 補償清
+// 2026-10-09 15:xx：遊戲內學習／升級／洗點／GM 給點改為「增量寫入 SQL」（不再整份覆蓋，避免蓋掉網頁、攻城、禮盒同時的改動）；
+//   節點檔缺節點時只在主控台警告、不再自動洗點；學習／存檔／GM 指令都包 freeloop；
+//   洗點規則：每角色 talent_points.reset_credit 次免費（預設 1），用完後收「已用點數 × 10,000 Zeny」；網頁只能用免費次數
+// 不需編譯；改完 @unloadnpcfile＋@loadnpc 本檔即可
+// =============================================================
+
+-	script	TalentCore	-1,{
+	callfunc "F_TalentLoad";
+	mes "[天賦大師]";
+	mes "這裡可以查看與重置你的天賦。";
+	mes "目前可用天賦點數：^0000FF" + TALENT_SP + "^000000";
+	next;
+	switch (select("查看目前天賦:加成合計:開啟天賦網頁:洗點（返還已用點數）:關閉")) {
+	case 1:
+		clear;
+		callfunc "F_TalentInfo", 1;
+		close;
+	case 2:
+		clear;
+		callfunc "F_TalentSumInfo", 1;
+		close;
+	case 3:
+		callfunc "F_TalentWebLink";
+		close;
+	case 4:
+		clear;
+		callfunc "F_TalentResetMenu";
+		close;
+	case 5:
+		close;
+	}
+	end;
+
+OnInit:
+	if (strnpcinfo(3) == "TalentCore") {
+		// 網頁位址：測服與正式共用正式網頁（同一個資料庫）；連結有效秒數
+		.web_url$ = "http://freero.duckdns.org/talent/";
+		.token_ttl = 300;
+		// 洗點收費：免費次數用完後，每 1 點已用天賦點收多少 Zeny
+		.reset_zeny = 10000;
+		.life_cap = 280;
+		.overflow_item = 39488;
+		bindatcmd "talent", "TalentCore::OnAtcmd", 0, 99;
+		bindatcmd "talentgm", "TalentCore::OnAtcmdGM", 60, 99;
+	} else {
+		waitingroom "天賦大師", 0;
+	}
+	end;
+
+// 登入時以 SQL 為準讀回天賦（網頁改動不會自動套用：玩家重登或輸入 @talent sync 才生效；2026-10-09 移除每 3 秒網頁變更輪詢）
+OnPCLoginEvent:
+	if (strnpcinfo(3) != "TalentCore")
+		end;
+	callfunc "F_TalentLifetimeGet", getcharid(3);
+	callfunc "F_TalentLoad";
+	callfunc "F_TalentRefreshIcon";
+	end;
+
+// 角色能力重算時套用天賦加成（只由主 NPC 處理一次）
+OnPCStatCalcEvent:
+	if (strnpcinfo(3) != "TalentCore")
+		end;
+	freeloop(1);
+	.@n = getarraysize(TALENT_OWN);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@id = TALENT_OWN[.@i];
+		if (.@id <= 0)
+			continue;
+		if (getvariableofnpc(.fx[.@id], "TalentData") != 1)
+			continue;
+		callfunc "F_TFx_" + .@id;
+	}
+	end;
+
+// 玩家指令：@talent / @talent info / @talent web / @talent sync / @talent skill / @talent learn <id> / @talent reset
+OnAtcmd:
+	freeloop(1);
+	.@sub$ = .@atcmd_parameters$[0];
+	if (.@sub$ == "" || .@sub$ == "info" || .@sub$ == "sum" || .@sub$ == "total") {
+		callfunc "F_TalentLoad";
+		if (.@sub$ == "info")
+			callfunc "F_TalentInfo", 0;
+		else
+			callfunc "F_TalentSumInfo", 0;
+		callfunc "F_TalentRefreshIcon";
+		if (.@sub$ == "")
+			dispbottom "[天賦] 用法：@talent/@talent sum（加成合計）| info | web | sync | skill | learn <id> | reset";
+		end;
+	}
+	if (.@sub$ == "sync") {
+		callfunc "F_TalentLoad";
+		dispbottom "[天賦] 已依網頁資料同步天賦與技能格：可用 " + TALENT_SP + " 點、已用 " + TALENT_SPENT + " 點、已學 " + callfunc("F_TalentOwnCount") + " 個節點。";
+		callfunc "F_TalentRefreshIcon";
+			for (.@s = 1; .@s <= 3; .@s++) {
+			if (TALENT_SLOT_SK[.@s] > 0)
+				dispbottom "[Talent] slot " + .@s + " skill " + TALENT_SLOT_SK[.@s] + " Lv" + TALENT_SLOT_LV[.@s] + " (getskilllv=" + getskilllv(TALENT_SLOT_SK[.@s]) + ")";
+		}
+	end;
+	}
+	if (.@sub$ == "skill") {
+		callfunc "F_TalentSlotMenu";
+		close;
+	}
+	if (.@sub$ == "web") {
+		if (callfunc("F_TalentWebLink"))
+			close;
+		end;
+	}
+	if (.@sub$ == "learn") {
+		.@id = atoi(.@atcmd_parameters$[1]);
+		.@r$ = callfunc("F_TalentLearn", .@id);
+		if (.@r$ == "") {
+			dispbottom "[天賦] 已學會「" + getvariableofnpc(.name$[.@id], "TalentData") + "」，剩餘 " + TALENT_SP + " 點。";
+			callfunc "F_TalentRefreshIcon";
+		} else
+			dispbottom "[天賦] 無法學習節點 " + .@id + "：" + callfunc("F_TalentErrText", .@r$);
+		end;
+	}
+	if (.@sub$ == "reset") {
+		callfunc "F_TalentResetMenu";
+		close;
+	}
+	dispbottom "[天賦] 未知指令。用法：@talent web | sync | skill | info | learn <id> | reset";
+	end;
+
+// GM 指令：@talentgm point <n> | resetfree <n> | clear（皆以 SQL 增量寫入）
+OnAtcmdGM:
+	freeloop(1);
+	.@sub$ = .@atcmd_parameters$[0];
+	.@cid = getcharid(0);
+	if (.@sub$ == "point") {
+		.@v = atoi(.@atcmd_parameters$[1]);
+		if (.@v < 0)
+			query_sql("UPDATE `talent_points` SET `sp`=GREATEST(`sp`+(" + .@v + "),0) WHERE `char_id`=" + .@cid);
+		else if (.@v > 0)
+			callfunc "F_TalentGrantPoints", .@v, .@cid, 0;
+		callfunc "F_TalentLoad";
+		dispbottom "[天賦GM] 目前可用點數：" + TALENT_SP;
+		end;
+	}
+	if (.@sub$ == "resetfree") {
+		.@v = atoi(.@atcmd_parameters$[1]);
+		query_sql("INSERT INTO `talent_points` (`char_id`,`sp`,`spent`,`reset_credit`) VALUES (" + .@cid + ",0,0," + max(.@v, 0) + ") ON DUPLICATE KEY UPDATE `reset_credit`=GREATEST(`reset_credit`+(" + .@v + "),0)");
+		query_sql("SELECT `reset_credit` FROM `talent_points` WHERE `char_id`=" + .@cid, .@cr);
+		dispbottom "[天賦GM] 目前免費洗點次數：" + .@cr;
+		end;
+	}
+	if (.@sub$ == "clear") {
+		query_sql("DELETE FROM `talent_data` WHERE `char_id`=" + .@cid);
+		query_sql("DELETE FROM `talent_skill` WHERE `char_id`=" + .@cid);
+		query_sql("UPDATE `talent_points` SET `sp`=0,`spent`=0 WHERE `char_id`=" + .@cid);
+		callfunc "F_TalentLoad";
+		dispbottom "[天賦GM] 已清空此角色天賦。";
+		end;
+	}
+	dispbottom "[天賦GM] 用法：@talentgm point <n> | resetfree <n> | clear";
+	end;
+
+// 私訊 NPC:TalentCore，內容 action#id（舊 DLL 通道；洗點要確認與收費，改走 @talent reset）
+OnWhisperGlobal:
+	freeloop(1);
+	.@act$ = @whispervar0$;
+	.@id = atoi(@whispervar1$);
+	if (.@act$ == "learn") {
+		.@r$ = callfunc("F_TalentLearn", .@id);
+		if (.@r$ == "")
+			dispbottom "[天賦] 已學會「" + getvariableofnpc(.name$[.@id], "TalentData") + "」，剩餘 " + TALENT_SP + " 點。";
+		else
+			dispbottom "[天賦] 無法學習節點 " + .@id + "：" + callfunc("F_TalentErrText", .@r$);
+	} else if (.@act$ == "reset") {
+		dispbottom "[天賦] 洗點請到天賦大師，或輸入 @talent reset（會先確認）。";
+	} else {
+		callfunc "F_TalentLoad";
+		callfunc "F_TalentInfo", 0;
+	}
+	end;
+}
+
+// -------------------------------------------------------------
+// 共用函式
+// -------------------------------------------------------------
+
+// 傳回節點在 TALENT_OWN 的索引；沒有則 -1
+function	script	F_TalentHas	{
+	return inarray(TALENT_OWN, getarg(0));
+}
+
+// 已學節點數（不含 0）
+function	script	F_TalentOwnCount	{
+	.@fl = freeloop();
+	freeloop(1);
+	.@n = getarraysize(TALENT_OWN);
+	.@c = 0;
+	for (.@i = 0; .@i < .@n; .@i++)
+		if (TALENT_OWN[.@i] > 0)
+			.@c++;
+	freeloop(.@fl);
+	return .@c;
+}
+
+// 2026-11-21: account lifetime direct earn cap; overflow -> bound item (use bypasses cap)
+function	script	F_TalentLifeCap	{
+	return getvariableofnpc(.life_cap, "TalentCore");
+}
+function	script	F_TalentOverflowItem	{
+	return getvariableofnpc(.overflow_item, "TalentCore");
+}
+function	script	F_TalentLifetimeGet	{
+	.@aid = getarg(0);
+	if (.@aid <= 0) return 0;
+	if (query_sql("SELECT `value` FROM `acc_reg_num` WHERE `account_id`=" + .@aid + " AND `key`='#TALENT_LIFETIME' AND `index`=0 LIMIT 1", .@v) > 0)
+		return .@v[0];
+	query_sql("SELECT COALESCE(SUM(tp.`sp`+tp.`spent`),0) FROM `talent_points` tp INNER JOIN `char` c ON c.`char_id`=tp.`char_id` WHERE c.`account_id`=" + .@aid, .@sum);
+	.@init = min(callfunc("F_TalentLifeCap"), .@sum[0]);
+	query_sql("INSERT INTO `acc_reg_num` (`account_id`,`key`,`index`,`value`) VALUES (" + .@aid + ",'#TALENT_LIFETIME',0," + .@init + ") ON DUPLICATE KEY UPDATE `value`=`value`");
+	if (query_sql("SELECT `value` FROM `acc_reg_num` WHERE `account_id`=" + .@aid + " AND `key`='#TALENT_LIFETIME' AND `index`=0 LIMIT 1", .@v2) > 0)
+		return .@v2[0];
+	return .@init;
+}
+function	script	F_TalentLifetimeAdd	{
+	.@aid = getarg(0);
+	.@add = getarg(1);
+	if (.@aid <= 0 || .@add <= 0) return;
+	callfunc "F_TalentLifetimeGet", .@aid;
+	query_sql("INSERT INTO `acc_reg_num` (`account_id`,`key`,`index`,`value`) VALUES (" + .@aid + ",'#TALENT_LIFETIME',0," + .@add + ") ON DUPLICATE KEY UPDATE `value`=`value`+" + .@add);
+	// 2026-11-21 23:55 必須 return：函式跑到結尾沒有 return 會把「呼叫它的整個腳本」靜默結束（肉鴿／中央實驗室結算卡住的原因）
+	return;
+}
+function	script	F_TalentGrantPoints	{
+	.@amt = getarg(0);
+	if (.@amt <= 0) return 0;
+	.@cid = getarg(1, 0);	// 2026-11-21 可省略（尼德霍格／終結塔只傳點數）
+	if (.@cid <= 0) .@cid = getcharid(0);
+	.@silent = getarg(2, 0);
+	// 2026-11-21 本引擎 && 不短路：沒附著玩家時 getcharid() 會報錯並中止整個腳本，先分開判斷
+	.@me = 0;
+	if (playerattached()) {
+		if (getcharid(0) == .@cid)
+			.@me = 1;
+	}
+	.@aid = 0;
+	if (.@me)
+		.@aid = getcharid(3);
+	else if (query_sql("SELECT `account_id` FROM `char` WHERE `char_id`=" + .@cid + " LIMIT 1", .@ar) > 0)
+		.@aid = .@ar[0];
+	if (.@aid <= 0 || .@cid <= 0) return 0;
+	.@cap = callfunc("F_TalentLifeCap");
+	.@life = callfunc("F_TalentLifetimeGet", .@aid);
+	.@room = max(0, .@cap - .@life);
+	.@to_sp = min(.@amt, .@room);
+	.@overflow = .@amt - .@to_sp;
+	if (.@to_sp > 0) {
+		query_sql("INSERT INTO `talent_points` (`char_id`,`sp`,`spent`) VALUES (" + .@cid + "," + .@to_sp + ",0) ON DUPLICATE KEY UPDATE `sp`=`sp`+" + .@to_sp);
+		callfunc "F_TalentLifetimeAdd", .@aid, .@to_sp;
+		if (.@me)
+			callfunc "F_TalentLoad";
+	}
+	if (.@overflow > 0) {
+		.@item = callfunc("F_TalentOverflowItem");
+		if (.@item > 0) {
+			if (.@me) {
+				getitem .@item, .@overflow;
+				if (!.@silent)
+					dispbottom "[天賦] 帳號生涯直接獲得上限 " + .@cap + " 點，溢出的 " + .@overflow + " 點已改發綁定道具（天賦點數券 x" + .@overflow + "），使用後可再加可用點數。";
+			} else {
+				setarray .@mi[0], .@item;
+				setarray .@ma[0], .@overflow;
+				mail .@cid, "系統", "天賦點數溢出", "帳號生涯直接獲得天賦點已達上限，溢出的點數改以綁定天賦點數券發放。", 0, .@mi, .@ma;
+			}
+		}
+	}
+	if (.@to_sp > 0 && !.@silent && .@me)
+		dispbottom "[天賦] 獲得天賦點數 +" + .@to_sp + "（目前 " + TALENT_SP + " 點）。";
+	return .@to_sp;
+}
+
+
+function	script	F_TalentErrText	{
+	.@e$ = getarg(0);
+	if (.@e$ == "NOEXIST") return "沒有這個節點";
+	if (.@e$ == "ROOT") return "起點不用學";
+	if (.@e$ == "OWNED") return "已經學過了";
+	if (.@e$ == "NOJOB") return "三轉技能格只開放給進階二轉職業";
+	if (.@e$ == "SLOTOFF") return "已開放真三轉，三轉技能格已停用";
+	if (.@e$ == "KSMAX") return "關鍵天賦最多 " + getvariableofnpc(.ks_max, "TalentData") + " 個";
+	if (.@e$ == "NOREQ") return "天賦樹上點亮的節點花費還不夠，暫時不能開這個技能格";
+	if (.@e$ == "NOLINK") return "要先學相鄰的節點";
+	if (.@e$ == "NOPOINT") return "天賦點數不足";
+	return "未知錯誤（" + .@e$ + "）";
+}
+
+// 從 SQL 讀回天賦到角色變數（SQL 為真相）；SQL 尚無此角色 → 以現有角色變數寫入 SQL（舊資料遷移）
+function	script	F_TalentLoad	{
+	// 節點多時迴圈＋callfunc 會超過 check_gotocount 被引擎中止（對話卡住），故關閉檢查；迴圈皆有上限
+	.@fl = freeloop();
+	freeloop(1);
+	.@cid = getcharid(0);
+	if (query_sql("SELECT `sp`,`spent` FROM `talent_points` WHERE `char_id`=" + .@cid, .@sp, .@spent) < 1) {
+		callfunc "F_TalentSave";
+		freeloop(.@fl);
+		return;
+	}
+	.@n = query_sql("SELECT `node_id` FROM `talent_data` WHERE `char_id`=" + .@cid + " ORDER BY `node_id`", .@nd);
+	// 節點檔缺節點（產生錯誤、改樹誤刪等）：2026-10-09 起不再自動洗點，只在主控台警告；資料原樣保留（不存在的節點沒有加成）
+	if (getvariableofnpc(.max_id, "TalentData") <= 0) {
+		debugmes "[TalentCore] 警告：TalentData 節點資料沒有載入，char_id " + .@cid + " 的天賦只讀回、不洗點。請檢查 天賦系統_節點.txt";
+	} else {
+		.@miss = 0;
+		.@miss$ = "";
+		for (.@i = 0; .@i < .@n; .@i++) {
+			if (getvariableofnpc(.exist[.@nd[.@i]], "TalentData") != 1) {
+				.@miss++;
+				if (.@miss <= 10)
+					.@miss$ += " " + .@nd[.@i];
+			}
+		}
+		if (.@miss > 0)
+			debugmes "[TalentCore] 警告：char_id " + .@cid + " 有 " + .@miss + " 個已學節點不在節點檔（" + .@miss$ + " ），已保留不洗點，請檢查 天賦系統_節點.txt";
+	}
+	.@diff = (.@n != getarraysize(TALENT_OWN));
+	for (.@i = 0; !.@diff && .@i < .@n; .@i++)
+		if (callfunc("F_TalentHas", .@nd[.@i]) < 0)
+			.@diff = 1;
+	TALENT_SP = .@sp;
+	TALENT_SPENT = .@spent;
+	if (.@diff) {
+		deletearray TALENT_OWN;
+		for (.@i = 0; .@i < .@n; .@i++)
+			TALENT_OWN[.@i] = .@nd[.@i];
+		recalculatestat;
+	}
+	callfunc "F_TalentSlotApply";
+	freeloop(.@fl);
+	return;
+}
+
+// 舊資料遷移專用：SQL 還沒有這個角色時，把角色變數寫入 SQL（不覆蓋任何已存在的資料）
+function	script	F_TalentSave	{
+	.@fl = freeloop();
+	freeloop(1);
+	.@cid = getcharid(0);
+	query_sql("INSERT IGNORE INTO `talent_points` (`char_id`,`sp`,`spent`) VALUES (" + .@cid + "," + TALENT_SP + "," + TALENT_SPENT + ")");
+	.@n = getarraysize(TALENT_OWN);
+	.@v$ = "";
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (TALENT_OWN[.@i] <= 0)
+			continue;
+		if (.@v$ != "")
+			.@v$ += ",";
+		.@v$ += "(" + .@cid + "," + TALENT_OWN[.@i] + ")";
+	}
+	if (.@v$ != "")
+		query_sql("INSERT IGNORE INTO `talent_data` (`char_id`,`node_id`) VALUES " + .@v$);
+	freeloop(.@fl);
+	return;
+}
+
+// 產生一次性網頁 token 寫入 talent_token，並用 <URL> 對話框給玩家連結；有發連結回 1（呼叫端負責 close）
+function	script	F_TalentWebLink	{
+	.@now = gettimetick(2);
+	if (@talent_web_cd > .@now) {
+		dispbottom "[天賦] 申請太頻繁，請 " + (@talent_web_cd - .@now) + " 秒後再試。";
+		return 0;
+	}
+	@talent_web_cd = .@now + 10;
+	callfunc "F_TalentLoad";
+	.@cid = getcharid(0);
+	.@aid = getcharid(3);
+	.@ttl = getvariableofnpc(.token_ttl, "TalentCore");
+	.@tk$ = md5("T" + .@cid + "|" + .@aid + "|" + gettimetick(0) + "|" + rand(1000000000) + "|" + rand(1000000000) + "|" + rand(1000000000));
+	query_sql("DELETE FROM `talent_token` WHERE `char_id`=" + .@cid + " OR `expire`<" + .@now);
+	query_sql("INSERT INTO `talent_token` (`token`,`account_id`,`char_id`,`char_name`,`expire`,`used`) VALUES ('" + .@tk$ + "'," + .@aid + "," + .@cid + ",'" + escape_sql(strcharinfo(0)) + "'," + (.@now + .@ttl) + ",0)");
+	.@url$ = getvariableofnpc(.web_url$, "TalentCore") + "?t=" + .@tk$;
+	dispbottom "[天賦] 個人網頁連結（" + .@ttl + " 秒內有效、只能開一次）：";
+	dispbottom .@url$;
+	mes "[天賦網頁]";
+	mes "點下面連結開啟你的天賦樹：";
+	mes "<URL>開啟天賦樹<INFO>" + .@url$ + "</INFO></URL>";
+	mes "連結 " + (.@ttl / 60) + " 分鐘內有效、只能使用一次。";
+	mes "網頁上調整完後，請^FF0000重新登入角色^000000或輸入 ^0000FF@talent sync^000000 才會套用。";
+	return 1;
+}
+
+// 舊介面協定（[TALENT]SYNC|可用|已用|節點csv），目前沒有玩家功能呼叫，保留給工具用
+function	script	F_TalentSync	{
+	.@fl = freeloop();
+	freeloop(1);
+	.@n = getarraysize(TALENT_OWN);
+	.@csv$ = "";
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (TALENT_OWN[.@i] <= 0)
+			continue;
+		if (.@csv$ != "")
+			.@csv$ += ",";
+		.@csv$ += TALENT_OWN[.@i];
+	}
+	message strcharinfo(0), "[TALENT]SYNC|" + TALENT_SP + "|" + TALENT_SPENT + "|" + .@csv$;
+	freeloop(.@fl);
+	return;
+}
+
+// 玩家看得懂的天賦摘要；getarg(0)=1 用對話框（呼叫端負責 close），0 輸出到聊天列。呼叫前請先 F_TalentLoad
+function	script	F_TalentInfo	{
+	.@fl = freeloop();
+	freeloop(1);
+	.@box = getarg(0);
+	.@root = getvariableofnpc(.root, "TalentData");
+	.@n = getarraysize(TALENT_OWN);
+	.@cnt = 0;
+	.@ksn = 0;
+	.@ks$ = "";
+	.@g = 0;
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@id = TALENT_OWN[.@i];
+		if (.@id <= 0 || .@id == .@root)
+			continue;
+		.@cnt++;
+		if (getvariableofnpc(.exist[.@id], "TalentData") != 1)
+			.@nm$ = "未知節點#" + .@id;
+		else
+			.@nm$ = getvariableofnpc(.name$[.@id], "TalentData");
+		if (getvariableofnpc(.ks[.@id], "TalentData") == 1) {
+			.@ksn++;
+			.@ks$ += (.@ks$ == "" ? "" : "、") + .@nm$;
+			continue;
+		}
+		.@k = inarray(.@gname$, .@nm$);
+		if (.@k < 0) {
+			.@gname$[.@g] = .@nm$;
+			.@gcnt[.@g] = 1;
+			.@g++;
+		} else {
+			.@gcnt[.@k]++;
+		}
+	}
+	query_sql("SELECT `reset_credit` FROM `talent_points` WHERE `char_id`=" + getcharid(0), .@cr);
+	.@l$[0] = "可用天賦點數：" + TALENT_SP + " 點　已用：" + TALENT_SPENT + " 點";
+	.@l$[1] = "已學節點：" + .@cnt + " 個　關鍵天賦：" + .@ksn + " / " + getvariableofnpc(.ks_max, "TalentData");
+	.@c = 2;
+	if (.@ks$ != "") {
+		.@l$[.@c] = "關鍵天賦：" + .@ks$;
+		.@c++;
+	}
+	if (.@g > 0) {
+		.@line$ = "";
+		.@per = 0;
+		for (.@k = 0; .@k < .@g; .@k++) {
+			.@t$ = .@gname$[.@k] + (.@gcnt[.@k] > 1 ? " x" + .@gcnt[.@k] : "");
+			.@line$ += (.@line$ == "" ? "" : "、") + .@t$;
+			.@per++;
+			if (.@per >= 4 || .@k == .@g - 1) {
+				.@l$[.@c] = (.@k < 4 ? "一般節點：" : "　") + .@line$;
+				.@c++;
+				.@line$ = "";
+				.@per = 0;
+			}
+		}
+	}
+	for (.@s = 1; .@s <= 3; .@s++) {
+		.@node = getvariableofnpc(.slot_node[.@s], "TalentData");
+		if (callfunc("F_TalentHas", .@node) < 0)
+			.@t$ = "未開啟";
+		else if (TALENT_SLOT_SK[.@s] <= 0)
+			.@t$ = "已開啟、尚未選技能";
+		else {
+			.@x = callfunc("F_TalentSkIdx", callfunc("F_TalentSlotJob"), TALENT_SLOT_SK[.@s]);
+			.@t$ = (.@x >= 0 ? getvariableofnpc(.sk_name$[.@x], "TalentData") : "技能#" + TALENT_SLOT_SK[.@s]) + " Lv" + TALENT_SLOT_LV[.@s];
+		}
+		.@l$[.@c] = "三轉技能格 " + .@s + "：" + .@t$;
+		.@c++;
+	}
+	.@l$[.@c] = "免費洗點剩餘：" + (.@cr > 0 ? .@cr : 0) + " 次";
+	.@c++;
+	if (.@box) {
+		mes "[天賦大師]";
+		for (.@k = 0; .@k < .@c; .@k++)
+			mes .@l$[.@k];
+		mes "^777777網頁上改完要重登或 @talent sync 才會套用。^000000";
+	} else {
+		for (.@k = 0; .@k < .@c; .@k++)
+			dispbottom "[天賦] " + .@l$[.@k];
+	}
+	freeloop(.@fl);
+	return;
+}
+
+// 學習節點（含點數與相鄰驗證）；成功回 ""，失敗回錯誤碼。SQL 增量寫入，不覆蓋別處同時的改動
+function	script	F_TalentLearn	{
+	.@fl = freeloop();
+	freeloop(1);
+	.@r$ = callfunc("F_TalentLearnSub", getarg(0));
+	freeloop(.@fl);
+	return .@r$;
+}
+
+function	script	F_TalentLearnSub	{
+	.@id = getarg(0);
+	.@cid = getcharid(0);
+	callfunc "F_TalentLoad";
+	.@max = getvariableofnpc(.max_id, "TalentData");
+	.@root = getvariableofnpc(.root, "TalentData");
+	.@ex = 0;
+	if (.@id >= 1 && .@id <= .@max)
+		.@ex = getvariableofnpc(.exist[.@id], "TalentData");
+	if (.@ex != 1)
+		return "NOEXIST";
+	if (.@id == .@root)
+		return "ROOT";
+	if (callfunc("F_TalentHas", .@id) >= 0)
+		return "OWNED";
+	if (getvariableofnpc(.slot[.@id], "TalentData") > 0)
+		return "SLOTOFF";
+	.@n = getarraysize(TALENT_OWN);
+	if (getvariableofnpc(.ks[.@id], "TalentData") == 1) {
+		.@ksn = 0;
+		for (.@i = 0; .@i < .@n; .@i++)
+			if (getvariableofnpc(.ks[TALENT_OWN[.@i]], "TalentData") == 1)
+				.@ksn++;
+		if (.@ksn >= getvariableofnpc(.ks_max, "TalentData"))
+			return "KSMAX";
+	}
+	// 技能格門檻：已點亮節點花費合計（不含技能升級）
+	.@req = getvariableofnpc(.req[.@id], "TalentData");
+	if (.@req > 0) {
+		.@tc = 0;
+		for (.@i = 0; .@i < .@n; .@i++)
+			.@tc += getvariableofnpc(.cost[TALENT_OWN[.@i]], "TalentData");
+		if (.@tc < .@req)
+			return "NOREQ";
+	}
+	.@links$ = getvariableofnpc(.link$[.@id], "TalentData");
+	explode(.@ln$, .@links$, "#");
+	.@c = getarraysize(.@ln$);
+	.@ok = 0;
+	for (.@i = 0; .@i < .@c; .@i++) {
+		.@nb = atoi(.@ln$[.@i]);
+		if (.@nb == .@root || callfunc("F_TalentHas", .@nb) >= 0) {
+			.@ok = 1;
+			break;
+		}
+	}
+	if (!.@ok)
+		return "NOLINK";
+	.@cost = getvariableofnpc(.cost[.@id], "TalentData");
+	if (.@cost < 1 || TALENT_SP < .@cost)
+		return "NOPOINT";
+	// 先插節點（同時被網頁學走 → 0 列）再條件扣點（點數不夠 → 0 列，撤回節點）
+	query_sql("INSERT IGNORE INTO `talent_data` (`char_id`,`node_id`) VALUES (" + .@cid + "," + .@id + ")");
+	query_sql("SELECT ROW_COUNT()", .@rc);
+	if (.@rc < 1) {
+		callfunc "F_TalentLoad";
+		return "OWNED";
+	}
+	query_sql("UPDATE `talent_points` SET `sp`=`sp`-" + .@cost + ",`spent`=`spent`+" + .@cost + " WHERE `char_id`=" + .@cid + " AND `sp`>=" + .@cost);
+	query_sql("SELECT ROW_COUNT()", .@rc);
+	if (.@rc < 1) {
+		query_sql("DELETE FROM `talent_data` WHERE `char_id`=" + .@cid + " AND `node_id`=" + .@id);
+		callfunc "F_TalentLoad";
+		return "NOPOINT";
+	}
+	callfunc "F_TalentLoad";
+	return "";
+}
+
+// 洗點的 SQL 部分（增量）：返還 spent、清空節點與技能格；最後再返還一次，避免中途網頁學點的花費遺失
+function	script	F_TalentResetSQL	{
+	.@cid = getarg(0);
+	query_sql("UPDATE `talent_points` SET `sp`=`sp`+`spent`,`spent`=0 WHERE `char_id`=" + .@cid);
+	query_sql("DELETE FROM `talent_data` WHERE `char_id`=" + .@cid);
+	query_sql("DELETE FROM `talent_skill` WHERE `char_id`=" + .@cid);
+	query_sql("UPDATE `talent_points` SET `sp`=`sp`+`spent`,`spent`=0 WHERE `char_id`=" + .@cid);
+	return;
+}
+
+// 洗點對話（天賦大師／@talent reset）：先確認；有免費次數用免費，否則收 已用點數 × .reset_zeny；呼叫端負責 close
+function	script	F_TalentResetMenu	{
+	.@fl = freeloop();
+	freeloop(1);
+	callfunc "F_TalentResetMenuSub";
+	freeloop(.@fl);
+	return;
+}
+
+function	script	F_TalentResetMenuSub	{
+	.@cid = getcharid(0);
+	.@per = getvariableofnpc(.reset_zeny, "TalentCore");
+	callfunc "F_TalentLoad";
+	query_sql("SELECT COUNT(*) FROM `talent_skill` WHERE `char_id`=" + .@cid, .@skn);
+	mes "[天賦大師]";
+	if (TALENT_SPENT <= 0 && callfunc("F_TalentOwnCount") <= 0 && .@skn <= 0) {
+		mes "你目前沒有已學的天賦，不需要洗點。";
+		return;
+	}
+	query_sql("SELECT `reset_credit` FROM `talent_points` WHERE `char_id`=" + .@cid, .@cr);
+	.@spent = TALENT_SPENT;
+	.@cost = .@spent * .@per;
+	mes "洗點會^FF0000清空全部已學天賦與三轉技能格^000000，";
+	mes "並返還已用的 ^0000FF" + .@spent + "^000000 點。";
+	if (.@cr > 0)
+		mes "這次^008800免費^000000（免費洗點還剩 " + .@cr + " 次）。";
+	else
+		mes "免費次數已用完，這次要收 ^FF0000" + callfunc("F_InsertComma", .@cost) + "^000000 Zeny（已用點數 × " + callfunc("F_InsertComma", .@per) + "）。";
+	mes "確定要洗點嗎？";
+	if (select("確定洗點:取消") != 1) {
+		clear;
+		mes "[天賦大師]";
+		mes "已取消，沒有任何變動。";
+		return;
+	}
+	clear;
+	mes "[天賦大師]";
+	// 確認期間可能在網頁改過，重新讀一次
+	callfunc "F_TalentLoad";
+	if (.@cr > 0) {
+		query_sql("UPDATE `talent_points` SET `reset_credit`=`reset_credit`-1 WHERE `char_id`=" + .@cid + " AND `reset_credit`>0");
+		query_sql("SELECT ROW_COUNT()", .@rc);
+		if (.@rc < 1) {
+			mes "免費次數剛剛已經用掉了（可能在網頁洗過點），請重新操作。";
+			return;
+		}
+		.@paid = 0;
+	} else {
+		.@paid = TALENT_SPENT * .@per;
+		if (.@paid > .@cost) {
+			mes "已用點數剛剛有變動，費用變成 " + callfunc("F_InsertComma", .@paid) + " Zeny，請重新操作。";
+			return;
+		}
+		if (Zeny < .@paid) {
+			mes "Zeny 不足：需要 " + callfunc("F_InsertComma", .@paid) + " Zeny。";
+			return;
+		}
+		Zeny -= .@paid;
+	}
+	callfunc "F_TalentResetSQL", .@cid;
+	callfunc "F_TalentLoad";
+	callfunc "F_TalentRefreshIcon";
+	if (.@paid > 0)
+		logmes "[天賦] 付費洗點 " + .@paid + " Zeny，返還後可用 " + TALENT_SP + " 點";
+	mes "洗點完成！天賦與技能格已清空。";
+	mes "目前可用天賦點數：^0000FF" + TALENT_SP + "^000000 點。";
+	if (.@paid > 0)
+		mes "已收取 " + callfunc("F_InsertComma", .@paid) + " Zeny。";
+	return;
+}
+
+// -------------------------------------------------------------
+// 三轉技能格
+// -------------------------------------------------------------
+
+// 目前職業的技能格職業代碼（騎乘職業換成本職）；不在可選清單（非進階二轉）回 0
+function	script	F_TalentSlotJob	{
+	.@c = Class;
+	.@a = getvariableofnpc(.job_alias[.@c], "TalentData");
+	if (.@a > 0)
+		.@c = .@a;
+	if (getvariableofnpc(.job_ok[.@c], "TalentData") == 1)
+		return .@c;
+	return 0;
+}
+
+// 技能在該職業清單中的索引（TalentData 的 .sk_*）；不在清單回 -1
+function	script	F_TalentSkIdx	{
+	.@job = getarg(0);
+	.@sk = getarg(1);
+	.@n = getvariableofnpc(.sk_n, "TalentData");
+	for (.@i = 0; .@i < .@n; .@i++)
+		if (getvariableofnpc(.sk_job[.@i], "TalentData") == .@job && getvariableofnpc(.sk_id[.@i], "TalentData") == .@sk)
+			return .@i;
+	return -1;
+}
+
+// 依 SQL 的 talent_skill 授予／升級／移除技能（節點未學、職業不符、不在清單的不授予）
+function	script	F_TalentSlotApply	{
+	.@fl = freeloop();
+	freeloop(1);
+	.@cid = getcharid(0);
+	deletearray .@want_sk;
+	deletearray .@want_lv;
+	.@job = callfunc("F_TalentSlotJob");
+	.@n = query_sql("SELECT `slot`,`skill_id`,`skill_lv` FROM `talent_skill` WHERE `char_id`=" + .@cid, .@ts_slot, .@ts_sk, .@ts_lv);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@s = .@ts_slot[.@i];
+		if (.@s < 1 || .@s > 3 || !.@job)
+			continue;
+		if (callfunc("F_TalentHas", getvariableofnpc(.slot_node[.@s], "TalentData")) < 0)
+			continue;
+		.@x = callfunc("F_TalentSkIdx", .@job, .@ts_sk[.@i]);
+		if (.@x < 0)
+			continue;
+		.@want_sk[.@s] = .@ts_sk[.@i];
+		// 2026-10-23：不可用 min/max 包陣列元素或 getvariableofnpc（引擎會把它當「從該索引到陣列尾」整段取 min，等級被夾成 1）
+		.@lv = .@ts_lv[.@i];
+		.@mx = getvariableofnpc(.sk_max[.@x], "TalentData");
+		if (.@lv < 1)
+			.@lv = 1;
+		if (.@lv > .@mx)
+			.@lv = .@mx;
+		.@want_lv[.@s] = .@lv;
+	}
+	if (.@n > 0 && !.@want_sk[1] && !.@want_sk[2] && !.@want_sk[3])
+		debugmes "[TalentSlot] char " + .@cid + " SQL rows=" + .@n + " but no slot applied (job=" + .@job + ")";
+	for (.@s = 1; .@s <= 3; .@s++) {
+		.@old = TALENT_SLOT_SK[.@s];
+		if (.@old > 0 && .@old != .@want_sk[1] && .@old != .@want_sk[2] && .@old != .@want_sk[3])
+			skill .@old, 0, SKILL_PERM_GRANT;
+	}
+	for (.@s = 1; .@s <= 3; .@s++) {
+		TALENT_SLOT_SK[.@s] = .@want_sk[.@s];
+		TALENT_SLOT_LV[.@s] = .@want_lv[.@s];
+		if (.@want_sk[.@s] > 0) {
+			// Always re-grant (0 then lv) so web slot_up bumps always apply
+			skill .@want_sk[.@s], 0, SKILL_PERM_GRANT;
+			skill .@want_sk[.@s], .@want_lv[.@s], SKILL_PERM_GRANT;
+			if (getskilllv(.@want_sk[.@s]) != .@want_lv[.@s])
+				debugmes "[TalentSlot] char " + .@cid + " slot " + .@s + " grant fail sk=" + .@want_sk[.@s] + " want=" + .@want_lv[.@s] + " now=" + getskilllv(.@want_sk[.@s]);
+		}
+	}
+	freeloop(.@fl);
+	return;
+}
+
+// 技能格對話選單（天賦大師／@talent skill）；呼叫端負責 close
+function	script	F_TalentSlotMenu	{
+	// 2026-12-03 P0：真三轉已開放，關閉購買／升級入口
+	mes "[三轉技能格]";
+	mes "已開放真三轉，三轉技能格已停用";
+	return;
+	.@fl = freeloop();
+	freeloop(1);
+	callfunc "F_TalentLoad";
+	.@job = callfunc("F_TalentSlotJob");
+	if (!.@job) {
+		mes "[三轉技能格]";
+		mes "三轉技能格只開放給^0000FF進階二轉^000000職業。";
+		freeloop(.@fl);
+		return;
+	}
+	.@cid = getcharid(0);
+	while (1) {
+		clear;
+		mes "[三轉技能格]";
+		mes "可用天賦點數：^0000FF" + TALENT_SP + "^000000";
+		mes "每一格要先在天賦樹點亮「技能格」節點才會開啟。";
+		.@menu$ = "";
+		for (.@s = 1; .@s <= 3; .@s++) {
+			.@node = getvariableofnpc(.slot_node[.@s], "TalentData");
+			if (callfunc("F_TalentHas", .@node) < 0)
+				.@t$ = "第 " + .@s + " 格：未開啟";
+			else if (TALENT_SLOT_SK[.@s] <= 0)
+				.@t$ = "第 " + .@s + " 格：選擇技能";
+			else {
+				.@x = callfunc("F_TalentSkIdx", .@job, TALENT_SLOT_SK[.@s]);
+				.@t$ = "第 " + .@s + " 格：" + getvariableofnpc(.sk_name$[.@x], "TalentData") + " Lv" + TALENT_SLOT_LV[.@s] + "/" + getvariableofnpc(.sk_max[.@x], "TalentData");
+			}
+			.@menu$ += .@t$ + ":";
+		}
+		.@s = select(.@menu$ + "離開");
+		if (.@s > 3) {
+			freeloop(.@fl);
+			return;
+		}
+		clear;
+		mes "[三轉技能格]";
+		.@node = getvariableofnpc(.slot_node[.@s], "TalentData");
+		if (callfunc("F_TalentHas", .@node) < 0) {
+			mes "第 " + .@s + " 格還沒開啟。";
+			mes "請先在天賦樹點亮「" + getvariableofnpc(.name$[.@node], "TalentData") + "」節點（" + getvariableofnpc(.cost[.@node], "TalentData") + " 點）。";
+			next;
+			continue;
+		}
+		if (TALENT_SLOT_SK[.@s] <= 0) {
+			.@n = getvariableofnpc(.sk_n, "TalentData");
+			.@c = 0;
+			.@m$ = "";
+			deletearray .@opt;
+			for (.@i = 0; .@i < .@n; .@i++) {
+				if (getvariableofnpc(.sk_job[.@i], "TalentData") != .@job)
+					continue;
+				.@id = getvariableofnpc(.sk_id[.@i], "TalentData");
+				if (.@id == TALENT_SLOT_SK[1] || .@id == TALENT_SLOT_SK[2] || .@id == TALENT_SLOT_SK[3])
+					continue;
+				.@opt[.@c] = .@i;
+				.@c++;
+				.@m$ += getvariableofnpc(.sk_name$[.@i], "TalentData") + "（最高 Lv" + getvariableofnpc(.sk_max[.@i], "TalentData") + "）:";
+			}
+			mes "選擇第 " + .@s + " 格要學的技能（先學到 Lv1）。";
+			mes "^FF0000選定後不能單獨更換，只能洗點重來。^000000";
+			.@k = select(.@m$ + "返回") - 1;
+			if (.@k >= .@c)
+				continue;
+			.@i = .@opt[.@k];
+			.@id = getvariableofnpc(.sk_id[.@i], "TalentData");
+			.@nm$ = getvariableofnpc(.sk_name$[.@i], "TalentData");
+			clear;
+			mes "[三轉技能格]";
+			mes "第 " + .@s + " 格要學「^0000FF" + .@nm$ + "^000000」Lv1 嗎？";
+			mes "選定後不能單獨更換。";
+			if (select("確定:取消") == 2)
+				continue;
+			callfunc "F_TalentLoad";
+			clear;
+			mes "[三轉技能格]";
+			if (TALENT_SLOT_SK[.@s] > 0 || .@id == TALENT_SLOT_SK[1] || .@id == TALENT_SLOT_SK[2] || .@id == TALENT_SLOT_SK[3]) {
+				mes "這格或這招剛剛已經在別處選過了，請重新查看。";
+				next;
+				continue;
+			}
+			query_sql("INSERT IGNORE INTO `talent_skill` (`char_id`,`slot`,`skill_id`,`skill_lv`) VALUES (" + .@cid + "," + .@s + "," + .@id + ",1)");
+			callfunc "F_TalentSlotApply";
+			if (TALENT_SLOT_SK[.@s] == .@id)
+				mes "已學會「^0000FF" + .@nm$ + "^000000」Lv1！技能在技能視窗的「其他」分頁。";
+			else
+				mes "選擇失敗：這格可能已有其他技能（例如換過職業），請洗點後重選。";
+			next;
+			continue;
+		}
+		.@sk = TALENT_SLOT_SK[.@s];
+		.@lv = TALENT_SLOT_LV[.@s];
+		.@x = callfunc("F_TalentSkIdx", .@job, .@sk);
+		.@nm$ = getvariableofnpc(.sk_name$[.@x], "TalentData");
+		.@max = getvariableofnpc(.sk_max[.@x], "TalentData");
+		mes "第 " + .@s + " 格：^0000FF" + .@nm$ + "^000000 Lv" + .@lv + " / " + .@max;
+		if (.@lv >= .@max) {
+			mes "已經是最高等級。";
+			next;
+			continue;
+		}
+		.@cost = getvariableofnpc(.up_cost[.@lv + 1], "TalentData");
+		mes "升到 Lv" + (.@lv + 1) + " 需要 ^FF0000" + .@cost + "^000000 點天賦點（目前 " + TALENT_SP + " 點）。";
+		if (select("升級:返回") == 2)
+			continue;
+		callfunc "F_TalentLoad";
+		clear;
+		mes "[三轉技能格]";
+		if (TALENT_SLOT_SK[.@s] != .@sk || TALENT_SLOT_LV[.@s] != .@lv) {
+			mes "技能格剛剛有變動（可能在網頁上改過），請重新查看。";
+			next;
+			continue;
+		}
+		if (TALENT_SP < .@cost) {
+			mes "天賦點數不足：需要 " + .@cost + " 點，目前 " + TALENT_SP + " 點。";
+			next;
+			continue;
+		}
+		// 增量寫入：先條件扣點，再條件升級（等級已被別處改過 → 0 列，退回點數）
+		query_sql("UPDATE `talent_points` SET `sp`=`sp`-" + .@cost + ",`spent`=`spent`+" + .@cost + " WHERE `char_id`=" + .@cid + " AND `sp`>=" + .@cost);
+		query_sql("SELECT ROW_COUNT()", .@rc);
+		if (.@rc < 1) {
+			callfunc "F_TalentLoad";
+			mes "天賦點數不足：需要 " + .@cost + " 點，目前 " + TALENT_SP + " 點。";
+			next;
+			continue;
+		}
+		query_sql("UPDATE `talent_skill` SET `skill_lv`=" + (.@lv + 1) + " WHERE `char_id`=" + .@cid + " AND `slot`=" + .@s + " AND `skill_id`=" + .@sk + " AND `skill_lv`=" + .@lv);
+		query_sql("SELECT ROW_COUNT()", .@rc);
+		if (.@rc < 1) {
+			query_sql("UPDATE `talent_points` SET `sp`=`sp`+" + .@cost + ",`spent`=`spent`-" + .@cost + " WHERE `char_id`=" + .@cid);
+			callfunc "F_TalentLoad";
+			mes "技能格剛剛有變動（可能在網頁上改過），點數已退回，請重新查看。";
+			next;
+			continue;
+		}
+		callfunc "F_TalentLoad";
+		mes "「^0000FF" + .@nm$ + "^000000」升到 Lv" + TALENT_SLOT_LV[.@s] + "！";
+		next;
+	}
+	freeloop(.@fl);
+	return;
+}
+
+// 依節點 stat 字串套用對應 bonus（白名單已對照 script_constants.hpp）
+function	script	F_TalentRefreshIcon	{
+	.@n = callfunc("F_TalentOwnCount");
+	.@sk = 0;
+	for (.@s = 1; .@s <= 3; .@s++) {
+		if (TALENT_SLOT_SK[.@s] > 0)
+			.@sk++;
+	}
+	if (.@n > 0 || .@sk > 0 || TALENT_SPENT > 0)
+		sc_start SC_FR_TALENT_PANEL, -1, 1, 10000, SCSTART_NOAVOID|SCSTART_NOTICKDEF|SCSTART_NORATEDEF;
+	else
+		sc_end SC_FR_TALENT_PANEL;
+	return;
+}
+
+function	script	F_TalentSumInfo	{
+	.@fl = freeloop();
+	freeloop(1);
+	.@box = getarg(0, 0);
+	callfunc "F_TalentLoad";
+	.@root = getvariableofnpc(.root, "TalentData");
+	.@n = getarraysize(TALENT_OWN);
+	.@cnt = 0;
+	.@g = 0;
+	deletearray .@gname$[0], 256;
+	deletearray .@gval[0], 256;
+	deletearray .@gstat$[0], 256;
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@id = TALENT_OWN[.@i];
+		if (.@id <= 0 || .@id == .@root)
+			continue;
+		.@cnt++;
+		.@st$ = getvariableofnpc(.stat$[.@id], "TalentData");
+		.@v = getvariableofnpc(.val[.@id], "TalentData");
+		.@nm$ = getvariableofnpc(.name$[.@id], "TalentData");
+		if (.@nm$ == "")
+			.@nm$ = "節點#" + .@id;
+		if (.@st$ == "") {
+			.@k = inarray(.@gname$, .@nm$);
+			if (.@k < 0) {
+				.@gname$[.@g] = .@nm$;
+				.@gval[.@g] = 1;
+				.@gstat$[.@g] = "";
+				.@g++;
+			} else {
+				.@gval[.@k]++;
+			}
+			continue;
+		}
+		.@k = inarray(.@gstat$, .@st$);
+		if (.@k < 0) {
+			.@gstat$[.@g] = .@st$;
+			.@gname$[.@g] = .@nm$;
+			.@gval[.@g] = .@v;
+			.@g++;
+		} else {
+			.@gval[.@k] += .@v;
+		}
+	}
+	.@c = 0;
+	.@l$[.@c] = "可用：" + TALENT_SP + " 點　已用：" + TALENT_SPENT + " 點　已學：" + .@cnt + " 節點"; .@c++;
+	if (.@cnt <= 0) {
+		.@l$[.@c] = "尚未學習任何天賦節點。"; .@c++;
+	} else {
+		for (.@k = 0; .@k < .@g; .@k++) {
+			if (.@gstat$[.@k] == "")
+				.@t$ = .@gname$[.@k] + " x" + .@gval[.@k];
+			else
+			if (.@gstat$[.@k] == "bCastrate")
+				.@t$ = .@gname$[.@k] + "（變動詠唱 合計 " + .@gval[.@k] + "%）";
+			else
+				.@t$ = .@gname$[.@k] + "（" + .@gstat$[.@k] + " 合計 +" + .@gval[.@k] + "）";
+			.@l$[.@c] = .@t$; .@c++;
+			if (.@c >= 40)
+				break;
+		}
+		if (.@g > 40) {
+			.@l$[.@c] = "…其餘請用 @talent info 或網頁查看"; .@c++;
+		}
+	}
+	for (.@s = 1; .@s <= 3; .@s++) {
+		.@node = getvariableofnpc(.slot_node[.@s], "TalentData");
+		if (callfunc("F_TalentHas", .@node) < 0)
+			.@t$ = "未開啟";
+		else if (TALENT_SLOT_SK[.@s] <= 0)
+			.@t$ = "已開、未選技";
+		else {
+			.@x = callfunc("F_TalentSkIdx", callfunc("F_TalentSlotJob"), TALENT_SLOT_SK[.@s]);
+			.@t$ = (.@x >= 0 ? getvariableofnpc(.sk_name$[.@x], "TalentData") : "技能#" + TALENT_SLOT_SK[.@s]) + " Lv" + TALENT_SLOT_LV[.@s];
+		}
+		.@l$[.@c] = "技能格" + .@s + "：" + .@t$; .@c++;
+	}
+	.@l$[.@c] = "指令：@talent sum｜網頁 @talent web"; .@c++;
+	if (.@box) {
+		mes "[天賦加成合計]";
+		for (.@k = 0; .@k < .@c; .@k++)
+			mes .@l$[.@k];
+	} else {
+		for (.@k = 0; .@k < .@c; .@k++)
+			dispbottom "[天賦] " + .@l$[.@k];
+	}
+	freeloop(.@fl);
+	return;
+}
+
+function	script	F_TalentBonus	{
+	.@s$ = getarg(0);
+	.@v = getarg(1);
+	if (.@s$ == "bStr") { bonus bStr, .@v; return; }
+	if (.@s$ == "bAgi") { bonus bAgi, .@v; return; }
+	if (.@s$ == "bVit") { bonus bVit, .@v; return; }
+	if (.@s$ == "bInt") { bonus bInt, .@v; return; }
+	if (.@s$ == "bDex") { bonus bDex, .@v; return; }
+	if (.@s$ == "bLuk") { bonus bLuk, .@v; return; }
+	if (.@s$ == "bMaxHP") { bonus bMaxHP, .@v; return; }
+	if (.@s$ == "bMaxSP") { bonus bMaxSP, .@v; return; }
+	if (.@s$ == "bMaxHPrate") { bonus bMaxHPrate, .@v; return; }
+	if (.@s$ == "bMaxSPrate") { bonus bMaxSPrate, .@v; return; }
+	if (.@s$ == "bAtkRate") { bonus bAtkRate, .@v; return; }
+	if (.@s$ == "bMatkRate") { bonus bMatkRate, .@v; return; }
+	if (.@s$ == "bAspdRate") { bonus bAspdRate, .@v; return; }
+	if (.@s$ == "bHit") { bonus bHit, .@v; return; }
+	if (.@s$ == "bFlee") { bonus bFlee, .@v; return; }
+	if (.@s$ == "bFlee2") { bonus bFlee2, .@v; return; }
+	if (.@s$ == "bCritical") { bonus bCritical, .@v; return; }
+	if (.@s$ == "bDef") { bonus bDef, .@v; return; }
+	if (.@s$ == "bMdef") { bonus bMdef, .@v; return; }
+	if (.@s$ == "bCastrate") { bonus bCastrate, .@v; return; }
+	if (.@s$ == "bHPrecovRate") { bonus bHPrecovRate, .@v; return; }
+	return;
+}
+
+prontera,256,198,4	duplicate(TalentCore)	天賦大師#prt	833

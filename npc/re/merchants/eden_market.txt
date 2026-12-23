@@ -1,0 +1,1956 @@
+//===== rAthena Script =======================================
+//= Paradise Group Market
+//===== By: ==================================================
+//= Anity99
+//===== Current Version: =====================================
+//= 1.0.4
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= The Para Market is an NPC vending system in which certain monster-drop
+//= items are available from NPCs at a high price. Items are only available
+//= from designated Para Market NPCs. The Para Market is open all day and
+//= all week, however there are certain NPCs that are only available on
+//= the weekends. Items sold in the Para Market are sold in limited
+//= quantities for the entire server. It is unknown how often they restock
+//= their wares.
+//===== Additional Comments: =================================
+//= 1.0 First Version. [Nyalin]
+//= 1.0.1 Convert to Hercules [Ridley8819]
+//= 1.0.2 Convert to rAthena [Anity99]
+//= 1.0.3 Fix typos and update marketshop [Anity99]
+//= 1.0.4 Fixed item id typo [Everade]
+//============================================================
+
+// $event_paramk, 0 // Holiday Wednesday
+// $event_paramk, 1 // Monday, Tuesday, Thursday, Friday, Saturday, Sunday
+// $event_paramk, 2 // Friday, Saturday, Sunday
+// $event_paramk, 3 // Saturday, Sunday
+// $event_paramk, 4 // Late Saturday, Sunday
+
+function	script	F_CoolDown	{
+	if (@cd_marketshop + getarg(0) > gettimetick(2))
+		end;
+	@cd_marketshop = gettimetick(2);
+	return;
+}
+
+// Shop NPC
+// Limited
+-	marketshop	para_coin10	FAKE_NPC,6304:500000:10,6080:100000:10,6081:300000:10,6380:1000000:1000,6004:100000:1
+
+-	marketshop	para_hei10	FAKE_NPC,6608:150000:1,6607:20000:1,6755:200000:1,7642:10000:1,22687:200000:1,23016:1000000:1
+
+-	marketshop	para_key10	FAKE_NPC,7026:100000:10,7027:100000:10 // todo
+
+-	marketshop	para_wp00	FAKE_NPC,1181:10000000:1
+
+-	marketshop	para_arm10	FAKE_NPC,5007:2000000:1
+
+-	marketshop	para_ptn00	FAKE_NPC,678:80000:999,12016:50000:9999,525:100000:1000,12422:40000:100,12423:50000:100,12425:40000:100,12426:50000:100
+
+-	marketshop	para_ptn10	FAKE_NPC,505:40000:100,12679:100000:500,12676:30000:500,12680:50000:100
+
+-	marketshop	para_itm00	FAKE_NPC,12106:1500000:100,12107:500000:100,12194:200000:100
+
+-	marketshop	para_itm10	FAKE_NPC,12008:5000:99999,12009:5000:99999,12012:5000:100,12010:5000:100,12011:5000:100,12013:20000:100,12014:80000:100,7931:5000:100
+
+-	marketshop	para_seed10	FAKE_NPC,12290:5000:100,12376:5000:100,12291:10000:100,12377:10000:100,576:2000:100,587:2000:100,526:10000:100,607:70000:20,608:50000:20
+
+-	marketshop	para_mora10	FAKE_NPC,11526:5000:100,11525:5000:1000,11520:50000:100,12574:20000:100
+
+-	marketshop	para_ref10	FAKE_NPC,998:10000:500,1003:10000:500,1002:10000:500,999:10000:500
+
+-	marketshop	para_ref20	FAKE_NPC,984:200000:10,985:200000:100,987:240000:1,988:600000:1,989:1200000:1
+
+-	marketshop	para_jew10	FAKE_NPC,969:1000000:20,7289:500000:20,7290:500000:20,7291:500000:20,7292:500000:20,7293:500000:20,7294:500000:20,7295:500000:20,7296:500000:20,7297:500000:20
+
+-	marketshop	para_alc10	FAKE_NPC,971:20000:20,972:12000:20,970:12000:20:7136:7000:20,7135:18000:20
+
+-	marketshop	para_alc20	FAKE_NPC,1061:3000:1000,905:1000:1000,1059:1000:1000,7033:1000:1000,929:4000:1000
+
+-	marketshop	para_alc30	FAKE_NPC,1000:10000:100,1001:10000:100,990:10000:100,991:10000:100,992:10000:100,993:10000:100
+
+-	marketshop	para_fod10	FAKE_NPC,6252:40000:100,6253:8000:100,6254:30000:100,6256:15000:100,6257:15000:100,6259:15000:100,6260:10000:100,22658:80000:50,22659:100000:50
+
+-	marketshop	para_mag10	FAKE_NPC,12108:20000:99999,717:1500:99999,715:4500:99999,716:4500:99999,14512:100000:100,14513:100000:100,14514:100000:100,12737:500:99999,12734:1500:99999,12738:2000:100,12735:3000:50,12736:10000:10,6360:200:99999,6363:200:99999,6361:200:99999,6362:200:99999
+
+-	marketshop	para_mag11	FAKE_NPC,717:1500:99999,12737:500:99999,12734:1500:99999,6360:200:99999,6363:200:99999,6361:200:99999,6362:200:99999
+
+-	marketshop	para_mag20	FAKE_NPC,12119:8000:100,12121:8000:100,12120:5000:100,12118:15000:100
+
+-	marketshop	para_plt01	FAKE_NPC,709:10000:50,7932:4000:99999,7933:4000:99999,7934:4000:99999,7935:4000:99999,7936:4000:99999,7937:4000:99999
+
+// Update Market Shop
+-	script	Update_Shop	-1,{
+OnInit:
+OnClock0000:
+	npcshopupdate "para_coin10",6304,0,1;
+	npcshopupdate "para_coin10",6080,0,1;
+	npcshopupdate "para_coin10",6081,0,1;
+	npcshopupdate "para_coin10",6380,0,1;
+	npcshopupdate "para_coin10",6004,0,1;
+	npcshopupdate "para_hei10",6608,0,1;
+	npcshopupdate "para_hei10",6607,0,1;
+	npcshopupdate "para_hei10",6755,0,1;
+	npcshopupdate "para_hei10",7642,0,1;
+	npcshopupdate "para_hei10",22687,0,1;
+	npcshopupdate "para_hei10",23016,0,1;
+	npcshopupdate "para_key10",7026,0,10;
+	npcshopupdate "para_key10",7027,0,10;
+	npcshopupdate "para_wp00",1181,0,1;
+	npcshopupdate "para_arm10",5007,0,1;
+	npcshopupdate "para_ptn00",678,0,999;
+	npcshopupdate "para_ptn00",12016,0,9999;
+	npcshopupdate "para_ptn00",525,0,1000;
+	npcshopupdate "para_ptn00",12422,0,100;
+	npcshopupdate "para_ptn00",12423,0,100;
+	npcshopupdate "para_ptn00",12425,0,100;
+	npcshopupdate "para_ptn00",12426,0,100;
+	npcshopupdate "para_ptn10",505,0,100;
+	npcshopupdate "para_ptn10",12679,0,500;
+	npcshopupdate "para_ptn10",12676,0,500;
+	npcshopupdate "para_ptn10",12680,0,100;
+	npcshopupdate "para_itm00",12106,0,100;
+	npcshopupdate "para_itm00",12107,0,100;
+	npcshopupdate "para_itm00",12194,0,100;
+	npcshopupdate "para_itm10",12008,0,99999;
+	npcshopupdate "para_itm10",12009,0,99999;
+	npcshopupdate "para_itm10",12012,0,100;
+	npcshopupdate "para_itm10",12010,0,100;
+	npcshopupdate "para_itm10",12011,0,100;
+	npcshopupdate "para_itm10",12013,0,100;
+	npcshopupdate "para_itm10",12014,0,100;
+	npcshopupdate "para_itm10",7931,0,100;
+	npcshopupdate "para_seed10",12290,0,100;
+	npcshopupdate "para_seed10",12376,0,100;
+	npcshopupdate "para_seed10",12291,0,100;
+	npcshopupdate "para_seed10",12377,0,100;
+	npcshopupdate "para_seed10",576,0,100;
+	npcshopupdate "para_seed10",587,0,100;
+	npcshopupdate "para_seed10",526,0,100;
+	npcshopupdate "para_seed10",607,0,20;
+	npcshopupdate "para_seed10",608,0,20;
+	npcshopupdate "para_mora10",11526,0,100;
+	npcshopupdate "para_mora10",11525,0,1000;
+	npcshopupdate "para_mora10",11520,0,100;
+	npcshopupdate "para_mora10",12574,0,100;
+	npcshopupdate "para_ref10",998,0,500;
+	npcshopupdate "para_ref10",1003,0,500;
+	npcshopupdate "para_ref10",1002,0,500;
+	npcshopupdate "para_ref10",999,0,500;
+	npcshopupdate "para_ref20",984,0,10;
+	npcshopupdate "para_ref20",985,0,100;
+	npcshopupdate "para_ref20",987,0,1;
+	npcshopupdate "para_ref20",988,0,1;
+	npcshopupdate "para_ref20",989,0,1;
+	npcshopupdate "para_jew10",969,0,20;
+	npcshopupdate "para_jew10",7289,0,20;
+	npcshopupdate "para_jew10",7290,0,20;
+	npcshopupdate "para_jew10",7291,0,20;
+	npcshopupdate "para_jew10",7292,0,20;
+	npcshopupdate "para_jew10",7293,0,20;
+	npcshopupdate "para_jew10",7294,0,20;
+	npcshopupdate "para_jew10",7295,0,20;
+	npcshopupdate "para_jew10",7296,0,20;
+	npcshopupdate "para_jew10",7297,0,20;
+	npcshopupdate "para_alc10",971,0,20;
+	npcshopupdate "para_alc10",972,0,20;
+	npcshopupdate "para_alc10",970,0,20;
+	npcshopupdate "para_alc10",7136,0,20;
+	npcshopupdate "para_alc10",7135,0,20;
+	npcshopupdate "para_alc20",1061,0,1000;
+	npcshopupdate "para_alc20",905,0,1000;
+	npcshopupdate "para_alc20",1059,0,1000;
+	npcshopupdate "para_alc20",7033,0,1000;
+	npcshopupdate "para_alc20",929,0,1000;
+	npcshopupdate "para_alc30",1000,0,100;
+	npcshopupdate "para_alc30",1001,0,100;
+	npcshopupdate "para_alc30",990,0,100;
+	npcshopupdate "para_alc30",991,0,100;
+	npcshopupdate "para_alc30",992,0,100;
+	npcshopupdate "para_alc30",993,0,100;
+	npcshopupdate "para_fod10",6252,0,100;
+	npcshopupdate "para_fod10",6253,0,100;
+	npcshopupdate "para_fod10",6254,0,100;
+	npcshopupdate "para_fod10",6256,0,100;
+	npcshopupdate "para_fod10",6257,0,100;
+	npcshopupdate "para_fod10",6259,0,100;
+	npcshopupdate "para_fod10",6260,0,100;
+	npcshopupdate "para_fod10",22658,0,50;
+	npcshopupdate "para_fod10",22659,0,50;
+	npcshopupdate "para_mag10",12108,0,99999;
+	npcshopupdate "para_mag10",717,0,99999;
+	npcshopupdate "para_mag10",715,0,99999;
+	npcshopupdate "para_mag10",716,0,99999;
+	npcshopupdate "para_mag10",14512,0,100;
+	npcshopupdate "para_mag10",14513,0,100;
+	npcshopupdate "para_mag10",14514,0,100;
+	npcshopupdate "para_mag10",12737,0,99999;
+	npcshopupdate "para_mag10",12734,0,99999;
+	npcshopupdate "para_mag10",12738,0,100;
+	npcshopupdate "para_mag10",12735,0,50;
+	npcshopupdate "para_mag10",12736,0,10;
+	npcshopupdate "para_mag10",6360,0,99999;
+	npcshopupdate "para_mag10",6363,0,99999;
+	npcshopupdate "para_mag10",6361,0,99999;
+	npcshopupdate "para_mag10",6362,0,99999;
+	npcshopupdate "para_mag11",717,0,99999;
+	npcshopupdate "para_mag11",12737,0,99999;
+	npcshopupdate "para_mag11",12734,0,99999;
+	npcshopupdate "para_mag11",6360,0,99999;
+	npcshopupdate "para_mag11",6363,0,99999;
+	npcshopupdate "para_mag11",6361,0,99999;
+	npcshopupdate "para_mag11",6362,0,99999;
+	npcshopupdate "para_mag20",12119,0,100;
+	npcshopupdate "para_mag20",12121,0,100;
+	npcshopupdate "para_mag20",12120,0,100;
+	npcshopupdate "para_mag20",12118,0,100;
+	npcshopupdate "para_plt01",709,0,50;
+	npcshopupdate "para_plt01",7932,0,99999;
+	npcshopupdate "para_plt01",7933,0,99999;
+	npcshopupdate "para_plt01",7934,0,99999;
+	npcshopupdate "para_plt01",7935,0,99999;
+	npcshopupdate "para_plt01",7936,0,99999;
+	npcshopupdate "para_plt01",7937,0,99999;
+	end;
+}
+
+// General Sales
+-	shop	para_wp01	FAKE_NPC,1501:-1,1504:-1,1507:-1,1510:-1,1513:-1,1519:-1,1516:-1,1522:-1,1601:-1,1604:-1,1607:-1,1610:-1,1617:-1,1619:-1,1801:-1,1803:-1,1805:-1,1807:-1,1811:-1,1809:-1
+
+-	shop	para_wp02	FAKE_NPC,1101:-1,1104:-1,1107:-1,1110:-1,1113:-1,1122:-1,1119:-1,1123:-1,1129:-1,1116:-1,1151:-1,1154:-1,1157:-1,1160:-1,1146:-1
+
+-	shop	para_wp03	FAKE_NPC,1701:-1,1704:-1,1707:-1,1710:-1,1713:-1,1714:-1,1718:-1,1721:-1,1901:-1,1903:-1,1905:-1,1950:-1,1952:-1,1954:-1
+
+-	shop	para_wp04	FAKE_NPC,1201:-1,1204:-1,1207:-1,1210:-1,1213:-1,1216:-1,1219:-1,1222:-1,13003:-1,1245:-1,1247:-1,1248:-1,1249:-1,13000:-1,1250:-1,1252:-1,1254:-1
+
+-	shop	para_wp05	FAKE_NPC,1301:-1,1351:-1,1354:-1,1357:-1,1360:-1,1401:-1,1404:-1,1407:-1,1451:-1,1454:-1,1457:-1,1460:-1,1463:-1,1410:-1
+
+-	shop	para_arm01	FAKE_NPC,2328:-1,2314:-1,2312:-1,2316:-1,2341:-1,2340:-1,2411:-1,2228:-1,2230:-1
+
+-	shop	para_arm02	FAKE_NPC,2101:-1,2103:-1,2105:-1,2107:-1
+
+-	shop	para_hat01	FAKE_NPC,2301:-1,2303:-1,2305:-1,2307:-1,2309:-1,2335:-1,2323:-1,2325:-1,2321:-1,2332:-1,2501:-1,2503:-1,2505:-1,2401:-1,2403:-1,2405:-1
+
+-	shop	para_hat02	FAKE_NPC,2239:-1,2203:-1,2201:-1,2243:-1,2242:-1,2205:-1,2220:-1,2226:-1,2222:-1,5114:-1,2216:-1,5092:-1,2218:-1,2211:-1,2212:-1,2208:-1,2232:-1
+
+-	shop	para_ptn01	FAKE_NPC,501:-1,502:-1,503:-1,504:-1,645:-1,656:-1,657:-1
+
+-	shop	para_itm01	FAKE_NPC,7940:-1,1065:-1
+
+-	shop	para_seed01	FAKE_NPC,522:-1
+
+-	shop	para_mora01	FAKE_NPC,11522:-1,11523:-1,11524:-1,11519:-1
+
+-	shop	para_fod01	FAKE_NPC,7482:-1,577:-1,580:-1,7457:-1,581:-1,7453:-1,7455:-1,7454:-1,7456:-1,7452:-1,579:-1
+
+-	shop	para_unm01	FAKE_NPC,537:-1,643:-1,10013:-1,10014:-1,6113:-1,6114:-1,6115:-1,6110:-1,6100:-1,6098:-1,6112:-1,6104:-1,6108:-1,6111:-1,6095:-1,7824:-1,6097:-1,6107:-1,6105:-1,6099:-1,25231:1000,25232:1000,25233:1000
+
+
+// setting map-variable
+-	script	MV_Eden Market Group	FAKE_NPC,{
+OnInit:
+OnClock0000:
+	switch( gettime(DT_DAYOFWEEK) ) {
+	case WEDNESDAY:
+		$event_paramk = 0;
+		break;
+	case FRIDAY:
+		$event_paramk = 2;
+		break;
+	case SATURDAY:
+		if (gettime(DT_HOUR) > 21)
+			$event_paramk = 4;
+		else
+			$event_paramk = 3;
+		break;
+	case THURSDAY:
+	default:
+		$event_paramk = 1;
+		break;
+	}
+	end;
+
+OnSat2200:
+	$event_paramk = 4;
+	end;
+}
+
+// Eden Market Group Hustler
+moc_para01,106,38,4	script	Market Group Hustler#ent	4_M_YOYOROGUE,{
+	mes "[哈斯勒]";
+	mes "嘿，冒險者。";
+	mes "我可以帶你去一個好地方。有興趣嗎？";
+	next;
+	switch (select("前往伊甸園市集集團！:關於伊甸園市集集團。:取消。")) {
+	case 1:
+		mes "[哈斯勒]";
+		mes "出發～！";
+		close2;
+		warp "paramk",97,17;
+		end;
+	case 2:
+		mes "[哈斯勒]";
+		mes "哈哈哈……伊甸園市集集團是商人聚集起來販賣各種道具的地方。";
+		mes "我說的不是傑勒比結晶那種到處都買得到的普通貨色。這裡只經營真正的商品。";
+		next;
+		mes "[哈斯勒]";
+		mes "簡單的材料、珍貴的寶石、來自地下城與挖掘場的稀有道具，以及來自異次元的奇珍異寶……";
+		mes "你想要的應有盡有！";
+		next;
+		select("你是說，這裡是黑市？！");
+		mes "[哈斯勒]";
+		mes "啊……我不會這麼說。";
+		mes "這個市集，該怎麼說呢，技術上是合法的……";
+		mes "請記住，大部分特殊商品都是^4d4dff限量^000000的。晚來一步可能就賣完了。";
+		next;
+		mes "[哈斯勒]";
+		mes "大部分限量商品別指望有折扣。";
+		mes "必須照原價購買。";
+		next;
+		mes "[哈斯勒]";
+		mes "有時會有冒險者來這裡賣掉他們在遠征中找到的東西。";
+		mes "不過你得親眼來看看！";
+		next;
+		mes "[哈斯勒]";
+		mes "請留意，大多數商店每週都會公休一天；^4d4dff多數商店週三不營業^000000。";
+		mes "不過，並不是全部都在週三公休；大部分的商店在那天還是照常營業。";
+		next;
+		mes "[哈斯勒]";
+		mes "週末會賣更多特殊道具。";
+		mes "我甚至看過" + mesitemlink( 709, false ) + "在賣喔～";
+		mes "真是了不起。";
+		mes "當然價格超級貴，而且只賣少少幾個。";
+		next;
+		mes "[哈斯勒]";
+		mes "怎麼樣？有興趣嗎？";
+		mes "值得來一趟吧？";
+		mes "哈哈哈哈哈哈！";
+		close;
+	case 3:
+		mes "[哈斯勒]";
+		mes "想來伊甸園市集集團的話，隨時歡迎！";
+		close;
+	}
+}
+
+// Eden Market Group Guide
+paramk,101,22,3	script	Market Group Guide#info	4_F_ZONDAGIRL,{
+	mes "[嚮導]";
+	mes "您好，歡迎來到伊甸園市集集團。這是由伊甸園支援、大陸商人聯合會經營的官方市集。";
+	next;
+	switch (select("關於營業時間。:關於特殊商品。:關於伊甸園市集集團。:取消。")) {
+	case 1:
+		mes "[嚮導]";
+		mes "伊甸園市集集團是由許多不同商店組成的市集。";
+		next;
+		mes "[嚮導]";
+		mes "週三是市集集團指定的公休日；大多數商店在這一天都休息。";
+		next;
+		mes "[嚮導]";
+		mes "不過依店主的意願和商品的種類，有些商店在公休日也會部分營業。";
+		next;
+		mes "[嚮導]";
+		mes "而且有些商店會在特定的星期幾提供特殊商品。請留意。";
+		close;
+	case 2:
+		mes "[嚮導]";
+		mes "有些商店會在週末、一週中的特定日子，甚至特定時段販售不同的道具；這些道具和平常每天賣的不一樣。";
+		next;
+		mes "[嚮導]";
+		mes "「奇妙夥伴」和「強悍夥伴」每個週末各會賣一件稀有道具。";
+		mes "「礦工聯合會」只在週末販售打鐵用的鐵砧。";
+		next;
+		mes "[嚮導]";
+		mes "我無法告訴你各別商店賣什麼道具，因為每家都不一樣。";
+		mes "不如常常來逛逛，自己發掘吧？";
+		close;
+	case 3:
+		mes "[嚮導]";
+		mes "有許多懷著商人靈魂的人，想把道具賣給有需要的人。";
+		mes "伊甸園市集集團為這些人指定了一個買賣的場所。";
+		next;
+		mes "[嚮導]";
+		mes "我們與商人聯合會及冒險者合作，讓原本可能會變成違禁品的貨物，能以公平透明的方式買賣。";
+		next;
+		mes "[嚮導]";
+		mes "有人私下說伊甸園市集集團是黑市……哈哈，真是愚蠢的想法……";
+		mes "我們只不過是商人聯合會罷了。";
+		next;
+		mes "[嚮導]";
+		mes "我們的一部分收益會用於經營冒險者公會「伊甸園」。";
+		mes "你可以在這裡賣掉冒險的戰利品，而我們的收益會用來提供對你有利的服務。真可說是一石二鳥。";
+		next;
+		mes "[嚮導]";
+		mes "請記住，限量商品絕對不會特價！";
+		close;
+	case 4:
+		mes "[嚮導]";
+		mes "祝你逛得愉快！";
+		close;
+	}
+
+OnTimer60000:
+	npctalk "歡迎光臨。這裡是伊甸園市集集團。";
+
+OnInit:
+	initnpctimer;
+	end;
+}
+
+// Guards
+paramk,103,17,3	script	Market Guard#1	4_M_YOUNGKNIGHT,{
+	callfunc("F_CoolDown", 5);
+	switch (atoi(strnpcinfo(2))) {
+	default:
+		npctalk "歡迎光臨。";
+		break;
+	case 3:
+		npctalk "歡迎光臨伊甸園市集集團。";
+		break;
+	case 4:
+		npctalk "你好嗎？這裡是伊甸園市集集團。";
+		break;
+	case 5:
+		npctalk "感謝你在伊甸園市集集團消費。";
+		break;
+	case 6:
+		npctalk "歡迎光臨。伊甸園市集集團歡迎你。";
+		break;
+	}
+	end;
+}
+
+// Guard Duplicates
+paramk,92,17,6	duplicate(Market Guard#1)	Market Guard#2	4_M_YOUNGKNIGHT
+paramk,53,47,3	duplicate(Market Guard#1)	Market Guard#3	4_M_YOUNGKNIGHT
+paramk,142,48,3	duplicate(Market Guard#1)	Market Guard#4	4_M_YOUNGKNIGHT
+paramk,142,67,3	duplicate(Market Guard#1)	Market Guard#5	4_M_YOUNGKNIGHT
+paramk,53,67,3	duplicate(Market Guard#1)	Market Guard#6	4_M_YOUNGKNIGHT
+
+
+// Center-North ConversationNPC
+// A wise customer
+paramk,78,44,3	script	A wise customer#gst01	4_TOWER_14,6,6,{
+OnTouch:
+	callfunc("F_CoolDown", 4);
+	npctalk "我在等週末才會賣的武器。聽說只要在對的日子來，紅色和藍色兩種版本都會有。";
+	end;
+}
+
+// A dining customer
+paramk,119,80,3	script	A dining customer#gst02	4_M_CHN8GUEK,6,6,{
+OnTouch:
+	callfunc("F_CoolDown", 4);
+	npctalk "好辣！我才不管這是什麼「故鄉的味道」，實在太辣了！啊啊啊啊！";
+	end;
+}
+
+// Customer
+paramk,106,61,3	script	Customer#gst03	4_TOWER_04,6,6,{
+OnTouch:
+	callfunc("F_CoolDown", 4);
+	npctalk "想休息的時候我就會來這裡。我很喜歡這個地方。既舒適，又有很多有趣的道具。";
+	end;
+}
+
+// Window-shopper
+paramk,77,60,3	script	Window-shopper#gst04	4_TOWER_02,6,6,{
+OnTouch:
+	callfunc("F_CoolDown", 4);
+	npctalk "不知道整天只逛不買到底可不可以……";
+	end;
+}
+
+// Cassie
+paramk,113,56,3	script	Cassie#gst05	1_F_PUBGIRL,6,6,{
+	npctalk "歡迎光臨伊甸園市集集團～想來杯特別的飲料嗎？";
+	mes "[卡西]";
+	mes "要買杯飲料嗎？";
+	next;
+	switch (select("熱帶蘇格拉特。:海灘上的朱紅。:不用了。")) {
+	case 1:
+		.@item = 12112;
+		break;
+	case 2:
+		.@item = 12113;
+		break;
+	case 3:
+		mes "[卡西]";
+		mes "祝你玩得愉快。";
+		close;
+	}
+	if (Zeny < 800) {
+		mes "[卡西]";
+		mes "一杯飲料 800 Zeny。";
+		close;
+	}
+	mes "[卡西]";
+	mes "請慢用";
+	Zeny -= 800;
+	getitem(.@item, 1);
+	close;
+
+OnTouch:
+	callfunc("F_CoolDown", 4);
+	npctalk "歡迎光臨伊甸園市集集團。想來杯特別的飲料嗎？";
+	end;
+}
+
+// Leria
+paramk,74,15,0	script	Leria#coin	4_M_BIBI,{
+	if ($event_paramk > 0) {
+		mes "[蕾莉亞]";
+		mes "我賣的是從異次元收集來的硬幣。";
+		mes "看到喜歡的就買吧。";
+		mes "先提醒你：它們相當昂貴。我可是費了千辛萬苦才弄到手的。";
+		next;
+		if (select("看看有什麼在賣。:取消。") == 1) {
+			mes "[蕾莉亞]";
+			mes "因為我只賣少少幾樣，可能已經沒有存貨了。";
+			close2;
+			callshop "para_coin10";
+			end;
+		}
+		mes "[蕾莉亞]";
+		mes "因為我走遍世界去尋找我賣的道具，價格才會這麼高……";
+		mes "不過還是有人會買。";
+		next;
+		mes "[蕾莉亞]";
+		mes "嗯，有需要的人就得付這個價錢。不是嗎？";
+		close;
+	} else { // holiday
+		mes "[蕾莉亞]";
+		mes "啊……今天是市集公休日。";
+		mes "需要硬幣的話，請明天再來。";
+		close;
+	}
+}
+
+// Heimhunter
+paramk,71,15,3	script	Heimhunter#hei	4_GEFFEN_11,{
+	if ($event_paramk > 0) {
+		mes "[海姆獵人]";
+		mes "啊，你就是想要古堡裡「那個」的客人嗎？";
+		mes "我一天只能拿到一個，不過我會賣。";
+		next;
+		if (select("看看道具。:取消。") == 1) {
+			mes "[海姆獵人]";
+			mes "只有一個……";
+			mes "可能已經被別人買走了。";
+			mes "請見諒。";
+			close2;
+			callshop "para_hei10";
+			end;
+		}
+		mes "[海姆獵人]";
+		mes "如你所願。";
+		close;
+	} else { // holiday
+		mes "[海姆獵人]";
+		mes "今天是市集的法定公休日。";
+		mes "我也要休息一天。";
+		close;
+	}
+}
+
+// Zephet
+paramk,68,15,0	script	Zephet#key	4_M_HUMERCHANT,{
+	if ($event_paramk > 3) {
+		mes "[澤菲特]";
+		mes "需要鑰匙嗎？";
+		mes "我這裡可能有一些多餘的鐘塔鑰匙？……";
+		next;
+		if (select("買鑰匙。:取消。") == 1) {
+			mes "[澤菲特]";
+			mes "鐘塔的鑰匙全靠我自己一個人收集來賣……";
+			mes "就算我整週都在撿，數量也不多。";
+			mes "可能已經賣完了。";
+			close2;
+			callshop "para_key10";
+			end;
+		}
+		mes "[澤菲特]";
+		mes "你不需要鑰匙嗎？";
+		mes "記住，我只在週末在這裡賣鑰匙。";
+		mes "只是告訴你一聲。";
+		close;
+	} else { // holiday
+		mes "[澤菲特]";
+		mes "我的鑰匙還不夠。";
+		mes "週六下午過後再來。";
+		close;
+	}
+}
+
+
+// Strong Friends - Weapon shop
+// Sign
+paramk,72,33,0	script	[Strong Friends]#wp00	HIDDEN_NPC,{
+	mes "== 強悍夥伴 ==";
+	mes "從普通武器到價值連城的鑲寶石劍！";
+	mes "你想要的任何武器都在這裡任你挑選。";
+	close;
+}
+
+// Miffy
+paramk,65,30,3	script	Miffy#wp01	4_F_LGTGIRL,{
+	if ($event_paramk > 1) {
+		mes "[米菲]";
+		mes "限量收藏，只在火熱的週五、週六、週日供應！";
+		mes "我們提供冒險者從地下城帶回來的各種古代武器！";
+		next;
+		if (select("看看道具。:取消。") == 1) {
+			mes "[米菲]";
+			mes "讓我們為你展示「強悍夥伴」的特殊收藏。";
+			mes "如果打開箱子裡面是空的，";
+			mes "就表示那把武器已經賣掉了。";
+			mes "戰利品是屬於動作快的人。";
+			close2;
+			callshop "para_wp00";
+			end;
+		}
+		mes "[米菲]";
+		mes "週末限定特殊武器！";
+		mes "歡迎隨時來看看！";
+		close;
+	} else { // Wednesday Holiday
+		mes "[米菲]";
+		mes "您好，這裡是武器店「強悍夥伴」。";
+		mes "我們販售冒險者從地下城和戰鬥中帶回來的武器，";
+		mes "他們在大陸上四處闖蕩。";
+		next;
+		mes "[米菲]";
+		mes "^000000週五、週六、週日，連續三天限量供應武器收藏！^000000";
+		mes "歡迎隨時來看看！";
+		close;
+	}
+}
+
+// Nelsha
+paramk,70,31,3	script	Nelsha#wp02	4_M_SITDOWN,{
+	mes "[妮爾莎]";
+	mes "您好。";
+	mes "這裡是「強悍夥伴」，提供各式各樣的基本武器任你挑選。";
+	next;
+	setarray .@shopname$[0], "para_wp01", "para_wp02", "para_wp03", "para_wp04", "para_wp05";
+	setarray .@shopdesc$[0], "鈍器、魔杖和指虎", "單手劍和雙手劍", "弓、樂器和鞭子", "短劍和拳刃", "斧和矛";
+	.@s = select("鈍器、魔杖、指虎:單手劍、雙手劍:弓、樂器、鞭子:短劍、拳刃:斧、矛:取消") - 1;
+	if (.@s == 5) {
+		mes "[妮爾莎]";
+		mes "感謝您的光臨。";
+		close;
+	}
+	mes "[妮爾莎]";
+	mes "我給你看" + .@shopdesc$[.@s];
+	close2;
+	callshop(.@shopname$[.@s], 1);
+	end;
+}
+
+
+// Reliable Friends
+// Sign
+paramk,72,33,3	script	[Reliable Friends]#arm00	HIDDEN_NPC,{
+	mes "== 可靠夥伴 ==";
+	mes "需要盾牌、鎧甲和堅固的頭盔嗎？";
+	mes "可靠夥伴，值得信賴！";
+	close;
+}
+
+// Coco
+paramk,78,31,3	script	Coco#arm01	4_F_SITDOWN,{
+	mes "[可可]";
+	mes "需要堅固的鎧甲來保護你脆弱的身體嗎？";
+	mes "還是需要盾牌來擋下敵人的攻擊？";
+	next;
+	switch (select("看看鎧甲。:看看盾牌。:取消。")) {
+	case 1:
+		mes "[可可]";
+		mes "便宜又堅固的鎧甲。";
+		close2;
+		callshop "para_arm01",1;
+		end;
+	case 2:
+		mes "[可可]";
+		mes "說不定能擋下力道不小的攻擊……";
+		close2;
+		callshop "para_arm02",1;
+		end;
+	case 3:
+		mes "[可可]";
+		mes "歡迎再來。";
+		close;
+	}
+}
+
+
+// Handsome Friends
+// Sign
+paramk,84,33,3	script	[Handsome Friends]#cst00	HIDDEN_NPC,{
+	mes "== 帥氣夥伴 ==";
+	mes "為愛打扮的人而生的服飾店！";
+	close;
+}
+
+// Minho Doh
+paramk,90,31,3	script	Minho Doh#cst01	4W_M_01,{
+	if ($event_paramk > 2) {
+		mes "[閔浩道]";
+		mes "限量道具收藏，只在週末供應！";
+		mes "只有一件。想要就快點買！你懂的。";
+		next;
+		if (select("看看收藏。:取消。") == 1) {
+			mes "[閔浩道]";
+			mes "這是我們的特殊收藏！";
+			mes "如果所有箱子都是空的，就表示你來晚了！";
+			close2;
+			callshop "para_arm10";
+			end;
+		}
+		mes "[閔浩道]";
+		mes "下次見！";
+		mes "哈哈哈哈哈哈！";
+		close;
+	} else { // holiday
+		mes "[閔浩道]";
+		mes "想看看我們的特殊道具收藏嗎？";
+		mes "不過如果每天都能看到，就不特別了，對吧？";
+		next;
+		mes "[閔浩道]";
+		mes "想看我們的特殊收藏，請在週末來。";
+		mes "我們在^000000週六和週日^000000每天只賣一件。";
+		next;
+		mes "[閔浩道]";
+		mes "哈哈哈……你難道不期待即將揭曉的特殊道具嗎？姆哈哈哈哈！";
+		close;
+	}
+}
+
+// Lapelt
+paramk,94,32,3	script	Lapelt#hat01	4_M_LGTMAN,{
+	mes "[拉佩爾特]";
+	mes "歡迎光臨！這裡是「帥氣夥伴」，讓你變得時尚的服飾店！";
+	mes "即使在公休日，我們也賣一般的衣服和帽子。";
+	next;
+	switch (select("衣服和鞋子。:帽子和眼鏡。:取消。")) {
+	case 1:
+		mes "[拉佩爾特]";
+		mes "別因為便宜就看不起這些道具。";
+		mes "它們是來自世界各地、做工精良的道具。";
+		close2;
+		callshop "para_hat01",1;
+		end;
+	case 2:
+		mes "[拉佩爾特]";
+		mes "時尚來自配件的搭配！";
+		mes "有了相配的道具和一頂好帽子，你就能站在時尚的頂端！";
+		close2;
+		callshop "para_hat02",1;
+		end;
+	case 3:
+		mes "[拉佩爾特]";
+		mes "再見。";
+		close;
+	}
+}
+
+
+// Meds for Pharmacists
+// Sign
+paramk,96,33,3	script	[Meds for Pharma]#ptn00	HIDDEN_NPC,{
+	mes "== 藥劑師的藥 ==";
+	mes "我們販售各式各樣的藥水。";
+	mes "";
+	mes "[營業日]";
+	mes "特殊藥水－週一、週二、週四、週五、週六";
+	mes "一般藥水－每天";
+	close;
+}
+
+// Head Pharmacist
+paramk,100,30,3	script	Head Pharmacist#ptn01	4_F_SCIENCE,{
+	if ($event_paramk > 0) {
+		mes "[首席藥劑師]";
+		mes "只要一口就能讓你倒下的烈性毒藥、保護身心靈的藥、暫時賦予超人速度的藥。";
+		mes "我們應有盡有。";
+		mes "「藥劑師的藥」，為你提供所需的藥品。";
+		next;
+		if (select("請給我藥！:取消。") == 1) {
+			mes "[首席藥劑師]";
+			mes "這是我們目前剩下的存貨。";
+			mes "如果什麼都沒有，就表示已經賣完了。";
+			mes "我們不會大量製作藥水。請見諒。";
+			close2;
+			callshop "para_ptn00";
+			end;
+		}
+		mes "[首席藥劑師]";
+		mes "對藥品有疑問的話，歡迎再來。";
+		close;
+	} else { // holiday
+		mes "[首席藥劑師]";
+		mes "喔，你需要藥水嗎？";
+		mes "我們不賣一般藥品，只賣特殊藥水。";
+		mes "而且今天是公休日。我們正在製作新的藥水。";
+		next;
+		mes "[首席藥劑師]";
+		mes "明天再來的話，我會給你看我們的特級藥水收藏，好嗎？";
+		mes "嘿嘿～";
+		close;
+	}
+}
+
+// Johanna
+paramk,106,32,3	script	Johanna#ptn02	4_M_BRZ_JACI,{
+	mes "[喬安娜]";
+	mes "歡迎光臨「藥劑師的藥」。";
+	mes "你需要什麼？";
+	next;
+	switch (select("看看道具。:賣道具。:營業日。:取消。")) {
+	case 1:
+		mes "[喬安娜]";
+		mes "這裡有恢復藥水。";
+		mes "好藥水，價格實惠。";
+		close2;
+		callshop "para_ptn01",1;
+		end;
+	case 2:
+		mes "[喬安娜]";
+		mes "我會收下你的貨，並付你一筆不錯的價錢。";
+		mes "別告訴別人我付了這麼多。";
+		close2;
+		callshop "para_ptn01",2;
+		end;
+	case 3:
+		mes "[喬安娜]";
+		mes "伊甸園市集集團的大部分商店在公休日不營業。";
+		mes "不過有些商店在公休日仍會營業。";
+		next;
+		mes "[喬安娜]";
+		mes "我們藥局即使在公休日也提供一般恢復藥水，但沒有特殊藥水。";
+		mes "好好利用我們的服務吧！";
+		close;
+	case 4:
+		mes "[喬安娜]";
+		mes "再見。";
+		close;
+	}
+}
+
+// Wyn, independent contractor || Name is too long
+paramk,106,27,3	script	Brewer Wyn#ptn03	4_M_ALCHE_A,{
+	if ($event_paramk > 0) {
+		mes "[溫]";
+		mes "……您好……";
+		mes "這裡是「藥劑師的藥」……";
+		mes "您需要藍色藥水嗎……？";
+		mes "我每天做 100 瓶……對……只有我一個人。";
+		next;
+		if (select("看看道具。:取消。") == 1) {
+			mes "[溫]";
+			mes "呃……不確定還有沒有剩。";
+			mes "請稍等。如果沒有，就是賣完了……";
+			mes "啊啊啊……還要再做的意思嗎。";
+			mes "啊啊……藥草的臭味";
+			mes "好像要吐出來了……啊啊……";
+			close2;
+			callshop "para_ptn10";
+			end;
+		}
+		mes "[溫]";
+		mes "謝謝……歡迎再來。";
+		close;
+	} else { // holiday
+		mes "[溫]";
+		mes "呃……頭好痛……";
+		mes "我是為了償還大學學費才來工作的……";
+		mes "我想吐。整週都被藥草味包圍。";
+		mes "嘔——！";
+		close;
+	}
+}
+
+
+// We-Have-Everything
+// sign
+paramk,108,33,3	script	[WeHaveEverything]#itm00	HIDDEN_NPC,{
+	mes "== 應有盡有 ==";
+	mes "屬性箭筒、陷阱、毒藥製作套組。";
+	mes "隨時供應。";
+	mes "";
+	mes "[營業日]";
+	mes "週三－公休！";
+	mes "週五、週六、週日－特賣會！";
+	close;
+}
+
+// Is-this-your-lucky-day Napeed#itm01
+paramk,114,30,3	script	Lucky Day Napeed#itm01	4_F_03,{
+	if ($event_paramk > 0) {
+		mes "[納皮德]";
+		mes "感謝您在週末特賣期間光臨。";
+		mes "週末限定的隨機道具包 100 個！只有一百個！";
+		mes "有什麼想要的嗎？";
+		next;
+		if (select("看看道具。:取消。")) {
+			mes "[納皮德]";
+			mes "熱門的是「飾品箱」、「包裝好的面具」、「破舊的相簿」、「帶回故鄉的禮物」……";
+			mes "如果什麼都看不到，就表示賣完了。下個週末再來吧～";
+			close2;
+			callshop "para_itm00";
+			end;
+		}
+		mes "[納皮德]";
+		mes "感謝您常常光顧「應有盡有」！";
+		close;
+	} else { // holiday
+		mes "[納皮德]";
+		mes "歡迎、歡迎～！這家店是「應有盡有」。我們有的就是有，沒有的就是沒有！";
+		mes "我們目前沒有營業。";
+		mes "今天是公休日，所以我們在製作藥水。";
+		close;
+	}
+}
+
+// Parayo
+paramk,118,31,3	script	Manager Parayo#itm02	4_F_KHELLISIA,{
+	if ($event_paramk > 0) {
+		mes "[帕拉約]";
+		mes "感謝您來到「應有盡有」。";
+		mes "我們販售各式各樣的屬性箭筒和陷阱。";
+		mes "有什麼想要的嗎？";
+		next;
+		switch (select("看看屬性箭筒。:看看陷阱。:取消。")) {
+		case 1:
+			mes "[帕拉約]";
+			mes "我們盡量備足貨，好服務更多客人";
+			mes "但很遺憾，有時還是會賣完。";
+			close2;
+			callshop "para_itm10";
+			end;
+		case 2:
+			mes "[帕拉約]";
+			mes "這裡是陷阱。";
+			mes "「應有盡有」隨時為你服務。";
+			close2;
+			callshop "para_itm01",1;
+			end;
+		case 3:
+			mes "[帕拉約]";
+			mes "感謝您成為「應有盡有」的忠實顧客。";
+			mes "歡迎再來。";
+			close;
+		}
+	} else { // holiday
+		mes "[帕拉約]";
+		mes "您好，這裡是「應有盡有」。";
+		mes "週三是伊甸園市集集團的法定公休日，所以這段時間我們不營業。";
+		mes "再見。";
+		close;
+	}
+}
+
+
+// Malangdonya
+// sign
+paramk,122,33,3	script	[Malangdonya]#seed00	HIDDEN_NPC,{
+	mes "== 綿綿島尼亞 ==";
+	mes "來自綿綿島的特殊道具。";
+	mes "這裡有天地樹系列和喵族系列！";
+	mes "";
+	mes "[營業日]";
+	mes "特殊系列－週一、週二、週四、週五、週六、週日";
+	mes "常態販售－瑪絲黛拉果實。";
+	close;
+}
+
+// Whiteberry
+paramk,126,34,3	script	Whiteberry#seed01	4_CAT_SAILOR1,{
+	if ($event_paramk > 0) {
+		mes "[白莓]";
+		mes "呼嚕～歡迎光臨。";
+		mes "貓掌商人集團很高興歡迎你。我們販售來自綿綿島的特殊商品，呼嚕～";
+	} else { // holiday
+		mes "[白莓]";
+		mes "我們賣瑪絲黛拉果實～";
+		mes "即使在公休日，我們也賣某些道具～";
+	}
+	next;
+	switch (select("看看道具。:賣道具。:取消。")) {
+	case 1:
+		mes "[白莓]";
+		mes "這裡有新鮮的瑪絲黛拉果實，呼嚕～";
+		mes "請多多購買。";
+		mes "雖然是我們自己種的，但老實說實在太酸了……啊……當我沒說。";
+		close2;
+		callshop "para_seed01",1;
+		end;
+	case 2:
+		mes "[白莓]";
+		mes "呼嚕～我們會用合理的價格收購。";
+		mes "請賣一些有用的道具。";
+		close2;
+		callshop "para_seed01",2;
+		end;
+	case 3:
+		mes "[白莓]";
+		mes "呼嚕～再見～";
+		close;
+	}
+}
+
+// Blackphone
+paramk,129,33,3	script	Blackphone#seed02	4_M_MERCAT2,{
+	if ($event_paramk > 0) {
+		mes "[黑電話]";
+		mes "喵～歡迎光臨";
+		mes "喵～綿綿島尼亞貓掌商人集團歡迎你。";
+		mes "喵～我們販售綿綿島的各種農作物，以及喵族系列。";
+		next;
+		if (select("看看道具。:取消。") == 1) {
+			mes "[黑電話]";
+			mes "喵～這裡有喵族罐頭和瓶裝、天地樹果實和荊棘莓。";
+			mes "喵～如果什麼都看不到，就表示賣完了。明天再來。";
+			close2;
+			callshop "para_seed10";
+			end;
+		}
+		mes "[黑電話]";
+		mes "喵～歡迎再來。我們有有趣的道具。";
+		close;
+	} else { // holiday
+		mes "[黑電話]";
+		mes "喵～我們在公休日不營業。";
+		mes "喵～今天是我們的商品從綿綿島出貨的日子。";
+		mes "喵～如果你需要喵族的瓶裝或罐頭，或是天地樹果實，請明天再來。";
+		close;
+	}
+}
+
+
+// These comments are spoken continuously when in a specific region
+// Restraurant
+// Jeffrey
+paramk,144,13,3	script	Jeffrey#food00	1_M_MERCHANT,{
+	mes "[傑佛瑞]";
+	mes "大家都以為我是這裡的廚師。我不是！我只是來向餐廳老闆討債的！";
+	next;
+	mes "[傑佛瑞]";
+	mes "我只是做了幾道菜讓抱怨的客人閉嘴，結果事情卻一發不可收拾！";
+	close;
+
+OnTimer30000:
+	npctalk "我先說清楚！我不是廚師！別在這裡等著上菜！我不會再做任何菜了！";
+	initnpctimer;
+	end;
+
+OnInit:
+	initnpctimer;
+	end;
+}
+
+// Vincent
+paramk,140,18,3	script	Vincent#food01	4_TOWER_15,{
+	mes "[文森]";
+	mes "……新來的廚師手藝很棒，但顯然非常懶惰。";
+	close;
+
+OnTimer33000:
+	npctalk "去點菜啊，不要只站在廚房裡！拜託！";
+	initnpctimer;
+	end;
+
+OnInit:
+	initnpctimer;
+	end;
+}
+
+// Panel
+paramk,138,19,3	script	Panel#food02	4_TOWER_14,{
+	mes "[帕內爾]";
+	mes "這家餐廳才剛開不久，但自從雇了新廚師之後就變得非常受歡迎。";
+	close;
+
+OnTimer35000:
+	npctalk "上菜慢有什麼關係，重要的是料理好不好吃。";
+	initnpctimer;
+	end;
+
+OnInit:
+	initnpctimer;
+	end;
+}
+
+// Matina
+paramk,136,20,3	script	Matina#food03	4_TOWER_05,{
+	mes "[瑪蒂娜]";
+	mes "什麼事？要點餐嗎？算了吧，看看排隊的人龍。";
+	close;
+
+OnTimer37000:
+	npctalk "為什麼不來點菜？這家店對客人實在不太友善……";
+	initnpctimer;
+	end;
+
+OnInit:
+	initnpctimer;
+	end;
+}
+
+// Lucy
+paramk,134,21,3	script	Lucy#food04	4_TOWER_10,{
+	mes "[露西]";
+	mes "啊。我要再等一下，但如果還是沒人來點餐，我就要走了。";
+	close;
+
+OnTimer40000:
+	npctalk "我受夠了！我不想再等了。再五分鐘，我就要回家了。";
+	initnpctimer;
+	end;
+
+OnInit:
+	initnpctimer;
+	end;
+}
+
+// Mara
+paramk,136,16,3	script	Mara#food05	4_TOWER_02,{
+	mes "[瑪拉]";
+	mes "我聽說這家餐廳的老闆去了遠方旅行，現在由新廚師掌管這裡。聽說他的手藝非常了不起。";
+	close;
+
+OnTimer28000:
+	npctalk "新來的廚師好像脾氣很暴躁。我覺得這樣很有魅力，真的。";
+	initnpctimer;
+	end;
+
+OnInit:
+	initnpctimer;
+	end;
+}
+
+// Lana
+paramk,133,16,3	script	Lana#food06	4_TOWER_04,{
+	mes "[拉娜]";
+	mes "我前天、昨天和今天都來了。這裡的義大利麵非常棒。唯一的問題是太難點餐了。";
+	close;
+
+OnTimer25000:
+	npctalk "我的餐點有點到嗎？我快餓死了！";
+	initnpctimer;
+	end;
+
+OnInit:
+	initnpctimer;
+	end;
+}
+
+// Rahoul
+paramk,127,16,3	script	Rahoul#food07	4_TOWER_12,{
+	mes "[拉胡爾]";
+	mes "我已經等了好幾個小時，廚師還是不來點餐。啊，我餓到快要昏倒了。";
+	close;
+
+OnTimer23000:
+	npctalk "嗯。不知道還要讓我等多久……";
+	initnpctimer;
+	end;
+
+OnInit:
+	initnpctimer;
+	end;
+}
+
+// Nameless Drunk
+paramk,124,20,3	script	Drunk#food08	4_TOWER_06,{
+	mes "[醉漢]";
+	mes "喂，再拿些酒來……";
+	close;
+
+OnTimer50000:
+	npctalk "欸欸欸……酒……";
+	initnpctimer;
+	end;
+
+OnInit:
+	initnpctimer;
+	end;
+}
+
+// Annoyed Customer
+paramk,127,10,3	script	Annoyed Customer#food09	4_TOWER_07,{
+	mes "[生氣的客人]";
+	mes "等老闆旅行回來，我要跟他談談。叫他把後面那些員工開除。";
+	mes "這麼多客人在這裡晃來晃去，卻連一個都沒在服務";
+	close;
+
+OnTimer20000:
+	npctalk "真希望我能拿這些員工有點辦法。";
+	initnpctimer;
+	end;
+
+OnInit:
+	initnpctimer;
+	end;
+}
+
+// Kalin
+paramk,124,11,3	script	Kalin#food10	4_F_01,{
+	mes "[卡琳]";
+	mes "我是斯蘭的同事，我喜歡在這家店當清潔工。我可以想偷懶就偷懶，還照樣領薪水。";
+	close;
+}
+
+// Thrann
+paramk,121,11,3	script	Thrann#food11	4_F_02,{
+	mes "[斯蘭]";
+	mes "我在這裡悠閒地喝了好幾個小時的咖啡，雖然嚴格來說我在上班，卻假裝在打掃。他們甚至沒把我趕出去。";
+	close;
+
+OnTimer47000:
+	npctalk "真是吵鬧！如果他們是因為廚房出了什麼問題才沒來點菜，那也是情有可原。";
+	initnpctimer;
+	end;
+
+OnInit:
+	initnpctimer;
+	end;
+}
+
+// Sobok the Cook
+paramk,127,88,3	script	Sobok the Cook#fd01	4_M_CHNCOOK,{
+	mes "[索博克]";
+	mes "我叫索博克，來自伊甸園市集集團首屈一指的餐廳「索博克魯」。";
+	mes "要點餐嗎？每道菜 3000 Zeny，週末特餐是 5000 Zeny。";
+	next;
+	switch( select("鵝肉湯。:通心麵。:週末特餐。:取消。") ) {
+	case 1:
+		.@hp = 100;
+		.@sp = 0;
+		.@zeny = 3000;
+		.@talk$ = "鵝肉湯能為你解毒並恢復健康。";
+		break;
+	case 2:
+		.@hp = 0;
+		.@sp = 100;
+		.@zeny = 3000;
+		.@talk$ = "通心麵能讓你精神煥發。";
+		break;
+	case 3:
+		.@hp = 100;
+		.@sp = 100;
+		.@zeny = 5000;
+		.@talk$ = "身心兼具的絕佳組合。";
+		break;
+	case 4:
+		mes "[索博克]";
+		mes "歡迎隨時光臨。";
+		close;
+	}
+	mes "[索博克]";
+	mes .@talk$;
+	next;
+	if (select("是:否") == 2)
+		close;
+	if (Zeny < .@zeny) {
+		mes "[索博克]";
+		mes "你以為可以白吃嗎？？";
+		close;
+	}
+	mes "[索博克]";
+	mes "很好吃吧？";
+	Zeny -= .@zeny;
+	percentheal(.@hp, .@sp);
+	close;
+}
+
+
+// Cafe Mora
+// Pomegranate
+paramk,75,86,3	script	Pomegranate#mora01	4_F_RAFLE_PK,{
+	mes "[石榴]";
+	mes "來來來，快點！";
+	mes "你問這裡是哪？莫拉咖啡館，永遠營業。";
+	mes "石榴，這個那個都有賣。";
+	next;
+	switch (select("看看商店。:你為什麼這樣說話？:還有別的嗎？")) {
+	case 1:
+		mes "[石榴]";
+		mes "有！莫拉村的樹液！";
+		mes "賣！牛肉吐司。";
+		mes "好吃。牛肉吐司。非常。好～";
+		mes "石榴！";
+		close2;
+		callshop "para_mora01",1;
+		end;
+	case 2:
+		mes "[石榴]";
+		mes "你不懂，莫拉語。";
+		mes "石榴。懂。人類的話。";
+		mes "石榴，厲害。";
+		mes "學過。超辛苦！";
+		close;
+	case 3:
+		mes "[石榴]";
+		mes "賣。大師。週五週六週日。";
+		mes "好喝。現榨果汁。莫拉最棒！";
+		close;
+	}
+}
+
+// Cocktail Master
+paramk,65,86,3	script	Cocktail Master#mora01	4_M_RAFLE_VI,{
+	if ($event_paramk > 1) {
+		mes "[調酒師]";
+		mes "歡迎光臨莫拉咖啡館。";
+		mes "我們提供來自莫拉的果實和飲料。";
+		mes "有^4d4dff草精水果茶、穆拉高山茶、穆拉柑橘和穆拉水果^000000。可能會缺貨。";
+		next;
+		if (select("看看道具。:取消。") == 1) {
+			mes "[調酒師]";
+			mes "如果什麼都沒有，就表示賣完了。明天再來。";
+			close2;
+			callshop "para_mora10";
+			end;
+		}
+		mes "[調酒師]";
+		mes "感謝你來光臨。";
+		close;
+	} else { // holiday
+		mes "[調酒師]";
+		mes "想購買特殊的莫拉飲料嗎？";
+		mes "很遺憾，我們只在週末製作飲料。請在^4d4dff週五、週六、週日^000000再來。";
+		mes "石榴，這個那個都賣。";
+		close;
+	}
+}
+
+
+// Forge
+// Hans of the miner coalition
+paramk,49,103,3	script	Hans #ref01	1_M_SIGNMCNT,{
+	if ($event_paramk > 3) {
+		mes "[漢斯]";
+		mes "我們販售聯合會開採的金屬礦石。";
+		mes "需要鐵、鋼、煤或鐵礦的話，請隨意看看。";
+		next;
+		if (select("看看礦石。:取消。") == 1) {
+			mes "[漢斯]";
+			mes "如果這裡什麼都沒有，就是賣完了。";
+			mes "我們每天開採鐵、鋼、煤和鐵礦，所以請明天再來。";
+			close2;
+			callshop "para_ref10";
+			end;
+		}
+		mes "[漢斯]";
+		mes "鐵、鋼、煤等基本金屬的存貨每天都會補充。";
+		mes "請記住這一點。";
+		close;
+	} else { // holiday
+		mes "[漢斯]";
+		mes "我們今天公休。";
+		mes "我正要去礦坑一趟。";
+		mes "有需要的話，請明天再來。";
+		close;
+	}
+}
+
+// Dus the Smith
+paramk,53,104,3	script	Dus the Smith#ref02	2_M_OLDBLSMITH,{
+	if ($event_paramk > 3) {
+		mes "[鐵匠 杜斯]";
+		mes "這裡有神之金屬、鋁和鐵砧。";
+		mes "數量不多，但都是手工製作，你看了就知道。";
+		next;
+		if (select("看看道具。:取消。")) {
+			mes "[鐵匠 杜斯]";
+			mes "不確定還有沒有剩。";
+			mes "有的話請買。";
+			close2;
+			callshop "para_ref20";
+			end;
+		}
+		mes "[鐵匠 杜斯]";
+		mes "稀有礦石取得困難，精煉也不容易。";
+		mes "所以我們的存貨有限。";
+		close;
+	} else { // holiday
+		mes "[鐵匠 杜斯]";
+		mes "啊，有客人嗎？";
+		mes "抱歉，我們今天不賣礦石。";
+		next;
+		mes "[鐵匠 杜斯]";
+		mes "因為它們很難製作。";
+		mes "你問我們賣什麼？";
+		mes "啊啊，我們這裡賣神之金屬、鋁和鐵砧。";
+		next;
+		mes "[鐵匠 杜斯]";
+		mes "需要稀有礦石或鐵砧的話，請在週末來。";
+		mes "週六下午晚一點最剛好。";
+		close;
+	}
+}
+
+
+// Rain-of-Gems
+// sign
+paramk,63,98,3	script	[Rain-of-Gems]#jw	HIDDEN_NPC,{
+	mes "？寶石雨？";
+	mes "我們經營黃金和寶石！";
+	mes "";
+	mes "[營業日]";
+	mes "我們在公休日不營業。";
+	close;
+}
+
+// Aurora
+paramk,69,102,3	script	Aurora#jew01	4_F_02,{
+	if ($event_paramk > 0) {
+		mes "[歐蘿拉]";
+		mes "歡迎光臨～";
+		mes "這裡是「寶石雨」。我們的商品從純金到玫瑰石英這類未切割的寶石都有！";
+		mes "我們賣黃金、白寶石、金雲母、白雲母等等。";
+		mes "它們稀有又難以取得，所以價格不菲！";
+		next;
+		switch (select("看看道具。:賣道具。:取消。")) {
+		case 1:
+			mes "[歐蘿拉]";
+			mes "如果什麼都看不到，就表示全部賣完了！";
+			mes "感謝您的光臨～！";
+			close2;
+			callshop "para_jew10";
+			end;
+		case 2:
+			mes "[歐蘿拉]";
+			mes "我們會用合理的價格收購。";
+			close2;
+			callshop "para_fod01",2;
+			end;
+		case 3:
+			mes "[歐蘿拉]";
+			mes "我們經營黃金、金雲母、瑪瑙和綠松石等商品。";
+			mes "不過未切割的寶石很稀有。";
+			next;
+			mes "[歐蘿拉]";
+			mes "我們從礦坑取得，但供應量有限～";
+			mes "我們每週補貨，所以如果你時間抓得剛好……說不定喔？哈哈。";
+			close;
+		}
+	} else { // holiday
+		mes "[歐蘿拉]";
+		mes "哎呀，抱歉，你今天白跑一趟了。";
+		mes "我們市集集團週三不營業。";
+		mes "我們需要時間補貨、盤點庫存，當然也要休息一下。";
+		next;
+		mes "[歐蘿拉]";
+		mes "明天再來的話，我們很樂意為你提供能讓武器更強大的各種商品！";
+		close;
+	}
+}
+
+
+// The Alchemical Cat
+// sign
+paramk,73,98,3	script	[Alchemical Cat]#alc00	HIDDEN_NPC,{
+	mes "== 煉金貓 ==";
+	mes "煉金用的試劑和";
+	mes "製作藥劑的材料";
+	mes "這裡都有賣～";
+	mes "";
+	mes "[營業日]";
+	mes "每天營業，公休日除外";
+	close;
+}
+
+// Dye the Alchemist
+paramk,75,102,3	script	Dye the Alchemist#alc01	4_M_ALCHE_C,{
+	if ($event_paramk > 0) {
+		mes "[煉金術士 戴伊]";
+		mes "煉金用的試劑！";
+		mes "我們賣酒精、卡波帝萊尼羅和戴特利敏德斯塔！";
+		mes "每種每天賣 20 個！";
+		next;
+		if (select("看看試劑。:取消。")) {
+			mes "[煉金術士 戴伊]";
+			mes "不確定還有沒有剩！";
+			mes "如果沒有，就是全部賣完了！";
+			mes "它們可能有點貴，但很好用……嗯，你懂我在說什麼吧？";
+			close2;
+			callshop "para_alc10";
+			end;
+		}
+		mes "[煉金術士 戴伊]";
+		mes "明天再來吧，我們每天都會製作試劑！";
+		close;
+	} else { // holiday
+		mes "[煉金術士 戴伊]";
+		mes "我們週三公休～";
+		mes "明天再來！";
+		close;
+	}
+}
+
+// Earl the Alchemist
+paramk,80,104,3	script	Earl the Alchemist#alc02	4_TOWER_16,{
+	if ($event_paramk > 0) {
+		mes "[煉金術士 厄爾]";
+		mes "製作試劑、藥水的材料，";
+		mes "還有魔法實驗用的屬性石，全部在這裡！";
+		next;
+		mes "[煉金術士 厄爾]";
+		mes "因為供應量有限，不確定還剩多少存貨，不過……";
+		mes "在找什麼嗎？";
+		next;
+		switch (select("看看材料。:看看屬性石。:取消。")) {
+		case 1:
+			mes "[煉金術士 厄爾]";
+			mes "不朽之心、植物莖，以及來自各個地下城的許多其他材料";
+			mes "這裡都以合理的價格供應";
+			next;
+			mes "[煉金術士 厄爾]";
+			mes "如果什麼都看不到，就表示全部賣完了。";
+			close2;
+			callshop "para_alc20";
+			end;
+		case 2:
+			mes "[煉金術士 厄爾]";
+			mes "這裡有星塵和星星碎片。";
+			mes "不確定還有沒有剩。";
+			close2;
+			callshop "para_alc30";
+			end;
+		case 3:
+			mes "[煉金術士 厄爾]";
+			mes "歡迎再來！";
+			mes "請記住我們週三不營業，因為那天是進貨日！";
+			close;
+		}
+	} else { // holiday
+		mes "[煉金術士 厄爾]";
+		mes "週三是公休日。";
+		mes "有想買的東西的話，請明天再來。";
+		close;
+	}
+}
+
+
+// Manbok Groceries
+// sign
+paramk,83,98,3	script	[Manbok Groceries]#fod00	HIDDEN_NPC,{
+	mes "== 萬福食品行 ==";
+	mes "我們提供超棒的料理材料！";
+	mes "狼血和迷你犬的尾巴！";
+	mes "";
+	mes "[營業日]";
+	mes "每天營業，公休日除外";
+	close;
+}
+
+// Manbok
+paramk,87,101,3	script	Manbok#fod01	1_M_03,{
+	if ($event_paramk > 0) {
+		mes "[萬福]";
+		mes "歡迎光臨。";
+		mes "需要料理材料的話，你來對地方了。";
+		next;
+		switch (select("高級料理材料。:醬料和香料。:賣道具。:取消。")) {
+		case 1:
+			mes "[萬福]";
+			mes "不確定還剩多少。";
+			mes "嗯，^4d4dff如果什麼都看不到，就表示全部賣完了^000000。";
+			mes "請隨意參觀。";
+			close2;
+			callshop "para_fod10";
+			end;
+		case 2:
+			mes "[萬福]";
+			mes "來自世界各地的醬料和香料……";
+			mes "想要料理材料的話，找我就對了。";
+			close2;
+			callshop "para_fod01",1;
+			end;
+		case 3:
+			mes "[萬福]";
+			mes "只要是我經營的商品，我都會用合理的價格向你收購。";
+			close2;
+			callshop "para_fod01",2;
+			end;
+		case 4:
+			mes "[萬福]";
+			mes "你可能已經知道了，但我還是要說。";
+			mes "我們的供應量有限。猶豫太久的話，材料通常就賣完了。";
+			next;
+			mes "[萬福]";
+			mes "只是提醒你。";
+			close;
+		}
+	} else { // holiday
+		mes "[萬福]";
+		mes "週三不營業。";
+		mes "我們今天補貨。明天再來。";
+		close;
+	}
+}
+
+
+// Magical Store, Ma-Ma-Ma-Ma
+// sign
+paramk,93,98,3	script	Ma-Ma-Ma-Ma#mag	HIDDEN_NPC,{
+	mes "== 馬馬馬馬 ==";
+	mes "== 魔法商店 ==";
+	mes "魔法用的材料和寶石，";
+	mes "專精魔法卷軸";
+	mes "";
+	mes "[營業日]";
+	mes "部分道具在公休日不賣";
+	mes "但每天營業。";
+	close;
+}
+
+// Madoha
+paramk,95,102,3	script	Madoha#mag01	4_M_SAGE_A,{
+	if ($event_paramk > 0) {
+		mes "[馬多哈]";
+		mes "歡迎光臨。";
+		mes "這裡是馬家兄弟經營的魔法商店「馬馬馬馬」，幫助非法師使用魔法。";
+		next;
+		mes "[馬多哈]";
+		mes "我們賣魔法卷軸和寶石。";
+		mes "有特別在找什麼嗎？";
+		next;
+		if (select("看看道具。:取消。") == 1) {
+			mes "[馬多哈]";
+			mes "藍色、紅色、黃色寶石。還有隕石術、暴風雪、怒雷強擊等魔法卷軸……";
+			mes "^4d4dff如果什麼都沒有，就表示全部賣完了^000000，請留意。";
+			close2;
+			callshop "para_mag10";
+			end;
+		}
+		mes "[馬多哈]";
+		mes "製作魔法卷軸是很有趣的工作。";
+		mes "魔法卷軸也讓許多非法師冒險者能使用他們不會的魔法，幫助很大。";
+		next;
+		mes "[馬多哈]";
+		mes "不過我每週能寫的卷軸數量有限，所以有時會缺貨。";
+		close;
+	} else { // holiday
+		mes "[馬多哈]";
+		mes "喔，有客人嗎？";
+		mes "今天是公休日。我們今天只賣基本的魔法材料，沒有卷軸。可以嗎？";
+		mes "我們有藍色寶石、點數和符文石……";
+		next;
+		if (select("看看道具。:取消。") == 1) {
+			mes "[馬多哈]";
+			mes "我們盡量備足貨，但還是有可能賣完。";
+			mes "如果什麼都看不到，就表示全部賣完了。";
+			close2;
+			callshop "para_mag11";
+			end;
+		}
+		mes "[馬多哈]";
+		mes "黃色和紅色寶石以及魔法卷軸在其他日子才賣，";
+		mes "所以請明天再來。";
+		close;
+	}
+}
+
+// Magiha
+paramk,100,102,3	script	Magiha#mag02	4_M_SAGE_C,{
+	if ($event_paramk > 0) {
+		mes "[馬吉哈]";
+		mes "歡迎光臨——";
+		mes "這裡是魔法商店「馬馬馬馬」。";
+		mes "我們賣能提升屬性抗性的抗性藥水……";
+		next;
+		if (select("看看道具。:取消。") == 1) {
+			mes "[馬吉哈]";
+			mes "我們製作並販售四種抗性藥水，可抵禦水、風、地或火。";
+			mes "如果什麼都看不到，就表示藥水全部賣完了。";
+			close2;
+			callshop "para_mag20";
+			end;
+		}
+		mes "[馬吉哈]";
+		mes "歡迎再來！";
+		close;
+	} else { // holiday
+		mes "[馬吉哈]";
+		mes "今天是公休日！我今天沒有製作任何藥水……";
+		mes "明天再來。";
+		close;
+	}
+}
+
+// Blessings of Yggdrasil
+// sign
+paramk,103,98,3	script	[Yggdrasil Blessing]#00	HIDDEN_NPC,{
+	mes "== 天地樹的祝福 ==";
+	mes "即將進駐";
+	close;
+}
+
+
+// Exotic Plants
+// sign
+paramk,113,98,3	script	[Exotic Plants]#plt	HIDDEN_NPC,{
+	mes "== 奇異植物 ==";
+	mes "販售有毒植物。";
+	mes "營業日：每天";
+	close;
+}
+
+// Hwaran
+paramk,116,100,3	script	Hwaran#plt01	4_F_RUSGREEN,{
+	mes "[花蘭]";
+	mes "歡迎光臨奇異植物。";
+	mes "我經營的是那種一咬就苦得嚇人的植物。";
+	mes "要不要看看？";
+	next;
+	if (select("看看道具。:取消。") == 1) {
+		mes "[花蘭]";
+		mes "雖然是有毒植物，也請多多疼愛它們。";
+		mes "這些寶貝是我親自從農場挑選的。做成藥劑時效果非常強。";
+		close2;
+		callshop "para_plt01";
+		end;
+	}
+	mes "[花蘭]";
+	mes "說來意外，我店裡的常客有很多是刺客公會的人。我也不知道為什麼。";
+	mes "他們既然這麼喜歡植物，內心一定是愛好和平的人吧。";
+	close;
+}
+
+// You and Me
+// sign
+paramk,133,98,3	script	[You and Me]#unm00	HIDDEN_NPC,{
+	mes "== 你和我 ==";
+	mes "專精可愛寵物的道具";
+	mes "我們為你介紹可以騎乘的野獸，以及可以一起狩獵的夥伴";
+	mes "[營業日]";
+	mes "隨時！";
+	close;
+}
+
+// Gecko the Trainer
+paramk,124,97,3	script	Gecko the Trainer#unm01	4_M_DESERT,{
+	mes "[訓練師 蓋可]";
+	switch( Class ) {
+	case Job_Rune_Knight:
+	case Job_Rune_Knight_T:
+	case Job_Baby_Rune_Knight:
+		mes "歡迎光臨。你想租一隻龍嗎？";
+		next;
+		if (select("是:否") == 2) {
+			mes "[訓練師 蓋可]";
+			mes "這樣啊，那麼祝你今天愉快。";
+			close;
+		}
+		// if (!getskilllv("RK_DRAGONTRAINING")) {
+		if (!getskilllv("KN_RIDING")) {
+			mes "[訓練師 蓋可]";
+			mes "請先學會如何騎乘龍。";
+			close;
+		} else if (checkriding() || checkdragon()) {
+			mes "[訓練師 蓋可]";
+			mes "你已經有一隻龍了。";
+			close;
+		} else if (ismounting()) {
+			mes "[訓練師 蓋可]";
+			mes "請先解除你的商城坐騎。";
+			close;
+		}
+		setdragon;
+		close;
+
+	case Job_Royal_Guard:
+	case Job_Royal_Guard_T:
+	case Job_Baby_Royal_Guard:
+		mes "歡迎光臨。你想租一隻獅鷲嗎？";
+		next;
+		if (select("是:否") == 2) {
+			mes "[訓練師 蓋可]";
+			mes "這樣啊，那麼祝你今天愉快。";
+			close;
+		}
+		if (!getskilllv("KN_RIDING")) {
+			mes "[訓練師 蓋可]";
+			mes "請先學會如何騎乘獅鷲。";
+			close;
+		}
+		if (checkriding()) {
+			mes "[訓練師 蓋可]";
+			mes "你已經有一隻獅鷲了。";
+			close;
+		}
+		if (ismounting()) {
+			mes "[訓練師 蓋可]";
+			mes "請先解除你的商城坐騎。";
+			close;
+		}
+		setriding;
+		close;
+
+	default:
+		mes "我負責提供盧恩騎士和皇家衛士坐騎。";
+		close;
+	}
+}
+
+// Tete
+paramk,126,100,3	script	Tamer Tete#unm02	4_M_DST_CHILD,{
+	mes "[泰特]";
+	mes "「你和我」，我們熱愛動物！";
+	mes "我們全年無休，為你提供可愛寵物和夥伴動物所需的一切道具！";
+	mes "需要寵物的道具嗎？";
+	next;
+	if (select("看看道具。:取消。") == 1) {
+		mes "[泰特]";
+		mes "我們有各式各樣的寵物飼料。";
+		mes "也有孵蛋器！";
+		close2;
+		callshop "para_unm01",1;
+		end;
+	}
+	mes "[泰特]";
+	mes "感謝你的光臨～！";
+	close;
+}
+
+// Mist the Hunter
+paramk,130,98,3	script	Mist the Hunter#unm03	4_M_JOB_HUNTER,{
+	if (Upper == 0) .@price = 2500; // Normal Falcon - default price
+	if (Upper == 1) .@price = 2500; // Scarf Falcon
+	if (Upper == 2) .@price = 2500; // Baby Falcon
+	mes "[獵人 米斯特]";
+	if (BaseJob == Job_Hunter) {
+		if (checkoption(Option_Wug) || checkoption(Option_Wugrider)) {
+			mes "嗯……";
+			mes "你不能租獵鷹，";
+			mes "除非你先解散你的狼！";
+			close;
+		}
+		mes "你需要獵鷹嗎？";
+		mes "你可以租一隻";
+		mes "可靠的獵鷹，";
+		mes "費用只要" + .@price + " Zeny～";
+		next;
+		switch (select("租獵鷹。:買獵鷹長笛。:取消。")) {
+		case 1:
+			if (checkwug()) {
+				mes "[獵人 米斯特]";
+				mes "嗯……";
+				mes "你不能租獵鷹，";
+				mes "除非你先解散你的狼！";
+				close;
+			}
+			if (Zeny < .@price) {
+				mes "[獵人 米斯特]";
+				mes "這是怎麼回事？";
+				mes "你沒有";
+				mes "足夠的 Zeny 嗎？！";
+				mes "你最好開始";
+				mes "狩獵金錢";
+				mes "而不是怪物～";
+				close;
+			}
+			if (getskilllv("HT_FALCON") == 0) {
+				mes "[獵人 米斯特]";
+				mes "天啊～";
+				mes "先去學會";
+				mes "怎麼照顧獵鷹";
+				mes "吧！如果你不會";
+				mes "照顧，我就不能";
+				mes "租給你，你知道的。";
+				close;
+			}
+			if (checkfalcon()) {
+				mes "[獵人 米斯特]";
+				mes "嗯……";
+				mes "你已經有";
+				mes "一隻獵鷹了。就在";
+				mes "那裡，你沒看到嗎？";
+				close;
+			}
+			Zeny -= .@price;
+			setfalcon;
+			close;
+		case 2:
+			mes "[獵人 米斯特]";
+			mes "有了魔法長笛，你隨時隨地都能呼喚你的獵鷹！";
+			next;
+			mes "[獵人 米斯特]";
+			mes "很神奇吧？哈哈哈！";
+			next;
+			mes "[獵人 米斯特]";
+			mes "我為什麼要賣這些獵鷹長笛？";
+			mes "因為我完全不知道它們是怎麼運作的。";
+			mes "哈哈哈！";
+			next;
+			mes "[獵人 米斯特]";
+			mes "當然，你需要有^ff0000獵鷹精通^000000技能。";
+			mes "我沒有這個技能，所以不知道怎麼駕馭獵鷹。";
+			mes "照這樣看來，我可能永遠不會有獵鷹。";
+			next;
+			mes "[獵人 米斯特]";
+			mes "不過我不能免費送給你！";
+			mes "我也得吃飯，所以得賺錢！";
+			next;
+			mes "[獵人 米斯特]";
+			mes "如果你需要獵鷹長笛，我算你 12,500 Zeny。還是太貴了嗎？";
+			next;
+			if (eaclass()&EAJL_THIRD) {
+				mes "[獵人 米斯特]";
+				mes "不過如果是遊俠，我給你特別價 10,000 Zeny！";
+				.@price = 10000;
+				next;
+			} else
+				.@price = 12500;
+			if (select("不買。:買獵鷹長笛。") == 1) {
+				mes "[獵人 米斯特]";
+				mes "真可惜。需要的話再來！";
+				close;
+			}
+			if (Zeny >= .@price) {
+				if (countitem(12848) >= 1) { // Falcon_Flute
+					mes "[獵人 米斯特]";
+					mes "看來你已經有一支獵鷹長笛了！";
+					mes "別擔心，年輕的朋友，獵鷹長笛買過一次就不用再買了，";
+					mes "因為獵鷹長笛使用後不會消失，很棒吧？";
+					close;
+				}
+				mes "[獵人 米斯特]";
+				mes "來，這支長笛拿去。";
+				mes "有了它，你隨時隨地都能吹哨呼喚你的獵鷹。";
+				Zeny -= .@price;
+				getitem(12848, 1); // Falcon_Flute
+				next;
+				mes "[獵人 米斯特]";
+				mes "提醒你一下。";
+				mes "要使用它，你需要有^ff0000獵鷹精通^000000技能！";
+				close;
+			}
+			mes "[獵人 米斯特]";
+			mes "很抱歉，你的錢不夠買獵鷹長笛，錢多一點的時候再來吧！";
+			close;
+
+		case 3:
+			mes "[獵人 米斯特]";
+			mes "看看我們店裡其他的道具。";
+			mes "我們可能很快會推出新的寵物道具～";
+			mes "哈哈哈哈！";
+			close;
+		}
+	} else {
+		mes "年輕的傻瓜！";
+		mes "獵鷹只有";
+		mes "獵人和神射手";
+		mes "才能使用，懂了嗎？";
+		mes "……嘿嘿，羨慕嗎？";
+		close;
+	}
+}
+
+// exit
+paramk,97,5,0	warp	paramk#ex	1,1,moc_para01,106,35

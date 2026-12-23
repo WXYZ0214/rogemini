@@ -1,0 +1,107 @@
+//===== 自由仙境 Script ======================================
+//= T6 副本減傷：王全部、小怪 30% 機率帶「受到傷害 -30%＋綠光」
+//===== 說明 =================================================
+//= 2026-12-22 主人規則（取代同日 60% 版）：「改減少傷害 30%，都發綠光，
+//=   小怪 3 成也帶減傷」。
+//= 王（MVP 或 Boss 類）：全部帶。小怪：依 GID＋本次開機鹽值雜湊抽一次，
+//=   30% 帶、70% 正常；結果固定（同一隻每次算出相同），不需記憶、不用 SQL。
+//= 減傷：UMOB_DAMAGETAKEN = DB 承傷倍率 x 70%（battle_calc_damage 對所有打怪
+//=   傷害生效：普攻／技能／物理／魔法／MISC；不影響怪打玩家）。以 DB 值為基準，
+//=   重複套用結果相同。DB 承傷 < 10（例：欺瞞困難 21360/21361 為 1）乘 0.7
+//=   會捨入失真，改 MaxHP/HP x10/7（等效血量同為 1/0.7 倍），每隻只做一次
+//=   （$@t6dr_hpgid 記錄，重載 NPC 不清）。
+//= 綠光：unitaura 光環 1063（db/aura_db.yml：特效 680+679+678 綠色 99 光環），
+//=   掛在單位上，之後進入視野的玩家也看得到；不影響任何數值。
+//= 略過玩家召喚物（master 為玩家）。
+//= 地圖：古城挑戰 1@gl_he（只限汙染 Lv.10）、欺瞞別墅 1@advs（普通＋困難）、
+//=   達納托斯塔台 1@thts~8@thts、星座塔 1@ch_t~3@ch_t。
+//= 古城挑戰汙染 Lv.1~7 只給 T4／T5 材料，不套減傷：用 getinstancevar 讀
+//=   該副本的 'mem49_lv（紀念副本_古城挑戰.txt 選汙染時寫入，初值 1）。
+//============================================================
+
+-	script	#T6DmgReduce	-1,{
+OnInit:
+	setarray .base$[0], "1@gl_he", "1@advs", "1@thts", "2@thts", "3@thts", "4@thts", "5@thts", "6@thts", "7@thts", "8@thts", "1@ch_t", "2@ch_t", "3@ch_t";
+	.nbase = getarraysize(.base$);
+	.rate = 70;
+	.min_dt = 10;
+	.pick_pct = 30;
+	.aura = 1063;
+	.bossmode = MD_STATUSIMMUNE | MD_KNOCKBACKIMMUNE | MD_DETECTOR;
+	if (!$@t6dr_salt)
+		$@t6dr_salt = rand(1, 999999);
+	initnpctimer;
+	end;
+
+OnTimer1000:
+	initnpctimer;
+	freeloop(1);
+	for (.@j = getarraysize($@t6dr_hpgid) - 1; .@j >= 0; .@j--) {
+		if (!unitexists($@t6dr_hpgid[.@j]))
+			deletearray $@t6dr_hpgid[.@j], 1;
+	}
+	for (.@b = 0; .@b < .nbase; .@b++) {
+		.@ni = instance_list(.base$[.@b]);
+		for (.@i = 0; .@i < .@ni; .@i++) {
+			.@m$ = instance_mapname(.base$[.@b], .@instance_list[.@i]);
+			if (.@m$ == "" || getmapusers(.@m$) < 1)
+				continue;
+			if (.base$[.@b] == "1@gl_he" && getinstancevar('mem49_lv, .@instance_list[.@i]) < 10)
+				continue;
+			deletearray .@gid;
+			.@nm = getmapunits(BL_MOB, .@m$, .@gid);
+			for (.@k = 0; .@k < .@nm; .@k++) {
+				.@g = .@gid[.@k];
+				if (!unitexists(.@g))
+					continue;
+				deletearray .@d;
+				getunitdata .@g, .@d;
+				.@ma = .@d[UMOB_MASTERAID];
+				// && 不短路：分層檢查，避免 getunittype(0)／主人已死報錯
+				if (.@ma > 0) {
+					if (unitexists(.@ma)) {
+						if (getunittype(.@ma) == BL_PC)
+							continue;
+					}
+				}
+				.@db = .@d[UMOB_DAMAGETAKEN_DB];
+				.@mode = .@d[UMOB_MODE];
+				if (.@d[UMOB_AURA] == .aura || (.@mode & MD_MVP) || (.@mode & .bossmode) == .bossmode)
+					.@pick = 1;
+				else {
+					.@x = (.@g ^ $@t6dr_salt) % 1000003;
+					.@x = (.@x * 40503 + 7919) % 1000003;
+					.@x = (.@x * 40503 + 104729) % 1000003;
+					.@pick = (.@x % 100 < .pick_pct);
+				}
+				if (!.@pick) {
+					// 60% 版遺留：未抽中卻已是 DB x40% 的，還原成 DB 值
+					if (.@db >= 5 && .@d[UMOB_DAMAGETAKEN] == (.@db * 40 + 50) / 100)
+						setunitdata .@g, UMOB_DAMAGETAKEN, .@db;
+					continue;
+				}
+				if (.@db >= .min_dt) {
+					.@want = (.@db * .rate + 50) / 100;
+					if (.@d[UMOB_DAMAGETAKEN] != .@want)
+						setunitdata .@g, UMOB_DAMAGETAKEN, .@want;
+				} else if (inarray($@t6dr_hpgid, .@g) < 0) {
+					.@mhp = .@d[UMOB_MAXHP];
+					.@hp = .@d[UMOB_HP];
+					if (.@mhp > 1400000000) .@nmhp = 2000000000;
+					else .@nmhp = .@mhp * 10 / 7;
+					if (.@hp > 1400000000) .@nhp = 2000000000;
+					else .@nhp = .@hp * 10 / 7;
+					if (.@nhp > .@nmhp) .@nhp = .@nmhp;
+					if (.@nhp < 1) .@nhp = 1;
+					setunitdata .@g, UMOB_MAXHP, .@nmhp;
+					setunitdata .@g, UMOB_HP, .@nhp;
+					$@t6dr_hpgid[getarraysize($@t6dr_hpgid)] = .@g;
+				}
+				if (.@d[UMOB_AURA] != .aura)
+					unitaura .@g, .aura;
+			}
+		}
+	}
+	freeloop(0);
+	end;
+}

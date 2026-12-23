@@ -1,0 +1,68 @@
+//===== rAthena Documentation ================================
+//= rAthena 地圖 Cache Builder 和 Format Documentation
+//===== By: ==================================================
+//= DracoRPG
+//===== Last Updated: ========================================
+//= 20070724
+//===== Description: =========================================
+//= A complete manual for rAthena's 地圖 cache generator as 
+//= well as a reference on the 地圖 cache format used.
+//============================================================
+
+Preface:
+-------------------------------------------------------------------------------
+
+Since SVN revision ~10000, the 地圖-server 不再 knows how to read GRFs directly. It reads maps from a
+"地圖 cache" file that contains 全部 和 只有 the useful data about the maps. A 地圖 cache containing 每 official
+kRO Sakray 地圖 currently supported by rAthena is provided as a default.
+If you 有 custom maps 或 想要 to minimize the size of your 地圖 cache 因為 your server does 不 load 全部 of them
+(multi-地圖-server 或 光明 test server), you 能 use the 地圖 cache builder to generate a 新的 一 fitting your needs.
+
+地圖 cache builder manual:
+-------------------------------------------------------------------------------
+
+The source code for the 地圖 cache builder is located in src/tool/. It 能 be built using "製作 tools" 如果 you use the Makefile
+或 using the "mapcache" project under Visual Studio. Named "mapcache", the executable 會 be in your rAthena main folder.
+The 地圖 cache builder needs 3 file paths : 一 is a list of GRFs 和/或 data directory containing the maps, the 第二
+is the list of maps to add to the 地圖 cache, 和 the last 一 is the path of the 地圖 cache to generate. Default values for
+those paths are "tools/mapcache/grf_files.txt", "db/map_index.txt" 和 "db/(pre-)re/map_cache.dat".
+
+As of r16867, the mapcache 能 be located in db/pre-re/ 和 db/re/. This is due to renewal 和 pre-renewal modes having
+slightly 不同 maps. When building your cache, you 應該 ensure you're pointing the tool to the correct location.
+
+The list of GRFs 和/或 data directory 必須 follow the format 和 indication of the default file: as 許多 "grf:" entries as
+you 希望 和 optionally 只有 一 "data_dir:" entry with trailing backslash included. // comments are supported as usual.
+In fact, 任何 file with 一 地圖 name per line 能 be used as a 地圖 list, that's why the 地圖 index list is used as a default:
+we are sure it contains 每 地圖 supported by the server. Anything 之後 the 地圖 name is ignored, // comments are supported
+和 如果 the 第一 word on the line is "地圖:" then the 第二 word is used as the 地圖 name instead: that allows using
+maps_athena.conf as your 地圖 list, which is handy 如果 you 想要 to generate a minimal 地圖 cache for 每個 of your multiple
+地圖-servers.
+The 地圖 cache file path 能 point to an 已經 existing file, as the builder adds a 地圖 只有 如果 it's 不 已經 cached.
+This way, you 能 add custom maps to the base 地圖 cache without 甚至 needing kRO Sakray maps. If you 希望 to rebuild the
+entire 地圖 cache, 雖然, you 能 either provide a path to a non-existing file, 或 force the rebuild mode.
+
+Here are the command-line arguments you 能 provide to the 地圖 cache builder to customize its behavior:
+ -grf path/to/grf/list
+   Allows to specify the file containing the list of GRFs 和/或 data directory
+ -list path/to/地圖/list
+   Allows to specify the file containing the list of maps to add to the 地圖 cache
+ -cache path/to/地圖/cache
+   Allows to specify the path to the generated 地圖 cache
+ -rebuild
+   Allows to force the rebuild mode (地圖 cache 會 be overwritten 甚至 如果 it 已經 exists)
+
+
+地圖 cache format reference:
+-------------------------------------------------------------------------------
+
+The file is written as 少-endian, 甚至 on 大的-endian systems, for cross-compatibility reasons. Appropriate conversions
+are done 當 generating it, 所以 don't worry about it.
+The 第一 6 bytes are a main header:
+<unsigned int> file size
+<unsigned short> number of maps
+Then maps are stored 一 right 之後 另一個:
+<12-characters-long string> 地圖 name
+<short> X size
+<short> Y size
+<long> compressed cell data length
+<variable> compressed cell data

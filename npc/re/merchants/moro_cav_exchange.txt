@@ -1,0 +1,323 @@
+//===== rAthena Script =======================================
+//= Enchants NPCs.
+//===== Description: =========================================
+//= [Official Conversion]
+//= Hero Ring enchants NPCs
+//===== Changelogs: ==========================================
+//= 1.0 First Version. [Capuche]
+//= 1.1 Slight change to match official script. [Capuche]
+//============================================================
+
+moro_cav,32,73,5	script	Hero Token Exchanger#1	4_F_SHADOWCHASER,{
+	if (0) {
+OnInit:
+		if (compare(strnpcinfo(0), "#craft") || compare(strnpcinfo(0), "#bio5"))
+			waitingroom strnpcinfo(1), 0;
+		end;
+	}
+	disable_items;
+	mes "[勇士之證交換員]";
+	mes "可使用「勇士之證」兌換特殊戒指（勇士之戒），請選擇功能：";
+	while(true) {
+		next;
+		if (checkweight(2163,2) == 0) {
+			mes "[勇士之證交換員]";
+			mes "你的背包裡有太多道具，";
+			mes "請整理之後再來！";
+			close;
+		}
+		switch( select( "戒指說明", "用勇士之證交換戒指。", "結束對話。" ) ) {
+		case 1:
+			mes "[勇士之證交換員]";
+			mes "這枚勇士之戒";
+			mes "看起來";
+			mes "或許";
+			mes "不怎麼起眼，";
+			next;
+			mes "[勇士之證交換員]";
+			mes "但只要帶去給";
+			mes "附魔專家拜恩斯，";
+			mes "他就能為";
+			mes "上面全部 4 個插槽";
+			mes "附魔，並激發出";
+			mes "它潛在的能力。";
+			next;
+			mes "[勇士之證交換員]";
+			mes "勇士之戒";
+			mes "可以幫助你";
+			mes "討伐";
+			mes "夢羅克。";
+			mes "還有其他問題嗎？";
+			continue;
+		case 2:
+			mes "- 勇士之戒 -";
+			mes "^006400為戰士打造的戒指^000000";
+			mes "^006400踏上討伐夢羅克之旅。^000000";
+			mes "^006400附魔之後，^000000";
+			mes "^006400會賦予主人^000000";
+			mes "^006400對抗夢羅克的力量。^000000";
+			mes "^006400類型：飾品／DEF：0^000000";
+			mes "^006400重量：20／需求等級：160^000000";
+			mes "^006400插槽：0／裝備職業：所有職業^000000";
+			next;
+			mes "[勇士之證交換員]";
+			mes "勇士之戒需要";
+			mes "30 個勇士之證";
+			mes "才能交換。";
+			mes "要交換嗎？";
+			next;
+			if (select( "回上一個選單。", "用 30 個勇士之證交換。" ) == 1) {
+				mes "[勇士之證交換員]";
+				mes "再";
+				mes "考慮一下。";
+				continue;
+			}
+			if (countitem(6684) < 30) {
+				mes "[勇士之證交換員]";
+				mes "^006400勇士之證^000000";
+				mes "是頒給";
+				mes "勇敢與夢羅克戰鬥的人。";
+				mes "你沒有";
+				mes "30 個^006400勇士之證^000000，";
+				mes "所以我無法幫你。";
+				continue;
+			}
+			mes "[勇士之證交換員]";
+			mes "我會用";
+			mes "30 個^006400勇士之證^000000";
+			mes "換成 1 枚^006400勇士之戒^000000。";
+			mes "還有別的事嗎？";
+			delitem 6684,30;	// TokenOfHero
+			getitem 2981,1;		// RingOfHero
+			continue;
+		case 3:
+			mes "[勇士之證交換員]";
+			mes "總有一天";
+			mes "你會發現自己";
+			mes "需要勇士之戒。";
+			close;
+		}
+	}
+}
+
+moro_cav,34,65,5	script	Expert Enchanter Byrnes	1_M_03,{
+	disable_items;
+	mes "[拜恩斯]";
+	mes "你聽說過勇士之戒嗎？只有真正的英雄才配擁有那枚華麗的戒指，我一直在等這樣的人。";
+	mes "有什麼需要為你服務的嗎？";
+	next;
+	switch( select( "為勇士之戒附魔。", "重置勇士之戒的附魔。", "取消。" ) ) {
+	case 1:
+		mes "[拜恩斯]";
+		mes "我只能為已裝備的戒指附魔。你想為哪一枚已裝備的戒指附魔？";
+		next;
+		setarray .@eqi_slot[0], EQI_ACC_L, EQI_ACC_R;
+		.@s = select( "左邊", "右邊" ) - 1;
+		switch( getequipid(.@eqi_slot[.@s]) ) {
+		case -1:
+			mes "[拜恩斯]";
+			mes "請裝備你想附魔的勇士之戒。";
+			close;
+		case 2981:
+			break;
+		default:
+			mes "[拜恩斯]";
+			mes "請裝備你的勇士之戒。其他東西我無法附魔。";
+			close;
+		}
+		// custom at this point
+		setarray .@card[0],
+			getequipcardid(.@eqi_slot[.@s],0),
+			getequipcardid(.@eqi_slot[.@s],1),
+			getequipcardid(.@eqi_slot[.@s],2),
+			getequipcardid(.@eqi_slot[.@s],3);
+
+		if (.@card[0] > 0) {
+			mes "[拜恩斯]";
+			mes "已經完全附魔的勇士之戒無法再繼續附魔。";
+			close;
+		}
+		if (.@card[3] == 0) {
+			setarray .@enchant_list$[0], "DEF", "MDEF";
+			.@slot = 4;
+		}
+		else if (.@card[2] == 0) {
+			setarray .@enchant_list$[0], "Max HP", "Max SP";
+			.@slot = 3;
+		}
+		else if (.@card[1] == 0) {
+			setarray .@enchant_list$[0], "Atk", "MAtk";
+			.@slot = 2;
+		}
+		else {
+			setarray .@enchant_list$[0], "STR", "INT", "AGI", "VIT", "DEX", "LUK";
+			.@slot = 1;
+		}
+		mes "[拜恩斯]";
+		mes "你想在插槽" + .@slot + "?";
+		next;
+		.@enchant_list_size = getarraysize(.@enchant_list$);
+		for ( .@i = 0; .@i < .@enchant_list_size; ++.@i )
+			.@menu$ += .@enchant_list$[.@i] + ":";
+		.@type = select(.@menu$) - 1;
+
+		switch(.@slot) {
+		case 4:
+			switch(.@type) {// enchant list index
+			case 0:	// DEF
+				setarray .@bonus[0], 4791, 4792, 4793, 4794, 4893;
+				break;
+			default:	// MDEF
+				setarray .@bonus[0], 4890, 4786, 4891, 4787, 4892;
+				break;
+			}
+			break;
+		case 3:
+			switch(.@type) {
+			case 0:	// Max HP
+				setarray .@bonus[0], 4861, 4862, 4867, 4868, 4900;
+				break;
+			default:	// Max SP
+				setarray .@bonus[0], 4800, 4870, 4871, 4801, 4802;
+				break;
+			}
+			break;
+		case 2:
+			switch(.@type) {
+			case 0:	// Atk
+				setarray .@bonus[0], 4882, 4766, 4767, 4894, 4895;
+				break;
+			default:	// Matk
+				setarray .@bonus[0], 4883, 4896, 4897, 4898, 4899;
+				break;
+			}
+			break;
+		case 1:
+			switch(.@type) {
+			case 0:	// STR
+				setarray .@bonus[0], 4700, 4701, 4702, 4703, 4704;
+				break;
+			case 1:	// INT
+				setarray .@bonus[0], 4710, 4711, 4712, 4713, 4714; 
+				break;
+			case 2:	// AGI
+				setarray .@bonus[0], 4730, 4731, 4732, 4733, 4734;
+				break;
+			case 3:	// VIT
+				setarray .@bonus[0], 4740, 4741, 4742, 4743, 4744;
+				break;
+			case 4:	// DEX
+				setarray .@bonus[0], 4720, 4721, 4722, 4723, 4724;
+				break;
+			default:	// LUK
+				setarray .@bonus[0], 4750, 4751, 4752, 4753, 4754;
+				break;
+			}
+			break;
+		}
+
+		// anti-hack
+		if (callfunc("F_IsEquipIDHack", .@eqi_slot[.@s], 2981) || callfunc("F_IsEquipCardHack", .@eqi_slot[.@s], .@card[0], .@card[1], .@card[2], .@card[3]))
+			close;
+
+		.@bonus_size = getarraysize(.@bonus);
+		.@card[.@slot-1] = .@bonus[ rand(.@bonus_size) ];	// unknown rates
+		specialeffect2 EF_ANGEL2;
+		mes "[拜恩斯]";
+		mes "附魔完成！";
+		// 2026-12-13 enchant_keep3: edit card slots in place (old delequip+getitem2 wiped random options/bound/grade/unique id)
+		.@ek_ix = getequipidx(.@eqi_slot[.@s]);
+		if (.@ek_ix < 0 || getequipid(.@eqi_slot[.@s]) != 2981) {
+			mes "裝備已變更，請聯絡 GM。";
+			close;
+		}
+		unequipidx .@ek_ix;
+		.@ek_fail = 0;
+		setarray .@ek_c[0], .@card[0], .@card[1], .@card[2], .@card[3];
+		for (.@ek_k = 0; .@ek_k < 4; ++.@ek_k) {
+			if (getinventoryinfo(.@ek_ix, 6 + .@ek_k) != .@ek_c[.@ek_k]) {
+				if (setinventoryinfo(.@ek_ix, 6 + .@ek_k, .@ek_c[.@ek_k], 4) != 1) {
+					.@ek_fail = 1;
+					logmes "enchant_keep3 FAIL idx=" + .@ek_ix + " slot=" + .@ek_k + " card=" + .@ek_c[.@ek_k];
+				}
+			}
+		}
+		if (.@ek_fail)
+			mes "部分卡槽寫入失敗，請聯絡 GM（已記錄）。";
+		close;
+	case 2:
+		mes "[拜恩斯]";
+		mes "要重置勇士之戒的附魔，我需要 3 個勇士之證。";
+		next;
+		if (countitem(6684) < 3) {
+			mes "[拜恩斯]";
+			mes "你的勇士之證不夠。我無法重置你的勇士之戒。";
+			close;
+		}
+		mes "[拜恩斯]";
+		mes "我只能重置已裝備的戒指。你想重置哪一枚已裝備的戒指？";
+		next;
+		setarray .@eqi_slot[0], EQI_ACC_L, EQI_ACC_R;
+		.@s = select( "左邊", "右邊" ) - 1;
+		switch( getequipid(.@eqi_slot[.@s]) ) {
+		case -1:
+			mes "[拜恩斯]";
+			mes "要重置附魔狀態，必須先裝備該道具。";
+			close;
+		case 2981:
+			break;
+		default:
+			mes "[拜恩斯]";
+			mes "請裝備你的勇士之戒。其他東西我無法重置。";
+			close;
+		}
+		// custom at this point
+		if (countitem(6684) < 3) {
+			mes "[拜恩斯]";
+			mes "你的勇士之證不夠。我無法重置你的勇士之戒。";
+			close;
+		}
+		setarray .@card[0],
+			getequipcardid(.@eqi_slot[.@s],0),
+			getequipcardid(.@eqi_slot[.@s],1),
+			getequipcardid(.@eqi_slot[.@s],2),
+			getequipcardid(.@eqi_slot[.@s],3);
+
+		if (.@card[3] == 0) {
+			mes "[拜恩斯]";
+			mes "你的勇士之戒目前沒有任何附魔。";
+			close;
+		}
+
+		// anti-hack
+		if (callfunc("F_IsEquipIDHack", .@eqi_slot[.@s], 2981) || callfunc("F_IsEquipCardHack", .@eqi_slot[.@s], .@card[0], .@card[1], .@card[2], .@card[3]))
+			close;
+
+		specialeffect2 EF_ANGEL2;
+		mes "[拜恩斯]";
+		mes "初始化完成。";
+		delitem 6684,3;
+		// 2026-12-13 enchant_keep3: edit card slots in place (old delequip+getitem2 wiped random options/bound/grade/unique id)
+		.@ek_ix = getequipidx(.@eqi_slot[.@s]);
+		if (.@ek_ix < 0 || getequipid(.@eqi_slot[.@s]) != 2981) {
+			mes "裝備已變更，請聯絡 GM。";
+			close;
+		}
+		unequipidx .@ek_ix;
+		.@ek_fail = 0;
+		setarray .@ek_c[0], 0, 0, 0, 0;
+		for (.@ek_k = 0; .@ek_k < 4; ++.@ek_k) {
+			if (getinventoryinfo(.@ek_ix, 6 + .@ek_k) != .@ek_c[.@ek_k]) {
+				if (setinventoryinfo(.@ek_ix, 6 + .@ek_k, .@ek_c[.@ek_k], 4) != 1) {
+					.@ek_fail = 1;
+					logmes "enchant_keep3 FAIL idx=" + .@ek_ix + " slot=" + .@ek_k + " card=" + .@ek_c[.@ek_k];
+				}
+			}
+		}
+		if (.@ek_fail)
+			mes "部分卡槽寫入失敗，請聯絡 GM（已記錄）。";
+		close;
+	case 3:
+		close;
+	}
+}

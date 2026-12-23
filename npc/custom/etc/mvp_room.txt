@@ -1,0 +1,401 @@
+//===== rAthena 腳本 =========================================
+//= 私人 MVP 及樹枝房間
+//===== 作者: =================================================
+//= AnnieRuru
+//===== 目前版本: =============================================
+//= 1.0
+//===== 相容於: ===============================================
+//= rAthena 專案
+//===== 說明: =================================================
+//= 讓玩家租用 MVP 房間供個人使用，
+//= 或供隊伍或公會使用。
+//===== 額外說明: =============================================
+//= 1.0 首個版本，已編輯。[Euphy]
+//============================================================
+
+prontera,148,174,5	script	Private MVP Room	100,{
+	mes "[Private MVP Room]";
+	mes "請選擇一個私人 MVP 房間。";
+	if ( getvariableofnpc( .rentcost, "MVP Summoner" ) )
+		mes "租用房間 "+ getvariableofnpc( .timeout, "MVP Summoner" ) +" 分鐘的費用為 "+ callfunc("F_InsertComma", getvariableofnpc( .rentcost, "MVP Summoner" ) ) +" Zeny。";
+	else
+		mes "你只能使用房間 "+ getvariableofnpc( .timeout, "MVP Summoner" ) +" 分鐘。";
+	mes " ";
+	for ( .@i = 1; .@i <= 8; .@i++ )
+		if ( getvariableofnpc( .renttime[.@i], "MVP Summoner" ) )
+			mes "房間 #"+ .@i +" = "+ .color$[ .type[.@i] ] + .whoinuse$[.@i] +"^000000";
+	next;
+	.@room = select(
+		"MVP 房間 1 ["+ getmapusers("06guild_01") +"]",
+		"MVP 房間 2 ["+ getmapusers("06guild_02") +"]",
+		"MVP 房間 3 ["+ getmapusers("06guild_03") +"]",
+		"MVP 房間 4 ["+ getmapusers("06guild_04") +"]",
+		"MVP 房間 5 ["+ getmapusers("06guild_05") +"]",
+		"MVP 房間 6 ["+ getmapusers("06guild_06") +"]",
+		"MVP 房間 7 ["+ getmapusers("06guild_07") +"]",
+		"MVP 房間 8 ["+ getmapusers("06guild_08") +"]");
+	if ( getvariableofnpc( .renttime[.@room], "MVP Summoner" ) ) {
+		if ( .inuseid[.@room] == getcharid( .type[.@room] ) ) {
+			warp "06guild_0"+ .@room, 0,0;
+			close;
+		} else {
+			mes "[Private MVP Room]";
+			mes "此房間已預留給 ";
+			mes .color$[ .type[.@room] ] + .whoinuse$[.@room] +"^000000.";
+			mes "請選擇其他房間。";
+			close;
+		}
+	}
+	mes "[Private MVP Room]";
+	mes "為誰預留此房間...";
+	next;
+	set .@type, select( "給我的隊伍成員", "給我的公會成員", "供個人帳號使用" );
+	if ( !getcharid(.@type) ) {
+		mes "[Private MVP Room]";
+		mes "你沒有"+( ( .@type == 1 )? "隊伍" : "公會" )+"。";
+		close;
+	}
+	else if ( Zeny < getvariableofnpc( .rentcost, "MVP Summoner" ) ) {
+		mes "你沒有足夠的 Zeny 租用房間。";
+		close;
+	}
+	else if ( getvariableofnpc( .renttime[.@room], "MVP Summoner" ) ) {
+		mes "[Private MVP Room]";
+		mes "很抱歉，有人比你更快登記了這個房間。";
+		close;
+	}
+	for ( .@i = 1; .@i <= 8; .@i++ ) {
+		if ( ( getvariableofnpc( .renttime[.@i], "MVP Summoner" ) ) && .@type == .type[.@i] && getcharid(.@type) == .inuseid[.@i] ) {
+			mes "[Private MVP Room]";
+			mes "你已經租了房間 #"+ .@i +"。請改用那個房間。";
+			close;
+		}
+	}
+	set .type[.@room], .@type;
+	set .inuseid[.@room], getcharid(.@type);
+	set .whoinuse$[.@room], strcharinfo( ( .@type == 3 )? 0 : .@type );
+	Zeny -= getvariableofnpc( .rentcost, "MVP Summoner" );
+	warp "06guild_0"+ .@room, 0,0;
+	killmonsterall "06guild_0"+ .@room;
+	donpcevent "MVP Summoner#"+ .@room +"::OnEnterMap";
+	close;
+OnInit:
+	.color$[1] =  "^EE8800"; // 隊伍顏色
+	.color$[2] =  "^70CC11"; // 公會顏色
+	.color$[3] =  "^0000FF"; // 帳號顏色
+	end;
+}
+
+-	script	MVP Summoner	-1,{
+	mes "[MVP Summoner]";
+	mes "剩餘時間: " + callfunc( "Time2Str", .renttime[ atoi( strnpcinfo(2) ) ] + .timeout * 60 );
+	mes "你好，我能為你做什麼？";
+	next;
+	switch ( select(.menu$) ) {
+	case 1:
+		mes "[MVP Summoner]";
+		if ( mobcount( "this", strnpcinfo(3)+"::OnMobDead" ) ) {
+			mes "有怪物時我無法提供治療服務。";
+			close;
+		}
+		sc_end SC_STONE;
+		sc_end SC_SLOWDOWN;
+		sc_end SC_FREEZE;
+		sc_end SC_SLEEP;
+		sc_end SC_CURSE;
+		sc_end SC_SILENCE;
+		sc_end SC_CONFUSION;
+		sc_end SC_BLIND;
+		sc_end SC_BLEEDING;
+		sc_end SC_DECREASEAGI;
+		sc_end SC_POISON;
+		sc_end SC_HALLUCINATION;
+		sc_end SC_STRIPWEAPON;
+		sc_end SC_STRIPARMOR;
+		sc_end SC_STRIPHELM;
+		sc_end SC_STRIPSHIELD;
+		sc_end SC_CHANGEUNDEAD;
+		sc_end SC_ORCISH;
+		sc_end SC_BERSERK;
+		sc_end SC_SKE;
+		sc_end SC_SWOO;
+		sc_end SC_SKA;
+		percentheal 100,100;
+		specialeffect2 EF_HEAL;
+		mes "你已完全治療。";
+		close;
+	case 2:
+		if ( mobcount( "this", strnpcinfo(3)+"::OnMobDead" ) ) {
+			mes "[MVP Summoner]";
+			mes "有怪物時我無法召喚另一隻 MVP。";
+			close;
+		} else if ( .mvpcost ) {
+			mes "[MVP Summoner]";
+			mes "召喚 MVP 的費用為 "+ callfunc( "F_InsertComma", .mvpcost ) +" Zeny。";
+			next;
+			set .@menu, select(.mvpid_menu$) -1;
+			mes "[MVP Summoner]";
+			if ( Zeny < .mvpcost ) {
+				mes "你沒有足夠的 Zeny 召喚 MVP。";
+				close;
+			}
+		} else {
+			set .@menu, select(.mvpid_menu$) -1;
+			mes "[MVP Summoner]";
+		}
+		mes "請準備好。";
+		close2;
+		if ( Zeny < .mvpcost ) end;
+		Zeny -= .mvpcost;
+		monster "this", 0, 0, "--ja--", .mvpid[.@menu], 1, strnpcinfo(3)+"::OnMobDead";
+		end;
+	case 3:
+		if ( mobcount( "this", strnpcinfo(3)+"::OnMobDead" ) ) {
+			mes "[MVP Summoner]";
+			mes "有怪物時我無法召喚另一隻小王。";
+			close;
+		} else if ( .bosscost ) {
+			mes "[MVP Summoner]";
+			mes "召喚小王的費用為 "+ callfunc( "F_InsertComma", .bosscost ) +" Zeny。";
+			next;
+			set .@menu, select(.bossid_menu$) -1;
+			mes "[MVP Summoner]";
+			if ( Zeny < .bosscost ) {
+				mes "你沒有足夠的 Zeny 召喚小王。";
+				close;
+			}
+		} else {
+			set .@menu, select(.bossid_menu$) -1;
+			mes "[MVP Summoner]";
+		}
+		mes "請準備好。";
+		close2;
+		if ( Zeny < .bosscost ) end;
+		Zeny -= .bosscost;
+		monster "this", 0, 0, "--ja--", .bossid[.@menu], 1, strnpcinfo(3)+"::OnMobDead";
+		end;
+	case 4:
+		if ( mobcount( "this", strnpcinfo(3)+"::OnMobDead" ) > 0 ) {
+			mes "[MVP Summoner]";
+			mes "有怪物時我無法提供此服務。";
+			close;
+		}
+		close2;
+		callshop "MVP room#branch", 1;
+		end;
+	case 5:
+		mes "[MVP Summoner]";
+		mes "你確定要離開此房間嗎？";
+		next;
+		if ( select( "是:否") == 1 )
+			warp .respawnmap$, .respawnx, .respawny;
+		close;
+	case 6:
+		mes "[MVP Summoner]";
+		if ( getmapusers( strcharinfo(3) ) > 1 ) {
+			mes "此房間內還有其他玩家。確保你是此房間最後一個成員才能使用此選項。";
+			close;
+		}
+		mes "你確定要放棄此房間嗎？";
+		if ( .rentcost )
+			mes "你需要再次付費才能進入此房間。";
+		next;
+		if ( select( "是", "否" ) == 2 ) close;
+		awake strnpcinfo(0);
+		end;
+	}
+	close;
+
+OnMobDead:
+	end;
+
+OnEnterMap:
+	.@id = atoi( strnpcinfo(2) );
+	.renttime[.@id] = gettimetick(2);
+	sleep .timeout * 60000;
+	mapwarp strnpcinfo(4), .respawnmap$, .respawnx, .respawny;
+	.renttime[.@id] = 0;
+	killmonsterall strnpcinfo(4);
+	end;
+
+OnInit:
+	if ( !getstrlen( strnpcinfo(2) ) ) {
+
+//	設定 ---------------------------------------------------------------------------------------
+
+	// 房間租用時間，以分鐘為單位。
+	// 時間到時，房間內所有玩家將被踢出。
+	// 不要設為零！
+	set .timeout, 60;
+
+	set .rentcost, 100000;	// 租用房間的 Zeny 費用 (0 = 免費)
+	set .mvpcost, 100000;	// 召喚 MVP 的 Zeny 費用 (0 = 免費)
+	set .bosscost, 50000;	// 召喚小王的 Zeny 費用 (0 = 免費)
+
+	//	MVP 房間內的選項設定
+	set .@menu[1], 1;	// 開啟/關閉治療選項
+	set .@menu[2], 1;	// 開啟/關閉 MVP 召喚
+	set .@menu[3], 1;	// 開啟/關閉小王召喚
+	set .@menu[4], 0;	// 開啟/關閉販賣物品(樹枝) (見下方 mapflags 前的商店)
+
+	// 玩家離開房間時的重生點
+	set .respawnmap$, "prontera";
+	set .respawnx, 150;
+	set .respawny, 174;
+
+	setarray .mvpid[0],
+		1511,//	Amon Ra
+		1647,// Assassin Cross Eremes
+		1785,//	Atroce
+		1630,//	Bacsojin
+		1039,//	Baphomet
+		1874,//	Beelzebub
+		1272,//	Dark Lord
+		1719,//	Datale
+		1046,//	Doppelgangger
+		1389,//	Dracula
+		1112,//	Drake
+		1115,//	Eddga
+		1418,//	Evil Snake Lord
+		1871,//	Fallen Bishop
+		1252,//	Garm
+		1768,//	Gloom Under Night
+		1086,//	Golden Thief Bug
+		1885,//	Gopinich
+		1649,// High Priest Magaleta
+		1651,// High Wizard Katrinn
+		1832,//	Ifrit
+		1492,//	Incantation Samurai
+		1734,//	Kiel D-01
+		1251,//	Knight of Windstorm
+		1779,//	Ktullanux
+		1688,//	Lady Tanee
+		1646,// Lord Knight Seyren
+		1373,//	Lord of Death
+		1147,//	Maya
+		1059,//	Mistress
+		1150,//	Moonlight Flower
+		1087,//	Orc Hero
+		1190,//	Orc Lord
+		1038,//	Osiris
+		1157,//	Pharaoh
+		1159,//	Phreeoni
+		1623,//	RSX 0806
+		1650,// Sniper Shecil
+		1583,//	Tao Gunka
+		1708,//	Thanatos
+		1312,//	Turtle General
+		1751,//	Valkyrie Randgris
+		1685,// Vesper
+		1648,// Whitesmith Harword
+		1917,// Wounded Morocc
+		1658;//	Ygnizem
+
+	setarray .bossid[0],
+		1096,// Angeling
+		1388,// Archangeling
+		1795,// Bloody Knight
+		1830,// Bow Guardian
+		1839,// Byorgue
+		1309,// Cat O' Nine Tail
+		1283,// Chimera
+		1302,// Dark Illusion
+		1198,// Dark Priest
+		1582,// Deviling
+		1091,// Dragon Fly
+		1093,// Eclipse
+		1205,// Executioner
+		1783,// Galion
+		1592,// Gangster
+		1120,// Ghostring
+		1259,// Gryphon
+		1720,// Hydro
+		1090,// Mastering
+		1289,// Maya Purple
+		1262,// Mutant Dragon
+		1203,// Mysteltainn
+		1870,// Necromancer
+		1295,// Owl Baron
+		1829,// Sword Guardian
+		1204,// Tirfing
+		1089,// Toad
+		1092,// Vagabond Wolf
+		1765;// Valkyrie
+
+//	設定結束 ------------------------------------------------------------------------
+
+		if ( !.timeout ) set .timeout, 60;
+		.menu$ = ( .@menu[1] ? "治療" : "" ) +":" ;
+		.menu$ = .menu$ + ( .@menu[2] ? "召喚 MVP" : "" ) +":";
+		.menu$ = .menu$ + ( .@menu[3] ? "召喚小王" : "" ) +":";
+		.menu$ = .menu$ + ( .@menu[4] ? "購買樹枝" : "" ) +":";
+		.menu$ = .menu$ + "離開此房間:放棄此房間";
+		if ( .@menu[2] ) {
+			.@size = getarraysize( .mvpid );
+			for ( .@i = 0; .@i < .@size; .@i++ )
+				.mvpid_menu$ = .mvpid_menu$ + getmonsterinfo( .mvpid[.@i], MOB_NAME ) +":";
+		}
+		if ( .@menu[3] ) {
+			.@size = getarraysize( .bossid );
+			for ( .@i = 0; .@i < .@size; .@i++ )
+				.bossid_menu$ = .bossid_menu$ + getmonsterinfo( .bossid[.@i], MOB_NAME ) +":";
+		}
+	}
+	else {
+		mapannounce strnpcinfo(4), "管理員已重啟伺服器。請重新登記此房間。", bc_map;
+		mapwarp strnpcinfo(4), .respawnmap$, .respawnx, .respawny;
+	}
+	end;
+}
+
+-	shop	MVP room#branch	-1,604:100000,12103:1000000
+
+06guild_01,49,49,4	duplicate(MVP Summoner)	MVP Summoner#1	116
+06guild_02,49,49,4	duplicate(MVP Summoner)	MVP Summoner#2	116
+06guild_03,49,49,4	duplicate(MVP Summoner)	MVP Summoner#3	116
+06guild_04,49,49,4	duplicate(MVP Summoner)	MVP Summoner#4	116
+06guild_05,49,49,4	duplicate(MVP Summoner)	MVP Summoner#5	116
+06guild_06,49,49,4	duplicate(MVP Summoner)	MVP Summoner#6	116
+06guild_07,49,49,4	duplicate(MVP Summoner)	MVP Summoner#7	116
+06guild_08,49,49,4	duplicate(MVP Summoner)	MVP Summoner#8	116
+
+06guild_01	mapflag	nowarpto
+06guild_02	mapflag	nowarpto
+06guild_03	mapflag	nowarpto
+06guild_04	mapflag	nowarpto
+06guild_05	mapflag	nowarpto
+06guild_06	mapflag	nowarpto
+06guild_07	mapflag	nowarpto
+06guild_08	mapflag	nowarpto
+06guild_01	mapflag	nomemo
+06guild_02	mapflag	nomemo
+06guild_03	mapflag	nomemo
+06guild_04	mapflag	nomemo
+06guild_05	mapflag	nomemo
+06guild_06	mapflag	nomemo
+06guild_07	mapflag	nomemo
+06guild_08	mapflag	nomemo
+06guild_01	mapflag	noteleport
+06guild_02	mapflag	noteleport
+06guild_03	mapflag	noteleport
+06guild_04	mapflag	noteleport
+06guild_05	mapflag	noteleport
+06guild_06	mapflag	noteleport
+06guild_07	mapflag	noteleport
+06guild_08	mapflag	noteleport
+06guild_01	mapflag	nosave	SavePoint
+06guild_02	mapflag	nosave	SavePoint
+06guild_03	mapflag	nosave	SavePoint
+06guild_04	mapflag	nosave	SavePoint
+06guild_05	mapflag	nosave	SavePoint
+06guild_06	mapflag	nosave	SavePoint
+06guild_07	mapflag	nosave	SavePoint
+06guild_08	mapflag	nosave	SavePoint
+06guild_01	mapflag	nopenalty
+06guild_02	mapflag	nopenalty
+06guild_03	mapflag	nopenalty
+06guild_04	mapflag	nopenalty
+06guild_05	mapflag	nopenalty
+06guild_06	mapflag	nopenalty
+06guild_07	mapflag	nopenalty
+06guild_08	mapflag	nopenalty

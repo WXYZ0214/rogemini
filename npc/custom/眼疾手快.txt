@@ -1,0 +1,451 @@
+//===== 自由仙境 Script =======================================
+//= 眼疾手快（真假波利辨識；instance）
+//= 入口：prontera 164,142｜副本 Id 16「眼疾手快」來源圖 guild_vs1
+//= 選圖：guild_vs1（100x100、空曠、本服未佔用；vs3=爬塔、vs4=自走棋；避開 quiz_01／malangdo／1@rank）
+//= 15 隻皆名「波利」：真 31059 + 假 31060（PORING、WalkSpeed70）；真+2／假-1；4 秒未打真全清重刷；總 60 秒
+//= 計分：EYE_Core::OnRealDead／OnFakeDead（不用 OnNPCKillEvent）
+//= 獎：dispbottom 分數；#GAME_POINT += min(10,max(1,分數/5))（分數>0）
+//============================================================
+
+function	script	F_EYE_Setup	{
+	.@iid = getarg(0);
+	.@map$ = instance_mapname("guild_vs1", .@iid);
+	$@EYE_map$[.@iid] = .@map$;
+	$@EYE_im[.@iid] = getarg(1);
+	$@EYE_state[.@iid] = 0;
+	$@EYE_score[.@iid] = 0;
+	$@EYE_t0[.@iid] = 0;
+	$@EYE_end[.@iid] = 0;
+	$@EYE_rdead[.@iid] = 0;
+	$@EYE_busy[.@iid] = 0;
+	$@EYE_ros$[.@iid] = "|";
+	$@EYE_wait$[.@iid] = "|";
+	setmapflag .@map$, mf_noteleport;
+	setmapflag .@map$, mf_noreturn;
+	setmapflag .@map$, mf_nowarp;
+	setmapflag .@map$, mf_nowarpto;
+	setmapflag .@map$, mf_nomemo;
+	setmapflag .@map$, mf_nosave;
+	setmapflag .@map$, mf_nobranch;
+	setmapflag .@map$, mf_nopenalty;
+	setmapflag .@map$, mf_noicewall;
+	setmapflag .@map$, mf_nomobloot;
+	setmapflag .@map$, mf_nomvploot;
+	setmapflag .@map$, mf_nobaseexp;
+	setmapflag .@map$, mf_nojobexp;
+	setmapflag .@map$, mf_notrade;
+	setmapflag .@map$, mf_novending;
+	setmapflag .@map$, mf_nodrop;
+	setmapflag .@map$, mf_partylock;
+	setmapflag .@map$, mf_monster_noteleport;
+	$@EYE_list[getarraysize($@EYE_list)] = .@iid;
+	return;
+}
+
+-	script	眼疾手快	-1,{
+OnTalk:
+	mes "[^0066FF眼疾手快^000000]";
+	mes "場上有 15 隻波利，只有 1 隻是真的！";
+	mes "打死真的 ^0055FF+2^000000，假的 ^FF0000-1^000000。";
+	mes "4 秒內沒打到真的就會全部重刷；一共 60 秒。";
+	next;
+	switch (select("個人挑戰:組隊挑戰（隊長）:進入隊伍的挑戰:玩法說明:離開")) {
+	case 1:
+		callsub L_Create, IM_CHAR;
+		end;
+	case 2:
+		callsub L_Create, IM_PARTY;
+		end;
+	case 3:
+		callsub L_Enter;
+		end;
+	case 4:
+		mes "[^0066FF眼疾手快^000000]";
+		mes "‧ 每人／每隊獨立副本，互不搶怪。";
+		mes "‧ 真假波利外觀一樣，靠反應找出真的。";
+		mes "‧ 結束依分數給遊戲積分 1～10（#GAME_POINT）。";
+		mes "‧ 個人最佳：" + EYE_Best + " 分。";
+		close;
+	}
+	close;
+
+L_Create:
+	.@im = getarg(0);
+	mes "[^0066FF眼疾手快^000000]";
+	if (.@im == IM_PARTY) {
+		if (!getcharid(1)) {
+			mes "請先組成隊伍。";
+			close;
+		}
+		if (!is_party_leader()) {
+			mes "只有隊長可以建立組隊挑戰。";
+			close;
+		}
+	}
+	.@old = instance_id(.@im);
+	if (.@old) {
+		.@on$ = instance_live_info(ILI_NAME, .@old);
+		if (.@on$ == "眼疾手快")
+			mes "已經有進行中的挑戰，請等它結束。";
+		else
+			mes "目前已經有其他副本「" + .@on$ + "」，請先結束它。";
+		close;
+	}
+	mes "" + (.@im == IM_PARTY ? "組隊" : "個人") + "挑戰，限時 " + $@EYEC_sec + " 秒。";
+	if (.@im == IM_PARTY)
+		mes "在線隊友（最多 " + ($@EYEC_maxpt - 1) + " 位）會被自動拉進場。";
+	next;
+	if (select("開始:取消") == 2)
+		close;
+	.@iid = instance_create("眼疾手快", .@im);
+	if (.@iid <= 0) {
+		mes "[^0066FF眼疾手快^000000]";
+		mes "建立失敗（代碼 " + .@iid + "），請稍後再試。";
+		close;
+	}
+	callfunc "F_EYE_Setup", .@iid, .@im;
+	if (.@im == IM_PARTY)
+		callsub L_Roster, .@iid;
+	else {
+		$@EYE_ros$[.@iid] = "|" + getcharid(3) + "|";
+		$@EYEP_cid[getcharid(3)] = getcharid(0);
+	}
+	callsub L_DoEnter, .@iid;
+	end;
+
+L_Roster:
+	.@iid = getarg(0);
+	.@me = getcharid(3);
+	.@pid = getcharid(1);
+	$@EYE_ros$[.@iid] = "|" + .@me + "|";
+	$@EYEP_cid[.@me] = getcharid(0);
+	.@cnt = getpartymember(.@pid, 1, .@pc);
+	getpartymember .@pid, 2, .@pa;
+	.@n = 0;
+	for (.@i = 0; .@i < .@cnt; .@i++) {
+		.@ma = .@pa[.@i];
+		.@mc = .@pc[.@i];
+		if (.@ma == .@me || !isloggedin(.@ma, .@mc))
+			continue;
+		if (.@n >= $@EYEC_maxpt - 1)
+			break;
+		if (checksuspend(.@ma) != SUSPEND_MODE_NONE)
+			continue;
+		$@EYEP_cid[.@ma] = .@mc;
+		$@EYE_ros$[.@iid] = $@EYE_ros$[.@iid] + .@ma + "|";
+		$@EYE_wait$[.@iid] = $@EYE_wait$[.@iid] + .@ma + "|";
+		dispbottom "眼疾手快：隊長開始了挑戰，你馬上會被拉進副本。", 0xFFCC00, .@mc;
+		.@n++;
+	}
+	dispbottom "眼疾手快：組隊挑戰已建立，" + .@n + " 位隊友將被拉進場。", 0xFFCC00;
+	return;
+
+L_Enter:
+	mes "[^0066FF眼疾手快^000000]";
+	.@iid = 0;
+	if (getcharid(1)) {
+		.@iid = instance_id(IM_PARTY);
+		if (instance_live_info(ILI_NAME, .@iid) != "眼疾手快")
+			.@iid = 0;
+	}
+	if (!.@iid) {
+		mes "你的隊伍目前沒有進行中的挑戰。";
+		close;
+	}
+	.@a = getcharid(3);
+	if ($@EYE_state[.@iid] == 0 && compare($@EYE_wait$[.@iid], "|" + .@a + "|")) {
+		$@EYE_wait$[.@iid] = replacestr($@EYE_wait$[.@iid], "|" + .@a + "|", "|");
+		$@EYEP_cid[.@a] = getcharid(0);
+		callsub L_DoEnter, .@iid;
+		end;
+	}
+	mes "這一場已經開始或你已不在名單內。";
+	close;
+
+L_DoEnter:
+	.@iid = getarg(0);
+	close2;
+	if (instance_enter("眼疾手快", -1, -1, getcharid(0), .@iid) != IE_OK) {
+		dispbottom "眼疾手快：進場失敗。", 0xFF6666;
+		end;
+	}
+	$@EYEP_cid[getcharid(3)] = getcharid(0);
+	if (!$@EYE_t0[.@iid])
+		$@EYE_t0[.@iid] = gettimetick(2);
+	dispbottom "眼疾手快：進場成功！準備開始…", 0x66FF66;
+	end;
+}
+
+-	script	EYE_Core	-1,{
+OnInit:
+	$@EYEC_sec = 60;
+	$@EYEC_round = 4;
+	$@EYEC_prep = 3;
+	$@EYEC_fake = 14;
+	$@EYEC_real = 31059;
+	$@EYEC_fakeid = 31060;
+	$@EYEC_x1 = 38;
+	$@EYEC_y1 = 38;
+	$@EYEC_x2 = 62;
+	$@EYEC_y2 = 62;
+	$@EYEC_maxpt = 5;
+	$@EYEC_gpdiv = 5;
+	$@EYEC_gpmax = 10;
+	deletearray $@EYE_list[0], getarraysize($@EYE_list);
+	initnpctimer;
+	end;
+
+OnSpawnRound:
+	.@iid = $@EYE_cur;
+	$@EYE_cur = 0;
+	if (!.@iid || $@EYE_state[.@iid] != 1)
+		end;
+	callsub L_Spawn, .@iid;
+	end;
+
+L_Spawn:
+	.@iid = getarg(0);
+	.@map$ = $@EYE_map$[.@iid];
+	if (.@map$ == "")
+		return;
+	$@EYE_busy[.@iid] = 1;
+	killmonster .@map$, "EYE_Core::OnRealDead", 1;
+	killmonster .@map$, "EYE_Core::OnFakeDead", 1;
+	areamonster .@map$, $@EYEC_x1, $@EYEC_y1, $@EYEC_x2, $@EYEC_y2, "波利", $@EYEC_real, 1, "EYE_Core::OnRealDead";
+	areamonster .@map$, $@EYEC_x1, $@EYEC_y1, $@EYEC_x2, $@EYEC_y2, "假波利", $@EYEC_fakeid, $@EYEC_fake, "EYE_Core::OnFakeDead";
+	$@EYE_rdead[.@iid] = gettimetick(2) + $@EYEC_round;
+	$@EYE_busy[.@iid] = 0;
+	return;
+
+OnRealDead:
+	if (!playerattached())
+		end;
+	.@m$ = strcharinfo(3);
+	.@iid = 0;
+	for (.@k = getarraysize($@EYE_list) - 1; .@k >= 0; .@k--) {
+		if ($@EYE_map$[$@EYE_list[.@k]] == .@m$) {
+			.@iid = $@EYE_list[.@k];
+			break;
+		}
+	}
+	if (!.@iid || $@EYE_state[.@iid] != 1 || $@EYE_busy[.@iid])
+		end;
+	$@EYE_score[.@iid] += 2;
+	dispbottom "眼疾手快：真波利！+2　目前 " + $@EYE_score[.@iid] + " 分", 0x66FF66;
+	instance_announce .@iid, strcharinfo(0) + " 打中真波利！+2（" + $@EYE_score[.@iid] + "）", bc_map, 0x66FF66;
+	$@EYE_busy[.@iid] = 1;
+	killmonster $@EYE_map$[.@iid], "EYE_Core::OnRealDead", 1;
+	killmonster $@EYE_map$[.@iid], "EYE_Core::OnFakeDead", 1;
+	$@EYE_busy[.@iid] = 0;
+	$@EYE_rdead[.@iid] = 0;
+	$@EYE_cur = .@iid;
+	donpcevent "EYE_Core::OnSpawnRound";
+	end;
+
+OnFakeDead:
+	if (!playerattached())
+		end;
+	.@m$ = strcharinfo(3);
+	.@iid = 0;
+	for (.@k = getarraysize($@EYE_list) - 1; .@k >= 0; .@k--) {
+		if ($@EYE_map$[$@EYE_list[.@k]] == .@m$) {
+			.@iid = $@EYE_list[.@k];
+			break;
+		}
+	}
+	if (!.@iid || $@EYE_state[.@iid] != 1 || $@EYE_busy[.@iid])
+		end;
+	$@EYE_score[.@iid] -= 1;
+	if ($@EYE_score[.@iid] < 0)
+		$@EYE_score[.@iid] = 0;
+	dispbottom "眼疾手快：假的…-1　目前 " + $@EYE_score[.@iid] + " 分", 0xFF6666;
+	end;
+
+OnTimer1000:
+	initnpctimer;
+	.@now = gettimetick(2);
+	freeloop(1);
+	for (.@k = getarraysize($@EYE_list) - 1; .@k >= 0; .@k--) {
+		.@iid = $@EYE_list[.@k];
+		if (instance_live_info(ILI_NAME, .@iid) != "眼疾手快") {
+			callsub L_Clean, .@iid;
+			continue;
+		}
+		callsub L_Tick, .@iid, .@now;
+	}
+	freeloop(0);
+	end;
+
+L_Tick:
+	.@iid = getarg(0);
+	.@now = getarg(1);
+	.@map$ = $@EYE_map$[.@iid];
+	// 組隊強拉（準備中）
+	if ($@EYE_state[.@iid] == 0 && $@EYE_wait$[.@iid] != "" && $@EYE_wait$[.@iid] != "|") {
+		deletearray .@w$;
+		explode(.@w$, $@EYE_wait$[.@iid], "|");
+		.@left$ = "|";
+		for (.@i = 0; .@i < getarraysize(.@w$); .@i++) {
+			.@a = atoi(.@w$[.@i]);
+			if (!.@a)
+				continue;
+			.@cid = $@EYEP_cid[.@a];
+			if (!isloggedin(.@a, .@cid))
+				continue;
+			if (!attachrid(.@a, 0)) {
+				.@left$ = .@left$ + .@a + "|";
+				continue;
+			}
+			if (instance_enter("眼疾手快", -1, -1, .@cid, .@iid) == IE_OK)
+				dispbottom "眼疾手快：已進場！", 0x66FF66;
+			else
+				.@left$ = .@left$ + .@a + "|";
+			detachrid;
+		}
+		$@EYE_wait$[.@iid] = .@left$;
+	}
+	.@n = getmapunits(BL_PC, .@map$, .@aid);
+	if ($@EYE_state[.@iid] == 0) {
+		if (.@n <= 0) {
+			// 建立後太久沒人 → 銷毀
+			if ($@EYE_t0[.@iid] && .@now - $@EYE_t0[.@iid] > 30) {
+				instance_destroy .@iid;
+				callsub L_Clean, .@iid;
+			}
+			return;
+		}
+		if (!$@EYE_t0[.@iid])
+			$@EYE_t0[.@iid] = .@now;
+		// 準備結束：待拉清空或滿 prep 秒
+		if ( (( $@EYE_wait$[.@iid] == "|" || $@EYE_wait$[.@iid] == "" ) && .@now - $@EYE_t0[.@iid] >= 1 ) || .@now - $@EYE_t0[.@iid] >= $@EYEC_prep ) {
+			$@EYE_state[.@iid] = 1;
+			$@EYE_end[.@iid] = .@now + $@EYEC_sec;
+			$@EYE_cur = .@iid;
+			donpcevent "EYE_Core::OnSpawnRound";
+			instance_announce .@iid, "眼疾手快開始！限時 " + $@EYEC_sec + " 秒，真 +2／假 -1。", bc_map, 0x66FF66;
+		}
+		return;
+	}
+	if ($@EYE_state[.@iid] != 1)
+		return;
+
+	if ($@EYE_fini_iid == .@iid && $@EYE_fini_stage == 1 && .@now >= $@EYE_fini_t) {
+		callsub L_FinishWarp, .@iid;
+		$@EYE_fini_stage = 2;
+		$@EYE_fini_t = .@now + 5;
+	}
+	if ($@EYE_fini_iid == .@iid && $@EYE_fini_stage == 2 && .@now >= $@EYE_fini_t) {
+		callsub L_FinishDestroy, .@iid;
+		$@EYE_fini_iid = 0;
+		$@EYE_fini_stage = 0;
+		$@EYE_fini_t = 0;
+	}
+	if (.@n <= 0) {
+		callsub L_Finish, .@iid;
+		return;
+	}
+	if (.@now >= $@EYE_end[.@iid]) {
+		callsub L_Finish, .@iid;
+		return;
+	}
+	if ($@EYE_rdead[.@iid] > 0 && .@now >= $@EYE_rdead[.@iid] && !$@EYE_busy[.@iid]) {
+		if (mobcount(.@map$, "EYE_Core::OnRealDead") > 0) {
+			instance_announce .@iid, "時間到！真波利逃走，重新出現…", bc_map, 0xFFCC00;
+			$@EYE_cur = .@iid;
+			donpcevent "EYE_Core::OnSpawnRound";
+		}
+	}
+	return;
+
+L_Finish:
+	.@iid = getarg(0);
+	if ($@EYE_state[.@iid] >= 2)
+		return;
+	$@EYE_state[.@iid] = 2;
+	.@map$ = $@EYE_map$[.@iid];
+	.@sc = $@EYE_score[.@iid];
+	if (.@map$ != "") {
+		if (mobcount(.@map$, "EYE_Core::OnRealDead") > 0)
+			killmonster .@map$, "EYE_Core::OnRealDead", 1;
+		if (mobcount(.@map$, "EYE_Core::OnFakeDead") > 0)
+			killmonster .@map$, "EYE_Core::OnFakeDead", 1;
+	}
+	instance_announce .@iid, "時間到！本場得分：" + .@sc, bc_map, 0x66FF66;
+	.@gp = 0;
+	if (.@sc > 0) {
+		.@gp = .@sc / $@EYEC_gpdiv;
+		if (.@gp < 1)
+			.@gp = 1;
+		if (.@gp > $@EYEC_gpmax)
+			.@gp = $@EYEC_gpmax;
+	}
+	.@n = getmapunits(BL_PC, .@map$, .@aid);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@a = .@aid[.@i];
+		if (!attachrid(.@a))
+			continue;
+		dispbottom "眼疾手快結束：得分 " + .@sc, 0x66FF66;
+		if (.@gp > 0) {
+			#GAME_POINT += .@gp;
+			dispbottom "眼疾手快：遊戲積分 +" + .@gp + "（目前 " + #GAME_POINT + "）", 0xFFCC00;
+		} else
+			dispbottom "眼疾手快：本次得分 0，不加遊戲積分。", 0xFFCC00;
+		if (.@sc > EYE_Best)
+			EYE_Best = .@sc;
+		detachrid;
+	}
+	// 延後傳送：NPC 計時（不依賴 RID；避免 buildin_addtimer）
+	$@EYE_fini_iid = .@iid;
+	$@EYE_fini_stage = 1;
+	$@EYE_fini_t = gettimetick(2) + 2;
+	return;
+OnFinishWarp:
+	callsub L_FinishWarp, $@EYE_fini_iid;
+	end;
+
+OnFinishDestroy:
+	callsub L_FinishDestroy, $@EYE_fini_iid;
+	end;
+
+L_FinishWarp:
+	.@iid = getarg(0);
+	if (!.@iid || $@EYE_map$[.@iid] == "" || instance_live_info(ILI_NAME, .@iid) != "眼疾手快")
+		return;
+	.@map$ = $@EYE_map$[.@iid];
+	.@n = getmapunits(BL_PC, .@map$, .@aid);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (!attachrid(.@aid[.@i]))
+			continue;
+		warp "prontera", 238, 50;
+		detachrid;
+	}
+	return;
+
+L_FinishDestroy:
+	.@iid = getarg(0);
+	if (!.@iid)
+		return;
+	if (instance_live_info(ILI_NAME, .@iid) == "眼疾手快")
+		instance_destroy .@iid;
+	callsub L_Clean, .@iid;
+	return;
+
+
+L_Clean:
+	.@iid = getarg(0);
+	$@EYE_map$[.@iid] = "";
+	$@EYE_im[.@iid] = 0;
+	$@EYE_state[.@iid] = 0;
+	$@EYE_score[.@iid] = 0;
+	$@EYE_t0[.@iid] = 0;
+	$@EYE_end[.@iid] = 0;
+	$@EYE_rdead[.@iid] = 0;
+	$@EYE_busy[.@iid] = 0;
+	$@EYE_ros$[.@iid] = "";
+	$@EYE_wait$[.@iid] = "";
+	for (.@i = getarraysize($@EYE_list) - 1; .@i >= 0; .@i--) {
+		if ($@EYE_list[.@i] == .@iid)
+			deletearray $@EYE_list[.@i], 1;
+	}
+	return;
+}

@@ -1,0 +1,44 @@
+//============================================================
+//= 12/9 前正統 MVP 王卡補還（RODEX 腳本 mail；僅執行一次）
+//= 對象：
+//=   2000000 (cid 2000046 自由仙境技術人員): 4357 x1
+//=   2000531 (cid 2000651 帥帥): 4142 x2, 4145 x2, 4263 x1, 4302 x1, 4403 x1
+//=   2000655 (cid 2000840 沈萬三): 4236 x1, 4367 x1
+//= Flag: $RX_PRE1209_MVP_RESTORE_1216
+//============================================================
+
+-	script	RxPre1209MvpRestore	-1,{
+OnInit:
+	if ($RX_PRE1209_MVP_RESTORE_1216) {
+		debugmes "RxPre1209MvpRestore: already done, skip";
+		end;
+	}
+	.sender$ = "系統補償";
+	.title$ = "12/9前原有MVP卡片補還";
+	.body$ = "經核對 12/9 異常事件前之持有紀錄，特此補還您原本持有但於後續拆解或遺失之正統 MVP 卡片，請於信箱領取。自由仙境營運團隊 敬上";
+
+	// 1) aid=2000000 cid=2000046 (4357 x1)
+	deletearray .@i1[0], 10;
+	deletearray .@a1[0], 10;
+	setarray .@i1[0], 4357;
+	setarray .@a1[0], 1;
+	mail 2000046, .sender$, .title$, .body$, 0, .@i1, .@a1;
+
+	// 2) aid=2000531 cid=2000651 (4142 x2, 4145 x2, 4263 x1, 4302 x1, 4403 x1)
+	deletearray .@i2[0], 10;
+	deletearray .@a2[0], 10;
+	setarray .@i2[0], 4142, 4145, 4263, 4302, 4403;
+	setarray .@a2[0], 2, 2, 1, 1, 1;
+	mail 2000651, .sender$, .title$, .body$, 0, .@i2, .@a2;
+
+	// 3) aid=2000655 cid=2000840 (4236 x1, 4367 x1)
+	deletearray .@i3[0], 10;
+	deletearray .@a3[0], 10;
+	setarray .@i3[0], 4236, 4367;
+	setarray .@a3[0], 1, 1;
+	mail 2000840, .sender$, .title$, .body$, 0, .@i3, .@a3;
+
+	$RX_PRE1209_MVP_RESTORE_1216 = 1;
+	debugmes "RxPre1209MvpRestore: DONE 3 mails, 10 cards, flag=1";
+	end;
+}

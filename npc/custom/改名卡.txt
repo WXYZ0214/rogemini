@@ -1,0 +1,242 @@
+//============================================================
+// 改名卡（39504）
+// 流程：使用→input 新名→重名檢查→寫 RENAME_PENDING$→扣卡→踢線
+//       OnPCLogoutEvent 排隊；離線約 2 秒後 UPDATE char.name（避免線上存檔蓋回）
+//       OnPCLoginEvent：成功立刻清 pending；失敗退卡；僅真 pending 再踢
+// 規則：須退出隊伍與公會；名稱 4～23 bytes；禁 \/:*?@!' 與開頭 #
+// 測服 2026-12-03；取得途徑另訂；GM @item 39504
+//============================================================
+
+-	script	RenameCard#ctrl	-1,{
+OnInit:
+	.item_id = 39504;
+	.q = 0;
+	.timer_on = 0;
+	debugmes "RenameCard#ctrl: loaded item=" + .item_id;
+	end;
+
+OnUse:
+	if (countitem(.item_id) < 1) {
+		dispbottom "[改名卡] 背包沒有改名卡。";
+		end;
+	}
+	if (RENAME_PENDING$ != "") {
+		mes "[改名卡]";
+		mes "你已有改名申請處理中。";
+		mes "請斷線稍候再上線，或等待系統套用。";
+		close;
+	}
+	if (getcharid(1) || getcharid(2)) {
+		mes "[改名卡]";
+		mes "請先退出^FF0000隊伍與公會^000000後再使用。";
+		close;
+	}
+	mes "[改名卡]";
+	mes "可變更角色名稱一次。";
+	mes "限制：";
+	mes " - 長度 ^0000FF4～23^000000 位元組（中文約 1～7 字）";
+	mes " - 不可與既有角色重名";
+	mes " - 禁用字元：\\ / : * ? @ ! ' 與開頭 #";
+	mes "確定後將^FF0000消耗改名卡並斷線^000000，";
+	mes "再次上線即可看到新名字。";
+	next;
+	if (select("開始輸入新名稱:取消") == 2)
+		close;
+	mes "[改名卡]";
+	mes "請輸入新的角色名稱：";
+	next;
+	input .@new$;
+	if (.@new$ == "") {
+		mes "[改名卡]";
+		mes "名稱不可空白。";
+		close;
+	}
+	if (.@new$ == strcharinfo(0)) {
+		mes "[改名卡]";
+		mes "新名稱與目前相同，無需改名。";
+		close;
+	}
+	.@len = getstrlen(.@new$);
+	if (.@len < 4) {
+		mes "[改名卡]";
+		mes "名稱太短（至少 4 位元組）。";
+		close;
+	}
+	if (.@len > 23) {
+		mes "[改名卡]";
+		mes "名稱太長（最多 23 位元組）。";
+		close;
+	}
+	if (charat(.@new$, 0) == "#") {
+		mes "[改名卡]";
+		mes "名稱不可以 # 開頭。";
+		close;
+	}
+	.@bad$ = "\\/:*?@!'";
+	.@i = 0;
+	while (.@i < .@len) {
+		.@ch$ = charat(.@new$, .@i);
+		if (compare(.@bad$, .@ch$)) {
+			mes "[改名卡]";
+			mes "名稱含有禁用字元。";
+			close;
+		}
+		if (.@ch$ == "#") {
+			mes "[改名卡]";
+			mes "名稱不可含有 #。";
+			close;
+		}
+		.@i++;
+	}
+	.@cid = getcharid(0);
+	.@n = query_sql("SELECT `char_id` FROM `char` WHERE `name` = '" + escape_sql(.@new$) + "' AND `char_id` <> " + .@cid + " LIMIT 1", .@dup);
+	if (.@n > 0) {
+		mes "[改名卡]";
+		mes "名稱 ^FF0000" + .@new$ + "^000000 已被使用。";
+		mes "請換一個名字。";
+		close;
+	}
+	mes "[改名卡]";
+	mes "新名稱：^0000FF" + .@new$ + "^000000";
+	mes "確定後將消耗改名卡並立刻斷線。";
+	next;
+	if (select("確定改名並斷線:取消") == 2)
+		close;
+	if (getcharid(1) || getcharid(2)) {
+		mes "[改名卡]";
+		mes "請先退出隊伍與公會。";
+		close;
+	}
+	if (countitem(.item_id) < 1) {
+		mes "[改名卡]";
+		mes "背包沒有改名卡。";
+		close;
+	}
+	.@n = query_sql("SELECT `char_id` FROM `char` WHERE `name` = '" + escape_sql(.@new$) + "' AND `char_id` <> " + .@cid + " LIMIT 1", .@dup);
+	if (.@n > 0) {
+		mes "[改名卡]";
+		mes "名稱剛剛被其他人搶先使用，請重試。";
+		close;
+	}
+	close2;
+	RENAME_PENDING$ = .@new$;
+	RENAME_OLD$ = strcharinfo(0);
+	delitem .item_id, 1;
+	dispbottom "[改名卡] 已登記新名稱「" + .@new$ + "」，正在斷線…";
+	atcommand "@kick " + getcharid(0);
+	end;
+
+OnPCLogoutEvent:
+	if (RENAME_PENDING$ == "") end;
+	.@cid = getcharid(0);
+	// 同一角色已在 queue 則不重複排，避免二次 OK
+	.@j = 0;
+	while (.@j < .q) {
+		if (.q_cid[.@j] == .@cid) end;
+		.@j++;
+	}
+	.@i = .q;
+	.q_cid[.@i] = .@cid;
+	.q_aid[.@i] = getcharid(3);
+	.q_name$[.@i] = RENAME_PENDING$;
+	.q_old$[.@i] = RENAME_OLD$;
+	.q++;
+	if (!.timer_on) {
+		.timer_on = 1;
+		setnpctimer 0;
+		initnpctimer;
+	}
+	end;
+
+OnTimer2000:
+	stopnpctimer;
+	.@n = .q;
+	.q = 0;
+	.timer_on = 0;
+	.@i = 0;
+	while (.@i < .@n) {
+		.@cid = .q_cid[.@i];
+		.@aid = .q_aid[.@i];
+		.@new$ = .q_name$[.@i];
+		.@old$ = .q_old$[.@i];
+		if (.@cid <= 0 || .@new$ == "") {
+			.@i++;
+			continue;
+		}
+		if (isloggedin(.@aid, .@cid)) {
+			// 又上線了：留給 OnPCLoginEvent 再踢，下次登出再排
+			.@i++;
+			continue;
+		}
+		.@cur$ = "";
+		query_sql("SELECT `name` FROM `char` WHERE `char_id` = " + .@cid + " LIMIT 1", .@cur$);
+		// 已是目標名：只清 pending，不印第二次 OK（避免 logout 存檔搶回 pending 後再排）
+		if (.@cur$ == .@new$) {
+			query_sql("DELETE FROM `char_reg_str` WHERE `char_id` = " + .@cid + " AND `key` = 'RENAME_PENDING$' AND `index` = 0");
+			query_sql("DELETE FROM `char_reg_str` WHERE `char_id` = " + .@cid + " AND `key` = 'RENAME_OLD$' AND `index` = 0");
+			query_sql("INSERT INTO `char_reg_num` (`char_id`,`key`,`index`,`value`) VALUES (" + .@cid + ",'RENAME_OK',0,1) ON DUPLICATE KEY UPDATE `value` = 1");
+			debugmes "RenameCard: already cid=" + .@cid + " name=" + .@cur$;
+			.@i++;
+			continue;
+		}
+		.@dupn = query_sql("SELECT `char_id` FROM `char` WHERE `name` = '" + escape_sql(.@new$) + "' AND `char_id` <> " + .@cid + " LIMIT 1", .@dup);
+		if (.@dupn > 0) {
+			query_sql("DELETE FROM `char_reg_str` WHERE `char_id` = " + .@cid + " AND `key` = 'RENAME_PENDING$' AND `index` = 0");
+			query_sql("DELETE FROM `char_reg_str` WHERE `char_id` = " + .@cid + " AND `key` = 'RENAME_OLD$' AND `index` = 0");
+			query_sql("INSERT INTO `char_reg_num` (`char_id`,`key`,`index`,`value`) VALUES (" + .@cid + ",'RENAME_REFUND',0,1) ON DUPLICATE KEY UPDATE `value` = 1");
+			debugmes "RenameCard: dup fail cid=" + .@cid + " name=" + .@new$;
+			.@i++;
+			continue;
+		}
+		.@from$ = .@cur$;
+		if (.@from$ == "")
+			.@from$ = .@old$;
+		query_sql("UPDATE `char` SET `name` = '" + escape_sql(.@new$) + "' WHERE `char_id` = " + .@cid + " AND `name` = '" + escape_sql(.@from$) + "'");
+		.@after$ = "";
+		query_sql("SELECT `name` FROM `char` WHERE `char_id` = " + .@cid + " LIMIT 1", .@after$);
+		if (.@after$ != .@new$) {
+			query_sql("INSERT INTO `char_reg_num` (`char_id`,`key`,`index`,`value`) VALUES (" + .@cid + ",'RENAME_REFUND',0,1) ON DUPLICATE KEY UPDATE `value` = 1");
+			query_sql("DELETE FROM `char_reg_str` WHERE `char_id` = " + .@cid + " AND `key` = 'RENAME_PENDING$' AND `index` = 0");
+			query_sql("DELETE FROM `char_reg_str` WHERE `char_id` = " + .@cid + " AND `key` = 'RENAME_OLD$' AND `index` = 0");
+			debugmes "RenameCard: UPDATE verify fail cid=" + .@cid + " cur=" + .@after$;
+			.@i++;
+			continue;
+		}
+		// 若仍是公會長，同步 guild.master（腳本要求先退會，防極端情況）
+		query_sql("UPDATE `guild` SET `master` = '" + escape_sql(.@new$) + "' WHERE `master` = '" + escape_sql(.@from$) + "'");
+		query_sql("UPDATE `party_bookings` SET `char_name` = '" + escape_sql(.@new$) + "' WHERE `char_id` = " + .@cid);
+		query_sql("DELETE FROM `char_reg_str` WHERE `char_id` = " + .@cid + " AND `key` = 'RENAME_PENDING$' AND `index` = 0");
+		query_sql("DELETE FROM `char_reg_str` WHERE `char_id` = " + .@cid + " AND `key` = 'RENAME_OLD$' AND `index` = 0");
+		query_sql("INSERT INTO `char_reg_num` (`char_id`,`key`,`index`,`value`) VALUES (" + .@cid + ",'RENAME_OK',0,1) ON DUPLICATE KEY UPDATE `value` = 1");
+		debugmes "RenameCard: OK cid=" + .@cid + " " + .@from$ + " -> " + .@new$;
+		.@i++;
+	}
+	end;
+
+OnPCLoginEvent:
+	if (RENAME_REFUND) {
+		RENAME_REFUND = 0;
+		getitem .item_id, 1;
+		RENAME_PENDING$ = "";
+		RENAME_OLD$ = "";
+		query_sql("DELETE FROM `char_reg_str` WHERE `char_id` = " + getcharid(0) + " AND `key` = 'RENAME_PENDING$' AND `index` = 0");
+		query_sql("DELETE FROM `char_reg_str` WHERE `char_id` = " + getcharid(0) + " AND `key` = 'RENAME_OLD$' AND `index` = 0");
+		dispbottom "[改名卡] 改名失敗（名稱已被使用或寫入失敗），已退還改名卡。";
+	}
+	// clear pending if OK or already renamed
+	if (RENAME_OK || (RENAME_PENDING$ != "" && strcharinfo(0) == RENAME_PENDING$)) {
+		RENAME_OK = 0;
+		RENAME_PENDING$ = "";
+		RENAME_OLD$ = "";
+		query_sql("DELETE FROM `char_reg_str` WHERE `char_id` = " + getcharid(0) + " AND `key` = 'RENAME_PENDING$' AND `index` = 0");
+		query_sql("DELETE FROM `char_reg_str` WHERE `char_id` = " + getcharid(0) + " AND `key` = 'RENAME_OLD$' AND `index` = 0");
+		dispbottom "[改名卡] 改名成功！目前名稱：" + strcharinfo(0);
+		end;
+	}
+	if (RENAME_PENDING$ != "") {
+		dispbottom "[改名卡] 改名仍在處理，將再次斷線，請稍候再上線。";
+		sleep2 1000;
+		atcommand "@kick " + getcharid(0);
+	}
+	end;
+}

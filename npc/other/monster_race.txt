@@ -1,0 +1,2978 @@
+//===== rAthena Script =======================================
+//= Hugel Monster Races
+//===== By: ==================================================
+//= L0ne_W0lf
+//===== Current Version: =====================================
+//= 2.0
+//===== Compatible With: =====================================
+//= rAthena Project; SVN r12752+
+//===== Description: =========================================
+//= [Official Conversion]
+//= - Hugel Monster Races (Single and Double)
+//= - Prize Medal Exchanging, and Monster Track NPCs.
+//= - Contains both euRO and iRO dialog.
+//===== Additional Comments: =================================
+//= 1.0 First version. Please report bugs. [L0ne_W0lf]
+//= 1.1 Corrected a minor typo. [L0ne_W0lf]
+//= 1.2 Replaced effect numerics with constants. [L0ne_W0lf]
+//= 1.3 Ei'felle now gives Exercise. (Bugreport:4092) [L0ne_W0lf]
+//= 1.4 Fixed call to a non-existant event. [L0ne_W0lf]
+//= 1.5 Updated Dialog. [L0ne_W0lf]
+//= 1.6 Updated experience rewards. [L0ne_W0lf]
+//= 1.7 Optimization, -4000 lines (more can still be done). [Euphy]
+//= 1.8 Optimized.
+//=     Fixed Medal Distributor (Dual Race) disappears accordingly. [Joseph] 
+//= 1.9 Updated RE/Pre-RE EXP. [Euphy]
+//= 2.0 Added GM management NPC. [Euphy]
+//= 2.1 Fixed prize in dual race and optimization. [Capuche]
+//============================================================
+
+// Monster Race - Single Monster Race
+//============================================================
+hugel,51,61,0	script	#race_timer1-1	-1,{
+OnEnable:
+	enablenpc "#race_timer1-1";
+OnInit:
+	$@mon_time_1_1 = 2;
+	initnpctimer;
+	end;
+
+OnTimer10000:
+	mapannounce "hugel","單獨魔物賽跑即將開始，歡迎各位踴躍參加！",bc_map,"0x87ceeb";
+	end;
+OnTimer30000:
+	mapannounce "hugel","單獨魔物賽跑會場已經開放。",bc_map,"0x87ceeb";
+	$@mon_time_1_1 = 1;
+	donpcevent "Race Progress Timer::OnEnable";
+	end;
+OnTimer90000:
+	mapannounce "hugel","單獨魔物賽跑會場現已開放，參加者請盡快入場。",bc_map,"0x87ceeb";
+	end;
+OnTimer210000:
+	mapannounce "hugel","單獨魔物賽跑會場的入口即將關閉，參加者請立即入場。",bc_map,"0x87ceeb";
+	end;
+OnTimer270000:
+	mapannounce "hugel","單獨魔物賽跑會場的入口即將關閉。",bc_map,"0x87ceeb";
+	end;
+OnTimer272000:
+	mapannounce "hugel","參加者請在門關上前進入會場。",bc_map,"0x87ceeb";
+	end;
+OnTimer330000:
+	mapannounce "hugel","比賽開始了。這次沒趕上的話，下次請早～！",bc_map,"0x87ceeb";
+	$@mon_time_1_1 = 0;
+	disablenpc "#race_timer1-1";
+	stopnpctimer;
+	end;
+}
+
+p_track01,58,0,0	script	Race Progress Timer	-1,{
+OnEnable:
+	initnpctimer;
+	enablenpc "Race Progress Timer";
+	for ( .@c = 1; .@c < 7; .@c++ ) {
+		.@line = rand(1,70);
+		enablenpc "starting#"+.@c;
+		enablenpc "Tire"+.@c+"#1";
+		if ( .@line <= 10 ) {
+			.@tired = rand(50,60);
+			enablenpc "Luk"+.@c+"#5";
+			enablenpc "Luk"+.@c+"#6";
+		} else if ( .@line <= 30 ) {
+			.@tired = rand(40,60);
+			enablenpc "Luk"+.@c+"#5";
+			if (.@tired >= 50) enablenpc "Tire"+.@c+"#2";
+		} else if ( .@line <= 40 ) {
+			.@tired = rand(30,50);
+			enablenpc "Luk"+.@c+"#1";
+			enablenpc "Tire"+.@c+"#2";
+			if ( .@tired < 40 ) enablenpc "Tire"+.@c+"#3";
+		} else if (.@line <= 50) {
+			.@tired = rand(20,40);
+			enablenpc "Luk"+.@c+"#1";
+			enablenpc "Luk"+.@c+"#2";
+			enablenpc "Tire"+.@c+"#2";
+			enablenpc "Tire"+.@c+"#3";
+			if (.@tired < 30) enablenpc "Tire"+.@c+"#4";
+		} else if (.@line <= 60) {
+			.@tired = rand(10,30);
+			for ( .@i = 1; .@i <= 3; .@i++ )
+				enablenpc "Luk"+.@c+"#"+.@i;
+			for ( .@i = 2; .@i <= 4; .@i++ )
+				enablenpc "Tire"+.@c+"#"+.@i;
+			if ( .@tired < 20) enablenpc "Tire"+.@c+"#5";
+		} else if (.@line <= 70) {
+			.@tired = rand(0,20);
+			for ( .@i = 1; .@i <= 4; .@i++ )
+				enablenpc "Luk"+.@c+"#"+.@i;
+			for ( .@i = 2; .@i <= 5; .@i++ )
+				enablenpc "Tire"+.@c+"#"+.@i;
+			if (.@tired < 10) enablenpc "Tire"+.@c+"#6";
+		}
+		setd "$@mr_1_luk"+.@c, .@line;
+		setd "$@mr_1_tire"+.@c, .@tired;
+	}
+	end;
+OnTimer1000:
+	enablenpc "Ticket Helper#single";
+	end;
+OnTimer7000:
+	mapannounce "p_track01","歡迎來到魔物賽跑會場。",bc_map,"0xffb6c1";
+	end;
+OnTimer10000:
+	mapannounce "p_track01","有任何問題歡迎到服務台詢問。",bc_map,"0xffb6c1";
+	end;
+OnTimer120000:
+	mapannounce "p_track01","單獨魔物賽跑將在 3 分鐘後開始。",bc_map,"0xffb6c1";
+	end;
+OnTimer123000:
+	mapannounce "p_track01","想下注的話請洽票券助手。",bc_map,"0xffb6c1";
+	end;
+OnTimer240000:
+	mapannounce "p_track01","單獨魔物賽跑即將開始。",bc_map,"0xffb6c1";
+	end;
+OnTimer243000:
+	mapannounce "p_track01","想下注的話請洽票券助手。",bc_map,"0xffb6c1";
+	end;
+OnTimer300000:
+	mapannounce "p_track01","魔物賽跑已經開始，祝所有參加者好運。",bc_map,"0xffb6c1";
+	$@monster_race = 0;
+	disablenpc "Ticket Helper#single";
+	for ( .@i = 1; .@i <= 6; .@i++ )
+		donpcevent "Runner No. "+.@i+"#"+.@i+"::OnEnable";
+	stopnpctimer;
+	end;
+
+OnDisable:
+OnInit:
+	disablenpc "Race Progress Timer";
+	end;
+}
+
+p_track01,73,22,1	script	Ticket Helper#single	899,{
+	mes "[票券助手]";
+	mes "歡迎來到";
+	mes "魔物賽跑會場。";
+	mes "如果你想參加";
+	mes "^3131FF單獨魔物賽跑^000000，";
+	mes "請從名單上的 6 隻魔物中";
+	mes "選出 1 隻。";
+	next;
+	if (!checkweight("Spawn",200)) {
+		mes "[票券助手]";
+		mes "等等、等等……";
+		mes "我現在沒辦法";
+		mes "給你任何東西。";
+		mes "你身上帶的東西";
+		mes "實在太多了……";
+		close;
+	}
+	.@m = select ("魔物狀態", "1 號魔物", "2 號魔物", "3 號魔物", "4 號魔物", "5 號魔物", "6 號魔物") - 1;
+	if (.@m == 0) {
+		for ( .@i = 1; .@i <= 6; .@i++ )
+			mes "魔物 "+.@i+" [^CC6600幸運^000000：" + getd("$@mr_1_luk"+.@i) + "] [^EE0000體力^000000：" + getd("$@mr_1_tire"+.@i) + "]";
+		close;
+	} else {
+		if ($@mon_time_1_1 == 1) {
+			if (monster_race_1) {
+				mes "[票券助手]";
+				mes "你在單獨魔物賽跑中";
+				mes "選擇了 ^FF0000"+ monster_race_1 +"^000000 號";
+				mes "魔物。";
+				mes "比賽開始時會有廣播通知，";
+				mes "請稍候片刻，";
+				mes "謝謝。";
+				close;
+			}
+			mes "[票券助手]";
+			mes "你選擇了魔物 "+.@m+"?";
+			mes "那麼請等待比賽開始的廣播。";
+			mes "如果你選的魔物獲勝，";
+			mes "請用這張票券";
+			mes "兌換獎品。";
+			getitem 7514,1; //Monster_Ticket
+			monster_race_1 = .@m;
+			close;
+		}
+		mes "[票券助手]";
+		mes "很抱歉，魔物賽跑";
+		mes "正在進行中。";
+		mes "想參加的話，請等待下一場比賽。";
+		close;
+	}
+
+OnInit:
+	disablenpc "Ticket Helper#single";
+	end;
+}
+
+-	script	Runner_main	-1,{
+OnEnable:
+	emotion ET_SURPRISE;
+	enablenpc();
+	getmapxy(.@m$,.@x,.@y,BL_NPC);
+	setarray .@mob[1], 1725,1726,1727,1728,1730,1729;
+	.@n = atoi( strnpcinfo(2) );
+	monster "p_track01",58,.@y,"The "+ callfunc("F_GetNumSuffix",.@n) +" Racer",.@mob[.@n],1,strnpcinfo(0)+"::OnMyMobDead";
+	end;
+
+OnDisable:
+	disablenpc();
+	killmonster "p_track01",strnpcinfo(0)+"::OnMyMobDead";
+	end;
+
+OnTouchNPC:
+	.@n = atoi( strnpcinfo(2) );
+	$@monster_race = .@n;
+	for ( .@i = 1; .@i <= 6; .@i++ ) {
+		if (.@n == .@i) continue;
+		donpcevent "Runner No. "+.@i+"#"+.@i+"::OnDisable";
+	}
+	sleep 1000;
+	mapannounce "p_track01","優勝者出爐了……！",bc_map,"0x33FF66";
+	sleep 1000;
+	mapannounce "p_track01","魔物 "+.@n+" 是這場比賽的優勝者！",bc_map,"0x33FF66";
+	sleep 4000;
+	mapannounce "p_track01","如果你在這場比賽中押了魔物 "+.@n+"，請找獎牌發放員領取獎品！",bc_map,"0x33FF66";
+	sleep 2000;
+	mapannounce "p_track01","請注意，每場比賽結束後只有 5 分鐘可以領取獎牌。",bc_map,"0x33FF66";
+	sleep 1000;
+	donpcevent "Medal Distributor#single::OnEnable";
+	donpcevent strnpcinfo(0)+"::OnDisable";
+	killmonster "p_track01",strnpcinfo(0)+"::OnMyMobDead";
+	end;
+	
+OnInit:
+	if (strnpcinfo(2) != "" )
+		disablenpc();
+	end;
+}
+p_track01,30,38,0	duplicate(Runner_main)	Runner No. 1#1	-1,1,0
+p_track01,30,36,0	duplicate(Runner_main)	Runner No. 2#2	-1,1,0
+p_track01,30,34,0	duplicate(Runner_main)	Runner No. 3#3	-1,1,0
+p_track01,30,32,0	duplicate(Runner_main)	Runner No. 4#4	-1,1,0
+p_track01,30,30,0	duplicate(Runner_main)	Runner No. 5#5	-1,1,0
+p_track01,30,28,0	duplicate(Runner_main)	Runner No. 6#6	-1,1,0
+
+p_track01,67,45,5	script	Medal Distributor#single	845,{
+	if (!checkweight("Spawn",200)) {
+		mes "[獎牌發放員]";
+		mes "很抱歉，在你的道具欄";
+		mes "空出更多空間之前，";
+		mes "我沒辦法把獎牌";
+		mes "發給你。";
+		close;
+	}
+	if (countitem("Monster_Ticket")) {// 7514
+		mes "[獎牌發放員]";
+		mes "你好呀～";
+		mes "如果你在最近一場比賽中";
+		mes "押中了獲勝的魔物，";
+		mes "就可以在這裡把賽跑票券";
+		mes "兌換成";
+		mes "獎牌。";
+		next;
+		mes "[獎牌發放員]";
+		mes "請注意，中獎的賽跑票券";
+		mes "只能在比賽結束後";
+		mes "立刻兌換成獎牌。";
+		mes "獎牌可以拿去毀葛";
+		mes "交給韋恩";
+		mes "兌換道具。";
+		next; 
+		if ($@monster_race) {
+			if (monster_race_1 == $@monster_race) {
+				mes "[獎牌發放員]";
+				mes "喔，恭喜你，你手上是";
+				mes "單獨魔物賽跑的";
+				mes "中獎票券！那麼 ";
+				mes "你要把賽跑票券";
+				mes "兌換成獎牌嗎？";
+				next;
+				if (select("好，麻煩你。:不用了，謝謝。") == 2) {
+					mes "[獎牌發放員]";
+					mes "嗯，你確定嗎？";
+					mes "中獎的賽跑票券只能在";
+					mes "比賽結束後短時間內";
+					mes "兌換成獎牌。如果剛才弄錯了，";
+					mes "請盡快再來找我。";
+					close;
+				}
+				mes "[獎牌發放員]";
+				mes "讓我看看你的票券……";
+				mes "喔！恭喜你中獎了！";
+				mes "可以告訴我你的名字嗎？";
+				next;
+				input .@input$;
+				if (.@input$ == strcharinfo(0)) {
+					.@insa = rand(1,1000);
+					mes "[獎牌發放員]";
+					mes "啊，"+strcharinfo(0)+".";
+					mes "現在輸入票券兌換號碼，";
+					mes "就可以把這張票券";
+					mes "換成獎牌。你的票券";
+					mes "兌換號碼是 ^FF0000";
+					mes "^FF0000" + .@insa + "^000000.";
+					next;
+					input .@input;
+					if (!.@input) {
+						mes "[獎牌發放員]";
+						mes "喔？你不想兌換";
+						mes "中獎的";
+						mes "票券嗎？";
+						close;
+					} else if (.@input == .@insa) {
+						mes "[獎牌發放員]";
+						mes "謝謝你！號碼";
+						mes "輸入正確……";
+						mes "看起來一切都沒問題，";
+						mes "很好！";
+						next;
+						mes "[獎牌發放員]";
+						mes "請收下你的獎牌！";
+						mes "你可以拿去毀葛";
+						mes "找韋恩兌換";
+						mes "一些有趣的道具，";
+						mes "謝謝惠顧～";
+						delitem 7514,1; //Monster_Ticket
+						monster_race_1 = 0;
+						getitem 7515,4; //Marvelous_Medal
+						close;
+					}
+					mes "[獎牌發放員]";
+					mes "很抱歉，你輸入的";
+					mes "票券號碼";
+					mes "似乎不正確。";
+					mes "可以請你稍後";
+					mes "再來一趟嗎？";
+					close;
+				}
+				mes "[獎牌發放員]";
+				mes "這是怎麼回事……？";
+				mes "好像有點問題……";
+				mes "你的名字是不是輸入錯了？";
+				mes "請確認你的名字，";
+				mes "然後再試一次。";
+				close;
+			}
+			mes "[獎牌發放員]";
+			mes "你上一場也許沒押中";
+			mes "獲勝的魔物，";
+			mes "希望你下次";
+			mes "能有好運～";
+			close;
+		}
+	}
+	mes "[獎牌發放員]";
+	mes "你好呀～";
+	mes "如果你在最近一場比賽中";
+	mes "押中了獲勝的魔物，";
+	mes "就可以在這裡把賽跑票券";
+	mes "兌換成";
+	mes "獎牌。";
+	next;
+	mes "[獎牌發放員]";
+	mes "請注意，中獎的賽跑票券";
+	mes "只能在比賽結束後";
+	mes "立刻兌換成獎牌。";
+	mes "獎牌可以拿去毀葛";
+	mes "交給韋恩";
+	mes "兌換道具。";
+	close;
+
+OnEnable:
+	enablenpc "Medal Distributor#single";
+	emotion ET_SURPRISE;
+	initnpctimer;
+	end;
+
+OnTimer1000:
+	mapannounce "p_track01","魔物賽跑結束了！恭喜所有中獎的人！",bc_map,"0xFFFF00";
+	end;
+OnTimer4000:
+	mapannounce "p_track01","押中獲勝魔物的人，請把賽跑票券交給獎牌發放員。",bc_map,"0xFFFF00";
+	end;
+OnTimer7000:
+	mapannounce "p_track01","你有 5 分鐘可以向獎牌發放員兌換獎牌。",bc_map,"0xFFFF00";
+	end;
+OnTimer10000:
+	mapannounce "p_track01","5 分鐘一過所有票券都會失效，中獎者請盡快領獎。",bc_map,"0xFFFF00";
+	end;
+OnTimer13000:
+	mapannounce "p_track01","請在 5 分鐘結束前離開賽場，謝謝。",bc_map,"0xFFFF00";
+	end;
+OnTimer240000:
+	mapannounce "p_track01","請注意，我們即將開始準備下一場比賽……",bc_map,"0xFFFF00";
+	end;
+OnTimer243000:
+	mapannounce "p_track01","為了準備下一場比賽，賽場將在 1 分鐘後關閉。",bc_map,"0xFFFF00";
+	end;
+OnTimer246000:
+	mapannounce "p_track01","上一場的參加者請盡快離開賽場。",bc_map,"0xFFFF00";
+	end;
+OnTimer249000:
+	mapannounce "p_track01","感謝各位的配合。",bc_map,"0xFFFF00";
+	end;
+OnTimer252000:
+	mapannounce "p_track01","希望你在魔物賽跑會場玩得愉快，歡迎再來～",bc_map,"0xFFFF00";
+	$@mr_1_luk1 = $@mr_1_tire1 = 0;
+	for ( .@i = 1; .@i <= 6; .@i++ ) {
+		for ( .@j = 1; .@j <= 6; .@j++ ) {
+			disablenpc "Tire"+.@i+"#"+.@j;
+			disablenpc "Luk"+.@i+"#"+.@j;
+		}
+		enablenpc "Luk1#"+.@i;
+		enablenpc "Tire1#"+.@i;
+		setd "$@mr_1_luk"+.@i,0;
+		setd "$@mr_1_tire"+.@i,0;
+	}
+	end;
+OnTimer300000:
+	donpcevent "#race_timer1-1::OnEnable";
+	$@monster_race = 0;
+	mapwarp "p_track01","hugel",63,73;
+	end;
+
+OnTimer342000:
+	stopnpctimer;
+OnInit:
+	disablenpc "Medal Distributor#single";
+	end;
+}
+
+p_track01,76,36,1	script	Exit Guide#single	798,{
+	mes "[出口引導員]";
+	mes "如果你手上有中獎的賽跑票券，";
+	mes "請務必現在就";
+	mes "兌換成獎牌。";
+	mes "下一場比賽一開始，";
+	mes "所有票券都會失效。";
+	next;
+	mes "[出口引導員]";
+	mes "如果你想離開賽場，";
+	mes "我可以帶你出去。";
+	mes "你現在要";
+	mes "離開賽場嗎？";
+	next;
+	if (select("是:否") == 2) {
+		mes "[出口引導員]";
+		mes "那就這樣吧。";
+		mes "等你準備好要離開時";
+		mes "再";
+		mes "告訴我。";
+		close;
+	}
+	if (!countitem(7514)) {
+		mes "[出口引導員]";
+		mes "感謝你";
+		mes "你的惠顧，";
+		mes "希望你有空";
+		mes "再來玩～";
+	} else {
+		mes "[出口引導員]";
+		mes "依照規定，";
+		mes "你離開前我必須";
+		mes "收回你的賽跑票券。";
+		mes "感謝你的惠顧，";
+		mes "希望你在魔物賽跑會場";
+		mes "玩得愉快。";
+		delitem 7514,1; //Monster_Ticket
+	}
+	monster_race_1 = 0;
+	close2;
+	warp "hugel",63,73;
+	end;
+}
+
+hugel,58,72,6	script	Eckar Ellebird#single	798,{
+	mes "[艾卡．艾勒伯德]";
+	mes "歡迎來到毀葛最大的";
+	mes "觀光景點，";
+	mes "魔物賽跑會場。";
+	mes "今天有什麼需要為你服務的呢？";
+	next;
+	if (select("魔物賽跑說明:進入魔物賽跑") == 1) {
+		mes "[艾卡．艾勒伯德]";
+		mes "魔物賽跑源自於";
+		mes "小孩子讓寵物互相賽跑的";
+		mes "簡單遊戲，後來演變成大人的娛樂，";
+		mes "熱門到我們在毀葛蓋了一座賽場。";
+		next;
+		mes "[艾卡．艾勒伯德]";
+		mes "我們的魔物賽跑會場";
+		mes "有兩種比賽。第一種是單獨魔物賽跑，";
+		mes "押中第一名魔物的人可以得到獎勵。";
+		next;
+		mes "[艾卡．艾勒伯德]";
+		mes "另一種是雙重魔物賽跑，";
+		mes "賠率和獎勵都比單獨賽跑更高：";
+		mes "你必須押 2 隻魔物，而且牠們要跑進";
+		mes "第一名和第二名才算中獎。";
+		next;
+		mes "[艾卡．艾勒伯德]";
+		mes "雖然要收一點入場費，";
+		mes "但那些錢只用來";
+		mes "發放獎勵和維護賽場，";
+		mes "我們並沒有";
+		mes "從中";
+		mes "獲利。";
+		next;
+		mes "[艾卡．艾勒伯德]";
+		mes "另外，我們禁止任何人";
+		mes "以道具或 Zeny";
+		mes "針對比賽結果";
+		mes "進行私下賭博，";
+		mes "那種行為在這裡";
+		mes "是違法的……";
+		next;
+		mes "[艾卡．艾勒伯德]";
+		mes "進入賽場後，你會拿到一張賽跑票券。";
+		mes "請記住，中獎的賽跑票券只能在比賽結束後的";
+		mes "5 分鐘內兌換成獎牌。";
+		next;
+	}
+	mes "[艾卡．艾勒伯德]";
+	mes "魔物賽跑會場所有比賽的";
+	mes "入場費都是 2,000 Zeny。";
+	mes "如果你想押雙重魔物賽跑，";
+	mes "請找我弟弟艾雷涅斯，";
+	mes "他會幫你處理。";
+	next;
+	mes "[艾卡．艾勒伯德]";
+	mes "如果你對單獨魔物賽跑有興趣，";
+	mes "那就由我";
+	mes "為你服務。";
+	mes "你要押";
+	mes "單獨魔物賽跑嗎？";
+	next;
+	if (select("好，麻煩你。:不用了，謝謝。") == 2) {
+		mes "[艾卡．艾勒伯德]";
+		mes "好的，希望你在魔物賽跑會場";
+		mes "玩得";
+		mes "愉快～";
+		close;
+	}
+	if (!checkweight("Spawn",700)) {
+		mes "[艾卡．艾勒伯德]";
+		mes "哇喔，你身上帶了";
+		mes "超多東西……嗯，";
+		mes "還是先把一些放進";
+		mes "卡普拉倉庫吧。";
+		close;
+	}
+	if (Zeny < 2000) {
+		mes "[艾卡．艾勒伯德]";
+		mes "很抱歉，你";
+		mes "沒有足夠的錢支付";
+		mes "2,000 Zeny 的";
+		mes "入場費。";
+		close;
+	}
+	if (countitem("Monster_Ticket")) {
+		mes "[艾卡．艾勒伯德]";
+		mes "嗯？你帶著過期的";
+		mes "賽跑票券做什麼？";
+		mes "我還是先幫你處理掉，免得跟新的票券";
+		mes "搞混了。";
+		delitem 7514,1; //Monster_Ticket
+		next;
+		if ($@mon_time_1_1 == 1) {
+			if (Zeny < 2000) {
+				mes "[艾卡．艾勒伯德]";
+				mes "很抱歉，你";
+				mes "沒有足夠的錢支付";
+				mes "2,000 Zeny 的";
+				mes "入場費。";
+				close;
+			}
+			mes "[艾卡．艾勒伯德]";
+			mes "好了，我想你已經";
+			mes "準備妥當。";
+			mes "祝你比賽愉快～";
+			mes "我這就帶你進入";
+			mes "魔物賽跑會場。";
+			Zeny -= 2000;
+			monster_race_1 = 0;
+			close2;
+			warp "p_track01",75,41;
+			end;
+		}
+	} else if ($@mon_time_1_1 == 1) {
+		mes "[艾卡．艾勒伯德]";
+		mes "謝謝，希望你";
+		mes "享受這場比賽。";
+		mes "我這就帶你前往";
+		mes "魔物賽跑會場。";
+		Zeny -= 2000;
+		monster_race_1 = 0;
+		close2;
+		warp "p_track01",75,41;
+		end;
+	}
+	if ($@mon_time_1_1 == 2) {
+		mes "[艾卡．艾勒伯德]";
+		mes "我們還在為下一場";
+		mes "單獨魔物賽跑";
+		mes "做準備，";
+		mes "請你";
+		mes "再稍等一下……";
+		close;
+	}
+	if ($@monster_race == 0) {
+		mes "[艾卡．艾勒伯德]";
+		mes "現在正在進行魔物賽跑，";
+		mes "已經來不及下注了。如果你想觀戰，";
+		mes "觀眾費是 500 Zeny。";
+		mes "你要進入魔物賽跑會場嗎？";
+		next;
+		if (select("進入:取消") == 2) {
+			mes "[艾卡．艾勒伯德]";
+			mes "好的。如果你想下注，";
+			mes "請等這場比賽";
+			mes "結束。";
+			mes "希望你能好好";
+			mes "享受這場";
+			mes "愉快～";
+			close;
+		}
+		if (Zeny > 499) {
+			mes "[艾卡．艾勒伯德]";
+			mes "謝謝你～";
+			mes "希望你會喜歡";
+			mes "比賽！";
+			Zeny -= 500;
+			monster_race_1 = 0;
+			close2;
+			warp "p_track01",75,41;
+			end;
+		}
+		mes "[艾卡．艾勒伯德]";
+		mes "很抱歉，你的";
+		mes "沒有足夠的錢支付";
+		mes "500 Zeny 的觀眾費。";
+		close;
+	}
+	mes "[艾卡．艾勒伯德]";
+	mes "很抱歉，剛剛有一場比賽結束，";
+	mes "現在是中獎者領取獎牌的";
+	mes "5 分鐘時間。";
+	mes "大門很快就會開啟，";
+	mes "請稍";
+	mes "候。";
+	close;
+OnEnable:
+	enablenpc "Eckar Ellebird#single";
+	end;
+OnDisable:
+	disablenpc "Eckar Ellebird#single";
+	end;
+}
+
+p_track01,39,49,3	script	Game Guide#single	845,{
+	mes "[遊戲嚮導]";
+	mes "歡迎來到";
+	mes "魔物賽跑會場。";
+	mes "有什麼我能幫忙的嗎？";
+	next;
+	switch(select("魔物賽跑說明:下注說明:票券兌換說明")) {
+	case 1:
+		mes "[遊戲嚮導]";
+		mes "魔物賽跑源自於";
+		mes "小孩子讓寵物互相賽跑的";
+		mes "簡單遊戲，後來演變成大人的娛樂，";
+		mes "熱門到我們在毀葛蓋了一座賽場。";
+		next;
+		mes "[遊戲嚮導]";
+		mes "我們的魔物賽跑會場";
+		mes "有兩種比賽。第一種是單獨魔物賽跑，";
+		mes "押中第一名魔物的人可以得到獎勵。";
+		next;
+		mes "[遊戲嚮導]";
+		mes "另一種是雙重魔物賽跑，";
+		mes "賠率和獎勵都比單獨賽跑更高：";
+		mes "你必須押 2 隻魔物，而且牠們要跑進";
+		mes "第一名和第二名才算中獎。";
+		next;
+		mes "[遊戲嚮導]";
+		mes "雖然要收一點入場費，";
+		mes "但那些錢只用來";
+		mes "發放獎勵和維護賽場，";
+		mes "我們並沒有";
+		mes "從中";
+		mes "獲利。";
+		next;
+		mes "[遊戲嚮導]";
+		mes "另外，我們禁止任何人";
+		mes "以道具或 Zeny";
+		mes "針對比賽結果";
+		mes "進行私下賭博，";
+		mes "那種行為在這裡";
+		mes "是違法的……";
+		next;
+		mes "[遊戲嚮導]";
+		mes "進入賽場後，你會拿到一張賽跑票券。";
+		mes "請記住，中獎的賽跑票券只能在比賽結束後的";
+		mes "5 分鐘內兌換成獎牌。";
+		next;
+		break;
+	case 2:
+		mes "[遊戲嚮導]";
+		mes "下注前，你必須先向";
+		mes "票券助手領取免費的";
+		mes "賽跑票券。看，我已經把";
+		mes "票券助手的位置標在";
+		mes "你的小地圖上了，";
+		mes "應該很好找。";
+		viewpoint 1,73,22,1,0xFF3355;
+		next;
+		break;
+	case 3:
+		mes "[遊戲嚮導]";
+		mes "如果你押中單獨魔物賽跑的優勝者，";
+		mes "或雙重魔物賽跑的";
+		mes "第一、二名，";
+		mes "就可以把賽跑票券";
+		mes "兌換成";
+		mes "獎牌。";
+		next;
+		mes "[遊戲嚮導]";
+		mes "不過你必須在比賽結束後的";
+		mes "5 分鐘內，";
+		mes "向獎牌發放員";
+		mes "兌換賽跑票券。";
+		mes "^FF0000超過 5 分鐘票券就會失效。^000000";
+		next;
+		mes "[遊戲嚮導]";
+		mes "5 分鐘一過，你會被傳送到外面，";
+		mes "我們也會立刻開始準備下一場比賽。";
+		mes "下注時請務必";
+		mes "記住這一點。";
+		next;
+		mes "[遊戲嚮導]";
+		mes "如果你還沒領到";
+		mes "免費的賽跑票券，";
+		mes "請去找票券助手。";
+		mes "我已經把他的位置";
+		mes "標在你的小地圖上了。";
+		viewpoint 1,67,45,2,0xCE6300;
+		next;
+		break;
+	}
+	mes "[遊戲嚮導]";
+	mes "謝謝你，希望你";
+	mes "希望你會喜歡";
+	mes "在魔物賽跑會場";
+	mes "玩得愉快。";
+	close;
+}
+
+-	script	starting_1	-1,{
+OnTouchNPC:
+	// .@speed = 10 * ( 6 + rand(100)/10 );// speed 60-150
+	.@start = rand(1,100);
+	if (.@start < 11) .@speed = 60;
+	else if (.@start < 21) .@speed = 70;
+	else if (.@start < 31) .@speed = 80;
+	else if (.@start < 41) .@speed = 90;
+	else if (.@start < 51) .@speed = 100;
+	else if (.@start < 61) .@speed = 110;
+	else if (.@start < 71) .@speed = 120;
+	else if (.@start < 81) .@speed = 130;
+	else if (.@start < 91) .@speed = 140;
+	else .@speed = 150;
+	sc_start SC_WALKSPEED,5000,.@speed;
+	end;
+	
+OnInit:
+	disablenpc();
+	end;
+}
+
+-	script	Luk_1	-1,{
+OnTouchNPC:
+	.@start = rand(1,100);
+	if (.@start < 61) .@speed = 110;
+	else if (.@start < 71) .@speed = 120;
+	else if (.@start < 81) .@speed = 130;
+	else if (.@start < 91) .@speed = 140;
+	else .@speed = 150;
+	sc_start SC_WALKSPEED,10000,.@speed;
+	end;
+	
+OnInit:
+	disablenpc();
+	end;
+}
+
+-	script	Luk_2	-1,{
+OnTouchNPC:
+	.@start = rand(1,100);
+	if (.@start < 61) .@time = 1000;
+	else if (.@start < 71) .@time = 2000;
+	else if (.@start < 81) .@time = 3000;
+	else if (.@start < 91) .@time = 4000;
+	if (.@time) sc_start SC_STUN,.@time,0;
+	end;
+	
+OnInit:
+	disablenpc();
+	end;
+}
+
+-	script	Tire_1	-1,{
+OnTouchNPC:
+	.@start = rand(1,100);
+	if (.@start < 61) .@time = 1000;
+	else if (.@start < 71) .@time = 2000;
+	else if (.@start < 81) .@time = 3000;
+	else if (.@start < 91) .@time = 4000;
+	if (.@time) sc_start SC_SLEEP,.@time,0;
+	end;
+	
+OnInit:
+	disablenpc();
+	end;
+}
+
+p_track01,56,38,0	duplicate(starting_1)	starting#1	-1,0,0
+p_track01,56,36,0	duplicate(starting_1)	starting#2	-1,0,0
+p_track01,56,34,0	duplicate(starting_1)	starting#3	-1,0,0
+p_track01,56,32,0	duplicate(starting_1)	starting#4	-1,0,0
+p_track01,56,30,0	duplicate(starting_1)	starting#5	-1,0,0
+p_track01,56,28,0	duplicate(starting_1)	starting#6	-1,0,0
+
+p_track01,33,38,0	duplicate(Luk_1)	Luk1#1	-1,0,0
+p_track01,37,38,0	duplicate(Luk_1)	Luk1#2	-1,0,0
+p_track01,53,38,0	duplicate(Luk_1)	Luk1#3	-1,0,0
+p_track01,45,38,0	duplicate(Luk_1)	Luk1#4	-1,0,0
+p_track01,33,36,0	duplicate(Luk_1)	Luk2#1	-1,0,0
+p_track01,37,36,0	duplicate(Luk_1)	Luk2#2	-1,0,0
+p_track01,53,36,0	duplicate(Luk_1)	Luk2#3	-1,0,0
+p_track01,45,36,0	duplicate(Luk_1)	Luk2#4	-1,0,0
+p_track01,33,34,0	duplicate(Luk_1)	Luk3#1	-1,0,0
+p_track01,37,34,0	duplicate(Luk_1)	Luk3#2	-1,0,0
+p_track01,53,34,0	duplicate(Luk_1)	Luk3#3	-1,0,0
+p_track01,45,34,0	duplicate(Luk_1)	Luk3#4	-1,0,0
+p_track01,33,32,0	duplicate(Luk_1)	Luk4#1	-1,0,0
+p_track01,37,32,0	duplicate(Luk_1)	Luk4#2	-1,0,0
+p_track01,53,32,0	duplicate(Luk_1)	Luk4#3	-1,0,0
+p_track01,45,32,0	duplicate(Luk_1)	Luk4#4	-1,0,0
+p_track01,33,30,0	duplicate(Luk_1)	Luk5#1	-1,0,0
+p_track01,37,30,0	duplicate(Luk_1)	Luk5#2	-1,0,0
+p_track01,53,30,0	duplicate(Luk_1)	Luk5#3	-1,0,0
+p_track01,45,30,0	duplicate(Luk_1)	Luk5#4	-1,0,0
+p_track01,33,28,0	duplicate(Luk_1)	Luk6#1	-1,0,0
+p_track01,37,28,0	duplicate(Luk_1)	Luk6#2	-1,0,0
+p_track01,53,28,0	duplicate(Luk_1)	Luk6#3	-1,0,0
+p_track01,45,28,0	duplicate(Luk_1)	Luk6#4	-1,0,0
+
+p_track01,49,38,0	duplicate(Luk_2)	Luk1#5	-1,0,0
+p_track01,41,38,0	duplicate(Luk_2)	Luk1#6	-1,0,0
+p_track01,49,36,0	duplicate(Luk_2)	Luk2#5	-1,0,0
+p_track01,41,36,0	duplicate(Luk_2)	Luk2#6	-1,0,0
+p_track01,49,34,0	duplicate(Luk_2)	Luk3#5	-1,0,0
+p_track01,41,34,0	duplicate(Luk_2)	Luk3#6	-1,0,0
+p_track01,49,32,0	duplicate(Luk_2)	Luk4#5	-1,0,0
+p_track01,41,32,0	duplicate(Luk_2)	Luk4#6	-1,0,0
+p_track01,49,30,0	duplicate(Luk_2)	Luk5#5	-1,0,0
+p_track01,41,30,0	duplicate(Luk_2)	Luk5#6	-1,0,0
+p_track01,49,28,0	duplicate(Luk_2)	Luk6#5	-1,0,0
+p_track01,41,28,0	duplicate(Luk_2)	Luk6#6	-1,0,0
+
+p_track01,43,38,0	duplicate(Tire_1)	Tire1#1	-1,0,0
+p_track01,39,38,0	duplicate(Tire_1)	Tire1#2	-1,0,0
+p_track01,35,38,0	duplicate(Tire_1)	Tire1#3	-1,0,0
+p_track01,55,38,0	duplicate(Tire_1)	Tire1#4	-1,0,0
+p_track01,51,38,0	duplicate(Tire_1)	Tire1#5	-1,0,0
+p_track01,47,38,0	duplicate(Tire_1)	Tire1#6	-1,0,0
+p_track01,43,36,0	duplicate(Tire_1)	Tire2#1	-1,0,0
+p_track01,39,36,0	duplicate(Tire_1)	Tire2#2	-1,0,0
+p_track01,35,36,0	duplicate(Tire_1)	Tire2#3	-1,0,0
+p_track01,55,36,0	duplicate(Tire_1)	Tire2#4	-1,0,0
+p_track01,51,36,0	duplicate(Tire_1)	Tire2#5	-1,0,0
+p_track01,47,36,0	duplicate(Tire_1)	Tire2#6	-1,0,0
+p_track01,43,34,0	duplicate(Tire_1)	Tire3#1	-1,0,0
+p_track01,39,34,0	duplicate(Tire_1)	Tire3#2	-1,0,0
+p_track01,35,34,0	duplicate(Tire_1)	Tire3#3	-1,0,0
+p_track01,55,34,0	duplicate(Tire_1)	Tire3#4	-1,0,0
+p_track01,51,34,0	duplicate(Tire_1)	Tire3#5	-1,0,0
+p_track01,47,34,0	duplicate(Tire_1)	Tire3#6	-1,0,0
+p_track01,43,32,0	duplicate(Tire_1)	Tire4#1	-1,0,0
+p_track01,39,32,0	duplicate(Tire_1)	Tire4#2	-1,0,0
+p_track01,35,32,0	duplicate(Tire_1)	Tire4#3	-1,0,0
+p_track01,55,32,0	duplicate(Tire_1)	Tire4#4	-1,0,0
+p_track01,51,32,0	duplicate(Tire_1)	Tire4#5	-1,0,0
+p_track01,47,32,0	duplicate(Tire_1)	Tire4#6	-1,0,0
+p_track01,43,30,0	duplicate(Tire_1)	Tire5#1	-1,0,0
+p_track01,39,30,0	duplicate(Tire_1)	Tire5#2	-1,0,0
+p_track01,35,30,0	duplicate(Tire_1)	Tire5#3	-1,0,0
+p_track01,55,30,0	duplicate(Tire_1)	Tire5#4	-1,0,0
+p_track01,51,30,0	duplicate(Tire_1)	Tire5#5	-1,0,0
+p_track01,47,30,0	duplicate(Tire_1)	Tire5#6	-1,0,0
+p_track01,43,28,0	duplicate(Tire_1)	Tire6#1	-1,0,0
+p_track01,39,28,0	duplicate(Tire_1)	Tire6#2	-1,0,0
+p_track01,35,28,0	duplicate(Tire_1)	Tire6#3	-1,0,0
+p_track01,55,28,0	duplicate(Tire_1)	Tire6#4	-1,0,0
+p_track01,51,28,0	duplicate(Tire_1)	Tire6#5	-1,0,0
+p_track01,47,28,0	duplicate(Tire_1)	Tire6#6	-1,0,0
+
+// Monster Race - Dual Monster Race
+//============================================================
+hugel,47,56,0	script	#race_timer2-1	-1,{
+OnEnable:
+	enablenpc "#race_timer2-1";
+OnInit:
+	$@mon_time_2_1 = 2;
+	initnpctimer;
+	end;
+
+OnTimer10000:
+	mapannounce "hugel","雙重魔物賽跑即將開始，歡迎各位踴躍參加！",bc_map,"0xffb6c1";
+	end;
+
+OnTimer30000:
+	mapannounce "hugel","雙重魔物賽跑會場已經開放。",bc_map,"0xffb6c1";
+	$@mon_time_2_1 = 1;
+	donpcevent "#race_timer2-2::OnEnable";
+	donpcevent "TrapGlobal#race02::OnEnable";
+	enablenpc "Ticket Helper#2";
+	end;
+
+OnTimer90000:
+	mapannounce "hugel","雙重魔物賽跑會場現已開放，參加者請盡快入場。",bc_map,"0xffb6c1";
+	end;
+
+OnTimer210000:
+	mapannounce "hugel","雙重魔物賽跑會場的入口即將關閉，參加者請立即入場。",bc_map,"0xffb6c1";
+	end;
+
+OnTimer270000:
+	mapannounce "hugel","雙重魔物賽跑會場的入口即將關閉。",bc_map,"0xffb6c1";
+	end;
+
+OnTimer272000:
+	mapannounce "hugel","參加者請在門關上前進入會場。",bc_map,"0xffb6c1";
+	end;
+
+OnTimer330000:
+	mapannounce "hugel","比賽開始了。這次沒趕上的話，下次請早～！",bc_map,"0xffb6c1";
+	$@mon_time_2_1 = 0;
+	disablenpc "#race_timer2-1";
+	stopnpctimer;
+	end;
+}
+
+p_track02,42,23,0	script	#race_timer2-2	-1,{
+OnEnable:
+	enablenpc "#race_timer2-2";
+	$@mon_time_2_2 = 0;
+	initnpctimer;
+	end;
+
+OnTimer5000:
+	mapannounce "p_track02","歡迎來到魔物賽跑會場。",bc_map,"0x87ceeb";
+	end;
+
+OnTimer7000:
+	mapannounce "p_track02","有任何問題歡迎到服務台詢問。",bc_map,"0x87ceeb";
+	end;
+
+OnTimer120000:
+	mapannounce "p_track02","雙重魔物賽跑將在 3 分鐘後開始。",bc_map,"0x87ceeb";
+	end;
+
+OnTimer122000:
+	mapannounce "p_track02","想下注的話請洽票券助手。",bc_map,"0x87ceeb";
+	end;
+
+OnTimer240000:
+	mapannounce "p_track02","雙重魔物賽跑即將開始。",bc_map,"0x87ceeb";
+	end;
+
+OnTimer242000:
+	mapannounce "p_track02","想下注的話請洽票券助手。",bc_map,"0x87ceeb";
+	end;
+
+OnTimer300000:
+	mapannounce "p_track02","魔物賽跑現在開始，祝大家好運！",bc_map,"0x87ceeb";
+	$@mon_time_2_2 = 1;
+	disablenpc "Ticket Helper#2";
+	donpcevent "#poring1::OnEnable";
+	donpcevent "#lunatic1::OnEnable";
+	donpcevent "#savagebebe1::OnEnable";
+	donpcevent "#desertwolf1::OnEnable";
+	donpcevent "#deviruchi1::OnEnable";
+	donpcevent "#baphomet1::OnEnable";
+	stopnpctimer;
+	disablenpc "#race_timer2-2";
+	end;
+
+OnInit:
+	disablenpc "#race_timer2-2";
+	$@mon_time_2_2 = 0;
+	end;
+}
+
+p_track02,80,43,0	script	#race_timer2-3	-1,{
+OnEnable:
+	enablenpc "#race_timer2-3";
+	initnpctimer;
+	end;
+
+OnTimer3000:
+	mapannounce "p_track02","魔物賽跑結束了！恭喜所有中獎的人！",bc_map,"0xFFFF00";
+	end;
+
+OnTimer6000:
+	mapannounce "p_track02","押中獲勝魔物的人，請把賽跑票券交給獎牌發放員。",bc_map,"0xFFFF00";
+	end;
+
+OnTimer9000:
+	mapannounce "p_track02","你有 5 分鐘可以向獎牌發放員兌換獎牌。",bc_map,"0xFFFF00";
+	end;
+
+OnTimer12000:
+	mapannounce "p_track02","5 分鐘一過所有票券都會失效，中獎者請盡快領獎。",bc_map,"0xFFFF00";
+	end;
+
+OnTimer15000:
+	mapannounce "p_track02","請在 5 分鐘結束前離開賽場，謝謝。",bc_map,"0xFFFF00";
+	end;
+
+OnTimer240000:
+	mapannounce "p_track02","請注意，我們即將開始準備下一場比賽……",bc_map,"0xFFFF00";
+	end;
+
+OnTimer243000:
+	mapannounce "p_track02","為了準備下一場比賽，賽場將在 1 分鐘後關閉。",bc_map,"0xFFFF00";
+	end;
+
+OnTimer246000:
+	mapannounce "p_track02","上一場的參加者請盡快離開賽場。",bc_map,"0xFFFF00";
+	end;
+
+OnTimer249000:
+	mapannounce "p_track02","感謝各位的配合。",bc_map,"0xFFFF00";
+	end;
+
+OnTimer252000:
+	mapannounce "p_track02","希望你在魔物賽跑會場玩得愉快，歡迎再來～",bc_map,"0xFFFF00";
+	end;
+
+OnTimer300000:
+	mapwarp "p_track02","hugel",63,73;
+	disablenpc "Medal Distributor#medal";
+	donpcevent "#race_timer2-1::OnEnable";
+	stopnpctimer;
+OnInit:
+	$@mon_race_2_1 = $@mon_race_2_2 = 0;
+	disablenpc "#race_timer2-3";
+	end;
+}
+
+hugel,62,69,1	script	Eckar Erenes#double	798,{
+	mes "[艾卡．艾雷涅斯]";
+	mes "歡迎來到";
+	mes "魔物賽跑會場，";
+	mes "毀葛村的";
+	mes "驕傲！";
+	mes "有什麼需要為您服務的嗎？";
+	next;
+	if (select("魔物賽跑說明:進入魔物賽跑") == 1) {
+		mes "[艾卡．艾雷涅斯]";
+		mes "魔物賽跑源自於";
+		mes "小孩子讓寵物互相賽跑的";
+		mes "簡單遊戲，後來演變成大人的娛樂，";
+		mes "熱門到我們在毀葛蓋了一座賽場。";
+		next;
+		mes "[艾卡．艾雷涅斯]";
+		mes "我們的魔物賽跑會場";
+		mes "有兩種比賽。第一種是單獨魔物賽跑，";
+		mes "押中第一名魔物的人可以得到獎勵。";
+		next;
+		mes "[艾卡．艾雷涅斯]";
+		mes "另一種是雙重魔物賽跑，";
+		mes "賠率和獎勵都比單獨賽跑更高：";
+		mes "你必須押 2 隻魔物，而且牠們要跑進";
+		mes "第一名和第二名才算中獎。";
+		next;
+		mes "[艾卡．艾雷涅斯]";
+		mes "雖然要收一點入場費，";
+		mes "但那些錢只用來";
+		mes "發放獎勵和維護賽場，";
+		mes "我們並沒有";
+		mes "從中";
+		mes "獲利。";
+		next;
+		mes "[艾卡．艾雷涅斯]";
+		mes "另外，我們禁止任何人";
+		mes "以道具或 Zeny";
+		mes "針對比賽結果";
+		mes "進行私下賭博，";
+		mes "那種行為在這裡";
+		mes "是違法的……";
+		next;
+		mes "[艾卡．艾雷涅斯]";
+		mes "進入賽場後，你會拿到一張賽跑票券。";
+		mes "請記住，中獎的賽跑票券只能在比賽結束後的";
+		mes "5 分鐘內兌換成獎牌。";
+		next;
+	}
+	mes "[艾卡．艾雷涅斯]";
+	mes "魔物賽跑會場所有比賽的";
+	mes "入場費都是 2,000 Zeny。";
+	mes "2,000 Zeny。如果你想押單獨魔物賽跑，";
+	mes "請找我哥哥";
+	mes "艾勒伯德幫忙。";
+	next;
+	mes "[艾卡．艾雷涅斯]";
+	mes "如果你對單獨魔物賽跑有興趣，";
+	mes "那就由我";
+	mes "雙重魔物賽跑。";
+	mes "你要押";
+	mes "雙重魔物賽跑嗎？";
+	next;
+	if (select("好，麻煩你。:不用了，謝謝。") == 2) {
+		mes "[艾卡．艾雷涅斯]";
+		mes "好的，希望你在魔物賽跑會場";
+		mes "玩得";
+		mes "愉快～";
+		close;
+	}
+	if (!checkweight("Jellopy",700)) {
+		mes "[艾卡．艾雷涅斯]";
+		mes "唔……你現在身上";
+		mes "帶了太多東西。";
+		mes "下注之前，最好先把";
+		mes "一些東西放進";
+		mes "卡普拉倉庫";
+		mes "再說……";
+		close;
+	}
+	if (Zeny < 2000) {
+		mes "[艾卡．艾雷涅斯]";
+		mes "很抱歉，你";
+		mes "沒有足夠的錢支付";
+		mes "2,000 Zeny 的";
+		mes "入場費。";
+		close;
+	}
+	if (countitem(7514)) {
+		mes "[艾卡．艾雷涅斯]";
+		mes "嗯？你帶著過期的";
+		mes "賽跑票券做什麼？";
+		mes "我還是先幫你處理掉，免得跟新的票券";
+		mes "搞混了。";
+		delitem 7514,1; //Monster_Ticket
+		next;
+		if ($@mon_time_2_1 == 1) {
+			mes "[艾卡．艾雷涅斯]";
+			mes "好了，我想你已經";
+			mes "準備妥當。";
+			mes "祝你比賽愉快～";
+			mes "我這就帶你進入";
+			mes "魔物賽跑會場。";
+			Zeny -= 2000;
+			monster_race_2_1 = monster_race_2_2 = 0;
+			close2;
+			warp "p_track02",75,41;
+			end;
+		}
+		else if ($@mon_time_2_1 == 2) {
+			mes "[艾卡．艾雷涅斯]";
+			mes "我們還在為下一場";
+			mes "單獨魔物賽跑";
+			mes "雙重魔物賽跑，所以";
+			mes "請你";
+			mes "再稍等一下……";
+			close;
+		}
+	} else {
+		if ($@mon_time_2_1 == 1) {
+			mes "[艾卡．艾雷涅斯]";
+			mes "謝謝，希望你";
+			mes "享受這場比賽。";
+			mes "我這就帶你前往";
+			mes "魔物賽跑會場。";
+			Zeny -= 2000;
+			monster_race_2_1 = monster_race_2_2 = 0;
+			close2;
+			warp "p_track02",75,41;
+			end;
+		} else if ($@mon_time_2_1 == 2) {
+			mes "[艾卡．艾雷涅斯]";
+			mes "我們還在為下一場";
+			mes "單獨魔物賽跑";
+			mes "雙重魔物賽跑，所以";
+			mes "請你";
+			mes "再稍等一下……";
+			close;
+		}
+	}
+	if ($@mon_time_2_2 == 1) {
+		mes "[艾卡．艾雷涅斯]";
+		mes "現在正在進行魔物賽跑，";
+		mes "已經來不及下注了。如果你想觀戰，";
+		mes "觀眾費是 500 Zeny。";
+		mes "你要進入魔物賽跑會場嗎？";
+		next;
+		if (select("進入:取消") == 2) {
+			mes "[艾卡．艾雷涅斯]";
+			mes "好的。如果你想下注，";
+			mes "請等這場比賽";
+			mes "結束。";
+			mes "希望你能好好";
+			mes "享受這場";
+			mes "愉快～";
+			close;
+		}
+		if (Zeny > 499) {
+			mes "[艾卡．艾雷涅斯]";
+			mes "謝謝你～";
+			mes "希望你會喜歡";
+			mes "比賽！";
+			Zeny -= 500;
+			monster_race_2_1 = monster_race_2_2 = 0;
+			close2;
+			warp "p_track02",75,41;
+			end;
+		}
+		mes "[艾卡．艾雷涅斯]";
+		mes "很抱歉，你的";
+		mes "沒有足夠的錢支付";
+		mes "500 Zeny 的觀眾費。";
+		close;
+	}
+	mes "[艾卡．艾雷涅斯]";
+	mes "很抱歉，剛剛有一場比賽結束，";
+	mes "現在是中獎者領取獎牌的";
+	mes "5 分鐘時間。";
+	mes "大門很快就會開啟，";
+	mes "請稍";
+	mes "候。";
+	close;
+OnEnable:
+	enablenpc "Eckar Erenes#double";
+	end;
+OnDisable:
+	disablenpc "Eckar Erenes#double";
+	end;
+}
+
+p_track02,73,22,1	script	Ticket Helper#2	899,{
+	if (!checkweight("Spawn",200)) {
+		mes "[票券助手]";
+		mes "歡迎來到";
+		mes "魔物賽跑會場。";
+		mes "如果你想參加";
+		mes "^3131FF雙重魔物賽跑^000000 中，";
+		mes "請從名單上的 6 隻魔物中";
+		mes "選出 1 隻。";
+		next;
+		mes "[票券助手]";
+		mes "等等、等等……";
+		mes "我現在沒辦法";
+		mes "給你任何東西。";
+		mes "你身上帶的東西";
+		mes "實在太多了……";
+		close;
+	}
+	if (!monster_race_2_1 && !monster_race_2_2) {
+		mes "[票券助手]";
+		mes "你好！";
+		mes "對雙重魔物賽跑";
+		mes "有興趣嗎？";
+		mes "如果你有任何問題，";
+		mes "或是想下注，";
+		mes "都可以找我。";
+		next;
+		switch(select("查看魔物狀態:下注:什麼是魔物賽跑？:取消")) {
+		case 1:
+			for ( .@i = 1; .@i <= 6; .@i++ )
+				mes "魔物 "+.@i+" [^CC6600幸運^000000：" + getd("$@mon_r02_Luk"+.@i) + "] [^EE0000體力^000000：" + getd("$@mon_r02_tire"+.@i) + "]";
+			close;
+		case 2:
+			mes "[票券助手]";
+			mes "好的，請選出你認為";
+			mes "會跑第一名和第二名的";
+			mes "兩隻魔物。";
+			mes "只要這兩隻魔物跑進前兩名，";
+			mes "不分順序，";
+			mes "你就中獎了。";
+			next;
+			mes "[票券助手]";
+			mes "那麼，請先告訴我";
+			mes "你認為會贏的";
+			mes "第一隻";
+			mes "魔物。";
+			next;
+			for ( .@i = 1; .@i <= 6; .@i++ )
+				.@menu$ = .@menu$ + "Monster "+ .@i +":";
+			while (1) {
+				if ( .@m1 > 0 )
+					.@menu$ = replacestr( .@menu$, "Monster "+ .@m1, "" );
+				.@m = select (.@menu$);
+				switch (.@m) {
+					case 1: setarray .@string$, "a friendly","Poring type monster"; break;
+					case 2: setarray .@string$, "an adorable","Lunatic type monster"; break;
+					case 3: setarray .@string$, "a darling","Savage Babe monster"; break;
+					case 4: setarray .@string$, "a gentle baby","Desert Wolf monster"; break;
+					case 5: setarray .@string$, "a small, yet","demonic, Deviruchi"; break;
+					case 6: setarray .@string$, "a naughty","Baphomet Jr. monster"; break;
+				}
+				mes "[票券助手]";
+				mes "你選擇了";
+				mes "^0000FF魔物 "+.@m+"^000000, "+.@string$[0];
+				mes .@string$[1]+".";
+				mes "你確定要選";
+				mes "這隻魔物嗎？";
+				next;
+				if (select("是:否") == 2) {
+					mes "[票券助手]";
+					mes "你取消了下注。";
+					mes "好的，我明白了。";
+					mes "或許你會想";
+					mes "先確認一下";
+					mes "魔物的狀態？";
+					close;			
+				}
+				if (.@m1 == 0) {
+					mes "[票券助手]";
+					mes "接著請選出";
+					mes "你認為會跑進";
+					mes "第一或第二名的";
+					mes "第二隻";
+					mes "魔物。";
+					next;
+					.@m1 = .@m;
+				} else {
+					if (!$@mon_time_2_2) {
+						mes "[票券助手]";
+						mes "你押了";
+						mes "^0000FF魔物 "+.@m1+"^000000 和 ^0000FF魔物 "+.@m+"^000000";
+						mes "贏得這場比賽。祝你好運！";
+						mes "真心希望這次的運氣";
+						mes "站在你這邊～";
+						emotion ET_CHUP;
+						monster_race_2_1 = .@m1;
+						monster_race_2_2 = .@m;
+						getitem 7514,1; //Monster_Ticket
+					} else {
+						mes "[票券助手]";
+						mes "非常抱歉，魔物賽跑";
+						mes "正在進行中。";
+						mes "請稍候，";
+						mes "再押下一場比賽。";
+					}
+					close;
+				}
+			}
+		case 3:
+			mes "[票券助手]";
+			mes "魔物賽跑源自於";
+			mes "小孩子讓寵物互相賽跑的";
+			mes "簡單遊戲，後來演變成大人的娛樂，";
+			mes "熱門到我們在毀葛蓋了一座賽場。";
+			next;
+			mes "[票券助手]";
+			mes "我們的魔物賽跑會場";
+			mes "有兩種比賽。第一種是單獨魔物賽跑，";
+			mes "押中第一名魔物的人可以得到獎勵。";
+			next;
+			mes "[艾克拉．艾勒伯德]";
+			mes "另一種是雙重魔物賽跑，";
+			mes "賽跑，押中第一名和第二名魔物的人";
+			mes "都能獲得同樣的獎勵。雙重賽跑的";
+			mes "賠率與獎勵都比單獨賽跑高。";
+			next;
+			mes "[票券助手]";
+			mes "雖然要收一點入場費，";
+			mes "但那些錢只用來";
+			mes "發放獎勵和維護賽場，";
+			mes "我們並沒有";
+			mes "從中";
+			mes "獲利。";
+			next;
+			mes "[票券助手]";
+			mes "另外，我們禁止任何人";
+			mes "以道具或 Zeny";
+			mes "針對比賽結果";
+			mes "進行私下賭博，";
+			mes "那種行為在這裡";
+			mes "是違法的……";
+			next;
+			mes "[票券助手]";
+			mes "進入賽場後，你會拿到一張賽跑票券。";
+			mes "請記住，中獎的賽跑票券只能在比賽結束後的";
+			mes "5 分鐘內兌換成獎牌。";
+			next;
+			mes "[票券助手]";
+			mes "你都已經來到";
+			mes "魔物賽跑會場裡了，";
+			mes "不如就下注";
+			mes "試試看吧，";
+			mes "比你想像的有趣多了～";
+			close;
+		case 4:
+			mes "[票券助手]";
+			mes "你取消了下注。";
+			mes "好的，我明白了。";
+			mes "或許你會想";
+			mes "先確認一下";
+			mes "魔物的狀態？";
+			close;
+		}
+	} else {
+		if (countitem(7514)) {
+			mes "[票券助手]";
+			mes "你押了";
+			mes "^0000FF魔物 " + monster_race_2_1 + "^000000 和 ^0000FF魔物 " + monster_race_2_2 + "^000000";
+			mes "參加這場雙重魔物賽跑。";
+			next;
+		} 
+		mes "[票券助手]";
+		mes "比賽開始時";
+		mes "會有廣播通知。";
+		mes "你可以看小地圖";
+		mes "追蹤魔物的";
+		mes "跑位。謝謝你，";
+		mes "祝你玩得愉快！";
+		viewpoint 1,43,35,0,0xFF0000;
+		close;	
+	}
+
+OnInit:
+	disablenpc "Ticket Helper#2";
+	end;
+}
+
+p_track02,39,49,3	script	Game Guide#double	845,{
+	mes "[遊戲嚮導]";
+	mes "歡迎來到";
+	mes "魔物賽跑會場。";
+	mes "有什麼我能幫忙的嗎？";
+	next;
+	switch(select("魔物賽跑說明:下注說明:票券兌換說明")) {
+	case 1:
+		mes "[遊戲嚮導]";
+		mes "魔物賽跑源自於";
+		mes "小孩子讓寵物互相賽跑的";
+		mes "簡單遊戲，後來演變成大人的娛樂，";
+		mes "熱門到我們在毀葛蓋了一座賽場。";
+		next;
+		mes "[遊戲嚮導]";
+		mes "我們的魔物賽跑會場";
+		mes "有兩種比賽。第一種是單獨魔物賽跑，";
+		mes "押中第一名魔物的人可以得到獎勵。";
+		next;
+		mes "[遊戲嚮導]";
+		mes "另一種是雙重魔物賽跑，";
+		mes "賠率和獎勵都比單獨賽跑更高：";
+		mes "你必須押 2 隻魔物，而且牠們要跑進";
+		mes "第一名和第二名才算中獎。";
+		next;
+		mes "[遊戲嚮導]";
+		mes "雖然要收一點入場費，";
+		mes "但那些錢只用來";
+		mes "發放獎勵和維護賽場，";
+		mes "我們並沒有";
+		mes "從中";
+		mes "獲利。";
+		next;
+		mes "[遊戲嚮導]";
+		mes "另外，我們禁止任何人";
+		mes "以道具或 Zeny";
+		mes "針對比賽結果";
+		mes "進行私下賭博，";
+		mes "那種行為在這裡";
+		mes "是違法的……";
+		next;
+		mes "[遊戲嚮導]";
+		mes "進入賽場後，你會拿到一張賽跑票券。";
+		mes "請記住，中獎的賽跑票券只能在比賽結束後的";
+		mes "5 分鐘內兌換成獎牌。";
+		next;
+		break;
+	case 2:
+		mes "[遊戲嚮導]";
+		mes "下注前，你必須先向";
+		mes "票券助手領取免費的";
+		mes "賽跑票券。看，我已經把";
+		mes "票券助手的位置標在";
+		mes "你的小地圖上了，";
+		mes "應該很好找。";
+		viewpoint 1,73,22,1,0xFF3355;
+		next;
+		break;
+	case 3:
+		mes "[遊戲嚮導]";
+		mes "如果你押中單獨魔物賽跑的優勝者，";
+		mes "或雙重魔物賽跑的";
+		mes "第一、二名，";
+		mes "就可以把賽跑票券";
+		mes "兌換成";
+		mes "獎牌。";
+		next;
+		mes "[遊戲嚮導]";
+		mes "不過你必須在比賽結束後的";
+		mes "5 分鐘內，";
+		mes "向獎牌發放員";
+		mes "兌換賽跑票券。";
+		mes "^FF0000超過 5 分鐘票券就會失效。^000000";
+		next;
+		mes "[遊戲嚮導]";
+		mes "5 分鐘一過，你會被傳送到外面，";
+		mes "我們也會立刻開始準備下一場比賽。";
+		mes "下注時請務必";
+		mes "記住這一點。";
+		next;
+		mes "[遊戲嚮導]";
+		mes "如果你還沒領到";
+		mes "免費的賽跑票券，";
+		mes "請去找票券助手。";
+		mes "我已經把他的位置";
+		mes "標在你的小地圖上了。";
+		viewpoint 1,67,45,2,0xCE6300;
+		next;
+		break;
+	}
+	mes "[遊戲嚮導]";
+	mes "謝謝你，希望你";
+	mes "希望你會喜歡";
+	mes "在魔物賽跑會場";
+	mes "玩得愉快。";
+	close;
+}
+
+p_track02,67,45,5	script	Medal Distributor#medal	845,{
+	if (!checkweight("Jellopy",20)) {
+		mes "[獎牌發放員]";
+		mes "很抱歉，在你的道具欄";
+		mes "空出更多空間之前，";
+		mes "我沒辦法把獎牌";
+		mes "發給你。";
+		close;
+	}
+	mes "[獎牌發放員]";
+	mes "你好呀～";
+	mes "如果你在最近一場比賽中";
+	mes "押中了獲勝的魔物，";
+	mes "就可以在這裡把賽跑票券";
+	mes "兌換成";
+	mes "獎牌。";
+	next;
+	if (!countitem(7514)) {
+		mes "[獎牌發放員]";
+		mes "請注意，中獎的賽跑票券";
+		mes "只能在比賽結束後";
+		mes "立刻兌換成獎牌。";
+		mes "獎牌可以拿去毀葛";
+		mes "交給韋恩";
+		mes "兌換道具。";
+		close;
+	}
+	mes "[獎牌發放員]";
+	mes "請注意，中獎的賽跑票券";
+	mes "只能在比賽結束後";
+	mes "立刻兌換成獎牌。";
+	mes "獎牌可以拿去毀葛";
+	mes "交給韋恩";
+	mes "兌換道具。";
+	next;
+	if ((monster_race_2_1 == $@mon_race_2_1 && monster_race_2_2 == $@mon_race_2_2) || (monster_race_2_1 == $@mon_race_2_2 && monster_race_2_2 == $@mon_race_2_1)) {
+		mes "[獎牌發放員]";
+		mes "恭喜！要猜中雙重魔物賽跑的";
+		mes "優勝組合可不容易，";
+		mes "你的運氣一定很好！";
+		mes "你要把中獎票券";
+		mes "兌換成獎牌嗎？";
+		mes "兌換成獎牌嗎？";
+		next;
+		if (select("好，麻煩你。:不用了，謝謝。") == 1) {
+			mes "[獎牌發放員]";
+			mes "好的，一切都沒問題，";
+			mes "這是你的獎牌～";
+			mes "想用這些獎牌換道具的話，";
+			mes "請到毀葛找韋恩。";
+			mes "希望你享受了這場";
+			mes "魔物賽跑～";
+			monster_race_2_1 = monster_race_2_2 = 7;
+			delitem 7514,1; //Monster_Ticket
+			getitem 7515,15; //Marvelous_Medal
+			close;
+		}
+		mes "[獎牌發放員]";
+		mes "嗯，你確定嗎？";
+		mes "中獎的賽跑票券只能在";
+		mes "比賽結束後短時間內";
+		mes "兌換成獎牌。如果剛才弄錯了，";
+		mes "請盡快再來找我。";
+		close;
+	} else if (!monster_race_2_1 && !monster_race_2_2) {
+		mes "[獎牌發放員]";
+		mes "唉，下次再接再厲吧……";
+		mes "雖然不可能每次都好運，";
+		mes "但押魔物賽跑";
+		mes "總是很有趣！";
+		close;
+	} else if (monster_race_2_1 == 7 && monster_race_2_2 == 7) {
+		mes "[獎牌發放員]";
+		mes "感謝你造訪";
+		mes "魔物賽跑會場，";
+		mes "希望你玩得愉快。";
+		mes "下次見～";
+		close;
+	} else if (monster_race_2_1 != $@mon_race_2_1 || monster_race_2_2 != $@mon_race_2_2) {
+		mes "[獎牌發放員]";
+		mes "你上一場也許沒押中";
+		mes "獲勝的魔物，";
+		mes "希望你下次";
+		mes "能有好運～";
+		close;
+	}
+
+OnInit:
+	disablenpc "Medal Distributor#medal";
+	end;
+}
+
+p_track02,76,38,1	script	Exit Guide#double	798,{
+	mes "[出口引導員]";
+	mes "如果你手上有中獎的賽跑票券，";
+	mes "請務必現在就";
+	mes "兌換成獎牌。";
+	mes "下一場比賽一開始，";
+	mes "所有票券都會失效。";
+	next;
+	mes "[出口引導員]";
+	mes "如果你想離開賽場，";
+	mes "我可以帶你出去。";
+	mes "你現在要";
+	mes "離開賽場嗎？";
+	next;
+	if (select("是:否") == 2) {
+		mes "[出口引導員]";
+		mes "那就這樣吧。";
+		mes "等你準備好要離開時";
+		mes "再";
+		mes "告訴我。";
+		close;
+	}
+	if (!countitem(7514)) {
+		mes "[出口引導員]";
+		mes "感謝你";
+		mes "你的惠顧，";
+		mes "希望你有空";
+		mes "再來玩～";
+	} else {
+		mes "[出口引導員]";
+		mes "依照規定，";
+		mes "你離開前我必須";
+		mes "收回你的賽跑票券。";
+		mes "感謝你的惠顧，";
+		mes "希望你在魔物賽跑會場";
+		mes "玩得愉快。";
+		delitem 7514,1; //Monster_Ticket
+	}
+	monster_race_2_1 = monster_race_2_2 = 0;
+	close2;
+	warp "hugel",63,73;
+	end;
+}
+
+-	script	mob1#main	-1,{
+function	MN	{
+	setarray .@n$[1], "poring","lunatic","savagebebe","desertwolf","deviruchi","baphomet";
+	for ( .@i = 1; .@i <= 6; .@i++ ) {
+		if (compare(strnpcinfo(0),.@n$[.@i])) 
+			break;
+	}
+	return .@i;	
+}
+
+OnEnable:
+	enablenpc();
+	setarray .@n[1], 1725,1726,1727,1728,1730,1729;
+	getmapxy(.@m$,.@x,.@y,BL_NPC);
+	.@i = MN;
+	monster "p_track02",58,.@y,"Monster "+.@i,.@n[.@i],1,strnpcinfo(0)+"::OnMyMobDead";
+	end;
+
+OnTouchNPC:
+	.@i = MN;
+	if (!$@mon_race_2_1) {
+		emotion ET_THROB;
+		specialeffect EF_MVP;
+		mapannounce "p_track02","魔物 "+.@i+" 抵達終點線了！",bc_map,"0x66FFCC";
+		$@mon_race_2_1 = .@i;
+		donpcevent strnpcinfo(0)+"::OnDisable";
+	} else {
+		emotion ET_THROB;
+		specialeffect EF_MVP;
+		mapannounce "p_track02","比賽結束！魔物 "+.@i+" 抵達終點線了！",bc_map,"0x66FFCC";
+		$@mon_race_2_2 = .@i;
+		donpcevent "#poring1::OnDisable";
+		donpcevent "#lunatic1::OnDisable";
+		donpcevent "#savagebebe1::OnDisable";
+		donpcevent "#desertwolf1::OnDisable";
+		donpcevent "#deviruchi1::OnDisable";
+		donpcevent "#baphomet1::OnDisable";
+		donpcevent "TrapGlobal#race02::OnDisable";
+		enablenpc "Medal Distributor#medal";
+		donpcevent "#race_timer2-3::OnEnable";
+	}
+OnMyMobDead:
+	end;
+
+OnDisable:
+	killmonster "p_track02",strnpcinfo(0)+"::OnMyMobDead";
+
+OnInit:
+	if ( strnpcinfo(2) != "main" )
+		disablenpc();
+	end;
+}
+p_track02,30,38,0	duplicate(mob1#main)	#poring1	139,0,0
+p_track02,30,36,0	duplicate(mob1#main)	#lunatic1	139,0,0
+p_track02,30,34,0	duplicate(mob1#main)	#savagebebe1	139,0,0
+p_track02,30,32,0	duplicate(mob1#main)	#desertwolf1	139,0,0
+p_track02,30,30,0	duplicate(mob1#main)	#deviruchi1	139,0,0
+p_track02,30,28,0	duplicate(mob1#main)	#baphomet1	139,0,0
+
+p_track02,19,48,0	script	TrapGlobal#race02	-1,{
+OnEnable:
+	enablenpc "TrapGlobal#race02";	
+	for ( .@c = 1; .@c <= 6; .@c++ ) {
+		.@line = rand(1,70);
+		enablenpc "starting#race02_"+.@c;
+		enablenpc "Tire#race02_"+.@c+"_1";
+		if (.@line <= 10) {
+			.@tired = rand(50,60);
+			enablenpc "Luk#race02_"+.@c+"_5";
+			enablenpc "Luk#race02_"+.@c+"_6";
+		} else if (.@line <= 30) {
+			.@tired = rand(40,60);
+			enablenpc "Luk#race02_"+.@c+"_5";
+			if ( .@tired < 50 ) enablenpc "Tire#race02_"+.@c+"_2";
+		} else if (.@line <= 40) {
+			.@tired = rand(30,50);
+			enablenpc "Luk#race02_"+.@c+"_1";
+			enablenpc "Tire#race02_"+.@c+"_2";
+			if ( .@tired < 40 ) enablenpc "Tire#race02_"+.@c+"_3";
+		} else if (.@line <= 50) {
+			.@tired = rand(20,40);
+			enablenpc "Luk#race02_"+.@c+"_1";
+			enablenpc "Luk#race02_"+.@c+"_2";
+			enablenpc "Tire#race02_"+.@c+"_2";
+			enablenpc "Tire#race02_"+.@c+"_3";
+			if ( .@tired < 30 ) enablenpc "Tire#race02_"+.@c+"_4";
+		} else if (.@line <= 60) {
+			.@tired = rand(10,30);
+			for ( .@i = 1; .@i <= 3; .@i++ )
+				enablenpc "Luk#race02_"+.@c+"_"+.@i;
+			for ( .@i = 2; .@i <= 4; .@i++ )
+				enablenpc "Tire#race02_"+.@c+"_"+.@i;
+			if ( .@tired < 20 ) enablenpc "Tire#race02_"+.@c+"_5";
+		}	else if (.@line <= 70) {
+			.@tired = rand(0,20);
+			for ( .@i = 1; .@i <= 4; .@i++ )
+				enablenpc "Luk#race02_"+.@c+"_"+.@i;
+			for ( .@i = 2; .@i <= 5; .@i++ )
+				enablenpc "Tire#race02_"+.@c+"_"+.@i;
+			if ( .@tired < 10 ) enablenpc "Tire#race02_"+.@c+"_6";
+		}
+		setd "$@mon_r02_luk"+.@c, .@line;
+		setd "$@mon_r02_tire"+.@c, .@tired;
+	}
+	end;
+
+OnDisable:
+	disablenpc "TrapGlobal#race02";
+	for ( .@i = 1; .@i <= 6; .@i++ )
+		donpcevent "starting#race02_"+.@i+"::OnDisable";
+	end;
+	
+OnInit:
+	for ( .@i = 1; .@i <= 6; .@i++ ) {
+		setd "$@mon_r02_luk"+.@i,0;
+		setd "$@mon_r02_tire"+.@i,0;
+	}
+	end;
+}
+
+-	script	starting_2	-1,{
+OnTouchNPC:
+	.@start = rand(1,100);
+	if (.@start < 11) .@speed = 60;
+	else if (.@start < 21) .@speed = 70;
+	else if (.@start < 31) .@speed = 80;
+	else if (.@start < 41) .@speed = 90;
+	else if (.@start < 51) .@speed = 100;
+	else if (.@start < 61) .@speed = 110;
+	else if (.@start < 71) .@speed = 120;
+	else if (.@start < 81) .@speed = 130;
+	else if (.@start < 91) .@speed = 140;
+	else .@speed = 150;
+	sc_start SC_WALKSPEED,5000,.@speed;
+	end;
+
+OnDisable:
+	for( .@i = 1; .@i < 7; .@i++ ) {
+		disablenpc "Luk#"+strnpcinfo(2)+"_"+.@i;
+		disablenpc "Tire#"+strnpcinfo(2)+"_"+.@i;
+	}
+	
+OnInit:
+	disablenpc();
+	end;
+}
+
+p_track02,56,38,0	duplicate(starting_2)	starting#race02_1	-1,0,0
+p_track02,56,36,0	duplicate(starting_2)	starting#race02_2	-1,0,0
+p_track02,56,34,0	duplicate(starting_2)	starting#race02_3	-1,0,0
+p_track02,56,32,0	duplicate(starting_2)	starting#race02_4	-1,0,0
+p_track02,56,30,0	duplicate(starting_2)	starting#race02_5	-1,0,0
+p_track02,56,28,0	duplicate(starting_2)	starting#race02_6	-1,0,0
+
+p_track02,33,38,0	duplicate(Luk_1)	Luk#race02_1_1	-1,0,0
+p_track02,37,38,0	duplicate(Luk_1)	Luk#race02_1_2	-1,0,0
+p_track02,53,38,0	duplicate(Luk_1)	Luk#race02_1_3	-1,0,0
+p_track02,45,38,0	duplicate(Luk_1)	Luk#race02_1_4	-1,0,0
+p_track02,33,36,0	duplicate(Luk_1)	Luk#race02_2_1	-1,0,0
+p_track02,37,36,0	duplicate(Luk_1)	Luk#race02_2_2	-1,0,0
+p_track02,53,36,0	duplicate(Luk_1)	Luk#race02_2_3	-1,0,0
+p_track02,45,36,0	duplicate(Luk_1)	Luk#race02_2_4	-1,0,0
+p_track02,33,34,0	duplicate(Luk_1)	Luk#race02_3_1	-1,0,0
+p_track02,37,34,0	duplicate(Luk_1)	Luk#race02_3_2	-1,0,0
+p_track02,53,34,0	duplicate(Luk_1)	Luk#race02_3_3	-1,0,0
+p_track02,45,34,0	duplicate(Luk_1)	Luk#race02_3_4	-1,0,0
+p_track02,33,32,0	duplicate(Luk_1)	Luk#race02_4_1	-1,0,0
+p_track02,37,32,0	duplicate(Luk_1)	Luk#race02_4_2	-1,0,0
+p_track02,53,32,0	duplicate(Luk_1)	Luk#race02_4_3	-1,0,0
+p_track02,45,32,0	duplicate(Luk_1)	Luk#race02_4_4	-1,0,0
+p_track02,33,30,0	duplicate(Luk_1)	Luk#race02_5_1	-1,0,0
+p_track02,37,30,0	duplicate(Luk_1)	Luk#race02_5_2	-1,0,0
+p_track02,53,30,0	duplicate(Luk_1)	Luk#race02_5_3	-1,0,0
+p_track02,45,30,0	duplicate(Luk_1)	Luk#race02_5_4	-1,0,0
+p_track02,33,28,0	duplicate(Luk_1)	Luk#race02_6_1	-1,0,0
+p_track02,37,28,0	duplicate(Luk_1)	Luk#race02_6_2	-1,0,0
+p_track02,53,28,0	duplicate(Luk_1)	Luk#race02_6_3	-1,0,0
+p_track02,45,28,0	duplicate(Luk_1)	Luk#race02_6_4	-1,0,0
+
+p_track02,49,38,0	duplicate(Luk_2)	Luk#race02_1_5	-1,0,0
+p_track02,41,38,0	duplicate(Luk_2)	Luk#race02_1_6	-1,0,0
+p_track02,49,36,0	duplicate(Luk_2)	Luk#race02_2_5	-1,0,0
+p_track02,41,36,0	duplicate(Luk_2)	Luk#race02_2_6	-1,0,0
+p_track02,49,34,0	duplicate(Luk_2)	Luk#race02_3_5	-1,0,0
+p_track02,41,34,0	duplicate(Luk_2)	Luk#race02_3_6	-1,0,0
+p_track02,49,32,0	duplicate(Luk_2)	Luk#race02_4_5	-1,0,0
+p_track02,41,32,0	duplicate(Luk_2)	Luk#race02_4_6	-1,0,0
+p_track02,49,30,0	duplicate(Luk_2)	Luk#race02_5_5	-1,0,0
+p_track02,41,30,0	duplicate(Luk_2)	Luk#race02_5_6	-1,0,0
+p_track02,49,28,0	duplicate(Luk_2)	Luk#race02_6_5	-1,0,0
+p_track02,41,28,0	duplicate(Luk_2)	Luk#race02_6_6	-1,0,0
+
+p_track02,43,38,0	duplicate(Tire_1)	Tire#race02_1_1	-1,0,0
+p_track02,39,38,0	duplicate(Tire_1)	Tire#race02_1_2	-1,0,0
+p_track02,35,38,0	duplicate(Tire_1)	Tire#race02_1_3	-1,0,0
+p_track02,55,38,0	duplicate(Tire_1)	Tire#race02_1_4	-1,0,0
+p_track02,51,38,0	duplicate(Tire_1)	Tire#race02_1_5	-1,0,0
+p_track02,47,38,0	duplicate(Tire_1)	Tire#race02_1_6	-1,0,0
+p_track02,43,36,0	duplicate(Tire_1)	Tire#race02_2_1	-1,0,0
+p_track02,39,36,0	duplicate(Tire_1)	Tire#race02_2_2	-1,0,0
+p_track02,35,36,0	duplicate(Tire_1)	Tire#race02_2_3	-1,0,0
+p_track02,55,36,0	duplicate(Tire_1)	Tire#race02_2_4	-1,0,0
+p_track02,51,36,0	duplicate(Tire_1)	Tire#race02_2_5	-1,0,0
+p_track02,47,36,0	duplicate(Tire_1)	Tire#race02_2_6	-1,0,0
+p_track02,43,34,0	duplicate(Tire_1)	Tire#race02_3_1	-1,0,0
+p_track02,39,34,0	duplicate(Tire_1)	Tire#race02_3_2	-1,0,0
+p_track02,35,34,0	duplicate(Tire_1)	Tire#race02_3_3	-1,0,0
+p_track02,55,34,0	duplicate(Tire_1)	Tire#race02_3_4	-1,0,0
+p_track02,51,34,0	duplicate(Tire_1)	Tire#race02_3_5	-1,0,0
+p_track02,47,34,0	duplicate(Tire_1)	Tire#race02_3_6	-1,0,0
+p_track02,43,32,0	duplicate(Tire_1)	Tire#race02_4_1	-1,0,0
+p_track02,39,32,0	duplicate(Tire_1)	Tire#race02_4_2	-1,0,0
+p_track02,35,32,0	duplicate(Tire_1)	Tire#race02_4_3	-1,0,0
+p_track02,55,32,0	duplicate(Tire_1)	Tire#race02_4_4	-1,0,0
+p_track02,51,32,0	duplicate(Tire_1)	Tire#race02_4_5	-1,0,0
+p_track02,47,32,0	duplicate(Tire_1)	Tire#race02_4_6	-1,0,0
+p_track02,43,30,0	duplicate(Tire_1)	Tire#race02_5_1	-1,0,0
+p_track02,39,30,0	duplicate(Tire_1)	Tire#race02_5_2	-1,0,0
+p_track02,35,30,0	duplicate(Tire_1)	Tire#race02_5_3	-1,0,0
+p_track02,55,30,0	duplicate(Tire_1)	Tire#race02_5_4	-1,0,0
+p_track02,51,30,0	duplicate(Tire_1)	Tire#race02_5_5	-1,0,0
+p_track02,47,30,0	duplicate(Tire_1)	Tire#race02_5_6	-1,0,0
+p_track02,43,28,0	duplicate(Tire_1)	Tire#race02_6_1	-1,0,0
+p_track02,39,28,0	duplicate(Tire_1)	Tire#race02_6_2	-1,0,0
+p_track02,35,28,0	duplicate(Tire_1)	Tire#race02_6_3	-1,0,0
+p_track02,55,28,0	duplicate(Tire_1)	Tire#race02_6_4	-1,0,0
+p_track02,51,28,0	duplicate(Tire_1)	Tire#race02_6_5	-1,0,0
+p_track02,47,28,0	duplicate(Tire_1)	Tire#race02_6_6	-1,0,0
+
+// NPCs for Redeeming Prize Medals (Einbroch and Hugel)
+//============================================================
+ein_in01,85,208,5	script	Ei'felle#repay01	854,{
+	if (!ein_medal01) {
+		mes "[艾費爾]";
+		mes "可惡！我們得把客人訂的貨交出去，";
+		mes "做出來的卻淨是些";
+		mes "粗製濫造的東西！";
+		mes "只要有那種金屬，";
+		mes "品質就能";
+		mes "大幅提升！";
+		next;
+		select("你說的是什麼金屬？");
+		mes "[艾費爾]";
+		mes "在秀發茲發德共和國的邊陲";
+		mes "有座小村莊，";
+		mes "那裡會發放一種";
+		mes "用我們急需的金屬";
+		mes "打造的";
+		mes "特殊獎牌……";
+		next;
+		mes "[艾費爾]";
+		mes "我們派了最優秀的工會成員";
+		mes "去弄一些獎牌回來，";
+		mes "但他到現在";
+		mes "都還沒回報。";
+		mes "我開始有點焦急了……";
+		next;
+		mes "[艾費爾]";
+		mes "畢竟我們需要大量的";
+		mes "那種金屬才能完成訂單、";
+		mes "結束製造研究，";
+		mes "可是到目前為止，";
+		mes "沒有人";
+		mes "拿得到獎牌……";
+		next;
+		if (countitem("Marvelous_Medal")) {//7515
+			mes "["+ strcharinfo(0) +"]";
+			mes "喔！你說的是";
+			mes "魔物賽跑會場";
+			mes "發放的";
+			mes "那種獎牌嗎？";
+			mes "我身上有一些。";
+			next;
+			mes "[艾費爾]";
+			mes "咦？拿來給我看看……";
+			mes "沒錯！這正是我們";
+			mes "需要的東西！可以請你";
+			mes "捐出獎牌，讓我們";
+			mes "總算能為客人做出";
+			mes "品質好的產品嗎？";
+			next;
+			callsub S_Reward;
+			end;
+		}
+		mes "[艾費爾]";
+		mes "如果你在毀葛的魔物賽跑會場";
+		mes "拿到獎牌，";
+		mes "請帶一些";
+		mes "過來給我，";
+		mes "我一定會報答";
+		mes "你的善意……";
+		close;
+	} else if (ein_medal01 < 500) {
+		mes "[艾費爾]";
+		mes "喔，你最近好嗎？";
+		mes "非常感謝你";
+		mes "捐了這麼多獎牌，";
+		mes "對我的研究幫助很大。";
+		mes "不過我每天都需要";
+		mes "愈來愈多獎牌……";
+		next;
+		if (countitem("Marvelous_Medal")) {
+			mes "[艾費爾]";
+			mes "其他鐵匠工會的成員";
+			mes "也在毀葛拚命想";
+			mes "收集獎牌，";
+			mes "卻老是贏不了！";
+			mes "如果你有獎牌，";
+			mes "可以分我一些嗎？";
+			next;
+			callsub S_Reward;
+			end;
+		}
+		mes "[艾費爾]";
+		mes "如果你在毀葛的魔物賽跑會場";
+		mes "拿到獎牌，";
+		mes "請帶一些";
+		mes "過來給我，";
+		mes "我一定會報答";
+		mes "你的善意……";
+		close;
+	}
+	if (!checkweight("Knife",1)) {//1201
+		mes "[艾費爾]";
+		mes "天啊，你身上";
+		mes "帶了好多東西！";
+		mes "最好先把一些";
+		mes "放進卡普拉倉庫，";
+		mes "免得被行李";
+		mes "壓垮了！";
+		close;
+	}
+	if (ein_medal01 > 499 && ein_medal01 < 1500) {
+		if (ein_medal01 < 1000) {
+			mes "[艾費爾]";
+			mes "啊，歡迎回來！我的金屬研究";
+			mes "終於有突破了！";
+			mes "你看，我做出了";
+			mes "這件閃亮夾克！";
+			mes "它又輕又耐用，";
+			mes "很棒吧？";
+			next;
+			mes "[艾費爾]";
+			mes "沒有你的幫忙";
+			mes "我不可能完成它。";
+			mes "你要收下這件閃亮夾克";
+			mes "作為我的";
+			mes "回禮嗎？";
+			next;
+			if (select("接受:等待進一步的研發") == 1) {
+				callsub S_BonusReward,500,2319;//Glittering_Clothes
+				end;
+			}
+			mes "[艾費爾]";
+			mes "啊，我懂了。你想等到";
+			mes "研發出更合你意的東西。";
+			mes "既然如此，可以請你";
+			mes "再捐一些獎牌";
+			mes "給我的研究嗎？";
+			mes "我們永遠都不夠用……";
+			next;
+		} else if (ein_medal01 < 1500) {
+			mes "[艾費爾]";
+			mes "喔，你回來了！";
+			mes "多虧你捐的那些獎牌，";
+			mes "我現在已經能製作";
+			mes "附帶插槽、";
+			mes "並賦予屬性的";
+			mes "鎧甲了。";
+			next;
+			mes "[艾費爾]";
+			mes "如果你願意，我可以現在就";
+			mes "為你製作一套屬性插槽鎧甲，";
+			mes "或者等你捐更多獎牌，";
+			mes "直到我能研發出";
+			mes "別的東西給你。";
+			next;
+			switch(select("接受鎧甲:可以換別的嗎？:等待進一步的研發")) {
+				case 1:
+					mes "[艾費爾]";
+					mes "我可以製作一套附帶插槽、";
+					mes "具有火、地、風或水";
+					mes "屬性的鎧甲。";
+					mes "你想要哪一種";
+					mes "屬性呢？";
+					next;
+					switch(select("火屬性:地屬性:風屬性:水屬性")) {
+						case 1: callsub S_BonusReward,1000,2345; end;// Flame_Sprits_Armor_
+						case 2: callsub S_BonusReward,1000,2351; end;// Earth_Sprits_Armor_
+						case 3: callsub S_BonusReward,1000,2349; end;// Wind_Sprits_Armor_
+						case 4: callsub S_BonusReward,1000,2347; end;// Water_Sprits_Armor_
+					}
+				case 2:
+					mes "[艾費爾]";
+					mes "別的東西……？";
+					mes "喔，你是指我先前";
+					mes "研發出來的閃亮夾克吧。";
+					mes "畢竟目前我也";
+					mes "沒有別的東西";
+					mes "可以給你了……";
+					next;
+					callsub S_BonusReward,500,2319;
+					end;
+				case 3:
+					mes "[艾費爾]";
+					mes "啊，我懂了。你想等到";
+					mes "研發出更合你意的東西。";
+					mes "既然如此，可以請你";
+					mes "再捐一些獎牌";
+					mes "給我的研究嗎？";
+					mes "我們永遠都不夠用……";
+					next;
+					break;
+			}
+		}
+		if (countitem("Marvelous_Medal")) {
+			mes "[艾費爾]";
+			mes "其他鐵匠工會的成員";
+			mes "也在毀葛拚命想";
+			mes "收集獎牌，";
+			mes "卻老是贏不了！";
+			mes "如果你有獎牌，";
+			mes "可以分我一些嗎？";
+			next;
+			callsub S_Reward;
+			end;
+		}
+		mes "[艾費爾]";
+		mes "如果你在毀葛的魔物賽跑會場";
+		mes "拿到獎牌，";
+		mes "請帶一些";
+		mes "過來給我，";
+		mes "我一定會報答";
+		mes "你的善意……";
+		close;
+	} else if (ein_medal01 > 1499) {
+		mes "[艾費爾]";
+		mes "啊，你回來了！我已經把";
+		mes "你給的獎牌";
+		mes "全部提煉成金屬，";
+		mes "我想份量足夠打造";
+		mes "一把 4 級武器了。";
+		mes "很不可思議吧？";
+		next;
+		mes "[艾費爾]";
+		mes "如果你願意，我可以為你";
+		mes "打造一把這樣的武器，";
+		mes "作為對你幫忙的回禮。";
+		mes "你覺得如何？";
+		next;
+		if (select("好，我要 4 級武器。:可以換別的嗎？") == 2) {
+			mes "[艾費爾]";
+			mes "別的東西？";
+			mes "喔，好吧，那你要";
+			mes "閃亮夾克，還是一套";
+			mes "屬性插槽鎧甲呢？";
+			mes "請自己";
+			mes "選擇吧～";
+			next;
+			switch (select("閃亮夾克:火屬性鎧甲:地屬性鎧甲:風屬性鎧甲:水屬性鎧甲:取消")) {
+				case 1: callsub S_BonusReward,500,2319; end;
+				case 2: callsub S_BonusReward,1000,2345; end;
+				case 3: callsub S_BonusReward,1000,2351; end;
+				case 4: callsub S_BonusReward,1000,2349; end;
+				case 5: callsub S_BonusReward,1000,2347; end;
+				case 6: end;
+			}
+		}
+		setarray .@type$, "Dagger","One Handed Sword","Two Handed Sword","Axe","Mace","Bow","Staff","Book","Spear","Katar","Knuckle","Whip","Musical Instrument";
+		.@m = select( implode(.@type$,":") ) - 1;
+		mes "[艾費爾]";
+		mes "所以你想要";
+		mes .@type$[.@m]+"？請選擇你要我";
+		mes "打造的";
+		mes "4 級武器。";
+		next;
+		switch(.@m) {
+			case 0:
+				.@weapon$ = "Ginnungagap:Grimtooth:Dragon Killer:Mail Breaker:Bazerald:Sword Breaker:Ice Pick:Sucsamad:Kitchen Knife:Azoth:Exorciser:Assassin Dagger:Moonlight Dagger:Weeder Knife:Cursed Dagger:Dagger of Counter:Combat Knife:Fortune Sword";
+				setarray .@weapon_id, 13002,1237,13001,1225,1231,1224,1230,1236,1229,1235,1233,1232,1234,1227,1241,1242,1228,1223;
+				break;
+			case 1:
+				.@weapon$ = "Nagan:Immaterial Sword:Mysteltainn:Byeollungum:Star Dust Blade:Caesar's Sword:Ice Falchion:Excalibur:Edge:Cutlus:Solar Sword:Tirfing:Fireblend";
+				setarray .@weapon_id, 1130,1141,1138,1140,1148,1134,1131,1137,1132,1135,1136,1139,1133;
+				break;
+			case 2:	
+				.@weapon$ = "Dragon Slayer:Masamune:Muramasa:Schweizersabel:Executioner:Zweihander:Katzbalger";
+				setarray .@weapon_id, 1166,1165,1164,1167,1169,1168,1170;
+				break;
+			case 3:
+				.@weapon$ = "Great Axe:Guillotine:Light Epsilon:Bloody Axe:Sabbath:Slaughter:Cleaver:Tomahawk";
+				setarray .@weapon_id, 1364,1369,1366,1363,1365,1367,1305,1368;
+				break;
+			case 4:
+				.@weapon$ = "Golden Mace:Grand Cross:Long Mace:Spike:Slash:Quadrille";
+				setarray .@weapon_id, 1524,1528,1525,1523,1526,1527;
+				break;
+			case 5:
+				.@weapon$ = "Roguemaster's Bow:Dragon Wing:Rudra's Bow:Ballista";
+				setarray .@weapon_id, 1719,1724,1720,1722;
+				break;
+			case 6:
+				.@weapon$ = "Wing Staff:Wizardry Staff";
+				setarray .@weapon_id, 1616,1473;
+			case 7:
+				.@weapon$ = "Legacy of Dragon:Book of the Apocalypse:Girl's Diary:Hardcover Book";
+				setarray .@weapon_id, 1559,1557,1558,1561;
+				break;
+			case 8:
+				.@weapon$ = "Gae Bolg:Gelerdria:Gungnir:Skewer:Longinus's Spear:Brionac:Bill Guisarme:Zephyrus:Crescent Scythe:Tjungkuletti:Hellfire";
+				setarray .@weapon_id, 1474,1414,1413,1415,1469,1470,1467,1468,1466,1416,1471;
+				break;
+			case 9:
+				.@weapon$ = "Infiltrator:Bloody Roar:Unholy Touch";
+				setarray .@weapon_id, 1261,1265,1263;
+				break;
+			case 10:
+				.@weapon$ = "Hatii Claw:Berserk:Kaiser Knuckle";
+				setarray .@weapon_id, 1815,1814,1813;
+				break;
+			case 11:
+				.@weapon$ = "Lariat:Rapture Rose:Blade Whip:Chemeti:Queen's Whip";
+				setarray .@weapon_id, 1962,1963,1969,1964,1970;
+				break;
+			case 12:
+				.@weapon$ = "Oriental Lute:Electric Guitar";
+				setarray .@weapon_id, 1918,1913;
+				break;		
+		}
+		.@j = select (.@weapon$+":取消") - 1;
+		explode(.@weapon$,.@weapon$,":");
+		if (.@j == getarraysize(.@weapon$)) close;
+		callsub S_BonusReward,1500,.@weapon_id[.@j];
+		end;
+	}
+	
+S_Reward:
+	if (select("好:不要") == 2) {
+		mes "[艾費爾]";
+		mes "喔，好吧……";
+		mes "不過我真的很需要";
+		mes "那些獎牌，如果你改變主意，";
+		mes "請盡快";
+		mes "回來找我。";
+		emotion ET_CRY;
+		close;
+	}
+	mes "[艾費爾]";
+	mes "喔，真是太感謝你了！";
+	mes "我可以用那些獎牌裡的金屬";
+	mes "製造高品質的產品。";
+	mes "那麼，你捐了獎牌給我，";
+	mes "我該怎麼";
+	mes "報答你呢？";
+	next;
+	switch(select("基本經驗值:職業經驗值:不用，我只是樂意幫忙。:你的研究進展如何？")) {
+		case 1:
+			mes "[艾費爾]";
+			mes "你只是想提升自己啊？";
+			mes "嗯，我不知道你是想變強、";
+			mes "變聰明還是變快，";
+			mes "不過我可以";
+			mes "教你一些觀想法。來，跟我一起放鬆～";
+			mes "身體的成長。";
+			next;
+			mes "[艾費爾]";
+			mes "專注……然後相信。";
+			mes "相信自己正在";
+			mes "變成你想成為的樣子！";
+			mes "相、相信……用你";
+			mes "全部的心去相信！";
+			emotion ET_HUK, playerattached();
+			emotion ET_HUK;
+			next;
+			mes "[艾費爾]";
+			mes "*呼* 怎麼樣？";
+			mes "現在你明白希望的";
+			mes "力量了吧？";
+			delitem 7515,1; //Marvelous_Medal
+			if (checkre(3)) {
+				if (BaseLevel < 21) getexp 110,0;
+				else if ((BaseLevel > 20) && (BaseLevel < 31)) getexp 280,0;
+				else if ((BaseLevel > 30) && (BaseLevel < 41)) getexp 1000,0;
+				else if ((BaseLevel > 40) && (BaseLevel < 51)) getexp 1200,0;
+				else if ((BaseLevel > 50) && (BaseLevel < 61)) getexp 1500,0;
+				else if ((BaseLevel > 60) && (BaseLevel < 71)) getexp 2800,0;
+				else if ((BaseLevel > 70) && (BaseLevel < 81)) getexp 4500,0;
+				else getexp 8500,0;
+
+			/* iRO EXP Table:
+				if (BaseLevel < 21) getexp 200,0;
+				else if ((BaseLevel > 20) && (BaseLevel < 31)) getexp 300,0;
+				else if ((BaseLevel > 30) && (BaseLevel < 41)) getexp 1000,0;
+				else if ((BaseLevel > 40) && (BaseLevel < 51)) getexp 1800,0;
+				else if ((BaseLevel > 50) && (BaseLevel < 61)) getexp 2500,0;
+				else if ((BaseLevel > 60) && (BaseLevel < 71)) getexp 4700,0;
+				else if ((BaseLevel > 70) && (BaseLevel < 81)) getexp 5500,0;
+				else if ((BaseLevel > 80) && (BaseLevel < 96)) getexp 7000,0;
+				else if ((BaseLevel > 95) && (BaseLevel < 111)) getexp 8800,0;
+				else if ((BaseLevel > 110) && (BaseLevel < 126)) getexp 10900,0;
+				else if ((BaseLevel > 125) && (BaseLevel < 141)) getexp 13300,0;
+				else getexp 16000,0;
+			*/
+
+			} else {
+				if (BaseLevel < 21) getexp 150,0;
+				else if ((BaseLevel > 20) && (BaseLevel < 31)) getexp 300,0;
+				else if ((BaseLevel > 30) && (BaseLevel < 41)) getexp 2000,0;
+				else if ((BaseLevel > 40) && (BaseLevel < 51)) getexp 8000,0;
+				else if ((BaseLevel > 50) && (BaseLevel < 61)) getexp 25000,0;
+				else if ((BaseLevel > 60) && (BaseLevel < 71)) getexp 47000,0;
+				else if ((BaseLevel > 70) && (BaseLevel < 81)) getexp 55000,0;
+				else getexp 65000,0;
+			}
+			close;
+		case 2:
+			mes "[艾費爾]";
+			mes "你想在工作上";
+			mes "更精進？嗯……";
+			mes "好，這也辦得到。";
+			mes "跟我一起冥想，";
+			mes "我們來做點意象訓練。";
+			mes "我可是很擅長這個的。";
+			next;
+			mes "[艾費爾]";
+			mes "就、就這樣……想像";
+			mes "自己……變得……";
+			mes "超、超級厲害！";
+			mes "你得看見它，";
+			mes "還得在心裡和腦中";
+			mes "確確實實感受到它！";
+			emotion ET_HUK, playerattached();
+			emotion ET_HUK;
+			next;
+			mes "[艾費爾]";
+			mes "沒錯，不管是真實的";
+			mes "還是想像的都無所謂……";
+			mes "你餵給心靈什麼，";
+			mes "它就會照著運作。";
+			mes "安慰劑效應和身心症——這些都是相通的。";
+			delitem 7515,1; //Marvelous_Medal
+			if (checkre(3)) {
+				if (Class == Job_Novice) {
+					getexp 0,15;
+				} else if (Class == Job_Novice_High) {
+					getexp 0,25;
+				} else if ((Class >= Job_Swordman && Class <= Job_Thief) || Class == Job_Taekwon) {
+					if (JobLevel < 11) getexp 0,25;
+					else if ((JobLevel > 10) && (JobLevel < 21)) getexp 0,200;
+					else if ((JobLevel > 20) && (JobLevel < 31)) getexp 0,300;
+					else if ((JobLevel > 30) && (JobLevel < 41)) getexp 0,950;
+					else getexp 0,1800;
+				} else if ((Class >= Job_Knight && Class <= Job_Crusader2) || (Class >= Job_Swordman_High && Class <= Job_Thief_High)) {
+					if (JobLevel < 11) getexp 0,40;
+					else if ((JobLevel > 10) && (JobLevel < 21)) getexp 0,300;
+					else if ((JobLevel > 20) && (JobLevel < 31)) getexp 0,550;
+					else if ((JobLevel > 30) && (JobLevel < 41)) getexp 0,1080;
+					else getexp 0,2150;
+				} else {
+					if (JobLevel < 11) getexp 0,55;
+					else if ((JobLevel > 10) && (JobLevel < 21)) getexp 0,330;
+					else if ((JobLevel > 20) && (JobLevel < 31)) getexp 0,600;
+					else if ((JobLevel > 30) && (JobLevel < 41)) getexp 0,1200;
+					else if ((JobLevel > 40) && (JobLevel < 51)) getexp 0,1750;
+					else getexp 0,2950;
+				}
+
+			/* iRO JEXP Table:
+				if (BaseLevel < 21) getexp 0,150;
+				else if ((BaseLevel > 20) && (BaseLevel < 31)) getexp 0,200;
+				else if ((BaseLevel > 30) && (BaseLevel < 41)) getexp 0,750;
+				else if ((BaseLevel > 40) && (BaseLevel < 51)) getexp 0,1800;
+				else if ((BaseLevel > 50) && (BaseLevel < 61)) getexp 0,2500;
+				else if ((BaseLevel > 60) && (BaseLevel < 71)) getexp 0,3525;
+				else if ((BaseLevel > 70) && (BaseLevel < 81)) getexp 0,4125;
+				else if ((BaseLevel > 80) && (BaseLevel < 96)) getexp 0,5250;
+				else if ((BaseLevel > 95) && (BaseLevel < 111)) getexp 0,6600;
+				else if ((BaseLevel > 110) && (BaseLevel < 126)) getexp 0,8175;
+				else if ((BaseLevel > 125) && (BaseLevel < 141)) getexp 0,9975;
+				else getexp 0,12000;
+			*/
+
+			} else {
+				if (Class == Job_Novice) {
+					getexp 0,30;
+				} else if ((Class >= Job_Swordman && Class <= Job_Thief) || Class == Job_Taekwon) {
+					if (JobLevel < 11) getexp 0,50;
+					else if ((JobLevel > 10) && (JobLevel < 21)) getexp 0,250;
+					else if ((JobLevel > 20) && (JobLevel < 31)) getexp 0,1500;
+					else if ((JobLevel > 30) && (JobLevel < 41)) getexp 0,7000;
+					else getexp 0,20000;
+				} else if (Class >= Job_Knight && Class <= Job_Crusader2) {
+					if (JobLevel < 11) getexp 0,80;
+					else if ((JobLevel > 10) && (JobLevel < 21)) getexp 0,2000;
+					else if ((JobLevel > 20) && (JobLevel < 31)) getexp 0,10000;
+					else if ((JobLevel > 30) && (JobLevel < 41)) getexp 0,25000;
+					else getexp 0,38000;
+				} else if (Class == Job_Novice_High) {
+					getexp 0,40;
+				} else if (Class >= Job_Swordman_High && Class <= Job_Thief_High) {
+					if (JobLevel < 11) getexp 0,65;
+					else if ((JobLevel > 10) && (JobLevel < 21)) getexp 0,300;
+					else if ((JobLevel > 20) && (JobLevel < 31)) getexp 0,2500;
+					else if ((JobLevel > 30) && (JobLevel < 41)) getexp 0,10000;
+					else getexp 0,25000;
+				} else if (Class >= Job_Lord_Knight && Class <= Job_Paladin_2) {
+					if (JobLevel < 11) getexp 0,150;
+					else if ((JobLevel > 10) && (JobLevel < 21)) getexp 0,2200;
+					else if ((JobLevel > 20) && (JobLevel < 31)) getexp 0,13000;
+					else if ((JobLevel > 30) && (JobLevel < 41)) getexp 0,27000;
+					else if ((JobLevel > 40) && (JobLevel < 51)) getexp 0,38000;
+					else getexp 0,40000;
+				} else {
+					if (JobLevel < 11) getexp 0,50;
+					else if ((JobLevel > 10) && (JobLevel < 21)) getexp 0,250;
+					else if ((JobLevel > 20) && (JobLevel < 31)) getexp 0,1500;
+					else if ((JobLevel > 30) && (JobLevel < 41)) getexp 0,7000;
+					else if ((JobLevel > 40) && (JobLevel < 51)) getexp 0,20000;
+					else if ((JobLevel > 50) && (JobLevel < 61)) getexp 0,30000;
+					else getexp 0,38000;
+				}
+			}
+			close;
+		case 3:
+			mes "[艾費爾]";
+			mes "什、什麼——？！";
+			mes "你確定什麼都不要？";
+			mes "唔，什麼都不回報你";
+			mes "感覺會有點";
+			mes "損陰德，所以……";
+			mes "快想個東西吧。";
+			next;
+			mes "["+ strcharinfo(0) +"]";
+			mes "呃，你就把獎牌拿去";
+			mes "推進你的製造研究，";
+			mes "等你研發出新東西，";
+			mes "再回報我就好。";
+			mes "這，嗯，就像是";
+			mes "對你工作的投資！";
+			next;
+			mes "[艾費爾]";
+			mes "對……沒錯。";
+			mes "好，我懂你的";
+			mes "意思了。";
+			mes "這想法挺聰明的。";
+			mes "好，等我們研發出新東西，";
+			mes "我一定會報答你！";
+			next;
+			mes "[艾費爾]";
+			mes "總之，我需要愈多獎牌愈好，";
+			mes "而且愈快愈好。";
+			mes "你現在可以";
+			mes "給我";
+			mes "幾枚獎牌呢？";
+			next;
+			switch(select("全部拿去。:這些如何？:不，我改變主意了。")) {
+			case 1:
+				mes "[艾費爾]";
+				mes "謝、謝謝你！";
+				mes "真的非常感謝你！";
+				mes "你的幫忙會大幅";
+				mes "推進我的研究，";
+				mes "我保證會盡快";
+				mes "報答你！";
+				.@medals = countitem("Marvelous_Medal");
+				delitem 7515, .@medals; //Marvelous_Medal
+				ein_medal01 += .@medals;
+				close;
+			case 2:
+				mes "[艾費爾]";
+				mes "好的，請輸入你願意";
+				mes "給我的";
+				mes "獎牌數量。";
+				mes "請不要輸入";
+				mes "大於 100 的數字。";
+				next;
+				while(1) {
+					input .@input;
+					if (!.@input) {
+						mes "[艾費爾]";
+						mes "唉，所以你決定取消了？";
+						mes "嗯，這是你的選擇，";
+						mes "不過我還是很失望。";
+						mes "如果改變主意，";
+						mes "請再回來找我……";
+						close;
+					} else if (.@input < 1 || .@input > 100) {
+						mes "[艾費爾]";
+						mes "記住，你只能輸入";
+						mes "1 到 100 之間的數字。";
+						mes "如果你想給我更多獎牌，";
+						mes "或許直接";
+						mes "全部給我比較快～";
+						next;
+					} else break;
+				}
+				if (countitem("Marvelous_Medal") < .@input) {
+					mes "[艾費爾]";
+					mes "很抱歉，我沒有";
+					mes "你身上好像沒有";
+					mes "那麼多獎牌。";
+					mes "請確認你提出的數量";
+					mes "是你真的持有的。";
+					emotion ET_SMILE;
+					close;
+				} else {
+					mes "[艾費爾]";
+					mes "謝、謝謝你！";
+					mes "真的非常感謝你！";
+					mes "你的幫忙會大幅";
+					mes "推進我的研究，";
+					mes "我保證會盡快";
+					mes "報答你！";
+					delitem 7515, .@input; //Marvelous_Medal
+					ein_medal01 += .@input;
+					close;
+				}
+			case 3:
+				mes "[艾費爾]";
+				mes "喔，好吧……";
+				mes "不過我真的很需要";
+				mes "那些獎牌，如果你改變主意，";
+				mes "請盡快";
+				mes "回來找我。";
+				close;
+			}
+		case 4:
+			mes "[艾費爾]";
+			mes "我已經用你帶來的獎牌";
+			mes "做出了閃亮夾克，";
+			mes "不過我很清楚，";
+			mes "只要你再多帶一些來，";
+			mes "我一定能做出";
+			mes "更好的東西！";
+			next;
+			mes "[艾費爾]";
+			mes "目前我手上有你捐出的";
+			mes "^FF0000"+ ein_medal01 +"^000000 枚獎牌所提煉的金屬。";
+			mes "你帶得愈多，";
+			mes "我就愈接近新的突破！";
+			close;
+	}
+
+S_BonusReward:
+	mes "[艾費爾]";
+	.@arg1 = getarg(1);
+	if (.@arg1 == 2319) {
+		mes "你真的要";
+		mes "這個 "+getitemname(.@arg1)+"?";
+		mes "或許你會想放棄這次的獎勵，";
+		mes "換取日後";
+		mes "更好的東西……";
+	} else if (.@arg1 == 2345 || .@arg1 == 2347 || .@arg1 == 2349 || .@arg1 == 2351) {
+		mes "你確定要收下";
+		mes "這套插槽";
+		if (.@arg1 == 2345) mes "Fire property Armor? If you do,";
+		else if (.@arg1 == 2351) mes "Earth property Armor? If you do,";
+		else if (.@arg1 == 2349) mes "Wind property Armor? If you do,";
+		else if (.@arg1 == 2347) mes "Water property Armor? If you do,";
+		mes "我需要你提供更多獎牌，";
+		mes "才能在製造研究上";
+		mes "更進一步。";
+	} else {
+		mes "所以你想要";
+		mes getitemname(.@arg1)+"？如果你選擇";
+		mes "這把 4 級武器，";
+		mes "我得熔掉你捐給我的";
+		mes "許多獎牌。";
+		mes "要繼續嗎？";
+	}
+	next;
+	if (select("拒絕:接受") == 1) {
+		mes "["+ strcharinfo(0) +"]";
+		mes "等、等等，我改變主意了。";
+		mes "可以之後";
+		mes "再跟你要";
+		mes "獎勵嗎？";
+		next;
+		mes "[艾費爾]";
+		if (getiteminfo( .@arg1, ITEMINFO_TYPE ) == IT_ARMOR) {
+			mes "當然、當然可以。";
+			mes "記住，你捐愈多獎牌給我，";
+			mes "我就能為你製作";
+			mes "品質更高的";
+			mes "道具～";
+		} else {
+			mes "我想我沒辦法研發出比這些";
+			mes "4 級武器更好的東西了。不過既然投入這麼多，";
+			mes "你還是仔細想清楚要什麼吧。";
+		}
+		close;
+	}
+	mes "[艾費爾]";
+	if (.@arg1 == 2319) {
+		mes "拿去吧，相信";
+		mes "這個 "+getitemname(.@arg1)+" 會";
+		mes "對你很有幫助。感謝你的協助，";
+		mes "也希望你能繼續";
+		mes "為我的金屬研究";
+		mes "捐出獎牌～";
+	} else if (.@arg1 == 2345 || .@arg1 == 2347 || .@arg1 == 2349 || .@arg1 == 2351) {
+		mes "好選擇！我相信這件";
+		if (.@arg1 == 2345) mes "that this set of slotted Fire";
+		else if (.@arg1 == 2351) mes "that this set of slotted Earth";
+		else if (.@arg1 == 2349) mes "that this set of slotted Wind";
+		else if (.@arg1 == 2347) mes "that this set of slotted Water";
+		mes "屬性鎧甲會對你";
+		mes "很有幫助。感謝你的協助，";
+		mes "如果你又拿到獎牌，";
+		mes "請再捐給我～";
+	} else {
+		mes "再一次感謝你";
+		mes "提供了那麼多";
+		mes "獎牌給我，";
+		mes "想必相當不容易。";
+		mes "總之，希望你今後";
+		mes "也能繼續幫忙～";
+	}
+	ein_medal01 -= getarg(0);
+	getitem .@arg1,1;
+	close;
+}
+
+hugel,71,83,4	script	Wayne	900,{
+	if (!checkweight("Knife",1)) {
+		mes "[韋恩]";
+		mes "稍等一下……";
+		mes "想用獎牌兌換道具的話，";
+		mes "最好先清出";
+		mes "道具欄的空間。";
+		mes "要不要用一下卡普拉倉庫呢？";
+		close;
+	}
+	mes "[韋恩]";
+	mes "你好！有沒有想過";
+	mes "在魔物賽跑會場贏來的";
+	mes "那些獎牌";
+	mes "可以做什麼用？";
+	mes "你可以拿去艾音布羅克";
+	mes "捐給鐵匠工會……";
+	next;
+	mes "[韋恩]";
+	mes "……或者就在這裡、現在";
+	mes "跟我換成道具。";
+	mes "一如往常，";
+	mes "選擇權在你手上。";
+	next;
+	if (select("獎牌兌換:取消") == 2) {
+		mes "[韋恩]";
+		mes "總之請記得，你隨時可以";
+		mes "來找我把獎牌";
+		mes "換成";
+		mes "消耗類道具。";
+		mes "艾音布羅克那傢伙？";
+		mes "我不確定他會給你什麼……";
+		next;
+		mes "[韋恩]";
+		mes "我只知道他為了手上的工作";
+		mes "需要非常大量的";
+		mes "獎牌。";
+		mes "不過聽說他可能會讓你的付出";
+		mes "很值得，";
+		mes "你懂吧？";
+		close;
+	}
+	if (!checkweight("Jellopy",550)) {
+		mes "[韋恩]";
+		mes "稍等一下……";
+		mes "想用獎牌兌換道具的話，";
+		mes "最好先清出";
+		mes "道具欄的空間。";
+		mes "要不要用一下卡普拉倉庫呢？";
+		close;
+	} else {
+		mes "[韋恩]";
+		mes "那麼，你要兌換";
+		mes "幾枚獎牌呢？";
+		mes "不用天才也想得到，";
+		mes "一次拿愈多獎牌來換，";
+		mes "能換到的道具";
+		mes "就愈有價值。";
+		next;
+		setarray .@pm, 1,3,7,8,16,25,42,59;
+		.@total_pm = getarraysize(.@pm);
+		for ( .@i = 0; .@i < .@total_pm; .@i++ )
+			.@menu$ = .@menu$ + .@pm[.@i] + " Prize medal:";
+		.@m = select(.@menu$) - 1;
+		switch (.@m) {
+			case 0: 
+				.@items$ = "2 Hinale Leaflets:2 Aloe Leaflets:1 Mastela Fruit:5 Witch Starsands:4 Condensed Red Potions";
+				setarray .@item_array, 520,2,521,2,522,1,1061,5,545,4;
+				break;
+			case 1:
+				.@items$ = "1 Royal Jelly:6 Holy Waters";
+				setarray .@item_array, 526,1,523,6;
+				break;
+			case 2:
+				.@items$ = "1 Cookie Bag:1 First Aid Kit";
+				setarray .@item_array, 12130,1,12110,1;
+				break;
+			case 3:
+				.@items$ = "1 Gift Box";
+				setarray .@item_array, 644,1;
+				break;
+			case 4:
+				.@items$ = "1 Old Blue Box";
+				setarray .@item_array, 603,1;
+				break;
+			case 5:
+				.@items$ = "1 Taming Gift Set";
+				setarray .@item_array, 12105,1;
+				break;
+			case 6:
+				.@items$ = "1 Old Purple Box";
+				setarray .@item_array, 617,1;
+				break;
+			case 7:
+				.@items$ = "1 Poring Box";
+				setarray .@item_array, 12109,1;
+				break;
+		}
+		mes "[韋恩]";
+		mes "那麼，請選擇你想用 ";
+		mes "";
+		mes "兌換的";
+		mes ""+.@pm[.@m]+" 枚獎牌兌換的道具組合。"+((getarraysize(.@item_array)<3)?" 嗯，雖然只有 1 種組合啦……":"");
+		next;
+		.@m2 = ( select(.@items$) -1 ) *2;
+		if (countitem("Marvelous_Medal") < .@pm[.@m]) {
+			mes "[韋恩]";
+			mes "喂，你身上的獎牌";
+			mes "不夠。";
+			mes "想跟我換東西的話，";
+			mes "就再去多拿一些";
+			mes "回來吧。";
+			close;
+		}
+		mes "[韋恩]";
+		mes "拿去吧～";
+		mes "謝謝惠顧，";
+		mes "希望你有空";
+		mes "再來找我。";
+		mes "祝你魔物賽跑玩得愉快，";
+		mes "親愛的冒險者～";
+		delitem 7515,.@pm[.@m];// Marvelous_Medal
+		getitem .@item_array[.@m2], .@item_array[(.@m2+1)];
+		close;		
+	}
+}
+
+// Monster Race Affiliated NPCs
+//============================================================
+airplane,246,47,1	script	Eocatt#decoy01	878,{
+	mes "[艾歐凱特]";
+	mes "在秀發茲發德共和國的邊陲";
+	mes "有一座古老樸素的";
+	mes "小村莊。";
+	mes "在他們開設魔物賽跑會場之前，";
+	mes "那裡在地圖上";
+	mes "根本不起眼！";
+	next;
+	mes "[艾歐凱特]";
+	mes "只要在魔物賽跑中押中，";
+	mes "就能拿到用某種稀有金屬";
+	mes "製成的獎牌。";
+	mes "聽說艾音布羅克";
+	mes "很需要這種金屬……";
+	next;
+	mes "[艾歐凱特]";
+	mes "對了對了……";
+	mes "我想起來了，";
+	mes "那座小鎮叫毀葛。";
+	mes "那裡應該還有別的好玩的，";
+	mes "不過賽跑會場絕對是必去的！";
+	close;
+}
+
+hugel,85,93,5	script	Mudie#dummy01	866,{
+	mes "[穆蒂]";
+	mes "魔物賽跑大概是";
+	mes "毀葛最大的";
+	mes "觀光景點了。";
+	mes "這裡恐怕也沒有";
+	mes "別的活動了。";
+	next;
+	mes "[穆蒂]";
+	mes "如果你想去";
+	mes "魔物賽跑會場，";
+	mes "就朝小地圖上的";
+	mes "七點鐘方向走，";
+	mes "找一座被柵欄圍住的";
+	mes "小山丘。";
+	next;
+	mes "[穆蒂]";
+	mes "會場應該就在";
+	mes "那一帶。";
+	mes "總之，想下注或單純觀戰的話，";
+	mes "去找艾卡兄弟其中一位就行了。";
+	mes "希望你喜歡我們這座小鎮～";
+	close;
+}
+
+p_track02,32,45,5	script	Eccentric Scholar#double	755,{
+	mes "[怪學者]";
+	mes "我看看……";
+	mes "1 號魔物的平均速度";
+	mes "與幸運，再考慮風阻、";
+	mes "疲勞度……";
+	mes "獲勝的概率";
+	mes "大概是多少……？";
+	next;
+	mes "[怪學者]";
+	mes "把數字丟進我的演算法……";
+	mes "進位二……";
+	mes "等等，我該取幾位";
+	mes "有效數字？";
+	mes "啊，對，7 位，才能算進 x，";
+	mes "那代表——";
+	next;
+	mes "["+ strcharinfo(0) +"]";
+	mes "不好意思，";
+	mes "你在做什麼？";
+	next;
+	mes "[怪學者]";
+	mes "安、安靜！";
+	mes "我必須完成";
+	mes "我的計算！";
+	mes "我剛才算到哪了……？";
+	specialeffect EF_CLAYMORE;
+	emotion ET_FRET;
+	close;
+}
+
+p_track02,69,31,1	script	Blacksmith Guildsman#dou	726,{
+	if (!$@mon_time_2_2) {
+		mes "[鐵匠工會成員]";
+		mes "我到底要押幾次";
+		mes "才夠啊？！";
+		mes "我一次都沒中過！";
+		mes "喔，我大概是史上";
+		mes "手氣最差的人了！";
+		emotion ET_CRY;
+		next;
+		mes "[鐵匠工會成員]";
+		mes "工會派我來";
+		mes "帶一些獎牌";
+		mes "回艾音布羅克……";
+		mes "聽說那是用某種";
+		mes "稀有金屬做的，可是……";
+		mes "我根本贏不了啊～！";
+		emotion ET_PROFUSELY_SWEAT;
+		close;
+	} 
+	mes "[鐵匠工會成員]";
+	mes "跑啊！衝衝衝！";
+	mes "我一定要贏幾枚獎牌！";
+	mes "不然我沒臉";
+	mes "回艾音布羅克了！";
+	mes "快、快一點！";
+	emotion ET_FLAG;
+	close;
+}
+
+p_track02,53,45,3	script	Valiant Knight#double	733,{
+	mes "[英勇騎士]";
+	mes "嘿，你有在押";
+	mes "這些比賽嗎？";
+	mes "要是有什麼明牌，";
+	mes "可以分享給我嗎？";
+	mes "我贏過幾次……";
+	mes "但我想贏更多！";
+	next;
+	mes "[英勇騎士]";
+	mes "哈哈！就像我常跟那些鐵匠說的，";
+	mes "如果他們不想一直輸，";
+	mes "就該固定押同一隻魔物。";
+	mes "至於我？我永遠都押";
+	mes "黑色的小惡魔～";
+	next;
+	mes "[英勇騎士]";
+	mes "你也一樣……！";
+	mes "永遠都要押";
+	mes "小惡魔！";
+	emotion ET_BEST;
+	close;
+}
+
+p_track01,27,47,5	script	Drunkard#single	853,{
+	mes "[常見的醉漢]";
+	mes "唔嗚……！^333333*嗝*^000000";
+	mes "下一場我一定要贏！";
+	mes "非贏不可！";
+	mes "喂，你！你的幸運數字";
+	mes "是幾號？啊？";
+	next;
+	mes "["+ strcharinfo(0) +"]";
+	mes "我、呃……";
+	next;
+	mes "[常見的醉漢]";
+	mes "拜託啦，我的幸運數字";
+	mes "用完了，需要借你的！";
+	mes "快告訴我！";
+	mes "告訴我啦！^333333*嗝～*^000000";
+	close;
+}
+
+p_track01,69,31,1	script	Blacksmith Guildsman#sin	107,{
+	mes "[鐵匠工會成員]";
+	mes "怎麼會這麼難？";
+	mes "為什麼我連一場";
+	mes "都贏不了？啊啊！";
+	mes "沒拿到至少一枚獎牌，";
+	mes "我就不能回去！";
+	next;
+	mes "[鐵匠工會成員]";
+	mes "沒錯，艾音布羅克工廠";
+	mes "派我來拿獎牌，";
+	mes "因為那是用";
+	mes "稀有金屬做的。不過看來他們";
+	mes "找錯人了……";
+	next;
+	mes "[鐵匠工會成員]";
+	mes "我是說，我在這裡待了";
+	mes "這麼久，什麼都";
+	mes "沒贏到！喂，幫我個忙，";
+	mes "如果你有多的獎牌，";
+	mes "就捐給艾音布羅克工廠吧，";
+	mes "好嗎？";
+	close;
+}
+
+p_track01,45,42,3	script	Absent Minded Man#single	881,{
+	mes "[心不在焉的男子]";
+	mes "我說，你是來押";
+	mes "魔物賽跑的嗎？";
+	mes "我大老遠跑來這裡，";
+	mes "只因為有個怪男人";
+	mes "叫我來贏獎牌，";
+	mes "這是我來毀葛的唯一理由……";
+	next;
+	mes "[心不在焉的男子]";
+	mes "可是我押了超過 100 次，";
+	mes "一次都沒贏！";
+	mes "我是說，同一隻魔物押 6 次，";
+	mes "至少也該中一次吧？";
+	mes "到底是";
+	mes "怎麼回事？！";
+	close;
+}
+
+hugel,5,5,3	script	Monster Race Manager	868,{
+	callfunc "F_GM_NPC";
+	mes "[魔物賽跑管理員]";
+	mes "我可以啟用或停用";
+	mes "單獨與雙重魔物賽跑的";
+	mes "入場";
+	mes "NPC。";
+	next;
+	.@select = select("單獨賽跑入場 - 開啟:雙重賽跑入場 - 開啟:單獨賽跑入場 - 關閉:雙重賽跑入場 - 關閉");
+	mes "[魔物賽跑管理員]";
+	mes "請輸入";
+	mes "密碼。";
+	next;
+	.@i = callfunc("F_GM_NPC",1854,0,0,2000);
+	if (.@i == -2) {
+		mes "[魔物賽跑管理員]";
+		mes "錯誤。";
+	} else if (.@i == -1) {
+		mes "[魔物賽跑管理員]";
+		mes "密碼錯誤。";
+	} else if (.@i == 1) {
+		mes "[魔物賽跑管理員]";
+		switch(.@select) {
+		case 1:
+			mes "單獨魔物賽跑的";
+			mes "入場 NPC 已開啟。";
+			donpcevent "Eckar Ellebird#single::OnEnable";
+			close;
+		case 2:
+			mes "雙重魔物賽跑的";
+			mes "入場 NPC 已開啟。";
+			donpcevent "Eckar Erenes#double::OnEnable";
+			close;
+		case 3:
+			mes "單獨魔物賽跑的";
+			mes "入場 NPC 已關閉。";
+			donpcevent "Eckar Ellebird#single::OnDisable";
+			close;
+		case 4:
+			mes "雙重魔物賽跑的";
+			mes "入場 NPC 已關閉。";
+			donpcevent "Eckar Erenes#double::OnDisable";
+			close;
+		}
+	}
+	close;
+}

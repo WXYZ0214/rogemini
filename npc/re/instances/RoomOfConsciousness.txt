@@ -1,0 +1,1037 @@
+//===== rAthena Script =======================================
+//= Instance Room of Consciousness.
+//===== Description: =========================================
+//- [Walkthrough conversion]
+//- Require Banquet main quest.
+//===== Changelogs: ==========================================
+//= 1.0 First version. [Capuche]
+//= 1.1 Added a setting to prevent an exploit
+//      (searchs "'exploit_disabled" variable - the variable is
+//      false by default like on official server). [Capuche]
+//============================================================
+
+2@mir,103,40,3	script	芬里爾#1mir::Fenrir#1mir	4_F_FENRIR,{
+	if (is_party_leader() == false)	// it shouldn't happen
+		end;
+	cutin "fenrir_a",2;
+	mes "[芬里爾]";
+	mes "被封印在普隆德拉";
+	mes "城堡的地下……";
+	mes "沒想到這裡這麼大……";
+	next;
+	cutin "hero_iris_01",2;
+	mes "[艾莉絲]";
+	mes "裡面到底有什麼？";
+	next;
+	cutin "fenrir_a",2;
+	mes "[芬里爾]";
+	mes "不知道。我們先調查裡面吧。";
+	close2;
+	cutin "",255;
+	disablenpc instance_npcname("Iris#1mir");
+	disablenpc instance_npcname("Fenrir#1mir");
+	end;
+
+OnInstanceInit:
+	'map_name$ = instance_mapname("2@mir");
+	'step = 0;
+
+	// On official server the instance can be repeated if the player log out after the death of 碧珠 (main quest)
+	// true: prevent the exploit
+	// false: like on official - exploitable
+	'exploit_disabled = false;
+
+	disablenpc instance_npcname("碧珠#2mir");
+
+	disablenpc instance_npcname("Fenrir#3mir");
+	disablenpc instance_npcname("Iris#3mir");
+	disablenpc instance_npcname("碧珠#3mir");
+	disablenpc instance_npcname("改良的阿姆達萊斯#3mir");
+
+	disablenpc instance_npcname("Fenrir#4mir");
+	disablenpc instance_npcname("Iris#4mir");
+	disablenpc instance_npcname("碧珠#4mir");
+
+	disablenpc instance_npcname("Fenrir#5mir");
+	disablenpc instance_npcname("Iris#5mir");
+	disablenpc instance_npcname("碧珠#5mir");
+	disablenpc instance_npcname("Sarah#5mir");
+
+	disablenpc instance_npcname("Fenrir#6mir");
+	disablenpc instance_npcname("Iris#6mir");
+	disablenpc instance_npcname("碧珠#6mir");
+	disablenpc instance_npcname("Sarah#6mir");
+
+	disablenpc instance_npcname("Fenrir#boss1a");
+	disablenpc instance_npcname("Fenrir#boss1b");
+	disablenpc instance_npcname("Fenrir#boss1c");
+	disablenpc instance_npcname("Fenrir#boss1d");
+	disablenpc instance_npcname("Iris#boss1a");
+	disablenpc instance_npcname("Iris#boss1b");
+	disablenpc instance_npcname("Iris#boss1c");
+	disablenpc instance_npcname("Iris#boss1d");
+
+	disablenpc instance_npcname("Fenrir#boss2a");
+	disablenpc instance_npcname("Fenrir#boss2b");
+	disablenpc instance_npcname("Fenrir#boss2c");
+	disablenpc instance_npcname("Fenrir#boss2d");
+	disablenpc instance_npcname("Iris#boss2a");
+	disablenpc instance_npcname("Iris#boss2b");
+	disablenpc instance_npcname("Iris#boss2c");
+	disablenpc instance_npcname("Iris#boss2d");
+
+	disablenpc instance_npcname("eq#mir2");
+	disablenpc instance_npcname("eq#mir3");
+	disablenpc instance_npcname("eq#mir4");
+	disablenpc instance_npcname("eq#mir5");
+	disablenpc instance_npcname("eq#mir6");
+	end;
+}
+
+2@mir,100,94,7	script	艾莉絲#2mir::Iris#2mir	4_F_IRIS,{
+	if (is_party_leader() == false)	// it shouldn't happen
+		end;
+	if ('step != 0)
+		end;
+	mes "[艾莉絲]";
+	mes "這……這一定是……";
+	mes "伊美爾之心！";
+	next;
+	cutin "fenrir_a",2;
+	mes "[芬里爾]";
+	mes "這……";
+	mes "這就是伊美爾之心……";
+	next;
+	cutin "hero_iris_01",255;
+	mes "(轟隆隆)";
+	next;
+	specialeffect EF_SCREEN_QUAKE,AREA, instance_npcname("Iris#2mir");
+	cutin "hero_iris_01",2;
+	mes "[艾莉絲]";
+	mes "這裡為什麼在搖晃？！";
+	next;
+	cutin "fenrir_b",2;
+	mes "[芬里爾]";
+	mes "(呻吟) 牠們一定也開始攻打這裡了。";
+	next;
+	enablenpc instance_npcname("碧珠#2mir");
+	cutin "bijou_01",2;
+	mes "[碧珠]";
+	mes "(獰笑) 很高興見到你們。";
+	next;
+	cutin "fenrir_b",2;
+	mes "[芬里爾]";
+	mes "！！";
+	mes "開什麼玩笑！";
+	next;
+	cutin "bijou_01",2;
+	mes "[碧珠]";
+	mes "從此刻起，由希梅爾梅茲女武神率領的我們不死軍團，";
+	mes "將接管此地。";
+	next;
+	specialeffect EF_SCREEN_QUAKE,AREA, instance_npcname("Iris#2mir");
+	cutin "hero_iris_01",2;
+	mes "[艾莉絲]";
+	mes "什麼？你好大的膽子！";
+	mes "我奉陪。放馬過來！";
+	next;
+	cutin "bijou_01",2;
+	mes "[碧珠]";
+	mes "(獰笑) 人類，我哪有時間應付你這種小角色？";
+	mes "不過，出於純粹的憐憫，我就讓你稍稍領教一下不死軍團的可怕力量。";
+	next;
+	cutin "fenrir_b",2;
+	mes "[芬里爾]";
+	mes "(呻吟) 軍團士兵是什麼時候來的？";
+	close2;
+	cutin "",255;
+	if ('step == 0) {
+		'step = 1;
+		donpcevent instance_npcname("eq#mir1") + "::OnEvent";
+		disablenpc instance_npcname("Iris#2mir");
+	}
+	end;
+}
+
+2@mir,101,104,0	script	eq#mir1	HIDDEN_WARP_NPC,{
+	end;
+OnEvent:
+	initnpctimer;
+	end;
+OnTimer200:
+	disablenpc instance_npcname("Iris#1mir");
+	disablenpc instance_npcname("Fenrir#1mir");
+	disablenpc instance_npcname("Fenrir#2mir");
+	disablenpc instance_npcname("碧珠#2mir");
+	mapannounce 'map_name$, "芬里爾 : 敵人馬上就會出現！站穩腳步！", bc_map,0xFFFF00,FW_NORMAL,12;
+	end;
+OnTimer2200:
+	mapannounce 'map_name$, "芬里爾 : 敵人蜂擁而至。我們必須把牠們全部清掉！", bc_map,0xFFFF00,FW_NORMAL,12;
+	// coords inaccurate
+	monster 'map_name$,83,67,"被施咒的骸骨",3446,1, instance_npcname("eq#mir1") + "::OnMobDead";// P_SKELETON
+	monster 'map_name$,91,51,"被施咒的骸骨",3446,1, instance_npcname("eq#mir1") + "::OnMobDead";// P_SKELETON
+	monster 'map_name$,111,67,"被施咒的骸骨",3446,1, instance_npcname("eq#mir1") + "::OnMobDead";// P_SKELETON
+	monster 'map_name$,92,69,"被施咒的士兵骸骨",3447,1, instance_npcname("eq#mir1") + "::OnMobDead";// P_SOLDIER_SKELETON
+	monster 'map_name$,109,50,"被施咒的士兵骸骨",3447,1, instance_npcname("eq#mir1") + "::OnMobDead";// P_SOLDIER_SKELETON
+	monster 'map_name$,109,47,"被施咒的射手骸骨",3445,1, instance_npcname("eq#mir1") + "::OnMobDead";// P_ARCHER_SKELETON
+	monster 'map_name$,90,48,"被施咒的射手骸骨",3445,1, instance_npcname("eq#mir1") + "::OnMobDead";// P_ARCHER_SKELETON
+	'skeleton_wave[0] = 7;
+	stopnpctimer;
+	end;
+
+OnMobDead:
+	'skeleton_wave[0]--;
+	if ('skeleton_wave[0] == 0) {
+		mapannounce 'map_name$, "艾莉絲 : (呼氣) 我們現在把敵人全部打倒了嗎？", bc_map,0xFFFF00,FW_NORMAL,12;
+		startnpctimer;
+	}
+	end;
+OnTimer4200:
+	mapannounce 'map_name$, "芬里爾 : 我不這麼覺得。還有一些殘黨在這裡。小心！", bc_map,0xFFFF00,FW_NORMAL,12;
+	end;
+OnTimer6200:
+	// coords inaccurate
+	monster 'map_name$,83,67,"被施咒的骸骨",3446,1, instance_npcname("eq#mir1") + "::OnMobDead2";// P_SKELETON
+	monster 'map_name$,91,51,"被施咒的骸骨",3446,1, instance_npcname("eq#mir1") + "::OnMobDead2";// P_SKELETON
+	monster 'map_name$,111,67,"被施咒的骸骨",3446,1, instance_npcname("eq#mir1") + "::OnMobDead2";// P_SKELETON
+	monster 'map_name$,92,69,"被施咒的士兵骸骨",3447,1, instance_npcname("eq#mir1") + "::OnMobDead2";// P_SOLDIER_SKELETON
+	monster 'map_name$,109,50,"被施咒的士兵骸骨",3447,1, instance_npcname("eq#mir1") + "::OnMobDead2";// P_SOLDIER_SKELETON
+	monster 'map_name$,109,47,"被施咒的射手骸骨",3445,1, instance_npcname("eq#mir1") + "::OnMobDead2";// P_ARCHER_SKELETON
+	monster 'map_name$,90,48,"被施咒的射手骸骨",3445,1, instance_npcname("eq#mir1") + "::OnMobDead2";// P_ARCHER_SKELETON
+	'skeleton_wave[1] = 7;
+	stopnpctimer;
+	end;
+
+OnMobDead2:
+	'skeleton_wave[1]--;
+	if ('skeleton_wave[1] == 0 && 'step == 1) {
+		'step = 2;
+		mapannounce 'map_name$, "芬里爾 : 呼！我想我們這邊搞定了。", bc_map,0xFFFF00,FW_NORMAL,12;
+		enablenpc instance_npcname("Fenrir#3mir");
+		enablenpc instance_npcname("Iris#3mir");
+		enablenpc instance_npcname("碧珠#2mir");
+		disablenpc instance_npcname("eq#mir1");
+	}
+	end;
+}
+
+2@mir,103,85,1	script	艾莉絲#3mir::Iris#3mir	4_F_IRIS,{
+	if (is_party_leader() == false)	// it shouldn't happen
+		end;
+	if ('step != 2)
+		end;
+	mes "[碧珠]";
+	mes "(輕笑) 以人類來說，你還不算太差。";
+	next;
+	cutin "bijou_02",2;
+	mes "[碧珠]";
+	mes "但你就覺得自己又能逃過一劫嗎？醒來吧，我的部下們！";
+	specialeffect EF_WARP,AREA, instance_npcname("改良的阿姆達萊斯#3mir");
+	sleep2 3000;
+	specialeffect EF_ENTRY,AREA, instance_npcname("改良的阿姆達萊斯#3mir");
+	enablenpc instance_npcname("改良的阿姆達萊斯#3mir");
+	next;
+	cutin "hero_iris_01",2;
+	mes "[艾莉絲]";
+	mes "這……這隻怪物是怎麼回事？！";
+	next;
+	cutin "bijou_01",2;
+	mes "[碧珠]";
+	mes "啊……";
+	mes "在我離開之前，就告訴你我是誰吧。";
+	mes "我叫碧珠。";
+	mes "我是希梅爾梅茲女武神大人的副官。";
+	next;
+	cutin "fenrir_b",2;
+	mes "[芬里爾]";
+	mes "(呻吟)";
+	mes "女武神的部下從來沒讓我失望過，你也沒有。";
+	mes "伊美爾之心是龐大的能量來源。你們到底想拿它做什麼？";
+	next;
+	cutin "bijou_01",2;
+	mes "[碧珠]";
+	mes "……";
+	mes "你不需要知道。反正你們很快就會被殲滅。";
+	next;
+	cutin "fenrir_b",2;
+	mes "[芬里爾]";
+	mes "我不覺得你們會把它用在正當用途上。";
+	mes "我來阻止碧珠奪走伊美爾之心。你去對付那隻巨大的怪物！";
+	close2;
+	cutin "",255;
+	if ('step == 2) {
+		'step = 3;
+		donpcevent instance_npcname("eq#mir2") + "::OnEvent";
+	}
+	end;
+}
+
+2@mir,101,104,0	script	eq#mir2	HIDDEN_WARP_NPC,{
+	end;
+OnEvent:
+	enablenpc instance_npcname("eq#mir2");
+	enablenpc instance_npcname("eq#mir3");
+	disablenpc instance_npcname("碧珠#2mir");
+	disablenpc instance_npcname("Fenrir#3mir");
+	disablenpc instance_npcname("Iris#3mir");
+	disablenpc instance_npcname("改良的阿姆達萊斯#3mir");
+
+	monster 'map_name$,101,95,"改良的阿姆達萊斯",3448,1, instance_npcname("eq#mir2") + "::OnMobDead";// P_AMDARAIS
+	'boss_id = $@mobid[0];
+	'target_event = 1;	// Amdarais
+	initnpctimer;
+	end;
+OnTimer1000:
+	getunitdata 'boss_id, .@data;
+	if (.@data[UMOB_HP] == .@data[UMOB_MAXHP]) {
+		initnpctimer;
+		end;
+	}
+	mapannounce 'map_name$, "艾莉絲 : 哦，這隻怪物……不管我打幾次，牠的 HP 好像都不會下降。", bc_map,0xFFFF00,FW_NORMAL,12;
+	end;
+OnTimer3000:
+	mapannounce 'map_name$, "碧珠 : （輕笑）阿姆達萊斯可沒那麼容易倒下。", bc_map,0xFFFF00,FW_NORMAL,12;
+	end;
+OnTimer5000:
+	mapannounce 'map_name$, "芬里爾 : 這隻不死生物似乎跟其他的不死生物不太一樣。", bc_map,0xFFFF00,FW_NORMAL,12;
+	end;
+OnTimer7000:
+	mapannounce 'map_name$, "芬里爾 : 對，是核核！攻擊牠的核心才能造成巨大傷害！", bc_map,0xFFFF00,FW_NORMAL,12;
+	end;
+OnTimer9000:
+	donpcevent instance_npcname("eq#mir3") + "::OnEvent";
+	stopnpctimer;
+	end;
+OnMobDead:
+	if ('step != 3)
+		end;
+	'step = 4;
+	stopnpctimer;
+	donpcevent instance_npcname("eq#mir3") + "::OnStop";
+	if ('random_letter$ != "")
+		donpcevent instance_npcname( "Fenrir#boss1" + 'random_letter$ ) + "::OnStop";
+	disablenpc instance_npcname("eq#mir2");
+
+	enablenpc instance_npcname("Fenrir#4mir");
+	enablenpc instance_npcname("Iris#4mir");
+	end;
+}
+
+2@mir,101,104,0	script	eq#mir3	HIDDEN_WARP_NPC,{
+	end;
+OnEvent:
+	callsub S_Announce, true;
+OnEvent2:
+	callsub S_Announce, false;
+S_Announce:
+	setarray .@list$[0],"a","b","c","d";
+	'random_letter$ = .@list$[ rand(4) ];
+	donpcevent instance_npcname( "Fenrir#boss" + 'target_event + "" + 'random_letter$ ) + "::OnEvent";	// 1: P_AMDARAIS / 2: BIJOU
+	if (getarg(0) == true)
+		mapannounce 'map_name$, "芬里爾 : 把牠引到我這裡來！", bc_map,0xFFFF00,FW_NORMAL,12;
+	end;
+OnStart:
+	initnpctimer;
+	end;
+OnTimer25000:
+	donpcevent instance_npcname("eq#mir3") + "::OnEvent";
+	stopnpctimer;
+	end;
+OnStop:
+	stopnpctimer;
+	disablenpc instance_npcname("eq#mir3");
+	end;
+}
+
+2@mir,103,80,3	script	Fenrir#boss1a	4_F_FENRIR,2,2,{
+	end;
+OnEvent:
+	'fenrir_name$ = instance_npcname( strnpcinfo(0) );
+	'iris_name$ = instance_npcname( "Iris#" + strnpcinfo(2) );
+	enablenpc 'fenrir_name$;
+	enablenpc 'iris_name$;
+	end;
+
+OnTouchNPC:
+	if ('touch_mob == 0) {
+		npctalk "芬里爾 : 幹得好！接下來看你的了，艾莉絲！", 'fenrir_name$;
+		'touch_mob = 1;
+		initnpctimer;
+	}
+	end;
+OnTimer2000:
+	npctalk "艾莉絲 : 好，交給我！我艾莉絲想要的是……！", 'iris_name$;
+	specialeffect EF_BEGINSPELL,AREA, 'iris_name$;
+	end;
+OnTimer4000:
+	npctalk "艾莉絲 : 瑪碧護身符！去吧！！", 'iris_name$;
+	if ('target_event == 1)
+		unittalk 'boss_id, "呃啊啊啊——！！";
+	else
+		unittalk 'boss_id, "碧珠 : 什麼……！！";
+	end;
+OnTimer5000:
+	npctalk "艾莉絲 : 成了！", 'iris_name$;
+	end;
+OnTimer7000:
+	npctalk "芬里爾 : 那麼這次就輪到我了。(奮力吶喊)", 'fenrir_name$;
+	specialeffect EF_BEGINSPELL,AREA, 'fenrir_name$;
+	specialeffect EF_TETRACASTING,AREA, 'fenrir_name$;
+	progressbar_npc "000000",3;
+	end;
+OnTimer10000:
+	npctalk "芬里爾 : 接招！！", 'fenrir_name$;
+	specialeffect EF_SUI_EXPLOSION,AREA, 'fenrir_name$;
+	specialeffect EF_LORD,AREA, 'fenrir_name$;
+	specialeffect EF_FLAMELAUNCHER,AREA, 'fenrir_name$;
+	if ('target_event == 1)
+		unittalk 'boss_id, "(尖叫)";
+	else
+		unittalk 'boss_id, "碧珠 : （呻吟）比想像中還痛……！";
+	getunitdata 'boss_id, .@data;
+	if (.@data[UMOB_HP] > 0) {
+		.@damage = rand(700,1300) * 1000;
+		if (.@damage >= .@data[UMOB_HP])
+			.@mob_hp = 0;
+		else
+			.@mob_hp = .@data[UMOB_HP] - .@damage;
+		setunitdata 'boss_id, UMOB_HP, .@mob_hp;
+	}
+	end;
+OnTimer13000:
+	npctalk "芬里爾 : 雖然不算完美，但我們造成的傷害應該相當可觀！", 'fenrir_name$;
+	end;
+OnTimer14500:
+	npctalk "芬里爾 : 魔力消耗太多了。我稍作休息。那就拜託你了！", 'fenrir_name$;
+	end;
+OnTimer16500:
+	donpcevent instance_npcname("eq#mir3") + "::OnStart";
+OnStop:
+	stopnpctimer;
+	disablenpc();
+	disablenpc instance_npcname( "Iris#" + strnpcinfo(2) );
+	'touch_mob = 0;
+	'random_letter$ = "";
+	end;
+}
+
+2@mir,100,90,7	script	艾莉絲#4mir::Iris#4mir	4_F_IRIS,{
+	if (is_party_leader() == false)	// it shouldn't happen
+		end;
+	if ('step != 4)
+		end;
+	mes "[艾莉絲]";
+	mes "這樣就結束了……？牠消失了嗎？";
+	mes "所以現在剩下的只有……";
+	next;
+	enablenpc instance_npcname("碧珠#4mir");
+	cutin "bijou_01",2;
+	mes "[碧珠]";
+	mes "我……只剩我一個了……";
+	next;
+	cutin "hero_iris_01",2;
+	mes "[艾莉絲]";
+	mes "什麼？！";
+	next;
+	mes "(砰！)";
+	specialeffect EF_SUI_EXPLOSION,AREA, instance_npcname("Iris#4mir");
+	next;
+	cutin "hero_iris_01",2;
+	mes "[艾莉絲]";
+	mes "呃啊啊啊——！！！";
+	next;
+	cutin "bijou_01",2;
+	mes "[碧珠]";
+	mes "不得不說，這還真出乎意料。(輕笑)";
+	mes "我沒想到有人能打倒我花三年時間才完成的阿姆達萊斯。";
+	next;
+	cutin "bijou_02",2;
+	mes "[碧珠]";
+	mes "你會付出代價";
+	mes "為了毀掉我三年的心血！！";
+	mes "慢慢地……";
+	mes "而且痛苦無比地……！！";
+	close2;
+	cutin "",255;
+	if ('step == 4) {
+		'step = 5;
+		donpcevent instance_npcname("eq#mir4") + "::OnEvent";
+	}
+	end;
+}
+
+2@mir,101,104,0	script	eq#mir4	HIDDEN_WARP_NPC,{
+	end;
+OnEvent:
+	enablenpc instance_npcname("eq#mir4");
+	disablenpc instance_npcname("Fenrir#4mir");
+	disablenpc instance_npcname("Iris#4mir");
+	disablenpc instance_npcname("碧珠#4mir");
+	monster 'map_name$,102,95,"碧珠",3450,1, instance_npcname("eq#mir4") + "::OnMobDead";// BIJOU
+	callfunc "F_FR_BossScale", $@mobid[0], 4;	// FreeRO 2026-12-22：T4 強度下限
+	'boss_id = $@mobid[0];
+	initnpctimer;
+	end;
+OnTimer1000:
+	getunitdata 'boss_id, .@data;
+	if (.@data[UMOB_HP] == .@data[UMOB_MAXHP]) {
+		initnpctimer;
+		end;
+	}
+	donpcevent instance_npcname("eq#mir4") + "::OnMobDead";
+	end;
+OnMobDead:
+	if ('step != 5)
+		end;
+	'step = 6;
+	killmonster 'map_name$, instance_npcname("eq#mir4") + "::OnMobDead";
+	stopnpctimer;
+	enablenpc instance_npcname("Fenrir#5mir");
+	enablenpc instance_npcname("Iris#5mir");
+	enablenpc instance_npcname("碧珠#5mir");
+	disablenpc instance_npcname("eq#mir4");
+	end;
+}
+
+2@mir,103,90,1	script	芬里爾#5mir::Fenrir#5mir	4_F_FENRIR,{
+	if (is_party_leader() == false)	// it shouldn't happen
+		end;
+	if ('step != 6)
+		end;
+	mes "[芬里爾]";
+	mes "(呻吟) 真不敢相信什麼招都沒用！";
+	next;
+	cutin "bijou_01",2;
+	mes "[碧珠]";
+	mes "(輕笑)";
+	mes "就讓你嚐嚐絕望的滋味吧。";
+	next;
+	cutin "bijou_02",2;
+	mes "[碧珠]";
+	mes "冰霜爆裂！";
+	specialeffect EF_LOCKON,AREA, instance_npcname("Fenrir#5mir");
+	sleep2 3000;
+	specialeffect EF_FREEZE,AREA, instance_npcname("Fenrir#5mir");
+	next;
+	cutin "fenrir_b",2;
+	mes "[芬里爾]";
+	mes "(呻吟)";
+	next;
+	cutin "bijou_01",2;
+	mes "[碧珠]";
+	mes "感覺如何？很痛吧？";
+	mes "你現在應該已經凍僵動彈不得了。";
+	mes "……但別指望我會讓你這麼容易就死……";
+	next;
+	mes "[碧珠]";
+	mes "我應該先收拾這個極其煩人的服事丫頭。";
+	next;
+	cutin "fenrir_b",2;
+	mes "[芬里爾]";
+	mes "艾……艾莉絲！！";
+	next;
+	cutin "sarah_hero3",2;
+	mes "[莎拉]";
+	mes "……";
+	enablenpc instance_npcname("Sarah#5mir");
+	next;
+	cutin "bijou_02",2;
+	mes "[碧珠]";
+	mes "莎拉……？";
+	next;
+	cutin "sarah_hero3",2;
+	mes "[莎拉]";
+	mes "原來這裡就是……";
+	mes "普隆德拉城堡的地下。";
+	mes "第一顆伊美爾之心的封印之地。";
+	next;
+	mes "[莎拉]";
+	mes "而那一定是……";
+	mes "伊美爾之心……";
+	next;
+	cutin "bijou_02",2;
+	mes "[碧珠]";
+	mes "是什麼風把你吹到這裡來的？";
+	mes "莎拉艾琳。";
+	mes "我沒想到你會出現在這裡。";
+	next;
+	cutin "sarah_hero3",2;
+	mes "[莎拉]";
+	mes "你在這裡搞什麼鬼，碧珠？";
+	next;
+	cutin "bijou_01",2;
+	mes "[碧珠]";
+	mes "沒錯，我正在收拾那些煩人的小蟲子。";
+	next;
+	cutin "sarah_hero3",2;
+	mes "[莎拉]";
+	mes "這算什麼回答，碧珠？";
+	next;
+	mes "[莎拉]";
+	mes "我問的是：你為什麼還在這裡游手好閒，又為什麼連伊美爾之心的一道封印都沒解開？";
+	next;
+	cutin "bijou_02",2;
+	mes "[碧珠]";
+	mes "這個嘛……至少第一道封印我解開了。";
+	mes "這裡馬上就會清理乾淨。沒什麼好讓你操心的，莎拉。";
+	next;
+	mes "[碧珠]";
+	mes "相信我，就當事情已經辦好。請保持女武神的驕傲。";
+	next;
+	cutin "bijou_01",2;
+	mes "[碧珠]";
+	mes "(哼，還真是一個古板又可笑的女武神！不敢相信你這種菜鳥居然跟希梅爾梅茲平起平坐。實在太不公平了。)";
+	next;
+	cutin "sarah_hero3_2",2;
+	mes "[莎拉]";
+	mes "你瘋了嗎，碧珠……這裡沒有什麼希梅爾梅茲。";
+	next;
+	cutin "bijou_03",2;
+	mes "[碧珠]";
+	mes "……(倒吸一口氣)";
+	mes "我喘不過氣了！";
+	next;
+	cutin "sarah_hero3_2",2;
+	mes "[莎拉]";
+	mes "你最好把嘴閉上！";
+	next;
+	cutin "bijou_03",2;
+	mes "[碧珠]";
+	mes "(咳嗽)";
+	mes "(不斷咳嗽)";
+	next;
+	cutin "sarah_hero3",2;
+	mes "[莎拉]";
+	mes "浪費時間做這種小事的部下，我用不上。";
+	mes "那顆伊美爾之心……就由我親自來取。";
+	disablenpc instance_npcname("Sarah#5mir");
+	next;
+	cutin "bijou_02",2;
+	mes "[碧珠]";
+	mes "(她果然是女武神。唉，你又能怎樣呢？)";
+	next;
+	cutin "fenrir_b",2;
+	mes "[芬里爾]";
+	mes "時機正好！";
+	mes "冰霜爆裂！";
+	specialeffect EF_FREEZE,AREA, instance_npcname("碧珠#5mir");
+	next;
+	cutin "bijou_03",2;
+	mes "[碧珠]";
+	mes "你說什麼？！";
+	next;
+	mes "[碧珠]";
+	mes "哇……真是千鈞一髮。";
+	mes "這怎麼可能？";
+	next;
+	cutin "fenrir_a",2;
+	mes "[芬里爾]";
+	mes "這個魔法……";
+	mes "果然是高階魔法。施展起來相當吃力。";
+	next;
+	cutin "bijou_02",2;
+	mes "[碧珠]";
+	mes "(這是什麼？！她剛剛把我對她用的魔法學走了？)";
+	next;
+	cutin "fenrir_a",2;
+	mes "[芬里爾]";
+	mes "艾莉絲！這是治癒藥水。";
+	mes "喝下去你就會清醒過來。";
+	next;
+	sleep2 500;
+	specialeffect EF_POTION1,AREA, instance_npcname("Iris#5mir");
+	cutin "hero_iris_01",2;
+	mes "[艾莉絲]";
+	mes "(沉悶的聲響)";
+	next;
+	sleep2 500;
+	specialeffect EF_POTION1,AREA, instance_npcname("Iris#5mir");
+	cutin "fenrir_a",2;
+	mes "[芬里爾]";
+	mes "哦，你醒了？";
+	next;
+	cutin "hero_iris_01",2;
+	mes "[艾莉絲]";
+	mes "唔……";
+	mes "(乾嘔聲)";
+	mes "呸！這也 太苦了吧！";
+	mes "這到底是什麼？！";
+	mes "你給我喝的是什麼？";
+	next;
+	cutin "fenrir_a",2;
+	mes "[芬里爾]";
+	mes "你醒了啊，艾莉絲。";
+	mes "我鬆了一口氣。";
+	next;
+	cutin "hero_iris_01",2;
+	mes "[艾莉絲]";
+	mes "(嘆氣) 對了，芬里爾！";
+	mes "伊美爾之心怎麼樣了？";
+	next;
+	cutin "bijou_02",2;
+	mes "[碧珠]";
+	mes "(……芬里爾？我一直想著伊美爾之心，完全忘了她。如果我的猜測沒錯，她一定是……！)";
+	next;
+	mes "[碧珠]";
+	mes "(呼氣) 我懂了。原來如此。";
+	mes "流淌在你體內的那頭魔獸之血……那就是答案！";
+	next;
+	cutin "bijou_01",2;
+	mes "[碧珠]";
+	mes "那麼，就讓我好好侍奉你吧！(輕笑)";
+	mes "沒想到能見到千年前的英雄！";
+	next;
+	cutin "bijou_03",2;
+	mes "[碧珠]";
+	mes "去死吧！！";
+	next;
+	cutin "fenrir_b",2;
+	mes "[芬里爾]";
+	mes "……小心。她要攻擊了！";
+	close2;
+	cutin "",255;
+	if ('step == 6) {
+		'step = 7;
+		donpcevent instance_npcname("eq#mir5") + "::OnEvent";
+	}
+	end;
+}
+
+2@mir,101,104,0	script	eq#mir5	HIDDEN_WARP_NPC,{
+	end;
+OnEvent:
+	enablenpc instance_npcname("eq#mir3");
+	enablenpc instance_npcname("eq#mir5");
+	disablenpc instance_npcname("碧珠#5mir");
+	disablenpc instance_npcname("Fenrir#5mir");
+	disablenpc instance_npcname("Iris#5mir");
+
+	monster 'map_name$,102,95,"碧珠",3450,1, instance_npcname("eq#mir5") + "::OnMobDead";// BIJOU
+	callfunc "F_FR_BossScale", $@mobid[0], 4;	// FreeRO 2026-12-22：T4 強度下限
+	'boss_id = $@mobid[0];
+	'target_event = 2;
+	initnpctimer;
+	end;
+OnTimer1000:
+	getunitdata 'boss_id, .@data;
+	if (.@data[UMOB_HP] == .@data[UMOB_MAXHP]) {
+		initnpctimer;
+		end;
+	}
+	end;
+OnTimer3000:
+	mapannounce 'map_name$, "艾莉絲 : 我們一起戰鬥，就會再次獲勝！", bc_map,0xFFFF00,FW_NORMAL,12;
+	end;
+OnTimer5000:
+	mapannounce 'map_name$, "芬里爾 : 我也這麼覺得。這次也拜託你把牠引到我這裡來。", bc_map,0xFFFF00,FW_NORMAL,12;
+	end;
+OnTimer7000:
+	mapannounce 'map_name$, "碧珠: ……", bc_map,0xFFFF00,FW_NORMAL,12;
+	donpcevent instance_npcname("eq#mir3") + "::OnEvent2";
+	donpcevent instance_npcname("eq#mir6") + "::OnTalk";
+	stopnpctimer;
+	end;
+OnMobDead:
+	if ('step != 7)
+		end;
+	'step = 8;
+	// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+	.@su_iid = instance_id();
+	if (!playerattached()) {
+		.@su_n = getmapunits(BL_PC, 'map_name$, .@su_pc);
+		if (.@su_n > 0) attachrid(.@su_pc[0]);
+	}
+	if (playerattached() && !getd("$@SUDONE_" + .@su_iid)) {
+		setd "$@SUDONE_" + .@su_iid, 1;
+		callfunc "F_InstanceReward", 4, 20, 60, "MIR", 1;
+	}
+	stopnpctimer;
+	donpcevent instance_npcname("eq#mir3") + "::OnStop";
+	donpcevent instance_npcname("eq#mir6") + "::OnStop";
+	if ('random_letter$ != "")
+		donpcevent instance_npcname( "Fenrir#boss2" + 'random_letter$ ) + "::OnStop";
+	disablenpc instance_npcname("eq#mir5");
+
+	enablenpc instance_npcname("Fenrir#6mir");
+	enablenpc instance_npcname("Iris#6mir");
+	enablenpc instance_npcname("碧珠#6mir");
+
+	if (playerattached() && 'exploit_disabled && ep16_royal == 19) {
+		erasequest 7700;// Once More!
+		setquest 7701;// Lost Imir Heart
+		ep16_royal = 20;
+	}
+	end;
+}
+
+2@mir,101,104,0	script	eq#mir6	HIDDEN_WARP_NPC,{
+	end;
+OnTalk:
+	enablenpc instance_npcname("eq#mir6");
+	initnpctimer;
+	end;
+OnTimer20000:
+	.@r = rand(3);
+	if (.@r == 0)
+		unittalk 'boss_id, "碧珠 : 為了希梅爾梅茲大人！";
+	else if (.@r == 1)
+		unittalk 'boss_id, "碧珠 : 哼……居然還活著！";
+	else
+		unittalk 'boss_id, "碧珠 : （輕笑）感受到痛苦了嗎？";
+	initnpctimer;
+	end;
+OnStop:
+	stopnpctimer;
+	end;
+}
+
+2@mir,100,95,5	script	艾莉絲#6mir::Iris#6mir	4_F_IRIS,{
+	if (is_party_leader() == false)	// it shouldn't happen
+		end;
+	if ('step != 8)
+		end;
+	mes "[艾莉絲]";
+	mes "(呻吟)";
+	next;
+	cutin "bijou_01",2;
+	mes "[碧珠]";
+	mes "(獰笑) 死吧！";
+	mes "服事就是該死！";
+	specialeffect EF_TETRACASTING,AREA, instance_npcname("Iris#6mir");
+	next;
+	cutin "fenrir_b",2;
+	mes "[芬里爾]";
+	mes "艾莉絲！！";
+	mes "不！住手！！";
+	specialeffect EF_TETRACASTING,AREA, instance_npcname("Iris#6mir");
+	next;
+	cutin "bijou_01",2;
+	mes "[碧珠]";
+	mes "(輕笑)";
+	mes "所以你是在找幫手，是吧？";
+	mes "好主意，不過……我覺得太晚了。";
+	specialeffect EF_TETRACASTING,AREA, instance_npcname("Iris#6mir");
+	next;
+	mes "[碧珠]";
+	mes "因為……";
+	mes "這將是給你的最後致命一擊。哇哈哈哈！";
+	specialeffect EF_TETRACASTING,AREA, instance_npcname("Iris#6mir");
+	next;
+	sleep2 300;
+	enablenpc instance_npcname("Sarah#6mir");
+	cutin "bijou_03",2;
+	mes "[碧珠]";
+	mes "……(嘆氣)";
+	mes "咦？……在我的肚子……";
+	mes "這把小刀……";
+	mes "莎……莎拉……？怎麼會？";
+	specialeffect EF_HFLIMOON1,AREA, instance_npcname("碧珠#6mir");
+	next;
+	cutin "bijou_death",4;
+	mes "[莎拉]";
+	mes "你想說的就只有這些？";
+	mes "放心。我會把你勇敢的貢獻告訴希梅爾梅茲。別怪我，碧珠。";
+	next;
+	mes "[碧珠]";
+	mes "為什麼……？告訴我為什麼！";
+	mes "……那個……那個小丫頭……是這樣嗎？因為她是你的妹妹？是這樣嗎？告訴我，莎拉！";
+	next;
+	mes "[碧珠]";
+	mes "(呻吟)";
+	specialeffect EF_HFLIMOON1,AREA, instance_npcname("碧珠#6mir");
+	disablenpc instance_npcname("碧珠#6mir");
+	next;
+	mes "[莎拉]";
+	mes "……";
+	mes "你的靈魂解脫了，碧珠。";
+	next;
+	cutin "hero_iris_01",2;
+	mes "[艾莉絲]";
+	mes "(她救了我……？)";
+	next;
+	mes "[艾莉絲]";
+	mes "莎拉……";
+	mes "你是莎拉，對吧？";
+	mes "聽說我們小時候就分開了……";
+	next;
+	mes "[艾莉絲]";
+	mes "……所以你到底有什麼盤算？為什麼……為什麼要救我？！";
+	mes "別以為這樣我就會改變信念！我絕對、絕對不會原諒你！";
+	next;
+	mes "[艾莉絲]";
+	mes "媽……爸……還有鎮上的每一個人。我要復仇！";
+	next;
+	cutin "sarah_hero3",2;
+	mes "[莎拉]";
+	mes "把嘴閉上！";
+	mes "別演得好像這裡只有你一個受害者。";
+	mes "他們只是為自己的罪付出代價。十二年前他們殺害我母親的罪。";
+	next;
+	mes "[莎拉]";
+	mes "要我告訴你真相嗎？你一直掛在嘴邊的那些「親愛的人」……我們偉大的長老和鎮上的人其實……";
+	next;
+	mes "[莎拉]";
+	mes "……";
+	mes "別說了……";
+	mes "無論如何，伊美爾之心永遠優先。";
+	next;
+	mes "[莎拉]";
+	mes "記住我的話。";
+	mes "我不是饒你不死。";
+	mes "我很快就會讓你死。";
+	mes "下次見面時，我會讓你再也見不到天日。";
+	next;
+	mes "[莎拉]";
+	mes "在那之前，可別讓任何人把你殺了，艾莉絲。";
+	mes "那今天就先告辭了。";
+	disablenpc instance_npcname("Sarah#6mir");
+	next;
+	specialeffect EF_SCREEN_QUAKE,AREA, instance_npcname("Iris#6mir");
+	cutin "fenrir_b",2;
+	mes "[芬里爾]";
+	mes "(呻吟) 那個女武神取走伊美爾之心時把天花板轟掉了！";
+	next;
+	mes "[芬里爾]";
+	mes "我們也最好趕快離開！這地方太危險了！";
+	if (ep16_royal == 19) {
+		erasequest 7700;// Once More!
+		setquest 7701;// Lost Imir Heart
+		ep16_royal = 20;
+	}
+	cutin "",255;
+	mes "[芬里爾]";
+	mes "要回到普隆德拉，還是前往王室圖書館呢？";
+	next;
+	.@w = select("返回普隆德拉", "前往王室圖書館（prt_lib_q）");
+	close2;
+	if (.@w == 1)
+		warp "prontera",195,43;
+	else
+		warp "prt_lib_q",88,83;
+	end;
+}
+
+2@mir,100,40,5	duplicate(dummy_npc)	艾莉絲#1mir::Iris#1mir	4_F_IRIS
+2@mir,103,94,1	duplicate(dummy_npc)	芬里爾#2mir::Fenrir#2mir	4_F_FENRIR
+2@mir,102,98,3	duplicate(dummy_npc)	碧珠#2mir	4_F_BIJOU
+
+2@mir,100,85,7	duplicate(dummy_npc)	芬里爾#3mir::Fenrir#3mir	4_F_FENRIR
+2@mir,102,88,3	duplicate(dummy_npc)	碧珠#3mir	4_F_BIJOU
+2@mir,101,95,1	duplicate(dummy_npc)	改良的阿姆達萊斯#3mir	3448
+
+2@mir,94,73,3	duplicate(Fenrir#boss1a)	Fenrir#boss1b	4_F_FENRIR,2,2
+2@mir,112,73,3	duplicate(Fenrir#boss1a)	Fenrir#boss1c	4_F_FENRIR,2,2
+2@mir,103,60,3	duplicate(Fenrir#boss1a)	Fenrir#boss1d	4_F_FENRIR,2,2
+
+2@mir,100,80,5	duplicate(dummy_npc)	艾莉絲#boss1a::Iris#boss1a	4_F_IRIS
+2@mir,91,73,5	duplicate(dummy_npc)	艾莉絲#boss1b::Iris#boss1b	4_F_IRIS
+2@mir,109,73,5	duplicate(dummy_npc)	艾莉絲#boss1c::Iris#boss1c	4_F_IRIS
+2@mir,100,60,5	duplicate(dummy_npc)	艾莉絲#boss1d::Iris#boss1d	4_F_IRIS
+
+2@mir,103,76,3	duplicate(Fenrir#boss1a)	Fenrir#boss2a	4_F_FENRIR,2,2
+2@mir,94,70,3	duplicate(Fenrir#boss1a)	Fenrir#boss2b	4_F_FENRIR,2,2
+2@mir,112,70,3	duplicate(Fenrir#boss1a)	Fenrir#boss2c	4_F_FENRIR,2,2
+2@mir,103,63,3	duplicate(Fenrir#boss1a)	Fenrir#boss2d	4_F_FENRIR,2,2
+
+2@mir,100,76,5	duplicate(dummy_npc)	艾莉絲#boss2a::Iris#boss2a	4_F_IRIS
+2@mir,91,70,5	duplicate(dummy_npc)	艾莉絲#boss2b::Iris#boss2b	4_F_IRIS
+2@mir,109,70,5	duplicate(dummy_npc)	艾莉絲#boss2c::Iris#boss2c	4_F_IRIS
+2@mir,100,63,5	duplicate(dummy_npc)	艾莉絲#boss2d::Iris#boss2d	4_F_IRIS
+
+2@mir,102,95,3	duplicate(dummy_npc)	碧珠#4mir	4_F_BIJOU
+2@mir,103,90,1	duplicate(dummy_npc)	芬里爾#4mir::Fenrir#4mir	4_F_FENRIR
+
+2@mir,102,95,3	duplicate(dummy_npc)	碧珠#5mir	4_F_BIJOU
+2@mir,99,95,5	duplicate(dummy_npc)	莎拉#5mir::Sarah#5mir	4_F_SARAH
+2@mir,100,90,7	duplicate(dummy_npc)	艾莉絲#5mir::Iris#5mir	4_F_IRIS
+
+2@mir,102,95,3	duplicate(dummy_npc)	碧珠#6mir	4_F_BIJOU
+2@mir,104,95,3	duplicate(dummy_npc)	莎拉#6mir::Sarah#6mir	4_F_SARAH
+2@mir,103,90,1	duplicate(dummy_npc)	芬里爾#6mir::Fenrir#6mir	4_F_FENRIR
+// 副本內常駐出口
+2@mir,101,15,4	script	副本出口#2mir	PORTAL,{
+	mes "[儀式之屋出口]";
+	mes "確定要離開畢尤副本並返回普隆德拉嗎？";
+	next;
+	if (select("返回普隆德拉", "留在副本內") == 1) {
+		warp "prontera",195,43;
+		end;
+	}
+	close;
+}
+
+//============================================================
+// 普隆德拉快速入口：儀式之屋（畢尤）(取代原祝福儀式，執行於 2@mir)
+//============================================================
+prontera,94,54,4	script	儀式之屋（畢尤）	4_F_FENRIR,{
+	.@md_name$ = "Ritual of Blessing";
+	.@disp$ = "儀式之屋（畢尤）";
+	mes "[芬里爾]";
+	mes "這裡是^0000FF" + .@disp$ + "^000000快速入口。";
+	mes "需求等級：Lv 100 以上｜無冷卻｜材料每帳號每日 1 次（04:00 重置）";
+	mes "尾王：^FF0000MVP 碧珠／畢尤^000000（掉落碧珠卡片、女武神碎片、紫箱、老卡冊等）";
+	if (BaseLevel < 100) {
+		mes "^FF0000需要基本等級 100 以上才可挑戰。^000000";
+		close;
+	}
+	if (getcharid(1) < 1) {
+		mes "^FF0000請先組成隊伍（1 人亦可）再前來挑戰。^000000";
+		close;
+	}
+	.@reenter = callfunc("F_REInstCanReenter", .@md_name$);
+	if (checkquest(7706,PLAYTIME) >= 0) erasequest 7706; // FreeRO daily-count: no cooldown
+	.@pt = checkquest(7706, PLAYTIME);
+	if (.@pt == 2) {
+		erasequest 7706;
+		.@pt = -1;
+	}
+	if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+		mes "^FF0000你目前仍在冷卻時間中（4 小時冷卻）。^000000";
+		close;
+	}
+	next;
+	.@menu$ = (is_party_leader() ? "開啟副本" : "") + ":進入副本:取消";
+	switch( select(.@menu$) ) {
+	case 1:
+		if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+			mes "[芬里爾]";
+			mes "^FF0000你目前仍在冷卻時間中。^000000";
+			close;
+		}
+		if (instance_create(.@md_name$) < 0) {
+			mes "[芬里爾]";
+			mes "^FF0000副本建立失敗，請確認隊伍尚未開啟其他副本。^000000";
+			close;
+		}
+		mes "[芬里爾]";
+		mes "副本已開啟！請選擇「進入副本」出發。";
+		close;
+	case 2:
+		switch( instance_enter(.@md_name$) ) {
+		case IE_NOMEMBER:
+			mes "[芬里爾]";
+			mes "^FF0000請先組成隊伍。^000000";
+			close;
+		case IE_NOINSTANCE:
+			mes "[芬里爾]";
+			mes "^FF0000隊伍尚未開啟此副本，請由隊長先開啟。^000000";
+			close;
+		case IE_OTHER:
+			mes "[芬里爾]";
+			mes "^FF0000發生未知錯誤，請稍後再試。^000000";
+			close;
+		case IE_OK:
+			if (!.@reenter) {
+				setquest 7706;
+				callfunc "F_REInstMarkEntered", .@md_name$;
+			}
+			callfunc "F_REInstPullParty", .@md_name$, "prontera", 100, 7706, 0, 0, 0;
+			end;
+		}
+	default:
+		close;
+	}
+OnInit:
+	waitingroom "[T4] 儀式之屋（畢尤）",0;
+	end;
+}

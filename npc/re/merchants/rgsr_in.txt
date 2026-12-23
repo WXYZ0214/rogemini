@@ -1,0 +1,452 @@
+//===== rAthena Script ======================================= 
+//= Reform NPCs in rgsr_in
+//===== Changelogs: ==========================================
+//= 1.0 First Version. [Capuche]
+//============================================================
+
+itemmall,14,50,3	script	Equipment Reform PR Agent#it01	4_F_ZONDAGIRL,{
+	mes "[裝備改造公關]";
+	mes "你好，冒險者！";
+	mes "你對現在的裝備不滿意嗎？";
+	mes "不想試試比一般方法更新穎的改造嗎？";
+	mes "加入雷格仙林研究所！";
+	next;
+	switch( select( "走吧。", "聽說明。", "取消。" ) ) {
+	case 1:
+		mes "[裝備改造公關]";
+		mes "太好了！所內其他設施都是機密、外人進不去，我們會帶你走一條外來者能進入的特別通道！";
+		close2;
+		warp "rgsr_in",125,170;
+		end;
+	case 2:
+		mes "[裝備改造公關]";
+		mes "雷格仙林研究所正在世界各地進行研究，改造武器、防具、飾品和其他裝備……";
+		mes "我們仍在收集資料、研究改造，所以需要大量冒險者的裝備來推進改造研究。";
+		next;
+		mes "[裝備改造公關]";
+		mes "研究持續進行中，完成後會盡快追加多種新裝備，敬請期待！";
+		close;
+	case 3:
+		mes "[裝備改造公關]";
+		mes "之後有興趣再回來！";
+		close;
+	}
+}
+lighthalzen,99,156,3	duplicate(Equipment Reform PR Agent#it01)	Equipment Reform PR Agent#lh01	4_F_ZONDAGIRL
+
+rgsr_in,112,167,7	script	Enchant Researcher#rg02-1	MD_ED_M_SCIENCE,{
+	mes "[托魯斯]";
+	mes "咦？除了隊長以外，你還有別人要找嗎？";
+	mes "那就是我～";
+	mes "我負責附魔。";
+	mes "讓我看看你有什麼？";
+	next;
+	if (select( "改造 OS 武器附魔", "放棄" ) == 2) {
+		mes "[托魯斯]";
+		mes "需要時隨時再來。";
+		mes "而且我們需要研究。";
+		close;
+	}
+	mes "[托魯斯]";
+	mes "哪裡……";
+	close2;
+	item_enchant(33);
+	end;
+
+OnInit:
+	setunittitle( getnpcid(0), "Team Atnad" );
+	end;
+}
+
+rgsr_in,115,169,5	script	Weapon Researcher#rg02	MD_ED_M_SCIENCE,{
+	mes "[弗拉薩]";
+	mes "讓我看看……你是客人。";
+	mes "我喜歡目標明確的人。";
+	mes "可改造的道具也可以看 <TIPBOX>[清單]<INFO>9163</INFO></TIPBOX>。";
+	mes "有任何問題我都會盡量回答。";
+	next;
+	switch( select( "薩納斯武器", "OS 武器", "放棄" ) ) {
+	case 1:
+		mes "[弗拉薩]";
+		mes "^0000FF薩納斯武器^000000的改造有初級與中級兩種方式。";
+		next;
+		switch( select( "初級改造", "中級改造", "放棄" ) ) {
+		case 1:
+			mes "[弗拉薩]";
+			mes "薩納斯武器初級改造。";
+			mes "^FF0000精煉等級會降低 5^000000，但消耗材料較少。";
+			mes "而且改造時，武器需要精煉 +9 以上。";
+			close2;
+			item_reform("Thanos_W_Reform_1");
+			end;
+		case 2:
+			mes "[弗拉薩]";
+			mes "薩納斯武器中級改造。";
+			mes "^FF0000精煉等級會降低 1^000000，但消耗材料較多。";
+			mes "而且改造時，武器需要精煉 +9 以上。";
+			close2;
+			item_reform("Thanos_W_Reform_2");
+			end;
+		case 3:
+			mes "[弗拉薩]";
+			mes "若需要改造，再回來。";
+			mes "任何時候來幫忙研究都歡迎。";
+			close;
+		}
+		end;
+	case 2:
+		mes "[弗拉薩]";
+		mes "^0000FFOS 武器^000000……";
+		mes "改造時精煉等級必須 +7 以上。";
+		mes "精煉等級不會下降。";
+		mes "東西帶來了嗎？";
+		next;
+		if (select( "轉換", "放棄" ) == 2) {
+			mes "[弗拉薩]";
+			mes "若需要改造，再回來。";
+			mes "任何時候來幫忙研究都歡迎。";
+			close;
+		}
+		mes "[弗拉薩]";
+		mes "讓我看看你帶來了什麼。";
+		close2;
+		item_reform("OS_Weapon_Reform");
+		end;
+	case 3:
+		mes "[弗拉薩]";
+		mes "若需要改造，再回來。";
+		mes "任何時候來幫忙研究都歡迎。";
+		close;
+	}
+	end;
+
+OnInit:
+	setunittitle( getnpcid(0), "Team Atnad");
+	end;
+}
+
+rgsr_in,115,180,5	script	Armor Researcher#rg02	MD_ED_M_SCIENCE,{
+	mes "[阿爾吉布拉]";
+	mes "啊，已經走到這一步了，但我們組的研究實驗還不夠。";
+	mes "下次我再改進一點、拿到隊長許可，然後再繼續。";
+	mes "好嗎？";
+	npctalk "扮鬼臉。", "", bc_self;
+	close;
+
+OnInit:
+	setunittitle( getnpcid(0), "Team Fresa" );
+	end;
+}
+
+rgsr_in,135,186, 7	script	Assistant#rg02	4_M_ALCHE_D,{
+	npctalk "助手：別碰……很危險……", "", bc_self;
+	sleep2 300;
+	npctalk "助手：……喔……………", "Assistant#rg04", bc_self;
+	npctalk "助手：別擔心，沒什麼……", "Assistant#rg03", bc_self;
+	end;
+}
+
+rgsr_in,135,189,5	script	Assistant#rg03	4_M_REPAIR,{
+	npctalk "助手：……薪水……給我……？那就別問多餘的問題……", "", bc_self;
+	npctalk "助手：當然……", "Assistant#rg02", bc_self;
+	end;
+}
+
+rgsr_in,137,187,3	script	Assistant#rg04	4_F_HUWOMAN,{
+	npctalk "助手：不，不是那個……就是那個。就是那個……", "", bc_self;
+	sleep2 300;
+	npctalk "助手：咳……差點大事……你沒看到他吧？", "Assistant#rg02", bc_self;
+	npctalk "格里德：？", "Ore Researcher#rg02", bc_self;
+	end;
+}
+
+rgsr_in,146,169,3	script	Assistant#rg05	4_M_REPAIR,{
+	npctalk "助手：安靜……我……", "", bc_self;
+	end;
+
+OnInit:
+	setunittitle( getnpcid(0), "Team Licht");
+	end;
+}
+
+rgsr_in,146,167,3	script	Assistant#rg06	4_M_REPAIR,{
+	npctalk "助手：我們隊長是個了不起的人。我還年輕……", "", bc_self;
+	end;
+
+OnInit:
+	setunittitle( getnpcid(0), "Team Licht");
+	end;
+}
+
+rgsr_in,144,170,5	script	Assistant#rg07	4_M_REPAIR,{
+	npctalk "助手：嘿，這份資料真的很酷。跟著你是明智的。", "", bc_self;
+	end;
+
+OnInit:
+	setunittitle( getnpcid(0), "Team Licht");
+	end;
+}
+
+rgsr_in,106,167,5	script	Assistant#rg11	4_M_REPAIR,{
+	npctalk "助手：等我們再多做些研究，有一天能搬到更大的實驗室嗎？", "", bc_self;
+	sleep2 300;
+	npctalk "助手：……掛斷。", "Assistant#rg10", bc_self;
+	end;
+
+OnInit:
+	setunittitle( getnpcid(0), "Team Atnad" );
+	end;
+}
+
+rgsr_in,109,167,3	script	Assistant#rg10	4_M_REPAIR,{
+	npctalk "助手：……我。", "", bc_self;
+	sleep2 300;
+	npctalk "助手：冒險者，請小心走路。這棟建築很舊，地板有點吱呀作響。", "Assistant#rg11", bc_self;
+	end;
+
+OnInit:
+	setunittitle( getnpcid(0), "Team Atnad" );
+	end;
+}
+
+rgsr_in,146,178,3	script	Assistant#rg20	4_M_REPAIR,{
+	npctalk "助手：有問題請問我們負責人。", "", bc_self;
+	end;
+
+OnInit:
+	setunittitle( getnpcid(0), "Team Atnad" );
+	end;
+}
+
+rgsr_in,143,180,5	script	Assistant#rg21	4_M_REPAIR,{
+	npctalk "助手：外面是不是有點吵？", "", bc_self;
+	sleep2 200;
+	npctalk "助手：真希望能搬到隔音好的地方。", "Assistant#rg20", bc_self;
+	end;
+
+OnInit:
+	setunittitle( getnpcid(0), "Team Atnad" );
+	end;
+}
+
+rgsr_in,131,187,5	script	Ore Researcher#rg02	MD_ED_M_SCIENCE,{
+	mes "[格里德]";
+	mes "來吧。";
+	mes "這裡是低預算實驗室，總是這樣。";
+	mes "我和助手會精煉本實驗室使用的寶石。當然要收費。";
+	next;
+	switch( select( "查看兌換清單", "你要兌換什麼？", "放棄" ) ) {
+	case 1:
+		mes "[格里德]";
+		mes "讓我看看……";
+		mes "現在有這些東西。";
+		next;
+		switch( select( "寶石精煉", "頂級礦石兌換", "購買額外礦石", "取消" ) ) {
+		case 1:
+			mes "[格里德]";
+			mes "寶石精煉。";
+			close2;
+			callshop("barter_rgsr_in_1");
+			end;
+		case 2:
+			mes "[格里德]";
+			mes "頂級礦石兌換。";
+			close2;
+			callshop("barter_rgsr_in_2");
+			end;
+		case 3:
+			mes "[格里德]";
+			mes "礦石不夠嗎？那我有特別在收集的東西……";
+			mes "你有影子分解物嗎？";
+			close2;
+			callshop("barter_rgsr_in_3");
+			end;
+		case 4:
+			mes "[格里德]";
+			mes "需要什麼再來。";
+			close;
+		}
+		end;
+	case 2:
+		mes "[格里德]";
+		mes "正如研究所見，材料非常稀有。我們組有雇用冒險者，但材料量遠不及需求。";
+		mes "所以當冒險者帶材料來時，我們決定提供對應的研究價值作為回報。";
+		next;
+		mes "[格里德]";
+		mes "幸好，我們做研究，來找我們的冒險者提供材料，就能使用我們的技術。";
+		mes "若要改造，只需帶齊所列材料。";
+		next;
+		mes "[格里德]";
+		mes "你是冒險者，應該懂這意思吧？";
+		close;
+	case 3:
+		mes "[格里德]";
+		mes "需要什麼再來。";
+		close;
+	}
+}
+
+rgsr_in,137,178,3	script	Accessories Researcher#rg02	MD_ED_M_SCIENCE,{
+	mes "[香普]";
+	mes "終於跟冒險者談過、請他確認我的研究了，是你嗎？";
+	mes "可惜，我們組還沒準備好到外面去。";
+	next;
+	mes "[香普]";
+	mes "目前仍未完成。";
+	mes "等我拿到隊長許可，下次再見。";
+	close;
+
+OnInit:
+	setunittitle( getnpcid(0), "Team Zerter");
+	end;
+}
+
+rgsr_in,136,171,5	script	Special Equipment Researcher#rg02	MD_ED_M_SCIENCE,{
+	mes "[斯塔克]";
+	mes "見過利希特組的表現嗎？";
+	mes "我們為這間實驗室感到驕傲。";
+	mes "你想改造哪一樣？";
+	mes "可改造道具在 <TIPBOX>[清單]<INFO>9166</INFO></TIPBOX>。";
+	next;
+	switch( select( "非標準防具", "非標準武器", "放棄" ) ) {
+	case 1:
+		mes "[斯塔克]";
+		mes "^0000FF非標準防具^000000的改造有初級、中級與高級三種方式。";
+		mes "不可精煉的防具只能做高級改造。";
+		next;
+		switch( select( "初級改造", "中級改造", "高級改造", "放棄" ) ) {
+		case 1:
+			mes "[斯塔克]";
+			mes "防具初級改造？好的。";
+			mes "^FF0000精煉等級會降低 5^000000，但消耗材料較少。";
+			mes "而且改造時，裝備必須精煉 +9 以上。";
+			close2;
+			item_reform("C_Armor_Reform_1");
+			end;
+		case 2:
+			mes "[斯塔克]";
+			mes "防具中級改造？好的。";
+			mes "^FF0000精煉等級會降低 1^000000，但消耗材料較多。";
+			mes "而且改造時，裝備必須精煉 +9 以上。";
+			close2;
+			item_reform("C_Armor_Reform_2");
+			end;
+		case 3:
+			mes "[斯塔克]";
+			mes "防具高級改造？好的。";
+			mes "^FF0000精煉等級會提升 1^000000，但消耗材料較多。";
+			mes "而且改造時，裝備必須精煉 +9 以上。";
+			mes "^FF0000不可精煉的裝備^000000也能做進階改造，但精煉等級不會提升。";
+			close2;
+			item_reform("C_Armor_Reform_3");
+			end;
+		case 4:
+			mes "[斯塔克]";
+			mes "要走了嗎？";
+			mes "你得多看看我們出色的表現！";
+			close;
+		}
+	case 2:
+		mes "[斯塔克]";
+		mes "^0000FF非標準武器^000000的改造有初級、中級與高級三種方式。";
+		next;
+		switch( select( "初級改造", "中級改造", "高級改造", "放棄" ) ) {
+		case 1:
+			mes "[斯塔克]";
+			mes "武器初級改造？好的。";
+			mes "^FF0000精煉等級會降低 5^000000，但消耗材料較少。";
+			mes "而且改造時，裝備必須精煉 +9 以上。";
+			close2;
+			item_reform("C_Weapon_Reform_1");
+			end;
+		case 2:
+			mes "[斯塔克]";
+			mes "武器中級改造？好的。";
+			mes "^FF0000精煉等級會降低 1^000000，但消耗材料較多。";
+			mes "而且改造時，裝備必須精煉 +9 以上。";
+			close2;
+			item_reform("C_Weapon_Reform_2");
+			end;
+		case 3:
+			mes "[斯塔克]";
+			mes "武器高級改造？好的。";
+			mes "^FF0000精煉等級會提升 1^000000，但消耗材料較多。";
+			mes "而且改造時，裝備必須精煉 +9 以上。";
+			close2;
+			item_reform("C_Weapon_Reform_3");
+			end;
+		case 4:
+			mes "[斯塔克]";
+			mes "要走了嗎？";
+			mes "你得多看看我們出色的表現！";
+			close;
+		}
+		end;
+	case 3:
+		mes "[斯塔克]";
+		mes "要走了嗎？";
+		mes "你得多看看我們出色的表現！";
+		close;
+	}
+	end;
+
+OnInit:
+	setunittitle( getnpcid(0), "Team Licht");
+	end;
+}
+
+rgsr_in,128,174,5	script	Director#rg02	1_M_LIBRARYMASTER,{
+	mes "[所長]";
+	mes "……來吧。";
+	mes "你來時大概聽過說明，但簡短介紹：這裡還有很長的路要走。我們正把許多武器、防具、飾品等轉變成不同的東西。";
+	next;
+	mes "[所長]";
+	mes "轉換時必須削減裝備的精煉，但那是為了換取更強大的力量。";
+	next;
+	mes "[所長]";
+	mes "研究持續進行中，不知道何時何地會突然完成並提供給冒險者。";
+	mes "這……資料一湊齊，總會有辦法的。";
+	next;
+	mes "[所長]";
+	mes "而這次，利希特組做到了。";
+	mes "有興趣的話，去看看做了哪些研究。";
+	next;
+	mes "[所長]";
+	mes "大家都喜歡安靜，所以別太大聲說話。";
+	close;
+}
+
+rgsr_in,122,160,5	script	Exit Guard#rg01	4_M_LGTGUARD,{
+	mes "[出口守衛]";
+	mes "好了嗎？";
+	mes "^FF0000返回里希塔樂鎮^000000？";
+	next;
+	if (select( "返回。", "還有工作。" ) == 2) {
+		mes "[出口守衛]";
+		mes "完成時隨時告訴我們。";
+		close;
+	}
+	mes "[出口守衛]";
+	mes "讓我為你指路回去。";
+	close2;
+	warp "lighthalzen",101,156;
+	end;
+}
+
+rgsr_in,129,160,3	script	Exit Guard#rg02	4_M_LGTGUARD,{
+	mes "[出口守衛]";
+	mes "好了嗎？";
+	mes "道具商城地圖目前維護中。";
+	mes "要改送你回里希塔樂鎮安全點嗎？";
+	next;
+	if (select( "送我回去。", "還有工作。" ) == 2) {
+		mes "[出口守衛]";
+		mes "完成時隨時告訴我們。";
+		close;
+	}
+	mes "[出口守衛]";
+	mes "好的，送你回里希塔樂鎮。";
+	close2;
+	warp "lighthalzen",101,156;
+	end;
+}

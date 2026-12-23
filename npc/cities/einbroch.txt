@@ -1,0 +1,964 @@
+//===== rAthena Script =======================================
+//= 恩布洛赫城鎮
+//===== By: ==================================================
+//= 註解中提到的所有人
+//===== Current Version: =====================================
+//= 1.7
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= 恩布洛赫城鎮腳本
+//===== Additional Comments: =================================
+//= 0.2 新增一些 NPC [MasterOfMuppets]
+//= 0.3 新增幾個 NPC by reddozen [MasterOfMuppets]
+//= 0.4 新增一個簡陋的任務，大家好好享受... [MasterOfMuppets]
+//= 0.4a 新增工廠任務的經驗值獎勵，借鑒自韓國粉絲網站。
+//= 0.4b 新增遺漏的 close [Komurka]
+//= 0.5 新增神槍手轉職地圖的臨時位置。
+//=     資訊由 RockmanEXE 提供 [erKURITA]
+//= 0.6 實作一個簡陋任務 [MasterOfMuppets]
+//= 0.7 實作旅館 NPC [MasterOfMuppets]
+//= 0.8 實作希諾卡任務，感謝 [MasterOfMuppets]
+//=      Dj-Yhn 撰寫腳本。
+//= 0.9 移除重複項目 [Silent]
+//= 1.0 實作戀人任務。[MasterOfMuppets]
+//= 1.1 將任務拆分至 quests/cities_einbroch.txt [Evera]
+//= 1.2 將更多任務拆分至上列檔案 [Evera]
+//= 1.3 新增（終於）駐軍任務 NPC [erKURITA]
+//= 1.4 實作污染腳本。[MasterOfMuppets]
+//= 1.5 更新旅館員工以配合飛行船票任務 [Samuray22]
+//= 1.6 優化多個 NPC [DZeroX]
+//= 1.7 以 getarg 取代過時的變數。[L0ne_W0lf]
+//= 1.8 修正 PcName 的出現。[L0ne_W0lf]
+//============================================================
+
+einbroch,218,198,5	script	Mark#ein	855,{
+	.@npc_name$ = strnpcinfo(1);
+	mes "["+ .@npc_name$ +"]";
+	mes "你好~";
+	mes "我是 "+ .@npc_name$ +"，你的";
+	mes "導覽員，帶你";
+	mes "探索恩布洛赫塔。";
+	next;
+	mes "["+ .@npc_name$ +"]";
+	mes "恩布洛赫塔提供";
+	mes "我們城市最好的景觀";
+	mes "也是個很棒的";
+	mes "與朋友見面或";
+	mes "約會的地方。恩布洛赫塔";
+	mes "入場費為 10 zeny。";
+	next;
+	mes "["+ .@npc_name$ +"]";
+	mes "現在，我們提供";
+	mes "一個特別優惠叫做";
+	mes "蘋果套餐只要";
+	mes "20 zeny。這個套餐包含";
+	mes "恩布洛赫塔入場";
+	mes "和一個蘋果點心。";
+	next;
+	switch(select("僅入場:蘋果套餐:取消")) {
+	case 1:
+		if (Zeny < 10) {
+			mes "["+ .@npc_name$ +"]";
+			mes "很抱歉，但你的";
+			mes "zeny 不夠。";
+			mes "恩布洛赫塔";
+			mes "入場費";
+			mes "為 10 zeny。";
+			close;
+		}
+		else {
+			mes "["+ .@npc_name$ +"]";
+			mes "感謝您";
+			mes "使用我們的服務。";
+			mes "讓我立刻";
+			mes "帶你到塔去。";
+			set Zeny, Zeny-10;
+			close2;
+			warp "einbroch",181,196;
+			end;
+		}
+	case 2:
+		if (Zeny < 20) {
+			mes "["+ .@npc_name$ +"]";
+			mes "很抱歉，但你的";
+			mes "zeny 不夠。";
+			mes "蘋果套餐為 20 zeny。";
+			close;
+		}
+		else {
+			mes "["+ .@npc_name$ +"]";
+			mes "在我帶你去";
+			mes "塔之前，讓我先";
+			mes "檢查你的狀態以確保";
+			mes "你的安全，然後再給";
+			mes "你蘋果套餐。";
+			next;
+			if (checkweight(512,1)) {
+				mes "["+ .@npc_name$ +"]";
+				mes "感謝您";
+				mes "使用我們的服務。";
+				mes "讓我立刻";
+				mes "帶你到塔去。";
+				set Zeny, Zeny-20;
+				getitem 512,1; //Apple
+				close2;
+				warp "einbroch",174,204;
+				end;
+			}
+			else {
+				mes "["+ .@npc_name$ +"]";
+				mes "很抱歉，但你身上";
+				mes "帶了太多物品。請先將一些";
+				mes "東西存入卡普拉倉庫後再購買";
+				mes "蘋果套餐。";
+				close;
+			}
+		}
+	case 3:
+		mes "["+ .@npc_name$ +"]";
+		mes "我了解了。";
+		mes "歡迎隨時";
+		mes "再來。";
+		mes "謝謝。";
+		close;
+	}
+}
+
+einbroch,175,196,5	script	Morei#ein	854,{
+	mes "[莫雷]";
+	mes "你好，";
+	mes "我是莫雷，";
+	mes "恩布洛赫塔的";
+	mes "助理導覽員。";
+	next;
+	mes "[莫雷]";
+	mes "如果你想回到";
+	mes "一樓，";
+	mes "請告訴我。";
+	mes "你想回到";
+	mes "一樓嗎？";
+	next;
+	switch(select("是的.:不用.")) {
+	case 1:
+		mes "[莫雷]";
+		mes "我了解了。";
+		mes "讓我帶你";
+		mes "到一樓。";
+		mes "感謝您使用";
+		mes "我們的服務。";
+		close2;
+		switch(rand(1,3)) {
+		case 1:
+			warp "einbroch",170,229;
+			end;
+		case 2:
+			warp "einbroch",216,188;
+			end;
+		case 3:
+			warp "einbroch",178,167;
+			end;
+		}
+	case 2:
+		mes "[莫雷]";
+		mes "我了解了。";
+		mes "希望你在";
+		mes "恩布洛赫塔";
+		mes "玩得愉快。";
+		close;
+	}
+}
+
+einbroch,173,229,5	duplicate(Mark#ein)	Oberu#ein	855
+einbroch,176,172,5	duplicate(Mark#ein)	Khemko#ein	855
+
+einbroch,232,272,3	script	Train Station Staff#ein1::EinbrochTrain	852,{
+	mes "[站務員]";
+	mes "歡迎來到";
+	mes "火車站。";
+	mes "往恩貝赫的火車";
+	mes "一直在運行";
+	mes "所以如果錯過一班，";
+	mes "也沒關係。";
+	next;
+	mes "[站務員]";
+	mes "搭乘恩布洛赫";
+	mes "到恩貝赫線的";
+	mes "火車票價為 200 zeny。";
+	mes "你想買票嗎？";
+	next;
+	switch(select("是的.:不用.:關於環境...")) {
+	case 1:
+		if (Zeny > 199) {
+			mes "[站務員]";
+			mes "非常";
+			mes "感謝您。";
+			mes "祝您旅途平安。";
+			mes "^333333*咳咳*^000000 全部上車！";
+			close2;
+			set Zeny, Zeny-200;
+			warp "einbech",43,215;
+			end;
+		}
+		else {
+			mes "[站務員]";
+			mes "很抱歉，但這些";
+			mes "zeny 不夠";
+			mes "支付車費。";
+			close;
+		}
+	case 2:
+		mes "[站務員]";
+		mes "那好吧。";
+		mes "請享受在";
+		mes "恩布洛赫的時光。";
+		close;
+	case 3:
+		mes "[站務員]";
+		mes "恩布洛赫以";
+		mes "空氣污染聞名，毫無疑問";
+		mes "是因為位於此處的";
+		mes "工業設施造成的。";
+		mes "真的很糟...";
+		next;
+		mes "[站務員]";
+		mes "有時候空氣污染";
+		mes "嚴重到讓人";
+		mes "難以呼吸。如果你聽到";
+		mes "恩布洛赫霧霾警報，你";
+		mes "應該立刻尋找避難所！";
+		close;
+	}
+}
+
+einbroch,252,301,3	duplicate(EinbrochTrain)	Train Station Staff#ein2	852
+
+einbroch,259,326,3	script	Leslie#ein_1	846,{
+	mes "[萊斯莉]";
+	mes "^666666*咳咳！*^000000";
+	mes "天哪！";
+	next;
+	mes "[萊斯莉]";
+	mes "像我這樣的老太太";
+	mes "根本沒法呼吸這裡的空氣！人們";
+	mes "到底怎麼在這種";
+	mes "煙霧中生活的？恩貝赫的空氣";
+	mes "雖然也不乾淨，但恩布洛赫的空氣更糟！^333333*咳~！*^000000";
+	next;
+	mes "[萊斯莉]";
+	mes "我有時候真討厭";
+	mes "來這裡！空氣";
+	mes "完全被污染了，這個";
+	mes "城市充滿了自大的";
+	mes "傢伙！但這裡賣的東西";
+	mes "是我在家鄉買不到的...";
+	close;
+}
+
+einbroch,236,191,3	script	Tan#ein	855,{
+	mes "[坦恩]";
+	mes "恩布洛赫這裡";
+	mes "所有的工廠";
+	mes "造成了嚴重的";
+	mes "空氣污染問題。";
+	next;
+	mes "[坦恩]";
+	mes "我是飛行船工程師，";
+	mes "每天整天都在處理";
+	mes "油漬和各種";
+	mes "污染物。我真驚訝";
+	mes "自己還沒生病...";
+	next;
+	mes "[坦恩]";
+	mes "不過，我盡量";
+	mes "小心。每當我出去";
+	mes "到城市的紅霧中，";
+	mes "我總是戴著我的防毒面具。";
+	mes "如果你要在這裡待一陣子，";
+	mes "你也應該隨身帶一個。";
+	close;
+}
+
+einbroch,228,121,5	script	Little Toby#ein-1	855,{
+	mes "[小托比]";
+	mes "不好意思...";
+	mes "但我迷路了！";
+	mes "我找不到我的";
+	mes "爸爸媽媽！";
+	next;
+	mes "[小托比]";
+	mes "我...我在機場嗎？！";
+	mes "我爸媽應該";
+	mes "來接我的，但我還是";
+	mes "沒找到他們！我們剛";
+	mes "搬來這裡，所以我什麼";
+	mes "地方都不認得！";
+	next;
+	mes "[小托比]";
+	mes "等...等等！";
+	mes "你要去";
+	mes "哪裡？！別丟下";
+	mes "我，我好孤單...！";
+	close;
+}
+
+einbroch,40,116,1	script	Airship Engineer#ein-1	855,{
+	mes "[飛行船工程師]";
+	mes "嘿...嘿！別";
+	mes "碰我寶貝的";
+	mes "布瑞耶爾！我剛完成";
+	mes "她的調校，現在她在";
+	mes "睡覺！請...請站開！";
+	next;
+	switch(select("布瑞耶爾是誰?:抱歉打擾了.")) {
+	case 1:
+		mes "[飛行船工程師]";
+		mes "布瑞耶爾是過去十年";
+		mes "製造的所有飛行船中";
+		mes "最漂亮的型號！";
+		mes "她現在雖然停飛了，但";
+		mes "有我的巧手，她會";
+		mes "再次征服天空！";
+		next;
+		switch(select("啊~:嗯哼...")) {
+		case 1:
+			mes "["+strcharinfo(0)+"]";
+			mes "啊~";
+			mes "我明白了，所以你在";
+			mes "修復這艘";
+			mes "壯麗的飛行船。";
+			mes "祝你好運~";
+			next;
+			mes "[飛行船工程師]";
+			mes "是啊。如果你能";
+			mes "小心一點我會很感激。";
+			mes "我花了很多心血在";
+			mes "修復布瑞耶爾上...";
+			close;
+		case 2:
+			mes "["+strcharinfo(0)+"]";
+			mes "嗯哼...";
+			mes "對。剛才那一瞬間，";
+			mes "我還以為你在";
+			mes "說一個人，但";
+			mes "我也認為你";
+			mes "不是個瘋子。";
+			next;
+			mes "["+strcharinfo(0)+"]";
+			mes "噢，你說的是";
+			mes "「最漂亮的型號？」";
+			mes "所有飛行船對我來說";
+			mes "都長得一樣，這艘";
+			mes "也沒什麼特別的。你";
+			mes "瘋了，老兄。";
+			next;
+			emotion ET_FRET;
+			mes "[飛行船工程師]";
+			mes "什...什麼...？！";
+			close;
+		}
+	case 2:
+		mes "[飛行船工程師]";
+		mes "嗯，至少你知道";
+		mes "自己錯了。現在";
+		mes "別再打擾她了，走吧！";
+		close;
+	}
+}
+
+einbroch,294,312,3	script	Centzu#ein	854,{
+	mes "[森祖]";
+	mes "我在這裡住了";
+	mes "很長一段時間了，我看到";
+	mes "這座巨大的城市仍在";
+	mes "每天不斷擴大。";
+	next;
+	mes "[森祖]";
+	mes "恩布洛赫怎麼會";
+	mes "這麼快就變得這麼大？我仍然";
+	mes "不敢相信有這麼多";
+	mes "發展。嗯，我想";
+	mes "這不是我能管的。我做什麼";
+	mes "都不會有什麼改變... ";
+	next;
+	mes "[森祖]";
+	mes "即使如此快速的";
+	mes "工業化";
+	mes "對環境和人們";
+	mes "都不好，";
+	mes "我也只能坐著看";
+	mes "會發生什麼事，享受生活...";
+	close;
+}
+
+einbroch,232,255,5	script	Khowropher#ein	847,{
+	mes "[克羅弗]";
+	mes "^666666*咳咳*^000000";
+	mes "天哪！這裡的空氣";
+	mes "又濃又髒！";
+	mes "對我們這些有呼吸";
+	mes "問題的老人來說更糟！^333333*哈咳！*^000000";
+	next;
+	mes "[克羅弗]";
+	mes "我不在乎他們是否繼續";
+	mes "在這個城鎮建造更多";
+	mes "工廠和房屋。不過，我想在";
+	mes "安靜且空氣乾淨的地方";
+	mes "度過餘生...";
+	next;
+	mes "[克羅弗]";
+	mes "話又說回來，恩布洛赫是";
+	mes "我的故鄉，我不能就這樣";
+	mes "離開。我想這就是我的";
+	mes "命運，要在這惡濁的空氣中受苦直到我死去。^666666*嘆息...*^000000";
+	close;
+}
+
+einbroch,143,109,5	script	Khetine#ein	855,{
+	mes "[凱汀]";
+	mes "最近，有人";
+	mes "在談論市中心那棟";
+	mes "空建築被改成了";
+	mes "某種神秘的";
+	mes "設施。";
+	next;
+	mes "[凱汀]";
+	mes "看起來很";
+	mes "可疑，但我想";
+	mes "了解那些也不是";
+	mes "我的工作。我是說，如果";
+	mes "不影響到我，我";
+	mes "為什麼要在乎？";
+	close;
+}
+
+einbroch,229,149,3	script	Sleik#ein	854,{
+	mes "[斯萊克]";
+	mes "令人驚訝的是，我們有";
+	mes "一個火車站，大家都";
+	mes "稱之為科學的勝利。我是說，";
+	mes "我們不是更應該對飛行船感到驚奇嗎？";
+	next;
+	mes "[斯萊克]";
+	mes "現在，如果你想知道";
+	mes "火車到底開往哪裡，";
+	mes "我也沒辦法告訴你。";
+	mes "畢竟，我從沒搭過。但";
+	mes "話說回來，我想有自己的";
+	mes "火車站也是件好事。";
+	close;
+}
+
+airport,174,41,6	script	年輕人#air	99,{
+	mes "[藍恩]";
+	mes "...這就是為什麼";
+	mes "我環遊";
+	mes "世界。我的老闆們";
+	mes "對最奇異的商品有";
+	mes "獨到的眼光，所以我負責";
+	mes "採購並送貨。";
+	next;
+	mes "[藍恩]";
+	mes "甚至有一次";
+	mes "他們讓我收集";
+	mes "果凋，雖然那東西";
+	mes "現在已經很常見了。";
+	mes "現在想來，為什麼";
+	mes "他們需要那麼多東西？";
+	close;
+}
+
+airport,176,41,4	script	Old Man#air	88,{
+	mes "[甄蘭]";
+	mes "聽說這附近";
+	mes "的怪物身上帶著";
+	mes "一種礦石，";
+	mes "閃耀著極其";
+	mes "美麗的光芒。很酷吧？";
+	next;
+	mes "[甄蘭]";
+	mes "這些礦石是";
+	mes "製作花瓶的";
+	mes "好材料。我那位";
+	mes "正好是";
+	mes "人偶師的朋友這樣告訴我的。他用各種材料製作這些人偶。";
+	next;
+	mes "[甄蘭]";
+	mes "他用";
+	mes "鞣製好的皮革做人偶外皮，用";
+	mes "鳥羽填充，用";
+	mes "鐵礦石或鍺晶體做";
+	mes "眼睛。他甚至用果凋在人偶底部來保持平衡。";
+	next;
+	mes "[甄蘭]";
+	mes "我想這說明了";
+	mes "看似沒用的東西";
+	mes "可能在某些方面";
+	mes "很有用。所以別擔心東西太多。遲早";
+	mes "有一天，它可能對某人有用。";
+	close;
+}
+
+ein_in01,113,211,3	script	Teinz#ein	851,{
+	mes "[泰因茲]";
+	mes "只要你付錢給我，";
+	mes "我就是你的奴隸！沒有";
+	mes "什麼我不做的！什麼";
+	mes "都行。如果你付得夠多，我甚至可以脫光。";
+	next;
+	mes "[泰因茲]";
+	mes "如果你按我的價值";
+	mes "付錢，我會努力";
+	mes "做你指派的任何工作。";
+	mes "當然，採礦很辛苦，但";
+	mes "只要 zeny 進來，";
+	mes "我就開心。嘿嘿嘿~";
+	close;
+}
+
+ein_in01,48,220,5	script	Lowe#ein	851,{
+	mes "[洛威]";
+	mes "...";
+	mes "......";
+	next;
+	mes "[洛威]";
+	mes "...";
+	mes "......";
+	mes ".........";
+	next;
+	mes "[洛威]";
+	mes "嘿。你為什麼";
+	mes "那樣看著我？";
+	mes "工作時不允許";
+	mes "閒聊。";
+	mes "如果坎佛提抓到";
+	mes "你，你會受罰的...";
+	next;
+	mes "[洛威]";
+	mes "噢等等...";
+	mes "你不是這裡的員工。";
+	mes "我道歉，那種";
+	mes "反應對我來說是";
+	mes "老習慣了，冒險者。";
+	close;
+}
+
+ein_in01,87,237,5	script	Dinje#ein	850,{
+	mes "[汀潔]";
+	mes "你知道為什麼像我";
+	mes "這樣的女人必須在這個";
+	mes "工廠工作嗎？我告訴你為什麼... ";
+	next;
+	mes "[汀潔]";
+	mes "我那懶惰的丈夫蓋辛，";
+	mes "就躺在那裡的";
+	mes "地上！所以我必須工作";
+	mes "來養活我們！";
+	next;
+	mes "[汀潔]";
+	mes "我們一刻也";
+	mes "不能休息，如果我們想存";
+	mes "夠錢有一天變得";
+	mes "富有和有權勢。";
+	mes "你不懂嗎？";
+	next;
+	mes "[汀潔]";
+	mes "嗯，我丈夫顯然";
+	mes "不懂！他怎麼會不知道";
+	mes "現實世界是怎麼運作的？！";
+	mes "嘿，如果他不快點起來，";
+	mes "替我踹他一腳！";
+	close;
+}
+
+ein_in01,84,218,3	script	Tsuen#ein	851,{
+	mes "[茨恩]";
+	mes "曾經有一段時間";
+	mes "我夢想成為";
+	mes "冒險者，";
+	mes "就像你一樣。但那";
+	mes "已經是很久以前的事了...";
+	next;
+	mes "[茨恩]";
+	mes "現在，我只不過是";
+	mes "一個工廠管理員。不過，";
+	mes "即使我的工作不是";
+	mes "那麼了不起，我也挺滿意的。";
+	mes "我相信人們喜歡我";
+	mes "監督生產的產品...";
+	next;
+	mes "[茨恩]";
+	mes "也許我的人生注定";
+	mes "就是這樣，即使不是";
+	mes "我計畫的那樣。但";
+	mes "總有一天我會離開";
+	mes "去環遊世界，";
+	mes "一旦我得到機會！";
+	next;
+	mes "[茨恩]";
+	mes "我希望那天";
+	mes "會到來，讓我能在那";
+	mes "廣闊的世界裡遇見你，";
+	mes "以冒險者夥伴的";
+	mes "身份向你問好。";
+	close;
+}
+
+ein_in01,103,239,1	script	Gesin#ein	849,{
+	mes "[蓋辛]";
+	mes "啊啊啊！";
+	mes "這要了我的命！";
+	mes "為什麼我一定要富有？";
+	mes "量入為出有什麼不對？";
+	next;
+	mes "[蓋辛]";
+	mes "我對現在的";
+	mes "生活方式沒有問題，";
+	mes "但那個母老虎不同意。";
+	mes "她為什麼這麼執著於";
+	mes "財富和權力？";
+	next;
+	mes "[蓋辛]";
+	mes "嗯，不管怎樣，我想";
+	mes "幫她，但我起不來！";
+	mes "我累壞了，";
+	mes "身體完全透支了。";
+	mes "我一點力氣都沒有。";
+	next;
+	mes "[蓋辛]";
+	mes "這太可怕了~";
+	mes "我應該在休息";
+	mes "而不是擔心";
+	mes "賺錢的事...";
+	close;
+}
+
+ein_in01,33,275,1	script	Pevtatin#ein	848,{
+	mes "[佩瓦汀]";
+	mes "天哪！";
+	mes "我壓力好大！";
+	mes "自從搬來這裡";
+	mes "就沒停過！";
+	next;
+	mes "[佩瓦汀]";
+	mes "工作很辛苦，";
+	mes "老闆已經討厭";
+	mes "我了！我不是為了這個";
+	mes "才搬來的！不過，薪水還";
+	mes "不錯，所以我想我應該";
+	mes "再忍耐一下。";
+	next;
+	mes "[佩瓦汀]";
+	mes "加油...！";
+	mes "嘿唷！";
+	mes "嘿唷~！";
+	close;
+}
+
+ein_in01,36,204,3	script	Rombell#ein	851,{
+	mes "[隆貝爾]";
+	mes "工廠生意";
+	mes "很好、賺了";
+	mes "很多利潤，這很棒，但我仍有";
+	mes "一個主要擔憂。";
+	next;
+	mes "[隆貝爾]";
+	mes "這個地方造成的";
+	mes "污染量";
+	mes "太可怕了！我們有這些";
+	mes "機器整天排放";
+	mes "有毒氣體！這空氣";
+	mes "不可能長久安全...";
+	next;
+	mes "[隆貝爾]";
+	mes "我是說，我們現在";
+	mes "呼吸的空氣已經";
+	mes "很糟了，情況只會";
+	mes "越來越惡化。我們該";
+	mes "如何解決這個問題？";
+	close;
+}
+
+ein_in01,64,271,3	script	Vonstein#ein	855,{
+	mes "[馮斯坦]";
+	mes "盯著這些";
+	mes "沸騰的";
+	mes "液態金屬讓我內心";
+	mes "感覺很好。就好像";
+	mes "那東西能融化一切！";
+	next;
+	mes "[馮斯坦]";
+	mes "想像用那東西";
+	mes "覆蓋整條街的";
+	mes "人！哇哈哈--";
+	mes "噢，抱歉我說了";
+	mes "瘋話！我只是開玩笑~";
+	close;
+}
+
+ein_in01,49,202,3	script	Dorf#ein	851,{
+	mes "[多夫]";
+	mes "機器真是太";
+	mes "方便了。看看這個裝置";
+	mes "輕鬆完成對我來說";
+	mes "很困難的任務。";
+	next;
+	mes "[多夫]";
+	mes "這才是我說的";
+	mes "科技！";
+	mes "當然，製造一個需要";
+	mes "精力和金錢，但我在乎什麼？";
+	next;
+	mes "[多夫]";
+	mes "我沒有任何問題，";
+	mes "只要這該死的";
+	mes "東西繼續照我";
+	mes "想要的方式運作！";
+	close;
+}
+
+ein_in01,68,209,5	script	Khashurantze#ein	852,{
+	mes "[卡舒蘭策]";
+	mes "很抱歉，但你需要";
+	mes "特殊權限才能";
+	mes "進入這個地方。我必須";
+	mes "請你現在離開。";
+	close2;
+	warp "einbroch",179,63;
+	end;
+}
+
+ein_in01,85,261,3	script	Zherin#ein	851,{
+	mes "[哲林]";
+	mes "我負責管理這座";
+	mes "高爐，裡面裝著";
+	mes "所有的";
+	mes "沸騰岩漿。";
+	next;
+	mes "[哲林]";
+	mes "雖然不需要";
+	mes "實際勞動，這份";
+	mes "工作也挺累的。我必須";
+	mes "時刻注意著。壓力很大。";
+	next;
+	mes "[哲林]";
+	mes "不過，我為我的工作感到驕傲，";
+	mes "因為我有責任";
+	mes "確保員工安全。";
+	mes "總之，別太靠近";
+	mes "爐子。萬一你不小心";
+	mes "被燙傷就不好了！";
+	close;
+}
+
+ein_in01,43,252,3	script	Canphotii#ein	852,{
+	mes "[坎佛提]";
+	mes "快快快！";
+	mes "加快速度！";
+	mes "任何人工作太";
+	mes "慢都會受罰！";
+	next;
+	mes "[坎佛提]";
+	mes "你聽不懂";
+	mes "嗎？！現在回到你的";
+	mes "工作崗位繼續";
+	mes "工作！等等，你到底是";
+	mes "員工嗎？如果不是，那就";
+	mes "別在這裡亂晃！";
+	next;
+	mes "[坎佛提]";
+	mes "你不應該";
+	mes "能進來這裡的！";
+	mes "我不敢相信他們讓你";
+	mes "進來！這需要嚴厲的";
+	mes "紀律處分！";
+	close;
+}
+
+ein_in01,206,224,3	script	Hotel Employee#ein	855,{
+	mes "[旅館員工]";
+	mes "您好，歡迎來到";
+	mes "恩布洛赫旅館。員工們";
+	mes "始終致力於以最高的";
+	mes "清潔、";
+	mes "服務和便利標準";
+	mes "來接待我們的客人~";
+	next;
+	if (kain_ticket == 5) {
+		mes "[旅館員工]";
+		mes "您在找";
+		mes "德弗魯·阿克先生嗎？";
+		mes "噢對了，他確實提到";
+		mes "在等從機場寄來的";
+		mes "包裹。讓我";
+		mes "調出那個資訊...";
+		next;
+		mes "[旅館員工]";
+		mes "啊，找到了。";
+		mes "德弗魯·阿克先生";
+		mes "住在 201 號房。";
+		next;
+	}
+	else {
+		switch(select("儲存:休息 - 5,000 zeny:取消")) {
+		case 1:
+			mes "[旅館員工]";
+			mes "您的重生點";
+			mes "已儲存在";
+			mes "恩布洛赫旅館。";
+			mes "謝謝，歡迎";
+			mes "再次光臨。";
+			close2;
+			savepoint "ein_in01",200,224,1,1;
+			end;
+		case 2:
+			if (Zeny > 4999) {
+				mes "[旅館員工]";
+				mes "謝謝您。";
+				mes "請享受";
+				mes "您的休息~";
+				close2;
+				set Zeny, Zeny-5000;
+				percentheal 100,100;
+				warp "ein_in01",272,167;
+				end;
+			}
+			else {
+				mes "[旅館員工]";
+				mes "很抱歉，但";
+				mes "住宿費為";
+				mes "5,000 zeny。下次";
+				mes "請確保您帶夠";
+				mes "zeny 好嗎？";
+				close;
+			}
+		case 3:
+			mes "[旅館員工]";
+			mes "謝謝，";
+			mes "歡迎再次光臨~";
+			close;
+		}
+	}
+	mes "[旅館員工]";
+	mes "祝您有美好的一天。";
+	close;
+}
+
+einbroch,244,255,5	script	Bulletin Board#ein1	858,{
+	mes " ";
+	mes " 火車站 ";
+	mes " ";
+	close;
+}
+
+einbroch,253,203,5	script	Bulletin Board#ein2	858,{
+	mes " ";
+	mes " 旅館 ";
+	mes " ";
+	close;
+}
+
+einbroch,68,206,5	script	Bulletin Board#ein3	858,{
+	mes " ";
+	mes " 飛行船機場 ";
+	mes " ";
+	close;
+}
+
+einbroch,90,84,5	script	Bulletin Board#ein4	858,{
+	mes " ";
+	mes " 實驗室 ";
+	mes " ";
+	close;
+}
+
+einbroch,101,106,5	script	Bulletin Board#ein5	858,{
+	mes " ";
+	mes " 飛行船修理廠 ";
+	mes " ";
+	close;
+}
+
+einbroch,220,208,5	script	Bulletin Board#ein6	858,{
+	mes " ";
+	mes " 武器店 ";
+	mes " ";
+	close;
+}
+
+einbroch,132,76,5	script	Bulletin Board#ein7	858,{
+	mes " ";
+	mes " 工廠 ";
+	mes " ";
+	close;
+}
+
+einbroch,152,46,5	script	Bulletin Board#ein11	858,{
+	mes "西 - 實驗室、飛行船修理廠";
+	mes "南 - 恩布洛赫正門";
+	mes "北 - 機場";
+	mes "東北 - 火車站、旅館、武器店";
+	close;
+}
+
+einbroch,235,141,5	script	Bulletin Board#ein22	858,{
+	mes "西南 - 飛行船修理廠、實驗室";
+	mes "西北 - 機場";
+	mes "北 - 武器店、旅館、火車站";
+	close;
+}
+
+einbroch,162,256,5	script	Bulletin Board#ein33	858,{
+	mes "東 - 火車站";
+	mes "東南 - 旅館";
+	mes "南 - 武器店、工廠";
+	mes "西南 - 機場、飛行船修理廠、實驗室";
+	close;
+}
+
+einbroch,183,174,5	script	Bulletin Board#ein44	858,{
+	mes "東 - 武器店、旅館";
+	mes "南 - 工廠";
+	mes "西南 - 飛行船修理廠、實驗室";
+	mes "西北 - 機場";
+	close;
+}
+
+einbroch,104,202,5	script	Bulletin Board#ein55	858,{
+	mes "東北 - 火車站";
+	mes "東 - 武器店、旅館";
+	mes "南 - 飛行船修理廠、實驗室";
+	close;
+}
+
+ein_in01,31,217,3	script	Cendadt#ein	851,{
+	mes "[森達特]";
+	mes "這個工廠有很多";
+	mes "東西需要修理，";
+	mes "馬上！我很驚訝";
+	mes "這個地方還在運作！";
+	next;
+	mes "[森達特]";
+	mes "幸運的是，我聽說";
+	mes "一些無私的冒險者";
+	mes "一直在捐贈材料";
+	mes "來幫助這個工廠免於";
+	mes "倒塌...或更糟。";
+	mes "不過那只是傳聞。";
+	next;
+	mes "[森達特]";
+	mes "^666666*嘆息*^000000";
+	mes "即使是真的，";
+	mes "這裡也沒有人";
+	mes "能做什麼。沒有人有";
+	mes "勇氣挑戰";
+	mes "這個體制，你知道嗎？";
+	next;
+	mes "[森達特]";
+	mes "我...";
+	mes "我最好回去";
+	mes "工作了，";
+	mes "免得惹上";
+	mes "麻煩...";
+	close;
+}

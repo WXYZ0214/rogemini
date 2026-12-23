@@ -1,0 +1,682 @@
+//===== rAthena Script =======================================
+//= Sealed OS
+//===== Description: =========================================
+//= [Walkthrough Conversion]
+//= Episode 17.1 - Sealed OS
+//===== Changelog: ===========================================
+//= 1.0 Initial release [crazyarashi]
+//= 1.1 Optimizations and cleanup [Everade]
+//============================================================
+
+1@os_b,1,1,0	script	#171_sealedos_control	-1,{
+	end;
+
+OnInstanceInit:
+	'map$ = instance_mapname("1@os_b");
+	'seal_os = 'lock = 0;
+	hideonnpc instance_npcname("Dien#171_os_0");
+	hideonnpc instance_npcname("Cotnes#171_os_0");
+	hideonnpc instance_npcname("Dien#171_os_1");
+	hideonnpc instance_npcname("Ridsh#171_os_1");
+	hideonnpc instance_npcname("Cotnes#171_os_1");
+	disablenpc instance_npcname("Suspicious Device#171_os");
+	disablenpc instance_npcname("Thick Wire#171_os_0");
+	disablenpc instance_npcname("Thick Wire#171_os_1");
+	disablenpc instance_npcname("Thick Wire#171_os_2");
+	disablenpc instance_npcname("Dien#171_os_2");
+	disablenpc instance_npcname("Cotnes#171_os_2");
+	disablenpc instance_npcname("Dien#171_os_3");
+	hideonnpc instance_npcname("Est#171_os_0");
+	hideonnpc instance_npcname("Cotnes#171_os_3");
+	hideonnpc instance_npcname("Dien#171_os_4");
+	disablenpc instance_npcname("Ridsh#171_os_2");
+	disablenpc instance_npcname("#171_sos_dummy_6");
+	disablenpc instance_npcname("#171_sos_dummy_7");
+	disablenpc instance_npcname("Ridsh#171_os_3");
+	disablenpc instance_npcname("Est#171_os_1");
+	disablenpc instance_npcname("Cotnes#171_os_4");
+	disablenpc instance_npcname("Dien#171_os_5");
+	end;
+
+OnEvent01:
+	disablenpc instance_npcname("Ridsh#171_os_0");
+	disablenpc instance_npcname("Dien#171_os_0");
+	disablenpc instance_npcname("Cotnes#171_os_0");
+	disablenpc instance_npcname("#171_os_warp_1");
+	disablenpc instance_npcname("#171_os_warp_2");
+	hideoffnpc instance_npcname("Dien#171_os_1");
+	hideoffnpc instance_npcname("Ridsh#171_os_1");
+	hideoffnpc instance_npcname("Cotnes#171_os_1");
+	donpcevent instance_npcname("#171_sealedos_mob") + "::OnSummon00";
+	end;
+
+OnEvent02:
+	for (.@i = 0; .@i < 6; .@i++)
+		disablenpc instance_npcname("#171_sos_dummy_" +.@i);
+	disablenpc instance_npcname("Suspicious Device#171_os");
+	disablenpc instance_npcname("Dien#171_os_1");
+	disablenpc instance_npcname("Ridsh#171_os_1");
+	disablenpc instance_npcname("Cotnes#171_os_1");
+	disablenpc instance_npcname("#171_os_warp_0");
+	enablenpc instance_npcname("Thick Wire#171_os_0");
+	enablenpc instance_npcname("Thick Wire#171_os_1");
+	enablenpc instance_npcname("Thick Wire#171_os_2");
+	enablenpc instance_npcname("Dien#171_os_2");
+	end;
+
+OnEvent03:
+	disablenpc instance_npcname("Dien#171_os_2");
+	enablenpc instance_npcname("Cotnes#171_os_2");
+	enablenpc instance_npcname("Dien#171_os_3");
+	enablenpc instance_npcname("Ridsh#171_os_2");
+	end;
+
+OnEvent04:
+	'unlocked = 1;
+	disablenpc instance_npcname("#171_os_warp_3");
+	enablenpc instance_npcname("Ridsh#171_os_2");
+	enablenpc instance_npcname("#171_sos_dummy_6");
+	enablenpc instance_npcname("#171_sos_dummy_7");
+	end;
+
+OnEvent05:
+	disablenpc instance_npcname("Ridsh#171_os_2");
+	disablenpc instance_npcname("Est#171_os_0");
+	disablenpc instance_npcname("Cotnes#171_os_3");
+	disablenpc instance_npcname("Dien#171_os_4");
+	disablenpc instance_npcname("#171_os_warp_5");
+	enablenpc instance_npcname("Ridsh#171_os_3");
+	enablenpc instance_npcname("Est#171_os_1");
+	enablenpc instance_npcname("Cotnes#171_os_4");
+	enablenpc instance_npcname("Dien#171_os_5");
+	end;
+}
+
+1@os_b,188,45,5	script	Ridsh#171_os_0	4_F_LEEDSH,{
+	if (!is_party_leader())
+		end;
+	.@dien$ =  instance_npcname("Dien#171_os_0");
+	.@cot$ = instance_npcname("Cotnes#171_os_0");
+	cutin "ep162_rds01",2;
+	mes "[瑞希]";
+	mes "哦？";
+	mes "你在這裡做什麼？";
+	npctalk "瑞希 : 哦？你在這裡做什麼。";
+	next;
+	cutin "ep162_rds05",2;
+	mes "[瑞希]";
+	mes "麻煩大了～～";
+	mes "不能讓任何人知道我們在這裡～～";
+	npctalk "瑞希 : 麻煩大了～～不能讓任何人知道我們在這裡～～";
+	next;
+	hideoffnpc .@dien$;
+	hideoffnpc .@cot$;
+	cutin "ep162_dn03",2;
+	mes "[蒂恩]";
+	mes "冒險者也來了！";
+	mes "你在怕什麼！";
+	npctalk "蒂恩 : 冒險者也來了！你在怕什麼！",.@dien$;
+	next;
+	mes "[蒂恩]";
+	mes "你好" + strcharinfo(0) + ".";
+	sleep2 2000;
+	cutin "ep162_dn01",2;
+	mes "我們來這裡是有事要辦……跟那些小鬼頭解釋太麻煩了。";
+	npctalk "蒂恩 : 我們來這裡是有事要辦……跟那些小鬼頭解釋太麻煩了。",.@dien$;
+	next;
+	mes "[蒂恩]";
+	mes "如果你能保守看見我們的秘密……";
+	npctalk "蒂恩 : 如果你能保守看見我們的秘密……",.@dien$;
+	sleep2 1000;
+	specialeffect EF_BLASTMINEBOMB,AREA,instance_npcname("#171_os_warp_1");
+	sleep2 600;
+	specialeffect EF_BLASTMINEBOMB,AREA,instance_npcname("#171_os_warp_1");
+	sleep2 600;
+	specialeffect EF_BLASTMINEBOMB,AREA,instance_npcname("#171_os_warp_2");
+	next;
+	cutin "ep162_rds04",2;
+	mes "[瑞希]";
+	mes "姊姊～～";
+	mes "你在說什麼啊，我根本沒看到冒險者！";
+	npctalk "瑞希 : 姊姊～～你在說什麼啊，我根本沒看到冒險者！";
+	next;
+	cutin "ep162_ctn01",2;
+	mes "[寇特妮絲]";
+	mes "哦～";
+	mes "怎麼了？";
+	mes "我也沒看到冒險者啊～";
+	npctalk "寇特妮絲 : 哦～怎麼了？我也沒看到冒險者啊～",.@cot$;
+	next;
+	mes "[寇特妮絲]";
+	mes "現在怎麼辦？";
+	mes "我們已經在裡面了。";
+	npctalk "寇特妮絲 : 現在怎麼辦？我們已經在裡面了。",.@cot$;
+	next;
+	cutin "ep162_rds05",2;
+	mes "[瑞希]";
+	mes "沒辦法囉～～";
+	mes "只好跟冒險者一起走了。";
+	npctalk "瑞希 : 沒辦法囉～～只好跟冒險者一起走了。";
+	next;
+	cutin "ep162_dn01",2;
+	mes "[蒂恩]";
+	mes "這裡很危險，請跟我們一起走吧。";
+	npctalk "蒂恩 : 這裡很危險，請跟我們一起走吧。",.@dien$;
+	close2;
+	cutin "",255;
+	if ('seal_os == 0) {
+		'seal_os = 1;
+		donpcevent instance_npcname("#171_sealedos_control") + "::OnEvent01";
+	}
+	end;
+}
+
+1@os_b,212,41,0	script	Suspicious Device#171_os	4_ENERGY_BLUE,{
+	mes "- 有一條管線穿過地板。 -";
+	next;
+	if (select("破壞它。:放下它。") == 2) {
+		mes "- 什麼事都沒發生。 -";
+		close;
+	}
+	mes "- 管線斷掉後，機器發出奇怪的聲音就停了。 -";
+	specialeffect EF_BLASTMINEBOMB;
+	close2;
+	mapannounce 'map$,"瑞希 : 好！我們沿著鐵軌往前推進吧！",bc_map,0xFF0000;
+	if ('seal_os == 1) {
+		'seal_os = 2;
+		donpcevent instance_npcname("#171_sealedos_control") + "::OnEvent02";
+	}
+	end;
+}
+
+1@os_b,1,1,0	script	#171_sealedos_mob	HIDDEN_WARP_NPC,{
+	end;
+
+OnSummon00:
+	.@event$ = instance_npcname(strnpcinfo(0))+"::OnMobKill";
+	npctalk "寇特妮絲 : 這邊～～。",instance_npcname("Dien#171_os_1");
+	sleep 1000;
+	npctalk "蒂恩 : 天啊……嚇我一跳！",instance_npcname("Dien#171_os_1");
+	sleep 1000;
+	npctalk "蒂恩 : 這邊交給我們處理。那些噁心的傢伙就麻煩你了！",instance_npcname("Dien#171_os_1");
+	monster 'map$,205,46,"多洛爾",20361,1,.@event$;
+	monster 'map$,200,45,"雙首卡普特",20365,1,.@event$;
+	end;
+
+OnMobKill:
+	.@event$ = instance_npcname(strnpcinfo(0))+"::OnMobKill";
+	if (!mobcount('map$,.@event$)) {
+		disablenpc();
+		enablenpc instance_npcname("Suspicious Device#171_os");
+		mapannounce 'map$,"瑞希 : 我們來對付敵人，你把下面的裝置關掉。",bc_map,0xFF0000;
+	}
+	end;
+}
+
+1@os_b,112,108,5	script	Dien#171_os_2	4_F_DIENE,{
+	cutin "ep162_dn01",2;
+	mes "[蒂恩]";
+	mes "天啊！前面那是什麼東西？";
+	close3;
+}
+
+1@os_b,115,112,3	script	Dangerous-Looking Device#s_os_0	1_SHADOW_NPC,3,3,{
+	end;
+
+OnTouch:
+	mes "[蒂恩]";
+	mes "天啊！我想那是放在廢棄礦坑裡的精密裝置。";
+	next;
+	mes "[蒂恩]";
+	mes "如果不打壞另一邊的機器，我們就過不去！";
+	next;
+	mes "[蒂恩]";
+	mes "現在直接穿過去太危險了，我們繞過去裝置那邊吧！";
+	close2;
+	warp 'map$,115,104;
+	sleep2 2000;
+	npctalk "蒂恩 : 如果不打壞另一邊的機器，我們就過不去！",instance_npcname("Dien#171_os_2");
+	end;
+}
+
+1@os_b,115,126,3	duplicate(Dangerous-Looking Device#s_os_0)	Dangerous-Looking Device#s_os_1	1_SHADOW_NPC,3,3
+1@os_b,115,144,3	duplicate(Dangerous-Looking Device#s_os_0)	Dangerous-Looking Device#s_os_2	1_SHADOW_NPC,3,3
+
+1@os_b,137,107,0	script	Thick Wire#171_os_0	4_ENERGY_BLUE,{
+	.@id = atoi(replacestr(strnpcinfo(2),"171_os_",""));
+	'lock += 1;
+	disablenpc();
+	disablenpc instance_npcname("Dangerous-Looking Device#s_os_" + .@id);
+	if ('lock < 3)
+		mapannounce 'map$,"瑞希 : 裝置還沒關掉。請幫我上去看看。",bc_map,0xFF0000;
+	else {
+		mapannounce 'map$,"瑞希 : 太好了！路通了。我們沿著鐵軌前進吧！",bc_map,0xFF0000;
+		if ('seal_os == 2) {
+			'seal_os = 3;
+			donpcevent instance_npcname("#171_sealedos_control") + "::OnEvent03";
+		}
+	}
+	end;
+}
+
+1@os_b,137,123,0	duplicate(Thick Wire#171_os_0)	Thick Wire#171_os_1	4_ENERGY_BLUE
+1@os_b,137,139,0	duplicate(Thick Wire#171_os_0)	Thick Wire#171_os_2	4_ENERGY_BLUE
+
+1@os_b,122,212,5	script	Dien#171_os_3	4_F_DIENE,{
+OnTalk:
+	cutin "ep162_dn01",2;
+	mes "[蒂恩]";
+	mes "哦！";
+	mes "如果往右走，我想不必破壞大門就能回到鐵軌上。";
+	npctalk "蒂恩 : 哦！如果往右走，我想不必破壞大門就能回到鐵軌上";
+	if (!'unlocked)
+		donpcevent instance_npcname("#171_sealedos_control") + "::OnEvent04";
+	close3;
+}
+
+1@os_b,114,217,0	script	Cotnes#171_os_2	4_F_COATNEIS,{
+	cutin "ep162_ctn01",2;
+	mes "[寇特妮絲]";
+	mes "哦，這扇門太硬了嗎？";
+	mes "要破壞它得花點時間～";
+	npctalk "寇特妮絲 : 哦，這扇門太硬了嗎？要破壞它得花點時間。";
+	next;
+	doevent instance_npcname("Dien#171_os_3") + "::OnTalk";
+	close;
+}
+
+1@os_b,146,221,7	script	Ridsh#171_os_2	4_F_LEEDSH,{
+	if ('seal_os != 3)
+		end;
+	cutin "ep162_rds04",2;
+	mes "[瑞希]";
+	mes "呃啊！";
+	npctalk "瑞希 : 呃啊！";
+	next;
+	.@est$ = instance_npcname("Est#171_os_0");
+	hideoffnpc .@est$;
+	sleep2 500;
+	specialeffect EF_BLASTMINEBOMB,AREA,instance_npcname("#171_sos_dummy_6");
+	sleep2 500;
+	disablenpc instance_npcname("#171_sos_dummy_6");
+	specialeffect EF_BLASTMINEBOMB,AREA,instance_npcname("#171_sos_dummy_7");
+	cutin "ep162_est01",2;
+	mes "[伊斯特]";
+	mes "哦……";
+	mes "我趕時間，你們在這裡做什麼？";
+	npctalk "伊斯特 : 我趕時間，你們在這裡做什麼？",.@est$;
+	disablenpc instance_npcname("#171_sos_dummy_7");
+	next;
+	cutin "ep162_est02",2;
+	mes "[伊斯特]";
+	mes "請回去優雅地喝茶吧。";
+	npctalk "伊斯特 : 請回去優雅地喝茶吧。",.@est$;
+	next;
+	cutin "ep162_rds02",2;
+	mes "[瑞希]";
+	mes "哼！";
+	mes "你到底是怎麼溜進來的？";
+	npctalk "瑞希 : 哼！你到底是怎麼溜進來的？";
+	next;
+	cutin "ep162_est02",2;
+	mes "[伊斯特]";
+	mes "這只是例行的監視工作。";
+	mes "只要一個不留神，就可能發生意外。";
+	npctalk "伊斯特 : 這只是例行的監視工作。",.@est$;
+	sleep2 2000;
+	npctalk "伊斯特 : 只要一個不留神，就可能發生意外。",.@est$;
+	next;
+	cutin "ep162_rds02",2;
+	mes "[瑞希]";
+	mes "誰說我們需要你幫忙？";
+	npctalk "瑞希 : 誰說我們需要你幫忙？";
+	next;
+	cutin "ep162_est02",2;
+	mes "[伊斯特]";
+	mes "你剛剛不就是這麼說的？";
+	mes "我沒聽錯吧？是吧？";
+	next;
+	disablenpc instance_npcname("Cotnes#171_os_2");
+	.@cot$ = instance_npcname("Cotnes#171_os_3");
+	hideoffnpc .@cot$;
+	cutin "ep162_ctn01",2;
+	mes "[寇特妮絲]";
+	mes "你們兩個真是的～";
+	mes "別吵了。";
+	npctalk "寇特妮絲 : 你們兩個真是的～別吵了。",.@cot$;
+	next;
+	disablenpc instance_npcname("Dien#171_os_3");
+	.@dien$ = instance_npcname("Dien#171_os_4");
+	hideoffnpc .@dien$;
+	cutin "ep162_dn03",2;
+	mes "[蒂恩]";
+	mes "你們怎麼老是這樣吵架？";
+	npctalk "蒂恩 : 你們怎麼老是這樣吵架？",.@dien$;
+	next;
+	cutin "ep162_ctn01",2;
+	mes "[寇特妮絲]";
+	mes "這場面真熱鬧～我都這把年紀了，實在不想再吵。";
+	npctalk "寇特妮絲 : 這場面真熱鬧～我都這把年紀了，實在不想再吵。",.@cot$;
+	next;
+	cutin "ep162_dn03",1;
+	mes "[蒂恩]";
+	mes "是這樣啊？";
+	npctalk "蒂恩 : 是這樣啊？",.@dien$;
+	next;
+	cutin "ep162_ctn01",2;
+	mes "[寇特妮絲]";
+	mes "是啊～";
+	mes "我也不想吵了，回去幹活吧。";
+	mes "現在路已經通了。";
+	npctalk "寇特妮絲 : 是啊～我也不想吵了，回去幹活吧。現在路已經通了。",.@cot$;
+	close2;
+	cutin "",255;
+	if ('seal_os == 3) {
+		'seal_os = 4;
+		donpcevent instance_npcname("#171_sealedos_control") + "::OnEvent05";
+	}
+	end;
+}
+
+1@os_b,259,360,5	script	Dien#171_os_5	4_F_DIENE,{
+	if ('seal_os != 4)
+		end;
+	cutin "ep162_dn03",2;
+	mes "[蒂恩]";
+	mes "終於……";
+	mes "只要穿過這扇門……";
+	next;
+	cutin "ep162_est01",2;
+	mes "[伊斯特]";
+	mes "趁牠們還沒集結更多兵力，我們趕快回去吧。";
+	next;
+	cutin "ep162_dn03",2;
+	mes "[蒂恩]";
+	mes "打擾一下。";
+	next;
+	cutin "ep162_est01",2;
+	mes "[伊斯特]";
+	mes "？";
+	next;
+	cutin "ep162_rds01",2;
+	mes "[瑞希]";
+	mes "怎麼了？";
+	next;
+	cutin "ep162_dn03",2;
+	mes "[蒂恩]";
+	mes "哎呀哎呀！";
+	mes "該怎麼辦！";
+	next;
+	cutin "ep162_rds04",2;
+	mes "[瑞希]";
+	mes "怎麼了，發生什麼事？";
+	next;
+	cutin "ep162_dn03",2;
+	mes "[蒂恩]";
+	mes "我好像把它忘在身後了。";
+	next;
+	cutin "ep162_rds01",2;
+	mes "[瑞希]";
+	mes "忘了什麼？";
+	next;
+	cutin "ep162_dn03",2;
+	mes "[蒂恩]";
+	mes "我的護身符！";
+	mes "沒帶著它我就會不安。";
+	next;
+	cutin "ep162_rds04",2;
+	mes "[瑞希]";
+	mes "那你到現在都沒帶也照樣好好的！？";
+	next;
+	cutin "ep162_dn03",2;
+	mes "[蒂恩]";
+	mes "……";
+	next;
+	cutin "ep162_rds01",2;
+	mes "[瑞希]";
+	mes "啊……抱歉……";
+	mes "好吧。";
+	next;
+	mes "[瑞希]";
+	mes "我們開最後一道門的時候，麻煩你回 ^FF0000克拉納·內米耶里^000000 一趟好嗎？";
+	next;
+	mes "[瑞希]";
+	mes "反正我得聯絡幾個人，而蒂恩拿回護身符之前哪裡都不肯去。";
+	next;
+	mes "[瑞希]";
+	mes "姊姊，告訴我它放在哪。";
+	next;
+	cutin "ep162_dn02",2;
+	mes "[蒂恩]";
+	mes "哦！";
+	mes "真是太感謝你了";
+	next;
+	mes "[蒂恩]";
+	mes "那裡太遠了，我自己不方便去拿……";
+	mes "拜託你幫個忙。";
+	next;
+	cutin "ep162_dn01",2;
+	mes "[蒂恩]";
+	mes "^FF0000回到我的房間，找窗戶左側花瓶旁邊的箱子。";
+	next;
+	mes "[蒂恩]";
+	mes "反正我們在這裡，應該很容易拿到吧。";
+	next;
+	cutin "ep162_rds05",2;
+	mes "[瑞希]";
+	mes "哦！";
+	mes "我們不用跟她們說我們在哪嗎？";
+	if (isbegin_quest(11600) == 1) {
+		completequest 11600;
+		setquest 11601;
+		getitem 25669,25;
+		getexp 600000,600000;
+	}
+	next;
+	switch( select( "離開並返回普隆德拉", "離開並返回原野（ein_fild03）", "留在副本內" ) ) {
+	case 1:
+		warp "prontera",50,50;
+		end;
+	case 2:
+		warp "ein_fild03",258,267;
+		end;
+	default:
+		close;
+	}
+
+OnInstanceInit:
+	questinfo(QTYPE_QUEST,QMARK_YELLOW,"isbegin_quest(11600) == 1");
+	end;
+}
+
+1@os_b,260,363,5	script	Cotnes#171_os_4	4_F_COATNEIS,{
+	cutin "ep162_ctn01",2;
+	mes "[寇特妮絲]";
+	mes "偶爾像這樣散散步也不錯～";
+	close3;
+}
+
+1@os_b,262,362,4	script	Est#171_os_1	4_F_ESTLOVELOY,{
+	cutin "ep162_est01",2;
+	mes "[伊斯特]";
+	mes "我很想探索這片區域的更深處。";
+	close3;
+}
+
+1@os_b,261,358,3	script	Ridsh#171_os_3	4_F_LEEDSH,{
+	cutin "ep162_rds01",2;
+	mes "[瑞希]";
+	mes "我累了！";
+	mes "我想回家了。";
+	close3;
+}
+
+1@os_b,187,52,0	script	#171_os_warp_0	WARPNPC,4,4,{
+	end;
+
+OnTouch:
+	.@id = atoi(replacestr(strnpcinfo(2),"171_os_warp_",""));
+	switch (.@id) {
+	case 0:
+	case 1:
+	case 2:
+		warp 'map$,188,41;
+		break;
+	case 3:
+	case 4:
+		if (!'unlocked) {
+			cutin "ep162_dn01",2;
+			mes "[蒂恩]";
+			mes "還是直接繞過這扇門比較好。";
+			npctalk "蒂恩 : 還是直接繞過這扇門比較好。",instance_npcname("Dien#171_os_4"),bc_map;
+			close2;
+			cutin "",255;
+		}
+		warp 'map$,114,204;
+		break;
+	case 5:
+		warp 'map$,142,220;
+	}
+	end;
+}
+
+1@os_b,204,266,0	script	#171_os_trap_0	1_SHADOW_NPC,4,4,{
+	end;
+
+OnTouch:
+	.@id = atoi(replacestr(strnpcinfo(2),"171_os_trap_",""));
+	if (getd("'" + strnpcinfo(2)))
+		end;
+	switch (.@id) {
+		case 0: setarray .@xy,209,264,20363,209,268,20355; break;
+		case 1: setarray .@xy,234,269,20357,236,266,20357; break;
+		case 2: setarray .@xy,250,268,20363,252,266,20355; break;
+		case 3: setarray .@xy,263,285,20361,259,286,20365; break;
+		case 4: setarray .@xy,262,303,20355,258,306,20355; break;
+		case 5: setarray .@xy,262,318,20363,259,320,20361; break;
+		case 6: setarray .@xy,258,336,20365,263,338,20355;
+	}
+	setd("'" + strnpcinfo(2),1);
+	for (.@i = 0; .@i < getarraysize(.@xy); .@i += 3)
+		monster 'map$,.@xy[.@i],.@xy[.@i+1],"--ja--",.@xy[.@i+2],1,instance_npcname(strnpcinfo(0))+"::OnMobKill";
+	end;
+
+OnMobKill:
+	.@event$ = instance_npcname(strnpcinfo(0))+"::OnMobKill";
+	if (!mobcount('map$,.@event$))
+		disablenpc();
+	end;
+}
+
+1@os_b,148,217,3	duplicate(dummy_npc)	Est#171_os_0	4_F_ESTLOVELOY
+1@os_b,142,225,6	duplicate(dummy_npc)	Cotnes#171_os_3	4_F_COATNEIS
+1@os_b,143,222,5	duplicate(dummy_npc)	Dien#171_os_4	4_F_DIENE
+
+1@os_b,229,267,5	duplicate(#171_os_trap_0)	#171_os_trap_1	1_SHADOW_NPC,4,4
+1@os_b,244,267,5	duplicate(#171_os_trap_0)	#171_os_trap_2	1_SHADOW_NPC,4,4
+1@os_b,261,281,5	duplicate(#171_os_trap_0)	#171_os_trap_3	1_SHADOW_NPC,4,4
+1@os_b,261,299,5	duplicate(#171_os_trap_0)	#171_os_trap_4	1_SHADOW_NPC,4,4
+1@os_b,261,314,5	duplicate(#171_os_trap_0)	#171_os_trap_5	1_SHADOW_NPC,4,4
+1@os_b,261,332,5	duplicate(#171_os_trap_0)	#171_os_trap_6	1_SHADOW_NPC,4,4
+
+1@os_b,191,46,0	duplicate(#171_os_warp_0)	#171_os_warp_1	WARPNPC,3,3
+1@os_b,192,49,0	duplicate(#171_os_warp_0)	#171_os_warp_2	WARPNPC,3,3
+1@os_b,118,209,0	duplicate(#171_os_warp_0)	#171_os_warp_3	WARPNPC,3,3
+1@os_b,119,215,0	duplicate(#171_os_warp_0)	#171_os_warp_4	WARPNPC,3,3
+1@os_b,147,224,0	duplicate(#171_os_warp_0)	#171_os_warp_5	WARPNPC,3,3
+
+1@os_b,190,44,3	duplicate(dummy_npc)	Dien#171_os_0	4_F_DIENE
+1@os_b,190,47,6	duplicate(dummy_npc)	Cotnes#171_os_0	4_F_COATNEIS
+1@os_b,199,51,7	duplicate(dummy_npc)	Dien#171_os_1	4_F_DIENE
+1@os_b,201,49,3	duplicate(dummy_npc)	Cotnes#171_os_1	4_F_COATNEIS
+1@os_b,203,51,0	duplicate(dummy_npc)	Ridsh#171_os_1	4_F_LEEDSH
+1@os_b,199,56,5	duplicate(dummy_npc)	#171_sos_dummy_0	20355
+1@os_b,202,56,3	duplicate(dummy_npc)	#171_sos_dummy_1	20357
+1@os_b,198,53,3	duplicate(dummy_npc)	#171_sos_dummy_2	20355
+1@os_b,200,54,4	duplicate(dummy_npc)	#171_sos_dummy_3	20361
+1@os_b,203,54,5	duplicate(dummy_npc)	#171_sos_dummy_4	20357
+1@os_b,201,52,3	duplicate(dummy_npc)	#171_sos_dummy_5	20363
+1@os_b,144,221,5	duplicate(dummy_npc)	#171_sos_dummy_6	20363
+1@os_b,148,221,3	duplicate(dummy_npc)	#171_sos_dummy_7	20365
+1@os_b,200,276,5	duplicate(dummy_npc)	#171_sos_dummy_8	20361
+1@os_b,207,275,3	duplicate(dummy_npc)	#171_sos_dummy_9	20363
+1@os_b,205,258,3	duplicate(dummy_npc)	#171_sos_dummy_10	20365
+1@os_b,213,257,2	duplicate(dummy_npc)	#171_sos_dummy_11	20357
+1@os_b,231,274,5	duplicate(dummy_npc)	#171_sos_dummy_12	20361
+1@os_b,234,276,5	duplicate(dummy_npc)	#171_sos_dummy_13	20365
+1@os_b,244,275,3	duplicate(dummy_npc)	#171_sos_dummy_14	20361
+1@os_b,242,276,3	duplicate(dummy_npc)	#171_sos_dummy_15	20365
+1@os_b,253,286,5	duplicate(dummy_npc)	#171_sos_dummy_16	20363
+1@os_b,265,284,3	duplicate(dummy_npc)	#171_sos_dummy_17	20355
+1@os_b,252,302,5	duplicate(dummy_npc)	#171_sos_dummy_18	20363
+1@os_b,251,300,5	duplicate(dummy_npc)	#171_sos_dummy_19	20361
+1@os_b,61,263,3	duplicate(dummy_npc)	#171_sos_dummy_20	20365
+1@os_b,264,267,3	duplicate(dummy_npc)	#171_sos_dummy_21	20361
+1@os_b,263,262,3	duplicate(dummy_npc)	#171_sos_dummy_22	20363
+1@os_b,192,276,5	duplicate(dummy_npc)	#171_sos_dummy_23	20365
+1@os_b,194,250,5	duplicate(dummy_npc)	#171_sos_dummy_24	20355
+1@os_b,196,251,3	duplicate(dummy_npc)	#171_sos_dummy_25	20363
+1@os_b,197,250,3	duplicate(dummy_npc)	#171_sos_dummy_26	20357
+1@os_b,124,230,5	duplicate(dummy_npc)	#171_sos_dummy_27	20365
+1@os_b,126,232,5	duplicate(dummy_npc)	#171_sos_dummy_28	20365
+1@os_b,128,231,5	duplicate(dummy_npc)	#171_sos_dummy_29	20361
+1@os_b,134,230,3	duplicate(dummy_npc)	#171_sos_dummy_30	20363
+//============================================================
+// 普隆德拉快速入口：封印的歐斯
+//============================================================
+//prontera,50,52,4	script	封印的歐斯	4_F_ESTLOVELOY,{
+//	.@md_name$ = "Sealed OS";
+//	.@disp$ = "封印的歐斯";
+//	mes "[反叛軍聯絡員]";
+//	mes "這裡是^0000FF" + .@disp$ + "^000000快速入口。";
+//	mes "需求等級：Lv 110 以上｜冷卻：無冷卻限制";
+//	mes "EP17.1 歐斯地下設施副本";
+//	if (BaseLevel < 110) {
+//		mes "^FF0000需要基本等級 110 以上才可挑戰。^000000";
+//		close;
+//	}
+//	if (getcharid(1) < 1) {
+//		mes "^FF0000請先組成隊伍（1 人亦可）再前來挑戰。^000000";
+//		close;
+//	}
+//	.@reenter = callfunc("F_REInstCanReenter", .@md_name$);
+//	next;
+//	.@menu$ = (is_party_leader() ? "開啟副本" : "") + ":進入副本:取消";
+//	switch( select(.@menu$) ) {
+//	case 1:
+//		if (instance_create(.@md_name$) < 0) {
+//			mes "[反叛軍聯絡員]";
+//			mes "^FF0000副本建立失敗，請確認隊伍尚未開啟其他副本。^000000";
+//			close;
+//		}
+//		mes "[反叛軍聯絡員]";
+//		mes "副本已開啟！請選擇「進入副本」出發。";
+//		close;
+//	case 2:
+//		switch( instance_enter(.@md_name$) ) {
+//		case IE_NOMEMBER:
+//			mes "[反叛軍聯絡員]";
+//			mes "^FF0000請先組成隊伍。^000000";
+//			close;
+//		case IE_NOINSTANCE:
+//			mes "[反叛軍聯絡員]";
+//			mes "^FF0000隊伍尚未開啟此副本，請由隊長先開啟。^000000";
+//			close;
+//		case IE_OTHER:
+//			mes "[反叛軍聯絡員]";
+//			mes "^FF0000發生未知錯誤，請稍後再試。^000000";
+//			close;
+//		case IE_OK:
+//			if (!.@reenter) {
+//				callfunc "F_REInstMarkEntered", .@md_name$;
+//			}
+//			callfunc "F_REInstPullParty", .@md_name$, "prontera", 110, 0, 0, 0, 0;
+//			end;
+//		}
+//	default:
+//		close;
+//	}
+//OnInit:
+//	waitingroom "封印的歐斯",0;
+//	end;
+//}

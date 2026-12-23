@@ -1,0 +1,1601 @@
+//===== rAthena Script =======================================
+//= 恐怖玩具工廠
+//===== Description: =========================================
+//= [Official Conversion]
+//= 恐怖玩具工廠 Instance
+//===== Changelogs: ==========================================
+//= 1.0 First version. Uses official script structure and text
+//=     from iRO. [Capuche]
+//============================================================
+
+prontera,100,58,3	script	恐怖玩具工廠入口	4_F_SKULL06GIRL,{
+	if (getstatus(SC_MONSTER_TRANSFORM,1) > 0) {
+		mes "[凱薩琳 傑特 強森]";
+		mes "啊……你要進去那裡嗎？";
+		next;
+		mes "[凱薩琳 傑特 強森]";
+		mes "想進去的話最好先解除變身，可能會有危險。";
+		close;
+	}
+
+	if (BaseLevel < 140) {
+		mes "[凱薩琳 傑特 強森]";
+		mes "啊，等等！請等一下。這裡不是適合有前途的年輕"+ ( Sex ? "先生" : "女孩" ) +"待的地方！";
+		next;
+		mes "[凱薩琳 傑特 強森]";
+		mes "如果你堅持要去，等變得更強後再回來。嗯……我想至少要 140 級吧？";
+		close;
+	}
+
+	if (isbegin_quest(12330) < 2) {
+		if (isbegin_quest(12330) == 0)
+			setquest 12330;
+		completequest 12330;
+	}
+	.@party_id = getcharid(1);
+	.@md_name$ = "恐怖玩具工廠";
+	if (.@party_id < 1) {
+		mes "[凱薩琳]";
+		mes "進入恐怖玩具工廠請先組成隊伍。";
+		close;
+	}
+	.@reenter = 0;
+	if (callfunc("F_REInstCanReenter", .@md_name$)) .@reenter = 1; else if (checkquest(12331,PLAYTIME) >= 0) erasequest 12331; // FreeRO daily-count: no cooldown
+	mes "[凱薩琳]";
+	if (.@reenter)
+		mes "你先前進入的「恐怖玩具工廠」仍在進行中，要重新返回嗎？";
+	else
+		mes "要前往「恐怖玩具工廠」嗎？隊長可以開啟副本，開啟後就能進入。";
+	if (!.@reenter && is_party_leader() == true)
+		.@s = select("建立「恐怖玩具工廠」副本:進入「恐怖玩具工廠」:取消");
+	else
+		.@s = select((.@reenter ? "重新返回「恐怖玩具工廠」" : "進入「恐怖玩具工廠」") + ":取消") + 1;
+	switch (.@s) {
+	case 1:
+		switch (instance_create(.@md_name$)) {
+		case -3:
+			mes "[凱薩琳]";
+			mes "你的隊伍已經有進行中的副本，請直接選擇「進入」，或結束目前的副本後再建立。";
+			close;
+		case -4:
+		case -2:
+		case -1:
+			mes "[凱薩琳]";
+			mes "工廠的門打不開，請稍後再試。";
+			close;
+		}
+		mes "[凱薩琳]";
+		mes "「恐怖玩具工廠」已建立，請再與我對話並選擇「進入」（隊長進場時會自動拉入同地圖的隊員）。";
+		close;
+	case 2:
+		.@src_map$ = strcharinfo(3);
+		switch (instance_enter(.@md_name$)) {
+		case IE_OK:
+			mapannounce "prontera", getpartyname(.@party_id) + " 的隊員 " + strcharinfo(0) + " 進入了 " + .@md_name$ + "。", bc_map, 0x00FF99;
+			if (!.@reenter) {
+				setquest 12331;
+				callfunc "F_REInstMarkEntered", .@md_name$;
+			}
+			callfunc "F_REInstPullParty", .@md_name$, .@src_map$, 140, 12331, 0, 0, 2;
+			end;
+		case IE_NOINSTANCE:
+			mes "[凱薩琳]";
+			mes "你的隊伍還沒有建立「恐怖玩具工廠」副本，請隊長先選擇「建立」。";
+			close;
+		case IE_NOMEMBER:
+			mes "[凱薩琳]";
+			mes "只有建立副本的隊伍成員才能進入。";
+			close;
+		default:
+			mes "[凱薩琳]";
+			mes "發生了不明的錯誤，請稍後再試。";
+			close;
+		}
+	}
+	close;
+OnInit:
+	waitingroom "[T2] 恐怖玩具工廠",0;
+	end;
+}
+
+// [2026-12-16 主城整理：隱藏重複副本傳送門，統一由旁側入口NPC進入]
+/*
+prontera,113,81,4	script	玩具工廠傳送門	PORTAL,{
+	if (getstatus(SC_MONSTER_TRANSFORM,1) > 0) {
+		mes "[工廠次元傳送裝置]";
+		mes "參觀恐怖玩具工廠時，會安排怪物員工的工作體驗。因此，^ff0000變身狀態下無法進入。^000000";
+		close;
+	}
+	if (BaseLevel < 140) {
+		mes "[工廠次元傳送裝置]";
+		mes "你不符合次元移動資格，至少需要 140 級。";
+		close;
+	}
+	if (getcharid(1) < 1) {
+		mes "[工廠次元傳送裝置]";
+		mes "沒有支援人員嗎？若要獨自進入，請先組隊再回來。";
+		close;
+	}
+	.@reenter = 0;
+	if (callfunc("F_REInstCanReenter", "恐怖玩具工廠")) .@reenter = 1; else if (checkquest(12331,PLAYTIME) >= 0) erasequest 12331; // FreeRO daily-count: no cooldown
+	.@pt = checkquest(12331,PLAYTIME);
+	if (.@pt == 2) {
+		erasequest 12331;
+		.@pt = -1;
+	}
+	if ((.@pt == 0 || .@pt == 1) && callfunc("F_REInstCanReenter", "恐怖玩具工廠")) {
+		.@reenter = 1;
+		.@pt = -1;
+	}
+	switch( .@pt ) {
+	case -1:
+		.@src_map$ = strcharinfo(3);
+		switch( instance_enter("恐怖玩具工廠") ) {
+		case 3:
+			mes "發生了不明的錯誤。";
+			close;
+		case 2:
+			mes "次元移動通道尚未啟動。";
+			close;
+		case 1:// dummy
+			mes "[工廠次元傳送裝置]";
+			mes "沒有支援人員嗎？若要獨自進入，請先組隊再回來。";
+			close;
+		case 0:
+			mapannounce "prontera", getpartyname( getcharid(1) ) +" 的隊員 "+ strcharinfo(0) +" 進入了恐怖玩具工廠。", bc_map, "0x00ff99";
+			if (!.@reenter) {
+				setquest 12331;// Trail of Toy Factory
+				callfunc "F_REInstMarkEntered", "恐怖玩具工廠";
+			}
+			callfunc "F_REInstPullParty", "恐怖玩具工廠", .@src_map$, 140, 12331, 0, 0, 2;
+			end;
+		}
+	case 0:
+	case 1:
+		mes "偵測到你近期有次元移動紀錄，拒絕進入。";
+		close;
+	case 2:
+		mes "^0000ff次元移動痕跡已消失。你現在可以使用工廠次元傳送裝置。^000000";
+		erasequest 12331;
+		close;
+	}
+OnInit:
+	waitingroom "[T2] 玩具工廠傳送",0;
+	end;
+}
+*/
+
+1@xm_d,112,20,6	script	凱薩琳#0	4_F_SKULL06GIRL,{
+	if (getstatus(SC_MONSTER_TRANSFORM,1) > 0) {
+		mes "[凱薩琳 傑特 強森]";
+		mes "變身狀態下不能來這裡。";
+		next;
+		mes "[凱薩琳 傑特 強森]";
+		mes "請等變身效果結束，恢復原狀前無法移動到其他區域。";
+		close;
+	}
+	if (is_party_leader() == false) {
+		mes "[凱薩琳 傑特 強森]";
+		mes "呃……等我一下。我正在和負責人談話，請稍候。";
+		close;
+	}
+	mes "[凱薩琳 傑特 強森]";
+	mes "大家都還是會死的凡人，對吧？";
+	npctalk "凱薩琳 傑特 強森：大家都還是會死的凡人，對吧？";
+	next;
+	switch( select( "先不聽故事", "聽她說故事。", "我知道你的狀況，我們快點開始吧！" ) ) {
+	case 1:
+		mes "[凱薩琳 傑特 強森]";
+		mes "哎呀，準備好時告訴我。";
+		close;
+	case 2:
+		donpcevent instance_npcname("凱薩琳#01") + "::OnStart";
+		close;
+	case 3:
+		donpcevent instance_npcname("凱薩琳#01") + "::OnStart2";
+		close;
+	}
+}
+
+1@xm_d,112,20,1	script	凱薩琳#01	4_F_SKULL06GIRL,{
+	end;
+OnStart:
+	enablenpc instance_npcname("#bgm01");
+	enablenpc instance_npcname("凱薩琳#01");
+	disablenpc instance_npcname("凱薩琳#0");
+	sleep 3000;
+	npctalk "凱薩琳 傑特 強森：這裡是第一工廠。以前是存放玩具和娃娃、準備當作禮物送出去的地方。";
+	sleep 5000;
+	npctalk "凱薩琳 傑特 強森：啊，我想起一些事了。如果有人沒穿員工制服，守衛就會過來斥責他……";
+	sleep 5000;
+	npctalk "話說回來……";
+	donpcevent instance_npcname("#fac1ct") + "::OnStart";
+	sleep 3000;
+	mapannounce 'xm_d_map$, "工廠廣播：醒來吧，玩具工廠開工時間到了……", bc_map, "0x00ff44";
+	sleep 6000;
+	npctalk "凱薩琳 傑特 強森：怎……怎麼回事？玩具和娃娃正在四處徘徊，取代人類員工，好像牠們才是員工……";
+	sleep 5000;
+	npctalk "凱薩琳 傑特 強森：我想是其他靈魂在空蕩蕩的工廠裡待太久，才附身在這些玩具上。";
+	sleep 3000;
+	mapannounce 'xm_d_map$, "工廠廣播：請保持作業區清潔，清除廢棄物與雜物。這是為了保障大家的安全。", bc_map, "0x00ff44";
+	sleep 3000;
+	npctalk "凱薩琳 傑特 強森：就像人類還在這裡工作時一樣。";
+	sleep 3000;
+	mapannounce 'xm_d_map$, "工廠廣播：今天也來為孩子們的夢想製作禮物吧。", bc_map, "0x00ff44";
+	sleep 3000;
+	npctalk "凱薩琳 傑特 強森：不過現在不是高興的時候。找到工廠最後一區後，我們得停止所有生產線。";
+	sleep 1000;
+	mapannounce 'xm_d_map$, "工廠廣播：請啟動一號生產線。別忘了戴安全帽！說的就是你，鮑勃！", bc_map, "0x00ff44";
+	sleep 3000;
+	npctalk "凱薩琳 傑特 強森：啊，也許我們該把那些玩具和禮物盒恢復原狀。";
+	sleep 5000;
+	npctalk "凱薩琳 傑特 強森：咦？我……我是說……把它們恢復原狀……對……我們得和牠們戰鬥嗎？我也不太清楚。";
+	sleep 2000;
+	mapannounce 'xm_d_map$, "工廠廣播：所有員工必須穿著正確制服並配戴識別證。若沒有，請向保全確認。", bc_map, "0x00ff44";
+	sleep 3000;
+	npctalk "凱薩琳 傑特 強森：天啊，希望守衛還是人類。以前附近有幾箱制服……";
+	enablenpc instance_npcname("員工制服箱#1");
+	enablenpc instance_npcname("員工制服箱#2");
+	enablenpc instance_npcname("員工制服箱#3");
+	sleep 5000;
+	npctalk "凱薩琳 傑特 強森：啊，就在我後面。你最好換上制服。幸好我還留著員工證。";
+	sleep 5000;
+	npctalk "凱薩琳 傑特 強森：我會自己在這附近找路。我們在第二生產線附近會合。打起精神，這是玩具工廠，不會有那麼糟的事！！";
+	sleep 6000;
+	disablenpc instance_npcname("凱薩琳#01");
+	disablenpc instance_npcname("#bgm01");
+	end;
+
+OnStart2:
+	enablenpc instance_npcname("#bgm01");
+	enablenpc instance_npcname("凱薩琳#01");
+	disablenpc instance_npcname("凱薩琳#0");
+	sleep 3000;
+	npctalk "凱薩琳 傑特 強森：啊……我們之前探索過這裡嗎？好吧，那就在同一個地方再會合。";
+	sleep 6000;
+	disablenpc instance_npcname("凱薩琳#01");
+	enablenpc instance_npcname("員工制服箱#1");
+	enablenpc instance_npcname("員工制服箱#2");
+	enablenpc instance_npcname("員工制服箱#3");
+	mapannounce 'xm_d_map$, "工廠廣播：醒來吧，玩具工廠開工時間到了……", bc_map, "0x00ff44";
+	sleep 6000;
+	mapannounce 'xm_d_map$, "工廠廣播：請保持作業區清潔，清除廢棄物與雜物。這是為了保障大家的安全。", bc_map, "0x00ff44";
+	sleep 6000;
+	mapannounce 'xm_d_map$, "工廠廣播：今天也來為孩子們的夢想製作禮物吧。", bc_map, "0x00ff44";
+	donpcevent instance_npcname("#fac1ct") + "::OnStart";
+	disablenpc instance_npcname("#bgm01");
+	end;
+}
+
+1@xm_d,112,20,0	script	#bgm01	-1,9,9,{
+	end;
+OnTouch:
+	playBGM "99";
+	end;
+}
+
+1@xm_d,13,105,6	script	員工制服箱#1	4_NONMYSTCASE,{
+	progressbar "ffff00",1;
+	playBGM "52";
+	.@mob_id_transform = getstatus(SC_MONSTER_TRANSFORM,1);
+	if (.@mob_id_transform == 1246 || .@mob_id_transform < 1) {
+		mes "^0000ff你穿上了工廠制服，箱子裡似乎還剩下幾套。^000000";
+		transform 1246,180000;// COOKIE_XMAS
+		close;
+	}
+	mes "^ff0000你正處於變身狀態。";
+	mes "已經變身時，不能使用制服箱。^000000";
+	close;
+}
+1@xm_d,116,16,6	duplicate(員工制服箱#1)	員工制服箱#2	4_NONMYSTCASE
+1@xm_d,10,20,6	duplicate(員工制服箱#1)	員工制服箱#3	4_NONMYSTCASE
+
+// FreeRO: 進場提示點擊入口旁制服箱變身
+1@xm_d,111,22,0	script	#htf_entry_hint	HIDDEN_WARP_NPC,6,6,{
+	end;
+OnTouch_:
+	if ('htf_hinted)
+		end;
+	'htf_hinted = 1;
+	disablenpc instance_npcname("#htf_entry_hint");
+	mapannounce 'xm_d_map$, "【恐怖玩具工廠】已略過開場！請先點擊入口旁 (116,16) 的「員工制服箱」變身餅乾人再前進！", bc_map, "0x00ff99";
+	end;
+}
+
+1@xm_d,1,5,3	script	#fac1ct	CLEAR_NPC,{
+	end;
+OnStart:
+	.@event$ = instance_npcname("#fac1ct") + "::OnMyMobDead";
+	killmonster 'xm_d_map$, .@event$;
+	areamonster 'xm_d_map$,16,24,114,112, "Vicious Cookie",2989,31, .@event$;	// XM_COOKIE
+	areamonster 'xm_d_map$,16,24,114,112, "Evil Dwelling Box",2991,36, .@event$;// XM_MYSTCASE
+	end;
+
+OnMyMobDead:
+	if (mobcount( 'xm_d_map$, instance_npcname("#fac1ct") + "::OnMyMobDead" ) < 30)
+		initnpctimer;
+	end;
+
+OnTimer1000:
+	'fac1_done = 1;
+	killmonster 'xm_d_map$, instance_npcname("#fac1ct") + "::OnMyMobDead";
+	enablenpc instance_npcname("#fac1bs");
+	mapannounce 'xm_d_map$, "協調員廣播：蛤？人都去哪了！工人竟敢擅自離開產線！", bc_map, "0xff8800";
+	for ( .@i = 61; .@i <= 89; .@i++ )
+		disablenpc instance_npcname( "alert#"+ .@i );
+	stopnpctimer;
+	end;
+}
+
+1@xm_d,71,129,3	script	#fac1bs	4_M_COOKIE,{
+	if (is_party_leader() == true) {
+		.@mob_id_transform = getstatus(SC_MONSTER_TRANSFORM,1);
+		mes "[協調員]";
+		if (.@mob_id_transform == 1246) {
+			mes "我找不到其他員工了。沒時間磨蹭，孩子們還在等禮物。";
+			next;
+			mes "[協調員]";
+			mes "快點！把^ff0000那個禮物盒搬過去^000000，往東邊走。";
+			enablenpc instance_npcname("#pck1");
+			npctalk "協調員：快點！把禮物盒搬過去，往東邊走。";
+		}
+		else if (.@mob_id_transform == 1249)
+			mes "你怎麼還在這裡！把^ff0000這個禮物盒搬過來^000000，往東邊走。";
+		else {
+			mes "什麼！？人類！！！";
+			donpcevent instance_npcname("#fac1bs") + "::OnAlert";
+		}
+		close;
+	}
+	end;
+
+OnAlert:
+	.@npc_name$ = instance_npcname("#fac1bs");
+	.@event$ = .@npc_name$ + "::OnMyMobDead";
+	killmonster 'xm_d_map$, .@event$;
+	npctalk "協調員：守衛！守衛在哪裡！有人類入侵了！！";
+	sleep 3000;
+	disablenpc .@npc_name$;
+	for ( .@i = 0; .@i <= 10; .@i++ ) {
+		areamonster 'xm_d_map$,61,118,71,128, "Guard",2990,1, .@event$;// XM_CRUISER
+		sleep 300;
+	}
+	initnpctimer;
+	end;
+OnMyMobDead:
+	end;
+
+OnTimer60000:
+	.@npc_name$ = instance_npcname("#fac1bs");
+	killmonster 'xm_d_map$, .@npc_name$ + "::OnMyMobDead";
+	enablenpc .@npc_name$;
+	npctalk "協調員：最近這種事常常發生……";
+	stopnpctimer;
+	end;
+}
+
+1@xm_d,65,127,6	script	#pck1	4_NONMYSTCASE,{
+	progressbar "ffff00",1;
+	.@mob_id_transform = getstatus(SC_MONSTER_TRANSFORM,1);
+	if (.@mob_id_transform == 1246) {
+		mes "^0000ff你正拿著包裝好的禮物。^000000";
+		transform 1249,180000;// MYSTCASE
+	}
+	else if (.@mob_id_transform == 1249)
+		mes "^009900箱子在你手上，一次只能搬一個箱子。^000000";
+	else
+		mes "^ff0000你沒有穿制服，協調員不會讓你拿起箱子。^000000";
+	close;
+}
+
+1@xm_d,76,129,0	script	#fac1wp	WARPNPC,2,2,{
+	end;
+OnTouch:
+	if (getstatus(SC_MONSTER_TRANSFORM,1) == 1249) {
+		warp 'xm_d_map$,88,129;
+		playBGM "54";
+	}
+	end;
+}
+
+1@xm_d,179,129,0	script	#fac2wp	WARPNPC,2,2,{
+	end;
+OnTouch:
+	if (getstatus(SC_MONSTER_TRANSFORM,1) == 1249) {
+		warp 'xm_d_map$,183,100;
+		playBGM "54";
+	}
+	end;
+}
+
+1@xm_d,1,5,3	script	#alert1	CLEAR_NPC,{
+	end;
+OnStart:
+	.@r = rand(1,10);
+	if (.@r == 1)
+		mapannounce 'xm_d_map$, "工廠廣播：產線發現外人。守衛，請立即出動。",bc_map,"0x00ffff";
+	else if (.@r == 2)
+		mapannounce 'xm_d_map$, "工廠廣播：已確認入侵者。識別碼 AX0829。類型：人類。把他們趕走。", bc_map, "0x00ffff";
+	else if (.@r == 3)
+		mapannounce 'xm_d_map$, "守衛廣播：外人請立即離開此地。", bc_map, "0xffff00";
+	else if (.@r == 4)
+		mapannounce 'xm_d_map$, "工廠廣播：外人，舉起雙手投降。否則我將開火。", bc_map, "0x00ffff";
+	else if (.@r == 5)
+		mapannounce 'xm_d_map$, "工廠廣播：派出守衛。壓制入侵者。", bc_map, "0x00ffff";
+	else if (.@r == 6)
+		mapannounce 'xm_d_map$, "注意：廠長即將前來巡查。消滅外人。", bc_map, "0xff4444";
+	else if (.@r == 7)
+		mapannounce 'xm_d_map$, "工廠廣播：壞消息。偵測到外部生物。守衛，請動員。", bc_map, "0x00ff88";
+	else if (.@r == 8)
+		mapannounce 'xm_d_map$, "工廠廣播：外人或入侵者會妨礙工廠運作。必要時可以殺了他們。", bc_map, "0xff9999";
+	else if (.@r == 9)
+		mapannounce 'xm_d_map$, "工廠廣播：夠了，派對結束！滾出我的房子！", bc_map, "0x00ffff";
+	else
+		mapannounce 'xm_d_map$, "守衛廣播：發現入侵者！看起來是人類！我會把他們解決掉！", bc_map, "0xffff00";
+	end;
+}
+
+1@xm_d,10,24,0	script	alert#61	-1,10,10,{
+	end;
+OnTouch_:
+	if (getstatus(SC_MONSTER_TRANSFORM,1) != 1246) {
+		switch( atoi(strnpcinfo(2)) ) {
+			case 63: case 66:
+			case 69: case 72:
+			case 79: case 82:
+			case 85: case 88:
+				.@count = 4;
+				break;
+			case 61: case 64:
+			case 67: case 70:
+			case 73: case 75:
+			case 77: case 80:
+			case 83: case 86:
+			case 89:
+				.@count = 6;
+				break;
+			default:
+				.@count = 5;
+				break;
+		}
+		getmapxy .@map$, .@x, .@y;
+		.@npc_name$ = instance_npcname( strnpcinfo(0) );
+		.@event$ = .@npc_name$ + "::OnMyMobDead";
+		playBGM "125";
+		specialeffect EF_VENOMDUST;
+		donpcevent instance_npcname("#alert1") + "::OnStart";
+		disablenpc .@npc_name$;
+		killmonster 'xm_d_map$, .@event$;
+		areamonster 'xm_d_map$,(.@x-10),(.@y-10),(.@x+10),(.@y+10), "Toy Factory Guard",2990,.@count, .@event$;// XM_CRUISER
+		initnpctimer;
+	}
+	end;
+
+OnTimer45000:
+	if (atoi(strnpcinfo(2)) >= 90 || !'fac1_done)
+		enablenpc();
+	killmonster 'xm_d_map$, instance_npcname( strnpcinfo(0) ) +"::OnMyMobDead";
+	stopnpctimer;
+	end;
+
+OnMyMobDead:
+	end;
+}
+1@xm_d,30,24,0	duplicate(alert#61)	alert#62	-1,10,10
+1@xm_d,50,24,0	duplicate(alert#61)	alert#63	-1,10,10
+1@xm_d,70,24,0	duplicate(alert#61)	alert#64	-1,10,10
+1@xm_d,90,24,0	duplicate(alert#61)	alert#65	-1,10,10
+1@xm_d,10,44,0	duplicate(alert#61)	alert#66	-1,10,10
+1@xm_d,30,44,0	duplicate(alert#61)	alert#67	-1,10,10
+1@xm_d,50,44,0	duplicate(alert#61)	alert#68	-1,10,10
+1@xm_d,70,44,0	duplicate(alert#61)	alert#69	-1,10,10
+1@xm_d,90,44,0	duplicate(alert#61)	alert#70	-1,10,10
+1@xm_d,110,44,0	duplicate(alert#61)	alert#71	-1,10,10
+1@xm_d,10,64,0	duplicate(alert#61)	alert#72	-1,10,10
+1@xm_d,30,64,0	duplicate(alert#61)	alert#73	-1,10,10
+1@xm_d,50,64,0	duplicate(alert#61)	alert#74	-1,10,10
+1@xm_d,70,64,0	duplicate(alert#61)	alert#75	-1,10,10
+1@xm_d,90,64,0	duplicate(alert#61)	alert#76	-1,10,10
+1@xm_d,110,64,0	duplicate(alert#61)	alert#77	-1,10,10
+1@xm_d,10,84,0	duplicate(alert#61)	alert#78	-1,10,10
+1@xm_d,30,84,0	duplicate(alert#61)	alert#79	-1,10,10
+1@xm_d,50,84,0	duplicate(alert#61)	alert#80	-1,10,10
+1@xm_d,70,84,0	duplicate(alert#61)	alert#81	-1,10,10
+1@xm_d,90,84,0	duplicate(alert#61)	alert#82	-1,10,10
+1@xm_d,110,84,0	duplicate(alert#61)	alert#83	-1,10,10
+1@xm_d,10,104,0	duplicate(alert#61)	alert#84	-1,10,10
+1@xm_d,30,104,0	duplicate(alert#61)	alert#85	-1,10,10
+1@xm_d,50,104,0	duplicate(alert#61)	alert#86	-1,10,10
+1@xm_d,70,104,0	duplicate(alert#61)	alert#87	-1,10,10
+1@xm_d,90,104,0	duplicate(alert#61)	alert#88	-1,10,10
+1@xm_d,110,104,0	duplicate(alert#61)	alert#89	-1,10,10
+1@xm_d,155,20,0	duplicate(alert#61)	alert#90	-1,10,10
+1@xm_d,180,50,0	duplicate(alert#61)	alert#91	-1,10,10
+1@xm_d,205,80,0	duplicate(alert#61)	alert#92	-1,10,10
+1@xm_d,230,110,0	duplicate(alert#61)	alert#93	-1,10,10
+1@xm_d,180,20,0	duplicate(alert#61)	alert#94	-1,10,10
+1@xm_d,180,50,0	duplicate(alert#61)	alert#95	-1,10,10
+1@xm_d,180,80,0	duplicate(alert#61)	alert#96	-1,10,10
+1@xm_d,205,20,0	duplicate(alert#61)	alert#97	-1,10,10
+1@xm_d,205,50,0	duplicate(alert#61)	alert#98	-1,10,10
+1@xm_d,205,80,0	duplicate(alert#61)	alert#99	-1,10,10
+1@xm_d,205,110,0	duplicate(alert#61)	alert#100	-1,10,10
+1@xm_d,230,20,0	duplicate(alert#61)	alert#101	-1,10,10
+1@xm_d,230,50,0	duplicate(alert#61)	alert#102	-1,10,10
+1@xm_d,230,80,0	duplicate(alert#61)	alert#103	-1,10,10
+1@xm_d,230,110,0	duplicate(alert#61)	alert#104	-1,10,10
+
+
+1@xm_d,185,100,6	script	凱薩琳#2	4_F_SKULL06GIRL,{
+	if (is_party_leader() == true) {
+		mes "[凱薩琳 傑特 強森]";
+		mes "幸好你平安抵達了。";
+		next;
+		switch( select( "先不聽故事", "聽她說明戰術。", "我知道該怎麼做，快點行動！" ) ) {
+		case 1:
+			mes "[凱薩琳 傑特 強森]";
+			mes "哎呀，準備好時告訴我。";
+			close;
+		case 2:
+			donpcevent instance_npcname("凱薩琳#21") + "::OnStart";
+			close;
+		case 3:
+			donpcevent instance_npcname("凱薩琳#21") + "::OnStart2";
+			close;
+		}
+	}
+	mes "[凱薩琳 傑特 強森]";
+	mes "等等～我正在和你的主管交談，請稍候。";
+	close;
+}
+
+1@xm_d,185,100,6	script	凱薩琳#21	4_F_SKULL06GIRL,{
+	end;
+OnStart:
+	callsub S_Skip,0;
+OnStart2:
+	callsub S_Skip,1;
+S_Skip:
+	enablenpc instance_npcname("#bgm06");
+	enablenpc instance_npcname("凱薩琳#21");
+	disablenpc instance_npcname("凱薩琳#2");
+	sleep 3000;
+	if (getarg(0) == 1)
+		npctalk "凱薩琳 傑特 強森：如果找到所有線索，就去其他地方搜索。我會去找上次遇見娃娃工匠的地方。";
+	else {
+		npctalk "凱薩琳 傑特 強森：這裡是第二工廠。";
+		sleep 5000;
+		npctalk "凱薩琳 傑特 強森：以前這裡擠滿了人，現在卻空無一人。";
+		sleep 5000;
+		npctalk "凱薩琳 傑特 強森：啊，來這裡的路上我想到一件事。有些……孩子……";
+		sleep 5000;
+		npctalk "凱薩琳 傑特 強森：該怎麼說呢……有許多看起來非常可怕、卻又令人難過的靈魂。";
+		sleep 5000;
+		npctalk "凱薩琳 傑特 強森：牠們很可憐，但如果攻擊你，請讓牠們安息。幸好牠們不會靠近我。";
+		sleep 5000;
+		npctalk "凱薩琳 傑特 強森：如果搜索時看到值勤中的玩具員工，可以問問牠娃娃工匠的事嗎？";
+		sleep 5000;
+		npctalk "凱薩琳 傑特 強森：如果牠們想起娃娃工匠的回憶，也許就能升天。這是我們最好的希望。";
+		sleep 5000;
+		npctalk "凱薩琳 傑特 強森：如果找到所有線索，就去其他地方搜索。我會去找上次遇見娃娃工匠的地方。";
+		sleep 5000;
+		npctalk "凱薩琳 傑特 強森：抱歉我幫不上太多忙，待會見。";
+	}
+	sleep 6000;
+	disablenpc instance_npcname("凱薩琳#21");
+	enablenpc instance_npcname("員工制服箱#4");
+	donpcevent instance_npcname("#fac2ct") + "::OnStart";
+
+	for ( .@i = 1; .@i <= 10; .@i++ )
+		enablenpc instance_npcname( "工廠員工#"+ .@i );
+	disablenpc instance_npcname("#bgm06");
+	end;
+}
+
+1@xm_d,185,100,0	script	#bgm06	-1,9,9,{
+	end;
+OnTouch:
+	playBGM "99";
+	end;
+}
+
+1@xm_d,185,94,6	script	員工制服箱#4	4_NONMYSTCASE,{
+	progressbar "ffff00",1;
+	playBGM "128";
+	.@mob_id_transform = getstatus(SC_MONSTER_TRANSFORM,1);
+	if (.@mob_id_transform == 1246 || .@mob_id_transform == 1249 || .@mob_id_transform < 1) {
+		mes "^0000ff>你換上了制服。^000000";
+		transform 1246,300000;// COOKIE_XMAS
+		close;
+	}
+	mes "^ff0000你變成了另一種形態。";
+	mes "你的獠牙似乎讓你沒辦法穿上制服。^000000";
+	close;
+}
+
+1@xm_d,1,5,3	script	#fac2ct	CLEAR_NPC,{
+	end;
+OnEnd:
+	killmonster 'xm_d_map$, instance_npcname("#fac2ct") + "::OnMyMobDead";
+	end;
+
+OnStart:
+	.@event$ = instance_npcname("#fac2ct") + "::OnMyMobDead";
+	killmonster 'xm_d_map$, .@event$;
+	areamonster 'xm_d_map$,140,18,240,120, "Malicious Baby Ghost",2993,19, .@event$;	// XM_HYLOZOIST
+	areamonster 'xm_d_map$,140,18,240,120, "Evil Dwelling Box",2991,16, .@event$;		// XM_MYSTCASE
+	areamonster 'xm_d_map$,140,18,240,120, "Abandoned Teddy bear",2995,22, .@event$;	// XM_TEDDY_BEAR
+	areamonster 'xm_d_map$,140,18,240,120, "Creepy Demon",2992,16, .@event$;			// XM_LUDE
+	end;
+OnMyMobDead:
+	end;
+}
+
+1@xm_d,1,2,3	script	#fac2wpc	CLEAR_NPC,{
+	end;
+OnStart:
+	.@fac_open = 'worker[1] + 'worker[2] + 'worker[3] + 'worker[4] + 'worker[5] + 'worker[6] + 'worker[7] + 'worker[8] + 'worker[9] + 'worker[10];
+	if (.@fac_open == 10) {
+		enablenpc instance_npcname("#fac3wp");
+		enablenpc instance_npcname("#fac3wp2");
+		donpcevent instance_npcname("#fac2ct") + "::OnEnd";
+		mapannounce 'xm_d_map$, "工廠廣播：大家都下班了。產線已關閉，員工休息室開放。", bc_map, "0x00ff44";
+		for ( .@i = 90; .@i <= 104; .@i++ )
+			disablenpc instance_npcname( "alert#"+ .@i );
+	}
+	else
+		mapannounce 'xm_d_map$, "工廠廣播：目前包裝線上還有 " + (10 - .@fac_open) + " 人。請照顧好自己。", bc_map, "0x00ff44";
+	end;
+}
+
+1@xm_d,155,98,3	script	工廠員工#1	4_M_COOKIE,{
+	if (getstatus(SC_MONSTER_TRANSFORM,1) == 1246) {
+		.@num = atoi(strnpcinfo(2));
+		mes "[工人]";
+		mes "咦？怎麼了？";
+		next;
+		if (select( "沒什麼特別的。", "你知道娃娃工匠的事嗎？" ) == 1) {
+			mes "[工人]";
+			if (.@num == 8)
+				mes "我現在正在工作！忙得很！";
+			else
+				mes "我工作很忙，可以別一直聊天嗎？";
+			close;
+		}
+		close2;
+		setpcblock PCBLOCK_NPC, true;
+		switch(.@num) {
+		case 1:
+			npctalk "員工：啊！爺爺？他人很好，每天都替我們上油，也常常清除灰塵。";
+			sleep2 3000;
+			npctalk "員工：希望他不要過世。啊……哈哈……我感覺好多了。";
+			break;
+		case 2:
+			npctalk "員工：是琪咪殺了工匠爺爺嗎？誰說的？才不是呢。琪咪本來要救他！";
+			sleep2 3000;
+			npctalk "員工：啊……順便問一下，為什麼我的身體變得……";
+			break;
+		case 3:
+			npctalk "員工：他有慢性心臟病，但發作得太突然就過世了。琪咪發現他後替他急救，可是……";
+			sleep2 3000;
+			npctalk "員工：啊……你對我做了什麼嗎？我覺得怪怪的……";
+			break;
+		case 4:
+			npctalk "員工：琪咪有一段時間完全不動，像普通娃娃一樣坐著。";
+			sleep2 3000;
+			npctalk "員工：她的靈魂就快永遠飛走了……像現在的我……天啊……我怎麼了？";
+			break;
+		case 5:
+			npctalk "員工：啊……琪咪……親愛的……她以為工匠去世是因為自己嚇到他了。";
+			sleep2 3000;
+			npctalk "員工：爺爺只是太高興看到琪咪動起來……";
+			break;
+		case 6:
+			npctalk "員工：他短暫地看見了活生生的娃娃，那是琪咪做的第一件事。";
+			sleep2 3000;
+			npctalk "員工：而她第一眼看到的，就是他的死亡。真令人難過。";
+			break;
+		case 7:
+			npctalk "員工：在被附身之前，琪咪就能聽見爺爺的聲音，也能感受情緒。";
+			sleep2 3000;
+			npctalk "員工：也許是爺爺的愛讓她動起來、活了過來。啊哈……我好睏……";
+			break;
+		case 8:
+			npctalk "員工：爺爺是好人！琪咪好可憐！琪咪愛爺爺！可是爺爺死了，我好難過！";
+			sleep2 3000;
+			break;
+		case 9:
+			npctalk "員工：他看見琪咪睜開眼睛時太驚訝了，心臟……就變成那樣了。";
+			sleep2 3000;
+			npctalk "員工：總之，為什麼我的身體……好像要飄到空中……真奇怪。";
+			break;
+		case 10:
+			npctalk "員工：琪咪沒有傷害爺爺！琪咪想救爺爺！大家都怕琪咪，但琪咪很善良！琪咪是好孩子！";
+			sleep2 3000;
+			npctalk "員工：爺爺……我好想他。爺爺、爺爺……";
+			break;
+		}
+		sleep2 3000;
+		disablenpc();
+		if ('worker[.@num] == 0) {
+			'worker[.@num] = 1;
+			donpcevent instance_npcname("#fac2wpc") + "::OnStart";
+		}
+		setpcblock PCBLOCK_NPC, false;
+		end;
+	}
+	mes "[工人]";
+	mes "什麼！？你不是我們的人！！";
+	donpcevent instance_npcname( strnpcinfo(0) ) + "::OnAlert";
+	close;
+
+OnAlert:
+	.@npc_name$ = instance_npcname( strnpcinfo(0) );
+	killmonster 'xm_d_map$, .@npc_name$ + "::OnMyMobDead";
+	.@num = atoi(strnpcinfo(2));
+	if (.@num == 8)
+		npctalk "員工：守衛！守衛！！";
+	else
+		npctalk "員工：守衛，守衛！你們在哪裡？！有人類來了！！";
+	sleep 3000;
+	switch(.@num) {
+	case 9:
+		setarray .@coord[0],233,27;
+		break;
+	case 10:
+		setarray .@coord[0],209,27;
+		break;
+	default:
+		getmapxy .@map$, .@coord[0], .@coord[1], BL_NPC;
+		break;
+	}
+	areamonster 'xm_d_map$,(.@coord[0]-8),(.@coord[1]-8),(.@coord[0]+8),(.@coord[1]+8), "Guard",2990,21, .@npc_name$ + "::OnMyMobDead";
+	disablenpc .@npc_name$;
+	if ('worker[.@num] == 0) {
+		'worker[.@num] = 1;
+		donpcevent instance_npcname("#fac2wpc") + "::OnStart";
+	}
+	initnpctimer;
+	end;
+OnTimer60000:
+	killmonster 'xm_d_map$, instance_npcname( strnpcinfo(0) ) + "::OnMyMobDead";
+	stopnpctimer;
+	end;
+
+OnMyMobDead:
+	end;
+}
+1@xm_d,130,72,3	duplicate(工廠員工#1)	工廠員工#2	4_M_COOKIE
+1@xm_d,134,34,1	duplicate(工廠員工#1)	工廠員工#3	4_M_COOKIE
+1@xm_d,195,28,3	duplicate(工廠員工#1)	工廠員工#4	4_M_COOKIE
+1@xm_d,228,30,1	duplicate(工廠員工#1)	工廠員工#5	4_M_COOKIE
+1@xm_d,203,55,3	duplicate(工廠員工#1)	工廠員工#6	4_M_COOKIE
+1@xm_d,132,52,1	duplicate(工廠員工#1)	工廠員工#7	4_M_COOKIE
+1@xm_d,162,52,1	duplicate(工廠員工#1)	工廠員工#8	4_M_COOKIE
+1@xm_d,242,17,5	duplicate(工廠員工#1)	工廠員工#9	4_M_COOKIE
+1@xm_d,209,15,3	duplicate(工廠員工#1)	工廠員工#10	4_M_COOKIE
+
+
+// Note : aegis script have OnClick part
+1@xm_d,131,208,0	script	被俘的聖誕老人#2	4_M_SANTA,10,10,{
+	end;
+OnTouch_:
+	disablenpc instance_npcname("被俘的聖誕老人#2");
+	disablenpc instance_npcname("安東尼奧#1");
+	enablenpc instance_npcname("被俘的聖誕老人#3");
+	enablenpc instance_npcname("#fac4wp");
+	enablenpc instance_npcname("#fac4wp2");
+	donpcevent instance_npcname("#fac3ct") + "::OnStart";
+	donpcevent instance_npcname("#fac3ct2") + "::OnStart";
+	donpcevent instance_npcname("#fac3ct3") + "::OnStart";
+	enablenpc instance_npcname("#bgm05");
+	mapannounce 'xm_d_map$, "安東尼奧逃進第三工廠了！請擊敗安東尼奧。", bc_map, "0xffff00";
+	end;
+}
+
+1@xm_d,131,208,8	script	被俘的聖誕老人#3	4_M_SANTA,{
+	mes "[被俘的聖誕老人]";
+	mes "就算沒有主人，也不該把大家的東西偷走。";
+	close;
+}
+
+1@xm_d,131,213,4	script	安東尼奧#1	4_M_ANTONIO,{
+	mes "[安東尼奧]";
+	mes "喂，聖誕老人，別這麼古板，老頭。公平就是公平，嘿嘿嘿。";
+	close;
+
+OnStart:
+	.@antonio$ = instance_npcname("安東尼奧#1");
+	.@santa$ = instance_npcname("被俘的聖誕老人#3");
+	sleep 3000;
+	npctalk "安東尼奧：聽我說，聖誕老人～我是說，我喜歡這座工廠。", .@antonio$;
+	sleep 3000;
+	npctalk "安東尼奧：這裡沒有主人～而且有不少東西我用得上。", .@antonio$;
+	sleep 3000;
+	npctalk "被俘的聖誕老人：傻瓜！我不放心才跟著你，沒想到你竟偷整座工廠的東西！", .@santa$;
+	sleep 4000;
+	npctalk "安東尼奧：嘿，我拿多一些禮物有什麼關係？我可不知道呢～", .@antonio$;
+	sleep 4000;
+	npctalk "被俘的聖誕老人：呼……好吧，但想想孩子們收到禮物時會有什麼感受。", .@santa$;
+	sleep 4000;
+	npctalk "被俘的聖誕老人：如果他們知道你把無主的東西分給他們，會怎麼想？", .@santa$;
+	sleep 4000;
+	npctalk "安東尼奧：嗯……", .@antonio$;
+	sleep 2000;
+	npctalk "安東尼奧：也許……我會很開心？！總之，這是禮物，嘿嘿嘿。", .@antonio$;
+	sleep 5000;
+	npctalk "被俘的聖誕老人：誰說禮物本身有問題了！安東尼奧，你最好停止偷竊！", .@santa$;
+	sleep 5000;
+	mapannounce 'xm_d_map$, "工廠廣播：三號工廠的出貨準備已完成。", bc_map, "0x00ff44";
+	sleep 5000;
+	mapannounce 'xm_d_map$, "工廠廣播：配送人員請待命。", bc_map, "0x00ff44";
+	sleep 3000;
+	npctalk "安東尼奧：哦！嗚呼呼！有一批禮物延遲了，今天來開派對吧？！", .@antonio$;
+	sleep 4000;
+	npctalk "安東尼奧：喂，人類。想幫忙的話可以跟著我，只要別妨礙我就行！", .@antonio$;
+	sleep 4000;
+	disablenpc .@antonio$;
+	sleep 2000;
+	npctalk "被俘的聖誕老人：那、那傢伙真沒道德！", .@santa$;
+	sleep 4000;
+	npctalk "被俘的聖誕老人：喂，可以幫我把安東尼奧趕走嗎？多打他幾次，他可能就會逃跑。", .@santa$;
+	sleep 5000;
+	npctalk "被俘的聖誕老人：偷大家的東西是不對的！", .@santa$;
+
+	disablenpc instance_npcname("#bgm04");
+	enablenpc instance_npcname("#fac4wp");
+	enablenpc instance_npcname("#fac4wp2");
+	donpcevent instance_npcname("#fac3ct") + "::OnStart";
+	donpcevent instance_npcname("#fac3ct2") + "::OnStart";
+	donpcevent instance_npcname("#fac3ct3") + "::OnStart";
+	sleep 3000;
+	enablenpc instance_npcname("#bgm05");
+	end;
+}
+
+1@xm_d,131,208,0	script	#bgm04	-1,9,9,{
+	end;
+OnTouch:
+	playBGM "54";
+	end;
+}
+
+1@xm_d,131,208,0	script	#bgm05	-1,9,9,{
+	end;
+OnTouch:
+	playBGM "105";
+	end;
+}
+
+1@xm_d,1,5,3	script	#fac3ct	CLEAR_NPC,{
+	end;
+OnEnd:
+	killmonster 'xm_d_map$, instance_npcname( strnpcinfo(0) ) + "::OnMyMobDead";
+	end;
+OnStart:
+	.@event$ = instance_npcname( strnpcinfo(0) ) + "::OnMyMobDead";
+	killmonster 'xm_d_map$, .@event$;
+	areamonster 'xm_d_map$,13,144,121,248, "Dancing Marionette",2994,37, .@event$;	// XM_MARIONETTE
+	areamonster 'xm_d_map$,13,144,121,248, "Decorated Evil Tree",2987,31, .@event$;	// XM_TREE
+	areamonster 'xm_d_map$,13,144,121,248, "Abandoned Teddy bear",2995,43, .@event$;// XM_TEDDY_BEAR
+	areamonster 'xm_d_map$,13,144,121,248, "Creepy Demon",2992,31, .@event$;		// XM_LUDE
+	end;
+OnMyMobDead:
+	end;
+}
+
+1@xm_d,1,5,3	script	#fac3ct2	CLEAR_NPC,{
+	end;
+OnEnd:
+	killmonster 'xm_d_map$, instance_npcname( strnpcinfo(0) ) + "::OnMyMobDead";
+	end;
+OnStart:
+	.@event$ = instance_npcname( strnpcinfo(0) ) + "::OnMyMobDead";
+	killmonster 'xm_d_map$, .@event$;
+	areamonster 'xm_d_map$,159,215,241,247, "Malicious Baby Ghost",2993,13, .@event$;	// XM_HYLOZOIST
+	areamonster 'xm_d_map$,159,215,241,247, "Decorated Evil Tree",2987,11, .@event$;	// XM_TREE
+	areamonster 'xm_d_map$,159,215,241,247, "Abandoned Teddy bear",2995,15, .@event$;	// XM_TEDDY_BEAR
+	areamonster 'xm_d_map$,159,215,241,247, "Creepy Demon",2992,11, .@event$;			// XM_LUDE
+	end;
+OnMyMobDead:
+	end;
+}
+
+1@xm_d,1,5,3	script	#fac3ct3	CLEAR_NPC,{
+	end;
+OnStart:
+	if (rand(1,10) > 3)
+		areamonster 'xm_d_map$,13,144,121,248 ,"安東尼奧",2988,1, instance_npcname("#fac3ct3")+"::OnMyMobDead";// ANTONIO
+	else
+		areamonster 'xm_d_map$,159,215,241,247, "安東尼奧",2988,1, instance_npcname("#fac3ct3")+"::OnMyMobDead";
+	end;
+
+OnMyMobDead:
+	if (mobcount( 'xm_d_map$, instance_npcname("#fac3ct3") + "::OnMyMobDead" ) < 1)
+		initnpctimer;
+	end;
+
+OnTimer1000:
+OnEnd:
+	killmonster 'xm_d_map$, instance_npcname( strnpcinfo(0) ) + "::OnMyMobDead";
+	donpcevent instance_npcname("#fac3ct") + "::OnEnd";
+	donpcevent instance_npcname("#fac3ct2") + "::OnEnd";
+	donpcevent instance_npcname("#finalbs") + "::OnStart";
+	disablenpc instance_npcname("被俘的聖誕老人#3");
+	mapannounce 'xm_d_map$, "???：如果安靜離開、別壞我的事，我不會傷害你們。", bc_map, "0xff8800";
+	stopnpctimer;
+	end;
+}
+
+1@xm_d,1,5,3	script	#finalbs	CLEAR_NPC,{
+	end;
+OnStart:
+	enablenpc instance_npcname("凱薩琳#5");
+	enablenpc instance_npcname("席琳琪咪#0");
+	enablenpc instance_npcname("#fac5wp");
+	// enablenpc instance_npcname("#fac5wp2");// never enabled
+	enablenpc instance_npcname("#jeton1");
+	end;
+}
+
+/*
+// never enabled
+1@xm_d,160,208,0	script	#fac5wp2	WARPNPC,2,2,{
+	end;
+OnTouch:
+	warp 'xm_d_map$,145,208;
+	end;
+}
+*/
+
+1@xm_d,233,183,3	script	席琳琪咪#0	4_F_KIMI,{
+	mes "[席琳 琪咪]";
+	mes "你也來到這裡了嗎？為什麼所有人類都急著破壞我們建造的一切？";
+	close;
+}
+
+1@xm_d,222,183,0	script	#jeton1	-1,7,7,{
+	end;
+OnTouch_:
+	disablenpc instance_npcname("#jeton1");
+	disablenpc instance_npcname("凱薩琳#5");
+	disablenpc instance_npcname("席琳琪咪#0");
+	mapannounce 'xm_d_map$, "席琳琪咪與幻影現身了！準備最終戰鬥！", bc_map, "0xff8800";
+	donpcevent instance_npcname("#finalbs2") + "::OnStart";
+	end;
+}
+
+1@xm_d,222,183,0	script	#bgm02	-1,9,9,{
+	end;
+OnTouch:
+	playBGM "101";
+	end;
+}
+
+1@xm_d,222,183,6	script	凱薩琳#5	4_F_SKULL06GIRL,{
+	mes "[凱薩琳 傑特 強森]";
+	mes "小……小心！琪咪目前狀態不正常。";
+	close;
+
+OnStart:
+	.@kimi$ = instance_npcname("席琳琪咪#0");
+	sleep 2000;
+	npctalk "凱薩琳 傑特 強森：琪咪！聽我說，我不是來責怪你的。";
+	sleep 3000;
+	npctalk "席琳 琪咪：大家都討厭我！……你也不喜歡我嗎？這個醜陋又可怕的娃娃喜歡我……", .@kimi$;
+	sleep 4000;
+	npctalk "凱薩琳 傑特 強森：琪咪，我從這裡的娃娃那裡聽說了你的事。娃娃工匠非常疼愛你！";
+	sleep 4000;
+	mapannounce 'xm_d_map$, "幻影怒吼：謊言！", bc_map, "0xff8800";
+	sleep 1000;
+	npctalk "席琳 琪咪：別騙我。如果真是這樣，為什麼他看我的眼神裡沒有愛？", .@kimi$;
+	sleep 4000;
+	npctalk "席琳 琪咪：為什麼他沒叫我的名字？「琪咪」、「琪咪！」我一直好想聽見爺爺的聲音。", .@kimi$;
+	sleep 4000;
+	mapannounce 'xm_d_map$, "幻影怒吼：對啊，奇美～爸爸被嚇到了！他害怕你～", bc_map, "0xff8800";
+	sleep 3000;
+	npctalk "凱薩琳 傑特 強森：不，琪咪，別聽那些話！他真的很珍惜你。";
+	sleep 3000;
+	npctalk "席琳 琪咪：他……真的珍惜我嗎？", .@kimi$;
+	sleep 3000;
+	npctalk "凱薩琳 傑特 強森：是啊，你開始動起來時，他高興得……";
+	sleep 1000;
+	mapannounce 'xm_d_map$, "幻影怒吼：他被你的模樣嚇到，心跳停止了，奇美～是你殺了他！", bc_map, "0xff8800";
+	sleep 3000;
+	npctalk "席琳 琪咪：我……我……殺了他嗎？……", .@kimi$;
+	sleep 2000;
+	npctalk "凱薩琳 傑特 強森：不，琪咪！我明白了，是我誤會你了。他只是生病了！";
+	sleep 3000;
+	npctalk "席琳 琪咪：我……我……殺了……他嗎？", .@kimi$;
+	sleep 2000;
+	mapannounce 'xm_d_map$, "幻影怒吼：看看你自己的樣子，奇美～照照鏡子～你有什麼感覺？", bc_map, "0xff8800";
+	sleep 3000;
+	npctalk "席琳 琪咪：我……我……", .@kimi$;
+	sleep 1000;
+	mapannounce 'xm_d_map$, "幻影怒吼：你不覺得自己很可怕嗎？沒有人愛你，奇美～", bc_map, "0xff8800";
+	sleep 3000;
+	npctalk "席琳 琪咪：都是因為我，爺爺才死了……", .@kimi$;
+	specialeffect EF_MAPPILLAR2, AREA, .@kimi$;
+	sleep 3000;
+	npctalk "凱薩琳 傑特 強森：情況變嚴重了。琪咪很痛苦，這樣下去會很危險！";
+	specialeffect EF_MAPPILLAR2, AREA, .@kimi$;
+	sleep 1000;
+	mapannounce 'xm_d_map$, "幻影怒吼：憤怒～悲傷～沒有人為你哭泣，奇美～", bc_map, "0xff8800";
+	sleep 3000;
+	npctalk "凱薩琳 傑特 強森：我去找緊急出口逃出去。冒險者，快跑！";
+	sleep 3000;
+	disablenpc instance_npcname("凱薩琳#5");
+	sleep 2000;
+	disablenpc .@kimi$;
+	donpcevent instance_npcname("#finalbs2") + "::OnStart";
+	disablenpc instance_npcname("#bgm02");
+	end;
+}
+
+1@xm_d,1,5,3	script	#finalbs2	CLEAR_NPC,{
+	end;
+OnStart:
+	stopnpctimer;
+	enablenpc instance_npcname("#bgm03");
+	.@event$ = instance_npcname("#finalbs2") + "::OnMyMobDead";
+	killmonster 'xm_d_map$, .@event$;
+	monster 'xm_d_map$,231,184, "席琳琪咪",2996,1, .@event$;// XM_CELINE_KIMI
+	'celene_id = $@mobid[0];
+	monster 'xm_d_map$,226,190, "Kimi's Phantom",2997,1, .@event$;// G_XM_CELINE_KIMI
+	'phantom_id = $@mobid[0];
+	setunitdata 'celene_id, UMOB_HP,20000000;
+	setunitdata 'phantom_id,UMOB_HP,20000000;
+
+	unittalk 'celene_id, "我不想被丟下。我不想被遺棄。";
+	initnpctimer;
+	end;
+
+OnMyMobDead:
+	if (mobcount( 'xm_d_map$, instance_npcname("#finalbs2") + "::OnMyMobDead" ) < 1) {
+		// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+		.@su_iid = instance_id();
+		if (!playerattached()) {
+			.@su_n = getmapunits(BL_PC, 'xm_d_map$, .@su_pc);
+			if (.@su_n > 0) attachrid(.@su_pc[0]);
+		}
+		if (playerattached() && !getd("$@SUDONE_" + .@su_iid)) {
+			setd "$@SUDONE_" + .@su_iid, 1;
+			callfunc "F_InstanceReward", 2, 7, 45, "XM_D", 1;
+		}
+		donpcevent instance_npcname("#finalbs2") + "::OnEnd";
+	}
+	end;
+
+OnEnd:
+	stopnpctimer;
+	killmonster 'xm_d_map$, instance_npcname("#finalbs2") + "::OnMyMobDead";
+	disablenpc instance_npcname("#bgm03");
+	donpcevent instance_npcname("#finalbs_e") + "::OnStart";
+	end;
+
+OnTalk:
+	.@chat_r = rand(1,10);
+	if (.@chat_r == 1)
+		unittalk 'celene_id, "我要用地獄烈焰燒了你。";
+	else if (.@chat_r == 2)
+		unittalk 'celene_id, "你承受得住這火焰嗎？！";
+	else if (.@chat_r == 3)
+		unittalk 'celene_id, "我不該這麼做，但是……";
+	else if (.@chat_r == 4)
+		unittalk 'celene_id, "好燙……有本事就忍住。";
+	else if (.@chat_r == 5)
+		unittalk 'celene_id, "盡量呼吸吧，這是你最後一次呼吸了。";
+	else if (.@chat_r == 6)
+		unittalk 'celene_id, "說真的，我不喜歡火。";
+	else
+		unittalk 'celene_id, "大家都怕我！我到底做錯了什麼？！";
+	end;
+
+OnTimer1000:
+	if (unitexists('celene_id) == true) {
+		getunitdata 'celene_id, .@data;
+		if ((.@data[UMOB_X] < 211 || .@data[UMOB_X] > 241 || .@data[UMOB_Y] < 166 || .@data[UMOB_Y] > 201) && (.@data[UMOB_X] > 0 || .@data[UMOB_Y] > 0)) {
+			mapannounce 'xm_d_map$, "瑟琳‧奇美：不！我必須守住我的位置！",bc_map,"0xff6666",FW_NORMAL,15;
+			donpcevent instance_npcname("#finalbs2") + "::Onfail";
+		}
+	}
+	end;
+
+Onfail:
+	stopnpctimer;
+	killmonster 'xm_d_map$, instance_npcname( strnpcinfo(0) ) + "::OnMyMobDead";
+	enablenpc instance_npcname("席琳琪咪#2");
+	disablenpc instance_npcname("#bgm03");
+	enablenpc instance_npcname("#kimion1");
+	end;
+
+OnTimer5000:
+	if (unitexists('celene_id) == true)
+		donpcevent instance_npcname("#bssk01") + "::OnStart";
+	end;
+
+OnTimer10000:
+	if (mobcount( 'xm_d_map$, instance_npcname("#finalbs2") + "::OnMyMobDead" ) > 1) {
+		.@npc_name$ = instance_npcname("#finalbs2");
+		getunitdata 'celene_id, .@MOB_HP1;
+		getunitdata 'phantom_id, .@MOB_HP2;
+		if (.@MOB_HP1[UMOB_HP] > .@MOB_HP2[UMOB_HP]) {
+			setarray .@mob_hp[0], .@MOB_HP1[UMOB_HP], .@MOB_HP2[UMOB_HP];
+			setarray .@string$[0],
+				"妳和我是一體的！我會治癒妳！",
+				"席琳琪咪恢復了自己與幻影的生命值 ";
+			.@talk = 'celene_id;
+		}
+		else if (.@MOB_HP2[UMOB_HP] > .@MOB_HP1[UMOB_HP]) {
+			setarray .@mob_hp[0], .@MOB_HP2[UMOB_HP], .@MOB_HP1[UMOB_HP];
+			setarray .@string$[0],
+				"我會讓妳復原的！！",
+				"席琳琪咪的幻影恢復了自己與本體的生命值 ";
+			.@talk = 'phantom_id;
+		}
+		.@diff_hp = .@mob_hp[0] - .@mob_hp[1];
+		if (.@diff_hp > 100000) {
+			.@set_bs_hp = (.@diff_hp * 5) / 10;
+			.@MOB_HP3 = .@mob_hp[0] + .@set_bs_hp;
+			if (.@MOB_HP3 > 66666666)
+				.@MOB_HP3 = 66666666;
+			setunitdata 'celene_id, UMOB_HP, .@MOB_HP3;
+			setunitdata 'phantom_id, UMOB_HP, .@MOB_HP3;
+			donpcevent instance_npcname("#eff_f01") + "::OnStart";
+			unittalk .@talk, .@string$[0];
+			sleep 1000;
+			mapannounce 'xm_d_map$,  .@string$[1] + .@set_bs_hp +" 點 HP 已恢復。", bc_map, "0xff6666";
+			donpcevent instance_npcname("#heal_c") + "::OnStart";
+		}
+		initnpctimer;
+	}
+	end;
+}
+
+1@xm_d,216,193,3	script	#eff_f01	CLEAR_NPC,{
+	end;
+OnStart:
+	for ( .@i = 1; .@i < 10; .@i++ )
+		specialeffect EF_HEARTCASTING, AREA, instance_npcname( "#eff_f0"+ .@i );
+	end;
+}
+
+1@xm_d,226,193,3	script	#eff_f02	CLEAR_NPC,{
+	end;
+}
+1@xm_d,236,193,3	duplicate(#eff_f02)	#eff_f03	CLEAR_NPC
+1@xm_d,216,183,3	duplicate(#eff_f02)	#eff_f04	CLEAR_NPC
+1@xm_d,226,183,3	duplicate(#eff_f02)	#eff_f05	CLEAR_NPC
+1@xm_d,236,183,3	duplicate(#eff_f02)	#eff_f06	CLEAR_NPC
+1@xm_d,216,173,3	duplicate(#eff_f02)	#eff_f07	CLEAR_NPC
+1@xm_d,226,173,3	duplicate(#eff_f02)	#eff_f08	CLEAR_NPC
+1@xm_d,236,173,3	duplicate(#eff_f02)	#eff_f09	CLEAR_NPC
+
+1@xm_d,1,5,3	script	#bssk01	CLEAR_NPC,{
+	end;
+OnStart:
+	.@r = rand(1,3);
+	if (.@r == 1)
+		donpcevent instance_npcname("#bssk02") + "::OnStart";
+	else if (.@r == 2)
+		donpcevent instance_npcname("#bssk03") + "::OnStart";
+	end;
+}
+
+1@xm_d,1,5,3	script	#bssk02	CLEAR_NPC,{
+	end;
+OnStart:
+	donpcevent instance_npcname("#finalbs2") + "::OnTalk";
+	for ( .@i = 1; .@i < 5; .@i++ )
+		donpcevent instance_npcname( "#crssk"+ .@i ) + "::OnStart";
+	end;
+}
+
+1@xm_d,1,5,3	script	#bssk03	CLEAR_NPC,{
+	end;
+OnStart:
+	.@event$ = instance_npcname( strnpcinfo(0) ) + "::OnMyMobDead";
+	killmonster 'xm_d_map$, .@event$;
+	while (unitexists('celene_id) == true) {
+		getunitdata 'celene_id, .@data;
+		.@x = .@data[UMOB_X] + rand(1,20) - 10;
+		.@y = .@data[UMOB_Y] + rand(1,20) - 10;
+		monster 'xm_d_map$,.@x,.@y, "#f_w_1",3038,1, .@event$;// HIDDEN_MOB7
+		.@mon_num++;
+		if (.@mon_num > 20)
+			break;
+		sleep 200;
+	}
+	sleep 6000;
+	killmonster 'xm_d_map$, .@event$;
+	end;
+
+OnMyMobDead:
+	end;
+}
+
+1@xm_d,1,5,3	script	#crssk1	CLEAR_NPC,{
+	end;
+OnStart:
+	.@event$ = instance_npcname( strnpcinfo(0) ) + "::OnMyMobDead";
+	killmonster 'xm_d_map$, .@event$;
+	getunitdata 'celene_id, .@data;
+	setarray .@coord[0], .@data[UMOB_X], .@data[UMOB_Y];
+	.@num = atoi(strnpcinfo(2));
+	.@index = ( .@num > 2 ? 1 : 0 );// x or y
+	.@signe = pow(-1,.@num+1);
+	while(1) {
+		.@coord[.@index] = .@coord[.@index] + (2 * .@signe);
+		.@coord[!.@index] = .@coord[!.@index] + rand(0,2) - 1;
+		monster 'xm_d_map$,.@coord[0], .@coord[1], "#f_w_1",3038,1, .@event$;
+		if (.@coord[0] < 211 || .@coord[0] > 241 || .@coord[1] < 166 || .@coord[1] > 201)
+			break;
+		sleep 200;
+	}
+	sleep 6000;
+	killmonster 'xm_d_map$, .@event$;
+	end;
+OnMyMobDead:
+	end;
+}
+1@xm_d,1,5,3	duplicate(#crssk1)	#crssk2	CLEAR_NPC
+1@xm_d,1,5,3	duplicate(#crssk1)	#crssk3	CLEAR_NPC
+1@xm_d,1,5,3	duplicate(#crssk1)	#crssk4	CLEAR_NPC
+
+1@xm_d,233,183,0	script	#kimion1	-1,7,7,{
+	end;
+OnTouch_:
+	disablenpc instance_npcname("#kimion1");
+	donpcevent instance_npcname("席琳琪咪#2") + "::OnStart";
+	end;
+}
+
+1@xm_d,233,183,3	script	席琳琪咪#2	4_F_KIMI,{
+	mes "[席琳 琪咪]";
+	mes "你也是……來這裡殺我的嗎？";
+	close;
+
+OnStart:
+	npctalk "席琳 琪咪：你也是……來這裡殺我的嗎？";
+	specialeffect EF_MAPPILLAR2;
+	sleep 5000;
+	disablenpc instance_npcname("席琳琪咪#2");
+	donpcevent instance_npcname("#finalbs2") + "::OnStart";
+	end;
+}
+
+1@xm_d,228,183,0	script	#bgm03	-1,25,25,{
+	end;
+OnTouch:
+	playBGM "123";
+	end;
+}
+
+1@xm_d,1,5,3	script	#heal_c	CLEAR_NPC,{
+	end;
+OnStart:
+	if (rand(1,10) > 4)
+		initnpctimer;
+	end;
+OnTimer3000:
+	mapannounce 'xm_d_map$, "瑟琳‧奇美與她的幻影共享了力量。她們將比以往更強大！",bc_map,"0xff6666";
+	stopnpctimer;
+	end;
+}
+
+1@xm_d,1,5,3	script	#finalbs_e	CLEAR_NPC,{
+	end;
+OnStart:
+	mapannounce 'xm_d_map$, "瑟琳‧奇美：打倒我也沒用！我的身體會恢復。",bc_map,"0xff6666",FW_NORMAL,15;
+	enablenpc instance_npcname("#fac6wp");
+	enablenpc instance_npcname("#jeton2");
+	enablenpc instance_npcname("凱薩琳#6");
+	for ( .@i = 1; .@i <= 10; .@i++ )
+		enablenpc instance_npcname("包裝好的禮物#"+ .@i);
+	sleep 6000;
+	mapannounce 'xm_d_map$, "凱薩琳‧傑特‧強森喊道：你還好嗎？快逃向南方緊急出口！",bc_map,"0xffff00";
+	end;
+}
+
+1@xm_d,218,145,0	script	#jeton2	-1,4,4,{
+	end;
+OnTouch_:
+	disablenpc instance_npcname("#jeton2");
+	disablenpc instance_npcname("凱薩琳#6");
+	enablenpc instance_npcname("#exwp1");
+	mapannounce 'xm_d_map$, "緊急出口已經開啟，領完寶箱後即可離開。", bc_map, "0x00ff99";
+	end;
+}
+
+1@xm_d,218,145,5	script	凱薩琳#6	4_F_SKULL06GIRL,{
+	end;
+OnStart:
+	sleep 1000;
+	npctalk "凱薩琳 傑特 強森：很遺憾，我沒能說服琪咪。";
+	sleep 3000;
+	npctalk "凱薩琳 傑特 強森：剛才那是什麼幻影的聲音？為什麼要這麼殘酷地折磨琪咪……";
+	sleep 4000;
+	npctalk "凱薩琳 傑特 強森：我想我臉上的詛咒，也是那個不明聲音造成的。";
+	sleep 4000;
+	npctalk "凱薩琳 傑特 強森：總之，就連琪咪也討厭所有人，還在這裡收集了很多回憶。";
+	sleep 6000;
+	npctalk "凱薩琳 傑特 強森：即使她的靈魂會回來、也不會因此失望，我仍會安全地結束這一切。";
+	sleep 5000;
+	npctalk "凱薩琳 傑特 強森：多虧你，我所有疑惑都解開了。下次要送她升天時，再來找我吧。";
+	sleep 5000;
+	npctalk "凱薩琳 傑特 強森：我會打開出口。我先出去，你跟著我就好。";
+	sleep 3000;
+	disablenpc instance_npcname("凱薩琳#6");
+	enablenpc instance_npcname("#exwp1");
+	end;
+}
+
+1@xm_d,218,150,5	script	#exwp1	PORTAL,{
+	mes "要離開嗎？";
+	next;
+	switch (select( "繼續停留", "返回普隆德拉副本區", "前往薑餅城兌換席琳裝備(xmas)" )) {
+	case 1: close;
+	case 2: close2; warp "prontera",105,82; end;
+	case 3: close2; warp "xmas",233,300; end;
+	}
+	end;
+}
+
+1@xm_d,210,141,3	script	包裝好的禮物#1	4_TREASURE_BOX,{
+	specialeffect EF_COIN;
+	disablenpc();
+	initnpctimer;
+	end;
+
+OnTimer1000:
+	switch( atoi(strnpcinfo(2)) ) {
+	case 1:
+		.@num = rand(4,8);
+		for ( .@i = 0; .@i < .@num; .@i++ )
+			makeitem 7642,1, 'xm_d_map$, rand(208,212), rand(139,143);// Bloody_Coin
+		if (rand(1,1000) > 150)
+			makeitem 644,1, 'xm_d_map$,209,141;// Gift_Box;
+		if (rand(1,1000) > 600)
+			makeitem 617,1, 'xm_d_map$,210,141;// Old_Violet_Box;
+		if (rand(1,1000) > 900)
+			makeitem 22534,1, 'xm_d_map$,211,141;// Closedmind_Box
+		break;
+	case 2:
+		.@num = rand(3,7);
+		for ( .@i = 0; .@i < .@num; .@i++ )
+			makeitem 7642,1, 'xm_d_map$, rand(212,216), rand(139,143);// Bloody_Coin
+		if (rand(1,1000) > 400)
+			makeitem 603,1, 'xm_d_map$,213,141;// Old_Blue_Box
+		if (rand(1,1000) > 700)
+			makeitem 616,1, 'xm_d_map$,214,141;// Old_Card_Album
+		if (rand(1,1000) > 950)
+			makeitem 13442,1, 'xm_d_map$,215,141;// Old_Parasol
+		break;
+	case 3:
+		.@num = rand(2,6);
+		for ( .@i = 0; .@i < .@num; .@i++ )
+			makeitem 7642,1, 'xm_d_map$, rand(216,220), rand(139,143);// Bloody_Coin
+		if (rand(1,1000) > 850)
+			makeitem 7229,1, 'xm_d_map$,217,141;// Silver_Bullion
+		if (rand(1,1000) > 800)
+			makeitem 12246,1, 'xm_d_map$,218,141;// Magic_Card_Album
+		if (rand(1,1000) > 950)
+			makeitem 2486,1, 'xm_d_map$,219,141;// Shadow_Walk_
+		break;
+	case 4:
+		.@num = rand(4,8);
+		for ( .@i = 0; .@i < .@num; .@i++ )
+			makeitem 7642,1, 'xm_d_map$, rand(220,224), rand(139,143);// Bloody_Coin
+		if (rand(1,1000) > 700)
+			makeitem 7228,1, 'xm_d_map$,221,141;// Gold_Bullion
+		if (rand(1,1000) > 600)
+			makeitem 617,1, 'xm_d_map$,222,141;// Old_Violet_Box
+		if (rand(1,1000) > 900)
+			makeitem 22534,1, 'xm_d_map$,223,141;// Closedmind_Box
+		break;
+	case 5:
+		.@num = rand(3,7);
+		for ( .@i = 0; .@i < .@num; .@i++ )
+			makeitem 7642,1, 'xm_d_map$, rand(224,228), rand(139,143);// Bloody_Coin
+		if (rand(1,1000) > 150)
+			makeitem 644,1, 'xm_d_map$,225,141;// Gift_Box
+		if (rand(1,1000) > 700)
+			makeitem 616,1, 'xm_d_map$,226,141;// Old_Card_Album
+		if (rand(1,1000) > 950)
+			makeitem 2976,1, 'xm_d_map$,227,141;// Red_Lantern
+		break;
+	case 6:
+		.@num = rand(2,6);
+		for ( .@i = 0; .@i < .@num; .@i++ )
+			makeitem 7642,1, 'xm_d_map$, rand(208,212), rand(134,138);// Bloody_Coin
+		if (rand(1,1000) > 400)
+			makeitem 603,1, 'xm_d_map$,209,136;// Old_Blue_Box
+		if (rand(1,1000) > 800)
+			makeitem 12246,1, 'xm_d_map$,210,136;// Magic_Card_Album
+		if (rand(1,1000) > 950)
+			makeitem 2977,1, 'xm_d_map$,211,136;// Hurt_Mind
+		break;
+	case 7:
+		.@num = rand(4,8);
+		for ( .@i = 0; .@i < .@num; .@i++ )
+			makeitem 7642,1, 'xm_d_map$, rand(212,216), rand(134,138);// Bloody_Coin
+		if (rand(1,1000) > 850)
+			makeitem 7229,1, 'xm_d_map$,213,136;// Silver_Bullion
+		if (rand(1,1000) > 600)
+			makeitem 617,1, 'xm_d_map$,214,136;// Old_Violet_Box
+		if (rand(1,1000) > 900)
+			makeitem 22534,1, 'xm_d_map$,215,136;// Closedmind_Box
+		break;
+	case 8:
+		.@num = rand(3,7);
+		for ( .@i = 0; .@i < .@num; .@i++ )
+			makeitem 7642,1, 'xm_d_map$, rand(216,220), rand(134,138);// Bloody_Coin
+		if (rand(1,1000) > 700)
+			makeitem 7228,1, 'xm_d_map$,217,136;// Gold_Bullion
+		if (rand(1,1000) > 700)
+			makeitem 616,1, 'xm_d_map$,218,136;// Old_Card_Album
+		if (rand(1,1000) > 950)
+			makeitem 2978,1, 'xm_d_map$,219,136;// KindHeart
+		break;
+	case 9:
+		.@num = rand(2,6);
+		for ( .@i = 0; .@i < .@num; .@i++ )
+			makeitem 7642,1, 'xm_d_map$, rand(220,224), rand(134,138);// Bloody_Coin
+		if (rand(1,1000) > 150)
+			makeitem 644,1, 'xm_d_map$,221,136;// Gift_Box
+		if (rand(1,1000) > 800)
+			makeitem 12246,1, 'xm_d_map$,222,136;// Magic_Card_Album
+		if (rand(1,1000) > 950)
+			makeitem 18848,1, 'xm_d_map$,223,136;// Lush_Rose
+		break;
+	case 10:
+		.@num = rand(4,8);
+		for ( .@i = 0; .@i < .@num; .@i++ )
+			makeitem 7642,1, 'xm_d_map$, rand(224,228), rand(134,138);// Bloody_Coin
+		if (rand(1,1000) > 400)
+			makeitem 603,1, 'xm_d_map$,225,136;// Old_Blue_Box
+		if (rand(1,1000) > 600)
+			makeitem 617,1, 'xm_d_map$,226,136;// Old_Violet_Box
+		if (rand(1,1000) > 900)
+			makeitem 22534,1, 'xm_d_map$,227,136;// Closedmind_Box
+		break;
+	}
+	stopnpctimer;
+	end;
+}
+1@xm_d,214,141,3	duplicate(包裝好的禮物#1)	包裝好的禮物#2	4_TREASURE_BOX
+1@xm_d,218,141,3	duplicate(包裝好的禮物#1)	包裝好的禮物#3	4_TREASURE_BOX
+1@xm_d,222,141,3	duplicate(包裝好的禮物#1)	包裝好的禮物#4	4_TREASURE_BOX
+1@xm_d,226,141,3	duplicate(包裝好的禮物#1)	包裝好的禮物#5	4_TREASURE_BOX
+1@xm_d,210,136,3	duplicate(包裝好的禮物#1)	包裝好的禮物#6	4_TREASURE_BOX
+1@xm_d,214,136,3	duplicate(包裝好的禮物#1)	包裝好的禮物#7	4_TREASURE_BOX
+1@xm_d,218,136,3	duplicate(包裝好的禮物#1)	包裝好的禮物#8	4_TREASURE_BOX
+1@xm_d,222,136,3	duplicate(包裝好的禮物#1)	包裝好的禮物#9	4_TREASURE_BOX
+1@xm_d,226,136,3	duplicate(包裝好的禮物#1)	包裝好的禮物#10	4_TREASURE_BOX
+
+// Warps
+//==========================================
+1@xm_d,79,129,0	warp2	#fac1wp2	2,2,1@xm_d,73,129
+1@xm_d,184,109,0	warp2	#fac2wp2	2,2,1@xm_d,170,129
+1@xm_d,130,178,0	warp2	#fac3wp	2,2,1@xm_d,130,193
+1@xm_d,130,184,0	warp2	#fac3wp2	2,2,1@xm_d,129,173
+1@xm_d,107,208,0	warp2	#fac4wp	2,2,1@xm_d,87,208
+1@xm_d,95,208,0	warp2	#fac4wp2	2,2,1@xm_d,115,208
+1@xm_d,152,208,0	warp2	#fac5wp	2,2,1@xm_d,167,208
+1@xm_d,205,159,0	warp2	#fac6wp	2,2,1@xm_d,205,147
+
+// Instance GM Functions :: mx_xm_ad
+//==========================================
+1@xm_d,1,1,3	script	#adsw	CLEAR_NPC,{
+	if (callfunc("F_GM_NPC",1854,0) == 1) {
+		mes "[時間管理員]";
+		mes "你想返回哪個時間點？";
+		next;
+		switch (select("取消:完成第一工廠:完成第二工廠:完成第三工廠:開始頭目戰:完成頭目戰")) {
+		case 1:
+			break;
+		case 2:
+			transform 1246,180000;
+			enablenpc instance_npcname("#fac1bs");
+			mapannounce 'xm_d_map$, "協調員廣播：蛤？人都去哪了！工人竟敢擅自離開產線到處鬼混！",bc_map,"0xff8800";
+			warp 'xm_d_map$,70,125;
+			break;
+		case 3:
+			for ( .@i = 1; .@i <= 10; ++.@i )
+				disablenpc instance_npcname( "工廠員工#" + .@i );
+			donpcevent instance_npcname("#fac2wpc") + "::OnStart";
+			warp 'xm_d_map$,131,210;
+			break;
+		case 4:
+			donpcevent instance_npcname("#fac3ct3") + "::OnEnd";
+			warp 'xm_d_map$,131,210;
+			break;
+		case 5:
+			donpcevent instance_npcname("#finalbs2") + "::OnStart";
+			warp 'xm_d_map$,215,182;
+			break;
+		case 6:
+			donpcevent instance_npcname("#finalbs2") + "::OnEnd";
+			warp 'xm_d_map$,215,182;
+			break;
+		}
+	}
+	close;
+}
+
+1@xm_d,3,1,3	script	#adsw2	CLEAR_NPC,{
+	if (callfunc("F_GM_NPC",1854,0) == 1) {
+		if (unitexists('Antonio) == true)
+			getunitdata 'Antonio, .@mob;
+		mapannounce 'xm_d_map$, "工廠廣播：存在於 " + .@mob[UMOB_X] + " - " + .@mob[UMOB_Y] + "。",bc_map,"0x00ff44";
+	}
+	end;
+
+OnInstanceInit:
+	'xm_d_map$ = instance_mapname("1@xm_d");
+
+	// Warps
+	disablenpc instance_npcname("#fac3wp");
+	disablenpc instance_npcname("#fac3wp2");
+	disablenpc instance_npcname("#fac4wp");
+	disablenpc instance_npcname("#fac4wp2");
+	disablenpc instance_npcname("#fac5wp");
+	// disablenpc instance_npcname("#fac5wp2");
+	disablenpc instance_npcname("#fac6wp");
+
+	// Bgm
+	disablenpc instance_npcname("#bgm01");
+	disablenpc instance_npcname("#bgm02");
+	disablenpc instance_npcname("#bgm03");
+	disablenpc instance_npcname("#bgm04");
+	disablenpc instance_npcname("#bgm05");
+	disablenpc instance_npcname("#bgm06");
+
+	// Step 1 (FreeRO: 跳過開場 21~65 秒對話，保留制服箱並直接開打第一工廠)
+	disablenpc instance_npcname("凱薩琳#0");
+	disablenpc instance_npcname("凱薩琳#01");
+	donpcevent instance_npcname("#fac1ct") + "::OnStart";
+	hideonnpc instance_npcname("#fac1ct");
+	disablenpc instance_npcname("#fac1bs");
+	disablenpc instance_npcname("#pck1");
+	disablenpc instance_npcname("#alert1");
+
+	// Step 2
+	disablenpc instance_npcname("凱薩琳#21");
+	disablenpc instance_npcname("員工制服箱#4");
+	hideonnpc instance_npcname("#fac2ct");
+	disablenpc instance_npcname("#fac2wpc");
+	for ( .@i = 1; .@i < 11; ++.@i )
+		disablenpc instance_npcname("工廠員工#" + .@i);
+
+	// Step 3
+	disablenpc instance_npcname("被俘的聖誕老人#3");
+	hideonnpc instance_npcname("#fac3ct");
+	hideonnpc instance_npcname("#fac3ct2");
+	hideonnpc instance_npcname("#fac3ct3");
+
+	// Boss
+	disablenpc instance_npcname("#finalbs");
+	hideonnpc instance_npcname("#finalbs2");
+	disablenpc instance_npcname("席琳琪咪#0");
+	disablenpc instance_npcname("#jeton1");
+	disablenpc instance_npcname("凱薩琳#5");
+	for ( .@i = 1; .@i < 10; ++.@i )
+		hideonnpc instance_npcname("#eff_f0" + .@i);
+	disablenpc instance_npcname("#bssk01");
+	disablenpc instance_npcname("#bssk02");
+	for ( .@i = 1; .@i < 5; ++.@i )
+		hideonnpc instance_npcname("#crssk" + .@i);
+	disablenpc instance_npcname("#kimion1");
+	disablenpc instance_npcname("席琳琪咪#2");
+	disablenpc instance_npcname("#heal_c");
+
+	// Exit
+	disablenpc instance_npcname("#finalbs_e");
+	disablenpc instance_npcname("#jeton2");
+	disablenpc instance_npcname("凱薩琳#6");
+	disablenpc instance_npcname("#exwp1");
+	for ( .@i = 1; .@i < 11; ++.@i )
+		disablenpc instance_npcname("包裝好的禮物#" + .@i);
+	end;
+}

@@ -1,0 +1,133 @@
+//===== rAthena 腳本 ======================================= 
+//= 普隆德拉不安墓園任務
+//===== 作者： =============================================== 
+//= Lupus
+//===== 目前版本： =========================================== 
+//= 1.2a（已測試且完全正常運作！）
+//===== 相容於： ============================================= 
+//= rAthena 專案
+//===== 描述： =============================================== 
+//= 不安墓園的週期性任務（擊殺不死系 / 阻止其出現）
+//= 每天，在午夜時分普隆德拉會迎來一波不死系怪物的侵襲。
+//= 牠們來自普隆德拉的不安墓園。為了保護玩家
+//= 免受不死系怪物的威脅，你可以選擇擊殺敵人，或者供應瑪莎娜修女
+//= 所需數量的聖水。每位市民都能盡一份心力，
+//= 拯救普隆德拉城。經過幾天平靜的日子後……墓園再次反撲。
+//===== 額外說明： =========================================== 
+//= 1.1 更進階的版本。為擊殺最後一隻遊蕩不死系的玩家新增了獎勵
+//= 1.2 在腳本中加入座標以使標籤 OmMobDead 正常運作
+//= 1.2a 將物品名稱改為物品ID。[Samuray22]
+//============================================================ 
+
+prontera,3,3,3	script	Uneasy_Check	-1,{
+	end;
+
+OnHour00:
+	set $UNEASY_DL,$UNEASY_DL-1;
+	set $UNEASY_BL,$UNEASY_BL+30; //每天增加30瓶聖水的需求量
+	if ($UNEASY_BL>666) set $UNEASY_BL,666; //保持所需瓶數不超過666
+	if ($UNEASY_DL < 0) goto L_Start_Undead;
+//墓園目前還沒問題。
+	disablenpc "Mother Mathana";
+	end;
+OnInit:
+	if ($UNEASY_DL >= 0) disablenpc "Mother Mathana";
+	end;
+
+OnHour06:
+	killmonsterall "prontera";	//陽光在清晨消滅不死系怪物
+	end;
+
+OnHour01:
+	if ($@UNEASY_MOB > 0) mapannounce "prontera","[瑪莎娜修女]: 以奧丁之名，請消滅這些四處遊蕩的不死系殘黨！",0;
+	end;
+
+OnZombieDead:
+	set $@UNEASY_MOB,$@UNEASY_MOB-1;
+	if ($@UNEASY_MOB>0) end;
+	set $UNEASY_DL,0;
+	set $UNEASY_H$,strcharinfo(0);
+	if (Sex==SEX_MALE) mapannounce "prontera","[瑪莎娜修女]: 勇敢的"+$UNEASY_H$+"剛剛消滅了普隆德拉最後一隻不死系怪物！",0;
+	else mapannounce "prontera","[瑪莎娜修女]: 女士"+$UNEASY_H$+"剛剛消滅了普隆德拉最後一隻不死系怪物！",0;
+	set JobExp,JobExp+100;
+	set BaseExp,BaseExp+50;
+	end;
+
+L_Start_Undead:
+	killmonsterall "prontera";	//消滅所有殘留的怪物
+	enablenpc "Mother Mathana";
+//在城市中召喚一些怪物
+	set $@UNEASY_MOB, 65;
+	areamonster "prontera",0,0,0,0,"殭屍",1015,30,"Uneasy_Check::OnZombieDead";
+//在墓園中
+	monster "prontera",268,349,"殭屍",1015,30,"Uneasy_Check::OnZombieDead";
+	monster "prontera",269,350,"食屍鬼",1036,5,"Uneasy_Check::OnZombieDead";
+//公告
+	mapannounce "prontera","[瑪莎娜修女]: 墓園變得不安寧了！以奧丁之名，快趕往聖堂！拯救普隆德拉城！",0;
+}
+
+prontera,257,313,5	script	Mother Mathana	79,{
+	mes "[瑪莎娜修女]";
+	if ($UNEASY_DL <= 0) goto L_Undead_Walk;
+	mes "恐怕我們的古老墓園出了些問題……";
+	if ($UNEASY_H$==strcharinfo(0)) mes "但多虧了你，"+$UNEASY_H$+"，我們將能安睡 " + $UNEASY_DL + " 個夜晚！";
+	if ($UNEASY_H$!=strcharinfo(0)) mes "但多虧了"+$UNEASY_H$+"的幫助，我們獲得了 " + $UNEASY_DL + " 個安穩的夜晚！";
+	emotion ET_SURPRISE;
+	close;
+
+L_Undead_Walk:
+	if ($UNEASY_DL == 0) mes "明天晚上他們可能會再次出現！";
+	if ($UNEASY_DL == 0 && $UNEASY_H$==strcharinfo(0)) mes "謝謝你，"+$UNEASY_H$+"！現在我們可以安息到下一個午夜了！";
+	if ($UNEASY_DL == 0 && $UNEASY_H$!=strcharinfo(0)) mes "但由於"+$UNEASY_H$+"的幫助，我們可以安息到下一個午夜了！";
+	mes "為了平息不安寧的墓園，我們需要用聖水澆灌所有這些墳墓。但我們的姊妹和兄弟們已經用光了聖水。";
+	mes "你能為我們提供聖水嗎？";
+	next;
+	menu "好的，把我所有的聖水都拿去吧！",-, "不了，我需要它。",M_NO, "我沒有任何聖水。",M_DONT_HAVE;
+
+	if ( countitem(523)<1 ) goto M_DONT_HAVE;
+	set $UNEASY_BL,$UNEASY_BL-countitem(523);
+	delitem 523,countitem(523);
+
+	if ( $UNEASY_BL > 0 ) goto L_NEED_MORE;
+//設定平靜的日子！！！這段期間不再出現不死系怪物！
+	set $UNEASY_DL,5+((0-$UNEASY_BL)/30);
+	set $UNEASY_H$,strcharinfo(0);
+	mes "[瑪莎娜修女]";
+	mes "謝謝你，"+$UNEASY_H$+"！現在我們有足夠的聖水了！";
+	next;
+	mes "[瑪莎娜修女]";
+	mes "用那些聖水澆灌墓園後，我們將獲得 " + $UNEASY_DL + " 個安全的夜晚！";
+	next;
+	killmonsterall "prontera";	//消滅所有殘留的怪物
+	mes "[瑪莎娜修女]";
+	mes "看，"+ $UNEASY_H$ +"？牠們全部都消失了！";
+	next;
+	mes "[瑪莎娜修女]";
+	mes "我們的教會將會親自感謝你……";
+	next;
+	if (Sex==SEX_MALE) mapannounce "prontera","[瑪莎娜修女]: 以奧丁之名，我們宣佈英俊的"+$UNEASY_H$+"為普隆德拉的救星！",0;
+	else mapannounce "prontera","[瑪莎娜修女]: 以奧丁之名，我們宣佈美麗的"+$UNEASY_H$+"為普隆德拉的救星！",0;
+	mes "[瑪莎娜修女]";
+	mes "以奧丁之名我們祝福你，並鄭重地送上一份來自馬雷西斯酒窖的微薄禮物。";
+	getitem 505,1; //藍色藥水
+	set JobExp,JobExp+100;
+	set BaseExp,BaseExp+50;
+	close;
+
+L_NEED_MORE:
+	mes "[瑪莎娜修女]";
+	mes "謝謝你，善良的"+strcharinfo(0)+"，但我們還需要 " + $UNEASY_BL + " 瓶聖水。";
+	close;
+
+M_NO:
+	mes "[瑪莎娜修女]";
+	mes "恐怕古老的墓園很快就會失控了……請盡你所能為我們取得所有聖水。";
+	close;
+
+M_DONT_HAVE:
+	mes "[瑪莎娜修女]";
+	mes "唉！我們還需要 " + $UNEASY_BL + " 瓶聖水……你何不去請其他人幫忙多找些聖水呢？";
+	mes "古老的墓園很快就會失控了……";
+	mes "拜託，以奧丁之名，拯救普隆德拉城吧。";
+	close;
+}

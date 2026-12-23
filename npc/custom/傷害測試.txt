@@ -1,0 +1,437 @@
+// 自由仙境 FreeRO｜12 組獨立測傷站｜Pandas 1.2.4／R 前
+// 單檔包含 12 位可見 NPC，不需增加物品／魔物資料庫或修改源碼。
+// 安裝：以本檔取代 npc/custom/傷害測試.txt，保留原有載入行即可。
+// 原載入行：npc: npc/custom/傷害測試.txt
+// 本檔為 Big5（CP950）／CRLF；請勿同時載入舊版或另一份本檔。
+//
+// 每站 1 位 NPC、1 隻木樁；只鎖操作權，不阻止其他玩家攻擊木樁。
+// 領用即鎖定 300 秒，包含設定時間；重開對話、套用設定不延長期限。
+// 可選種族、屬性、屬性等級、體型、DEF、MDEF；防禦預設 50／50，可修改。
+// 防禦輸入 -1：保留目前設定；0～32767：指定新值（R 前仍依本服公式計算）。
+// 初始：無形、無屬性 4 級、中型、HP 20 億。死亡約 1 秒後原位重生。
+// 到期、主動結束、登出或離開地圖：釋放操作權，木樁回復初始設定。
+// DPS 是木樁實際扣血的每秒統計；多人攻擊會合計，超過剩餘 HP 的溢傷不計。
+// 每次套用設定會重置當次紀錄；死亡重生保留使用者設定及當次累計。
+//
+// 座標：12 組均依指定清單放置於普隆德拉 prontera，順序與清單一致。
+// 需要移動時，只改本檔第一個宣告及檔尾 11 個宣告；木樁位於 NPC 的 x+3,y+3。
+// 已按提供的 pre-re 地圖快取核對 12 組 NPC 與木樁座標均可行走。
+// 請先於測試服確認對話、鎖定、重生及傷害，再載入正式服。
+
+prontera,215,50,4	script	測傷管家01::FRD01	10371,{
+	.@slot = atoi(substr(strnpcinfo(3),3,4)) - 1;
+	if (!.ready || .@slot < 0 || .@slot >= .count) {
+		mes "測傷站尚未準備完成，請通知管理員。";
+		close;
+	}
+	callsub S_CheckLease, .@slot;
+	if ($@FRD16_cid[.@slot] && $@FRD16_cid[.@slot] != getcharid(0)) {
+		mes "["+strnpcinfo(1)+"]";
+		mes "目前使用者："+$@FRD16_owner$[.@slot];
+		mes "操作權剩餘 "+callsub(S_Remaining,.@slot)+" 秒。";
+		close;
+	}
+	if (!$@FRD16_cid[.@slot]) {
+		mes "["+strnpcinfo(1)+"]";
+		mes "領用後可操作本測傷站 300 秒。";
+		mes "設定、重生與傷害紀錄均按測傷站分開。";
+		mes "其他玩家仍可攻擊木樁，傷害會合計。";
+		next;
+		if (select("領用測傷站（300秒）:離開") == 2) close;
+		// 對話等待期間可能已有其他玩家領用，寫入前再次檢查。
+		callsub S_CheckLease, .@slot;
+		if ($@FRD16_cid[.@slot] && $@FRD16_cid[.@slot] != getcharid(0)) {
+			mes "這個測傷站已被其他玩家領用。";
+			close;
+		}
+		if (!$@FRD16_cid[.@slot]) {
+			$@FRD16_seq[.@slot]++;
+			$@FRD16_cid[.@slot] = getcharid(0);
+			$@FRD16_aid[.@slot] = getcharid(3);
+			$@FRD16_owner$[.@slot] = strcharinfo(0);
+			$@FRD16_lease[.@slot] = gettimetick(0);
+			callsub S_ClearStats, .@slot;
+			callsub S_Spawn, .@slot;
+		}
+	}
+	.@token = $@FRD16_seq[.@slot];
+	// 選單中先保存在此次對話，套用時才寫回該站，避免半套設定混入測傷。
+	.@race = $@FRD16_race[.@slot];
+	.@element = $@FRD16_element[.@slot];
+	.@elelevel = $@FRD16_elelevel[.@slot];
+	.@size = $@FRD16_size[.@slot];
+	.@def = $@FRD16_def[.@slot];
+	.@mdef = $@FRD16_mdef[.@slot];
+	while (1) {
+		callsub S_Guard, .@slot, .@token;
+		mes "["+strnpcinfo(1)+"]";
+		mes "操作權剩餘："+callsub(S_Remaining,.@slot)+" 秒";
+		mes "待套用種族："+.raceName$[.@race];
+		mes "待套用屬性："+.elementName$[.@element]+" "+.@elelevel+" 級";
+		mes "待套用體型："+.sizeName$[.@size];
+		mes "待套用物防／魔防："+.@def+"／"+.@mdef;
+		mes "修改後請選「套用設定並測傷」。";
+		next;
+		.@choice = select("選擇種族:選擇屬性:選擇屬性等級:選擇體型:設定物理防禦:設定魔法防禦:套用設定並測傷:查看目前紀錄:結束並釋放:離開對話繼續使用");
+		callsub S_Guard, .@slot, .@token;
+		switch (.@choice) {
+		case 1:
+			.@value = select("無形:不死:動物:植物:昆蟲:魚貝:惡魔:人類:天使:龍族") - 1;
+			callsub S_Guard, .@slot, .@token;
+			.@race = .@value;
+			break;
+		case 2:
+			.@value = select("無:水:地:火:風:毒:聖:暗:念:不死") - 1;
+			callsub S_Guard, .@slot, .@token;
+			.@element = .@value;
+			break;
+		case 3:
+			.@value = select("1級:2級:3級:4級");
+			callsub S_Guard, .@slot, .@token;
+			.@elelevel = .@value;
+			break;
+		case 4:
+			// 引擎體型代碼：小=0、中=1、大=2，與顯示選單順序不同。
+			.@value = 3 - select("大型:中型:小型");
+			callsub S_Guard, .@slot, .@token;
+			.@size = .@value;
+			break;
+		case 5:
+			mes "輸入物理防禦（0～32767）。";
+			mes "輸入 -1 保留目前的 "+.@def+"。";
+			next;
+			input .@value,-1,32767;
+			callsub S_Guard, .@slot, .@token;
+			if (.@value >= 0) .@def = .@value;
+			break;
+		case 6:
+			mes "輸入魔法防禦（0～32767）。";
+			mes "輸入 -1 保留目前的 "+.@mdef+"。";
+			next;
+			input .@value,-1,32767;
+			callsub S_Guard, .@slot, .@token;
+			if (.@value >= 0) .@mdef = .@value;
+			break;
+		case 7:
+			$@FRD16_race[.@slot] = .@race;
+			$@FRD16_element[.@slot] = .@element;
+			$@FRD16_elelevel[.@slot] = .@elelevel;
+			$@FRD16_size[.@slot] = .@size;
+			$@FRD16_def[.@slot] = .@def;
+			$@FRD16_mdef[.@slot] = .@mdef;
+			callsub S_ClearStats, .@slot;
+			callsub S_Spawn, .@slot;
+			if (!$@FRD16_alive[.@slot]) {
+				mes "木樁生成失敗，請通知管理員確認座標。";
+				close;
+			}
+			$@FRD16_running[.@slot] = 1;
+			$@FRD16_start[.@slot] = gettimetick(0);
+			$@FRD16_sample[.@slot] = gettimetick(0);
+			initnpctimer;
+			mes "設定已套用，開始測傷。";
+			mes "木樁死亡後會保留設定，約 1 秒重生。";
+			mes "操作權剩餘 "+callsub(S_Remaining,.@slot)+" 秒。";
+			close;
+		case 8:
+			mes "[目前測傷紀錄]";
+			mes "累計有效扣血："+$@FRD16_total[.@slot];
+			mes "最高每秒傷害："+$@FRD16_peak[.@slot];
+			mes "木樁死亡次數："+$@FRD16_kills[.@slot];
+			mes "每秒更新；其他玩家造成的傷害也會計入。";
+			next;
+			break;
+		case 9:
+			callsub S_Release, .@slot, "玩家主動結束";
+			mes "已結束測試並釋放操作權。";
+			close;
+		case 10:
+			close;
+		}
+	}
+	end;
+
+// 只有 01 號初始化與執行總計時器，其餘 11 位只共用程式碼。
+// duplicate 的 NPC 變數會共用，故所有可變狀態均明確以測傷站編號分開。
+OnInit:
+	if (strnpcinfo(3) != "FRD01") end;
+	.ready = 0;
+	.count = 12;
+	.sessionMs = 300000;
+	.respawnMs = 1000;
+	.mobId = 1084;
+	.maxHp = 2000000000;
+	setarray .raceName$[0],"無形","不死","動物","植物","昆蟲","魚貝","惡魔","人類","天使","龍族";
+	setarray .elementName$[0],"無","水","地","火","風","毒","聖","暗","念","不死";
+	setarray .sizeName$[0],"小型","中型","大型";
+	setarray .sizeShort$[0],"小","中","大";
+	// 升級舊腳本時，只清除舊測傷木樁，不清地圖其他魔物。
+	killmonster "prontera","傷害測試::OnMobDead";
+	// 從舊版 16 組縮減為 12 組時，清除 13～16 號的舊木樁與操作權。
+	for (.@old = .count; .@old < 16; .@old++) {
+		killmonster "prontera",sprintf("FRD%02d",.@old+1)+"::OnMobDead";
+		$@FRD16_seq[.@old]++;
+		$@FRD16_cid[.@old] = 0;
+		$@FRD16_aid[.@old] = 0;
+		$@FRD16_owner$[.@old] = "";
+		$@FRD16_alive[.@old] = 0;
+		$@FRD16_valid[.@old] = 0;
+		$@FRD16_gid[.@old] = 0;
+		callsub S_ClearStats, .@old;
+	}
+	for (.@i = 0; .@i < .count; .@i++) {
+		$@FRD16_npc$[.@i] = sprintf("FRD%02d",.@i+1);
+		$@FRD16_seq[.@i]++;
+		$@FRD16_cid[.@i] = 0;
+		$@FRD16_aid[.@i] = 0;
+		$@FRD16_owner$[.@i] = "";
+		$@FRD16_lease[.@i] = 0;
+		$@FRD16_valid[.@i] = 0;
+		callsub S_Defaults, .@i;
+		callsub S_ClearStats, .@i;
+		callsub S_Spawn, .@i;
+	}
+	.ready = 1;
+	initnpctimer;
+	end;
+
+OnTimer250:
+	if (strnpcinfo(3) != "FRD01" || !.ready) end;
+	.@need = 0;
+	for (.@i = 0; .@i < .count; .@i++) {
+		callsub S_CheckLease, .@i;
+		if (!$@FRD16_valid[.@i]) continue;
+		if ($@FRD16_alive[.@i] && !unitexists($@FRD16_gid[.@i]))
+			callsub S_RecordDeath, .@i;
+		if (!$@FRD16_alive[.@i]) {
+			.@need = 1;
+			if (callsub(S_ElapsedMs,$@FRD16_death[.@i]) >= .respawnMs)
+				callsub S_Spawn, .@i;
+		}
+		if ($@FRD16_running[.@i]) {
+			.@need = 1;
+			if (callsub(S_ElapsedMs,$@FRD16_sample[.@i]) >= 1000)
+				callsub S_Sample, .@i, 1;
+		} else if ($@FRD16_alive[.@i] && unitexists($@FRD16_gid[.@i])) {
+			if (callsub(S_ElapsedMs,$@FRD16_idle[.@i]) >= 1000) {
+				getunitdata $@FRD16_gid[.@i],.@idleData;
+				if (.@idleData[UMOB_HP] > 0) {
+					setunitdata $@FRD16_gid[.@i],UMOB_HP,.maxHp;
+					$@FRD16_baseHp[.@i] = .maxHp;
+				} else {
+					callsub S_RecordDeath, .@i;
+				}
+				$@FRD16_idle[.@i] = gettimetick(0);
+			}
+		}
+	}
+	if (.@need)
+		initnpctimer;
+	else
+		stopnpctimer;
+	end;
+
+OnMobDead:
+	if (!.ready) end;
+	.@slot = atoi(substr(strnpcinfo(3),3,4)) - 1;
+	if (.@slot < 0 || .@slot >= .count || !$@FRD16_alive[.@slot]) end;
+	// 忽略套用設定、逾時重置後才送達的舊死亡事件。
+	if (playerattached()) {
+		if (killedgid != $@FRD16_gid[.@slot]) end;
+	} else if (unitexists($@FRD16_gid[.@slot])) {
+		getunitdata $@FRD16_gid[.@slot],.@deadData;
+		if (.@deadData[UMOB_HP] > 0) end;
+	}
+	callsub S_RecordDeath, .@slot;
+	end;
+
+// 毫秒差值處理 gettimetick(0) 的 32 位回繞。
+S_ElapsedMs:
+	.@delta = gettimetick(0) - getarg(0);
+	if (.@delta < 0) .@delta += 4294967296;
+	return .@delta;
+
+S_Remaining:
+	.@s = getarg(0);
+	if (!$@FRD16_cid[.@s]) return 0;
+	return max(0,(.sessionMs-callsub(S_ElapsedMs,$@FRD16_lease[.@s])+999)/1000);
+
+S_Guard:
+	.@s = getarg(0);
+	callsub S_CheckLease, .@s;
+	if ($@FRD16_cid[.@s] != getcharid(0) || $@FRD16_seq[.@s] != getarg(1)) {
+		mes "本次操作權已結束，請重新點擊 NPC 領用。";
+		close;
+	}
+	return;
+
+S_CheckLease:
+	.@s = getarg(0);
+	if (!$@FRD16_cid[.@s]) return;
+	if (callsub(S_ElapsedMs,$@FRD16_lease[.@s]) >= .sessionMs) {
+		callsub S_Release, .@s, "300 秒已到";
+		return;
+	}
+	if (!isloggedin($@FRD16_aid[.@s],$@FRD16_cid[.@s])) {
+		callsub S_Release, .@s, "使用者已離線";
+		return;
+	}
+	if (getmapxy(.@ownerMap$,.@ownerX,.@ownerY,BL_PC,$@FRD16_owner$[.@s]) != 0) {
+		callsub S_Release, .@s, "找不到使用者";
+		return;
+	}
+	if (.@ownerMap$ != $@FRD16_map$[.@s])
+		callsub S_Release, .@s, "使用者已離開地圖";
+	return;
+
+S_Defaults:
+	.@s = getarg(0);
+	$@FRD16_race[.@s] = 0;
+	$@FRD16_element[.@s] = 0;
+	$@FRD16_elelevel[.@s] = 4;
+	$@FRD16_size[.@s] = 1;
+	$@FRD16_def[.@s] = 50;
+	$@FRD16_mdef[.@s] = 50;
+	return;
+
+S_ClearStats:
+	.@s = getarg(0);
+	$@FRD16_running[.@s] = 0;
+	$@FRD16_total[.@s] = 0;
+	$@FRD16_peak[.@s] = 0;
+	$@FRD16_pending[.@s] = 0;
+	$@FRD16_kills[.@s] = 0;
+	$@FRD16_start[.@s] = 0;
+	$@FRD16_sample[.@s] = gettimetick(0);
+	return;
+
+S_Spawn:
+	.@s = getarg(0);
+	$@FRD16_alive[.@s] = 0;
+	$@FRD16_valid[.@s] = 0;
+	if (getmapxy(.@map$,.@x,.@y,BL_NPC,$@FRD16_npc$[.@s]) != 0) {
+		debugmes "[FreeRO 測傷] 找不到 NPC："+$@FRD16_npc$[.@s];
+		return;
+	}
+	$@FRD16_map$[.@s] = .@map$;
+	// 預設不觸發死亡事件，只刪除這一站綁定的魔物。
+	killmonster .@map$,$@FRD16_npc$[.@s]+"::OnMobDead";
+	$@FRD16_gid[.@s] = 0;
+	.@x += 3;
+	.@y += 3;
+	if (!checkcell(.@map$,.@x,.@y,CELL_CHKPASS)) {
+		debugmes "[FreeRO 測傷] 木樁座標不可行走："+$@FRD16_npc$[.@s]+" "+.@map$+","+.@x+","+.@y;
+		return;
+	}
+	.@name$ = "木樁"+sprintf("%02d",.@s+1)+" "+.raceName$[$@FRD16_race[.@s]]+"/"+.elementName$[$@FRD16_element[.@s]]+$@FRD16_elelevel[.@s]+"/"+.sizeShort$[$@FRD16_size[.@s]];
+	$@mobid[0] = 0;
+	monster .@map$,.@x,.@y,.@name$,.mobId,1,$@FRD16_npc$[.@s]+"::OnMobDead";
+	.@gid = $@mobid[0];
+	if (!.@gid || !unitexists(.@gid)) {
+		debugmes "[FreeRO 測傷] 生成失敗："+$@FRD16_npc$[.@s];
+		return;
+	}
+	$@FRD16_gid[.@s] = .@gid;
+	// 去除黑菇四種固定 1 點承傷模式；不走動、不普通攻擊、不放技能、防擊退。
+	setunitdata .@gid,UMOB_MODE,MD_KNOCKBACKIMMUNE|MD_NOCAST;
+	setunitdata .@gid,UMOB_RACE,$@FRD16_race[.@s];
+	setunitdata .@gid,UMOB_ELETYPE,$@FRD16_element[.@s];
+	setunitdata .@gid,UMOB_ELELEVEL,$@FRD16_elelevel[.@s];
+	setunitdata .@gid,UMOB_SIZE,$@FRD16_size[.@s];
+	setunitdata .@gid,UMOB_VIT,0;
+	setunitdata .@gid,UMOB_INT,0;
+	setunitdata .@gid,UMOB_DEF,$@FRD16_def[.@s];
+	setunitdata .@gid,UMOB_MDEF,$@FRD16_mdef[.@s];
+	setunitdata .@gid,UMOB_DAMAGETAKEN,100;
+	setunitdata .@gid,UMOB_MOBBASEEXP,0;
+	setunitdata .@gid,UMOB_MOBJOBEXP,0;
+	// 能力調整完成後最後設血量，避免其他能力重算影響初始血量。
+	setunitdata .@gid,UMOB_MAXHP,.maxHp;
+	setunitdata .@gid,UMOB_HP,.maxHp;
+	$@FRD16_baseHp[.@s] = .maxHp;
+	$@FRD16_idle[.@s] = gettimetick(0);
+	$@FRD16_alive[.@s] = 1;
+	$@FRD16_valid[.@s] = 1;
+	return;
+
+S_RecordDeath:
+	.@s = getarg(0);
+	if (!$@FRD16_alive[.@s]) return;
+	if ($@FRD16_running[.@s]) {
+		// 補計上一採樣點到死亡間實際扣完的 HP；不含超過剩餘 HP 的溢傷。
+		$@FRD16_pending[.@s] += $@FRD16_baseHp[.@s];
+		$@FRD16_kills[.@s]++;
+	}
+	$@FRD16_baseHp[.@s] = 0;
+	$@FRD16_alive[.@s] = 0;
+	$@FRD16_death[.@s] = gettimetick(0);
+	return;
+
+S_Sample:
+	.@s = getarg(0);
+	if (!$@FRD16_running[.@s]) return;
+	.@duration = max(1,callsub(S_ElapsedMs,$@FRD16_sample[.@s]));
+	if ($@FRD16_alive[.@s]) {
+		if (unitexists($@FRD16_gid[.@s])) {
+			getunitdata $@FRD16_gid[.@s],.@unitData;
+			if (.@unitData[UMOB_HP] > 0) {
+				$@FRD16_pending[.@s] += max(0,$@FRD16_baseHp[.@s]-.@unitData[UMOB_HP]);
+				setunitdata $@FRD16_gid[.@s],UMOB_HP,.maxHp;
+				$@FRD16_baseHp[.@s] = .maxHp;
+			} else {
+				callsub S_RecordDeath, .@s;
+			}
+		} else {
+			callsub S_RecordDeath, .@s;
+		}
+	}
+	.@loss = $@FRD16_pending[.@s];
+	.@dps = .@loss * 1000 / .@duration;
+	$@FRD16_total[.@s] += .@loss;
+	$@FRD16_peak[.@s] = max($@FRD16_peak[.@s],.@dps);
+	$@FRD16_pending[.@s] = 0;
+	$@FRD16_sample[.@s] = gettimetick(0);
+	if (getarg(1,1) && .@loss > 0) {
+		if ($@FRD16_alive[.@s] && unitexists($@FRD16_gid[.@s])) {
+			unittalk $@FRD16_gid[.@s],"DPS："+.@dps;
+		} else if (isloggedin($@FRD16_aid[.@s],$@FRD16_cid[.@s])) {
+			dispbottom "木樁"+sprintf("%02d",.@s+1)+" DPS："+.@dps,0x66CCFF,$@FRD16_cid[.@s];
+		}
+	}
+	return;
+
+S_Release:
+	.@s = getarg(0);
+	if (!$@FRD16_cid[.@s]) return;
+	if ($@FRD16_running[.@s]) callsub S_Sample, .@s, 0;
+	if (isloggedin($@FRD16_aid[.@s],$@FRD16_cid[.@s])) {
+		dispbottom "[測傷站"+sprintf("%02d",.@s+1)+"] "+getarg(1)+"，操作權已釋放。",0x66CCFF,$@FRD16_cid[.@s];
+		if ($@FRD16_running[.@s]) {
+			.@elapsed = max(1,callsub(S_ElapsedMs,$@FRD16_start[.@s]));
+			.@average = $@FRD16_total[.@s] * 1000 / .@elapsed;
+			dispbottom "累計有效扣血："+$@FRD16_total[.@s]+"；平均每秒："+.@average+"；木樁死亡："+$@FRD16_kills[.@s]+" 次。",0x66CCFF,$@FRD16_cid[.@s];
+		}
+	}
+	$@FRD16_cid[.@s] = 0;
+	$@FRD16_aid[.@s] = 0;
+	$@FRD16_owner$[.@s] = "";
+	$@FRD16_lease[.@s] = 0;
+	$@FRD16_seq[.@s]++;
+	callsub S_Defaults, .@s;
+	callsub S_ClearStats, .@s;
+	callsub S_Spawn, .@s;
+	return;
+}
+
+// 02～12 號：各站以唯一名稱 FRD02～FRD12 對應自己的狀態與木樁。
+prontera,223,50,4	duplicate(FRD01)	測傷管家02::FRD02	10371
+prontera,223,62,4	duplicate(FRD01)	測傷管家03::FRD03	10371
+prontera,215,62,4	duplicate(FRD01)	測傷管家04::FRD04	10371
+prontera,223,74,4	duplicate(FRD01)	測傷管家05::FRD05	10371
+prontera,215,74,4	duplicate(FRD01)	測傷管家06::FRD06	10371
+prontera,251,50,4	duplicate(FRD01)	測傷管家07::FRD07	10371
+prontera,259,50,4	duplicate(FRD01)	測傷管家08::FRD08	10371
+prontera,259,62,4	duplicate(FRD01)	測傷管家09::FRD09	10371
+prontera,251,62,4	duplicate(FRD01)	測傷管家10::FRD10	10371
+prontera,251,74,4	duplicate(FRD01)	測傷管家11::FRD11	10371
+prontera,259,74,4	duplicate(FRD01)	測傷管家12::FRD12	10371

@@ -1,0 +1,1525 @@
+//===== rAthena 腳本 =========================================
+//= 傳送師
+//===== 說明: =================================================
+//= 一個完整但非常精簡的傳送腳本。
+//===== 額外說明: =============================================
+//= 1.0 初版腳本，由 [Euphy] 編寫。
+//= 1.1 新增缺失的分身並修正座標。
+//=     部分座標由 [Tekno-Kanix] 和 [ToastOfDoom] 編寫。
+//= 1.2 新增新章節並簡化函數。
+//= 1.3 新增重生版檢查與副本選單。
+//=     座標與 @go 對齊。
+//= 1.4 新增新公會地下城。
+//= 1.4a 小幅修改。
+//= 1.4b 新增 Wolfchev 的實驗室傳送點。
+//= 1.5 新增羅扎納、帕拉市場、WOE TE、副本及設定 [sader1992]。
+//= 1.5a 修復比弗羅斯特塔
+//============================================================
+
+-	script	Warper	-1,{
+function Go; function Disp; function Pick; function Restrict; function ShowMobs;
+
+// --------------------------------------------------
+//	主選單：
+// --------------------------------------------------
+
+	if (lastwarp_name$ != "")
+		.@lw$ = lastwarp_name$;
+	else
+		.@lw$ = lastwarp$;
+	if (lastmobwarp$ != "")
+		.@mw$ = "上次魔物搜尋：" + lastmobwarp_name$ + "（" + lastmobwarp_mob$ + "）";
+	else
+		.@mw$ = "上次魔物搜尋：無紀錄";
+	.@mw$ = .@mw$ + " ^777777一般10000z/VIP免費^000000";
+menu	"上次傳送 ^777777["+.@lw$+"]^000000",-,
+    	.@mw$,LastMobWarp,
+    	" ~ 練功區",TrainingArea,
+    	" ~ 裝備製作區",S5,
+    	" ~ 城鎮",Towns,
+    	" ~ 原野",Fields,
+    	" ~ 迷宮密穴",Dungeons,
+    	" ~ 公會密穴",Guild_Dungeons,
+    	" ~ 特殊區域",Special;
+
+	if (lastwarp$ == "")
+		message strcharinfo(0),"你還沒有傳送過任何地方。";
+	else
+		warp lastwarp$,lastwarpx,lastwarpy;
+	end;
+
+LastMobWarp: // 2026-10-25 上次魔物搜尋：一般玩家 10000z，VIP 免費，傳到地圖隨機位置
+	if (lastmobwarp$ == "") {
+		message strcharinfo(0),"你還沒有用魔物搜尋傳送過。";
+		end;
+	}
+	if (callfunc("get_vip_level") < 4) {
+		if (Zeny < 10000) {
+			message strcharinfo(0),"Zeny 不足，一般玩家需要 10000 Zeny（VIP 免費）。";
+			end;
+		}
+		Zeny -= 10000;
+	}
+	warp lastmobwarp$,0,0;
+	end;
+
+// --------------------------------------------------
+TrainingArea: // 練功區，等級僅供建議，非入場限制
+// --------------------------------------------------
+	@f = false; @d = false;
+	@warp_block = 0;
+	menu "1～30等",Train1, "30～50等",Train2, "50～80等",Train3, "80～90等",Train4, "90～95等",Train5, "95～99等",Train6, "100～120等",Train7, "120～140等",Train8, "140～200等",Train9, "200～220等",Train10, "220～240等",Train11, "240～260等",Train12, "250等以上 生命殿堂",Train13;
+
+Train1:
+	setarray @c[2],193,194,21,183,19,19,180,169;
+	Disp("普隆德拉原野 07:斐楊洞穴 1樓:普隆德拉下水道 2樓:普隆德拉下水道 3樓");
+	Pick("","prt_fild07","pay_dun00","prt_sewb2","prt_sewb3");
+
+Train2:
+	setarray @c[2],205,15,129,133,32,170,229,187;
+	Disp("玩具工廠 1樓:玩具工廠 2樓:獸人地下洞穴 1樓:洛陽原野");
+	Pick("","xmas_dun01","xmas_dun02","orcsdun01","lou_fild01");
+
+Train3:
+	setarray @c[2],185,173,211,185,148,283,65,147;
+	Disp("艾音布羅克原野 04:吉芬原野 14:鐘塔地上 2樓:鐘塔地上 3樓");
+	Pick("","ein_fild04","gef_fild14","c_tower2","c_tower3");
+
+Train4:
+	setarray @c[2],225,202,171,283,154,49;
+	Disp("拉赫原野 05:古城下水道 3樓:烏龜島地表");
+	Pick("","ra_fild05","gl_sew03","tur_dun01");
+
+Train5:
+	setarray @c[2],10,222,167,234,150,153,178,29;
+	Disp("斯芬克斯地下 4樓:尼芙海姆原野 02:冰洞 2樓:冰洞 3樓");
+	Pick("","in_sphinx4","nif_fild02","ice_dun02","ice_dun03");
+
+Train6:
+	setarray @c[2],10,222,178,29,126,68;
+	Disp("斯芬克斯地下 4樓:冰洞 3樓:熔岩洞穴 1樓");
+	Pick("","in_sphinx4","ice_dun03","mag_dun01");
+
+Train7:
+	setarray @c[2],47,30,28,226,53,247;
+	Disp("熔岩洞穴 2樓:機械工廠 1樓:朱諾遺跡 1樓");
+	Pick("","mag_dun02","kh_dun01","juperos_01");
+
+Train8:
+	setarray @c[2],224,149,266,280,140,11,21,228,75,205;
+	Disp("奧丁神殿 2樓:奧丁神殿 3樓:拉赫神殿 1樓:托爾火山 1樓:托爾火山 2樓");
+	Pick("","odin_tem02","odin_tem03","ra_san01","thor_v01","thor_v02");
+
+Train9:
+	setarray @c[2],150,18,140,134,34,272,120,10,38,195;
+	Disp("生體實驗 2樓:生體實驗 3樓:托爾火山 3樓:修道院 3樓:夢羅克原野 22");
+	Pick("","lhz_dun02","lhz_dun03","thor_v03","abbey03","moc_fild22");
+
+Train10: // 2026-12-22 等級上限 275：補 200 以上分段
+	setarray @c[2],141,188,141,277,145,90,150,150,150,150,378,178,195,198,195,198;
+	Disp("幻影深海洞穴:奧茲迷宮 2樓:尼芙海姆密穴 1樓:尼芙 1樓分流 A:尼芙 1樓分流 B:魯杜斯 4樓:魯杜斯 4樓分流 A:魯杜斯 4樓分流 B");
+	Pick("","iz_d05_i","oz_dun02","nif_dun01","nifd01_a","nifd01_b","sp_rudus4","sp_rud4_a","sp_rud4_b");
+
+Train11:
+	setarray @c[2],253,244,146,145,146,145;
+	Disp("廢棄實驗室 1樓－綜合實驗室:綜合實驗室分流 A:綜合實驗室分流 B");
+	Pick("","amicitia1","amic1_a","amic1_b");
+
+Train12:
+	setarray @c[2],145,278,151,149,151,149,150,20,150,150,150,150,156,20,163,18,314,64;
+	Disp("廢棄實驗室 2樓－密集培養室:密集培養室分流 A:密集培養室分流 B:尼芙海姆密穴 2樓:尼芙 2樓分流 A:尼芙 2樓分流 B:生物圈－草之符文:生物圈－火焰符文:生物圈－死亡符文");
+	Pick("","amicitia2","amic2_a","amic2_b","nif_dun02","nifd02_a","nifd02_b","bl_grass","bl_lava","bl_death");
+
+// 2026-12-22 重新開放：for_dun01/02 精靈缺檔已由客戶端 v360（freero_mix.grf）補齊
+Train13: // 同地下城 D54：Lv250 以上才可直達
+	if (BaseLevel < 250) {
+		message strcharinfo(0),"需要 Base Lv 250 以上才能前往生命殿堂－遺忘的記憶。";
+		end;
+	}
+	setarray @c[2],159,35,33,55;
+	Disp("生命殿堂－遺忘的記憶 第1區:生命殿堂－遺忘的記憶 第2區");
+	Pick("","for_dun01","for_dun02");
+
+// ------------------- 函數 -------------------
+// * Go("<地圖>",<x>,<y>);
+//	~ 直接傳送至地圖。
+//
+// * Disp("<選單選項>",<首個選項>,<末個選項>);
+// * Pick("<地圖前綴>"{,<索引偏移>});
+//	~ 動態選單與地圖選擇（自動編號）。
+//	~ 原野與地下城必須使用 Disp 和 Pick 函數。
+//
+// * Disp("<選項1>:<選項2>:<等等>");
+// * Pick("","<地圖1>","<地圖2>","<等等>");
+//	~ 手動選單與地圖選擇（逐一列出）。
+//
+// * Restrict("<RE | Pre-RE>"{,<選單選項編號>);
+//	~ 僅允許重生版或非重生版模式使用此地圖。
+//     若給定選單選項編號，則僅限制那些地圖
+//     （即不適用於 "Go"）。
+//
+// 其他注意事項：
+//   ~ 陣列 @c[] 持有所有 (x,y) 座標。
+//   ~ 使用 @c[2]，除非地圖從 0 開始動態編號：
+//	  則使用 @c[0] 和 Pick() 偏移 1。
+// --------------------------------------------------
+
+function Go {
+	set lastwarp$, getarg(0);
+	set lastwarpx, getarg(1,0);
+	set lastwarpy, getarg(2,0);
+	// 顯示用繁中地名（不影響 warp 地圖代號）
+	set lastwarp_name$, getarg(0);
+	.@i = 0;
+	while (.@i < getarraysize(.mobmap$)) {
+		if (.mobmap$[.@i] == getarg(0)) {
+			explode .@parts$, .mobmap$[.@i+1], "-";
+			if (.@parts$[0] != "")
+				set lastwarp_name$, .@parts$[0];
+			break;
+		}
+		.@i += 2;
+	}
+	ShowMobs(getarg(0));
+	warp getarg(0),getarg(1,0),getarg(2,0);
+	end;
+}
+function Disp {
+	if (getargcount() < 3)
+		set @menu$, getarg(0);
+	else {
+		set @menu$,"";
+		for (set .@i,getarg(1); .@i<=getarg(2); set .@i,.@i+1)
+			set @menu$, @menu$+getarg(0)+" "+.@i+":";
+	}
+	return;
+}
+function Pick {
+	set .@warp_block,@warp_block;
+	set @warp_block,0;
+	if((@f && .OnlyFirstFld) || (@d && .OnlyFirstDun)){
+		set .@select,1;
+		if(.@warp_block){
+			while(.@warp_block & (1<<.@select)){
+				.@select += 1;
+			}
+		}
+	}else{
+		set .@select, select(@menu$);
+	}
+	if (getarg(0) == "") {
+		set .@i, .@select;
+		set .@map$, getarg(.@i);
+	} else {
+		set .@i, .@select-getarg(1,0);
+		set .@map$, getarg(0)+((.@i<10)?"0":"")+.@i;
+	}
+	if (.@warp_block & (1<<.@select)) {
+		message strcharinfo(0),"此地圖在"+((1)?"":"非")+"重生版中未啟用。";
+		end;
+	}
+	set .@x, @c[.@i*2];
+	set .@y, @c[.@i*2+1];
+	deletearray @c[0],getarraysize(@c);
+	@f = false; @d = false;
+	Go(.@map$,.@x,.@y);
+}
+function Restrict {
+	return;
+	if ((getarg(0) == "RE" && !1) || (getarg(0) == "Pre-RE" && 1)) {
+		if (getarg(1,0)) {
+			set @warp_block,0;
+			for (set .@i,1; .@i<getargcount(); set .@i,.@i+1)
+				set @warp_block, @warp_block | (1<<getarg(.@i));
+		} else {
+			message strcharinfo(0),"此地圖在"+((1)?"":"非")+"重生版中未啟用。";
+			end;
+		}
+	}
+	return;
+}
+
+// --------------------------------------------------
+	Towns: // 城鎮
+// --------------------------------------------------
+menu	"中央首都－普隆德拉",T1, "港口之都－艾爾貝塔",T2, "運河之都－艾爾帕蘭",T3, "天水之國－天津",T4, "泰國祕境－哎喲泰雅",T5,
+    	"熱帶之都－巴西",T6, "夢幻之島－克魔島",T7, "千島秘境－德瓦他",T8, "精靈之都－艾克拉珠",T9, "礦業之鎮－艾音貝赫",T10,
+		"鋼鐵之都－艾音布洛克",T11, "巨人之都－艾爾迪卡斯特",T12, "魔幻之城－吉芬",T13, "田園都市－毀葛",T14,
+		"衛星之島－依斯魯德",T16, "蜜月之島－爪哇島",T17, "天空之都－朱諾",T18, "神仙之島－崑崙",T19, "喵族故鄉－羅扎納",T20,
+		"企業之都－里西塔樂鎮",T21, "中國古都－龍之城",T22, "白雪村落－姜餅城",T23, "貓咪之島－綿綿島",T24, "南洋港都－馬來港",T25,
+		"異界礦鎮－瑪奴克",T26, "異界前線－米德加爾特聯盟營地",T27, "霧林村落－摩拉",T28, "沙漠之都－夢羅克",T29, "童話之都－莫斯科瓦",T30,
+		"神秘孤島－無名島（白天）",T31, "暗夜孤島－無名島（夜晚）",T32, "死亡之都－尼芙菲姆",T33, "山嶽之都－斐揚",T34, "教國首都－拉赫",T35,
+		"西部邊城－洛克里奇岩領",T36, "秘密研究區－科爾特別警備區",T37, "精靈前線－斯普拉迪",T38, "火山前哨－托爾火山基地",T39, "樹海部落－汶巴拉",T40,
+		"賢者莊園－霸肋門德花園",T41, "峽谷之都－菲音斯",T42, "失落文明－考古遺跡",T43, "灰狼聚落－灰狼村",T44;
+		// 2026-12-22 暫時移除：prontera1(build 205)、prt_mk_a/b/c(0x0207 build 237) > 185
+		//"普隆德拉分流",T45, "普隆德拉市集 A",T46, "普隆德拉市集 B",T47, "普隆德拉市集 C",T48;
+
+T1: Go("prontera",155,183);
+T2: Go("alberta",28,234);
+T3: Go("aldebaran",140,131);
+T4: Go("amatsu",198,84);
+T5: Go("ayothaya",208,166);
+T6: Restrict("RE");
+	Go("brasilis",196,217);
+T7: Go("comodo",209,143);
+T8: Restrict("RE");
+	Go("dewata",200,180);
+T9: Restrict("RE");
+	Go("ecl_in01",48,53);
+T10: Go("einbech",63,35);
+T11: Go("einbroch",64,200);
+T12: Restrict("RE");
+	 Go("dicastes01",198,187);
+T13: Go("geffen",119,59);
+T14: Go("hugel",96,145);
+T16: Go("izlude",128,(1?146:114));
+T17: Go("jawaii",251,132);
+T18: Go("yuno",157,51);
+T19: Go("gonryun",160,120);
+T20: Restrict("RE");
+	 Go("lasagna",193,182);
+T21: Go("lighthalzen",158,92);
+T22: Go("louyang",217,100);
+T23: Go("xmas",147,134);
+T24: Restrict("RE");
+	 Go("malangdo",140,114);
+T25: Restrict("RE");
+	 Go("malaya",231,200);
+T26: Go("manuk",282,138);
+T27: Go("mid_camp",210,288);
+T28: Restrict("RE");
+	 Go("mora",55,146);
+T29: Go("morocc",156,93);
+T30: Go("moscovia",223,184);
+T31: Go("nameless_i",256,215);
+T32: Go("nameless_n",256,215);
+T33: Go("niflheim",202,174);
+T34: Go("payon",179,100);
+T35: Go("rachel",130,110);
+T36: Restrict("RE");
+	 Go("harboro1",298,206);
+T37: Restrict("RE");
+	 Go("sp_cor",160,166);
+T38: Go("splendide",201,147);
+T39: Go("thor_camp",246,68);
+T40: Go("umbala",97,153);
+T41: Restrict("RE");
+	Go("ba_maison",72,146);
+T42: Go("veins",216,123);
+T43: Restrict("RE");
+	 Go("verus04",123,250);
+T44: Restrict("RE");
+	 Go("wolfvill",144,144);
+// 2026-12-22 暫時移除：RSW build > 185
+//T45: Go("prontera1",156,196);
+//T46: Go("prt_mk_a",155,161);
+//T47: Go("prt_mk_b",155,161);
+//T48: Go("prt_mk_c",155,161);
+
+// --------------------------------------------------
+	Fields: // 原野
+// --------------------------------------------------
+@f = true;
+menu	"天津町原野",F1, "艾悠托亞原野",F2, "比弗羅斯特原野", F3,
+    	"巴西原野",F4, "克魔島原野",F5, "德瓦他原野",F6,
+    	"艾克拉珠原野",F7, "艾音布洛克原野",F8, "艾爾迪卡斯特原野",F9,
+    	"吉芬原野",F11, "灰狼森林",F12,
+		"惠民原野",F13, "朱諾原野",F14, "奇瓦瓦沙漠",F15,
+		"崑崙原野",F16, "羅扎納原野",F17, "里希塔樂鎮原野",F18,
+		"洛陽原野",F19, "薑餅城原野",F20, "馬來港原野",F21,
+		"瑪奴克原野",F22, "妙勒尼原野",F23, "莫斯科瓦原野",F24,
+		"尼芙海姆原野",F25, "斐揚森林",F26, "普隆德拉原野",F27,
+		"拉赫原野",F28, "蘇克拉特沙漠",F29, "斯普拉迪原野",F30,
+		"汶巴拉原野",F31, "菲音斯原野",F32;
+
+F1: setarray @c[2],190,197;
+	Disp("天津町原野",1,1); Pick("ama_fild");
+F2: setarray @c[2],173,134,212,150;
+	Disp("艾悠托亞原野",1,2); Pick("ayo_fild");
+F3: Restrict("RE");
+	setarray @c[2],193,220,220,187;
+	Disp("比弗羅斯特原野",1,2); Pick("bif_fild");
+F4: Restrict("RE");
+	setarray @c[2],74,32;
+	Disp("巴西原野",1,1); Pick("bra_fild");
+F5: Restrict("Pre-RE",5);
+	setarray @c[2],180,178,231,160,191,172,228,194,224,203,190,223,234,177,194,175,172,172;
+	Disp("克魔島原野",1,9); Pick("cmd_fild");
+F6: Restrict("RE");
+	setarray @c[2],371,212;
+	Disp("德瓦他原野",1,1); Pick("dew_fild");
+F7: Restrict("RE");
+	setarray @c[2],97,314;
+	Disp("艾克拉珠原野",1,1); Pick("ecl_fild");
+F8: Restrict("Pre-RE",2,10);
+	setarray @c[2],142,225,182,141,187,228,185,173,216,173,195,148,272,220,173,214,207,174,196,200;
+	Disp("艾音布洛克原野",1,10); Pick("ein_fild");
+F9: Restrict("RE");
+	setarray @c[2],143,132,143,217;
+	Disp("艾爾迪卡斯特原野",1,2); Pick("dic_fild");
+F11: Restrict("Pre-RE",13,15);
+	 setarray @c[0],46,199,213,204,195,212,257,192,188,171,166,263,248,158,195,191,186,183,221,117,178,218,136,328,240,181,235,235,211,185;
+	 Disp("吉芬原野",0,14); Pick("gef_fild",1);
+F12: Restrict("RE");
+	 setarray @c[2],22,315,122,388;
+	 Disp("灰狼森林",1,2); Pick("gw_fild");
+F13: Restrict("Pre-RE",3,7);
+	 setarray @c[2],268,101,222,193,232,185,252,189,196,106,216,220,227,197;
+	 Disp("惠民原野",1,7); Pick("hu_fild");
+F14: Restrict("Pre-RE",5,10);
+	 setarray @c[2],189,224,192,207,221,157,226,199,223,177,187,232,231,174,196,203,183,214,200,124,195,226,210,304;
+	 Disp("朱諾原野",1,12); Pick("yuno_fild");
+F15: Restrict("RE");
+	 setarray @c[2],38,246,31,207;
+	 Disp("奇瓦瓦沙漠",1,2); Pick("","rockrdg1","rockrdg2");
+F16: setarray @c[2],220,227;
+	 Disp("崑崙原野",1,1); Pick("gon_fild");
+F17: Restrict("RE");
+	 setarray @c[2],344,371,20,98;
+	 Disp("羅扎納原野",1,2); Pick("lasa_fild");	 
+F18: setarray @c[2],240,179,185,235,240,226;
+	 Disp("里希塔樂鎮原野",1,3); Pick("lhz_fild");
+F19: setarray @c[2],229,187;
+	 Disp("洛陽原野",1,1); Pick("lou_fild");
+F20: setarray @c[2],115,145;
+	 Disp("薑餅城原野",1,1); Pick("xmas_fild");
+F21: Restrict("RE");
+	 setarray @c[2],40,272,207,180;
+	 Disp("馬來港原野",1,2); Pick("ma_fild");
+F22: setarray @c[2],35,236,35,262,84,365;
+	 Disp("瑪奴克原野",1,3); Pick("man_fild");
+F23: setarray @c[2],204,120,175,193,208,213,179,180,181,240,195,270,235,202,188,215,205,144,245,223,180,206,196,208;
+	 Disp("妙勒尼原野",1,12); Pick("mjolnir_");
+F24: setarray @c[2],82,104,131,147;
+	 Disp("莫斯科瓦原野",1,2); Pick("mosk_fild");
+F25: setarray @c[2],215,229,167,234;
+	 Disp("尼芙海姆原野",1,2); Pick("nif_fild");
+F26: Restrict("Pre-RE",5,11);
+	 setarray @c[2],158,206,151,219,205,148,186,247,134,204,193,235,200,177,137,189,201,224,160,205,194,150;
+	 Disp("斐揚森林 1:斐揚森林 2:斐揚森林 3:波利島:斐揚森林 5:斐揚森林 6:斐揚森林 7:斐揚森林 8:斐揚森林 9:斐揚森林 10:斐揚森林 11");
+	 Pick("","pay_fild01","pay_fild02","pay_fild03","pay_fild04","pay_fild05","pay_fild06","pay_fild07","pay_fild08","pay_fild09","pay_fild10","pay_fild11");
+F27: setarray @c[0],208,227,190,206,240,206,190,143,307,252,239,213,185,188,193,194,187,218,210,183,195,149,198,164;
+	 Disp("普隆德拉原野",0,11); Pick("prt_fild",1);
+F28: Restrict("Pre-RE",2,7,9,10,11,13);
+	 setarray @c[2],192,162,235,166,202,206,202,208,225,202,202,214,263,196,217,201,87,121,277,181,221,185,175,200,174,197;
+	 Disp("拉赫原野",1,13); Pick("ra_fild");
+F29: if(.Satan_Morocc){
+	 setarray @c[2],219,205,177,206,194,182,224,170,198,216,156,187,185,263,206,228,208,238,209,223,85,97,207,202,31,195,38,195;
+	 Disp("蘇克拉特沙漠 1:蘇克拉特沙漠 2:蘇克拉特沙漠 3:蘇克拉特沙漠 7:蘇克拉特沙漠 11:蘇克拉特沙漠 12:蘇克拉特沙漠 13:蘇克拉特沙漠 16:蘇克拉特沙漠 17:蘇克拉特沙漠 18:蘇克拉特沙漠 19:蘇克拉特沙漠 20:蘇克拉特沙漠 21:蘇克拉特沙漠 22");
+	 Pick("","moc_fild01","moc_fild02","moc_fild03","moc_fild07","moc_fild11","moc_fild12","moc_fild13","moc_fild16","moc_fild17","moc_fild18","moc_fild19","moc_fild20","moc_fild21","moc_fild22");
+	 }else{
+	 setarray @c[2],219,205,177,206,194,182,146,297,204,197,275,302,224,170,139,123,101,110,341,39,198,216,156,187,185,263,223,222,170,257,206,228,208,238,209,223,85,97;
+	 Disp("蘇克拉特沙漠",1,19); Pick("moc_fild");
+	 }
+F30: setarray @c[2],175,186,236,184,188,204;
+	 Disp("斯普拉迪原野",1,3); Pick("spl_fild");
+F31: setarray @c[2],217,206,223,221,237,215,202,197;
+	 Disp("汶巴拉原野",1,4); Pick("um_fild");
+F32: Restrict("Pre-RE",5);
+	 setarray @c[2],186,175,196,370,222,45,51,250,202,324,150,223,149,307;
+	 Disp("菲音斯原野",1,7); Pick("ve_fild");
+
+// --------------------------------------------------
+	Dungeons: // 地下城
+// --------------------------------------------------
+@d = true;
+menu	"廢棄實驗室 Amicitia",D1, "深淵湖水－龍王洞穴",D2, "水天之國－天津迷宮",D3,
+		"沙漠地獄－螞蟻洞穴",D4, "艾唷泰雅－神殿迷宮",D5, "克魔海島－四方洞窟",D6,
+		"比弗羅斯特塔",D7, "生體試驗－研究所",D8, "巴西密穴",D9,
+		"大海深淵－海底洞窟",D10, "運河之都－鐘塔迷宮",D11, "妙勒山脈－廢棄礦坑",D12,
+		"普隆德拉－地下水道",D13, "墮落之島－修道院內",D14, "德瓦他密穴",D15,
+		"艾音貝赫－礦山洞窟",D16, "火焰盆地",D17, "惡魔之峰－葛陂尼亞",D18,
+		"吉芬塔內－地下洞穴",D19, "克雷斯特漢姆－古城",D20, "普隆德拉－迷藏森林",D21,
+		"幻影密穴",D23,
+		"優沛鐳斯－鋼鐵迷宮",D25, "機械工廠－娃娃迷宮",D26, "神仙之島－崑崙迷宮",D27,
+		"羅扎納密穴",D28, "洛陽古都－皇陵迷宮",D29, "諾可羅德－熔岩洞窟",D30,
+		"綿綿島密穴",D31, "莫斯科－魔法森林洞",D32, "尼德霍格密穴",D33,
+		"尼芙海姆密穴",D34, "奧丁神殿",D35, "獸人村落－地下洞穴",D36,
+		"奧茲迷宮密穴",D37, "斐楊村落－山中洞穴",D38, "普隆德拉地下",D39,
+		"古金字塔－地上地下迷宮",D40, "聖域拉赫－神殿內部",D41, "洛克里奇岩領密穴",D42,
+		"魯杜斯密穴",D43, "甲蟲洞穴",D44, "斯芬克斯－地下洞穴",D45,
+		"海盜墓穴－沉沒之船",D46, "達納托斯之塔",D47, "托爾火山－火炎洞窟",D48,
+		"聖誕薑餅－玩具工廠",D49, "烏龜島嶼－陳舊良宮",D50, "天地之樹－樹內迷宮",D51,
+		"霸肋門德密穴",D52, "考古遺跡區域",D53, "生命殿堂－遺忘的記憶",D54;
+
+D1: Restrict("RE");
+	setarray @c[2],253,244,145,278,146,145,146,145,151,149,151,149;
+	Disp("1樓 - 綜合實驗室:2樓 - 密集培養室:1樓分流 A:1樓分流 B:2樓分流 A:2樓分流 B"); Pick("","amicitia1","amicitia2","amic1_a","amic1_b","amic2_a","amic2_b");
+D2: Restrict("RE",4);
+	setarray @c[2],261,272,275,270,116,27,169,159;
+	Disp("深淵湖水－龍王洞穴",1,4); Pick("abyss_");
+D3: setarray @c[2],228,11,34,41,119,14;
+	Disp("水天之國－天津迷宮",1,3); Pick("ama_dun");
+D4: setarray @c[2],35,262,168,170;
+	Disp("沙漠地獄－螞蟻洞穴",1,2); Pick("anthell");
+D5: setarray @c[2],275,19,24,26;
+	Disp("古代神殿迷宮:古代神殿內部"); Pick("ayo_dun");
+D6: setarray @c[2],266,67,255,244,23,260;
+	Disp("克魔海島－四方洞窟",1,3); Pick("","beach_dun","beach_dun2","beach_dun3");
+D7: Restrict("RE");
+	setarray @c[2],57,13,64,88,45,14,26,23;
+	Disp("比弗羅斯特塔",1,4); Pick("ecl_tdun");
+D8: // R: Bio5 lhz_dun_n / lhz_d_n2
+	setarray @c[2],150,288,150,18,140,134,100,202,60,44;
+	Disp("生體試驗研究所 1:生體試驗研究所 2:生體試驗研究所 3:戰死者之墓:戰死者之墓安全區"); Pick("","lhz_dun01","lhz_dun02","lhz_dun03","lhz_dun_n","lhz_d_n2");
+D9: Restrict("RE");
+	setarray @c[2],87,47,262,262;
+	Disp("巴西密穴",1,2); Pick("bra_dun");
+D10: Restrict("RE",6);
+	 setarray @c[0],168,168,253,252,236,204,32,63,26,27,141,187;
+	 Disp("大海深淵－海底洞窟",1,6); Pick("iz_dun",1);
+D11: Restrict("RE",9,10,11);
+	 setarray @c[2],199,159,148,283,65,147,56,155,297,25,127,169,277,178,268,74,266,27,60,142,79,39;
+	 Disp("鐘塔迷宮 1:鐘塔迷宮 2:鐘塔迷宮 3:鐘塔迷宮 4:地下1樓:地下2樓:地下3樓:地下4樓:惡夢鐘塔迷宮 2樓:惡夢鐘塔迷宮 3樓:未知地下室");
+	 Pick("","c_tower1","c_tower2","c_tower3","c_tower4","alde_dun01","alde_dun02","alde_dun03","alde_dun04","c_tower2_","c_tower3_","clock_01");
+D12: setarray @c[2],52,17,381,343,302,262;
+	 Disp("廢棄礦坑 1:廢棄礦坑 2:廢棄礦坑 3"); Pick("","mjo_dun01","mjo_dun02","mjo_dun03");
+D13: setarray @c[2],131,247,19,19,180,169,100,92;
+	 Disp("普隆德拉－地下水道",1,4); Pick("","prt_sewb1","prt_sewb2","prt_sewb3","prt_sewb4");
+D14: setarray @c[2],51,14,150,11,120,10;
+	 Disp("墮落之島－修道院內",1,3); Pick("abbey");
+D15: Restrict("RE");
+	 setarray @c[2],285,160,299,29;
+	 Disp("德瓦他密穴",1,2); Pick("dew_dun");
+D16: Restrict("RE",3);
+	 setarray @c[2],22,14,292,290,269,279;
+	 Disp("艾音貝赫－礦山洞窟",1,3); Pick("ein_dun");
+D17: Restrict("RE");
+	 Go("moro_vol",97,107);
+D18: setarray @c[2],40,103,203,34,266,168,130,272;
+	 Disp("惡魔之峰－葛陂尼亞",1,4); Pick("gefenia",0);
+D19: setarray @c[0],104,99,115,236,106,132,203,200;
+	 Disp("吉芬塔內－地下洞穴",1,4); Pick("gef_dun",1);
+D20: Restrict("RE",17,18,19);
+	 setarray @c[2],370,304,199,29,104,25,150,15,157,287,147,15,258,255,108,291,171,283,68,277,156,7,12,7,133,271,224,274,14,70,150,14,104,31,148,144,199,29;
+	 Disp("入口:城堡 1:城堡 2:騎士團 1:騎士團 2:地下墳場:下水道 1:下水道 2:下水道 3:下水道 4:聖修道院:階梯密穴:地下洞穴 1:地下洞穴 2:地下監獄 1:地下監獄 2:城堡 2 - 惡夢模式:地下墳場 - 惡夢模式:深淵克雷斯特漢姆城堡 1樓");
+	 Pick("","glast_01","gl_cas01","gl_cas02","gl_knt01","gl_knt02","gl_chyard","gl_sew01","gl_sew02","gl_sew03","gl_sew04","gl_church","gl_step","gl_dun01","gl_dun02","gl_prison","gl_prison1","gl_cas02_","gl_chyard_","gl_cas01_");
+D21: setarray @c[2],99,31,93,20,182,88;
+	 Disp("普隆德拉－迷藏森林",1,3); Pick("prt_maze");
+D23: menu	"深淵幻影",SubD1, "迷宮幻影",SubD3,
+			"洛安達幻影",SubD4, "月光幻影",SubD5, "泰迪熊幻影",SubD6,
+			"雙子幻影",SubD7, "水下幻影",SubD8, "吸血鬼幻影",SubD9;
+	SubD1: Restrict("RE");
+		   setarray @c[2],132,189,99,186;
+		   Disp("荒涼村莊:荒蕪龜宮殿"); Pick("","tur_d03_i","tur_d04_i");
+	SubD3: Restrict("RE");
+		   Go("prt_mz03_i",100,100);
+	SubD4: Restrict("RE");
+		   Go("com_d02_i",250,245);
+	SubD5: Restrict("RE");
+		   Go("pay_d03_i",140,44);
+	SubD6: Restrict("RE");
+		   Go("ein_d02_i",164,184);
+	SubD7: Restrict("RE");
+		   Go("ant_d02_i",168,170);
+	SubD8: Restrict("RE");
+		   setarray @c[2],130,230,141,188;
+		   Disp("深海洞穴",1,2); Pick("","iz_d04_i","iz_d05_i");
+	SubD9: Restrict("RE");
+		   Go("gef_d01_i",114,216);
+D25: Restrict("RE",5);
+	 setarray @c[2],140,51,53,247,37,63,150,285,146,215;
+	 Disp("優沛鐳斯 入口:優沛鐳斯 廢墟外部:優沛鐳斯 廢墟內部:優沛鐳斯 中心部:優沛鐳斯 東方遺跡");
+	 Pick("","jupe_cave","juperos_01","juperos_02","jupe_core","ver_eju");
+D26: setarray @c[2],28,226,41,198;
+	 Disp("機械工廠－娃娃迷宮",1,2); Pick("kh_dun");
+D27: setarray @c[2],153,53,28,113,68,16;
+	 Disp("神仙之島－崑崙迷宮",1,3); Pick("gon_dun");
+D28: Restrict("RE");
+	 setarray @c[2],24,143,22,171,190,18;
+	 Disp("羅扎納密穴",1,3); Pick("lasa_dun");
+D29: setarray @c[2],218,196,282,20,165,38;
+	 Disp("洛陽古都 皇陵庭院:洛陽古都 皇陵內部:洛陽古都 審良宮"); Pick("lou_dun");
+D30: Restrict("RE",3);
+	 setarray @c[2],126,68,47,30,118,113;
+	 Disp("諾可羅德－熔岩洞窟",1,3); Pick("mag_dun");
+D31: Restrict("RE");
+	 setarray @c[2],33,230;
+	 Disp("綿綿島密穴",1,1); Pick("mal_dun");
+D32: setarray @c[2],189,48,165,30,32,135;
+	 Disp("莫斯科－魔法森林洞",1,3); Pick("mosk_dun");
+D33: setarray @c[2],61,239,60,271;
+	 Disp("尼德霍格密穴",1,2); Pick("nyd_dun");
+D34: Restrict("RE");
+	 setarray @c[2],145,90,150,20,150,150,150,150,150,150,150,150;
+	 Disp("尼芙海姆密穴 - 1樓:尼芙海姆密穴 - 2樓:1樓分流 A:1樓分流 B:2樓分流 A:2樓分流 B"); Pick("","nif_dun01","nif_dun02","nifd01_a","nifd01_b","nifd02_a","nifd02_b");
+D35: Restrict("RE",4);
+	 setarray @c[2],298,167,224,149,266,280,276,236;
+	 Disp("奧丁神殿西區:奧丁神殿北區:奧丁神殿_蘭特克力斯:奧丁過去"); Pick("","odin_tem01","odin_tem02","odin_tem03","odin_past");
+D36: setarray @c[2],32,170,21,185;
+	 Disp("獸人村落－地下洞穴",1,2); Pick("orcsdun");
+D37: Restrict("RE");
+	 setarray @c[2],21,191,141,277;
+	 Disp("奧茲迷宮 1樓:奧茲迷宮 2樓"); Pick("","oz_dun01","oz_dun02");
+D38: setarray @c[0],21,183,19,33,19,63,155,159,201,204;
+	 Disp("斐楊村落－山中洞穴",1,5); Pick("pay_dun",1);
+D39: Restrict("RE");
+	 setarray @c[2],159,289,155,353;
+	 Disp("普隆德拉地下監獄:普隆德拉入侵"); Pick("","prt_prison","prt_q");
+D40: Restrict("RE",7,8);
+	 setarray @c[2],192,9,10,192,100,92,181,11,94,96,192,8,94,96,192,8;
+	 Disp("金字塔 1:金字塔 2:金字塔 3:金字塔 4:地下1樓:地下2樓:地下1樓 - 惡夢模式:地下2樓 - 惡夢模式");
+	 Pick("","moc_pryd01","moc_pryd02","moc_pryd03","moc_pryd04","moc_pryd05","moc_pryd06","moc_prydn1","moc_prydn2");
+D41: setarray @c[2],140,11,32,21,8,149,204,218,150,9;
+	 Disp("聖域拉赫－神殿內部",1,5); Pick("ra_san");
+D42: Restrict("RE");
+	 setarray @c[2],247,19,281,104;
+	 Disp("岩石嶺礦山:地下水路暗渠"); Pick("","rockmi1","harboro2");
+D43: Restrict("RE");
+	 setarray @c[2],200,377,185,258,366,207,378,178,195,198,195,198;
+	 Disp("魯杜斯 1樓:魯杜斯 2樓:魯杜斯 3樓:魯杜斯 4樓:4樓分流 A:4樓分流 B"); Pick("","sp_rudus","sp_rudus2","sp_rudus3","sp_rudus4","sp_rud4_a","sp_rud4_b");
+D44: Restrict("RE");
+	 setarray @c[2],364,44,101,141,101,141;
+	 Disp("甲蟲洞穴",1,3); Pick("dic_dun");
+D45: setarray @c[2],288,9,149,81,210,54,10,222,100,99;
+	 Disp("斯芬克斯－地下洞穴",1,5); Pick("","in_sphinx1","in_sphinx2","in_sphinx3","in_sphinx4","in_sphinx5");
+D46: setarray @c[2],69,24,102,27;
+	 Disp("海盜墓穴－沉沒之船",1,2); Pick("treasure");
+D47: setarray @c[2],150,39,150,136,220,158,59,143,62,11,89,221,35,166,93,148,29,107,159,138,19,20,130,52;
+	 Disp("達納托斯之塔",1,12); Pick("tha_t");
+D48: setarray @c[2],21,228,75,205,34,272;
+	 Disp("托爾火山－火炎洞窟",1,3); Pick("thor_v");
+D49: setarray @c[2],205,15,129,133;
+	 Disp("聖誕薑餅－玩具工廠",1,2); Pick("xmas_dun");
+D50: setarray @c[2],154,49,148,261,132,189,100,192;
+	 Disp("烏龜島:烏龜島 秘密巢穴:烏龜島 良龜村:烏龜島 舊良宮"); Pick("tur_dun");
+D51: Restrict("Pre-RE",1,2);
+	 setarray @c[2],42,31,48,30,204,78;
+	 Disp("樹上木匠店:通往異界之路:天地之樹－樹內迷宮");
+	 Pick("","um_dun01","um_dun02","yggdrasil01");
+D52: Restrict("RE");
+	 setarray @c[2],87,389,275,21,15,115,15,115,159,27,162,36,159,11,156,33,337,333,314,64,163,18,156,20,39,81;
+	 Disp("莊園內部（附魔兌換）:污水處理廠:第一發電廠:第二發電廠:大浴場冥想:失落農場山谷:圖書館記憶走廊:塔爾塔羅斯儲藏室上層:塔爾塔羅斯儲藏室下層:死亡符文:火焰符文:草之符文"); Pick("","ba_in01","ba_pw02","ba_pw01","ba_pw03","ba_bath","ba_lost","ba_lib","ba_2whs01","ba_2whs02","bl_death","bl_lava","bl_grass");
+D53: Restrict("RE");
+	 setarray @c[2],244,61,72,20,122,22;
+	 Disp("實驗室-OPTATIO:研發-WISH:考古遺跡中央廣場"); Pick("verus");
+// 2026-12-22 重新開放：for_dun01/02 精靈缺檔已由客戶端 v360（freero_mix.grf）補齊
+D54: // 生命殿堂‧遺忘的記憶（2026-12-22；Lv250 以上，另保留時間花園官方路線）
+	 if (BaseLevel < 250) {
+		 message strcharinfo(0),"需要 Base Lv 250 以上才能前往生命殿堂－遺忘的記憶。";
+		 end;
+	 }
+	 setarray @c[2],159,35,33,55;
+	 Disp("遺忘的記憶 第1區:遺忘的記憶 第2區"); Pick("","for_dun01","for_dun02");
+
+// --------------------------------------------------
+	Castles: // 公會城堡
+// --------------------------------------------------
+menu	"[FE] 艾爾帕蘭城堡",C1, "[FE] 吉芬城堡",C2, "[FE] 斐揚城堡",C3,
+    	"[FE] 普隆德拉城堡",C4, "[SE] 亞拉納菲爾茲城堡",C5, "[SE] 修瓦茲瓦爾德城堡",C6,
+		"[TE] 艾爾帕蘭城堡",C7, "[TE] 普隆德拉城堡",C8;
+
+C1: setarray @c[2],48,83,95,249,142,85,239,242,264,90;
+	Disp("新天鵝堡:霍恩施旺高:紐倫堡:維爾茨堡:羅滕堡");
+	Pick("","alde_gld","alde_gld","alde_gld","alde_gld","alde_gld");
+C2: setarray @c[2],214,75,308,240,143,240,193,278,305,87;
+	Disp("雷菲里安:艾約爾布里加:耶斯內爾夫:貝爾蓋爾:梅爾澤茨代茨");
+	Pick("","gef_fild13","gef_fild13","gef_fild13","gef_fild13","gef_fild13");
+C3: setarray @c[2],121,233,295,116,317,293,140,160,204,266;
+	Disp("明亮樹林:猩紅宮殿:神聖之影:神聖祭壇:竹林山丘");
+	Pick("","pay_gld","pay_gld","pay_gld","pay_gld","pay_gld");
+C4: setarray @c[2],134,65,240,128,153,137,111,240,208,240;
+	Disp("克里姆希爾德:斯萬希爾德:法德格里斯:斯科埃古爾:貢杜爾");
+	Pick("","prt_gld","prt_gld","prt_gld","prt_gld","prt_gld");
+C5: setarray @c[2],158,272,83,47,68,155,299,345,292,107;
+	Disp("馬爾多爾:西爾:霍恩:蓋芬:巴納迪斯");
+	Pick("","aru_gld","aru_gld","aru_gld","aru_gld","aru_gld");
+C6: setarray @c[2],293,100,288,252,97,196,137,90,71,315;
+	Disp("希明:安德朗格:維布萊恩:赫約德:斯基德布拉德尼爾");
+	Pick("","sch_gld","sch_gld","sch_gld","sch_gld","sch_gld");
+C7: Restrict("RE");
+	setarray @c[2],48,83,95,249,142,85,239,242,264,90;
+	Disp("卡普拉花園 1:卡普拉花園 2:卡普拉花園 3:卡普拉花園 4:卡普拉花園 5");
+	Pick("","te_alde_gld","te_alde_gld","te_alde_gld","te_alde_gld","te_alde_gld");
+C8: Restrict("RE");
+	setarray @c[2],134,65,240,128,153,137,111,240,208,240;
+	Disp("葛洛莉亞 1:葛洛莉亞 2:葛洛莉亞 3:葛洛莉亞 4:葛洛莉亞 5");
+	Pick("","te_prt_gld","te_prt_gld","te_prt_gld","te_prt_gld","te_prt_gld");
+	
+// --------------------------------------------------
+	Guild_Dungeons: // 公會密穴
+// --------------------------------------------------
+menu	"斐楊",G1, "普隆德拉",G3, "吉芬",G4,
+    	"阿露娜法爾茲",G5, "修發茲共和國",G6, "葛洛莉亞－TE公會密穴",G7,
+		"卡普拉花園－TE公會密穴",G8, "艾爾帕蘭",G2;
+
+G1: // closed gld_dun01_2 (missing client map)
+	setarray @c[2],119,93,120,130;
+	Disp("斐楊公會密穴 1樓:深淵迴廊－太古之風");
+	Pick("","gld_dun01","gld2_pay");
+G2: // closed gld_dun02_2 (missing client map)
+	setarray @c[2],39,161,147,155;
+	Disp("艾爾帕蘭公會密穴 1樓:深淵迴廊－英雄之淚");
+	Pick("","gld_dun02","gld2_ald");
+G3: // closed gld_dun03_2 (missing client map)
+	setarray @c[2],50,44,140,132;
+	Disp("普隆德拉公會密穴 1樓:深淵迴廊－戰士之路");
+	Pick("","gld_dun03","gld2_prt");
+G4: // closed gld_dun04_2 (missing client map)
+	setarray @c[2],116,45,152,118;
+	Disp("吉芬公會密穴 1樓:深淵迴廊－亡者之丘");
+	Pick("","gld_dun04","gld2_gef");
+G5: Go("arug_dun01",199,195);
+G6: Go("schg_dun01",200,124);
+G7: Restrict("RE");
+	Go("teg_dun01",42,36);
+G8: Restrict("RE");
+	Go("teg_dun02",26,160);
+
+// --------------------------------------------------
+	Instances: // 副本
+// --------------------------------------------------
+menu	"巴卡納瓦湖",I1, "邦烏恩戈特醫院 2F",I2, "布瓦亞洞穴",I3,
+		"惡魔塔",I4, "艾克拉珠內部",I5, "無盡之塔",I6,
+		"面蟲巢穴",I7, "吉芬魔法大賽",I8, "幽靈宮殿",I9,
+		"迷霧森林",I10, "恐怖玩具工廠",I11, "綿綿島下水道",I12,
+		"尼德霍格之巢",I13, "章魚洞穴",I14, "舊克雷斯特漢姆",I15,
+		"獸人的記憶",I16, "莎拉與芬里爾",I17, "莎拉的記憶",I18,
+		"封印的神殿",I19, "沃爾夫切夫的實驗室",I20;
+
+I1: Restrict("RE");
+	Go("ma_scene01",172,175);
+I2: Restrict("RE");
+	Go("ma_dun01",151,8);
+I3: Restrict("RE");
+	Go("ma_fild02",316,317);
+I4: Restrict("RE");
+	Go("dali02",137,115);
+I5: Restrict("RE");
+	Go("ecl_hub01",129,12);
+I6: Go("e_tower",72,112);
+I7: Restrict("RE");
+	Go("dali",85,64);
+I8: Restrict("RE");
+	Go("dali",94,141);
+I9: Restrict("RE");
+	Go("dali02",46,128);
+I10: Restrict("RE");
+	Go("bif_fild01",161,334);
+I11: Restrict("RE");
+	Go("xmas",234,298);
+I12: Restrict("RE");
+	Go("mal_in01",164,21);
+I13: Go("nyd_dun02",95,193);
+I14: Restrict("RE");
+	Go("mal_dun01",152,230);
+I15: Restrict("RE");
+	Go("glast_01",204,268);
+I16: Go("gef_fild10",240,198);
+I17: Restrict("RE");
+	Go("dali02",92,141);
+I18: Restrict("RE");
+	Go("dali",133,108);
+I19: Go("monk_test",306,143);
+I20: // 沃爾徹入口在 lhz_dun04（本服無三轉刷怪檔，僅作副本入口）
+	Go("lhz_dun04",148,269);
+
+// --------------------------------------------------
+	Special: // 特殊區域
+// --------------------------------------------------
+menu	"精煉區",S1, "傷害測試",S2, "副本區",S3, "兌換區",S4, "裝備製作區",S5;
+
+S1: Go("amatsu",115,155);
+S2: Go("prontera",247,55);
+S3: Go("prontera",93,56);
+S4: Go("prontera",261,204);
+S5: Go("prontera",138,120);	// 裝備製作專區（prontera 146~112,124）	// 2026-10-08 主人指定：副本入口區（prontera 90～102,53～61）中間
+
+OnNaviGenerate:
+
+	// 對於非普隆德拉的傳送師，只需提供傳送至普隆德拉
+	// 這大幅減少了連結數量
+	if (strnpcinfo(4) != "prontera") {
+		naviregisterwarp("傳送師 > 普隆德拉", "prontera", 155, 183);
+		end;
+	}
+
+	naviregisterwarp("傳送師 > 普隆德拉", "prontera", 155, 183);
+	naviregisterwarp("傳送師 > 艾伯坦", "alberta", 28, 234);
+	naviregisterwarp("傳送師 > 艾爾帕蘭", "aldebaran", 140, 131);
+	naviregisterwarp("傳送師 > 天津町", "amatsu", 198, 84);
+	naviregisterwarp("傳送師 > 艾悠托亞", "ayothaya", 208, 166);
+	naviregisterwarp("傳送師 > 艾音貝赫", "einbech",63,35);
+	naviregisterwarp("傳送師 > 艾音布洛克", "einbroch",64,200);
+	naviregisterwarp("傳送師 > 吉芬", "geffen",119,59);
+	naviregisterwarp("傳送師 > 惠民", "hugel",96,145);
+	naviregisterwarp("傳送師 > 依斯魯得", "izlude",128,(1?146:114));
+	naviregisterwarp("傳送師 > 爪哇島", "jawaii",251,132);
+	naviregisterwarp("傳送師 > 朱諾", "yuno",157,51);
+	naviregisterwarp("傳送師 > 崑崙", "gonryun",160,120);
+	naviregisterwarp("傳送師 > 里希塔樂鎮", "lighthalzen",158,92);
+	naviregisterwarp("傳送師 > 洛陽", "louyang",217,100);
+	naviregisterwarp("傳送師 > 薑餅城", "xmas",147,134);
+	naviregisterwarp("傳送師 > 瑪奴克", "manuk",282,138);
+	naviregisterwarp("傳送師 > 米德加爾特聯盟營地", "mid_camp",210,288);
+	naviregisterwarp("傳送師 > 夢羅克", "morocc",156,93);
+	naviregisterwarp("傳送師 > 莫斯科瓦", "moscovia",223,184);
+	naviregisterwarp("傳送師 > 無名島", "nameless_n",256,215);
+	naviregisterwarp("傳送師 > 尼芙海姆", "niflheim",202,174);
+	naviregisterwarp("傳送師 > 斐揚", "payon",179,100);
+	naviregisterwarp("傳送師 > 拉赫", "rachel",130,110);
+	naviregisterwarp("傳送師 > 斯普拉迪", "splendide",201,147);
+	naviregisterwarp("傳送師 > 托爾火山基地", "thor_camp",246,68);
+	naviregisterwarp("傳送師 > 汶巴拉", "umbala",97,153);
+	naviregisterwarp("傳送師 > 菲音斯", "veins",216,123);
+
+	if (1) {
+		naviregisterwarp("傳送師 > 巴西", "brasilis", 196, 217);
+		naviregisterwarp("傳送師 > 德瓦他", "dewata",200,180);
+		naviregisterwarp("傳送師 > 艾克拉珠", "ecl_in01",48,53);
+		naviregisterwarp("傳送師 > 艾爾迪卡斯特", "dicastes01",198,187);
+		naviregisterwarp("傳送師 > 羅扎納", "lasagna",193,182);
+		naviregisterwarp("傳送師 > 綿綿島", "malangdo",140,114);
+		naviregisterwarp("傳送師 > 馬來港", "malaya",231,200);
+		naviregisterwarp("傳送師 > 摩拉", "mora",55,146);
+	}
+
+	// 原野
+	naviregisterwarp("傳送師 > 天津町 Field", "ama_fild01", 190, 197);
+	naviregisterwarp("傳送師 > 艾悠托亞 Field", "ayo_fild01", 173, 134);
+	if (!.OnlyFirstFld) {
+		naviregisterwarp("傳送師 > 艾悠托亞 Field", "ayo_fild02", 212, 150);
+	}
+
+	if (1) {
+		naviregisterwarp("傳送師 > 比弗羅斯特原野", "bif_fild01", 193, 220);
+		if (!.OnlyFirstFld) {
+			naviregisterwarp("傳送師 > 比弗羅斯特原野", "bif_fild02", 220, 187);
+		}
+		naviregisterwarp("傳送師 > 巴西 Field", "bra_fild01", 74, 32);
+	}
+
+	naviregisterwarp("傳送師 > 克魔島原野", "cmd_fild01", 180, 178);
+	if (!.OnlyFirstFld) {
+		naviregisterwarp("傳送師 > 克魔島原野", "cmd_fild02", 231, 160);
+		naviregisterwarp("傳送師 > 克魔島原野", "cmd_fild03", 191, 172);
+		naviregisterwarp("傳送師 > 克魔島原野", "cmd_fild04", 228, 194);
+		if (!1) {
+			naviregisterwarp("傳送師 > 克魔島原野", "cmd_fild05", 224, 203);
+		}
+		naviregisterwarp("傳送師 > 克魔島原野", "cmd_fild06", 190, 223);
+		naviregisterwarp("傳送師 > 克魔島原野", "cmd_fild07", 234, 177);
+		naviregisterwarp("傳送師 > 克魔島原野", "cmd_fild08", 194, 175);
+		naviregisterwarp("傳送師 > 克魔島原野", "cmd_fild09", 172, 172);
+	}
+
+	if (1) {
+		naviregisterwarp("傳送師 > 德瓦他 Field", "dew_fild01", 371, 212);
+		naviregisterwarp("傳送師 > 艾克拉珠 Field", "ecl_fild01", 97, 314);
+	}
+
+	naviregisterwarp("傳送師 > 艾音布洛克 Field", "ein_fild01", 142, 225);
+	if (!.OnlyFirstFld) {
+		naviregisterwarp("傳送師 > 艾音布洛克 Field", "ein_fild03", 187, 228);
+		naviregisterwarp("傳送師 > 艾音布洛克 Field", "ein_fild04", 185, 173);
+		naviregisterwarp("傳送師 > 艾音布洛克 Field", "ein_fild05", 216, 173);
+		naviregisterwarp("傳送師 > 艾音布洛克 Field", "ein_fild06", 195, 148);
+		naviregisterwarp("傳送師 > 艾音布洛克 Field", "ein_fild07", 272, 220);
+		naviregisterwarp("傳送師 > 艾音布洛克 Field", "ein_fild08", 173, 214);
+		naviregisterwarp("傳送師 > 艾音布洛克 Field", "ein_fild09", 207, 174);
+		if (!1) {
+			naviregisterwarp("傳送師 > 艾音布洛克 Field", "ein_fild02", 182, 141);
+			naviregisterwarp("傳送師 > 艾音布洛克 Field", "ein_fild10", 196, 200);
+		}
+	}
+
+	if (1) {
+		naviregisterwarp("傳送師 > 艾爾迪卡斯特 Field", "dic_fild01", 143, 132);
+		if (!.OnlyFirstFld) {
+			naviregisterwarp("傳送師 > 艾爾迪卡斯特 Field", "dic_fild02", 143, 217);
+		}
+	}
+
+	naviregisterwarp("傳送師 > 吉芬 Field 0", "gef_fild00", 46, 199);
+	if (!.OnlyFirstFld) {
+		naviregisterwarp("傳送師 > 吉芬 Field 1", "gef_fild01", 213, 204);
+		naviregisterwarp("傳送師 > 吉芬 Field 2", "gef_fild02", 195, 212);
+		naviregisterwarp("傳送師 > 吉芬 Field 3", "gef_fild03", 257, 192);
+		naviregisterwarp("傳送師 > 吉芬 Field 4", "gef_fild04", 188, 171);
+		naviregisterwarp("傳送師 > 吉芬 Field 5", "gef_fild05", 166, 263);
+		naviregisterwarp("傳送師 > 吉芬 Field 6", "gef_fild06", 248, 158);
+		naviregisterwarp("傳送師 > 吉芬 Field 7", "gef_fild07", 195, 191);
+		naviregisterwarp("傳送師 > 吉芬 Field 8", "gef_fild08", 186, 183);
+		naviregisterwarp("傳送師 > 吉芬 Field 9", "gef_fild09", 221, 117);
+		naviregisterwarp("傳送師 > 吉芬 Field 10", "gef_fild10", 178, 218);
+		naviregisterwarp("傳送師 > 吉芬 Field 11", "gef_fild11", 136, 328);
+		naviregisterwarp("傳送師 > 吉芬 Field 13", "gef_fild13", 235, 235);
+		if (1) {
+			naviregisterwarp("傳送師 > 吉芬 Field 12", "gef_fild12", 240, 181);
+			naviregisterwarp("傳送師 > 吉芬 Field 14", "gef_fild14", 211, 185);
+		}
+	}
+
+	naviregisterwarp("傳送師 > 崑崙 Field 1", "gon_fild01", 220, 227);
+
+	naviregisterwarp("傳送師 > 惠民 Field 1", "hu_fild01", 268, 101);
+	if (!.OnlyFirstFld) {
+		naviregisterwarp("傳送師 > 惠民 Field 2", "hu_fild02", 222, 193);
+		naviregisterwarp("傳送師 > 惠民 Field 4", "hu_fild04", 252, 189);
+		naviregisterwarp("傳送師 > 惠民 Field 5", "hu_fild05", 196, 106);
+		naviregisterwarp("傳送師 > 惠民 Field 6", "hu_fild06", 216, 220);
+		if (!1) {
+			naviregisterwarp("傳送師 > 惠民 Field 3", "hu_fild03", 232, 185);
+			naviregisterwarp("傳送師 > 惠民 Field 7", "hu_fild07", 227, 197);
+		}
+	}
+
+	if (1) {
+		naviregisterwarp("傳送師 > 羅扎納 Field 1", "lasa_fild01", 344, 371);
+		if (!.OnlyFirstFld) {
+			naviregisterwarp("傳送師 > 羅扎納 Field 2", "lasa_fild02", 20, 98);
+		}
+	}
+
+	naviregisterwarp("傳送師 > 里希塔樂鎮 Field 1", "lhz_fild01", 240, 179);
+	if (!.OnlyFirstFld) {
+		naviregisterwarp("傳送師 > 里希塔樂鎮 Field 2", "lhz_fild02", 185, 235);
+		naviregisterwarp("傳送師 > 里希塔樂鎮 Field 3", "lhz_fild03", 240, 226);
+	}
+
+	naviregisterwarp("傳送師 > 洛陽 Field 1", "lou_fild01", 229, 187);
+
+	naviregisterwarp("傳送師 > 薑餅城 Field 1", "xmas_fild01", 115, 145);
+
+	if (1) {
+		naviregisterwarp("傳送師 > 馬來港 Field 1", "ma_fild01", 40, 272);
+		if (!.OnlyFirstFld) {
+			naviregisterwarp("傳送師 > 馬來港 Field 2", "ma_fild02", 207, 180);
+		}
+	}
+
+	naviregisterwarp("傳送師 > 瑪奴克 Field 1", "man_fild01", 35, 236);
+	if (!.OnlyFirstFld) {
+		naviregisterwarp("傳送師 > 瑪奴克 Field 2", "man_fild02", 35, 262);
+		naviregisterwarp("傳送師 > 瑪奴克 Field 3", "man_fild03", 84, 365);
+	}
+
+	naviregisterwarp("傳送師 > 妙勒尼原野 1", "mjolnir_01", 204, 120);
+	if (!.OnlyFirstFld) {
+		naviregisterwarp("傳送師 > 妙勒尼原野 2", "mjolnir_02", 175, 193);
+		naviregisterwarp("傳送師 > 妙勒尼原野 3", "mjolnir_03", 208, 213);
+		naviregisterwarp("傳送師 > 妙勒尼原野 4", "mjolnir_04", 179, 180);
+		naviregisterwarp("傳送師 > 妙勒尼原野 5", "mjolnir_05", 181, 240);
+		naviregisterwarp("傳送師 > 妙勒尼原野 6", "mjolnir_06", 195, 270);
+		naviregisterwarp("傳送師 > 妙勒尼原野 7", "mjolnir_07", 235, 202);
+		naviregisterwarp("傳送師 > 妙勒尼原野 8", "mjolnir_08", 188, 215);
+		naviregisterwarp("傳送師 > 妙勒尼原野 9", "mjolnir_09", 205, 144);
+		naviregisterwarp("傳送師 > 妙勒尼原野 10", "mjolnir_10", 245, 223);
+		naviregisterwarp("傳送師 > 妙勒尼原野 11", "mjolnir_11", 180, 206);
+		naviregisterwarp("傳送師 > 妙勒尼原野 12", "mjolnir_12", 196, 208);
+	}
+
+	naviregisterwarp("傳送師 > 莫斯科瓦原野 1", "mosk_fild01", 82, 104);
+	if (!.OnlyFirstFld) {
+		naviregisterwarp("傳送師 > 莫斯科瓦原野 2", "mosk_fild02", 131, 147);
+	}
+
+	naviregisterwarp("傳送師 > 尼芙海姆 Field 1", "nif_fild01", 215, 229);
+	if (!.OnlyFirstFld) {
+		naviregisterwarp("Warer > Niflheim Field 2", "nif_fild02", 167, 234);
+	}
+
+	naviregisterwarp("傳送師 > 斐揚 Forest 1", "pay_fild01", 158, 206);
+	if (!.OnlyFirstFld) {
+		naviregisterwarp("傳送師 > 斐揚 Forest 2", "pay_fild02", 151, 219);
+		naviregisterwarp("傳送師 > 斐揚 Forest 3", "pay_fild03", 205, 148);
+		naviregisterwarp("傳送師 > 波利島", "pay_fild04", 186, 247);
+		naviregisterwarp("傳送師 > 斐揚 Forest 6", "pay_fild06", 193, 235);
+		naviregisterwarp("傳送師 > 斐揚 Forest 7", "pay_fild07", 200, 177);
+		naviregisterwarp("傳送師 > 斐揚 Forest 8", "pay_fild08", 137, 189);
+		naviregisterwarp("傳送師 > 斐揚 Forest 9", "pay_fild09", 201, 224);
+		naviregisterwarp("傳送師 > 斐揚 Forest 10", "pay_fild10", 160, 205);
+		if (!1) {
+			naviregisterwarp("傳送師 > 斐揚 Forest 5", "pay_fild05", 134, 204);
+			naviregisterwarp("傳送師 > 斐揚 Forest 11", "pay_fild11", 194, 150);
+		}
+	}
+
+	naviregisterwarp("傳送師 > 普隆德拉 Field 0", "prt_fild00", 208, 227);
+	if (!.OnlyFirstFld) {
+		naviregisterwarp("傳送師 > 普隆德拉 Field 1", "prt_fild01", 190, 206);
+		naviregisterwarp("傳送師 > 普隆德拉 Field 2", "prt_fild02", 240, 206);
+		naviregisterwarp("傳送師 > 普隆德拉 Field 3", "prt_fild03", 190, 143);
+		naviregisterwarp("傳送師 > 普隆德拉 Field 4", "prt_fild04", 307, 252);
+		naviregisterwarp("傳送師 > 普隆德拉 Field 5", "prt_fild05", 239, 213);
+		naviregisterwarp("傳送師 > 普隆德拉 Field 6", "prt_fild06", 185, 188);
+		naviregisterwarp("傳送師 > 普隆德拉 Field 7", "prt_fild07", 193, 194);
+		naviregisterwarp("傳送師 > 普隆德拉 Field 8", "prt_fild08", 187, 218);
+		naviregisterwarp("傳送師 > 普隆德拉 Field 9", "prt_fild09", 210, 183);
+		naviregisterwarp("傳送師 > 普隆德拉 Field 10", "prt_fild10", 195, 149);
+		naviregisterwarp("傳送師 > 普隆德拉 Field 11", "prt_fild11", 198, 164);
+	}
+
+	naviregisterwarp("傳送師 > 拉赫 Field 1", "ra_fild01", 192, 162);
+	if (!.OnlyFirstFld) {
+		naviregisterwarp("傳送師 > 拉赫 Field 3", "ra_fild03", 202, 206);
+		naviregisterwarp("傳送師 > 拉赫 Field 4", "ra_fild04", 202, 208);
+		naviregisterwarp("傳送師 > 拉赫 Field 5", "ra_fild05", 225, 202);
+		naviregisterwarp("傳送師 > 拉赫 Field 6", "ra_fild06", 202, 214);
+		naviregisterwarp("傳送師 > 拉赫 Field 8", "ra_fild08", 217, 201);
+		naviregisterwarp("傳送師 > 拉赫 Field 12", "ra_fild12", 175, 200);
+
+		if (!1) {
+			naviregisterwarp("傳送師 > 拉赫 Field 2", "ra_fild02", 235, 166);
+			naviregisterwarp("傳送師 > 拉赫 Field 7", "ra_fild07", 263, 196);
+			naviregisterwarp("傳送師 > 拉赫 Field 9", "ra_fild09", 87, 121);
+			naviregisterwarp("傳送師 > 拉赫 Field 10", "ra_fild10", 277, 181);
+			naviregisterwarp("傳送師 > 拉赫 Field 11", "ra_fild11", 221, 185);
+			naviregisterwarp("傳送師 > 拉赫 Field 13", "ra_fild13", 174, 197);
+		}
+	}
+
+	if (.Satan_Morocc) {
+		naviregisterwarp("傳送師 > 蘇克拉特沙漠 1", "moc_fild01", 219, 205);
+		if (!.OnlyFirstFld) {
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 2", "moc_fild02", 177, 206);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 3", "moc_fild03", 194, 182);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 7", "moc_fild07", 224, 170);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 11", "moc_fild11", 198, 216);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 12", "moc_fild12", 156, 187);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 13", "moc_fild13", 185, 263);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 16", "moc_fild16", 206, 228);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 17", "moc_fild17", 208, 238);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 18", "moc_fild18", 209, 223);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 19", "moc_fild19", 85, 97);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 20", "moc_fild20", 207, 202);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 21", "moc_fild21", 31, 195);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 22", "moc_fild22", 38, 195);
+		}
+	} else {
+		naviregisterwarp("傳送師 > 蘇克拉特沙漠 1", "moc_fild01", 219, 205);
+		if (!.OnlyFirstFld) {
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 2", "moc_fild02", 177, 206);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 3", "moc_fild03", 194, 182);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 4", "moc_fild04", 146, 297);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 5", "moc_fild05", 204, 197);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 6", "moc_fild06", 275, 302);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 7", "moc_fild07", 224, 170);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 8", "moc_fild08", 139, 123);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 9", "moc_fild09", 101, 110);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 10", "moc_fild10", 341, 39);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 11", "moc_fild11", 198, 216);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 12", "moc_fild12", 156, 187);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 13", "moc_fild13", 185, 263);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 14", "moc_fild14", 223, 222);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 15", "moc_fild15", 170, 257);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 16", "moc_fild16", 206, 228);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 17", "moc_fild17", 208, 238);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 18", "moc_fild18", 209, 223);
+			naviregisterwarp("傳送師 > 蘇克拉特沙漠 19", "moc_fild19", 85, 97);
+		}
+	}
+
+	naviregisterwarp("傳送師 > 斯普拉迪 Field 1", "spl_fild01", 175, 186);
+	if (!.OnlyFirstFld) {
+		naviregisterwarp("傳送師 > 斯普拉迪 Field 2", "spl_fild02", 236, 184);
+		naviregisterwarp("傳送師 > 斯普拉迪 Field 3", "spl_fild03", 188, 204);
+	}
+
+	naviregisterwarp("傳送師 > 汶巴拉 Field 1", "um_fild01", 217, 206);
+	if (!.OnlyFirstFld) {
+		naviregisterwarp("傳送師 > 汶巴拉 Field 2", "um_fild02", 223, 221);
+		naviregisterwarp("傳送師 > 汶巴拉 Field 3", "um_fild03", 237, 215);
+		naviregisterwarp("傳送師 > 汶巴拉 Field 4", "um_fild04", 202, 197);
+	}
+
+	naviregisterwarp("傳送師 > 菲音斯 Field 1", "ve_fild01", 186, 175);
+	if (!.OnlyFirstFld) {
+		naviregisterwarp("傳送師 > 菲音斯 Field 2", "ve_fild02", 196, 370);
+		naviregisterwarp("傳送師 > 菲音斯 Field 3", "ve_fild03", 222, 45);
+		naviregisterwarp("傳送師 > 菲音斯 Field 4", "ve_fild04", 51, 250);
+		naviregisterwarp("傳送師 > 菲音斯 Field 6", "ve_fild06", 150, 223);
+		naviregisterwarp("傳送師 > 菲音斯 Field 7", "ve_fild07", 149, 307);
+		if (!1) {
+			naviregisterwarp("傳送師 > 菲音斯 Field 5", "ve_fild05", 202, 324);
+		}
+	}
+
+	naviregisterwarp("傳送師 > 朱諾 Field 1", "yuno_fild01", 189, 224);
+	if (!.OnlyFirstFld) {
+		naviregisterwarp("傳送師 > 朱諾 Field 2", "yuno_fild02", 192, 207);
+		naviregisterwarp("傳送師 > 朱諾 Field 3", "yuno_fild03", 221, 157);
+		naviregisterwarp("傳送師 > 朱諾 Field 4", "yuno_fild04", 226, 199);
+		naviregisterwarp("傳送師 > 朱諾 Field 6", "yuno_fild06", 187, 232);
+		naviregisterwarp("傳送師 > 朱諾 Field 7", "yuno_fild07", 231, 174);
+		naviregisterwarp("傳送師 > 朱諾 Field 8", "yuno_fild08", 196, 203);
+		naviregisterwarp("傳送師 > 朱諾 Field 9", "yuno_fild09", 183, 214);
+		naviregisterwarp("傳送師 > 朱諾 Field 11", "yuno_fild11", 195, 226);
+		naviregisterwarp("傳送師 > 朱諾 Field 12", "yuno_fild12", 210, 304);
+		if (!1) {
+			naviregisterwarp("傳送師 > 朱諾 Field 5", "yuno_fild05", 223, 177);
+			naviregisterwarp("傳送師 > 朱諾 Field 10", "yuno_fild10", 200, 124);
+		}
+	}
+
+	naviregisterwarp("傳送師 > 深淵湖泊s 1", "abyss_01", 261, 272);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 深淵湖泊s 2", "abyss_02", 275, 270);
+		naviregisterwarp("傳送師 > 深淵湖泊s 3", "abyss_03", 116, 27);
+	}
+	naviregisterwarp("傳送師 > 天津町 Dungeon 1", "ama_dun01", 228, 11);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 天津町 Dungeon 2", "ama_dun02", 34, 41);
+		naviregisterwarp("傳送師 > 天津町 Dungeon 3", "ama_dun03", 119, 14);
+	}
+	
+	naviregisterwarp("傳送師 > 蟻穴 1", "anthell01", 35, 262);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 蟻穴 2", "anthell02", 168, 170);
+	}
+
+	naviregisterwarp("傳送師 > 古代神殿迷宮", "ayo_dun01", 275, 19);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 古代神殿內部", "ayo_dun02", 24, 26);
+	}
+
+	naviregisterwarp("傳送師 > 海灘地下城 1", "beach_dun", 266, 67);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 海灘地下城 2", "beach_dun2", 255, 244);
+		naviregisterwarp("傳送師 > 海灘地下城 3", "beach_dun3", 23, 260);
+	}
+
+	naviregisterwarp("傳送師 > 生體研究所 1", "lhz_dun01", 150, 288);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 生體研究所 2", "lhz_dun02", 150, 18);
+		naviregisterwarp("傳送師 > 生體研究所 3", "lhz_dun03", 140, 134);
+		naviregisterwarp("傳送師 > 戰死者之墓", "lhz_dun_n", 100, 202);
+		naviregisterwarp("傳送師 > 戰死者之墓安全區", "lhz_d_n2", 60, 44);
+
+	naviregisterwarp("傳送師 > 霸肋門德莊園內部", "ba_in01", 87, 389);
+	}
+
+	naviregisterwarp("傳送師 > 巴西 Dungeon 1", "bra_dun01", 87, 47);
+	if (!.OnlyFirstDun) {
+		if (1) {
+			naviregisterwarp("傳送師 > 巴西 Dungeon 2", "bra_dun02", 262, 262);
+		}
+	}
+
+	naviregisterwarp("傳送師 > 海底地下城 1", "iz_dun00", 168, 168);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 海底地下城 2", "iz_dun01", 253, 252);
+		naviregisterwarp("傳送師 > 海底地下城 3", "iz_dun02", 236, 204);
+		naviregisterwarp("傳送師 > 海底地下城 4", "iz_dun03", 32, 63);
+		naviregisterwarp("傳送師 > 海底地下城 5", "iz_dun04", 26, 27);
+		if (1) {
+			naviregisterwarp("傳送師 > 海底地下城 6", "iz_dun05", 141, 187);
+		}
+	}
+	naviregisterwarp("傳送師 > 時鐘塔 1", "c_tower1", 199, 159);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 時鐘塔 2", "c_tower2", 148, 283);
+		naviregisterwarp("傳送師 > 時鐘塔 3", "c_tower3", 65, 147);
+		naviregisterwarp("傳送師 > 時鐘塔 4", "c_tower4", 56, 155);
+		naviregisterwarp("傳送師 > 地下1樓", "alde_dun01", 297, 25);
+		naviregisterwarp("傳送師 > 地下2樓", "alde_dun02", 127, 169);
+		naviregisterwarp("傳送師 > 地下3樓", "alde_dun03", 277, 178);
+		naviregisterwarp("傳送師 > 地下4樓", "alde_dun04", 268, 74);
+	}
+	naviregisterwarp("傳送師 > 煤礦 1", "mjo_dun01", 52, 17);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 煤礦 2", "mjo_dun02", 381, 343);
+		naviregisterwarp("傳送師 > 煤礦 3", "mjo_dun03", 302, 262);
+	}
+	naviregisterwarp("傳送師 > 下水道 1", "prt_sewb1", 131, 247);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 下水道 2", "prt_sewb2", 19, 19);
+		naviregisterwarp("傳送師 > 下水道 3", "prt_sewb3", 180, 169);
+		naviregisterwarp("傳送師 > 下水道 4", "prt_sewb4", 100, 92);
+	}
+	naviregisterwarp("傳送師 > 受詛咒的修道院 1", "abbey01", 51, 14);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 受詛咒的修道院 2", "abbey02", 150, 11);
+		naviregisterwarp("傳送師 > 受詛咒的修道院 3", "abbey03", 120, 10);
+	}
+	if (1) {
+		naviregisterwarp("傳送師 > 德瓦他 Dungeon 1", "dew_dun01", 285, 160);
+		if (!.OnlyFirstDun) {
+			naviregisterwarp("傳送師 > 德瓦他 Dungeon 2", "dew_dun02", 299, 29);
+		}
+	}
+	naviregisterwarp("傳送師 > 艾音布洛克 Dungeon 1", "ein_dun01", 22, 14);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 艾音布洛克 Dungeon 2", "ein_dun02", 292, 290);
+	}
+	naviregisterwarp("傳送師 > 葛斐尼亞 1", "gefenia01", 40, 103);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 葛斐尼亞 2", "gefenia02", 203, 34);
+		naviregisterwarp("傳送師 > 葛斐尼亞 3", "gefenia03", 266, 168);
+		naviregisterwarp("傳送師 > 葛斐尼亞 4", "gefenia04", 130, 272);
+	}
+	naviregisterwarp("傳送師 > 吉芬 Dungeon 1", "gef_dun00", 104, 99);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 吉芬 Dungeon 2", "gef_dun01", 115, 236);
+		naviregisterwarp("傳送師 > 吉芬 Dungeon 3", "gef_dun02", 106, 132);
+		naviregisterwarp("傳送師 > 吉芬 Dungeon 4", "gef_dun03", 203, 200);
+	}
+	naviregisterwarp("傳送師 > 入口", "glast_01", 370, 304);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 城堡 1", "gl_cas01", 199, 29);
+		naviregisterwarp("傳送師 > 城堡 2", "gl_cas02", 104, 25);
+		naviregisterwarp("傳送師 > 騎士團 1", "gl_knt01", 150, 15);
+		naviregisterwarp("傳送師 > 騎士團 2", "gl_knt02", 157, 287);
+		naviregisterwarp("傳送師 > 教堂庭院", "gl_chyard", 147, 15);
+		naviregisterwarp("傳送師 > 下水道 1", "gl_sew01", 258, 255);
+		naviregisterwarp("傳送師 > 下水道 2", "gl_sew02", 108, 291);
+		naviregisterwarp("傳送師 > 下水道 3", "gl_sew03", 171, 283);
+		naviregisterwarp("傳送師 > 下水道 4", "gl_sew04", 68, 277);
+		naviregisterwarp("傳送師 > 聖修道院", "gl_church", 156, 7);
+		naviregisterwarp("傳送師 > 階梯地下城", "gl_step", 12, 7);
+		naviregisterwarp("傳送師 > 地下洞穴 1", "gl_dun01", 133, 271);
+		naviregisterwarp("傳送師 > 地下洞穴 2", "gl_dun02", 224, 274);
+		naviregisterwarp("傳送師 > 地下監獄 1", "gl_prison", 14, 70);
+		naviregisterwarp("傳送師 > 地下監獄 2", "gl_prison1", 150, 14);
+	}
+	naviregisterwarp("傳送師 > 崑崙 Dungeon 1", "gon_dun01", 153, 53);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 崑崙 Dungeon 2", "gon_dun02", 28, 113);
+		naviregisterwarp("傳送師 > 崑崙 Dungeon 3", "gon_dun03", 68, 16);
+	}
+	naviregisterwarp("傳送師 > 隱藏地下城 1", "prt_maze01", 176, 7);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 隱藏地下城 2", "prt_maze02", 93, 20);
+		naviregisterwarp("傳送師 > 隱藏地下城 3", "prt_maze03", 23, 8);
+	}
+	naviregisterwarp("傳送師 > 入口", "jupe_cave", 140, 51);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 朱佩羅斯 1", "juperos_01", 53, 247);
+		naviregisterwarp("傳送師 > 朱佩羅斯 2", "juperos_02", 37, 63);
+		naviregisterwarp("傳送師 > 核心", "jupe_core", 150, 285);
+	}
+	naviregisterwarp("傳送師 > 基爾地下城 1", "kh_dun01", 28, 226);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 基爾地下城 2", "kh_dun02", 41, 198);
+	}
+	if (1) {
+		naviregisterwarp("傳送師 > 羅扎納 Dungeon 1", "lasa_dun01", 24, 143);
+		if (!.OnlyFirstDun) {
+			naviregisterwarp("傳送師 > 羅扎納 Dungeon 2", "lasa_dun02", 22, 171);
+			naviregisterwarp("傳送師 > 羅扎納 Dungeon 3", "lasa_dun03", 190, 18);
+		}
+	}
+	naviregisterwarp("傳送師 > 皇家陵墓", "lou_dun01", 218, 196);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 皇家陵墓內部", "lou_dun02", 282, 20);
+		naviregisterwarp("傳送師 > 翠龍宮", "lou_dun03", 165, 38);
+	}
+	naviregisterwarp("傳送師 > 熔岩地下城 1", "mag_dun01", 126, 68);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 熔岩地下城 2", "mag_dun02", 47, 30);
+	}
+	if (1) {
+		naviregisterwarp("傳送師 > 綿綿島 Dungeon 1", "mal_dun01", 33, 230);
+	}
+	naviregisterwarp("傳送師 > 莫斯科瓦地下城 1", "mosk_dun01", 189, 48);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 莫斯科瓦地下城 2", "mosk_dun02", 165, 30);
+		naviregisterwarp("傳送師 > 莫斯科瓦地下城 3", "mosk_dun03", 32, 135);
+	}
+	naviregisterwarp("傳送師 > 尼德霍格地下城 1", "nyd_dun01", 61, 239);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 尼德霍格地下城 2", "nyd_dun02", 60, 271);
+	}
+	naviregisterwarp("傳送師 > 奧丁神殿 1", "odin_tem01", 298, 167);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 奧丁神殿 2", "odin_tem02", 224, 149);
+		naviregisterwarp("傳送師 > 奧丁神殿 3", "odin_tem03", 266, 280);
+	}
+	naviregisterwarp("傳送師 > 獸人地下城 1", "orcsdun01", 32, 170);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 獸人地下城 2", "orcsdun02", 21, 185);
+	}
+	naviregisterwarp("傳送師 > 斐揚 Dungeon 1", "pay_dun00", 21, 183);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 斐揚 Dungeon 2", "pay_dun01", 19, 33);
+		naviregisterwarp("傳送師 > 斐揚 Dungeon 3", "pay_dun02", 19, 63);
+		naviregisterwarp("傳送師 > 斐揚 Dungeon 4", "pay_dun03", 155, 159);
+		naviregisterwarp("傳送師 > 斐揚 Dungeon 5", "pay_dun04", 201, 204);
+	}
+	naviregisterwarp("傳送師 > 金字塔s 1", "moc_pryd01", 192, 9);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 金字塔s 2", "moc_pryd02", 10, 192);
+		naviregisterwarp("傳送師 > 金字塔s 3", "moc_pryd03", 100, 92);
+		naviregisterwarp("傳送師 > 金字塔s 4", "moc_pryd04", 181, 11);
+		naviregisterwarp("傳送師 > 地下1樓", "moc_pryd05", 94, 96);
+		naviregisterwarp("傳送師 > 地下2樓", "moc_pryd06", 192, 8);
+		if (1) {
+			naviregisterwarp("傳送師 > 地下1樓 - 惡夢模式", "moc_prydn1", 94, 96);
+			naviregisterwarp("傳送師 > 地下2樓 - 惡夢模式", "moc_prydn2", 192, 8);
+		}
+	}
+	naviregisterwarp("傳送師 > 拉赫 Sanctuary 1", "ra_san01", 140, 11);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 拉赫 Sanctuary 2", "ra_san02", 32, 21);
+		naviregisterwarp("傳送師 > 拉赫 Sanctuary 3", "ra_san03", 8, 149);
+		naviregisterwarp("傳送師 > 拉赫 Sanctuary 4", "ra_san04", 204, 218);
+		naviregisterwarp("傳送師 > 拉赫 Sanctuary 5", "ra_san05", 150, 9);
+	}
+	if (1) {
+		naviregisterwarp("傳送師 > 甲蟲洞穴 1", "dic_dun01", 364, 44);
+		if (!.OnlyFirstDun) {
+			naviregisterwarp("傳送師 > 甲蟲洞穴 2", "dic_dun02", 101, 141);
+		}
+	}
+	naviregisterwarp("傳送師 > 斯芬克斯 1", "in_sphinx1", 288, 9);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 斯芬克斯 2", "in_sphinx2", 149, 81);
+		naviregisterwarp("傳送師 > 斯芬克斯 3", "in_sphinx3", 210, 54);
+		naviregisterwarp("傳送師 > 斯芬克斯 4", "in_sphinx4", 10, 222);
+		naviregisterwarp("傳送師 > 斯芬克斯 5", "in_sphinx5", 100, 99);
+	}
+	naviregisterwarp("傳送師 > 沉沒的船隻 1", "treasure01", 69, 24);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 沉沒的船隻 2", "treasure02", 102, 27);
+	}
+	naviregisterwarp("傳送師 > 塔納托斯塔 1", "tha_t01", 150, 39);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 塔納托斯塔 2", "tha_t02", 150, 136);
+		naviregisterwarp("傳送師 > 塔納托斯塔 3", "tha_t03", 220, 158);
+		naviregisterwarp("傳送師 > 塔納托斯塔 4", "tha_t04", 59, 143);
+		naviregisterwarp("傳送師 > 塔納托斯塔 5", "tha_t05", 62, 11);
+		naviregisterwarp("傳送師 > 塔納托斯塔 6", "tha_t06", 89, 221);
+		naviregisterwarp("傳送師 > 塔納托斯塔 7", "tha_t07", 35, 166);
+		naviregisterwarp("傳送師 > 塔納托斯塔 8", "tha_t08", 93, 148);
+		naviregisterwarp("傳送師 > 塔納托斯塔 9", "tha_t09", 29, 107);
+		naviregisterwarp("傳送師 > 塔納托斯塔 10", "tha_t10", 159, 138);
+		naviregisterwarp("傳送師 > 塔納托斯塔 11", "tha_t11", 19, 20);
+		naviregisterwarp("傳送師 > 塔納托斯塔 12", "tha_t12", 130, 52);
+	}
+	naviregisterwarp("傳送師 > 托爾火山 1", "thor_v01", 21, 228);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 托爾火山 2", "thor_v02", 75, 205);
+		naviregisterwarp("傳送師 > 托爾火山 3", "thor_v03", 34, 272);
+	}
+	naviregisterwarp("傳送師 > 玩具工廠 1", "xmas_dun01", 205, 15);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 玩具工廠 2", "xmas_dun02", 129, 133);
+	}
+	naviregisterwarp("傳送師 > 入口", "tur_dun01", 154, 49);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 烏龜地下城 1", "tur_dun02", 148, 261);
+		naviregisterwarp("傳送師 > 烏龜地下城 2", "tur_dun03", 132, 189);
+		naviregisterwarp("傳送師 > 烏龜地下城 3", "tur_dun04", 100, 192);
+	}
+	naviregisterwarp("傳送師 > 樹上木匠店", "um_dun01", 42, 31);
+	if (!.OnlyFirstDun) {
+		naviregisterwarp("傳送師 > 通往異界之路", "um_dun02", 48, 30);
+		naviregisterwarp("傳送師 > 赫瓦格密爾之泉", "yggdrasil01", 204, 78);
+	}
+	if (1) {
+		naviregisterwarp("傳送師 > 比弗羅斯特塔 1", "ecl_tdun01", 57, 13);
+		if (!.OnlyFirstDun) {
+			naviregisterwarp("傳送師 > 比弗羅斯特塔 2", "ecl_tdun02", 64, 88);
+			naviregisterwarp("傳送師 > 比弗羅斯特塔 3", "ecl_tdun03", 45, 14);
+			naviregisterwarp("傳送師 > 比弗羅斯特塔 4", "ecl_tdun04", 26, 23);
+		}
+	}
+
+	// 城堡
+
+	naviregisterwarp("傳送師 > 新天鵝堡", "alde_gld", 48, 83);
+	naviregisterwarp("傳送師 > 霍恩施旺高", "alde_gld", 95, 249);
+	naviregisterwarp("傳送師 > 紐倫堡", "alde_gld", 142, 85);
+	naviregisterwarp("傳送師 > 維爾茨堡", "alde_gld", 239, 242);
+	naviregisterwarp("傳送師 > 羅滕堡", "alde_gld", 264, 90);
+	naviregisterwarp("傳送師 > 雷菲里安", "gef_fild13", 214, 75);
+	naviregisterwarp("傳送師 > 艾約爾布里加", "gef_fild13", 308, 240);
+	naviregisterwarp("傳送師 > 耶斯內爾夫", "gef_fild13", 143, 240);
+	naviregisterwarp("傳送師 > 貝爾蓋爾", "gef_fild13", 193, 278);
+	naviregisterwarp("傳送師 > 梅爾澤茨代茨", "gef_fild13", 305, 87);
+	naviregisterwarp("傳送師 > 明亮樹林", "pay_gld", 121, 233);
+	naviregisterwarp("傳送師 > 猩紅宮殿", "pay_gld", 295, 116);
+	naviregisterwarp("傳送師 > 神聖之影", "pay_gld", 317, 293);
+	naviregisterwarp("傳送師 > 神聖祭壇", "pay_gld", 140, 160);
+	naviregisterwarp("傳送師 > 竹林山丘", "pay_gld", 204, 266);
+	naviregisterwarp("傳送師 > 克里姆希爾德", "prt_gld", 134, 65);
+	naviregisterwarp("傳送師 > 斯萬希爾德", "prt_gld", 240, 128);
+	naviregisterwarp("傳送師 > 法德格里斯", "prt_gld", 153, 137);
+	naviregisterwarp("傳送師 > 斯科埃古爾", "prt_gld", 111, 240);
+	naviregisterwarp("傳送師 > 貢杜爾", "prt_gld", 208, 240);
+	naviregisterwarp("傳送師 > 馬爾多爾", "aru_gld", 158, 272);
+	naviregisterwarp("傳送師 > 西爾", "aru_gld", 83, 47);
+	naviregisterwarp("傳送師 > 霍恩", "aru_gld", 68, 155);
+	naviregisterwarp("傳送師 > 蓋芬", "aru_gld", 299, 345);
+	naviregisterwarp("傳送師 > 巴納迪斯", "aru_gld", 292, 107);
+	naviregisterwarp("傳送師 > 希明", "sch_gld", 293, 100);
+	naviregisterwarp("傳送師 > 安德朗格", "sch_gld", 288, 252);
+	naviregisterwarp("傳送師 > 維布萊恩", "sch_gld", 97, 196);
+	naviregisterwarp("傳送師 > 赫約德", "sch_gld", 137, 90);
+	naviregisterwarp("傳送師 > 斯基德布拉德尼爾", "sch_gld", 71, 315);
+
+	if (1) {
+		naviregisterwarp("傳送師 > 卡普拉花園 1", "te_alde_gld", 48, 83);
+		naviregisterwarp("傳送師 > 卡普拉花園 2", "te_alde_gld", 95, 249);
+		naviregisterwarp("傳送師 > 卡普拉花園 3", "te_alde_gld", 142, 85);
+		naviregisterwarp("傳送師 > 卡普拉花園 4", "te_alde_gld", 239, 242);
+		naviregisterwarp("傳送師 > 卡普拉花園 5", "te_alde_gld", 264, 90);
+		naviregisterwarp("傳送師 > 葛洛莉亞 1", "te_prt_gld", 134, 65);
+		naviregisterwarp("傳送師 > 葛洛莉亞 2", "te_prt_gld", 240, 128);
+		naviregisterwarp("傳送師 > 葛洛莉亞 3", "te_prt_gld", 153, 137);
+		naviregisterwarp("傳送師 > 葛洛莉亞 4", "te_prt_gld", 111, 240);
+		naviregisterwarp("傳送師 > 葛洛莉亞 5", "te_prt_gld", 208, 240);
+	}
+
+	// 公會地下城
+	naviregisterwarp("傳送師 > 斐楊公會密穴 1樓", "gld_dun01", 119, 93);
+	naviregisterwarp("傳送師 > 艾爾帕蘭公會密穴 1樓", "gld_dun02", 39, 161);
+	naviregisterwarp("傳送師 > 普隆德拉公會密穴 1樓", "gld_dun03", 50, 44);
+	naviregisterwarp("傳送師 > 吉芬公會密穴 1樓", "gld_dun04", 116, 45);
+	naviregisterwarp("傳送師 > 阿露娜法爾茲", "arug_dun01", 199, 195);
+	naviregisterwarp("傳送師 > 修發茲共和國", "schg_dun01", 200,124);
+	if (1) {
+		naviregisterwarp("傳送師 > 深淵迴廊－太古之風", "gld2_pay", 120, 130);
+		naviregisterwarp("傳送師 > 深淵迴廊－英雄之淚", "gld2_ald", 147, 155);
+		naviregisterwarp("傳送師 > 深淵迴廊－戰士之路", "gld2_prt", 140, 132);
+		naviregisterwarp("傳送師 > 深淵迴廊－亡者之丘", "gld2_gef", 152, 118);
+		naviregisterwarp("傳送師 > 葛洛莉亞－TE公會密穴", "teg_dun01", 42, 36);
+		naviregisterwarp("傳送師 > 卡普拉花園－TE公會密穴", "teg_dun02", 26, 160);
+	}
+	end;
+
+	// 副本
+	naviregisterwarp("傳送師 > 無盡之塔", "e_tower", 72, 112);
+	naviregisterwarp("傳送師 > 尼德霍格之巢", "nyd_dun02", 95, 193);
+	naviregisterwarp("傳送師 > 獸人的記憶", "gef_fild10", 240, 198);
+	naviregisterwarp("傳送師 > 封印的神殿", "monk_test", 306, 143);
+	if (1) {
+		naviregisterwarp("傳送師 > 巴卡納瓦湖", "ma_scene01", 172, 175);
+		naviregisterwarp("傳送師 > 邦烏恩戈特醫院 2F", "ma_dun01", 151, 8);
+		naviregisterwarp("傳送師 > 布瓦亞洞穴", "ma_fild02", 316, 317);
+		naviregisterwarp("傳送師 > 惡魔塔", "dali02", 137, 115);
+		naviregisterwarp("傳送師 > 艾克拉珠 Interior", "ecl_hub01", 129, 12);
+		naviregisterwarp("傳送師 > 面蟲巢穴", "dali", 85, 64);
+		naviregisterwarp("傳送師 > 吉芬 Magic Tournament", "dali", 94, 141);
+		naviregisterwarp("傳送師 > 幽靈宮殿", "dali02", 46, 128);
+		naviregisterwarp("傳送師 > 迷霧森林", "bif_fild01", 161, 334);
+		naviregisterwarp("傳送師 > 恐怖玩具工廠", "xmas", 234, 298);
+		naviregisterwarp("傳送師 > 綿綿島 Culvert", "mal_in01", 164, 21);
+		naviregisterwarp("傳送師 > 章魚洞穴", "mal_dun01", 152, 230);
+		naviregisterwarp("傳送師 > 舊克雷斯特漢姆", "glast_01", 204, 268);
+		naviregisterwarp("傳送師 > 莎拉與芬里爾", "dali02", 92, 141);
+		naviregisterwarp("傳送師 > 莎拉的記憶", "dali", 133, 108);
+		naviregisterwarp("傳送師 > 沃爾夫切夫的實驗室", "lhz_dun04", 148, 269);
+	}
+
+
+	// 特殊區域
+	naviregisterwarp("傳送師 > 拍賣會場", "auction_01", 22, 68);
+	naviregisterwarp("傳送師 > 戰場", "bat_room", 154, 150);
+	naviregisterwarp("傳送師 > 賭場", "cmd_in02", 179, 129);
+	naviregisterwarp("傳送師 > 崑崙 Arena", "gon_test", 48, 10);
+	naviregisterwarp("傳送師 > 依斯魯得 Arena", "arena_room", 100, 88);
+	naviregisterwarp("傳送師 > 怪物賽跑競技場", "p_track01", 62, 41);
+	naviregisterwarp("傳送師 > 渦輪賽道", "turbo_room", 99, 114);
+	if (1) {
+		naviregisterwarp("傳送師 > 次元裂縫", "dali", 113, 82);
+		naviregisterwarp("傳送師 > 伊甸園總部", "moc_para01", 31, 14);
+		naviregisterwarp("傳送師 > 帕拉市場", "paramk", 97, 17);
+	}
+
+
+function ShowMobs {
+	.@i = 0;
+	while (.@i < getarraysize(.mobmap$)) {
+		if (.mobmap$[.@i] == getarg(0)) {
+			dispbottom .mobmap$[.@i+1];
+			return;
+		}
+		.@i += 2;
+	}
+}
+
+OnInit:
+	waitingroom "傳送師", 0;
+	.Satan_Morocc = true;	//	false 將啟用 moc_fild 4,5,6,8,9,10,14,15 並停用 moc_fild 20,21,22。預設為 true。
+	.OnlyFirstFld = false;	//	true 將只傳送至原野的第一層。預設為 false。
+	.OnlyFirstDun = false;	//	true 將只傳送至地下城的第一層。預設為 false。
+
+	// --- 怪物資訊對照表（自動生成）---
+	setarray .mobmap$[0], "abbey01", "受詛咒的修道院 01-惡耗女妖-火焰骷髏頭-綠腐屍-地獄貴賓狗-襤褸腐屍-屠殺腐屍", "abbey02", "受詛咒的修道院 02-火焰骷髏頭-行妖術者-襤褸腐屍-屠殺腐屍", "abbey03", "受詛咒的修道院 03-惡耗女妖-火焰骷髏頭-行妖術者", "abyss_01", "深淵湖泊 1-狂暴邪惡箱-龍蛋-紅貝勒斯-邪惡箱-諾博斯-梅納海葵", "abyss_02", "深淵湖泊 2-俄希托斯-狂暴邪惡箱-龍蛋-紅貝勒斯-邪惡箱-諾博斯", "abyss_03", "深淵湖泊 3-俄希托斯-狂暴邪惡箱-龍蛋-紅貝勒斯-Hydrolancer-邪惡箱", "alberta", "艾伯坦-狂暴野貓", "alde_dun01", "地下1樓-Arclouze-紅蝙蝠", "alde_dun02", "地下2樓-Arclouze-伊特瓢蟲-獸人戰士長-獸人弓箭手", "alde_dun03", "地下3樓-藍鼠-紅蝙蝠-梅納海葵";
+	setarray .mobmap$[20], "alde_dun04", "地下4樓-巫婆-行刑者-裘卡-弒神者-Ogretooth-白幽靈", "aldebaran", "艾爾帕蘭-狂暴野貓", "ama_dun01", "天津町地下城 01-Firelock Soldier-Miyabi Doll-火忍西怒畢", "ama_dun02", "天津町地下城 02-Firelock Soldier-鬼火-Miyabi Doll-牛蛙-火忍西怒畢-紙妖", "ama_dun03", "天津町地下城 03-Firelock Soldier-邪惡箱-Miyabi Doll-火忍西怒畢-天狗-紙妖", "ama_fild01", "天津町原野 01-大腳熊-海葵-釣魚河童-傘妖-Miyabi Doll-牛蛙-波波利", "amatsu", "天津町-狂暴野貓", "anthell01", "蟻穴 01-白蟻-白蟻幼蟲-兵蟻-Familiar-基爾瑟-Maya Purple-工蟻-黑蟻", "anthell02", "蟻穴 02-白蟻-白蟻幼蟲-兵蟻-Familiar-基爾瑟-工蟻-黑蟻", "arug_dun01", "arug_dun01-阿吾諾耶-愛爾蘭女妖首領-眼魔首領-泛特-行妖術者";
+	setarray .mobmap$[40], "ayo_dun01", "艾悠托亞地下城 01-綠腐屍-克萊本-群葉貓-白幽靈", "ayo_dun02", "艾悠托亞地下城 02-克萊本-塔嚕安-白幽靈", "ayo_fild01", "艾悠托亞原野 01-松鼠-綠草-群葉貓-貍貓-溜溜猴", "ayo_fild02", "艾悠托亞原野 02-Beetle King-群葉貓-伍坦戰士-黃草", "ayothaya", "艾悠托亞-狂暴野貓", "beach_dun", "古代神殿迷宮-米杜沙-人魚士兵-Nereid-單眼蟲", "beach_dun2", "古代神殿內部-海葵-邪惡摩艾-Nereid-鐘乳巨石怪-三葉蟲", "beach_dun3", "海灘地下城3-海葵-邪骸食人魚-Nereid-達拉蛙", "c_tower1", "時鐘塔 1-巫婆-Clock Tower Manager-朽魔-飛行魔書", "c_tower2", "時鐘塔 2-古鐘魔-Clock Tower Manager-邪靈魔導士-邪惡箱-朽魔-飛行魔書";
+	setarray .mobmap$[60], "c_tower3", "時鐘塔 3-鐘怪-Clock Tower Manager-邪惡箱-飛行魔書", "c_tower4", "時鐘塔 4-鐘怪-古鐘魔-Clock Tower Manager-邪靈魔導士-行刑者-邪惡箱-鶚梟首領-飛行魔書-白幽靈", "cmd_fild01", "克魔島原野 01-鱷魚人-藍草-綠草-毒魔菇-波波利-野豬-光芒草", "cmd_fild02", "克魔島原野 02-鱷魚人-海星-卡那多斯-卡拉蟹-啤酒企鵝-流氓-奈吉鳥-Seal-貝殼魔靈", "cmd_fild03", "克魔島原野 03-虎蜥人-Mutant Dragonoid-單眼蟲-波波利-光芒草-蛙王", "cmd_fild04", "克魔島原野 04-鱷魚人-海星-卡拉蟹-奈吉鳥-Sea Otter-貝殼魔靈", "cmd_fild05", "克魔島原野 05-鱷魚人-傘蜥-綠草-單眼蟲-波波利-光芒草-灰森靈-黃草", "cmd_fild06", "克魔島原野 06-土波利-弓箭哥布靈-鳥人哈比-犬妖弓箭手-黃草", "cmd_fild07", "克魔島原野 07-海星-卡拉蟹-土波利-奈吉鳥-貝殼魔靈", "cmd_fild08", "克魔島原野 08-土波利-弓箭哥布靈-獅鷲獸-犬妖弓箭手-Sandman-黑蛇-灰森靈-黃草";
+	setarray .mobmap$[80], "cmd_fild09", "克魔島原野 09-毒蛇-禿鷹-土波利-蝙蝠弓箭手-蚯蚓-綠蒼蠅", "comodo", "克魔島-狂暴野貓", "ein_dun01", "艾音布洛克地下城 01-廢氣魔-Old Stove-礦工魔-三葉鐵甲蟲-溫古力安特-毒液魔", "ein_dun02", "艾音布洛克地下城 02-礦石魔-黑耀石-Old Stove-玩偶熊", "ein_fild01", "艾音布洛克原野 01-天邪鬼-朽魔", "ein_fild02", "艾音布洛克原野 02-天邪鬼-爆鑽傘蜥-溫古力安特", "ein_fild03", "艾音布洛克原野 03-刺蝟蟲-邪惡向日葵-綠草-Holden-鍬形蟲-金屬波利-黃草", "ein_fild04", "艾音布洛克原野 04-邪惡向日葵-基爾瑟-綠草-Holden-金屬波利-礦石魔-紅草-黃草", "ein_fild05", "艾音布洛克原野 05-瘧蚊-天邪鬼-邪惡向日葵-礦石魔-黑耀石", "ein_fild06", "艾音布洛克原野 06-黑菇-基爾瑟-魔羌-鳥人哈比-蟲蛹-紅草-黃草";
+	setarray .mobmap$[100], "ein_fild07", "艾音布洛克原野 07-噬人花-邪惡向日葵-金屬波利-波波利-波利-紅菇-紅草-溫古力安特-黃草", "ein_fild08", "艾音布洛克原野 08-土波利-金屬波利-波波利-三葉鐵甲蟲-波利-紅菇-紅草-盜蟲-黃草", "ein_fild09", "艾音布洛克原野 09-噬人花-金屬波利-三葉鐵甲蟲-紅菇-紅草-盜蟲-盜蟲卵-黃草", "ein_fild10", "艾音布洛克原野 10-藍草-噬人花-邪惡向日葵-三葉鐵甲蟲-紅草-黃草-溜溜猴", "einbech", "艾音貝赫-狂暴野貓", "einbroch", "艾音布洛克-狂暴野貓", "gef_dun00", "吉芬地下城 00-黑菇-綠草-赤蒼蠅-毒魔菇-波波利-紅草-光芒草-黃草", "gef_dun01", "吉芬地下城 01-黑菇-藍草-紅蝙蝠-綠腐屍-南瓜先生-夢魘-Ogretooth-白草-腐屍", "gef_dun02", "吉芬地下城 02-小惡魔-綠腐屍-赤蒼蠅-傀儡娃娃-夢魘-光芒草-白幽靈-白草", "gef_dun03", "吉芬地下城 03-Hellion Revenant-光芒草-白草-風魔巫師-惡靈-狂暴惡靈";
+	setarray .mobmap$[120], "gef_fild00", "吉芬原野 00-藍草-綠棉蟲-綠草-波波利-波利-蟲蛹", "gef_fild01", "吉芬原野 01-綠草-波波利-羅達蛙-蛙王", "gef_fild02", "吉芬原野 02-藍草-巧克猴-松鼠-綠草-Orc Warrior-紅菇-光芒草-貍貓-溜溜猴", "gef_fild03", "吉芬原野 03-綠草-獸人戰士長-Orc Warrior-波波利-野豬", "gef_fild04", "吉芬原野 04-蒼蠅-綠棉蟲-綠草-波利-蟲蛹-羅達蛙", "gef_fild05", "吉芬原野 05-獵蠅-犬妖弓箭手-波利-紅草-狂暴野貓", "gef_fild06", "吉芬原野 06-Kobold-螳螂-Petite-波波利-光芒草", "gef_fild07", "吉芬原野 07-藍草-蒼蠅-綠棉蟲-綠草-波利-蟲蛹-光芒草", "gef_fild08", "吉芬原野 08-藍草-巨石怪-Kobold-毒魔菇-綠蒼蠅", "gef_fild09", "吉芬原野 09-蝸牛-藍草-毒魔菇-波波利-紅菇";
+	setarray .mobmap$[140], "gef_fild10", "吉芬原野 10-藍草-綠草-獸人嬰兒-獸人女戰士-Orc Warrior-波波利", "gef_fild11", "吉芬原野 11-黑菇-Goblin-弓箭哥布靈-哥布靈首領-波波利-直升機哥布靈", "gef_fild12", "吉芬原野 12-Kobold-犬妖弓箭手-犬妖首領-波波利", "gef_fild13", "[FE] 吉芬城堡 5-蝸牛-克瑞米-波波利", "gef_fild14", "吉芬原野 14-獸人戰士長-獸人弓箭手-獸人女戰士-Orc Warrior", "gefenia01", "葛斐尼亞 01-Abysmal Knight-血腥騎士-行刑者-False Angel-惡魔侍者-狂暴小惡魔-弒神者-Ogretooth-惡魔女僕-薇歐莉", "gefenia02", "葛斐尼亞 02-Abysmal Knight-血腥騎士-行刑者-False Angel-惡魔侍者-狂暴小惡魔-弒神者-Ogretooth-惡魔女僕-薇歐莉", "gefenia03", "葛斐尼亞 03-Abysmal Knight-血腥騎士-行刑者-False Angel-惡魔侍者-狂暴小惡魔-弒神者-Ogretooth-惡魔女僕-薇歐莉", "gefenia04", "葛斐尼亞 04-Abysmal Knight-血腥騎士-行刑者-False Angel-惡魔侍者-狂暴小惡魔-弒神者-Ogretooth-惡魔女僕-薇歐莉", "geffen", "吉芬-狂暴野貓";
+	setarray .mobmap$[160], "gl_cas01", "城堡 1-愛麗絲女僕-卡拉特小丑-鏡妖-Ogretooth-鶚梟男爵-鶚梟首領-飛行魔書-Sage Worm-白幽靈", "gl_cas02", "城堡 2-Abysmal Knight-愛麗絲女僕-凱美拉-闇神官-卡利斯格-邪惡箱-弒神者-Ogretooth-幽靈劍士-幽靈弓箭手-飛行魔書-Wanderer-白幽靈", "gl_church", "聖修道院-迷幻之王-闇神官-綠腐屍-邪惡箱-惡靈", "gl_chyard", "教堂庭院-闇神官-綠腐屍-赤蒼蠅-邪惡箱-惡靈-腐屍", "gl_dun01", "地下洞穴 1-Arclouze-史汀", "gl_dun02", "地下洞穴 2-蝙蝠弓箭手-狂暴米諾斯", "gl_in01", "gl_in01-愛麗絲女僕-鏡妖-傀儡娃娃-飛行魔書-Sage Worm-Wanderer", "gl_knt01", "騎士團 1-Abysmal Knight-愛麗絲女僕-黑菇-Giant Whisper-卡利斯格-幽靈劍士-幽靈弓箭手-飛行魔書", "gl_knt02", "騎士團 2-Abysmal Knight-愛麗絲女僕-血腥騎士-卡利斯格-弒神者-幽靈劍士-幽靈弓箭手", "gl_prison", "地下監獄 1-赤蒼蠅-邪惡使者-瑞比歐-腐屍戰俘";
+	setarray .mobmap$[180], "gl_prison1", "地下監獄 2-藍鼠-赤蒼蠅-邪惡使者-阿修羅狂戰士-瑞比歐-Skeleton Prisoner-Zealotus", "gl_sew01", "下水道 1-Arclouze-蝙蝠弓箭手-白幽靈", "gl_sew02", "下水道 2-藍鼠-蝙蝠弓箭手", "gl_sew03", "下水道 3-蝙蝠弓箭手-史汀", "gl_sew04", "下水道 4-虎蜥人-紅蝙蝠-蝙蝠弓箭手", "gl_step", "階梯地下城-邪惡箱-幽靈弓箭手-風魔巫師", "glast_01", "入口-Abysmal Knight-藍草-蝙蝠弓箭手-綠草-光芒草", "gld_dun01", "巴爾德 1-狂暴小土人-Cat o' Nine Tails-狂暴鬼火-邪骸戰士長-流浪之狼", "gld_dun02", "魯伊納 1-狂暴蜈蚣-Giant Hornet-狂暴蜘蛛-狂暴螳螂-鶚梟男爵", "gld_dun03", "女武神 1-狂暴綠棉蟲-Creamy Fear-狂暴野豬-狂暴大腳熊-Maya Purple";
+	setarray .mobmap$[200], "gld_dun04", "布里多尼亞 1-迷幻之王-幽靈波利-狂暴小惡魔-狂暴惡靈-腐屍首領", "gon_dun01", "崑崙地下城 01-Bloody Butterfly-Enchanted Peach Tree-紅草-白草-黃草-拉鍊熊", "gon_dun02", "崑崙地下城 02-小花豹-Bloody Butterfly-Enchanted Peach Tree-Taoist Hermit-黃草", "gon_dun03", "崑崙地下城 03-Evil Nymph-Hermit Plant-Taoist Hermit-白草", "gon_fild01", "崑崙原野 01-小花豹-Dumpling Child-綠草-Hermit Plant-波波利-光芒草-拉鍊熊", "gonryun", "崑崙-狂暴野貓", "hu_fild01", "惠民原野 01-微風-天邪鬼-邪惡向日葵-Plasma", "hu_fild02", "惠民原野 02-瘧蚊-微風-天邪鬼-邪惡向日葵-Grove-諾博斯", "hu_fild03", "惠民原野 03-黑菇-Grove-諾博斯-波波利-紅菇-盜蟲", "hu_fild04", "惠民原野 04-瘧蚊-藍草-微風-七彩飛龍-綠草-Grove-諾博斯-Petite-沙妖-黃草";
+	setarray .mobmap$[220], "hu_fild05", "惠民原野 05-瘧蚊-龍蛋-Grove-Mutant Dragonoid-諾博斯", "hu_fild06", "惠民原野 06-刺蝟蟲-綠草-Holden-金屬波利-波波利-波利-黃草", "hu_fild07", "惠民原野 07-瘧蚊-微風-七彩飛龍-天邪鬼-邪惡向日葵-Grove-諾博斯-Petite-黃草", "hugel", "惠民-狂暴野貓", "ice_dun01", "冰洞 01-蓋俄斯提-吃人草-土狼-小雪獸", "ice_dun02", "冰洞 02-蓋俄斯提-冰巨人-冰柱-小雪獸-雪獸", "ice_dun03", "冰洞 03-蓋俄斯提-冰巨人-冰柱-雪獸", "in_sphinx1", "斯芬克斯 1-紅蝙蝠-黑狐-諾可伊-傑洛米", "in_sphinx2", "斯芬克斯 2-紅蝙蝠-黑狐-諾可伊-傑洛米", "in_sphinx3", "斯芬克斯 3-馬爾杜克-黑狐-邪惡箱-帕莎納";
+	setarray .mobmap$[240], "in_sphinx4", "斯芬克斯 4-胡狼頭神-邪惡箱-米洛斯-帕莎納", "in_sphinx5", "斯芬克斯 5-胡狼頭神-黑狐-邪惡箱-帕莎納-黑蛇", "iz_dun00", "海底地下城 00-黑菇-海葵-庫克雷-水母-漂浮蟲-螃蟹", "iz_dun01", "海底地下城 01-黑菇-卡那多斯-海葵-庫克雷-水母-漂浮蟲-螃蟹", "iz_dun02", "海底地下城 02-黑菇-卡那多斯-海葵-烏賊-人魚士兵-人魚", "iz_dun03", "海底地下城 03-海葵-馬克-氣泡蟲-人魚士兵-劍魚-Swordfish", "iz_dun04", "海底地下城 04-狄奧斯-海葵-氣泡蟲-人魚士兵-海神-Swordfish", "izlude", "依斯魯得-狂暴野貓", "jawaii_in", "jawaii_in-盜蟲", "jupe_core", "核心-阿克坦-迪靡克-紅凡娜圖";
+	setarray .mobmap$[260], "juperos_01", "朱佩羅斯 1-迪靡克-紅凡娜圖", "juperos_02", "朱佩羅斯 2-Apocalypse-紅凡娜圖", "kh_dun01", "基爾地下城 01-愛麗絲女僕-愛麗瑟-愛麗俄-愛麗莎-恆量魔", "kh_dun02", "基爾地下城 02-愛麗瑟-愛麗俄-愛麗莎-恆量魔", "kh_kiehl01", "kh_kiehl01-愛麗瑟-愛麗俄-愛麗莎-恆量魔", "lhz_dun01", "生體研究所 1-瘧蚊-Armeyer Dinze-Egnigem Cenia-Errende Ebecee-雙子星-S58-S58-Kavach Icarus-Laurell Weinder-金屬波利-Remover-Wickebine Tres", "lhz_dun02", "生體研究所 2-Armeyer Dinze-Egnigem Cenia-Eremes Guile-Errende Ebecee-雙子星-S58-S58-Kavach Icarus-Laurell Weinder-Remover-Wickebine Tres", "lhz_dun03", "生體研究所 3-Assassin Cross Eremes-Cecil Damon-Eremes Guile-High Priest Margaretha-High Wizard Kathryne-Howard Alt-Eisen-Kathryne Keyron-Lord Knight Seyren-Margaretha Sorin-Seyren Windsor-Sniper Cecil-Whitesmith Howard", "lhz_fild01", "里希塔樂鎮原野 01-刺蝟蟲-綠草-Holden-金屬波利-紅草-黃草", "lhz_fild02", "里希塔樂鎮原野 02-瘧蚊-刺蝟蟲-綠草-Holden-鍬形蟲-金屬波利-黃草";
+	setarray .mobmap$[280], "lhz_fild03", "里希塔樂鎮原野 03-瘧蚊-刺蝟蟲-綠草-希爾士兵-鍬形蟲-金屬波利-草精-紅草-灰森靈", "lighthalzen", "里希塔樂鎮-狂暴野貓", "lou_dun01", "洛陽地下城 01-黑菇-暴燄野熊-鬼火-Jing Guai-狂暴大腳熊-Mi Gao-光芒草-黑蛇", "lou_dun02", "洛陽地下城 02-邪惡箱-僵屍-Yao Jun-Zhu Po Long", "lou_dun03", "洛陽地下城 03-Green Maiden-Mao Guai-Yao Jun-Zhu Po Long", "lou_fild01", "洛陽原野 01-毒蛇-大腳熊-黑菇-刺蝟蟲-螳螂-Mi Gao-黃草", "louyang", "洛陽-狂暴野貓", "mag_dun01", "熔岩地下城 01-Blazer-爆炎蝙蝠-暴燄野熊-卡浩-熔岩巨石", "mag_dun02", "熔岩地下城 02-Blazer-七彩飛龍-赤焰小惡魔-沙漠毒蠍-七彩夢魘", "man_fild01", "瑪奴克原野 01-變異蜈蚣-變異蜈蚣幼蟲-Hillthion-豬籠草";
+	setarray .mobmap$[300], "man_fild02", "瑪奴克原野 02-鈽鐳巨人-變異蜈蚣-塔塔丘", "man_fild03", "瑪奴克原野 03-變異蜈蚣-Hardrock Mammoth-Hillthion-塔塔丘", "mjo_dun01", "煤礦 01-Familiar-土撥鼠-白鼠", "mjo_dun02", "煤礦 02-紅蝙蝠-基爾瑟-土撥鼠-Skeleton Worker", "mjo_dun03", "煤礦 03-藍鼠-基爾瑟-土撥鼠-麥斯特-Skeleton Worker", "mjolnir_01", "妙勒尼原野 1-藍草-刺蝟蟲-松鼠-克瑞米-綠草-鍬形蟲-光芒草-瓢蟲", "mjolnir_02", "妙勒尼原野 2-藍草-克瑞米-噬人花-綠草-蜂兵-Petite-波波利-紅草", "mjolnir_03", "妙勒尼原野 3-艾斯蜘蛛-克瑞米-噬人花-綠草-螳螂-Petite-波波利-光芒草", "mjolnir_04", "妙勒尼原野 4-艾吉歐蜈蚣-噬人花-綠草-蜂兵-螳螂-波波利-光芒草", "mjolnir_05", "妙勒尼原野 5-艾吉歐蜈蚣-艾斯蜘蛛-藍草-噬人花-螳螂-波波利-紅草-光芒草";
+	setarray .mobmap$[320], "mjolnir_06", "妙勒尼原野 6-藍草-刺蝟蟲-松鼠-鍬形蟲-波波利-紅菇-瓢蟲", "mjolnir_07", "妙勒尼原野 7-蝸牛-藍草-松鼠-綠草-鍬形蟲-蜂兵-毒魔菇-波波利-紅菇", "mjolnir_08", "妙勒尼原野 8-艾吉歐蜈蚣-艾斯蜘蛛-藍草-綠草-螳螂-波波利-波利", "mjolnir_09", "妙勒尼原野 9-松鼠-鍬形蟲-波波利-紅菇-瓢蟲-狼", "mjolnir_10", "妙勒尼原野 10-艾斯蜘蛛-噬人花-綠草-螳螂-Petite-波波利-光芒草", "mjolnir_11", "妙勒尼原野 11-艾吉歐蜈蚣-藍草-噬人花-綠草-曼陀羅魔花-波波利-Thief Bug Male", "mjolnir_12", "妙勒尼原野 12-獵蠅-灰森靈-Thief Bug Female", "moc_fild01", "蘇克拉特沙漠 1-白蟻幼蟲-Baby Desert Wolf-土波利-Peco Peco Egg-小雞-波利-黃草", "moc_fild02", "蘇克拉特沙漠 2-白蟻幼蟲-土波利-綠草-Peco Peco-Peco Peco Egg-小雞-黃草", "moc_fild03", "蘇克拉特沙漠 3-轉轉蛋-Elder Willow-將軍魔碑-綠草-波波利-流浪之狼-Willow";
+	setarray .mobmap$[340], "moc_fild07", "蘇克拉特沙漠 7-土波利-Peco Peco Egg-小雞-黃草", "moc_fild11", "蘇克拉特沙漠 11-白蟻-白蟻幼蟲-兵蟻-巨石怪-蚯蚓-魔鍋蛋-摩卡-工蟻-光芒草", "moc_fild12", "蘇克拉特沙漠 12-土波利-Peco Peco Egg-小雞-黃草", "moc_fild13", "蘇克拉特沙漠 13-毒蛇-Boa-沙漠之狼-土波利-波波利-紅菇-黑蛇-黃草", "moc_fild16", "蘇克拉特沙漠 16-白蟻-白蟻幼蟲-兵蟻-蚯蚓-魔鍋蛋-Sandman", "moc_fild17", "蘇克拉特沙漠 17-白蟻幼蟲-藍草-傘蜥-蚯蚓-魔鍋蛋-蠍子-綠蒼蠅-黃草", "moc_fild18", "蘇克拉特沙漠 18-白蟻幼蟲-蒼蠅-龍蠅-赤蒼蠅-重金屬蝗蟲-摩卡-綠蒼蠅-黃草", "moc_fild20", "蘇克拉特沙漠 20-白蟻-白蟻幼蟲-兵蟻-土波利-Incarnation of Morocc-重金屬蝗蟲-小雞-工蟻-蠍子", "moc_fild21", "蘇克拉特沙漠 21-巨石怪-Incarnation of Morocc-熔岩巨石-鐘乳巨石怪", "moc_fild22", "蘇克拉特沙漠 22-Incarnation of Morocc";
+	setarray .mobmap$[360], "moc_pryd01", "金字塔 1-Familiar-波波利", "moc_pryd02", "金字塔 2-邪骸弓箭手-紅蝙蝠-蛇女伊絲-木乃伊-波波利-邪骸士兵", "moc_pryd03", "金字塔 3-紅蝙蝠-黑狐-邪惡箱-木乃伊-畢萊特", "moc_pryd04", "金字塔 4-狂暴木乃伊-蛇女伊絲-黑狐-邪惡箱-木乃伊", "moc_pryd05", "地下1樓-米洛斯-木乃伊-畢萊特", "moc_pryd06", "地下2樓-狂暴木乃伊-Arclouze-邪惡箱-畢萊特", "morocc", "夢羅克-狂暴野貓", "moscovia", "莫斯科瓦-狂暴野貓", "mosk_dun01", "莫斯科瓦地下城 01-雷斯-螳螂-波波利-樹林哥布靈", "mosk_dun02", "莫斯科瓦地下城 02-Baba Yaga-雷斯-樹林女巫-樹林哥布靈";
+	setarray .mobmap$[380], "mosk_dun03", "莫斯科瓦地下城 03-Baba Yaga-森林妖精-光芒草-樹林女巫-白草-黃草", "mosk_fild02", "莫斯科瓦原野 02-大腳熊-刺蝟蟲-螳螂-波利-白草-黃草", "nameless_n", "無名島（夜晚）-惡耗女妖-火焰骷髏頭-綠腐屍-地獄貴賓狗-襤褸腐屍-屠殺腐屍", "nif_fild01", "尼芙海姆原野 01-假面鬼-無顱武士-鬼娃樹-Heirozoist-萬聖魔", "nif_fild02", "尼芙海姆原野 02-嗜血怪人-無顱武士-鬼娃樹-Heirozoist-銀月魔女-南瓜魂", "niflheim", "尼芙海姆-無顱武士-鬼娃樹-Heirozoist-南瓜魂-萬聖魔", "nyd_dun01", "尼德霍格地下城 01-水精靈-Dark Pinguicula-暴躁龍-Draco's Egg-杜尼爾-刷尾負鼠", "odin_tem01", "奧丁神殿 1-藍草-微風-彩色皮影魔-綠草-Plasma-皮影魔-黃草", "odin_tem02", "奧丁神殿 2-藍草-彩色皮影魔-Plasma-褐方體惡魔-皮影魔-Valkyrie", "odin_tem03", "奧丁神殿 3-藍草-彩色皮影魔-Plasma-光芒草-褐方體惡魔-皮影魔-Valkyrie";
+	setarray .mobmap$[400], "orcsdun01", "獸人地下城 01-黑菇-紅蝙蝠-Familiar-邪骸獸人-獸人腐屍-綠蒼蠅-白草", "orcsdun02", "獸人地下城 02-黑菇-紅蝙蝠-獸人弓箭手-邪骸獸人-綠蒼蠅-白草-茲諾克", "pay_dun00", "斐揚地下城 00-黑菇-Familiar-波波利-紅草-邪骸戰士-腐屍", "pay_dun01", "斐揚地下城 01-邪骸弓箭手-黑菇-紅蝙蝠-轉轉蛋-紅草-邪骸士兵", "pay_dun02", "斐揚地下城 02-邪骸弓箭手-黑菇-Bongun-海葵-曼陀羅魔花-僵屍-九尾狐-波波利-紅草-邪骸士兵-白草", "pay_dun03", "斐揚地下城 03-藍草-Bongun-Giant Whisper-將軍魔碑-綠草-海葵-曼陀羅魔花-僵屍-九尾狐-紅草-鬼女-白幽靈-白草-黃草", "pay_dun04", "斐揚地下城 04-狂暴小土人-邪骸弓箭手-Cat o' Nine Tails-土人-將軍魔碑-鬼火-九尾狐-紅草-光芒草-邪骸戰士長-白草", "pay_fild01", "斐揚森林 01-黑菇-綠草-波波利-波利-魔菇-Willow", "pay_fild02", "斐揚森林 02-Boa-綠草-波波利-紅菇-魔菇-狼", "pay_fild03", "斐揚森林 03-綠草-瘋兔-波利-蟲蛹-紅菇-Willow";
+	setarray .mobmap$[420], "pay_fild04", "波利島-天使波利-惡魔波利-土波利-幽靈波利-綠草-冰波利-波利之王-波波利-波利-光芒草", "pay_fild05", "斐揚森林 05-刺尾蜻蜓-綠草-毒魔菇-波波利", "pay_fild06", "斐揚森林 06-綠草-波波利-紅菇-光芒草-魔菇-Thief Bug Female-Wormtail", "pay_fild07", "斐揚森林 07-大腳熊-轉轉蛋-Elder Willow-綠草-波波利-Willow", "pay_fild08", "斐揚森林 08-綠草-波利-蟲蛹-光芒草-魔菇-Willow", "pay_fild09", "斐揚森林 09-大腳熊-綠草-波波利-光芒草-貍貓", "pay_fild10", "斐揚森林 10-藍草-土人-將軍魔碑-綠草-九尾狐-毒魔菇", "pay_fild11", "斐揚森林 11-刺尾蜻蜓-將軍魔碑-九尾狐-紅菇", "payon", "斐揚-狂暴野貓", "payon_in02", "payon_in02-盜蟲";
+	setarray .mobmap$[440], "prontera", "普隆德拉-狂暴野貓", "prt_fild00", "普隆德拉原野 00-克瑞米-綠棉蟲-綠草-蜂兵-瘋兔-波利-蟲蛹-光芒草", "prt_fild01", "普隆德拉原野 01-藍草-綠棉蟲-綠草-瘋兔-波利-蟲蛹-盜蟲", "prt_fild02", "普隆德拉原野 02-藍瘋兔-綠棉蟲-瘋兔-曼陀羅魔花-波利-蟲蛹-光芒草", "prt_fild03", "普隆德拉原野 03-藍草-巧克猴-綠草-波波利-貍貓-溜溜猴", "prt_fild04", "普隆德拉原野 04-克瑞米-綠草-波利-蟲蛹-蝗蟲-搖滾蝗蟲", "prt_fild05", "普隆德拉原野 05-藍草-綠草-瘋兔-波利-蟲蛹-盜蟲-盜蟲卵", "prt_fild06", "普隆德拉原野 06-綠草-瘋兔-波利-蟲蛹-盜蟲-盜蟲卵", "prt_fild07", "普隆德拉原野 07-黑菇-波波利-蝗蟲-搖滾蝗蟲", "prt_fild08", "普隆德拉原野 08-土波利-瘋兔-波利-蟲蛹";
+	setarray .mobmap$[460], "prt_fild09", "普隆德拉原野 09-Baby Desert Wolf-禿鷹-Peco Peco Egg-小雞-小野豬-黃草", "prt_fild10", "普隆德拉原野 10-波波利-紅菇-野豬-小野豬-光芒草-盜蟲", "prt_fild11", "普隆德拉原野 11-Goblin-弓箭哥布靈-Goblin Steamrider-狂暴哥布靈-紅菇", "prt_maze01", "隱藏地下城 01-艾吉歐蜈蚣-艾斯蜘蛛-大腳熊-黑菇-藍草-Boa-刺蝟蟲-巧克猴-蒼蠅-松鼠-克瑞米-獵蠅-綠棉蟲-鍬形蟲-赤蒼蠅-瘋兔-螳螂-土撥鼠-波波利-波利-蟲蛹-紅菇-紅草-蝗蟲-野豬-光芒草-黑蛇-貍貓-瓢蟲-綠蒼蠅-流浪之狼-白草-狼-黃草-溜溜猴", "prt_maze02", "隱藏地下城 02-大腳熊-狂暴大腳熊-波波利-雪熊", "prt_maze03", "隱藏地下城 03-Baphomet Jr.-黑菇-藍草-藍瘋兔-幽靈波利-赤蒼蠅-狂暴螳螂-螳螂-波利之王-波波利-紅菇-紅草-光芒草-黑蛇-灰森靈-流浪之狼-搖滾蝗蟲-黃草", "prt_sewb1", "下水道 1-Familiar-白鼠-盜蟲-盜蟲卵", "prt_sewb2", "下水道 2-Familiar-漂浮蟲-魔菇-白鼠-盜蟲-盜蟲卵-Thief Bug Female", "prt_sewb3", "下水道 3-Familiar-毒魔菇-白鼠-盜蟲-盜蟲卵-Thief Bug Female-Thief Bug Male", "prt_sewb4", "下水道 4-藍鼠-紅蝙蝠-盜蟲-盜蟲卵-Thief Bug Female-Thief Bug Male";
+	setarray .mobmap$[480], "ra_fild01", "拉赫原野 01-捕蟲草-迦利-邪惡向日葵-獅鷲獸-吃人草", "ra_fild02", "拉赫原野 02-捕蟲草-迦利-吃人草", "ra_fild03", "拉赫原野 03-捕蟲草-迦利-土狼-石頭波利", "ra_fild04", "拉赫原野 04-迦利-土狼-石頭波利-狂暴野貓", "ra_fild05", "拉赫原野 05-捕蟲草-邪惡向日葵-希爾士兵", "ra_fild06", "拉赫原野 06-瘧蚊-捕蟲草-希爾士兵", "ra_fild07", "拉赫原野 07-迦利-土狼-石頭波利", "ra_fild08", "拉赫原野 08-土波利-捕蟲草-石頭波利", "ra_fild09", "拉赫原野 09-捕蟲草-鳥人哈比-希爾士兵-金屬波利", "ra_fild10", "拉赫原野 10-迦利-土狼-石頭波利";
+	setarray .mobmap$[500], "ra_fild11", "拉赫原野 11-土波利-紅草-土狼-石頭波利-黃草", "ra_fild12", "拉赫原野 12-土波利-波波利-紅草-石頭波利-黃草", "ra_fild13", "拉赫原野 13-土波利-土狼-石頭波利", "ra_san01", "拉赫聖所 01-惡魔之眼-小妖精-異型-伊西拉-潘貝勒克", "ra_san02", "拉赫聖所 02-惡魔之眼-小妖精-異型-伊西拉-紅惡魔之眼-潘貝勒克", "ra_san03", "拉赫聖所 03-惡魔之眼-小妖精-異型-紅惡魔之眼", "ra_san04", "拉赫聖所 04-阿卡布-埃奇歐-異型-紅惡魔之眼", "ra_san05", "拉赫聖所 05-阿卡布-埃奇歐-異型-伊西拉-紅惡魔之眼", "schg_dun01", "schg_dun01-惡精靈礦石-重金屬波利-Hell Apocalypse-扎古丹", "spl_fild01", "斯普拉迪原野 01-獨角飛馬-那迦-捕蟲堇妖";
+	setarray .mobmap$[520], "spl_fild02", "斯普拉迪原野 02-魯修拉黃蜂-捕蟲堇妖", "spl_fild03", "斯普拉迪原野 03-獨角飛馬-魯修拉黃蜂-那迦-Tendril Lion", "tha_t01", "塔納托斯塔 01-愛麗絲女僕-Lady Solace-邪惡箱-Plasma-飛行魔書", "tha_t02", "塔納托斯塔 02-愛麗絲女僕-狂暴邪惡箱-Baroness of Retribution-Death Word-邪靈魔導士-邪惡箱-Plasma-飛行魔書", "tha_t03", "塔納托斯塔 03-狂暴邪惡箱-Death Word-邪靈魔導士-邪惡箱-Mistress of Shelter-Plasma-飛行魔書", "tha_t04", "塔納托斯塔 04-狂暴邪惡箱-Dame of Sentinel-Death Word-邪靈魔導士-邪惡箱-鶚梟男爵-鶚梟首領-Plasma-飛行魔書", "tha_t05", "塔納托斯塔 05-狂暴邪惡箱-Death Word-Dolor of Thanatos-邪靈魔導士-鶚梟男爵-鶚梟首領-Plasma", "tha_t06", "塔納托斯塔 06-狂暴邪惡箱-Death Word-邪靈魔導士-Maero of Thanatos-鶚梟男爵-鶚梟首領-Plasma", "tha_t07", "塔納托斯塔 07-狂暴邪惡箱-Baroness of Retribution-Dame of Sentinel-Death Word-Despero of Thanatos-Lady Solace-Mistress of Shelter", "tha_t08", "塔納托斯塔 08-狂暴邪惡箱-Baroness of Retribution-Dame of Sentinel-Death Word-Lady Solace-Mistress of Shelter-Odium of Thanatos";
+	setarray .mobmap$[540], "tha_t09", "塔納托斯塔 09-Baroness of Retribution-Dame of Sentinel-Dolor of Thanatos-Lady Solace-Mistress of Shelter-Plasma", "tha_t10", "塔納托斯塔 10-Baroness of Retribution-Dame of Sentinel-Lady Solace-Maero of Thanatos-Mistress of Shelter-Plasma", "tha_t11", "塔納托斯塔 11-Baroness of Retribution-Dame of Sentinel-Despero of Thanatos-Lady Solace-Mistress of Shelter-Plasma", "tha_t12", "塔納托斯塔 12-Baroness of Retribution-Dame of Sentinel-Lady Solace-Mistress of Shelter-Odium of Thanatos-Plasma", "thor_v01", "托爾火山 01-Bow Master-漂流浪人-Fire Imp-火鳥-岩漿波利-火蜥蝪-Sword Master", "thor_v02", "托爾火山 02-Bow Master-Fire Imp-卡浩-礦坑小精靈-岩漿波利-火蜥蝪-Sword Master", "thor_v03", "托爾火山 03-Bow Master-漂流浪人-火鳥-火蜥蝪-Sword Master", "treasure01", "沉沒的船隻 01-海葵-庫克雷-Pirate Skeleton-毒魔菇-白幽靈", "treasure02", "沉沒的船隻 02-幽靈波利-海葵-庫克雷-傀儡娃娃-邪惡箱-梅納海葵-Pirate Skeleton-Wanderer-白幽靈", "tur_dun01", "烏龜地下城 01-刺尾蜻蜓-果樹龜-單眼蟲-彈簧兔-達拉蛙";
+	setarray .mobmap$[560], "tur_dun02", "烏龜地下城 02-水靈龜-果樹龜-單眼蟲-岩石龜", "tur_dun03", "烏龜地下城 03-Assaulter-水靈龜-火焰龜-果樹龜", "tur_dun04", "烏龜地下城 04-Assaulter-水靈龜-火焰龜-果樹龜-Wanderer", "tur_dun05", "烏龜地下城 05-Assaulter-水靈龜-果樹龜", "um_dun01", "樹上木匠店-綠草-石炮火樹-伍坦戰士-伍坦彈弓手-黃草", "um_dun02", "通往異界之路-爆鑽傘蜥-森林妖姬-紅草-光芒草-機木人-伍坦彈弓手-黃草", "um_fild01", "汶巴拉原野 01-森林妖姬-獵蠅-綠草-鳥人哈比-光芒草-灰森靈-伍坦戰士-黃草", "um_fild02", "汶巴拉原野 02-Beetle King-巧克猴-松鼠-獵蠅-噬人花-紅草-石炮火樹-伍坦戰士-黃草", "um_fild03", "汶巴拉原野 03-鱷魚人-藍草-刺尾蜻蜓-綠草-獅鷲獸-苗娃佩瑞絲-光芒草", "um_fild04", "汶巴拉原野 04-Beetle King-巧克猴-鍬形蟲-紅草-伍坦彈弓手-黃草";
+	setarray .mobmap$[580], "umbala", "汶巴拉-狂暴野貓", "ve_fild01", "菲音斯原野 01-藍草-土波利-摩卡-紅草-光芒草-黑蛇-石頭波利-黃草", "ve_fild02", "菲音斯原野 02-紅草-土狼-野豬-黑蛇-石頭波利-黃草", "ve_fild03", "菲音斯原野 03-岩漿波利-紅草-Sandman-沙妖-石頭波利-黃草", "ve_fild04", "菲音斯原野 04-藍草-沙漠之狼-吃人草-土狼-石頭波利-黃草", "ve_fild05", "菲音斯原野 05-捕蟲草-迦利-土狼-Sandman-光芒草-沙妖-白草", "ve_fild06", "菲音斯原野 06-光芒草-石頭波利", "ve_fild07", "菲音斯原野 07-海星-奈吉鳥-貝殼魔靈-黑蛇-石頭波利-白草", "xmas_dun01", "玩具工廠 01-天使波利-魔靈娃娃-Christmas Cookie-綠餅人-土波利-冰波利-波利之王-Myst Case-波波利-波利", "xmas_dun02", "玩具工廠 02-Christmas Cookie-綠餅人-玩具士兵-卡崙寶寶-Myst Case";
+	setarray .mobmap$[600], "xmas_fild01", "薑餅城原野 01-卡崙寶寶-冰波利-雪熊", "yggdrasil01", "赫瓦格密爾之泉-藍草-綠草-紅草-光芒草-白草-黃草", "yuno", "朱諾-狂暴野貓", "yuno_fild01", "朱諾原野 01-藍草-獵蠅-七彩大嘴鳥-綠草-波波利-波利-紅草-光芒草-黃草", "yuno_fild02", "朱諾原野 02-Beetle King-獵蠅-綠草-鍬形蟲-赤蒼蠅-諾博斯-紅草-狂暴野貓-黃草", "yuno_fild03", "朱諾原野 03-天使波利-藍草-惡魔波利-土波利-邪惡向日葵-綠草-冰波利-波波利-波利-紅草-光芒草-黑蛇-黃草", "yuno_fild04", "朱諾原野 04-禿鷹-土波利-綠草-波利之王-波利-蟲蛹-紅草-黃草", "yuno_fild05", "朱諾原野 05-Arc Angeling-Beetle King-藍草-獵蠅-綠草-鍬形蟲-草精-紅草-黃草", "yuno_fild06", "朱諾原野 06-天邪鬼-魔羌-綠草-紅草-沙妖-黃草", "yuno_fild07", "朱諾原野 07-爆鑽傘蜥-邪惡向日葵-魔羌-綠草-鳥人哈比-紅草-黃草";
+	setarray .mobmap$[620], "yuno_fild08", "朱諾原野 08-獵蠅-邪惡向日葵-七彩大嘴鳥-綠草-紅草-狂暴野貓-黃草", "yuno_fild09", "朱諾原野 09-Beetle King-獵蠅-綠草-鍬形蟲-赤蒼蠅-紅草-瓢蟲-狂暴野貓-黃草", "yuno_fild10", "朱諾原野 10-Beetle King-獵蠅-邪惡向日葵-赤蒼蠅-瓢蟲", "yuno_fild11", "朱諾原野 11-天邪鬼-邪惡向日葵-綠草-紅草-沙妖-黃草", "yuno_fild12", "朱諾原野 12-天邪鬼-獵蠅-邪惡向日葵-波波利";
+}
+
+// --------------------------------------------------
+//	分身：
+// --------------------------------------------------
+alb2trea,57,70,6	duplicate(Warper)	傳送師#tre	811
+alberta,28,240,4	duplicate(Warper)	傳送師#alb	811
+aldebaran,145,118,4	duplicate(Warper)	傳送師#alde	811
+amatsu,203,87,4	duplicate(Warper)	傳送師#ama	811
+ayothaya,209,169,6	duplicate(Warper)	傳送師#ayo	811
+comodo,194,158,4	duplicate(Warper)	傳送師#com	811
+einbech,59,38,6	duplicate(Warper)	傳送師#einbe	811
+einbroch,69,202,4	duplicate(Warper)	傳送師#einbr	811
+gef_fild10,71,339,4	duplicate(Warper)	傳送師#orc	811
+geffen,124,72,4	duplicate(Warper)	傳送師#gef	811
+glast_01,372,308,4	duplicate(Warper)	傳送師#glh	811
+gonryun,162,122,4	duplicate(Warper)	傳送師#gon	811
+hugel,101,151,4	duplicate(Warper)	傳送師#hug	811
+izlu2dun,110,92,4	duplicate(Warper)	傳送師#izd	811
+izlude,134,150,4	duplicate(Warper)	傳送師#izl	811	//Pre-RE（非重生版）: (132,120)
+jawaii,253,138,4	duplicate(Warper)	傳送師#jaw	811
+lighthalzen,162,102,4	duplicate(Warper)	傳送師#lhz	811
+louyang,208,103,6	duplicate(Warper)	傳送師#lou	811
+manuk,274,146,6	duplicate(Warper)	傳送師#man	811
+mid_camp,216,288,4	duplicate(Warper)	傳送師#mid	811
+mjolnir_02,85,364,4	duplicate(Warper)	傳送師#mjo	811
+moc_ruins,64,164,4	duplicate(Warper)	傳送師#moc	811
+morocc,159,97,4	duplicate(Warper)	傳送師#mor	811
+moscovia,229,191,4	duplicate(Warper)	傳送師#mos	811
+nameless_n,259,213,4	duplicate(Warper)	傳送師#nam	811
+niflheim,205,179,4	duplicate(Warper)	傳送師#nif	811
+pay_arche,42,134,4	duplicate(Warper)	傳送師#arc	811
+payon,182,108,4	duplicate(Warper)	傳送師#pay	811
+prontera,156,187,4	duplicate(Warper)	傳送師#prt	811
+//prontera,159,169,4	duplicate(Warper)	傳送師#prt2	811
+prt_fild05,279,223,6	duplicate(Warper)	傳送師#cul	811
+rachel,135,116,4	duplicate(Warper)	傳送師#rac	811
+splendide,205,153,4	duplicate(Warper)	傳送師#spl	811
+thor_camp,249,76,4	duplicate(Warper)	傳送師#thor	811
+umbala,106,150,3	duplicate(Warper)	傳送師#umb	811
+veins,214,123,4	duplicate(Warper)	傳送師#ve	811
+xmas,150,136,6	duplicate(Warper)	傳送師#xmas	811
+yuno,162,47,4	duplicate(Warper)	傳送師#yuno	811
+
+// --------------------------------------------------
+//	分身（重生版）：
+// --------------------------------------------------
+brasilis,201,222,4	duplicate(Warper)	傳送師#bra	811
+dewata,204,186,6	duplicate(Warper)	傳送師#dew	811
+dicastes01,194,194,6	duplicate(Warper)	傳送師#dic	811
+ecl_in01,51,60,4	duplicate(Warper)	傳送師#ecl	811
+lasagna,196,187,4	duplicate(Warper)	傳送師#las	811
+malangdo,134,117,6	duplicate(Warper)	傳送師#mal	811
+malaya,231,204,4	duplicate(Warper)	傳送師#ma	811
+mora,57,152,4	duplicate(Warper)	傳送師#mora	811

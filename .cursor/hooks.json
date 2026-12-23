@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "command": "& { $p=[regex]::Match([Environment]::CommandLine,'-LiteralPath ''([^'']+)''').Groups[1].Value; $input | python .cursor/hooks/npc_encoding_guard.py preToolUse $p }",
+        "matcher": "Write|StrReplace|Edit",
+        "timeout": 10
+      }
+    ],
+    "postToolUse": [
+      {
+        "command": "& { $p=[regex]::Match([Environment]::CommandLine,'-LiteralPath ''([^'']+)''').Groups[1].Value; $input | python .cursor/hooks/npc_encoding_guard.py postToolUse $p }",
+        "matcher": "Write|StrReplace|Edit|Shell",
+        "timeout": 10
+      }
+    ],
+    "afterFileEdit": [
+      {
+        "command": "& { $p=[regex]::Match([Environment]::CommandLine,'-LiteralPath ''([^'']+)''').Groups[1].Value; $input | python .cursor/hooks/npc_encoding_guard.py afterFileEdit $p }",
+        "timeout": 10
+      }
+    ]
+  }
+}

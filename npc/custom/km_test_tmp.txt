@@ -1,0 +1,134 @@
+//===== FreeRO temp kill-mode drop test (unload after) ============
+-	script	FR_KMTEST	-1,{
+OnInit:
+	.aid1 = 9000003;
+	.phase = 0;
+	.tries = 0;
+	.idrops = 0;
+	.edrops = 0;
+	.deaths = 0;
+	debugmes "[KMTEST] OnInit v13 fullgear x50";
+	initnpctimer;
+	end;
+
+OnTimer2500:
+	if (.phase == 0) {
+		if (attachrid(.aid1)) {
+			.phase = 1;
+			donpcevent "FR_KMTEST::OnKillPrep";
+		} else {
+			debugmes "[KMTEST] waiting KM1";
+		}
+	} else if (.phase == 1) {
+		donpcevent "FR_KMTEST::OnKillCheck";
+		.tries = .tries + 1;
+		if (.tries >= 50) {
+			.phase = 2;
+			debugmes "[KMTEST] DONE deaths="+ .deaths +" invdrops="+ .idrops +" eqdrops="+ .edrops;
+		} else {
+			donpcevent "FR_KMTEST::OnKillPrep";
+		}
+	}
+	if (.phase < 2)
+		setnpctimer 0;
+	else
+		stopnpctimer;
+	end;
+
+OnKillPrep:
+	if (!attachrid(.aid1)) end;
+	atcommand "@alive";
+	atcommand "@blvl 99";
+	atcommand "@str 99";
+	jobchange 1;
+	percentheal 100, 100;
+	sc_end SC_FR_KILL_GUARD;
+	sc_start SC_FR_KILL_MODE, 3600000, 1;
+	if (.tries == 0) {
+		clearitem;
+		getitem 501, 20;
+		getitem 502, 20;
+		getitem 503, 20;
+		getitem 512, 20;
+		getitem 513, 20;
+		getitem 515, 20;
+		getitem 516, 20;
+		getitem 517, 20;
+		getitem 705, 20;
+		getitem 909, 20;
+		getitem 910, 20;
+		getitem 911, 20;
+		getitem 912, 20;
+		getitem 913, 20;
+		getitem 914, 20;
+		getitem 915, 20;
+		getitem 916, 20;
+		getitem 917, 20;
+		getitem 918, 20;
+		getitem 1002, 20;
+		getitem 1201, 1;
+		getitem 2101, 1;
+		getitem 2301, 1;
+		getitem 2401, 1;
+		getitem 2501, 1;
+		getitem 2220, 1;
+		getitem 2203, 1;
+		getitem 2218, 1;
+		getitem 2612, 1;
+		getitem 2610, 1;
+	}
+	equip 1201;
+	equip 2101;
+	equip 2301;
+	equip 2401;
+	equip 2501;
+	equip 2220;
+	equip 2203;
+	equip 2218;
+	equip 2612;
+	equip 2610;
+	getinventorylist;
+	.pre_inv = @inventorylist_count;
+	.pre_eq = 0;
+	if (getequipid(EQI_HEAD_TOP) > 0) .pre_eq += 1;
+	if (getequipid(EQI_HEAD_MID) > 0) .pre_eq += 1;
+	if (getequipid(EQI_HEAD_LOW) > 0) .pre_eq += 1;
+	if (getequipid(EQI_ARMOR) > 0) .pre_eq += 1;
+	if (getequipid(EQI_HAND_R) > 0) .pre_eq += 1;
+	if (getequipid(EQI_HAND_L) > 0) .pre_eq += 1;
+	if (getequipid(EQI_GARMENT) > 0) .pre_eq += 1;
+	if (getequipid(EQI_SHOES) > 0) .pre_eq += 1;
+	if (getequipid(EQI_ACC_L) > 0) .pre_eq += 1;
+	if (getequipid(EQI_ACC_R) > 0) .pre_eq += 1;
+	.pre_hp = Hp;
+	.pre_jel = countitem(909);
+	.pre_app = countitem(512);
+	.pre_pot = countitem(501);
+	debugmes "[KMTEST] prep t="+ .tries +" hp="+ .pre_hp +" inv="+ .pre_inv +" eq="+ .pre_eq +" jel="+ .pre_jel +" app="+ .pre_app +" pot="+ .pre_pot +" km="+ getstatus(SC_FR_KILL_MODE);
+	atcommand "@kill";
+	end;
+
+OnKillCheck:
+	if (!attachrid(.aid1)) {
+		debugmes "[KMTEST] check missing KM1";
+		end;
+	}
+	getinventorylist;
+	.@inv = @inventorylist_count;
+	.@eq = 0;
+	if (getequipid(EQI_HEAD_TOP) > 0) .@eq += 1;
+	if (getequipid(EQI_HEAD_MID) > 0) .@eq += 1;
+	if (getequipid(EQI_HEAD_LOW) > 0) .@eq += 1;
+	if (getequipid(EQI_ARMOR) > 0) .@eq += 1;
+	if (getequipid(EQI_HAND_R) > 0) .@eq += 1;
+	if (getequipid(EQI_HAND_L) > 0) .@eq += 1;
+	if (getequipid(EQI_GARMENT) > 0) .@eq += 1;
+	if (getequipid(EQI_SHOES) > 0) .@eq += 1;
+	if (getequipid(EQI_ACC_L) > 0) .@eq += 1;
+	if (getequipid(EQI_ACC_R) > 0) .@eq += 1;
+	if (Hp < .pre_hp) .deaths += 1;
+	if (.@inv < .pre_inv) .idrops += 1;
+	if (.@eq < .pre_eq) .edrops += 1;
+	debugmes "[KMTEST] chk t="+ .tries +" hp="+ .pre_hp +"->"+ Hp +" inv="+ .pre_inv +"->"+ .@inv +" eq="+ .pre_eq +"->"+ .@eq +" jel="+ .pre_jel +"->"+ countitem(909) +" app="+ .pre_app +"->"+ countitem(512) +" pot="+ .pre_pot +"->"+ countitem(501) +" id="+ .idrops +" ed="+ .edrops;
+	end;
+}

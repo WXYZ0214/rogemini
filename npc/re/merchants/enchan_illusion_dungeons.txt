@@ -1,0 +1,893 @@
+//===== rAthena Script =======================================
+//= Episode 16.2 - Illusion Enchants
+//===== Description: =========================================
+//= [Walkthrough Conversion]
+//= Illusion series related merchants and enchanters
+// Note:
+// - Some dialog are missing in Illusion of Luanda exchange NPC.
+//===== Changelog: ===========================================
+//= 1.0 Initial release of Illusion of Moonlight [crazyarashi]
+//= 1.1 Cleanup and improvements [Everade]
+//= 1.2 Added Illusion of Vampire enchanter [Capuche]
+//= 1.3 Added Illusion of Frozen enchanter [Capuche]
+//= 1.4 Added Illusion of Turtle enchanter [Capuche]
+//= 1.5 Added Illusion of Luanda enchanter [Capuche]
+//= 1.6 Added Illusion of Underwater exchange [Capuche]
+//= 1.7 Added Illusion of Twins enchanter [Capuche]
+//= 1.8 Added Illusion Merchant [Haydrich]
+//============================================================
+
+//============================================================
+//= Illusion of Moonlight
+//============================================================
+pay_d03_i,160,45,3	script	Gemcutter#ilp20	4_TOWER_17,3,3,{
+	mes "[寶石工匠]";
+	mes "找我有事嗎？";
+	next;
+	switch( select( "你在這裡做什麼？", "強化裝備" ) ) {
+	case 1:
+		mes "[寶石工匠]";
+		mes "我原本是來廢村找材料的，";
+		mes "結果碰到奇怪的光芒，一晃神就到這裡了。";
+		next;
+		mes "[寶石工匠]";
+		mes "我想暫時待一陣子。只要待在這名士兵附近，應該就安全了。";
+		mes "我有個提議。我想要一些只有這裡才找得到的材料。";
+		next;
+		mes "[寶石工匠]";
+		mes "幫我弄來的話，我就幫你強化裝備作為交換。先說清楚，我只能強化特定種類。";
+		next;
+		mes "[寶石工匠]";
+		mes "有興趣的話，我們可以談談交易細節。";
+		close;
+	case 2:
+		mes "[寶石工匠]";
+		mes "把裝備帶來給我之前，請確保^0000FF精煉至少到 +9^000000。";
+		mes "這是我的強化服務能產生明顯效果的最低條件。";
+		next;
+		mes "[寶石工匠]";
+		mes "請確保你^0000FF已經裝備好想強化的道具。^000000";
+		mes "否則我無法評估它的狀況。";
+		next;
+		mes "[寶石工匠]";
+		mes "正如你所想，強化之後裝備會變成全新的東西。";
+		mes "也就是說，^0000FF現有的精煉等級、卡片與附魔都會消失。^000000";
+		next;
+		mes "[寶石工匠]";
+		mes "而且我需要^0000FF幻影石和其他材料^000000才能強化你的裝備。";
+		mes "選一件你想要的，我會告訴你需要什麼。";
+		close2;
+		callshop( "barter_ill_moonlight" );
+		end;
+	}
+	end;
+
+OnTouch:
+	if (illusion_moonlight > 7)
+		npctalk "這是什麼地方？", "", bc_self;
+	end;
+}
+
+
+//============================================================
+//= Illusion of Vampire
+//============================================================
+gef_dun01,139,228,3	script	Great Merchant#illgef	4_M_HUMERCHANT,{
+	mes "[大商人]";
+	mes "冒險者，你有^0000cd幻影石^000000嗎？如果你有^0000cd精煉等級 9 以上的武器、防具^000000或^0000cd飾品^000000，";
+	mes "我可以用一些幻影石和其他材料，幫你換成更好的東西。";
+	next;
+	mes "[大商人]";
+	mes "那麼，你想怎麼做？";
+	next;
+	switch( select( "兌換幻影裝備", "幻影石是什麼？", "兌換後的道具還能再強化嗎？", "取消" ) ) {
+	case 1:
+		specialeffect EF_HFLIMOON3;
+		emotion ET_BEST;
+		mes "[大商人]";
+		mes "好好用吧。以後若再找到幻影石，再來找我！呵呵。";
+		close2;
+		callshop( "barter_ill_vampire" );
+		end;
+	case 2:
+		mes "[大商人]";
+		mes "你問^0000cd幻影石^000000是什麼？嗯……我想沒有人真正知道它們到底是什麼。";
+		next;
+		mes "[大商人]";
+		mes "我只知道它們很稀有，而且只能在某些特殊地方找到。我就是為了客戶來收集它們的。";
+		next;
+		mes "[大商人]";
+		mes "我的客戶想弄清楚這些石頭的真面目。他們付了很多錢，";
+		next;
+		mes "[大商人]";
+		mes "所以我才能向像你這樣的冒險者^0000cd用昂貴裝備交換石頭^000000，自己還能賺一筆。";
+		next;
+		mes "[大商人]";
+		mes "帶^0000cd精煉過的裝備、幻影石^000000，以及只有這裡才有的各種材料來。我會^0000cd幫你升級那件裝備——武器、防具或飾品。^000000";
+		next;
+		mes "[大商人]";
+		mes "這對我們雙方都有好處。有興趣的話跟我說一聲。";
+		close;
+	case 3:
+		mes "[大商人]";
+		mes "喔，你想再強化兌換來的裝備。真仔細，我喜歡！";
+		next;
+		mes "[大商人]";
+		mes "不久前有個經過這裡的冒險者告訴我，普隆德拉有個化學家會用幻影石幫幻影裝備精煉。";
+		next;
+		mes "[大商人]";
+		mes "看來幻影石到處都很熱門。大家都想知道它們到底是什麼。";
+		next;
+		mes "[大商人]";
+		mes "若要精煉裝備，請到市政廳附近的 <NAVI>幻影附魔師<INFO>prontera,90,115,000,0,</INFO></NAVI>。";
+		close;
+	case 4:
+		mes "[大商人]";
+		mes "有找到喜歡的嗎？需要什麼隨時跟我說。";
+		close;
+	}
+	end;
+}
+
+//============================================================
+//= Illusion of Frozen
+//============================================================
+
+// illusion exchange npc - trade items for illusion gears
+ice_dun02,153,18,3	script	Illusion Stone Research	4_M_ALCHE_B,{
+	disable_items;
+	mes "[幻影石研究員]";
+	mes "啊，幻影石真是神秘……";
+	next;
+	switch( select( "你在這裡做什麼？", "強化裝備", "取消" ) ) {
+	case 1:
+		mes "[幻影石研究員]";
+		mes "我來這裡是為了找研究用的幻影石。";
+		next;
+		mes "[幻影石研究員]";
+		mes "這個洞窟很神秘，但我自己不夠強，沒辦法深入探索。";
+		mes "如果你要進去，可以幫我弄一些東西回來嗎？";
+		next;
+		mes "[幻影石研究員]";
+		mes "作為交換，我會幫你強化裝備。";
+		mes "你覺得怎麼樣？";
+		close;
+	case 2:
+		mes "[幻影石研究員]";
+		mes "把裝備帶來給我之前，請確保^4d4dff精煉至少到 +9^000000。";
+		mes "請確保你^4d4dff已經裝備好想強化的道具^000000。";
+		next;
+		mes "[幻影石研究員]";
+		mes "正如你所想，強化之後裝備會變成全新的東西。";
+		mes "也就是說，^4d4dff現有的精煉與強化等級都會消失。^000000";
+		next;
+		mes "[幻影石研究員]";
+		mes "而且我需要^4d4dff幻影石和其他材料^000000才能強化你的裝備。";
+		mes "選一件你想要的。我會告訴你需要什麼。";
+		close2;
+		callshop( "barter_ill_frozen" );
+		end;
+	case 3:
+		mes "[幻影石研究員]";
+		mes "只是很難取得……";
+		close;
+	}
+	end;
+}
+
+
+// illusion enhancing - enhance the illusion gears
+// note: unknown enhance rate
+// 20261213 owner order: original Illusion Enchanter#0 hidden (HIDDEN_NPC, no touch area); only the duplicate in custom/craft file is shown.
+prontera,90,115,5	script	Illusion Enchanter#0	HIDDEN_NPC,{
+	if (0) {
+OnInit:
+		if (compare(strnpcinfo(0), "#craft") || compare(strnpcinfo(0), "#bio5"))
+			waitingroom strnpcinfo(1), 0;
+		end;
+	}
+	if (checkweight(1201,1) == 0 || MaxWeight - Weight < 2000) {
+		mes "我負重過重了。最好先減輕背包。";
+		close;
+	}
+	disable_items;
+	if (isbegin_quest(12415) == 0) {
+		mes "[幻影附魔師]";
+		mes "喔，你有幻影裝備嗎？";
+		next;
+		select("沒有。我甚至不知道幻影裝備是什麼。");
+		mes "[幻影附魔師]";
+		mes "啊，抱歉。我應該先自我介紹的。";
+		next;
+		mes "[幻影附魔師]";
+		mes "我是專門研究在冒險者之間流傳的幻影石的化學家。";
+		next;
+		select("幻影石？");
+		mes "[幻影附魔師]";
+		mes "你不知道嗎？最近超流行的。";
+		next;
+		select("我對流行沒興趣。");
+		mes "[幻影附魔師]";
+		mes "你一定聽過最近到處出現的奇怪地方吧。幻影石只能在那些地方找到，";
+		next;
+		mes "[幻影附魔師]";
+		mes "而且它們的原子結構跟我見過的任何礦物都不一樣。*碎碎念* ……它們的化學鏈……*碎碎念*";
+		next;
+		select("（糟了，他又神遊了！）");
+		mes "[幻影附魔師]";
+		mes "總之，我可以為用幻影石兌換或購買的裝備附魔。我把那些叫作幻影裝備。";
+		next;
+		select("（他取名字完全沒品味。）");
+		mes "[幻影附魔師]";
+		mes "至少這類裝備對幻影石有正面反應，或者有成功附魔的潛力。";
+		next;
+		mes "[幻影附魔師]";
+		mes "去探索幻影世界、收集幻影石，再拿去兌換裝備。我可以幫你為那些裝備附魔。";
+		next;
+		mes "[幻影附魔師]";
+		mes "這對我們雙方都有好處。我需要幻影石做研究，你需要強力裝備去冒險。";
+		next;
+		mes "[幻影附魔師]";
+		mes "不過，我的服務不是免費的。需要一些幻影石和 Zeny。";
+		next;
+		mes "[幻影附魔師]";
+		mes "有興趣的話，要不要辦個我服務的會員？這樣可以打折！";
+		next;
+		if (select( "好啊！", "沒興趣。" ) == 2) {
+			mes "[幻影附魔師]";
+			mes "好吧，但若你改變心意再跟我說。";
+			close;
+		}
+		mes "[幻影附魔師]";
+		mes "好，那我把你加進會員名單。希望下次見面時你已經有幻影裝備了。";
+		setquest 12415;
+		completequest 12415;
+		close;
+	}
+	mes "[幻影附魔師]";
+	mes "我可以為幻影裝備附魔。";
+	next;
+	switch( select( "費用怎麼算？", "為幻影裝備附加能力。", "重置已附魔的幻影裝備。" ) ) {
+	case 1:
+		mes "[幻影附魔師]";
+		mes "首先要說明，我只能為特定種類的幻影裝備附魔。";
+		next;
+		mes "[幻影附魔師]";
+		mes "最多可附魔 2 個插槽，每個插槽需要 5 個幻影石。已附魔的幻影裝備可以隨時重置。";
+		next;
+		mes "[幻影附魔師]";
+		mes "附魔不會失敗，但重置有時會失敗。就算現代科學也改不了這點。";
+		next;
+		mes "[幻影附魔師]";
+		mes "重置依你選擇的成功率，所需 Zeny 不同。若想看付費選項，請選對應選單。";
+		close;
+	case 2:
+		.@reset = false;
+		break;
+	case 3:
+		.@reset = true;
+		break;
+	}
+	setarray .@location[0], EQI_HAND_R, EQI_ARMOR, EQI_SHOES, EQI_GARMENT, EQI_ACC_R, EQI_ACC_L, EQI_HEAD_TOP, EQI_HAND_L;
+	.@s = select( "右手武器", "鎧甲", "鞋子", "披肩", "右邊飾品", "左邊飾品", "頭盔（上段）", "左手武器／盾" ) - 1;
+	.@loc = .@location[.@s];
+	.@eq_id = getequipid(.@loc);
+
+	switch(.@eq_id) {
+	// Illusion of Moonlight
+		case 15195:	// Puente_Robe_IL
+		case 16063:	// Long_Mace_IL
+		case 19209:	// Nurse_Cap_IL
+		case 20838:	// Muffler_IL
+		case 19210:	// Apple_Of_Archer_IL
+		case 22133:	// Shoes_IL
+		case 26007:	// Spectral_Spear_IL
+		case 26109:	// Staff_Of_Bordeaux_IL
+		case 28725:	// Moonlight_Sword_IL
+	// Illusion of Vampire
+		case 28022:	// Infiltrator_IL
+		case 28023:	// Ghoul_Leg_IL
+		case 2039:	// Wizardy_Staff_IL
+		case 18149:	// Balistar_IL
+		case 28612:	// Book_Of_The_Apo_IL
+		case 20840:	// Cape_Of_Ancient_Lord_IL
+		case 28508:	// Skul_Ring_IL
+		case 28509:	// Ring_IL
+	// Illusion of Frozen
+		case 1846:	// Combo_Battle_Glove_IL
+		case 13337:	// Huuma_Flutter_Snow_IL
+		case 19223:	// Cap_IL
+		case 28922:	// Herald_Of_GOD_IL
+		case 20847:	// Clack_Of_Servival_IL
+	// Illusion of Teddy bear
+		case 28745:	// Illusion_Counter_Dagger
+		case 28244:	// Illusion_Gate_Keeper_DD
+		case 2051:	// Illusion_Survivor's_Staff
+		case 22190:	// Illusion_Boots
+		case 19344:	// Illusion_Hot_blooded_Headband
+	// Illusion of Turtle
+		case 13469:	// Illusion_Immaterial_Sword
+		case 1326:	// Illusion_War_Axe
+		case 32005:	// Illusion_Pole_Axe
+		case 13338:	// Illusion_Wing_Shuriken
+		case 16065:	// Illusion_Iron_Driver
+		case 19247:	// Illusion_Fancy_Flower
+	// Illusion of Twins
+		case 450182:	// Sprint_Mail_IL
+		case 470066:	// Sprint_Shoes_IL
+		case 490120:	// Sprint_Ring_IL
+		case 490121:	// Sprint_Glove_IL
+		case 550030:	// Thorn_Staff_IL
+		case 550031:	// Dea_Staff_IL
+		case 530015:	// Gelerdria_IL
+		case 500030:	// Excalibur_IL
+		case 620010:	// Doom_Slayer_IL
+		case 510034:	// Ancient_Dagger_IL
+		case 460017:	// Guard_IL
+		case 460018:	// Siver_Guard_IL
+	// Illusion of Luanda
+		case 28626:	// Illusion_Tablet
+		case 18174:	// Illusion_Hunter_Bow
+		case 19366:	// Illusion_Goibne_Helm
+		case 15348:	// Illusion_Goibne_Armor
+		case 20923:	// Illusion_Goibne_Spaulders
+		case 22192:	// Illusion_Goibne's_Greaves
+	// Illusion of Labyrinth
+		case 19428:	// Illusion_Morpheus's_Hood
+		case 20948:	// Illusion_Morpheus's_Shawl
+		case 32238:	// Illusion_Morpheus's_Ring
+		case 32239:	// Illusion_Morpheus's_Bracelet
+		case 28254:	// Illusion_Butcher
+		case 21050:	// Illusion_Tae_Goo_Lyeon
+		case 32301:	// Illusion_Gold_Lux
+		case 28762:	// Illusion_Bazerald
+	// Illusion of underwater
+		case 570008:	// Electronic_Guitar_IL
+		case 580008:	// Electric_Eel_IL
+		case 630006:	// Brionac_IL
+		case 610012:	// KatarOfCold_Icicle_IL
+		case 600011:	// Death_Guidance_IL
+		case 630007:	// Zephyrus_IL
+		case 450144:	// Saint_Robe_IL
+		case 450145:	// Water_Sprits_Armor_IL
+		case 450146:	// Chain_Mail_IL
+		case 400053:	// Morrigane's_Helm_IL
+		case 480054:	// Morrigane's_Manteau_IL
+		case 490069:	// Morrigane's_Belt_IL
+		case 490070:	// Morrigane's_Pendant_IL
+			break;
+		case -1:
+			mes "[幻影附魔師]";
+			mes "必須裝備在所選部位的道具，才能為它附魔。";
+			close;
+		default:
+			mes "[幻影附魔師]";
+			mes "這件裝備不是來自奇妙的幻影世界。你居然拿給我看，我覺得很冒犯。";
+			close;
+	}
+
+	for ( .@i = 0; .@i < MAX_ITEM_RDM_OPT-1; ++.@i ) {
+		if (getequiprandomoption(.@loc, .@i, ROA_ID) > 0) {
+			mes "^ff0000該裝備已有隨機選項。無法附魔。^000000";
+			close;
+		}
+	}
+
+	.@weapon_lvl = getequipweaponlv(.@loc);
+	.@loc_enchant = .@loc;	// variable for enhancing function
+
+	switch(.@weapon_lvl) {
+	case 0:
+		break;
+	case 1:
+	case 2:
+	case 3:
+		if (.@loc_enchant == EQI_HAND_L)
+			.@loc_enchant = EQI_HAND_R;	// the equipment is a weapon so the enchantments must be for weapons
+		break;
+	default:	// illusion weapon level 4 can't be enhanced
+		mes "[幻影附魔師]";
+		mes "這是幻影裝備中最頂級的。現今技術還無法為它附魔。就算最熟練的附魔師也辦不到。";
+		next;
+		mes "[幻影附魔師]";
+		mes "除非他願意賭上精神與身體的健康。";
+		next;
+		mes "[幻影附魔師]";
+		mes "不過誰知道呢？或許有一天你會遇見有本事處理這件珍貴裝備的人。";
+		close;
+	}
+
+	.@refine = getequiprefinerycnt(.@loc);
+	.@card[0] = getequipcardid(.@loc,0);
+	.@card[1] = getequipcardid(.@loc,1);
+	.@card[2] = getequipcardid(.@loc,2);
+	.@card[3] = getequipcardid(.@loc,3);
+
+	switch(.@reset) {
+	case false:
+		.@item_req = 25271;	// IllusionStone
+		.@item_req_count = 5;
+
+		if (.@card[2] > 0 && .@card[3] > 0) {
+			mes "[幻影附魔師]";
+			mes "這件裝備已經附魔到上限了。";
+			close;
+		}
+		if (.@weapon_lvl > 0) {
+			mes "[幻影附魔師]";
+			mes "你想附加哪一類效果？";
+			next;
+			.@weapon_enchant_type = select( "近戰", "遠程", "魔法" );
+		}
+		mes "[幻影附魔師]";
+		if (.@card[3] > 0) {
+			.@slot = 2;
+			.@string$ = "第二個";
+		}
+		else {
+			.@slot = 3;
+			.@string$ = "第一個";
+		}
+		mes "我將試著為你的道具附上" + .@string$ + "能力。^ff0000既有的精煉等級與卡片不會受損。即使這次失敗，裝備也不會損毀。^000000要繼續嗎？";
+		next;
+		if (select( "我晚點再來。", "好啊！" ) == 1) {
+			mes "[幻影附魔師]";
+			mes "沒問題。如果改變心意，請再來。";
+			close;
+		}
+		if (countitem(.@item_req) < .@item_req_count) {
+			mes "[幻影附魔師]";
+			mes "這件道具需要" + .@item_req_count + " " + getitemname(.@item_req) + "，但你並沒有湊齊我所需要的材料。";
+			close;
+		}
+
+		// anti-hack
+		if (callfunc("F_IsEquipIDHack", .@loc, .@eq_id) || callfunc("F_IsEquipCardHack", .@loc, .@card[0], .@card[1], .@card[2], .@card[3]) || callfunc("F_IsEquipRefineHack", .@loc, .@refine))
+			close;
+
+		.@card[.@slot] = callsub( S_Enchant, .@loc_enchant, .@slot, .@weapon_enchant_type );
+		delitem .@item_req, .@item_req_count;
+		delequip .@loc;
+		getitem2 .@eq_id,1,1,.@refine,0,.@card[0],.@card[1],.@card[2],.@card[3];
+		mes "[幻影附魔師]";
+		mes "完成了。請確認看看。";
+		specialeffect2 EF_REPAIRWEAPON;
+		close;
+
+	case true:
+		if (!F_IsCharm(.@card[2]) || !F_IsCharm(.@card[3])) {
+			mes "[幻影附魔師]";
+			mes "只有完全附魔的道具才能重置。請先附魔兩次；若仍想重置，再帶回來給我。";
+			close;
+		}
+		mes "[幻影附魔師]";
+		mes "重置成功率依你支付的 Zeny 而異。你想怎麼做？";
+		next;
+		.@s = select( "我晚點再來。", "100,000 Zeny (50%)", "200,000 Zeny (60%)", "300,000 Zeny (70%)", "400,000 Zeny (80%)", "500,000 Zeny (90%)" ) - 1;
+		if (.@s == 0) {
+			mes "[幻影附魔師]";
+			mes "沒問題。如果改變心意，請再來。";
+			close;
+		}
+		.@cost = 100000 * .@s;
+		.@rate = 40 + 10 * .@s;
+
+		if (Zeny < .@cost) {
+			mes "[幻影附魔師]";
+			mes "你的錢不夠。";
+			close;
+		}
+
+		// anti-hack
+		if (callfunc("F_IsEquipIDHack", .@loc, .@eq_id) || callfunc("F_IsEquipCardHack", .@loc, .@card[0], .@card[1], .@card[2], .@card[3]) || callfunc("F_IsEquipRefineHack", .@loc, .@refine))
+			close;
+
+		Zeny -= .@cost;
+		delequip .@loc;
+		if (rand(100) < .@rate) {
+			getitem2 .@eq_id,1,1,.@refine,0,.@card[0],.@card[1],0,0;
+			mes "[幻影附魔師]";
+			mes "完成了。請確認看看。";
+			specialeffect2 EF_REPAIRWEAPON;
+			close;
+		}
+		mes "[幻影附魔師]";
+		mes "啊，真可惜。人不可能永遠走運。";
+		specialeffect2 EF_LORD;
+		close;
+	}
+	end;
+
+S_Enchant:
+	.@slot = getarg(1);
+	switch( getarg(0)) {	// location
+	case EQI_HAND_R:
+		switch( getarg(2)) {// weapon enchant type
+		case 1:// Melee
+			switch( .@slot ) {
+			case 2:
+			case 3:
+				// <item ID>, <rate> (unknown)
+				setarray .@item[0],
+					4700, 1,	// Strength1
+					4701, 1,	// Strength2
+					4702, 1,	// Strength3
+					4703, 1,	// Strength4
+					4720, 1,	// Dexterity1
+					4721, 1,	// Dexterity2
+					4722, 1,	// Dexterity3
+					4723, 1,	// Dexterity4
+					4750, 1,	// Luck1
+					4751, 1,	// Luck2
+					4752, 1,	// Luck3
+					4753, 1,	// Luck4
+					4808, 1,	// Fighting_Spirit4
+					4809, 1,	// Fighting_Spirit3
+					4810, 1,	// Fighting_Spirit2
+					4811, 1,	// Fighting_Spirit1
+					4820, 1,	// Fighting_Spirit5
+					29081, 1,	// Expect1Lv
+					29082, 1,	// Expect2Lv
+					29083, 1,	// Expect3Lv
+					29084, 1,	// Expect4Lv
+					29085, 1,	// Expect5Lv
+					29061, 1,	// Ambition1Lv
+					29062, 1,	// Ambition2Lv
+					29063, 1,	// Ambition3Lv
+					29064, 1,	// Ambition4Lv
+					29065, 1,	// Ambition5Lv
+					4807, 1,	// Atk_Speed1
+					4842, 1;	// Atk_Speed2
+				break;
+			default:
+				return 0;
+			}
+			break;
+		case 2:// Ranged
+			switch( .@slot ) {
+			case 2:
+			case 3:
+				// <item ID>, <rate>
+				setarray .@item[0],
+					4730, 1,	// Agility1
+					4731, 1,	// Agility2
+					4732, 1,	// Agility3
+					4733, 1,	// Agility4
+					4720, 1,	// Dexterity1
+					4721, 1,	// Dexterity2
+					4722, 1,	// Dexterity3
+					4723, 1,	// Dexterity4
+					4750, 1,	// Luck1
+					4751, 1,	// Luck2
+					4752, 1,	// Luck3
+					4753, 1,	// Luck4
+					4807, 1,	// Atk_Speed1
+					4842, 1,	// Atk_Speed2
+					4832, 1,	// Expert_Archer1
+					4833, 1,	// Expert_Archer2
+					4834, 1,	// Expert_Archer3
+					4835, 1,	// Expert_Archer4
+					4836, 1,	// Expert_Archer5
+					29091, 1,	// ArchLine1Lv
+					29092, 1,	// ArchLine2Lv
+					29093, 1,	// ArchLine3Lv
+					29094, 1,	// ArchLine4Lv
+					29095, 1,	// ArchLine5Lv
+					29071, 1,	// Tab1Lv
+					29072, 1,	// Tab2Lv
+					29073, 1,	// Tab3Lv
+					29074, 1,	// Tab4Lv
+					29075, 1;	// Tab5Lv
+				break;
+			default:
+				return 0;
+			}
+			break;
+		case 3:// Magic
+			switch( .@slot ) {
+			case 2:
+			case 3:
+				// <item ID>, <rate>
+				setarray .@item[0],
+					4710, 1,	// Inteligence1
+					4711, 1,	// Inteligence2
+					4712, 1,	// Inteligence3
+					4713, 1,	// Inteligence4
+					4720, 1,	// Dexterity1
+					4721, 1,	// Dexterity2
+					4722, 1,	// Dexterity3
+					4723, 1,	// Dexterity4
+					4750, 1,	// Luck1
+					4751, 1,	// Luck2
+					4752, 1,	// Luck3
+					4753, 1,	// Luck4
+					4812, 1,	// Spell4
+					4813, 1,	// Spell3
+					4814, 1,	// Spell2
+					4815, 1,	// Spell1
+					4826, 1,	// Spell5
+					4805, 1,	// Heal_Amount2
+					4850, 1;	// Heal_Amount3
+				break;
+			default:
+				return 0;
+			}
+			break;
+		default:
+			return 0;
+		}
+		break;
+	case EQI_ARMOR:
+	case EQI_SHOES:
+	case EQI_GARMENT:
+	case EQI_HAND_L:
+	case EQI_HEAD_TOP:
+		switch( .@slot ) {
+		case 2:
+		case 3:
+			// <item ID>, <rate>
+			setarray .@item[0],
+				4700, 700,	// Strength1
+				4701, 600,	// Strength2
+				4702, 500,	// Strength3
+				4703, 200,	// Strength4
+				4740, 700,	// Vitality1
+				4741, 600,	// Vitality2
+				4742, 500,	// Vitality3
+				4743, 200,	// Vitality4
+				4710, 700,	// Inteligence1
+				4711, 600,	// Inteligence2
+				4712, 500,	// Inteligence3
+				4713, 200,	// Inteligence4
+				4750, 700,	// Luck1
+				4751, 600,	// Luck2
+				4752, 500,	// Luck3
+				4753, 200,	// Luck4
+				4994, 10,	// Rune of Strength Lv 1
+				4995, 10,	// Rune of Strength Lv 2
+				4997, 10,	// Rune of Agility Lv 1
+				4998, 10,	// Rune of Agility Lv 2
+				29009, 10,	// Rune of Vitality Lv 1
+				29010, 10,	// Rune of Vitality Lv 2
+				29000, 10,	// Rune of Intellect Lv 1
+				29001, 10,	// Rune of Intellect Lv 2
+				29003, 10,	// Rune of Dexterity Lv 1
+				29004, 10,	// Rune of Dexterity Lv 2
+				29006, 10,	// Rune of Luck Lv 1
+				29007, 10,	// Rune of Luck Lv 2
+				4861, 700,	// MHP1
+				4862, 600,	// MHP2
+				4867, 440,	// MHP3
+				4868, 100,	// MHP4
+				4992, 10,	// HPAbsorb1_Supplement_Reactor
+				4993, 10,	// SPAbsorb1_Supplement_Reactor
+				29208, 10,	// SP_Absorption_2
+				29210, 10;	// HP_Absorption_23
+			break;
+		default:
+			return 0;
+		}
+		break;
+	case EQI_ACC_L:
+	case EQI_ACC_R:
+		switch( .@slot ) {
+		case 2:
+		case 3:
+			// <item ID>, <rate>
+			setarray .@item[0],
+				4700, 576,	// Strength1
+				4701, 460,	// Strength2
+				4702, 115,	// Strength3
+				4703, 11,	// Strength4
+				4730, 576,	// Agility1
+				4731, 460,	// Agility2
+				4732, 115,	// Agility3
+				4733, 11,	// Agility4
+				4740, 576,	// Vitality1
+				4741, 460,	// Vitality2
+				4742, 115,	// Vitality3
+				4743, 11,	// Vitality4
+				4710, 576,	// Inteligence1
+				4711, 460,	// Inteligence2
+				4712, 115,	// Inteligence3
+				4713, 11,	// Inteligence4
+				4720, 576,	// Dexterity1
+				4721, 460,	// Dexterity2
+				4722, 115,	// Dexterity3
+				4723, 11,	// Dexterity4
+				4750, 576,	// Luck1
+				4751, 460,	// Luck2
+				4752, 115,	// Luck3
+				4753, 11,	// Luck4
+				4928, 576,	// SP10
+				4870, 460,	// SP25
+				4800, 345,	// SP50
+				4871, 115,	// SP75
+				4801, 11,	// SP100
+				4795, 576,	// HP100
+				4796, 460,	// HP200
+				4797, 345,	// HP300
+				4798, 115,	// HP400
+				4799, 11;	// HP500
+			break;
+		default:
+			return 0;
+		}
+		break;
+	default:
+		return 0;
+	}
+	.@size = getarraysize(.@item);
+	for ( .@i = 0; .@i < .@size; .@i += 2 )
+		.@total_rate += .@item[.@i+1];
+	.@r = rand(.@total_rate);
+	for ( .@i = 0; .@i < .@size; .@i += 2 ) {
+		.@rate_tmp += .@item[.@i+1];
+		if (.@r < .@rate_tmp)
+			break;
+	}
+	return .@item[.@i];
+
+OnTouch:
+	if (isbegin_quest(12415) == 0)
+		npctalk "幻影附魔師：若對幻影裝備有興趣，來找我聊聊！", "", bc_self;
+	end;
+}
+
+
+//============================================================
+//= Illusion of Turtle
+//============================================================
+
+// Exchange npc
+alberta,226,28,3	script	Equipment Researcher	4_TOWER_15,{
+	.@illusion_stone_name$ = getitemname(25271);
+
+	mes "[裝備研究員]";
+	mes "我是研究如何用" + .@illusion_stone_name$ + "來強化防具與武器的人。";
+	mes "如果你有我研究需要的材料，願意交給我嗎？";
+	mes "若你給我一些裝備和材料，我就換成我強化過的裝備給你。";
+	next;
+	switch( select( "你在這裡做什麼？", "兌換裝備" ) ) {
+	case 1:
+		mes "[裝備研究員]";
+		mes "我正研究如何用" + .@illusion_stone_name$ + "來強化裝備。";
+		mes "我本來想去" + .@illusion_stone_name$ + "被發現的地方，結果差點回不來……";
+		next;
+		mes "[裝備研究員]";
+		mes "我好像遇見了一個女孩……";
+		mes "總之，那之後我就找不到回去的路了。";
+		mes "在這裡，我們向帶著" + .@illusion_stone_name$ + "的冒險者收集研究材料，並提供強化裝備作為回報。";
+		close;
+	case 2:
+		mes "[裝備研究員]";
+		mes "能兌換哪些裝備？等一下，我告訴你。";
+		next;
+		mes "[裝備研究員]";
+		mes "材料方面，你可以帶^0000CD精煉 +9 以上的既有裝備。^000000";
+		mes "而且我還需要一些^0000CD" + .@illusion_stone_name$ + "和其他材料。^000000";
+		next;
+		mes "[裝備研究員]";
+		mes "當然，我們給你的是新裝備，別忘了原本的^0000CD精煉與附魔^000000都會消失。";
+		mes "那麼，你想要哪種武器？";
+		close2;
+		callshop( "barter_ill_turtle" );
+		end;
+	}
+}
+
+
+//============================================================
+//= Illusion of Luanda
+//============================================================
+
+// Exchange npc
+com_d02_i,234,266,6	script	Village Soap#Lu	4_M_ORIENT01,{
+	mes "[村皂]";
+	mes "為了替村子努力的冒險者，我也捲起袖子了。要我幫你把裝備變強嗎？清單上有你想要的嗎？";
+	next;
+	if (select( "查看幻影裝備", "取消" ) == 2) {
+		mes "[村皂]";
+		mes "請稍後再來。只要帶材料來，我就幫你做。";
+		close;
+	}
+	mes "[村皂]";
+	mes "是誰做的？帶著或許會對你有幫助。";
+	close2;
+	callshop( "barter_ill_luanda" );
+	end;
+}
+
+
+//============================================================
+//= Illusion of Underwater
+//============================================================
+
+iz_d04_i,134,228,4	script	Horen#Horen	4_M_BIBI,{
+	if (checkweight(1201,3) == 0) {
+		mes "因為身上道具太多，無法繼續對話。";
+		mes "請整理背包後再試一次。";
+		close;
+	}
+	mes "[霍倫]";
+	mes "你好。如果你有這裡的稀有材料，我可以幫你強化裝備。";
+	next;
+	mes "[霍倫]";
+	mes "要看看可強化的裝備嗎？";
+	next;
+	if (select( "是", "否" ) == 2) {
+		mes "[霍倫]";
+		mes "有興趣再回來。";
+		close;
+	}
+	mes "[霍倫]";
+	mes "種類很多，慢慢看。想要的話我可以立刻幫你強化。";
+	close2;
+	callshop( "barter_ill_underwater" );
+	end;
+}
+
+//============================================================
+//= Illusion of Twins
+//============================================================
+// ant_d02_i,175,186,3	script	From#iltw	MECHANIC,{
+ant_d02_i,175,186,3	script	From#iltw	HIDDEN_NPC,{
+	if (checkweight(1201,3) == 0) {
+		mes "- 因為身上道具太多，無法繼續任務。 -";
+		close;
+	}
+	mes "[芙倫]";
+	mes "我覺得自己快瘋了。";
+	mes "大概是心情問題。我是人類，你可別搞錯了。";
+	mes "你在這裡弄到很多的話，我會幫你。";
+	mes "想強化裝備嗎？";
+	close2;
+	callshop( "barter_ill_twins" );
+	end;
+
+OnInit:
+	.@npc_id = getnpcid(0);
+	setunitdata .@npc_id, UNPC_CLASS, 4058;
+	setunitdata .@npc_id, UNPC_SEX, SEX_MALE;
+	setunitdata .@npc_id, UNPC_CLOTHCOLOR, 1;
+	setunitdata .@npc_id, UNPC_HAIRSTYLE, 11;
+	setunitdata .@npc_id, UNPC_HAIRCOLOR, 6;
+	end;
+}
+
+//============================================================
+//= Illusion Merchant
+//============================================================
+-	marketshop	market_resonance_stone	-1,100003:2000000:99999,100004:2000000:99999
+prontera,88,113,5	script	Illusion Merchant#0829	HIDDEN_NPC,{
+	mes "[幻影商人]";
+	mes "我在賣自己做的兩種隨機選項武器賦予卷軸。你可以選喜歡的付款方式。";
+	next;
+	switch( select( "用 Zeny 購買。", "用幻影石購買" )) {
+		case 1:
+			mes "[幻影商人]";
+			mes "希望你會喜歡。";
+			close2;
+			callshop "market_resonance_stone";
+			end;
+		case 2:
+			mes "[幻影商人]";
+			mes "希望你會喜歡。";
+			close2;
+			callshop "resonance_stone_barter";
+			end;
+	}
+OnInit:
+	.@npc_id = getnpcid(0);
+	setunitdata .@npc_id,UNPC_CLASS, JOB_MAGE_HIGH;
+	setunitdata .@npc_id,UNPC_SEX,SEX_FEMALE;
+	setunitdata .@npc_id,UNPC_HEADTOP,142;
+	setunitdata .@npc_id,UNPC_HEADMIDDLE,92;
+	setunitdata .@npc_id,UNPC_HAIRSTYLE,2;
+	setunitdata .@npc_id,UNPC_HAIRCOLOR,2;
+
+	// Restock
+	npcshopupdate "market_resonance_stone",100003,2000000,99999;
+	npcshopupdate "market_resonance_stone",100004,2000000,99999;
+	end;
+}

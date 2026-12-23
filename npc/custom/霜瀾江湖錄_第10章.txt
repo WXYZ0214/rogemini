@@ -1,0 +1,89 @@
+//============================================================
+//= 《霜瀾江湖錄》第 10 章：印落誰家｜amatsu｜稱號1074｜39618
+//============================================================
+
+amatsu,210,120,4	script	霜瀾談判席#jh10	844,{
+	if (JH_Ch9 < 5) { mes "[談判席]"; mes "抉擇未定。"; close; }
+	if (JH_Ch10 < 1) JH_Ch10 = 1;
+	if (JH_Ch10 >= 5) {
+		mes "[談判席]"; mes "《霜瀾江湖錄》已完錄。結局檔 "+#JH_END_ROUTE+"。";
+		close;
+	}
+	if (JH_Ch10 == 1) {
+		mes "[梁戍]"; mes "十二印歸屬結算。贗品源頭——朝堂掮客與斷潮契約。"; next;
+		mes "[冷硯]"; mes "密旨可改，人情難改。"; next;
+		mes "[顧晚潮]"; mes "無弦只問約還在不在。"; next;
+		mes "[賈衡]"; mes "漕運要活。"; next;
+		mes "[斷潮]"; mes "金主要我來收尾。"; 
+		JH_Ch10 = 2; close;
+	}
+	if (JH_Ch10 == 2) {
+		mes "[談判席]"; mes "可選最終一戰，或直接宣讀結局。"; next;
+		if (select("挑戰斷潮金主投影:直接宣讀結局") == 1) {
+			JH_Ch10 = 21; close2;
+			donpcevent "霜瀾江湖錄_Ch10控制::OnSpawn"; end;
+		}
+		JH_Ch10 = 3; close;
+	}
+	if (JH_Ch10 == 21) {
+		if (mobcount("amatsu","霜瀾江湖錄_Ch10控制::OnDead") > 0) {
+			mes "[談判席]"; mes "投影未滅！"; close;
+		}
+		getexp 50000,25000; JH_Ch10 = 3; mes "[斷潮]"; mes "……金主線斷了。"; close;
+	}
+	if (JH_Ch10 == 3) {
+		mes "[談判席]"; mes "依你的結局檔宣讀："; next;
+		if (#JH_END_ROUTE == 1) {
+			mes "[結局Ａ·穩漕]";
+			mes "印歸朝廷監管，邊鎮漕運恢復；門派依你選邊得安撫或編制。";
+		} else if (#JH_END_ROUTE == 2) {
+			mes "[結局Ｂ·嚴控]";
+			mes "你扣印自管，軍方嚴查走私；門派在夾縫求活，約法仍在。";
+		} else {
+			mes "[結局Ｃ·商盟自治]";
+			mes "印交商盟共管，船隊自治；朝廷收稅、門派簽民間約。";
+			if (#JH_END_ROUTE != 3) #JH_END_ROUTE = 3;
+		}
+		next;
+		if (#JH_SECT == 1) { mes "[沈青瀾]"; mes "青瀾……尚可抬頭。"; }
+		else if (#JH_SECT == 2) { mes "[賀鐵舟]"; mes "鐵砂的飯碗保住了。"; }
+		else if (#JH_SECT == 3) { mes "[顧晚潮]"; mes "無弦之約寫進江史。"; }
+		else { mes "[紅蘅]"; mes "中立者，兩邊都欠你人情。"; }
+		JH_Ch10 = 4; close;
+	}
+	if (JH_Ch10 == 4) {
+		if (!callfunc("F_JH_CheckWeight",39618,1)) close;
+		getitem 39618,1; getexp 400000,200000; setchartitle 1074;
+		// clean quest junk
+		if (countitem(39610)) delitem 39610,countitem(39610);
+		if (countitem(39620)) { /* keep token */ }
+		JH_Ch10 = 5;
+		callfunc "F_JH_AnnounceClear",10,"印落誰家";
+		mes "[談判席]"; mes "稱號「霜瀾完錄者」。完錄箱可打開領材料。謝謝你走完這條原創江湖路。"; close;
+	}
+	close;
+}
+
+amatsu,215,118,3	script	沈青瀾#jh10	727,{
+	if (JH_Ch10 < 1 || JH_Ch10 >= 5) { mes "[沈青瀾]"; mes "江還在流。"; close; }
+	mes "[沈青瀾]"; mes "無論印落誰家，青瀾記得你。"; close;
+}
+
+amatsu,205,118,5	script	賀鐵舟#jh10	753,{
+	if (JH_Ch10 < 1 || JH_Ch10 >= 5) { mes "[賀鐵舟]"; mes "船還要開。"; close; }
+	mes "[賀鐵舟]"; mes "下次過港，抽成少算你一成。"; close;
+}
+
+amatsu,210,125,3	script	斷潮#jh10	100,{
+	if (JH_Ch10 < 2) { mes "[斷潮]"; mes "……"; close; }
+	if (JH_Ch10 >= 5) { mes "[斷潮]"; mes "金主沒了，我只是影。"; close; }
+	mes "[斷潮]"; mes "影客無姓。有錢便是主。"; close;
+}
+
+-	script	霜瀾江湖錄_Ch10控制	-1,{
+OnSpawn:
+	monster "amatsu",210,130,"斷潮金主投影",1039,1,"霜瀾江湖錄_Ch10控制::OnDead";
+	end;
+OnDead:
+	end;
+}

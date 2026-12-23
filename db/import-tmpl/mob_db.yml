@@ -1,0 +1,2672 @@
+# This file is a part of rAthena.
+#   Copyright(C) 2021 rAthena Development Team
+#   https://rathena.org - https://github.com/rathena
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <http://www.gnu.org/licenses/>.
+#
+###########################################################################
+# 魔物資料庫
+###########################################################################
+#
+# 魔物設定
+#
+###########################################################################
+# - Id                      魔物 ID。
+#   AegisName               伺服器名稱, 用於在腳本和查詢中引用魔物, 不應使用空格。
+#   Name                    英文名稱。
+#   JapaneseName            日文名稱。（預設值: 'Name' 的值）
+#   Level                   等級。 （預設值: 1）
+#   Hp                      總生命值。 （預設值: 1）
+#   Sp                      總魔力值。 （預設值: 1）
+#   BaseExp                 獲得的基礎經驗值。 （預設值: 0）
+#   JobExp                  獲得的職業經驗值。 （預設值: 0）
+#   MvpExp                  獲得的 MVP 經驗值。 （預設值: 0）
+#   Attack                  進階前為最小攻擊力, 進階後為基礎攻擊力。 （預設值: 0）
+#   Attack2                 進階前為最大攻擊力, 進階後為基礎魔法攻擊力。 （預設值: 0）
+#   Defense                 魔物的物理防禦力, 減少近戰和遠距物理攻擊/技能傷害。 （預設值: 0）
+#   MagicDefense            魔物的魔法防禦力, 減少魔法技能傷害。 （預設值: 0）
+#   Resistance              魔物的物理抗性, 減少近戰和遠距物理攻擊/技能傷害。 （預設值: 0）
+#   MagicResistance         魔物的魔法抗性, 減少魔法技能傷害。 （預設值: 0）
+#   Str                     力量, 影響攻擊力。 （預設值: 1）
+#   Agi                     敏捷, 影響迴避率。 （預設值: 1）
+#   Vit                     體質, 影響防禦力。 （預設值: 1）
+#   Int                     智力, 影響魔法攻擊力。 （預設值: 1）
+#   Dex                     靈巧, 影響命中率。 （預設值: 1）
+#   Luk                     幸運, 影響完全迴避/幸運迴避/幸運閃避率。 （預設值: 1）
+#   AttackRange             攻擊範圍。 （預設值: 0）
+#   SkillRange              技能施放範圍。 （預設值: 0）
+#   ChaseRange              追擊範圍。 （預設值: 0）
+#   Size                    體型。 （預設值: Small）
+#   Race                    種族。 （預設值: Formless）
+#   RaceGroups:             魔物可能屬於的次要種族群組列表。 （可選）
+#     <group>: <value>      要切換的群組。
+#   Element                 屬性。 （預設值: Neutral）
+#   ElementLevel            屬性等級。 （預設值: 1）
+#   WalkSpeed               行走速度。 (Default: DEFAULT_WALK_SPEED)
+#   AttackDelay             攻擊速度。 （預設值: 0）
+#   AttackMotion            攻擊動畫速度。 （預設值: 0）
+#   DamageMotion            受傷動畫速度。 （預設值: 0）
+#   DamageTaken             魔物受到傷害的比率。 （預設值: 100）
+#   Ai                      Aegis 魔物類型 AI 行為。 （預設值: 06）
+#   Class                   Aegis 魔物分類。 （預設值: Normal）
+#   Modes:                  AI、分類或屬性未定義的獨特行為列表。 （可選）
+#     <mode>: <value>       要切換的模式。
+#   MvpDrops:               可能的 MVP 獎勵道具列表。最多 MAX_MVP_DROP 個。 （可選）
+#     - Item                道具名稱。
+#       Rate                道具掉落率。 （預設值: 1）
+#       RandomOptionGroup   Random Option Group applied to item on drop. （預設值: None）
+#       Index               Index used for overwriting item. （可選）
+#   Drops:                  List of possible normal item drops. Max of MAX_MOB_DROP. （可選）
+#     - Item                道具名稱。
+#       Rate                道具掉落率。 （預設值: 1）
+#       StealProtected      If the item is shielded from TF_STEAL. （預設值: false）
+#       RandomOptionGroup   Random Option Group applied to item on drop. （預設值: None）
+#       Index               Index used for overwriting item. （可選）
+###########################################################################
+
+Header:
+  Type: MOB_DB
+  Version: 3
+
+Body:
+  # 《裂界紀元》主線任務怪（0 經驗、0 掉落；外觀見 mob_avail）
+  - Id: 31001
+    AegisName: RIFT_QUEST_T1
+    Name: Rift Quest T1
+    JapaneseName: 裂界任務怪T1
+    Level: 15
+    Hp: 800
+    BaseExp: 0
+    JobExp: 0
+    Attack: 35
+    Attack2: 45
+    Defense: 5
+    MagicDefense: 3
+    Str: 20
+    Agi: 20
+    Vit: 20
+    Int: 10
+    Dex: 30
+    Luk: 10
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Brute
+    Element: Earth
+    ElementLevel: 1
+    WalkSpeed: 200
+    AttackDelay: 1054
+    AttackMotion: 504
+    DamageMotion: 432
+    Ai: 04
+  - Id: 31002
+    AegisName: RIFT_QUEST_T2
+    Name: Rift Quest T2
+    JapaneseName: 裂界任務怪T2
+    Level: 30
+    Hp: 2500
+    BaseExp: 0
+    JobExp: 0
+    Attack: 70
+    Attack2: 90
+    Defense: 10
+    MagicDefense: 5
+    Str: 35
+    Agi: 30
+    Vit: 40
+    Int: 15
+    Dex: 45
+    Luk: 15
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    Element: Earth
+    ElementLevel: 1
+    WalkSpeed: 200
+    AttackDelay: 1864
+    AttackMotion: 864
+    DamageMotion: 288
+    Ai: 04
+  - Id: 31003
+    AegisName: RIFT_QUEST_T3
+    Name: Rift Quest T3
+    JapaneseName: 裂界任務怪T3
+    Level: 45
+    Hp: 6000
+    BaseExp: 0
+    JobExp: 0
+    Attack: 120
+    Attack2: 160
+    Defense: 15
+    MagicDefense: 10
+    Str: 45
+    Agi: 35
+    Vit: 45
+    Int: 20
+    Dex: 60
+    Luk: 20
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Undead
+    Element: Undead
+    ElementLevel: 2
+    WalkSpeed: 300
+    AttackDelay: 1772
+    AttackMotion: 72
+    DamageMotion: 384
+    Ai: 04
+  - Id: 31004
+    AegisName: RIFT_QUEST_T4
+    Name: Rift Quest T4
+    JapaneseName: 裂界任務怪T4
+    Level: 60
+    Hp: 15000
+    BaseExp: 0
+    JobExp: 0
+    Attack: 200
+    Attack2: 240
+    Defense: 20
+    MagicDefense: 12
+    Str: 55
+    Agi: 45
+    Vit: 55
+    Int: 30
+    Dex: 80
+    Luk: 30
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Race: Demihuman
+    Element: Fire
+    ElementLevel: 2
+    WalkSpeed: 150
+    AttackDelay: 1500
+    AttackMotion: 500
+    DamageMotion: 1000
+    Ai: 04
+  - Id: 31005
+    AegisName: RIFT_QUEST_T5
+    Name: Rift Quest T5
+    JapaneseName: 裂界任務怪T5
+    Level: 75
+    Hp: 35000
+    BaseExp: 0
+    JobExp: 0
+    Attack: 280
+    Attack2: 360
+    Defense: 30
+    MagicDefense: 20
+    Str: 60
+    Agi: 50
+    Vit: 50
+    Int: 25
+    Dex: 90
+    Luk: 30
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Race: Demihuman
+    Element: Dark
+    ElementLevel: 2
+    WalkSpeed: 150
+    AttackDelay: 824
+    AttackMotion: 780
+    DamageMotion: 420
+    Ai: 04
+  - Id: 31006
+    AegisName: RIFT_QUEST_T6
+    Name: Rift Quest T6
+    JapaneseName: 裂界任務怪T6
+    Level: 90
+    Hp: 60000
+    BaseExp: 0
+    JobExp: 0
+    Attack: 380
+    Attack2: 460
+    Defense: 40
+    MagicDefense: 30
+    Str: 70
+    Agi: 60
+    Vit: 60
+    Int: 35
+    Dex: 110
+    Luk: 40
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Race: Demihuman
+    Element: Dark
+    ElementLevel: 3
+    WalkSpeed: 250
+    AttackDelay: 1500
+    AttackMotion: 500
+    DamageMotion: 1000
+    Ai: 04
+  - Id: 31011
+    AegisName: RIFT_BOSS_CH8
+    Name: Rift Boss Ch8
+    JapaneseName: 赤焰化身
+    Level: 50
+    Hp: 36000
+    BaseExp: 0
+    JobExp: 0
+    Attack: 180
+    Attack2: 240
+    Defense: 20
+    MagicDefense: 15
+    Str: 55
+    Agi: 40
+    Vit: 55
+    Int: 30
+    Dex: 70
+    Luk: 25
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Race: Demihuman
+    Element: Fire
+    ElementLevel: 3
+    WalkSpeed: 150
+    AttackDelay: 1500
+    AttackMotion: 500
+    DamageMotion: 1000
+    Ai: 21
+  - Id: 31012
+    AegisName: RIFT_BOSS_CH12
+    Name: Rift Boss Ch12
+    JapaneseName: 阿爾法化身
+    Level: 65
+    Hp: 90000
+    BaseExp: 0
+    JobExp: 0
+    Attack: 300
+    Attack2: 360
+    Defense: 25
+    MagicDefense: 25
+    Str: 65
+    Agi: 50
+    Vit: 60
+    Int: 50
+    Dex: 90
+    Luk: 30
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Race: Formless
+    Element: Neutral
+    ElementLevel: 3
+    WalkSpeed: 150
+    AttackDelay: 824
+    AttackMotion: 780
+    DamageMotion: 420
+    Ai: 21
+  - Id: 31013
+    AegisName: RIFT_BOSS_CH18
+    Name: Rift Boss Ch18
+    JapaneseName: 影鏡像
+    Level: 80
+    Hp: 175000
+    BaseExp: 0
+    JobExp: 0
+    Attack: 420
+    Attack2: 540
+    Defense: 35
+    MagicDefense: 30
+    Str: 70
+    Agi: 70
+    Vit: 55
+    Int: 40
+    Dex: 110
+    Luk: 40
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Race: Demon
+    Element: Dark
+    ElementLevel: 3
+    WalkSpeed: 150
+    AttackDelay: 824
+    AttackMotion: 780
+    DamageMotion: 420
+    Ai: 21
+  - Id: 31014
+    AegisName: RIFT_BOSS_CH25
+    Name: Rift Boss Ch25
+    JapaneseName: 虛淵者殘影
+    Level: 99
+    Hp: 480000
+    BaseExp: 0
+    JobExp: 0
+    Attack: 570
+    Attack2: 690
+    Defense: 50
+    MagicDefense: 45
+    Str: 80
+    Agi: 70
+    Vit: 70
+    Int: 50
+    Dex: 130
+    Luk: 50
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Race: Demon
+    Element: Dark
+    ElementLevel: 4
+    WalkSpeed: 200
+    AttackDelay: 868
+    AttackMotion: 768
+    DamageMotion: 480
+    Ai: 21
+
+#Body:
+# eAthena Dev Team
+#=============================================================
+#  - Id: 1900
+#    AegisName: VALARIS
+#    Name: Valaris
+#    Level: 99
+#    Hp: 668000
+#    BaseExp: 107250
+#    JobExp: 37895
+#    MvpExp: 13000
+#    Attack: 3220
+#    Attack2: 4040
+#    Defense: 35
+#    MagicDefense: 45
+#    Agi: 152
+#    Vit: 96
+#    Int: 85
+#    Dex: 120
+#    Luk: 95
+#    AttackRange: 2
+#    SkillRange: 10
+#    ChaseRange: 10
+#    Size: Large
+#    Race: Demon
+#    Element: Dark
+#    ElementLevel: 3
+#    WalkSpeed: 100
+#    AttackDelay: 1068
+#    AttackMotion: 768
+#    DamageMotion: 576
+#    Ai: 25
+#    Modes:
+#      NoCast: true
+#      Looter: true
+#      NoRandomWalk: true
+#      CastSensorIdle: true
+#      Angry: true
+#      ChangeTargetMelee: true
+#    MvpDrops:
+#      - Item: Seed_Of_Yggdrasil
+#        Rate: 1000
+#      - Item: Baphomet_Doll
+#        Rate: 400
+#      - Item: Evil_Horn
+#        Rate: 3800
+#    Drops:
+#      - Item: Crescent_Scythe
+#        Rate: 200
+#      - Item: Magestic_Goat
+#        Rate: 200
+#      - Item: Clip
+#        Rate: 800
+#      - Item: Emperium
+#        Rate: 500
+#      - Item: Old_Violet_Box
+#        Rate: 3000
+#      - Item: Oridecon
+#        Rate: 4300
+#      - Item: Elunium
+#        Rate: 5600
+#      - Item: Baphomet_Card
+#        Rate: 1
+#        StealProtected: true
+#  - Id: 1901
+#    AegisName: VALARIS_WORSHIPPER
+#    Name: Valaris's Worshipper
+#    Level: 50
+#    Hp: 8578
+#    BaseExp: 2706
+#    JobExp: 1480
+#    Attack: 487
+#    Attack2: 590
+#    Defense: 15
+#    MagicDefense: 25
+#    Agi: 75
+#    Vit: 55
+#    Dex: 93
+#    Luk: 45
+#    AttackRange: 1
+#    SkillRange: 10
+#    ChaseRange: 12
+#    Size: Small
+#    Race: Demon
+#    Element: Dark
+#    ElementLevel: 1
+#    WalkSpeed: 100
+#    AttackDelay: 868
+#    AttackMotion: 480
+#    DamageMotion: 120
+#    Ai: 10
+#    Modes:
+#      CanMove: true
+#      CastSensorChase: true
+#      ChangeChase: true
+#      ChangeTargetMelee: true
+#    Drops:
+#      - Item: Evil_Horn
+#        Rate: 500
+#      - Item: Oridecon
+#        Rate: 63
+#      - Item: Halberd_
+#        Rate: 2
+#      - Item: Yggdrasilberry
+#        Rate: 50
+#      - Item: Leaf_Of_Yggdrasil
+#        Rate: 100
+#      - Item: Yellow_Potion
+#        Rate: 300
+#      - Item: Boots
+#        Rate: 50
+#      - Item: Baphomet__Card
+#        Rate: 1
+#        StealProtected: true
+#  - Id: 1902
+#    AegisName: MC_CAMERI
+#    Name: MC Cameri
+#    Level: 99
+#    Hp: 668000
+#    BaseExp: 107250
+#    JobExp: 37895
+#    MvpExp: 13000
+#    Attack: 3220
+#    Attack2: 4040
+#    Defense: 35
+#    MagicDefense: 45
+#    Agi: 152
+#    Vit: 96
+#    Int: 85
+#    Dex: 120
+#    Luk: 95
+#    AttackRange: 2
+#    SkillRange: 10
+#    ChaseRange: 10
+#    Size: Large
+#    Race: Demon
+#    Element: Dark
+#    ElementLevel: 3
+#    WalkSpeed: 100
+#    AttackDelay: 1068
+#    AttackMotion: 768
+#    DamageMotion: 576
+#    Ai: 25
+#    Modes:
+#      NoCast: true
+#      Looter: true
+#      NoRandomWalk: true
+#      CastSensorIdle: true
+#      Angry: true
+#      ChangeTargetMelee: true
+#    MvpDrops:
+#      - Item: Seed_Of_Yggdrasil
+#        Rate: 1000
+#      - Item: Baphomet_Doll
+#        Rate: 400
+#      - Item: Evil_Horn
+#        Rate: 3800
+#    Drops:
+#      - Item: Crescent_Scythe
+#        Rate: 200
+#      - Item: Magestic_Goat
+#        Rate: 200
+#      - Item: Clip
+#        Rate: 800
+#      - Item: Emperium
+#        Rate: 500
+#      - Item: Old_Violet_Box
+#        Rate: 3000
+#      - Item: Oridecon
+#        Rate: 4300
+#      - Item: Elunium
+#        Rate: 5600
+#      - Item: Baphomet_Card
+#        Rate: 1
+#        StealProtected: true
+#  - Id: 1903
+#    AegisName: POKI
+#    Name: Poki#3
+#    Level: 99
+#    Hp: 1349000
+#    BaseExp: 4093000
+#    JobExp: 1526000
+#    MvpExp: 92100
+#    Attack: 4892
+#    Attack2: 9113
+#    Defense: 22
+#    MagicDefense: 35
+#    Agi: 180
+#    Vit: 39
+#    Int: 67
+#    Dex: 193
+#    Luk: 130
+#    AttackRange: 9
+#    SkillRange: 10
+#    ChaseRange: 12
+#    Size: Medium
+#    Race: Demihuman
+#    Element: Wind
+#    ElementLevel: 3
+#    WalkSpeed: 120
+#    AttackDelay: 500
+#    AttackMotion: 672
+#    DamageMotion: 480
+#    Ai: 25
+#    Modes:
+#      NoCast: true
+#      Looter: true
+#      NoRandomWalk: true
+#      CastSensorIdle: true
+#      Angry: true
+#      ChangeTargetMelee: true
+#    MvpDrops:
+#      - Item: Old_Blue_Box
+#        Rate: 5500
+#      - Item: Old_Violet_Box
+#        Rate: 3000
+#      - Item: Luna_Bow
+#        Rate: 1000
+#    Drops:
+#      - Item: Combat_Knife
+#        Rate: 100
+#      - Item: Sucsamad
+#        Rate: 500
+#      - Item: Old_Violet_Box
+#        Rate: 2500
+#      - Item: Moonlight_Sword
+#        Rate: 75
+#      - Item: Grimtooth_
+#        Rate: 125
+#      - Item: Balistar
+#        Rate: 250
+#      - Item: Dragon_Wing
+#        Rate: 100
+#      - Item: Bow_Of_Rudra
+#        Rate: 50
+#        StealProtected: true
+#  - Id: 1904
+#    AegisName: SENTRY
+#    Name: Sentry
+#    Level: 99
+#    Hp: 668000
+#    BaseExp: 107250
+#    JobExp: 37895
+#    MvpExp: 13000
+#    Attack: 3220
+#    Attack2: 4040
+#    Defense: 35
+#    MagicDefense: 45
+#    Agi: 152
+#    Vit: 96
+#    Int: 85
+#    Dex: 120
+#    Luk: 95
+#    AttackRange: 2
+#    SkillRange: 10
+#    ChaseRange: 10
+#    Size: Large
+#    Race: Demon
+#    Element: Dark
+#    ElementLevel: 3
+#    WalkSpeed: 100
+#    AttackDelay: 1068
+#    AttackMotion: 768
+#    DamageMotion: 576
+#    Ai: 25
+#    Modes:
+#      NoCast: true
+#      Looter: true
+#      NoRandomWalk: true
+#      CastSensorIdle: true
+#      Angry: true
+#      ChangeTargetMelee: true
+#    MvpDrops:
+#      - Item: Seed_Of_Yggdrasil
+#        Rate: 1000
+#      - Item: Baphomet_Doll
+#        Rate: 400
+#      - Item: Evil_Horn
+#        Rate: 3800
+#    Drops:
+#      - Item: Crescent_Scythe
+#        Rate: 200
+#      - Item: Magestic_Goat
+#        Rate: 200
+#      - Item: Clip
+#        Rate: 800
+#      - Item: Emperium
+#        Rate: 500
+#      - Item: Old_Violet_Box
+#        Rate: 3000
+#      - Item: Oridecon
+#        Rate: 4300
+#      - Item: Elunium
+#        Rate: 5600
+#      - Item: Baphomet_Card
+#        Rate: 1
+#        StealProtected: true
+
+# Custom Hollow Poring (overrrides/collides with META_ANDRE)
+#=============================================================
+#  - Id: 1237
+#    AegisName: HOLLOW_PORING
+#    Name: Hollow Poring
+#    Level: 1
+#    Hp: 50
+#    BaseExp: 2
+#    JobExp: 1
+#    Attack: 7
+#    Attack2: 10
+#    MagicDefense: 5
+#    Dex: 6
+#    Luk: 30
+#    AttackRange: 1
+#    SkillRange: 10
+#    ChaseRange: 12
+#    Size: Medium
+#    Race: Plant
+#    Element: Water
+#    ElementLevel: 1
+#    WalkSpeed: 400
+#    AttackDelay: 1872
+#    AttackMotion: 672
+#    DamageMotion: 480
+#    Ai: 02
+#    Drops:
+#      - Item: Jellopy
+#        Rate: 7000
+#      - Item: Knife_
+#        Rate: 100
+#      - Item: Sticky_Mucus
+#        Rate: 400
+#      - Item: Apple
+#        Rate: 1000
+#      - Item: Empty_Bottle
+#        Rate: 1500
+#      - Item: Apple
+#        Rate: 150
+#      - Item: Unripe_Apple
+#        Rate: 20
+#      - Item: Poring_Card
+#        Rate: 10
+#        StealProtected: true
+
+# Custom Fire Poring. Warning, Colides with META_DENIRO
+#=============================================================
+#  - Id: 1239
+#    AegisName: FIRE_PORING
+#    Name: Fire Poring
+#    Level: 1
+#    Hp: 50
+#    BaseExp: 2
+#    JobExp: 1
+#    Attack: 7
+#    Attack2: 10
+#    MagicDefense: 5
+#    Dex: 6
+#    Luk: 30
+#    AttackRange: 1
+#    SkillRange: 10
+#    ChaseRange: 12
+#    Size: Medium
+#    Race: Plant
+#    Element: Water
+#    ElementLevel: 1
+#    WalkSpeed: 400
+#    AttackDelay: 1872
+#    AttackMotion: 672
+#    DamageMotion: 480
+#    Ai: 25
+#    Modes:
+#      NoRandomWalk: true
+#      CastSensorIdle: true
+#    Drops:
+#      - Item: Jellopy
+#        Rate: 7000
+#      - Item: Knife_
+#        Rate: 100
+#      - Item: Sticky_Mucus
+#        Rate: 400
+#      - Item: Apple
+#        Rate: 1000
+#      - Item: Empty_Bottle
+#        Rate: 1500
+#      - Item: Poring_Doll
+#        Rate: 5
+#      - Item: Unripe_Apple
+#        Rate: 20
+#      - Item: Poring_Card
+#        Rate: 20
+#        StealProtected: true
+
+# Lunar New Year 2008 Event Monster overrides
+# Uncomment if event is enabled, as these drops modifications are nessecary.
+#=============================================================
+#  - Id: 1145
+#    AegisName: MARTIN
+#    Name: Martin
+#    Level: 18
+#    Hp: 1109
+#    BaseExp: 134
+#    JobExp: 86
+#    Attack: 52
+#    Attack2: 63
+#    MagicDefense: 5
+#    Str: 12
+#    Agi: 18
+#    Vit: 30
+#    Int: 15
+#    Dex: 15
+#    Luk: 5
+#    AttackRange: 1
+#    SkillRange: 10
+#    ChaseRange: 12
+#    Size: Small
+#    Race: Brute
+#    Element: Earth
+#    ElementLevel: 2
+#    WalkSpeed: 300
+#    AttackDelay: 1480
+#    AttackMotion: 480
+#    DamageMotion: 480
+#    Ai: 01
+#    Drops:
+#      - Item: Moustache_Of_Mole
+#        Rate: 9000
+#      - Item: Nail_Of_Mole
+#        Rate: 500
+#      - Item: Jur_
+#        Rate: 10
+#      - Item: Goggle_
+#        Rate: 5
+#      - Item: Safety_Helmet
+#        Rate: 1
+#      - Item: Battered_Pot
+#        Rate: 10
+#      - Item: Goggle
+#        Rate: 15
+#      - Item: RicePouch
+#        Rate: 1500
+#        StealProtected: true
+#      - Item: Martin_Card
+#        Rate: 1
+#        StealProtected: true
+#  - Id: 1175
+#    AegisName: TAROU
+#    Name: Tarou
+#    Level: 11
+#    Hp: 284
+#    BaseExp: 57
+#    JobExp: 28
+#    Attack: 34
+#    Attack2: 45
+#    Agi: 20
+#    Vit: 11
+#    Int: 10
+#    Dex: 24
+#    Luk: 5
+#    AttackRange: 1
+#    SkillRange: 10
+#    ChaseRange: 12
+#    Size: Small
+#    Race: Brute
+#    Element: Dark
+#    ElementLevel: 1
+#    WalkSpeed: 150
+#    AttackDelay: 1744
+#    AttackMotion: 1044
+#    DamageMotion: 684
+#    Ai: 17
+#    Drops:
+#      - Item: Rat_Tail
+#        Rate: 9000
+#      - Item: Animal's_Skin
+#        Rate: 3000
+#      - Item: Feather
+#        Rate: 800
+#      - Item: Monster's_Feed
+#        Rate: 1000
+#      - Item: Ora_Ora
+#        Rate: 2
+#      - Item: RicePouch
+#        Rate: 2500
+#      - Item: Tarou_Card
+#        Rate: 1
+#        StealProtected: true
+#  - Id: 1209
+#    AegisName: CRAMP
+#    Name: Cramp
+#    Level: 56
+#    Hp: 4720
+#    BaseExp: 2300
+#    JobExp: 1513
+#    Attack: 395
+#    Attack2: 465
+#    MagicDefense: 5
+#    Agi: 85
+#    Vit: 35
+#    Int: 5
+#    Dex: 65
+#    Luk: 60
+#    AttackRange: 1
+#    SkillRange: 10
+#    ChaseRange: 12
+#    Size: Small
+#    Race: Brute
+#    Element: Poison
+#    ElementLevel: 2
+#    WalkSpeed: 100
+#    AttackDelay: 1000
+#    AttackMotion: 500
+#    DamageMotion: 1000
+#    Ai: 09
+#    Drops:
+#      - Item: Claw_Of_Rat
+#        Rate: 4656
+#      - Item: Monster's_Feed
+#        Rate: 1000
+#      - Item: Blue_Jewel
+#        Rate: 80
+#      - Item: Glass_Bead
+#        Rate: 110
+#      - Item: Lemon
+#        Rate: 250
+#      - Item: Blue_Herb
+#        Rate: 70
+#      - Item: Oridecon
+#        Rate: 95
+#      - Item: RicePouch
+#        Rate: 1500
+#        StealProtected: true
+#      - Item: Cramp_Card
+#        Rate: 1
+#        StealProtected: true
+
+# iRO St. Patricks Day 2008 Event Monster overrides
+# Uncomment if event is enabled, as these drops modifications are nessecary.
+#=============================================================
+#  - Id: 1841
+#    AegisName: G_SNAKE_
+#    Name: Snake Lord's Minon
+#    Level: 15
+#    Hp: 471
+#    BaseExp: 72
+#    JobExp: 48
+#    Attack: 46
+#    Attack2: 55
+#    Agi: 15
+#    Vit: 15
+#    Int: 10
+#    Dex: 35
+#    Luk: 5
+#    AttackRange: 1
+#    SkillRange: 10
+#    ChaseRange: 12
+#    Size: Medium
+#    Race: Brute
+#    Element: Earth
+#    ElementLevel: 1
+#    WalkSpeed: 200
+#    AttackDelay: 1576
+#    AttackMotion: 576
+#    DamageMotion: 576
+#    Ai: 01
+#    Drops:
+#      - Item: Copper_Coin_
+#        Rate: 1000
+#      - Item: Silver_Coin_
+#        Rate: 100
+#      - Item: Gold_Coin_US
+#        Rate: 30
+#      - Item: Black_Treasure_Box
+#        Rate: 7
+#  - Id: 1842
+#    AegisName: G_ANACONDAQ_
+#    Name: Snake Lord's Minon
+#    Level: 23
+#    Hp: 1109
+#    BaseExp: 300
+#    JobExp: 149
+#    Attack: 124
+#    Attack2: 157
+#    Agi: 23
+#    Vit: 28
+#    Int: 10
+#    Dex: 36
+#    Luk: 5
+#    AttackRange: 1
+#    SkillRange: 10
+#    ChaseRange: 12
+#    Size: Medium
+#    Race: Brute
+#    Element: Poison
+#    ElementLevel: 1
+#    WalkSpeed: 200
+#    AttackDelay: 1576
+#    AttackMotion: 576
+#    DamageMotion: 576
+#    Ai: 17
+#    Drops:
+#      - Item: Copper_Coin_
+#        Rate: 1000
+#      - Item: Silver_Coin_
+#        Rate: 100
+#      - Item: Gold_Coin_US
+#        Rate: 30
+#      - Item: Black_Treasure_Box
+#        Rate: 7
+#  - Id: 1843
+#    AegisName: SIDE_WINDER_
+#    Name: Snake Lord's Minon
+#    Level: 43
+#    Hp: 4929
+#    BaseExp: 1996
+#    JobExp: 993
+#    Attack: 240
+#    Attack2: 320
+#    Defense: 5
+#    MagicDefense: 10
+#    Str: 38
+#    Agi: 43
+#    Vit: 40
+#    Int: 15
+#    Dex: 115
+#    Luk: 20
+#    AttackRange: 1
+#    SkillRange: 10
+#    ChaseRange: 12
+#    Size: Medium
+#    Race: Brute
+#    Element: Poison
+#    ElementLevel: 1
+#    WalkSpeed: 200
+#    AttackDelay: 1576
+#    AttackMotion: 576
+#    DamageMotion: 576
+#    Ai: 09
+#    Drops:
+#      - Item: Copper_Coin_
+#        Rate: 1000
+#      - Item: Silver_Coin_
+#        Rate: 100
+#      - Item: Gold_Coin_US
+#        Rate: 30
+#      - Item: Black_Treasure_Box
+#        Rate: 7
+#  - Id: 1844
+#    AegisName: G_ISIS_
+#    Name: Snake Lord's Minon
+#    Level: 47
+#    Hp: 7003
+#    BaseExp: 3709
+#    JobExp: 1550
+#    Attack: 423
+#    Attack2: 507
+#    Defense: 10
+#    MagicDefense: 35
+#    Str: 38
+#    Agi: 65
+#    Vit: 43
+#    Int: 50
+#    Dex: 66
+#    Luk: 15
+#    AttackRange: 1
+#    SkillRange: 10
+#    ChaseRange: 12
+#    Size: Large
+#    Race: Demon
+#    Element: Dark
+#    ElementLevel: 1
+#    WalkSpeed: 200
+#    AttackDelay: 1384
+#    AttackMotion: 768
+#    DamageMotion: 336
+#    Ai: 09
+#    Drops:
+#      - Item: Copper_Coin_
+#        Rate: 1000
+#      - Item: Silver_Coin_
+#        Rate: 100
+#      - Item: Gold_Coin_US
+#        Rate: 30
+#      - Item: Black_Treasure_Box
+#        Rate: 8
+
+# iRO Christmas 2008 Event
+# Uncomment if event is enabled, as these drops modifications are nessecary.
+#=============================================================
+#  - Id: 1244
+#    AegisName: JAKK_XMAS
+#    Name: Christmas Jakk
+#    Level: 38
+#    Hp: 3581
+#    BaseExp: 1113
+#    JobExp: 688
+#    Attack: 315
+#    Attack2: 382
+#    Defense: 5
+#    MagicDefense: 30
+#    Agi: 38
+#    Vit: 38
+#    Int: 43
+#    Dex: 75
+#    Luk: 45
+#    AttackRange: 1
+#    SkillRange: 10
+#    ChaseRange: 12
+#    Size: Medium
+#    Race: Formless
+#    Element: Fire
+#    ElementLevel: 2
+#    WalkSpeed: 200
+#    AttackDelay: 1180
+#    AttackMotion: 480
+#    DamageMotion: 648
+#    Ai: 01
+#    Drops:
+#      - Item: Candy
+#        Rate: 1000
+#      - Item: Candy_Striper
+#        Rate: 1000
+#      - Item: Fire_Cracker_Love
+#        Rate: 1000
+#      - Item: Fire_Cracker_Xmas
+#        Rate: 1000
+#      - Item: Packing_Ribbon
+#        Rate: 1000
+#      - Item: Packing_Paper
+#        Rate: 1000
+#      - Item: Singing_Crystal_Piece
+#        Rate: 1000
+#      - Item: Xmas_Gift
+#        Rate: 1250
+#        StealProtected: true
+#  - Id: 1245
+#    AegisName: GOBLINE_XMAS
+#    Name: Christmas Goblin
+#    Level: 25
+#    Hp: 1176
+#    BaseExp: 282
+#    JobExp: 171
+#    Attack: 118
+#    Attack2: 140
+#    Defense: 10
+#    MagicDefense: 5
+#    Agi: 53
+#    Vit: 25
+#    Int: 20
+#    Dex: 38
+#    Luk: 45
+#    AttackRange: 1
+#    SkillRange: 10
+#    ChaseRange: 12
+#    Size: Medium
+#    Race: Demihuman
+#    Element: Wind
+#    ElementLevel: 1
+#    WalkSpeed: 100
+#    AttackDelay: 1120
+#    AttackMotion: 620
+#    DamageMotion: 240
+#    Ai: 01
+#    Drops:
+#      - Item: Candy
+#        Rate: 1000
+#      - Item: Candy_Striper
+#        Rate: 1000
+#      - Item: Fire_Cracker_Love
+#        Rate: 1000
+#      - Item: Fire_Cracker_Xmas
+#        Rate: 1000
+#      - Item: Packing_Ribbon
+#        Rate: 1000
+#      - Item: Packing_Paper
+#        Rate: 1000
+#      - Item: Singing_Crystal_Piece
+#        Rate: 1000
+#      - Item: Xmas_Gift
+#        Rate: 1250
+#        StealProtected: true
+#  - Id: 1246
+#    AegisName: COOKIE_XMAS
+#    Name: Christmas Cookie
+#    Level: 28
+#    Hp: 2090
+#    BaseExp: 461
+#    JobExp: 284
+#    Attack: 140
+#    Attack2: 170
+#    MagicDefense: 50
+#    Agi: 24
+#    Vit: 30
+#    Int: 53
+#    Dex: 45
+#    Luk: 100
+#    AttackRange: 1
+#    SkillRange: 10
+#    ChaseRange: 12
+#    Size: Small
+#    Race: Demihuman
+#    Element: Holy
+#    ElementLevel: 2
+#    WalkSpeed: 400
+#    AttackDelay: 1248
+#    AttackMotion: 1248
+#    DamageMotion: 240
+#    Ai: 17
+#    Drops:
+#      - Item: Candy
+#        Rate: 1000
+#      - Item: Candy_Striper
+#        Rate: 1000
+#      - Item: Fire_Cracker_Love
+#        Rate: 1000
+#      - Item: Fire_Cracker_Xmas
+#        Rate: 1000
+#      - Item: Packing_Ribbon
+#        Rate: 1000
+#      - Item: Packing_Paper
+#        Rate: 1000
+#      - Item: Singing_Crystal_Piece
+#        Rate: 1000
+#      - Item: Xmas_Gift
+#        Rate: 1250
+#        StealProtected: true
+#  - Id: 1247
+#    AegisName: ANTONIO
+#    Name: Antonio
+#    Level: 10
+#    Hp: 10
+#    BaseExp: 3
+#    JobExp: 2
+#    Attack: 13
+#    Attack2: 20
+#    Defense: 100
+#    Int: 50
+#    Dex: 100
+#    Luk: 100
+#    AttackRange: 1
+#    SkillRange: 10
+#    ChaseRange: 12
+#    Size: Medium
+#    Race: Plant
+#    Element: Holy
+#    ElementLevel: 3
+#    WalkSpeed: 100
+#    AttackDelay: 720
+#    AttackMotion: 720
+#    DamageMotion: 432
+#    Ai: 01
+#    Modes:
+#      NoCast: true
+#    Drops:
+#      - Item: Branch_Of_Dead_Tree
+#        Rate: 500
+#      - Item: Buche_De_Noel
+#        Rate: 500
+#      - Item: Fire_Cracker_Xmas
+#        Rate: 500
+#      - Item: Santa's_Hat_
+#        Rate: 500
+#      - Item: Red_Bag
+#        Rate: 500
+#      - Item: Sweet_Candy_Striper
+#        Rate: 500
+#      - Item: Santa_Beard
+#        Rate: 500
+#      - Item: Antonio_Card
+#        Rate: 1
+#        StealProtected: true
+
+# iRO Halloween 2009 Event
+# Uncomment if event is enabled. Uncomment the skills for Halloween Whisper in mob_skill_db2.
+#=============================================================
+#  - Id: 3014
+#    AegisName: HALLOWEEN_WHISPER
+#    Name: Halloween Whisper
+#    Level: 1
+#    Hp: 800
+#    Attack: 10
+#    Attack2: 13
+#    MagicDefense: 45
+#    Agi: 51
+#    Vit: 14
+#    Dex: 60
+#    AttackRange: 1
+#    SkillRange: 10
+#    ChaseRange: 12
+#    Size: Small
+#    Race: Demon
+#    Element: Ghost
+#    ElementLevel: 3
+#    WalkSpeed: 150
+#    AttackDelay: 1960
+#    AttackMotion: 960
+#    DamageMotion: 504
+#    Ai: 01
+#    Drops:
+#      - Item: Fools_Day_Box
+#        Rate: 150
+#      - Item: Worn_Cloth_Piece
+#        Rate: 5335
+#  - Id: 3015
+#    AegisName: HALLOWEEN_DARK_LORD
+#    Name: Halloween Dark Lord
+#    Level: 1
+#    Hp: 45
+#    Attack: 10
+#    Attack2: 13
+#    MagicDefense: 45
+#    Agi: 51
+#    Vit: 14
+#    Dex: 60
+#    AttackRange: 1
+#    SkillRange: 10
+#    ChaseRange: 12
+#    Size: Large
+#    Race: Demon
+#    Element: Undead
+#    ElementLevel: 4
+#    WalkSpeed: 100
+#    AttackDelay: 868
+#    AttackMotion: 768
+#    DamageMotion: 480
+#    Ai: 01
+#    Drops:
+#      - Item: Fools_Day_Box
+#        Rate: 800
+#      - Item: Fools_Day_Box2
+#        Rate: 5335
+
+# iRO Halloween 2008 Event
+# Uncomment if event is enabled.
+#=============================================================
+#  - Id: 3000
+#    AegisName: ZOMBIE
+#    Name: Zombie
+#    Level: 15
+#    Hp: 534
+#    BaseExp: 50
+#    JobExp: 33
+#    Attack: 67
+#    Attack2: 79
+#    MagicDefense: 10
+#    Agi: 8
+#    Vit: 7
+#    Dex: 15
+#    AttackRange: 1
+#    SkillRange: 10
+#    ChaseRange: 12
+#    Size: Medium
+#    Race: Undead
+#    Element: Undead
+#    ElementLevel: 1
+#    WalkSpeed: 400
+#    AttackDelay: 2612
+#    AttackMotion: 912
+#    DamageMotion: 288
+#    Ai: 04
+#    Drops:
+#      - Item: Decayed_Nail
+#        Rate: 9000
+#      - Item: Cardinal_Jewel_
+#        Rate: 5
+#      - Item: Sticky_Mucus
+#        Rate: 1000
+#      - Item: Horrendous_Mouth
+#        Rate: 50
+#      - Item: White_Jewel
+#        Rate: 70
+#      - Item: Zombie_Card
+#        Rate: 1
+#        StealProtected: true
+#  - Id: 3001
+#    AegisName: GHOUL
+#    Name: Ghoul
+#    Level: 40
+#    Hp: 5418
+#    BaseExp: 1088
+#    JobExp: 622
+#    Attack: 420
+#    Attack2: 500
+#    Defense: 5
+#    MagicDefense: 20
+#    Agi: 20
+#    Vit: 29
+#    Dex: 45
+#    Luk: 20
+#    AttackRange: 1
+#    SkillRange: 10
+#    ChaseRange: 12
+#    Size: Medium
+#    Race: Undead
+#    Element: Undead
+#    ElementLevel: 2
+#    WalkSpeed: 250
+#    AttackDelay: 2456
+#    AttackMotion: 912
+#    DamageMotion: 504
+#    Ai: 04
+#    Drops:
+#      - Item: Horrendous_Mouth
+#        Rate: 6000
+#      - Item: Oridecon_Stone
+#        Rate: 110
+#      - Item: White_Herb
+#        Rate: 700
+#      - Item: Green_Herb
+#        Rate: 800
+#      - Item: Skul_Ring
+#        Rate: 60
+#      - Item: Mementos
+#        Rate: 150
+#      - Item: Ghoul_Leg
+#        Rate: 1
+#      - Item: Ghoul_Card
+#        Rate: 1
+#        StealProtected: true
+#  - Id: 3002
+#    AegisName: ZOMBIE_MASTER
+#    Name: Zombie Master
+#    Level: 62
+#    Hp: 14211
+#    BaseExp: 7610
+#    JobExp: 2826
+#    Attack: 824
+#    Attack2: 1084
+#    Defense: 37
+#    MagicDefense: 26
+#    Str: 25
+#    Agi: 20
+#    Vit: 30
+#    Int: 5
+#    Dex: 77
+#    Luk: 35
+#    AttackRange: 1
+#    SkillRange: 10
+#    ChaseRange: 12
+#    Size: Medium
+#    Race: Undead
+#    Element: Undead
+#    ElementLevel: 1
+#    WalkSpeed: 175
+#    AttackDelay: 2612
+#    AttackMotion: 912
+#    DamageMotion: 288
+#    Ai: 21
+#    Drops:
+#      - Item: Tatters_Clothes
+#        Rate: 4413
+#      - Item: Sticky_Mucus
+#        Rate: 1500
+#      - Item: Horrendous_Mouth
+#        Rate: 1500
+#      - Item: Cardinal_Jewel
+#        Rate: 200
+#      - Item: White_Jewel
+#        Rate: 100
+#      - Item: Ghoul_Leg
+#        Rate: 1
+#      - Item: Scapulare_
+#        Rate: 2
+#      - Item: Zombie_Master_Card
+#        Rate: 1
+#        StealProtected: true
+
+# BEGIN AutoImport Wolfchev Bio4 Mobs
+  - Id: 31015
+    AegisName: ELITE_ACIDUS
+    Name: 強化俄希托斯
+    JapaneseName: Elite Acidus
+    Level: 90
+    Hp: 98000
+    BaseExp: 42000
+    JobExp: 12000
+    Attack: 2000
+    Attack2: 3100
+    Defense: 42
+    MagicDefense: 80
+    Str: 90
+    Agi: 85
+    Vit: 70
+    Int: 150
+    Dex: 115
+    Luk: 75
+    AttackRange: 2
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Race: Dragon
+    Element: Holy
+    ElementLevel: 2
+    WalkSpeed: 160
+    AttackDelay: 168
+    AttackMotion: 1008
+    DamageMotion: 300
+    Ai: 09
+    Drops:
+      - Item: Orange
+        Rate: 6000
+      - Item: Dragon_Canine
+        Rate: 5000
+      - Item: Treasure_Box
+        Rate: 15
+      - Item: Dragon_Scale
+        Rate: 4500
+      - Item: Dragonball_Yellow
+        Rate: 1200
+      - Item: Inverse_Scale
+        Rate: 30
+      - Item: Stone_Buckler
+        Rate: 80
+      - Item: Acidus_Card
+        Rate: 5
+        StealProtected: true
+  - Id: 31016
+    AegisName: ELITE_HYDRO
+    Name: 強化三頭龍
+    JapaneseName: Elite Hydro
+    Level: 95
+    Hp: 480000
+    BaseExp: 120000
+    JobExp: 8000
+    Attack: 3400
+    Attack2: 5200
+    Defense: 65
+    MagicDefense: 72
+    Str: 110
+    Agi: 105
+    Vit: 130
+    Int: 100
+    Dex: 110
+    Luk: 40
+    AttackRange: 3
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Race: Dragon
+    Element: Dark
+    ElementLevel: 2
+    WalkSpeed: 150
+    AttackDelay: 140
+    AttackMotion: 672
+    DamageMotion: 432
+    Ai: 21
+    Class: Boss
+    Drops:
+      - Item: Dragon's_Skin
+        Rate: 5000
+      - Item: Dragon_Canine
+        Rate: 5000
+      - Item: Tri_Headed_Dragon_Head
+        Rate: 4500
+      - Item: Morpheus's_Hood
+        Rate: 600
+      - Item: Morrigane's_Helm
+        Rate: 600
+      - Item: Vit_Dish10
+        Rate: 400
+      - Item: Fricca_Circlet
+        Rate: 600
+      - Item: Hydro_Card
+        Rate: 5
+        StealProtected: true
+# === END abyss_04 強化龍系 ===
+# === END 空圖補怪 RE-only ===
+
+# === 中秋活動：搗蛋月兔（外觀瘋兔；獎勵由腳本發，不掉高價裝備）===
+# HP50；SkillImmune=技能MISS；Ignore*=Plant 系單次普攻最多 1 傷
+  - Id: 31020
+    AegisName: MIDAUTUMN_RABBIT
+    Name: 搗蛋月兔
+    Level: 70
+    Hp: 50
+    BaseExp: 0
+    JobExp: 0
+    Attack: 420
+    Attack2: 580
+    Defense: 40
+    MagicDefense: 30
+    Str: 50
+    Agi: 70
+    Vit: 45
+    Int: 30
+    Dex: 80
+    Luk: 100
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Small
+    Race: Brute
+    Element: Neutral
+    ElementLevel: 3
+    WalkSpeed: 150
+    AttackDelay: 864
+    AttackMotion: 456
+    DamageMotion: 336
+    Ai: 04
+    Modes:
+      SkillImmune: true
+      IgnoreMelee: true
+      IgnoreMagic: true
+      IgnoreRanged: true
+      IgnoreMisc: true
+    Drops:
+    - Item: Suit_Fragment
+      Rate: 1
+    - Item: Clover
+      Rate: 1000
+
+# === FreeRO：神射手等非遊俠的可見狼跟寵（外觀＝狼；不可攻擊／0 經驗）===
+  # FreeRO：僅供 mob_avail 外觀（客戶端 JT_4JOB_WORG→워그.spr；勿當一般怪刷）
+  - Id: 31022
+    AegisName: FR_Visual_Wug
+    Name: 狼
+    JapaneseName: Wug
+    Level: 1
+    Hp: 1
+    BaseExp: 0
+    JobExp: 0
+    Attack: 0
+    Attack2: 0
+    Defense: 99
+    MagicDefense: 99
+    Str: 1
+    Agi: 99
+    Vit: 1
+    Int: 1
+    Dex: 1
+    Luk: 1
+    AttackRange: 1
+    SkillRange: 1
+    ChaseRange: 12
+    Size: Large
+    Race: Brute
+    Element: Neutral
+    ElementLevel: 1
+    WalkSpeed: 150
+    AttackDelay: 1000
+    AttackMotion: 500
+    DamageMotion: 0
+    Ai: 06
+    Modes:
+      CanMove: true
+      IgnoreMelee: true
+      IgnoreMagic: true
+      IgnoreRanged: true
+      IgnoreMisc: true
+      KnockBackImmune: true
+      StatusImmune: true
+      SkillImmune: true
+
+# === FreeRO：兄弟會套裝召喚物（外觀 JOB_ROGUE 見 mob_avail；0 經驗／無掉落）===
+  - Id: 31021
+    AegisName: FR_Brotherhood_Rogue
+    Name: 兄弟
+    JapaneseName: 兄弟
+    Level: 99
+    Hp: 100000
+    BaseExp: 0
+    JobExp: 0
+    Attack: 1
+    Attack2: 1
+    Defense: 0
+    MagicDefense: 0
+    Str: 1
+    Agi: 99
+    Vit: 1
+    Int: 1
+    Dex: 99
+    Luk: 1
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Demihuman
+    Element: Neutral
+    ElementLevel: 1
+    WalkSpeed: 150
+    AttackDelay: 384
+    AttackMotion: 384
+    DamageMotion: 288
+    Ai: 06
+    Modes:
+      CanMove: true
+      CanAttack: true
+  # ============================================================
+  # Skill book drops (39189-39249) — restored 2026-12-08 from 技能書掉落企劃.md
+  # Rate = table% * 100 (0.01%->1). Actual halved by npc/custom/技能書掉率.txt
+  # ============================================================
+  - Id: 1001
+    AegisName: SCORPION
+    Drops:
+    - Item: Merchant_Trader_Road_Book
+      Rate: 1
+  - Id: 1004
+    AegisName: HORNET
+    Drops:
+    - Item: SuperNovice_Snail_Throw_Book
+      Rate: 1
+  - Id: 1005
+    AegisName: FARMILIAR
+    Drops:
+    - Item: FR_Passive_Str_Book
+      Rate: 1
+  - Id: 1007
+    AegisName: FABRE
+    Drops:
+    - Item: Swordsman_Iron_Will_Book
+      Rate: 1
+  - Id: 1029
+    AegisName: ISIS
+    Drops:
+    - Item: Assassin_Deadly_Poison_Book
+      Rate: 2
+  - Id: 1030
+    AegisName: ANACONDAQ
+    Drops:
+    - Item: Taekwon_Martial_Spirit_Book
+      Rate: 1
+  - Id: 1035
+    AegisName: HUNTER_FLY
+    Drops:
+    - Item: Crusader_Holy_Hammer_Book
+      Rate: 2
+  - Id: 1036
+    AegisName: GHOUL
+    Drops:
+    - Item: FR_Passive_Weight_Book
+      Rate: 2
+  - Id: 1037
+    AegisName: SIDE_WINDER
+    Drops:
+    - Item: Bard_Battle_Voice_Book
+      Rate: 2
+  - Id: 1038
+    AegisName: OSIRIS
+    Drops:
+    - Item: Thief_Shadow_Step_Book
+      Rate: 85
+  - Id: 1039
+    AegisName: BAPHOMET
+    Drops:
+    - Item: Glass_Cannon_Book
+      Rate: 85
+  - Id: 1040
+    AegisName: GOLEM
+    Drops:
+    - Item: SuperNovice_Novice_Guard_Book
+      Rate: 1
+  - Id: 1042
+    AegisName: STEEL_CHONCHON
+    Drops:
+    - Item: Merchant_Coin_Blast_Book
+      Rate: 1
+  - Id: 1046
+    AegisName: DOPPELGANGER
+    Drops:
+    - Item: Knight_Achilles_Book
+      Rate: 85
+  - Id: 1049
+    AegisName: PICKY
+    Drops:
+    - Item: FR_Passive_Luk_Book
+      Rate: 1
+  - Id: 1051
+    AegisName: THIEF_BUG
+    Drops:
+    - Item: Acolyte_Renew_Book
+      Rate: 1
+  - Id: 1052
+    AegisName: ROCKER
+    Drops:
+    - Item: FR_Passive_Vit_Dex_Book
+      Rate: 1
+  - Id: 1053
+    AegisName: THIEF_BUG_
+    Drops:
+    - Item: FR_Passive_Sp1_Book
+      Rate: 1
+  - Id: 1054
+    AegisName: THIEF_BUG__
+    Drops:
+    - Item: FR_Passive_Hit_Dex_Book
+      Rate: 1
+  - Id: 1056
+    AegisName: SMOKIE
+    Drops:
+    - Item: Archer_Hawk_Eye_Book
+      Rate: 1
+  - Id: 1059
+    AegisName: MISTRESS
+    Drops:
+    - Item: Monk_Wave_Of_Light_Book
+      Rate: 85
+  - Id: 1060
+    AegisName: BIGFOOT
+    Drops:
+    - Item: Archer_Piercing_Arrow_Book
+      Rate: 1
+  - Id: 1063
+    AegisName: LUNATIC
+    Drops:
+    - Item: Swordsman_Whirlwind_Slash_Book
+      Rate: 1
+  - Id: 1086
+    AegisName: GOLDEN_BUG
+    Drops:
+    - Item: Merchant_Coin_Blast_Book
+      Rate: 85
+  - Id: 1087
+    AegisName: ORK_HERO
+    Drops:
+    - Item: Swordsman_Whirlwind_Slash_Book
+      Rate: 85
+  - Id: 1089
+    AegisName: TOAD
+    Drops:
+    - Item: FR_Passive_Int_Book
+      Rate: 5
+  - Id: 1090
+    AegisName: MASTERING
+    Drops:
+    - Item: FR_Passive_Weight_Book
+      Rate: 5
+    - Item: FR_Passive_Luk_Book
+      Rate: 5
+  - Id: 1091
+    AegisName: DRAGON_FLY
+    Drops:
+    - Item: FR_Passive_Str_Book
+      Rate: 5
+  - Id: 1092
+    AegisName: VAGABOND_WOLF
+    Drops:
+    - Item: Archer_Piercing_Arrow_Book
+      Rate: 5
+    - Item: Archer_Hawk_Eye_Book
+      Rate: 5
+  - Id: 1093
+    AegisName: ECLIPSE
+    Drops:
+    - Item: FR_Passive_Agi_Book
+      Rate: 5
+  - Id: 1096
+    AegisName: ANGELING
+    Drops:
+    - Item: Acolyte_Devoted_Faith_Book
+      Rate: 5
+  - Id: 1098
+    AegisName: ANUBIS
+    Drops:
+    - Item: Thief_Lightning_Reflex_Book
+      Rate: 3
+  - Id: 1099
+    AegisName: ARGIOPE
+    Drops:
+    - Item: Monk_Wave_Of_Light_Book
+      Rate: 2
+  - Id: 1103
+    AegisName: CARAMEL
+    Drops:
+    - Item: Taekwon_Hurricane_Kick_Book
+      Rate: 1
+  - Id: 1104
+    AegisName: COCO
+    Drops:
+    - Item: FR_Passive_Int_Book
+      Rate: 1
+  - Id: 1111
+    AegisName: DRAINLIAR
+    Drops:
+    - Item: Thief_Shadow_Step_Book
+      Rate: 1
+  - Id: 1112
+    AegisName: DRAKE
+    Drops:
+    - Item: Rogue_Fan_Of_Knives_Book
+      Rate: 85
+  - Id: 1114
+    AegisName: DUSTINESS
+    Drops:
+    - Item: Thunder_Cloud_Storm_Book
+      Rate: 1
+  - Id: 1115
+    AegisName: EDDGA
+    Drops:
+    - Item: Hunter_Beast_Mastery_Book
+      Rate: 85
+  - Id: 1117
+    AegisName: EVIL_DRUID
+    Drops:
+    - Item: Priest_Holy_Nova_Book
+      Rate: 2
+  - Id: 1120
+    AegisName: GHOSTRING
+    Drops:
+    - Item: Acolyte_Renew_Book
+      Rate: 5
+  - Id: 1128
+    AegisName: HORN
+    Drops:
+    - Item: FR_Passive_Agi_Book
+      Rate: 1
+  - Id: 1132
+    AegisName: KHALITZBURG
+    Drops:
+    - Item: SuperNovice_Novice_Guard_Book
+      Rate: 3
+  - Id: 1139
+    AegisName: MANTIS
+    Drops:
+    - Item: Acolyte_Devoted_Faith_Book
+      Rate: 1
+  - Id: 1147
+    AegisName: MAYA
+    Drops:
+    - Item: Thief_Lightning_Reflex_Book
+      Rate: 85
+  - Id: 1149
+    AegisName: MINOROUS
+    Drops:
+    - Item: Assassin_Assassinate_Book
+      Rate: 2
+  - Id: 1150
+    AegisName: MOONLIGHT
+    Drops:
+    - Item: Dancer_Curing_Waltz_Book
+      Rate: 85
+  - Id: 1154
+    AegisName: PASANA
+    Drops:
+    - Item: Thief_Shadow_Step_Book
+      Rate: 3
+  - Id: 1155
+    AegisName: PETIT
+    Drops:
+    - Item: Monk_Chi_Flow_Book
+      Rate: 2
+  - Id: 1156
+    AegisName: PETIT_
+    Drops:
+    - Item: Wizard_Pyroblast_Book
+      Rate: 2
+  - Id: 1157
+    AegisName: PHARAOH
+    Drops:
+    - Item: Assassin_Assassinate_Book
+      Rate: 85
+  - Id: 1159
+    AegisName: PHREEONI
+    Drops:
+    - Item: Merchant_Trader_Road_Book
+      Rate: 85
+  - Id: 1163
+    AegisName: RAYDRIC
+    Drops:
+    - Item: Knight_Achilles_Book
+      Rate: 2
+  - Id: 1165
+    AegisName: SAND_MAN
+    Drops:
+    - Item: FR_Passive_Luk_Book
+      Rate: 2
+  - Id: 1166
+    AegisName: SAVAGE
+    Drops:
+    - Item: Glass_Cannon_Book
+      Rate: 1
+  - Id: 1174
+    AegisName: STAINER
+    Drops:
+    - Item: FR_Passive_Hp1_Book
+      Rate: 1
+  - Id: 1179
+    AegisName: WHISPER
+    Drops:
+    - Item: FR_Passive_Hp1_Book
+      Rate: 2
+  - Id: 1190
+    AegisName: ORC_LORD
+    Drops:
+    - Item: Swordsman_Iron_Will_Book
+      Rate: 85
+  - Id: 1191
+    AegisName: MIMIC
+    Drops:
+    - Item: Thief_Lightning_Reflex_Book
+      Rate: 2
+  - Id: 1192
+    AegisName: WRAITH
+    Drops:
+    - Item: Priest_Guardian_Spirit_Book
+      Rate: 2
+  - Id: 1194
+    AegisName: ARCLOUSE
+    Drops:
+    - Item: Alchemist_Potion_Mastery_Book
+      Rate: 2
+  - Id: 1195
+    AegisName: RIDEWORD
+    Drops:
+    - Item: Knight_Dragon_Breath_Book
+      Rate: 2
+  - Id: 1203
+    AegisName: MYSTELTAINN
+    Drops:
+    - Item: FR_Passive_Sp2_Book
+      Rate: 5
+  - Id: 1204
+    AegisName: TIRFING
+    Drops:
+    - Item: FR_Passive_Hp2_Book
+      Rate: 5
+  - Id: 1205
+    AegisName: EXECUTIONER
+    Drops:
+    - Item: Rogue_Smoke_Bomb_Book
+      Rate: 5
+  - Id: 1206
+    AegisName: ANOLIAN
+    Drops:
+    - Item: Bard_Great_Echo_Book
+      Rate: 3
+  - Id: 1207
+    AegisName: STING
+    Drops:
+    - Item: Rogue_Smoke_Bomb_Book
+      Rate: 3
+  - Id: 1208
+    AegisName: WANDER_MAN
+    Drops:
+    - Item: Merchant_Trader_Road_Book
+      Rate: 3
+  - Id: 1209
+    AegisName: CRAMP
+    Drops:
+    - Item: Sword_Wave_Book
+      Rate: 2
+  - Id: 1213
+    AegisName: HIGH_ORC
+    Drops:
+    - Item: Wizard_Arcane_Barrier_Book
+      Rate: 2
+  - Id: 1216
+    AegisName: PENOMENA
+    Drops:
+    - Item: Alchemist_Homun_Resonance_Book
+      Rate: 2
+  - Id: 1251
+    AegisName: KNIGHT_OF_WINDSTORM
+    Drops:
+    - Item: Knight_Dragon_Breath_Book
+      Rate: 85
+  - Id: 1252
+    AegisName: GARM
+    Drops:
+    - Item: Thunder_Cloud_Storm_Book
+      Rate: 85
+  - Id: 1253
+    AegisName: GARGOYLE
+    Drops:
+    - Item: Rogue_Fan_Of_Knives_Book
+      Rate: 2
+  - Id: 1259
+    AegisName: GRYPHON
+    Drops:
+    - Item: Bard_Battle_Voice_Book
+      Rate: 5
+  - Id: 1262
+    AegisName: MUTANT_DRAGON
+    Drops:
+    - Item: Bard_Great_Echo_Book
+      Rate: 5
+  - Id: 1271
+    AegisName: ALLIGATOR
+    Drops:
+    - Item: Hunter_Beast_Mastery_Book
+      Rate: 2
+  - Id: 1272
+    AegisName: DARK_LORD
+    Drops:
+    - Item: Crusader_Holy_Hammer_Book
+      Rate: 85
+  - Id: 1277
+    AegisName: GREATEST_GENERAL
+    Drops:
+    - Item: FR_Passive_Sp1_Book
+      Rate: 2
+  - Id: 1278
+    AegisName: STALACTIC_GOLEM
+    Drops:
+    - Item: Dancer_Windmill_Whip_Book
+      Rate: 2
+  - Id: 1282
+    AegisName: KOBOLD_ARCHER
+    Drops:
+    - Item: FR_Passive_Hit_Dex_Book
+      Rate: 2
+  - Id: 1289
+    AegisName: MAYA_PUPLE
+    Drops:
+    - Item: Thief_Lightning_Reflex_Book
+      Rate: 5
+  - Id: 1290
+    AegisName: SKELETON_GENERAL
+    Drops:
+    - Item: Archer_Piercing_Arrow_Book
+      Rate: 3
+  - Id: 1291
+    AegisName: WRAITH_DEAD
+    Drops:
+    - Item: Acolyte_Devoted_Faith_Book
+      Rate: 3
+  - Id: 1292
+    AegisName: MINI_DEMON
+    Drops:
+    - Item: FR_Passive_Sp1_Book
+      Rate: 3
+  - Id: 1295
+    AegisName: OWL_BARON
+    Drops:
+    - Item: Sage_Elemental_Amp_Book
+      Rate: 3
+  - Id: 1297
+    AegisName: ANCIENT_MUMMY
+    Drops:
+    - Item: SuperNovice_Snail_Throw_Book
+      Rate: 3
+  - Id: 1301
+    AegisName: AM_MUT
+    Drops:
+    - Item: Archer_Hawk_Eye_Book
+      Rate: 3
+  - Id: 1302
+    AegisName: DARK_ILLUSION
+    Drops:
+    - Item: SoulLinker_Soul_Explosion_Book
+      Rate: 5
+  - Id: 1307
+    AegisName: CAT_O_NINE_TAIL
+    Drops:
+    - Item: Ninja_Throwing_Mastery_Book
+      Rate: 5
+  - Id: 1312
+    AegisName: TURTLE_GENERAL
+    Drops:
+    - Item: Taekwon_Hurricane_Kick_Book
+      Rate: 85
+  - Id: 1319
+    AegisName: FREEZER
+    Drops:
+    - Item: Swordsman_Iron_Will_Book
+      Rate: 3
+  - Id: 1320
+    AegisName: OWL_DUKE
+    Drops:
+    - Item: FR_Passive_Sp1_Book
+      Rate: 3
+  - Id: 1321
+    AegisName: DRAGON_TAIL
+    Drops:
+    - Item: Swordsman_Whirlwind_Slash_Book
+      Rate: 3
+  - Id: 1366
+    AegisName: LAVA_GOLEM
+    Drops:
+    - Item: Glass_Cannon_Book
+      Rate: 3
+  - Id: 1370
+    AegisName: SUCCUBUS
+    Drops:
+    - Item: Monk_Chi_Flow_Book
+      Rate: 4
+  - Id: 1371
+    AegisName: FAKE_ANGEL
+    Drops:
+    - Item: FR_Passive_Str_Book
+      Rate: 3
+  - Id: 1372
+    AegisName: GOAT
+    Drops:
+    - Item: Merchant_Coin_Blast_Book
+      Rate: 3
+  - Id: 1378
+    AegisName: DEMON_PUNGUS
+    Drops:
+    - Item: Sage_Elemental_Orb_Book
+      Rate: 2
+  - Id: 1380
+    AegisName: DRILLER
+    Drops:
+    - Item: Blacksmith_Tempered_Soul_Book
+      Rate: 2
+  - Id: 1386
+    AegisName: SLEEPER
+    Drops:
+    - Item: Sage_Elemental_Amp_Book
+      Rate: 3
+  - Id: 1388
+    AegisName: ARCHANGELING
+    Drops:
+    - Item: FR_Passive_Hp1_Book
+      Rate: 5
+  - Id: 1389
+    AegisName: DRACULA
+    Drops:
+    - Item: Wizard_Arcane_Barrier_Book
+      Rate: 85
+  - Id: 1390
+    AegisName: VIOLY
+    Drops:
+    - Item: FR_Passive_Luk_Book
+      Rate: 3
+  - Id: 1401
+    AegisName: SHINOBI
+    Drops:
+    - Item: Taekwon_Hurricane_Kick_Book
+      Rate: 3
+  - Id: 1403
+    AegisName: ANTIQUE_FIRELOCK
+    Drops:
+    - Item: Ninja_Shuriken_Storm_Book
+      Rate: 2
+  - Id: 1404
+    AegisName: MIYABI_NINGYO
+    Drops:
+    - Item: Ninja_Throwing_Mastery_Book
+      Rate: 2
+  - Id: 1405
+    AegisName: TENGU
+    Drops:
+    - Item: Taekwon_Martial_Spirit_Book
+      Rate: 3
+  - Id: 1416
+    AegisName: WICKED_NYMPH
+    Drops:
+    - Item: Ninja_Shuriken_Storm_Book
+      Rate: 3
+  - Id: 1418
+    AegisName: DARK_SNAKE_LORD
+    Drops:
+    - Item: StarGladiator_Celestial_Burst_Book
+      Rate: 85
+  - Id: 1492
+    AegisName: INCANTATION_SAMURAI
+    Drops:
+    - Item: Ninja_Shuriken_Storm_Book
+      Rate: 85
+  - Id: 1494
+    AegisName: KIND_OF_BEETLE
+    Drops:
+    - Item: FR_Passive_Str_Book
+      Rate: 2
+  - Id: 1499
+    AegisName: WOOTAN_FIGHTER
+    Drops:
+    - Item: StarGladiator_Celestial_Burst_Book
+      Rate: 2
+  - Id: 1503
+    AegisName: GIBBET
+    Drops:
+    - Item: SoulLinker_Soul_Siphon_Book
+      Rate: 2
+  - Id: 1506
+    AegisName: DISGUISE
+    Drops:
+    - Item: SoulLinker_Soul_Explosion_Book
+      Rate: 2
+  - Id: 1511
+    AegisName: AMON_RA
+    Drops:
+    - Item: Assassin_Deadly_Poison_Book
+      Rate: 85
+  - Id: 1516
+    AegisName: INCREASE_SOIL
+    Drops:
+    - Item: StarGladiator_Lunar_Stance_Book
+      Rate: 2
+  - Id: 1582
+    AegisName: DEVILING
+    Drops:
+    - Item: FR_Passive_Hit_Dex_Book
+      Rate: 5
+  - Id: 1583
+    AegisName: TAO_GUNKA
+    Drops:
+    - Item: Dancer_Windmill_Whip_Book
+      Rate: 85
+  - Id: 1584
+    AegisName: TAMRUAN
+    Drops:
+    - Item: Dancer_Curing_Waltz_Book
+      Rate: 2
+  - Id: 1613
+    AegisName: METALING
+    Drops:
+    - Item: Gunslinger_Slug_Shot_Book
+      Rate: 1
+  - Id: 1614
+    AegisName: MINERAL
+    Drops:
+    - Item: Blacksmith_Hammer_Crush_Book
+      Rate: 2
+  - Id: 1623
+    AegisName: RSX_0806
+    Drops:
+    - Item: Blacksmith_Hammer_Crush_Book
+      Rate: 85
+  - Id: 1627
+    AegisName: ANOPHELES
+    Drops:
+    - Item: Gunslinger_Lucky_Coin_Book
+      Rate: 1
+  - Id: 1628
+    AegisName: MOLE
+    Drops:
+    - Item: FR_Passive_Vit_Dex_Book
+      Rate: 2
+  - Id: 1630
+    AegisName: BACSOJIN_
+    Drops:
+    - Item: Monk_Chi_Flow_Book
+      Rate: 85
+  - Id: 1634
+    AegisName: SEYREN
+    Drops:
+    - Item: Alchemist_Potion_Mastery_Book
+      Rate: 4
+  - Id: 1635
+    AegisName: EREMES
+    Drops:
+    - Item: Alchemist_Homun_Resonance_Book
+      Rate: 4
+  - Id: 1636
+    AegisName: HARWORD
+    Drops:
+    - Item: Assassin_Deadly_Poison_Book
+      Rate: 4
+  - Id: 1637
+    AegisName: MAGALETA
+    Drops:
+    - Item: Rogue_Fan_Of_Knives_Book
+      Rate: 4
+  - Id: 1638
+    AegisName: SHECIL
+    Drops:
+    - Item: Bard_Battle_Voice_Book
+      Rate: 4
+  - Id: 1639
+    AegisName: KATRINN
+    Drops:
+    - Item: Priest_Guardian_Spirit_Book
+      Rate: 4
+  - Id: 1658
+    AegisName: B_YGNIZEM
+    Drops:
+    - Item: Sword_Wave_Book
+      Rate: 85
+  - Id: 1671
+    AegisName: DIMIK_2
+    Drops:
+    - Item: Sage_Elemental_Orb_Book
+      Rate: 4
+  - Id: 1673
+    AegisName: DIMIK_4
+    Drops:
+    - Item: Sage_Elemental_Amp_Book
+      Rate: 4
+  - Id: 1676
+    AegisName: VENATU_1
+    Drops:
+    - Item: Gunslinger_Slug_Shot_Book
+      Rate: 3
+  - Id: 1677
+    AegisName: VENATU_2
+    Drops:
+    - Item: Gunslinger_Lucky_Coin_Book
+      Rate: 3
+  - Id: 1678
+    AegisName: VENATU_3
+    Drops:
+    - Item: FR_Passive_Int_Book
+      Rate: 3
+  - Id: 1679
+    AegisName: VENATU_4
+    Drops:
+    - Item: FR_Passive_Sp2_Book
+      Rate: 3
+  - Id: 1681
+    AegisName: GEMINI
+    Drops:
+    - Item: Alchemist_Potion_Mastery_Book
+      Rate: 5
+  - Id: 1685
+    AegisName: APOCALIPS_H
+    Drops:
+    - Item: Gunslinger_Slug_Shot_Book
+      Rate: 85
+  - Id: 1687
+    AegisName: GREEN_IGUANA
+    Drops:
+    - Item: Hunter_Aimed_Shot_Book
+      Rate: 2
+  - Id: 1688
+    AegisName: LADY_TANEE
+    Drops:
+    - Item: StarGladiator_Lunar_Stance_Book
+      Rate: 85
+  - Id: 1698
+    AegisName: DEATHWORD
+    Drops:
+    - Item: FR_Passive_Weight_Book
+      Rate: 3
+  - Id: 1699
+    AegisName: ANCIENT_MIMIC
+    Drops:
+    - Item: FR_Passive_Agi_Book
+      Rate: 2
+  - Id: 1719
+    AegisName: DETALE
+    Drops:
+    - Item: Sage_Elemental_Amp_Book
+      Rate: 85
+  - Id: 1720
+    AegisName: HYDRO
+    Drops:
+    - Item: Sage_Elemental_Orb_Book
+      Rate: 5
+  - Id: 1734
+    AegisName: KIEL_
+    Drops:
+    - Item: Alchemist_Homun_Resonance_Book
+      Rate: 85
+  - Id: 1751
+    AegisName: RANDGRIS
+    Drops:
+    - Item: Priest_Guardian_Spirit_Book
+      Rate: 85
+  - Id: 1754
+    AegisName: SKEGGIOLD
+    Drops:
+    - Item: Priest_Guardian_Spirit_Book
+      Rate: 5
+  - Id: 1768
+    AegisName: GLOOMUNDERNIGHT
+    Drops:
+    - Item: Sage_Elemental_Orb_Book
+      Rate: 85
+  - Id: 1772
+    AegisName: ISILLA
+    Drops:
+    - Item: FR_Passive_Hp1_Book
+      Rate: 3
+  - Id: 1782
+    AegisName: ROWEEN
+    Drops:
+    - Item: FR_Passive_Int_Book
+      Rate: 2
+  - Id: 1783
+    AegisName: GALION
+    Drops:
+    - Item: FR_Passive_Vit_Dex_Book
+      Rate: 2
+  - Id: 1784
+    AegisName: STAPO
+    Drops:
+    - Item: FR_Passive_Weight_Book
+      Rate: 1
+  - Id: 1785
+    AegisName: ATROCE
+    Drops:
+    - Item: Hunter_Aimed_Shot_Book
+      Rate: 85
+  - Id: 1831
+    AegisName: SALAMANDER
+    Drops:
+    - Item: Blacksmith_Tempered_Soul_Book
+      Rate: 4
+  - Id: 1832
+    AegisName: IFRIT
+    Drops:
+    - Item: Wizard_Pyroblast_Book
+      Rate: 85
+  - Id: 1833
+    AegisName: KASA
+    Drops:
+    - Item: Wizard_Pyroblast_Book
+      Rate: 4
+  - Id: 1837
+    AegisName: IMP
+    Drops:
+    - Item: Thunder_Cloud_Storm_Book
+      Rate: 3
+  - Id: 1864
+    AegisName: ZOMBIE_SLAUGHTER
+    Drops:
+    - Item: Ninja_Throwing_Mastery_Book
+      Rate: 3
+  - Id: 1865
+    AegisName: RAGGED_ZOMBIE
+    Drops:
+    - Item: FR_Passive_Hp2_Book
+      Rate: 3
+  - Id: 1867
+    AegisName: BANSHEE
+    Drops:
+    - Item: Knight_Achilles_Book
+      Rate: 4
+  - Id: 1870
+    AegisName: NECROMANCER
+    Drops:
+    - Item: SoulLinker_Soul_Siphon_Book
+      Rate: 4
+  - Id: 1871
+    AegisName: FALLINGBISHOP
+    Drops:
+    - Item: Priest_Holy_Nova_Book
+      Rate: 85
+  - Id: 1885
+    AegisName: GOPINICH
+    Drops:
+    - Item: Taekwon_Martial_Spirit_Book
+      Rate: 85
+  - Id: 1917
+    AegisName: MOROCC_
+    Drops:
+    - Item: SoulLinker_Soul_Explosion_Book
+      Rate: 85
+  - Id: 1932
+    AegisName: GARDEN_KEEPER
+    Drops:
+    - Item: FR_Passive_Agi_Book
+      Rate: 3
+  - Id: 1986
+    AegisName: TATACHO
+    Drops:
+    - Item: Wizard_Pyroblast_Book
+      Rate: 4
+  - Id: 1987
+    AegisName: CENTIPEDE
+    Drops:
+    - Item: Knight_Dragon_Breath_Book
+      Rate: 4
+  - Id: 1989
+    AegisName: HILLSRION
+    Drops:
+    - Item: FR_Passive_Sp2_Book
+      Rate: 4
+  - Id: 1992
+    AegisName: CORNUS
+    Drops:
+    - Item: Hunter_Beast_Mastery_Book
+      Rate: 4
+  - Id: 1994
+    AegisName: LUCIOLA_VESPA
+    Drops:
+    - Item: Sword_Wave_Book
+      Rate: 4
+  - Id: 2013
+    AegisName: DRACO
+    Drops:
+    - Item: StarGladiator_Celestial_Burst_Book
+      Rate: 4
+  - Id: 2024
+    AegisName: BRADIUM_GOLEM
+    Drops:
+    - Item: Monk_Wave_Of_Light_Book
+      Rate: 4
+  - Id: 2068
+    AegisName: BOITATA
+    Drops:
+    - Item: Blacksmith_Tempered_Soul_Book
+      Rate: 85
+  - Id: 2069
+    AegisName: IARA
+    Drops:
+    - Item: FR_Passive_Vit_Dex_Book
+      Rate: 3
+  - Id: 2070
+    AegisName: PIRANHA
+    Drops:
+    - Item: FR_Passive_Hit_Dex_Book
+      Rate: 3
+  - Id: 2152
+    AegisName: COMODO
+    Drops:
+    - Item: Wizard_Arcane_Barrier_Book
+      Rate: 4
+  - Id: 2154
+    AegisName: BANASPATY
+    Drops:
+    - Item: Bard_Great_Echo_Book
+      Rate: 4
+  - Id: 2155
+    AegisName: BUTOIJO
+    Drops:
+    - Item: SoulLinker_Soul_Siphon_Book
+      Rate: 4
+  - Id: 2156
+    AegisName: LEAK
+    Drops:
+    - Item: SoulLinker_Soul_Siphon_Book
+      Rate: 85
+  - Id: 2197
+    AegisName: RED_ERUMA
+    Drops:
+    - Item: Priest_Holy_Nova_Book
+      Rate: 4
+  - Id: 2199
+    AegisName: SIORAVA
+    Drops:
+    - Item: Blacksmith_Hammer_Crush_Book
+      Rate: 4
+  - Id: 2202
+    AegisName: KRAKEN
+    Drops:
+    - Item: Bard_Battle_Voice_Book
+      Rate: 85
+  - Id: 2204
+    AegisName: SEDORA
+    Drops:
+    - Item: Dancer_Curing_Waltz_Book
+      Rate: 4
+  - Id: 2208
+    AegisName: WILD_RIDER
+    Drops:
+    - Item: Gunslinger_Lucky_Coin_Book
+      Rate: 5
+  - Id: 2311
+    AegisName: MANANANGGAL
+    Drops:
+    - Item: FR_Passive_Hp2_Book
+      Rate: 4
+  - Id: 2312
+    AegisName: MANGKUKULAM
+    Drops:
+    - Item: Rogue_Smoke_Bomb_Book
+      Rate: 4
+  - Id: 2314
+    AegisName: TIYANAK
+    Drops:
+    - Item: Crusader_Holy_Hammer_Book
+      Rate: 4
+  - Id: 2441
+    AegisName: B_NOVICE
+    Drops:
+    - Item: SuperNovice_Novice_Guard_Book
+      Rate: 85
+  - Id: 2442
+    AegisName: B_SUPERNOVICE
+    Drops:
+    - Item: SuperNovice_Snail_Throw_Book
+      Rate: 85
+  - Id: 2481
+    AegisName: NG_WRAITH_DEAD
+    Drops:
+    - Item: Acolyte_Renew_Book
+      Rate: 4
+  - Id: 3631
+    AegisName: EP16_2_HUMAN_KIMERA
+    Drops:
+    - Item: Blacksmith_Tempered_Soul_Book
+      Rate: 4
+  - Id: 3632
+    AegisName: EP16_2_MATTER_KIMERA
+    Drops:
+    - Item: Assassin_Assassinate_Book
+      Rate: 4
+  - Id: 3736
+    AegisName: COWRAIDERS1
+    Drops:
+    - Item: StarGladiator_Lunar_Stance_Book
+      Rate: 4
+  - Id: 3737
+    AegisName: COWRAIDERS2
+    Drops:
+    - Item: SoulLinker_Soul_Explosion_Book
+      Rate: 4
+  - Id: 3738
+    AegisName: COWRAIDERS3
+    Drops:
+    - Item: Dancer_Windmill_Whip_Book
+      Rate: 4
+  - Id: 3739
+    AegisName: COYOTE
+    Drops:
+    - Item: Hunter_Aimed_Shot_Book
+      Rate: 4

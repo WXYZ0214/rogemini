@@ -1,0 +1,331 @@
+//============================================================
+//= 《裂界紀元》共用：章節武器多選（劍／杖／弓／風魔／手槍／心法書／拳套）
+//= 第2套 39032/39039/39040/39172/39173/39174/39175
+//= 第3套 39034/39041/39042/39176/39177/39178/39179
+//= 第5套 39036/39043/39044/39180/39181/39182/39183
+//= 第18章六選一見各章腳本與 F_Rift_ClaimChoiceMail（無杖）
+//============================================================
+
+function	script	F_Rift_CountSet	{
+	.@n = getarg(0);
+	if (.@n == 1)
+		return countitem(39032) + countitem(39039) + countitem(39040) + countitem(39172) + countitem(39173) + countitem(39174) + countitem(39175);
+	if (.@n == 2)
+		return countitem(39034) + countitem(39041) + countitem(39042) + countitem(39176) + countitem(39177) + countitem(39178) + countitem(39179);
+	if (.@n == 3)
+		return countitem(39036) + countitem(39043) + countitem(39044) + countitem(39180) + countitem(39181) + countitem(39182) + countitem(39183);
+	return 0;
+}
+
+function	script	F_Rift_ClearSet	{
+	.@n = getarg(0);
+	if (.@n == 1) {
+		if (countitem(39032)) delitem 39032, countitem(39032);
+		if (countitem(39039)) delitem 39039, countitem(39039);
+		if (countitem(39040)) delitem 39040, countitem(39040);
+		if (countitem(39172)) delitem 39172, countitem(39172);
+		if (countitem(39173)) delitem 39173, countitem(39173);
+		if (countitem(39174)) delitem 39174, countitem(39174);
+		if (countitem(39175)) delitem 39175, countitem(39175);
+	} else if (.@n == 2) {
+		if (countitem(39034)) delitem 39034, countitem(39034);
+		if (countitem(39041)) delitem 39041, countitem(39041);
+		if (countitem(39042)) delitem 39042, countitem(39042);
+		if (countitem(39176)) delitem 39176, countitem(39176);
+		if (countitem(39177)) delitem 39177, countitem(39177);
+		if (countitem(39178)) delitem 39178, countitem(39178);
+		if (countitem(39179)) delitem 39179, countitem(39179);
+	} else if (.@n == 3) {
+		if (countitem(39036)) delitem 39036, countitem(39036);
+		if (countitem(39043)) delitem 39043, countitem(39043);
+		if (countitem(39044)) delitem 39044, countitem(39044);
+		if (countitem(39180)) delitem 39180, countitem(39180);
+		if (countitem(39181)) delitem 39181, countitem(39181);
+		if (countitem(39182)) delitem 39182, countitem(39182);
+		if (countitem(39183)) delitem 39183, countitem(39183);
+	}
+	return;
+}
+
+function	script	F_Rift_GiveSet	{
+	.@n = getarg(0);
+	mes "[系統]";
+	mes "請從七種專武中選一把（手動多選，不會依職業自動發）：";
+	mes "^0000FF劍^000000＝近戰　^0000FF杖^000000＝法師／服事　^0000FF弓^000000＝弓手";
+	mes "^0000FF風魔^000000＝忍者　^0000FF手槍^000000＝槍手　^0000FF心法書^000000＝跆拳　^0000FF拳套^000000＝武僧";
+	next;
+	.@s = select("劍（近戰）:杖（法師／服事）:弓（弓手）:風魔（忍者）:手槍（槍手）:心法書（跆拳）:拳套（武僧）");
+	if (.@n == 1) {
+		if (.@s == 1) getitem 39032,1;
+		else if (.@s == 2) getitem 39039,1;
+		else if (.@s == 3) getitem 39040,1;
+		else if (.@s == 4) getitem 39172,1;
+		else if (.@s == 5) getitem 39173,1;
+		else if (.@s == 6) getitem 39174,1;
+		else getitem 39175,1;
+	} else if (.@n == 2) {
+		if (.@s == 1) getitem 39034,1;
+		else if (.@s == 2) getitem 39041,1;
+		else if (.@s == 3) getitem 39042,1;
+		else if (.@s == 4) getitem 39176,1;
+		else if (.@s == 5) getitem 39177,1;
+		else if (.@s == 6) getitem 39178,1;
+		else getitem 39179,1;
+	} else {
+		if (.@s == 1) getitem 39036,1;
+		else if (.@s == 2) getitem 39043,1;
+		else if (.@s == 3) getitem 39044,1;
+		else if (.@s == 4) getitem 39180,1;
+		else if (.@s == 5) getitem 39181,1;
+		else if (.@s == 6) getitem 39182,1;
+		else getitem 39183,1;
+	}
+	return 1;
+}
+
+function	script	F_Rift_SwapSet	{
+	.@n = getarg(0);
+	if (callfunc("F_Rift_CountSet", .@n) < 1) {
+		mes "你還沒領過這套武器。";
+		return;
+	}
+	mes "可以改成另一種武器（舊的會收回）。";
+	next;
+	.@s = select("換成劍:換成杖:換成弓:換成風魔:換成手槍:換成心法書:換成拳套:取消");
+	if (.@s == 8) return;
+	callfunc "F_Rift_ClearSet", .@n;
+	if (.@n == 1) {
+		if (.@s == 1) getitem 39032,1;
+		else if (.@s == 2) getitem 39039,1;
+		else if (.@s == 3) getitem 39040,1;
+		else if (.@s == 4) getitem 39172,1;
+		else if (.@s == 5) getitem 39173,1;
+		else if (.@s == 6) getitem 39174,1;
+		else getitem 39175,1;
+	} else if (.@n == 2) {
+		if (.@s == 1) getitem 39034,1;
+		else if (.@s == 2) getitem 39041,1;
+		else if (.@s == 3) getitem 39042,1;
+		else if (.@s == 4) getitem 39176,1;
+		else if (.@s == 5) getitem 39177,1;
+		else if (.@s == 6) getitem 39178,1;
+		else getitem 39179,1;
+	} else {
+		if (.@s == 1) getitem 39036,1;
+		else if (.@s == 2) getitem 39043,1;
+		else if (.@s == 3) getitem 39044,1;
+		else if (.@s == 4) getitem 39180,1;
+		else if (.@s == 5) getitem 39181,1;
+		else if (.@s == 6) getitem 39182,1;
+		else getitem 39183,1;
+	}
+	mes "已經換成你選的那把。";
+	return;
+}
+
+//============================================================
+//= 強制發獎輔助；缺件 RODEX 補領入口已關閉（函式保留但不掛入口）
+//============================================================
+
+function	script	F_Rift_HasAnywhere	{
+	.@item = getarg(0);
+	if (countitem(.@item) >= 1)
+		return 1;
+	.@have = 0;
+	query_sql("SELECT IFNULL(SUM(amount),0) FROM `cart_inventory` WHERE `char_id`="+getcharid(0)+" AND `nameid`="+.@item, .@have);
+	if (.@have >= 1)
+		return 1;
+	return 0;
+}
+
+// 回傳：0=無需補  1=已寄信  2=需再選職業裝（選擇型章）
+function	script	F_Rift_ClaimMissingMail	{
+	deletearray .@id[0], 128;
+	deletearray .@aq[0], 128;
+	.@n = 0;
+
+	if (Rift_Ch3 >= 5 && !callfunc("F_Rift_HasAnywhere", 39033)) { .@id[.@n] = 39033; .@aq[.@n] = 1; .@n++; }
+	if (Rift_Ch4 >= 5 && !callfunc("F_Rift_HasAnywhere", 39035)) { .@id[.@n] = 39035; .@aq[.@n] = 1; .@n++; }
+	if (Rift_Ch6 >= 5 && !callfunc("F_Rift_HasAnywhere", 39037)) { .@id[.@n] = 39037; .@aq[.@n] = 1; .@n++; }
+	if (Rift_Side6 >= 3 && !callfunc("F_Rift_HasAnywhere", 39038)) { .@id[.@n] = 39038; .@aq[.@n] = 1; .@n++; }
+	if (Rift_Ch8 >= 5) {
+		if (!callfunc("F_Rift_HasAnywhere", 39071)) { .@id[.@n] = 39071; .@aq[.@n] = 1; .@n++; }
+		if (!callfunc("F_Rift_HasAnywhere", 39047)) { .@id[.@n] = 39047; .@aq[.@n] = 1; .@n++; }
+	}
+	if (Rift_Ch9 >= 5 && !callfunc("F_Rift_HasAnywhere", 39048)) { .@id[.@n] = 39048; .@aq[.@n] = 1; .@n++; }
+	if (Rift_Ch10 >= 5 && !callfunc("F_Rift_HasAnywhere", 39049)) { .@id[.@n] = 39049; .@aq[.@n] = 1; .@n++; }
+	if (Rift_Ch11 >= 5 && !callfunc("F_Rift_HasAnywhere", 39050)) { .@id[.@n] = 39050; .@aq[.@n] = 1; .@n++; }
+	if (Rift_Ch12 >= 5 && !callfunc("F_Rift_HasAnywhere", 39051)) { .@id[.@n] = 39051; .@aq[.@n] = 1; .@n++; }
+	if (Rift_Ch13 >= 5) {
+		if (!callfunc("F_Rift_HasAnywhere", 39072)) { .@id[.@n] = 39072; .@aq[.@n] = 1; .@n++; }
+		if (!callfunc("F_Rift_HasAnywhere", 39052)) { .@id[.@n] = 39052; .@aq[.@n] = 1; .@n++; }
+	}
+	if (Rift_Ch14 >= 5 && !callfunc("F_Rift_HasAnywhere", 39053)) { .@id[.@n] = 39053; .@aq[.@n] = 1; .@n++; }
+	if (Rift_Ch15 >= 5) {
+		if (!callfunc("F_Rift_HasAnywhere", 39073)) { .@id[.@n] = 39073; .@aq[.@n] = 1; .@n++; }
+		if (!callfunc("F_Rift_HasAnywhere", 39054)) { .@id[.@n] = 39054; .@aq[.@n] = 1; .@n++; }
+	}
+	if (Rift_Ch16 >= 4 && !callfunc("F_Rift_HasAnywhere", 714)) { .@id[.@n] = 714; .@aq[.@n] = 1; .@n++; }
+	if (Rift_Ch16 >= 5 && !callfunc("F_Rift_HasAnywhere", 39055)) { .@id[.@n] = 39055; .@aq[.@n] = 1; .@n++; }
+	if (Rift_Ch17 >= 5 && !callfunc("F_Rift_HasAnywhere", 39056)) { .@id[.@n] = 39056; .@aq[.@n] = 1; .@n++; }
+	if (Rift_Ch19 >= 5) {
+		if (!callfunc("F_Rift_HasAnywhere", 39074)) { .@id[.@n] = 39074; .@aq[.@n] = 1; .@n++; }
+		if (!callfunc("F_Rift_HasAnywhere", 39059)) { .@id[.@n] = 39059; .@aq[.@n] = 1; .@n++; }
+	}
+	if (Rift_Ch20 >= 5) {
+		if (!callfunc("F_Rift_HasAnywhere", 39075)) { .@id[.@n] = 39075; .@aq[.@n] = 1; .@n++; }
+		if (!callfunc("F_Rift_HasAnywhere", 39060)) { .@id[.@n] = 39060; .@aq[.@n] = 1; .@n++; }
+	}
+	if (Rift_Ch21 >= 5) {
+		if (!callfunc("F_Rift_HasAnywhere", 39076)) { .@id[.@n] = 39076; .@aq[.@n] = 1; .@n++; }
+		if (!callfunc("F_Rift_HasAnywhere", 39061)) { .@id[.@n] = 39061; .@aq[.@n] = 1; .@n++; }
+	}
+	if (Rift_Ch22 >= 5 && !callfunc("F_Rift_HasAnywhere", 39062)) { .@id[.@n] = 39062; .@aq[.@n] = 1; .@n++; }
+	if (Rift_Ch23 >= 5 && !callfunc("F_Rift_HasAnywhere", 39063)) { .@id[.@n] = 39063; .@aq[.@n] = 1; .@n++; }
+	if (Rift_Ch25 >= 5) {
+		if (!callfunc("F_Rift_HasAnywhere", 39068)) { .@id[.@n] = 39068; .@aq[.@n] = 1; .@n++; }
+		if (!callfunc("F_Rift_HasAnywhere", 39069)) { .@id[.@n] = 39069; .@aq[.@n] = 1; .@n++; }
+		if (!callfunc("F_Rift_HasAnywhere", 39070)) { .@id[.@n] = 39070; .@aq[.@n] = 1; .@n++; }
+	}
+
+	.@mailed = 0;
+	if (.@n > 0) {
+		.@cid = getcharid(0);
+		mail .@cid, "裂界紀元", "裂界主線補領", "這是您已通關但帳上缺少的裂界紀元獎勵。僅在該角色背包／裝備／推車皆無該道具時才補寄一件（每角通關各有一套）。請開啟 RODEX 信箱領取。", 0, .@id, .@aq;
+		.@mailed = 1;
+	}
+
+	// 選擇型：整組都沒有才讓玩家再選一次（郵寄）
+	.@need_choice = 0;
+	if (Rift_Ch7 >= 5 && !callfunc("F_Rift_HasAnywhere", 39045) && !callfunc("F_Rift_HasAnywhere", 39046))
+		.@need_choice = 1;
+	if (Rift_Ch18 >= 5 && !callfunc("F_Rift_HasAnywhere", 39057) && !callfunc("F_Rift_HasAnywhere", 39058) && !callfunc("F_Rift_HasAnywhere", 39184) && !callfunc("F_Rift_HasAnywhere", 39185) && !callfunc("F_Rift_HasAnywhere", 39186) && !callfunc("F_Rift_HasAnywhere", 39187))
+		.@need_choice = 1;
+	if (Rift_Ch24 >= 5 && !callfunc("F_Rift_HasAnywhere", 39064) && !callfunc("F_Rift_HasAnywhere", 39065) && !callfunc("F_Rift_HasAnywhere", 39066) && !callfunc("F_Rift_HasAnywhere", 39067))
+		.@need_choice = 1;
+	// 職業套多選（第2／3／5章；每套 7 件）
+	if (Rift_Ch2 >= 5 && callfunc("F_Rift_CountSet", 1) < 1 && !callfunc("F_Rift_HasAnywhere", 39032) && !callfunc("F_Rift_HasAnywhere", 39039) && !callfunc("F_Rift_HasAnywhere", 39040) && !callfunc("F_Rift_HasAnywhere", 39172) && !callfunc("F_Rift_HasAnywhere", 39173) && !callfunc("F_Rift_HasAnywhere", 39174) && !callfunc("F_Rift_HasAnywhere", 39175))
+		.@need_choice = 1;
+	if (Rift_Ch3 >= 5 && callfunc("F_Rift_CountSet", 2) < 1 && !callfunc("F_Rift_HasAnywhere", 39034) && !callfunc("F_Rift_HasAnywhere", 39041) && !callfunc("F_Rift_HasAnywhere", 39042) && !callfunc("F_Rift_HasAnywhere", 39176) && !callfunc("F_Rift_HasAnywhere", 39177) && !callfunc("F_Rift_HasAnywhere", 39178) && !callfunc("F_Rift_HasAnywhere", 39179))
+		.@need_choice = 1;
+	if (Rift_Ch5 >= 5 && callfunc("F_Rift_CountSet", 3) < 1 && !callfunc("F_Rift_HasAnywhere", 39036) && !callfunc("F_Rift_HasAnywhere", 39043) && !callfunc("F_Rift_HasAnywhere", 39044) && !callfunc("F_Rift_HasAnywhere", 39180) && !callfunc("F_Rift_HasAnywhere", 39181) && !callfunc("F_Rift_HasAnywhere", 39182) && !callfunc("F_Rift_HasAnywhere", 39183))
+		.@need_choice = 1;
+
+	if (.@need_choice)
+		return 2;
+	if (.@mailed)
+		return 1;
+	return 0;
+}
+
+function	script	F_Rift_ClaimChoiceMail	{
+	.@cid = getcharid(0);
+	.@any = 0;
+
+	if (Rift_Ch7 >= 5 && !callfunc("F_Rift_HasAnywhere", 39045) && !callfunc("F_Rift_HasAnywhere", 39046)) {
+		mes "[系統]";
+		mes "第 7 章獎勵尚未入帳。請選一件：";
+		next;
+		.@s = select("青木符咒:玄冰符咒");
+		deletearray .@id[0], 8;
+		deletearray .@aq[0], 8;
+		if (.@s == 1) .@id[0] = 39045; else .@id[0] = 39046;
+		.@aq[0] = 1;
+		mail .@cid, "裂界紀元", "裂界主線補領-第7章", "第7章選擇型獎勵補領。請至 RODEX 領取。", 0, .@id, .@aq;
+		.@any = 1;
+	}
+	if (Rift_Ch18 >= 5 && !callfunc("F_Rift_HasAnywhere", 39057) && !callfunc("F_Rift_HasAnywhere", 39058) && !callfunc("F_Rift_HasAnywhere", 39184) && !callfunc("F_Rift_HasAnywhere", 39185) && !callfunc("F_Rift_HasAnywhere", 39186) && !callfunc("F_Rift_HasAnywhere", 39187)) {
+		mes "[系統]";
+		mes "第 18 章獎勵尚未入帳。請選一件（六選一，無杖）：";
+		next;
+		.@s = select("鏡淵對劍:鏡淵對弓:鏡淵風魔:鏡淵左輪:鏡淵心法書:鏡淵拳套");
+		deletearray .@id[0], 8;
+		deletearray .@aq[0], 8;
+		if (.@s == 1) .@id[0] = 39057;
+		else if (.@s == 2) .@id[0] = 39058;
+		else if (.@s == 3) .@id[0] = 39184;
+		else if (.@s == 4) .@id[0] = 39185;
+		else if (.@s == 5) .@id[0] = 39186;
+		else .@id[0] = 39187;
+		.@aq[0] = 1;
+		mail .@cid, "裂界紀元", "裂界主線補領-第18章", "第18章選擇型獎勵補領。請至 RODEX 領取。", 0, .@id, .@aq;
+		.@any = 1;
+	}
+	if (Rift_Ch24 >= 5 && !callfunc("F_Rift_HasAnywhere", 39064) && !callfunc("F_Rift_HasAnywhere", 39065) && !callfunc("F_Rift_HasAnywhere", 39066) && !callfunc("F_Rift_HasAnywhere", 39067)) {
+		mes "[系統]";
+		mes "第 24 章羈絆信物尚未入帳。請選一件：";
+		next;
+		.@s = select("賽蓮娜:凱恩:白無垢:零式");
+		deletearray .@id[0], 8;
+		deletearray .@aq[0], 8;
+		if (.@s == 1) .@id[0] = 39064;
+		else if (.@s == 2) .@id[0] = 39065;
+		else if (.@s == 3) .@id[0] = 39066;
+		else .@id[0] = 39067;
+		.@aq[0] = 1;
+		mail .@cid, "裂界紀元", "裂界主線補領-第24章", "第24章選擇型獎勵補領。請至 RODEX 領取。", 0, .@id, .@aq;
+		.@any = 1;
+	}
+	if (Rift_Ch2 >= 5 && !callfunc("F_Rift_HasAnywhere", 39032) && !callfunc("F_Rift_HasAnywhere", 39039) && !callfunc("F_Rift_HasAnywhere", 39040) && !callfunc("F_Rift_HasAnywhere", 39172) && !callfunc("F_Rift_HasAnywhere", 39173) && !callfunc("F_Rift_HasAnywhere", 39174) && !callfunc("F_Rift_HasAnywhere", 39175)) {
+		mes "[系統]";
+		mes "第 2 章職業套尚未入帳。請選一件：";
+		next;
+		.@s = select("劍（近戰）:杖（法師／服事）:弓（弓手）:風魔（忍者）:手槍（槍手）:心法書（跆拳）:拳套（武僧）");
+		deletearray .@id[0], 8;
+		deletearray .@aq[0], 8;
+		if (.@s == 1) .@id[0] = 39032;
+		else if (.@s == 2) .@id[0] = 39039;
+		else if (.@s == 3) .@id[0] = 39040;
+		else if (.@s == 4) .@id[0] = 39172;
+		else if (.@s == 5) .@id[0] = 39173;
+		else if (.@s == 6) .@id[0] = 39174;
+		else .@id[0] = 39175;
+		.@aq[0] = 1;
+		mail .@cid, "裂界紀元", "裂界主線補領-第2章", "第2章職業套補領。請至 RODEX 領取。", 0, .@id, .@aq;
+		.@any = 1;
+	}
+	if (Rift_Ch3 >= 5 && !callfunc("F_Rift_HasAnywhere", 39034) && !callfunc("F_Rift_HasAnywhere", 39041) && !callfunc("F_Rift_HasAnywhere", 39042) && !callfunc("F_Rift_HasAnywhere", 39176) && !callfunc("F_Rift_HasAnywhere", 39177) && !callfunc("F_Rift_HasAnywhere", 39178) && !callfunc("F_Rift_HasAnywhere", 39179)) {
+		mes "[系統]";
+		mes "第 3 章職業套尚未入帳。請選一件：";
+		next;
+		.@s = select("劍（近戰）:杖（法師／服事）:弓（弓手）:風魔（忍者）:手槍（槍手）:心法書（跆拳）:拳套（武僧）");
+		deletearray .@id[0], 8;
+		deletearray .@aq[0], 8;
+		if (.@s == 1) .@id[0] = 39034;
+		else if (.@s == 2) .@id[0] = 39041;
+		else if (.@s == 3) .@id[0] = 39042;
+		else if (.@s == 4) .@id[0] = 39176;
+		else if (.@s == 5) .@id[0] = 39177;
+		else if (.@s == 6) .@id[0] = 39178;
+		else .@id[0] = 39179;
+		.@aq[0] = 1;
+		mail .@cid, "裂界紀元", "裂界主線補領-第3章", "第3章職業套補領。請至 RODEX 領取。", 0, .@id, .@aq;
+		.@any = 1;
+	}
+	if (Rift_Ch5 >= 5 && !callfunc("F_Rift_HasAnywhere", 39036) && !callfunc("F_Rift_HasAnywhere", 39043) && !callfunc("F_Rift_HasAnywhere", 39044) && !callfunc("F_Rift_HasAnywhere", 39180) && !callfunc("F_Rift_HasAnywhere", 39181) && !callfunc("F_Rift_HasAnywhere", 39182) && !callfunc("F_Rift_HasAnywhere", 39183)) {
+		mes "[系統]";
+		mes "第 5 章職業套尚未入帳。請選一件：";
+		next;
+		.@s = select("劍（近戰）:杖（法師／服事）:弓（弓手）:風魔（忍者）:手槍（槍手）:心法書（跆拳）:拳套（武僧）");
+		deletearray .@id[0], 8;
+		deletearray .@aq[0], 8;
+		if (.@s == 1) .@id[0] = 39036;
+		else if (.@s == 2) .@id[0] = 39043;
+		else if (.@s == 3) .@id[0] = 39044;
+		else if (.@s == 4) .@id[0] = 39180;
+		else if (.@s == 5) .@id[0] = 39181;
+		else if (.@s == 6) .@id[0] = 39182;
+		else .@id[0] = 39183;
+		.@aq[0] = 1;
+		mail .@cid, "裂界紀元", "裂界主線補領-第5章", "第5章職業套補領。請至 RODEX 領取。", 0, .@id, .@aq;
+		.@any = 1;
+	}
+	return .@any;
+}
+
+mid_camp,183,247,4	script	裂界補領#rift_claim	111,{
+	mes "[裂界補領]";
+	mes "補領功能已關閉。";
+	mes "各章通關獎勵僅於首次通關發一次，之後以通關旗標鎖死，不可再領。";
+	close;
+}

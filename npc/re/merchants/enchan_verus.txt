@@ -1,0 +1,1511 @@
+//===== rAthena Script =======================================
+//= Enchants and exchange NPCs.
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Exchangers and enchanters NPCs on Verus.
+//===== Additional Comments: =================================
+//= 1.0 Added NPCs coming along Charleston instance. [Capuche]
+//= 1.1 Added Excellion Wing/Suit trader and enchant NPCs. [Capuche]
+//============================================================
+
+// Charleston
+verus04,69,108,5	script	Mass Charleston#1	4_F_CHARLESTON01,{
+	if (!checkweight(1201,1) || (MaxWeight - Weight) < 1000) {
+		mes "^ff0000你攜帶的道具太多了，請減少一些後再來。^000000";
+		close;
+	}
+	cutin "dalle01.bmp",2;
+	if (countitem(6752) < 10) {
+		if (isbegin_quest(13186) == 0) {
+			mes "[量產型查理斯頓]";
+			mes "我不知道你能在哪裡找到查理斯頓零件，";
+			next;
+			mes "[量產型查理斯頓]";
+			mes "不過只要你有 10 個以上，我就能用工廠製品和你交換。";
+			close3;
+		}
+		mes "[量產型查理斯頓]";
+		mes "量產型查理斯頓在開發完成之前，經歷了一連串的試誤。";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "我無意貶低自己，但量產型終究是量產型；它們便宜又實用，卻永遠比不上高階機種。";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "有些查理斯頓，尤其是開發階段的機體，配備了更先進的功能。為了研究它們，我需要更多零件。";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "只要你有 10 個以上的查理斯頓零件，我就能用工廠製品和你交換。";
+		close3;
+	}
+	mes "[量產型查理斯頓]";
+	mes "你身上帶著不錯的零件！要用它們交換工廠生產的商品嗎？";
+	next;
+	mes "[量產型查理斯頓]";
+	mes "這些商品集結了查理斯頓的優點，無法單獨購買；只要帶來好的零件，就能和你交換。";
+	next;
+	.@s = select( "取消。", "交換強化零件", "交換補充裝置" ) - 2;
+	if (.@s == -1) {
+		mes "[量產型查理斯頓]";
+		mes "下次見！";
+		close3;
+	}
+	setarray .@job_aft$[0], "強化零件", "補充裝置";
+	mes "[量產型查理斯頓]";
+	mes "你想選擇" + .@job_aft$[.@s] + "的哪一個部位？";
+	next;
+	switch(.@s) {
+	case 0:
+		setarray .@item[0],
+			20733,	// Upgrade_Part_Engine
+			22044,	// Upgrade_Part_Booster
+			2996;	// Upgrade_Part_Gun_Barrel
+		break;
+	case 1:
+		setarray .@item[0],
+			20732,	// Supplement_Part_Con
+			22043,	// Supplement_Part_Agi
+			2995;	// Supplement_Part_Dex
+		break;
+	default:
+		mes "[量產型查理斯頓]";
+		mes "下次見！";
+		close;
+	}
+	// custom translation from here
+	.@index = select( "取消。", callfunc("F_Verus_ItemCn",.@item[0]) + "（披肩）", callfunc("F_Verus_ItemCn",.@item[1]) + "（戰靴）", callfunc("F_Verus_ItemCn",.@item[2]) + "（飾品）" ) - 2;
+	if (.@index == -1) {
+		mes "[量產型查理斯頓]";
+		mes "下次見！";
+		close3;
+	}
+	if (countitem(6752) < 10) {
+		mes "[量產型查理斯頓]";
+		mes "如果你找到足夠的查理斯頓零件，可以再來找我嗎？";
+		close3;
+	}
+	delitem 6752,10;	// Charleston_Parts
+	getitem .@item[.@index],1;
+	mes "[量產型查理斯頓]";
+	mes "已將 10 個" + callfunc("F_Verus_ItemCn",6752) + "換成" + .@job_aft$[.@s] + "。如果找到更多零件，請再來找我！";
+	close3;
+}
+
+verus04,71,106,5	script	Mass Charleston#2	4_F_CHARLESTON01,{
+	disable_items;
+	if (!checkweight(1201,1)) {
+		mes "你的道具種類太多了。請先減輕背包。";
+		close;
+	}
+	if ((MaxWeight - Weight) < 10000) {
+		mes "背包裡的道具讓你超重了。請先減輕重量。";
+		close;
+	}
+	cutin "dalle01.bmp",2;
+	mes "[量產型查理斯頓]";
+	mes "我可以強化查理斯頓工廠的製品。有興趣的話請告訴我。";
+	next;
+	switch( select( "更多說明。", "為製品附加能力。", "重置製品。" ) ) {
+	case 1:
+		mes "[量產型查理斯頓]";
+		mes "每次強化／重置需要 100,000 Zeny 和 1 個查理斯頓零件。";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "對於精煉^ff0000+9^000000以上的查理斯頓裝備，我還提供更多種強化選項。";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "請放心，我的強化技術不會意外損壞道具的精煉度或已插上的卡片。";
+		close3;
+	case 2:
+		.@type_action = 1;
+		.@string$ = "強化";
+		break;
+	case 3:
+		.@type_action = 2;
+		.@string$ = "重置";
+		break;
+	}
+	if (Zeny < 100000 || countitem(6752) < 1) {
+		mes "[量產型查理斯頓]";
+		mes "" + .@string$ + "查理斯頓製品需要 1 個查理斯頓零件和 100,000 Zeny。請了解，所有費用都用在" + strtolower(.@string$) + "你的製品上。";
+		close3;
+	}
+	mes "[量產型查理斯頓]";
+	mes "請先確認你已經穿著想強化的裝備。";
+	next;
+	.@s = select( "我去穿上它。", "戰靴", "披肩", "鎧甲", "飾品" ) - 2;
+	if (.@s == -1) {
+		mes "[量產型查理斯頓]";
+		mes "沒問題，請穿好後再來。";
+		close3;
+	}
+	if (Zeny < 100000 || countitem(6752) < 1) {
+		mes "[量產型查理斯頓]";
+		mes "強化製品所需的東西似乎不足！";
+		close3;
+	}
+	setarray .@eq_num[0], EQI_SHOES, EQI_GARMENT, EQI_ARMOR, EQI_ACC_R;
+
+	.@part = .@eq_num[.@s];
+	.@item_id = getequipid(.@part);
+	.@refine = getequiprefinerycnt(.@part);
+	setarray .@card_saved[0], getequipcardid(.@part,0), getequipcardid(.@part,1), getequipcardid(.@part,2), getequipcardid(.@part,3);
+	copyarray .@card[0], .@card_saved[0], 4;
+
+	switch(.@item_id) {
+	case -1:
+		mes "[量產型查理斯頓]";
+		mes "因為是客製化的強化，請務必穿著裝備。";
+		close3;
+	case 15111:	// Upgrade_Part_Plate
+		.@en_type = 3;
+		.@en_type_9 = 1;
+		.@max_slot = 1;
+		break;
+	case 20733:	// Upgrade_Part_Engine
+		.@en_type = 4;
+		.@en_type_9 = 5;
+		.@max_slot = 1;
+		break;
+	case 22044:	// Upgrade_Part_Booster
+		.@en_type = 6;
+		.@en_type_9 = 7;
+		.@max_slot = 1;
+		break;
+	case 2996:	// Upgrade_Part_Gun_Barrel
+		.@en_type = 8;
+		.@en_type_9 = 8;
+		.@max_slot = 2;
+		break;
+	case 15110:	// Supplement_Part_Str
+		.@en_type = 3;
+		.@en_type_9 = 2;
+		.@max_slot = 1;
+		break;
+	case 20732:	// Supplement_Part_Con
+		.@en_type = 4;
+		.@en_type_9 = 5;
+		.@max_slot = 1;
+		break;
+	case 22043:	// Supplement_Part_Agi
+		.@en_type = 6;
+		.@en_type_9 = 7;
+		.@max_slot = 1;
+		break;
+	case 2995:	// Supplement_Part_Dex
+		.@en_type = 8;
+		.@en_type_9 = 8;
+		.@max_slot = 2;
+		break;
+	default:
+		mes "[量產型查理斯頓]";
+		mes "^990099" + getequipname(.@part) + "^000000？？";
+		mes "我對這件裝備沒興趣。";
+		close3;
+	}
+
+	switch(.@type_action) {
+	case 1:	// Add abilities
+		if (.@refine >= 9) {
+			setarray .@menu_en_type$[1],
+				"攻擊強化",
+				"防禦強化",
+				"加速強化",
+				"披肩強化",
+				"披肩高階強化",
+				"戰靴強化",
+				"戰靴高階強化",
+				"飾品強化";
+			if (.@menu_en_type$[.@en_type] == "" || .@menu_en_type$[.@en_type_9] == "") {
+				mes "[量產型查理斯頓]";
+				mes "有點不對勁！";
+				close3;
+			}
+			mes "[量產型查理斯頓]";
+			mes "這件裝備的精煉度相當高，這種等級可以賦予擴充的強化能力，請從下列系列中選擇想強化的項目！";
+			next;
+			if (select( .@menu_en_type$[.@en_type], .@menu_en_type$[.@en_type_9] ) == 2)
+				.@en_type = .@en_type_9;
+		}
+		if (.@card[3] < 1 && .@max_slot < 4) {
+			.@slot = 4;
+			mes "[量產型查理斯頓]";
+			mes "我將強化第一個能力。既有的精煉度與卡片不會受損。要繼續嗎？";
+			next;
+			if (select( "我晚點再來。", "繼續。" ) == 1) {
+				mes "[量產型查理斯頓]";
+				mes "沒問題。如果改變心意，請再來。";
+				close3;
+			}
+		}
+		else if (.@card[2] < 1 && .@max_slot < 3) {
+			.@slot = 3;
+			mes "[量產型查理斯頓]";
+			mes "我將強化第二個能力。既有的精煉度與卡片不會受損。";
+			next;
+			mes "[量產型查理斯頓]";
+			mes "不過有很低的機率會失敗，失敗時既有的強化會被重置。你要怎麼做？";
+			next;
+			if (select( "我晚點再來。", "繼續。" ) == 1) {
+				mes "[量產型查理斯頓]";
+				mes "沒問題。如果改變心意，請再來。";
+				close3;
+			}
+		}
+		else if (.@card[1] < 1 && .@max_slot < 2) {
+			.@slot = 2;
+			mes "[量產型查理斯頓]";
+			mes "我將強化第三個能力。這個最高階段有^990000機率會損毀裝備或重置既有的強化^000000。要繼續嗎？";
+			next;
+			if (select( "我晚點再來。", "繼續。" ) == 1) {
+				mes "[量產型查理斯頓]";
+				mes "沒問題。如果改變心意，請再來。";
+				close3;
+			}
+		}
+		else if (.@card[0] < 1 && .@max_slot < 1)
+			.@slot = 1;
+		else {
+			cutin "dalle02.bmp",2;
+			mes "[量產型查理斯頓]";
+			mes "這件裝備已經強化到上限了。請帶別的裝備來。";
+			close3;
+		}
+		switch(.@en_type) {
+		case 1:
+			if (.@slot == 4) {
+				.@en_brk1 = 1;
+				.@en_brk2 = 100;
+			}
+			else if (.@slot == 3) {
+				.@en_brk1 = 101;
+				.@en_brk2 = 200;
+			}
+			else if (.@slot == 2) {
+				.@en_brk1 = 101;
+				.@en_brk2 = 300;
+			}
+			else {
+				mes "[量產型查理斯頓]";
+				mes "發生了不明的錯誤。";
+				close3;
+			}
+			.@r = rand( .@en_brk1, .@en_brk2 );
+			if (.@r < 11) .@en_name = 4700;	// Strength1
+			else if (.@r < 21) .@en_name = 4720;	// Dexterity1
+			else if (.@r < 36) .@en_name = 4832;	// Expert_Archer1
+			else if (.@r < 51) .@en_name = 4811;	// Fighting_Spirit1
+			else if (.@r < 61) .@en_name = 4701;	// Strength2
+			else if (.@r < 71) .@en_name = 4721;	// Dexterity2
+			else if (.@r < 86) .@en_name = 4833;	// Expert_Archer2
+			else if (.@r < 101) .@en_name = 4810;	// Fighting_Spirit2
+			else if (.@r < 111) .@en_name = 4700;	// Strength1
+			else if (.@r < 121) .@en_name = 4720;	// Dexterity1
+			else if (.@r < 132) .@en_name = 4832;	// Expert_Archer1
+			else if (.@r < 143) .@en_name = 4811;	// Fighting_Spirit1
+			else if (.@r < 151) .@en_name = 4701;	// Strength2
+			else if (.@r < 159) .@en_name = 4721;	// Dexterity2
+			else if (.@r < 167) .@en_name = 4833;	// Expert_Archer2
+			else if (.@r < 175) .@en_name = 4810;	// Fighting_Spirit2
+			else if (.@r < 182) .@en_name = 4702;	// Strength3
+			else if (.@r < 189) .@en_name = 4722;	// Dexterity3
+			else if (.@r < 190) .@en_name = 4834;	// Expert_Archer3
+			else if (.@r < 191) .@en_name = 4809;	// Fighting_Spirit3
+			else if (.@r < 201) .@en_name = 0;
+			else if (.@r < 207) .@en_name = 4700;	// Strength1
+			else if (.@r < 213) .@en_name = 4720;	// Dexterity1
+			else if (.@r < 221) .@en_name = 4832;	// Expert_Archer1
+			else if (.@r < 229) .@en_name = 4811;	// Fighting_Spirit1
+			else if (.@r < 238) .@en_name = 4701;	// Strength2
+			else if (.@r < 247) .@en_name = 4721;	// Dexterity2
+			else if (.@r < 260) .@en_name = 4810;	// Fighting_Spirit2
+			else if (.@r < 273) .@en_name = 4833;	// Expert_Archer2
+			else if (.@r < 280) .@en_name = 4702;	// Strength3
+			else if (.@r < 287) .@en_name = 4722;	// Dexterity3
+			else if (.@r < 289) .@en_name = 4834;	// Expert_Archer3
+			else if (.@r < 291) .@en_name = 4809;	// Fighting_Spirit3
+			else if (.@r < 296) .@en_name = 0;
+			else if (.@r < 301) .@en_name = 9;
+			else .@en_name = 0;
+			break;
+		case 2:
+			if (.@slot == 4) {
+				.@en_brk1 = 1;
+				.@en_brk2 = 100;
+			}
+			else if (.@slot == 3) {
+				.@en_brk1 = 101;
+				.@en_brk2 = 200;
+			}
+			else if (.@slot == 2) {
+				.@en_brk1 = 101;
+				.@en_brk2 = 310;
+			}
+			else {
+				mes "[量產型查理斯頓]";
+				mes "發生了不明的錯誤。";
+				close3;
+			}
+			.@r = rand( .@en_brk1, .@en_brk2 );
+			if (.@r < 11) .@en_name = 4740;	// Vitality1
+			else if (.@r < 21) .@en_name = 4791;	// Def3
+			else if (.@r < 36) .@en_name = 4933;	// Tolerance_Not1
+			else if (.@r < 51) .@en_name = 4861;	// MHP1
+			else if (.@r < 61) .@en_name = 4741;	// Vitality2
+			else if (.@r < 71) .@en_name = 4792;	// Def6
+			else if (.@r < 86) .@en_name = 4934;	// Tolerance_Not2
+			else if (.@r < 101) .@en_name = 4862;	// MHP2
+			else if (.@r < 111) .@en_name = 4740;	// Vitality1
+			else if (.@r < 121) .@en_name = 4791;	// Def3
+			else if (.@r < 132) .@en_name = 4933;	// Tolerance_Not1
+			else if (.@r < 143) .@en_name = 4861;	// MHP1
+			else if (.@r < 151) .@en_name = 4741;	// Vitality2
+			else if (.@r < 159) .@en_name = 4792;	// Def6
+			else if (.@r < 167) .@en_name = 4934;	// Tolerance_Not2
+			else if (.@r < 173) .@en_name = 4862;	// MHP2
+			else if (.@r < 179) .@en_name = 4742;	// Vitality3
+			else if (.@r < 185) .@en_name = 4793;	// Def9
+			else if (.@r < 188) .@en_name = 4935;	// Tolerance_Not3
+			else if (.@r < 191) .@en_name = 4867;	// MHP3
+			else if (.@r < 201) .@en_name = 0;
+			else if (.@r < 207) .@en_name = 4740;	// Vitality1
+			else if (.@r < 213) .@en_name = 4791;	// Def3
+			else if (.@r < 221) .@en_name = 4933;	// Tolerance_Not1
+			else if (.@r < 229) .@en_name = 4861;	// MHP1
+			else if (.@r < 238) .@en_name = 4741;	// Vitality2
+			else if (.@r < 247) .@en_name = 4792;	// Def6
+			else if (.@r < 258) .@en_name = 4934;	// Tolerance_Not2
+			else if (.@r < 269) .@en_name = 4862;	// MHP2
+			else if (.@r < 276) .@en_name = 4742;	// Vitality3
+			else if (.@r < 283) .@en_name = 4793;	// Def9
+			else if (.@r < 287) .@en_name = 4867;	// MHP3
+			else if (.@r < 291) .@en_name = 4935;	// Tolerance_Not3
+			else if (.@r < 296) .@en_name = 0;
+			else if (.@r < 301) .@en_name = 9;
+			else .@en_name = 0;
+			break;
+		case 3:
+			if (.@slot == 4) {
+				.@en_brk1 = 1;
+				.@en_brk2 = 100;
+			}
+			else if (.@slot == 3) {
+				.@en_brk1 = 101;
+				.@en_brk2 = 200;
+			}
+			else if (.@slot == 2) {
+				.@en_brk1 = 101;
+				.@en_brk2 = 310;
+			}
+			else {
+				mes "[量產型查理斯頓]";
+				mes "發生了不明的錯誤。";
+				close3;
+			}
+			.@r = rand( .@en_brk1, .@en_brk2 );
+			if (.@r < 11) .@en_name = 4860;	// Evasion3
+			else if (.@r < 21) .@en_name = 4750;	// Luck1
+			else if (.@r < 36) .@en_name = 4869;	// Attack_Delay_1
+			else if (.@r < 51) .@en_name = 4730;	// Agility1
+			else if (.@r < 61) .@en_name = 4762;	// Evasion6
+			else if (.@r < 71) .@en_name = 4751;	// Luck2
+			else if (.@r < 86) .@en_name = 4872;	// Attack_Delay_2
+			else if (.@r < 101) .@en_name = 4731;	// Agility2
+			else if (.@r < 111) .@en_name = 4860;	// Evasion3
+			else if (.@r < 121) .@en_name = 4750;	// Luck1
+			else if (.@r < 132) .@en_name = 4869;	// Attack_Delay_1
+			else if (.@r < 143) .@en_name = 4730;	// Agility1
+			else if (.@r < 151) .@en_name = 4762;	// Evasion6
+			else if (.@r < 159) .@en_name = 4751;	// Luck2
+			else if (.@r < 166) .@en_name = 4872;	// Attack_Delay_2
+			else if (.@r < 173) .@en_name = 4731;	// Agility2
+			else if (.@r < 180) .@en_name = 4763;	// Evasion12
+			else if (.@r < 187) .@en_name = 4752;	// Luck3
+			else if (.@r < 191) .@en_name = 4732;	// Agility3
+			else if (.@r < 201) .@en_name = 0;
+			else if (.@r < 207) .@en_name = 4860;	// Evasion3
+			else if (.@r < 213) .@en_name = 4750;	// Luck1
+			else if (.@r < 221) .@en_name = 4869;	// Attack_Delay_1
+			else if (.@r < 229) .@en_name = 4730;	// Agility1
+			else if (.@r < 239) .@en_name = 4762;	// Evasion6
+			else if (.@r < 249) .@en_name = 4751;	// Luck2
+			else if (.@r < 261) .@en_name = 4872;	// Attack_Delay_2
+			else if (.@r < 273) .@en_name = 4731;	// Agility2
+			else if (.@r < 280) .@en_name = 4763;	// Evasion12
+			else if (.@r < 287) .@en_name = 4752;	// Luck3
+			else if (.@r < 291) .@en_name = 4732;	// Agility3
+			else if (.@r < 296) .@en_name = 0;
+			else if (.@r < 301) .@en_name = 9;
+			else .@en_name = 0;
+			break;
+		case 4:
+			if (.@slot == 4) {
+				.@en_brk1 = 1;
+				.@en_brk2 = 100;
+			}
+			else if (.@slot == 3) {
+				.@en_brk1 = 101;
+				.@en_brk2 = 200;
+			}
+			else if (.@slot == 2) {
+				.@en_brk1 = 101;
+				.@en_brk2 = 310;
+			}
+			else {
+				mes "[量產型查理斯頓]";
+				mes "發生了不明的錯誤。";
+				close3;
+			}
+			.@r = rand( .@en_brk1, .@en_brk2 );
+			if (.@r < 8) .@en_name = 4700;	// Strength1
+			else if (.@r < 17) .@en_name = 4701;	// Strength2
+			else if (.@r < 24) .@en_name = 4720;	// Dexterity1
+			else if (.@r < 33) .@en_name = 4721;	// Dexterity2
+			else if (.@r < 40) .@en_name = 4730;	// Agility1
+			else if (.@r < 47) .@en_name = 4731;	// Agility2
+			else if (.@r < 54) .@en_name = 4740;	// Vitality1
+			else if (.@r < 63) .@en_name = 4741;	// Vitality2
+			else if (.@r < 69) .@en_name = 4750;	// Luck1
+			else if (.@r < 77) .@en_name = 4751;	// Luck2
+			else if (.@r < 83) .@en_name = 4710;	// Inteligence1
+			else if (.@r < 91) .@en_name = 4711;	// Inteligence2
+			else if (.@r < 101) .@en_name = 4832;	// Expert_Archer1
+			else if (.@r < 111) .@en_name = 4700;	// Strength1
+			else if (.@r < 121) .@en_name = 4701;	// Strength2
+			else if (.@r < 131) .@en_name = 4720;	// Dexterity1
+			else if (.@r < 141) .@en_name = 4721;	// Dexterity2
+			else if (.@r < 149) .@en_name = 4730;	// Agility1
+			else if (.@r < 158) .@en_name = 4731;	// Agility2
+			else if (.@r < 164) .@en_name = 4740;	// Vitality1
+			else if (.@r < 170) .@en_name = 4741;	// Vitality2
+			else if (.@r < 177) .@en_name = 4750;	// Luck1
+			else if (.@r < 184) .@en_name = 4751;	// Luck2
+			else if (.@r < 187) .@en_name = 4710;	// Inteligence1
+			else if (.@r < 190) .@en_name = 4711;	// Inteligence2
+			else if (.@r < 192) .@en_name = 4832;	// Expert_Archer1
+			else if (.@r < 201) .@en_name = 0;
+			else if (.@r < 207) .@en_name = 4700;	// Strength1
+			else if (.@r < 213) .@en_name = 4701;	// Strength2
+			else if (.@r < 220) .@en_name = 4720;	// Dexterity1
+			else if (.@r < 227) .@en_name = 4721;	// Dexterity2
+			else if (.@r < 237) .@en_name = 4730;	// Agility1
+			else if (.@r < 247) .@en_name = 4731;	// Agility2
+			else if (.@r < 257) .@en_name = 4740;	// Vitality1
+			else if (.@r < 267) .@en_name = 4741;	// Vitality2
+			else if (.@r < 271) .@en_name = 4750;	// Luck1
+			else if (.@r < 276) .@en_name = 4751;	// Luck2
+			else if (.@r < 281) .@en_name = 4710;	// Inteligence1
+			else if (.@r < 286) .@en_name = 4711;	// Inteligence2
+			else if (.@r < 291) .@en_name = 4832;	// Expert_Archer1
+			else if (.@r < 296) .@en_name = 0;
+			else if (.@r < 301) .@en_name = 9;
+			else .@en_name = 0;
+			break;
+		case 5:
+			if (.@slot == 4) {
+				.@en_brk1 = 1;
+				.@en_brk2 = 100;
+			}
+			else if (.@slot == 3) {
+				.@en_brk1 = 101;
+				.@en_brk2 = 200;
+			}
+			else if (.@slot == 2) {
+				.@en_brk1 = 101;
+				.@en_brk2 = 310;
+			}
+			else {
+				mes "[量產型查理斯頓]";
+				mes "發生了不明的錯誤。";
+				close3;
+			}
+			.@r = rand( .@en_brk1, .@en_brk2 );
+			if (.@r < 9) .@en_name = 4701;	// Strength2
+			else if (.@r < 16) .@en_name = 4702;	// Strength3
+			else if (.@r < 25) .@en_name = 4721;	// Dexterity2
+			else if (.@r < 32) .@en_name = 4722;	// Dexterity3
+			else if (.@r < 41) .@en_name = 4731;	// Agility2
+			else if (.@r < 46) .@en_name = 4732;	// Agility3
+			else if (.@r < 55) .@en_name = 4741;	// Vitality2
+			else if (.@r < 62) .@en_name = 4742;	// Vitality3
+			else if (.@r < 70) .@en_name = 4751;	// Luck2
+			else if (.@r < 76) .@en_name = 4752;	// Luck3
+			else if (.@r < 84) .@en_name = 4711;	// Inteligence2
+			else if (.@r < 90) .@en_name = 4712;	// Inteligence3
+			else if (.@r < 95) .@en_name = 4832;	// Expert_Archer1
+			else if (.@r < 101) .@en_name = 4833;	// Expert_Archer2
+			else if (.@r < 111) .@en_name = 4701;	// Strength2
+			else if (.@r < 121) .@en_name = 4702;	// Strength3
+			else if (.@r < 131) .@en_name = 4721;	// Dexterity2
+			else if (.@r < 141) .@en_name = 4722;	// Dexterity3
+			else if (.@r < 149) .@en_name = 4731;	// Agility2
+			else if (.@r < 157) .@en_name = 4732;	// Agility3
+			else if (.@r < 163) .@en_name = 4741;	// Vitality2
+			else if (.@r < 169) .@en_name = 4742;	// Vitality3
+			else if (.@r < 176) .@en_name = 4751;	// Luck2
+			else if (.@r < 183) .@en_name = 4752;	// Luck3
+			else if (.@r < 185) .@en_name = 4711;	// Inteligence2
+			else if (.@r < 187) .@en_name = 4712;	// Inteligence3
+			else if (.@r < 189) .@en_name = 4833;	// Expert_Archer2
+			else if (.@r < 191) .@en_name = 4834;	// Expert_Archer3
+			else if (.@r < 201) .@en_name = 0;
+			else if (.@r < 207) .@en_name = 4701;	// Strength2
+			else if (.@r < 213) .@en_name = 4702;	// Strength3
+			else if (.@r < 220) .@en_name = 4721;	// Dexterity2
+			else if (.@r < 227) .@en_name = 4722;	// Dexterity3
+			else if (.@r < 237) .@en_name = 4731;	// Agility2
+			else if (.@r < 247) .@en_name = 4732;	// Agility3
+			else if (.@r < 257) .@en_name = 4741;	// Vitality2
+			else if (.@r < 261) .@en_name = 4742;	// Vitality3
+			else if (.@r < 266) .@en_name = 4751;	// Luck2
+			else if (.@r < 271) .@en_name = 4752;	// Luck3
+			else if (.@r < 276) .@en_name = 4711;	// Inteligence2
+			else if (.@r < 281) .@en_name = 4712;	// Inteligence3
+			else if (.@r < 286) .@en_name = 4832;	// Expert_Archer1
+			else if (.@r < 291) .@en_name = 4833;	// Expert_Archer2
+			else if (.@r < 296) .@en_name = 0;
+			else if (.@r < 301) .@en_name = 9;
+			else .@en_name = 0;
+			break;
+		case 6:
+			if (.@slot == 4) {
+				.@en_brk1 = 1;
+				.@en_brk2 = 100;
+			}
+			else if (.@slot == 3) {
+				.@en_brk1 = 101;
+				.@en_brk2 = 200;
+			}
+			else if (.@slot == 2) {
+				.@en_brk1 = 101;
+				.@en_brk2 = 310;
+			}
+			else {
+				mes "[量產型查理斯頓]";
+				mes "發生了不明的錯誤。";
+				close3;
+			}
+			.@r = rand( .@en_brk1, .@en_brk2 );
+			if (.@r < 11) .@en_name = 4700;	// Strength1
+			else if (.@r < 21) .@en_name = 4701;	// Strength2
+			else if (.@r < 31) .@en_name = 4720;	// Dexterity1
+			else if (.@r < 41) .@en_name = 4721;	// Dexterity2
+			else if (.@r < 51) .@en_name = 4730;	// Agility1
+			else if (.@r < 61) .@en_name = 4731;	// Agility2
+			else if (.@r < 71) .@en_name = 4740;	// Vitality1
+			else if (.@r < 81) .@en_name = 4741;	// Vitality2
+			else if (.@r < 91) .@en_name = 4869;	// Attack_Delay_1
+			else if (.@r < 101) .@en_name = 4815;	// Spell1
+			else if (.@r < 111) .@en_name = 4700;	// Strength1
+			else if (.@r < 121) .@en_name = 4701;	// Strength2
+			else if (.@r < 132) .@en_name = 4720;	// Dexterity1
+			else if (.@r < 143) .@en_name = 4721;	// Dexterity2
+			else if (.@r < 151) .@en_name = 4730;	// Agility1
+			else if (.@r < 159) .@en_name = 4731;	// Agility2
+			else if (.@r < 169) .@en_name = 4740;	// Vitality1
+			else if (.@r < 179) .@en_name = 4741;	// Vitality2
+			else if (.@r < 185) .@en_name = 4869;	// Attack_Delay_1
+			else if (.@r < 191) .@en_name = 4815;	// Spell1
+			else if (.@r < 201) .@en_name = 0;
+			else if (.@r < 209) .@en_name = 4700;	// Strength1
+			else if (.@r < 217) .@en_name = 4701;	// Strength2
+			else if (.@r < 225) .@en_name = 4720;	// Dexterity1
+			else if (.@r < 233) .@en_name = 4721;	// Dexterity2
+			else if (.@r < 244) .@en_name = 4730;	// Agility1
+			else if (.@r < 255) .@en_name = 4731;	// Agility2
+			else if (.@r < 265) .@en_name = 4740;	// Vitality1
+			else if (.@r < 275) .@en_name = 4741;	// Vitality2
+			else if (.@r < 283) .@en_name = 4869;	// Attack_Delay_1
+			else if (.@r < 291) .@en_name = 4815;	// Spell1
+			else if (.@r < 296) .@en_name = 0;
+			else if (.@r < 301) .@en_name = 9;
+			else .@en_name = 0;
+			break;
+		case 7:
+			if (.@slot == 4) {
+				.@en_brk1 = 1;
+				.@en_brk2 = 100;
+			}
+			else if (.@slot == 3) {
+				.@en_brk1 = 101;
+				.@en_brk2 = 200;
+			}
+			else if (.@slot == 2) {
+				.@en_brk1 = 101;
+				.@en_brk2 = 310;
+			}
+			else {
+				mes "[量產型查理斯頓]";
+				mes "發生了不明的錯誤。";
+				close3;
+			}
+			.@r = rand( .@en_brk1, .@en_brk2 );
+			if (.@r < 11) .@en_name = 4702;	// Strength3
+			else if (.@r < 21) .@en_name = 4701;	// Strength2
+			else if (.@r < 31) .@en_name = 4722;	// Dexterity3
+			else if (.@r < 41) .@en_name = 4721;	// Dexterity2
+			else if (.@r < 51) .@en_name = 4732;	// Agility3
+			else if (.@r < 61) .@en_name = 4731;	// Agility2
+			else if (.@r < 71) .@en_name = 4742;	// Vitality3
+			else if (.@r < 81) .@en_name = 4741;	// Vitality2
+			else if (.@r < 86) .@en_name = 4869;	// Attack_Delay_1
+			else if (.@r < 91) .@en_name = 4872;	// Attack_Delay_2
+			else if (.@r < 96) .@en_name = 4815;	// Spell1
+			else if (.@r < 101) .@en_name = 4814;	// Spell2
+			else if (.@r < 111) .@en_name = 4702;	// Strength3
+			else if (.@r < 121) .@en_name = 4701;	// Strength2
+			else if (.@r < 132) .@en_name = 4722;	// Dexterity3
+			else if (.@r < 143) .@en_name = 4721;	// Dexterity2
+			else if (.@r < 151) .@en_name = 4732;	// Agility3
+			else if (.@r < 159) .@en_name = 4731;	// Agility2
+			else if (.@r < 169) .@en_name = 4742;	// Vitality3
+			else if (.@r < 179) .@en_name = 4741;	// Vitality2
+			else if (.@r < 182) .@en_name = 4869;	// Attack_Delay_1
+			else if (.@r < 185) .@en_name = 4815;	// Spell1
+			else if (.@r < 188) .@en_name = 4872;	// Attack_Delay_2
+			else if (.@r < 191) .@en_name = 4814;	// Spell2
+			else if (.@r < 201) .@en_name = 0;
+			else if (.@r < 209) .@en_name = 4702;	// Strength3
+			else if (.@r < 217) .@en_name = 4701;	// Strength2
+			else if (.@r < 225) .@en_name = 4722;	// Dexterity3
+			else if (.@r < 233) .@en_name = 4721;	// Dexterity2
+			else if (.@r < 244) .@en_name = 4732;	// Agility3
+			else if (.@r < 255) .@en_name = 4731;	// Agility2
+			else if (.@r < 265) .@en_name = 4742;	// Vitality3
+			else if (.@r < 275) .@en_name = 4741;	// Vitality2
+			else if (.@r < 279) .@en_name = 4869;	// Attack_Delay_1
+			else if (.@r < 283) .@en_name = 4815;	// Spell1
+			else if (.@r < 287) .@en_name = 4872;	// Attack_Delay_2
+			else if (.@r < 291) .@en_name = 4814;	// Spell2
+			else if (.@r < 296) .@en_name = 0;
+			else if (.@r < 301) .@en_name = 9;
+			else .@en_name = 0;
+			break;
+		case 8:
+			if (.@slot == 4) {
+				.@en_brk1 = 1;
+				.@en_brk2 = 100;
+			}
+			else if (.@slot == 3) {
+				.@en_brk1 = 1;
+				.@en_brk2 = 111;
+			}
+			else if (.@slot == 2) {
+				.@en_brk1 = 1;
+				.@en_brk2 = 111;
+			}
+			else {
+				mes "[量產型查理斯頓]";
+				mes "發生了不明的錯誤。";
+				close3;
+			}
+			.@r = rand( .@en_brk1, .@en_brk2 );
+			if (.@r < 11) .@en_name = 4700;	// Strength1
+			else if (.@r < 21) .@en_name = 4701;	// Strength2
+			else if (.@r < 31) .@en_name = 4720;	// Dexterity1
+			else if (.@r < 41) .@en_name = 4721;	// Dexterity2
+			else if (.@r < 50) .@en_name = 4730;	// Agility1
+			else if (.@r < 59) .@en_name = 4731;	// Agility2
+			else if (.@r < 69) .@en_name = 4740;	// Vitality1
+			else if (.@r < 79) .@en_name = 4741;	// Vitality2
+			else if (.@r < 89) .@en_name = 4710;	// Inteligence1
+			else if (.@r < 99) .@en_name = 4711;	// Inteligence2
+			else if (.@r < 100) .@en_name = 4869;	// Attack_Delay_1
+			else if (.@r < 101) .@en_name = 4815;	// Spell1
+			else .@en_name = 0;
+			break;
+		default:
+			mes "[量產型查理斯頓]";
+			mes "發生了不明的錯誤。";
+			close3;
+		}
+		if (Zeny < 100000 || countitem(6752) < 1) {
+			mes "[量產型查理斯頓]";
+			mes "強化製品所需的東西似乎不足！";
+			close3;
+		}
+
+		// anti-hack
+		if (callfunc("F_IsEquipIDHack", .@part, .@item_id) ||
+				callfunc("F_IsEquipCardHack", .@part, .@card_saved[0], .@card_saved[1], .@card_saved[2], .@card_saved[3]) ||
+				callfunc("F_IsEquipRefineHack", .@part, .@refine)) {
+			mes "[量產型查理斯頓]";
+			mes "發生了不明的錯誤。";
+			close3;
+		}
+
+		.@card[.@slot-1] = .@en_name;
+		delitem 6752,1;	// Charleston_Parts
+		Zeny -= 100000;
+
+		switch(.@en_name) {
+		case 0:
+			cutin "dalle02.bmp",2;
+			specialeffect2 EF_SHIELDCHARGE;
+			mes "[量產型查理斯頓]";
+			mes "由於力量的平衡不相符，原本賦予的能力已經被破壞了。很遺憾，但請下次再試一次。";// unknown text
+			// 2026-12-13 enchant_keep2: edit card slots in place (old delequip+getitem2 wiped random options/bound/grade/unique id)
+			.@ek_ix = getequipidx(.@part);
+			if (.@ek_ix < 0 || getequipid(.@part) != .@item_id) {
+				mes "裝備已變更，請聯絡 GM。";
+				close3;
+			}
+			unequipidx .@ek_ix;
+			setarray .@ek_c[0], .@card[0], .@card[1], .@card[2], .@card[3];
+			for (.@ek_k = 0; .@ek_k < 4; ++.@ek_k) {
+				if (getinventoryinfo(.@ek_ix, 6 + .@ek_k) != .@ek_c[.@ek_k]) {
+					if (setinventoryinfo(.@ek_ix, 6 + .@ek_k, .@ek_c[.@ek_k], 4) != 1)
+						logmes "enchant_keep2 FAIL idx=" + .@ek_ix + " slot=" + .@ek_k + " card=" + .@ek_c[.@ek_k];
+				}
+			}
+			close3;
+		case 9:
+			delequip .@part;
+			cutin "dalle04.bmp",2;
+			specialeffect2 EF_SUI_EXPLOSION;
+			mes "[量產型查理斯頓]";
+			mes "就是這個！";
+			mes "很抱歉，裝備已經損毀了。";// unknown text
+			close3;
+		default:
+			specialeffect2 EF_REPAIRWEAPON;
+			mes "[量產型查理斯頓]";
+			mes "^990000第" + .@slot + "^000000洞將被強化。";
+			// 2026-12-13 enchant_keep2: edit card slots in place (old delequip+getitem2 wiped random options/bound/grade/unique id)
+			.@ek_ix = getequipidx(.@part);
+			if (.@ek_ix < 0 || getequipid(.@part) != .@item_id) {
+				mes "裝備已變更，請聯絡 GM。";
+				close3;
+			}
+			unequipidx .@ek_ix;
+			setarray .@ek_c[0], .@card[0], .@card[1], .@card[2], .@card[3];
+			for (.@ek_k = 0; .@ek_k < 4; ++.@ek_k) {
+				if (getinventoryinfo(.@ek_ix, 6 + .@ek_k) != .@ek_c[.@ek_k]) {
+					if (setinventoryinfo(.@ek_ix, 6 + .@ek_k, .@ek_c[.@ek_k], 4) != 1)
+						logmes "enchant_keep2 FAIL idx=" + .@ek_ix + " slot=" + .@ek_k + " card=" + .@ek_c[.@ek_k];
+				}
+			}
+			close3;
+		}
+	case 2:	// Reset
+		// Note: the NPC doesn't check if the equipment is already enhanced
+		if (getiteminfo(.@card[0], ITEMINFO_SUBTYPE) == CARD_ENCHANT) .@card[0] = 0;
+		if (getiteminfo(.@card[1], ITEMINFO_SUBTYPE) == CARD_ENCHANT) .@card[1] = 0;
+		if (getiteminfo(.@card[2], ITEMINFO_SUBTYPE) == CARD_ENCHANT) .@card[2] = 0;
+		if (getiteminfo(.@card[3], ITEMINFO_SUBTYPE) == CARD_ENCHANT) .@card[3] = 0;
+		specialeffect2 EF_REPAIRWEAPON;
+		mes "[量產型查理斯頓]";
+		mes "已重置製品的能力。";
+		delitem 6752,1;	// Charleston_Parts
+		Zeny -= 100000;
+		// 2026-12-13 enchant_keep2: edit card slots in place (old delequip+getitem2 wiped random options/bound/grade/unique id)
+		.@ek_ix = getequipidx(.@part);
+		if (.@ek_ix < 0 || getequipid(.@part) != .@item_id) {
+			mes "裝備已變更，請聯絡 GM。";
+			close3;
+		}
+		unequipidx .@ek_ix;
+		setarray .@ek_c[0], .@card[0], .@card[1], .@card[2], .@card[3];
+		for (.@ek_k = 0; .@ek_k < 4; ++.@ek_k) {
+			if (getinventoryinfo(.@ek_ix, 6 + .@ek_k) != .@ek_c[.@ek_k]) {
+				if (setinventoryinfo(.@ek_ix, 6 + .@ek_k, .@ek_c[.@ek_k], 4) != 1)
+					logmes "enchant_keep2 FAIL idx=" + .@ek_ix + " slot=" + .@ek_k + " card=" + .@ek_c[.@ek_k];
+			}
+		}
+		close3;
+	dfault:
+		mes "[量產型查理斯頓]";
+		mes "發生了不明的錯誤。";
+		close3;
+	}
+	end;
+}
+
+verus04,63,112,4	script	Mass Charleston#3	4_F_CHARLESTON01,{
+	if (!checkweight(1201,1) || (MaxWeight - Weight) < 1000) {
+		mes "^ff0000你攜帶的道具太多了，請減少一些後再來。^000000";
+		close;
+	}
+	cutin "dalle03.bmp",2;
+	mes "[量產型查理斯頓]";
+	mes "咦，有客人嗎？啟動銷售員模式……";
+	next;
+	cutin "dalle01.bmp",2;
+	mes "[量產型查理斯頓]";
+	mes "查理斯頓工廠最暢銷的商品：^FF0000強化零件[裝甲]^000000和^FF0000肌力補充裝置^000000現在特價中！";
+	next;
+	mes "[量產型查理斯頓]";
+	mes "只要^FF00003,999,999^000000 Zeny！把超高性能的行動裝備帶回家吧！";
+	next;
+	mes "[量產型查理斯頓]";
+	mes "另外還提供^FF0000衝擊椎^000000的^FF0000強化^000000服務！";
+	next;
+	switch( select( "聊天。", "交換強化零件。", "交換補充裝置。", "強化衝擊椎。" ) ) {
+	case 1:
+		if (isbegin_quest(13186) == 0) {
+			mes "[量產型查理斯頓]";
+			mes "查理斯頓工廠已經關閉，但它的技術與產品還留在我們身上。";
+			next;
+			mes "[量產型查理斯頓]";
+			mes "咦，你沒聽說這個消息嗎？啊，糟糕。請當我沒說。";
+			close3;
+		}
+		cutin "dalle03.bmp",2;
+		mes "[量產型查理斯頓]";
+		mes "我是量產型查理斯頓。我連序號都沒有。誰知道複製了多少個我？也許一百個，也許一千個。";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "原版的查理斯頓就站在那邊，可是……";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "查理斯頓 1 號和 2 號逃出工廠時，已經嚴重損壞。那天的戰鬥實在難以想像。";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "查理斯頓 1 號和 2 號摧毀維博士眾多生物的模樣，我至今仍歷歷在目。";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "它們也摧毀了被維博士改造、聽命於他的量產型查理斯頓。";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "當然也有像我們這樣負責強化製品的同伴，僥倖逃出維博士的魔掌，遇到了拯救我們所有人的查理斯頓 1 號。";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "我們和被改造的查理斯頓 3 號一起逃出來後，就來到了這裡。";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "先說清楚，我們抵達時這裡就已經是一片廢墟。這裡的毀壞與我們無關。也許吧……";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "抱歉，扯遠了。總之，問題是這樣的。";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "查理斯頓 1 號和 2 號損壞到無法運作。它們試著互相修復，卻沒有成功。";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "它們明白自己已經無法修復，於是盡可能回收零件，用一個作業系統打造出一具機體。";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "那就是新打造的機體。它們自責毀了工廠，想要修好它。恐怕它們的資料已經損毀，或遺失了重要的記憶。";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "從資料的特徵來看，比較像查理斯頓 2 號；但作業系統的存取方式則比較接近查理斯頓 1 號。查理斯頓 1 號一直是比較多愁善感的那一個。";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "我不知道新的查理斯頓是 1 號還是 2 號。我甚至說不出它最懷念的是什麼、最記得的是什麼。";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "她一直責備自己弄丟了資料、辜負了朋友。每次我們試著安慰她，";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "她就會說自己沒有心也沒有腦，無法記住或理解。我不知道她是否明白";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "人類的記憶會隨著時間淡去、扭曲，甚至被美化。";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "而人類會從錯誤與失敗中學習。這是我從工廠裡那些叫做^FF0000書本^000000的紙張記憶裝置上讀到的。";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "工廠的^FF0000南翼^000000有一間小書房，後來被改成了機器人開發室。";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "也許查理斯頓比我們其他人都更像人類。我只希望她不必這麼悲傷。";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "作業系統裡太擁擠了，才會忍不住發牢騷。也許我該重組一下記憶體了。";
+		close3;
+	case 2:
+		mes "[量產型查理斯頓]";
+		mes "強化零件[裝甲]";
+		mes "類型：鎧甲，不會損毀。";
+		mes "來自小型與中型怪物的傷害 -10%。";
+		mes "精煉至 +7 時，來自大型怪物的傷害 -10%。";
+		mes "精煉至 +9 時，來自小型與中型怪物的傷害額外 -5%。";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "重量：300";
+		mes "需求等級：100";
+		callsub S_Buy, 15111;	// Upgrade_Part_Plate
+	case 3:
+		mes "[量產型查理斯頓]";
+		mes "肌力補充裝置";
+		mes "攻擊力 +5%！";
+		mes "每精煉 4 次，攻擊力額外 +1%。";
+		mes "與體力／敏捷／靈巧補充裝置一起使用效果最佳。";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "重量：200";
+		mes "需求等級：100";
+		callsub S_Buy, 15110;	// Supplement_Part_Str
+	case 4:
+		mes "[量產型查理斯頓]";
+		mes "查理斯頓工廠最後的傑作了！你在別的地方找不到這麼精良的裝備。";
+		next;
+		mes "[量產型查理斯頓]";
+		mes "要強化衝擊椎，";
+		mes "^FF00001 個衝擊椎^000000、";
+		mes "^FF0000300 個扭曲的鐵板^000000、";
+		mes "以及^FF000015 個壞掉的引擎^000000。";
+		next;
+		switch( select( "衝擊椎S", "衝擊椎P", "衝擊椎T" ) ) {
+		case 1:
+			mes "[量產型查理斯頓]";
+			mes "衝擊椎S";
+			mes "類型：鈍器";
+			mes "攻擊力：400";
+			mes "每精煉 2 次，攻擊速度獲得加成。";
+			next;
+			mes "[量產型查理斯頓]";
+			mes "重量：300";
+			mes "武器等級：4";
+			mes "需求等級：130";
+			mes "機械工匠專用。附有 1 個卡片插槽。";
+			.@item_id = 16030;	// Pilebuncker_S
+			break;
+		case 2:
+			mes "[量產型查理斯頓]";
+			mes "衝擊椎P";
+			mes "類型：鈍器";
+			mes "攻擊力：450";
+			mes "每精煉 1 次，攻擊力 +5。";
+			next;
+			mes "[量產型查理斯頓]";
+			mes "重量：400";
+			mes "武器等級：4";
+			mes "需求等級：130";
+			mes "機械工匠專用。";
+			.@item_id = 16031;	// Pilebuncker_P
+			break;
+		case 3:
+			mes "[量產型查理斯頓]";
+			mes "衝擊椎T";
+			mes "類型：鈍器";
+			mes "攻擊力：400";
+			mes "每精煉 1 次，SP 消耗量 -1%。";
+			next;
+			mes "[量產型查理斯頓]";
+			mes "重量：350";
+			mes "武器等級：4";
+			mes "需求等級：130";
+			mes "機械工匠專用。附有 1 個卡片插槽。";
+			.@item_id = 16032;	// Pilebuncker_T
+			break;
+		}
+		break;
+	}
+	next;
+	mes "[量產型查理斯頓]";
+	mes "你真的要強化^FF0000" + callfunc("F_Verus_ItemCn",.@item_id) + "^000000？";
+	next;
+	if (select( "我建議你再考慮一下。", "購買。" ) == 1) {
+		mes "[量產型查理斯頓]";
+		mes "這是筆划算的買賣，但你還是要慎重考慮。";
+		close;
+	}
+	if (countitem(6751) > 299 && countitem(6750) > 14 && countitem(1549) > 0) {
+		mes "[量產型查理斯頓]";
+		mes "你不會後悔的！這可是查理斯頓工廠的產品！";
+		delitem 6751,300;	// Distorted_Iron_Plate
+		delitem 6750,15;	// Wrong_Engine
+		delitem 1549,1;		// Pilebuncker
+		getitem .@item_id,1;
+		close3;
+	}
+	mes "[量產型查理斯頓]";
+	mes "強化的材料不足。";
+	close3;
+
+S_Buy:
+	.@item_id = getarg(0);
+	mes "^FF0000機械工匠專用^000000";
+	mes "^FF0000價格：3,999,999 Zeny^000000";
+	next;
+	mes "[量產型查理斯頓]";
+	mes "你真的要購買^FF0000" + callfunc("F_Verus_ItemCn",.@item_id) + "^000000？";
+	next;
+	if (select( "我建議你再考慮一下。", "購買。" ) == 1) {
+		mes "[量產型查理斯頓]";
+		mes "這是筆划算的買賣，但你還是要慎重考慮。";
+		close3;
+	}
+	//if (Zeny >= 3999998) {// typo?
+	if (Zeny >= 3999999) {
+		mes "[量產型查理斯頓]";
+		mes "你不會後悔的！這可是查理斯頓工廠的產品！";
+		Zeny -= 3999999;
+		getitem .@item_id,1;
+		close3;
+	}
+	mes "[量產型查理斯頓]";
+	mes "好貨不便宜，請先確認你的荷包深度！";
+	close3;
+}
+
+
+// Excellion
+verus04,161,222,4	script	Grandpa picking up scrap iron	1_M_HOF,{
+	switch( isbegin_quest(12368) ) {
+	case 0:
+		mes "[撿廢鐵的老爺爺]";
+		mes "有兩塊廢鐵看起來很有價值，我撿起來想賣給回收桶，結果它卻不肯收。";
+		next;
+		mes "[撿廢鐵的老爺爺]";
+		mes "難道是因為那不是鐵嗎？回收場什麼都不肯買，真讓人火大！";
+		close;
+	case 1:
+		mes "[撿廢鐵的老爺爺]";
+		mes "喂！你剛才是在跟那堆破銅爛鐵說話嗎？還是我眼花了？";
+		close;
+	case 2:
+		mes "[撿廢鐵的老爺爺]";
+		mes "我的天啊！那個不能賣給回收桶！";
+		close;
+	}
+}
+
+verus04,163,219,4	script	PLUTO_09#pa0829	4_SCR_AT_ROBOTS,{
+	disable_items;
+	if (checkweight(1201,1) == 0 || (MaxWeight - Weight) < 10000) {
+		mes "^ff0000你攜帶的道具太多了，請減少一些後再來。^000000";
+		close;
+	}
+	if (isbegin_quest(12368) < 2) {
+		mes "^0000ff液晶螢幕雖然還微微亮著，但似乎已經無法運作了。^000000";
+		close;
+	}
+	mes "^0000ff奇怪的恐龍圖案出現後，畫面切換到說明頁面。^000000";
+	next;
+	mes "[PLUTO_09]";
+	mes "" + strcharinfo(0) + "，";
+	mes "你好。有什麼需要幫忙的嗎？";
+	next;
+	switch( select( "說明", "用老舊油桶和大型廢鐵交換裝備。", "製作附魔用的設計圖" ) ) {
+	case 1:
+		mes "^0000ff螢幕上出現恐龍，接著傳來可愛女孩的說明聲音。^000000";
+		next;
+		mes "[PLUTO_09]";
+		mes "距離新型 PLUTO_09 誕生已經 100 年了。";
+		next;
+		mes "[PLUTO_09]";
+		mes "帶來大型廢鐵和老舊油桶，就能幫你做出有用的裝備喔～";
+		next;
+		mes "[PLUTO_09]";
+		mes "想製作附魔裝備嗎？把油桶帶來吧！我可以照設計圖幫你附魔。喔，祝你好運。";
+		next;
+		mes "[PLUTO_09]";
+		mes "這是恐龍童話裡出現的暴龍，非常漂亮……（無聊的恐龍故事繼續播放）";
+		next;
+		mes "^0000ff從這個說明畫面看來，推測製作這台機器人的製造者心理狀態極不穩定。^000000";
+		close;
+	case 2:
+		setarray .@id[0],20773,15128; // Excelion_Wing, Excelion_Suit
+		mes "[PLUTO_09]";
+		mes "製作裝備需要^0000ff10 個大型廢鐵和 5 個老舊油桶^000000。";
+		next;
+		switch( select( "取消。", "製作" + callfunc("F_Verus_ItemCn",.@id[0]), "製作" + callfunc("F_Verus_ItemCn",.@id[1]) ) ) {
+		case 1:
+			mes "^0000ff恐龍盯著這裡的畫面看了一會兒，然後畫面關閉了。^000000";
+			close;
+		case 2:
+			.@item_id = .@id[0];
+			break;
+		case 3:
+			.@item_id = .@id[1];
+			break;
+		}
+		if (countitem(6961) < 10 || countitem(6962) < 5) {
+			mes "[PLUTO_09]";
+			mes "我剛才說過了，製作裝備需要^0000ff10 個" + callfunc("F_Verus_ItemCn",6961) + "和 5 個" + callfunc("F_Verus_ItemCn",6962) + "^000000，你的數量不夠。";
+			close;
+		}
+		specialeffect EF_SPELLBREAKER;
+		delitem 6962,5;// OldTank
+		delitem 6961,10;// LargeScrap
+		getitem .@item_id,1;
+		mes "[PLUTO_09]";
+		mes "你的裝備做好了。來看看合不合用吧。";
+		close;
+	case 3:
+		while(1) {
+			if (countitem(6962) < 5)
+				.@string$ = "^aaaaaa燃料不足，無法製作設計圖。^000000";
+			else
+				.@string$ = "製作設計圖（^ff0000成功率 30%^000000）";
+			mes "[PLUTO_09]";
+			mes "只要給我 5 個" + callfunc("F_Verus_ItemCn",6962) + "，我就能幫你製作設計圖喔！";
+			mes "----------";
+			mes "^0000ff小恐龍在螢幕上跑來跑去。^000000";
+			next;
+			if (select( "取消。", .@string$ ) == 1) {
+				mes "^0000ff畫面顯示恐龍們吃飽後就結束了。^000000";
+				close;
+			}
+			.@fail = false;
+			.@reac_rnd = rand(1,10000);
+			if (.@reac_rnd < 26)		.@en_name = 6977;	// Reactor_A_STR_
+			else if (.@reac_rnd < 51)	.@en_name = 6978;	// Reactor_A_INT_
+			else if (.@reac_rnd < 251)	.@en_name = 6979;	// Reactor_A_DEF_
+			else if (.@reac_rnd < 326)	.@en_name = 6981;	// Reactor_A_ATK_
+			else if (.@reac_rnd < 401)	.@en_name = 6982;	// Reactor_A_MATK_
+			else if (.@reac_rnd < 601)	.@en_name = 6980;	// Reactor_A_AVOI_
+			else if (.@reac_rnd < 801)	.@en_name = 6983;	// Reactor_A_MHP_
+			else if (.@reac_rnd < 1001)	.@en_name = 6984;	// Reactor_A_MSP_
+			else if (.@reac_rnd < 1151)	.@en_name = 6986;	// Reactor_A_ASPD_
+			else if (.@reac_rnd < 1401)	.@en_name = 6975;	// Reactor_Cure_201_
+			else if (.@reac_rnd < 1551)	.@en_name = 6976;	// Reactor_Cure_202_
+			else if (.@reac_rnd < 1751)	.@en_name = 6973;	// Reactor_Cure_101_
+			else if (.@reac_rnd < 1851)	.@en_name = 6974;	// Reactor_Cure_102_
+			else if (.@reac_rnd < 1901)	.@en_name = 6985;	// Reactor_A_FROZ_
+			else if (.@reac_rnd < 2101)	.@en_name = 6970;	// Reactor_T_WATER_
+			else if (.@reac_rnd < 2301)	.@en_name = 6971;	// Reactor_T_GROUND_
+			else if (.@reac_rnd < 2501)	.@en_name = 6969;	// Reactor_T_FIRE_
+			else if (.@reac_rnd < 2701)	.@en_name = 6972;	// Reactor_T_WIND_
+			else if (.@reac_rnd < 2776)	.@en_name = 6966;	// Reactor_P_WATER_
+			else if (.@reac_rnd < 2851)	.@en_name = 6967;	// Reactor_P_GROUND_
+			else if (.@reac_rnd < 2926)	.@en_name = 6965;	// Reactor_P_FIRE_
+			else if (.@reac_rnd < 3001)	.@en_name = 6968;	// Reactor_P_WIND_
+			else {
+				.@fail = true;
+				.@reac_rnd2 = rand(1,13000);
+				if (.@reac_rnd2 < 2)
+					.@en_name = 969;	// Gold
+				else if (.@reac_rnd2 < 1002)
+					.@en_name = 999;	// Steel
+				else if (.@reac_rnd2 < 3002)
+					.@en_name = 998;	// Iron
+				else if (.@reac_rnd2 < 8002)
+					.@en_name = 1002;	// Iron_Ore
+				else
+					.@en_name = 7054;	// Brigan
+			}
+			if (countitem(6962) < 5)
+				mes "^0000ff畫面顯示恐龍默默地看著空碗，這可能是材料不足時的錯誤訊息！^000000";
+			else {
+				specialeffect EF_SPELLBREAKER;
+				delitem 6962,5;// OldTank
+				getitem .@en_name,1;
+				mes "[PLUTO_09]";
+				if (.@fail)
+					mes "真可惜，設計失敗了。";
+				else
+					mes "太棒了，設計圖完成了。";
+			}
+			next;
+		}
+		end;
+	default:
+		mes "^0000ff畫面顯示恐龍在嚎叫，似乎是無法理解指令。^000000";
+		close;
+	}
+	end;
+}
+
+verus04,165,217,4	script	MARS_01#pa0829	4_SCR_MT_ROBOTS,{
+	disable_items;
+	if (checkweight(1201,1) == 0 || (MaxWeight - Weight) < 10000) {
+		mes "^ff0000你攜帶的道具太多了，請減少一些後再來。^000000";
+		close;
+	}
+	switch( isbegin_quest(12368) ) {
+	case 0:
+		mes "模糊的液晶螢幕劇烈晃動，可能是受到驚嚇，也可能是太高興；也許是電力不足，無法完成顯示。";
+		next;
+		if (select( "不理它。", "按下所有按鈕。" ) == 1) {
+			mes "這或許只是隨處可見、即將報廢的機器人，不太需要理會。";
+			close;
+		}
+		mes "[?????]";
+		mes "你好！我是 MARS_01，一台探勘機器人。目前為了節省電力，已進入休眠模式。相關功能設定如下。";
+		next;
+		if (select( "中斷運作", "補充燃料" ) == 1) {
+			mes "發出一聲微弱的聲音後，機器人再次進入休眠模式。";
+			close;
+		}
+		mes "[MARS_01]";
+		mes "我們是超省電機器人，只要 1 個老舊油桶，就能讓我和同伴 PLUTO 擁有 90% 以上的電力。";
+		next;
+		mes "[MARS_01]";
+		mes "如果找到老舊油桶，請把燃料倒進螢幕下方的注入口，就能解除休眠模式。";
+		setquest 12368;	// Operate the old robot
+		close;
+	case 1:
+		if (countitem(6962) < 1) {
+			mes "[MARS_01]";
+			mes "如果找到 1 個" + callfunc("F_Verus_ItemCn",6962) + "，請把燃料倒進螢幕下方的注入口，就能解除休眠模式。";
+			close;
+		}
+		mes "也許我們去找燃料時把電力用完了。要不要放入燃料？";
+		next;
+		if (select( "取消。", "放入燃料" ) == 1) {
+			mes "這台老舊的機器人可能已經沒電，完全沒有反應。";
+			close;
+		}
+		mes "放入燃料後，聲音與畫面啟動了。";
+		npctalk "喂、喂？！它動了！！！", "Grandpa picking up scrap iron";
+		next;
+		mes "[MARS_01]";
+		mes "啟動檢查系統，確認各部位的損壞情況。";
+		next;
+		mes "[MARS_01]";
+		mes "電量 10%，儀表正常，機體骨架 13%，採礦作業可正常執行。";
+		next;
+		mes "[MARS_01]";
+		mes "Pluto_09 開始為採礦輔助機器人注入能量。";
+		npctalk "確認能量反應。運作正常。", "PLUTO_09#pa0829";
+		next;
+		mes "[MARS_01]";
+		mes "感謝你啟動我，我將把啟動我的人設定為管理者。";
+		next;
+		select("輸入名稱。");
+		mes "[MARS_01]";
+		mes "" + strcharinfo(0) + "，";
+		mes "你好！燃料已經完全充飽了。";
+		delitem 6962,1;// OldTank
+		completequest 12368;
+		close;
+	case 2:
+		break;
+	}
+	mes "[MARS_01]";
+	mes "" + strcharinfo(0) + "，";
+	mes "你好！需要什麼幫忙嗎？";
+	next;
+	switch( select( "說明", "強化" + callfunc("F_Verus_ItemCn",20773), "強化" + callfunc("F_Verus_ItemCn",15128) ) ) {	// Excelion_Wing, Excelion_Suit
+	case 1:
+		mes "^0000ff很快又出現說明畫面。^000000";
+		next;
+		mes "[MARS_01]";
+		mes "在等待新主人的期間，我們持續更新到最新版本。";
+		next;
+		mes "[MARS_01]";
+		mes "如果你帶來艾克塞利翁之翼、艾克塞利翁外套和強化設計圖，我就會依照設計圖強化裝備。";
+		next;
+		mes "[MARS_01]";
+		mes "依照標準設計圖進行，過程中裝備不會損壞，但可強化的次數上限會依裝備種類而有所不同。";
+		next;
+		mes "[MARS_01]";
+		mes "歡迎再來～";
+		close;
+	case 2:
+		.@part = EQI_GARMENT;
+		break;
+	case 3:
+		.@part = EQI_ARMOR;
+		break;
+	}
+	// <item ID required>, <item enchant ID>, <max number of this enchant on armor>, <max number of this enchant on garment>, <enchant on first slot only>
+	setarray .@list[0],
+		6965, 4970, 1,0,3,	// Reactor_P_FIRE_		Reactor_P_FIRE
+		6966, 4971, 1,0,3,	// Reactor_P_WATER_		Reactor_P_WATER
+		6967, 4972, 1,0,3,	// Reactor_P_GROUND_	Reactor_P_GROUND
+		6968, 4973, 1,0,3,	// Reactor_P_WIND_		Reactor_P_WIND
+		6969, 4974, 0,3,0,	// Reactor_T_FIRE_		Reactor_T_FIRE
+		6970, 4975, 0,3,0,	// Reactor_T_WATER_		Reactor_T_WATER
+		6971, 4976, 0,3,0,	// Reactor_T_GROUND_	Reactor_T_GROUND
+		6972, 4977, 0,3,0,	// Reactor_T_WIND_		Reactor_T_WIND
+		6973, 4978, 3,3,0,	// Reactor_Cure_101_	Reactor_Cure_101
+		6974, 4979, 3,3,0,	// Reactor_Cure_102_	Reactor_Cure_102
+		6975, 4980, 3,3,0,	// Reactor_Cure_201_	Reactor_Cure_201
+		6976, 4981, 3,3,0,	// Reactor_Cure_202_	Reactor_Cure_202
+		6977, 4982, 1,0,0,	// Reactor_A_STR_		Reactor_A_STR
+		6978, 4983, 1,0,0,	// Reactor_A_INT_		Reactor_A_INT
+		6979, 4984, 3,3,0,	// Reactor_A_DEF_		Reactor_A_DEF
+		6980, 4985, 1,1,0,	// Reactor_A_AVOI_		Reactor_A_AVOI
+		6981, 4986, 3,3,0,	// Reactor_A_ATK_		Reactor_A_ATK
+		6982, 4987, 3,3,0,	// Reactor_A_MATK_		Reactor_A_MATK
+		6983, 4988, 3,3,0,	// Reactor_A_MHP_		Reactor_A_MHP
+		6984, 4989, 3,3,0,	// Reactor_A_MSP_		Reactor_A_MSP
+		6985, 4990, 1,0,0,	// Reactor_A_FROZ_		Reactor_A_FROZ
+		6986, 4991, 1,1,0;	// Reactor_A_ASPD_		Reactor_A_ASPD
+	.@size = getarraysize(.@list);
+
+	for ( .@i = 0; .@i < .@size; .@i += 5 ) {
+		if (countitem(.@list[.@i]) < 1)
+			.@menu$ += sprintf( "^aaaaaa%s（缺少）^000000:", callfunc("F_Verus_ItemCn",.@list[.@i]) );
+		else
+			.@menu$ += sprintf( "%s:", callfunc("F_Verus_ItemCn",.@list[.@i]) );
+	}
+	mes "[MARS_01]";
+	mes "" + strcharinfo(0) + "，";
+	mes "請選擇想使用的附魔！";
+	next;
+	.@s = select("取消.:" + .@menu$) - 2;
+	if (.@s < 0) {
+		mes "[MARS_01]";
+		mes "到此為止。";
+		close;
+	}
+	.@s *= 5;
+	.@item_req = .@list[.@s];
+	.@item_enchant_id = .@list[.@s+1];
+	.@first_slot_only = .@list[.@s+4];
+
+	.@equip_id = getequipid(.@part);
+	.@equip_refine = getequiprefinerycnt(.@part);
+	setarray .@card[0], getequipcardid(.@part,0), getequipcardid(.@part,1), getequipcardid(.@part,2), getequipcardid(.@part,3);
+
+	if (countitem(.@item_req) < 1) {
+		mes "[MARS_01]";
+		mes "到此為止。";
+		close;
+	}
+	if (.@part == EQI_ARMOR)
+		.@max_num_enchant = .@list[.@s+2];
+	else if (.@part == EQI_GARMENT)
+		.@max_num_enchant = .@list[.@s+3];
+	else {
+		mes "[MARS_01]";
+		mes "請聯絡管理員。";
+		close;
+	}
+
+	// anti-hack
+	if (callfunc("F_IsEquipIDHack", .@part, .@equip_id) || callfunc("F_IsEquipCardHack", .@part, .@card[0], .@card[1], .@card[2], .@card[3]) || callfunc("F_IsEquipRefineHack", .@part, .@equip_refine)) {
+		mes "[MARS_01]";
+		mes "你是不是把裝備脫下來了？";
+		close;
+	}
+
+	if (.@card[0] > 0 && .@item_enchant_id == .@card[0]) { .@slot_sum++; }
+	if (.@card[1] > 0 && .@item_enchant_id == .@card[1]) { .@slot_sum++; }
+	if (.@card[2] > 0 && .@item_enchant_id == .@card[2]) { .@slot_sum++; }
+	if (.@card[3] > 0 && .@item_enchant_id == .@card[3]) { .@slot_sum++; }
+
+	if (.@max_num_enchant < 1) {
+		mes "[MARS_01]";
+		mes "你選擇的設計圖與這件裝備不相容。";
+		close;
+	}
+	if (.@first_slot_only > 0 && .@card[3] != 0) {
+		mes "[MARS_01]";
+		mes "這張設計圖只能用於第一次強化，但這件裝備已經有其他能力，請改用其他設計圖來強化！";
+		close;
+	}
+	if (.@slot_sum >= .@max_num_enchant) {
+		mes "[MARS_01]";
+		mes "附魔次數上限為" + .@max_num_enchant + "。這件道具已經達到上限了。";
+		close;
+	}
+	if (.@card[1] != 0) {
+		mes "[MARS_01]";
+		mes "這件裝備的強化次數已經達到上限。";
+		close;
+	}
+
+	// anti-hack
+	if (callfunc("F_IsEquipIDHack", .@part, .@equip_id) || callfunc("F_IsEquipCardHack", .@part, .@card[0], .@card[1], .@card[2], .@card[3]) || callfunc("F_IsEquipRefineHack", .@part, .@equip_refine)) {
+		mes "[MARS_01]";
+		mes "請特別注意，裝備是否會被移除。";
+		close;
+	}
+
+	switch( .@equip_id ) {
+	case 20773:	// Excelion_Wing
+	case 15128:	// Excelion_Suit
+		break;
+	default:
+		mes "[MARS_01]";
+		mes "這件產品沒有序號，不符合產品規格，無法強化。";
+		close;
+	}
+	mes "[MARS_01]^0000ff";
+	mes "選擇：" + getequipname(.@part) + " + " + callfunc("F_Verus_ItemCn",.@item_req) + "，";
+	mes "^000000------------------";
+	mes "你選擇的設計圖在這件裝備上最多可強化 ^0000ff" + .@max_num_enchant + "次相同的設計^000000，目前已強化 ^0000ff" + .@slot_sum + "次^000000，要繼續嗎？";
+	next;
+	if (select( "我再想想……", "繼續。" ) == 1) {
+		mes "[MARS_01]";
+		mes "下次需要我時再來～";
+		close;
+	}
+
+	// anti-hack
+	if (callfunc("F_IsEquipIDHack", .@part, .@equip_id) || callfunc("F_IsEquipCardHack", .@part, .@card[0], .@card[1], .@card[2], .@card[3]) || callfunc("F_IsEquipRefineHack", .@part, .@equip_refine))
+		close;
+
+	if (.@card[3] == 0) {
+		.@enchant_count = 1;
+		.@card[3] = .@item_enchant_id;
+	}
+	else if (.@card[2] == 0) {
+		.@enchant_count = 2;
+		.@card[2] = .@item_enchant_id;
+	}
+	else if (.@card[1] == 0) {
+		.@enchant_count = 3;
+		.@card[1] = .@item_enchant_id;
+	}
+	else {
+		mes "[MARS_01]";
+		mes "這件裝備已經達到強化上限了！";
+		close;
+	}
+	specialeffect2 EF_REPAIRWEAPON;
+	mes "[MARS_01]";
+	if (.@enchant_count < 5)
+		mes "這件裝備已強化 ^990000" + .@enchant_count + "次^000000。";
+	else
+		mes "為附加能力的裝備進行^990000 ^000000強化。";	// never displayed
+
+	delitem .@item_req, 1;
+	// 2026-12-13 enchant_keep2: edit card slots in place (old delequip+getitem2 wiped random options/bound/grade/unique id)
+	.@ek_ix = getequipidx(.@part);
+	if (.@ek_ix < 0 || getequipid(.@part) != .@equip_id) {
+		mes "裝備已變更，請聯絡 GM。";
+		close;
+	}
+	unequipidx .@ek_ix;
+	setarray .@ek_c[0], .@card[0], .@card[1], .@card[2], .@card[3];
+	for (.@ek_k = 0; .@ek_k < 4; ++.@ek_k) {
+		if (getinventoryinfo(.@ek_ix, 6 + .@ek_k) != .@ek_c[.@ek_k]) {
+			if (setinventoryinfo(.@ek_ix, 6 + .@ek_k, .@ek_c[.@ek_k], 4) != 1)
+				logmes "enchant_keep2 FAIL idx=" + .@ek_ix + " slot=" + .@ek_k + " card=" + .@ek_c[.@ek_k];
+		}
+	}
+	close;
+}
+
+// ---- 道具名稱繁體化對照（本服修改）：道具ID→客戶端中文名，查不到退回 getitemname ----
+function	script	F_Verus_ItemCn	{
+	.@id = getarg(0);
+	switch (.@id) {
+	case 2995: return "巧手補充裝置";
+	case 2996: return "強化砲身";
+	case 6752: return "查理斯頓零件";
+	case 6961: return "大型廢鐵";
+	case 6962: return "老舊油桶";
+	case 6965: return "屬性附魔_火";
+	case 6966: return "屬性附魔_水";
+	case 6967: return "屬性附魔_地";
+	case 6968: return "屬性附魔_風";
+	case 6969: return "抗性附魔_火";
+	case 6970: return "抗性附魔_水";
+	case 6971: return "抗性附魔_地";
+	case 6972: return "抗性附魔_風";
+	case 6973: return "恢復附魔_101";
+	case 6974: return "恢復附魔_102";
+	case 6975: return "恢復附魔_201";
+	case 6976: return "恢復附魔_202";
+	case 6977: return "輔助附魔_STR";
+	case 6978: return "輔助附魔_INT";
+	case 6979: return "輔助附魔_DEF";
+	case 6980: return "輔助附魔_完全迴避";
+	case 6981: return "輔助附魔_攻擊";
+	case 6982: return "輔助附魔_魔法";
+	case 6983: return "輔助附魔_MHP";
+	case 6984: return "輔助附魔_MSP";
+	case 6985: return "輔助附魔_冰凍";
+	case 6986: return "輔助附魔_ASPD";
+	case 15110: return "肌力補充裝置";
+	case 15111: return "強化手套";
+	case 15128: return "艾克賽利翁外套";
+	case 16030: return "衝擊椎S";
+	case 16031: return "衝擊椎P";
+	case 16032: return "衝擊椎T";
+	case 20732: return "體力補充裝置";
+	case 20733: return "強化引擎";
+	case 20773: return "艾克賽利翁推進翼";
+	case 22043: return "敏捷補充裝置";
+	case 22044: return "強化助推器";
+	}
+	return getitemname(.@id);
+}

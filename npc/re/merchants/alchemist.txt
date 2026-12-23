@@ -1,0 +1,121 @@
+//===== rAthena Script ======================================= 
+//= Alchemist Shop
+//===== By: ================================================== 
+//= rAthena Dev Team
+//===== Current Version: ===================================== 
+//= 1.0
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Merchants for Alchemist Materials and Manuals.
+//===== Additional Comments: ================================= 
+//= 1.0 Split Geneticist shop from main file. [Euphy]
+//=     Updated dialogue to match the official script.
+//============================================================ 
+
+// Main NPC :: craft_book_alche_skill_npc
+//============================================================
+alde_alche,31,186,3	script	Craft Book Merchant#alde	883,{
+	mes "[製作書商人]";
+	mes "歡迎光臨。";
+	mes "我在這裡賣";
+	mes "^0000FF生命創造者的特殊製作書^000000。";
+	next;
+	mes "[製作書商人]";
+	mes "生命創造者有些技能";
+	mes "需要製作書才能發動。";
+	next;
+	mes "[製作書商人]";
+	mes "你擁有的製作書愈多，";
+	mes "能使用的技能就愈多。";
+	next;
+	mes "[製作書商人]";
+	mes "請理解，";
+	mes "我只專門賣這些特殊的書，";
+	mes "^FF0000不賣其他道具^000000。";
+	next;
+	mes "[製作書商人]";
+	mes "要不要看看我的製作書？";
+	next;
+	if(select("好的。:不要。") == 2) {
+		mes "[製作書商人]";
+		mes "感謝光臨我的店。";
+		mes "旅途上請多保重。";
+		close;
+	}
+	if (checkweight(1201,1) == 0) {
+		mes "[製作書商人]";
+		mes "很抱歉，你的背包快滿了。";
+		mes "請先清空背包。";
+		close;
+	}
+	if (MaxWeight - Weight < 2500) {
+		mes "[製作書商人]";
+		mes "請先清空背包。";
+		close;
+	}
+	mes "[製作書商人]";
+	mes "好的，這是現有的製作書清單。";
+	next;
+	switch(select("[蘋果炸彈製作書] 100,000 Zeny:[鳳梨炸彈製作書] 100,000 Zeny:[椰子炸彈製作書] 100,000 Zeny:[哈密瓜炸彈製作書] 100,000 Zeny:[香蕉炸彈製作書] 100,000 Zeny:[植物基因栽培法] 100,000 Zeny:[高級藥水製作說明書] 100,000 Zeny:[混合料理書] 100,000 Zeny:[體力暴增研究本] 100,000 Zeny:[活力飲料製作書] 100,000 Zeny:關閉")){
+	case 1: set .@item,6279; break;
+	case 2: set .@item,6280; break;
+	case 3: set .@item,6281; break;
+	case 4: set .@item,6282; break;
+	case 5: set .@item,6283; break;
+	case 6: set .@item,6284; break;
+	case 7: set .@item,6285; break;
+	case 8: set .@item,11022; break;
+	case 9: set .@item,11023; break;
+	case 10: set .@item,11024; break;
+	case 11:
+		mes "[製作書商人]";
+		mes "感謝您的惠顧。";
+		mes "歡迎再來。";
+		close;
+	}
+	mes "[製作書商人]";
+	mes "^0000FF["+getitemname(.@item)+"] 需要";
+	mes "100,000 zeny.";
+	mes "你要買幾本？";
+	next;
+	input .@amount;
+	if (.@amount == 0) {
+		mes "[製作書商人]";
+		mes "要不要看看別的書？";
+		close;
+	}
+	if (.@amount < 1 || .@amount > 99 ){
+		mes "[製作書商人]";
+		mes "一次不能購買超過 100 本。";
+		close;
+	}
+	mes "[製作書商人]";
+	mes "你輸入了"+.@amount+"x ^0000FF["+getitemname(.@item)+"] ^000000 要購買。";
+	mes "你要繼續嗎？";
+	next;
+	if (select("是:否") == 1) {
+		set .@total, .@amount * 100000;
+		if (Zeny < .@total) {
+			mes "[製作書商人]";
+			mes "很抱歉，你的錢不夠。";
+			close;
+		}
+		if (checkweight(.@item,.@amount) == 0){
+			mes "[製作書商人]";
+			mes "看來你沒辦法全部帶走。";
+			mes "請確認一下背包的空間。";
+			close;
+		}
+		mes "[製作書商人]";
+		mes "感謝您的惠顧。";
+		set Zeny,Zeny - .@total;
+		getitem .@item,.@amount;
+		close;
+	}
+	mes "[製作書商人]";
+	mes "請慢慢挑";
+	mes "再做決定。";
+	close;
+}

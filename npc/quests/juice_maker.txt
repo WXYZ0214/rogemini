@@ -1,0 +1,349 @@
+//===== rAthena Script =======================================
+//= Juice Maker Quest
+//===== By: ==================================================
+//= kobra_k88
+//===== Current Version: =====================================
+//= 2.1
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= [Official Conversion]
+//= Learn where to turn apples, bananas, carrots, and grapes
+//= into juice.
+//= Condition if done: (MISC_QUEST & 1)
+//===== Additional Comments: =================================
+//= 1.9 Rescripted to Aegis 10.3 standards. [L0ne_W0lf]
+//=     Added tracking variables in, which are unset when complete.
+//= 2.0 Added missing checkweight. [L0ne_W0lf]
+//= 2.1 Fixed dialog for if your missing the needed items (He always said the dialog for grape juice). [Kisuka]
+//============================================================
+
+prt_in,49,172,3	script	Marianne#juice	53,{
+	if ((MISC_QUEST&1) || morison_meat == 15) {
+		mes "[家庭主婦 瑪莉安]";
+		mes "呼……！";
+		mes "不過，他還是什麼都不吃，只肯吃肉。但如果把水果切得好入口，說不定他就願意吃了。比方說，打成果汁的話……";
+		next;
+		set mother_marienu,0;
+		set morison_meat,0;
+		set MISC_QUEST,MISC_QUEST | 1;
+		mes "[家庭主婦 瑪莉安]";
+		mes "啊！說到這個，我聽說有地方在做水果果汁。是在哪裡來著……斐揚村，還是夢羅克？";
+		close;
+	}
+	if (mother_marienu == 1) {
+		mes "[家庭主婦 瑪莉安]";
+		mes "莫里森！！吃點水果！！你不會想長大變成一隻懶惰的肥豬吧？";
+		next;
+		if (select("聊天:取消") == 1) {
+			mes "[家庭主婦 瑪莉安]";
+			mes "嗯？……你！";
+			mes "就是你給我家小莫里森吃肉的吧？！你以為我不會知道就跑來這裡嗎？！";
+			next;
+			mes "[家庭主婦 瑪莉安]";
+			mes "走開，立刻給我離開我家！！";
+			close;
+		}
+		mes "[家庭主婦 瑪莉安]";
+		mes "莫里森！！你再這樣下去，我可要非常非常生氣了！";
+		close;
+	}
+	if (morison_meat > 0) {
+		set mother_marienu,1;
+		mes "[家庭主婦 瑪莉安]";
+		mes "喔！！……這個……";
+		mes "這是什麼……？？";
+		mes "你怎麼可以對我兒子做這種事？！";
+		next;
+		mes "[家庭主婦 瑪莉安]";
+		mes "啊！立刻給我離開我家！";
+		close;
+	}
+	mes "[家庭主婦 瑪莉安]";
+	mes "莫里森！！拜託你吃點水果！！拜託～！";
+	next;
+	mes "[家庭主婦 瑪莉娜]";
+	mes "唉～！！有其父必有其子……";
+	next;
+	switch(select("聊天:取消")) {
+		mes "[家庭主婦 瑪莉安]";
+		mes "*嘆氣*……這孩子是莫里森……";
+		mes "我唯一的兒子。";
+		next;
+		mes "[家庭主婦 瑪莉安]";
+		mes "可是最近他就是不肯吃水果。因為不肯吃得健康，臉色都變得好差。他只想吃肉，我得想個辦法讓他吃下去才行。";
+		close;
+	}
+	mes "[家庭主婦 瑪莉安]";
+	mes "莫里森！！你再這樣下去可就麻煩了！";
+	close;
+}
+
+prt_in,47,173,3	script	Morrison#juice	97,{
+	if ((MISC_QUEST&1) || morison_meat == 15) {
+		mes "[小莫里森]";
+		mes "呿……算了啦。";
+		mes "光吃水果我只會乾扁到死掉，不用擔心我啦。";
+		close;
+	}
+	if (morison_meat > 9) {
+		mes "[小莫里森]";
+		mes "啊……好飽～";
+		mes "我覺得我活過來了。";
+		mes "你不用再給我肉了，再吃下去我大概會撐爆。";
+		if (morison_meat == 10) {
+			next;
+			set morison_meat,morison_meat+1;
+			mes "[小莫里森]";
+			mes "喔……還有……嗯。";
+			mes "這個給你。";
+			next;
+			mes "[小莫里森]";
+			mes "這是我本來留著晚點要吃的東西，不過既然你給了我肉，甜食就讓給你吧。";
+			close;
+			getitem 529,3; //Candy
+			getitem 530,1; //Candy_Striper
+		}
+		close;
+	}
+	mes "[小莫里森]";
+	mes "啊……不要啊！！！";
+	mes "不，別逼我吃！我實在受不了水果的味道！";
+	next;
+	if (countitem(517) > 0) {
+		switch(select("聊天:給他看肉:取消")) {
+		case 1:
+			mes "[小莫里森]";
+			mes "啊啊啊！！一次兩次就夠了！！我不要再吃水果了！又要剝皮，汁水又多得讓人黏答答的……";
+			next;
+			mes "[小莫里森]";
+			mes "而且滑溜溜又酸酸的……就算吃了還是覺得餓。啊啊～！給我肉！";
+			close;
+		case 2:
+			mes "[小莫里森]";
+			mes "喔喔！肉、肉～";
+			mes "啊……好……好餓……";
+			mes "肉的香味……";
+			mes "不好意思……";
+			mes "可、可以給我一塊嗎？";
+			next;
+			if (select("給他肉:不給") == 1) {
+				delitem 517,1; //Meat
+				set morison_meat,morison_meat+1;
+				mes "[小莫里森]";
+				mes "哇～！！！是肉！！";
+				mes "太好吃了！";
+				mes "謝謝你，";
+				mes "我覺得我";
+				mes "活過來了。";
+				mes "*大口嚼嚼*";
+				close;
+			}
+			set morison_meat,15;
+			mes "[小莫里森]";
+			mes "哇啊……！";
+			mes "好啦，我知道了。";
+			mes "大人都是一個樣！";
+			close;
+		case 3:
+			mes "[小莫里森]";
+			mes "啊啊啊！！！不管怎樣，我就是不要吃水果和蔬菜！";
+			close;
+		}
+	}
+	if (select("聊天:取消") == 1) {
+		mes "[小莫里森]";
+		mes "啊啊！！我不能再吃水果了！";
+		next;
+		mes "[小莫里森]";
+		mes "我不要再吃水果了！又要剝皮，汁水又多得讓人黏答答的……";
+		next;
+		mes "[小莫里森]";
+		mes "而且滑溜溜又酸酸的……就算吃了還是覺得餓。";
+		mes "啊啊～！";
+		mes "給我肉！";
+		close;
+	}
+	mes "[小莫里森]";
+	mes "啊啊啊！！！不管怎樣，我就是不要吃水果和蔬菜！";
+	close;
+}
+
+payon_in03,188,146,5	script	Marx Hansen#juice	86,{
+	if (checkweight(1201,1) == 0) {
+		mes "- 等一下！ -";
+		mes "- 你現在身上的道具 -";
+		mes "- 實在太多了。 -";
+		mes "- 請把部分道具寄放到卡普拉倉庫 -";
+		mes "- 之後再回來一趟。 -";
+		close;
+	}
+	if (MISC_QUEST&1) {
+		mes "[商人 馬克斯．漢森]";
+		mes "歡迎光臨。";
+		mes "你也是來";
+		mes "加工水果的嗎？";
+		next;
+		switch(select("製作果汁。:聊聊，了解水果加工的資訊。:取消。")) {
+		case 1:
+			mes "[商人 馬克斯．漢森]";
+			mes "你想做哪一種水果果汁呢？";
+			next;
+			switch(select("蘋果汁:香蕉汁:紅蘿蔔汁:葡萄汁:取消")) {
+			case 1:
+				set .@fruit,512;
+				set .@juice,531;
+				break;
+			case 2:
+				set .@fruit,513;
+				set .@juice,532;
+				break;
+			case 3:
+				set .@fruit,515;
+				set .@juice,534;
+				break;
+			case 4:
+				set .@fruit,514;
+				set .@juice,533;
+				break;
+			case 5:
+				mes "[商人 馬克斯．漢森]";
+				mes "那麼……";
+				mes "下次見。";
+				close;
+			}
+			if (countitem(.@fruit) == 0 || countitem(713) == 0 || Zeny < 3) {
+				mes "[商人 馬克斯．漢森]";
+				mes "糟了……";
+				mes "你的材料不齊。要做 "+getitemname(.@juice)+"，我需要 1 個 "+getitemname(.@fruit)+"和 1 個空瓶，另外還要收 3 Zeny 的費用。";
+				next;
+				mes "[商人 馬克斯．漢森]";
+				mes "等你把東西都準備好，我就把水果打成美味的果汁給你。";
+				close;
+			}
+
+			mes "[商人 馬克斯．漢森]";
+			mes "你要做幾瓶呢？";
+			next;
+			switch(select("盡可能做多一點。:我要指定數量。:取消。")) {
+			case 1:
+				set .@make,countitem(.@fruit);
+				if (countitem(713) < .@make) set .@make, countitem(713);
+				if (Zeny/3 < .@make) set .@make, Zeny/3;
+				break;
+			case 2:
+				mes "[商人 馬克斯．漢森]";
+				mes "請選一個小於 100 的數字。不想做的話請輸入『0』。你最多可以做 " + countitem(.@fruit) + "瓶果汁。";
+				next;
+				while(1) {
+					input .@input;
+					if (.@input == 0) {
+						mes "[商人 馬克斯．漢森]";
+						mes "那麼……";
+						mes "歡迎再來。";
+						close;
+					}
+					else if (.@input > 100) {
+						mes "[商人 馬克斯．漢森]";
+						mes "超過 100 瓶是做不到的，請換個數量。";
+						next;
+					}
+					else {
+						break;
+					}
+				}
+				set .@make,.@input;
+				break;
+			case 3:
+				mes "[商人 馬克斯．漢森]";
+				mes "那麼……";
+				mes "歡迎再來。";
+				close;
+			}
+
+			set .@total_zeny,3 * .@make;
+
+			if (countitem(.@fruit) < .@make || countitem(713) < .@make || Zeny < .@total_zeny) {
+				mes "[商人 馬克斯．漢森]";
+				mes "糟了……";
+				mes "你的材料不齊，這種情況我也幫不上忙。看來你得先去收集需要的東西。";
+				close;
+			}
+			delitem .@fruit,.@make;
+			delitem 713,.@make;
+			set Zeny, Zeny-.@total_zeny;
+			getitem .@juice,.@make;
+
+			mes "[商人 馬克斯．漢森]";
+			mes "拿去吧！說好的新鮮美味果汁，喝起來一定清爽又順口。";
+			next;
+			mes "[商人 馬克斯．漢森]";
+			mes "那麼……";
+			mes "歡迎再來。";
+			close;
+		case 2:
+			mes "[商人 馬克斯．漢森]";
+			mes "在人類發展出龐大社會之前，他們靠採集樹上的果實維生。水果或許正是大自然賜給我們的恩惠。";
+			next;
+			mes "[商人 馬克斯．漢森]";
+			mes "自從生活變得富足，年輕一輩似乎就不太吃水果了。所以我開始思考，怎樣才能讓水果變得更容易入口。";
+			next;
+			mes "[商人 馬克斯．漢森]";
+			mes "我發現把水果打成果汁之後，不但方便食用，味道也好上許多。";
+			next;
+			mes "# 水果果汁資訊 #";
+			mes "^CC4E5C- 蘋果汁 -^000000";
+			mes "蘋果 x 1 個、空瓶 x 1 個、3 Zeny。";
+			mes "^E3CF57- 香蕉汁 -^000000";
+			mes "香蕉 x 1 個、空瓶 x 1 個、3 Zeny。";
+			mes "^ED9121- 紅蘿蔔汁 -^000000";
+			mes "紅蘿蔔 x 1 個、空瓶 x 1 個、3 Zeny。";
+			mes "^CC00FF- 葡萄汁 -^000000";
+			mes "葡萄 x 1 個、空瓶 x 1 個、3 Zeny。";
+			close;
+		case 3:
+			mes "[商人 馬克斯．漢森]";
+			mes "喂！";
+			mes "去別人家拜訪，";
+			mes "就要跟人打招呼啊！";
+			close;
+		}
+	}
+	else {
+		mes "[商人 馬克斯．漢森]";
+		mes "歡迎光臨。";
+		mes "有什麼需要為您服務的嗎？";
+		next;
+		if (select("聊天:取消") == 1) {
+			mes "[商人 馬克斯．漢森]";
+			mes "在人類發展出龐大社會之前，他們靠採集樹上的果實維生。水果或許正是大自然賜給我們的恩惠。";
+			next;
+			mes "[商人 馬克斯．漢森]";
+			mes "自從生活變得富足，年輕一輩似乎就不太吃水果了。所以我開始思考，怎樣才能讓水果變得更容易入口。";
+			next;
+			mes "[商人 馬克斯．漢森]";
+			mes "我發現把水果打成果汁之後，不但方便食用，味道也好上許多。";
+			close;
+		}
+		mes "[商人 馬克斯．漢森]";
+		mes "喂！";
+		mes "去別人家拜訪，";
+		mes "就要跟人打招呼啊！";
+		close;
+	}
+}
+
+//============================================================ 
+// Old changelog
+//============================================================ 
+//= 1.1 fixed input number check [Lupus]
+//= 1.2 fixed misplaced Grape<->Carrot juices [Lupus]
+//= 1.3 added a loopless menu 'as many as possible' [Lupus]
+//= 1.3a Turned the juice making part of the Juicer npc into a
+//=     subfunc.  Changed fruit amount needed to 1.[kobra_k88]
+//=     Fixed exploits [Lupus]
+//= 1.6 fixed typo (where did @ipnut came from?) [Lance]
+//= 1.8 got rid of vars: 'MEAT',"MARIANNE","MORRISON"
+//=     From now, all common quests start using bits of the
+//=     same variable MISC_QUEST [Lupus]
+//============================================================ 

@@ -1,0 +1,424 @@
+//===== rAthena Script =======================================
+//= Kunlun Town
+//===== By: ==================================================
+//= x[tsk], KarLaeda
+//===== Current Version: =====================================
+//= 1.6
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= [Official Conversion]
+//= Kunlun Town Script
+//===== Additional Comments: =================================
+//= 1.5 Rescripted to Aegis 10.3 standards. [L0ne_W0lf]
+//=     Moved Lost Knife mini-quest to quest file.
+//= 1.6 Moved Alberta NPC to pre-re/re paths. [Euphy]
+//============================================================
+
+// Kunlun Transportation
+//============================================================
+-	script	::Kunlun_Envoy_gonryun	-1,{
+	mes "[華白虎]";
+	mes "您好～";
+	mes "讓我邀請您";
+	mes "前往我的故鄉，崑崙。";
+	mes "能夠為來自";
+	mes "Rune-Midgarts 王國的貴客引路，";
+	mes "真是我的榮幸。";
+	next;
+	switch(select("關於崑崙:前往崑崙:取消")) {
+	case 1:
+		mes "[華白虎]";
+		mes "崑崙是個美麗的地方，";
+		mes "歷史悠久，";
+		mes "並且有自己的傳統。我也認為";
+		mes "崑崙是最適合";
+		mes "觀光的地方。";
+		next;
+		mes "[華白虎]";
+		mes "當你抵達崑崙的港口時，";
+		mes "你可以看到";
+		mes "Alberta 和 Prontera";
+		mes "建築的";
+		mes "迷你複製品。";
+		next;
+		mes "[華白虎]";
+		mes "在悠閒地散步之後，";
+		mes "踏入那道美麗的光柱，";
+		mes "它會帶你";
+		mes "升上雲端，";
+		mes "來到崑崙村。";
+		next;
+		mes "[華白虎]";
+		mes "我聽說在";
+		mes "Rune-Midgarts 大陸上，";
+		mes "還有另一座城市";
+		mes "是由古老而神秘的力量";
+		mes "懸浮在天空中的……";
+		next;
+		mes "[華白虎]";
+		mes "嗯，我們崑崙也是";
+		mes "浮在空中的，但沒有使用";
+		mes "任何所謂的科技或";
+		mes "能源供應。我們認為";
+		mes "這片土地是特別受祝福的……";
+		next;
+		mes "[華白虎]";
+		mes "來到崑崙時，別忘了";
+		mes "品嚐我們的特產，";
+		mes "像是巨餃和仙桃。";
+		next;
+		mes "[華白虎]";
+		mes "如果你打算前往";
+		mes "崑崙地下城，最好";
+		mes "做好準備。我必須說，";
+		mes "那可不是個適合遊玩的安全地方。";
+		next;
+		mes "[華白虎]";
+		mes "如果您有興趣前往";
+		mes "崑崙，請不要猶豫";
+		mes "告訴我。能為您服務";
+		mes "是我的榮幸，尊敬的客人。";
+		close;
+	case 2:
+		mes "[華白虎]";
+		mes "很好的選擇，我很高興";
+		mes "您能成為我們的客人～";
+		mes "不過，搭乘前往崑崙的船";
+		mes "需要支付小額費用。";
+		next;
+		mes "[華白虎]";
+		mes "我們收取 10,000 zeny";
+		mes "作為出發費用。這筆費用";
+		mes "也包含了返回";
+		mes "Alberta 的船費。我隨時";
+		mes "準備為您引路前往崑崙。";
+		next;
+		mes "[華白虎]";
+		mes "您要登船嗎？";
+		next;
+		if (select("前往崑崙～!:不用了。") == 1) {
+			if (Zeny > 9999) {
+				mes "[華白虎]";
+				mes "感謝您，讓我立刻為您引路。";
+				close2;
+				set Zeny, Zeny-10000;
+				warp "gon_fild01",258,82;
+				end;
+			}
+			mes "[華白虎]";
+			mes "很抱歉，您必須擁有";
+			mes "10,000 zeny 才能前往崑崙。";
+			mes "請確認您攜帶了足夠的";
+			mes "zeny。謝謝您，";
+			mes "歡迎下次再來。";
+			close;
+		}
+		mes "[華白虎]";
+		mes "我了解了。不過，";
+		mes "如果您改變心意，";
+		mes "請隨時告訴我。";
+		mes "能為您服務是我的榮幸，";
+		mes "尊敬的客人。";
+		close;
+	case 3:
+		mes "[華白虎]";
+		mes "我了解了。不過，";
+		mes "如果您改變心意，請";
+		mes "告訴我。能為您服務是我的榮幸，尊敬的客人。";
+		close;
+	}
+}
+
+gon_fild01,255,79,7	script	崑崙使者#gon2	776,{
+	mes "[華白虎]";
+	mes "那麼，旅途還愉快嗎？";
+	mes "我想該是您回程的時候了。";
+	mes "前往 Rune-Midgarts 的船隨時可以出發。";
+	next;
+	if (select("返回 Alberta:取消") == 1) {
+		mes "[華白虎]";
+		mes "歡迎再來。";
+		mes "希望您回去後能向朋友們";
+		mes "介紹崑崙。";
+		mes "現在，讓我引導您";
+		mes "返回 Alberta。";
+		close2;
+		if (checkre(0))
+			warp "alberta",244,60;
+		else
+			warp "alberta",243,67;
+		end;
+	}
+	mes "[華白虎]";
+	mes "慢慢來，客人。";
+	mes "可能還有很多地方";
+	mes "您還沒去過呢。";
+	close;
+}
+
+gon_fild01,187,239,7	script	崑崙使者#gon3	776,{
+	mes "[張青龍]";
+	mes "請往北走進入崑崙。";
+	mes "希望您在崑崙";
+	mes "玩得愉快。";
+	close;
+}
+
+gonryun,153,64,7	script	崑崙使者#gon4	776,{
+	mes "[張青龍]";
+	mes "請隨意。";
+	mes "如果您想回去，我";
+	mes "非常樂意為您引路";
+	mes "前往返回 Alberta 的船。";
+	next;
+	if (select("回到港口:取消") == 1) {
+		mes "[張青龍]";
+		mes "希望您旅途愉快。";
+		mes "現在，讓我引導您";
+		mes "回到港口。";
+		close2;
+		warp "gon_fild01",258,82;
+		end;
+	}
+	mes "[張青龍]";
+	mes "慢慢來，客人。";
+	mes "可能還有很多地方";
+	mes "您還沒去過呢。";
+	close;
+}
+
+// Generic Kunlun NPCs
+//============================================================
+gonryun,200,82,3	script	簡中勳#gon	774,{
+	mes "[簡中勳]";
+	mes "我就是喜歡祭典。";
+	mes "所以我熱愛這個城鎮。";
+	mes "這個城鎮讓我感覺";
+	mes "一年到頭都像在過祭典一樣。";
+	close;
+}
+
+gonryun,268,88,3	script	梁準布#gon	776,{
+	mes "[梁準布]";
+	mes "我們以身為獨立的";
+	mes "國家為榮，一直以來都在對抗";
+	mes "那些企圖征服這片受祝福土地的";
+	mes "邪惡入侵者……";
+	next;
+	mes "[梁準布]";
+	mes "但我們每次都成功擊退了";
+	mes "入侵！只要我們相信自己，";
+	mes "我們永遠不會忘記";
+	mes "那首幫助我們度過難關的";
+	mes "勝利之歌。";
+	close;
+}
+
+gonryun,118,111,5	script	錢元霜#gon	89,{
+	mes "[錢元霜]";
+	mes "這個城鎮的村長是個";
+	mes "心胸開闊的人。";
+	mes "不過，我聽說有些人";
+	mes "不喜歡他的性格……";
+	next;
+	mes "[錢元霜]";
+	mes "嗯，我喜歡我的城鎮。村長的";
+	mes "努力讓我們的城鎮更安全了。";
+	mes "我只希望其他人也能對";
+	mes "他所做的事有同樣的感受。";
+	close;
+}
+
+gonryun,181,161,3	script	荊文珍#gon	773,{
+	mes "[荊文珍]";
+	mes "我們崑崙的男人們，";
+	mes "都很勇敢有擔當。";
+	mes "但是，他們卻娶不到";
+	mes "老婆。這還真是令人遺憾……";
+	next;
+	mes "[荊文珍]";
+	mes "都是因為這裡";
+	mes "男人比女人多。";
+	mes "我甚至不確定";
+	mes "我的兒子能不能";
+	mes "找到媳婦呢。";
+	close;
+}
+
+gonryun,113,135,6	script	守門人#gon	780,{
+	mes "[崑崙守衛]";
+	mes "歡迎。";
+	mes "這裡是崑崙村長史炎文的住所。";
+	next;
+	mes "[崑崙守衛]";
+	mes "在這裡請規矩點。";
+	mes "如果我們發現任何";
+	mes "可疑的行為，會立刻逮捕你。";
+	next;
+	mes "[崑崙守衛]";
+	mes "不過放心吧，你看起來";
+	mes "是個值得信賴的人。";
+	mes "我相信不會有什麼問題的。祝您參觀愉快。";
+	close;
+}
+
+gonryun,113,127,6	script	守門人#gon2	780,{
+	mes "[崑崙守衛]";
+	mes "歡迎。";
+	mes "這裡是崑崙村長史炎文的住所。";
+	next;
+	mes "[崑崙守衛]";
+	mes "在這裡請規矩點。";
+	mes "如果我們發現任何";
+	mes "可疑的行為，會立刻逮捕你。";
+	next;
+	mes "[崑崙守衛]";
+	mes "不過放心吧，你看起來";
+	mes "是個值得信賴的人。";
+	mes "我相信不會有什麼問題的。祝您參觀愉快。";
+	close;
+}
+
+gon_in,73,82,5	script	季中哲#gon	778,{
+	if (nakha >= 0 && nakha <= 2) {
+		mes "[季中哲]";
+		mes "…………";
+		next;
+		mes "[季中哲]";
+		mes "呼……這還真是";
+		mes "令人頭痛的事啊。";
+		close;
+	}
+	if (nakha == 3) {
+		// set cha,1;// unused
+		mes "[季中哲]";
+		mes "我是季中哲，一位知名的";
+		mes "製茶師。每天我都傾注全力";
+		mes "在製作美味可口的茶上。";
+		next;
+		mes "[季中哲]";
+		mes "*唉* 但最近我泡的茶";
+		mes "都不太好喝……";
+		mes "要是有一些特殊的材料就好了……";
+		next;
+		mes "[季中哲]";
+		mes "聽說如果用蛇來";
+		mes "調製，可以做出";
+		mes "真正非凡的飲品～";
+		mes "但是……我去哪裡找蛇";
+		mes "又要怎麼抓呢？";
+		mes "嗯……";
+		close;
+	}
+}
+
+gon_in,173,27,3	script	余九霞#gon	774,{
+	mes "[余九霞]";
+	mes "哎呀，跟我想的一樣。";
+	mes "他們不賣酒給我。";
+	mes "可能是因為我太小了……";
+	mes "嗯……不知道酒是什麼味道……";
+	next;
+	mes "[余九霞]";
+	mes "不過，我知道他們在泡";
+	mes "一種連我這種小孩";
+	mes "都能喝的好茶。";
+	mes "光是想到這個新茶";
+	mes "就讓我流口水了。";
+	close;
+}
+
+gonryun,166,196,3	script	士兵#gon	780,{
+	if (b_sword < 7) {
+		mes "[瓦秋武]";
+		mes "讓我告訴你一些";
+		mes "關於這個地方的趣事～";
+		mes "很久以前，這整片區域曾經是一座神殿。";
+		next;
+		mes "[瓦秋武]";
+		mes "在那個年代，道士們";
+		mes "會聚集在這裡，為了";
+		mes "前往天界。然而，";
+		mes "他們失敗了……慢慢地怪物開始出現……";
+		close;
+	}
+	else if ((b_sword > 6) && (b_sword < 10)) {
+		mes "[瓦秋武]";
+		mes "你不覺得昨晚";
+		mes "很吵嗎？都是因為";
+		mes "那個小偷。他搞出了";
+		mes "很大的動靜……吵得";
+		mes "我完全睡不著……";
+		next;
+		mes "[瓦秋武]";
+		mes "啊～～～！";
+		mes "在那一陣騷動中，";
+		mes "我看到有東西";
+		mes "直接跑進了";
+		mes "神殿裡。";
+		next;
+		mes "[瓦秋武]";
+		mes "它移動得太快了，";
+		mes "我根本看不清是什麼。";
+		mes "從我能辨認的來看，";
+		mes "看起來像是人類。我很好奇";
+		mes "那到底是什麼……";
+		next;
+		mes "[瓦秋武]";
+		mes "可能就是那個";
+		mes "小偷，但它移動得";
+		mes "太快了，簡直就像";
+		mes "一道模糊的影子。";
+		close;
+	}
+	mes "[瓦秋武]";
+	mes "讓我告訴你一些";
+	mes "有趣的事～這整片區域";
+	mes "曾經是一座神殿。";
+	next;
+	mes "[瓦秋武]";
+	mes "很久以前，道士們";
+	mes "會聚集在這裡，為了";
+	mes "前往天界。然而，";
+	mes "他們失敗了……慢慢地怪物開始出現。";
+	next;
+	mes "[瓦秋武]";
+	mes "城鎮正在準備";
+	mes "祭典，但有些事情耽擱了。";
+	mes "這種事以前從沒發生過……";
+	close;
+}
+
+gonryun,169,71,3	script	導覽員#gon	770,{
+	mes "[李希蛟]";
+	mes "歡迎來到崑崙！";
+	mes "您一路上欣賞了";
+	mes "那些令人嘆為觀止的風景嗎？";
+	mes "建築物可能不大，但我們";
+	mes "都努力建造了這座城市。";
+	next;
+	mes "[李希蛟]";
+	mes "我有一些";
+	mes "Rune-Midgarts 王國的微縮模型。";
+	mes "您可以一眼看完整個 Prontera。";
+	mes "這些傑作的";
+	mes "工藝相當令人驚豔！";
+	next;
+	mes "[李希蛟]";
+	mes "如果您仔細環顧四周，";
+	mes "會發現城鎮裡到處都有";
+	mes "美麗的景色。";
+	close;
+}
+
+//============================================================
+// Old changelog
+//============================================================
+// May be missing npc's and dialogue.
+//= 1.1 Fixed Typos [Nexon]
+//= 1.2 Removed Duplicates [Silent]
+//= 1.3 Max NPC Name is 23 [Toms]
+//= 1.3a Removed temp NPC plugs due Broken Sword quest [Lupus]
+//= 1.4 Added missing NPC [KarLaeda]
+//============================================================

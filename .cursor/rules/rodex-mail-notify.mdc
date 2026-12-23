@@ -1,0 +1,16 @@
+---
+description: RODEX／補償寄信必須走腳本 mail，禁止直接 INSERT mail 表（在線玩家才會收到新信通知）
+alwaysApply: true
+---
+
+# RODEX 寄信（新信通知）
+
+主人定案（2026-11-15）：以後寄信要用正確規則，**玩家可知道有新信件，不需要重登**。
+
+## 必守
+
+- 補償／GM 寄 RODEX：**禁止**直接 `INSERT` `mail`／`mail_attachments`（在線玩家不會收到新信通知，必須重登才看得到）
+- **必須**走腳本指令 `mail`（或 char 端 `mail_sendmail` 完整路徑），讓 map 收到 `mapif_Mail_new` → `clif_Mail_new`（信箱圖示／新信提示）
+- 參考：`npc/custom/維護補償_20261011.txt`（`OnInit`／`OnPCLoginEvent`、`attachrid` + `mail`）
+- 若已誤用寫庫寄出：不要再重寄重複；請玩家重登領；以後改腳本方式
+- 改 Big5 NPC 寄信腳本：編碼規則照既有 `encoding-and-file-ops.mdc`／`npc-script-edit`（禁止 UTF-8 寫入）

@@ -1,0 +1,364 @@
+//===== 魔劍勳章（測服／低CPU）================================
+//= 野外一般怪 0.001% 掉落；全服 8h 掉落鎖；持有 8h 租借
+//= 無人持有：僅 5 分廣播；有持有者才開光環 timer（1s）
+//= 禁止 getmapunits 全服掃；getareaunits＋mob_cap；特效每 5s
+//= 屬性：IsAmuletItem＋item Script（勿再 bonus_script／每秒 recalcb）
+//= 光環：掉落／@dsm give／Login／item Script→OnInvSync／@dsm sync
+//= NPC 名 ASCII：DSM_Medal#ctrl（對齊 item UnEquipScript）
+//= GM：@dsm status|give|sync|clearlock|clearhold
+//= 肉鴿：OnAuraTick 遇綿綿島肉鴿 instance 跳過光環特效／傷害（掉落本就 instance_id 擋）
+//= 持有判定：rentalcountitem+countitem（@item 永久也算）
+//============================================================
+
+-	script	DSM_Medal#ctrl	-1,{
+OnInit:
+	.item_id = 39501;
+	.drop_den = 100000;	// rand(1,.drop_den) <= .drop_num → 0.001%
+	.drop_num = 1;
+	.lock_sec = 28800;	// 全服掉落鎖 8 小時
+	.rent_sec = 28800;	// 租借時效 8 小時
+	.aura_range = 7;
+	.aura_tick_ms = 1000;	// 光環 >=1s（降 CPU）
+	.hit_cd_sec = 2;	// 同目標 2 秒 CD
+	.effect_id = 651;
+	.effect_every = 5;	// every 5s refresh (remove then play; no stack)
+	.dmg_pct = 850;
+	.hit_segs = 3;	// 三段一次結算
+	.mob_cap = 24;	// 每 tick 最多處理怪數
+	.emp_id = 1288;
+	bindatcmd "dsm", "DSM_Medal#ctrl::OnAtcmd", 99, 99;
+	initnpctimer;	// 只做低頻廣播／持有者健檢
+	end;
+
+OnTimer300000:
+	// 週期清命中 CD（避免長期膨脹）
+	if (getarraysize($DSM_HCD) > 0)
+		deletearray $DSM_HCD[0], getarraysize($DSM_HCD);
+	if ($DSM_HOLDER_AID > 0) {
+		if (attachrid($DSM_HOLDER_AID)) {
+			if (callsub(S_HasMedal) < 1)
+				callsub S_ClearHolder;
+			detachrid;
+		} else if (gettimetick(2) >= $DSM_LOCK_UNTIL) {
+			callsub S_ClearHolder;
+		}
+	}
+	if ($DSM_HOLDER_AID <= 0)
+		announce "魔劍的勳章氣息已經悄悄降臨在大陸了。", bc_all, 0xCC66FF;
+	initnpctimer;
+	end;
+
+OnPCLoginEvent:
+	if (callsub(S_HasMedal) < 1)
+		end;
+	callsub S_BecomeHolder;
+	end;
+
+OnPCLogoutEvent:
+	if (getcharid(3) == $DSM_HOLDER_AID)
+		deltimer "DSM_Medal#ctrl::OnAuraTick";
+	end;
+
+// @item／rentitem／status_calc：item Script 以 @dsm_aura 守門後延遲呼叫（勿每秒爆）
+OnInvSync:
+	deltimer "DSM_Medal#ctrl::OnInvSync";
+	if (callsub(S_HasMedal) < 1) {
+		@dsm_aura = 0;
+		if (getcharid(3) == $DSM_HOLDER_AID)
+			callsub S_ClearHolder;
+		end;
+	}
+	if ($DSM_HOLDER_AID != getcharid(3)) {
+		callsub S_BecomeHolder;
+		end;
+	}
+	// 已是 holder 但可能缺 timer（例如重載 NPC）
+	@dsm_aura = 1;
+	if (!@dsm_tick)
+		@dsm_tick = 0;
+	deltimer "DSM_Medal#ctrl::OnAuraTick";
+	addtimer .aura_tick_ms, "DSM_Medal#ctrl::OnAuraTick";
+	callsub S_AuraFx;
+	end;
+
+OnAuraTick:
+	if (callsub(S_HasMedal) < 1) {
+		callsub S_ClearHolder;
+		end;
+	}
+	if ($DSM_HOLDER_AID != getcharid(3))
+		callsub S_MarkHolder;
+	// 綿綿島肉鴿內停用光環特效／傷害（掉落本就擋 instance）
+	if (callsub(S_InRogue) > 0) {
+		if (!@dsm_rogue_off) {
+			@dsm_rogue_off = 1;
+			removespecialeffect2 .effect_id;
+		}
+		addtimer .aura_tick_ms, "DSM_Medal#ctrl::OnAuraTick";
+		end;
+	}
+	if (@dsm_rogue_off) {
+		@dsm_rogue_off = 0;
+		@dsm_tick = 0;
+	}
+	@dsm_tick++;
+	if (@dsm_tick % .effect_every == 1)
+		callsub S_AuraFx;
+	callsub S_AuraDmg;
+	addtimer .aura_tick_ms, "DSM_Medal#ctrl::OnAuraTick";
+	end;
+
+S_AuraFx:
+	// re-apply: client stacks EF_MAP_MAGICZONE2(651) unless removed first
+	removespecialeffect2 .effect_id;
+	specialeffect2 .effect_id;
+	return;
+
+S_HasMedal:
+	// rentalcountitem 只計租借；countitem 不計租借 → 兩者相加＝背包任一 39501
+	if (rentalcountitem(.item_id) > 0)
+		return 1;
+	if (countitem(.item_id) > 0)
+		return 1;
+	return 0;
+
+S_InRogue:
+	// 綿綿島肉鴿（instance Id 10／來源 malangdo）
+	.@iid = instance_id();
+	if (.@iid <= 0)
+		return 0;
+	.@m$ = strcharinfo(3);
+	// 優先對齊 RG 狀態圖名；備援 instance_mapname
+	if ($@RG_map$[.@iid] != "" && .@m$ == $@RG_map$[.@iid])
+		return 1;
+	.@rm$ = instance_mapname("malangdo", .@iid);
+	if (.@rm$ != "" && .@m$ == .@rm$)
+		return 1;
+	return 0;
+
+S_BecomeHolder:
+	callsub S_MarkHolder;
+	@dsm_aura = 1;
+	@dsm_tick = 0;
+	deltimer "DSM_Medal#ctrl::OnAuraTick";
+	addtimer .aura_tick_ms, "DSM_Medal#ctrl::OnAuraTick";
+	callsub S_AuraFx;
+	return;
+
+S_MarkHolder:
+	$DSM_HOLDER_AID = getcharid(3);
+	$DSM_HOLDER_CID = getcharid(0);
+	$DSM_HOLDER_NAME$ = strcharinfo(0);
+	return;
+
+S_ClearHolder:
+	deltimer "DSM_Medal#ctrl::OnAuraTick";
+	removespecialeffect2 .effect_id;
+	@dsm_aura = 0;
+	@dsm_rogue_off = 0;
+	$DSM_HOLDER_AID = 0;
+	$DSM_HOLDER_CID = 0;
+	$DSM_HOLDER_NAME$ = "";
+	return;
+
+S_AuraDmg:
+	getmapxy(.@map$, .@x, .@y, BL_PC);
+	.@r = .aura_range;
+	.@x1 = .@x - .@r;
+	.@y1 = .@y - .@r;
+	.@x2 = .@x + .@r;
+	.@y2 = .@y + .@r;
+	.@wid = getequipid(EQI_HAND_R);
+	.@watk = 0;
+	.@wmatk = 0;
+	if (.@wid > 0) {
+		.@watk = getiteminfo(.@wid, ITEMINFO_ATTACK);
+		.@wmatk = getiteminfo(.@wid, ITEMINFO_MAGICATTACK);
+	}
+	if (.@watk < 0)
+		.@watk = 0;
+	if (.@wmatk < 0)
+		.@wmatk = 0;
+	.@atk = readparam(bBaseAtk) + .@watk;
+	// Renewal MATK (readparam bMatk)
+	.@matk = readparam(bMatk);
+	if (.@matk < 1)
+		.@matk = .@wmatk;
+	if (.@matk < 0)
+		.@matk = 0;
+	.@base = .@atk + .@matk;
+	if (.@base < 1)
+		.@base = 1;
+	.@seg = .@base * .dmg_pct / 100;
+	if (.@seg < 1)
+		.@seg = 1;
+	.@total = .@seg * .hit_segs;
+	.@now = gettimetick(2);
+	.@self = getcharid(3);
+	.@n = getareaunits(BL_MOB, .@map$, .@x1, .@y1, .@x2, .@y2, .@mobs[0]);
+	if (.@n > .mob_cap)
+		.@n = .mob_cap;
+	freeloop(1);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@gid = .@mobs[.@i];
+		if (.@gid <= 0 || !unitexists(.@gid))
+			continue;
+		if (getunittype(.@gid) != BL_MOB)
+			continue;
+		getunitdata .@gid, .@ud;
+		if (.@ud[UMOB_CLASS] == .emp_id)
+			continue;
+		if (.@ud[UMOB_HP] <= 0)
+			continue;
+		if ($DSM_HCD[.@gid] > .@now)
+			continue;
+		$DSM_HCD[.@gid] = .@now + .hit_cd_sec;
+		// unitdamage: src=player (status_damage flag=0) -> dmglog/loot/exp/OnNPCKillEvent
+		// NOT unitkill (status_kill flag&4 -> mob_dead type=3 bans loot+exp)
+		unitdamage .@gid, .@total;
+	}
+	.@pvp = getmapflag(.@map$, MF_PVP) || getmapflag(.@map$, MF_GVG) || getmapflag(.@map$, MF_GVG_TE) || getmapflag(.@map$, MF_BATTLEGROUND);
+	if (.@pvp) {
+		.@pn = getareaunits(BL_PC, .@map$, .@x1, .@y1, .@x2, .@y2, .@pcs[0]);
+		for (.@i = 0; .@i < .@pn; .@i++) {
+			.@aid = .@pcs[.@i];
+			if (.@aid <= 0 || .@aid == .@self)
+				continue;
+			if ($DSM_HCD[.@aid] > .@now)
+				continue;
+			$DSM_HCD[.@aid] = .@now + .hit_cd_sec;
+			if (attachrid(.@aid)) {
+				.@pdmg = .@total * 20 / 100;
+				if (.@pdmg < 1)
+					.@pdmg = 1;
+				heal -.@pdmg, 0;
+			}
+		}
+		attachrid(.@self);
+	}
+	freeloop(0);
+	return;
+
+OnAtcmd:
+	.@a$ = .@atcmd_parameters$[0];
+	if (.@a$ == "status") {
+		dispbottom "[DSM] holder_aid=" + $DSM_HOLDER_AID + " name=" + $DSM_HOLDER_NAME$ + " lock_until=" + $DSM_LOCK_UNTIL + " now=" + gettimetick(2);
+		dispbottom "[DSM] item=" + .item_id + " range=" + .aura_range + " tick_ms=" + .aura_tick_ms + " drop=" + .drop_num + "/" + .drop_den + " rent=" + rentalcountitem(.item_id) + " bare=" + countitem(.item_id);
+		end;
+	}
+	if (.@a$ == "sync") {
+		callsub S_CmdSync;
+		end;
+	}
+	if (.@a$ == "clearlock") {
+		$DSM_LOCK_UNTIL = 0;
+		dispbottom "[DSM] drop lock cleared.";
+		end;
+	}
+	if (.@a$ == "clearhold") {
+		if ($DSM_HOLDER_AID > 0 && attachrid($DSM_HOLDER_AID)) {
+			callsub S_ClearHolder;
+			detachrid;
+		} else {
+			$DSM_HOLDER_AID = 0;
+			$DSM_HOLDER_CID = 0;
+			$DSM_HOLDER_NAME$ = "";
+		}
+		dispbottom "[DSM] holder cleared.";
+		end;
+	}
+	if (.@a$ == "give") {
+		if (callsub(S_HasMedal) > 0) {
+			dispbottom "[DSM] already holding.";
+			end;
+		}
+		if (!checkweight(.item_id, 1)) {
+			dispbottom "[DSM] overweight.";
+			end;
+		}
+		rentitem .item_id, .rent_sec;
+		$DSM_LOCK_UNTIL = gettimetick(2) + .lock_sec;
+		announce "目前得到魔劍的傳承是 " + strcharinfo(0), bc_all, 0xFF66CC;
+		callsub S_BecomeHolder;
+		dispbottom "[DSM] granted rental medal.";
+		end;
+	}
+	dispbottom "[DSM] usage: @dsm status|give|sync|clearlock|clearhold";
+	end;
+
+S_CmdSync:
+	if (callsub(S_HasMedal) < 1) {
+		@dsm_aura = 0;
+		if (getcharid(3) == $DSM_HOLDER_AID)
+			callsub S_ClearHolder;
+		dispbottom "[DSM] no medal in inventory; holder cleared if was you.";
+		return;
+	}
+	callsub S_BecomeHolder;
+	dispbottom "[DSM] aura synced (holder + effect/timer).";
+	return;
+}
+
+function	script	dsm_medal_onkill	{
+	// 快速 fail：鎖／持有者／副本先擋（每擊殺都進）
+	if ($DSM_HOLDER_AID > 0)
+		return;
+	if (gettimetick(2) < $DSM_LOCK_UNTIL)
+		return;
+	if (killedrid <= 0)
+		return;
+	if (instance_id() > 0)
+		return;
+	.@id = getvariableofnpc(.item_id, "DSM_Medal#ctrl");
+	if (.@id <= 0)
+		.@id = 39501;
+	if (rentalcountitem(.@id) > 0 || countitem(.@id) > 0)
+		return;
+	if (killedrid == getvariableofnpc(.emp_id, "DSM_Medal#ctrl"))
+		return;
+	.@mode = getmonsterinfo(killedrid, MOB_MODE);
+	if (.@mode & MD_MVP)
+		return;
+	if (.@mode & MD_BOSS)
+		return;
+	if (getmonsterinfo(killedrid, MOB_MVPEXP) > 0)
+		return;
+	if (killedgid > 0 && unitexists(killedgid)) {
+		getunitdata killedgid, .@ud;
+		if (.@ud[UMOB_MASTERAID] > 0)
+			return;
+	}
+	.@den = getvariableofnpc(.drop_den, "DSM_Medal#ctrl");
+	.@num = getvariableofnpc(.drop_num, "DSM_Medal#ctrl");
+	if (.@den < 1)
+		.@den = 100000;
+	if (.@num < 1)
+		.@num = 1;
+	if (rand(1, .@den) > .@num)
+		return;
+	if (!checkweight(.@id, 1)) {
+		dispbottom "[魔劍勳章] 負重或空格不足，與傳承擦肩而過…";
+		return;
+	}
+	.@rent = getvariableofnpc(.rent_sec, "DSM_Medal#ctrl");
+	.@lock = getvariableofnpc(.lock_sec, "DSM_Medal#ctrl");
+	if (.@rent < 1)
+		.@rent = 28800;
+	if (.@lock < 1)
+		.@lock = 28800;
+	rentitem .@id, .@rent;
+	$DSM_LOCK_UNTIL = gettimetick(2) + .@lock;
+	$DSM_HOLDER_AID = getcharid(3);
+	$DSM_HOLDER_CID = getcharid(0);
+	$DSM_HOLDER_NAME$ = strcharinfo(0);
+	@dsm_aura = 1;
+	announce "目前得到魔劍的傳承是 " + strcharinfo(0), bc_all, 0xFF66CC;
+	dispbottom "[魔劍勳章] 你得到了魔劍的傳承（時效 8 小時）！";
+	@dsm_tick = 0;
+	deltimer "DSM_Medal#ctrl::OnAuraTick";
+	addtimer getvariableofnpc(.aura_tick_ms, "DSM_Medal#ctrl"), "DSM_Medal#ctrl::OnAuraTick";
+	.@ef = getvariableofnpc(.effect_id, "DSM_Medal#ctrl");
+	removespecialeffect2 .@ef;
+	specialeffect2 .@ef;
+	return;
+}

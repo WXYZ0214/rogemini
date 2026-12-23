@@ -1,0 +1,341 @@
+//===== 自由仙境 Script =======================================
+//= 常駐戰魂懸賞＆經典活動裝備製作（共 24 件可取得裝備）
+//= 1. prontera,152,124 不敗將軍#soul：
+//=    - Lv.80 以上每日戰魂懸賞（每輪 30 隻怪＝+20 王者點數，每日上限 10 輪）
+//=    - 兌換 19 職業戰魂頭盔(35055~35073)、2019RTC波利池(400007~400009)、爭戰披肩(20957)
+//= 2. prontera,154,124 活動收藏特使#event：
+//=    - 製作 喵族貓頭(19213)、貓貓氣球(19215)、雙十守護者之盾(35131)、
+//=      無名旅者重靴(470114)、爭戰披肩(20957)
+//=============================================================
+
+// 擊殺入口：autofarm_quest_board 全服唯一 OnNPCKillEvent 呼叫
+function	script	soul_quest_onkill	{
+	.@goal = getvariableofnpc(.kill_goal, "不敗將軍#soul");
+	if (.@goal < 1)
+		.@goal = 30;
+	if (SOUL_Q_MOB > 0 && killedrid == SOUL_Q_MOB && SOUL_Q_CNT < .@goal) {
+		SOUL_Q_CNT += 1;
+		if (SOUL_Q_CNT >= .@goal) {
+			dispbottom "[戰魂懸賞] 目標 " + getmonsterinfo(SOUL_Q_MOB, MOB_NAME) + " 已完成 (" + SOUL_Q_CNT + "/" + .@goal + ")！請回普隆德拉(152,124)找不敗將軍領獎。";
+		} else if (SOUL_Q_CNT % 5 == 0) {
+			dispbottom "[戰魂懸賞] " + getmonsterinfo(SOUL_Q_MOB, MOB_NAME) + " 擊殺進度：" + SOUL_Q_CNT + "/" + .@goal + "。";
+		}
+	}
+
+	return;
+}
+
+prontera,143,126,4	script	不敗將軍#soul	4_M_CRU_HEAD,{
+	disable_items;
+	.@today = gettime(DT_YYYYMMDD);
+	if (#SOUL_Q_DAY != .@today) {
+		#SOUL_Q_DAY = .@today;
+		#SOUL_Q_DONE = 0;
+	}
+	mes "[不敗將軍]";
+	mes "歡迎來到^0000FF戰魂殿堂^000000！只要你有決心磨練戰技，王者點數就是實力的證明。";
+	mes "- 王者點數（帳號共用）：^0055FF" + #KING_POINTS + "^000000 點";
+	mes "- 今日已完成懸賞：^0055FF" + #SOUL_Q_DONE + " / " + .max_daily + "^000000 輪";
+	if (SOUL_Q_MOB > 0) {
+		.@mname$ = getmonsterinfo(SOUL_Q_MOB, MOB_NAME);
+		mes "- 目前懸賞目標：^CC3300" + .@mname$ + "^000000（^0000FF" + SOUL_Q_CNT + " / " + .kill_goal + "^000000 隻）";
+	}
+	next;
+	switch( select(
+		"接取／回報 每日戰魂懸賞（+20 王者點數）",
+		"兌換 19 職業戰魂頭盔（200 王者點數）",
+		"兌換 2019RTC 紀念波利池（150～400 點）",
+		"兌換 爭戰披肩（200 王者點數）",
+		"離開"
+	) ) {
+	case 1:
+		callsub S_QuestMenu;
+		close;
+	case 2:
+		callsub S_HelmMenu;
+		close;
+	case 3:
+		callsub S_RtcMenu;
+		close;
+	case 4:
+		callsub S_WarManteau;
+		close;
+	default:
+		close;
+	}
+
+S_QuestMenu:
+	if (BaseLevel < 80) {
+		mes "[不敗將軍]";
+		mes "^FF0000戰魂懸賞需要 BaseLv.80 以上才可接取！^000000";
+		return;
+	}
+	if (SOUL_Q_MOB > 0) {
+		.@mname$ = getmonsterinfo(SOUL_Q_MOB, MOB_NAME);
+		if (SOUL_Q_CNT >= .kill_goal) {
+			if (#SOUL_Q_DONE >= .max_daily) {
+				SOUL_Q_MOB = 0;
+				SOUL_Q_CNT = 0;
+				mes "[不敗將軍]";
+				mes "今日已完成滿 " + .max_daily + " 輪懸賞，已清除殘留任務。請明天再來！";
+				return;
+			}
+			#SOUL_Q_DONE += 1;
+			#KING_POINTS += .pts_per_round;
+			SOUL_Q_MOB = 0;
+			SOUL_Q_CNT = 0;
+			mes "[不敗將軍]";
+			mes "干得漂亮！完成擊殺 ^0000FF" + .@mname$ + "^000000 懸賞！";
+			mes "獲得 ^0055FF王者點數 +" + .pts_per_round + "^000000 點（目前累計：^0055FF" + #KING_POINTS + "^000000 點）。";
+			mes "今日進度：^0000FF" + #SOUL_Q_DONE + " / " + .max_daily + "^000000 輪。";
+			return;
+		}
+		mes "[不敗將軍]";
+		mes "目前懸賞尚未完成：^CC3300" + .@mname$ + "^000000（^0000FF" + SOUL_Q_CNT + " / " + .kill_goal + "^000000 隻）。";
+		next;
+		if (select("繼續狩獵", "放棄此任務（重新抽取）") == 2) {
+			SOUL_Q_MOB = 0;
+			SOUL_Q_CNT = 0;
+			mes "[不敗將軍]";
+			mes "已放棄目前的戰魂懸賞。";
+		}
+		return;
+	}
+	if (#SOUL_Q_DONE >= .max_daily) {
+		mes "[不敗將軍]";
+		mes "你今天已經完成全部 ^0000FF" + .max_daily + "^000000 輪戰魂懸賞了，明天再來挑戰吧！";
+		return;
+	}
+	mes "[不敗將軍]";
+	mes "請選擇本次戰魂懸賞的狩獵階級（需擊殺 ^0000FF" + .kill_goal + "^000000 隻指定魔物）：";
+	next;
+	.@tier = select("初階戰魂（波利／腐屍／獸人戰士／邪骸弓箭手／米洛斯）", "進階戰魂（幽靈劍士／幽靈弓箭手／惡靈／深淵騎士／異型）", "取消");
+	if (.@tier == 3) return;
+	.@idx = (.@tier == 1) ? rand(0, 4) : rand(5, 9);
+	SOUL_Q_MOB = .mob_ids[.@idx];
+	SOUL_Q_CNT = 0;
+	.@mname$ = getmonsterinfo(SOUL_Q_MOB, MOB_NAME);
+	mes "[不敗將軍]";
+	mes "已接取戰魂懸賞！";
+	mes "目標魔物：^CC3300" + .@mname$ + "^000000（ID: " + SOUL_Q_MOB + "）";
+	mes "推薦地圖：^0055FF" + .mob_maps$[.@idx] + "^000000";
+	mes "擊殺滿 ^0000FF" + .kill_goal + " 隻^000000 後回來回報即可獲得 ^0055FF+" + .pts_per_round + " 王者點數^000000！";
+	return;
+
+S_HelmMenu:
+	.@m$ = "";
+	for (.@i = 0; .@i < getarraysize(.helm_ids); .@i++)
+		.@m$ += .helm_nm$[.@i] + "（200點）:";
+	.@m$ += "取消";
+	mes "[不敗將軍]";
+	mes "請選擇要兌換的職業戰魂頭盔（每頂 ^0055FF200 王者點數^000000，目前持有 ^0055FF" + #KING_POINTS + "^000000 點）：";
+	next;
+	.@s = select(.@m$) - 1;
+	if (.@s >= getarraysize(.helm_ids)) return;
+	.@tid = .helm_ids[.@s];
+	mes "[不敗將軍]";
+	mes "確認消耗 ^0055FF200 王者點數^000000 兌換 <ITEM>[" + .helm_nm$[.@s] + "]<INFO>" + .@tid + "</INFO></ITEM> 嗎？";
+	next;
+	if (select("確定兌換", "取消") != 1) return;
+	if (checkweight(.@tid, 1) == 0) {
+		mes "[不敗將軍]";
+		mes "^FF0000背包負重或空間不足，請整理後再試。^000000";
+		return;
+	}
+	if (#KING_POINTS < 200) {
+		mes "[不敗將軍]";
+		mes "^FF0000王者點數不足（需 200 點，目前 " + #KING_POINTS + " 點）。^000000";
+		return;
+	}
+	#KING_POINTS -= 200;
+	getitem .@tid, 1;
+	mes "[不敗將軍]";
+	mes "兌換完成！已獲得 ^0000FF" + .helm_nm$[.@s] + "^000000！";
+	return;
+
+S_RtcMenu:
+	setarray .@rtc_id[0], 400009, 400008, 400007;
+	setarray .@rtc_pt[0], 150, 250, 400;
+	setarray .@rtc_nm$[0], "2019RTC季軍波利池（150 點）", "2019RTC亞軍波利池（250 點）", "2019RTC冠軍波利池（400 點）";
+	mes "[不敗將軍]";
+	mes "請選擇要兌換的 2019RTC 紀念波利池（頭下裝備，帳號綁定，目前持有 ^0055FF" + #KING_POINTS + "^000000 點）：";
+	next;
+	.@s = select(.@rtc_nm$[0], .@rtc_nm$[1], .@rtc_nm$[2], "取消") - 1;
+	if (.@s >= 3) return;
+	.@tid = .@rtc_id[.@s];
+	.@cost = .@rtc_pt[.@s];
+	mes "[不敗將軍]";
+	mes "確認消耗 ^0055FF" + .@cost + " 王者點數^000000 兌換 <ITEM>[" + callfunc("F_ItemCn_All",.@tid) + "]<INFO>" + .@tid + "</INFO></ITEM> 嗎？";
+	next;
+	if (select("確定兌換", "取消") != 1) return;
+	if (checkweight(.@tid, 1) == 0) {
+		mes "[不敗將軍]";
+		mes "^FF0000背包負重或空間不足，請整理後再試。^000000";
+		return;
+	}
+	if (#KING_POINTS < .@cost) {
+		mes "[不敗將軍]";
+		mes "^FF0000王者點數不足（需 " + .@cost + " 點，目前 " + #KING_POINTS + " 點）。^000000";
+		return;
+	}
+	#KING_POINTS -= .@cost;
+	getitem .@tid, 1;
+	mes "[不敗將軍]";
+	mes "兌換完成！已獲得 ^0000FF" + callfunc("F_ItemCn_All",.@tid) + "^000000！";
+	return;
+
+S_WarManteau:
+	mes "[不敗將軍]";
+	mes "兌換 <ITEM>[爭戰披肩]<INFO>20957</INFO></ITEM> 需要 ^0055FF200 王者點數^000000（目前持有 " + #KING_POINTS + " 點），確認兌換嗎？";
+	next;
+	if (select("確定兌換 爭戰披肩", "取消") != 1) return;
+	if (checkweight(20957, 1) == 0) {
+		mes "[不敗將軍]";
+		mes "^FF0000背包負重或空間不足，請整理後再試。^000000";
+		return;
+	}
+	if (#KING_POINTS < 200) {
+		mes "[不敗將軍]";
+		mes "^FF0000王者點數不足（需 200 點，目前 " + #KING_POINTS + " 點）。^000000";
+		return;
+	}
+	#KING_POINTS -= 200;
+	getitem 20957, 1;
+	mes "[不敗將軍]";
+	mes "兌換完成！已獲得 ^0000FF爭戰披肩^000000！";
+	return;
+
+OnInit:
+	.kill_goal = 30;
+	.pts_per_round = 20;
+	.max_daily = 10;
+	setarray .mob_ids[0], 1002, 1015, 1023, 1016, 1149, 1163, 1276, 1192, 1219, 1773;
+	setarray .mob_maps$[0], "prt_fild08 / 普隆德拉南門", "pay_dun00 / 斐揚洞穴1F", "gef_fild10 / 獸人村落", "pay_dun01 / 斐揚洞穴2F", "in_sphinx4 / 史芬克斯4F", "gl_knt01 / 克雷斯特漢姆騎士團1F", "gl_knt01 / 克雷斯特漢姆騎士團1F", "gl_chyard / 古城修道院墓園", "gl_knt02 / 古城騎士團2F", "ra_san01 / 拉赫神殿聖域1F";
+	setarray .helm_ids[0], 35055, 35056, 35057, 35058, 35059, 35060, 35061, 35062, 35063, 35064, 35065, 35066, 35067, 35068, 35069, 35070, 35071, 35072, 35073;
+	setarray .helm_nm$[0],
+		"戰魂頭盔(機械工匠)",
+		"戰魂頭盔(基因學者)",
+		"戰魂頭盔(十字斬首者)",
+		"戰魂頭盔(魅影追蹤者)",
+		"戰魂頭盔(咒術士)",
+		"戰魂頭盔(妖術師)",
+		"戰魂頭盔(盧恩騎士)",
+		"戰魂頭盔(皇家禁衛軍)",
+		"戰魂頭盔(大主教)",
+		"戰魂頭盔(修羅)",
+		"戰魂頭盔(遊俠)",
+		"戰魂頭盔(宮廷樂師)",
+		"戰魂頭盔(浪姬舞者)",
+		"戰魂頭盔(叛亂者)",
+		"戰魂頭盔(日影/月影忍者)",
+		"戰魂頭盔(超級初學者)",
+		"戰魂頭盔(召喚師)",
+		"戰魂頭盔(拳皇)",
+		"戰魂頭盔(獵靈士)";
+	waitingroom "戰魂懸賞／兌換", 0;
+	end;
+}
+
+prontera,143,121,4	script	活動收藏特使#event	4_F_DRKAFRA01,{
+	disable_items;
+	mes "[活動收藏特使]";
+	mes "這裡收集了歷代經典節慶與改版紀念裝備，只要準備對應材料即可常駐製作！";
+	mes "- 好吃的魚(579)：^0000FF" + countitem(579) + "^000000 / 腐爛鱗片(959)：^0000FF" + countitem(959) + "^000000";
+	mes "- 黃金(969)：^0000FF" + countitem(969) + "^000000 / 神之金屬(984)：^0000FF" + countitem(984) + "^000000 / 鋁(985)：^0000FF" + countitem(985) + "^000000";
+	mes "- 星芒碎片(39117)：^0000FF" + countitem(39117) + "^000000";
+	next;
+	switch( select(
+		"喵族貓頭（50 好吃的魚＋30 腐爛鱗片＋200萬Z）",
+		"貓貓氣球 [帳號綁定]（50 好吃的魚＋200萬Z）",
+		"雙十守護者之盾（10 黃金＋30 鋁＋50 星芒碎片）",
+		"無名旅者重靴（30 星芒碎片＋20 神之金屬＋300萬Z）",
+		"爭戰披肩（60 星芒碎片＋30 神之金屬＋30 鋁）",
+		"離開"
+	) ) {
+	case 1:
+		.@tid = 19213;
+		setarray .@req[0], 579, 50, 959, 30;
+		.@zeny = 2000000;
+		.@note$ = "喵族貓頭（頭上／頭中）";
+		break;
+	case 2:
+		.@tid = 19215;
+		setarray .@req[0], 579, 50;
+		.@zeny = 2000000;
+		.@note$ = "貓貓氣球（頭下，帳號綁定）";
+		break;
+	case 3:
+		.@tid = 35131;
+		setarray .@req[0], 969, 10, 985, 30, 39117, 50;
+		.@zeny = 0;
+		.@note$ = "雙十守護者之盾（披肩）";
+		break;
+	case 4:
+		.@tid = 470114;
+		setarray .@req[0], 39117, 30, 984, 20;
+		.@zeny = 3000000;
+		.@note$ = "無名旅者重靴（鞋子，練功經驗 +8%）";
+		break;
+	case 5:
+		.@tid = 20957;
+		setarray .@req[0], 39117, 60, 984, 30, 985, 30;
+		.@zeny = 0;
+		.@note$ = "爭戰披肩（披肩）";
+		break;
+	default:
+		close;
+	}
+
+	mes "[活動收藏特使]";
+	mes "製作 <ITEM>[" + callfunc("F_ItemCn_All",.@tid) + "]<INFO>" + .@tid + "</INFO></ITEM> — " + .@note$;
+	mes "所需材料如下：";
+	.@missing = 0;
+	for (.@i = 0; .@i < getarraysize(.@req); .@i += 2) {
+		.@mid = .@req[.@i];
+		.@cnt = .@req[.@i + 1];
+		.@col$ = (countitem(.@mid) >= .@cnt) ? "^33AA33" : "^FF0000";
+		mes "- " + .@col$ + callfunc("F_ItemCn_All",.@mid) + " x" + .@cnt + "（持有：" + countitem(.@mid) + "）^000000";
+		if (countitem(.@mid) < .@cnt) .@missing = 1;
+	}
+	if (.@zeny > 0) {
+		.@col$ = (Zeny >= .@zeny) ? "^33AA33" : "^FF0000";
+		mes "- " + .@col$ + .@zeny + " Zeny^000000";
+		if (Zeny < .@zeny) .@missing = 1;
+	}
+	if (.@missing) {
+		next;
+		mes "[活動收藏特使]";
+		mes "^FF0000材料或 Zeny 不足，湊齊後再來吧！^000000";
+		close;
+	}
+	next;
+	if (select("確定製作 " + callfunc("F_ItemCn_All",.@tid), "取消") != 1) close;
+	if (checkweight(.@tid, 1) == 0) {
+		mes "[活動收藏特使]";
+		mes "^FF0000背包負重或空間不足，請整理後再試。^000000";
+		close;
+	}
+	for (.@i = 0; .@i < getarraysize(.@req); .@i += 2) {
+		if (countitem(.@req[.@i]) < .@req[.@i + 1]) {
+			mes "[活動收藏特使]";
+			mes "^FF0000材料已變動，製作取消。^000000";
+			close;
+		}
+	}
+	if (.@zeny > 0 && Zeny < .@zeny) {
+		mes "[活動收藏特使]";
+		mes "^FF0000Zeny 不足，製作取消。^000000";
+		close;
+	}
+	for (.@i = 0; .@i < getarraysize(.@req); .@i += 2)
+		delitem .@req[.@i], .@req[.@i + 1];
+	if (.@zeny > 0) Zeny -= .@zeny;
+	getitem .@tid, 1;
+	mes "[活動收藏特使]";
+	mes "製作完成！已獲得 ^0000FF" + callfunc("F_ItemCn_All",.@tid) + "^000000！";
+	close;
+
+OnInit:
+	waitingroom "經典活動裝備製作", 0;
+	end;
+}

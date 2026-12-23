@@ -1,0 +1,1876 @@
+//===== 自由仙境 自走棋（第一階段） ==========================
+//= 8 人制（真人排隊，3 分鐘沒新人報名由電腦補滿）、全服同時 1 局
+//= 一局 1 份副本（guild_vs4），地圖切 4 塊場地；玩家隱形、不能攻擊/放技能
+//= 觀戰：非參賽者付費隱形入場
+//= 第一階段：商店/卡池/等級/利息/三合一/擺棋/腳本戰鬥/文字戰報/PVE 回合
+//= 第二階段（已做）：羈絆、20 隻專屬技能（簡化）、2 孔裝備＋胚模卡片合成、中立掉落、參賽費獎金
+//= 第四階段（未做）：魔物實演
+//= 指令：@ac 開啟棋盤面板
+//= 2026-10-26 ARENA 審查修正：計時器先續命＋防重入、冠軍依血量唯一、背包 20 格、
+//=   隱形清掃（離圖自動解除、保留 GM 自己的 @hide）、進場失敗通知、觀戰防重複
+//============================================================
+
+//---------------- 屬性倍率 ----------------
+// 屬性代碼 0無 1水 2地 3火 4風 5毒 6聖 7暗 8念 9不死
+function	script	F_AC_Ele	{
+	.@a = getarg(0); .@d = getarg(1); .@m = getarg(2); .@r = 100;
+	if ((.@a==3&&.@d==2)||(.@a==2&&.@d==4)||(.@a==4&&.@d==1)||(.@a==1&&.@d==3)) .@r = 125;
+	else if ((.@d==3&&.@a==2)||(.@d==2&&.@a==4)||(.@d==4&&.@a==1)||(.@d==1&&.@a==3)) .@r = 75;
+	if ((.@a==6 && (.@d==7||.@d==9)) || ((.@a==7||.@a==9) && .@d==6)) .@r = 130;
+	if (.@d == 8) {
+		if (!.@m) .@r = .@r * 70 / 100;
+		else if (.@a != 0) .@r = .@r * 120 / 100;
+	}
+	return .@r;
+}
+
+//---------------- 依等級機率抽一隻棋子（看卡池剩餘）----------------
+function	script	F_AC_Pick	{
+	.@lv = getarg(0);
+	for (.@try = 0; .@try < 10; .@try++) {
+		.@r = rand(1,100); .@c = 0; .@acc = 0;
+		for (.@k = 1; .@k <= 5; .@k++) {
+			.@acc += $@acd_odds[.@lv*5 + .@k - 1];
+			if (.@r <= .@acc) { .@c = .@k; break; }
+		}
+		if (!.@c) .@c = 1;
+		.@tot = 0;
+		for (.@p = 1; .@p <= 34; .@p++) if ($@acd_cost[.@p] == .@c) .@tot += $@ac_pool[.@p];
+		if (.@tot <= 0) continue;
+		.@x = rand(1,.@tot);
+		for (.@p = 1; .@p <= 34; .@p++) {
+			if ($@acd_cost[.@p] != .@c) continue;
+			.@x -= $@ac_pool[.@p];
+			if (.@x <= 0) return .@p;
+		}
+	}
+	return 0;
+}
+
+function	script	F_AC_Roll	{
+	.@s = getarg(0);
+	for (.@k = 0; .@k < 5; .@k++) $@ac_shop[.@s*5+.@k] = callfunc("F_AC_Pick", $@ac_lv[.@s]);
+	return;
+}
+
+// 回傳 0=板凳數 1=上場數（以參數選）
+function	script	F_AC_Count	{
+	.@s = getarg(0); .@w = getarg(1); .@n = 0;
+	for (.@i = 0; .@i < 20; .@i++) {
+		if (!$@ac_upid[.@s*20+.@i]) continue;
+		if (.@w == 0 && $@ac_upos[.@s*20+.@i] < 0) .@n++;
+		if (.@w == 1 && $@ac_upos[.@s*20+.@i] >= 0) .@n++;
+	}
+	return .@n;
+}
+
+// 三合一升星
+function	script	F_AC_Merge	{
+	.@s = getarg(0);
+	.@again = 1;
+	while (.@again) {
+		.@again = 0;
+		for (.@p = 1; .@p <= 34 && !.@again; .@p++) {
+			for (.@st = 1; .@st <= 2 && !.@again; .@st++) {
+				deletearray .@idx; .@ni = 0;
+				.@keep = -1;
+				for (.@i = 0; .@i < 20; .@i++) {
+					.@u = .@s*20+.@i;
+					if ($@ac_upid[.@u] == .@p && $@ac_ustar[.@u] == .@st) {
+						.@idx[.@ni] = .@u; .@ni++;
+						if (.@keep < 0 && $@ac_upos[.@u] >= 0) .@keep = .@u;
+					}
+				}
+				if (.@ni >= 3) {
+					if (.@keep < 0) .@keep = .@idx[0];
+					.@rm = 0;
+					for (.@j = 0; .@j < .@ni && .@rm < 2; .@j++) {
+						if (.@idx[.@j] == .@keep) continue;
+						callfunc "F_AC_UnEq", .@s, .@idx[.@j]; $@ac_upid[.@idx[.@j]] = 0; $@ac_upos[.@idx[.@j]] = -1; .@rm++;
+					}
+					$@ac_ustar[.@keep]++;
+					if ($@ac_aid[.@s]) message $@ac_nm$[.@s], "【自走棋】" + $@acd_name$[.@p] + " 升為 " + $@ac_ustar[.@keep] + " 星！";
+					.@again = 1;
+				}
+			}
+		}
+	}
+	return;
+}
+
+// 買商店第 k 格；回傳 1 成功
+function	script	F_AC_Buy	{
+	.@s = getarg(0); .@k = getarg(1);
+	.@p = $@ac_shop[.@s*5+.@k];
+	if (!.@p) return 0;
+	if ($@ac_gold[.@s] < $@acd_cost[.@p]) return 0;
+	if ($@ac_pool[.@p] <= 0) return 0;
+	if (callfunc("F_AC_Count", .@s, 0) >= 8) return 0;
+	for (.@i = 0; .@i < 20; .@i++) if (!$@ac_upid[.@s*20+.@i]) break;
+	if (.@i >= 20) return 0;
+	.@u = .@s*20+.@i;
+	$@ac_upid[.@u] = .@p; $@ac_ustar[.@u] = 1; $@ac_upos[.@u] = -1; $@ac_ue1[.@u] = 0; $@ac_ue2[.@u] = 0;
+	$@ac_gold[.@s] -= $@acd_cost[.@p];
+	$@ac_pool[.@p]--;
+	$@ac_shop[.@s*5+.@k] = 0;
+	callfunc "F_AC_Merge", .@s;
+	return 1;
+}
+
+function	script	F_AC_Sell	{
+	.@u = getarg(1); .@s = getarg(0);
+	.@p = $@ac_upid[.@u];
+	if (!.@p) return 0;
+	.@n = 1;
+	for (.@i = 1; .@i < $@ac_ustar[.@u]; .@i++) .@n *= 3;
+	$@ac_gold[.@s] += $@acd_cost[.@p] * .@n;
+	$@ac_pool[.@p] += .@n;
+	callfunc "F_AC_UnEq", .@s, .@u;
+	$@ac_upid[.@u] = 0; $@ac_upos[.@u] = -1;
+	return 1;
+}
+
+function	script	F_AC_AddExp	{
+	.@s = getarg(0);
+	$@ac_exp[.@s] += getarg(1);
+	while ($@ac_lv[.@s] < 9 && $@ac_exp[.@s] >= $@acd_exp[$@ac_lv[.@s]]) {
+		$@ac_exp[.@s] -= $@acd_exp[$@ac_lv[.@s]];
+		$@ac_lv[.@s]++;
+		if ($@ac_aid[.@s]) message $@ac_nm$[.@s], "【自走棋】等級提升到 " + $@ac_lv[.@s] + "，可上場 " + $@ac_lv[.@s] + " 隻。";
+	}
+	if ($@ac_lv[.@s] >= 9) $@ac_exp[.@s] = 0;
+	return;
+}
+
+// 板凳的棋子自動補上場（近戰放前排，遠程放後排）
+function	script	F_AC_Place	{
+	.@s = getarg(0);
+	// 電腦每回合重排整個棋盤
+	if (!$@ac_aid[.@s]) for (.@i = 0; .@i < 20; .@i++) if ($@ac_upid[.@s*20+.@i]) $@ac_upos[.@s*20+.@i] = -1;
+	while (callfunc("F_AC_Count", .@s, 1) < $@ac_lv[.@s]) {
+		.@best = -1; .@bv = 0;
+		for (.@i = 0; .@i < 20; .@i++) {
+			.@u = .@s*20+.@i;
+			if (!$@ac_upid[.@u] || $@ac_upos[.@u] >= 0) continue;
+			.@q = $@ac_upid[.@u];
+			.@v = $@acd_cost[.@q] * 10 + $@ac_ustar[.@u] * 30 + 1000;
+			// 電腦湊羈絆：場上已有同種棋子扣分，本流派、同種族／職業加分
+			if (!$@ac_aid[.@s]) {
+				if (callfunc("F_AC_AIOn", .@s, .@q)) .@v += 60;
+				for (.@j = 0; .@j < 20; .@j++) {
+					.@w = .@s*20+.@j;
+					if (!$@ac_upid[.@w] || $@ac_upos[.@w] < 0) continue;
+					if ($@ac_upid[.@w] == .@q) .@v -= 1000;
+					if ($@acd_race[$@ac_upid[.@w]] == $@acd_race[.@q]) .@v += 8;
+					if ($@acd_cls[.@q] && $@acd_cls[$@ac_upid[.@w]] == $@acd_cls[.@q]) .@v += 8;
+				}
+			}
+			if (.@v > .@bv) { .@bv = .@v; .@best = .@u; }
+		}
+		if (.@best < 0) break;
+		.@row = ($@acd_rng[$@ac_upid[.@best]] <= 1) ? 3 : 0;
+		setarray .@xs[0], 3, 4, 2, 5, 1, 6, 0, 7;
+		.@pos = -1;
+		for (.@r = 0; .@r < 4 && .@pos < 0; .@r++) {
+			.@y = (.@row == 3) ? 3 - .@r : .@r;
+			for (.@j = 0; .@j < 8 && .@pos < 0; .@j++) {
+				.@cand = .@y*8 + .@xs[.@j];
+				.@used = 0;
+				for (.@i = 0; .@i < 20; .@i++) if ($@ac_upid[.@s*20+.@i] && $@ac_upos[.@s*20+.@i] == .@cand) .@used = 1;
+				if (!.@used) .@pos = .@cand;
+			}
+		}
+		if (.@pos < 0) break;
+		$@ac_upos[.@best] = .@pos;
+	}
+	return;
+}
+
+// 電腦流派：該棋子是否屬於本局選的流派
+function	script	F_AC_AIOn	{
+	.@st = $@ac_aist[getarg(0)]; .@p = getarg(1);
+	if (!.@st) return 0;
+	if (.@st <= 7) return ($@acd_race[.@p] == .@st);
+	return ($@acd_cls[.@p] == .@st - 7);
+}
+
+// 電腦玩家的回合操作
+function	script	F_AC_AI	{
+	.@s = getarg(0);
+	// 每局開始隨機選一個流派（1-7 種族，8-12 職業）
+	if (!$@ac_fix[.@s] && ($@ac_round <= 1 || !$@ac_aist[.@s])) $@ac_aist[.@s] = rand(1, 12); // 玩家選了流派就固定
+	.@want = 3 + $@ac_round / 3; if (.@want > 9) .@want = 9;
+	.@save = ($@ac_round >= 6) ? 10 : 0;
+	while ($@ac_lv[.@s] < .@want && $@ac_gold[.@s] >= 4 + .@save) {
+		$@ac_gold[.@s] -= 4; callfunc "F_AC_AddExp", .@s, 4;
+	}
+	for (.@rr = 0; .@rr < 3; .@rr++) {
+		for (.@k = 0; .@k < 5; .@k++) {
+			.@p = $@ac_shop[.@s*5+.@k];
+			if (!.@p) continue;
+			.@on = callfunc("F_AC_AIOn", .@s, .@p);
+			if ($@ac_gold[.@s] - $@acd_cost[.@p] < (.@on ? 0 : .@save)) continue;
+			if (!.@on && $@ac_round > 4 && rand(100) < 80) {
+				.@own = 0;
+				for (.@j = 0; .@j < 20; .@j++) if ($@ac_upid[.@s*20+.@j] == .@p) .@own = 1;
+				if (!.@own) continue;
+			}
+			callfunc "F_AC_Buy", .@s, .@k;
+		}
+		if ($@ac_gold[.@s] >= .@save + 12) { $@ac_gold[.@s] -= 2; callfunc "F_AC_Roll", .@s; } else break;
+	}
+	// 板凳太滿就賣最便宜的
+	while (callfunc("F_AC_Count", .@s, 0) > 6) {
+		.@w = -1; .@wv = 999;
+		for (.@i = 0; .@i < 20; .@i++) {
+			.@u = .@s*20+.@i;
+			if (!$@ac_upid[.@u] || $@ac_upos[.@u] >= 0) continue;
+			.@v = $@acd_cost[$@ac_upid[.@u]] * $@ac_ustar[.@u] * 3 + (callfunc("F_AC_AIOn", .@s, $@ac_upid[.@u]) ? 40 : 0);
+			if (.@v < .@wv) { .@wv = .@v; .@w = .@u; }
+		}
+		if (.@w < 0) break;
+		callfunc "F_AC_Sell", .@s, .@w;
+	}
+	callfunc "F_AC_Place", .@s;
+	callfunc "F_AC_AIEquip", .@s;
+	return;
+}
+
+//---------------- 戰鬥資料載入 ----------------
+// $@acb_* 是單場戰鬥暫存；side 0=A 方（下半場），1=B 方（上半場，鏡像）
+function	script	F_AC_AddUnit	{
+	// side, name$, x, y, hp, atk, matk, def, mdef, as, rng, ele, star, pid
+	.@i = $@acb_n; $@acb_n++;
+	setarray .@f$[0],"shield","refl","regen","eva","evmp","evc","ls","dred","pdred","mred","critr","critd","samp","ccimm","truep","rev","revt","revp","stun","sil","invis","fcrit","acid","acidon","psn","psnt","bld","bldt","brn","brnt","asb","asbt","lockt","lockid","rfl","gpb","dbl","tdmg","nomiss","dsave","invul","splash","cleanse","mpref","snp","snpnm","immob","bee","kheal","kas","tg","mp","g","dd","eb","ebt","mv","casts";
+	for (.@k = 0; .@k < getarraysize(.@f$); .@k++) setd "$@acb_" + .@f$[.@k] + "[" + .@i + "]", 0;
+	$@acb_side[.@i] = getarg(0); $@acb_nm$[.@i] = getarg(1);
+	$@acb_x[.@i] = getarg(2); $@acb_y[.@i] = getarg(3);
+	$@acb_hp[.@i] = getarg(4); $@acb_mhp[.@i] = getarg(4);
+	$@acb_atk[.@i] = getarg(5); $@acb_matk[.@i] = getarg(6);
+	$@acb_def[.@i] = getarg(7); $@acb_mdef[.@i] = getarg(8);
+	$@acb_as[.@i] = getarg(9); $@acb_rng[.@i] = getarg(10); $@acb_ele[.@i] = getarg(11);
+	$@acb_star[.@i] = getarg(12);
+	$@acb_pid[.@i] = getarg(13, 0);
+	$@acb_race[.@i] = $@acb_pid[.@i] ? $@acd_race[$@acb_pid[.@i]] : 0;
+	$@acb_cls[.@i]  = $@acb_pid[.@i] ? $@acd_cls[$@acb_pid[.@i]] : 0;
+	$@acb_tg[.@i] = -1; $@acb_dtk[.@i] = 0;
+	if ($@acb_pid[.@i] == 4) $@acb_immob[.@i] = 1;
+	if ($@acb_pid[.@i] == 19) { $@acb_mred[.@i] = 75; $@acb_ccimm[.@i] = 1; }
+	if ($@acb_pid[.@i] == 18) $@acb_splash[.@i] = 1;
+	if ($@acb_pid[.@i] == 9) $@acb_dbl[.@i] = 40;
+	$@acb_critr[.@i] = 10;
+	return .@i;
+}
+
+// 套用一件裝備到戰鬥單位
+function	script	F_AC_ApplyEq	{
+	.@i = getarg(0); .@e = getarg(1);
+	switch (.@e) {
+	case 1: $@acb_atk[.@i] += 30; break;
+	case 2: $@acb_def[.@i] += 20; $@acb_hp[.@i] += 200; $@acb_mhp[.@i] += 200; break;
+	case 3: $@acb_matk[.@i] += 30; $@acb_mp[.@i] += 20; break;
+	case 4: $@acb_as[.@i] = $@acb_as[.@i] * 110 / 100; break;
+	case 11: $@acb_atk[.@i] += 60; $@acb_nomiss[.@i] = 1; $@acb_critr[.@i] += 20; break;
+	case 12: $@acb_as[.@i] = $@acb_as[.@i] * 125 / 100; $@acb_tdmg[.@i] += 15; break;
+	case 13: $@acb_def[.@i] += 20; $@acb_hp[.@i] += 400; $@acb_mhp[.@i] += 400; $@acb_pdred[.@i] += 20; break;
+	case 14: $@acb_eva[.@i] += 10; $@acb_dsave[.@i] = 1; break;
+	case 15: $@acb_atk[.@i] += 15; $@acb_dbl[.@i] += 35; break;
+	case 16: $@acb_matk[.@i] += 60; $@acb_mp[.@i] += 35; $@acb_cleanse[.@i] = 1; break;
+	case 17: $@acb_atk[.@i] += 45; $@acb_rng[.@i] = 1; $@acb_splash[.@i] = 1; break;
+	}
+	return;
+}
+
+function	script	F_AC_LoadSeat	{
+	.@s = getarg(0); .@side = getarg(1);
+	setarray .@mul[1], 100, 180, 324;
+	for (.@i = 0; .@i < 20; .@i++) {
+		.@u = .@s*20+.@i;
+		.@p = $@ac_upid[.@u];
+		if (!.@p || $@ac_upos[.@u] < 0) continue;
+		.@x = $@ac_upos[.@u] % 8; .@y = $@ac_upos[.@u] / 8;
+		if (.@side) { .@x = 7 - .@x; .@y = 7 - .@y; }
+		.@st = $@ac_ustar[.@u]; .@m = .@mul[.@st];
+		.@atk = $@acd_atk[.@p] * .@m / 100;
+		.@matk = ($@acd_cls[.@p] == 4) ? .@atk * 12 / 10 : .@atk / 2;
+		.@j = callfunc("F_AC_AddUnit", .@side, $@acd_name$[.@p] + .@st + "星", .@x, .@y,
+			$@acd_hp[.@p] * .@m / 100, .@atk, .@matk, $@acd_def[.@p], $@acd_mdef[.@p],
+			$@acd_as[.@p], $@acd_rng[.@p], $@acd_ele[.@p], .@st, .@p);
+		if ($@ac_ue1[.@u]) callfunc "F_AC_ApplyEq", .@j, $@ac_ue1[.@u];
+		if ($@ac_ue2[.@u]) callfunc "F_AC_ApplyEq", .@j, $@ac_ue2[.@u];
+	}
+	return;
+}
+
+// PVE 中立回合（B 方）。回傳關卡名
+function	script	F_AC_LoadPVE	{
+	.@r = getarg(0);
+	// name, x, y, hp, atk, matk, def, mdef, as, rng, ele, star
+	switch (.@r) {
+	case 1:
+		for (.@i = 0; .@i < 3; .@i++) callfunc "F_AC_AddUnit", 1, "波利", 2+.@i*2, 4, 500, 35, 20, 10, 10, 60, 1, 1, 1;
+		return "南門草地";
+	case 2:
+		callfunc "F_AC_AddUnit", 1, "綠棉蟲", 3, 4, 400, 35, 15, 10, 10, 60, 1, 2, 1;
+		callfunc "F_AC_AddUnit", 1, "綠棉蟲", 5, 4, 400, 35, 15, 10, 10, 60, 1, 2, 1;
+		callfunc "F_AC_AddUnit", 1, "瘋兔", 4, 6, 450, 52, 20, 10, 10, 75, 2, 0, 1;
+		return "下水道外圍";
+	case 3:
+		for (.@i = 0; .@i < 3; .@i++) callfunc "F_AC_AddUnit", 1, "盜蟲", 2+.@i*2, 4, 650, 55, 20, 20, 10, 70, 1, 0, 1;
+		return "金字塔外圍";
+	case 9:
+		.@k = callfunc("F_AC_AddUnit", 1, "海盜之王", 4, 6, 5000, 160, 180, 40, 40, 70, 3, 3, 3);
+		$@acb_ccimm[.@k] = 1;
+		callfunc "F_AC_AddUnit", 1, "海盜骷髏", 3, 4, 1500, 100, 30, 30, 10, 70, 1, 9, 2;
+		callfunc "F_AC_AddUnit", 1, "海盜骷髏", 5, 4, 1500, 100, 30, 30, 10, 70, 1, 9, 2;
+		return "沉船一層";
+	case 15:
+		.@k = callfunc("F_AC_AddUnit", 1, "月夜貓", 4, 5, 7000, 230, 150, 40, 40, 100, 1, 0, 3);
+		$@acb_eva[.@k] = 30;
+		callfunc "F_AC_AddUnit", 1, "月夜貓分身", 2, 4, 2500, 150, 80, 20, 20, 100, 1, 0, 2;
+		callfunc "F_AC_AddUnit", 1, "月夜貓分身", 6, 4, 2500, 150, 80, 20, 20, 100, 1, 0, 2;
+		return "斐揚地下迷宮";
+	case 20:
+		for (.@i = 0; .@i < 3; .@i++) callfunc "F_AC_AddUnit", 1, "深淵騎士團", 2+.@i*2, 4, 6000, 260, 80, 90, 40, 70, 1, 7, 3;
+		return "古城騎士團";
+	case 25:
+		.@k = callfunc("F_AC_AddUnit", 1, "時間管理人", 4, 6, 15000, 320, 400, 60, 60, 80, 3, 0, 3);
+		$@acb_ccimm[.@k] = 1;
+		return "鐘樓頂層";
+	case 30:
+		.@k = callfunc("F_AC_AddUnit", 1, "狂暴巴風特", 4, 6, 30000, 480, 500, 80, 80, 90, 1, 7, 3);
+		$@acb_ccimm[.@k] = 1; $@acb_splash[.@k] = 1;
+		return "巴風特神殿";
+	}
+	return "";
+}
+
+// 兩單位格距（取 X/Y 較大者）
+function	script	F_AC_D	{
+	.@dx = $@acb_x[getarg(0)] - $@acb_x[getarg(1)]; if (.@dx < 0) .@dx = -.@dx;
+	.@dy = $@acb_y[getarg(0)] - $@acb_y[getarg(1)]; if (.@dy < 0) .@dy = -.@dy;
+	return (.@dx > .@dy) ? .@dx : .@dy;
+}
+
+// 控場（暈/凍）：免控就無效；MVP 首領威壓減半
+function	script	F_AC_CC	{
+	.@t = getarg(0); .@tk = getarg(1);
+	if ($@acb_hp[.@t] <= 0 || $@acb_ccimm[.@t] || $@acb_gpb[.@t] > 0 || $@acb_lockt[.@t] > 0) return;
+	if ($@acb_mvph[.@t]) .@tk = (.@tk + 1) / 2;
+	if (.@tk > $@acb_stun[.@t]) $@acb_stun[.@t] = .@tk;
+	return;
+}
+
+// 有人倒下
+function	script	F_AC_Die	{
+	.@i = getarg(0); .@k = getarg(1);
+	if ($@acb_dsave[.@i]) { $@acb_dsave[.@i] = 0; $@acb_hp[.@i] = 1; $@acb_invul[.@i] = 3; return; }
+	$@acb_hp[.@i] = 0; $@acb_dtk[.@i] = $@acb_ctk; // 第四階段演出：記下倒下的步數
+	if ($@acb_rev[.@i] > 0) { $@acb_rev[.@i] = 0; $@acb_revt[.@i] = 4; }
+	if ($@acb_bee[.@i]) {
+		.@b = callfunc("F_AC_AddUnit", $@acb_side[.@i], "小型蜂兵", $@acb_x[.@i], $@acb_y[.@i], 300, $@acb_atk[.@i] * 40 / 100, 0, 10, 10, 90, 1, 4, 1);
+		$@acb_mv[.@b] = 1;
+	}
+	if (.@k < 0) return;
+	if ($@acb_hp[.@k] > 0) {
+		if ($@acb_kheal[.@k]) { $@acb_hp[.@k] += $@acb_mhp[.@k] * $@acb_kheal[.@k] / 100; if ($@acb_hp[.@k] > $@acb_mhp[.@k]) $@acb_hp[.@k] = $@acb_mhp[.@k]; }
+		if ($@acb_kas[.@k]) { $@acb_asb[.@k] = 100; $@acb_asbt[.@k] = 6; }
+	}
+	return;
+}
+
+// 一次傷害。flags: 1=必中 2=真實傷害 4=普攻 8=不連鎖（反射/濺射）16=技能
+// 回傳造成的傷害
+function	script	F_AC_Hit	{
+	.@s = getarg(0); .@t = getarg(1); .@raw = getarg(2); .@mg = getarg(3); .@el = getarg(4); .@fl = getarg(5);
+	if ($@acb_hp[.@t] <= 0 || $@acb_invul[.@t] > 0) return 0;
+	.@crit = 0;
+	if (.@s >= 0 && (.@fl & 4)) {
+		// 閃避
+		.@ev = $@acb_eva[.@t] + $@acb_eb[.@t];
+		if (.@ev > 0 && !$@acb_nomiss[.@s] && !$@acb_snpnm[.@s] && rand(100) < .@ev) {
+			$@acb_mp[.@t] += $@acb_evmp[.@t];
+			if ($@acb_evc[.@t] && !(.@fl & 8)) callfunc "F_AC_Hit", .@t, .@s, $@acb_atk[.@t], 1, 8, 9;
+			return 0;
+		}
+		if ($@acb_fcrit[.@s]) { .@crit = 1; $@acb_fcrit[.@s] = 0; if ($@acb_sil[.@t] < 4) $@acb_sil[.@t] = 4; }
+		else if (rand(100) < $@acb_critr[.@s]) .@crit = 1;
+		if ($@acb_pid[.@s] == 8 && callfunc("F_AC_D", .@s, .@t) > 3) .@crit = 1;
+		if (.@crit) .@raw = .@raw * (150 + $@acb_critd[.@s]) / 100;
+	}
+	if (.@fl & 2) .@dmg = .@raw;
+	else {
+		.@df = .@mg ? $@acb_mdef[.@t] : $@acb_def[.@t]; if (.@df < 0) .@df = 0;
+		.@dmg = .@raw * 100 / (100 + .@df) * callfunc("F_AC_Ele", .@el, $@acb_ele[.@t], .@mg) / 100;
+	}
+	if (.@s >= 0) {
+		if ($@acb_snp[.@s]) { .@d = callfunc("F_AC_D", .@s, .@t) - 1; if (.@d > 0) .@dmg = .@dmg * (100 + .@d * $@acb_snp[.@s]) / 100; }
+		if ((.@fl & 16) && $@acb_samp[.@s]) .@dmg = .@dmg * (100 + $@acb_samp[.@s]) / 100;
+		if ($@acb_truep[.@s] && $@acb_ele[.@t] != 6) .@dmg += .@dmg * $@acb_truep[.@s] / 100;
+	}
+	if ($@acb_dred[.@t]) .@dmg = .@dmg * (100 - $@acb_dred[.@t]) / 100;
+	if (!.@mg && $@acb_pdred[.@t]) .@dmg = .@dmg * (100 - $@acb_pdred[.@t]) / 100;
+	if (.@mg && $@acb_mred[.@t]) .@dmg = .@dmg * (100 - $@acb_mred[.@t]) / 100;
+	if (.@dmg < 1) .@dmg = 1;
+	// 護盾
+	if ($@acb_shield[.@t] > 0) {
+		if ($@acb_shield[.@t] >= .@dmg) { $@acb_shield[.@t] -= .@dmg; .@abs = .@dmg; } else { .@abs = $@acb_shield[.@t]; $@acb_shield[.@t] = 0; }
+	} else .@abs = 0;
+	.@real = .@dmg - .@abs;
+	if (.@real > $@acb_hp[.@t]) .@real = $@acb_hp[.@t];
+	$@acb_hp[.@t] -= .@real;
+	if (.@s >= 0) $@acb_dd[.@s] += .@dmg;
+	$@acb_mp[.@t] += .@dmg * 100 / $@acb_mhp[.@t];
+	// 幽靈波利念動力場：物理傷害 50% 轉自癒
+	if (!.@mg && $@acb_gpb[.@t] > 0 && $@acb_hp[.@t] > 0) $@acb_hp[.@t] += .@dmg / 2;
+	if ($@acb_hp[.@t] > $@acb_mhp[.@t]) $@acb_hp[.@t] = $@acb_mhp[.@t];
+	if ($@acb_hp[.@t] <= 0) callfunc "F_AC_Die", .@t, .@s;
+	if (.@s < 0) return .@dmg;
+	// 吸血
+	.@ls = $@acb_ls[.@s] + ($@acb_lockt[.@s] > 0 ? 100 : 0);
+	if (.@ls && $@acb_hp[.@s] > 0) { $@acb_hp[.@s] += .@dmg * .@ls / 100; if ($@acb_hp[.@s] > $@acb_mhp[.@s]) $@acb_hp[.@s] = $@acb_mhp[.@s]; }
+	if (.@fl & 8) return .@dmg;
+	// 黃金甲殼反射
+	if ($@acb_rfl[.@t] > 0) callfunc "F_AC_Hit", .@t, .@s, .@dmg, 0, 0, 10;
+	if (.@fl & 4) {
+		$@acb_mp[.@s] += 10;
+		// 植物反傷
+		if ($@acb_refl[.@t] && $@acb_hp[.@s] > 0) callfunc "F_AC_Hit", .@t, .@s, $@acb_refl[.@t], 0, 0, 10;
+		// 腐屍劇毒之爪
+		if ($@acb_pid[.@s] == 3) { $@acb_psn[.@t] += 10; if ($@acb_psn[.@t] > 50) $@acb_psn[.@t] = 50; $@acb_psnt[.@t] = 10; }
+		// 黑蛇降防
+		if ($@acb_pid[.@s] == 9) $@acb_def[.@t] -= 10;
+		// 昆蟲酸蝕：每 4 下，下一下降 15% 雙抗
+		if ($@acb_acidon[.@s]) {
+			$@acb_acid[.@s]++;
+			if ($@acb_acid[.@s] >= 5) { $@acb_acid[.@s] = 0; $@acb_def[.@t] = $@acb_def[.@t] * 85 / 100; $@acb_mdef[.@t] = $@acb_mdef[.@t] * 85 / 100; }
+		}
+		if ($@acb_tdmg[.@s] && $@acb_hp[.@t] > 0) callfunc "F_AC_Hit", .@s, .@t, $@acb_tdmg[.@s], 0, 0, 10;
+		// 濺射（巴風特／地獄巨鐮）
+		if ($@acb_splash[.@s]) {
+			for (.@j = 0; .@j < $@acb_n; .@j++) {
+				if (.@j == .@t || $@acb_hp[.@j] <= 0 || $@acb_side[.@j] == $@acb_side[.@s]) continue;
+				if (callfunc("F_AC_D", .@j, .@t) <= 1) callfunc "F_AC_Hit", .@s, .@j, .@raw, 0, .@el, 8;
+			}
+		}
+	}
+	return .@dmg;
+}
+
+// 範圍內敵人清單 → $@acb_area[]；center 單位、半徑、是否以自身為中心
+function	script	F_AC_Area	{
+	.@c = getarg(0); .@r = getarg(1); .@side = getarg(2);
+	deletearray $@acb_area; $@acb_na = 0;
+	for (.@j = 0; .@j < $@acb_n; .@j++) {
+		if ($@acb_hp[.@j] <= 0 || $@acb_side[.@j] == .@side || $@acb_invis[.@j] > 0) continue;
+		if (callfunc("F_AC_D", .@j, .@c) <= .@r) { $@acb_area[$@acb_na] = .@j; $@acb_na++; }
+	}
+	return $@acb_na;
+}
+
+// 移到某單位旁邊的空格
+function	script	F_AC_Blink	{
+	.@i = getarg(0); .@t = getarg(1);
+	for (.@dy = -1; .@dy <= 1; .@dy++) for (.@dx = -1; .@dx <= 1; .@dx++) {
+		.@nx = $@acb_x[.@t] + .@dx; .@ny = $@acb_y[.@t] + .@dy;
+		if (.@nx < 0 || .@nx > 7 || .@ny < 0 || .@ny > 7) continue;
+		.@occ = 0;
+		for (.@j = 0; .@j < $@acb_n; .@j++) if ($@acb_hp[.@j] > 0 && $@acb_x[.@j] == .@nx && $@acb_y[.@j] == .@ny) .@occ = 1;
+		if (!.@occ) { $@acb_x[.@i] = .@nx; $@acb_y[.@i] = .@ny; return 1; }
+	}
+	return 0;
+}
+
+// 清除負面狀態
+function	script	F_AC_Cleanse	{
+	.@i = getarg(0);
+	$@acb_stun[.@i] = 0; $@acb_sil[.@i] = 0; $@acb_psn[.@i] = 0; $@acb_psnt[.@i] = 0;
+	$@acb_bld[.@i] = 0; $@acb_bldt[.@i] = 0; $@acb_brn[.@i] = 0; $@acb_brnt[.@i] = 0;
+	return;
+}
+
+// 棋子技能（MP 滿 100 施放）。i=施放者 t=目前目標
+function	script	F_AC_Skill	{
+	.@i = getarg(0); .@t = getarg(1); .@p = $@acb_pid[.@i];
+	setarray .@mul[1], 100, 180, 324;
+	.@m = .@mul[$@acb_star[.@i]]; if (!.@m) .@m = 100;
+	.@mk = $@acb_matk[.@i]; .@sd = $@acb_side[.@i]; .@el = $@acb_ele[.@i];
+	switch (.@p) {
+	case 1: // 波利 彈跳撞擊
+		callfunc "F_AC_Hit", .@i, .@t, 200 * .@m / 100 + $@acb_atk[.@i], 0, .@el, 16;
+		callfunc "F_AC_CC", .@t, 2; break;
+	case 2: // 瘋兔 瘋狂連續咬
+		for (.@k = 0; .@k < 3; .@k++) callfunc "F_AC_Hit", .@i, .@t, $@acb_atk[.@i] * 90 / 100, 0, .@el, 20; break;
+	case 3: // 腐屍：劇毒爆發
+		callfunc "F_AC_Hit", .@i, .@t, 110 * .@m / 100 + .@mk, 1, 5, 16;
+		$@acb_psn[.@t] += 45; if ($@acb_psn[.@t] > 75) $@acb_psn[.@t] = 75; $@acb_psnt[.@t] = 10; break;
+	case 4: // 曼陀羅 精神震波
+		callfunc "F_AC_Area", .@t, 1, .@sd;
+		deletearray .@a; .@an = $@acb_na; if (.@an) copyarray .@a[0], $@acb_area[0], .@an;
+		for (.@k = 0; .@k < .@an; .@k++) {
+			callfunc "F_AC_Hit", .@i, .@a[.@k], 200 * .@m / 100 + .@mk, 1, .@el, 16;
+			$@acb_mp[.@a[.@k]] -= 20; if ($@acb_mp[.@a[.@k]] < 0) $@acb_mp[.@a[.@k]] = 0;
+		}
+		break;
+	case 5: // 小惡魔 暗黑火球：打血量比例最低的
+		.@lo = -1; .@lv = 999;
+		for (.@j = 0; .@j < $@acb_n; .@j++) {
+			if ($@acb_hp[.@j] <= 0 || $@acb_side[.@j] == .@sd || $@acb_invis[.@j] > 0) continue;
+			.@v = $@acb_hp[.@j] * 100 / $@acb_mhp[.@j];
+			if (.@v < .@lv) { .@lv = .@v; .@lo = .@j; }
+		}
+		if (.@lo >= 0) callfunc "F_AC_Hit", .@i, .@lo, 300 * .@m / 100 + .@mk, 1, 7, 16;
+		break;
+	case 6: // 長老樹精 自燃根鬚
+		callfunc "F_AC_Area", .@i, 2, .@sd;
+		deletearray .@a; .@an = $@acb_na; if (.@an) copyarray .@a[0], $@acb_area[0], .@an;
+		for (.@k = 0; .@k < .@an && .@k < 2; .@k++) {
+			callfunc "F_AC_CC", .@a[.@k], 4;
+			$@acb_brn[.@a[.@k]] = 100 * .@m / 100 + .@mk / 4; $@acb_brnt[.@a[.@k]] = 4;
+		}
+		break;
+	case 7: // 獸人戰士 狂暴之怒
+		$@acb_shield[.@i] += $@acb_mhp[.@i] * 25 / 100; $@acb_def[.@i] += 40; break;
+	case 8: // 邪骸弓箭手 二連矢（3 格外必爆擊，在 Hit 判斷）
+		for (.@k = 0; .@k < 2; .@k++) callfunc "F_AC_Hit", .@i, .@t, $@acb_atk[.@i] * 160 / 100, 0, .@el, 20; break;
+	case 9: // 黑蛇 二刀連擊（主動：兩下普攻）
+		for (.@k = 0; .@k < 2; .@k++) callfunc "F_AC_Hit", .@i, .@t, $@acb_atk[.@i], 0, .@el, 20; break;
+	case 10: // 白幽靈 念力穿透
+		callfunc "F_AC_Blink", .@i, .@t;
+		callfunc "F_AC_Hit", .@i, .@t, 220 * .@m / 100 + .@mk, 1, 8, 16;
+		$@acb_eb[.@i] = 50; $@acb_ebt[.@i] = 6; break;
+	case 11: // 幽靈波利 念動力場
+		$@acb_gpb[.@i] = 8; $@acb_stun[.@i] = 0; break;
+	case 12: // 蜂兵 連環突刺
+		for (.@k = 0; .@k < 4; .@k++) callfunc "F_AC_Hit", .@i, .@t, $@acb_atk[.@i] * 875 / 1000, 0, .@el, 20; break;
+	case 13: // 獸人英雄 金剛螺旋刺
+		callfunc "F_AC_Area", .@i, 1, .@sd;
+		deletearray .@a; .@an = $@acb_na; if (.@an) copyarray .@a[0], $@acb_area[0], .@an;
+		for (.@k = 0; .@k < .@an; .@k++) { callfunc "F_AC_Hit", .@i, .@a[.@k], 240 * .@m / 100 + $@acb_atk[.@i], 0, .@el, 16; callfunc "F_AC_CC", .@a[.@k], 3; }
+		break;
+	case 14: // 犬妖弓箭手 爆裂箭雨＋燃燒地表
+		callfunc "F_AC_Area", .@t, 1, .@sd;
+		deletearray .@a; .@an = $@acb_na; if (.@an) copyarray .@a[0], $@acb_area[0], .@an;
+		for (.@k = 0; .@k < .@an; .@k++) {
+			callfunc "F_AC_Hit", .@i, .@a[.@k], 160 * .@m / 100 + $@acb_atk[.@i], 0, 3, 16;
+			$@acb_brn[.@a[.@k]] = 20 * .@m / 100; $@acb_brnt[.@a[.@k]] = 6;
+		}
+		break;
+	case 15: // 深淵騎士 黑暗突進
+		callfunc "F_AC_Blink", .@i, .@t;
+		callfunc "F_AC_Area", .@i, 1, .@sd;
+		deletearray .@a; .@an = $@acb_na; if (.@an) copyarray .@a[0], $@acb_area[0], .@an;
+		for (.@k = 0; .@k < .@an; .@k++) { callfunc "F_AC_Hit", .@i, .@a[.@k], 260 * .@m / 100 + $@acb_atk[.@i], 0, .@el, 16; callfunc "F_AC_CC", .@a[.@k], 1; }
+		break;
+	case 16: // 魔導師 暴風雪
+		callfunc "F_AC_Area", .@t, 1, .@sd;
+		deletearray .@a; .@an = $@acb_na; if (.@an) copyarray .@a[0], $@acb_area[0], .@an;
+		for (.@w = 0; .@w < 5; .@w++) for (.@k = 0; .@k < .@an; .@k++) {
+			callfunc "F_AC_Hit", .@i, .@a[.@k], 100 * .@m / 100 + .@mk / 3, 1, 1, 16;
+			if (rand(100) < 25) callfunc "F_AC_CC", .@a[.@k], 3;
+		}
+		break;
+	case 17: // 流浪之狼 狂暴撕裂：鎖定攻擊力最高的敵人
+		.@hi = -1; .@hv = -1;
+		for (.@j = 0; .@j < $@acb_n; .@j++) {
+			if ($@acb_hp[.@j] <= 0 || $@acb_side[.@j] == .@sd || $@acb_invis[.@j] > 0) continue;
+			if ($@acb_atk[.@j] > .@hv) { .@hv = $@acb_atk[.@j]; .@hi = .@j; }
+		}
+		if (.@hi >= 0) { callfunc "F_AC_Blink", .@i, .@hi; $@acb_lockt[.@i] = 6; $@acb_lockid[.@i] = .@hi; $@acb_tg[.@i] = .@hi; $@acb_stun[.@i] = 0; }
+		break;
+	case 18: // 巴風特 地獄審判
+		setarray .@bd[1], 200, 340, 1000;
+		for (.@j = 0; .@j < $@acb_n; .@j++) {
+			if ($@acb_hp[.@j] <= 0 || $@acb_side[.@j] == .@sd) continue;
+			callfunc "F_AC_Hit", .@i, .@j, .@bd[$@acb_star[.@i]] + .@mk, 1, 7, 16;
+			$@acb_bld[.@j] = 40; $@acb_bldt[.@j] = 6;
+		}
+		break;
+	case 19: // 黃金蟲 黃金甲殼：反射 4 秒
+		$@acb_rfl[.@i] = 8; break;
+	case 20: // 天使波利 聖十字審判
+		for (.@j = 0; .@j < $@acb_n; .@j++) {
+			if ($@acb_hp[.@j] <= 0) continue;
+			if ($@acb_side[.@j] == .@sd) {
+				callfunc "F_AC_Cleanse", .@j;
+				$@acb_hp[.@j] += 800 * .@m / 100; if ($@acb_hp[.@j] > $@acb_mhp[.@j]) $@acb_hp[.@j] = $@acb_mhp[.@j];
+			} else if ($@acb_race[.@j] == 2 || $@acb_ele[.@j] == 7 || $@acb_ele[.@j] == 9) {
+				callfunc "F_AC_Hit", .@i, .@j, 600 * .@m / 100 + .@mk, 1, 6, 16;
+			}
+		}
+		break;
+	case 21: // 蠍子 毒針
+		callfunc "F_AC_Hit", .@i, .@t, 200 * .@m / 100 + $@acb_atk[.@i], 0, .@el, 16;
+		$@acb_psn[.@t] += 30; if ($@acb_psn[.@t] > 75) $@acb_psn[.@t] = 75; $@acb_psnt[.@t] = 10; break;
+	case 22: // 獸人弓箭手 二連矢
+		for (.@k = 0; .@k < 2; .@k++) callfunc "F_AC_Hit", .@i, .@t, $@acb_atk[.@i] * 110 / 100, 0, .@el, 20; break;
+	case 23: // 食人花 吞噬（暈）
+		callfunc "F_AC_Hit", .@i, .@t, 200 * .@m / 100 + .@mk, 1, .@el, 16;
+		callfunc "F_AC_CC", .@t, 3; break;
+	case 24: // 食屍鬼 屍食：回復造成傷害的一半
+		.@d = callfunc("F_AC_Hit", .@i, .@t, 170 * .@m / 100 + $@acb_atk[.@i], 0, .@el, 16);
+		$@acb_hp[.@i] += .@d / 2; if ($@acb_hp[.@i] > $@acb_mhp[.@i]) $@acb_hp[.@i] = $@acb_mhp[.@i]; break;
+	case 25: // 阿勾斯 毒霧
+	case 29: // 阿基歐佩 毒霧
+		.@kb = (.@p == 25) ? 120 : 180;
+		callfunc "F_AC_Area", .@t, 1, .@sd;
+		deletearray .@a; .@an = $@acb_na; if (.@an) copyarray .@a[0], $@acb_area[0], .@an;
+		for (.@k = 0; .@k < .@an; .@k++) {
+			callfunc "F_AC_Hit", .@i, .@a[.@k], .@kb * .@m / 100 + .@mk, 1, 5, 16;
+			$@acb_psn[.@a[.@k]] += 20; if ($@acb_psn[.@a[.@k]] > 75) $@acb_psn[.@a[.@k]] = 75; $@acb_psnt[.@a[.@k]] = 10;
+		}
+		break;
+	case 26: // 小巴風特 旋風斬
+		callfunc "F_AC_Area", .@i, 1, .@sd;
+		deletearray .@a; .@an = $@acb_na; if (.@an) copyarray .@a[0], $@acb_area[0], .@an;
+		for (.@k = 0; .@k < .@an; .@k++) callfunc "F_AC_Hit", .@i, .@a[.@k], 150 * .@m / 100 + $@acb_atk[.@i], 0, .@el, 16;
+		break;
+	case 27: // 高等獸人 鐵壁
+		$@acb_shield[.@i] += $@acb_mhp[.@i] * 30 / 100; break;
+	case 28: // 沙漠之狼 獵殺：撲向血量比例最低的敵人
+		.@lo = -1; .@lv = 999;
+		for (.@j = 0; .@j < $@acb_n; .@j++) {
+			if ($@acb_hp[.@j] <= 0 || $@acb_side[.@j] == .@sd || $@acb_invis[.@j] > 0) continue;
+			.@v = $@acb_hp[.@j] * 100 / $@acb_mhp[.@j];
+			if (.@v < .@lv) { .@lv = .@v; .@lo = .@j; }
+		}
+		if (.@lo >= 0) { callfunc "F_AC_Blink", .@i, .@lo; callfunc "F_AC_Hit", .@i, .@lo, 250 * .@m / 100 + $@acb_atk[.@i], 0, .@el, 16; }
+		break;
+	case 30: // 邪惡德魯伊 黑暗詛咒（3 波）
+		callfunc "F_AC_Area", .@t, 1, .@sd;
+		deletearray .@a; .@an = $@acb_na; if (.@an) copyarray .@a[0], $@acb_area[0], .@an;
+		for (.@w = 0; .@w < 3; .@w++) for (.@k = 0; .@k < .@an; .@k++)
+			callfunc "F_AC_Hit", .@i, .@a[.@k], 150 * .@m / 100 + .@mk / 2, 1, 7, 16;
+		break;
+	case 31: // 地理學家 治癒之花：周圍 2 格友軍回血
+		for (.@j = 0; .@j < $@acb_n; .@j++) {
+			if ($@acb_hp[.@j] <= 0 || $@acb_side[.@j] != .@sd || callfunc("F_AC_D", .@i, .@j) > 2) continue;
+			$@acb_hp[.@j] += 420 * .@m / 100 + .@mk; if ($@acb_hp[.@j] > $@acb_mhp[.@j]) $@acb_hp[.@j] = $@acb_mhp[.@j];
+		}
+		break;
+	case 32: // 風靈 雷擊（3 下）
+		for (.@k = 0; .@k < 3; .@k++) callfunc "F_AC_Hit", .@i, .@t, 160 * .@m / 100 + .@mk / 2, 1, 4, 16;
+		break;
+	case 33: // 瑪雅 女王震擊：周圍 2 格傷害＋暈
+		callfunc "F_AC_Area", .@i, 2, .@sd;
+		deletearray .@a; .@an = $@acb_na; if (.@an) copyarray .@a[0], $@acb_area[0], .@an;
+		for (.@k = 0; .@k < .@an; .@k++) { callfunc "F_AC_Hit", .@i, .@a[.@k], 300 * .@m / 100 + $@acb_atk[.@i], 0, .@el, 16; callfunc "F_AC_CC", .@a[.@k], 2; }
+		break;
+	case 34: // 獸人酋長 酋長怒吼：全體敵人
+		for (.@j = 0; .@j < $@acb_n; .@j++) {
+			if ($@acb_hp[.@j] <= 0 || $@acb_side[.@j] == .@sd || $@acb_invis[.@j] > 0) continue;
+			callfunc "F_AC_Hit", .@i, .@j, 230 * .@m / 100 + $@acb_atk[.@i] / 2, 0, .@el, 16;
+		}
+		break;
+	default: // 中立魔物／召喚物：通用技能
+		callfunc "F_AC_Hit", .@i, .@t, .@mk * 25 / 10 + $@acb_atk[.@i], 1, .@el, 16;
+		break;
+	}
+	// 淨化潮汐之杖：清自己與周圍 1 格友軍
+	if ($@acb_cleanse[.@i]) {
+		for (.@j = 0; .@j < $@acb_n; .@j++)
+			if ($@acb_hp[.@j] > 0 && $@acb_side[.@j] == .@sd && callfunc("F_AC_D", .@i, .@j) <= 1) callfunc "F_AC_Cleanse", .@j;
+	}
+	return;
+}
+
+// 開戰前：計算羈絆、套用效果。羈絆以「場上不同種棋子」計數
+function	script	F_AC_Syn	{
+	for (.@sd = 0; .@sd < 2; .@sd++) {
+		deletearray .@seen; deletearray .@rc; deletearray .@cc;
+		for (.@i = 0; .@i < $@acb_n; .@i++) {
+			.@p = $@acb_pid[.@i];
+			if ($@acb_side[.@i] != .@sd || !.@p || .@seen[.@p]) continue;
+			.@seen[.@p] = 1; .@rc[$@acd_race[.@p]]++; .@cc[$@acd_cls[.@p]]++;
+		}
+		for (.@k = 1; .@k <= 7; .@k++) $@acb_rc[.@sd*10+.@k] = .@rc[.@k];
+		for (.@k = 1; .@k <= 5; .@k++) $@acb_cc[.@sd*10+.@k] = .@cc[.@k];
+		.@en = 1 - .@sd;
+		// 不死：敵方降物防
+		.@undef = (.@rc[2] >= 6) ? 10 : ((.@rc[2] >= 2) ? 5 : 0);
+		for (.@i = 0; .@i < $@acb_n; .@i++) {
+			if ($@acb_side[.@i] == .@en) { $@acb_def[.@i] -= .@undef; continue; }
+			if ($@acb_side[.@i] != .@sd) continue;
+			.@r = $@acb_race[.@i]; .@c = $@acb_cls[.@i];
+			// 植物
+			if (.@r == 1 && .@rc[1] >= 2) {
+				$@acb_shield[.@i] += $@acb_mhp[.@i] * 45 / 100;
+				$@acb_refl[.@i] = (.@rc[1] >= 4) ? 60 : 20;
+				if (.@rc[1] >= 4) $@acb_regen[.@i] = 25; // 每 tick 1.5%（每秒 3%）
+			}
+			// 不死復活
+			if (.@r == 2 && .@rc[2] >= 4) { $@acb_rev[.@i] = 1; $@acb_revp[.@i] = (.@rc[2] >= 6) ? 10 : 5; }
+			// 無形
+			if (.@r == 3 && .@rc[3] >= 2) {
+				$@acb_eva[.@i] += (.@rc[3] >= 4) ? 45 : 32;
+				$@acb_evmp[.@i] = 15;
+				if (.@rc[3] >= 4) $@acb_evc[.@i] = 1;
+			}
+			// 昆蟲
+			if (.@r == 4 && .@rc[4] >= 3) {
+				$@acb_as[.@i] = $@acb_as[.@i] * ((.@rc[4] >= 6) ? 140 : 125) / 100;
+				$@acb_acidon[.@i] = 1;
+				if (.@rc[4] >= 6) $@acb_bee[.@i] = 1;
+			}
+			// 人形
+			if (.@r == 5 && .@rc[5] >= 3) {
+				$@acb_atk[.@i] = $@acb_atk[.@i] * ((.@rc[5] >= 6) ? 130 : 110) / 100;
+				$@acb_kheal[.@i] = (.@rc[5] >= 6) ? 8 : 5;
+				if (.@rc[5] >= 6) $@acb_kas[.@i] = 1;
+			}
+			// 動物
+			if (.@rc[6] >= 4) { $@acb_ls[.@i] += 30; if (.@r == 6) $@acb_critd[.@i] += 40; }
+			else if (.@r == 6 && .@rc[6] >= 2) $@acb_ls[.@i] += 20;
+			// 惡魔
+			if (.@r == 7 && .@rc[7] >= 2) {
+				$@acb_truep[.@i] = 110;
+				if (.@rc[7] >= 4) { $@acb_samp[.@i] += 130; $@acb_ccimm[.@i] = 1; }
+			}
+			// MVP
+			if (.@c == 1) {
+				if (.@cc[1] == 1) { $@acb_hp[.@i] += 2000; $@acb_mhp[.@i] += 2000; $@acb_mvph[.@i] = 1; }
+				else if (.@cc[1] >= 2) { $@acb_ls[.@i] += 60; $@acb_dred[.@i] += 40; }
+			} else $@acb_mvph[.@i] = 0;
+			// Mini
+			if (.@c == 2 && .@cc[2] >= 2) {
+				$@acb_fcrit[.@i] = 1; $@acb_mini[.@i] = 1; $@acb_atk[.@i] = $@acb_atk[.@i] * 160 / 100;
+				if (.@cc[2] >= 4) { $@acb_invis[.@i] = 6; $@acb_critd[.@i] += 120; }
+			} else $@acb_mini[.@i] = 0;
+			// 守護者
+			if (.@cc[3] >= 4) { .@g = (.@c == 3) ? 180 : 100; $@acb_def[.@i] += .@g; $@acb_mdef[.@i] += .@g; }
+			else if (.@c == 3 && .@cc[3] >= 2) { $@acb_def[.@i] += 200; $@acb_mdef[.@i] += 200; }
+			// 魔導者
+			if (.@cc[4] >= 4) { $@acb_samp[.@i] += 200; $@acb_mpref[.@i] = 20; }
+			else if (.@cc[4] >= 2) $@acb_samp[.@i] += 150;
+			// 狙擊者
+			if (.@c == 5 && .@cc[5] >= 2) {
+				$@acb_snp[.@i] = (.@cc[5] >= 4) ? 140 : 110;
+				if (.@cc[5] >= 4) $@acb_snpnm[.@i] = 1;
+			}
+		}
+		// Mini 開局瞬移到對角後排
+		for (.@i = 0; .@i < $@acb_n; .@i++) {
+			if ($@acb_side[.@i] != .@sd || !$@acb_mini[.@i]) continue;
+			.@ty = .@sd ? 0 : 7;
+			.@tx = 7 - $@acb_x[.@i];
+			for (.@d = 0; .@d < 8; .@d++) {
+				.@nx = (.@tx + .@d) % 8;
+				.@occ = 0;
+				for (.@j = 0; .@j < $@acb_n; .@j++) if ($@acb_x[.@j] == .@nx && $@acb_y[.@j] == .@ty) .@occ = 1;
+				if (!.@occ) { $@acb_x[.@i] = .@nx; $@acb_y[.@i] = .@ty; break; }
+			}
+		}
+		// 惡魔(4)：犧牲友軍總血量 10%
+		if (.@rc[7] >= 4) for (.@i = 0; .@i < $@acb_n; .@i++) if ($@acb_side[.@i] == .@sd && $@acb_hp[.@i] > 1) $@acb_hp[.@i] -= $@acb_hp[.@i] / 10;
+	}
+	return;
+}
+
+//---------------- 戰鬥模擬（純腳本計算）----------------
+// 每 tick = 0.5 秒，最多 70 tick = 35 秒。結果寫進 $@acr_*
+function	script	F_AC_Sim	{
+	freeloop(1);
+	callfunc "F_AC_Syn";
+	for (.@tk = 1; .@tk <= 70; .@tk++) {
+		if (.@tk % 5 == 0) sleep 1; // 每 5 步讓出
+		$@acb_ctk = .@tk;
+		.@ca = 0; .@cb = 0;
+		for (.@i = 0; .@i < $@acb_n; .@i++) if ($@acb_hp[.@i] > 0 || $@acb_revt[.@i] > 0) { if ($@acb_side[.@i]) .@cb++; else .@ca++; }
+		if (!.@ca || !.@cb) break;
+		for (.@i = 0; .@i < $@acb_n; .@i++) {
+			// 不死復活倒數
+			if ($@acb_hp[.@i] <= 0) {
+				if ($@acb_revt[.@i] > 0) {
+					$@acb_revt[.@i]--;
+					if (!$@acb_revt[.@i]) {
+						$@acb_hp[.@i] = $@acb_mhp[.@i] * $@acb_revp[.@i] / 100;
+						$@acb_as[.@i] = $@acb_as[.@i] * 150 / 100;
+						$@acb_nm$[.@i] = "狂暴殭屍(" + $@acb_nm$[.@i] + ")";
+						callfunc "F_AC_Cleanse", .@i;
+					}
+				}
+				continue;
+			}
+			// 持續效果
+			if ($@acb_regen[.@i]) { $@acb_hp[.@i] += $@acb_mhp[.@i] * $@acb_regen[.@i] / 1000; if ($@acb_hp[.@i] > $@acb_mhp[.@i]) $@acb_hp[.@i] = $@acb_mhp[.@i]; }
+			if ($@acb_psnt[.@i] > 0) { $@acb_psnt[.@i]--; callfunc "F_AC_Hit", -1, .@i, $@acb_psn[.@i], 1, 5, 10; if (!$@acb_psnt[.@i]) $@acb_psn[.@i] = 0; }
+			if ($@acb_bldt[.@i] > 0) { $@acb_bldt[.@i]--; callfunc "F_AC_Hit", -1, .@i, $@acb_bld[.@i], 0, 0, 10; }
+			if ($@acb_brnt[.@i] > 0) { $@acb_brnt[.@i]--; callfunc "F_AC_Hit", -1, .@i, $@acb_brn[.@i], 1, 3, 8; }
+			if ($@acb_hp[.@i] <= 0) continue;
+			if ($@acb_invul[.@i] > 0) $@acb_invul[.@i]--;
+			if ($@acb_invis[.@i] > 0) $@acb_invis[.@i]--;
+			if ($@acb_ebt[.@i] > 0) { $@acb_ebt[.@i]--; if (!$@acb_ebt[.@i]) $@acb_eb[.@i] = 0; }
+			if ($@acb_asbt[.@i] > 0) { $@acb_asbt[.@i]--; if (!$@acb_asbt[.@i]) $@acb_asb[.@i] = 0; }
+			if ($@acb_gpb[.@i] > 0) $@acb_gpb[.@i]--;
+			if ($@acb_rfl[.@i] > 0) $@acb_rfl[.@i]--;
+			if ($@acb_sil[.@i] > 0) $@acb_sil[.@i]--;
+			if ($@acb_lockt[.@i] > 0) $@acb_lockt[.@i]--;
+			if ($@acb_stun[.@i] > 0) { $@acb_stun[.@i]--; continue; }
+			// 目標：鎖定中 → 原目標；否則保留原目標，死了／隱形就重找（Mini 首次找最遠，其他找最近）
+			.@t = $@acb_tg[.@i];
+			if (.@t >= 0) { if ($@acb_hp[.@t] <= 0 || $@acb_invis[.@t] > 0) .@t = -1; }
+			if ($@acb_lockt[.@i] > 0 && $@acb_hp[$@acb_lockid[.@i]] > 0) .@t = $@acb_lockid[.@i];
+			if (.@t < 0) {
+				.@far = ($@acb_mini[.@i] && !$@acb_casts[.@i] && $@acb_dd[.@i] == 0);
+				.@bd = .@far ? -1 : 99;
+				for (.@j = 0; .@j < $@acb_n; .@j++) {
+					if ($@acb_hp[.@j] <= 0 || $@acb_side[.@j] == $@acb_side[.@i] || $@acb_invis[.@j] > 0) continue;
+					.@d = callfunc("F_AC_D", .@i, .@j);
+					if ((.@far && .@d > .@bd) || (!.@far && .@d < .@bd)) { .@bd = .@d; .@t = .@j; }
+				}
+				$@acb_tg[.@i] = .@t;
+			}
+			if (.@t < 0) continue;
+			.@bd = callfunc("F_AC_D", .@i, .@t);
+			.@as = $@acb_as[.@i] * (100 + $@acb_asb[.@i]) / 100; if (.@as > 250) .@as = 250;
+			$@acb_g[.@i] += .@as / 2;
+			if (.@bd > $@acb_rng[.@i]) {
+				if ($@acb_g[.@i] > 100) $@acb_g[.@i] = 100;
+				if ($@acb_immob[.@i]) continue;
+				.@sx = 0; .@sy = 0;
+				if ($@acb_x[.@t] > $@acb_x[.@i]) .@sx = 1; else if ($@acb_x[.@t] < $@acb_x[.@i]) .@sx = -1;
+				if ($@acb_y[.@t] > $@acb_y[.@i]) .@sy = 1; else if ($@acb_y[.@t] < $@acb_y[.@i]) .@sy = -1;
+				setarray .@cx[0], $@acb_x[.@i]+.@sx, $@acb_x[.@i]+.@sx, $@acb_x[.@i];
+				setarray .@cy[0], $@acb_y[.@i]+.@sy, $@acb_y[.@i], $@acb_y[.@i]+.@sy;
+				for (.@c = 0; .@c < 3; .@c++) {
+					if (.@cx[.@c] == $@acb_x[.@i] && .@cy[.@c] == $@acb_y[.@i]) continue;
+					.@occ = 0;
+					for (.@j = 0; .@j < $@acb_n; .@j++) if ($@acb_hp[.@j] > 0 && $@acb_x[.@j] == .@cx[.@c] && $@acb_y[.@j] == .@cy[.@c]) .@occ = 1;
+					if (!.@occ) { $@acb_x[.@i] = .@cx[.@c]; $@acb_y[.@i] = .@cy[.@c]; break; }
+				}
+				continue;
+			}
+			while ($@acb_g[.@i] >= 100 && $@acb_hp[.@t] > 0 && $@acb_hp[.@i] > 0) {
+				$@acb_g[.@i] -= 100;
+				if ($@acb_mp[.@i] >= 100 && !$@acb_sil[.@i]) {
+					$@acb_mp[.@i] = $@acb_mpref[.@i];
+					$@acb_casts[.@i]++;
+					callfunc "F_AC_Skill", .@i, .@t;
+				} else {
+					callfunc "F_AC_Hit", .@i, .@t, $@acb_atk[.@i], 0, $@acb_ele[.@i], 4;
+					if ($@acb_dbl[.@i] && $@acb_hp[.@t] > 0 && rand(100) < $@acb_dbl[.@i]) callfunc "F_AC_Hit", .@i, .@t, $@acb_atk[.@i], 0, $@acb_ele[.@i], 4;
+				}
+			}
+		}
+	}
+	$@acr_ticks = .@tk;
+	$@acr_aliveA = 0; $@acr_aliveB = 0; $@acr_starA = 0; $@acr_starB = 0;
+	$@acr_topA = -1; $@acr_topB = -1;
+	for (.@i = 0; .@i < $@acb_n; .@i++) {
+		if ($@acb_side[.@i]) {
+			if ($@acb_hp[.@i] > 0) { $@acr_aliveB++; $@acr_starB += $@acb_star[.@i]; }
+			if ($@acr_topB < 0) $@acr_topB = .@i; else if ($@acb_dd[.@i] > $@acb_dd[$@acr_topB]) $@acr_topB = .@i;
+		} else {
+			if ($@acb_hp[.@i] > 0) { $@acr_aliveA++; $@acr_starA += $@acb_star[.@i]; }
+			if ($@acr_topA < 0) $@acr_topA = .@i; else if ($@acb_dd[.@i] > $@acb_dd[$@acr_topA]) $@acr_topA = .@i;
+		}
+	}
+	if ($@acr_aliveA && !$@acr_aliveB) $@acr_win = 0;
+	else if ($@acr_aliveB && !$@acr_aliveA) $@acr_win = 1;
+	else $@acr_win = 2;
+	// freeloop(0) 移除：外層 OnTimer 已開 freeloop
+	return;
+}
+
+// 羈絆文字（給面板／戰報）：seat 的場上羈絆
+function	script	F_AC_SynText	{
+	.@s = getarg(0);
+	deletearray .@seen; deletearray .@rc; deletearray .@cc;
+	for (.@i = 0; .@i < 20; .@i++) {
+		.@p = $@ac_upid[.@s*20+.@i];
+		if (!.@p || $@ac_upos[.@s*20+.@i] < 0 || .@seen[.@p]) continue;
+		.@seen[.@p] = 1; .@rc[$@acd_race[.@p]]++; .@cc[$@acd_cls[.@p]]++;
+	}
+	setarray .@rt[1], 2, 2, 2, 3, 3, 2, 2;
+	setarray .@ct[1], 1, 2, 2, 2, 2;
+	setarray .@rt2[1], 4, 4, 4, 6, 6, 4, 4;
+	setarray .@ct2[1], 2, 4, 4, 4, 4;
+	.@o$ = "";
+	for (.@k = 1; .@k <= 7; .@k++) if (.@rc[.@k]) {
+		.@n = .@rc[.@k]; .@t1 = .@rt[.@k]; .@t2 = .@rt2[.@k];
+		.@o$ += $@acd_rname$[.@k] + " " + .@n + "/" + (.@n >= .@t1 ? .@t2 : .@t1) + (.@n >= .@t2 ? "（滿）" : (.@n >= .@t1 ? "（再 " + (.@t2 - .@n) + " 隻升級）" : "（再 " + (.@t1 - .@n) + " 隻啟動）")) + "　";
+	}
+	for (.@k = 1; .@k <= 5; .@k++) if (.@cc[.@k]) {
+		.@n = .@cc[.@k]; .@t1 = .@ct[.@k]; .@t2 = .@ct2[.@k];
+		.@o$ += $@acd_cname$[.@k] + " " + .@n + "/" + (.@n >= .@t1 ? .@t2 : .@t1) + (.@n >= .@t2 ? "（滿）" : (.@n >= .@t1 ? "（再 " + (.@t2 - .@n) + " 隻升級）" : "（再 " + (.@t1 - .@n) + " 隻啟動）")) + "　";
+	}
+	return (.@o$ == "") ? "無" : .@o$;
+}
+
+//---------------- 裝備 ----------------
+// 合成：回傳成品代碼，不能合回 0
+function	script	F_AC_Craft	{
+	.@a = getarg(0); .@b = getarg(1);
+	if (.@a > 20) { .@t = .@a; .@a = .@b; .@b = .@t; } // .@a=胚模 .@b=卡片
+	if (.@a < 1 || .@a > 4 || .@b < 21 || .@b > 26) return 0;
+	if (.@b == 21 && .@a == 1) return 11;
+	if (.@b == 21 && .@a == 4) return 12;
+	if (.@b == 22 && .@a == 2) return 13;
+	if (.@b == 23 && .@a == 4) return 14;
+	if (.@b == 24 && .@a == 1) return 15;
+	if (.@b == 25 && .@a == 3) return 16;
+	if (.@b == 26 && (.@a == 1 || .@a == 3)) return 17;
+	return 0;
+}
+
+// 放進背包；滿了回 0
+function	script	F_AC_InvAdd	{
+	.@s = getarg(0); .@e = getarg(1);
+	for (.@k = 0; .@k < 20; .@k++) if (!$@ac_inv[.@s*20+.@k]) { $@ac_inv[.@s*20+.@k] = .@e; return 1; }
+	return 0;
+}
+
+// 棋子被移除時，裝備退回背包
+function	script	F_AC_UnEq	{
+	.@s = getarg(0); .@u = getarg(1);
+	if ($@ac_ue1[.@u]) callfunc "F_AC_InvAdd", .@s, $@ac_ue1[.@u];
+	if ($@ac_ue2[.@u]) callfunc "F_AC_InvAdd", .@s, $@ac_ue2[.@u];
+	$@ac_ue1[.@u] = 0; $@ac_ue2[.@u] = 0;
+	return;
+}
+
+// 中立回合掉落：第 1 回合保證 1 胚模 + 1 卡片
+function	script	F_AC_Drop	{
+	.@s = getarg(0); .@r = getarg(1); .@win = getarg(2);
+	.@nb = 0; .@nc = 0;
+	if (.@r == 1) { .@nb = 1; .@nc = 1; }
+	else if (!.@win) return "";
+	else if (.@r <= 3) { if (rand(2)) .@nb = 1; else .@nc = 1; }
+	else if (.@r == 30) { .@nc = 1; .@baph = 1; }
+	else { .@nb = 1; .@nc = 1; if (.@r >= 15) .@nb = 2; }
+	.@o$ = "";
+	for (.@k = 0; .@k < .@nb; .@k++) { .@e = rand(1,4); if (callfunc("F_AC_InvAdd", .@s, .@e)) .@o$ += $@acd_iname$[.@e] + " "; }
+	for (.@k = 0; .@k < .@nc; .@k++) {
+		if (.@baph || (.@r >= 9 && rand(100) < 5)) .@e = 26; else .@e = rand(21,25);
+		if (callfunc("F_AC_InvAdd", .@s, .@e)) .@o$ += $@acd_iname$[.@e] + " ";
+	}
+	return .@o$;
+}
+
+// 電腦：自動合成、裝備
+function	script	F_AC_AIEquip	{
+	.@s = getarg(0);
+	for (.@a = 0; .@a < 20; .@a++) for (.@b = 0; .@b < 20; .@b++) {
+		if (.@a == .@b) continue;
+		.@x = $@ac_inv[.@s*20+.@a]; .@y = $@ac_inv[.@s*20+.@b];
+		if (!.@x || !.@y) continue;
+		.@c = callfunc("F_AC_Craft", .@x, .@y);
+		if (.@c) { $@ac_inv[.@s*20+.@a] = .@c; $@ac_inv[.@s*20+.@b] = 0; }
+	}
+	callfunc "F_AC_AutoEq", .@s, ($@ac_round < 10); // 跟玩家「一鍵自動裝備」共用規則；第 10 回合前胚模留著合成
+	return;
+}
+
+// 裝備白話說明（數字與 F_AC_ApplyEq 一致）
+function	script	F_AC_EqDesc	{
+	switch (getarg(0)) {
+	case 1: return "攻擊 +30";
+	case 2: return "防禦 +20、血量 +200";
+	case 3: return "魔攻 +30、開場魔力 +20（魔力滿 100 放技能）";
+	case 4: return "攻擊速度 +10%";
+	case 11: return "攻擊 +60、普攻必中（無視閃避）、暴擊率 +20%（基礎 10%，暴擊 1.5 倍傷害）";
+	case 12: return "攻擊速度 +25%、每次普攻追加 15 點無視防禦的傷害";
+	case 13: return "防禦 +20、血量 +400、受到物理傷害 -20%";
+	case 14: return "閃避 +10%、第一次致命傷保留 1 血並無敵 3 步";
+	case 15: return "攻擊 +15、普攻 35% 機率再打一下";
+	case 16: return "魔攻 +60、開場魔力 +35、放技能時淨化自己與身邊 1 格隊友的負面狀態";
+	case 17: return "攻擊 +45、變成近戰（射程 1）、普攻同時打到目標身邊 1 格的敵人";
+	case 21: return "卡片：配名刀＝必中巨刃、配疾風靴＝行雲流水短靴";
+	case 22: return "卡片：配秘銀甲＝幽劍精煉鎧甲";
+	case 23: return "卡片：配疾風靴＝幻影之靴";
+	case 24: return "卡片：配名刀＝雙持連擊刃";
+	case 25: return "卡片：配魔導杖＝淨化潮汐之杖";
+	case 26: return "卡片：配名刀或魔導杖＝地獄巨鐮";
+	}
+	return "";
+}
+
+// 一鍵自動裝備（玩家與電腦共用）：getarg(1)=1 時基礎胚模不穿（電腦前期留著合成）
+// 規則：攻擊類給物理輸出（狙擊/Mini/MVP 優先、魔導者不要）；魔法類給魔導者；防禦類給前排、守護者優先；
+// 同類再比 費用×10＋星數×30＋該屬性數值。先配合成品再配基礎裝。每隻最多 2 件。
+function	script	F_AC_AutoEq	{
+	.@s = getarg(0); .@keepbase = getarg(1, 0);
+	.@done = 0;
+	for (.@pass = 0; .@pass < 2; .@pass++) for (.@k = 0; .@k < 20; .@k++) {
+		.@e = $@ac_inv[.@s*20+.@k];
+		if (!.@e || .@e > 20) continue; // 卡片不能穿
+		if (.@pass == 0 && .@e <= 4) continue;
+		if (.@pass == 1 && (.@e > 4 || .@keepbase)) continue;
+		.@ty = 0; // 0 攻擊 1 魔法 2 防禦
+		if (.@e == 3 || .@e == 16) .@ty = 1;
+		if (.@e == 2 || .@e == 13 || .@e == 14) .@ty = 2;
+		.@best = -1; .@bv = -9999;
+		for (.@i = 0; .@i < 20; .@i++) {
+			.@u = .@s*20+.@i; .@p = $@ac_upid[.@u];
+			if (!.@p || $@ac_upos[.@u] < 0 || ($@ac_ue1[.@u] && $@ac_ue2[.@u])) continue;
+			if ($@ac_ue1[.@u] == .@e || $@ac_ue2[.@u] == .@e) continue; // 同一隻不疊同件
+			.@v = $@acd_cost[.@p] * 10 + $@ac_ustar[.@u] * 30;
+			.@cl = $@acd_cls[.@p]; .@front = ($@ac_upos[.@u] / 8 == 3);
+			if (.@ty == 0) { .@v += $@acd_atk[.@p] / 5; if (.@cl == 5 || .@cl == 2 || .@cl == 1) .@v += 30; if (.@cl == 4) .@v -= 80; if (.@cl == 3) .@v -= 30; if (.@e == 17 && $@acd_rng[.@p] > 1) .@v -= 40; }
+			if (.@ty == 1) { if (.@cl == 4) .@v += 80; else .@v -= 60; }
+			if (.@ty == 2) { .@v += $@acd_hp[.@p] / 50; if (.@front) .@v += 40; if (.@cl == 3) .@v += 40; if (.@cl == 4 || .@cl == 5) .@v -= 40; }
+			if (.@v > .@bv) { .@bv = .@v; .@best = .@u; }
+		}
+		if (.@best < 0) break;
+		if (!$@ac_ue1[.@best]) $@ac_ue1[.@best] = .@e; else $@ac_ue2[.@best] = .@e;
+		$@ac_inv[.@s*20+.@k] = 0;
+		.@done++;
+	}
+	return .@done;
+}
+
+//---------------- 主控 NPC（流程、排隊、副本）----------------
+// 第四階段：中立魔物名稱 → 真魔物 ID（演出用）
+function	script	F_AC_PveMob	{
+	.@n$ = getarg(0);
+	if (.@n$ == "綠棉蟲") return 1007;
+	if (.@n$ == "瘋兔") return 1063;
+	if (.@n$ == "盜蟲") return 1051;
+	if (.@n$ == "海盜之王") return 1112;
+	if (.@n$ == "海盜骷髏") return 1071;
+	if (.@n$ == "月夜貓" || .@n$ == "月夜貓分身") return 1150;
+	if (.@n$ == "深淵騎士團") return 1219;
+	if (.@n$ == "時間管理人") return 1270;
+	if (.@n$ == "狂暴巴風特") return 1039;
+	if (.@n$ == "小型蜂兵") return 1004;
+	return 1002;
+}
+
+-	script	ac_main	-1,{
+OnInit:
+	deletearray $@acq_aid; deletearray $@acq_cid; $@acq_prac = 0; // 重載時清空排隊，避免殘留排隊自動開局
+	// ===== 設定值 =====
+	.inst$ = "FreeAutoChess";      // instance_db 名稱
+	.base$ = "guild_vs4";          // 副本底圖
+	setarray .ax[0], 31, 69, 50, 50; // 4 塊場地：西/東/南/北走廊（mapcache 驗證 5x5 可走）
+	setarray .ay[0], 50, 50, 31, 69;
+	.lx = 50; .ly = 50;             // 進場大廳（中央）
+	.fill_sec   = 3;     // 【測試服專用】老闆測試用 3 秒；同步正式服前務必改回 180！（原：多久沒新人報名就用電腦補滿）
+	.prep_sec   = 20;   // 輕鬆玩：準備 20 秒
+	.combat_sec = 15;   // 戰鬥結果是即時算好的，這段只是等待/觀看時間（老闆 2026-10-26 定 15 秒）
+	.dc_grace   = 60;   // 斷線保留座位秒數：期間電腦代打，60 秒內重登可接手
+	.settle_sec = 3;
+	.max_round  = 15;   // 輕鬆玩：約 15 回合結束（上限可改 20）
+	.dmg_pct    = 260;  // 扣血倍率（%）：模擬 8 電腦局，100%約25 回合、220%約17、260%約15 回合分出勝負
+	setarray .pve_r[0], 1, 2, 3, 7, 12; // 打中立魔物的回合
+	.spec_fee   = 300000; // 觀戰費
+	.spec_to_prize = 0;   // 觀戰費是否納入獎金（0=不納入，老闆未定）
+	.fee        = 300000; // 參賽費：真人 >= 2 才收，單一真人不收不給獎
+	.ai_win_mode = 2;     // 電腦拿第一時：0=退還所有已付費真人 1=給名次最好的真人 2=不退（系統收走）
+	.exit_map$ = "prontera"; .exit_x = 148; .exit_y = 182;
+
+	// ===== 棋子資料 1~20 =====
+	setarray $@acd_name$[1],"波利","瘋兔","腐屍","曼陀羅魔花","小惡魔","長老樹精","獸人戰士","邪骸弓箭手","黑蛇","白幽靈","幽靈波利","蜂兵","獸人英雄","犬妖弓箭手","深淵騎士","魔導師","流浪之狼","巴風特","黃金蟲","天使波利","蠍子","獸人弓箭手","食人花","食屍鬼","阿勾斯","小巴風特","高等獸人","沙漠之狼","阿基歐佩","邪惡德魯伊","地理學家","風靈","瑪雅","獸人酋長";
+	setarray $@acd_cost[1],1,1,1,1,1,2,2,2,2,2,3,3,3,3,4,4,4,5,5,5,1,1,1,2,2,2,3,3,3,4,4,4,5,5;
+	// 種族 1植物 2不死 3無形 4昆蟲 5人形 6動物 7惡魔
+	setarray $@acd_race[1],3,6,2,1,7,1,5,2,6,3,3,4,5,5,2,2,6,7,4,3,4,5,1,2,4,7,5,6,4,2,1,7,4,5;
+	// 職業 1MVP 2Mini 3守護者 4魔導者 5狙擊者
+	setarray $@acd_cls[1],3,5,3,5,4,4,3,5,2,2,2,5,3,5,3,4,2,1,1,1,0,5,0,0,0,0,3,0,5,4,0,0,1,1;
+	setarray $@acd_ele[1],1,0,9,2,7,3,2,9,5,8,8,4,2,3,7,7,2,7,3,6,3,2,2,9,5,7,3,3,5,9,2,4,2,2;
+	setarray $@acd_hp[1],704,720,560,450,720,1120,1023,650,1000,760,1350,760,931,515,1250,1050,1800,1350,1850,1000,680,382,720,950,900,850,1209,1200,900,1000,1850,1300,1800,1573;
+	setarray $@acd_atk[1],50,72,39,56,64,74,41,80,84,84,95,82,51,34,123,100,145,95,110,85,55,29,50,70,70,75,54,100,85,100,100,120,118,72;
+	setarray $@acd_as[1],65,75,55,60,70,60,60,70,80,75,70,90,65,80,65,65,100,85,70,70,70,65,60,60,70,75,65,85,70,65,60,70,70,75;
+	setarray $@acd_rng[1],1,2,1,8,3,3,1,3,1,1,1,3,1,3,1,3,1,1,1,3,1,3,2,1,1,1,1,1,3,3,2,3,1,1;
+	setarray $@acd_mob[1],1002,1063,1015,1020,1109,1033,1023,1016,1037,1179,1120,1004,1087,1282,1219,1649,1092,1039,1086,1096,1001,1189,1118,1036,1100,1101,1213,1106,1099,1117,1368,1263,1147,1190;
+	for (.@p = 1; .@p <= 34; .@p++) {
+		switch ($@acd_cls[.@p]) {
+		case 1: $@acd_def[.@p] = 40; $@acd_mdef[.@p] = 40; break;
+		case 3: $@acd_def[.@p] = 30; $@acd_mdef[.@p] = 20; break;
+		default: $@acd_def[.@p] = 10; $@acd_mdef[.@p] = 10; break;
+		}
+	}
+	setarray $@acd_poolsz[1],29,22,16,12,10;
+	// 升到下一級所需經驗（Lv1→2 ... Lv8→9）
+	setarray $@acd_exp[1],1,2,6,10,20,36,56,80;
+	// 商店機率 [lv*5 + 費用-1]
+	setarray $@acd_odds[5],100,0,0,0,0;
+	setarray $@acd_odds[10],100,0,0,0,0;
+	setarray $@acd_odds[15],75,25,0,0,0;
+	setarray $@acd_odds[20],55,30,15,0,0;
+	setarray $@acd_odds[25],45,33,20,2,0;
+	setarray $@acd_odds[30],30,40,25,5,0;
+	setarray $@acd_odds[35],19,30,35,15,1;
+	setarray $@acd_odds[40],15,20,35,25,5;
+	setarray $@acd_odds[45],10,15,30,30,15;
+	setarray $@acd_rname$[1],"植物","不死","無形","昆蟲","人形","動物","惡魔";
+	$@acd_cname$[0] = "無職業";
+	setarray $@acd_cname$[1],"MVP","Mini","守護者","魔導者","狙擊者";
+	setarray $@acd_iname$[1],"名刀","秘銀甲","魔導杖","疾風靴";
+	setarray $@acd_iname$[11],"必中巨刃","行雲流水短靴","幽劍精煉鎧甲","幻影之靴","雙持連擊刃","淨化潮汐之杖","地獄巨鐮";
+	setarray $@acd_iname$[21],"皮里恩卡片","幽靈劍士卡片","白幽靈卡片","黑蛇卡片","海神卡片","巴風特卡片";
+	setarray $@acd_ename$[0],"無","水","地","火","風","毒","聖","暗","念","不死";
+
+	bindatcmd "ac", strnpcinfo(3) + "::OnAc", 0, 99;
+	// 重載時清掉上一局殘留：送回普隆德拉、解除自走棋隱形、刪副本
+	if ($@ac_iid) {
+		for (.@s = 0; .@s < 8; .@s++) if ($@ac_aid[.@s] && attachrid($@ac_aid[.@s])) { if (ac_hid == 1) setoption 0x40, 0; ac_hid = 0; if (strcharinfo(3) == $@ac_map$) warp .exit_map$, .exit_x, .exit_y; detachrid; }
+		for (.@i = 0; .@i < getarraysize($@acs_aid); .@i++) if (attachrid($@acs_aid[.@i])) { if (ac_hid == 1) setoption 0x40, 0; ac_hid = 0; if (strcharinfo(3) == $@ac_map$) warp .exit_map$, .exit_x, .exit_y; detachrid; }
+		instance_destroy $@ac_iid;
+		$@ac_iid = 0; $@ac_map$ = ""; deletearray $@acs_aid; deletearray $@acs_cid;
+		for (.@s = 0; .@s < 8; .@s++) { $@ac_aid[.@s] = 0; $@ac_cid[.@s] = 0; }
+	}
+	$@ac_phase = 0;
+	initnpctimer;
+	end;
+
+OnTimer1000:
+	stopnpctimer; initnpctimer; // 先續命：本輪中途出錯也不會讓整局卡死
+	if (.busy && gettimetick(2) - .busy < 120) end; // 上一輪還在跑（sleep 中）就跳過
+	.busy = gettimetick(2);
+	callsub S_Sweep;
+	freeloop(1); // 迴圈皆有上限（已逐一檢查），解除 2048 次跳轉限制；重運算另以 sleep 分批讓出
+	.t++;
+	if ($@ac_phase == 0) {
+		.@q = getarraysize($@acq_cid);
+		if (.@q > 0 && (.@q >= 8 || gettimetick(2) - $@acq_last >= .fill_sec)) callsub S_Start;
+	} else if ($@ac_phase == 1) {
+		if (.t >= .prep_sec) { callsub S_Combat; $@ac_phase = 2; .t = 0; }
+		else if (.prep_sec - .t == 10 || .prep_sec - .t == 5 || .prep_sec - .t == 3) callsub S_TellAll, "【自走棋】準備時間剩 " + (.prep_sec - .t) + " 秒。";
+	} else if ($@ac_phase == 2) {
+		if (.t >= .combat_sec) { callsub S_ShowClear; $@ac_phase = 3; .t = 0; callsub S_Settle; }
+		else callsub S_ShowTick;
+	} else if ($@ac_phase == 3) {
+		if (.t >= .settle_sec) {
+			.@alive = 0; for (.@s = 0; .@s < 8; .@s++) if ($@ac_alive[.@s]) .@alive++;
+			.@hum = 0; for (.@s = 0; .@s < 8; .@s++) if ($@ac_alive[.@s] && ($@ac_aid[.@s] || $@ac_cid[.@s] || $@ac_paid[.@s])) .@hum++; // 斷線/付費者由電腦代打到結束
+			if (.@alive <= 1 || $@ac_round >= .max_round || (!.@hum && !getarraysize($@acs_aid))) callsub S_End;
+			else callsub S_NewRound;
+		}
+	}
+	.busy = 0;
+	end;
+
+// 隱形清掃：已不在對局地圖的人解除自走棋隱形、移出觀戰名單
+S_Sweep:
+	if (!$@ac_phase || $@ac_map$ == "") return;
+	for (.@i = getarraysize($@acs_cid) - 1; .@i >= 0; .@i--) {
+		.@gone = 1;
+		if (isloggedin($@acs_aid[.@i], $@acs_cid[.@i]) && attachrid($@acs_aid[.@i])) {
+			if (strcharinfo(3) == $@ac_map$) .@gone = 0;
+			else { if (ac_hid == 1) setoption 0x40, 0; ac_hid = 0; }
+			detachrid;
+		}
+		if (.@gone) { deletearray $@acs_aid[.@i], 1; deletearray $@acs_cid[.@i], 1; }
+	}
+	for (.@s = 0; .@s < 8; .@s++) if (!$@ac_aid[.@s] && $@ac_dct[.@s] && gettimetick(2) - $@ac_dct[.@s] >= .dc_grace) {
+		$@ac_cid[.@s] = 0; $@ac_dct[.@s] = 0; // 超過重連時間，之後完全由電腦代打
+	}
+	for (.@s = 0; .@s < 8; .@s++) {
+		if (!$@ac_aid[.@s] || !isloggedin($@ac_aid[.@s], $@ac_cid[.@s])) continue;
+		if (attachrid($@ac_aid[.@s])) {
+			if (ac_hid && strcharinfo(3) != $@ac_map$) { if (ac_hid == 1) setoption 0x40, 0; ac_hid = 0; }
+			detachrid;
+		}
+	}
+	return;
+
+S_TellAll:
+	for (.@s = 0; .@s < 8; .@s++) if ($@ac_aid[.@s] && $@ac_alive[.@s]) message $@ac_nm$[.@s], getarg(0);
+	for (.@i = 0; .@i < getarraysize($@acs_cid); .@i++) { .@n$ = strcharinfo(0, $@acs_cid[.@i]); if (.@n$ != "") message .@n$, getarg(0); }
+	return;
+
+S_Start:
+	.@iid = instance_create(.inst$, IM_NONE);
+	if (.@iid <= 0) {
+		debugmes "[autochess] instance_create failed: " + .@iid;
+		$@acq_last = gettimetick(2);
+		return;
+	}
+	$@ac_iid = .@iid;
+	$@ac_map$ = instance_mapname(.base$, .@iid);
+	deletearray $@acs_aid; deletearray $@acs_cid;
+	$@ac_prize = 0;
+	for (.@p = 1; .@p <= 34; .@p++) $@ac_pool[.@p] = $@acd_poolsz[$@acd_cost[.@p]];
+	deletearray $@ac_upid; deletearray $@ac_ustar; deletearray $@ac_upos; deletearray $@ac_shop;
+	deletearray $@ac_ue1; deletearray $@ac_ue2; deletearray $@ac_inv; deletearray $@ac_paid; deletearray $@ac_pcid;
+	for (.@i = 0; .@i < 160; .@i++) $@ac_upos[.@i] = -1;
+	.@hum = 0; .@pracgo = 0;
+	for (.@s = 0; .@s < 8; .@s++) {
+		$@ac_aid[.@s] = 0; $@ac_cid[.@s] = 0; $@ac_dct[.@s] = 0;
+		$@ac_hp[.@s] = 100; $@ac_gold[.@s] = 0; $@ac_lv[.@s] = 1; $@ac_exp[.@s] = 0;
+		$@ac_stk[.@s] = 0; $@ac_alive[.@s] = 1; $@ac_place[.@s] = 0;
+		$@ac_fix[.@s] = 0; $@ac_easy[.@s] = 0; $@ac_aist[.@s] = 0; $@ac_lres[.@s] = -1; $@ac_ldmg[.@s] = 0;
+		$@ac_nm$[.@s] = "電腦" + (.@s + 1) + "號";
+		while (getarraysize($@acq_cid) > 0 && !.@pracgo) {
+			.@a = $@acq_aid[0]; .@c = $@acq_cid[0];
+			deletearray $@acq_aid[0], 1; deletearray $@acq_cid[0], 1;
+			if (!isloggedin(.@a, .@c)) continue;
+			if (instance_enter(.inst$, .lx, .ly, .@c, .@iid) != IE_OK) { message strcharinfo(0, .@c), "【自走棋】傳送進場失敗，已移出排隊，請重新找報名員報名。"; continue; }
+			$@ac_aid[.@s] = .@a; $@ac_cid[.@s] = .@c; $@ac_nm$[.@s] = strcharinfo(0, .@c);
+			if ($@acq_prac == .@c) { .@pracgo = 1; $@acq_prac = 0; } // 練習局：只帶這一位，其他人留在排隊等下一局
+			if (attachrid(.@a)) { ac_played = 1; if (ac_sty) { $@ac_aist[.@s] = ac_sty; $@ac_fix[.@s] = 1; } $@ac_easy[.@s] = ac_ez; detachrid; }
+			if (attachrid(.@a)) { if (checkoption(0x40)) ac_hid = 2; else { setoption 0x40, 1; ac_hid = 1; } message strcharinfo(0), "【自走棋】已進入對局，正在準備棋局，請稍候…輸入 @ac 開啟棋盤。"; detachrid; }
+			.@hum++;
+			break;
+		}
+		sleep 10; // 分批，避免 infinity loop
+	}
+	if (!.@hum) { instance_destroy .@iid; $@ac_iid = 0; return; }
+	// 參賽費：真人 >= 2 才收
+	if (.fee > 0 && .@hum >= 2) {
+		for (.@s = 0; .@s < 8; .@s++) {
+			if (!$@ac_aid[.@s]) continue;
+			.@ok = 0;
+			if (attachrid($@ac_aid[.@s])) {
+				if (Zeny >= .fee) { Zeny -= .fee; .@ok = 1; }
+				detachrid;
+			}
+			if (.@ok) { $@ac_paid[.@s] = 1; $@ac_pcid[.@s] = $@ac_cid[.@s]; $@ac_prize += .fee; continue; }
+			message $@ac_nm$[.@s], "【自走棋】Zeny 不足 " + .fee + "，無法參賽，座位改由電腦代打。";
+			callsub S_Kick, $@ac_aid[.@s];
+			$@ac_aid[.@s] = 0; $@ac_cid[.@s] = 0; $@ac_nm$[.@s] = "電腦" + (.@s + 1) + "號";
+			.@hum--;
+		}
+		// 扣完只剩 1 位付費真人 → 退費、不給獎
+		.@payers = 0; for (.@s = 0; .@s < 8; .@s++) if ($@ac_paid[.@s]) .@payers++;
+		if (.@payers < 2) {
+			for (.@s = 0; .@s < 8; .@s++) if ($@ac_paid[.@s] && attachrid($@ac_aid[.@s])) { Zeny += .fee; detachrid; $@ac_paid[.@s] = 0; }
+			$@ac_prize = 0;
+		}
+		if (!.@hum) { instance_destroy .@iid; $@ac_iid = 0; return; }
+	}
+	$@acq_last = gettimetick(2);
+	$@ac_humans = .@hum;
+	$@ac_round = 0;
+	announce "【自走棋】新的一局開始！真人 " + .@hum + " 位、電腦 " + (8 - .@hum) + " 位" + ($@ac_prize ? "，獎金 " + $@ac_prize + " Zeny" : "") + "。想觀戰可找報名員（" + .spec_fee + " Zeny）。", bc_all;
+	sleep 3000; // 等大家傳送完成再開第 1 回合，免得開局訊息被換圖吃掉
+	callsub S_TellAll, "【自走棋】全員到齊，第 1 回合開始！輸入 @ac 開啟棋盤。";
+	callsub S_NewRound;
+	return;
+
+S_NewRound:
+	$@ac_round++;
+	$@ac_phase = 1; .t = 0;
+	$@ac_pve = 0;
+	for (.@i = 0; .@i < getarraysize(.pve_r); .@i++) if ($@ac_round == .pve_r[.@i]) $@ac_pve = 1;
+	for (.@s = 0; .@s < 8; .@s++) {
+		if (!$@ac_alive[.@s]) continue;
+		if ($@ac_round == 1) $@ac_gold[.@s] = 3;
+		else {
+			.@int = $@ac_gold[.@s] / 10; if (.@int > 5) .@int = 5;
+			.@a = $@ac_stk[.@s]; if (.@a < 0) .@a = -.@a;
+			.@bonus = (.@a >= 5) ? 3 : ((.@a >= 4) ? 2 : ((.@a >= 2) ? 1 : 0));
+			$@ac_gold[.@s] += 5 + .@int + .@bonus;
+			callfunc "F_AC_AddExp", .@s, 2;
+		}
+		callfunc "F_AC_Roll", .@s;
+		sleep 10; // 每座位分批
+	}
+	callsub S_TellAll, "【自走棋】第 " + $@ac_round + " 回合" + ($@ac_pve ? "（中立魔物）" : "") + " 準備開始，輸入 @ac 開啟棋盤，" + .prep_sec + " 秒後開戰。";
+	mapannounce $@ac_map$, "【自走棋】第 " + $@ac_round + " 回合準備中", bc_map;
+	// 自動幫在線真人打開 @ac 面板；正在對話中的會排隊，等舊對話結束才開（過期就不開）
+	for (.@s = 0; .@s < 8; .@s++) {
+		if (!$@ac_aid[.@s] || !$@ac_alive[.@s] || !isloggedin($@ac_aid[.@s], $@ac_cid[.@s])) continue;
+		if (attachrid($@ac_aid[.@s])) {
+			if (strcharinfo(3) == $@ac_map$) {
+				if ($@ac_easy[.@s]) dispbottom "【自走棋】整局自動中：系統幫你買棋、擺陣、裝備。要改回可打 @ac。";
+				else { @ac_auto = $@ac_round; addtimer 500, strnpcinfo(3) + "::OnAc"; }
+			}
+			detachrid;
+		}
+	}
+	return;
+
+// 對一位真人報告戰果
+S_Report:
+	.@s = getarg(0);
+	if (!$@ac_aid[.@s]) return;
+	message $@ac_nm$[.@s], getarg(1);
+	return;
+
+S_Combat:
+	$@ac_phase = 2;
+	for (.@s = 0; .@s < 8; .@s++) {
+		if (!$@ac_alive[.@s]) continue;
+		if (!$@ac_aid[.@s] || $@ac_easy[.@s]) callfunc "F_AC_AI", .@s; // 整局自動的真人也由 AI 代買代擺
+		callfunc "F_AC_Place", .@s;
+		sleep 10;
+	}
+	deletearray .@al; .@na = 0;
+	for (.@s = 0; .@s < 8; .@s++) if ($@ac_alive[.@s]) { .@al[.@na] = .@s; .@na++; }
+	// .@na 已由上方計數（座位 0 的值是 0，不能用 getarraysize）
+	// 洗牌
+	for (.@i = .@na - 1; .@i > 0; .@i--) { .@j = rand(.@i + 1); .@tmp = .@al[.@i]; .@al[.@i] = .@al[.@j]; .@al[.@j] = .@tmp; }
+	if ($@ac_pve) {
+		// 真人排前面：前 4 場各佔一塊場地演魔物，電腦對電腦的排後面不演
+		deletearray .@o; .@no = 0;
+		for (.@h = 1; .@h >= 0; .@h--) for (.@i = 0; .@i < .@na; .@i++) if (($@ac_aid[.@al[.@i]] ? 1 : 0) == .@h) { .@o[.@no] = .@al[.@i]; .@no++; }
+		for (.@i = 0; .@i < .@na; .@i++) .@al[.@i] = .@o[.@i];
+		for (.@i = 0; .@i < .@na; .@i++) {
+			.@s = .@al[.@i];
+			$@acb_n = 0;
+			callfunc "F_AC_LoadSeat", .@s, 0;
+			.@stage$ = callfunc("F_AC_LoadPVE", $@ac_round);
+			callfunc "F_AC_Sim";
+			callsub S_Apply, .@s, -1, .@stage$, .@i % 4;
+			sleep 10;
+		}
+	} else {
+		for (.@i = 0; .@i < .@na; .@i += 2) {
+			.@a = .@al[.@i];
+			if (.@i + 1 < .@na) { .@b = .@al[.@i + 1]; .@ghost = 0; }
+			else { .@b = .@al[rand(.@na - 1)]; .@ghost = 1; } // 落單：打某人的鏡像
+			$@acb_n = 0;
+			callfunc "F_AC_LoadSeat", .@a, 0;
+			callfunc "F_AC_LoadSeat", .@b, 1;
+			callfunc "F_AC_Sim";
+			callsub S_Apply, .@a, (.@ghost ? -1 : .@b), $@ac_nm$[.@b] + (.@ghost ? "（鏡像）" : ""), .@i / 2;
+			sleep 10;
+		}
+	}
+	return;
+
+// 套用戰果：getarg(0)=A 方座位, 1=B 方座位（-1 表示中立或鏡像，不扣血）, 2=對手名, 3=場地
+S_Apply:
+	.@a = getarg(0); .@b = getarg(1); .@opp$ = getarg(2); .@arena = getarg(3);
+	.@base = 3 + $@ac_round / 4;
+	.@dA = 0; .@dB = 0;
+	if ($@acr_win == 0) { .@dB = .@base + $@acr_starA; }
+	else if ($@acr_win == 1) { .@dA = .@base + $@acr_starB; }
+	else { .@dA = .@base; .@dB = .@base; }
+	.@dA = .@dA * .dmg_pct / 100; .@dB = .@dB * .dmg_pct / 100;
+	$@ac_lres[.@a] = $@acr_win; $@ac_ldmg[.@a] = .@dA;
+	if (.@b >= 0) { $@ac_lres[.@b] = ($@acr_win == 2) ? 2 : 1 - $@acr_win; $@ac_ldmg[.@b] = .@dB; }
+	.@drop$ = "";
+	if (.@b < 0 && $@ac_pve) .@drop$ = callfunc("F_AC_Drop", .@a, $@ac_round, ($@acr_win == 0));
+	if (!$@ac_aid[.@a] || $@ac_easy[.@a]) callfunc "F_AC_AIEquip", .@a;
+	$@ac_hp[.@a] -= .@dA;
+	if ($@acr_win == 0) $@ac_stk[.@a] = ($@ac_stk[.@a] > 0) ? $@ac_stk[.@a] + 1 : 1;
+	else $@ac_stk[.@a] = ($@ac_stk[.@a] < 0) ? $@ac_stk[.@a] - 1 : -1;
+	if (.@b >= 0) {
+		$@ac_hp[.@b] -= .@dB;
+		if ($@acr_win == 1) $@ac_stk[.@b] = ($@ac_stk[.@b] > 0) ? $@ac_stk[.@b] + 1 : 1;
+		else $@ac_stk[.@b] = ($@ac_stk[.@b] < 0) ? $@ac_stk[.@b] - 1 : -1;
+	}
+	.@res$ = ($@acr_win == 0) ? "勝利" : (($@acr_win == 1) ? "落敗" : "平手（時間到）");
+	.@top$ = ($@acr_topA >= 0) ? $@acb_nm$[$@acr_topA] + " 輸出 " + $@acb_dd[$@acr_topA] : "無";
+	callsub S_Report, .@a, "【自走棋戰報】第" + $@ac_round + "回合 vs " + .@opp$ + "：" + .@res$ + "，我方剩 " + $@acr_aliveA + " 隻，扣 HP " + .@dA + "（剩 " + $@ac_hp[.@a] + "）。MVP：" + .@top$ + (.@drop$ != "" ? "　掉落：" + .@drop$ : "");
+	if (.@b >= 0) {
+		.@res$ = ($@acr_win == 1) ? "勝利" : (($@acr_win == 0) ? "落敗" : "平手（時間到）");
+		.@top$ = ($@acr_topB >= 0) ? $@acb_nm$[$@acr_topB] + " 輸出 " + $@acb_dd[$@acr_topB] : "無";
+		callsub S_Report, .@b, "【自走棋戰報】第" + $@ac_round + "回合 vs " + $@ac_nm$[.@a] + "：" + .@res$ + "，我方剩 " + $@acr_aliveB + " 隻，扣 HP " + .@dB + "（剩 " + $@ac_hp[.@b] + "）。MVP：" + .@top$;
+	}
+	mapannounce $@ac_map$, "【自走棋】場地" + (.@arena + 1) + "：" + $@ac_nm$[.@a] + " vs " + .@opp$ + " → " + (($@acr_win == 0) ? $@ac_nm$[.@a] + " 勝" : (($@acr_win == 1) ? .@opp$ + " 勝" : "平手")), bc_map;
+	// 把真人移到他那場的場地（第四階段在這裡演魔物）
+	if (.@arena < 4) {
+		for (.@k = 0; .@k < 2; .@k++) {
+			.@s = (.@k == 0) ? .@a : .@b;
+			if (.@s < 0) continue;
+			if (!$@ac_aid[.@s]) continue;
+			if (attachrid($@ac_aid[.@s])) { if (strcharinfo(3) == $@ac_map$) warp $@ac_map$, .ax[.@arena], .ay[.@arena]; detachrid; } // 傳到自己那場的場地中央觀看（玩家隱形，魔物打不到）
+		}
+		callsub S_Show, .@arena;
+	}
+	return;
+
+// ===== 第四階段：真魔物實演 =====
+// 依剛算完的 $@acb_* 生出真魔物：A 方在場地南側、B 方北側；B 方設 AI_ATTACK 讓兩邊互為敵人。
+// 魔物血量灌滿不會自然死，輸贏照腳本算好的結果：依倒下步數換算秒數，時間到就 unitkill。
+S_Show:
+	.@ar = getarg(0);
+	if (.@ar >= 4 || .acv_r[.@ar] == $@ac_round) return; // 中立回合一塊場地可能排兩場，只演第一場
+	.acv_r[.@ar] = $@ac_round;
+	.@tk = $@acr_ticks; if (.@tk < 1) .@tk = 1;
+	.@k = 0;
+	for (.@i = 0; .@i < $@acb_n && .@k < 40; .@i++) {
+		.@mid = $@acb_pid[.@i] ? $@acd_mob[$@acb_pid[.@i]] : callfunc("F_AC_PveMob", $@acb_nm$[.@i]);
+		.@dx = $@acb_x[.@i] * 4 / 7 - 2; if (.@dx > 2) .@dx = 2;
+		.@dy = ($@acb_y[.@i] >= 2) ? 1 : 2; if (!$@acb_side[.@i]) .@dy = -.@dy;
+		monster $@ac_map$, .ax[.@ar] + .@dx, .ay[.@ar] + .@dy, $@acb_nm$[.@i], .@mid, 1, strnpcinfo(3) + "::OnAcMob";
+		.@g = $@mobid[0];
+		if (!.@g) continue;
+		setunitdata .@g, UMOB_MAXHP, 9999999;
+		setunitdata .@g, UMOB_HP, 9999999;
+		if ($@acb_side[.@i]) setunitdata .@g, UMOB_AI, AI_ATTACK;
+		.@j = .@ar * 40 + .@k;
+		.acv_g[.@j] = .@g; .acv_s[.@j] = $@acb_side[.@i];
+		.acv_dt[.@j] = ($@acb_hp[.@i] > 0) ? 0 : 1 + $@acb_dtk[.@i] * (.combat_sec - 3) / .@tk; // 最晚在結束前 2 秒倒下
+		.@k++;
+		if (.@k % 5 == 0) sleep 10; // 分批
+	}
+	.acv_n[.@ar] = .@k;
+	return;
+
+// 戰鬥期間每秒：到時間的輸方倒下；每 2 秒重新指定攻擊對象
+S_ShowTick:
+	for (.@ar = 0; .@ar < 4; .@ar++) {
+		if (.acv_r[.@ar] != $@ac_round) continue;
+		.@n = .acv_n[.@ar];
+		for (.@k = 0; .@k < .@n; .@k++) {
+			.@j = .@ar * 40 + .@k; .@g = .acv_g[.@j];
+			if (!.@g) continue;
+			if (!unitexists(.@g)) { .acv_g[.@j] = 0; continue; }
+			if (.acv_dt[.@j] && .t >= .acv_dt[.@j]) { unitkill .@g; .acv_g[.@j] = 0; continue; }
+			if (.t % 2 == 1) {
+				.@st = rand(.@n);
+				for (.@m = 0; .@m < .@n; .@m++) {
+					.@o = .@ar * 40 + (.@st + .@m) % .@n;
+					if (.acv_g[.@o] && .acv_s[.@o] != .acv_s[.@j] && unitexists(.acv_g[.@o])) { unitattack .@g, .acv_g[.@o]; break; }
+				}
+			}
+		}
+	}
+	return;
+
+S_ShowClear:
+	for (.@ar = 0; .@ar < 4; .@ar++) .acv_r[.@ar] = 0;
+	deletearray .acv_g; deletearray .acv_s; deletearray .acv_dt;
+	if ($@ac_map$ != "") killmonsterall $@ac_map$;
+	return;
+
+OnAcMob:
+	end;
+
+S_Settle:
+	// 每回合結果：贏/輸、扣幾血、目前第幾名（螢幕上方跳字＋訊息）
+	for (.@s = 0; .@s < 8; .@s++) {
+		if (!$@ac_aid[.@s] || !$@ac_alive[.@s] || $@ac_lres[.@s] < 0) continue;
+		.@rk = 1; .@na = 0;
+		for (.@j = 0; .@j < 8; .@j++) if ($@ac_alive[.@j]) { .@na++; if (.@j != .@s && $@ac_hp[.@j] > $@ac_hp[.@s]) .@rk++; }
+		.@r$ = "【第 " + $@ac_round + " 回合】" + (($@ac_lres[.@s] == 0) ? "贏了" : (($@ac_lres[.@s] == 1) ? "輸了" : "平手")) + "，扣 " + $@ac_ldmg[.@s] + " 血，剩 " + ($@ac_hp[.@s] > 0 ? $@ac_hp[.@s] : 0) + " 血，目前第 " + .@rk + " 名（存活 " + .@na + " 人）";
+		message $@ac_nm$[.@s], .@r$;
+		if (attachrid($@ac_aid[.@s])) { announce .@r$, bc_self, 0xFFFF00; detachrid; }
+		$@ac_lres[.@s] = -1;
+	}
+	.@alive = 0;
+	for (.@s = 0; .@s < 8; .@s++) if ($@ac_alive[.@s]) .@alive++;
+	// 同回合多人淘汰：剩餘血量高的名次較好，不並列
+	deletearray .@el; .@ne = 0;
+	for (.@s = 0; .@s < 8; .@s++) if ($@ac_alive[.@s] && $@ac_hp[.@s] <= 0) { .@el[.@ne] = .@s; .@ne++; }
+	for (.@i = 0; .@i < .@ne; .@i++) for (.@j = .@i + 1; .@j < .@ne; .@j++)
+		if ($@ac_hp[.@el[.@j]] < $@ac_hp[.@el[.@i]]) { .@t = .@el[.@i]; .@el[.@i] = .@el[.@j]; .@el[.@j] = .@t; }
+	for (.@k = 0; .@k < .@ne; .@k++) {
+		.@s = .@el[.@k]; .@rank = .@alive - .@k;
+		$@ac_alive[.@s] = 0; $@ac_place[.@s] = .@rank;
+		for (.@i = 0; .@i < 20; .@i++) if ($@ac_upid[.@s*20+.@i]) callfunc "F_AC_Sell", .@s, .@s*20+.@i;
+		sleep 10;
+		mapannounce $@ac_map$, "【自走棋】" + $@ac_nm$[.@s] + " 被淘汰，第 " + .@rank + " 名。", bc_map;
+		if ($@ac_aid[.@s]) {
+			message $@ac_nm$[.@s], "【自走棋】你被淘汰了，第 " + .@rank + " 名。";
+			callsub S_Kick, $@ac_aid[.@s];
+		}
+	}
+	return;
+
+// 把一個帳號送出副本並解除隱形
+S_Kick:
+	if (attachrid(getarg(0))) {
+		if (ac_hid == 1) setoption 0x40, 0; ac_hid = 0;
+		if (strcharinfo(3) == $@ac_map$) warp .exit_map$, .exit_x, .exit_y;
+		detachrid;
+	}
+	return;
+
+S_End:
+	// 存活者依血量（同血看場上星數）排出唯一名次，冠軍只有一位
+	deletearray .@sv; .@ns = 0;
+	for (.@s = 0; .@s < 8; .@s++) if ($@ac_alive[.@s]) {
+		.@st = 0; for (.@i = 0; .@i < 20; .@i++) if ($@ac_upid[.@s*20+.@i] && $@ac_upos[.@s*20+.@i] >= 0) .@st += $@ac_ustar[.@s*20+.@i];
+		.@sc[.@s] = $@ac_hp[.@s] * 1000 + .@st;
+		.@sv[.@ns] = .@s; .@ns++;
+	}
+	for (.@i = 0; .@i < .@ns; .@i++) for (.@j = .@i + 1; .@j < .@ns; .@j++)
+		if (.@sc[.@sv[.@j]] > .@sc[.@sv[.@i]]) { .@t = .@sv[.@i]; .@sv[.@i] = .@sv[.@j]; .@sv[.@j] = .@t; }
+	for (.@i = 0; .@i < .@ns; .@i++) $@ac_place[.@sv[.@i]] = .@i + 1;
+	.@w = (.@ns ? .@sv[0] : -1);
+	if (.@w < 0) for (.@s = 0; .@s < 8; .@s++) if ($@ac_place[.@s] == 1) .@w = .@s; // 最後一回合全滅：血量最高者為第一
+	.@win$ = ""; if (.@w >= 0) .@win$ = $@ac_nm$[.@w]; // 三元運算兩邊都會算，索引不可為 -1
+	.@t3$ = "";
+	for (.@r = 1; .@r <= 3; .@r++) for (.@s = 0; .@s < 8; .@s++) if ($@ac_place[.@s] == .@r) .@t3$ += "　第" + .@r + "名 " + $@ac_nm$[.@s];
+	announce "【自走棋】本局結束！" + (.@t3$ == "" ? "第一名：" + (.@win$ == "" ? "無" : .@win$) : .@t3$) + "。", bc_all;
+	// 獎金：真人第一名拿全部；電腦第一依 .ai_win_mode。用郵件發（離線也收得到）
+	if ($@ac_prize > 0) {
+		if (.@w < 0) .@w = 0; // 與公告同一位冠軍
+		if ($@ac_place[.@w] == 1 && $@ac_paid[.@w] && $@ac_pcid[.@w]) { // 斷線冠軍也發（郵件寄到角色，離線也收得到）
+			mail $@ac_pcid[.@w], "自走棋", "自走棋冠軍獎金", "恭喜拿下第一名！獎金 " + $@ac_prize + " Zeny。", $@ac_prize;
+			announce "【自走棋】" + $@ac_nm$[.@w] + " 贏得獎金 " + $@ac_prize + " Zeny！", bc_all;
+		} else if (.ai_win_mode == 0) {
+			for (.@s = 0; .@s < 8; .@s++) if ($@ac_paid[.@s]) mail $@ac_pcid[.@s], "自走棋", "自走棋退費", "本局由電腦拿下第一，退還參賽費 " + .fee + " Zeny。", .fee;
+		} else if (.ai_win_mode == 1) {
+			.@bp = 99; .@bs = -1;
+			for (.@s = 0; .@s < 8; .@s++) if ($@ac_paid[.@s] && $@ac_place[.@s] && $@ac_place[.@s] < .@bp) { .@bp = $@ac_place[.@s]; .@bs = .@s; }
+			if (.@bs >= 0) mail $@ac_pcid[.@bs], "自走棋", "自走棋獎金", "你是本局名次最好的玩家，獎金 " + $@ac_prize + " Zeny。", $@ac_prize;
+		}
+		$@ac_prize = 0;
+	}
+	for (.@s = 0; .@s < 8; .@s++) {
+		if (!$@ac_aid[.@s]) continue;
+		message $@ac_nm$[.@s], "【自走棋】本局結束，你的名次：第 " + ($@ac_place[.@s] ? $@ac_place[.@s] : 1) + " 名。";
+		callsub S_Kick, $@ac_aid[.@s];
+	}
+	for (.@i = 0; .@i < getarraysize($@acs_aid); .@i++) callsub S_Kick, $@acs_aid[.@i];
+	deletearray $@acs_aid; deletearray $@acs_cid;
+	if ($@ac_iid) instance_destroy $@ac_iid;
+	$@ac_iid = 0; $@ac_phase = 0; $@ac_map$ = "";
+	for (.@s = 0; .@s < 8; .@s++) { $@ac_aid[.@s] = 0; $@ac_cid[.@s] = 0; $@ac_dct[.@s] = 0; $@ac_alive[.@s] = 0; }
+	$@acq_last = gettimetick(2);
+	return;
+
+OnPCLogoutEvent:
+	.@c = getcharid(0);
+	for (.@i = getarraysize($@acq_cid) - 1; .@i >= 0; .@i--)
+		if ($@acq_cid[.@i] == .@c) { deletearray $@acq_aid[.@i], 1; deletearray $@acq_cid[.@i], 1; }
+	if ($@ac_phase) {
+		// 斷線：先由電腦代打，座位保留 .dc_grace 秒等重登接手
+		for (.@s = 0; .@s < 8; .@s++) if ($@ac_cid[.@s] == .@c && $@ac_aid[.@s]) {
+			$@ac_aid[.@s] = 0; $@ac_dct[.@s] = gettimetick(2); $@ac_nm$[.@s] += "(斷線代打)";
+			if (!$@ac_alive[.@s]) { $@ac_cid[.@s] = 0; $@ac_dct[.@s] = 0; }
+		}
+		for (.@i = getarraysize($@acs_cid) - 1; .@i >= 0; .@i--)
+			if ($@acs_cid[.@i] == .@c) { deletearray $@acs_aid[.@i], 1; deletearray $@acs_cid[.@i], 1; }
+	}
+	end;
+
+OnPCLoginEvent:
+	// 保險：一般玩家登入時若還帶著隱形就解除
+	if (ac_hid == 1 || (getgroupid() == 0 && checkoption(0x40))) setoption 0x40, 0;
+	ac_hid = 0; // GM 也解（只解自走棋給的隱形）
+	if (strcharinfo(3) != "" && strcharinfo(3) == $@ac_map$ && !$@ac_phase) warp .exit_map$, .exit_x, .exit_y;
+	// 斷線重連：保留時間內回來就接手座位
+	if ($@ac_phase && $@ac_iid) {
+		.@c = getcharid(0);
+		for (.@s = 0; .@s < 8; .@s++) if ($@ac_cid[.@s] == .@c && !$@ac_aid[.@s] && $@ac_alive[.@s] && $@ac_dct[.@s] && gettimetick(2) - $@ac_dct[.@s] < .dc_grace) {
+			if (instance_enter(.inst$, .lx, .ly, .@c, $@ac_iid) != IE_OK) break;
+			$@ac_aid[.@s] = getcharid(3); $@ac_dct[.@s] = 0; $@ac_nm$[.@s] = strcharinfo(0);
+			if (checkoption(0x40)) ac_hid = 2; else { setoption 0x40, 1; ac_hid = 1; }
+			message strcharinfo(0), "【自走棋】歡迎回來！已接手你的座位（HP " + $@ac_hp[.@s] + "），輸入 @ac 開啟棋盤。";
+			break;
+		}
+	}
+	end;
+
+//---------------- @ac 棋盤面板 ----------------
+OnAc:
+	.@auto = @ac_auto; @ac_auto = 0;
+	if (.@auto && ($@ac_phase != 1 || $@ac_round != .@auto)) end; // 排隊太久、準備時間已過就不開
+	freeloop(1); // 買棋後的合成/計算可能超過 2048 次跳轉
+	.@c = getcharid(0);
+	.@s = -1;
+	if ($@ac_phase) for (.@i = 0; .@i < 8; .@i++) if ($@ac_cid[.@i] == .@c && $@ac_alive[.@i]) .@s = .@i;
+	if (.@s < 0) {
+		dispbottom "【自走棋】你目前不在對局中。請找普隆德拉的「自走棋報名員」。";
+		end;
+	}
+	.@simple = 1; // 先開簡易大按鈕選單；「手動模式」才進完整功能
+	while (1) {
+		if (.@auto && ($@ac_phase != 1 || $@ac_round != .@auto)) { mes "【自走棋】準備時間結束，選單自動關閉（要看可再打 @ac）。"; close; }
+		.@ph$ = ($@ac_phase == 1) ? "準備中（剩 " + (.prep_sec - .t) + " 秒）" : "戰鬥／結算中";
+		mes "[自走棋] 第 " + $@ac_round + " 回合 " + .@ph$;
+		mes "血量 " + $@ac_hp[.@s] + "　金幣 " + $@ac_gold[.@s];
+		mes "羈絆：" + callfunc("F_AC_SynText", .@s);
+		if (.@simple) {
+			.@m = select("自動（推薦）:刷新商店（2金）:升級（4金）:手動模式:" + ($@ac_easy[.@s] ? "取消整局自動" : "整局都自動（之後不再跳選單）") + ":關閉");
+			if (.@m == 6) close;
+			if (.@m == 4) { .@simple = 0; next; continue; }
+			if (.@m == 5) {
+				$@ac_easy[.@s] = !$@ac_easy[.@s]; ac_ez = $@ac_easy[.@s];
+				next;
+				if ($@ac_easy[.@s]) { mes "已設為整局都自動：每回合系統幫你買棋、升級、擺陣、裝備，不再跳選單。"; mes "要改回請打 @ac。"; close; }
+				mes "已取消整局自動，下回合起準備時間會跳選單。"; next; continue;
+			}
+			if ($@ac_phase != 1) { next; mes "現在不是準備時間，不能操作。"; next; continue; }
+			if (.@m == 1) {
+				callfunc "F_AC_AI", .@s;
+				callfunc "F_AC_AutoEq", .@s, 0;
+				next;
+				mes "已自動買棋、升級、擺陣、配裝備。";
+				mes "上場 " + callfunc("F_AC_Count", .@s, 1) + "/" + $@ac_lv[.@s] + "　剩金幣 " + $@ac_gold[.@s];
+				mes "羈絆：" + callfunc("F_AC_SynText", .@s);
+				next; continue;
+			}
+			// 2=刷新商店 → 走手動的刷新＋商店；3=升級 → 走手動的買經驗
+		} else {
+			mes "等級 " + $@ac_lv[.@s] + "（經驗 " + $@ac_exp[.@s] + "/" + ($@ac_lv[.@s] >= 9 ? 0 : $@acd_exp[$@ac_lv[.@s]]) + "）　上場 " + callfunc("F_AC_Count", .@s, 1) + "/" + $@ac_lv[.@s] + "　板凳 " + callfunc("F_AC_Count", .@s, 0) + "/8";
+			.@m = select("商店:刷新商店（2金）:買經驗（4金得4點）:棋子管理:查看棋盤:全場血量:關閉:裝備管理:回到簡易選單");
+			if (.@m == 7) close;
+			if (.@m == 9) { .@simple = 1; next; continue; }
+		}
+		if (.@m == 8) {
+			next;
+			.@inv$ = ""; .@ni = 0;
+			mes "[裝備背包]";
+			for (.@k = 0; .@k < 20; .@k++) if ($@ac_inv[.@s*20+.@k]) { mes "‧" + $@acd_iname$[$@ac_inv[.@s*20+.@k]] + "：" + callfunc("F_AC_EqDesc", $@ac_inv[.@s*20+.@k]); .@ni++; }
+			if (!.@ni) mes "（空的）";
+			.@wear = 0;
+			for (.@i = 0; .@i < 20; .@i++) { .@u = .@s*20+.@i; if ($@ac_upid[.@u] && ($@ac_ue1[.@u] || $@ac_ue2[.@u])) { if (!.@wear) mes "[棋子身上]"; .@wear = 1; mes "‧" + $@acd_name$[$@ac_upid[.@u]] + " " + $@ac_ustar[.@u] + "星：" + ($@ac_ue1[.@u] ? $@acd_iname$[$@ac_ue1[.@u]] : "") + ($@ac_ue2[.@u] ? "、" + $@acd_iname$[$@ac_ue2[.@u]] : ""); } }
+			.@e = select("合成（胚模＋卡片）:裝上棋子:卸下棋子裝備:裝備效果與配方說明:返回:一鍵自動裝備");
+			if (.@e == 5) continue;
+			if (.@e == 4) {
+				next;
+				mes "[基礎裝備]";
+				for (.@q = 1; .@q <= 4; .@q++) mes "‧" + $@acd_iname$[.@q] + "：" + callfunc("F_AC_EqDesc", .@q);
+				next;
+				mes "[合成品]（效果是合成後的總效果，已包含基礎裝備，不另外疊加）";
+				mes "‧必中巨刃＝名刀＋皮里恩卡片：" + callfunc("F_AC_EqDesc", 11);
+				mes "‧行雲流水短靴＝疾風靴＋皮里恩卡片：" + callfunc("F_AC_EqDesc", 12);
+				mes "‧幽劍精煉鎧甲＝秘銀甲＋幽靈劍士卡片：" + callfunc("F_AC_EqDesc", 13);
+				mes "‧幻影之靴＝疾風靴＋白幽靈卡片：" + callfunc("F_AC_EqDesc", 14);
+				next;
+				mes "‧雙持連擊刃＝名刀＋黑蛇卡片：" + callfunc("F_AC_EqDesc", 15);
+				mes "‧淨化潮汐之杖＝魔導杖＋海神卡片：" + callfunc("F_AC_EqDesc", 16);
+				mes "‧地獄巨鐮＝名刀或魔導杖＋巴風特卡片：" + callfunc("F_AC_EqDesc", 17);
+				mes "卡片本身不能穿，只能拿來合成。每隻棋子最多 2 件，棋子賣掉時裝備會退回背包。";
+				next; continue;
+			}
+			if (.@e == 6) {
+				if ($@ac_phase != 1) { mes "現在不是準備時間，不能操作。"; next; continue; }
+				.@n = callfunc("F_AC_AutoEq", .@s, 0);
+				next;
+				mes "【一鍵自動裝備】" + (.@n ? "已配好 " + .@n + " 件：" : "沒有可配的裝備（要有場上空孔的棋子，卡片要先合成）。");
+				mes "規則：攻擊類給物理輸出、魔法類給魔導者、防禦類給前排坦。";
+				for (.@i = 0; .@i < 20; .@i++) { .@u = .@s*20+.@i; if ($@ac_upid[.@u] && ($@ac_ue1[.@u] || $@ac_ue2[.@u])) mes "‧" + $@acd_name$[$@ac_upid[.@u]] + " " + $@ac_ustar[.@u] + "星：" + ($@ac_ue1[.@u] ? $@acd_iname$[$@ac_ue1[.@u]] : "") + ($@ac_ue2[.@u] ? "、" + $@acd_iname$[$@ac_ue2[.@u]] : ""); }
+				next; continue;
+			}
+			if ($@ac_phase != 1) { mes "現在不是準備時間，不能操作。"; next; continue; }
+			if (.@e == 1 || .@e == 2) {
+				deletearray .@il; .@nil = 0; .@menu$ = "";
+				for (.@k = 0; .@k < 20; .@k++) {
+					.@it = $@ac_inv[.@s*20+.@k];
+					if (!.@it) continue;
+					if (.@e == 2 && .@it > 20) continue; // 卡片不能直接裝
+					.@il[.@nil] = .@k; .@nil++; .@menu$ += $@acd_iname$[.@it] + "（" + callfunc("F_AC_EqDesc", .@it) + "）:";
+				}
+				if (!.@nil) { mes "沒有可用的道具。"; next; continue; }
+				.@menu$ += "返回";
+				mes (.@e == 1 ? "選第一件：" : "選要裝的道具：");
+				.@k1 = select(.@menu$) - 1;
+				if (.@k1 >= .@nil) continue;
+				.@k1 = .@il[.@k1];
+				if (.@e == 1) {
+					mes "選第二件：";
+					.@k2 = select(.@menu$) - 1;
+					if (.@k2 >= .@nil) continue;
+					.@k2 = .@il[.@k2];
+					if (.@k1 == .@k2) { mes "要選兩件不同的。"; next; continue; }
+					.@c = callfunc("F_AC_Craft", $@ac_inv[.@s*20+.@k1], $@ac_inv[.@s*20+.@k2]);
+					if (!.@c) { mes "這兩件不能合成。"; next; continue; }
+					$@ac_inv[.@s*20+.@k1] = .@c; $@ac_inv[.@s*20+.@k2] = 0;
+					mes "合成出「" + $@acd_iname$[.@c] + "」！"; mes callfunc("F_AC_EqDesc", .@c); next; continue;
+				}
+				deletearray .@lst; .@nl = 0; .@menu$ = "";
+				for (.@i = 0; .@i < 20; .@i++) {
+					.@u = .@s*20+.@i;
+					if (!$@ac_upid[.@u] || ($@ac_ue1[.@u] && $@ac_ue2[.@u])) continue;
+					.@lst[.@nl] = .@u; .@nl++;
+					.@menu$ += $@acd_name$[$@ac_upid[.@u]] + " " + $@ac_ustar[.@u] + "星" + ($@ac_upos[.@u] >= 0 ? "（場上）" : "（板凳）") + "身上：" + ($@ac_ue1[.@u] ? $@acd_iname$[$@ac_ue1[.@u]] : "空") + ":";
+				}
+				if (!.@nl) { mes "沒有空孔的棋子。"; next; continue; }
+				.@menu$ += "返回";
+				.@k = select(.@menu$) - 1;
+				if (.@k >= .@nl || $@ac_phase != 1) continue;
+				.@u = .@lst[.@k];
+				if (!$@ac_ue1[.@u]) $@ac_ue1[.@u] = $@ac_inv[.@s*20+.@k1]; else $@ac_ue2[.@u] = $@ac_inv[.@s*20+.@k1];
+				$@ac_inv[.@s*20+.@k1] = 0;
+				continue;
+			}
+			if (.@e == 3) {
+				deletearray .@lst; .@nl = 0; .@menu$ = "";
+				for (.@i = 0; .@i < 20; .@i++) {
+					.@u = .@s*20+.@i;
+					if (!$@ac_upid[.@u] || (!$@ac_ue1[.@u] && !$@ac_ue2[.@u])) continue;
+					.@lst[.@nl] = .@u; .@nl++;
+					.@menu$ += $@acd_name$[$@ac_upid[.@u]] + "（" + ($@ac_ue1[.@u] ? $@acd_iname$[$@ac_ue1[.@u]] : "空") + "／" + ($@ac_ue2[.@u] ? $@acd_iname$[$@ac_ue2[.@u]] : "空") + "）:";
+				}
+				if (!.@nl) { mes "沒有棋子裝著東西。"; next; continue; }
+				.@menu$ += "返回";
+				.@k = select(.@menu$) - 1;
+				if (.@k >= .@nl || $@ac_phase != 1) continue;
+				.@u = .@lst[.@k];
+				.@free = 0; for (.@j = 0; .@j < 20; .@j++) if (!$@ac_inv[.@s*20+.@j]) .@free++;
+				.@need = ($@ac_ue1[.@u] ? 1 : 0) + ($@ac_ue2[.@u] ? 1 : 0);
+				if (.@free < .@need) { mes "背包放不下（最多 20 件）。"; next; continue; }
+				callfunc "F_AC_UnEq", .@s, .@u;
+				mes "已卸下。"; next; continue;
+			}
+			continue;
+		}
+		if (.@m == 6) {
+			for (.@i = 0; .@i < 8; .@i++) mes $@ac_nm$[.@i] + "：" + ($@ac_alive[.@i] ? "HP " + $@ac_hp[.@i] + " Lv" + $@ac_lv[.@i] : "已淘汰（第 " + $@ac_place[.@i] + " 名）");
+			next; continue;
+		}
+		if (.@m == 5) {
+			mes "（上方是前排，靠近敵人）";
+			for (.@y = 3; .@y >= 0; .@y--) {
+				.@line$ = "";
+				for (.@x = 0; .@x < 8; .@x++) {
+					.@cell$ = "．";
+					for (.@i = 0; .@i < 20; .@i++) {
+						.@u = .@s*20+.@i;
+						if ($@ac_upid[.@u] && $@ac_upos[.@u] == .@y*8+.@x) .@cell$ = (.@i + 1 < 10 ? "0" : "") + (.@i + 1);
+					}
+					.@line$ += .@cell$ + " ";
+				}
+				mes .@line$;
+			}
+			next; continue;
+		}
+		if ($@ac_phase != 1) { mes "現在不是準備時間，不能操作。"; next; continue; }
+		if (.@m == 2) {
+			if ($@ac_gold[.@s] < 2) { mes "金幣不夠。"; next; continue; }
+			$@ac_gold[.@s] -= 2; callfunc "F_AC_Roll", .@s; .@m = 1;
+		}
+		if (.@m == 3) {
+			if ($@ac_lv[.@s] >= 9) { mes "已經滿級。"; next; continue; }
+			if ($@ac_gold[.@s] < 4) { mes "金幣不夠。"; next; continue; }
+			$@ac_gold[.@s] -= 4; callfunc "F_AC_AddExp", .@s, 4;
+			continue;
+		}
+		if (.@m == 1) {
+			next;
+			.@menu$ = "";
+			for (.@k = 0; .@k < 5; .@k++) {
+				.@p = $@ac_shop[.@s*5+.@k];
+				.@menu$ += (.@p ? $@acd_name$[.@p] + "（" + $@acd_cost[.@p] + "金／" + $@acd_rname$[$@acd_race[.@p]] + "／" + $@acd_cname$[$@acd_cls[.@p]] + "／" + $@acd_ename$[$@acd_ele[.@p]] + "）" : "（已買）") + ":";
+			}
+			.@menu$ += "返回";
+			mes "[商店] 金幣 " + $@ac_gold[.@s];
+			.@k = select(.@menu$) - 1;
+			if (.@k >= 5) continue;
+			if ($@ac_phase != 1) continue;
+			if (!callfunc("F_AC_Buy", .@s, .@k)) { mes "買不了（金幣不足、已買或板凳已滿）。"; next; }
+			continue;
+		}
+		if (.@m == 4) {
+			next;
+			deletearray .@lst; .@nl = 0;
+			.@menu$ = "";
+			for (.@i = 0; .@i < 20; .@i++) {
+				.@u = .@s*20+.@i;
+				if (!$@ac_upid[.@u]) continue;
+				.@lst[.@nl] = .@u; .@nl++;
+				.@menu$ += (.@i + 1 < 10 ? "0" : "") + (.@i + 1) + " " + $@acd_name$[$@ac_upid[.@u]] + " " + $@ac_ustar[.@u] + "星 " + ($@ac_upos[.@u] >= 0 ? "場上(" + ($@ac_upos[.@u] % 8 + 1) + "," + ($@ac_upos[.@u] / 8 + 1) + ")" : "板凳") + (($@ac_ue1[.@u] || $@ac_ue2[.@u]) ? " 穿" + ($@ac_ue1[.@u] ? $@acd_iname$[$@ac_ue1[.@u]] : "") + ($@ac_ue2[.@u] ? "、" + $@acd_iname$[$@ac_ue2[.@u]] : "") : "") + ":";
+			}
+			if (!.@nl) { mes "你還沒有棋子。"; next; continue; }
+			.@menu$ += "返回";
+			mes "選一隻棋子：";
+			.@k = select(.@menu$) - 1;
+			if (.@k >= .@nl) continue;
+			.@u = .@lst[.@k];
+			.@a = select("放到棋盤／移動:回板凳:出售:返回");
+			if ($@ac_phase != 1 || .@a == 4 || !$@ac_upid[.@u]) continue;
+			if (.@a == 3) { callfunc "F_AC_Sell", .@s, .@u; continue; }
+			if (.@a == 2) {
+				if (callfunc("F_AC_Count", .@s, 0) >= 8) { mes "板凳已滿。"; next; continue; }
+				$@ac_upos[.@u] = -1; continue;
+			}
+			if ($@ac_upos[.@u] < 0 && callfunc("F_AC_Count", .@s, 1) >= $@ac_lv[.@s]) { mes "上場數已滿（等級 = 上場數）。"; next; continue; }
+			mes "橫向 1~8（左到右）：";
+			input .@x, 1, 8;
+			mes "縱向 1~4（1=後排，4=前排）：";
+			input .@y, 1, 4;
+			.@pos = (.@y - 1) * 8 + (.@x - 1);
+			for (.@i = 0; .@i < 20; .@i++) {
+				.@v = .@s*20+.@i;
+				if (.@v != .@u && $@ac_upid[.@v] && $@ac_upos[.@v] == .@pos) $@ac_upos[.@v] = $@ac_upos[.@u]; // 互換
+			}
+			$@ac_upos[.@u] = .@pos;
+			continue;
+		}
+	}
+	end;
+
+}
+
+//---------------- 報名員 ----------------
+prontera,146,182,4	script	自走棋報名員	4_M_JOB_WIZARD,{
+	.@c = getcharid(0);
+	mes "[自走棋報名員]";
+	.@fs = getvariableofnpc(.fill_sec, "ac_main");
+	mes "8 人一局，真人排隊；超過 " + (.@fs >= 60 ? (.@fs / 60) + " 分" + (.@fs % 60 ? (.@fs % 60) + " 秒" : "鐘") : .@fs + " 秒") + "沒新人報名，就由電腦補滿開局。";
+	.@fee = getvariableofnpc(.fee, "ac_main");
+	mes "全服同時只開 1 局。真人 2 位以上才收參賽費 " + .@fee + " Zeny，冠軍真人拿走全部；只有 1 位真人不收費也不給獎。";
+	mes "斷線先由電腦代打，60 秒內重新登入可接手；超過就由電腦打完，不退費，但拿到第一名照樣用郵件發獎金。";
+	.@q = getarraysize($@acq_cid);
+	.@inq = 0; for (.@i = 0; .@i < .@q; .@i++) if ($@acq_cid[.@i] == .@c) .@inq = 1;
+	mes "排隊人數：" + .@q + (.@q ? "（" + (getvariableofnpc(.fill_sec, "ac_main") - (gettimetick(2) - $@acq_last)) + " 秒內沒新人就開）" : "");
+	if ($@ac_phase) mes "目前對局：第 " + $@ac_round + " 回合進行中。";
+	next;
+	.@pr = (!ac_played && !.@inq);
+	switch (select((.@inq ? "取消報名" : "報名排隊") + ":付費觀戰（" + getvariableofnpc(.spec_fee, "ac_main") + " Zeny）:規則說明:離開:" + (.@pr ? "新手練習局（免費，單人打電腦）" : ""))) {
+	case 5:
+		if (ac_played || .@inq) close;
+		if ($@acq_prac) { mes "已經有人在等練習局，請稍後再來。"; close; }
+		mes "練習局：只有你和 7 位電腦，不收費、不給獎，打完就算玩過了。";
+		if ($@ac_phase) mes "目前有對局進行中，等那局結束就幫你開。";
+		callsub L_Style;
+		// 放到排隊最前面，開局時只帶你一人
+		for (.@i = .@q; .@i > 0; .@i--) { $@acq_aid[.@i] = $@acq_aid[.@i - 1]; $@acq_cid[.@i] = $@acq_cid[.@i - 1]; }
+		$@acq_aid[0] = getcharid(3); $@acq_cid[0] = .@c; $@acq_prac = .@c;
+		if (!$@ac_phase) $@acq_last = 0; // 下一秒就開
+		mes "已幫你排好練習局，開局時會直接傳你進場。";
+		close;
+	case 1:
+		if (.@inq) {
+			for (.@i = .@q - 1; .@i >= 0; .@i--) if ($@acq_cid[.@i] == .@c) { deletearray $@acq_aid[.@i], 1; deletearray $@acq_cid[.@i], 1; }
+			mes "已取消。"; close;
+		}
+		if ($@ac_phase) for (.@i = 0; .@i < 8; .@i++) if ($@ac_cid[.@i] == .@c && $@ac_alive[.@i]) { mes "你已經在對局中，輸入 @ac。"; close; }
+		if (Zeny < .@fee) mes "提醒：你的 Zeny 不足 " + .@fee + "，若開局有 2 位以上真人會被取消資格。";
+		callsub L_Style;
+		$@acq_aid[.@q] = getcharid(3); $@acq_cid[.@q] = .@c;
+		if (!$@ac_phase) $@acq_last = gettimetick(2); // 有新人報名就重算等待時間
+		mes "報名成功，目前排第 " + (.@q + 1) + " 位。";
+		if ($@ac_phase) mes "目前有對局進行中，下一局開始時會叫你。";
+		mes "開局時會直接把你傳進場地。";
+		close;
+	case 2:
+		if (!$@ac_phase || !$@ac_iid) { mes "目前沒有對局。"; close; }
+		for (.@i = 0; .@i < 8; .@i++) if ($@ac_cid[.@i] == .@c && $@ac_alive[.@i]) { mes "參賽者不能觀戰。"; close; }
+		for (.@i = 0; .@i < getarraysize($@acs_cid); .@i++) if ($@acs_cid[.@i] == .@c) { mes "你已經在觀戰中。"; close; }
+		if (strcharinfo(3) == $@ac_map$) { mes "你已經在場內。"; close; }
+		.@fee = getvariableofnpc(.spec_fee, "ac_main");
+		if (Zeny < .@fee) { mes "Zeny 不夠。"; close; }
+		mes "觀戰時你會隱形，不能攻擊、不能放技能，魔物也不會打你。";
+		mes "對局結束會自動送你出來。確定付 " + .@fee + " Zeny？";
+		if (select("確定:取消") == 2) close;
+		if (instance_enter(getvariableofnpc(.inst$, "ac_main"), getvariableofnpc(.lx, "ac_main"), getvariableofnpc(.ly, "ac_main"), .@c, $@ac_iid) != IE_OK) { mes "進入失敗。"; close; }
+		Zeny -= .@fee;
+		if (getvariableofnpc(.spec_to_prize, "ac_main")) $@ac_prize += .@fee;
+		if (checkoption(0x40)) ac_hid = 2; else { setoption 0x40, 1; ac_hid = 1; }
+		.@n = getarraysize($@acs_aid);
+		$@acs_aid[.@n] = getcharid(3); $@acs_cid[.@n] = .@c;
+		end;
+	case 3:
+		mes "1. 每回合準備 " + getvariableofnpc(.prep_sec, "ac_main") + " 秒，按「自動（推薦）」系統就幫你買棋、擺陣、配裝備。";
+		mes "2. 3 隻同種同星的棋子會自動合成升星，越強。";
+		mes "3. 同種族／職業的棋子湊越多，羈絆效果越強。";
+		mes "4. 戰鬥 " + getvariableofnpc(.combat_sec, "ac_main") + " 秒自動打，輸了扣血，血歸零就淘汰。";
+		mes "5. 約 " + getvariableofnpc(.max_round, "ac_main") + " 回合結束，活到最後或血量最高的拿第一。";
+		close;
+	}
+	close;
+
+// 選流派與要不要整局自動（存在角色上，下次報名沿用）
+L_Style:
+	next;
+	mes "[自走棋報名員]";
+	mes "選一個想走的流派，自動模式會偏向買這類棋子：";
+	.@sm$ = "隨便（系統幫你決定）";
+	for (.@k = 1; .@k <= 7; .@k++) .@sm$ += ":" + $@acd_rname$[.@k] + "流";
+	for (.@k = 1; .@k <= 5; .@k++) .@sm$ += ":" + $@acd_cname$[.@k] + "流";
+	ac_sty = select(.@sm$) - 1;
+	next;
+	mes "[自走棋報名員]";
+	mes "要不要整局都交給系統自動玩？（之後可用 @ac 改）";
+	ac_ez = (select("每回合跳選單給我選:整局都自動") == 2);
+	next;
+	mes "[自走棋報名員]";
+	.@st$ = "隨便";
+	if (ac_sty >= 1 && ac_sty <= 7) .@st$ = $@acd_rname$[ac_sty] + "流";
+	else if (ac_sty >= 8) .@st$ = $@acd_cname$[ac_sty - 7] + "流";
+	mes "流派：" + .@st$ + "　" + (ac_ez ? "整局自動" : "每回合跳選單");
+	return;
+}
+
+//---------------- 副本底圖 mapflag（副本會複製）----------------
+guild_vs4	mapflag	noattack2	1
+guild_vs4	mapflag	noskill2	1
+guild_vs4	mapflag	noteleport
+guild_vs4	mapflag	nowarp
+guild_vs4	mapflag	nowarpto
+guild_vs4	mapflag	nomemo
+guild_vs4	mapflag	nobranch
+guild_vs4	mapflag	noreturn
+guild_vs4	mapflag	nomobloot
+guild_vs4	mapflag	noexp
+guild_vs4	mapflag	nosave	SavePoint

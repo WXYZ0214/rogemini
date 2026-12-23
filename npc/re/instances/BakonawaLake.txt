@@ -1,0 +1,644 @@
+//===== rAthena Script ======================================= 
+//= 巴庫暴龍 Lake
+//===== By: ================================================== 
+//= Euphy
+//===== Current Version: ===================================== 
+//= 1.2
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Defeat 巴庫暴龍 before he eats the moon.
+//= Part of the "巴庫暴龍 Extermination" quest.
+//===== Additional Comments: ================================= 
+//= 1.0 First version. [Euphy]
+//= 1.1 Added GM management NPC. [Euphy]
+//= 1.2 Added VIP features. [Euphy]
+//============================================================ 
+
+// Instance Creation :: ma_baku
+//============================================================
+ma_scene01,174,179,4	script	塔霍::Taho	541,{
+	disable_items;
+	if (checkweight(1201,1) == 0) {
+		mes "你攜帶的物品太多了。整理好之後再來吧。";
+		close;
+	}
+	if (MaxWeight - Weight < 10000) {
+		mes "你攜帶的重量太重了。減輕重量之後再來吧。";
+		close;
+	}
+	if (BaseLevel < 140) {
+		mes "[塔霍]";
+		mes "嘿，這地方對你來說太危險了。你連自身安全都顧不了。快離開這裡，馬上回村子去！";
+		close;
+	}
+	if (malaya_bakona1 < 7 && malaya_bakona2 < 15) {
+		mes "[塔霍]";
+		mes "我們全都會被那隻巴庫暴龍殺掉。唉，我們必須殺了牠，可惜我們還沒準備好。";
+		close;
+	}
+
+	set .@party_id,getcharid(1);
+	set .@md_name$, "Bakonawa Lake";
+
+	set .@baku_time, checkquest(12278,PLAYTIME);
+	if (.@baku_time == -1) {
+		if (checkquest(12279) == -1) setquest 12279;
+	}
+	if (!.@party_id) {
+		mes "[塔霍]";
+		mes "沒有人可以跟你一起去嗎？就算你想自己去，也要先組好隊伍再來。";
+		close;
+	}
+	if (.@baku_time == -1) {
+		if (is_party_leader() == true) {
+			mes "[塔霍]";
+			mes "你是討伐巴庫暴龍的隊長嗎？路況不好，我們得用繩索垂降下懸崖，可以嗎？";
+			next;
+			set .@i, select("請編織繩索。:我這就下去。:取消。");
+		} else {
+			mes "[塔霍]";
+			mes "你是來討伐巴庫暴龍的。你們的隊長得幫我一起編繩索，才能下去。";
+			next;
+			set .@i, select(":我這就下去。:取消。");
+		}
+		switch(.@i) {
+		case 1:
+			if (instance_create(.@md_name$) < 0) {
+				mes "[塔霍]";
+				mes "喔，繩索掉下去了。我得重新做一條。";
+				close;
+			}
+			mes "[塔霍]";
+			mes "我現在正在編，等我編好你就可以下去了。";
+			close;
+		case 2:
+			switch(instance_enter(.@md_name$)) {
+			case IE_OTHER:
+				mes "[塔霍]";
+				mes "發生未知錯誤。";
+				close;
+			case IE_NOINSTANCE:
+				mes "[塔霍]";
+				mes "繩索還沒編好。請稍候。";
+				close;
+			case IE_NOMEMBER:
+				mes "[塔霍]";
+				mes "一般民眾禁止進入。";
+				close;
+			case IE_OK:
+				mapannounce "ma_scene01","隊伍["+getpartyname(.@party_id)+"]的成員 "+strcharinfo(0)+" 進入了副本「巴庫暴龍湖」。",bc_map,"0x00ff99"; //FW_NORMAL 12 0 0
+				setquest 12278;
+				//warp "1@ma_b",64,51;
+				close;
+			}
+		case 3:
+			close;
+		}
+	} else if (.@baku_time == 0 || .@baku_time == 1) {
+		mes "[塔霍]";
+		mes "通往湖邊的繩索已經斷了。我們正在清理周圍，請過一陣子再來。";
+		close;
+	} else if (.@baku_time == 2) {
+		mes "[塔霍]";
+		mes "這裡已經清理乾淨了。取得新的繩索後就可以再下去了。";
+		erasequest 12278;
+		close;
+	}
+}
+
+sec_in02,26,26,4	script	巴庫暴龍之怒::巴庫暴龍's Rage	541,{
+	callfunc "F_GM_NPC";
+	mes "[塔霍]";
+	mes "我叫敏琪。";
+	if (callfunc("F_GM_NPC",1854,0) == 1) {
+		erasequest 12278;
+		erasequest 12279;
+		set malaya_bakona1,7;
+		set malaya_bakona2,15;
+	}
+	close;
+}
+
+// Instance Scripts :: in_baku01
+//============================================================
+1@ma_b,62,52,4	script	塔霍#nf::Taho#nf	541,{
+	mes "[塔霍]";
+	mes "嘻嘻，我本來也可以參加巴庫暴龍討伐，但我寧願躲在那塊石頭後面替你們加油。";
+	next;
+	mes "[塔霍]";
+	mes "巴庫暴龍某個時候會變成無敵狀態。到時候要仔細聽我的指示。相信我，一切都不會有問題的。";
+	next;
+	if (is_party_leader() == true) {
+		mes "[塔霍]";
+		mes "現在我要把巴庫暴龍從湖裡引出來。";
+		next;
+		switch(select("等等！我還沒準備好！:動手吧！")) {
+		case 1:
+			mes "[塔霍]";
+			mes "喔……好吧……你準備好了就告訴我。";
+			close;
+		case 2:
+			mes "[塔霍]";
+			mes "那我就往這座湖裡滴一滴阿爾波帕爾。";
+			next;
+			mes "[塔霍]";
+			mes "巴庫暴龍一嚐到這個，就會浮出水面……";
+			donpcevent instance_npcname("#巴庫暴龍n1")+"::OnStart";
+			disablenpc instance_npcname("Taho#nf");
+			close;
+		}
+	} else {
+		mes "[塔霍]";
+		mes "我滴阿爾波帕爾就是要讓巴庫暴龍暴怒。抓到牠之後，可是一大蛋白質來源呢。";
+		close;
+	}
+}
+
+1@ma_b,36,111,4	script	#巴庫暴龍n1	844,{
+	end;
+OnInstanceInit:
+	disablenpc instance_npcname("#巴庫暴龍n1");
+	end;
+OnStart:
+	enablenpc instance_npcname("#巴庫暴龍n1");
+	set .@map$, instance_mapname("1@ma_b");
+	mapannounce .@map$,"塔霍 : 我看到牠浮出水面了！攻擊！！！",bc_map,"0x00ffff"; //FW_NORMAL 15 0 0
+	monster .@map$,78,83,"巴庫暴龍",2320,1,instance_npcname("#巴庫暴龍n1")+"::OnMyMobDead";
+	initnpctimer;
+	end;
+OnFail:
+	killmonster instance_mapname("1@ma_b"),instance_npcname("#巴庫暴龍n1")+"::OnMyMobDead";
+	end;
+OnMyMobDead:
+	set .@map$, instance_mapname("1@ma_b");
+	if (mobcount(.@map$,instance_npcname("#巴庫暴龍n1")+"::OnMyMobDead") < 1) {
+		donpcevent instance_npcname("#巴庫暴龍Deadn1")+"::OnStart";
+		killmonster .@map$,instance_npcname("#巴庫暴龍n1")+"::OnMyMobDead";
+		stopnpctimer;
+		disablenpc instance_npcname("#巴庫暴龍n1");
+	}
+	end;
+OnTimer1000:	callsub OnAnnounce,"10 分鐘";
+OnTimer60000:	callsub OnAnnounce,"9 分鐘";
+OnTimer120000:	callsub OnAnnounce,"8 分鐘";
+OnTimer180000:	callsub OnAnnounce,"7 分鐘";
+OnTimer240000:	callsub OnAnnounce,"6 分鐘";
+OnTimer300000:	callsub OnAnnounce,"5 分鐘";
+OnTimer360000:	callsub OnAnnounce,"4 分鐘";
+OnTimer420000:	callsub OnAnnounce,"3 分鐘";
+OnTimer480000:	callsub OnAnnounce,"2 分鐘";
+OnTimer540000:	callsub OnAnnounce,"1 分鐘";
+OnTimer570000:
+	mapannounce instance_mapname("1@ma_b"),"剩餘時間：30 秒",bc_map,"0xff4400"; //FW_NORMAL 18 0 0
+	donpcevent instance_npcname("#SummonPuppetsn1")+"::OnStart";
+	end;
+OnTimer600000:
+	set .@map$, instance_mapname("1@ma_b");
+	mapannounce .@map$,"巴庫暴龍已潛逃回湖底深處。",bc_map,"0xffff00"; //FW_NORMAL 20 0 0
+	donpcevent instance_npcname("Taho#Fail")+"::OnStart";
+	donpcevent instance_npcname("#巴庫暴龍n1")+"::OnFail";
+	killmonster .@map$,instance_npcname("#巴庫暴龍n1")+"::OnMyMobDead";
+	stopnpctimer;
+	disablenpc instance_npcname("#巴庫暴龍n1");
+	end;
+OnAnnounce:
+	mapannounce instance_mapname("1@ma_b"),"剩餘時間："+getarg(0),bc_map,"0xff4400"; //FW_NORMAL 15 0 0
+	donpcevent instance_npcname("#SummonPuppetsn1")+"::OnStart";
+	end;
+}
+
+1@ma_b,78,81,0	script	#SummonPuppetsn1	139,4,5,{
+	end;
+OnInstanceInit:
+	disablenpc instance_npcname("#SummonPuppetsn1");
+	end;
+OnStart:
+	stopnpctimer;
+	enablenpc instance_npcname("#SummonPuppetsn1");
+	initnpctimer;
+	end;
+OnTouch:
+	stopnpctimer;
+	disablenpc instance_npcname("#SummonPuppetsn1");
+	end;
+OnTimer5000:
+	setarray .@x[0],79,71,60,61,57,89,95,96,99;
+	setarray .@y[0],71,72,80,90,99,73,82,90,99;
+	set .@map$, instance_mapname("1@ma_b");
+	for(set .@i,0; .@i<9; set .@i,.@i+1) {
+		set .@rand, rand(1,10);
+		if (.@rand > 7)
+			monster .@map$,.@x[.@i],.@y[.@i],"巴庫暴龍's Will",2337,1,instance_npcname("#SummonPuppetsn1")+"::OnMyMobDead";
+		else if (.@rand < 4)
+			monster .@map$,.@x[.@i],.@y[.@i],"巴庫暴龍's Will",2343,1,instance_npcname("#SummonPuppetsn1")+"::OnMyMobDead";
+	}
+	end;
+OnTimer50000:
+	killmonster instance_mapname("1@ma_b"),instance_npcname("#SummonPuppetsn1")+"::OnMyMobDead";
+	stopnpctimer;
+	disablenpc instance_npcname("#SummonPuppetsn1");
+	end;
+OnMyMobDead:
+	end;
+}
+
+1@ma_b,1,5,4	script	#巴庫暴龍Deadn1	844,{
+	end;
+OnInstanceInit:
+	disablenpc instance_npcname("#巴庫暴龍Deadn1");
+	end;
+OnStart:
+	enablenpc instance_npcname("#巴庫暴龍Deadn1");
+	initnpctimer;
+	end;
+OnTimer100:
+	mapannounce instance_mapname("1@ma_b"),"塔霍 : 好！巴庫暴龍躲進水底了，牠正準備吞噬月亮！",bc_map,"0x00ffff"; //FW_NORMAL 15 0 0
+	end;
+OnTimer5000:
+	mapannounce instance_mapname("1@ma_b"),"塔霍 : 我們要用大鍋和鑼發出巨大聲響，讓牠無法專心吞月亮！",bc_map,"0x00ffff"; //FW_NORMAL 15 0 0
+	end;
+OnTimer10000:
+	mapannounce instance_mapname("1@ma_b"),"塔霍 : 就算牠浮上水面也不要攻擊。只要使勁製造噪音！",bc_map,"0x00ffff"; //FW_NORMAL 15 0 0
+	end;
+OnTimer15000:
+	mapannounce instance_mapname("1@ma_b"),"任務 - 摧毀湖的左右兩側各 2 座大鍋與 2 面鑼。",bc_map,"0xff3300"; //FW_NORMAL 15 0 0
+	donpcevent instance_npcname("#巴庫暴龍n2")+"::OnStart";
+	stopnpctimer;
+	disablenpc instance_npcname("#巴庫暴龍Deadn1");
+	end;
+}
+
+1@ma_b,36,111,4	script	#巴庫暴龍n2	844,{
+	end;
+OnInstanceInit:
+	disablenpc instance_npcname("#巴庫暴龍n2");
+	end;
+OnStart:
+	enablenpc instance_npcname("#巴庫暴龍n2");
+	set .@label$, instance_npcname("#巴庫暴龍n2")+"::OnMyMobDead";
+	set .@map$, instance_mapname("1@ma_b");
+	monster .@map$,95,98,"大鍋",2328,1,.@label$;
+	monster .@map$,60,98,"大鍋",2328,1,.@label$;
+	monster .@map$,97,104,"鑼",2328,1,.@label$;
+	monster .@map$,58,104,"鑼",2328,1,.@label$;
+	donpcevent instance_npcname("#巴庫暴龍n2-1")+"::OnStart";
+	initnpctimer;
+	end;
+OnMyMobDead:
+	set .@map$, instance_mapname("1@ma_b");
+	set .@mob_dead_num, mobcount(.@map$,instance_npcname("#巴庫暴龍n2")+"::OnMyMobDead");
+	if (.@mob_dead_num < 1) {
+		donpcevent instance_npcname("#巴庫暴龍n2-1")+"::OnEnd";
+		stopnpctimer;
+		disablenpc instance_npcname("#巴庫暴龍n2");
+	} else
+		mapannounce .@map$,"塔霍 : 好！"+.@mob_dead_num+" 個還沒摧毀！",bc_map,"0x00ffff"; //FW_NORMAL 15 0 0
+	 end;
+OnTimer1000:	callsub OnAnnounce,"5 分鐘",15,1;
+OnTimer60000:	callsub OnAnnounce,"4 分鐘",15,1;
+OnTimer120000:	callsub OnAnnounce,"3 分鐘",15,1;
+OnTimer180000:	callsub OnAnnounce,"2 分鐘",15,1;
+OnTimer240000:	callsub OnAnnounce,"1 分鐘",15,1;
+OnTimer270000:	callsub OnAnnounce,"30 秒",15,0;
+OnTimer280000:	callsub OnAnnounce,"20 秒",15,0;
+OnTimer290000:	callsub OnAnnounce,"10 秒",15,0;
+OnTimer295000:	callsub OnAnnounce,"5 秒",16,0;
+OnTimer296000:	callsub OnAnnounce,"4 秒",17,0;
+OnTimer297000:	callsub OnAnnounce,"3 秒",18,0;
+OnTimer298000:	callsub OnAnnounce,"2 秒",19,0;
+OnTimer299000:	callsub OnAnnounce,"1 秒",20,0;
+OnTimer300000:
+	set .@map$, instance_mapname("1@ma_b");
+	mapannounce .@map$,"巴庫暴龍已潛逃回湖底深處。",bc_map,"0xffff00"; //FW_NORMAL 20 0 0
+	donpcevent instance_npcname("Taho#Fail")+"::OnStart";
+	donpcevent instance_npcname("#巴庫暴龍n2-1")+"::OnFail";
+	killmonster .@map$,instance_npcname("#巴庫暴龍n2")+"::OnMyMobDead";
+	stopnpctimer;
+	disablenpc instance_npcname("#巴庫暴龍n2");
+	end;
+OnAnnounce:
+	mapannounce instance_mapname("1@ma_b"),"剩餘時間："+getarg(0),bc_map,"0xff4400"; //FW_NORMAL getarg(1) 0 0
+	if (getarg(2)) donpcevent instance_npcname("#SummonPuppetsn1")+"::OnStart";
+	end;
+}
+
+1@ma_b,36,111,4	script	#巴庫暴龍n2-1	844,{
+	end;
+OnInstanceInit:
+	disablenpc instance_npcname("#巴庫暴龍n2-1");
+	end;
+OnStart:
+	enablenpc instance_npcname("#巴庫暴龍n2-1");
+	monster instance_mapname("1@ma_b"),78,93,"Enraged 巴庫暴龍",2321,1,instance_npcname("#巴庫暴龍n2-1")+"::OnMyMobDead";
+	end;
+OnFail:
+	killmonster instance_mapname("1@ma_b"),instance_npcname("#巴庫暴龍n2-1")+"::OnMyMobDead";
+	end;
+OnEnd:
+	enablenpc instance_npcname("#巴庫暴龍n2-1");
+	killmonster instance_mapname("1@ma_b"),instance_npcname("#巴庫暴龍n2-1")+"::OnMyMobDead";
+	initnpctimer;
+	end;
+OnTimer1000:
+	mapannounce instance_mapname("1@ma_b"),"塔霍 : 牠又回到湖裡了。結束了嗎？",bc_map,"0x00ffff"; //FW_NORMAL 15 0 0
+	end;
+OnTimer5000:
+	mapannounce instance_mapname("1@ma_b"),"塔霍 : 嗯？！水底有東西正在高速浮上來！巴……巴庫暴龍又出現了！！",bc_map,"0x00ffff"; //FW_NORMAL 15 0 0
+	end;
+OnTimer10000:
+	mapannounce instance_mapname("1@ma_b"),"任務 - 討伐變得更加狂暴的巴庫暴龍！",bc_map,"0xff3300"; //FW_NORMAL 15 0 0
+	donpcevent instance_npcname("#巴庫暴龍n3")+"::OnStart";
+	stopnpctimer;
+	disablenpc instance_npcname("#巴庫暴龍n2-1");
+	end;
+OnMyMobDead:
+	end;
+}
+
+1@ma_b,36,111,4	script	#巴庫暴龍n3	844,{
+	end;
+OnInstanceInit:
+	disablenpc instance_npcname("#巴庫暴龍n3");
+	end;
+OnStart:
+	enablenpc instance_npcname("#巴庫暴龍n3");
+	initnpctimer;
+	monster instance_mapname("1@ma_b"),78,83,"Enraged 巴庫暴龍",2322,1,instance_npcname("#巴庫暴龍n3")+"::OnMyMobDead";
+	donpcevent instance_npcname("#巴庫暴龍n3-1")+"::OnStart";
+	end;
+OnMyMobDead:
+	set .@map$, instance_mapname("1@ma_b");
+	set .@mob_dead_num, mobcount(.@map$,instance_npcname("#巴庫暴龍n3")+"::OnMyMobDead");
+	if (.@mob_dead_num < 1) {
+		// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+		.@su_iid = instance_id();
+		if (!playerattached()) {
+			.@su_n = getmapunits(BL_PC, .@map$, .@su_pc);
+			if (.@su_n > 0) attachrid(.@su_pc[0]);
+		}
+		if (playerattached() && !getd("$@SUDONE_" + .@su_iid)) {
+			setd "$@SUDONE_" + .@su_iid, 1;
+			callfunc "F_InstanceReward", 1, 7, 34, "MA_B", 1;
+		}
+		mapannounce .@map$,"塔霍 : 我們抓到牠了！我看到牠吐出了一個像箱子般的東西。",bc_map,"0x00ffff"; //FW_NORMAL 15 0 0
+		donpcevent instance_npcname("Taho#Completed")+"::OnStart";
+		donpcevent instance_npcname("#巴庫暴龍n3-1")+"::OnEnd";
+		killmonster .@map$,instance_npcname("#巴庫暴龍n3")+"::OnMyMobDead";
+		stopnpctimer;
+		disablenpc instance_npcname("#巴庫暴龍n3");
+	}
+	end;
+OnTimer1000:
+	callsub OnAnnounce,"10 分鐘",15,1;
+	end;
+OnTimer60000:
+OnTimer120000:
+OnTimer180000:
+OnTimer240000:
+	donpcevent instance_npcname("#SummonPuppetsn1")+"::OnStart";
+	end;
+OnTimer300000:	callsub OnAnnounce,"5 分鐘",15,1;
+OnTimer360000:	callsub OnAnnounce,"4 分鐘",15,1;
+OnTimer420000:	callsub OnAnnounce,"3 分鐘",15,1;
+OnTimer480000:	callsub OnAnnounce,"2 分鐘",15,1;
+OnTimer540000:	callsub OnAnnounce,"1 分鐘",15,1;
+OnTimer570000:	callsub OnAnnounce,"30 秒",15,0;
+OnTimer580000:	callsub OnAnnounce,"20 秒",15,0;
+OnTimer590000:	callsub OnAnnounce,"10 秒",15,0;
+OnTimer595000:	callsub OnAnnounce,"5 秒",16,0;
+OnTimer596000:	callsub OnAnnounce,"4 秒",17,0;
+OnTimer597000:	callsub OnAnnounce,"3 秒",18,0;
+OnTimer598000:	callsub OnAnnounce,"2 秒",19,0;
+OnTimer599000:	callsub OnAnnounce,"1 秒",20,0;
+OnTimer600000:
+	set .@map$, instance_mapname("1@ma_b");
+	mapannounce .@map$,"巴庫暴龍已潛逃回湖底深處。",bc_map,"0xffff00"; //FW_NORMAL 20 0 0
+	donpcevent instance_npcname("Taho#Fail")+"::OnStart";
+	killmonster .@map$,instance_npcname("#巴庫暴龍n3")+"::OnMyMobDead";
+	stopnpctimer;
+	disablenpc instance_npcname("#巴庫暴龍n3");
+	end;
+OnAnnounce:
+	mapannounce instance_mapname("1@ma_b"),"剩餘時間："+getarg(0),bc_map,"0xff4400"; //FW_NORMAL getarg(1) 0 0
+	if (getarg(2)) donpcevent instance_npcname("#SummonPuppetsn1")+"::OnStart";
+	end;
+}
+
+1@ma_b,36,111,4	script	#巴庫暴龍n3-1	844,{
+	end;
+OnInstanceInit:
+	disablenpc instance_npcname("#巴庫暴龍n3-1");
+	end;
+OnStart:
+	initnpctimer;
+	end;
+OnEnd:
+	killmonster instance_mapname("1@ma_b"),instance_npcname("#巴庫暴龍n3-1")+"::OnMyMobDead";
+	//showdigit 0;
+	stopnpctimer;
+	end;
+OnMyMobDead:
+	showdigit mobcount(instance_mapname("1@ma_b"),instance_npcname("#巴庫暴龍n3-1")+"::OnMyMobDead");
+	end;
+OnTimer120000:	callsub OnMobSpawn,10;
+OnTimer180000:	callsub OnMobSpawn,15;
+OnTimer240000:	callsub OnMobSpawn,20;
+//OnTimer300000:	callsub OnMobSpawn,25;
+OnTimer300000:	callsub OnMobSpawn,30;
+OnTimer360000:	callsub OnMobSpawn,35;
+OnTimer420000:	callsub OnMobSpawn,40;
+OnTimer480000:	callsub OnMobSpawn,45;
+OnTimer540000:	callsub OnMobSpawn,50;
+OnTimer600000:
+	killmonster instance_mapname("1@ma_b"),instance_npcname("#巴庫暴龍n3-1")+"::OnMyMobDead";
+	stopnpctimer;
+	end;
+OnMobSpawn:
+	set .@label$, instance_npcname("#巴庫暴龍n3-1")+"::OnMyMobDead";
+	set .@map$, instance_mapname("1@ma_b");
+	killmonster .@map$,.@label$;
+	set .@mob_dead_num, mobcount(.@map$,.@label$);
+	if (.@mob_dead_num < 50) {
+		set .@mob_rg, 50 - .@mob_dead_num;
+		if (.@mob_rg > getarg(0))
+			set .@mob_rg, getarg(0);
+		while(1) {
+			areamonster .@map$,74,74,82,74,"巴庫暴龍's Puppet",2334,1,.@label$;
+			set .@mob_dead_num, mobcount(.@map$,.@label$);
+			if (.@mob_dead_num >= .@mob_rg) {
+				break;
+			}
+		}
+	}
+	end;
+}
+
+1@ma_b,62,52,4	script	塔霍#Completed::Taho#Completed	541,{
+	disable_items;
+	if (checkweight(1201,1) == 0) {
+		mes "你攜帶的物品種類似乎太多了。減少之後再試一次吧。";
+		close;
+	}
+	if (MaxWeight - Weight < 10000) {
+		mes "你攜帶的物品重量似乎太重了。減輕之後再試一次吧。";
+		close;
+              }
+	if (checkquest(12279,HUNTING) == 2) {
+		erasequest 12279;
+		mes "[塔霍]";
+		mes "這是從巴庫暴龍屍體上找到的。你拿去吧。";
+		if (!VIP_SCRIPT || vip_status(VIP_STATUS_ACTIVE))
+			getitem 6499,7; //Ancient_Grudge
+		else
+			getitem 6499,5; //Ancient_Grudge
+		getexp 0,100000;
+		next;
+	}
+	mes "[塔霍]";
+	mes "我們最好趕快離開這裡。就算沒有巴庫暴龍，這地方還是很危險……";
+	next;
+	mes "[塔霍]";
+	mes "那我們用繩索上去吧！要前往哪裡？";
+	next;
+	switch( select( "離開並返回普隆德拉", "離開並返回巴庫暴龍湖畔（ma_scene01）", "留在副本內" ) ) {
+	case 1:
+		warp "prontera",175,50;
+		end;
+	case 2:
+		warp "ma_scene01",175,176;
+		end;
+	default:
+		close;
+	}
+OnInstanceInit:
+	disablenpc instance_npcname("Taho#Completed");
+	end;
+OnStart:
+	enablenpc instance_npcname("Taho#Completed");
+	initnpctimer;
+	end;
+OnTimer1000:
+	monster instance_mapname("1@ma_b"),78,74,"巴庫暴龍 Treasure Box",2335,1;
+	end;
+OnTimer10000:
+	mapannounce instance_mapname("1@ma_b"),"塔霍 : 開完寶箱後，請到山丘上來找我。我有東西要給你。",bc_map,"0x00ffff"; //FW_NORMAL 15 0 0
+	stopnpctimer;
+	end;
+}
+
+1@ma_b,62,52,4	script	塔霍#Fail::Taho#Fail	541,{
+	mes "[塔霍]";
+	mes "唔，我們差一點就抓到牠了，不過牠跑得真快……";
+	next;
+	if (is_party_leader() == true) {
+		mes "[塔霍]";
+		mes "我們要再試一次嗎？";
+		next;
+		switch(select("稍等一下！:當然！我們不能退縮！")) {
+		case 1:
+			mes "[塔霍]";
+			mes "唉……我差點就把牠引出來了。";
+			close;
+		case 2:
+			mes "[塔霍]";
+			mes "那我再往湖裡用一次阿爾波帕爾。";
+			next;
+			mes "[塔霍]";
+			mes "我們即將面對怒氣更盛的巴庫暴龍……";
+			disablenpc instance_npcname("Taho#Fail");
+			donpcevent instance_npcname("#巴庫暴龍n1")+"::OnStart";
+			close;
+		}
+		close;
+	} else {
+		mes "[塔霍]";
+		mes "我會像剛才一樣滴阿爾波帕爾。希望能把牠惹毛……";
+		close;
+	}
+
+OnInstanceInit:
+	disablenpc instance_npcname("Taho#Fail");
+	end;
+OnStart:
+	enablenpc instance_npcname("Taho#Fail");
+	end;
+}
+//============================================================
+// 普隆德拉快速入口：巴庫暴龍湖
+//============================================================
+prontera,100,62,4	script	巴庫暴龍湖	4_M_MALAYA,{
+	.@md_name$ = "Bakonawa Lake";
+	.@disp$ = "巴庫暴龍湖";
+	mes "[塔霍]";
+	mes "這裡是^0000FF" + .@disp$ + "^000000快速入口。";
+	mes "需求等級：Lv 140 以上｜無冷卻｜材料每帳號每日 1 次（04:00 重置）";
+	mes "首領：^FF0000巴庫暴龍（MVP）^000000｜巴庫紋身核心材料本";
+	if (BaseLevel < 140) {
+		mes "^FF0000需要基本等級 140 以上才可挑戰。^000000";
+		close;
+	}
+	if (getcharid(1) < 1) {
+		mes "^FF0000請先組成隊伍（1 人亦可）再前來挑戰。^000000";
+		close;
+	}
+	.@reenter = callfunc("F_REInstCanReenter", .@md_name$);
+	if (checkquest(12278,PLAYTIME) >= 0) erasequest 12278; // FreeRO daily-count: no cooldown
+	.@pt = checkquest(12278, PLAYTIME);
+	if (.@pt == 2) {
+		erasequest 12278;
+		.@pt = -1;
+	}
+	if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+		mes "^FF0000你目前仍在冷卻時間中（每 7 天 04:00 重置）。^000000";
+		close;
+	}
+	next;
+	.@menu$ = (is_party_leader() ? "開啟副本" : "") + ":進入副本:取消";
+	switch( select(.@menu$) ) {
+	case 1:
+		if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+			mes "[塔霍]";
+			mes "^FF0000你目前仍在冷卻時間中。^000000";
+			close;
+		}
+		if (instance_create(.@md_name$) < 0) {
+			mes "[塔霍]";
+			mes "^FF0000副本建立失敗，請確認隊伍尚未開啟其他副本。^000000";
+			close;
+		}
+		mes "[塔霍]";
+		mes "副本已開啟！請選擇「進入副本」出發。";
+		close;
+	case 2:
+		switch( instance_enter(.@md_name$) ) {
+		case IE_NOMEMBER:
+			mes "[塔霍]";
+			mes "^FF0000請先組成隊伍。^000000";
+			close;
+		case IE_NOINSTANCE:
+			mes "[塔霍]";
+			mes "^FF0000隊伍尚未開啟此副本，請由隊長先開啟。^000000";
+			close;
+		case IE_OTHER:
+			mes "[塔霍]";
+			mes "^FF0000發生未知錯誤，請稍後再試。^000000";
+			close;
+		case IE_OK:
+			if (!.@reenter) {
+				setquest 12278;
+				callfunc "F_REInstMarkEntered", .@md_name$;
+				if (isbegin_quest(12279) == 0)
+					setquest 12279;
+			}
+			callfunc "F_REInstPullParty", .@md_name$, "prontera", 140, 12278, 12279, 0, 0;
+			end;
+		}
+	default:
+		close;
+	}
+OnInit:
+	waitingroom "[T1] 巴庫暴龍湖",0;
+	end;
+}

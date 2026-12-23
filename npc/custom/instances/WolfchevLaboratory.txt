@@ -1,0 +1,2208 @@
+//===== rAthena Script =======================================
+//= Wolfchev's Laboratory
+//===== By: ==================================================
+//= Kisuka
+//===== Current Version: =====================================
+//= 1.0
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= Defeat Wolfchev's human experimentations.
+//===== Additional Comments: =================================
+//= 1.0 First version, edited. [Euphy]
+//= 1.1 Moved the Enchant (Sorcerer#Bio4Reward) and Reward
+//=		(Weird old man#Bio4Reward) NPC in merchant folder. [Capuche]
+//============================================================
+
+// Giacomo Girolam
+//============================================================
+lighthalzen,303,303,6	script	賈科莫·吉羅拉莫#kiup2	4_M_KHMAN,3,3,{
+	if ((MaxWeight - Weight) < 1000 || !checkweight(1201, 1)) {
+		mes "^FF0000請檢查背包。物品過多，無法繼續任務。^000000";
+		close;
+	}
+	if (lhz_curse > 30) {
+		if (!lght_duk01) {
+			if (Sex == SEX_MALE) {
+				emotion ET_HNG;
+				mes "[賈科莫·吉羅拉莫]";
+				mes "......是男人......？";
+				next;
+				mes "[賈科莫·吉羅拉莫]";
+				mes "啊！喂！老兄！";
+				next;
+				select("怎麼了？");
+				emotion ET_QUESTION, playerattached();
+				mes "[賈科莫·吉羅拉莫]";
+				mes "你有沒有聽過，總部位於里希塔連的雷根貝勒公司，竟然在進行可怕的人體實驗？";
+				next;
+				select("什、什麼？！人體實驗？");
+				emotion ET_HUK, playerattached();
+				mes "[賈科莫·吉羅拉莫]";
+				mes "對！就是人體實驗！！";
+				mes "到處都有謠言說可怕的人體實驗真的在進行，但貧民窟的人......因為雷根貝勒的福利活動，都不願意相信。";
+				next;
+				emotion ET_PROFUSELY_SWEAT;
+				mes "[賈科莫·吉羅拉莫]";
+				mes "而且！那些有錢人好像也知道些什麼，卻從來不肯說......";
+				next;
+				mes "[賈科莫·吉羅拉莫]";
+				mes "啊！！還有一件只有「某些人」知道的秘密。我聽說雷根貝勒研究所裡......有個人叫......呃......沃......";
+				next;
+				emotion ET_SCRATCH;
+				mes "[賈科莫·吉羅拉莫]";
+				mes "總之！！有個叫沃夫......什麼的科學家突然被解雇了。我想他一定跟這謠言有關......";
+				next;
+				select("你是說......沃爾徹？");
+				emotion ET_SURPRISE;
+				mes "[賈科莫·吉羅拉莫]";
+				mes "噢噢噢？！對，沃爾徹！！沒錯，名字就是沃爾徹......那個瘋狂科學家......";
+				next;
+				emotion ET_OK;
+				mes "[賈科莫·吉羅拉莫]";
+				mes "那你應該比較快能聽懂了......我敢肯定他跟這謠言有關。我發誓。";
+				next;
+				mes "[賈科莫·吉羅拉莫]";
+				mes "對了......你呢？你對他有什麼了解嗎？";
+				next;
+				if (select("假裝什麼都不知道。", "告訴他你知道的事。") == 1) {
+					mes "["+ strcharinfo(0) +"]";
+					mes "沒什麼。聽過名字，但不太了解他......";
+					next;
+					mes "[賈科莫·吉羅拉莫]";
+					mes "嗯......聽起來怪怪的喔，老兄？";
+					next;
+				} else {
+					mes "["+ strcharinfo(0) +"]";
+					mes "他私自研究「人體何蒙庫魯斯」，沒向雷根貝勒公司報告，後來有人舉報，他就被解雇了。";
+					next;
+					emotion ET_BEST;
+					mes "[賈科莫·吉羅拉莫]";
+					mes "喔！老兄......！你知道得還真多！該不會跟雷根貝勒有關係吧？？";
+					next;
+					emotion ET_THINK;
+					mes "["+ strcharinfo(0) +"]";
+					mes "...... ...... ......";
+					next;
+				}
+				emotion ET_SCRATCH;
+				mes "[賈科莫·吉羅拉莫]";
+				mes "別擔心，我沒有別的意思。";
+				next;
+				mes "[賈科莫·吉羅拉莫]";
+				mes "唉！我只是好奇，因為貧民窟有些人，還有些冒險者失蹤了，";
+				mes "聽說雷根貝勒拿那些失蹤的人做人體實驗。希望你別誤會。";
+				next;
+				lght_duk01 = 1;
+				setquest 5109;
+				mes "說真的，這可不像玩笑謠言。";
+				mes "應該去調查進行實驗的那個實驗室。";
+				close;
+			} else {
+				emotion ET_THROB;
+				mes "[賈科莫·吉羅拉莫]";
+				mes "喔！好漂亮的小姐！！";
+				next;
+				emotion ET_QUESTION;
+				mes "[賈科莫·吉羅拉莫]";
+				mes "怎麼會有美人出現在這種謠言滿天飛的地方？";
+				next;
+				switch(select("散步......", "出來走走......", "逛街......")) {
+				case 1:
+					mes "[賈科莫·吉羅拉莫]";
+					mes "啊......小姐，連走路都這麼優雅......";
+					next;
+					break;
+				case 2:
+					mes "[賈科莫·吉羅拉莫]";
+					mes "小姐。就算在這種窮地方閒晃，也依舊氣質非凡......";
+					next;
+					break;
+				case 3:
+					mes "[賈科莫·吉羅拉莫]";
+					mes "啊......小姐......在貧民窟逛街！！......你是那種每家店都要逛過一遍的類型嗎？";
+					next;
+					break;
+				}
+			}
+			select("...... ...... ...... ......");
+			mes "[賈科莫·吉羅拉莫]";
+			mes "唉，我怎麼好意思過問小姐在做什麼......";
+			next;
+			emotion ET_OK;
+			mes "[賈科莫·吉羅拉莫]";
+			mes "我只希望小姐能離開這個謠言滿天飛的城鎮......";
+			next;
+			select("危險的謠言？");
+			emotion ET_QUESTION, playerattached();
+			mes "[賈科莫·吉羅拉莫]";
+			mes "啊......小姐可能還沒聽過那謠言。";
+			next;
+			mes "[賈科莫·吉羅拉莫]";
+			mes "最近，這個鎮上--其實是貧民窟--有些人......還有一些冒險者失蹤了......";
+			next;
+			mes "[賈科莫·吉羅拉莫]";
+			mes "因為失蹤案常常發生，就有謠言說雷根貝勒在祕密實驗室進行可怕的人體實驗。";
+			next;
+			select("等一下？！人體實驗？");
+			emotion ET_HUK, playerattached();
+			mes "[賈科莫·吉羅拉莫]";
+			mes "對！就是人體實驗！！";
+			mes "到處都有謠言說可怕的人體實驗真的在進行，但貧民窟的人......因為雷根貝勒的福利活動，都不願意相信。";
+			next;
+			mes "[賈科莫·吉羅拉莫]";
+			mes "唉！有錢人也不太想相信......我想......啊！！幾個禮拜前，呃，他叫什麼來著？沃爾徹？？";
+			next;
+			mes "[賈科莫·吉羅拉莫]";
+			mes "總之！！那個研究員被實驗室解雇了。我想他一定跟這謠言有關。";
+			next;
+			mes "[賈科莫·吉羅拉莫]";
+			mes "所以，拜託了，小姐。請別待在這種地方，走安全一點的路吧。";
+			next;
+			lght_duk01 = 1;
+			setquest 5109;
+			mes "............看來事情挺嚴重的。";
+			mes "應該去調查進行實驗的那個實驗室。";
+			close;
+		} else {
+			mes "[賈科莫·吉羅拉莫]";
+			if (Sex == SEX_MALE) {
+				emotion ET_WRAP;
+				mes "自己小心點，別失蹤啊！";
+			} else {
+				emotion ET_BIGTHROB;
+				mes "請小心，小姐。";
+			}
+			close;
+		}
+	} else {
+		if (Sex == SEX_MALE) {
+			emotion ET_DELIGHT;
+			mes "[賈科莫·吉羅拉莫]";
+			mes "美麗的小姐們才是我活著的理由～！";
+			mes "我，賈科莫·吉羅拉莫·卡薩諾瓦·德·桑加爾特，對你們這些男人一點興趣都沒有！！";
+			next;
+			emotion ET_FRET;
+			mes "[賈科莫·吉羅拉莫]";
+			mes "不過我可以聽你說......你有話想跟我說嗎？";
+			next;
+			switch(select("沒有......？", "關於小姐們......", "你這花花公子！！", "真羨慕你......", "最近有什麼謠言？")) {
+			case 1:
+				emotion ET_SCRATCH;
+				mes "[賈科莫·吉羅拉莫]";
+				mes "喂，那你就別擋路......";
+				close;
+			case 2:
+				emotion ET_FRET;
+				mes "[賈科莫·吉羅拉莫]";
+				mes "我不想拿我珍貴的小姐們開玩笑。你去跟你朋友講吧。";
+				close;
+			case 3:
+				mes "[賈科莫·吉羅拉莫]";
+				mes "喂......請問！！我才不是「花花公子」，我只是個崇拜女性的人。";
+				next;
+				emotion ET_OK;
+				mes "[賈科莫·吉羅拉莫]";
+				mes "當然......對......如果我是花花公子，全天下男人都是！我只是卡薩諾瓦。嗯哈哈哈。";
+				close;
+			case 4:
+				emotion ET_QUESTION;
+				mes "[賈科莫·吉羅拉莫]";
+				mes "哈......難道你......身邊除了姊姊和母親，就沒有別的女性了嗎？";
+				next;
+				mes "[賈科莫·吉羅拉莫]";
+				mes "...... ...... ......";
+				next;
+				emotion ET_PROFUSELY_SWEAT;
+				mes "[賈科莫·吉羅拉莫]";
+				mes "喔......抱歉......我懂你的意思了......";
+				close;
+			case 5:
+				mes "[賈科莫·吉羅拉莫]";
+				mes "你......跟外表不太一樣？有意思......";
+				next;
+				mes "[賈科莫·吉羅拉莫]";
+				mes "對，最近貧民窟很多人，還有些流浪冒險者失蹤了。我也不知道為什麼。";
+				next;
+				mes "[賈科莫·吉羅拉莫]";
+				mes "你也小心點......";
+				close;
+			}
+		} else {
+			emotion ET_QUESTION;
+			mes "[賈科莫·吉羅拉莫]";
+			mes "喂，小姐？";
+			next;
+			mes "[賈科莫·吉羅拉莫]";
+			switch(rand(1,10)) {
+			case 1:
+				mes "從天堂掉下來的時候，不痛嗎，我的天使？";
+				next;
+				break;
+			case 2:
+				mes "你一定累了吧。因為你總在我心裡徘徊。";
+				next;
+				break;
+			case 3:
+				mes "昨晚在我夢裡走來走去，不累嗎？";
+				next;
+				break;
+			case 4:
+				mes "抱歉。我想我把心弄丟了。可以借我你的心嗎？";
+				next;
+				break;
+			case 5:
+				mes "你相信一見鍾情嗎？？還是......我們可以重新開始......？";
+				next;
+				break;
+			case 6:
+				mes "很抱歉，但可以跟剛認識的人接吻嗎？？不行？好吧，那讓我自我介紹。";
+				next;
+				break;
+			case 7:
+				mes "第一次來這裡，我完全迷路了。能告訴我通往你心裡的路嗎？";
+				next;
+				break;
+			case 8:
+				mes "請給我一張地圖......好找到路......我已經沉溺在你的眼裡了。";
+				next;
+				break;
+			case 9:
+				mes "你的眼睛......我想永遠待在那裡。";
+				next;
+				break;
+			case 10:
+				mes "我保證，無論任何情況、任何困境，我都會成為你的一切。";
+				next;
+				break;
+			}
+			emotion ET_BIGTHROB;
+			mes "[賈科莫·吉羅拉莫]";
+			mes "今天是我們初遇的日子，但我已經愛上你了，小姐 <3 ";
+			next;
+			mes "[賈科莫·吉羅拉莫]";
+			mes "我跟你說這些，只是因為擔心你。你得離開這個失蹤案頻傳的城鎮。";
+			close;
+		}
+	}
+
+OnTouch:
+	if (!lght_duk01)
+		emotion (Sex == SEX_MALE? ET_HNG : ET_BIGTHROB), "賈科莫·吉羅拉莫#kiup2";
+	end;
+}
+
+// Warp portal to the 4th Fl.
+//============================================================
+lhz_dun03,239,78,1	script	lhz_dun03_lhz_dun04	WARPNPC,1,1,{
+	end;
+
+OnTouch:
+	if (lght_duk01 > 0 && lght_duk01 < 6) {
+		mes "為了調查人體實驗，雖然底下傳來可怕的聲音，我還是不得不往下走。";
+		close2;
+		if (lght_duk01 < 3) {
+			warp "que_lhz", 245, 56;
+		} else if (lght_duk01 == 3) {
+			warp "que_lhz", 96, 136;
+		} else {
+			warp "que_lhz", 148, 215;
+		}
+	} else {
+		if (lhz_curse < 31) {
+			mes "-呼嘯聲-";
+			mes "從下方傳來混雜在風中的可怕聲音。";
+			close2;
+		}
+		warp "lhz_dun04", 245, 56;
+	}
+	end;
+}
+
+// Warp Portal to the 3rd Fl.
+//============================================================
+lhz_dun04,244,61,1	warp	lhz_dun04_lhz_dun03	1,1,lhz_dun03,240,75
+
+// Inside the Lab
+//============================================================
+que_lhz,242,50,0	script	#01Startpoint	-1,3,3,{
+	end;
+
+OnInit:
+	initnpctimer;
+	end;
+
+OnTimer60000:
+	mapannounce "que_lhz", "男人的低語：求......求求你......救我......我不想死......哇啊啊......", bc_map, "0x7DCBF0";
+	end;
+
+OnTimer120000:
+	mapannounce "que_lhz", "女人的低語：......救......啊啊......我們......", bc_map, "0x7DCBF0";
+	end;
+
+OnTimer180000:
+	mapannounce "que_lhz", "孩子的低語：哇哇～我在哪裡？媽媽......啊啊......", bc_map, "0x7DCBF0";
+	end;
+
+OnTimer240000:
+	mapannounce "que_lhz", "老人的低語：咳......救......救命......", bc_map, "0x7DCBF0";
+	end;
+
+OnTimer300000:
+	stopnpctimer;
+	initnpctimer;
+	end;
+
+OnTouch:
+	if (lght_duk01 == 1) {
+		mes "我抵達了一座看來直到最近都還在使用的研究設施。";
+		next;
+		mes "有些地方被毀了，但基本設施看起來還能用。";
+		next;
+		lght_duk01 = 2;
+		mes "再四處看看......";
+		close;
+	}
+	end;
+}
+
+que_lhz,206,74,4	script	研究員#02	4_LGTSCIENCE,3,3,{
+	end;
+
+OnTouch:
+	if (lght_duk01 == 2) {
+		emotion ET_HUK, playerattached();
+		mes "["+ strcharinfo(0) +"]";
+		mes "你！！！就是沃爾徹？";
+		next;
+		emotion ET_KIK;
+		mes "[沃爾徹]";
+		mes "人類！哈哈哈。大家都很討厭這裡，你怎麼會來？";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "你！！！聽說你在進行人體實驗。沃爾徹！！";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "而且看來你現在還在做！！！";
+		next;
+		emotion ET_KIK;
+		mes "[沃爾徹]";
+		mes "奇嘻嘻嘻。看來你對我有些了解。告發我的人就是你嗎？";
+		mes "做了那種事還敢回來找我。奇嘻嘻";
+		next;
+		mes "[沃爾徹]";
+		mes "好久沒見到人類了，感覺不錯";
+		mes "不過我得走了。奇嘻嘻嘻。";
+		next;
+		mes "-沃爾徹發出古怪的笑聲逃跑了。-";
+		next;
+		erasequest 5109;
+		setquest 5110;
+		lght_duk01 = 3;
+		emotion ET_HUK, playerattached();
+		mes "["+ strcharinfo(0) +"]";
+		mes "喂！沃爾徹，站住！";
+		close2;
+		warp "que_lhz", 96, 136;
+	}
+	end;
+}
+
+que_lhz,94,119,4	script	研究員#03	4_LGTSCIENCE,{
+	if ((MaxWeight - Weight) < 1000 || !checkweight(1201, 1)) {
+		mes "^FF0000請檢查背包。物品過多，無法繼續任務。^000000";
+		close;
+	}
+	if (lght_duk01 == 3) {
+		emotion ET_PROFUSELY_SWEAT;
+		mes "[沃爾徹]";
+		mes "（喘著氣）嘖......還在追啊。喂，你為什麼一直跟著我？";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "沃爾徹......你以前說過，你的研究是為了大家。";
+		next;
+		mes "[沃爾徹]";
+		mes "我也許說過......那又怎樣？";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "可是你的實驗看起來很危險。這怎麼會是大家想要的？";
+		next;
+		emotion ET_KIK;
+		mes "[沃爾徹]";
+		mes "每個人都想變強，都想支配別人，讓別人服從、崇拜自己。難道你沒有那種欲望嗎？";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "...... ...... ......";
+		next;
+		mes "[沃爾徹]";
+		mes "想活命的話就別再跟著我。滾開。";
+		next;
+		mes "沃爾徹又發出怪聲逃跑了。";
+		next;
+		lght_duk01 = 4;
+		mes "["+ strcharinfo(0) +"]";
+		mes "啊啊！！你！！又跑了......站住！";
+		close2;
+		warp "que_lhz", 148, 215;
+	}
+	end;
+}
+
+que_lhz,147,224,4	script	研究員#04	4_LGTSCIENCE,{
+	if ((MaxWeight - Weight) < 1000 || !checkweight(1201, 1)) {
+		mes "^FF0000請檢查背包。物品過多，無法繼續任務。^000000";
+		close;
+	}
+	if (lght_duk01 == 4) {
+		mes "[沃爾徹]";
+		mes "你還真纏人啊？還是......你喜歡我？奇嘻嘻。";
+		next;
+		emotion ET_THINK;
+		mes "["+ strcharinfo(0) +"]";
+		mes "...... ...... ......";
+		next;
+		specialeffect EF_SIGHTRASHER;
+		mes "沃爾徹嘲弄你的沉默，按下手中的按鈕。周圍的實驗體醒了過來。";
+		next;
+		for(.@i = 1; .@i < 9; .@i++)
+			donpcevent "人體實驗體#0"+.@i+"::OnEnable";
+		mes "[沃爾徹]";
+		mes "又到了說再見的時候了。";
+		next;
+		emotion ET_SURPRISE;
+		mes "[沃爾徹]";
+		mes "嗯！或許......";
+		next;
+		mes "[沃爾徹]";
+		mes "如果你是來當實驗體的，我可以對你客氣一點。";
+		next;
+		donpcevent "#Eventctrl::OnEnable";
+		progressbar "FF00FF", 5;
+		emotion ET_HUK;
+		mes "[沃爾徹]";
+		mes "我的天......發生什麼事了？";
+		next;
+		donpcevent "#Eventctrl::OnEnable2";
+		for(.@i = 1; .@i < 9; .@i++)
+			donpcevent "人體實驗體#0"+.@i+"::OnDisable";
+		mes "[沃爾徹]";
+		mes "不要！別過來！不要！！";
+		next;
+		lght_duk01 = 5;
+		mes "首先，我得先處理那些實驗體！";
+		close;
+	} else if (lght_duk01 == 5) {
+		.@i = rand(1,3);
+		if (.@i == 2) {
+			mes "怪物也在攻擊沃爾徹，他慌得不知所措。";
+			next;
+			specialeffect EF_STUNATTACK;
+			specialeffect EF_STUNATTACK;
+			mes "-揍他一拳讓他清醒-";
+			next;
+			specialeffect EF_DARKBREATH;
+			emotion ET_STARE_ABOUT;
+			mes "["+ strcharinfo(0) +"]";
+			mes "喂！總之先離開這裡！有沒有牠們到不了的地方？";
+			next;
+			mes "[沃爾徹]";
+			mes "呃......那就去我的......我的實驗室......";
+			next;
+			mes "["+ strcharinfo(0) +"]";
+			mes "你的實驗室？？在哪？";
+			next;
+			mes "[沃爾徹]";
+			mes "往北......離這裡不遠......";
+			next;
+			erasequest 5110;
+			setquest 5111;
+			lght_duk01 = 6;
+			mes "往十二點鐘方向前往「^0000FF沃爾徹的實驗室^000000」......";
+			close;
+		} else {
+			emotion ET_CONFUSE;
+			mes "怪物也在攻擊沃爾徹，他慌得不知所措。";
+			close;
+		}
+	} else if (lght_duk01 == 6) {
+		mes "往十二點鐘方向前往「^0000FF沃爾徹的實驗室^000000」......";
+		close;
+	}
+	end;
+}
+
+// Warp to lhz_dun04 from Wolfchev's Lab
+//============================================================
+que_lhz,148,251,0	script	#Move2lab	-1,12,0,{
+	end;
+
+OnTouch:
+	if (lght_duk01 == 6) {
+		mes "我抵達了「^0000FF沃爾徹的實驗室^000000」。";
+		close2;
+		warp "lhz_dun04", 148, 269;
+		end;
+	} else {
+		mes "我跟沃爾徹還有事沒辦完。";
+		close;
+	}
+}
+
+// Event Controller
+//============================================================
+que_lhz,1,1,0	script	#Eventctrl	-1,{
+	end;
+
+OnEnable:
+	initnpctimer;
+	end;
+
+OnEnable2:
+	monster "que_lhz", 139, 232, "人體實驗體", 2244, 1, "#Eventctrl::OnMyMobDead";
+	monster "que_lhz", 147, 232, "人體實驗體", 2244, 1, "#Eventctrl::OnMyMobDead";
+	monster "que_lhz", 156, 232, "人體實驗體", 2244, 1, "#Eventctrl::OnMyMobDead";
+	monster "que_lhz", 156, 224, "人體實驗體", 2244, 1, "#Eventctrl::OnMyMobDead";
+	monster "que_lhz", 156, 215, "人體實驗體", 2244, 1, "#Eventctrl::OnMyMobDead";
+	monster "que_lhz", 147, 215, "人體實驗體", 2244, 1, "#Eventctrl::OnMyMobDead";
+	monster "que_lhz", 139, 215, "人體實驗體", 2244, 1, "#Eventctrl::OnMyMobDead";
+	monster "que_lhz", 139, 224, "人體實驗體", 2244, 1, "#Eventctrl::OnMyMobDead";
+	end;
+
+OnTimer1000:
+	specialeffect EF_SUI_EXPLOSION,AREA, "#01";
+	specialeffect EF_BEGINASURA, AREA, "人體實驗體#01";
+	end;
+
+OnTimer2000:
+	specialeffect EF_SUI_EXPLOSION,AREA, "#02";
+	specialeffect EF_BEGINASURA, AREA, "人體實驗體#02";
+	end;
+
+OnTimer3000:
+	specialeffect EF_SUI_EXPLOSION,AREA, "#03";
+	specialeffect EF_BEGINASURA, AREA, "人體實驗體#03";
+	end;
+
+OnTimer4000:
+	specialeffect EF_SUI_EXPLOSION,AREA, "#04";
+	specialeffect EF_BEGINASURA, AREA, "人體實驗體#04";
+	end;
+
+OnTimer5000:
+	specialeffect EF_SUI_EXPLOSION,AREA, "#05";
+	specialeffect EF_BEGINASURA, AREA, "人體實驗體#05";
+	end;
+
+OnTimer6000:
+	specialeffect EF_SUI_EXPLOSION,AREA, "#06";
+	specialeffect EF_BEGINASURA, AREA, "人體實驗體#06";
+	end;
+
+OnTimer7000:
+	specialeffect EF_SUI_EXPLOSION,AREA, "#07";
+	specialeffect EF_BEGINASURA, AREA, "人體實驗體#07";
+	end;
+
+OnTimer8000:
+	specialeffect EF_SUI_EXPLOSION,AREA, "#08";
+	specialeffect EF_BEGINASURA, AREA, "人體實驗體#08";
+	stopnpctimer;
+	end;
+
+OnMyMobDead:
+	if (mobcount("que_lhz", "#Eventctrl::OnMyMobDead") < 4)
+		killmonster "que_lhz", "#Eventctrl::OnMyMobDead";
+}
+que_lhz,139,232,0	script	#01	-1,{ end; }
+que_lhz,147,232,0	script	#02	-1,{ end; }
+que_lhz,156,232,0	script	#03	-1,{ end; }
+que_lhz,156,224,0	script	#04	-1,{ end; }
+que_lhz,156,215,0	script	#05	-1,{ end; }
+que_lhz,147,215,0	script	#06	-1,{ end; }
+que_lhz,139,215,0	script	#07	-1,{ end; }
+que_lhz,139,224,0	script	#08	-1,{ end; }
+
+// Human Guinea pigs
+//============================================================
+que_lhz,140,231,1	script	人體實驗體#01	2244,{
+	end;
+
+OnInit:
+	disablenpc();
+	end;
+
+OnEnable:
+	enablenpc();
+	end;
+
+OnDisable:
+	specialeffect EF_FLASHER;
+	disablenpc();
+	end;
+}
+que_lhz,147,231,0	duplicate(人體實驗體#01)	人體實驗體#02	2244
+que_lhz,155,231,7	duplicate(人體實驗體#01)	人體實驗體#03	2244
+que_lhz,155,224,6	duplicate(人體實驗體#01)	人體實驗體#04	2244
+que_lhz,155,216,5	duplicate(人體實驗體#01)	人體實驗體#05	2244
+que_lhz,147,216,4	duplicate(人體實驗體#01)	人體實驗體#06	2244
+que_lhz,140,216,3	duplicate(人體實驗體#01)	人體實驗體#07	2244
+que_lhz,140,224,2	duplicate(人體實驗體#01)	人體實驗體#08	2244
+// Instance Creation
+//============================================================
+lhz_dun04,151,276,3	script	研究員#memo	4_LGTSCIENCE,{
+	if ((MaxWeight - Weight) < 1000 || !checkweight(1201, 1)) {
+		mes "^FF0000背包空間不足，無法繼續。^000000";
+		close;
+	}
+	if (checkquest(5112,PLAYTIME) >= 0) erasequest 5112; // FreeRO daily-count: no cooldown
+	.@quest_time = checkquest(5112, PLAYTIME);
+	.@killed_bosses = true;
+	// Pre-Re：只檢查二轉 Bio3 首領任務（略過三轉 5114/5116/5118/5120/5122/5124/5125）
+	setarray .@bio3_q[0], 5113, 5115, 5117, 5119, 5121, 5123;
+	for (.@i = 0; .@i < getarraysize(.@bio3_q); .@i++) {
+		if (checkquest(.@bio3_q[.@i], HUNTING) <= 1)
+			.@killed_bosses = false;
+	}
+	if (lght_duk01 < 6) {
+		mes "[研究員]";
+		mes "什麼！你來這裡有事嗎？";
+		next;
+		if (select("有啊！！", "呃......沒有......") == 1) {
+			mes "[研究員]";
+			mes "別盯著別人的實驗室看了，快走吧？";
+			close;
+		}
+		mes "[研究員]";
+		mes "別在這裡閒晃了，快走吧，好嗎？咳咳。";
+		close;
+	} else if (lght_duk01 == 6) {
+		mes "看來實驗生物無法靠近實驗室，跟沃爾徹說的一樣。";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "喂，有沒有辦法阻止那些生物？你造出牠們的，你應該知道吧！";
+		next;
+		mes "[沃爾徹]";
+		mes "呃呃......我沒想到牠們會失控成這樣......";
+		next;
+		mes "[沃爾徹]";
+		mes "這到底是怎麼回事？";
+		next;
+		mes "[沃爾徹]";
+		mes "呃......牠們會毀了我整座實驗室的！";
+		next;
+		emotion ET_BLABLA, playerattached();
+		mes "["+ strcharinfo(0) +"]";
+		mes "喂！沃爾徹！！";
+		next;
+		mes "[沃爾徹]";
+		mes "你！？喂，拜託阻止牠們！";
+		mes "這些生物會與^9f6077相同職業領域^000000產生有機連結。";
+		next;
+		mes "[沃爾徹]";
+		mes "其中有一個特別的生物處於^46B951首領地位^000000......";
+		mes "若能讓那隻停下來，在這附近活動的所有^A1BB44從屬生物^000000就會立刻停止。";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "首領生物？";
+		mes "喂！沃爾徹！那隻^46B951首領生物^000000在哪？";
+		next;
+		mes "[沃爾徹]";
+		mes "在實驗室......裡面......應該已經醒了。?掉我畢生心血很難過，但我再也受不了了......";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "要怎麼進入沃爾徹的實驗室？";
+		next;
+		mes "[沃爾徹]";
+		mes "喔......等等！";
+		mes "我會幫你進去。";
+		next;
+		mes "[沃爾徹]";
+		mes "好消息是，雖然從屬體會同時醒來，首領生物不會一次全部啟動。";
+		next;
+		erasequest 5111;
+		lght_duk01 = 7;
+		// Pre-Re：只發二轉 Bio3 首領擊殺任務
+		setarray .@bio3_q[0], 5113, 5115, 5117, 5119, 5121, 5123;
+		for (.@i = 0; .@i < getarraysize(.@bio3_q); .@i++)
+			setquest .@bio3_q[.@i];
+		mes "[沃爾徹]";
+		mes "不過還是很危險，不知道牠們何時會逃出來。";
+		mes "所以請召集隊伍成員，去處理那些首領生物。我不知道這裡還撐得了多久。";
+		close;
+	} else if (lght_duk01 > 6) {
+		if (getcharid(1) > 0) {
+			mes "[沃爾徹]";
+			mes "準備好了嗎？如果你是隊長，我就來準備入口。";
+			next;
+			switch(select("有什麼要注意的？", "進入實驗室", "先不進去")) {
+			case 1:
+				mes "[沃爾徹]";
+				mes "我沒想到按緊急警報會變成這樣。管理系統好像切到緊急模式了。";
+				next;
+				mes "[沃爾徹]";
+				mes "實驗室裡系統太多，連我也不確定現在亂成什麼樣了。";
+				next;
+				mes "[沃爾徹]";
+				mes "啊！若緊急系統啟動，必須由隊長操作一切。壓力很大我知道。";
+				next;
+				mes "[沃爾徹]";
+				mes "還有，請別因好奇亂碰東西。我不想看到你受傷。";
+				close;
+			case 2:
+				if (.@quest_time == 0) {
+					mes "[沃爾徹]";
+					mes "抱歉，你目前似乎還不能進入實驗室。晚點再來好嗎？系統挺麻煩的。";
+					close;
+				} else {
+					//if (.@quest_time == 2)
+						//recall_completequest 5112;
+					if (isbegin_quest(5112))
+						erasequest 5112;
+					if (!.@killed_bosses) {
+						if (lght_duk01 == 9) {
+							mes "[沃爾徹]";
+							mes "你回來了，哈哈哈。";
+							next;
+							mes "[沃爾徹]";
+							mes "你離開後我在修一些系統零件，然後突然發生怪事。";
+							next;
+							mes "["+ strcharinfo(0) +"]";
+							mes "什麼怪事？";
+							next;
+							mes "[沃爾徹]";
+							mes "你處理過的那些首領生物又開始再生了......";
+							next;
+							mes "["+ strcharinfo(0) +"]";
+							mes "什麼......怎麼可能......？！";
+							next;
+							mes "[沃爾徹]";
+							mes "我也完全搞不懂......但這不該發生......";
+							next;
+							mes "["+ strcharinfo(0) +"]";
+							mes "...... ...... ......";
+							next;
+							mes "[沃爾徹]";
+							mes "如你所見，我只能信任你。你和隊伍能再幫我一次，讓那些生物停下來嗎？";
+							next;
+							if (select("我不太確定", "好啊") == 1) {
+								mes "[沃爾徹]";
+								mes "這樣啊。我理解你的猶豫，也不想再逼你。準備好了再來找我吧。";
+								close;
+							} else {
+								setarray .@bio3_q[0], 5113, 5115, 5117, 5119, 5121, 5123;
+								for (.@i = 0; .@i < getarraysize(.@bio3_q); .@i++)
+									setquest .@bio3_q[.@i];
+								lght_duk01 = 10;
+								mes "[沃爾徹]";
+								mes "非常感謝。"+strcharinfo(0)+"";
+								mes "我立刻幫你進入實驗室。";
+								next;
+							}
+						} else {
+							mes "[沃爾徹]";
+							mes "嗯......那些首領生物又再生了......";
+							next;
+							mes "[沃爾徹]";
+							mes "能再幫我一次嗎？";
+							next;
+							if (select("我不太確定", "好啊") == 1) {
+								mes "[沃爾徹]";
+								mes "這樣啊。我理解你的猶豫，也不想再逼你。準備好了再來找我吧。";
+								close;
+							} else {
+								setarray .@bio3_q[0], 5113, 5115, 5117, 5119, 5121, 5123;
+								for (.@i = 0; .@i < getarraysize(.@bio3_q); .@i++)
+									setquest .@bio3_q[.@i];
+								lght_duk01 = 10;
+								mes "[沃爾徹]";
+								mes "謝謝。"+strcharinfo(0)+"";
+								mes "你想快點進去，對吧？";
+								next;
+							}
+						}
+					}
+				}
+				if (is_party_leader() == true) {
+					if (instance_create("Wolfchev's Laboratory") < 0) {
+						mes "[沃爾徹]";
+						mes "嗯......實驗室進入系統有點怪。等我檢查一下好嗎？";
+						close;
+					}
+					mes "[沃爾徹]";
+					mes "請稍候......";
+					next;
+					mes "沃爾徹開始操作某個裝置。";
+					next;
+					progressbar "FF00FF", 2;
+					mes "[沃爾徹]";
+					mes "好了！我已把進入系統代碼標記為";
+					mes "^0000ff"+ strcharinfo(1) +"^000000 隊長名稱 ^0000ff"+ strcharinfo(0) +"^000000！！。";
+					next;
+					mes "[沃爾徹]";
+					mes "現在你們隊伍可以通過入口了。";
+					close;
+				} else {
+					mes "[沃爾徹]";
+					mes "你不是^0000ff隊伍隊長^000000吧？請去找隊長來。";
+					close;
+				}
+			case 3:
+				mes "[沃爾徹]";
+				mes "還要再準備？拜託，我們沒那麼多時間。";
+				close;
+			}
+		} else {
+			mes "[沃爾徹]";
+			mes "你想一個人進去？那是自殺！實驗室進入系統沒你想的那麼簡單。";
+			close;
+		}
+	} else {
+		mes "[沃爾徹]";
+		mes "哇！又發生怪事了。再這樣下去，也許該換個辦法......";
+		close;
+	}
+OnInit:
+	waitingroom "[T3] 保羅協夫研究室",0;
+	end;
+}
+
+lhz_dun04,147,279,0	script	實驗室入口#memo	CLEAR_NPC,{
+	if ((MaxWeight - Weight) < 1000 || !checkweight(1201, 1)) {
+		mes "^FF0000背包空間不足，無法繼續。^000000";
+		close;
+	}
+	if (checkquest(5112,PLAYTIME) >= 0) erasequest 5112; // FreeRO daily-count: no cooldown
+	.@lhz_time = checkquest(5112, PLAYTIME);
+	if (lght_duk01 < 7) {
+		mes "上面寫著：";
+		mes "「^0000FF****的實驗室成員專用^000000」";
+		close;
+	}
+	if (.@lhz_time == -1) {
+		mes "這是通往沃爾徹實驗室的入口。入口處傳來某種嚎叫聲。";
+		next;
+		if (select("進入", "再想一想") == 2) {
+			mes "你打消了進入沃爾徹實驗室的念頭。";
+			close;
+		}
+		if (instance_enter("Wolfchev's Laboratory") != IE_OK) {  // probably missing failure cases
+			mes "^FF0000警告^000000";
+			mes ""+ strcharinfo(0) +"......";
+			mes "^FF0000未登錄人員^000000";
+			next;
+			pushpc 0, 10;
+			percentheal -5,0;
+			specialeffect EF_AUTOCOUNTER;
+			specialeffect2 EF_BASH;
+			mes "你被實驗室入口系統攻擊而受傷了。";
+			close;
+		}
+		mapannounce "lhz_dun04","實驗室入口系統["+ strcharinfo(1) +"]成員["+ strcharinfo(0) +"]通過驗證......",bc_map,"0x0DF297";
+		setquest 5112;
+		//warp "1@lhz", 45, 148;
+		close;
+	} else if (.@lhz_time == 0) {
+		mes "嘀哩-嘀-嘀-嘀-";
+		next;
+		mes ""+ strcharinfo(0) +"......";
+		mes "^FF0000禁止進入人員^000000";
+		next;
+		mes "系統拒絕了你的進入。";
+		close;
+	} else if (.@lhz_time >= 1) {
+		mes "嘀哩-嘀-嘀-嘀-";
+		next;
+		//if (.@lhz_time == 2)
+			//recall_completequest 5112;
+		erasequest 5112;
+		mes ""+ strcharinfo(0) +"......";
+		mes "^FF0000進入限制已解除。^000000";
+		close;
+	} else {
+		mes "^FF0000錯誤！錯誤！^000000";
+		mes "^FF0000請再試一次。^000000";
+		close;
+	}
+}
+
+// The Lab No.1 : System 1_1
+//============================================================
+1@lhz,35,108,4	script	實驗室1#1_1::Lab1#1_1	CLEAR_NPC,{
+	end;
+
+OnInstanceInit:
+	initnpctimer;
+	end;
+
+OnDisable:
+	stopnpctimer;
+	end;
+
+OnType_02:
+	donpcevent instance_npcname("操作手冊#1_1")+"::OnEnable";
+	donpcevent instance_npcname("閥門#1_2")+"::OnEnable";
+	donpcevent instance_npcname("閥門#1_3")+"::OnEnable";
+	mapannounce instance_mapname("1@lhz"),"[保全系統]相關人員請使用緊急通道進入。",bc_map,"0xff9977";
+	end;
+
+OnTimer1000:
+	mapannounce instance_mapname("1@lhz"),"[保全系統]這是警告！警告！偵測到侵入者。",bc_map,"0xff9977";
+	end;
+
+OnTimer2000:
+	mapannounce instance_mapname("1@lhz"),"[保全系統]5 秒後，第 1 實驗室保全系統將啟動。",bc_map,"0xff9977";
+	end;
+
+OnTimer7000:
+	donpcevent instance_npcname("MobCtrl1#mob01")+"::OnEnable";
+	end;
+}
+
+// The Lab No.1 Monster Control
+//============================================================
+1@lhz,37,108,4	script	MobCtrl1#mob01	CLEAR_NPC,{
+	end;
+
+OnEnable:
+	.@map$ = instance_mapname("1@lhz");
+	mapannounce .@map$,"[保全系統]保全系統已啟動！！實驗動物已釋放。相關人員請立即撤離。",bc_map,"0xff9977";
+	areamonster .@map$,35,159,50,169,"飢餓的實驗動物",2242,rand(10,15),instance_npcname(strnpcinfo(0))+"::OnMyMobDead";
+	initnpctimer;
+	end;
+
+OnDisable:
+	killmonster instance_mapname("1@lhz"),instance_npcname(strnpcinfo(0))+"::OnMyMobDead";
+	end;
+
+OnTimer180000:
+	stopnpctimer;
+	if (mobcount(instance_mapname("1@lhz"), instance_npcname(strnpcinfo(0))+"::OnMyMobDead") < 1) {
+		donpcevent instance_npcname("Lab1#1_1")+"::OnType_02";
+		mapannounce instance_mapname("1@lhz"),"[保全系統]第 1 實驗室保全系統已停止。",bc_map,"0xff9977";
+	} else {
+		initnpctimer;
+	}
+	end;
+
+OnMyMobDead:
+	if (mobcount(instance_mapname("1@lhz"), instance_npcname(strnpcinfo(0))+"::OnMyMobDead") < 1) {
+		donpcevent instance_npcname("Lab1#1_1")+"::OnType_02";
+		mapannounce instance_mapname("1@lhz"),"[保全系統]第 1 實驗室保全系統已停止。",bc_map,"0xff9977";
+		stopnpctimer;
+	}
+	end;
+}
+
+// Emergency Access Valve Manual
+//============================================================
+1@lhz,39,168,0	script	操作手冊#1_1	CLEAR_NPC,{
+	mes "地板上散落著閥門操作手冊。";
+	next;
+	if (is_party_leader() == true) {
+		mes "身為隊長的你開始閱讀手冊。";
+		next;
+		mes "[緊急通道閥門操作手冊]";
+		switch(lght_duk02) {
+		case 0:
+			switch(rand(1,6)) {
+			case 1:
+				lght_duk02 = 1;
+				mes "將左側閥門順時針轉兩次、逆時針一次、再順時針一次";
+				break;
+			case 2:
+				lght_duk02 = 2;
+				mes "將左側閥門順時針轉一次、逆時針兩次、再順時針一次";
+				break;
+			case 3:
+				lght_duk02 = 3;
+				mes "將左側閥門順時針轉一次、逆時針一次、再順時針兩次";
+				break;
+			case 4:
+				lght_duk02 = 4;
+				mes "將右側閥門逆時針轉兩次、順時針一次、再逆時針一次";
+				break;
+			case 5:
+				lght_duk02 = 5;
+				mes "將右側閥門逆時針轉一次、順時針兩次、再逆時針一次";
+				break;
+			case 6:
+				lght_duk02 = 6;
+				mes "將右側閥門逆時針轉一次、順時針一次、再逆時針兩次";
+				break;
+			default:
+				mes "發生未知錯誤。若再試一次仍有問題，請聯絡 GM。";
+				break;
+			}
+			break;
+		case 1:
+			mes "將左側閥門順時針轉兩次、逆時針一次、再順時針一次";
+			break;
+		case 2:
+			mes "將左側閥門順時針轉一次、逆時針兩次、再順時針一次";
+			break;
+		case 3:
+			mes "將左側閥門順時針轉一次、逆時針一次、再順時針兩次";
+			break;
+		case 4:
+			mes "將右側閥門逆時針轉兩次、順時針一次、再逆時針一次";
+			break;
+		case 5:
+			mes "將右側閥門逆時針轉一次、順時針兩次、再逆時針一次";
+			break;
+		case 6:
+			mes "將右側閥門逆時針轉一次、順時針一次、再逆時針兩次";
+			break;
+		default:
+			mes "發生未知錯誤。若再試一次仍有問題，請聯絡 GM。";
+			break;
+		}
+	} else {
+		mes "請讓隊長來操作閥門。";
+	}
+	close;
+
+OnInstanceInit:
+	disablenpc instance_npcname("操作手冊#1_1");
+	end;
+
+OnEnable:
+	specialeffect EF_LIGHTSPHERE;
+	enablenpc instance_npcname("操作手冊#1_1");
+	end; 
+}
+
+// Left Valve
+//============================================================
+1@lhz,41,172,0	script	閥門#1_2	CLEAR_NPC,{
+	.@open_portal = 0;
+	mes "這是緊急通道的左側閥門。";
+	if (is_party_leader() == true) {
+		next;
+		mes "要往哪個方向轉？";
+		next;
+		if (lght_duk02 < 1 || lght_duk02 > 3) {
+			for(.@i = 1; .@i <= 4; .@i++) {
+				select("順時針", "逆時針");
+				mes "-金屬聲響-";
+				if (.@i != 4)
+					mes "然後，再往哪個方向？";
+				next;
+			}
+		} else {
+			// lght_duk02 == 1 : Clockwise, Clockwise, Counterclockwise, Clockwise
+			// lght_duk02 == 2 : Clockwise, Counterclockwise, Counterclockwise, Clockwise
+			// lght_duk02 == 3 : Clockwise, Counterclockwise, Clockwise, Clockwise
+			for(.@i = 1; .@i <= 4; .@i++) {
+				switch(select("順時針", "逆時針")) {
+				case 1:
+					if ((.@i == 1 || .@i == 4) || (.@i == 2 && lght_duk02 == 1) || (.@i == 3 && lght_duk02 == 3)) {
+						.@open_portal += 1;
+					}
+				case 2:
+					if ((.@i == 2 && lght_duk02 != 1) || (.@i == 3 && lght_duk02 != 3)) {
+						.@open_portal += 1;
+					}
+				}
+				mes "-金屬聲響-";
+				if (.@i != 4)
+					mes "然後，再往哪個方向？";
+				next;
+			}
+		}
+		if (.@open_portal == 4) {
+			donpcevent instance_npcname("#potal_01")+"::OnEnable";
+			lght_duk02 = 0;
+			mes "-門開啟了-";
+			next;
+			mes "通往第 2 實驗室的門已開啟。";
+		} else {
+			lght_duk02 = 0;
+			mes "什麼都沒發生。";
+			next;
+			mes "你需要再看一次手冊。";
+		}
+	}
+	close;
+
+OnInstanceInit:
+	disablenpc instance_npcname("閥門#1_2");
+	end;
+
+OnEnable:
+	specialeffect EF_LIGHTSPHERE;
+	enablenpc instance_npcname("閥門#1_2");
+	end;
+}
+
+// Right Valve
+//============================================================
+1@lhz,52,172,0	script	閥門#1_3	CLEAR_NPC,{
+	.@open_portal = 0;
+	mes "這是緊急通道的左側閥門。";
+	if (is_party_leader() == true) {
+		next;
+		mes "要往哪個方向轉？";
+		next;
+		if (lght_duk02 < 4 || lght_duk02 > 6) {
+			for(.@i = 1; .@i <= 4; .@i++) {
+				select("順時針", "逆時針");
+				mes "-金屬聲響-";
+				if (.@i != 4)
+					mes "然後，再往哪個方向？";
+				next;
+			}
+		} else {
+			// lght_duk02 == 4 : Counterclockwise, Counterclockwise, Clockwise, Counterclockwise
+			// lght_duk02 == 5 : Counterclockwise, Clockwise, Clockwise, Counterclockwise
+			// lght_duk02 == 6 : Counterclockwise, Clockwise, Counterclockwise, Counterclockwise
+			for(.@i = 1; .@i <= 4; .@i++) {
+				switch(select("順時針", "逆時針")) {
+				case 1:
+					if ((.@i == 2 && lght_duk02 != 4) || (.@i == 3 && lght_duk02 != 6))
+						.@open_portal += 1;
+					break;
+				case 2:
+					if ((.@i == 1 || .@i == 4) || (.@i == 2 && lght_duk02 == 4) || (.@i == 3 && lght_duk02 == 6))
+						.@open_portal += 1;
+					break;
+				}
+				mes "-金屬聲響-";
+				if (.@i != 4)
+					mes "然後，再往哪個方向？";
+				next;
+			}
+		}
+		if (.@open_portal == 4) {
+			donpcevent instance_npcname("#potal_01")+"::OnEnable";
+			lght_duk02 = 0;
+			mes "-門開啟了-";
+			next;
+			mes "通往第 2 實驗室的門已開啟。";
+		} else {
+			lght_duk02 = 0;
+			mes "什麼都沒發生。";
+			next;
+			mes "你需要再看一次手冊。";
+		}
+	}
+	close;
+
+OnInstanceInit:
+	disablenpc instance_npcname("閥門#1_3");
+	end;
+
+OnEnable:
+	specialeffect EF_LIGHTSPHERE;
+	enablenpc instance_npcname("閥門#1_3");
+	end;
+}
+
+
+// The Lab No.1 >> The Lab No.2 Warp portal
+//============================================================
+1@lhz,45,173,0	script	#potal_01	WARPNPC,2,2,{
+	end;
+
+OnInstanceInit:
+OnDisable:
+	disablenpc instance_npcname("#potal_01");
+	end;
+
+OnEnable:
+	mapannounce instance_mapname("1@lhz"),"[管理系統]通往第 2 實驗室的門已開啟。",bc_map,"0xff9977";
+	enablenpc instance_npcname("#potal_01");
+	end;
+
+OnTouch_:
+	warp instance_mapname("1@lhz"), 151, 29;
+	end;
+}
+
+// The Lab No.2
+//============================================================
+1@lhz,151,29,0	script	#2_0	-1,1,1,{
+	end;
+
+OnEnable:
+	enablenpc instance_npcname("#2_0");
+	end;
+
+OnDisable:
+	disablenpc instance_npcname("#2_0");
+	end;
+
+OnTouch_:
+	donpcevent instance_npcname("Lab2#2_1")+"::OnEnable";
+	donpcevent instance_npcname("#2_0")+"::OnDisable";
+	end;
+}
+
+// The Lab No.2 2_1 System - Control of Monster Wave and Pipe right before exploding
+//============================================================
+1@lhz,35,106,4	script	實驗室2#2_1::Lab2#2_1	CLEAR_NPC,{
+	end;
+
+OnInstanceInit:
+OnDisable:
+	stopnpctimer;
+	end;
+
+OnEnable:
+	initnpctimer;
+	end;
+
+OnTimer1000:
+	mapannounce instance_mapname("1@lhz"),"[保全系統]這是警告！警告！第 2 實驗室偵測到侵入者！！",bc_map,"0xff9977";
+	end;
+
+OnTimer3000:
+	mapannounce instance_mapname("1@lhz"),"[保全系統]5 秒後，第 2 實驗室保全系統將啟動。",bc_map,"0xff9977";
+	end;
+
+OnTimer5000:
+	mapannounce instance_mapname("1@lhz"),"[管理系統]警告！第 2 實驗室管線壓力過高。",bc_map,"0xff99ff";
+	end;
+
+OnTimer8000:
+	mapannounce instance_mapname("1@lhz"),"[保全系統]第一保全系統已啟動！！相關人員請撤離。",bc_map,"0xff9977";
+	donpcevent instance_npcname("MobCtrl2#mob02")+"::On01";
+	end;
+
+OnTimer10000:
+	mapannounce instance_mapname("1@lhz"),"[管理系統]警告！管線壓力過高。請打開閥門。",bc_map,"0xff99ff";
+	donpcevent instance_npcname("Lab2#2_2")+"::OnPipePressure";
+	end;
+
+OnTimer190000:
+	mapannounce instance_mapname("1@lhz"),"[管理系統]警告！管線壓力過高。請打開閥門。",bc_map,"0xff99ff";
+	donpcevent instance_npcname("Lab2#2_2")+"::OnPipePressure";
+	end;
+
+OnTimer303000:
+	mapannounce instance_mapname("1@lhz"),"[保全系統]5 秒後，第二保全系統將啟動。",bc_map,"0xff9977";
+	end;
+
+OnTimer308000:
+	mapannounce instance_mapname("1@lhz"),"[保全系統]第二保全系統已啟動！！相關人員請撤離。",bc_map,"0xff9977";
+	donpcevent instance_npcname("MobCtrl2#mob02")+"::On02";
+	end;
+
+OnTimer370000:
+	mapannounce instance_mapname("1@lhz"),"[管理系統]警告！管線壓力過高。請打開閥門。",bc_map,"0xff99ff";
+	donpcevent instance_npcname("Lab2#2_2")+"::OnPipePressure";
+	end;
+
+OnTimer550000:
+	mapannounce instance_mapname("1@lhz"),"[管理系統]警告！管線壓力過高。請打開閥門。",bc_map,"0xff99ff";
+	donpcevent instance_npcname("Lab2#2_2")+"::OnPipePressure";
+	end;
+
+OnTimer603000:
+	mapannounce instance_mapname("1@lhz"),"[保全系統]5 秒後，第三保全系統將啟動。",bc_map,"0xff9977";
+	end;
+
+OnTimer608000:
+	mapannounce instance_mapname("1@lhz"),"[保全系統]第三保全系統已啟動！！相關人員請撤離。",bc_map,"0xff9977";
+	donpcevent instance_npcname("MobCtrl2#mob02")+"::On03";
+	end;
+
+OnTimer730000:
+	mapannounce instance_mapname("1@lhz"),"[管理系統]警告！管線壓力過高。請打開閥門。",bc_map,"0xff99ff";
+	donpcevent instance_npcname("Lab2#2_2")+"::OnPipePressure";
+	end;
+
+OnTimer903000:
+	mapannounce instance_mapname("1@lhz"),"[保全系統]5 秒後，第四保全系統將啟動。",bc_map,"0xff9977";
+	end;
+
+OnTimer908000:
+	mapannounce instance_mapname("1@lhz"),"[保全系統]第四保全系統已啟動！！相關人員請撤離。",bc_map,"0xff9977";
+	donpcevent instance_npcname("MobCtrl2#mob02")+"::On04";
+	end;
+
+OnTimer910000:
+	mapannounce instance_mapname("1@lhz"),"[管理系統]警告！管線壓力過高。請打開閥門。",bc_map,"0xff99ff";
+	donpcevent instance_npcname("Lab2#2_2")+"::OnPipePressure";
+	end;
+
+OnTimer1090000:
+	mapannounce instance_mapname("1@lhz"),"[管理系統]警告！管線壓力過高。請打開閥門。",bc_map,"0xff99ff";
+	donpcevent instance_npcname("Lab2#2_2")+"::OnPipePressure";
+	end;
+
+OnTimer1203000:
+	mapannounce instance_mapname("1@lhz"),"[保全系統]5 秒後，第五保全系統將啟動。",bc_map,"0xff9977";
+	end;
+
+OnTimer1208000:
+	mapannounce instance_mapname("1@lhz"),"[保全系統]第五保全系統已啟動！！相關人員請撤離。",bc_map,"0xff9977";
+	donpcevent instance_npcname("MobCtrl2#mob02")+"::On05";
+	end;
+
+OnTimer1270000:
+	mapannounce instance_mapname("1@lhz"),"[管理系統]警告！管線壓力過高。請打開閥門。",bc_map,"0xff99ff";
+	donpcevent instance_npcname("Lab2#2_2")+"::OnPipePressure";
+	stopnpctimer;
+	end;
+}
+
+// The Lab No.2 2_2 System - Pipe Operation Control
+// When 3 pipes explode, system will shut down.
+//============================================================
+1@lhz,37,106,4	script	實驗室2#2_2::Lab2#2_2	CLEAR_NPC,{
+	end;
+
+OnInstanceInit:
+	'broken_pipes = 0;
+	stopnpctimer;
+	end;
+
+OnPipePressure:
+	switch(rand(1,6)) {
+	case 1:
+		donpcevent instance_npcname("閥門#2_1")+"::OnEnable";
+		donpcevent instance_npcname("MobCtrl2#mob02")+"::On2_01";
+	case 2:
+		donpcevent instance_npcname("閥門#2_2")+"::OnEnable";
+		donpcevent instance_npcname("MobCtrl2#mob02")+"::On2_02";
+	case 3:
+		donpcevent instance_npcname("閥門#2_3")+"::OnEnable";
+		donpcevent instance_npcname("MobCtrl2#mob02")+"::On2_03";
+	case 4:
+		donpcevent instance_npcname("閥門#2_4")+"::OnEnable";
+		donpcevent instance_npcname("MobCtrl2#mob02")+"::On2_04";
+	case 5:
+		donpcevent instance_npcname("閥門#2_5")+"::OnEnable";
+		donpcevent instance_npcname("MobCtrl2#mob02")+"::On2_05";
+	case 6:
+		donpcevent instance_npcname("閥門#2_6")+"::OnEnable";
+		donpcevent instance_npcname("MobCtrl2#mob02")+"::On2_06";
+	}
+	initnpctimer;
+	end;
+
+OnDisableValve1:
+	disablenpc instance_npcname("閥門#2_1");
+	stopnpctimer;
+	end;
+
+OnDisableValve2:
+	disablenpc instance_npcname("閥門#2_2");
+	stopnpctimer;
+	end;
+
+OnDisableValve3:
+	disablenpc instance_npcname("閥門#2_3");
+	stopnpctimer;
+	end;
+
+OnDisableValve4:
+	disablenpc instance_npcname("閥門#2_4");
+	stopnpctimer;
+	end;
+
+OnDisableValve5:
+	disablenpc instance_npcname("閥門#2_5");
+	stopnpctimer;
+	end;
+
+OnDisableValve6:
+	disablenpc instance_npcname("閥門#2_6");
+	stopnpctimer;
+	end;
+
+OnTimer63000:
+	for(.@i = 1; .@i < 7; .@i++) {
+		specialeffect EF_SUI_EXPLOSION, AREA, instance_npcname("閥門#2_"+.@i+"");
+		disablenpc instance_npcname("閥門#2_"+.@i+"");
+	}
+	'broken_pipes += 1;
+	if ('broken_pipes == 3) {
+		donpcevent instance_npcname("#2_3")+"::OnEnable";
+		stopnpctimer;
+	} else {
+		mapannounce instance_mapname("1@lhz"),"[管理系統]偵測到管線爆炸！再有 "+ (3 - 'broken_pipes) +" 根破裂，系統就會停止。",bc_map,"0xff99ff";
+	}
+	end;
+}
+
+// The Lab No.2 2_3 System
+//============================================================
+1@lhz,151,48,0	script	#2_3	-1,20,20,{
+	end;
+
+OnInstanceInit:
+	disablenpc instance_npcname("#2_3");
+	end;
+
+OnEnable:
+	initnpctimer;
+	end;
+
+OnTimer1000:
+	mapannounce instance_mapname("1@lhz"),"[管理系統]系統凍結！系統凍結！請於 10 秒內撤離實驗室。",bc_map,"0xff99ff";
+	end;
+
+OnTimer11000:
+	mapannounce instance_mapname("1@lhz"),"[管理系統]撤離！！",bc_map,"0xff99ff";
+	enablenpc instance_npcname("#2_3");
+	end;
+
+OnTouch:
+	warp "lhz_dun04", 147, 273;
+	end;
+}
+
+// The Lab No.2 Monster Control
+//============================================================
+1@lhz,39,106,4	script	魔物控制2#mob02::MobCtrl2#mob02	CLEAR_NPC,{
+	end;
+
+On01:
+	.@map$ = instance_mapname("1@lhz");
+	.@label$ = instance_npcname("MobCtrl2#mob02")+"::OnMyMobDead";
+	areamonster .@map$,139,37,164,58,"飢餓的實驗動物",2242,10,.@label$;
+	end;
+
+On02:
+	.@map$ = instance_mapname("1@lhz");
+	.@label$ = instance_npcname("MobCtrl2#mob02")+"::OnMyMobDead";
+	areamonster .@map$,139,37,164,58,"飢餓的實驗動物",2242,20,.@label$;
+	end;
+
+On03:
+	.@map$ = instance_mapname("1@lhz");
+	.@label$ = instance_npcname("MobCtrl2#mob02")+"::OnMyMobDead";
+	areamonster .@map$,139,37,164,58,"飢餓的實驗動物",2242,16,.@label$;
+	end;
+
+On04:
+	.@map$ = instance_mapname("1@lhz");
+	.@label$ = instance_npcname("MobCtrl2#mob02")+"::OnMyMobDead";
+	areamonster .@map$,139,37,164,58,"飢餓的實驗動物",2242,19,.@label$;
+	end;
+
+On05:
+	.@map$ = instance_mapname("1@lhz");
+	.@label$ = instance_npcname("MobCtrl2#mob02")+"::OnMyMobDead";
+	areamonster .@map$,139,37,164,58,"飢餓的實驗動物",2242,20,.@label$;
+	end;
+
+On2_01:
+	.@label$ = instance_npcname("MobCtrl2#mob02")+"::OnMyMobDead";
+	areamonster instance_mapname("1@lhz"),155,43,161,49,"飢餓的實驗動物",2243,5,.@label$;
+	end;
+
+On2_02:
+	.@label$ = instance_npcname("MobCtrl2#mob02")+"::OnMyMobDead";
+	areamonster instance_mapname("1@lhz"),137,40,143,46,"飢餓的實驗動物",2243,5,.@label$;
+	end;
+
+On2_03:
+	.@label$ = instance_npcname("MobCtrl2#mob02")+"::OnMyMobDead";
+	areamonster instance_mapname("1@lhz"),137,51,143,57,"飢餓的實驗動物",2243,5,.@label$;
+	end;
+
+On2_04:
+	.@label$ = instance_npcname("MobCtrl2#mob02")+"::OnMyMobDead";
+	areamonster instance_mapname("1@lhz"),143,56,149,62,"飢餓的實驗動物",2243,5,.@label$;
+	end;
+
+On2_05:
+	.@label$ = instance_npcname("MobCtrl2#mob02")+"::OnMyMobDead";
+	areamonster instance_mapname("1@lhz"),160,48,166,54,"飢餓的實驗動物",2243,5,.@label$;
+	end;
+
+On2_06:
+	.@label$ = instance_npcname("MobCtrl2#mob02")+"::OnMyMobDead";
+	areamonster instance_mapname("1@lhz"),135,44,141,50,"飢餓的實驗動物",2243,5,.@label$;
+	end;
+
+OnDisable:
+	killmonster instance_mapname("1@lhz"),instance_npcname("MobCtrl2#mob02")+"::OnMyMobDead";
+	end;
+
+OnMyMobDead:
+	if (mobcount(instance_mapname("1@lhz"),instance_npcname("MobCtrl2#mob02")+"::OnMyMobDead") < 1) {
+		donpcevent instance_npcname("#potal_02")+"::OnEnable";
+		donpcevent instance_npcname("Lab2#2_1")+"::OnDisable";
+		mapannounce instance_mapname("1@lhz"),"[保全系統]第 2 實驗室保全系統已停止。",bc_map,"0xff9977";
+	}
+	end;
+}
+
+// The Lab No.2 Valves
+//============================================================
+-	script	bio4FLab2Valve	-1,{
+	if (is_party_leader() == true) {
+		progressbar "0xffff00", 20;
+		stopnpctimer;
+		donpcevent instance_npcname("Lab2#2_2")+"::OnDisableValve1";
+		disablenpc();
+		end;
+	} else {
+		mes "請讓隊長來操作閥門。";
+		close;
+	}
+
+OnInstanceInit:
+	disablenpc();
+	end;
+
+OnEnable:
+	enablenpc();
+	initnpctimer;
+	end;
+
+OnTimer3000:
+	specialeffect EF_DRAGONSMOKE,AREA,instance_npcname(strnpcinfo(0));
+	stopnpctimer;
+	initnpctimer;
+	end;
+}
+1@lhz,158,46,0	duplicate(bio4FLab2Valve)	閥門#2_1	CLEAR_NPC
+1@lhz,138,43,0	duplicate(bio4FLab2Valve)	閥門#2_2	CLEAR_NPC
+1@lhz,139,54,0	duplicate(bio4FLab2Valve)	閥門#2_3	CLEAR_NPC
+1@lhz,145,60,0	duplicate(bio4FLab2Valve)	閥門#2_4	CLEAR_NPC
+1@lhz,165,51,0	duplicate(bio4FLab2Valve)	閥門#2_5	CLEAR_NPC
+1@lhz,137,47,0	duplicate(bio4FLab2Valve)	閥門#2_6	CLEAR_NPC
+
+// The Lab No.2 >> The Lab No.3 Warp portal(General)
+//============================================================
+1@lhz,151,64,0	script	#potal_02	WARPNPC,2,2,{
+	end;
+
+OnInstanceInit:
+OnDisable:
+	disablenpc instance_npcname("#potal_02");
+	end;
+
+OnEnable:
+	mapannounce instance_mapname("1@lhz"),"[管理系統]通往第 3 實驗室的門已開啟。",bc_map,"0xff99ff";
+	enablenpc instance_npcname("#potal_02");
+	end;
+
+OnTouch_:
+	warp instance_mapname("1@lhz"), 84, 28;
+	end;
+}
+
+// The Lab No.3
+//============================================================
+1@lhz,84,28,0	script	#3_0	-1,1,1,{
+	end;
+
+OnEnable:
+	enablenpc instance_npcname("#3_0");
+	end;
+
+OnDisable:
+	disablenpc instance_npcname("#3_0");
+	end;
+
+OnTouch_:
+	donpcevent instance_npcname("Lab3#3_1")+"::OnEnable";
+	donpcevent instance_npcname("#3_0")+"::OnDisable";
+	end;
+}
+
+// The Lab No.3 3_1 System - Monster wave control
+//============================================================
+1@lhz,35,104,4	script	實驗室3#3_1::Lab3#3_1	CLEAR_NPC,{
+	end;
+
+OnEnable:
+	initnpctimer;
+	end;
+
+OnDisable:
+	stopnpctimer;
+	end;
+
+OnTimer1000:
+	mapannounce instance_mapname("1@lhz"),"[保全系統]這是警告！警告！",bc_map,"0xff9977";
+	donpcevent instance_npcname("MobCtrl3#mob03")+"::OnDisable";
+	end;
+
+OnTimer5000:
+	mapannounce instance_mapname("1@lhz"),"[保全系統]第 3 實驗室偵測到侵入者！！",bc_map,"0xff9977";
+	end;
+
+OnTimer7000:
+	mapannounce instance_mapname("1@lhz"),"[保全系統]5 秒後，第 3 實驗室保全系統將啟動。",bc_map,"0xff9977";
+	end;
+
+OnTimer12000:
+	mapannounce instance_mapname("1@lhz"),"[保全系統]第 3 實驗室第一保全系統已啟動！！相關人員請撤離。",bc_map,"0xff9977";
+	donpcevent instance_npcname("MobCtrl3#mob03")+"::On01";
+	end;
+
+OnTimer192000:
+	mapannounce instance_mapname("1@lhz"),"[保全系統]第 3 實驗室第二保全系統已啟動！！相關人員請撤離。",bc_map,"0xff9977";
+	donpcevent instance_npcname("MobCtrl3#mob03")+"::On02";
+	end;
+
+OnTimer372000:
+	mapannounce instance_mapname("1@lhz"),"[保全系統]第 3 實驗室第三保全系統已啟動！！相關人員請撤離。",bc_map,"0xff9977";
+	donpcevent instance_npcname("MobCtrl3#mob03")+"::On03";
+	end;
+
+OnTimer552000:
+	mapannounce instance_mapname("1@lhz"),"[保全系統]第 3 實驗室第四保全系統已啟動！！相關人員請撤離。",bc_map,"0xff9977";
+	donpcevent instance_npcname("MobCtrl3#mob03")+"::On04";
+	end;
+
+OnTimer732000:
+	mapannounce instance_mapname("1@lhz"),"[保全系統]第 3 實驗室第五保全系統已啟動！！相關人員請撤離。",bc_map,"0xff9977";
+	donpcevent instance_npcname("MobCtrl3#mob03")+"::On05";
+	stopnpctimer;
+	end;
+}
+
+// The Lab No.3 Monster Control
+//============================================================
+1@lhz,37,104,4	script	魔物控制3#mob03::MobCtrl3#mob03	CLEAR_NPC,{
+	end;
+
+On01:
+	.@map$ = instance_mapname("1@lhz");
+	.@label$ = instance_npcname("MobCtrl3#mob03")+"::OnMyMobDead";
+	monster .@map$,80,60,"飢餓的實驗動物",2242,1,.@label$;
+	monster .@map$,81,58,"飢餓的實驗動物",2242,1,.@label$;
+	monster .@map$,82,56,"飢餓的實驗動物",2242,1,.@label$;
+	monster .@map$,84,60,"飢餓的實驗動物",2242,1,.@label$;
+	monster .@map$,85,58,"飢餓的實驗動物",2242,1,.@label$;
+	monster .@map$,82,60,"飢餓的實驗動物",2243,1,.@label$;
+	monster .@map$,83,58,"飢餓的實驗動物",2243,1,.@label$;
+	monster .@map$,85,56,"飢餓的實驗動物",2243,1,.@label$;		
+	monster .@map$,86,60,"飢餓的實驗動物",2243,1,.@label$;
+	monster .@map$,87,58,"飢餓的實驗動物",2243,1,.@label$;
+	end;
+
+On02:
+	.@map$ = instance_mapname("1@lhz");
+	.@amount1 = rand(1,5);
+	.@amount2 = rand(1,5);
+	.@label$ = instance_npcname("MobCtrl3#mob03")+"::OnMyMobDead";
+	monster .@map$,80,60,"飢餓的實驗動物",2242,.@amount1,.@label$;
+	monster .@map$,82,60,"飢餓的實驗動物",2242,.@amount2,.@label$;
+	monster .@map$,84,60,"飢餓的實驗動物",2243,.@amount1,.@label$;
+	monster .@map$,86,60,"飢餓的實驗動物",2242,.@amount2,.@label$;
+	monster .@map$,81,58,"飢餓的實驗動物",2242,.@amount1,.@label$;
+	monster .@map$,83,58,"飢餓的實驗動物",2243,.@amount2,.@label$;
+	monster .@map$,85,58,"飢餓的實驗動物",2242,.@amount1,.@label$;
+	monster .@map$,87,58,"飢餓的實驗動物",2242,.@amount2,.@label$;
+	monster .@map$,82,56,"飢餓的實驗動物",2243,.@amount1,.@label$;
+	monster .@map$,85,56,"飢餓的實驗動物",2242,.@amount2,.@label$;
+	end;
+
+On03:
+	.@map$ = instance_mapname("1@lhz");
+	.@amount1 = rand(1,5);
+	.@amount2 = rand(1,5);
+	.@amount3 = rand(1,5);
+	.@label$ = instance_npcname("MobCtrl3#mob03")+"::OnMyMobDead";
+	monster .@map$,80,60,"飢餓的實驗動物",2242,.@amount1,.@label$;
+	monster .@map$,82,60,"飢餓的實驗動物",2242,.@amount2,.@label$;
+	monster .@map$,84,60,"飢餓的實驗動物",2242,.@amount3,.@label$;
+	monster .@map$,86,60,"飢餓的實驗動物",2243,.@amount1,.@label$;
+	monster .@map$,81,58,"飢餓的實驗動物",2242,.@amount2,.@label$;
+	monster .@map$,83,58,"飢餓的實驗動物",2242,.@amount3,.@label$;
+	monster .@map$,85,58,"飢餓的實驗動物",2242,.@amount1,.@label$;
+	monster .@map$,87,58,"飢餓的實驗動物",2243,.@amount2,.@label$;
+	monster .@map$,82,56,"飢餓的實驗動物",2242,.@amount3,.@label$;
+	monster .@map$,85,56,"飢餓的實驗動物",2242,.@amount1,.@label$;
+	end;
+
+On04:
+	.@map$ = instance_mapname("1@lhz");
+	.@amount1 = rand(1,5);
+	.@amount2 = rand(1,5);
+	.@amount3 = rand(1,5);
+	.@amount4 = rand(1,5);
+	.@label$ = instance_npcname("MobCtrl3#mob03")+"::OnMyMobDead";
+	monster .@map$,80,60,"飢餓的實驗動物",2242,.@amount1,.@label$;
+	monster .@map$,82,60,"飢餓的實驗動物",2242,.@amount2,.@label$;
+	monster .@map$,84,60,"飢餓的實驗動物",2242,.@amount3,.@label$;
+	monster .@map$,86,60,"飢餓的實驗動物",2242,.@amount4,.@label$;
+	monster .@map$,81,58,"飢餓的實驗動物",2243,.@amount1,.@label$;
+	monster .@map$,83,58,"飢餓的實驗動物",2242,.@amount2,.@label$;
+	monster .@map$,85,58,"飢餓的實驗動物",2242,.@amount3,.@label$;
+	monster .@map$,87,58,"飢餓的實驗動物",2242,.@amount4,.@label$;
+	monster .@map$,82,56,"飢餓的實驗動物",2243,.@amount1,.@label$;
+	monster .@map$,85,56,"飢餓的實驗動物",2242,.@amount2,.@label$;
+	end;
+
+On05:
+	.@map$ = instance_mapname("1@lhz");
+	.@amount1 = rand(1,5);
+	.@amount2 = rand(1,5);
+	.@amount3 = rand(1,5);
+	.@amount4 = rand(1,5);
+	.@amount5 = rand(1,5);
+	.@label$ = instance_npcname("MobCtrl3#mob03")+"::OnMyMobDead";
+	monster .@map$,80,60,"飢餓的實驗動物",2243,.@amount1,.@label$;
+	monster .@map$,82,60,"飢餓的實驗動物",2242,.@amount2,.@label$;
+	monster .@map$,84,60,"飢餓的實驗動物",2242,.@amount3,.@label$;
+	monster .@map$,86,60,"飢餓的實驗動物",2243,.@amount4,.@label$;
+	monster .@map$,81,58,"飢餓的實驗動物",2242,.@amount5,.@label$;
+	monster .@map$,83,58,"飢餓的實驗動物",2242,.@amount1,.@label$;
+	monster .@map$,85,58,"飢餓的實驗動物",2243,.@amount2,.@label$;
+	monster .@map$,87,58,"飢餓的實驗動物",2242,.@amount3,.@label$;
+	monster .@map$,82,56,"飢餓的實驗動物",2242,.@amount4,.@label$;
+	monster .@map$,85,56,"飢餓的實驗動物",2243,.@amount5,.@label$;
+	end;
+
+OnDisable:
+	killmonster instance_mapname("1@lhz"),instance_npcname("MobCtrl3#mob03")+"::OnMyMobDead";
+	end;
+
+OnMyMobDead:
+	if (mobcount(instance_mapname("1@lhz"),instance_npcname("MobCtrl3#mob03")+"::OnMyMobDead") < 1) {
+		donpcevent instance_npcname("#potal_03")+"::OnEnable";
+		donpcevent instance_npcname("Lab3#3_1")+"::OnDisable";
+		mapannounce instance_mapname("1@lhz"),"[保全系統]第 3 實驗室保全系統已停止。",bc_map,"0xff9977";
+	}
+	end;
+}
+
+// The Lab No.3 >> Boss's Room Warp portal
+//============================================================
+1@lhz,83,62,0	script	#potal_03	WARPNPC,2,2,{
+	end;
+
+OnInstanceInit:
+	disablenpc instance_npcname("#potal_03");
+	end;
+
+OnEnable:
+	mapannounce instance_mapname("1@lhz"),"[管理系統]通往第 4 實驗室的門已開啟。",bc_map,"0x7799ff";
+	enablenpc instance_npcname("#potal_03");
+	end;
+
+OnDisable:
+	disablenpc instance_npcname("#potal_03");
+	end;
+
+OnTouch_:
+	warp instance_mapname("1@lhz"), 137, 100;
+	end;
+}
+
+// The Lab No.4
+//============================================================
+1@lhz,137,100,0	script	#4_0	-1,1,1,{
+	end;
+
+OnEnable:
+	enablenpc instance_npcname("#4_0");
+	end;
+
+OnDisable:
+	disablenpc instance_npcname("#4_0");
+	end;
+
+OnTouch_:
+	donpcevent instance_npcname("Lab4#4_1")+"::OnEnable";
+	donpcevent instance_npcname("#4_0")+"::OnDisable";
+	end;
+}
+
+// The Lab No.4 4_1 System - Summon of Boss Monster
+//============================================================
+1@lhz,35,102,4	script	實驗室4#4_1::Lab4#4_1	CLEAR_NPC,{
+	end;
+
+OnEnable:
+	initnpctimer;
+	end;
+
+OnDisable:
+	stopnpctimer;
+	end;
+
+OnTimer1000:
+	mapannounce instance_mapname("1@lhz"),"低語：你是誰......",bc_map,"0x7DCBF0";
+	specialeffect EF_SPHERE,AREA,instance_npcname("賽連·溫莎#boss01");
+	end;
+
+OnTimer2000:
+	specialeffect EF_SPHERE,AREA,instance_npcname("席席兒·戴蒙#boss02");
+	end;
+
+OnTimer3000:
+	mapannounce instance_mapname("1@lhz"),"低語：別再靠近......",bc_map,"0x7DCBF0";
+	specialeffect EF_SPHERE,AREA,instance_npcname("潔蒂·威#boss03");
+	end;
+
+OnTimer4000:
+	specialeffect EF_SPHERE,AREA,instance_npcname("艾勒梅斯·蓋爾#boss04");
+	end;
+
+OnTimer5000:
+	mapannounce instance_mapname("1@lhz"),"低語：這裡非常危險......",bc_map,"0x7DCBF0";
+	specialeffect EF_SPHERE,AREA,instance_npcname("特蘭提尼#boss05");
+	end;
+
+OnTimer6000:
+	specialeffect EF_SPHERE,AREA,instance_npcname("陳劉#boss06");
+	end;
+
+OnTimer7000:
+	mapannounce instance_mapname("1@lhz"),"低語：你活著出不去的......",bc_map,"0x7DCBF0";
+	specialeffect EF_SPHERE,AREA,instance_npcname("阿爾佛西奧·巴希爾#boss07");
+	end;
+
+OnTimer8000:
+	specialeffect EF_SPHERE,AREA,instance_npcname("弗拉梅爾·艾穆爾#boss08");
+	end;
+
+OnTimer9000:
+	mapannounce instance_mapname("1@lhz"),"低語：如果你不想成為我們的一部分......",bc_map,"0x7DCBF0";
+	specialeffect EF_SPHERE,AREA,instance_npcname("蘭德爾·勞倫斯#boss09");
+	end;
+
+OnTimer10000:
+	specialeffect EF_SPHERE,AREA,instance_npcname("西莉亞·阿爾德#boss10");
+	end;
+
+OnTimer11000:
+	mapannounce instance_mapname("1@lhz"),"低語：現在就離開......",bc_map,"0x7DCBF0";
+	specialeffect EF_SPHERE,AREA,instance_npcname("凱瑟琳·凱隆#boss11");
+	end;
+
+OnTimer12000:
+	specialeffect EF_SPHERE,AREA,instance_npcname("瑪嘉雷莎·索林#boss12");
+	end;
+
+OnTimer13000:
+	mapannounce instance_mapname("1@lhz"),"低語：在這裡徹底被悲傷與痛苦填滿之前......",bc_map,"0x7DCBF0";
+	specialeffect EF_SPHERE,AREA,instance_npcname("霍華·亞特艾森#boss13");
+	end;
+
+OnTimer14000:
+	specialeffect EF_SPHERE,AREA,instance_npcname("Type_**Gren#boss14");
+	end;
+
+OnTimer15000:
+	specialeffect EF_SPHERE,AREA,instance_npcname("Type_**Roke#boss15");
+	end;
+
+OnTimer16000:
+	specialeffect EF_SPHERE,AREA,instance_npcname("Type_**Dree#boss16");
+	end;
+
+OnTimer17000:
+	mapannounce instance_mapname("1@lhz"),"低語：啊......已......已經太遲了......",bc_map,"0x7DCBF0";
+	donpcevent instance_npcname("MobCtrl4#mob04")+"::OnEnable";
+	stopnpctimer;
+	end;
+}
+
+// Area No. 4 - Boss Summon Control
+//============================================================
+1@lhz,37,102,4	script	魔物控制4#mob04::MobCtrl4#mob04	CLEAR_NPC,{
+	end;
+
+OnEnable:
+	// Pre-Re：只隨機二轉 Bio3 首領（不含三轉 Bio4）
+	switch(rand(1,6)) {
+	case 1:
+		donpcevent instance_npcname("賽連·溫莎#boss01")+"::OnEnable";
+		end;
+	case 2:
+		donpcevent instance_npcname("席席兒·戴蒙#boss02")+"::OnEnable";
+		end;
+	case 3:
+		donpcevent instance_npcname("艾勒梅斯·蓋爾#boss04")+"::OnEnable";
+		end;
+	case 4:
+		donpcevent instance_npcname("凱瑟琳·凱隆#boss11")+"::OnEnable";
+		end;
+	case 5:
+		donpcevent instance_npcname("瑪嘉雷莎·索林#boss12")+"::OnEnable";
+		end;
+	case 6:
+		donpcevent instance_npcname("霍華·亞特艾森#boss13")+"::OnEnable";
+		end;
+	}
+
+OnDisable:
+	//stopnpctimer;
+	end;
+}
+
+// Random Experiments in Tubes
+//============================================================
+1@lhz,156,148,3	script	型號**格倫#boss14::Type_**Gren#boss14	4_M_03,{ end; }
+1@lhz,152,152,3	script	型號**洛克#boss15::Type_**Roke#boss15	4_M_HUMAN_01,{ end; }
+1@lhz,148,156,3	script	型號**德瑞#boss16::Type_**Dree#boss16	4_M_DWARF,{ end; }
+
+// Bosses
+//============================================================
+-	script	bio4FBoss	-1,{
+	end;
+
+OnEnable:
+	.@map$ = instance_mapname("1@lhz");
+	.@label$ = instance_npcname(strnpcinfo(0))+"::OnMyMobDead";
+	specialeffect EF_SUI_EXPLOSION;
+
+	if (strnpcinfo(0) == "賽連·溫莎#boss01")
+		monster .@map$,129,154,"大騎士賽連",1646,1,.@label$;
+	else if (strnpcinfo(0) == "席席兒·戴蒙#boss02")
+		monster .@map$,125,150,"神射手席席兒",1650,1,.@label$;
+	else if (strnpcinfo(0) == "潔蒂·威#boss03")
+		monster .@map$,121,146,"追跡者潔蒂",2239,1,.@label$;
+	else if (strnpcinfo(0) == "艾勒梅斯·蓋爾#boss04")
+		monster .@map$,117,142,"十字刺客艾勒梅斯",1647,1,.@label$;
+	else if (strnpcinfo(0) == "特蘭提尼#boss05")
+		monster .@map$,117,125,"冷豔舞姬特蘭提尼",2241,1,.@label$;
+	else if (strnpcinfo(0) == "陳劉#boss06")
+		monster .@map$,121,121,"武道家陳",2238,1,.@label$;
+	else if (strnpcinfo(0) == "阿爾佛西奧·巴希爾#boss07")
+		monster .@map$,125,117,"搞笑藝人阿爾佛西奧",2240,1,.@label$;
+	else if (strnpcinfo(0) == "弗拉梅爾·艾穆爾#boss08")
+		monster .@map$,129,113,"創造者弗拉梅爾",2236,1,.@label$;
+	else if (strnpcinfo(0) == "蘭德爾·勞倫斯#boss09")
+		monster .@map$,146,113,"聖騎士蘭德爾",2235,1,.@label$;
+	else if (strnpcinfo(0) == "西莉亞·阿爾德#boss10")
+		monster .@map$,150,117,"智者西莉亞",2237,1,.@label$;
+	else if (strnpcinfo(0) == "凱瑟琳·凱隆#boss11")
+		monster .@map$,154,121,"超魔導士凱瑟琳",1651,1,.@label$;
+	else if (strnpcinfo(0) == "瑪嘉雷莎·索林#boss12")
+		monster .@map$,158,125,"大主教瑪嘉雷莎",1649,1,.@label$;
+	else if (strnpcinfo(0) == "霍華·亞特艾森#boss13")
+		monster .@map$,158,142,"神工匠霍華",1648,1,.@label$;
+
+	end;
+
+OnDisable:
+	killmonster instance_mapname("1@lhz"),instance_npcname(strnpcinfo(0))+"::OnMyMobDead";
+	disablenpc();
+	end;
+
+OnMyMobDead:
+	if (mobcount(instance_mapname("1@lhz"), instance_npcname(strnpcinfo(0))+"::OnMyMobDead") < 1) {
+		.@map$ = instance_mapname("1@lhz");
+		// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+		.@su_iid = instance_id();
+		if (!playerattached()) {
+			.@su_n = getmapunits(BL_PC, instance_mapname("1@lhz"), .@su_pc);
+			if (.@su_n > 0) attachrid(.@su_pc[0]);
+		}
+		if (playerattached() && !getd("$@SUDONE_" + .@su_iid)) {
+			setd "$@SUDONE_" + .@su_iid, 1;
+			callfunc "F_InstanceReward", 3, 7, 60, "LHZ", 1;
+		}
+
+		if (strnpcinfo(0) == "賽連·溫莎#boss01")
+			mapannounce .@map$,"啊......我的同伴們都去哪了......",bc_map,"0xFD3B02";
+		else if (strnpcinfo(0) == "席席兒·戴蒙#boss02")
+			mapannounce .@map$,"有......人嗎，拜託救......救救我......",bc_map,"0xFD3B02";
+		else if (strnpcinfo(0) == "潔蒂·威#boss03")
+			mapannounce .@map$,"......我是不是太......衝動了......？",bc_map,"0xFD3B02";
+		else if (strnpcinfo(0) == "艾勒梅斯·蓋爾#boss04")
+			mapannounce .@map$,"啊......我徹底敗了......",bc_map,"0xFD3B02";
+		else if (strnpcinfo(0) == "特蘭提尼#boss05")
+			mapannounce .@map$,"啊......如果我還能......開心地......跳舞......唱歌......",bc_map,"0xFD3B02";
+		else if (strnpcinfo(0) == "陳劉#boss06")
+			mapannounce .@map$,"我......真的......很抱歉......",bc_map,"0xFD3B02";
+		else if (strnpcinfo(0) == "阿爾佛西奧·巴希爾#boss07")
+			mapannounce .@map$,"......那首新歌......是......為了......她......",bc_map,"0xFD3B02";
+		else if (strnpcinfo(0) == "弗拉梅爾·艾穆爾#boss08")
+			mapannounce .@map$,"哈......我想展示......新藥水......",bc_map,"0xFD3B02";
+		else if (strnpcinfo(0) == "蘭德爾·勞倫斯#boss09")
+			mapannounce .@map$,"嗚喔......大家都倒下了......？？",bc_map,"0xFD3B02";
+		else if (strnpcinfo(0) == "西莉亞·阿爾德#boss10")
+			mapannounce .@map$,"不......這實驗......危......",bc_map,"0xFD3B02";
+		else if (strnpcinfo(0) == "凱瑟琳·凱隆#boss11")
+			mapannounce .@map$,"啊......大家都還好嗎......？",bc_map,"0xFD3B02";
+		else if (strnpcinfo(0) == "瑪嘉雷莎·索林#boss12")
+			mapannounce .@map$,"乖孩子......別哭......啊......偉大的奧丁......請拯救我們......",bc_map,"0xFD3B02";
+		else if (strnpcinfo(0) == "霍華·亞特艾森#boss13")
+			mapannounce .@map$,"喔......不......喘不過氣......我妹妹......？？妹妹！！",bc_map,"0xFD3B02";
+
+		donpcevent instance_npcname("沃爾徹#last")+"::OnEnable";
+		donpcevent instance_npcname(strnpcinfo(0))+"::OnDisable";
+	}
+	end;
+}
+1@lhz,127,156,5	duplicate(bio4FBoss)	賽連·溫莎#boss01	1646
+1@lhz,123,152,5	duplicate(bio4FBoss)	席席兒·戴蒙#boss02	1650
+1@lhz,119,148,5	duplicate(bio4FBoss)	潔蒂·威#boss03	2239
+1@lhz,115,144,5	duplicate(bio4FBoss)	艾勒梅斯·蓋爾#boss04	1647
+1@lhz,115,123,7	duplicate(bio4FBoss)	特蘭提尼#boss05	2241
+1@lhz,119,119,7	duplicate(bio4FBoss)	陳劉#boss06	2238
+1@lhz,123,115,7	duplicate(bio4FBoss)	阿爾佛西奧·巴希爾#boss07	2240
+1@lhz,127,111,7	duplicate(bio4FBoss)	弗拉梅爾·艾穆爾#boss08	2236
+1@lhz,148,111,1	duplicate(bio4FBoss)	蘭德爾·勞倫斯#boss09	2235
+1@lhz,152,115,1	duplicate(bio4FBoss)	西莉亞·阿爾德#boss10	2237
+1@lhz,156,119,1	duplicate(bio4FBoss)	凱瑟琳·凱隆#boss11	1651
+1@lhz,160,123,1	duplicate(bio4FBoss)	瑪嘉雷莎·索林#boss12	1649
+1@lhz,160,144,3	duplicate(bio4FBoss)	霍華·亞特艾森#boss13	1648
+
+// Wolfchev - Final encounter
+//============================================================
+1@lhz,137,156,7	script	沃爾徹#last	4_LGTSCIENCE,{
+	if ((MaxWeight - Weight) < 1000 || !checkweight(1201, 1)) {
+		mes "^FF0000請檢查背包。物品過多，無法繼續任務。^000000";
+		close;
+	}
+	setarray .@bio3_q[0], 5113, 5115, 5117, 5119, 5121, 5123;
+	for (.@i = 0; .@i < getarraysize(.@bio3_q); .@i++) {
+		switch( checkquest(.@bio3_q[.@i],HUNTING) ) {
+		case -1:
+			break;
+		case 0:
+		case 1:
+			.@all_quests_complete += 1;
+			break;
+		case 2:
+			.@all_quests_complete += 2;
+			break;
+		}
+	}
+	// Pre-Re：6 隻二轉 Bio3×2＝12（原版 13 隻含三轉＝26）
+	if (.@all_quests_complete == 12) {
+		// Quests Complete. Get Rewards.
+		if (lght_duk01 == 8) {
+			// First time beating the instance.
+			mes "[沃爾徹]";
+			mes "你終於打倒了我的首領生物。";
+			next;
+			mes "[沃爾徹]";
+			mes "終於......這就是結果？？我到底為了誰做實驗？他們騙了我嗎？";
+			next;
+			mes "[沃爾徹]";
+			mes "那個按鈕本該只用在緊急狀況......可是......";
+			next;
+			mes "[沃爾徹]";
+			mes "喂......你我的相遇可不太順利......";
+			next;
+			mes "[沃爾徹]";
+			mes "但是......你還是幫了我......你怎麼做得到？";
+			next;
+			mes "["+ strcharinfo(0) +"]";
+			mes "第一次見到你時，你看起來瘋狂卻又悲傷，即使你能做出那些殘忍可怕的實驗。";
+			next;
+			mes "["+ strcharinfo(0) +"]";
+			mes "但其實，你那麼做是因為寂寞......才會那樣埋頭研究，對嗎？";
+			next;
+			mes "[沃爾徹]";
+			mes "哈哈哈。寂寞......你說？";
+			next;
+			mes "[沃爾徹]";
+			mes "在你眼裡或許如此。但不是。寂寞只是失敗者好用又輕鬆的藉口。";
+			next;
+			mes "[沃爾徹]";
+			mes "我沉浸在追求完美的實驗裡，從來不會寂寞。";
+			next;
+			mes "[沃爾徹]";
+			mes "總之，既然我知道雷根貝勒背叛了我，就不能再讓他們為所欲為。";
+			next;
+			mes "[沃爾徹]";
+			mes "現在先放過他們，但我會讓他們為試圖除掉沃爾徹而哭著後悔。";
+			next;
+			mes "["+ strcharinfo(0) +"]";
+			mes "...... ...... ...... ......";
+			next;
+			lght_duk01 = 9;
+			callsub L_Reward;
+			mes "[沃爾徹]";
+			mes "啊啊啊，"+ strcharinfo(0) +" 非常感謝你清除那些失控的孩子們。禮物不大，但希望你別拒絕，我已經不需要這些了。";
+			next;
+			mes "[沃爾徹]";
+			mes "還有，如果可以......希望你常來，尤其跟朋友一起來。我想讓這裡重新充滿人心，讓悲傷消失。";
+			next;
+			mes "離開實驗室前我又看了沃爾徹一眼，感覺他不再那麼執迷了......";
+			close2;
+			warp "lhz_dun04", 147, 273;
+			end;
+		} else {
+			mes "[沃爾徹]";
+			mes "你打倒了所有首領生物。再次感謝。";
+			next;
+			callsub L_Reward;
+			mes "[沃爾徹]";
+			mes "再說一次，"+ strcharinfo(0) +" 非常感謝你清除那些失控的孩子們。禮物不大，但希望你別拒絕，我已經不需要這些了。";
+			next;
+			mes "[沃爾徹]";
+			mes "哈哈哈，再見。你現在想離開嗎？";
+			next;
+			if (select("還沒", "好") == 1) {
+				mes "[沃爾徹]";
+				mes "那你想走的時候再跟我說。";
+				close;
+			}
+			mes "[沃爾徹]";
+			mes "那我就送你出去。";
+			close2;
+			warp "lhz_dun04", 147, 273;
+			end;
+		}
+	} else {
+		if (.@all_quests_complete == 0) {
+			mes "[沃爾徹]";
+			mes "我在看系統......不知道是誰做的......複雜得我完全搞不懂......";
+			next;
+		} else {
+			mes "[沃爾徹]";
+			mes "哈哈哈......謝謝。那些首領生物你處理得很好......";
+			next;
+		}
+		if (lght_duk01 == 7) {
+			lght_duk01 = 8;
+			mes "[沃爾徹]";
+			mes "在你奮戰的時候......";
+			next;
+			mes "[沃爾徹]";
+			mes "我想通了一件事......系統有錯誤，無法自由進出，所以你要等 72 小時才能再幫我......先去休息再回來吧。";
+			next;
+			mes "[沃爾徹]";
+			mes "啊......我可以送你離開實驗室。要嗎？";
+			next;
+		} else {
+			mes "[沃爾徹]";
+			mes "你現在想離開嗎？";
+			next;
+		}
+		if (select("還沒", "好") == 1) {
+			mes "[沃爾徹]";
+			mes "那你想走的時候再跟我說。";
+			close;
+		}
+		mes "[沃爾徹]";
+		mes "那我就送你出去。";
+		close2;
+		warp "lhz_dun04", 147, 273;
+		end;
+	}
+
+L_Reward:
+	setarray .@bio3_q[0], 5113, 5115, 5117, 5119, 5121, 5123;
+	for (.@i = 0; .@i < getarraysize(.@bio3_q); .@i++)
+		erasequest .@bio3_q[.@i];
+	// Pre-Re：略過三轉專武，改發二轉可用裝／材料
+	.@r = rand(1, 1000);
+	if      (.@r < 120) getitem 15044, 1; //Green_Operation_Coat
+	else if (.@r < 240) getitem 1392,  1; //Ygnus_Stale
+	else if (.@r < 360) getitem 1393,  1; //End_Sektura
+	else if (.@r < 460) getitem 13069, 1; //Aztoe_Nail
+	else if (.@r < 560) getitem 13070, 1; //Scarletto_Nail
+	else if (.@r < 640) getitem 16017, 1; //Bloody_Cross
+	else if (.@r < 740) getitem 6471, 10; //Goast_Chill
+	else if (.@r < 840) getitem 6470, 10; //Blood_Thirst
+	else if (.@r < 920) getitem 6469, 10; //Will_Of_Warrior
+	else                getitem 6469, 20; //Will_Of_Warrior
+	return;
+
+OnInstanceInit:
+OnDisable:
+	disablenpc instance_npcname("沃爾徹#last");
+	end;
+
+OnEnable:
+	enablenpc instance_npcname("沃爾徹#last");
+	end;
+}

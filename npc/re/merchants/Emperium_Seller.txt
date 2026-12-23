@@ -1,0 +1,42 @@
+//===== rAthena Script ======================================= 
+//= Emperium Seller
+//===== By: ================================================== 
+//= Pokye
+//===== Current Version: ===================================== 
+//= 1.0
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= Sell Emperium
+//===== Additional Comments: ================================= 
+//= 1.0 Special thanks for Balfear and Everade
+//============================================================ 
+
+prt_in,212,169,3	script	Guild Clerk	4_M_04,{
+	if (gettime(DT_DAYOFWEEK) >= 1 && gettime(DT_DAYOFWEEK) <= 6 && gettime(DT_HOUR) >= 18 && gettime(DT_HOUR) <= 23) {
+		mes "[公會辦事員]";
+		mes "今天要配給公會辦事處的華麗金屬已經送到了。如果您想購買，請輸入您要的數量～";
+		next;
+		mes "[公會辦事員]";
+		mes "今天好像有很多人在找華麗金屬。這只是我的感覺啦。";
+		close2;                                                                                                         
+		callshop "emp_seller#slo";
+		end;
+	}
+	mes "[公會辦事員]";
+	mes "我們公會辦事處積極協助冒險者們順利集結。";
+	next;
+	mes "[公會辦事員]";
+	mes "為此，";
+	mes "我們每天限量出售 100 個" + mesitemlink( 714, false ) + "，";
+	mes "於 ^0000ff18:00 至 23:59^000000、^0000ff週一至週六^000000 期間販售。";
+	next;
+	mes "[公會辦事員]";
+	mes "請注意，我們公會辦事處並非隨時都在販售，因為在其他時間我們得四處奔走補充華麗金屬。";
+	close;
+
+OnHour00:
+	npcshopupdate "emp_seller#slo",714,0,100;
+	end;
+}
+-	marketshop	emp_seller#slo	FAKE_NPC,714:1000000:100

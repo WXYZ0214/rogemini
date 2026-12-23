@@ -1,0 +1,123 @@
+//===== 益智問答（答題挑戰）====================================
+//= 300 題題庫見 益智問答_題庫.txt
+//= 入口：機智問答 NPC → 選「益智問答」
+//============================================================
+
+function	script	QuizTrivia_Start	{
+	.@today = gettime(DT_YYYYMMDD);
+	if (#QuizTriviaDay != .@today) {
+		set #QuizTriviaDay, .@today;
+		set #QuizTriviaTimes, 0;
+	}
+	mes "[益智問答]";
+	mes "題庫共 ^FF6600300^000000 題";
+	mes "（100 題判斷 ＋ 200 題四選一）";
+	mes "每次隨機 ^FF660010^000000 題，答對 ^FF66008^000000 題以上有獎";
+	mes "今日剩餘次數：" + (5 - #QuizTriviaTimes) + "／5";
+	next;
+	switch (select("開始挑戰", "玩法說明", "離開")) {
+	case 1:
+		break;
+	case 2:
+		mes "[益智問答]";
+		mes "‧ 1～100 題：判斷題（對／錯）";
+		mes "‧ 101～300 題：四選一（A～D）";
+		mes "‧ 每場 10 題隨機、不重複";
+		mes "‧ 答對 8 題：服飾抽獎券 x1";
+		mes "‧ 滿分 10 題：再加 50,000 Zeny";
+		mes "‧ 每人每日最多 5 場";
+		close;
+	case 3:
+		close;
+	}
+	if (#QuizTriviaTimes >= 5) {
+		mes "[益智問答]";
+		mes "今日挑戰次數已用完，明天再來吧！";
+		close;
+	}
+	deletearray @QuizTFUsed[0], 100;
+	deletearray @QuizMCUsed[0], 200;
+	set @QuizScore, 0;
+	set @QuizRound, 0;
+	while (@QuizRound < 10) {
+		set @QuizRound, @QuizRound + 1;
+		if (rand(2))
+			callsub S_AskTF;
+		else
+			callsub S_AskMC;
+	}
+	mes "[益智問答]";
+	mes "本場成績：^FF6600" + @QuizScore + "／10^000000";
+	if (@QuizScore > #QuizTriviaBest)
+		set #QuizTriviaBest, @QuizScore;
+	set #QuizTriviaTimes, #QuizTriviaTimes + 1;
+	if (@QuizScore >= 8) {
+		getitem 39080, 1;
+		mes "答對 8 題以上！獲得 ^FF6600服飾抽獎券 x1^000000";
+		if (@QuizScore >= 10) {
+			set Zeny, Zeny + 50000;
+			mes "滿分！再加 ^FF660050,000 Zeny^000000";
+			announce "[益智問答]：" + strcharinfo(0) + " 滿分通關！", 0, "0x00FF00", FW_NORMAL, 12;
+		}
+	} else {
+		mes "再接再厲，下次一定可以！";
+	}
+	close;
+	end;
+
+S_AskTF:
+	set .@try, 0;
+	while (.@try < 30) {
+		set .@try, .@try + 1;
+		set .@id, rand(1, 100);
+		if (!@QuizTFUsed[.@id]) {
+			set @QuizTFUsed[.@id], 1;
+			break;
+		}
+	}
+	mes "[第 " + @QuizRound + " 題｜判斷]";
+	mes $QuizTF_Q$[.@id];
+	next;
+	set .@pick, select("對", "錯");
+	if (.@pick == $QuizTF_A[.@id]) {
+		set @QuizScore, @QuizScore + 1;
+		mes "^00FF00答對了！^000000";
+	} else {
+		if ($QuizTF_A[.@id] == 1)
+			mes "^FF0000答錯了，正確答案：對^000000";
+		else
+			mes "^FF0000答錯了，正確答案：錯^000000";
+	}
+	next;
+	return;
+
+S_AskMC:
+	set .@try, 0;
+	while (.@try < 30) {
+		set .@try, .@try + 1;
+		set .@id, rand(1, 200);
+		if (!@QuizMCUsed[.@id]) {
+			set @QuizMCUsed[.@id], 1;
+			break;
+		}
+	}
+	mes "[第 " + @QuizRound + " 題｜四選一]";
+	mes $QuizMC_Q$[.@id];
+	mes "（題號 " + (.@id + 100) + "）";
+	next;
+	set .@pick, select(
+		"A. " + $QuizMC_O1$[.@id],
+		"B. " + $QuizMC_O2$[.@id],
+		"C. " + $QuizMC_O3$[.@id],
+		"D. " + $QuizMC_O4$[.@id]
+	);
+	if (.@pick == $QuizMC_A[.@id]) {
+		set @QuizScore, @QuizScore + 1;
+		mes "^00FF00答對了！^000000";
+	} else {
+		set .@ans$, "ABCD";
+		mes "^FF0000答錯了，正確答案：" + charat(.@ans$, $QuizMC_A[.@id] - 1) + "^000000";
+	}
+	next;
+	return;
+}

@@ -1,0 +1,174 @@
+//============================================================
+//= 《裂界紀元》第 24 章：羈絆裁定者
+//=   ba_maison / ayo_in01 / iz_ac02 = 三地對話後四選一信物
+//=   （原 ecl_in02 缺客戶端 map bmp，改星學園 iz_ac02）
+//=   Rift_Ch24 0~5   Rift_Ch24T1/T2/T3（三地對話旗）
+//= 稱號 1033 羈絆裁定者
+//= 39064~39067 同伴信物（四選一）
+//============================================================
+
+ba_maison,75,150,4	script	虛淵低語審判者#rift_ch24a	103,{
+	if (Rift_Ch23 < 5) {
+		mes "[審判者]";
+		mes "尚未踏淵。先完成第 23 章。";
+		close;
+	}
+	if (Rift_Ch24 < 1) Rift_Ch24 = 1;
+	if (Rift_Ch24 == 1) {
+		mes "[審判者]";
+		mes "虛淵者發動精神侵蝕。同伴們正困在幻象裡。";
+		mes "先與三地殘響各對話一次：此地、ayo_in01、iz_ac02。";
+		next;
+		mes "[審判者]";
+		mes "之後再回來--四選一，決定誰的信物跟你進終章。";
+		next;
+		Rift_Ch24 = 2;
+		Rift_Ch24T1 = 0;
+		Rift_Ch24T2 = 0;
+		Rift_Ch24T3 = 0;
+		close;
+	}
+	if (Rift_Ch24 == 2) {
+		mes "[審判者]";
+		mes "對話進度：宅邸 " + Rift_Ch24T1 + "／阿瑜陀耶 " + Rift_Ch24T2 + "／星學園 " + Rift_Ch24T3;
+		next;
+		if (Rift_Ch24T1 < 1 || Rift_Ch24T2 < 1 || Rift_Ch24T3 < 1) {
+			.@g = select("與宅邸殘響對話:前往 ayo_in01:前往 iz_ac02:離開");
+			if (.@g == 1) {
+				if (Rift_Ch24T1) {
+					mes "宅邸殘響已聽過。";
+					close;
+				}
+				mes "[審判者]";
+				mes "（宅邸殘響低語）留下或離開......你聽見了。記住即可。";
+				next;
+				Rift_Ch24T1 = 1;
+				mes "宅邸對話完成。";
+				close;
+			}
+			if (.@g == 2) {
+				close2;
+				warp "ayo_in01",99,172;
+				end;
+			}
+			if (.@g == 3) {
+				close2;
+				warp "iz_ac02",55,55;
+				end;
+			}
+			close;
+		}
+		mes "[審判者]";
+		mes "三地都聽完了。選你的羈絆--信物只有一件能帶進終章。";
+		next;
+		.@sel = select("賽蓮娜:凱恩:白無垢:零式");
+		if (.@sel == 1) {
+			getitem 39064,1;
+			mes "收下「同伴信物·賽蓮娜」。復國與平民--她會為你擋一次。";
+		} else if (.@sel == 2) {
+			getitem 39065,1;
+			mes "收下「同伴信物·凱恩」。刃與盾--他會為你開路。";
+		} else if (.@sel == 3) {
+			getitem 39066,1;
+			mes "收下「同伴信物·白無垢」。宗門與蒼生--她會為你結印。";
+		} else {
+			getitem 39067,1;
+			mes "收下「同伴信物·零式」。覺醒與終結--它會為你計算臨界。";
+		}
+		next;
+		mes "[影·鏡像]";
+		mes "（最後一次現身）選擇本身......就是對抗虛無的力量。";
+		mes "「鏡反」日後再給你充能。先收下這份羈絆。";
+		next;
+		setchartitle 1033;
+		Rift_Ch24 = 5;
+		announce "[裂界紀元] " + strcharinfo(0) + " 完成第 24 章「羈絆裁定者」。", 0, "0x99CCFF", FW_NORMAL, 12;
+		mes "稱號「羈絆裁定者」。終章入口：mid_camp（185,245）。";
+		next;
+		if (select("前往終章入口:稍後再說") == 1) {
+			close2;
+			warp "mid_camp",185,245;
+			end;
+		}
+		close;
+	}
+	mes "[審判者]";
+	mes "信物已定。去終焉裂谷入口（mid_camp 185,245）。";
+	next;
+	.@s = select("前往終章入口:重設稱號羈絆裁定者:離開");
+	if (.@s == 1) {
+		close2;
+		warp "mid_camp",185,245;
+		end;
+	}
+	if (.@s == 2)
+		setchartitle 1033;
+	close;
+}
+
+ayo_in01,99,172,4	script	凱恩殘響#rift_ch24b	733,{
+	if (Rift_Ch24 < 2) {
+		mes "[凱恩殘響]";
+		mes "......幻象未啟。先見宅邸的審判者。";
+		close;
+	}
+	if (Rift_Ch24 == 2) {
+		mes "[凱恩殘響]";
+		mes "留下來守護王都？還是犧牲自己換平民撤退？";
+		mes "（你聽著。不必現在回答--記住就好。）";
+		next;
+		Rift_Ch24T2 = 1;
+		mes "阿瑜陀耶對話完成。回 ba_maison 或去 iz_ac02。";
+		next;
+		.@w = select("回 ba_maison:前往 iz_ac02:離開");
+		if (.@w == 1) {
+			close2;
+			warp "ba_maison",75,150;
+			end;
+		}
+		if (.@w == 2) {
+			close2;
+			warp "iz_ac02",55,55;
+			end;
+		}
+		close;
+	}
+	mes "[凱恩殘響]";
+	mes "刃已選好的人，不必再聽幻象。";
+	close;
+}
+
+iz_ac02,55,55,4	script	星野鈴殘響#rift_ch24c	714,{
+	if (Rift_Ch24 < 2) {
+		mes "[星野鈴殘響]";
+		mes "學園走廊空無一人......先去見審判者。";
+		close;
+	}
+	if (Rift_Ch24 == 2) {
+		mes "[星野鈴殘響]";
+		mes "封閉學園永避世，或開放學園承受風險？";
+		mes "（鐘聲很遠。你點頭記下。）";
+		next;
+		Rift_Ch24T3 = 1;
+		mes "星學園對話完成。回 ba_maison 裁定。";
+		next;
+		if (select("回 ba_maison:離開") == 1) {
+			close2;
+			warp "ba_maison",75,150;
+			end;
+		}
+		close;
+	}
+	mes "[星野鈴殘響]";
+	mes "鐘停了。";
+	close;
+}
+
+-	script	裂界紀元_Ch24控制	-1,{
+OnInit:
+	bindatcmd "riftch24", strnpcinfo(0) + "::OnGM", 60, 60;
+	end;
+OnGM:
+	dispbottom "[Ch24] Rift_Ch24=" + Rift_Ch24 + " T1=" + Rift_Ch24T1 + " T2=" + Rift_Ch24T2 + " T3=" + Rift_Ch24T3;
+	end;
+}

@@ -1,0 +1,1194 @@
+//===== rAthena Script =======================================
+//= Instances Werner Laboratory central room.
+//===== Description: =========================================
+//- [Walkthrough conversion]
+//- Require Terra Gloria main quest.
+//- Note: For now there are 2 instances (officially one) to
+//  avoid exploit, the warp entry being the same. The first
+//  (main quest) is a solo instance and the 2nd (daily) a
+//  a party instance. The instance is a basic version,
+//  KRO added Seyren boss fight in the next updates.
+//===== Changelogs: ==========================================
+//= 1.0 First version. [Capuche]
+//============================================================
+
+slabw01,232,91,5	duplicate(dummy_cloaked_npc)	斯基亞#ep162_06::Skia#ep162_06	4_EP16_SKIA
+slabw01,233,92,3	duplicate(dummy_cloaked_npc)	受驚的研究員#ep162::Scared researcher#ep162	4_M_ALCHE_A
+
+// Werner Laboratory central room (solo instance)
+slabw01,236,91,3	script	菜鳥#ep162_04::Rookie#ep162_04	4_M_ROOKIE,{
+	if (terra_gloria_main == 20) {
+		mes "[菜鳥]";
+		mes "看看這個。";
+		mes "依設計圖，這部分連到中央室……但我只看到一扇可疑的門。";
+		next;
+		mes "[菜鳥]";
+		mes "難怪看起來他們有什麼底氣。";
+		mes "要用炸藥炸開嗎？";
+		next;
+		cloakoffnpc( "Skia#ep162_06", getcharid(0) );
+		cloakoffnpc( "Scared researcher#ep162", getcharid(0) );
+		npctalk "等等！", "Skia#ep162_06", bc_self;
+		mes "[斯基亞]";
+		mes "別用那麼粗暴的方法！";
+		mes "嗯，我決定來這裡真是太對了。";
+		mes "叫他打開這個。";
+		next;
+		npctalk "哇！這位女士很聰明！", "", bc_self;
+		npctalk "為什麼……為什麼對我這樣？！", "Scared researcher#ep162", bc_self;
+		mes "[斯基亞]";
+		mes "我問他是否認識這裡的路，他說認識，所以我把他帶來了。";
+		mes "他會啟動通往中央室的門。";
+		next;
+		npctalk "這……就是做法。", "Scared researcher#ep162", bc_self;
+		mes "[菜鳥]";
+		mes "嗯，我懂了。原來是這樣操作。";
+		mes "很好，現在我會了。";
+		mes "而且我們不再需要他了。";
+		next;
+		npctalk "什……什麼？！請不要殺我！", "Scared researcher#ep162", bc_self;
+		mes "[斯基亞]";
+		mes "真的嗎？那我把這名研究員帶到外面的小隊。";
+		mes "關於中央室，" + strcharinfo(0) + " 就拜託你了！";
+		next;
+		cloakonnpc( "Skia#ep162_06", getcharid(0) );
+		cloakonnpc( "Scared researcher#ep162", getcharid(0) );
+		mes "[菜鳥]";
+		mes "哈哈，他們讓我們打開中央室的門！";
+		mes "準備好進去時再跟我說話。";
+		next;
+		mes "[菜鳥]";
+		mes "啟動大門後，我們必須在外面防守。";
+		mes "所以我不能跟你一起進去。";
+		terra_gloria_main = 21;
+		close;
+	}
+	if (terra_gloria_main == 21) {
+		if (is_party_leader() == false) {
+			mes "^4d4dff此活動以紀念副本進行。";
+			mes "請組成隊伍後再試。^000000";
+			close;
+		}
+		mes "[菜鳥]";
+		mes "準備好了嗎？";
+		mes "若現在進入，我會啟動大門。";
+		next;
+		if (select( "現在進入。", "先不進入。" ) == 2) {
+			mes "[菜鳥]";
+			mes "我們都知道沒時間囉嗦，對吧？";
+			close;
+		}
+		mes "[菜鳥]";
+		mes "哇！就是這樣！我學東西總是很快！";
+		mes "好，請現在進去！";
+		cloakoffnpc( "Central_room#evt_gate01", getcharid(0) );
+		instance_create("Werner Laboratory central room#1");	// officially there is only one 'Werner Laboratory central room' instance
+		close;
+	}
+	if (terra_gloria_main == 22) {
+		mes "[菜鳥]";
+		mes "東西收回來了嗎？";
+		close;
+	}
+	switch( checkquest(7742,HUNTING) ) {
+	case -1:
+		mes "[菜鳥]";
+		mes "我們在中央室發現奇怪現象。我們沒在調查它。";
+		mes "也許裡面還留有強大的實驗體。";
+		next;
+		mes "[菜鳥]";
+		mes "這是什麼設施？";
+		mes "嘶。";
+		mes "一旦適當鑑定，我可能會請你結算……";
+		mes "我得再守住中央室的門。";
+		close;
+	case 0:
+	case 1:
+		if (getcharid(1) < 1) {
+			mes "^4d4dff此活動以紀念副本進行。";
+			mes "請組成隊伍後再試。^000000";
+			close;
+		}
+		if (is_party_leader() == false) {
+			mes "[菜鳥]";
+			mes "若已有啟動的門，你就能看到。";
+			next;
+			mes "[菜鳥]";
+			mes "否則請向隊長申請進入。";
+			close;
+		}
+		mes "[菜鳥]";
+		mes "準備好了嗎？";
+		mes "若現在進入，我會啟動大門。";
+		next;
+		if (select( "現在進入。", "先不進入。" ) == 2) {
+			mes "[菜鳥]";
+			mes "我們都知道沒時間囉嗦，對吧？";
+			close;
+		}
+		mes "[菜鳥]";
+		mes "哇！就是這樣！我學東西總是很快！";
+		mes "好，請現在進去！";
+		cloakoffnpc( "Central_room#evt_gate01", getcharid(0) );
+		instance_create("Werner Laboratory central room#2");
+		close;
+	case 2:
+		mes "[菜鳥]";
+		mes "不知道那個艾森·維爾納還製造並遺棄了多少實驗體。";
+		next;
+		mes "[菜鳥]";
+		mes "但今天就到此為止吧。";
+		close;
+	}
+	end;
+
+OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, " checkquest(7742,HUNTING) == 0 || checkquest(7742,HUNTING) == 1 " );
+	end;
+}
+
+slabw01,246,88,3	script	Central_room#evt_gate01	PORTAL,{
+	if (terra_gloria_main != 21 && terra_gloria_main < 23)
+		end;
+	if (getcharid(1) < 1 || (terra_gloria_main == 21 && is_party_leader() == false)) {
+		mes "^4d4dff紀念副本現在只有隊長能進入[中央室]。^000000";
+		close;
+	}
+	mes "你可以移動到中央室。";
+	next;
+	if (select( "進入中央室。", "先不進入。" ) == 2) {
+		mes "[菜鳥]";
+		mes "哦……每次都要開機。真麻煩！";
+		close;
+	}
+	if (terra_gloria_main == 21)
+		.@md_name$ = "Werner Laboratory central room#1";
+	else
+		.@md_name$ = "Werner Laboratory central room#2";	// officially player without the daily hunting quest can enter in the instance, allowing to spam the instance without delay
+	switch( instance_enter(.@md_name$) ) {
+	case IE_NOMEMBER:
+		end;
+	case IE_NOINSTANCE:
+		mes "[菜鳥]";
+		mes "大門故障了。這樣很危險……";
+		mes "請稍等一下。";
+		close;
+	case IE_OTHER:
+		mes "發生未知錯誤。";
+		close;
+	case IE_OK:
+		mapannounce "slabw01", "隊伍[" + getpartyname( getcharid(1) ) + "]的成員 " + strcharinfo(0) + " 進入了「維爾納中央室」。", bc_map, 0xFF99;
+		// warp "1@slw",187,24;
+		end;
+	}
+	end;
+
+OnInit:
+	cloakonnpc( strnpcinfo(0) );
+	end;
+}
+
+// warps
+1@slw,187,170,0	warp	#slwwarp01	1,1,1@slw,71,32
+1@slw,71,77,0	warp	#slwwarp02	1,1,1@slw,54,134
+1@slw,55,150,0	script	Emergency exit#exit_war	WARPNPC,1,1,{
+	end;
+OnTouch:
+	mes "緊急出口已開啟，要前往哪裡？";
+	next;
+	switch( select( "返回普隆德拉", "返回原地圖（維爾納研究所）", "留在副本內" ) ) {
+	case 1:
+		warp "prontera",106,52;
+		end;
+	case 2:
+		warp "que_swat",155,58;
+		end;
+	default:
+		close;
+	}
+}
+
+// Entrance - event type
+1@slw,187,25,0	script	#sl_evt01	HIDDEN_WARP_NPC,2,2,{
+	end;
+OnTouch:
+	if (is_party_leader() == false)
+		end;
+	disablenpc instance_npcname("#sl_evt01");
+	if (instance_live_info(ILI_NAME) == "Werner Laboratory central room#1")	// terra_gloria_main == 21
+		enablenpc instance_npcname("Eisen Werner#werner01");
+	else {
+		enablenpc instance_npcname("Guard#gard01");
+		enablenpc instance_npcname("Guard#gard02");
+		enablenpc instance_npcname("Guard#gard03");
+		enablenpc instance_npcname("Guard#gard04");
+	}
+	end;
+
+OnInstanceInit:
+	'device_state[0] = 'device_state[1] = 0;
+	'event_final = 0;
+
+	'map_slw$ = instance_mapname("1@slw");
+
+	disablenpc instance_npcname("#slwwarp01");
+	disablenpc instance_npcname("#slwwarp02");
+	disablenpc instance_npcname("Central Entrance#door");
+	disablenpc instance_npcname("Emergency exit#exit_war");
+
+	disablenpc instance_npcname("Eisen Werner#werner01");
+	disablenpc instance_npcname("Eisen Werner#werner02");
+	disablenpc instance_npcname("Eisen Werner#werner03");
+	disablenpc instance_npcname("Eisen Werner#werner04");
+	disablenpc instance_npcname("Eisen Werner#werner05");
+
+	disablenpc instance_npcname("Security device#switch01");
+	disablenpc instance_npcname("Security device#switch02");
+	disablenpc instance_npcname("Security device#switch11");
+	disablenpc instance_npcname("Security device#switch12");
+
+	disablenpc instance_npcname("Guard#gard01");
+	disablenpc instance_npcname("Guard#gard02");
+	disablenpc instance_npcname("Guard#gard03");
+	disablenpc instance_npcname("Guard#gard04");
+	disablenpc instance_npcname("Guard#gard05");
+	disablenpc instance_npcname("Guard#gard06");
+	disablenpc instance_npcname("Guard#gard07");
+
+	disablenpc instance_npcname("Seyren Windsor#seiren");
+	disablenpc instance_npcname("Pet child#boss_master");
+	disablenpc instance_npcname("#boss_master_dummy");
+	end;
+}
+
+// Room 1
+// * Samples and devices
+1@slw,174,145,3	script	展示樣本#01::Displayed sample#01	CLEAR_NPC,{
+	setarray .@sample$[0],
+		"^ff0000Purity^000000", "MT-Wxx0s57b",
+		"^4d4dffRose^000000", "MT-Wxx00b21",
+		"^4d4dffContradiction^000000", "MT-Wxx023-f1",
+		"^4d4dffJoy^000000", "OT-Wxx01-c",
+		"^4d4dffSea^000000", "MT-Wxc1c1b",
+		"^ff0000Eternity^000000", "MT-Wx267b",
+		"^4d4dffWay back home^000000", "OTM-Wxff01",
+		"^4d4dffLoneliness^000000", "MT-Wxx00c46",
+		"^4d4dffGlow^000000", "OT-Wxx4d4dff",
+		"^ff0000Dawn^000000", "MT-Wff_01v",
+		"^4d4dffTwilight^000000", "OT-Wxx00c3b",
+		"^4d4dffGirl^000000's ^ff0000dream^000000", "MT-Wxx0ax2-1";
+	.@num = (atoi(strnpcinfo(2)) - 1) * 2;
+	mes "[" + .@sample$[.@num] + "]";
+	mes "實驗編號：" + .@sample$[.@num+1] + "";
+	close;
+}
+1@slw,201,145,3	duplicate(Displayed sample#01)	展示樣本#02::Displayed sample#02	CLEAR_NPC
+1@slw,174,132,3	duplicate(Displayed sample#01)	展示樣本#03::Displayed sample#03	CLEAR_NPC
+1@slw,201,132,3	duplicate(Displayed sample#01)	展示樣本#04::Displayed sample#04	CLEAR_NPC
+1@slw,174,118,3	duplicate(Displayed sample#01)	展示樣本#05::Displayed sample#05	CLEAR_NPC
+1@slw,201,118,3	duplicate(Displayed sample#01)	展示樣本#06::Displayed sample#06	CLEAR_NPC
+1@slw,174,104,3	duplicate(Displayed sample#01)	展示樣本#07::Displayed sample#07	CLEAR_NPC
+1@slw,201,104,3	duplicate(Displayed sample#01)	展示樣本#08::Displayed sample#08	CLEAR_NPC
+1@slw,174,90,3	duplicate(Displayed sample#01)	展示樣本#09::Displayed sample#09	CLEAR_NPC
+1@slw,201,90,3	duplicate(Displayed sample#01)	展示樣本#10::Displayed sample#10	CLEAR_NPC
+1@slw,174,76,3	duplicate(Displayed sample#01)	展示樣本#11::Displayed sample#11	CLEAR_NPC
+1@slw,201,76,3	duplicate(Displayed sample#01)	展示樣本#12::Displayed sample#12	CLEAR_NPC
+
+// * Events - First entrance
+1@slw,188,42,3	script	艾森·維爾納#werner01::Eisen Werner#werner01	4_M_EISEN,{
+	if (is_party_leader() == false)
+		end;
+	cutin "ep16_eisen01.bmp",1;
+	mes "[艾森·維爾納]";
+	mes "主角登場了。";
+	mes "老實說我很佩服。沒想到你們會一路來到這裡。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "算了，隨便吧。";
+	mes "歡迎。";
+	mes "歡迎來到艾森·維爾納的世界。";
+	next;
+	cutin "ep16_eisen02.bmp",1;
+	mes "[艾森·維爾納]";
+	mes "從沒想過會突然變成這樣。";
+	mes "隨便。誰在乎？";
+	next;
+	cutin "ep16_eisen01.bmp",1;
+	mes "[艾森·維爾納]";
+	mes "反正我已放棄拯救這座實驗室。";
+	mes "要看看嗎？";
+	next;
+	mes "[艾森·維爾納]";
+	mes "有很多東西，包括次元裂縫等等。";
+	mes "有些世界的時間流動是扭曲的。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "那是平行世界嗎？";
+	mes "還是有人去過過去的某一個時間點？";
+	next;
+	mes "[艾森·維爾納]";
+	mes "時間是什麼意思？你想過嗎？";
+	mes "它的流動是相對的。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "那傢伙現在停了。";
+	mes "若時間依生物學進行，就代表有人變老。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "那被強行停止了。";
+	mes "那樣的話，我們會用這種說法。";
+	next;
+	cutin "ep16_eisen02.bmp",1;
+	mes "[艾森·維爾納]";
+	mes "時間停止了。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "....";
+	next;
+	cutin "ep16_eisen01.bmp",1;
+	mes "[艾森·維爾納]";
+	mes "要看看裡面嗎？";
+	mes "慢慢沿著走廊看過去。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "我來引導你。";
+	close2;
+	cutin "",255;
+	if (is_party_leader() == true) {
+		disablenpc instance_npcname("Eisen Werner#werner01");
+		enablenpc instance_npcname("Eisen Werner#werner02");
+	}
+	end;
+}
+
+1@slw,189,164,3	script	艾森·維爾納#werner02::Eisen Werner#werner02	4_M_EISEN,{
+	if (is_party_leader() == false)
+		end;
+	cutin "ep16_eisen01.bmp",1;
+	mes "[艾森·維爾納]";
+	mes "欣賞我的作品了嗎？";
+	mes "我把那些笨蛋送回去重來。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "嗯，一點也不容易。";
+	mes "......";
+	next;
+	cutin "ep16_eisen02.bmp",1;
+	mes "[艾森·維爾納]";
+	mes "要是那孩子回去了，就不會落得那樣……";
+	next;
+	mes "[艾森·維爾納]";
+	mes "我是說，要是他停下來……";
+	next;
+	cutin "ep16_eisen01.bmp",1;
+	mes "[艾森·維爾納]";
+	mes "主席……我是說，那個人執著於過去。";
+	mes "多虧主席，我才能隨心所欲做研究。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "你不好奇嗎？";
+	mes "他為什麼那麼執著於過去？";
+	next;
+	mes "[艾森·維爾納]";
+	mes "對了，若想通過這裡，必須操作左右儀器……你做得到嗎？";
+	next;
+	mes "[艾森·維爾納]";
+	mes "因為是簡單裝置，我想你辦得到。";
+	mes "把^ff0000紅^000000改成^4d4dff藍^000000。";
+	mes "再把^4d4dff藍^000000改成^ff0000紅^000000。就這樣。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "若你有好好看我的作品，就會懂我在說什麼。";
+	mes "那我們下一區見。";
+	close2;
+	cutin "",255;
+	if (is_party_leader() == true) {
+		disablenpc instance_npcname("Eisen Werner#werner02");
+		enablenpc instance_npcname("Security device#switch01");
+		enablenpc instance_npcname("Security device#switch02");
+	}
+	end;
+}
+
+1@slw,155,191,3	script	保全裝置#switch01::Security device#switch01	CLEAR_NPC,{
+	if (is_party_leader() == false)
+		end;
+	.@number = atoi( replacestr( strnpcinfo(2), "switch", "" ) );
+	.@type = (.@number < 10) ? 0 : 1;
+	.@npc_num = (.@number < 10) ? .@number : (.@number-10);
+	if ('device_state[.@type] & .@npc_num) {
+		mes "已經啟動了。";
+		close;
+	}
+	callsub S_Code, .@string$, .@answer;
+	mes "上面寫著保全代碼。";
+	mes "[" + .@string$ + "]";
+	mes "你要輸入什麼？";
+	next;
+	if (select( "^ff0000" + .@string$ + "^000000", "^4d4dff" + .@string$ + "^000000" ) != .@answer) {
+		'device_state[.@type] = 0;
+		mes "裝置已初始化。";
+		close;
+	}
+	if (is_party_leader() == false)
+		end;
+	'device_state[.@type] = 'device_state[.@type] | .@npc_num;
+	if ('device_state[.@type] != 3) {
+		mes "操作了保全裝置。";
+		mes "似乎還有一台保全裝置。";
+		close;
+	}
+	mes "操作了保全裝置。";
+	mes "大門現在已啟動。";
+	switch( .@type ) {
+	case 0:
+		enablenpc instance_npcname("#slwwarp01");
+		if (instance_live_info(ILI_NAME) == "Werner Laboratory central room#1")	// terra_gloria_main == 21
+			enablenpc instance_npcname("Eisen Werner#werner03");
+		else {
+			enablenpc instance_npcname("Guard#gard05");
+			enablenpc instance_npcname("Guard#gard06");
+			enablenpc instance_npcname("Guard#gard07");
+		}
+		break;
+	case 1:
+		if (instance_live_info(ILI_NAME) == "Werner Laboratory central room#1")
+			enablenpc instance_npcname("Eisen Werner#werner04");
+		else
+			enablenpc instance_npcname("Central Entrance#door");
+		enablenpc instance_npcname("#slwwarp02");
+		break;
+	}
+	close;
+
+S_Code:
+	setarray .@sample$[0],
+		"Purity", 2,
+		"Eternity", 2,
+		"Dawn", 2,
+		"Rose", 1,
+		"Contradiction", 1,
+		"Joy", 1,
+		"Sea", 1,
+		"Way back home", 1,
+		"Loneliness", 1,
+		"Glow", 1,
+		"Twilight", 1;
+	.@size = getarraysize(.@sample$) / 2;
+	.@r = rand(.@size) * 2;
+	set getarg(0), .@sample$[.@r];
+	set getarg(1), .@sample$[.@r+1];
+	return;
+}
+1@slw,220,191,3	duplicate(Security device#switch01)	保全裝置#switch02::Security device#switch02	CLEAR_NPC
+1@slw,22,61,3	duplicate(Security device#switch01)	保全裝置#switch11::Security device#switch11	CLEAR_NPC
+1@slw,122,61,3	duplicate(Security device#switch01)	保全裝置#switch12::Security device#switch12	CLEAR_NPC
+
+
+// * Events - Daily
+1@slw,188,58,3	script	守衛#gard01::Guard#gard01	3622,4,4,{
+	end;
+OnTouch:
+	.@num = atoi( replacestr( strnpcinfo(2), "gard0", "" ) );
+	getmapxy .@map$,.@x,.@y, BL_NPC;
+	switch( .@num ) {
+	case 1:	// 2 spawn area
+		npctalk "……該死，你們怎麼進來的？";
+		areamonster .@map$, 186,92,190,94, "Special Guard", 3622,3;	// EP16_2_MM_S_GUARDS
+		.@mob_count = 3;
+		break;
+	case 2:	// 3 spawn area
+		npctalk "……該死，你們怎麼進來的？";
+		areamonster .@map$, 186,142,190,143, "Special Guard", 3622,3;	// EP16_2_MM_S_GUARDS
+		areamonster .@map$, 186,160,190,162, "Special Guard", 3622,3;
+		.@mob_count = 3;
+		break;
+	case 5:
+		npctalk "……該死，你們怎麼進來的？";
+		.@mob_count = 3;
+		break;
+	case 3:
+		npctalk "……該死，你們怎麼進來的？";
+		.@mob_count = 1;
+		.@label$ = instance_npcname("#security_device_lab") + "::OnLeft1";
+		break;
+	case 4:
+		npctalk "……該死，你們怎麼進來的？";
+		.@mob_count = 3;
+		.@label$ = instance_npcname("#security_device_lab") + "::OnRight1";
+		break;
+	case 6:
+		npctalk "誰在那裡？";
+		.@mob_count = 3;
+		.@label$ = instance_npcname("#security_device_lab") + "::OnLeft2";
+		break;
+	case 7:
+		npctalk "讓我了結你們！";
+		.@mob_count = 3;
+		.@label$ = instance_npcname("#security_device_lab") + "::OnRight2";
+		break;
+	}
+	disablenpc();
+	areamonster .@map$, (.@x-2), (.@y-2), (.@x+2), (.@y+2), "Special Guard", 3622, .@mob_count, .@label$;	// EP16_2_MM_S_GUARDS
+	end;
+}
+1@slw,189,117,3	duplicate(Guard#gard01)	守衛#gard02::Guard#gard02	3622,4,4
+1@slw,171,167,3	duplicate(Guard#gard01)	守衛#gard03::Guard#gard03	3622,4,4
+1@slw,206,167,3	duplicate(Guard#gard01)	守衛#gard04::Guard#gard04	3622,4,4
+1@slw,70,38,5	duplicate(Guard#gard01)	守衛#gard05::Guard#gard05	3622,4,4
+1@slw,33,52,3	duplicate(Guard#gard01)	守衛#gard06::Guard#gard06	3622,4,4
+1@slw,111,52,3	duplicate(Guard#gard01)	守衛#gard07::Guard#gard07	3622,4,4
+
+1@slw,1,1,3	script	#security_device_lab	HIDDEN_WARP_NPC,{
+	end;
+OnLeft1:
+	if (mobcount( 'map_slw$, instance_npcname("#security_device_lab") + "::OnLeft1" ) < 1) {
+		mapannounce 'map_slw$, "保全裝置 L-01 已啟動。", bc_map,0xFF99;
+		enablenpc instance_npcname("Security device#switch01");
+	}
+	end;
+OnRight1:
+	if (mobcount( 'map_slw$, instance_npcname("#security_device_lab") + "::OnRight1" ) < 1) {
+		mapannounce 'map_slw$, "保全裝置 R-01 已啟動。", bc_map,0xFF99;
+		enablenpc instance_npcname("Security device#switch02");
+	}
+	end;
+OnLeft2:
+	if (mobcount( 'map_slw$, instance_npcname("#security_device_lab") + "::OnLeft2" ) < 1) {
+		mapannounce 'map_slw$, "保全裝置 L-02 已啟動。", bc_map,0xFF99;
+		enablenpc instance_npcname("Security device#switch11");
+	}
+	end;
+OnRight2:
+	if (mobcount( 'map_slw$, instance_npcname("#security_device_lab") + "::OnRight2" ) < 1) {
+		mapannounce 'map_slw$, "保全裝置 R-02 已啟動。", bc_map,0xFF99;
+		enablenpc instance_npcname("Security device#switch12");
+	}
+	end;
+}
+
+
+// Room 2
+// * Events - First entrance
+1@slw,72,70,3	script	艾森·維爾納#werner03::Eisen Werner#werner03	4_M_EISEN,{
+	if (is_party_leader() == false)
+		end;
+	cutin "ep16_eisen01.bmp",1;
+	mes "[艾森·維爾納]";
+	mes "比你想的容易？";
+	mes "接下來的保全裝置類似，不必再說明。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "看過這裡後，你覺得如何？";
+	mes "了不起吧？";
+	mes "去過^4d4dff貝魯斯^000000嗎？";
+	next;
+	mes "[艾森·維爾納]";
+	mes "那是我參考它建造的實驗室。";
+	mes "那很合我的風格。";
+	mes "......";
+	next;
+	mes "[艾森·維爾納]";
+	mes "技術與我們當時完全不同。";
+	mes "我們用盡了一切可用的東西。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "你覺得呢？";
+	mes "看起來不錯吧？";
+	next;
+	select("好奇我為什麼說這些嗎？");
+	mes "[艾森·維爾納]";
+	mes "嗯，因為反正你會死在這裡。";
+	mes "所以我想宣揚一下我的成就。";
+	next;
+	select("死在這裡？我？");
+	mes "[艾森·維爾納]";
+	mes "當然。你會死在這裡。";
+	mes "你以為我蠢到會一個人待在這裡嗎？";
+	next;
+	mes "[艾森·維爾納]";
+	mes "我知道你是為了盧恩-米德加茲王國的事而來。";
+	mes "所以我準備了東西。";
+	next;
+	cutin "ep16_eisen02.bmp",1;
+	mes "[艾森·維爾納]";
+	mes "帶著巨大的轟動。";
+	mes "你會死。就在這裡。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "所以，儘管當我的客人。";
+	mes "我們去下一區吧。";
+	close2;
+	cutin "",255;
+	if (is_party_leader() == true) {
+		disablenpc instance_npcname("Eisen Werner#werner03");
+		enablenpc instance_npcname("Security device#switch11");
+		enablenpc instance_npcname("Security device#switch12");
+	}
+	end;
+}
+
+
+// Room 3
+// * Events - First entrance
+1@slw,57,141,3	script	艾森·維爾納#werner04::Eisen Werner#werner04	4_M_EISEN,{
+	if (is_party_leader() == false)
+		end;
+	cutin "ep16_eisen01.bmp",1;
+	mes "[艾森·維爾納]";
+	mes "牆的另一邊，會有你來奪取的東西。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "對。你們刻成寶石、裝飾在王冠上的那東西。";
+	mes "你甚至知道那是什麼嗎？";
+	next;
+	mes "[艾森·維爾納]";
+	mes "雖然是碎片，卻是伊美樂的心臟碎片。";
+	mes "跟仿製品無法相比。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "……王國那些笨蛋連已有的力量都不會用。";
+	mes "真可惜。";
+	mes "所以我決定使用它……";
+	next;
+	mes "[艾森·維爾納]";
+	mes "想奪回？全看你的本事。";
+	mes "我可不是空手等待。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "再說一次。別吃驚。";
+	mes "不，你吃驚我更高興。";
+	mes "呵呵呵呵呵……";
+	next;
+	cutin "ep16_eisen03.bmp",1;
+	mes "[艾森·維爾納]";
+	mes "來，看看我準備的禮物。";
+	close2;
+	cutin "",255;
+	if (is_party_leader() == true) {
+		disablenpc instance_npcname("Eisen Werner#werner04");
+		enablenpc instance_npcname("Central Entrance#door");
+	}
+	end;
+}
+
+1@slw,54,146,0	script	Central Entrance#door	WARPNPC,1,1,{
+	end;
+OnTouch:
+	if (is_party_leader() == false) {
+		warp 'map_slw$,55,153;
+		end;
+	}
+	if (instance_live_info(ILI_NAME) == "Werner Laboratory central room#1") {
+		if ('event_final == 0) {
+			'event_final = 1;
+			enablenpc instance_npcname("Eisen Werner#werner05");
+		}
+		warp 'map_slw$,55,153;
+		end;
+	}
+	switch( 'event_final ) {
+	case 1:
+		mes "重播故事。";
+		close2;
+		warp 'map_slw$,55,153;
+		end;
+	case 2:
+		warp 'map_slw$,55,153;
+		end;
+	}
+	mes "下一區你有兩個選擇。";
+	mes "若想重播賽連·溫莎的故事，請選^4d4dff進行故事^000000。若想看艾森·維爾納的傑作，請選^4d4dff進行戰鬥^000000。";
+	next;
+	if (select( "進行故事。", "進行戰鬥。" ) == 1) {
+		mes "你選擇了故事。";
+		close2;
+		if ('event_final == 0) {
+			'event_final = 1;
+			enablenpc instance_npcname("Eisen Werner#werner05");
+		}
+		warp 'map_slw$,55,153;
+		end;
+	}
+	mes "你選擇了戰鬥。";
+	close2;
+	if ('event_final == 0) {
+		'event_final = 2;
+		enablenpc instance_npcname("Pet child#boss_master");
+		enablenpc instance_npcname("#boss_master_dummy");
+	}
+	warp 'map_slw$,55,153;
+	end;
+}
+
+
+// Room Boss
+// * Story
+1@slw,56,171,3	duplicate(dummy_npc)	賽連·溫莎#seiren::Seyren Windsor#seiren	4_M_SEIREN_UC
+
+1@slw,53,171,5	script	艾森·維爾納#werner05::Eisen Werner#werner05	4_M_EISEN,{
+	if (is_party_leader() == false) {
+		mes "^4d4dff只有隊長能進行此事件。^000000";
+		close;
+	}
+	if (checkweight(501,1) == 0) {
+		mes "- 持有物品過多，無法繼續任務。 -";
+		close;
+	}
+	.@seyren$ = instance_npcname("Seyren Windsor#seiren");
+	cutin "ep16_eisen01.bmp",1;
+	mes "[艾森·維爾納]";
+	mes "這裡是實驗室核心，包含我全部研究。";
+	npctalk "這裡是實驗室核心，包含我全部研究。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "那是持有構成世界根本力量的伊美樂心臟碎片。也持有生命的起源。";
+	npctalk "那是持有構成世界根本力量的伊美樂心臟碎片。也持有生命的起源。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "仔細看。";
+	mes "你們來奪回的東西正在做了不起的事！";
+	npctalk "仔細看。你們來奪回的東西正在做了不起的事！";
+	next;
+	mes "[艾森·維爾納]";
+	mes "從這裡抽出的能量流入地面魔法陣……哈哈哈。當然，這魔法陣已用魔法重新詮釋。";
+	npctalk "從這裡抽出的能量流入地面魔法陣……哈哈哈。當然，這魔法陣已用魔法重新詮釋。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "總之，能量進入實驗體……用那力量，我調整了他們的時間。";
+	next;
+	cutin "ep16_eisen03.bmp",1;
+	mes "[艾森·維爾納]";
+	mes "……確實，有些因細胞龜裂而死。哈哈！";
+	next;
+	select("你想說的就這些嗎？");
+	unittalk getcharid(3), "" + strcharinfo(0) + "：這就是你想說的全部嗎？";
+	cutin "ep16_eisen02.bmp",1;
+	mes "[艾森·維爾納]";
+	mes "不！絕不行！";
+	mes "你忘了我稍早說的話嗎？";
+	mes "我說我準備了禮物。";
+	next;
+	cutin "ep16_eisen01.bmp",1;
+	mes "[艾森·維爾納]";
+	mes "某種……";
+	mes "會讓你吃驚的東西。";
+	close2;
+	setpcblock PCBLOCK_NPC, true;
+	cutin "",255;
+	sleep2 3000;
+	enablenpc .@seyren$;
+	npctalk "......", .@seyren$;
+	sleep2 1000;
+	setpcblock PCBLOCK_NPC, false;
+	unittalk getcharid(3), "" + strcharinfo(0) + " : ……賽連？！";
+	mes "[艾森·維爾納]";
+	mes "喜歡我準備的禮物嗎？！";
+	mes "滿意嗎？";
+	cutin "ep16_eisen01.bmp",1;
+	next;
+	cutin "ep16_eisen01.bmp",1;
+	mes "[艾森·維爾納]";
+	mes "這傢伙曾在那愚蠢王室的使節團裡。";
+	mes "多虧某個勇敢傢伙的實驗，我得到了這了不起的東西。";
+	next;
+	select("你是在說活體實驗嗎？");
+	unittalk getcharid(3), "" + strcharinfo(0) + "：你是指活體實驗嗎？";
+	cutin "ep16_eisen02.bmp",1;
+	mes "[艾森·維爾納]";
+	mes "對，正是如此。";
+	mes "嗯，除了他還有很多人做活體實驗，但他是第一個勇敢到強化活物的人。";
+	next;
+	cutin "ep16_eisen01.bmp",1;
+	mes "[艾森·維爾納]";
+	mes "用仿製的伊美樂心臟碎片";
+	mes "那是活體實驗的重大轉折點。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "我試著把它應用在各種東西上。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "話說回來……";
+	mes "你該跟它打聲招呼。對吧？";
+	next;
+	mes "[艾森·維爾納]";
+	mes "啊～。沒錯。";
+	mes "不必打招呼，因為你們兩個都要死！";
+	cutin "ep16_eisen03.bmp",1;
+	next;
+	cutin "ep16_eisen02.bmp",1;
+	mes "[艾森·維爾納]";
+	mes "賽連，送這些客人下地獄。";
+	mes "你懂我在說什麼嗎？";
+	next;
+	cutin "ep16_seiren02.bmp",2;
+	mes "[賽連]";
+	mes ".......";
+	npctalk "......", .@seyren$;
+	next;
+	cutin "ep16_evt_ws.bmp",4;
+	mes "[艾森·維爾納]";
+	mes "嗯？";
+	mes "怎麼了，賽連？現在是負面相位嗎？";
+	next;
+	mes "[賽連]";
+	mes "感覺像從漫長沉睡中醒來。";
+	mes "也許就是為了這一天。";
+	npctalk "感覺像從漫長沉睡中醒來。也許就是為了這一天。", .@seyren$;
+	next;
+	mes "[艾森·維爾納]";
+	mes "別忘了你的職責，賽連。";
+	mes "你是武器。你不過是披著名為賽連·溫莎的騎士外皮的傀儡。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "需要我一步步說明嗎？";
+	mes "移植伊美樂心臟的仿製品後，身體無法承受力量最終崩潰。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "然後其精神複製本體，不斷分裂再分裂。";
+	mes "過程中，記憶、意識、靈魂、心智與自我全像沙子般散落。變得毫無意義。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "當我們把伊美樂心臟仿製品移植進身心強大的人時，預期那人會成為更強的生物兵器。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "從沒想過它會自我複製並無限分裂。結果實驗被視為失敗。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "更糟的是，那是隻只剩憤怒、無法控制的生物。";
+	next;
+	mes "[賽連]";
+	mes "我在這裡。";
+	npctalk "我在這裡。", .@seyren$;
+	next;
+	mes "[艾森·維爾納]";
+	mes "你知道嗎？它們現在仍在分裂。";
+	mes "只是模仿本體，甚至在其中成長。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "因為現在是不完美的存在，它們想變得完美。";
+	mes "它們現在是不完美的存在，所以想變得完美，而不只是模仿本體、作為虛像活著。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "它們希望作為單一實體存在。";
+	next;
+	mes "[艾森·維爾納]";
+	mes "而唯一成功的實驗就是你。我們現在叫你賽連。";
+	next;
+	cutin "ep16_seiren02.bmp",2;
+	mes "[賽連]";
+	mes "……這就是你意志的盡頭嗎？";
+	npctalk "……這就是你意志的盡頭嗎？", .@seyren$;
+	next;
+	cutin "ep16_eisen03.bmp",0;
+	mes "[艾森·維爾納]";
+	mes "喂，寶貝？你不能這樣對我。";
+	mes "你必須服從我！";
+	next;
+	cutin "ep16_eisen02.bmp",0;
+	mes "[艾森·維爾納]";
+	mes "你不記得我費多大功夫把你從那地獄帶出來嗎？";
+	mes "別被已死者的意識動搖。";
+	next;
+	cutin "ep16_seiren02.bmp",2;
+	mes "[賽連]";
+	mes "……艾森·維爾納。";
+	mes "讓我再問一次。這就是你意志的盡頭嗎？";
+	npctalk "……艾森·維爾納。讓我再問一次。這就是你意志的盡頭嗎？", .@seyren$;
+	next;
+	cutin "ep16_eisen01.bmp",0;
+	mes "[艾森·維爾納]";
+	mes "該死！";
+	mes "我從沒料到這樣！";
+	mes "這世界不是很有趣嗎？哈哈哈哈";
+	next;
+	mes "[艾森·維爾納]";
+	mes "別以為我就此結束。";
+	mes "我也不需要失敗者。";
+	close2;
+	setpcblock PCBLOCK_NPC, true;
+	cutin "",255;
+	specialeffect EF_BEGINSPELL3;
+	sleep2 1000;
+	specialeffect EF_SCREEN_QUAKE;
+	sleep2 1000;
+	specialeffect EF_LORD;
+	disablenpc instance_npcname("Eisen Werner#werner05");
+	sleep2 2000;
+	setpcblock PCBLOCK_NPC, false;
+	npctalk "喔……", .@seyren$;
+	mes "[賽連]";
+	mes "……艾森。你就這樣拋棄了一切。";
+	npctalk "……艾森。你就這樣拋棄了一切。", .@seyren$;
+	specialeffect2 EF_DEVIL3;
+	cutin "ep16_seiren01.bmp",2;
+	next;
+	mes "[賽連]";
+	mes "……啊……";
+	npctalk "……啊……", .@seyren$;
+	cutin "ep16_seiren02.bmp",2;
+	next;
+	mes "[賽連]";
+	mes "凝聚再度減弱。";
+	mes "現在，比起給艾森，我有更緊急的訊息要給你。";
+	npctalk "凝聚再度減弱。現在，比起給艾森，我有更緊急的訊息要給你。", .@seyren$;
+	next;
+	mes "[賽連]";
+	mes "我等你很久了。";
+	mes "如艾森所說，我是否仍是賽連已不再重要。";
+	npctalk "我等你很久了。如艾森所說，我是否仍是賽連已不再重要。", .@seyren$;
+	next;
+	mes "[賽連]";
+	mes "自從能思考以來，我不知道自己是誰、為何存在。";
+	next;
+	specialeffect2 EF_DEVIL4;
+	mes "[賽連]";
+	mes "持續分裂創造出無數個我。";
+	next;
+	mes "[賽連]";
+	mes "與伊美樂心臟仿製品交纏的力量回應了我與同伴的意志。它們想合一，卻不斷分裂。";
+	next;
+	specialeffect2 EF_DEVIL5;
+	cutin "ep16_seiren01.bmp",2;
+	mes "[賽連]";
+	mes "至今創造了多少個我的複本？";
+	next;
+	cutin "ep16_seiren02.bmp",2;
+	mes "[賽連]";
+	mes "連續分裂後我失去自我，卻又再生為先前的姿態。我不認為那是巧合。";
+	next;
+	mes "[賽連]";
+	mes "我想一定有原因。";
+	next;
+	mes "[賽連]";
+	mes "看著^4d4dff特拉·葛洛麗雅^000000後我明白了。";
+	mes "神給我這個機會的理由。";
+	next;
+	specialeffect2 EF_DEVIL6;
+	cutin "ep16_seiren01.bmp",2;
+	mes "[賽連]";
+	mes "你是來奪回這個的嗎？";
+	mes "……土地沒了，只剩星星。";
+	next;
+	specialeffect2 EF_DEVIL7;
+	cutin "ep16_seiren02.bmp",2;
+	mes "[賽連]";
+	mes "艾森說得對。^4d4dff賽連·溫莎已不在這世上。^000000";
+	mes "我現在只剩不斷傳遞某物的強烈意志。";
+	next;
+	specialeffect2 EF_SCREEN_QUAKE;
+	specialeffect2 EF_DEVIL8;
+	cutin "ep16_seiren01.bmp",2;
+	mes "[賽連]";
+	mes "也許那一點意志讓我存在。";
+	mes "但現在結束了。";
+	cutin "ep16_seiren02.bmp",2;
+	next;
+	specialeffect2 EF_DEVIL9;
+	cutin "ep16_seiren01.bmp",2;
+	mes "[賽連]";
+	mes ".....";
+	next;
+	mes "[賽連]";
+	mes "我真的沒有更多時間。";
+	mes "這一刻之後，^4d4dff我將再次被分裂、散落。^000000";
+	next;
+	mes "[賽連]";
+	mes "趁我現在還有意志，有一句話要給你。";
+	next;
+	if (instance_live_info(ILI_NAME) == "Werner Laboratory central room#1") {
+		mes "[賽連]";
+		mes "請繼續前進。";
+		mes "普隆德拉騎士賽連·溫莎任務失敗了。";
+		next;
+		mes "[賽連]";
+		mes "^4d4dff我和所有同伴早已死去。";
+		mes "請不要把感情浪費在已死的軀體上。^000000";
+		next;
+		mes "[賽連]";
+		mes "它們只像包著皮的幽靈。";
+		mes "我能幸運在你面前展現最後意志。";
+		next;
+		mes "[賽連]";
+		mes "它們是我和同伴的^4d4dff遺物^000000。";
+		mes "請交給我們的家人。";
+		if (is_party_leader() == true) {
+			getitem 25179,1;	// Blessing_Star
+			getitem 23087,1;	// Small_Leather_Bag
+			erasequest 7739;// Find Star of Blessing!
+			setquest 7740;// Star of Blessing obtained
+			terra_gloria_main = 22;
+		}
+		close2;
+		setpcblock PCBLOCK_NPC, true;
+		cutin "",255;
+		specialeffect EF_ICECRASH, AREA, .@seyren$;
+		disablenpc .@seyren$;
+		// monster 'map_slw$,56,171, "Seyren", SEYREN, 1;
+		sleep2 1000;
+		specialeffect2 EF_SCREEN_QUAKE;
+		sleep2 1000;
+		setpcblock PCBLOCK_NPC, false;
+		specialeffect2 EF_SCREEN_QUAKE;
+		specialeffect2 EF_RAIN_PARTICLE2;
+		warp "que_swat",155,50;
+		end;
+	}
+	// daily
+	mes "[賽連]";
+	mes "最後能見到你真好。";
+	mes "謝謝……再見。";
+	close2;
+	setpcblock PCBLOCK_NPC, true;
+	cutin "",255;
+	specialeffect EF_ICECRASH, AREA, .@seyren$;
+	cloakonnpc .@seyren$;
+	// monster 'map_slw$,56,171, "Seyren", SEYREN, 1;
+	sleep2 1000;
+	specialeffect2 EF_SCREEN_QUAKE;
+	sleep2 1000;
+	specialeffect2 EF_SCREEN_QUAKE;
+	specialeffect2 EF_RAIN_PARTICLE2;
+	setpcblock PCBLOCK_NPC, false;
+	if (is_party_leader() == true)
+		'event_final = 0;
+	mapannounce 'map_slw$, "中央室設定已初始化。", bc_map,0xFF99;
+	warpparty 'map_slw$,54,134,getcharid(1),'map_slw$,2,2;
+	disablenpc .@seyren$;
+	end;
+}
+
+// * Battle
+1@slw,55,170,3	duplicate(dummy_npc)	寵物孩子#boss_master::Pet child#boss_master	3621
+
+1@slw,55,170,3	script	#boss_master_dummy	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch:
+	if (is_party_leader() == false)	// officially player can spawn multiple boss changing party leader
+		end;
+	setpcblock PCBLOCK_NPC, true;
+	.@npc_name$ = instance_npcname("Pet child#boss_master");
+	npctalk "你們竟敢進來！真有膽！", .@npc_name$;
+	sleep2 3000;
+	npctalk "能跟我戰鬥是你們的榮幸！", .@npc_name$;
+	sleep2 3000;
+	npctalk ".......", .@npc_name$;
+	sleep2 3000;
+	npctalk "……該死的維爾納。為什麼把我跟狼混在一起？", .@npc_name$;
+	sleep2 3000;
+	npctalk "總……總之，你們死定了。", .@npc_name$;
+	sleep2 3000;
+	setpcblock PCBLOCK_NPC, false;
+	disablenpc instance_npcname("#boss_master_dummy");
+	npctalk "做……做好準備！！！", .@npc_name$;
+	specialeffect EF_DANCE_BLADE_ATK, AREA, instance_npcname("Pet child#boss_master");
+	specialeffect EF_ALL_FULL_THROTTLE, AREA, instance_npcname("Pet child#boss_master");
+	donpcevent instance_npcname("#boss_master_lab") + "::OnStart";
+	mapannounce 'map_slw$, "魔法力場已啟動。", bc_map,0xFF99;
+	cloakonnpc instance_npcname("Pet child#boss_master");
+	end;
+}
+
+1@slw,1,1,3	script	#boss_master_lab	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnStart:
+	enablenpc instance_npcname("#boss_master_lab");
+	if (mobcount( 'map_slw$, instance_npcname("#boss_master_lab") + "::OnMobDead" ) < 1) {
+		monster 'map_slw$,55,170, "Pet child", 3621, 1, instance_npcname("#boss_master_lab") + "::OnMobDead";	// EP16_2_MM_CUTIE
+		callfunc "F_FR_BossScale", $@mobid[0], 4;	// FreeRO 2026-12-22：T4 強度下限
+	}
+	end;
+OnMobDead:
+	if (mobcount( 'map_slw$, instance_npcname("#boss_master_lab") + "::OnMobDead" ) < 1) {
+		// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+		.@su_iid = instance_id();
+		if (!playerattached()) {
+			.@su_n = getmapunits(BL_PC, 'map_slw$, .@su_pc);
+			if (.@su_n > 0) attachrid(.@su_pc[0]);
+		}
+		if (playerattached() && !getd("$@SUDONE_" + .@su_iid)) {
+			setd "$@SUDONE_" + .@su_iid, 1;
+			callfunc "F_InstanceReward", 4, 20, 60, "SLW", 1;
+		}
+		mapannounce 'map_slw$, "魔法力場已消除。入口已開啟。", bc_map,0xFF99;
+		enablenpc instance_npcname("Emergency exit#exit_war");
+		disablenpc instance_npcname("#boss_master_lab");
+	}
+	end;
+}
+
+//============================================================
+// 普隆德拉快速入口：維爾納中央室（YSF01 賽連）
+//============================================================
+prontera,106,54,4	script	維爾納中央室	4_M_ROOKIE,{
+	.@md_name$ = "Werner Laboratory central room#2";
+	.@disp$ = "維爾納中央室";
+	mes "[菜鳥]";
+	mes "這裡是^0000FF" + .@disp$ + "^000000快速入口。";
+	mes "需求等級：Lv 160 以上｜無冷卻｜材料每帳號每日 1 次（04:00 重置）";
+	mes "首領：^FF0000YSF01 賽連（MVP）^000000";
+	if (BaseLevel < 160) {
+		mes "^FF0000需要基本等級 160 以上才可挑戰。^000000";
+		close;
+	}
+	if (getcharid(1) < 1) {
+		mes "^FF0000請先組成隊伍（1 人亦可）再前來挑戰。^000000";
+		close;
+	}
+	.@reenter = callfunc("F_REInstCanReenter", .@md_name$);
+	if (checkquest(7743,PLAYTIME) >= 0) erasequest 7743; // FreeRO daily-count: no cooldown
+	.@pt = checkquest(7743, PLAYTIME);
+	if (.@pt == 2) {
+		erasequest 7743;
+		.@pt = -1;
+	}
+	if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+		mes "^FF0000你目前仍在冷卻時間中（每日 04:00 重置）。^000000";
+		close;
+	}
+	next;
+	.@menu$ = (is_party_leader() ? "開啟副本" : "") + ":進入副本:取消";
+	switch( select(.@menu$) ) {
+	case 1:
+		if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+			mes "[菜鳥]";
+			mes "^FF0000你目前仍在冷卻時間中。^000000";
+			close;
+		}
+		if (instance_create(.@md_name$) < 0) {
+			mes "[菜鳥]";
+			mes "^FF0000副本建立失敗，請確認隊伍尚未開啟其他副本。^000000";
+			close;
+		}
+		mes "[菜鳥]";
+		mes "中央室大門已啟動！請選擇「進入副本」出發。";
+		close;
+	case 2:
+		switch( instance_enter(.@md_name$) ) {
+		case IE_NOMEMBER:
+			mes "[菜鳥]";
+			mes "^FF0000請先組成隊伍。^000000";
+			close;
+		case IE_NOINSTANCE:
+			mes "[菜鳥]";
+			mes "^FF0000隊伍尚未開啟此副本，請由隊長先開啟。^000000";
+			close;
+		case IE_OTHER:
+			mes "[菜鳥]";
+			mes "^FF0000發生未知錯誤，請稍後再試。^000000";
+			close;
+		case IE_OK:
+			if (!.@reenter) {
+				setquest 7743;
+				callfunc "F_REInstMarkEntered", .@md_name$;
+			}
+			callfunc "F_REInstPullParty", .@md_name$, "prontera", 160, 7743, 0, 0, 0;
+			end;
+		}
+	default:
+		close;
+	}
+OnInit:
+	waitingroom "[T4] 維爾納中央室",0;
+	end;
+}

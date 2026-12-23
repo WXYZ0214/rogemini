@@ -1,0 +1,717 @@
+//===== rAthena Script =======================================
+//= St. Patrick's Day (2008)
+//===== By: ==================================================
+//= Kisuka
+//===== Current Version: =====================================
+//= 1.5
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= iRO St. Patrick's Day. (2008)
+//= Find O'Riley's treasure for him, then hunt down coinds from
+//= the snakes to get Green Ale in return for them.
+//=
+//= Mobs 1841 through 1844 have been modified for this event
+//= you must use the mob edits provided for this quest.
+//= Enable in mob_db2.txt
+//=
+//= The item 12715 Black_Treasure_Chest contains a script 
+//= that relies explicitly on this script being loaded.
+//= Remove the "end" from the item script to enable.
+//= In addition to that, you must enable the item_avail
+//= entries if you are using a kRO client, as the items
+//= were removed from the client between testing and this
+//= updated.
+//===== Additional Comments: =================================
+//= 1.0 First version. [Kisuka]
+//= 1.1 Fixed checkitems for ale, fixed ale prize(gives the correct one now). [Kisuka]
+//= 1.2 Optimized. Uses only one variable now. [L0ne_W0lf]
+//=     Corrected EXP rewards, and some typos.
+//= 1.3 Corrected random in item function. [L0ne_W0lf]
+//= 1.4 Replaced effect numerics with constants. [Samuray22]
+//= 1.5 Revamped the script. [Kisuka]
+//============================================================
+
+prt_fild05,170,286,4	script	焦慮的矮精靈#8pday	954,{
+	if (StPatrick2008 < 1) {
+		mes "[矮精靈歐萊利]";
+		mes "嗯...";
+		mes "今天是個好日子。";
+		mes "如果你有空的話。";
+		mes "過來吧，過來我告訴你一些事。";
+		next;
+		select("請說。");
+		mes "[矮精靈歐萊利]";
+		mes "這些年我來看世界，每次蛇都偷走我的寶藏。";
+		next;
+		select("噢？");
+		mes "[矮精靈歐萊利]";
+		mes "這片土地上善良的人們一次次幫我找回寶藏。";
+		next;
+		mes "[矮精靈歐萊利]";
+		mes "我學到了教訓，永遠不會忘記那些邪惡的蛇如何對不起我。";
+		next;
+		select("你做了什麼？");
+		mes "[矮精靈歐萊利]";
+		mes "我做了一個安全的地方藏寶藏。";
+		mes "藏在秘密的地方，寶藏會安全直到我隔年回到這個世界。";
+		next;
+		mes "[矮精靈歐萊利]";
+		mes "今年，我再次踏上旅程看外面的世界。";
+		mes "我來到我藏金子的地方，發現它安全未受打擾。";
+		next;
+		mes "[矮精靈歐萊利]";
+		mes "我心想，我真聰明把寶藏藏起來不讓蛇找到。";
+		mes "噢，但我還是個傻瓜。";
+		next;
+		select("發生了什麼事？");
+		mes "[矮精靈歐萊利]";
+		mes "我的藏匿處太巧妙了。";
+		mes "我又拉又推又搬，但藏匿處就是不動。";
+		mes "所以今年我又沒有寶藏了。";
+		next;
+		mes "[矮精靈歐萊利]";
+		mes "因為這團亂，我連著名的綠啤酒都還沒開始釀。";
+		mes "我想問你，你願意幫我找回寶藏嗎？";
+		next;
+		if (select("好的，我能幫你。:我太忙了。") == 2) {
+			mes "[矮精靈歐萊利]";
+			mes "是啊，我了解。";
+			mes "謝謝你聽我的故事。";
+			close;
+		}
+		mes "[矮精靈歐萊利]";
+		mes "要找到我的寶藏是真的。";
+		mes "我把我的秘密告訴你。";
+		next;
+		mes "[矮精靈歐萊利]";
+		mes "所以，仔細聽好別漏了。";
+		mes "前往魔法師之城。";
+		mes "過橋渡水";
+		mes "爬上山直到北方無法再走。";
+		next;
+		mes "[矮精靈歐萊利]";
+		mes "經過懸空的石階。";
+		mes "藏在山腰，我的寶藏在那裡。";
+		next;
+		mes "[矮精靈歐萊利]";
+		mes "你必須找到方法打開它。";
+		mes "你需要強大的爆炸才能確保打開藏匿處。";
+		next;
+		mes "[矮精靈歐萊利]";
+		mes "你可以試試鞭炮。";
+		mes "當然，你需要很多，至少^FF0000200個鞭炮^000000";
+		set StPatrick2008,1;
+		close;
+	}
+	else if (StPatrick2008 == 1) {
+		mes "[矮精靈歐萊利]";
+		mes "今天是個好日子。";
+		mes "你找到我的寶藏了嗎？";
+		mes "我的藏匿處很難打開。";
+		next;
+		mes "[矮精靈歐萊利]";
+		mes "你可以試試鞭炮。";
+		mes "當然，你需要很多，至少^FF0000200個鞭炮^000000";
+		next;
+		mes "[矮精靈歐萊利]";
+		mes "如果你打不開我也理解。";
+		close;
+	}
+	else if (StPatrick2008 == 2) {
+		mes "[矮精靈歐萊利]";
+		mes "噢，歡迎回來！";
+		mes "謝謝你找回我的寶藏！";
+		mes "我的感激無以言表！";
+		next;
+		mes "[矮精靈歐萊利]";
+		mes "我太高興了，";
+		mes "我馬上開始釀酒";
+		next;
+		mes "[矮精靈歐萊利]";
+		mes "看來蛇今年又回來了，要再次偷我的寶藏。";
+		next;
+		mes "[矮精靈歐萊利]";
+		mes "蛇帶著我族人的金幣，必須受到懲罰。";
+		mes "但你經歷了漫長的旅程，我非常感激。";
+		next;
+		mes "[矮精靈歐萊利]";
+		mes "等你休息一下後，再來找我談談";
+		close2;
+		set StPatrick2008,3;
+    		getexp 200000,70000;
+		delitem 7721,1;
+		end;
+	}
+	else if (StPatrick2008 == 3) {
+		mes "[矮精靈歐萊利]";
+		mes "啊，希望休息好了？";
+		next;
+		mes "[矮精靈歐萊利]";
+		mes "謝謝你再次來訪。";
+		mes "蛇帶著我族人的金幣，必須受到懲罰。";
+		next;
+		mes "[矮精靈歐萊利]";
+		mes "如果你帶來那些邪惡的蛇所攜帶的不義之財，我會慷慨地送你一些著名的釀酒";
+		next;
+		mes "如果你找到我族人的寶藏，請把那些金幣帶來，以免蛇拿走。";
+		set StPatrick2008,4;
+		close;
+	}
+	else if (StPatrick2008 == 4) {
+		mes "[矮精靈歐萊利]";
+		mes "蛇帶了太多我族人的金幣，我會用啤酒作為歸還的獎勵。";
+		next;
+		mes "[矮精靈歐萊利]";
+		mes "我會用一壺啤酒獎勵你^0000FF1個金幣^000000、^0000FF5個銀幣^000000或^0000FF10個銅幣^000000。";
+		mes "這是對不義之財的公平懸賞。";
+		mes "那麼，你帶了什麼金幣？";
+		next;
+		switch(select("銅幣:銀幣:金幣:離開。")) {
+		case 1:
+			mes "[矮精靈歐萊利]";
+			mes "謝謝。這是你的啤酒~";
+			if (countitem(7915) >= 10) {
+				getitem 12135,1; 
+				delitem 7915,10;
+			}
+			close;
+		case 2:
+			mes "[矮精靈歐萊利]";
+			mes "謝謝。這是你的啤酒~";
+			if (countitem(7916) >= 5) {
+				getitem 12135,1; 
+				delitem 7916,5;
+			}
+			close;
+		case 3:
+			mes "[矮精靈歐萊利]";
+			mes "謝謝。這是你的啤酒~";
+			if (countitem(7720) >= 1) {
+				getitem 12135,1; 
+				delitem 7720,1;
+			}
+			close;
+		case 4:
+			mes "[矮精靈歐萊利]";
+			mes "我會用一壺啤酒獎勵你^0000FF1個金幣^000000、^0000FF5個銀幣^000000或^0000FF10個銅幣^000000。";
+			close;
+		}
+	}
+}
+
+mjolnir_01,272,363,4	script	岩石#08StPattysDay	-1,1,1,{
+	end;
+
+OnTouch:
+	if (StPatrick2008 < 1) {
+		mes "- 你發現了一堆覆蓋著泥土的石頭。 -";
+		close;
+	}
+	if (StPatrick2008 == 1) {
+		mes "- 你發現了一堆覆蓋著泥土的石頭。 -";
+		next;
+		if (countitem(12018) < 200) {
+			mes "石頭不動。";
+			mes "也許歐萊利知道怎麼移動石頭。";
+			close;
+		}
+		else {
+			if (select("使用鞭炮。:忽略") == 2) {
+				close;
+			}
+			mes "你在石堆下埋了200個鞭炮。";
+			mes "你點燃了引線。";
+			next;
+			mes "*砰！*";
+			specialeffect2 EF_LORD;
+			next;
+			mes "塵土和煙霧散去後，";
+			mes "你在石頭和泥土間發現了一個箱子。";
+			mes "這個箱子一定裝著歐萊利的貴重物品。";
+			mes "把箱子帶給歐萊利吧。";
+			close2;
+			set StPatrick2008,2;
+			delitem 12018,200;
+			getitem 7721,1;
+		}
+	}
+	end;
+}
+
+function	script	F_08stpattyseventbox	{
+	switch(rand(1,6)) {
+	case 1:
+		getitem 7915,1;
+		end;
+	case 2:
+		getitem 7915,1;
+		getitem 7916,1;
+		getitem 7720,1;
+		end;
+	case 3:
+		getitem 7720,1;
+		end;
+	case 4:
+		getitem 7915,1;
+		getitem 7916,1;
+		end;
+	case 5:
+		getitem 7916,2;
+		end;
+	case 6:
+		getitem 7915,2;
+		end;
+	}
+}
+
+
+// Snake Spawns.
+ein_fild03,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+ein_fild04,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+ein_fild06,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+ein_fild07,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+ein_fild08,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+ein_fild09,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+ein_fild10,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+gef_fild00,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+gef_fild01,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+gef_fild02,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+gef_fild03,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+gef_fild04,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+gef_fild05,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+gef_fild07,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+gef_fild08,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+gef_fild09,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+gef_fild10,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+gef_fild11,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+gef_fild12,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+gef_fild13,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+gef_fild14,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+glast_01,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+lhz_fild01,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+lhz_fild02,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+lhz_fild03,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+mjolnir_01,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+mjolnir_02,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+mjolnir_03,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+mjolnir_04,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+mjolnir_05,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+mjolnir_06,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+mjolnir_07,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+mjolnir_08,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+mjolnir_09,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+mjolnir_10,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+mjolnir_11,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+mjolnir_12,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+moc_fild01,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+moc_fild02,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+moc_fild03,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+moc_fild04,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+moc_fild05,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+moc_fild06,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+moc_fild07,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+moc_fild08,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+moc_fild09,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+moc_fild10,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+moc_fild11,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+moc_fild12,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+moc_fild13,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+moc_fild14,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+moc_fild03,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+moc_fild16,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+moc_fild17,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+moc_fild18,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+pay_fild01,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+pay_fild02,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+pay_fild03,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+pay_fild04,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+pay_fild05,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+pay_fild06,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+pay_fild07,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+pay_fild08,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+pay_fild09,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+pay_fild10,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+pay_fild11,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+prt_fild00,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+prt_fild01,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+prt_fild02,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+prt_fild03,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+prt_fild04,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+prt_fild05,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+prt_fild06,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+prt_fild07,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+prt_fild08,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+prt_fild09,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+prt_fild10,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+prt_fild11,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+xmas_fild01,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+cmd_fild01,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+cmd_fild02,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+cmd_fild03,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+cmd_fild04,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+cmd_fild05,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+cmd_fild06,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+cmd_fild07,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+cmd_fild08,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+cmd_fild09,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+yuno_fild01,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+yuno_fild02,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+yuno_fild03,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+yuno_fild04,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+yuno_fild05,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+yuno_fild06,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+yuno_fild07,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+yuno_fild08,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+yuno_fild09,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+yuno_fild11,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+yuno_fild12,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+ama_fild01,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+gon_fild01,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+um_fild01,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+um_fild02,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+um_fild03,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+um_fild04,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+nif_fild01,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+nif_fild02,0,0,0,0 	monster	Snake Lord's Minon	1841,3,0,0,0
+lou_fild01,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+hu_fild01,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+hu_fild04,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+hu_fild05,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+hu_fild07,0,0	monster	Snake Lord's Minon	1841,3,0,0,0
+ein_fild03,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+ein_fild04,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+ein_fild06,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+ein_fild07,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+ein_fild08,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+ein_fild09,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+ein_fild10,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+gef_fild00,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+gef_fild01,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+gef_fild02,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+gef_fild03,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+gef_fild04,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+gef_fild05,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+gef_fild07,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+gef_fild08,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+gef_fild09,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+gef_fild10,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+gef_fild11,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+gef_fild12,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+gef_fild13,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+gef_fild14,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+glast_01,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+lhz_fild01,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+lhz_fild02,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+lhz_fild03,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+mjolnir_01,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+mjolnir_02,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+mjolnir_03,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+mjolnir_04,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+mjolnir_05,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+mjolnir_06,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+mjolnir_07,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+mjolnir_08,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+mjolnir_09,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+mjolnir_10,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+mjolnir_11,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+mjolnir_12,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+moc_fild01,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+moc_fild02,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+moc_fild03,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+moc_fild04,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+moc_fild05,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+moc_fild06,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+moc_fild07,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+moc_fild08,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+moc_fild09,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+moc_fild10,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+moc_fild11,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+moc_fild12,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+moc_fild13,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+moc_fild14,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+moc_fild03,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+moc_fild16,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+moc_fild17,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+moc_fild18,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+pay_fild01,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+pay_fild02,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+pay_fild03,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+pay_fild04,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+pay_fild05,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+pay_fild06,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+pay_fild07,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+pay_fild08,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+pay_fild09,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+pay_fild10,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+pay_fild11,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+prt_fild00,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+prt_fild01,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+prt_fild02,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+prt_fild03,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+prt_fild04,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+prt_fild05,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+prt_fild06,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+prt_fild07,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+prt_fild08,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+prt_fild09,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+prt_fild10,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+prt_fild11,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+xmas_fild01,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+cmd_fild01,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+cmd_fild02,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+cmd_fild03,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+cmd_fild04,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+cmd_fild05,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+cmd_fild06,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+cmd_fild07,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+cmd_fild08,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+cmd_fild09,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+yuno_fild01,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+yuno_fild02,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+yuno_fild03,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+yuno_fild04,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+yuno_fild05,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+yuno_fild06,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+yuno_fild07,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+yuno_fild08,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+yuno_fild09,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+yuno_fild11,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+yuno_fild12,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+ama_fild01,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+gon_fild01,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+um_fild01,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+um_fild02,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+um_fild03,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+um_fild04,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+nif_fild01,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+nif_fild02,0,0,0,0 	monster	Snake Lord's Minon	1842,3,0,0,0
+lou_fild01,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+hu_fild01,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+hu_fild04,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+hu_fild05,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+hu_fild07,0,0	monster	Snake Lord's Minon	1842,3,0,0,0
+ein_fild03,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+ein_fild04,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+ein_fild06,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+ein_fild07,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+ein_fild08,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+ein_fild09,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+ein_fild10,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+gef_fild00,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+gef_fild01,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+gef_fild02,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+gef_fild03,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+gef_fild04,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+gef_fild05,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+gef_fild07,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+gef_fild08,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+gef_fild09,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+gef_fild10,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+gef_fild11,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+gef_fild12,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+gef_fild13,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+gef_fild14,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+glast_01,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+lhz_fild01,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+lhz_fild02,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+lhz_fild03,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+mjolnir_01,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+mjolnir_02,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+mjolnir_03,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+mjolnir_04,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+mjolnir_05,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+mjolnir_06,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+mjolnir_07,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+mjolnir_08,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+mjolnir_09,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+mjolnir_10,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+mjolnir_11,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+mjolnir_12,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+moc_fild01,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+moc_fild02,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+moc_fild03,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+moc_fild04,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+moc_fild05,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+moc_fild06,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+moc_fild07,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+moc_fild08,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+moc_fild09,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+moc_fild10,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+moc_fild11,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+moc_fild12,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+moc_fild13,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+moc_fild14,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+moc_fild03,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+moc_fild16,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+moc_fild17,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+moc_fild18,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+pay_fild01,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+pay_fild02,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+pay_fild03,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+pay_fild04,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+pay_fild05,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+pay_fild06,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+pay_fild07,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+pay_fild08,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+pay_fild09,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+pay_fild10,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+pay_fild11,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+prt_fild00,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+prt_fild01,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+prt_fild02,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+prt_fild03,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+prt_fild04,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+prt_fild05,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+prt_fild06,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+prt_fild07,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+prt_fild08,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+prt_fild09,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+prt_fild10,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+prt_fild11,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+xmas_fild01,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+cmd_fild01,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+cmd_fild02,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+cmd_fild03,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+cmd_fild04,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+cmd_fild05,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+cmd_fild06,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+cmd_fild07,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+cmd_fild08,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+cmd_fild09,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+yuno_fild01,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+yuno_fild02,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+yuno_fild03,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+yuno_fild04,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+yuno_fild05,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+yuno_fild06,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+yuno_fild07,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+yuno_fild08,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+yuno_fild09,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+yuno_fild11,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+yuno_fild12,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+ama_fild01,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+gon_fild01,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+um_fild01,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+um_fild02,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+um_fild03,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+um_fild04,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+nif_fild01,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+nif_fild02,0,0,0,0 	monster	Snake Lord's Minon	1843,2,0,0,0
+lou_fild01,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+hu_fild01,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+hu_fild04,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+hu_fild05,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+hu_fild07,0,0	monster	Snake Lord's Minon	1843,2,0,0,0
+ein_fild03,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+ein_fild04,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+ein_fild06,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+ein_fild07,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+ein_fild08,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+ein_fild09,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+ein_fild10,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+gef_fild00,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+gef_fild01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+gef_fild01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+gef_fild03,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+gef_fild04,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+gef_fild05,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+gef_fild07,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+gef_fild08,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+gef_fild09,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+gef_fild10,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+gef_fild11,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+gef_fild11,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+gef_fild13,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+gef_fild14,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+glast_01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+lhz_fild01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+lhz_fild01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+lhz_fild03,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+mjolnir_01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+mjolnir_01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+mjolnir_03,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+mjolnir_04,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+mjolnir_05,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+mjolnir_06,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+mjolnir_07,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+mjolnir_08,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+mjolnir_09,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+mjolnir_10,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+mjolnir_11,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+mjolnir_11,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+moc_fild01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+moc_fild01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+moc_fild03,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+moc_fild04,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+moc_fild05,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+moc_fild06,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+moc_fild07,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+moc_fild08,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+moc_fild09,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+moc_fild10,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+moc_fild11,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+moc_fild11,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+moc_fild13,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+moc_fild14,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+moc_fild03,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+moc_fild16,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+moc_fild17,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+moc_fild18,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+pay_fild01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+pay_fild01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+pay_fild03,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+pay_fild04,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+pay_fild05,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+pay_fild06,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+pay_fild07,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+pay_fild08,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+pay_fild09,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+pay_fild10,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+pay_fild11,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+prt_fild00,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+prt_fild01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+prt_fild01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+prt_fild03,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+prt_fild04,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+prt_fild05,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+prt_fild06,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+prt_fild07,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+prt_fild08,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+prt_fild09,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+prt_fild10,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+prt_fild11,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+xmas_fild01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+cmd_fild01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+cmd_fild01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+cmd_fild03,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+cmd_fild04,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+cmd_fild05,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+cmd_fild06,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+cmd_fild07,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+cmd_fild08,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+cmd_fild09,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+yuno_fild01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+yuno_fild01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+yuno_fild03,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+yuno_fild04,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+yuno_fild05,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+yuno_fild06,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+yuno_fild07,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+yuno_fild08,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+yuno_fild09,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+yuno_fild11,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+yuno_fild11,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+ama_fild01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+gon_fild01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+um_fild01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+um_fild01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+um_fild03,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+um_fild04,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+nif_fild01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+nif_fild01,0,0,0,0 	monster	Snake Lord's Minon	1844,1,0,0,0
+lou_fild01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+hu_fild01,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+hu_fild04,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+hu_fild05,0,0	monster	Snake Lord's Minon	1844,1,0,0,0
+hu_fild07,0,0	monster	Snake Lord's Minon	1844,1,0,0,0

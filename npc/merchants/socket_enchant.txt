@@ -1,0 +1,368 @@
+//===== rAthena Script =======================================
+//= Episode 11.1 Socket Enchant NPC
+//===== By: ==================================================
+//= rAthena Dev Team
+//===== Current Version: =====================================
+//= 2.0a
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= [Official Conversion]
+//= Adds slots to selected weapons and armor.
+//===== Additional Comments: =================================
+//= 0.1a added missing L_No: to 2 funcs [Lupus]
+//= 0.1b Removed duplicates [Toms]
+//= 0.2 Added missing next;'s [Evera]
+//= 0.3 Fixed Zweihander[+] id [Lupus]
+//= 1.0 Fixed ingredients check [Lupus]
+//= 1.1 Updated to official. [SinSloth]
+//= 1.1b Optimized/cleaned [ultramage]
+//= 1.2 Fixed some typos and a nasty bug. [SinSloth]
+//= 1.3 Fixed a wrong item ID with Sphinx Hat. [SinSloth]
+//= 1.4 Corrected NPC names to fall within proper restrictions. [L0ne_W0lf]
+//= 1.5 Removed Ontouch trigger area from NPCs. [L0ne_W0lf]
+//= 1.6 Replaced effect numerics with constants. [Samuray22]
+//= 1.7 Adjusted prices on some armor and weapons. [L0ne_W0lf]
+//= 1.8 Added missing Gae Bolg and Dragon Slayer. [Kisuka]
+//= 1.9 Moved Episode 12 items to separate NPC.
+//=     Some cleanup & optimization. [Gepard]
+//= 2.0 Duplicates now spawn from floating NPCs. [L0ne_W0lf]
+//= 2.0a Added 'disable_items' command. [Euphy]
+//============================================================
+
+-	script	Seiyablem#dummy::SocketEnchant	-1,{
+	if (checkweight(1201,1) == 0)
+	{
+		mes "- 等一下！！ -";
+		mes "- 你現在帶了 -";
+		mes "- 太多物品了。 -";
+		mes "- 請先減輕一些重量 -";
+		mes "- 後再來。 -";
+		close;
+	}
+	mes "[賽亞布倫]";
+	mes "我是一名專門為普通武器和防具添加插槽的工程師。";
+	mes "我的服務費、所需材料和成功率都取決於我正在處理的具體物品。";
+	next;
+	mes "[賽亞布倫]";
+	mes "添加插槽看起來可能很簡單，但實際上比看起來複雜得多。";
+	mes "如果你對我的服務有興趣，請告訴我。";
+	next;
+	switch(select("為武器添加插槽:為防具添加插槽:插槽嘗試資訊:取消"))
+	{
+		case 1:
+			mes "[賽亞布倫]";
+			mes "你想為武器添加插槽？";
+			mes "我根據添加插槽的難度將武器分類，C級最簡單，S級最困難。";
+			mes "你想嘗試哪個等級？";
+			next;
+			switch(select("C級:B級:A級:S級"))
+			{
+				case 1:
+					mes "[賽亞布倫]";
+					mes "C級，是嗎？";
+					mes "嗯，我只能升級該等級中的某些裝備，所以請從以下物品中選擇一個，我們來試著為它添加插槽。";
+					next;
+					switch(select("三叉戟:繩鞭:小提琴"))
+					{
+						case 1: callfunc "Func_Socket",1460,1461,40,66,200,1010,10;
+						case 2: callfunc "Func_Socket",1950,1951,40,66,200,1010,10;
+						case 3: callfunc "Func_Socket",1901,1902,40,66,200,1010,10;
+					}
+				case 2:
+					mes "[賽亞布倫]";
+					mes "B級？";
+					mes "好的，這是一般裝備的等級。";
+					mes "請選擇你想讓我嘗試添加插槽的武器。";
+					next;
+					switch(select("鎖鏈:短劍:角弓:長槍:海東劍:魯特琴:鐵絲:虎爪:十字弓"))
+					{
+						case 1: callfunc "Func_Socket",1519,1520,40,61,300,1010,10;
+						case 2: callfunc "Func_Socket",1219,1220,40,61,300, 984, 1,999,5;
+						case 3: callfunc "Func_Socket",1714,1716,40,61,300, 984, 2,999,5;
+						case 4: callfunc "Func_Socket",1407,1408,40,61,200,1010,10;
+						case 5: callfunc "Func_Socket",1123,1128,40,61,300, 984, 2,999,5;
+						case 6: callfunc "Func_Socket",1905,1906,40,61,300,1011,10;
+						case 7: callfunc "Func_Socket",1954,1955,40,61,300,1011,10;
+						case 8: callfunc "Func_Socket",1801,1802,40,61,300,1010,10;
+						case 9: callfunc "Func_Socket",1713,1715,40,61,300, 984, 2,999,5;
+					}
+				case 3:
+					mes "[賽亞布倫]";
+					mes "噢，A級。";
+					mes "這可是高風險的領域！";
+					mes "好的，你想讓我嘗試為哪把武器添加插槽？";
+					next;
+					switch(select("獵人弓:生還者之杖(INT):雙手劍:焰刃劍:拳套:弩炮:暈眩錘:狂暴之劍:雙手劍"))
+					{
+						case 1: callfunc "Func_Socket",1718,1726,40,61,500,984,2,999,10;
+						case 2: callfunc "Func_Socket",1619,1620,40,61,500,984,5,999,10;
+						case 3: callfunc "Func_Socket",1168,1171,40,61,800,984,5,999,10;
+						case 4: callfunc "Func_Socket",1129,1149,40,61,500,984,2,999,10;
+						case 5: callfunc "Func_Socket",1261,1266,40,61,700,984,5,999,10;
+						case 6: callfunc "Func_Socket",1722,1727,40,61,500,984,5,999,10;
+						case 7: callfunc "Func_Socket",1522,1532,40,61,500,984,2,999,10;
+						case 8: callfunc "Func_Socket",1814,1816,40,61,500,984,5,999,10;
+						case 9: callfunc "Func_Socket",1163,1172,40,61,500,984,2,999,10; // NPC says "5 Oridecon" (Aegis) but takes only 2
+					}
+				case 4:
+					mes "[賽亞布倫]";
+					mes "哇、哇、哇......";
+					mes "S級？好吧......";
+					mes "如果我真的能成功的話，那簡直是奇蹟。";
+					mes "好吧......我們要嘗試為哪把武器添加插槽？";
+					next;
+					switch(select("永恆之槍:毒刀:冰錐:蘇桑馬德:金倫加 Gap:水手劍:新月斧:生還者之杖(DEX)"))
+					{
+						case 1: callfunc "Func_Socket", 1413, 1418,40,51,1000,984,5,999,10;
+						case 2: callfunc "Func_Socket", 1239,13016,40,51,1000,984,5,999,10;
+						case 3: callfunc "Func_Socket", 1230,13017,40,51,2000,984,5,999,10;
+						case 4: callfunc "Func_Socket", 1236,13018,40,51,1000,984,5,999,10;
+						case 5: callfunc "Func_Socket",13002,13019,40,51,1000,984,5,999,10;
+						case 6: callfunc "Func_Socket", 1135,13400,40,51,1000,984,5,999,10;
+						case 7: callfunc "Func_Socket", 1466, 1476,40,51,1000,984,5,999,10;
+						case 8: callfunc "Func_Socket", 1617, 1618,40,51,2000,984,5,999,10;
+					}
+			}
+		case 2:
+			mes "[賽亞布倫]";
+			mes "你說防具？";
+			mes "沒問題。";
+			mes "防具根據工作難度分為4個不同的等級。";
+			mes "C級最簡單，S級最困難。";
+			mes "你想嘗試哪個等級？";
+			next;
+			switch(select("C級:B級:A級:S級"))
+			{
+				case 1:
+					mes "[賽亞布倫]";
+					mes "C級防具，是嗎？";
+					mes "聽起來合理。";
+					mes "你想嘗試為哪件防具添加插槽？";
+					next;
+					switch(select("斗篷:鎧甲:頭冠:祭司帽"))
+					{
+						case 1: callfunc "Func_Socket",2307,2308,40,66,200,999,3;
+						case 2: callfunc "Func_Socket",2309,2310,40,66,200,999,3;
+						case 3: callfunc "Func_Socket",2232,2233,40,66,200,999,3;
+						case 4: callfunc "Func_Socket",2216,2217,40,66,200,999,3;
+					}
+				case 2:
+					mes "[賽亞布倫]";
+					mes "你選擇了一般的B級。";
+					mes "那麼，你有什麼樣的防具？";
+					next;
+					switch(select("鏡盾:鏈甲:聖職之衣:絲質外衣:長靴:鞋子:披風:盾牌:圓盾:盾:殭屍帽"))
+					{
+						case 1:  callfunc "Func_Socket",2107,2108,40,61,250,999,5;
+						case 2:  callfunc "Func_Socket",2314,2315,40,61,250,999,5;
+						case 3:  callfunc "Func_Socket",2325,2326,40,61,300,999,5;
+						case 4:  callfunc "Func_Socket",2321,2322,40,61,300,999,5;
+						case 5:  callfunc "Func_Socket",2405,2406,40,61,300,999,5;
+						case 6:  callfunc "Func_Socket",2403,2404,40,61,300,999,5;
+						case 7:  callfunc "Func_Socket",2503,2504,40,61,300,999,5;
+						case 8:  callfunc "Func_Socket",2101,2102,40,61,300,999,5;
+						case 9:  callfunc "Func_Socket",2103,2104,40,61,300,999,5;
+						case 10: callfunc "Func_Socket",2105,2106,40,61,250,999,5;
+						case 11: callfunc "Func_Socket",5046,5168,40,61,250,999,5;
+					}
+				case 3:
+					mes "[賽亞布倫]";
+					mes "噢，A級。";
+					mes "這可是高風險的領域！";
+					mes "好的，你想讓我嘗試為哪件防具添加插槽？";
+					next;
+					switch(select("寶石頭盔:水桶帽:記憶之書:緊身衣:軍團鎧甲:全金屬鎧甲:盜賊之衣:脛甲:輕盔:披風:頭盔:忍者服:獸人頭盔:古代斗篷:武僧帽:黃金頭飾:胸針:武勒帽"))
+					{
+						case 1:  callfunc "Func_Socket",2230,2231,40,61,400,985,1;
+						case 2:  callfunc "Func_Socket",5114,5120,40,61,400,985,1;
+						case 3:  callfunc "Func_Socket",2109,2121,40,61,400,985,1;
+						case 4:  callfunc "Func_Socket",2330,2331,40,61,400,985,1;
+						case 5:  callfunc "Func_Socket",2341,2342,40,61,400,985,1;
+						case 6:  callfunc "Func_Socket",2316,2317,40,61,400,985,1;
+						case 7:  callfunc "Func_Socket",2335,2336,40,61,400,985,1;
+						case 8:  callfunc "Func_Socket",2411,2412,40,61,400,985,1;
+						case 9:  callfunc "Func_Socket",5092,5093,40,61,400,985,1;
+						case 10: callfunc "Func_Socket",2505,2506,40,61,400,985,1;
+						case 11: callfunc "Func_Socket",2228,2229,40,61,400,985,1;
+						case 12: callfunc "Func_Socket",2337,2359,40,61,400,985,1;
+						case 13: callfunc "Func_Socket",2299,5157,40,61,400,985,1;
+						case 14: callfunc "Func_Socket",2507,2525,40,61,400,985,1;
+						case 15: callfunc "Func_Socket",2251,5158,40,61,400,985,1;
+						case 16: callfunc "Func_Socket",2246,5159,40,61,400,985,1;
+						case 17: callfunc "Func_Socket",2605,2625,40,61,400,985,1;
+						case 18: callfunc "Func_Socket",2264,5167,40,61,300,985,1;
+					}
+				case 4:
+					mes "[賽亞布倫]";
+					mes "嗯......S級？";
+					mes "你確定嗎？";
+					mes "好吧......告訴我你想為哪件防具添加插槽，我會告訴你需要什麼。";
+					next;
+					switch(select("山羊頭盔:尖刺頭盔:骨頭頭盔:海盜帽:皇冠:后冠:人面獅身帽:詠唱之袍:耳環:戒指:弓指套"))
+					{
+						case 1:  callfunc "Func_Socket",2256,5160,40,51,2000,985,2;
+						case 2:  callfunc "Func_Socket",2258,5161,40,51,2000,985,2;
+						case 3:  callfunc "Func_Socket",5017,5162,40,51,2000,985,2;
+						case 4:  callfunc "Func_Socket",5019,5163,40,51,2000,985,2;
+						case 5:  callfunc "Func_Socket",2235,5165,40,51,2000,985,2;
+						case 6:  callfunc "Func_Socket",2234,5164,40,51,2000,985,2;
+						case 7:  callfunc "Func_Socket",5053,5166,40,51,1000,985,2;
+						case 8:  callfunc "Func_Socket",2343,2360,40,51,1000,985,2;
+						case 9:  callfunc "Func_Socket",2602,2622,40,51,1000,985,2;
+						case 10: callfunc "Func_Socket",2601,2621,40,51,1000,985,2;
+						case 11: callfunc "Func_Socket",2619,2671,40,51,1000,985,2;
+					}
+			}
+		case 3:
+			mes "[賽亞布倫]";
+			mes "嗯，我還沒有真正掌握添加插槽的藝術。";
+			mes "它太複雜了，如果我告訴你我知道影響過程的每一個因素，那我就是在撒謊。";
+			mes "不過，我確實注意到一些趨勢......";
+			next;
+			mes "[賽亞布倫]";
+			mes "在某些城鎮，對精鍊次數較少的裝備，添加插槽的成功率較高。";
+			mes "在其他城鎮則相反。";
+			mes "這不是很奇怪嗎？";
+			next;
+			mes "[賽亞布倫]";
+			mes "噢，還有一件非常重要的事你應該知道。";
+			mes "如果你要我為某件裝備添加插槽，確保你的背包裡沒有重複的同一物品。";
+			next;
+			mes "[賽亞布倫]";
+			mes "舉個例子：如果你的背包裡有一件+7披風和一件普通披風，那我會隨機選擇其中一件來嘗試添加插槽。";
+			mes "請記住要小心。";
+			next;
+			mes "[賽亞布倫]";
+			mes "再次強調，^FF0000只帶一件你想讓我添加插槽的裝備^000000。";
+			mes "其他所有同名的裝備都應該放到你的卡普拉倉庫裡，明白了嗎？";
+			close;
+		case 4:
+			mes "[賽亞布倫]";
+			mes "保重，冒險者。";
+			mes "如果你什麼時候想嘗試為裝備添加插槽，再來找我吧。";
+			mes "再見～";
+			close;
+	}
+}
+
+function	script	Func_Socket	{
+	.@item_id = getarg(0);
+	.@zeny_req = getarg(4);
+	setarray .@item_req[0], getarg(5), getarg(7,0);
+	setarray .@req_amount[0], getarg(6), getarg(8,0);
+
+	disable_items;
+	mes "[賽亞布倫]";
+	mes "你想為"+ getitemname(.@item_id) +"添加插槽？";
+	mes "好的，請帶給我^FF0000"+ .@req_amount[0] +"個"+ getitemname(.@item_req[0]) + (.@req_amount[0] > 1 && .@item_req[0] != 999 ? "":"") +"^000000，"+ (.@item_req[1] != 0 && .@req_amount[1] != 0 ? ("^FF0000"+ .@req_amount[1] +"個"+ getitemname(.@item_req[1]) + (.@req_amount[1] > 1 && .@item_req[1] != 999 ? "":"") + "^000000 ") : "") + "以及^FF0000" + (.@zeny_req >= 1000 ? (.@zeny_req /1000 +",000") : .@zeny_req) +",000 Zeny^000000的服務費。";
+	mes "啊，別忘了帶那件"+ getitemname(.@item_id) +"來！";
+	next;
+	mes "[賽亞布倫]";
+	if (getiteminfo(.@item_id, ITEMINFO_LOCATIONS) & EQP_HAND_R) // weapon
+	{
+		mes "如果你有需要的物品和Zeny，我可以現在嘗試添加插槽。";
+		mes "但是，你應該知道我有可能會失敗。";
+		mes "因此，我必須給你一個公平的警告......";
+		next;
+		mes "[賽亞布倫]";
+		mes "如果這次為你的武器添加插槽失敗，那麼^FF0000武器^000000和^FF0000任何插在上面的卡片都會被銷毀^000000。";
+	}
+	else // armor
+	{
+		mes "如果你有所有需要的材料、Zeny服務費和防具，那我們就可以開始嘗試添加插槽了。";
+		mes "但在那之前，我必須警告你風險。";
+		next;
+		mes "[賽亞布倫]";
+		mes "如果這次為你的防具添加插槽失敗，那麼^FF0000防具^000000、^FF0000它的精鍊^000000^FF0000和任何插在上面的卡片都會被銷毀^000000。";
+	}
+	mes "你還想嘗試添加插槽嗎？";
+	next;
+	switch(select("嘗試添加插槽:取消"))
+	{
+		case 1:
+			if ((Zeny >= .@zeny_req*1000) && countitem(.@item_req[0]) >= .@req_amount[0] && countitem(getarg(7,512)) >= .@req_amount[1] && countitem(.@item_id) > 0)// if there's no getarg(7) and getarg(8) provided, check itemcount against 0 (we still need a valid item ID though)
+			{
+				mes "[賽亞布倫]";
+				mes "那麼好吧，開始工作！";
+				mes "你最好祈禱有個好結果。";
+				next;
+				set .@a, rand(1,100);
+				if ((.@a > getarg(2)) && (.@a < getarg(3)))
+				{
+					specialeffect getarg(3) == 51 ? EF_LORD : EF_SANCTUARY; // only S Class items have Lord of Vermillion effect
+					mes "[賽亞布倫]";
+					mes "太好了，看起來成功了。";
+					mes "做得相當不錯。恭喜！";
+					delitem .@item_id,1;
+					delitem .@item_req[0],.@req_amount[0];
+					if (.@item_req[1] != 0 && .@req_amount[1] != 0)
+						delitem .@item_req[1],.@req_amount[1];
+					Zeny = Zeny - .@zeny_req *1000;
+					getitem getarg(1),1;
+					next;
+					mes "[賽亞布倫]";
+					mes "再見了，朋友！";
+					close;
+				}
+				else
+				{
+					specialeffect EF_SUI_EXPLOSION;
+					mes "[賽亞布倫]";
+					mes "哇！......非常抱歉，失敗了。";
+					mes "不過，我完全沒有責任。";
+					mes "這是你的運氣，由神註定的，好嗎？";
+					mes "別太失望，下次再試吧。";
+					delitem .@item_id,1;
+					delitem .@item_req[0],.@req_amount[0];
+					if (.@item_req[1] != 0 && .@req_amount[1] != 0)
+						delitem .@item_req[1],.@req_amount[1];
+					Zeny = Zeny - .@zeny_req *1000;
+					next;
+					mes "[賽亞布倫]";
+					mes "祝你下次好運！";
+					close;
+				}
+			}
+			else
+			{
+				mes "[賽亞布倫]";
+				mes "我很想繼續這次添加插槽的嘗試，但你還缺少一些東西。";
+				mes "你確定你有裝備、所需材料和Zeny嗎？";
+				close;
+			}
+		case 2:
+			mes "[賽亞布倫]";
+			mes "需要一些時間考慮，是嗎？";
+			mes "好吧，我能理解。";
+			mes "只要記住，如果你總是求穩的話，生活就沒什麼樂趣了～";
+			close;
+	}
+}
+
+payon,140,151,5	duplicate(SocketEnchant)	Seiyablem#pay	84
+lhz_in02,281,35,5	duplicate(SocketEnchant)	Seiyablem#lhz	84
+prt_in,33,70,5	duplicate(SocketEnchant)	Seiyablem#prt	84
+morocc,51,41,4	duplicate(SocketEnchant)	Seiyablem#moc	84
+
+-	script	Young Man#dummy::SocketMan	-1,{
+	mes "[年輕人]";
+	mes "我正在考慮成為一名插槽工程師。";
+	mes "這是一個新領域，可以為裝備添加插槽，如果我能從事這樣一個有利可圖的職業，那就太酷了。";
+	next;
+	mes "[年輕人]";
+	mes "據我所知，成功添加插槽需要很大的運氣成分。";
+	mes "有時候會失敗，但如果你超級幸運的話，可以添加兩個插槽。";
+	mes "瘋狂吧。嗯？";
+	next;
+	mes "[年輕人]";
+	mes "但也不要太興奮。";
+	mes "只有某些裝備能承受添加兩個額外插槽。";
+	mes "在成為學徒之前，我還有很多東西要學......";
+	close;
+}
+
+prt_in,31,57,1	duplicate(SocketMan)	Young Man#prt	97
+payon,143,143,7	duplicate(SocketMan)	Young Man#pay	97
+morocc,60,42,3	duplicate(SocketMan)	Young Man#moc	97
+lhz_in02,269,33,5	duplicate(SocketMan)	Young Man#lhz	97

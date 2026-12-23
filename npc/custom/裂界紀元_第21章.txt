@@ -1,0 +1,139 @@
+//============================================================
+//= 《裂界紀元》第 21 章：源之繼承者
+//=   ba_lib = 舊館入口    que_god01 = 源之殘殿
+//=   Rift_Ch21 0~5   Rift_Ch21Kills
+//= 稱號 1030 源之繼承者
+//= 39061 源庭遺徽    39076 源之薪火（劇情）
+//============================================================
+
+ba_lib,115,100,4	script	絮語#rift_ch21a	740,{
+	if (Rift_Ch20 < 5) {
+		mes "[絮語]";
+		mes "......識之眼未成形。先完成第 20 章。";
+		close;
+	}
+	if (Rift_Ch21 < 1) Rift_Ch21 = 1;
+	if (Rift_Ch21 == 1) {
+		mes "[絮語]";
+		mes "中央裂谷封印門已能開。老者·源在殘殿等你。";
+		mes "六柱遺物是「法則錨點」--虛淵者怕的是被定位、被再封印。";
+		next;
+		Rift_Ch21 = 2;
+		warp "que_god01",50,50;
+		close;
+	}
+	if (Rift_Ch21 < 5) {
+		mes "[絮語]";
+		mes "要回源之殘殿嗎？";
+		next;
+		if (select("進入殘殿:離開") == 1)
+			warp "que_god01",50,50;
+		close;
+	}
+	mes "[絮語]";
+	mes "源之薪火已託付。下一步：六柱陣（1@def01）。";
+	next;
+	.@s = select("前往六柱陣:重設稱號源之繼承者:離開");
+	if (.@s == 1) {
+		warp "1@def01",50,50;
+		end;
+	}
+	if (.@s == 2)
+		setchartitle 1030;
+	close;
+}
+
+que_god01,58,52,4	script	老者·源#rift_ch21b	105,{
+	if (Rift_Ch21 < 2) {
+		mes "[老者·源]";
+		mes "......凡人，尚未獲准踏入殘殿。";
+		close;
+	}
+	if (Rift_Ch21 == 2) {
+		mes "[老者·源]";
+		mes "我是源之神柱最後的意識。";
+		mes "試煉開始--清除 ^FF00004 隻源火試煉衛^000000，再交出你對「拯救」的定義。";
+		next;
+		Rift_Ch21 = 3;
+		Rift_Ch21Kills = 0;
+		close2;
+		donpcevent "裂界紀元_Ch21控制::OnTrial";
+		end;
+	}
+	if (Rift_Ch21 == 3) {
+		if (Rift_Ch21Kills < 4) {
+			mes "[老者·源]";
+			mes "試煉衛 " + Rift_Ch21Kills + " / 4。";
+			next;
+			if (select("再佈署試煉衛:離開") == 1)
+				donpcevent "裂界紀元_Ch21控制::OnTrial";
+			close;
+		}
+		mes "[老者·源]";
+		mes "告訴我--你要救的是什麼？";
+		next;
+		.@ans = select("搶時間打穿敵人:守住同伴與弱者:自己先撐住再救人");
+		if (.@ans == 1)
+			mes "（偏輸出）好。刃鋒會替你說話。";
+		else if (.@ans == 2)
+			mes "（偏輔助）好。盾會替你說話。";
+		else
+			mes "（偏生存）好。根會替你說話。";
+		next;
+		mes "[老者·源]";
+		mes "第七錨點--源之薪火，交給你。";
+		mes "我消散後，殘殿會化作通往虛淵的橋。去吧。";
+		next;
+		getitem 39076,1;
+		getitem 39061,1;
+		setchartitle 1030;
+		Rift_Ch21 = 5;
+		announce "[裂界紀元] " + strcharinfo(0) + " 完成第 21 章「源之繼承者」。", 0, "0x99CCFF", FW_NORMAL, 12;
+		mes "稱號「源之繼承者」、裝備「源庭遺徽」、劇情道具「源之薪火」。";
+		next;
+		if (select("前往六柱陣:回圖書館") == 1) {
+			close2;
+			warp "1@def01",50,50;
+			end;
+		}
+		close2;
+		warp "ba_lib",115,100;
+		end;
+	}
+	mes "[老者·源]";
+	mes "（殘響）薪火在你手裡......別讓它熄。六柱陣在等你。";
+	next;
+	.@s = select("前往六柱陣:重設稱號源之繼承者:離開");
+	if (.@s == 1) {
+		warp "1@def01",50,50;
+		end;
+	}
+	if (.@s == 2)
+		setchartitle 1030;
+	close;
+}
+
+-	script	裂界紀元_Ch21控制	-1,{
+OnInit:
+	bindatcmd "riftch21", strnpcinfo(0) + "::OnGM", 60, 60;
+	end;
+OnGM:
+	dispbottom "[Ch21] Rift_Ch21=" + Rift_Ch21 + " Kills=" + Rift_Ch21Kills;
+	end;
+
+OnTrial:
+	killmonster "que_god01", "裂界紀元_Ch21控制::OnTDead";
+	monster "que_god01",42,45,"源火試煉衛",31006,1,"裂界紀元_Ch21控制::OnTDead";
+	monster "que_god01",59,44,"源火試煉衛",31006,1,"裂界紀元_Ch21控制::OnTDead";
+	monster "que_god01",42,54,"源火試煉衛",31006,1,"裂界紀元_Ch21控制::OnTDead";
+	monster "que_god01",58,54,"源火試煉衛",31006,1,"裂界紀元_Ch21控制::OnTDead";
+	mapannounce "que_god01", "[裂界紀元] 源之試煉開始！", bc_map, "0xCC66FF";
+	end;
+OnTDead:
+	if (playerattached() && Rift_Ch21 == 3) {
+		Rift_Ch21Kills += 1;
+		if (Rift_Ch21Kills > 4) Rift_Ch21Kills = 4;
+		dispbottom "[裂界紀元] 試煉衛 " + Rift_Ch21Kills + " / 4";
+	}
+	end;
+}

@@ -1,0 +1,378 @@
+//===== 波利賽跑押注 =========================================
+//= 入口：prontera 244,61 ｜ 賽場：p_track01
+//= 每整點接受投注，4 分鐘後開跑；猜中 1:5
+//============================================================
+
+prontera,244,61,4	script	波利賽跑	950,{
+	mes "[波利押注入場]";
+	mes "想看看波利押注比賽嗎？";
+	next;
+	if (select("想看看", "取消") == 2)
+		close;
+	warp "p_track01", 63, 42;
+	end;
+
+OnInit:
+	waitingroom "波利賽跑押注", 0;
+	end;
+}
+
+p_track01,51,42,5	script	波利賽跑比賽	841,{
+	mes "[波利賽跑比賽裁判]";
+	mes "我是波利賽跑的裁判！";
+	mes "想參與投注或純看戲都歡迎～";
+	next;
+	switch (select(
+		"查看玩法介紹",
+		$@PoringStaking ? "我要投注!!" : "",
+		(@StakePoring == $@PoringWinner[6] && @StakeRound == $PoringRace && $@PoringAwarding) ? "領取波利賽跑比賽獎金" : "",
+		(getgmlevel() >= 99 && strnpcinfo(2) == "") ? "波利賽跑比賽管理" : "",
+		"離開"
+	)) {
+	case 1:
+		mes "[波利賽跑比賽裁判]";
+		mes "玩法很簡單：";
+		mes "投注獲勝波利即可得賭金 ×5";
+		mes "單場最高投注 1 億 Zeny";
+		close;
+	case 2:
+		set .@yourip$, getcharip();
+		for (set .@i, 0; .@i < getarraysize($@PoringStakedIP$); set .@i, .@i + 1) {
+			if (.@yourip$ == $@PoringStakedIP$[.@i]) {
+				mes "[波利賽跑比賽裁判]";
+				mes "這個時段您已經下注過了";
+				close;
+			}
+		}
+		mes "[波利賽跑比賽裁判]";
+		mes "^FF0000請選擇要下注的波利^000000";
+		if (@StakeRound == $PoringRace) {
+			mes "你下注的是 " + $@PoringRace$[@StakePoring];
+			if (@StakeType == 1)
+				mes "共 " + callfunc("F_InsertComma", @StakeAmount) + " Zeny";
+			close;
+		}
+		next;
+		set @StakePoring, select(
+			"下注 " + $@PoringRace$[0],
+			"下注 " + $@PoringRace$[1],
+			"下注 " + $@PoringRace$[2],
+			"下注 " + $@PoringRace$[3],
+			"下注 " + $@PoringRace$[4],
+			"下注 " + $@PoringRace$[5]
+		) - 1;
+		mes "[波利賽跑比賽裁判]";
+		mes "你即將下注 " + $@PoringRace$[@StakePoring];
+		mes "最高可下 ^FF00001 億 Zeny^000000";
+		next;
+		switch (select("Zeny (" + callfunc("F_InsertComma", Zeny) + ")")) {
+		case 1:
+			mes "請輸入下注金額";
+			mes "最高 ^FF00001 億 Zeny^000000";
+			next;
+			close2;
+			set @StakeType, 1;
+			input @StakeAmount;
+			break;
+		}
+		if (@StakeType == 1 && @StakeAmount > 100000000) {
+			mes "[波利賽跑比賽裁判]";
+			mes "超過投注上限（1 億 Zeny）";
+			close;
+		}
+		if (!$@PoringStaking) {
+			mes "[波利賽跑比賽裁判]";
+			mes "目前不在投注時間";
+			close;
+		}
+		if (!@StakeAmount || !@StakeType) {
+			mes "[波利賽跑比賽裁判]";
+			mes "請輸入有效金額";
+			close;
+		}
+		set .@yourip$, getcharip();
+		for (set .@i, 0; .@i < getarraysize($@PoringStakedIP$); set .@i, .@i + 1) {
+			if (.@yourip$ == $@PoringStakedIP$[.@i]) {
+				mes "[波利賽跑比賽裁判]";
+				mes "這個時段您已經下注過了";
+				close;
+			}
+		}
+		if (@StakeType == 1 && Zeny < @StakeAmount) {
+			mes "[波利賽跑比賽裁判]";
+			mes "Zeny 不足";
+			close;
+		}
+		mes "[波利賽跑比賽裁判]";
+		mes "確認下注 " + callfunc("F_InsertComma", @StakeAmount) + " Zeny？";
+		if (select("確定", "取消") == 2)
+			close;
+		$@PoringStakedIP$[$@PoringPlayer] = getcharip();
+		set $@PoringPlayer, $@PoringPlayer + 1;
+		if (@StakeType == 1)
+			set Zeny, Zeny - @StakeAmount;
+		set @StakeRound, $PoringRace;
+		set $@GlobalStake, $@GlobalStake + @StakeAmount;
+		set $@PoringStaked[@StakePoring], $@PoringStaked[@StakePoring] + @StakeAmount;
+		mes "[波利賽跑比賽裁判]";
+		mes "下注 " + $@PoringRace$[@StakePoring] + " 成功";
+		mes "共 " + callfunc("F_InsertComma", @StakeAmount) + " Zeny";
+		mes "領獎前請勿下線";
+		close;
+	case 3:
+		mes "[波利賽跑比賽裁判]";
+		mes "你下注的是 " + $@PoringRace$[@StakePoring];
+		if (@StakeType == 1) {
+			set .@score, @StakeAmount * 5;
+			mes "中獎金額 " + callfunc("F_InsertComma", .@score) + " Zeny！";
+			announce strcharinfo(0) + " 領取波利賽跑獎金 " + callfunc("F_InsertComma", .@score) + " Zeny", 0, "0x00FF00", FW_NORMAL, 12;
+			.@gp = 5;
+			#GAME_POINT += .@gp;
+			dispbottom "波利賽跑：遊戲積分 +" + .@gp + "（目前 " + #GAME_POINT + "）", 0xFFCC00;
+			set @StakePoring, 0;
+			set @StakeType, 0;
+			set @StakeRound, 0;
+			set @StakeAmount, 0;
+			set Zeny, Zeny + .@score;
+		}
+		close;
+	case 4:
+		switch (select("人工開始投注", "人工開始比賽", "重置所有")) {
+		case 1:
+			close2;
+			donpcevent strnpcinfo(0) + "::OnClock1800";
+			end;
+		case 2:
+			close2;
+			donpcevent strnpcinfo(0) + "::OnStart2";
+			end;
+		case 3:
+			deletearray $@PoringStakedIP$[0], getarraysize($@PoringStakedIP$);
+			deletearray $@PoringStaked[0], 6;
+			deletearray $@PoringWinner[0], 7;
+			set $@PoringPlayer, 0;
+			set $@PoringAwarding, 0;
+			set $@PoringStaking, 0;
+			set $@GlobalStake, 0;
+			set $@WinnerStake, 0;
+			set $@PoringDone, 0;
+			set $PoringRace, 0;
+			close2;
+			donpcevent strnpcinfo(0) + "::OnInit";
+			end;
+		}
+	case 5:
+		mes "[波利賽跑比賽離場]";
+		mes "準備回去了？";
+		next;
+		if (select("是的，回去", "再看一下") == 2)
+			close;
+		warp "SavePoint", 0, 0;
+		end;
+	}
+	end;
+
+OnInit:
+	if (strnpcinfo(2) != "")
+		end;
+	setarray $@PoringRace$[0], "波利", "天使波利", "幽靈波利", "惡魔波利", "聖誕波利", "波波利";
+	setarray $@LoserTalk$[0],
+		"[>.<] 雖然我能滾！可是方向不對哇。。。", "[>.<] 快叫救護車，我不行了",
+		"[>.<] 跑道有石頭！", "[>.<] 跑的比我快的都送去屠宰場！",
+		"[>.<] 出來混，遲早是要還的！！", "[>.<] 江湖險惡，躲被窩去了",
+		"[>.<] 可以升天了", "[>.<] 不拿第一是讓著你們！",
+		"[>.<] 今天頂風，倒霉！", "[>.<] 摔個大馬趴",
+		"[>.<] 早知道給你們喝瀉藥", "[>.<] 夜路小心了",
+		"[>.<] 回家收拾你們", "[>.<] 畫圈詛咒你們",
+		"[>.<] 忍一時風平浪靜", "[>.<] 跟我玩真的！",
+		"[>.<] 我不願意呀！！", "[>.<] 別搶劫我呀！",
+		"[>.<] 後果很嚴重！", "[>.<] 我是 SB 我怕誰",
+		"[>.<] 霉透了", "[>.<] 再去洗洗",
+		"[>.<] 倒數第一", "[>.<] 不公平！";
+	setarray $@WinnerTalk$[0],
+		"[↖(^?^)↗] 其實我才是隱藏 BOSS", "[↖(^?^)↗] 華麗外表下都是蔥",
+		"[↖(^?^)↗] 一球也能滾", "[↖(^?^)↗] 第一原來這麼容易",
+		"[↖(^?^)↗] 優勝者來個 KISS 吧", "[↖(^?^)↗] 路過順便拿第一",
+		"[↖(^?^)↗] 自帶摩托別暴露", "[↖(^?^)↗] 咿呀咿呀喲",
+		"[↖(^?^)↗] 謝謝大家支持", "[↖(^?^)↗] 勝利女神眷顧我",
+		"[↖(^?^)↗] 沒腿也拿第一", "[↖(^?^)↗] 流行漂移",
+		"[↖(^?^)↗] 小風一吹嗖嗖飛", "[↖(^?^)↗] 後面的刷茅廁去",
+		"[↖(^?^)↗] 輕功天下無敵", "[↖(^?^)↗] 本女王無敵",
+		"[↖(^?^)↗] 快給本女王跪下", "[↖(^?^)↗] 看著我的鞭子",
+		"[↖(^?^)↗] 老虎不發威", "[↖(^?^)↗] 今天順風",
+		"[↖(^?^)↗] 智商難以解釋", "[↖(^?^)↗] 我是 SB 我怕誰",
+		"[↖(^?^)↗] 誰最後就燒烤", "[↖(^?^)↗] 還沒活動開呢",
+		"[↖(^?^)↗] 覺醒藥水滿肚", "[↖(^?^)↗] 掌聲淹沒我吧",
+		"[↖(^?^)↗] 烏賊之淚補補", "[↖(^?^)↗] 下次讓讓你們",
+		"[↖(^?^)↗] 本大爺厲害哦吼吼";
+	end;
+
+OnClock0000:
+OnClock0100:
+OnClock0200:
+OnClock0300:
+OnClock0400:
+OnClock0500:
+OnClock0600:
+OnClock0700:
+OnClock0800:
+OnClock0900:
+OnClock1000:
+OnClock1100:
+OnClock1200:
+OnClock1300:
+OnClock1400:
+OnClock1500:
+OnClock1600:
+OnClock1700:
+OnClock1800:
+OnClock1900:
+OnClock2000:
+OnClock2100:
+OnClock2200:
+OnClock2300:
+	deletearray $@PoringStakedIP$[0], getarraysize($@PoringStakedIP$);
+	deletearray $@PoringStaked[0], 6;
+	deletearray $@PoringWinner[0], 7;
+	set $@PoringPlayer, 0;
+	set $PoringRace, $PoringRace + 1;
+	set $@PoringAwarding, 0;
+	set $@PoringStaking, 1;
+	set $@GlobalStake, 0;
+	set $@WinnerStake, 0;
+	set $@PoringDone, 0;
+	announce "波利賽跑現已接受投注！請至普隆德拉 prontera 244,61 找波利賽跑報名押注，四分鐘後開跑，最高 1 億 Zeny，勝率 1:5；中獎另送遊戲積分+5", 0, "0xFF6600", FW_NORMAL, 12;
+	sleep 240000;
+	announce "波利賽跑投注剩最後一分鐘！請至普隆德拉 prontera 244,61 找波利賽跑抓緊下注！", 0, "0xFF6600", FW_NORMAL, 12;
+	sleep 60000;
+OnStart2:
+	set $@PoringStaking, 0;
+	if (!$@GlobalStake) {
+		announce "波利賽跑投注結束，無人投注，本場取消", 0, "0xFF0000", FW_NORMAL, 12;
+		end;
+	}
+	announce "波利賽跑投注結束，比賽即將開始！獎勵：勝率1:5 Zeny＋中獎遊戲積分+5", 0, "0xFF6600", FW_NORMAL, 12;
+	sleep 5000;
+	mapannounce "p_track01", "請選手們各就各位！", bc_map, "0xFF6600";
+	donpcevent "波利#0::OnReady";
+	donpcevent "天使波利#1::OnReady";
+	donpcevent "幽靈波利#2::OnReady";
+	donpcevent "惡魔波利#3::OnReady";
+	donpcevent "聖誕波利#4::OnReady";
+	donpcevent "波波利#5::OnReady";
+	setarray $@PoringPos[0], 57, 57, 57, 57, 57, 57;
+	sleep 2000;
+	mapannounce "p_track01", "預備！", bc_map, "0xFF6600";
+	sleep 2000;
+	mapannounce "p_track01", "跑！", bc_map, "0xFF0000";
+	donpcevent "波利#0::OnSettle";
+	donpcevent "天使波利#1::OnSettle";
+	donpcevent "幽靈波利#2::OnSettle";
+	donpcevent "惡魔波利#3::OnSettle";
+	donpcevent "聖誕波利#4::OnSettle";
+	donpcevent "波波利#5::OnSettle";
+	end;
+}
+
+-	script	PoringRaceRunner::Poring2	-1,{
+	end;
+
+OnReady:
+	emotion ET_GO;
+	npcspeed 150;
+	npcwalkto 57, 38 - atoi(strnpcinfo(2)) * 2;
+	end;
+
+OnSettle:
+	initnpctimer;
+	npcspeed 150;
+	set .@val, 200;
+	callsub Forward;
+	sleep set(.@val, rand(2) ? (.@val + 10) : (.@val < 160 ? 150 : (.@val - 10)));
+	callsub Back;
+	sleep set(.@val, rand(2) ? (.@val + 10) : (.@val < 160 ? 150 : (.@val - 10)));
+	callsub Forward;
+	sleep set(.@val, rand(2) ? (.@val + 10) : (.@val < 160 ? 150 : (.@val - 10)));
+	callsub Back;
+	sleep set(.@val, rand(2) ? (.@val + 10) : (.@val < 160 ? 150 : (.@val - 10)));
+	callsub Forward;
+	sleep set(.@val, rand(2) ? (.@val + 10) : (.@val < 160 ? 150 : (.@val - 10)));
+	callsub Back;
+	sleep set(.@val, rand(2) ? (.@val + 10) : (.@val < 160 ? 150 : (.@val - 10)));
+	callsub Forward;
+	set $@PoringWinner[atoi(strnpcinfo(2))], getnpctimer(0);
+	set $@PoringDone, $@PoringDone | (1 << atoi(strnpcinfo(2)));
+	stopnpctimer;
+	if ($@PoringDone != 63)
+		end;
+	set .@j, 0;
+	for (set .@i, 1; .@i < 6; set .@i, .@i + 1) {
+		if ($@PoringWinner[.@i] && $@PoringWinner[.@i] < $@PoringWinner[.@j])
+			set .@j, .@i;
+	}
+	set $@PoringWinner[6], .@j;
+	if (!$@PoringStaked[$@PoringWinner[6]])
+		mapannounce "p_track01", "比賽結束，" + $@PoringRace$[$@PoringWinner[6]] + " 獲勝（" + ($@PoringWinner[$@PoringWinner[6]] / 1000) + " 秒），但無人中獎", bc_map, "0xFFFF00";
+	else {
+		set $@PoringAwarding, 1;
+		mapannounce "p_track01", $@PoringRace$[$@PoringWinner[6]] + " 獲勝！成績 " + ($@PoringWinner[$@PoringWinner[6]] / 1000) + " 秒，中獎者請領獎", bc_map, "0x00FF00";
+	}
+	sleep 2000;
+	mapannounce "p_track01", "請選手們返回起點！", bc_map, "0xFFFFFF";
+	donpcevent "波利#0::OnReturn";
+	donpcevent "天使波利#1::OnReturn";
+	donpcevent "幽靈波利#2::OnReturn";
+	donpcevent "惡魔波利#3::OnReturn";
+	donpcevent "聖誕波利#4::OnReturn";
+	donpcevent "波波利#5::OnReturn";
+	end;
+
+OnReturn:
+	sleep 1000;
+	if (atoi(strnpcinfo(2)) == $@PoringWinner[6])
+		npctalk $@WinnerTalk$[$@PoringWinner[6] * 5 + rand(5)];
+	else
+		npctalk $@LoserTalk$[atoi(strnpcinfo(2)) * 4 + rand(4)];
+	sleep 5000;
+	emotion ET_THROB;
+	npcwalkto 58, 38 - atoi(strnpcinfo(2)) * 2;
+	end;
+
+Forward:
+	do {
+		set $@PoringPos[atoi(strnpcinfo(2))], $@PoringPos[atoi(strnpcinfo(2))] - 1;
+		npcwalkto $@PoringPos[atoi(strnpcinfo(2))], 38 - atoi(strnpcinfo(2)) * 2;
+		sleep set(.@val, rand(2) ? (.@val + 10) : (.@val < 160 ? 150 : (.@val - 10)));
+	} while ($@PoringPos[atoi(strnpcinfo(2))] > 30);
+	return;
+
+Back:
+	do {
+		set $@PoringPos[atoi(strnpcinfo(2))], $@PoringPos[atoi(strnpcinfo(2))] + 1;
+		npcwalkto $@PoringPos[atoi(strnpcinfo(2))], 38 - atoi(strnpcinfo(2)) * 2;
+		sleep set(.@val, rand(2) ? (.@val + 10) : (.@val < 160 ? 150 : (.@val - 10)));
+	} while ($@PoringPos[atoi(strnpcinfo(2))] < 56);
+	return;
+
+OnTimer60000:
+	end;
+}
+
+p_track01,58,38,2	duplicate(Poring2)	波利#0	1002
+p_track01,58,36,2	duplicate(Poring2)	天使波利#1	1096
+p_track01,58,34,2	duplicate(Poring2)	幽靈波利#2	1120
+p_track01,58,32,2	duplicate(Poring2)	惡魔波利#3	1582
+p_track01,58,30,2	duplicate(Poring2)	聖誕波利#4	1062
+p_track01,58,28,2	duplicate(Poring2)	波波利#5	1031
+
+p_track01	mapflag	noteleport
+p_track01	mapflag	nodrop
+p_track01	mapflag	nomemo
+p_track01	mapflag	monster_noteleport
+p_track01	mapflag	nosave	SavePoint
+p_track01	mapflag	nobranch
+p_track01	mapflag	nochat
+p_track01	mapflag	novending
+p_track01	mapflag	noicewall
+p_track01	mapflag	noskill
+p_track01	mapflag	nocostume

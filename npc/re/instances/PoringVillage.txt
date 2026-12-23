@@ -1,0 +1,788 @@
+//===== rAthena Script =======================================
+//= Poring Village
+//===== Description: =========================================
+//= [Walkthrough Conversion]
+//= Poring Village instance
+//===== Changelogs: ==========================================
+//= 1.0 First version. [Capuche]
+//============================================================
+
+// Enchant
+prt_fild05,174,238,7	script	蔬菜附魔師#0::Veggie Enchanter#0	4_F_02,2,2,{
+	mes "[蔬菜附魔師]";
+	mes "只需要 50 個柔軟的毛和 20,000 Zeny，就能為你的青蔥或紅蘿蔔附加特殊效果！";
+	next;
+	mes "[蔬菜附魔師]";
+	mes "附魔和重置各有 ^ff000030% 的失敗率。^000000投資你的蔬菜和運氣吧！";
+	next;
+	switch( select( "附魔需要什麼？", "為波利村蔬菜附魔", "重置波利村蔬菜" ) ) {
+	case 1:
+		mes "[蔬菜附魔師]";
+		mes "聽說從這裡再往西走一點，就可以拿到波利村的青蔥或紅蘿蔔。";
+		next;
+		mes "[蔬菜附魔師]";
+		mes "我專門為新鮮蔬菜附魔。";
+		next;
+		mes "[蔬菜附魔師]";
+		mes "附魔或重置需要 20,000 Zeny 和 50 個柔軟的毛！不賴吧？";
+		next;
+		mes "[蔬菜附魔師]";
+		mes "嗯……你知道的，反正就是蔬菜。所以有時候是會壞掉的。";
+		close;
+	case 2:
+		.@equip_id = getequipid(EQI_HEAD_LOW);
+
+		switch( .@equip_id ) {
+		case -1:
+			mes "[蔬菜附魔師]";
+			mes "請先裝備上你想附魔的裝備。";
+			close;
+		case 19238:	// PoringTownOnion
+		case 19239:	// PoringTownCarrot
+			break;
+		default:
+			mes "[蔬菜附魔師]";
+			mes "這不是蔬菜！？";
+			close;
+		}
+		if (getequipcardid(EQI_HEAD_LOW,3) > 0) {
+			mes "[蔬菜附魔師]";
+			mes "這個蔬菜已經不能再附魔了。";
+			close;
+		}
+		if (countitem(909) < 50 || Zeny < 20000) {
+			mes "[蔬菜附魔師]";
+			mes "這次附魔需要 50 個柔軟的毛和 20,000 Zeny……但是……你沒有帶齊。";
+			close;
+		}
+		delequip EQI_HEAD_LOW;
+		delitem 909,50;	// Jellopy
+		Zeny -= 20000;
+
+		if (rand(100) < 70) {
+			.@r = rand(5356);
+			if (.@r < 160) .@card = 4795;	// HP100
+			else if (.@r < 200) .@card = 4796;	// HP200
+			else if (.@r < 1000) .@card = 4928;	// SP10
+			else if (.@r < 1400) .@card = 4870;	// SP25
+			else if (.@r < 1480) .@card = 4800;	// SP50
+			else if (.@r < 1880) .@card = 4700;	// Strength1
+			else if (.@r < 2280) .@card = 4730;	// Agility1
+			else if (.@r < 3410) .@card = 4740;	// Vitality1
+			else if (.@r < 3810) .@card = 4710;	// Inteligence1
+			else if (.@r < 4210) .@card = 4720;	// Dexterity1
+			else if (.@r < 5340) .@card = 4750;	// Luck1
+			else if (.@r < 5348) .@card = 4992;	// HPdrain1
+			else if (.@r < 5356) .@card = 4993;	// SPdrain1
+
+			getitem2 .@equip_id,1,1,0,0,0,0,0,.@card;
+			mes "[蔬菜附魔師]";
+			mes "噹噹！附魔完成了！檢查一下你的蔬菜吧。";
+			specialeffect2 EF_REPAIRWEAPON;
+			close;
+		}
+		mes "[蔬菜附魔師]";
+		mes "那一定是顆爛掉的蔬菜。真可惜，它承受不住這種程度的力量……";
+		specialeffect2 EF_LORD;
+		close;
+	case 3:
+		.@equip_id = getequipid(EQI_HEAD_LOW);
+
+		switch( .@equip_id ) {
+		case -1:
+			mes "[蔬菜附魔師]";
+			mes "請先裝備上你想附魔的裝備。";
+			close;
+		case 19238:	// PoringTownOnion
+		case 19239:	// PoringTownCarrot
+			break;
+		default:
+			mes "[蔬菜附魔師]";
+			mes "這不是蔬菜！？";
+			close;
+		}
+		if (getequipcardid(EQI_HEAD_LOW,3) == 0) {
+			mes "[蔬菜附魔師]";
+			mes "這是顆從未強化過的蔬菜……";
+			close;
+		}
+		if (countitem(909) < 50 || Zeny < 20000) {
+			mes "[蔬菜附魔師]";
+			mes "這次附魔需要 50 個柔軟的毛和 20,000 Zeny……但是……你沒有帶齊。";
+			close;
+		}
+		delequip EQI_HEAD_LOW;
+		delitem 909,50;	// Jellopy
+		Zeny -= 20000;
+
+		if (rand(100) < 70) {
+			getitem .@equip_id,1;
+			mes "[蔬菜附魔師]";
+			mes "道具完成了！看看吧。";
+			specialeffect2 EF_REPAIRWEAPON;
+			close;
+		}
+		mes "[蔬菜附魔師]";
+		mes "那一定是顆爛掉的蔬菜。真可惜，它承受不住這種程度的力量……";
+		specialeffect2 EF_LORD;
+		close;
+	}
+	end;
+
+OnTouch:
+	npctalk "蔬菜附魔師 : 讓你的青蔥或紅蘿蔔更強吧！", "", bc_self;
+	end;
+}
+
+
+// Instance
+prt_fild05,145,235,5	script	艾蜜莉#0::Emily#0	4_GEFFEN_03,4,4,{
+	if (BaseLevel < 30) {
+		mes "[艾蜜莉]";
+		mes "哇～你看起來像個新手。等你變強之後，我真的很想跟你一起去冒險！";
+		close;
+	}
+	if (BaseLevel > 60) {
+		mes "[艾蜜莉]";
+		mes "哦，你現在比我強了。你怎麼成長得這麼快？";
+		next;
+		mes "[艾蜜莉]";
+		mes "我該去找個等級跟我差不多的冒險家了。認識你真好。";
+		close;
+	}
+	if (isbegin_quest(12416) == 0) {
+		mes "[艾蜜莉]";
+		mes "我叫艾蜜莉。我一直在等願意跟我一起冒險的人！";
+		next;
+		select("誰說我要跟你冒險了？");
+		mes "[艾蜜莉]";
+		mes "好啦，別那麼嚴肅嘛。聽我說，你可以聽完我的故事再決定。當然，我會給你不錯的報酬。";
+		next;
+		if (select( "不錯的報酬？", "我沒興趣。" ) == 2) {
+			mes "[艾蜜莉]";
+			mes "真古板！結伴同行好多了！";
+			close;
+		}
+		mes "[艾蜜莉]";
+		mes "對！不錯的報酬。";
+		next;
+		mes "[艾蜜莉]";
+		mes "這個波利村好像連我們這種新手都打得贏。不過只是我瞎猜的啦……";
+		next;
+		mes "[艾蜜莉]";
+		mes "嗯，其實我沒辦法透過冒險者公會正式給你報酬。但我們可以在打完之後平分收入。";
+		next;
+		select("可是五五分才公平吧。");
+		mes "[艾蜜莉]";
+		mes "想得美。七三分。當然是我拿七。";
+		next;
+		select("不五五分就免談");
+		mes "[艾蜜莉]";
+		mes "那六四分呢！！";
+		next;
+		select("五五分……");
+		mes "[艾蜜莉]";
+		mes "真是快把我逼瘋了。好啦，五五分，就這麼說定了。";
+		setquest 12416;	// Contract with Emily
+		completequest 12416;
+		close;
+	}
+	if (checkquest(12417,PLAYTIME) >= 0) erasequest 12417; // FreeRO daily-count: no cooldown
+	switch( checkquest(12417,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes "^ff0000在副本內進行馴服怪物等任何處理怪物的行為，都不會被視為正常攻略進度。請特別注意。^000000";
+		next;
+		mes "^ff0000在新手模式中，玩家會變身為怪物。進入並攻略時，原本的變身效果會消失，請特別注意。^000000";
+		next;
+		mes "[艾蜜莉]";
+		mes "那麼，準備好了嗎？";
+		next;
+		mes "[艾蜜莉]";
+		mes "你看起來非常疲倦。";
+		next;
+		mes "[艾蜜莉]";
+		mes "你不如待會再來吧？先休息一下。";
+		close;
+	case 2:
+		mes "^ff0000在副本內進行馴服怪物等任何處理怪物的行為，都不會被視為正常攻略進度。請特別注意。^000000";
+		next;
+		mes "^ff0000在新手模式中，玩家會變身為怪物。進入並攻略時，原本的變身效果會消失，請特別注意。^000000";
+		next;
+		mes "[艾蜜莉]";
+		mes "那麼，準備好了嗎？";
+		next;
+		mes "^0000ff波利村任務的所有痕跡已經清除。現在再跟艾蜜莉說一次話即可進入^000000";
+		erasequest 12417;
+		close;
+	}
+	mes "^ff0000在副本內進行馴服怪物等任何處理怪物的行為，都不會被視為正常攻略進度。請特別注意。^000000";
+	next;
+	mes "^ff0000在新手模式中，玩家會變身為怪物。進入並攻略時，原本的變身效果會消失，請特別注意。^000000";
+	next;
+	mes "[艾蜜莉]";
+	mes "那麼，準備好了嗎？";
+	if (isbegin_quest(12418) == 0)
+		setquest 12418;	// First Visit to Poring Village
+	next;
+	if (getcharid(1) < 1) {
+		mes "[艾蜜莉]";
+		mes "嗯，想開啟這場盛大的冒險，你得先組個隊伍。";
+		close;
+	}
+	.@md_name$ = "Poring Village";
+
+	if (is_party_leader())
+		.@menu$[0] = "建立入口";
+	if (instance_live_info(ILI_NAME, instance_id(IM_PARTY)) == .@md_name$)
+		.@menu$[1] = "進入副本";
+
+	switch( select( .@menu$[0], .@menu$[1], "取消" ) ) {
+	case 1:
+		mes "[艾蜜莉]";
+		mes "我正在尋找入口，等入口完全開啟後，請再跟我說一次話。";
+		instance_create(.@md_name$);
+		close;
+	case 2:
+		switch( instance_enter(.@md_name$) ) {
+		case IE_OTHER:
+			mes "發生未知錯誤。";
+			close;
+		case IE_NOINSTANCE:
+			mes "^ff0000時間的裂縫尚未形成。^000000";
+			close;
+		case IE_NOMEMBER:
+			end;
+		case IE_OK:
+			mapannounce "prt_fild05", "隊伍「" + getpartyname(getcharid(1)) + "」的成員 " + strcharinfo(0) + " 進入了副本「" + .@md_name$ + "」。", bc_map,0xFF9900;
+			setquest 12417;	// Overcoming fatigue
+			// warp "1@begi",100,22;
+			end;
+		}
+		end;
+	case 3:
+		end;
+	}
+	end;
+
+OnTouch:
+	if (isbegin_quest(12416) == 0 && BaseLevel >= 30 && BaseLevel <= 60)
+		npctalk "艾蜜莉 : 嘿，那位客人！可以跟你聊一下嗎？";
+	end;
+
+OnInit:
+	questinfo( QTYPE_JUMPING_PORING, QMARK_YELLOW , "isbegin_quest(12416) == 0 && BaseLevel >= 30 && BaseLevel <= 60" );
+	end;
+}
+
+1@begi,106,30,0	script	#start_wp1_0	HIDDEN_WARP_NPC,4,4,{
+	end;
+OnTouch:
+	disablenpc();
+	donpcevent instance_npcname("#start_wp1_1") + "::OnStart";
+	end;
+
+OnInstanceInit:
+	'map_begi$ = instance_mapname("1@begi");
+
+	setcell 'map_begi$,146,35,146,41,cell_walkable,0;
+	setcell 'map_begi$,154,100,154,107,cell_walkable,0;
+	setcell 'map_begi$,59,187,59,197,cell_walkable,0;
+
+	disablenpc instance_npcname("#start_wp1_2");
+	disablenpc instance_npcname("#gift");
+	end;
+}
+
+1@begi,106,30,5	script	#start_wp1_1	4_GEFFEN_03,{
+	mes "[艾蜜莉]";
+	mes "我們往前走吧。";
+	close;
+
+OnStart:
+	npctalk "艾蜜莉 : 所以……這裡就是波利村嗎？";
+	sleep 2000;
+	npctalk "艾蜜莉 : 好，出發吧！";
+	sleep 2000;
+	disablenpc();
+	donpcevent instance_npcname("#start_wp1_2") + "::OnStart";
+	donpcevent instance_npcname("poring_village_1") + "::OnStart";
+	end;
+}
+
+1@begi,140,37,5	script	#start_wp1_2	4_GEFFEN_03,{
+	mes "[艾蜜莉]";
+	mes "我現在要慢慢開始了……";
+	close;
+
+OnStart:
+	enablenpc();
+	sleep 1000;
+	npctalk "艾蜜莉 : 嗯……牠們似乎設了路障，不想讓我們輕易前進。";
+	sleep 3000;
+	npctalk "艾蜜莉 : 我敢肯定波利們在某個地方聚集了一大堆財寶。";
+	sleep 4000;
+	mapannounce 'map_begi$, "???: 我聽到人類的聲音了。大家好好「招待」他們。", bc_map, 0xFFFF00;
+	sleep 4000;
+	npctalk "艾蜜莉 : 牠在說什麼？";
+	sleep 3000;
+	npctalk "艾蜜莉 : 好像有誰朝這裡衝過來……";
+	sleep 2500;
+	mapannounce 'map_begi$, "???: 別讓他們跑了！把他們身上值錢的東西全部搶走！", bc_map, 0xFFFF00;
+	sleep 2500;
+	npctalk "艾蜜莉 : 嗯……好。牠們似乎不太友善。快，躲起來！";
+	sleep 4000;
+	// disablenpc();
+	hideonnpc();	// hideonnpc instead of disablenpc (official) to display text on rAthena
+	sleep 1000;
+	npctalk "艾蜜莉 : 哎呀。你躲不了嗎？嗯……加油！";
+	// disablenpc instance_npcname("#poring_wl18");
+	hideonnpc instance_npcname("#poring_wl18");
+	specialeffect EF_LORD,AREA, instance_npcname("#poring_wl18");
+	sleep 500;
+	// disablenpc instance_npcname("#poring_wl19");
+	hideonnpc instance_npcname("#poring_wl19");
+	specialeffect EF_LORD,AREA, instance_npcname("#poring_wl19");
+	sleep 500;
+	disablenpc instance_npcname("#poring_wl15");
+	sleep 500;
+	disablenpc instance_npcname("#poring_wl16");
+	disablenpc instance_npcname("#poring_wl17");
+	disablenpc instance_npcname("#poring_wl20");
+	disablenpc instance_npcname("#poring_wl21");
+	setcell 'map_begi$,146,35,146,41,cell_walkable,1;
+	end;
+}
+
+// First wall
+1@begi,146,35,6	duplicate(dummy_npc)	#poring_wl15	4_ROPEPILE,1,0
+1@begi,146,36,6	duplicate(dummy_npc)	#poring_wl16	4_ROPEPILE,1,0
+1@begi,146,37,6	duplicate(dummy_npc)	#poring_wl17	4_ROPEPILE,1,0
+1@begi,146,38,6	duplicate(dummy_npc)	#poring_wl18	4_ROPEPILE,1,0
+1@begi,146,39,6	duplicate(dummy_npc)	#poring_wl19	4_ROPEPILE,1,0
+1@begi,146,40,6	duplicate(dummy_npc)	#poring_wl20	4_ROPEPILE,1,0
+1@begi,146,41,6	duplicate(dummy_npc)	#poring_wl21	4_ROPEPILE,1,0
+
+// Second wall
+1@begi,59,187,6	duplicate(dummy_npc)	#poring_wl9	4_ROPEPILE,1,0
+1@begi,59,188,6	duplicate(dummy_npc)	#poring_wl10	4_ROPEPILE,1,0
+1@begi,59,189,6	duplicate(dummy_npc)	#poring_wl11	4_ROPEPILE,1,0
+1@begi,59,190,6	duplicate(dummy_npc)	#poring_wl12	4_ROPEPILE,1,0
+1@begi,59,191,6	duplicate(dummy_npc)	#poring_wl13	4_ROPEPILE,1,0
+1@begi,59,192,6	duplicate(dummy_npc)	#poring_wl14	4_ROPEPILE,1,0
+
+// Others
+1@begi,154,100,6	duplicate(dummy_npc)	#poring_wl1	4_ROPEPILE,1,0
+1@begi,154,101,6	duplicate(dummy_npc)	#poring_wl2	4_ROPEPILE,1,0
+1@begi,154,102,6	duplicate(dummy_npc)	#poring_wl3	4_ROPEPILE,1,0
+1@begi,154,103,6	duplicate(dummy_npc)	#poring_wl4	4_ROPEPILE,1,0
+1@begi,154,104,6	duplicate(dummy_npc)	#poring_wl5	4_ROPEPILE,1,0
+1@begi,154,105,6	duplicate(dummy_npc)	#poring_wl6	4_ROPEPILE,1,0
+1@begi,154,106,6	duplicate(dummy_npc)	#poring_wl7	4_ROPEPILE,1,0
+1@begi,154,107,6	duplicate(dummy_npc)	#poring_wl8	4_ROPEPILE,1,0
+
+
+1@begi,1,1,5	script	poring_village_1	-1,{
+	end;
+OnStart:
+	.@event$ = instance_npcname("poring_village_1") + "::OnMobDead";
+
+	areamonster 'map_begi$, 153,32, 171,32, "--en--", "MD_DROPS",7, .@event$;
+	areamonster 'map_begi$, 48,54, 71,57, "--en--", "MD_DROPS",8, .@event$;
+	areamonster 'map_begi$, 170,38, 189,38, "--en--", "MD_POPORING",8, .@event$;
+	areamonster 'map_begi$, 24,72, 28,92, "--en--", "MD_POPORING",8, .@event$;
+	areamonster 'map_begi$, 188,42, 191,58, "--en--", "MD_MARIN",8, .@event$;
+	areamonster 'map_begi$, 158,67, 174,68, "--en--", "MD_MARIN",3, .@event$;
+	areamonster 'map_begi$, 117,68, 131,68, "--en--", "MD_MARIN",4, .@event$;
+	areamonster 'map_begi$, 79,113, 92,113, "--en--", "MD_MARIN",6, .@event$;
+
+	monster 'map_begi$,101,66, "--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,57,113, "--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,68,113, "--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,176,66, "--en--","MD_PORING",1, .@event$;
+	monster 'map_begi$,158,68, "--en--","MD_PORING",1, .@event$;
+	monster 'map_begi$,157,67, "--en--","MD_PORING",1, .@event$;
+	monster 'map_begi$,149,66, "--en--","MD_PORING",1, .@event$;
+	monster 'map_begi$,125,67, "--en--","MD_PORING",1, .@event$;
+	monster 'map_begi$,121,67, "--en--","MD_PORING",1, .@event$;
+	monster 'map_begi$,102,67, "--en--","MD_PORING",1, .@event$;
+	monster 'map_begi$,101,68, "--en--","MD_PORING",1, .@event$;
+	end;
+OnMobDead:
+	if (mobcount( 'map_begi$, instance_npcname("poring_village_1") + "::OnMobDead" ) > 3)
+		end;
+	killmonster 'map_begi$, instance_npcname("poring_village_1") + "::OnMobDead";
+	mapannounce 'map_begi$, "艾蜜莉 : 哇～你真強！把這些波利全都打倒了！", bc_map, 0xFFFF00;
+	sleep 2000;
+	mapannounce 'map_begi$, "艾蜜莉 : 不過那隻波利看起來有點特別。小心！", bc_map, 0xFFFF00;
+	sleep 2000;
+	mapannounce 'map_begi$, "艾蜜莉 : 啊，靠近藍色光柱附近有一股奇特的力量。", bc_map, 0xFFFF00;
+	sleep 2000;
+	monster 'map_begi$,132,103,"--en--","MD_GOLDRING",1, instance_npcname("poring_village_1") + "::OnBossDead";
+	end;
+OnBossDead:
+	if (mobcount( 'map_begi$, instance_npcname("poring_village_1") + "::OnBossDead" ) > 0)
+		end;
+	killmonster 'map_begi$, instance_npcname("poring_village_1") + "::OnBossDead";
+	donpcevent instance_npcname("poring_village_2") + "::OnStart";
+	sleep 6000;
+	// disablenpc instance_npcname("#poring_wl4");
+	hideonnpc instance_npcname("#poring_wl4");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl4");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl4");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl4");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl4");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl4");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl4");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl4");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl4");
+	// disablenpc instance_npcname("#poring_wl5");
+	hideonnpc instance_npcname("#poring_wl5");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl5");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl5");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl5");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl5");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl5");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl5");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl5");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl5");
+	disablenpc instance_npcname("#poring_wl1");
+	disablenpc instance_npcname("#poring_wl2");
+	disablenpc instance_npcname("#poring_wl3");
+	disablenpc instance_npcname("#poring_wl6");
+	disablenpc instance_npcname("#poring_wl7");
+	disablenpc instance_npcname("#poring_wl8");
+	setcell 'map_begi$,154,100,154,107,cell_walkable,1;
+	end;
+}
+
+1@begi,1,1,5	script	poring_village_2	-1,{
+	end;
+OnStart:
+	.@event$ = instance_npcname("poring_village_2") + "::OnMobDead";
+
+	monster 'map_begi$,191,97,"--en--","MD_DROPS",1, .@event$;
+	monster 'map_begi$,191,97,"--en--","MD_DROPS",1, .@event$;
+	monster 'map_begi$,191,97,"--en--","MD_DROPS",1, .@event$;
+	monster 'map_begi$,192,97,"--en--","MD_DROPS",1, .@event$;
+	monster 'map_begi$,194,97,"--en--","MD_DROPS",1, .@event$;
+	monster 'map_begi$,194,97,"--en--","MD_DROPS",1, .@event$;
+	monster 'map_begi$,195,97,"--en--","MD_DROPS",1, .@event$;
+	monster 'map_begi$,195,97,"--en--","MD_DROPS",1, .@event$;
+	monster 'map_begi$,199,108,"--en--","MD_POPORING",1, .@event$;
+	monster 'map_begi$,201,107,"--en--","MD_POPORING",1, .@event$;
+	monster 'map_begi$,203,108,"--en--","MD_POPORING",1, .@event$;
+	monster 'map_begi$,206,107,"--en--","MD_POPORING",1, .@event$;
+	monster 'map_begi$,213,108,"--en--","MD_POPORING",1, .@event$;
+	monster 'map_begi$,214,109,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,214,109,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,214,109,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,214,115,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,214,112,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,214,113,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,214,117,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,214,111,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,215,108,"--en--","MD_POPORING",1, .@event$;
+	monster 'map_begi$,215,107,"--en--","MD_POPORING",1, .@event$;
+	monster 'map_begi$,216,107,"--en--","MD_POPORING",1, .@event$;
+	monster 'map_begi$,197,143,"--en--","MD_PORING",1, .@event$;
+	monster 'map_begi$,197,143,"--en--","MD_PORING",1, .@event$;
+	monster 'map_begi$,192,143,"--en--","MD_PORING",1, .@event$;
+	monster 'map_begi$,190,143,"--en--","MD_PORING",1, .@event$;
+	monster 'map_begi$,188,143,"--en--","MD_PORING",1, .@event$;
+	monster 'map_begi$,188,143,"--en--","MD_PORING",1, .@event$;
+	monster 'map_begi$,184,143,"--en--","MD_PORING",1, .@event$;
+	monster 'map_begi$,182,143,"--en--","MD_PORING",1, .@event$;
+	monster 'map_begi$,157,144,"--en--","MD_PORING",1, .@event$;
+	monster 'map_begi$,154,143,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,154,144,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,152,143,"--en--","MD_DROPS",1, .@event$;
+	monster 'map_begi$,142,144,"--en--","MD_POPORING",1, .@event$;
+	monster 'map_begi$,130,144,"--en--","MD_PORING",1, .@event$;
+	monster 'map_begi$,129,144,"--en--","MD_PORING",1, .@event$;
+	monster 'map_begi$,127,144,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,120,144,"--en--","MD_PORING",1, .@event$;
+	monster 'map_begi$,117,144,"--en--","MD_PORING",1, .@event$;
+	monster 'map_begi$,116,144,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,114,143,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,103,144,"--en--","MD_POPORING",1, .@event$;
+	monster 'map_begi$,102,144,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,102,144,"--en--","MD_DROPS",1, .@event$;
+	monster 'map_begi$,93,143,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,88,144,"--en--","MD_DROPS",1, .@event$;
+	monster 'map_begi$,88,144,"--en--","MD_POPORING",1, .@event$;
+	monster 'map_begi$,84,144,"--en--","MD_POPORING",1, .@event$;
+	monster 'map_begi$,84,144,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,83,143,"--en--","MD_PORING",1, .@event$;
+	monster 'map_begi$,76,143,"--en--","MD_POPORING",1, .@event$;
+	monster 'map_begi$,75,144,"--en--","MD_DROPS",1, .@event$;
+	monster 'map_begi$,73,144,"--en--","MD_POPORING",1, .@event$;
+	monster 'map_begi$,73,143,"--en--","MD_DROPS",1, .@event$;
+	monster 'map_begi$,72,144,"--en--","MD_POPORING",1, .@event$;
+	monster 'map_begi$,69,143,"--en--","MD_POPORING",1, .@event$;
+	monster 'map_begi$,64,144,"--en--","MD_DROPS",1, .@event$;
+	monster 'map_begi$,59,143,"--en--","MD_PORING",1, .@event$;
+	monster 'map_begi$,59,144,"--en--","MD_DROPS",1, .@event$;
+	monster 'map_begi$,52,144,"--en--","MD_DROPS",1, .@event$;
+	monster 'map_begi$,51,143,"--en--","MD_PORING",1, .@event$;
+	end;
+OnMobDead:
+	if (mobcount( 'map_begi$, instance_npcname("poring_village_2") + "::OnMobDead" ) > 4)
+		end;
+	killmonster 'map_begi$, instance_npcname("poring_village_2") + "::OnMobDead";
+	mapannounce 'map_begi$, "艾蜜莉 : 嗯……這裡還有另一個頭目……看起來很強……", bc_map, 0xFFFF00;
+	sleep 2000;
+	mapannounce 'map_begi$, "艾蜜莉 : 我不太會打架……我先去找寶物，待會見～", bc_map, 0xFFFF00;
+	sleep 2000;
+	monster 'map_begi$,42,173,"--en--","MD_AMERING",1, instance_npcname("poring_village_2") + "::OnBossDead";
+	end;
+OnBossDead:
+	if (mobcount( 'map_begi$, instance_npcname("poring_village_2") + "::OnBossDead" ) > 0)
+		end;
+	killmonster 'map_begi$, instance_npcname("poring_village_2") + "::OnBossDead";
+	donpcevent instance_npcname("poring_village_3") + "::OnStart";
+	sleep 6000;
+	// disablenpc instance_npcname("#poring_wl10");
+	hideonnpc instance_npcname("#poring_wl10");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl10");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl10");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl10");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl10");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl10");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl10");
+	// disablenpc instance_npcname("#poring_wl13");
+	hideonnpc instance_npcname("#poring_wl13");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl13");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl13");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl13");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl13");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl13");
+	specialeffect EF_LORD, AREA, instance_npcname("#poring_wl13");
+	disablenpc instance_npcname("#poring_wl9");
+	disablenpc instance_npcname("#poring_wl11");
+	disablenpc instance_npcname("#poring_wl12");
+	disablenpc instance_npcname("#poring_wl14");
+	setcell 'map_begi$,59,187,59,197,cell_walkable,1;
+	end;
+}
+
+1@begi,1,1,5	script	poring_village_3	-1,{
+	end;
+OnStart:
+	.@event$ = instance_npcname("poring_village_3") + "::OnMobDead";
+
+	monster 'map_begi$,81,197,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,84,197,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,85,197,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,86,197,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,87,197,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,88,197,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,90,197,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,93,197,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,94,197,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,94,197,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,95,197,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,98,197,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,99,197,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,103,197,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,103,197,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,104,197,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,108,197,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,111,197,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,128,185,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,128,185,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,130,185,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,132,185,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,132,185,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,132,185,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,133,185,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,134,185,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,135,185,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,136,185,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,137,185,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,141,185,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,143,185,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,144,185,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,144,185,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,146,185,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,150,185,"--en--","MD_MARIN",1, .@event$;
+	monster 'map_begi$,150,185,"--en--","MD_MARIN",1, .@event$;
+	end;
+OnMobDead:
+	if (mobcount( 'map_begi$, instance_npcname("poring_village_3") + "::OnMobDead" ) > 4)
+		end;
+	killmonster 'map_begi$, instance_npcname("poring_village_3") + "::OnMobDead";
+	mapannounce 'map_begi$, "波利國王 : 那個……請問……你們可以回去了嗎……", bc_map, 0xFFFF;
+	sleep 2000;
+	mapannounce 'map_begi$, "艾蜜莉 : 什麼？你是誰？", bc_map, 0xFFFF00;
+	sleep 2000;
+	mapannounce 'map_begi$, "波利國王 : 我是這個波利村的村長。抱歉這麼晚才自我介紹。", bc_map, 0xFFFF;
+	sleep 2000;
+	mapannounce 'map_begi$, "波利國王 : 我們的傳單可能有點誤導。這個村子窮得很，根本沒有什麼值錢的東西。", bc_map, 0xFFFF;
+	sleep 2000;
+	mapannounce 'map_begi$, "艾蜜莉 : 這得讓我再多逛逛才能判斷……", bc_map, 0xFFFF00;
+	sleep 2000;
+	mapannounce 'map_begi$, "波利國王 : 唉……雖然不喜歡打架，但看來別無選擇了。", bc_map, 0xFFFF;
+	sleep 2000;
+	monster 'map_begi$,182,194,"--en--","PORING",10;
+	for ( .@i = 0; .@i < 10; ++.@i ) {
+		setunitdata $@mobid[.@i], UMOB_MODE, (MD_CANMOVE | MD_LOOTER | MD_AGGRESSIVE | MD_CANATTACK);
+		setunitdata $@mobid[.@i], UMOB_SPEED, 200;
+	}
+	monster 'map_begi$,182,194,"--en--","MD_KING_PORING",1, instance_npcname("poring_village_3") + "::OnBossDead";
+	end;
+OnBossDead:
+	if (mobcount( 'map_begi$, instance_npcname("poring_village_3") + "::OnBossDead" ) > 0)
+		end;
+	killmonster 'map_begi$, instance_npcname("poring_village_3") + "::OnBossDead";
+	// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+	.@su_iid = instance_id();
+	if (!playerattached()) {
+		.@su_n = getmapunits(BL_PC, 'map_begi$, .@su_pc);
+		if (.@su_n > 0) attachrid(.@su_pc[0]);
+	}
+	if (playerattached() && !getd("$@SUDONE_" + .@su_iid)) {
+		setd "$@SUDONE_" + .@su_iid, 1;
+		callfunc "F_InstanceReward", 1, 7, 34, "BEGI", 1;
+	}
+	enablenpc instance_npcname("#gift");
+	end;
+}
+
+1@begi,117,108,5	script	藍色光柱#1::Blue Light Column#1	4_ENERGY_BLUE,4,4,{
+	end;
+OnTouch:
+	switch( rand(3) ) {
+	case 0:
+		unittalk getcharid(3), "" + strcharinfo(0) + " : 哦哦哦！！！把裡面的鸚鵡放出來！！！！";
+		break;
+	case 1:
+		unittalk getcharid(3), "" + strcharinfo(0) + " : 現在可以讓鸚鵡啄人了吧！！";
+		break;
+	case 2:
+		unittalk getcharid(3), "" + strcharinfo(0) + " : 你是被發瘋的鸚鵡啄過嗎？";
+		break;
+	}
+	transform 1629,60000;
+	specialeffect2 EF_ENHANCE;
+	sc_start SC_GLASTHEIM_STATE,30000,20;
+	end;
+}
+1@begi,37,165,5	duplicate(Blue Light Column#1)	藍色光柱#2::Blue Light Column#2	4_ENERGY_BLUE,4,4
+1@begi,175,199,5	duplicate(Blue Light Column#1)	藍色光柱#3::Blue Light Column#3	4_ENERGY_BLUE,4,4
+
+
+1@begi,199,186,5	script	#gift	4_GEFFEN_03,{
+	mes "[艾蜜莉]";
+	mes "你可以拿走你在這個副本裡找到的所有道具。我已經有一些了。";
+	next;
+	if (isbegin_quest(12418) == 1) {
+		mes "[艾蜜莉]";
+		mes "啊，我找到了一些道具。送你一個吧，慶祝你的初次到訪！";
+		next;
+		if (rand(100) < 50)
+			getitem 19238,1;	// PoringTownOnion
+		else
+			getitem 19239,1;	// PoringTownCarrot
+		completequest 12418;
+	}
+	mes "[艾蜜莉]";
+	.@iid = instance_id();
+	if (REInst_Rew_begi != .@iid) {
+		REInst_Rew_begi = .@iid;
+		getitem 23302,1;	// PoringsPreciousBox
+		mes "這個新手箱子我用不到，你拿去吧！";
+		next;
+	}
+	mes "好了，我們出去吧！要前往哪裡？";
+	next;
+	switch( select( "離開並返回普隆德拉", "離開並返回普隆德拉原野（prt_fild05）", "留在副本內" ) ) {
+	case 1:
+		warp "prontera",200,50;
+		end;
+	case 2:
+		warp "prt_fild05",149,238;
+		end;
+	default:
+		close;
+	}
+}
+//============================================================
+// 普隆德拉快速入口：波利村
+//============================================================
+prontera,52,62,4	script	波利村	4_GEFFEN_03,{
+	.@md_name$ = "Poring Village";
+	.@disp$ = "波利村";
+	mes "[艾蜜莉]";
+	mes "這裡是^0000FF" + .@disp$ + "^000000快速入口。";
+	mes "需求等級：Lv 30 以上｜無冷卻｜材料每帳號每日 1 次（04:00 重置）";
+	mes "不限上限等級｜首通贈送大蔥或胡蘿蔔頭飾與新手箱";
+	if (BaseLevel < 30) {
+		mes "^FF0000需要基本等級 30 以上才可挑戰。^000000";
+		close;
+	}
+	if (getcharid(1) < 1) {
+		mes "^FF0000請先組成隊伍（1 人亦可）再前來挑戰。^000000";
+		close;
+	}
+	.@reenter = callfunc("F_REInstCanReenter", .@md_name$);
+	if (checkquest(12417,PLAYTIME) >= 0) erasequest 12417; // FreeRO daily-count: no cooldown
+	.@pt = checkquest(12417, PLAYTIME);
+	if (.@pt == 2) {
+		erasequest 12417;
+		.@pt = -1;
+	}
+	if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+		mes "^FF0000你目前仍在冷卻時間中（每日 04:00 重置）。^000000";
+		close;
+	}
+	next;
+	.@menu$ = (is_party_leader() ? "開啟副本" : "") + ":進入副本:取消";
+	switch( select(.@menu$) ) {
+	case 1:
+		if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+			mes "[艾蜜莉]";
+			mes "^FF0000你目前仍在冷卻時間中。^000000";
+			close;
+		}
+		if (instance_create(.@md_name$) < 0) {
+			mes "[艾蜜莉]";
+			mes "^FF0000副本建立失敗，請確認隊伍尚未開啟其他副本。^000000";
+			close;
+		}
+		mes "[艾蜜莉]";
+		mes "副本已開啟！請選擇「進入副本」出發。";
+		close;
+	case 2:
+		switch( instance_enter(.@md_name$) ) {
+		case IE_NOMEMBER:
+			mes "[艾蜜莉]";
+			mes "^FF0000請先組成隊伍。^000000";
+			close;
+		case IE_NOINSTANCE:
+			mes "[艾蜜莉]";
+			mes "^FF0000隊伍尚未開啟此副本，請由隊長先開啟。^000000";
+			close;
+		case IE_OTHER:
+			mes "[艾蜜莉]";
+			mes "^FF0000發生未知錯誤，請稍後再試。^000000";
+			close;
+		case IE_OK:
+			if (!.@reenter) {
+				setquest 12417;
+				callfunc "F_REInstMarkEntered", .@md_name$;
+				if (isbegin_quest(12418) == 0)
+					setquest 12418;
+			}
+			callfunc "F_REInstPullParty", .@md_name$, "prontera", 30, 12417, 12418, 0, 0;
+			end;
+		}
+	default:
+		close;
+	}
+OnInit:
+	waitingroom "[T1] 波利村",0;
+	end;
+}

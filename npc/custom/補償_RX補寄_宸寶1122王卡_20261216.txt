@@ -1,0 +1,51 @@
+//============================================================
+//= RODEX 補還：宸寶 (aid 2000008 / cid 2001022)
+//= 依 2026-11-22 快照核對原有 MVP + MINI BOSS 卡片（21 種共 134 張）
+//= Flag: $RX_RESTORE_CB_1122_ALL_1216
+//============================================================
+
+-	script	RxRestoreCb1122All	-1,{
+OnInit:
+	if ($RX_RESTORE_CB_1122_ALL_1216) {
+		debugmes "RxRestoreCb1122All: already done, skip";
+		end;
+	}
+	.sender$ = "系統補償";
+	.title$ = "12/9前原有王卡與MINI BOSS卡補還";
+	.body$ = "經核對 11/22 歷史快照紀錄，特此透過信箱補還您原持有之正統 MVP 與 MINI BOSS 卡片（共 21 種 134 張），請於信箱領取。自由仙境營運團隊 敬上";
+
+	// batch 1/5
+	deletearray .@i1[0], 10;
+	deletearray .@a1[0], 10;
+	setarray .@i1[0], 4131, 4399, 4047, 4054, 4169;
+	setarray .@a1[0], 1, 2, 2, 4, 2;
+	mail 2001022, .sender$, .title$, .body$, 0, .@i1, .@a1;
+	// batch 2/5
+	deletearray .@i2[0], 10;
+	deletearray .@a2[0], 10;
+	setarray .@i2[0], 4174, 4303, 4320, 4384, 4410;
+	setarray .@a2[0], 2, 1, 4, 3, 3;
+	mail 2001022, .sender$, .title$, .body$, 0, .@i2, .@a2;
+	// batch 3/5
+	deletearray .@i3[0], 10;
+	deletearray .@a3[0], 10;
+	setarray .@i3[0], 4163, 4211, 4241, 4250, 4277;
+	setarray .@a3[0], 4, 1, 2, 1, 2;
+	mail 2001022, .sender$, .title$, .body$, 0, .@i3, .@a3;
+	// batch 4/5
+	deletearray .@i4[0], 10;
+	deletearray .@a4[0], 10;
+	setarray .@i4[0], 4290, 4291, 4306, 4310, 4427;
+	setarray .@a4[0], 13, 47, 30, 3, 1;
+	mail 2001022, .sender$, .title$, .body$, 0, .@i4, .@a4;
+	// batch 5/5
+	deletearray .@i5[0], 10;
+	deletearray .@a5[0], 10;
+	setarray .@i5[0], 4428;
+	setarray .@a5[0], 6;
+	mail 2001022, .sender$, .title$, .body$, 0, .@i5, .@a5;
+
+	$RX_RESTORE_CB_1122_ALL_1216 = 1;
+	debugmes "RxRestoreCb1122All: DONE 5 mails, 134 cards, flag=1";
+	end;
+}

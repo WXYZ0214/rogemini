@@ -1,0 +1,321 @@
+//===== rAthena Script ======================================= 
+//= Cash Mall
+//===== Changelogs: ==========================================
+//= 1.0 Initial version from replays. [Lemongrass]
+//= 1.1 Cash Hair Stylist [Kisuka]
+//= 1.2 Updated Hair Stylist [Lemongrass]
+//============================================================
+
+//prontera,137,125,4	script	Cash Sales Guide#prontera::cashmall_warper	4_M_HUMAN_02,{
+//	mes "[嚮導]";
+//	mes "您好～";
+//	mes "本導覽員想帶你去一個特別的地方。";
+//	mes "那是什麼樣的地方？";
+//	next;
+//	mes "[嚮導]";
+//	mes "那裡充滿了可以收集和販賣的神秘道具。";
+//	mes "在那裡買東西需要特別的貨幣。";
+//	next;
+//	mes "[嚮導]";
+//	mes "那麼，你準備好要去了嗎？";
+//	next;
+//	if (select( "是", "否" ) == 2) {
+//		mes "[嚮導]";
+//		mes "好的～";
+//		mes "不過別氣餒。";
+//		mes "機會還多得是～";
+//		close;
+//	}
+//	mes "[嚮導]";
+//	mes "抱歉～道具商城地圖目前維護中。";
+//	mes "暫時無法傳送，請稍後再來。";
+//	close;
+//}
+//morocc,164,39,4	duplicate(cashmall_warper)	Cash Sales Guide#morocc	4_M_HUMAN_02
+//moc_ruins,115,143,4	duplicate(cashmall_warper)	Cash Sales Guide#moc_ruins	4_M_HUMAN_02
+//geffen,115,168,4	duplicate(cashmall_warper)	Cash Sales Guide#geffen	4_M_HUMAN_02
+//payon,164,157,4	duplicate(cashmall_warper)	Cash Sales Guide#payon	4_M_HUMAN_02
+//lighthalzen,206,144,4	duplicate(cashmall_warper)	Cash Sales Guide#lighthalzen	4_M_HUMAN_02
+//rachel,128,144,4	duplicate(cashmall_warper)	Cash Sales Guide#rachel	4_M_HUMAN_02
+//
+//
+
+itemmall,21,45,4	script	Exit Guide#cashmall_exit	4_M_HUMAN_02,{
+	mes "[嚮導]";
+	mes "玩得開心嗎？";
+	mes "非常感謝您使用我們的道具商城。";
+	mes "我們會繼續為您帶來有價值的道具。";
+	next;
+	mes "[嚮導]";
+	mes "要回到你原本來的地方嗎？";
+	next;
+	if (select( "是", "否" ) == 2) {
+		mes "[嚮導]";
+		mes "還有更多東西可以看喔。";
+		mes "祝你玩得愉快。";
+		close;
+	}
+	mes "[嚮導]";
+	mes "謝謝惠顧。";
+	mes "我會把你送回原本來的地方。";
+	close2;
+	switch(cashmall_return) {
+		default:
+		case 0:
+			.@returnmap$ = "prontera";
+			setarray .@xy[0],116,72;
+			break;
+		case 1:
+			.@returnmap$ = "morocc";
+			setarray .@xy[0],159,46;
+			break;
+		case 2:
+			.@returnmap$ = "moc_ruins";
+			setarray .@xy[0],109,137;
+			break;
+		case 3:
+			.@returnmap$ = "geffen";
+			setarray .@xy[0],120,38;
+			break;
+		case 4:
+			.@returnmap$ = "payon";
+			setarray .@xy[0],161,58;
+			break;
+		case 5:
+			.@returnmap$ = "lighthalzen";
+			setarray .@xy[0],159,95;
+			break;
+		case 6:
+			.@returnmap$ = "rachel";
+			setarray .@xy[0],115,125;
+			break;
+	}
+	cashmall_return = 0;
+	warp .@returnmap$,.@xy[0],.@xy[1];
+	end;
+}
+
+itemmall,41,53,3	script	Cat Hand Salesman Macaroon#cashmall	4_M_MERCAT1,{
+	mes "[馬卡龍]";
+	mes "歡迎光臨！";
+	mes "今天可不是每天都有！";
+	mes "今天要看的東西～噹噹！";
+	mes "只能用" + mesitemlink( 1000274 ) + "!";
+	mes "請隨意挑選！";
+	next;
+	switch( select( "三轉職業技能影子", "進階三轉職業技能影子", "擴充職業技能影子", "各職業通用影子", "影子方塊", "冶煉、改造、實用道具", "掉落箱", "魔法書" ) ){
+		case 1:
+			mes "[馬卡龍]";
+			mes "^FF0066三轉職業技能影子^000000是嗎！";
+			mes "請看！";
+			close2;
+			callshop "CachuaCoupon01";
+			end;
+
+		case 2:
+			mes "[馬卡龍]";
+			mes "^FF0066進階三轉職業技能影子^000000是嗎！";
+			mes "請看！";
+			close2;
+			callshop "CachuaCoupon02";
+			end;
+
+		case 3:
+			mes "[馬卡龍]";
+			mes "^FF0066擴充職業技能影子^000000是嗎！";
+			mes "請看！";
+			close2;
+			callshop "CachuaCoupon03";
+			end;
+
+		case 4:
+			mes "[馬卡龍]";
+			mes "^FF0066各職業通用影子^000000是嗎！";
+			mes "請看！";
+			close2;
+			callshop "CachuaCoupon04";
+			end;
+
+		case 5:
+			mes "[馬卡龍]";
+			mes "^FF0066影子方塊^000000是嗎！";
+			mes "請看！";
+			close2;
+			callshop "CachuaCoupon05";
+			end;
+
+		case 6:
+			mes "[馬卡龍]";
+			mes "^FF0066冶煉、改造、實用道具^000000是嗎！";
+			mes "請看！";
+			close2;
+			callshop "CachuaCoupon06";
+			end;
+
+		case 7:
+			mes "[馬卡龍]";
+			mes "^FF0066掉落箱^000000是嗎！";
+			mes "請看！";
+			close2;
+			callshop "CachuaCoupon07";
+			end;
+
+		case 8:
+			mes "[馬卡龍]";
+			mes "^FF0066魔法書^000000是嗎！";
+			mes "請看！";
+			close2;
+			callshop "CachuaCoupon08";
+			end;
+	}
+}
+
+itemmall,24,77,4	script	Blacksmith Basta#pr	4_M_DWARF,{
+	if( !getbattleflag( "feature.refineui" ) ){
+		end;
+	}
+
+	mes "[鐵匠 巴斯塔]";
+	mes "我已經接手麥提漢默、布洛克和影子鐵匠的工作。接下來我會很忙。";
+	close2;
+	refineui();
+	end;
+}
+
+itemmall,27,77,4	script	Mighty Hammer#im	4_M_DWARF,{
+	mes "[鐵匠 麥提漢默]";
+	mes "精煉的事請找巴斯塔。我已經退休了。";
+	close;
+}
+
+itemmall,24,74,5	script	Blacksmith Brock#im	4_M_HUMAN_01,{
+	mes "[鐵匠 布洛克]";
+	mes "我現在退休了。精煉的事，請向那邊的巴斯塔提出。";
+	close;
+}
+
+itemmall,19,74,5	script	Stylist#cash	91,{
+	if( getbattleflag( "feature.stylist" ) ){
+		mes "[傑瑞米]";
+		mes "嗨，小可愛～";
+		mes "請叫我首席造型師傑瑞米。";
+		next;
+		if( select( "變換造型:結束對話" ) == 2 ){
+			mes "[傑瑞米]";
+			mes "我的店隨時都開著，歡迎隨時再來。";
+			close;
+		}
+		close2;
+		openstylist();
+		end;
+	}
+
+	mes "[造型師]";
+	mes "嗨，我是卡尼奇。";
+	mes "我要在這裡帶起";
+	mes "一股新的潮流，";
+	mes "介紹我特別的新髮型！";
+	mes "給我一張^FF0000美髮禮券^000000，";
+	mes "我就幫你換髮型～";
+	next;
+	if (Sex == SEX_MALE) {
+		mes "[卡尼奇]";
+		mes "我有兩款特別的";
+		mes "男性髮型，";
+		mes "緊急治療燙";
+		mes "和氣刃剪。";
+		mes "和氣刃剪。";
+		next;
+		cutin "hair_m_24.bmp",4;
+		mes "[卡尼奇]";
+		mes "這是緊急治療燙。";
+		mes "這是我最近發明的";
+		mes "全新造型。";
+		mes "你覺得呢？很酷吧？";
+		next;
+		cutin "",255;
+		cutin "hair_m_25.bmp",4;
+		mes "[卡尼奇]";
+		mes "接下來是氣刃剪。";
+		mes "你以前";
+		mes "從沒見過";
+		mes "這樣的造型吧？";
+		next;
+		cutin "",255;
+	}else{
+		mes "[卡尼奇]";
+		mes "我有兩款新的女性髮型，";
+		mes "分別是聖母頌燙";
+		mes "和靈魂轉換剪。";
+		mes "想看看";
+		mes "這些造型的樣子嗎？";
+		next;
+		cutin "hair_f_24.bmp",4;
+		mes "[卡尼奇]";
+		mes "這是聖母頌燙。";
+		mes "非常適合你，";
+		mes "你說是不是？";
+		next;
+		cutin "",255;
+		cutin "hair_f_25.bmp",4;
+		mes "[卡尼奇]";
+		mes "接下來是靈魂轉換剪。";
+		mes "你覺得";
+		mes "怎麼樣？很好看吧？";
+		next;
+		cutin "",255;
+	}
+	mes "[卡尼奇]";
+	mes "你決定好";
+	mes "要不要讓我";
+	mes "幫你換髮型了嗎？";
+	next;
+	if (select( "換髮型", "不換" ) == 2) {
+		mes "[卡尼奇]";
+		mes "真的嗎？喔，那真可惜。";
+		mes "嗯，如果你什麼時候改變主意";
+		mes "想換個新髮型，";
+		mes "隨時回來";
+		mes "告訴我，好嗎？";
+		close;
+	}
+	if (countitem(7622) < 1) {
+		mes "[卡尼奇]";
+		mes "很抱歉，我";
+		mes "只有在你帶";
+		mes "美髮禮券來時，";
+		mes "才能提供美髮服務。";
+		mes "請先取得那張禮券";
+		mes "再回來找我，好嗎？";
+		close;
+	}
+	mes "[卡尼奇]";
+	mes "太棒了，你帶了";
+	mes "美髮禮券來！";
+	mes "好的，你想要";
+	mes "哪一款髮型？";
+	next;
+	if (Sex == SEX_MALE) {
+		if(select("緊急治療燙", "氣刃剪") == 1) {
+			delitem 7622,1;	// New_Style_Coupon
+			setlook 1,24;
+		}else{
+			delitem 7622,1;	// New_Style_Coupon
+			setlook 1,25;
+		}
+	}else{
+		if(select("聖母頌燙", "靈魂轉換剪") == 1) {
+			delitem 7622,1;	// New_Style_Coupon
+			setlook 1,24;
+		}else{
+			delitem 7622,1;	// New_Style_Coupon
+			setlook 1,25;
+		}
+	}
+	mes "[卡尼奇]";
+	mes "好了～！完成了！";
+	mes "你覺得你的新髮型";
+	mes "怎麼樣？嗯，希望";
+	mes "能再見到你。保重！";
+	close;
+}

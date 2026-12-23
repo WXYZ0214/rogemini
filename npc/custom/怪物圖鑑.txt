@@ -1,0 +1,618 @@
+//===== 自由仙境 Script =======================================
+//= 怪物圖鑑（Monster Book）
+//= 2026-10-16 新增（測服；未上正式）；同日第二版：公會地城怪納入、每 N 種當下發獎、圖鑑稱號
+//===== 說明 =================================================
+//= - 角色第一次親手擊殺某種「會自然生成」的魔物 → 自動登錄（以角色為單位）
+//= - 圖鑑母體：npc/re/mobs/ + npc/custom/mobs/ 的生成清單（工具產生，見下方 OnInit 資料區），
+//=   排除：基礎＋職業經驗皆 0 者（草／蘑菇／達納托斯塔記憶怪等）、非 Normal/Boss 類別、快感寶箱 31057；
+//=   另加 1874 詛咒蠅王（1873 變身後才出現）；公會地城的怪也算（地區「公會地城」）
+//= - 擊殺入口：autofarm_quest_board.txt 的全服唯一 OnNPCKillEvent 內 callfunc "F_MobBook_OnKill"
+//=   （本檔不另開 OnNPCKillEvent，避免事件佇列滿）
+//= - 效能：擊殺時只查 $@MB_IN[魔物ID] 與角色位元 MOBBOOK[ID/31]；已登錄或非圖鑑怪直接 return，
+//=   不查 SQL、不跑迴圈；只有「新登錄」才多做召喚物檢查與提示
+//= - 永久加成：OnPCStatCalcEvent 只讀角色變數與 @ 快取（不查 SQL）
+//= - 角色變數：MOBBOOK[]（位元：魔物ID/31 的第 ID%31 位）、MOBBOOK_N（登錄數）、
+//=   MOBBOOK_R10（「每 N 種」小獎已發到第幾次；登錄當下發，背包或 Zeny 滿改寄 RODEX）、MOBBOOK_MS（bit0～3＝25/50/75/100%、bit4＝全 MVP）、
+//=   MOBBOOK_RC（已領的種族完成，bit＝RC_*）、MOBBOOK_RG（已領的地區完成，bit＝地區編號）、
+//=   MOBBOOK_MVPN（已登錄 MVP 數，NPC 對話時校正）
+//= - 稱號：25/50/75/100%＝1050～1053、全 MVP＝1054（隱藏成就 51050～51054；gainchartitle 只授予擁有權）
+//= - 母體增加時：已領的里程碑獎勵與已得稱號都不會收回（百分比依新總數計算）
+//= - 數值都在 OnInit 的 $@MB_* 參數；改完測服 @reloadnpcfile npc/custom/怪物圖鑑.txt
+//= - 改母體清單：依上述規則重算後替換 OnInit 資料區（setarray .@d，每 2 個數字＝魔物ID, 地區位元）；
+//=   登錄位元以魔物 ID 為準，增減清單不會弄亂玩家已登錄的資料
+//============================================================
+
+-	script	MobBookCore	-1,{
+	end;
+
+OnInit:
+	.@fl = freeloop();
+	freeloop(1);
+	// ===== 參數（主人可調） =====
+	$@MB_STEP = 10;			// 每登錄幾種給一次小獎
+	$@MB_STEP_ZENY = 50000;		// 小獎 Zeny
+	$@MB_STEP_ITEM = 39121;		// 小獎道具（寶物轉蛋；原 39084 道館轉蛋）
+	$@MB_STEP_AMT = 1;		// 小獎道具數量
+	$@MB_MAIL$ = "怪物圖鑑";	// 背包或 Zeny 滿時改寄 RODEX 的寄件人
+	$@MB_ATK_PER = 20;		// 每登錄幾種 ATK／MATK +1
+	$@MB_HP_PER = 50;		// 每登錄幾種 MaxHP +1%
+	$@MB_CAP_ATK = 30;		// ATK／MATK 加成上限（登錄數＋里程碑合計）
+	$@MB_CAP_HP = 10;		// MaxHP% 加成上限（登錄數＋里程碑合計）
+	// 完成度里程碑：百分比、Zeny、ATK/MATK、MaxHP%、天賦點
+	setarray $@MB_MS_PCT[0], 25, 50, 75, 100;
+	setarray $@MB_MS_ZENY[0], 500000, 1000000, 2000000, 3000000;
+	setarray $@MB_MS_ATK[0], 1, 2, 2, 3;
+	setarray $@MB_MS_HP[0], 0, 1, 1, 2;
+	setarray $@MB_MS_TP[0], 0, 0, 0, 0;	// 2026-10-22（10.21 需求）移除天賦點獎勵；玩家已有點數保留
+	setarray $@MB_MS_TITLE[0], 1050, 1051, 1052, 1053;	// 里程碑稱號 ID（達成即授予；需 achievement_db 51050～51053＋客戶端 titletable）
+	setarray $@MB_MS_TITLE_N$[0], "圖鑑學徒", "圖鑑研究員", "圖鑑博士", "萬物圖鑑大師";
+	// 全部 MVP 登錄
+	$@MB_MVP_ZENY = 3000000;
+	$@MB_MVP_ATK = 3;
+	$@MB_MVP_HP = 2;
+	$@MB_MVP_TP = 0;	// 2026-10-22（10.21 需求）移除天賦點獎勵；玩家已有點數保留
+	$@MB_MVP_TITLE = 1054;
+	$@MB_MVP_TITLE_N$ = "MVP 獵殺者";
+	// 某種族全收集：對該種族物理＋魔法傷害 +N%
+	$@MB_RACE_ZENY = 300000;
+	$@MB_RACE_DMG = 3;
+	$@MB_RACE_TP = 0;	// 2026-10-22（10.21 需求）移除天賦點獎勵；玩家已有點數保留
+	// 某地區全收集
+	$@MB_REG_ZENY = 200000;
+	$@MB_REG_ATK = 1;
+	$@MB_REG_TP = 0;
+	$@MB_PAGE = 12;			// 未登錄清單每頁幾筆
+
+	setarray $@MB_RACE_N$[0], "無形", "不死", "動物", "植物", "昆蟲", "魚貝", "惡魔", "人形", "天使", "龍族";
+	deletearray $@MB_REG_N$;
+	setarray $@MB_REG_N$[0], "普隆德拉周邊", "伊斯魯得／艾爾貝塔海域", "吉芬周邊", "克雷斯特漢古城", "斐揚周邊", "夢羅克周邊", "克魔島周邊", "烏巴拉／尼芙菲姆", "艾爾帕蘭／妙勒尼", "朱諾周邊", "東方大陸", "聖誕村", "艾音布羅克／里希塔樂", "休格爾／奧丁神殿", "拉赫周邊", "維恩斯周邊", "斯普蘭蒂德／毛拉", "公會地城";
+	$@MB_REGCNT = getarraysize($@MB_REG_N$);
+
+	// ===== 圖鑑母體（工具產生：魔物ID, 地區位元；共 496 種） =====
+	deletearray $@MB_ID;
+	deletearray $@MB_IN;
+	deletearray $@MB_REG;
+	deletearray $@MB_RACE;
+	deletearray $@MB_MVP;
+	deletearray $@MB_RTOT;
+	deletearray $@MB_GTOT;
+	$@MB_TOTAL = 0;
+	$@MB_MVPTOT = 0;
+	setarray .@d[0], 1001,32,1002,16181,1004,257,1005,309,1007,5,1008,4629,1009,577,1010,48,1011,37,1012,4,1013,273,1014,17,1015,28,1016,48,1018,261,1019,32,1020,273,1023,4,1024,16,1025,49,1026,1040,1028,48,1029,32,1030,1120,1031,32629,1032,32,1033,48,1034,66,1035,557,1036,17420,1037,34401,1038,32,1039,1,1040,36,1041,32,1042,101,1044,2,1045,2,1046,131076,1047,33,1048,4097,1049,33,1050,32,1051,12289,1052,1,1053,273,1054,257,1055,32800,1056,1045,1057,5125,1058,32,1059,256,1060,1041,1061,4,1063,17,1064,64,1065,2,1066,2,1067,66,1068,1106;
+	setarray .@d[120], 1069,2,1070,2,1071,2,1072,33280,1073,64,1074,32832,1076,16,1077,343,1086,1,1087,4,1088,1,1089,68,1090,2577,1091,32,1092,131105,1093,1,1094,260,1095,32,1096,2576,1097,32,1098,32,1099,257,1100,257,1101,1,1102,256,1103,13569,1104,1413,1105,32,1106,32800,1107,33,1108,2,1109,4,1110,16,1111,317,1112,2,1113,55921,1114,901,1115,131088,1116,48,1117,8,1118,4480,1119,96,1120,131091,1121,4384,1122,5,1123,5,1124,5,1125,5,1126,5,1127,96,1128,4993,1129,1040,1130,4,1131,256,1132,8,1133,4,1134,4,1135,4,1138,32,1139,1285;
+	setarray .@d[240], 1140,32,1141,2,1142,2,1143,14,1144,2,1145,257,1146,32,1147,131104,1148,64,1149,32,1150,16,1151,256,1152,4,1153,4,1154,32,1155,8448,1156,8452,1157,32,1158,2,1159,32,1160,32,1161,3,1162,4608,1163,8,1164,32,1165,32864,1166,32837,1167,1,1169,256,1170,16,1174,769,1175,257,1176,32,1177,4,1178,32,1179,1294,1180,16,1185,24,1186,24,1188,16,1189,260,1190,4,1191,9514,1192,12,1193,256,1194,296,1195,8456,1196,8,1197,8,1199,4352,1200,8,1201,8,1202,8,1203,268,1204,268,1205,260,1206,72,1207,8,1208,10,1209,265;
+	setarray .@d[360], 1211,256,1213,260,1214,133,1215,4545,1216,8450,1219,12,1242,2576,1243,2049,1246,2048,1248,2048,1249,2048,1250,2048,1251,2048,1252,2048,1253,72,1254,32832,1255,64,1256,66,1257,8,1258,69,1259,16576,1260,8,1261,16901,1262,8256,1263,12,1264,66,1265,2048,1266,32832,1267,8,1268,12,1269,256,1270,256,1271,192,1272,131080,1273,4,1274,64,1275,8712,1276,8,1277,48,1278,96,1279,64,1280,1,1281,8,1282,68,1283,8,1289,131104,1290,131088,1291,131076,1292,131076,1293,131072,1294,131073,1295,139272,1296,4,1297,32,1298,131072,1299,4,1300,131072,1301,131088,1302,131080,1303,131072;
+	setarray .@d[480], 1304,131072,1305,131072,1306,132097,1307,131088,1308,1,1309,131072,1310,8,1311,131072,1312,2,1313,64,1314,2,1315,2,1316,2,1317,64,1318,2,1319,2,1320,8456,1321,146,1322,2,1323,64,1365,512,1366,544,1367,512,1368,29184,1369,512,1370,4,1371,4,1372,4608,1374,4,1375,1024,1376,21184,1377,8448,1378,12800,1379,512,1380,4736,1381,1536,1382,512,1383,512,1384,8704,1385,8704,1386,41472,1387,512,1388,512,1389,4,1390,4,1391,64,1392,4,1400,1024,1401,1024,1402,1024,1403,1024,1404,1024,1405,1024,1406,1024,1408,1024,1409,1024,1410,1024,1412,1024,1413,1024,1415,1024;
+	setarray .@d[600], 1416,1024,1417,1024,1418,1024,1492,1024,1493,128,1494,1664,1495,128,1497,128,1498,128,1499,1152,1500,128,1503,128,1504,128,1505,128,1506,128,1507,128,1508,128,1509,128,1510,128,1511,32,1512,1024,1513,1024,1514,1024,1515,2048,1516,1024,1517,1024,1582,528,1583,64,1584,1024,1586,1024,1587,1024,1613,28672,1614,4096,1615,4096,1616,4096,1617,4096,1618,4096,1619,4096,1620,4096,1621,4096,1622,4096,1623,4096,1626,4,1627,28672,1628,12288,1630,1024,1631,1024,1632,16384,1633,16384,1634,4096,1635,4096,1636,4096,1637,4096,1638,4096,1639,4096,1640,4096,1641,4096,1642,4096,1643,4096,1644,4096;
+	setarray .@d[720], 1645,4096,1652,4096,1653,4096,1654,4096,1655,4096,1656,4096,1657,4096,1658,4096,1668,512,1670,512,1671,512,1672,512,1673,512,1676,512,1677,512,1678,512,1679,512,1680,20480,1681,4096,1682,4096,1685,512,1686,4,1687,8192,1688,1024,1692,8192,1693,8192,1694,8192,1695,8192,1696,8192,1697,8192,1698,8192,1699,8192,1700,8192,1701,8192,1702,8192,1703,8192,1704,8192,1705,8192,1706,8192,1707,8192,1709,8192,1710,8192,1711,8192,1712,8192,1713,8192,1714,8192,1715,8704,1716,8192,1717,8192,1718,8704,1719,8192,1720,8192,1721,8192,1734,512,1735,512,1736,512,1737,512,1738,512,1751,8192,1752,8192;
+	setarray .@d[840], 1753,8192,1754,8192,1755,8192,1765,8192,1768,16384,1769,16384,1770,16384,1771,16384,1772,16384,1773,16384,1774,16384,1775,16384,1776,16384,1777,16384,1778,16384,1780,49152,1781,49152,1782,49152,1783,49152,1784,49152,1785,49152,1789,16384,1796,131072,1797,131072,1829,32768,1830,32768,1831,32768,1832,32768,1833,32768,1836,32768,1837,32768,1838,32768,1839,32768,1864,16384,1865,16384,1866,16384,1867,16384,1869,16384,1870,147456,1871,16384,1874,16384,1880,1024,1881,1024,1882,1024,1883,1024,1884,1024,1885,1024,1917,32,1918,32,1919,32,1920,32,1921,32,1974,131072,1975,131072,1976,131072,1977,131072,1978,131072,1979,131072,1986,65536,1987,65536;
+	setarray .@d[960], 1988,65536,1989,65536,1990,65536,1991,65536,1992,65536,1993,65536,1994,65536,1995,65536,1999,65536,2013,65536,2014,65536,2015,65536,2016,65536,2017,65536,2018,65536,2024,65536;
+	.@n = getarraysize(.@d);
+	for (.@i = 0; .@i < .@n; .@i += 2) {
+		.@id = .@d[.@i];
+		if (getmonsterinfo(.@id, MOB_LV) < 0) {
+			debugmes "[MobBook] 魔物 " + .@id + " 不存在，略過";
+			continue;
+		}
+		.@m = .@d[.@i + 1];
+		.@r = getmonsterinfo(.@id, MOB_RACE);
+		$@MB_ID[$@MB_TOTAL] = .@id;
+		$@MB_IN[.@id] = 1;
+		$@MB_REG[.@id] = .@m;
+		$@MB_RACE[.@id] = .@r;
+		$@MB_RTOT[.@r] += 1;
+		for (.@g = 0; .@g < $@MB_REGCNT; .@g++)
+			if (.@m & (1 << .@g))
+				$@MB_GTOT[.@g] += 1;
+		if (getmonsterinfo(.@id, MOB_MVPEXP) > 0) {
+			$@MB_MVP[.@id] = 1;
+			$@MB_MVPTOT += 1;
+		}
+		$@MB_TOTAL += 1;
+	}
+	$@MB_VER += 1;
+	freeloop(.@fl);
+	debugmes "[MobBook] 怪物圖鑑母體 " + $@MB_TOTAL + " 種（MVP " + $@MB_MVPTOT + "）";
+	end;
+
+// 永久加成：只讀角色變數與 @ 快取
+OnPCStatCalcEvent:
+	if (MOBBOOK_N <= 0 || $@MB_TOTAL <= 0)
+		end;
+	if (@MB_C != $@MB_VER)
+		callfunc "F_MobBook_Cache";
+	.@a = MOBBOOK_N / $@MB_ATK_PER + @MB_ATK;
+	.@h = MOBBOOK_N / $@MB_HP_PER + @MB_HP;
+	if (.@a > $@MB_CAP_ATK)
+		.@a = $@MB_CAP_ATK;
+	if (.@h > $@MB_CAP_HP)
+		.@h = $@MB_CAP_HP;
+	if (.@a > 0) {
+		bonus bBaseAtk, .@a;
+		bonus bMatk, .@a;
+	}
+	if (.@h > 0)
+		bonus bMaxHPrate, .@h;
+	if (MOBBOOK_RC && $@MB_RACE_DMG > 0) {
+		for (.@r = 0; .@r < 10; .@r++) {
+			if (MOBBOOK_RC & (1 << .@r)) {
+				bonus2 bAddRace, .@r, $@MB_RACE_DMG;
+				bonus2 bMagicAddRace, .@r, $@MB_RACE_DMG;
+			}
+		}
+	}
+	end;
+}
+
+// 里程碑加成快取（@MB_ATK／@MB_HP）；參數重載後 $@MB_VER 變動會自動重算
+function	script	F_MobBook_Cache	{
+	@MB_ATK = 0;
+	@MB_HP = 0;
+	for (.@i = 0; .@i < 4; .@i++) {
+		if (MOBBOOK_MS & (1 << .@i)) {
+			@MB_ATK += $@MB_MS_ATK[.@i];
+			@MB_HP += $@MB_MS_HP[.@i];
+		}
+	}
+	if (MOBBOOK_MS & 16) {
+		@MB_ATK += $@MB_MVP_ATK;
+		@MB_HP += $@MB_MVP_HP;
+	}
+	if (MOBBOOK_RG) {
+		for (.@g = 0; .@g < $@MB_REGCNT; .@g++)
+			if (MOBBOOK_RG & (1 << .@g))
+				@MB_ATK += $@MB_REG_ATK;
+	}
+	@MB_C = $@MB_VER;
+	return;
+}
+
+// 擊殺入口（由全服唯一 OnNPCKillEvent 呼叫；必須只用 return，不可 end）
+function	script	F_MobBook_OnKill	{
+	.@id = killedrid;
+	if (!$@MB_IN[.@id])
+		return;
+	.@k = .@id / 31;
+	.@b = 1 << (.@id % 31);
+	if (MOBBOOK[.@k] & .@b)
+		return;
+	// 以下只有「新種」才會執行：排除玩家的召喚物（master 不是魔物）
+	.@g = killedgid;
+	if (.@g > 0 && unitexists(.@g)) {
+		getunitdata .@g, .@ud;
+		.@ms = .@ud[UMOB_MASTERAID];
+		if (.@ms > 0) {
+			if (!unitexists(.@ms))
+				return;
+			if (getunittype(.@ms) != BL_MOB)
+				return;
+		}
+	}
+	MOBBOOK[.@k] = MOBBOOK[.@k] | .@b;
+	MOBBOOK_N += 1;
+	.@n = MOBBOOK_N;
+	dispbottom "怪物圖鑑新登錄：" + getmonsterinfo(.@id, MOB_NAME) + ($@MB_MVP[.@id] ? "【MVP】" : "") + "（目前 " + .@n + "／" + $@MB_TOTAL + "）", 0x66CCFF;
+	// 每 N 種小獎：登錄當下直接發（每 N 次新登錄才一次；不查 SQL）
+	if (.@n / $@MB_STEP > MOBBOOK_R10)
+		callfunc "F_MobBook_GiveStep";
+	// 完成度：提示里程碑＋授予稱號（只授予擁有權，不改目前顯示）
+	for (.@i = 0; .@i < 4; .@i++) {
+		.@need = ($@MB_TOTAL * $@MB_MS_PCT[.@i] + 99) / 100;
+		if (.@n < .@need)
+			break;
+		if (.@n == .@need)
+			dispbottom "【怪物圖鑑】完成度達 " + $@MB_MS_PCT[.@i] + "%！可到圖鑑管理員領取里程碑獎勵。", 0xFFCC66;
+		if ($@MB_MS_TITLE[.@i] > 0 && !haschartitle($@MB_MS_TITLE[.@i]))
+			callfunc "F_MobBook_GiveTitle", $@MB_MS_TITLE[.@i], $@MB_MS_TITLE_N$[.@i];
+	}
+	if ($@MB_MVP[.@id]) {
+		MOBBOOK_MVPN += 1;
+		if (MOBBOOK_MVPN >= $@MB_MVPTOT && $@MB_MVP_TITLE > 0 && !haschartitle($@MB_MVP_TITLE)) {
+			dispbottom "【怪物圖鑑】全部 MVP 登錄完成！可到圖鑑管理員領取獎勵。", 0xFFCC66;
+			callfunc "F_MobBook_GiveTitle", $@MB_MVP_TITLE, $@MB_MVP_TITLE_N$;
+		}
+	}
+	if (.@n % $@MB_ATK_PER == 0 || .@n % $@MB_HP_PER == 0)
+		recalculatestat;
+	return;
+}
+
+// 每 N 種小獎（擊殺當下／NPC 補發共用）：先記已發到第幾次再發；背包或 Zeny 滿改寄 RODEX
+function	script	F_MobBook_GiveStep	{
+	.@due = MOBBOOK_N / $@MB_STEP;
+	.@p = .@due - MOBBOOK_R10;
+	if (.@p <= 0)
+		return 0;
+	MOBBOOK_R10 = .@due;
+	.@z = .@p * $@MB_STEP_ZENY;
+	.@q = .@p * $@MB_STEP_AMT;
+	.@mz = 0;
+	.@mq = 0;
+	if (.@z > 0) {
+		if (Zeny <= MAX_ZENY - .@z)
+			Zeny += .@z;
+		else
+			.@mz = .@z;
+	}
+	if (.@q > 0) {
+		if (checkweight($@MB_STEP_ITEM, .@q))
+			getitem $@MB_STEP_ITEM, .@q;
+		else
+			.@mq = .@q;
+	}
+	if (.@mq > 0) {
+		setarray .@mi[0], $@MB_STEP_ITEM;
+		setarray .@ma[0], .@mq;
+		mail getcharid(0), $@MB_MAIL$, "怪物圖鑑獎勵", "背包空間或負重不足，怪物圖鑑每 " + $@MB_STEP + " 種的獎勵改寄信箱。", .@mz, .@mi, .@ma;
+	} else if (.@mz > 0) {
+		mail getcharid(0), $@MB_MAIL$, "怪物圖鑑獎勵", "身上 Zeny 已達上限，怪物圖鑑每 " + $@MB_STEP + " 種的 Zeny 改寄信箱。", .@mz;
+	}
+	dispbottom "【怪物圖鑑】已登錄 " + MOBBOOK_N + " 種：獲得 " + .@z + " Zeny＋" + getitemname($@MB_STEP_ITEM) + " x" + .@q + ((.@mz > 0 || .@mq > 0) ? "（部分已改寄信箱）" : "") + "。", 0xFFCC66;
+	return .@p;
+}
+
+// 授予圖鑑稱號（只授予擁有權）；getarg(0)＝稱號 ID、getarg(1)＝名稱；回傳 1＝本次新授予
+function	script	F_MobBook_GiveTitle	{
+	.@t = getarg(0);
+	if (.@t <= 0 || haschartitle(.@t))
+		return 0;
+	gainchartitle .@t;
+	dispbottom "【怪物圖鑑】獲得稱號「" + getarg(1) + "」！可在裝備視窗的稱號欄或隨身管家「稱號簿」切換顯示。", 0x66FF66;
+	return 1;
+}
+
+// NPC 補發稱號：達成條件（或已領過該里程碑）但還沒有稱號者；需先 F_MobBook_Scan
+function	script	F_MobBook_Titles	{
+	.@c = 0;
+	for (.@i = 0; .@i < 4; .@i++) {
+		if (MOBBOOK_N >= ($@MB_TOTAL * $@MB_MS_PCT[.@i] + 99) / 100 || (MOBBOOK_MS & (1 << .@i)))
+			.@c += callfunc("F_MobBook_GiveTitle", $@MB_MS_TITLE[.@i], $@MB_MS_TITLE_N$[.@i]);
+	}
+	if ($@MB_MVPTOT > 0 && (@MB_MVP_N >= $@MB_MVPTOT || (MOBBOOK_MS & 16)))
+		.@c += callfunc("F_MobBook_GiveTitle", $@MB_MVP_TITLE, $@MB_MVP_TITLE_N$);
+	return .@c;
+}
+
+// 重新統計（只在 NPC 對話時用）：校正 MOBBOOK_N，填 @MB_RC_N[]／@MB_RG_N[]／@MB_MVP_N
+function	script	F_MobBook_Scan	{
+	deletearray @MB_RC_N;
+	deletearray @MB_RG_N;
+	.@n = 0;
+	.@mv = 0;
+	for (.@i = 0; .@i < $@MB_TOTAL; .@i++) {
+		.@id = $@MB_ID[.@i];
+		if (!(MOBBOOK[.@id / 31] & (1 << (.@id % 31))))
+			continue;
+		.@n += 1;
+		@MB_RC_N[$@MB_RACE[.@id]] += 1;
+		.@m = $@MB_REG[.@id];
+		for (.@g = 0; .@g < $@MB_REGCNT; .@g++)
+			if (.@m & (1 << .@g))
+				@MB_RG_N[.@g] += 1;
+		if ($@MB_MVP[.@id])
+			.@mv += 1;
+	}
+	@MB_MVP_N = .@mv;
+	MOBBOOK_MVPN = .@mv;
+	if (MOBBOOK_N != .@n) {
+		MOBBOOK_N = .@n;
+		recalculatestat;
+	}
+	return;
+}
+
+// 地區位元 → 第一個地區名
+function	script	F_MobBook_RegName	{
+	.@m = getarg(0);
+	for (.@g = 0; .@g < $@MB_REGCNT; .@g++)
+		if (.@m & (1 << .@g))
+			return $@MB_REG_N$[.@g];
+	return "";
+}
+
+// 目前可領幾項（需先 F_MobBook_Scan）
+function	script	F_MobBook_ClaimCount	{
+	.@c = 0;
+	for (.@i = 0; .@i < 4; .@i++)
+		if (!(MOBBOOK_MS & (1 << .@i)) && MOBBOOK_N >= ($@MB_TOTAL * $@MB_MS_PCT[.@i] + 99) / 100)
+			.@c += 1;
+	if (!(MOBBOOK_MS & 16) && $@MB_MVPTOT > 0 && @MB_MVP_N >= $@MB_MVPTOT)
+		.@c += 1;
+	for (.@r = 0; .@r < 10; .@r++)
+		if (!(MOBBOOK_RC & (1 << .@r)) && $@MB_RTOT[.@r] > 0 && @MB_RC_N[.@r] >= $@MB_RTOT[.@r])
+			.@c += 1;
+	for (.@g = 0; .@g < $@MB_REGCNT; .@g++)
+		if (!(MOBBOOK_RG & (1 << .@g)) && $@MB_GTOT[.@g] > 0 && @MB_RG_N[.@g] >= $@MB_GTOT[.@g])
+			.@c += 1;
+	return .@c;
+}
+
+// 主選單（圖鑑管理員）
+function	script	F_MobBook_Menu	{
+	.@fl = freeloop();
+	freeloop(1);
+	if ($@MB_TOTAL <= 0) {
+		mes "[圖鑑管理員]";
+		mes "圖鑑資料還沒準備好，請稍後再來。";
+		close;
+	}
+	callfunc "F_MobBook_Scan";
+	.@gs = callfunc("F_MobBook_GiveStep");
+	.@gt = callfunc("F_MobBook_Titles");
+	mes "[圖鑑管理員]";
+	if (.@gs > 0)
+		mes "^009900已補發「每 " + $@MB_STEP + " 種」小獎 x" + .@gs + "。^000000";
+	if (.@gt > 0)
+		mes "^009900已補發圖鑑稱號 " + .@gt + " 個，可在稱號欄切換。^000000";
+	mes "我在記錄米德加爾特的各種魔物。";
+	mes "只要你^0066CC第一次親手擊敗^000000野外或地城會自然出現的魔物，牠就會自動登錄進你的^0066CC怪物圖鑑^000000。";
+	mes "（每個角色各自計算）";
+	mes "目前進度：^0000FF" + MOBBOOK_N + "／" + $@MB_TOTAL + "^000000";
+	next;
+	while (1) {
+		.@c = callfunc("F_MobBook_ClaimCount");
+		.@s = select("查看總進度與加成:各種族進度:各地區進度:未登錄清單:領取獎勵" + (.@c > 0 ? "（可領 " + .@c + " 項）" : "") + ":獎勵說明:離開");
+		switch (.@s) {
+		case 1: callfunc "F_MobBook_Total"; break;
+		case 2: callfunc "F_MobBook_RaceView"; break;
+		case 3: callfunc "F_MobBook_RegView"; break;
+		case 4: callfunc "F_MobBook_List"; break;
+		case 5: callfunc "F_MobBook_Claim"; break;
+		case 6: callfunc "F_MobBook_Help"; break;
+		default:
+			freeloop(.@fl);
+			close;
+		}
+	}
+	end;
+}
+
+function	script	F_MobBook_Total	{
+	if (@MB_C != $@MB_VER)
+		callfunc "F_MobBook_Cache";
+	.@n = MOBBOOK_N;
+	.@a = .@n / $@MB_ATK_PER + @MB_ATK;
+	.@h = .@n / $@MB_HP_PER + @MB_HP;
+	if (.@a > $@MB_CAP_ATK)
+		.@a = $@MB_CAP_ATK;
+	if (.@h > $@MB_CAP_HP)
+		.@h = $@MB_CAP_HP;
+	.@rc = 0;
+	.@rs$ = "";
+	for (.@r = 0; .@r < 10; .@r++) {
+		if (MOBBOOK_RC & (1 << .@r)) {
+			.@rc += 1;
+			.@rs$ += (.@rs$ == "" ? "" : "、") + $@MB_RACE_N$[.@r];
+		}
+	}
+	.@gc = 0;
+	for (.@g = 0; .@g < $@MB_REGCNT; .@g++)
+		if (MOBBOOK_RG & (1 << .@g))
+			.@gc += 1;
+	mes "[怪物圖鑑：總進度]";
+	mes "已登錄：^0000FF" + .@n + "／" + $@MB_TOTAL + "^000000（" + (.@n * 100 / $@MB_TOTAL) + "%）";
+	mes "MVP：" + @MB_MVP_N + "／" + $@MB_MVPTOT;
+	mes "已領種族完成：" + .@rc + "／10，地區完成：" + .@gc + "／" + $@MB_REGCNT;
+	mes "^777777------------------------------^000000";
+	mes "目前永久加成：";
+	mes "ATK／MATK +" + .@a + "（上限 " + $@MB_CAP_ATK + "）";
+	mes "MaxHP +" + .@h + "%（上限 " + $@MB_CAP_HP + "%）";
+	if (.@rs$ != "")
+		mes "對 " + .@rs$ + " 傷害 +" + $@MB_RACE_DMG + "%";
+	for (.@i = 0; .@i < 4; .@i++) {
+		.@need = ($@MB_TOTAL * $@MB_MS_PCT[.@i] + 99) / 100;
+		if (.@n < .@need) {
+			mes "下一個里程碑：" + $@MB_MS_PCT[.@i] + "%（還差 " + (.@need - .@n) + " 種）";
+			break;
+		}
+	}
+	next;
+	return;
+}
+
+function	script	F_MobBook_RaceView	{
+	mes "[怪物圖鑑：種族進度]";
+	for (.@r = 0; .@r < 10; .@r++) {
+		if ($@MB_RTOT[.@r] <= 0)
+			continue;
+		.@t$ = "";
+		if (MOBBOOK_RC & (1 << .@r))
+			.@t$ = " ^009900已領^000000";
+		else if (@MB_RC_N[.@r] >= $@MB_RTOT[.@r])
+			.@t$ = " ^FF0000可領^000000";
+		mes $@MB_RACE_N$[.@r] + "：" + (@MB_RC_N[.@r] + 0) + "／" + $@MB_RTOT[.@r] + .@t$;
+	}
+	next;
+	return;
+}
+
+function	script	F_MobBook_RegView	{
+	mes "[怪物圖鑑：地區進度]";
+	for (.@g = 0; .@g < $@MB_REGCNT; .@g++) {
+		.@t$ = "";
+		if (MOBBOOK_RG & (1 << .@g))
+			.@t$ = " ^009900已領^000000";
+		else if (@MB_RG_N[.@g] >= $@MB_GTOT[.@g])
+			.@t$ = " ^FF0000可領^000000";
+		mes $@MB_REG_N$[.@g] + "：" + (@MB_RG_N[.@g] + 0) + "／" + $@MB_GTOT[.@g] + .@t$;
+	}
+	mes "^777777（同一種魔物出現在多個地區時，每個地區都算）^000000";
+	next;
+	return;
+}
+
+// 未登錄清單（分頁）
+function	script	F_MobBook_List	{
+	.@f = select("全部未登錄:依地區:依種族:只看 MVP:返回");
+	if (.@f == 5)
+		return;
+	.@key = -1;
+	if (.@f == 2) {
+		.@m$ = "";
+		for (.@g = 0; .@g < $@MB_REGCNT; .@g++)
+			.@m$ += (.@g ? ":" : "") + $@MB_REG_N$[.@g] + "（" + (@MB_RG_N[.@g] + 0) + "／" + $@MB_GTOT[.@g] + "）";
+		.@key = select(.@m$) - 1;
+	} else if (.@f == 3) {
+		.@m$ = "";
+		for (.@r = 0; .@r < 10; .@r++)
+			.@m$ += (.@r ? ":" : "") + $@MB_RACE_N$[.@r] + "（" + (@MB_RC_N[.@r] + 0) + "／" + $@MB_RTOT[.@r] + "）";
+		.@key = select(.@m$) - 1;
+	}
+	.@c = 0;
+	for (.@i = 0; .@i < $@MB_TOTAL; .@i++) {
+		.@id = $@MB_ID[.@i];
+		if (MOBBOOK[.@id / 31] & (1 << (.@id % 31)))
+			continue;
+		if (.@f == 2 && !($@MB_REG[.@id] & (1 << .@key)))
+			continue;
+		if (.@f == 3 && $@MB_RACE[.@id] != .@key)
+			continue;
+		if (.@f == 4 && !$@MB_MVP[.@id])
+			continue;
+		.@l[.@c] = .@id;
+		.@c += 1;
+	}
+	if (.@c == 0) {
+		mes "[怪物圖鑑]";
+		mes "這個分類已經全部登錄完成了！";
+		next;
+		return;
+	}
+	.@pages = (.@c + $@MB_PAGE - 1) / $@MB_PAGE;
+	.@p = 0;
+	while (1) {
+		clear;
+		mes "[未登錄清單] 第 " + (.@p + 1) + "／" + .@pages + " 頁（共 " + .@c + " 種）";
+		for (.@j = .@p * $@MB_PAGE; .@j < .@c && .@j < (.@p + 1) * $@MB_PAGE; .@j++) {
+			.@id = .@l[.@j];
+			mes "- " + getmonsterinfo(.@id, MOB_NAME) + " Lv." + getmonsterinfo(.@id, MOB_LV) + ($@MB_MVP[.@id] ? " ^FF0000MVP^000000" : "") + " ^777777" + callfunc("F_MobBook_RegName", $@MB_REG[.@id]) + "^000000";
+		}
+		.@s = select((.@p + 1 < .@pages ? "下一頁" : "") + ":" + (.@p > 0 ? "上一頁" : "") + ":返回");
+		if (.@s == 1)
+			.@p += 1;
+		else if (.@s == 2)
+			.@p -= 1;
+		else {
+			clear;
+			return;
+		}
+	}
+	return;
+}
+
+// 領取全部可領獎勵
+function	script	F_MobBook_Claim	{
+	.@cid = getcharid(0);
+	.@z = 0;
+	.@tp = 0;
+	.@cnt = 0;
+	for (.@i = 0; .@i < 4; .@i++) {
+		if (!(MOBBOOK_MS & (1 << .@i)) && MOBBOOK_N >= ($@MB_TOTAL * $@MB_MS_PCT[.@i] + 99) / 100) {
+			.@ms[.@i] = 1;
+			.@z += $@MB_MS_ZENY[.@i];
+			.@tp += $@MB_MS_TP[.@i];
+			.@cnt += 1;
+		}
+	}
+	if (!(MOBBOOK_MS & 16) && $@MB_MVPTOT > 0 && @MB_MVP_N >= $@MB_MVPTOT) {
+		.@mvp = 1;
+		.@z += $@MB_MVP_ZENY;
+		.@tp += $@MB_MVP_TP;
+		.@cnt += 1;
+	}
+	for (.@r = 0; .@r < 10; .@r++) {
+		if (!(MOBBOOK_RC & (1 << .@r)) && $@MB_RTOT[.@r] > 0 && @MB_RC_N[.@r] >= $@MB_RTOT[.@r]) {
+			.@rc[.@r] = 1;
+			.@z += $@MB_RACE_ZENY;
+			.@tp += $@MB_RACE_TP;
+			.@cnt += 1;
+		}
+	}
+	for (.@g = 0; .@g < $@MB_REGCNT; .@g++) {
+		if (!(MOBBOOK_RG & (1 << .@g)) && $@MB_GTOT[.@g] > 0 && @MB_RG_N[.@g] >= $@MB_GTOT[.@g]) {
+			.@rg[.@g] = 1;
+			.@z += $@MB_REG_ZENY;
+			.@tp += $@MB_REG_TP;
+			.@cnt += 1;
+		}
+	}
+	mes "[圖鑑管理員]";
+	if (.@cnt == 0) {
+		mes "目前沒有可以領的里程碑獎勵，繼續加油！";
+		mes "^777777（每 " + $@MB_STEP + " 種的小獎會在登錄當下直接發）^000000";
+		next;
+		return;
+	}
+	if (Zeny > MAX_ZENY - .@z) {
+		mes "你身上的 Zeny 太多，領了會超過上限。";
+		mes "先存一些再來領吧。";
+		next;
+		return;
+	}
+	// 先記旗標再發獎（避免重複領）
+	for (.@i = 0; .@i < 4; .@i++)
+		if (.@ms[.@i])
+			MOBBOOK_MS = MOBBOOK_MS | (1 << .@i);
+	if (.@mvp)
+		MOBBOOK_MS = MOBBOOK_MS | 16;
+	for (.@r = 0; .@r < 10; .@r++)
+		if (.@rc[.@r])
+			MOBBOOK_RC = MOBBOOK_RC | (1 << .@r);
+	for (.@g = 0; .@g < $@MB_REGCNT; .@g++)
+		if (.@rg[.@g])
+			MOBBOOK_RG = MOBBOOK_RG | (1 << .@g);
+	if (.@z > 0)
+		Zeny += .@z;
+	.@tp = 0;	// 2026-10-22（10.21 需求）移除天賦點獎勵；玩家已有點數保留
+	if (.@tp > 0) {
+		callfunc "F_TalentGrantPoints", .@tp, .@cid, 1;
+		callfunc "F_TalentLoad";
+	}
+	@MB_C = 0;
+	recalculatestat;
+	mes "領取完成：";
+	for (.@i = 0; .@i < 4; .@i++)
+		if (.@ms[.@i])
+			mes "- 完成度 " + $@MB_MS_PCT[.@i] + "%：ATK／MATK +" + $@MB_MS_ATK[.@i] + ($@MB_MS_HP[.@i] ? "、MaxHP +" + $@MB_MS_HP[.@i] + "%" : "");
+	if (.@mvp)
+		mes "- 全部 MVP：ATK／MATK +" + $@MB_MVP_ATK + "、MaxHP +" + $@MB_MVP_HP + "%";
+	for (.@r = 0; .@r < 10; .@r++)
+		if (.@rc[.@r])
+			mes "- 種族「" + $@MB_RACE_N$[.@r] + "」完成：對該種族傷害 +" + $@MB_RACE_DMG + "%";
+	for (.@g = 0; .@g < $@MB_REGCNT; .@g++)
+		if (.@rg[.@g])
+			mes "- 地區「" + $@MB_REG_N$[.@g] + "」完成：ATK／MATK +" + $@MB_REG_ATK;
+	if (.@z > 0)
+		mes "Zeny +" + .@z;
+	if (.@tp > 0)
+		mes "天賦點 +" + .@tp + "（目前 " + TALENT_SP + " 點）";
+	mes "^777777（ATK／MATK 合計上限 " + $@MB_CAP_ATK + "、MaxHP 合計上限 " + $@MB_CAP_HP + "%）^000000";
+	next;
+	return;
+}
+
+function	script	F_MobBook_Help	{
+	mes "[怪物圖鑑：獎勵說明]";
+	mes "^0066CC每登錄 " + $@MB_STEP + " 種^000000（登錄當下直接發）：" + $@MB_STEP_ZENY + " Zeny＋" + getitemname($@MB_STEP_ITEM) + " x" + $@MB_STEP_AMT + "，背包或 Zeny 滿會改寄信箱";
+	mes "^0066CC登錄數加成^000000：每 " + $@MB_ATK_PER + " 種 ATK／MATK +1、每 " + $@MB_HP_PER + " 種 MaxHP +1%";
+	mes "^0066CC完成度里程碑^000000（到這裡領）：";
+	for (.@i = 0; .@i < 4; .@i++)
+		mes "  " + $@MB_MS_PCT[.@i] + "%：" + $@MB_MS_ZENY[.@i] + " Zeny、ATK／MATK +" + $@MB_MS_ATK[.@i] + ($@MB_MS_HP[.@i] ? "、MaxHP +" + $@MB_MS_HP[.@i] + "%" : "") + ($@MB_MS_TP[.@i] ? "、天賦點 +" + $@MB_MS_TP[.@i] : "") + "，稱號「" + $@MB_MS_TITLE_N$[.@i] + "」";
+	mes "^0066CC全部 MVP^000000：" + $@MB_MVP_ZENY + " Zeny、ATK／MATK +" + $@MB_MVP_ATK + "、MaxHP +" + $@MB_MVP_HP + "%" + ($@MB_MVP_TP ? "、天賦點 +" + $@MB_MVP_TP : "") + "，稱號「" + $@MB_MVP_TITLE_N$ + "」";
+	mes "^0066CC某種族全收集^000000：" + $@MB_RACE_ZENY + " Zeny、對該種族傷害 +" + $@MB_RACE_DMG + "%" + ($@MB_RACE_TP ? "、天賦點 +" + $@MB_RACE_TP : "");
+	mes "^0066CC某地區全收集^000000：" + $@MB_REG_ZENY + " Zeny、ATK／MATK +" + $@MB_REG_ATK + ($@MB_REG_TP ? "、天賦點 +" + $@MB_REG_TP : "");
+	mes "^777777稱號達成當下自動取得（不會改你目前顯示的稱號）。";
+	mes "ATK／MATK 合計上限 " + $@MB_CAP_ATK + "、MaxHP 合計上限 " + $@MB_CAP_HP + "%。";
+	mes "圖鑑總數增加時，百分比依新總數計算，已領的獎勵與稱號不會收回。";
+	mes "只有拿到擊殺（傷害最高）的人會登錄；玩家的召喚物不算。^000000";
+	next;
+	return;
+}
+
+prontera,263,211,4	script	圖鑑管理員	4_M_SCIENCE,{
+	callfunc "F_MobBook_Menu";
+	end;
+OnInit:
+	waitingroom "怪物圖鑑", 0;
+	end;
+}

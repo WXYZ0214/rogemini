@@ -1,0 +1,73 @@
+---
+description: NPC 腳本總則：凡涉及腳本撰寫、修改或除錯，必先讀 npc-script-edit SKILL 與 NPC語法.md
+globs: npc/**/*.txt,npc/**/*.conf
+alwaysApply: true
+---
+
+# NPC 腳本（總則）
+
+> 2026-11-28：原 `npc-script`／`npc-scripts`／`npc-script-encoding` 三檔合併於此。  
+> 2026-12-12：**強制規則（`alwaysApply: true`）**——只要任務涉及任何 NPC 腳本（`npc/**/*.txt`、`npc/**/*.conf`、活動／副本／任務／掛機／`mes`/`select`/`unitskilluse*`/`query_sql`/腳本除錯），**動手前必須先 Read `.cursor/skills/npc-script-edit/SKILL.md` 與 `NPC語法.md`**，依檢查表逐項核對後再修改與驗證。  
+> 官方語法細節（單行 SQL、`close2`／`input`、parse 排查）→ **`npc-script-syntax.mdc`**。  
+> 檔案編碼總則（bat／yml／lub）→ **`encoding-and-file-ops.mdc`**。  
+> 實作步驟與高頻地雷檢查表 → skill **`npc-script-edit`**。  
+> **改完必做自檢＋模擬**（登入彈窗延遲、`prompt`／ESC、parse／OnInit、weight 先於刪物等）→ **`npc-script-selfcheck.mdc`**（2026-12-15）。
+
+## 開始前（強制）
+
+1. **先 Read** 根目錄 `NPC語法.md`
+2. 參數不確定再查 `doc/script_commands.txt`（搜 `*指令名`）或 `doc/pandas_script_commands.txt`
+3. 實作跟 skill `npc-script-edit`
+4. 改完／上線前依 **`npc-script-selfcheck.mdc`** 自檢與流程模擬；未通過不得宣稱已生效
+
+## 檔名
+
+- 新增自製 NPC：**繁體中文檔名**（如 `裂界紀元_第1章.txt`）
+- 官方英文檔維持原名；中文檔一樣要在 `npc/scripts_custom.conf` 註冊
+
+## 繁體化邊界
+
+| 可翻 | 不可翻 |
+|------|--------|
+| `mes`／`select`／`dispbottom`／`waitingroom` 字串 | 函數名、變數、指令、陣列、標籤 |
+| NPC 顯示名稱（`script` 後） | 顏色碼 `^RRGGBB` |
+
+註解可選翻。
+
+## 編碼（Big5／CP950＋CRLF）
+
+中文 `npc/**/*.txt` 多為 **Big5**，不是 UTF-8。
+
+### 禁止
+
+- UTF-8／編輯器「另存」整檔覆寫
+- Cursor **`StrReplace`／`Write`**、Python 文字模式、`Set-Content`／`Out-File` 寫回
+- 在編輯器分頁長開 npc txt（重啟可能以 UTF-8 存回；`攻城掠地.txt` 已壞多次）
+
+### 正確
+
+1. 改前備份 `.bak_*`
+2. 優先只改純 ASCII；改中文用 **Latin1／ISO-8859-1 1:1 bytes** 或確認 CP950 存回
+3. 存檔後驗：無 `EF BF BD`、無 BOM、單獨 LF 未增、CP950 可解；或 `python tools\check_npc_encoding.py <檔>`
+4. 例外：`npc/scripts_custom.conf` 是 **UTF-8**
+
+詳細驗證指令見 `encoding-and-file-ops.mdc`。
+
+## 語法硬規則（摘要；詳 syntax 檔）
+
+- `query_sql` **字串單行**
+- `mes` 後要有 `next`／`select`／`close`／`close2`／`end`
+- **`input` 前禁止 `close2`**：只能 `mes` → `next` → `input` → `close2`
+- 長運算：`close2` → 再算 → `dispbottom`；大量迴圈用 `freeloop(1)` 並還原
+
+## 熱載
+
+- 測服：`@reloadnpcfile <檔>`（或 `@reloadscript`）
+- 正式：須主人下令；主控台逐檔；**禁止**全域 `@reloadscript`（`prod-hot-reload.mdc`）
+- 純腳本：**不關服、不編譯**；高頻少 SQL
+
+## 禁止
+
+- 自創非官方／非 Pandas 語法
+- 未讀 `NPC語法.md` 就大段新寫
+- 危險自製 NPC（銀行／暗殺者等）已停用者，啟用前須先修漏洞（見 `規則.md`）

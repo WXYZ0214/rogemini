@@ -1,0 +1,2449 @@
+//===== rAthena Script =======================================
+//= Sarah and Fenrir
+//===== Description: =========================================
+//= [Walkthrough Conversion]
+//= Sarah and Fenrir Instance
+//===== Changelogs: ==========================================
+//= 1.0 First version. [Capuche]
+//============================================================
+
+dali02,97,142,3	script	伯恩哈德教授#a1::Professor Bernhard#a1	4_LGTSCIENCE,{
+	if (BaseLevel < 145) {
+		mes "- 達到 145 級以上即可進入 -";
+		close;
+	}
+	if (checkquest(9336,PLAYTIME) >= 0) erasequest 9336; // FreeRO daily-count: no cooldown
+	switch( checkquest(9336,PLAYTIME) ) {
+	case -1:
+		switch( isbegin_quest(9335) ) {
+		case 0:// First time doing instance
+			mes "[伯恩哈德教授]";
+			mes "我自報家門——我是伯恩哈德教授，修卡巴爾德最強的武器研究學者。";
+			next;
+			mes "[伯恩哈德教授]";
+			mes "經過無止盡的研究，我做出了各式各樣的武器，但總覺得缺少了什麼，於是我找上了古代文獻。";
+			mes "我在研究中發現了次元裝置。";
+			next;
+			mes "[伯恩哈德教授]";
+			mes "我也明白，要做出更強大、更卓越的武器，還需要光榮昔日的遺物。";
+			mes "就是這樣……我需要你……";
+			next;
+			mes "[伯恩哈德教授]";
+			if (is_party_leader() == false) {
+				mes "這是一位真正的教授對完成強力武器的渴望！";
+				mes "為了達成這個目標，我們需要基加提斯的碎片——它們曾在過去芬里爾與莎拉之戰中出現。";
+				next;
+				mes "[伯恩哈德教授]";
+				mes "我沒辦法離開崗位。";
+				mes "我需要一位能替我把碎片帶回來的戰士……";
+				mes "你看起來相當能幹。";
+				next;
+				mes "[伯恩哈德教授]";
+				mes "這件事我會直接跟你的隊長談，而不是跟你。";
+				close;
+			}
+			mes "我需要一位能替我把基加提斯碎片帶回來的戰士……";
+			mes "你看起來相當能幹。";
+			next;
+			mes "[伯恩哈德教授]";
+			mes "你覺得如何？";
+			mes "你願意回到過去，替我帶回基加提斯的碎片嗎？";
+			mes "我一定會給你足夠的報酬。";
+			next;
+			if (select( "不要", "好" ) == 1) {
+				mes "[伯恩哈德教授]";
+				mes "如果你改變主意，就再來找我。";
+				close;
+			}
+			mes "[伯恩哈德教授]";
+			mes "我已把次元裝置設定到過去的古拉特海姆——芬里爾與莎拉曾經交戰之地。";
+			mes "運轉時間不長，快去快回。";
+			instance_create("Fenrir and Sarah");
+			close;
+		case 1:
+			mes "[伯恩哈德教授]";
+			mes "你順利帶回基加提斯的碎片了嗎？";
+			mes "你一定經歷了不少危險，辛苦你了。";
+			next;
+			mes "[伯恩哈德教授]";
+			mes "你冒著生命危險帶回碎片，我可不會白白收下！";
+			if (sarah_fenrir == 0) {
+				mes "我會給你一件我先前研究時偶然取得的遺物——看起來相當實用的耳環。";
+				next;
+				mes "- 莎拉的左耳環 -";
+				mes "可發動 1 級治癒術";
+				mes "- 莎拉的右耳環 -";
+				mes "可發動 1 級瞬間移動";
+				next;
+				.@s = select( "莎拉的左耳環", "莎拉的右耳環" ) - 1;
+			}
+			mes "[伯恩哈德教授]";
+			mes "如果你把基加提斯的碎片交給我的首席助理，我保證會透過附魔讓耳環配得上它們。";
+			next;
+			mes "[伯恩哈德教授]";
+			mes "收集到的基加提斯碎片越多越好。";
+			mes "然而，驅動次元裝置所需的能量供應並不穩定。";
+			next;
+			mes "[伯恩哈德教授]";
+			mes "一週後再來找我補充次元裝置的能量。";
+			mes "我需要你再去尋找基加提斯的碎片。";
+			erasequest 9335;// Search for shards of Gigantes
+			setquest 9336;// Go back to Professor Bernhard
+			if (isbegin_quest(9337) > 0)
+				erasequest 9337;// Wrapping up the Adventure
+			if (sarah_fenrir == 0) {
+				sarah_fenrir = 1;
+				getitem (28310+.@s),1;
+			}
+			close;
+		case 2:
+			end;
+		}
+	case 0:
+	case 1:
+		mes "[伯恩哈德教授]";
+		mes "要打造強力武器，我們還缺基加提斯的碎片。";
+		mes "開啟次元裝置需要大量能量，等能量累積好了再來找我。";
+		close;
+	case 2:
+		mes "[伯恩哈德教授]";
+		mes "我一直在等你。";
+		mes "一切還順利嗎？";
+		mes "在你離開的這段時間，我順利累積了次元能量。";
+		mes "我們可以再次開啟次元裝置了。";
+		next;
+		mes "[伯恩哈德教授]";
+		mes "這是一位真正的教授對完成強力武器的渴望！";
+		mes "為了達成這個目標，我們需要基加提斯的碎片——它們曾在過去芬里爾與莎拉之戰中出現。";
+		next;
+		mes "[伯恩哈德教授]";
+		mes "因為我不能離開崗位，";
+		mes "我需要一位能替我把碎片帶回來的戰士。";
+		mes "我想你可以再幫我一次……";
+		next;
+		mes "[伯恩哈德教授]";
+		mes "好了，所有準備都完成了。";
+		mes "你能再次回到過去，替我帶回基加提斯的碎片嗎？";
+		mes "我一定會給你足夠的報酬。";
+		if (is_party_leader() == true) {
+			next;
+			if (select( "不要", "好" ) == 1) {
+				mes "[伯恩哈德教授]";
+				mes "我已把次元裝置設定到過去的古拉特海姆——芬里爾與莎拉曾經所在之地。";
+				mes "持續時間不長，快去快回。";
+				close;
+			}
+			instance_create("Fenrir and Sarah");
+		}
+		close;
+	}
+}
+
+dali02,99,148,3	script	次元裝置#XX1::Dimensional Device#XX1	PORTAL,{
+	if (BaseLevel < 145) {
+		mes "- 必須達到 145 級以上";
+		mes "似乎可以進入。 -";
+		close;
+	}
+	if (checkquest(9336,PLAYTIME) >= 0) erasequest 9336; // FreeRO daily-count: no cooldown
+	switch( checkquest(9336,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes "- 次元裝置已經關閉。";
+		mes "似乎無法進入。 -";
+		close;
+	case 2:
+		break;
+	}
+	if (isbegin_quest(9335) > 0) {
+		mes "- 次元裝置已經關閉。";
+		mes "似乎無法進入。 -";
+		close;
+	}
+	if (select( "不進入裝置。", "進入時空裝置" ) == 1) {
+		if (getcharid(1) > 0) {
+			mes "- 次元裝置似乎";
+			mes "將扭曲時空 -";
+			close;
+		}
+		mes "- 有一股潮濕的氣息。 -";
+		close;
+	}
+	.@md_name$ = "Fenrir and Sarah";
+	switch( instance_enter(.@md_name$) ) {
+	case IE_OTHER:
+		mes "發生未知錯誤。";
+		close;
+	case IE_NOINSTANCE:
+		mes "記憶副本「" + .@md_name$ + "」不存在。";
+		mes "隊長尚未建立記憶副本。";
+		close;
+	case IE_NOMEMBER:
+		mes "只有隊伍成員才能進入記憶副本。";
+		close;
+	case IE_OK:
+		mapannounce "dali02", "隊伍「" + getpartyname( getcharid(1) ) + "」的成員 " + strcharinfo(0) + " 進入了副本「" + .@md_name$ + "」。", bc_map,0xFF99,FW_NORMAL,12;
+		setquest 9335;// Search for shards of Gigantes
+		if (isbegin_quest(9336) > 0)
+			erasequest 9336;
+		// warp "1@glast",367,304;
+		end;
+	}
+}
+
+dali02,93,146,6	script	首席助理#a1::Assistant Professor#a1	4_M_REPAIR,{
+	if (sarah_fenrir == 0)
+		end;
+	disable_items;
+	mes "[首席助理]";
+	mes "教授跟我說過你了。";
+	mes "教授交代我，你冒著生命危險帶回基加提斯碎片，一定要給你足夠的補償。";
+	next;
+	switch( select( "為耳環附魔。", "購買耳環", "結束對話" ) ) {
+	case 1:
+		mes "[首席助理]";
+		mes "我們在遺跡挖掘現場發現的莎拉耳環，必定蘊藏著極大的潛力。";
+		next;
+		switch( select( "為莎拉的耳環附魔", "初始化莎拉耳環的附魔", "結束對話" ) ) {
+		case 1:
+			mes "[首席助理]";
+			mes "一只耳環可以附魔 2 次。";
+			mes "你想附魔哪一只耳環？";
+			next;
+			switch( select( "莎拉的左耳環", "莎拉的右耳環", "離開" ) ) {
+			case 1:
+				.@sarah_item_id = 28310;
+				.@sarah_earring$ = "左";
+				break;
+			case 2:
+				.@sarah_item_id = 28311;
+				.@sarah_earring$ = "右";
+				break;
+			case 3:
+				mes "[首席助理]";
+				mes "如果想為";
+				mes "莎拉的耳環附魔，";
+				mes "就再來找我。";
+				close;
+			}
+			mes "[首席助理]";
+			mes "必須裝備該道具才能附魔。";
+			mes "你想附魔哪一欄？";
+			next;
+			if (select( "左欄", "右欄" ) == 1) {
+				.@part = EQI_ACC_L;
+				.@column$ = "左";
+				.@bonus_size = 4;		// 4 possibilities
+				.@bonus_chance = 20;	// 20% per possibility
+			}
+			else {
+				.@part = EQI_ACC_R;
+				.@column$ = "右";
+				.@bonus_size = 6;		// 6 possibilities
+				.@bonus_chance = 10;	// 10% per possibility
+			}
+			.@equip_id = getequipid(.@part);
+			if (.@equip_id != .@sarah_item_id) {
+				mes "[首席助理]";
+				mes "若要附魔，你必須裝備莎拉的" + .@sarah_earring$ + " 耳環。";
+				close;
+			}
+			setarray .@card[0], getequipcardid(.@part,0), getequipcardid(.@part,1), getequipcardid(.@part,2), getequipcardid(.@part,3);
+			if (.@card[2] > 0) {// 2 enchants
+				mes "[首席助理]";
+				mes "莎拉的耳環欄位全滿後無法再附魔。";
+				close;
+			}
+			if (.@card[3] > 0) {// 1 enchant
+				mes "[首席助理]";
+				mes "莎拉的耳環目前第 4 欄已有附魔。";
+				.@slot = 3;
+			}
+			else {// none enchant
+				mes "[首席助理]";
+				mes "莎拉的耳環目前沒有任何附魔。";
+				.@slot = 4;
+			}
+			next;
+			mes "[首席助理]";
+			mes "你想在第 " + .@slot + " 欄附魔哪種能力？";
+			next;
+			switch( select( "暴擊率或致命一擊", "神射手或流血", "節儉或魔攻", "延遲攻擊或延遲技能" ) ) {
+			case 1:
+				setarray .@bonus[0],
+					4863,	// Fatal1
+					4864,	// Fatal2
+					4939,	// Critical2
+					4940,	// Critical3
+					4941,	// Critical4
+					4865;	// Fatal3
+				mes "[首席助理]";
+				mes "已選擇第 " + .@slot + ".";
+				break;
+			case 2:
+				setarray .@bonus[0],
+					4832,	// Expert_Archer1
+					4833,	// Expert_Archer2
+					4942,	// Dodge1
+					4943,	// Dodge2
+					4944,	// Dodge3
+					4834;	// Expert_Archer3
+				mes "[首席助理]";
+				mes "已選擇第 " + .@slot + ".";
+				break;
+			case 3:
+				setarray .@bonus[0],
+					4945,	// Thrift1
+					4946,	// Thrift2
+					4897,	// Matk3p
+					4898,	// Matk4p
+					4947,	// Thrift3
+					4899;	// Matk5p
+				mes "[首席助理]";
+				mes "已選擇第 " + .@slot + ".";
+				break;
+			case 4:
+				setarray .@bonus[0],
+					4869,	// Attack_Delay_1
+					4872,	// Attack_Delay_2
+					4948,	// Skill_Delay1
+					4949,	// Skill_Delay2
+					4950,	// Skill_Delay3
+					4873;	// Attack_Delay_3
+				mes "[首席助理]";
+				mes "已選擇第 " + .@slot + ".";
+				break;
+			}
+			next;
+			mes "[首席助理]";
+			mes "一次附魔需要 4 個基加提斯的碎片。";
+			next;
+			mes "[首席助理]";
+			mes "附魔是高風險的過程，莎拉的耳環有可能因此損毀。";
+			mes "你還要繼續嗎？";
+			next;
+			if (select( "不要", "好" ) == 1) {
+				mes "[首席助理]";
+				mes "請想清楚之後再來跟我說！";
+				close;
+			}
+			if (countitem(6803) < 4) {
+				mes "[首席助理]";
+				mes "基加提斯的碎片不夠。";
+				mes "一次附魔需要 4 個基加提斯的碎片。";
+				close;
+			}
+			mes "[首席助理]";
+			mes "好，我開始附魔了！";
+			mes "祝你好運～！";
+			next;
+			mes "[首席助理]";
+			mes "啊啊啊！！";
+			next;
+			progressbar "000000",5;
+			specialeffect2 EF_MAGICALATTHIT;
+			specialeffect2 EF_POTION2;
+			delitem 6803,4;// Shard of Gigantes
+
+			// anti-hack
+			if (callfunc("F_IsEquipIDHack", .@part, .@equip_id) || callfunc("F_IsEquipCardHack", .@part, .@card[0], .@card[1], .@card[2], .@card[3]))
+				close;
+
+			delequip .@part;
+			.@r = rand(100);
+			for ( .@i = 0; .@i < .@bonus_size && (.@bonus_chance * (.@i+1)) < .@r; .@i++ );
+			if (.@i == .@bonus_size) {
+				specialeffect2 EF_CRASHEARTH;
+				specialeffect2 EF_MAXPOWER;
+				mes "[首席助理]";
+				mes "遺憾的是……它……";
+				mes "損毀了……";
+				mes "呼……";
+				mes "附魔真不是件容易的事……";
+				close;
+			}
+			.@card[.@slot-1] = .@bonus[.@i];
+			specialeffect2 EF_ANGEL2;
+			getitem2 .@sarah_item_id,1,1,0,0,.@card[0],.@card[1],.@card[2],.@card[3];
+			mes "[首席助理]";
+			mes "附魔完成！";
+			close;
+		case 2:
+			mes "[首席助理]";
+			mes "你想初始化哪一只耳環？";
+			next;
+			switch( select( "莎拉的左耳環", "莎拉的右耳環", "離開" ) ) {
+			case 1:
+				.@sarah_item_id = 28310;
+				.@sarah_earring$ = "左";
+				break;
+			case 2:
+				.@sarah_item_id = 28311;
+				.@sarah_earring$ = "右";
+				break;
+			case 3:
+				mes "[首席助理]";
+				mes "如果想初始化莎拉耳環的附魔，就再來找我。";
+				close;
+			}
+			mes "[首席助理]";
+			mes "莎拉的耳環：初始化附魔需要 1 個基加提斯的碎片……";
+			next;
+			if (countitem(6803) < 1) {
+				mes "[首席助理]";
+				mes "基加提斯的碎片不夠。";
+				mes "沒有碎片就無法進行初始化。";
+				close;
+			}
+			mes "[首席助理]";
+			mes "必須裝備該道具才能初始化。";
+			mes "你想初始化哪一欄的耳環？";
+			next;
+			if (select( "左欄", "右欄" ) == 1) {
+				.@part = EQI_ACC_L;
+				.@column$ = "左";
+			}
+			else {
+				.@part = EQI_ACC_R;
+				.@column$ = "右";
+			}
+			.@equip_id = getequipid(.@part);
+			setarray .@card[0], getequipcardid(.@part,0), getequipcardid(.@part,1), getequipcardid(.@part,2), getequipcardid(.@part,3);
+			if (.@equip_id == -1) {
+				mes "[首席助理]";
+				mes "要初始化附魔，該欄位必須裝備道具。";
+				close;
+			}
+			if (.@equip_id != .@sarah_item_id) {
+				mes "[首席助理]";
+				mes "要初始化附魔，該欄位必須裝備莎拉的耳環。";
+				close;
+			}
+			if (getequipcardid(.@part,3) < 1) {
+				mes "[首席助理]";
+				mes "沒有附魔的莎拉耳環無法初始化。";
+				close;
+			}
+			mes "[首席助理]";
+			mes "你選擇了莎拉的" + .@sarah_earring$ + "耳環（" + .@column$ + "欄位）。";
+			mes "初始化後消失的能力將無法復原。";
+			mes "你還要繼續嗎？";
+			next;
+			if (select( "不要", "好" ) == 2) {
+				mes "[首席助理]";
+				mes "好的，開始初始化。";
+				next;
+				progressbar "000000",5;
+				specialeffect2 EF_MAGICALATTHIT;
+				specialeffect2 EF_POTION2;
+				specialeffect2 EF_ANGEL2;
+				delitem 6803,1;// Shard of Gigantes
+
+				// anti-hack
+				if (callfunc("F_IsEquipIDHack", .@part, .@equip_id) || callfunc("F_IsEquipCardHack", .@part, .@card[0], .@card[1], .@card[2], .@card[3]))
+					close;
+
+				delequip .@part;
+				getitem .@sarah_item_id,1;
+				mes "[首席助理]";
+				mes "初始化完成。";
+				mes "有需要就來找我。";
+			}
+			close;
+		case 3:
+			mes "[首席助理]";
+			mes "如果想為莎拉的耳環附魔，就再來找我。";
+			close;
+		}
+	case 2:
+		mes "[首席助理]";
+		mes "這是與古拉特海姆相關、相當獨特罕見的耳環，是我跟教授一起挖掘時找到的。";
+		next;
+		mes "[首席助理]";
+		mes "我想這在過去是莎拉戴過的耳環，似乎擁有引出潛在力量的強大能力。";
+		next;
+		mes "[首席助理]";
+		mes "你是為教授的的研究帶回基加提斯碎片的戰士，我特別用 1 個碎片跟你交換。";
+		next;
+		mes "[首席助理]";
+		mes "- 莎拉的左耳環 -";
+		mes "可發動 1 級治癒術";
+		mes "- 莎拉的右耳環 -";
+		mes "可發動 1 級瞬間移動";
+		mes "-----------------------";
+		mes "你想要哪一個？";
+		next;
+		.@s = select( "莎拉的左耳環", "莎拉的右耳環", "結束對話" ) - 1;
+		if (.@s < 2) {
+			if (countitem(6803) < 1) {
+				mes "[首席助理]";
+				mes "基加提斯的碎片不夠。";
+				mes "你需要有碎片我才能跟你交換。";
+				close;
+			}
+			delitem 6803,1;// Shard of Gigantes
+			getitem (28310+.@s),1;
+		}
+		mes "[首席助理]";
+		mes "伯恩哈德教授是我最尊敬的教授。";
+		mes "你有尊敬的人嗎？";
+		close;
+	case 3:
+		mes "[首席助理]";
+		mes "教授跟我說過你了。";
+		mes "教授交代我，你冒著生命危險帶回基加提斯碎片，一定要給你足夠的補償。";
+		close;
+	}
+}
+
+1@glast,360,295,0	script	#glast_event_1	HIDDEN_WARP_NPC,8,8,{
+	end;
+OnTouch:
+	disablenpc instance_npcname("#glast_event_1");
+	setpcblock PCBLOCK_NPC, true;
+	specialeffect2 EF_HIT2;
+	unittalk getcharid(3), "" + strcharinfo(0) + " : 咦？有人在嗎？哈囉～你一定是旅行者吧。";
+	sleep2 1500;
+	cutin "fenrir_a.bmp",2;
+	npctalk "芬里爾 : 真奇怪……我不記得古拉特海姆城堡裡曾有這麼濃厚的黑暗氣息……", 'fenrir_1$;
+	sleep2 1500;
+	npctalk "芬里爾 : 寒暄可以等一下！小心！好像有人召喚了怪物！", 'fenrir_1$;
+	sleep2 1500;
+	cutin "",255;
+	specialeffect EF_LOCKON, AREA, 'fenrir_1$;
+	.@label$ = instance_npcname("#glast_event_1") + "::OnMobDead";
+	monster 'map_glast$,355,300, "突變加利翁",3198,1, .@label$;	// MM_M_GALION
+	monster 'map_glast$,358,300, "突變加利翁",3198,1, .@label$;
+	monster 'map_glast$,361,300, "突變加利翁",3198,1, .@label$;
+	monster 'map_glast$,355,289, "突變加利翁",3198,1, .@label$;
+	monster 'map_glast$,358,289, "突變加利翁",3198,1, .@label$;
+	monster 'map_glast$,364,294, "突變加利翁",3198,1, .@label$;
+	monster 'map_glast$,364,297, "突變加利翁",3198,1, .@label$;
+	monster 'map_glast$,364,291, "突變加利翁",3198,1, .@label$;
+	monster 'map_glast$,353,290, "突變加利翁",3198,1, .@label$;
+	unittalk getcharid(3), "" + strcharinfo(0) + " : 這些是什麼東西？";
+	npctalk "芬里爾 : 在我施法的時候替我爭取時間！這傢伙交給我！", 'fenrir_1$;
+	donpcevent instance_npcname("#glast_event_1") + "::OnBar";
+	donpcevent instance_npcname("#glast_event_1") + "::OnEvent";
+	setpcblock PCBLOCK_NPC, false;
+	end;
+OnBar:
+	progressbar_npc "000000",10, 'fenrir_1$;
+	end;
+
+OnEvent:
+	// npctalk "芬里爾 : 在我施法的時候替我爭取時間！這傢伙交給我！", 'fenrir_1$;// double on official
+	sleep 3000;
+	npctalk "芬里爾 : 真實蒼穹的憤怒。", 'fenrir_1$;
+	sleep 3000;
+	npctalk "芬里爾 : 足以劈開大地的雷電！", 'fenrir_1$;
+	sleep 3000;
+	npctalk "芬里爾 : 現在，在我面前倒下吧！", 'fenrir_1$;
+	sleep 3000;
+	npctalk "芬里爾 : 啊啊！！雷暴！！！！！", 'fenrir_1$;
+	for ( .@i = 1; .@i < 8; .@i++ )
+		specialeffect EF_THUNDERSTORM, AREA, instance_npcname( "#effect_glast_event01_" + .@i );
+	killmonster 'map_glast$, instance_npcname("#glast_event_1") + "::OnMobDead";
+	sleep 2000;
+	npctalk "芬里爾 : 古拉特海姆，曾是阿薩神域眾神的大教堂……", 'fenrir_1$;
+	sleep 1500;
+	npctalk "芬里爾 : 現在卻完全成了怪物的巢穴……", 'fenrir_1$;
+	sleep 1500;
+	npctalk "芬里爾 : 等等……仔細一想，有點不對勁……", 'fenrir_1$;
+	sleep 1500;
+	npctalk "芬里爾 : 棲息在這附近的原是加利翁……", 'fenrir_1$;
+	sleep 1500;
+	enablenpc instance_npcname("#glast_event_3");
+	end;
+
+OnMobDead:
+	end;
+}
+
+1@glast,360,295,0	script	#glast_event_3	HIDDEN_WARP_NPC,8,8,{
+	end;
+OnTouch:
+	disablenpc instance_npcname("#glast_event_3");
+	setpcblock PCBLOCK_NPC, true;
+	cutin "fenrir_a.bmp",2;
+	npctalk "芬里爾 : 對了，雖然來得很突然，但謝謝你出手相助。", 'fenrir_1$;
+	sleep2 1500;
+	npctalk "芬里爾 : 話說回來，你是誰？", 'fenrir_1$;
+	sleep2 1500;
+	unittalk getcharid(3), "" + strcharinfo(0) + " : 啊……那是……";
+	sleep2 1500;
+	unittalk getcharid(3), "" + strcharinfo(0) + " : ……我是環遊世界的旅行者！";
+	sleep2 1500;
+	npctalk "芬里爾 : 這樣啊……？原來如此……算了，無所謂。", 'fenrir_1$;
+	sleep2 1500;
+	npctalk "芬里爾 : 這裡現在相當危險。現在回頭還來得及。", 'fenrir_1$;
+	sleep2 1500;
+	npctalk "芬里爾 : 有個我必須找到的東西。我得趁還來得及的時候趕快行動。", 'fenrir_1$;
+	sleep2 1500;
+	npctalk "芬里爾 : 說不定你可以幫我……", 'fenrir_1$;
+	sleep2 1500;
+	npctalk "芬里爾 : 這樣啊……那就謝謝你！希望之後能再見面！", 'fenrir_1$;
+	sleep2 1500;
+	cutin "",255;
+	specialeffect EF_LOCKON, AREA, 'fenrir_1$;
+	unittalk getcharid(3), "" + strcharinfo(0) + " : 那位……人……真的是……傳說中的……芬里爾……？不會吧……應該不是……";
+
+	disablenpc 'fenrir_1$;
+	for ( .@i = 1; .@i < 8; .@i++ )
+		disablenpc instance_npcname("#effect_glast_event01_" + .@i);
+	enablenpc instance_npcname("#glast_move_01");
+	enablenpc instance_npcname("#glast_event_5");
+	enablenpc 'fenrir_2$;
+	setpcblock PCBLOCK_NPC, false;
+	end;
+}
+
+1@glast,359,296,4	script	#effect_glast_event01_1	CLEAR_NPC,{ end; }
+1@glast,353,294,4	duplicate(#effect_glast_event01_1)	#effect_glast_event01_2	CLEAR_NPC
+1@glast,360,304,4	duplicate(#effect_glast_event01_1)	#effect_glast_event01_3	CLEAR_NPC
+1@glast,366,295,4	duplicate(#effect_glast_event01_1)	#effect_glast_event01_4	CLEAR_NPC
+1@glast,352,304,4	duplicate(#effect_glast_event01_1)	#effect_glast_event01_5	CLEAR_NPC
+1@glast,356,284,4	duplicate(#effect_glast_event01_1)	#effect_glast_event01_6	CLEAR_NPC
+1@glast,345,283,4	duplicate(#effect_glast_event01_1)	#effect_glast_event01_7	CLEAR_NPC
+
+1@glast,359,294,4	duplicate(#effect_glast_event01_1)	芬里爾#glast_01::Fenrith Fenrir#glast_01	4_F_FENRIR
+
+// Warps
+// From entrance
+1@glast,352,279,0	script	#glast_move_01	WARPNPC,4,4,{
+	end;
+OnTouch:
+	if ('back_to_entrance == 0)
+		warp 'map_glast$,347,265;
+	else {
+		disablenpc instance_npcname("#glast_move_01");
+		initnpctimer;
+	}
+	end;
+
+OnTimer1500:
+	specialeffect EF_FIREPILLARON2, AREA, 'sarah_ego$;
+	end;
+OnTimer2000:
+	hideoffnpc 'sarah_ego$;
+	specialeffect EF_WHITEBODY, AREA, 'sarah_ego$;
+	end;
+OnTimer3000:
+	npctalk "莎拉·艾琳 : 有兩下子啊芬里爾，你逃得挺巧妙。", 'sarah_ego$;
+	end;
+OnTimer7500:
+	npctalk "莎拉·艾琳 : 嗯……今天我要讓你俯首認輸。", 'sarah_ego$;
+	end;
+OnTimer8000:
+	npctalk "芬里爾 : 今天，我希望終結我們這段孽緣。", 'fenrir_11$;
+	end;
+OnTimer11000:
+	npctalk "莎拉·艾琳 : 不過，別以為這樣就結束了。", 'sarah_ego$;
+	end;
+OnTimer14000:
+	npctalk "莎拉·艾琳 : 你一定會再見到我的！！！", 'sarah_ego$;
+	end;
+OnTimer14500:
+	npctalk "芬里爾 : 嗯……我拭目以待，莎拉·艾琳……", 'fenrir_11$;
+	specialeffect EF_FIREPILLARON2, AREA, 'sarah_ego$;
+	end;
+OnTimer15500:
+	stopnpctimer;
+	disablenpc 'sarah_ego$;
+	end;
+}
+
+// Fenrir left side
+// 1@glast,42,350,0	warp2	#glast_event_warp_1	10,10,1@glast,105,369
+// 1@glast,52,346,0	warp2	#glast_event_warp_2	10,10,1@glast,105,369
+// 1@glast,35,364,0	warp2	#glast_event_warp_3	10,10,1@glast,105,369
+// 1@glast,41,364,0	warp2	#glast_event_warp_4	10,10,1@glast,105,369
+// 1@glast,44,371,0	warp2	#glast_event_warp_5	10,10,1@glast,105,369
+// 1@glast,54,362,0	warp2	#glast_event_warp_6	10,10,1@glast,105,369
+// 1@glast,44,358,0	warp2	#glast_event_warp_7	10,10,1@glast,105,369
+
+// To stairs final room
+1@glast,199,237,0	script	#glast_move_03	WARPNPC,2,2,{
+	end;
+OnTouch:
+	if (is_party_leader() == true) {
+		// warpparty 'map_glast$,197,263, getcharid(1), 'map_glast$,1,1;	// using mapwarp for now
+		mapwarp 'map_glast$,'map_glast$,197,263;
+	}
+	end;
+}
+
+// To final room
+1@glast,199,294,0	script	#glast_move_03a	WARPNPC,3,3,{
+	end;
+OnTouch:
+	if (is_party_leader() == true) {
+		// warpparty 'map_glast$,188,334, getcharid(1), 'map_glast$,1,1;
+		mapwarp 'map_glast$,'map_glast$,188,334;
+	}
+	end;
+}
+
+// Exit final room
+//1@glast,189,331,0	warp2	#glast_event_warp_11	10,10,1@glast,197,221
+//1@glast,206,337,0	warp2	#glast_event_warp_12	10,10,1@glast,197,221
+//1@glast,205,330,0	warp2	#glast_event_warp_13	10,10,1@glast,197,221
+//1@glast,193,337,0	warp2	#glast_event_warp_14	10,10,1@glast,197,221
+//1@glast,210,331,0	warp2	#glast_event_warp_15	10,10,1@glast,197,221
+//1@glast,194,330,0	warp2	#glast_event_warp_16	10,10,1@glast,197,221
+
+// Back to entrance
+1@glast,351,269,0	script	#glast_move_04	WARPNPC,3,3,{
+	end;
+OnTouch:
+	if (is_party_leader() == true) {
+		donpcevent instance_npcname("#sarah_wrath") + "::OnStop";
+		// warpparty 'map_glast$,349,282, getcharid(1), 'map_glast$,1,1;
+		mapwarp 'map_glast$,'map_glast$,349,282;
+	}
+	end;
+}
+
+// Exit
+1@glast,376,303,0	script	#glast_move_05	WARPNPC,2,2,{
+	end;
+OnTouch:
+	mes "次元裂縫已開啟，要前往哪裡？";
+	next;
+	switch( select( "返回普隆德拉", "返回次元裂縫（dali02）", "留在副本內" ) ) {
+	case 1:
+		warp "prontera",58,52;
+		end;
+	case 2:
+		warp "dali02",91,140;
+		end;
+	default:
+		close;
+	}
+}
+
+// Fenrir bottom
+1@glast,216,48,0	script	#glast_event_5	HIDDEN_WARP_NPC,6,6,{
+	end;
+OnTouch:
+	disablenpc instance_npcname("#glast_event_5");
+	setpcblock PCBLOCK_NPC, true;
+	cutin "fenrir_a.bmp",2;
+	npctalk "芬里爾 : 你還待在古拉特海姆？為什麼不離開這個危險的地方？", 'fenrir_2$;
+	sleep2 1500;
+	unittalk getcharid(3), "" + strcharinfo(0) + " : 我知道很危險，但我想說會很好玩，一不小心就來了……";
+	sleep2 1500;
+	npctalk "芬里爾 : 嗯……冒險者嗎……", 'fenrir_2$;
+	sleep2 1500;
+	unittalk getcharid(3), "" + strcharinfo(0) + " : 你不用擔心～！我自己也算蠻強的！";
+	sleep2 1500;
+	npctalk "芬里爾 : 喔……真的嗎？那你覺得你能幫上忙？", 'fenrir_2$;
+	sleep2 1500;
+	npctalk "芬里爾 : 我要找的東西就在古拉特海姆的某個角落！", 'fenrir_2$;
+	viewpoint 1,47,270,1,0xFF0000;
+	sleep2 1500;
+	npctalk "芬里爾 : 但其他也在找那個東西的人很快就會趕到那裡！", 'fenrir_2$;
+	sleep2 1500;
+	npctalk "芬里爾 : 時間不夠，事情非常緊急。我們必須馬上趕到那裡。最多 5 分鐘！", 'fenrir_2$;
+	sleep2 1500;
+	npctalk "芬里爾 : 我在這裡等你！你再不來我就只好自己去了！", 'fenrir_2$;
+	sleep2 1500;
+	npctalk "芬里爾 : 好吧，我先走一步，要不要幫我由你自己決定！", 'fenrir_2$;
+	sleep2 1500;
+	cutin "",255;
+	disablenpc 'fenrir_2$;
+	sleep2 1000;
+	unittalk getcharid(3), "" + strcharinfo(0) + " : 嗯……該怎麼辦……？伯恩哈德教授拜託我收集基加提斯的碎片……";
+	sleep2 1500;
+	unittalk getcharid(3), "" + strcharinfo(0) + " : 我該去幫那個人……還是照伯恩哈德教授的交代去找基加提斯拿碎片……？";
+	sleep2 1500;
+	donpcevent instance_npcname("#fenrir_left_final_2") + "::OnStart";// timer (5 mins)
+	for ( .@i = 1; .@i < 7; .@i++ )
+		enablenpc instance_npcname("Ancient Gigantes#glast_" + .@i);
+	enablenpc 'fenrir_3$;
+	enablenpc instance_npcname("#glast_event_7");
+	disablenpc instance_npcname("#glast_move_01");	// officially player can be stucked in entrance
+	setpcblock PCBLOCK_NPC, false;
+	end;
+}
+
+1@glast,216,52,6	script	芬里爾#glast_02::Fenrith Fenrir#glast_02	4_F_FENRIR,{ end; }
+
+// Fenrir left side, entrance
+1@glast,47,270,0	script	#glast_event_7	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch:
+	if (is_party_leader() == false)
+		npctalk "芬里爾 : 請你的隊長過來幫我！", 'fenrir_3$;
+	else {
+		setpcblock PCBLOCK_NPC, true;
+		disablenpc instance_npcname("#glast_event_7");
+		npctalk "芬里爾 : 你來了！我正在等你！", 'fenrir_3$;
+		sleep2 1500;
+		npctalk "芬里爾 : 時間不多了！我們現在就得去找它！進去吧！", 'fenrir_3$;
+		sleep2 1500;
+		setpcblock PCBLOCK_NPC, false;
+		if ('skip_left_part == 0 && is_party_leader() == true) {// 5 mins have passed?
+			donpcevent instance_npcname("#fenrir_left_final_2") + "::OnStop";
+			disablenpc 'fenrir_3$;
+			enablenpc 'fenrir_4$;
+			enablenpc instance_npcname("#glast_event_9");
+			// warpparty 'map_glast$,41,348, getcharid(1), 'map_glast$,1,1;
+			mapwarp 'map_glast$,'map_glast$,41,348;
+		}
+	}
+	end;
+}
+
+1@glast,47,270,4	duplicate(#effect_glast_event01_1)	芬里爾#glast_03::Fenrith Fenrir#glast_03	4_F_FENRIR
+
+// Fenrir left side, inside
+1@glast,44,357,0	script	#glast_event_9	HIDDEN_WARP_NPC,3,3,{
+	end;
+OnTouch:
+	disablenpc instance_npcname("#glast_event_9");
+	setpcblock PCBLOCK_NPC, true;
+	cutin "fenrir_a.bmp",2;
+	npctalk "芬里爾 : 巴德爾之劍——哨兵微風……即使過了千年……", 'fenrir_4$;
+	sleep2 1500;
+	npctalk "芬里爾 : 我能感受到這地方的怪物散發的邪惡……彷彿被什麼人操控著……", 'fenrir_4$;
+	sleep2 1500;
+	npctalk "芬里爾 : 這麼說，這裡除了我還有別人？", 'fenrir_4$;
+	sleep2 1500;
+	npctalk "芬里爾 : 這樣就夠了……現在我只要用哨兵微風找出巴德爾的下落……", 'fenrir_4$;
+	sleep2 1500;
+	enablenpc 'sarah_10$;
+	enablenpc instance_npcname("Gigantes#semi1");
+	enablenpc instance_npcname("Gigantes#semi2");
+	sleep2 1000;
+	cutin "sarah_hero3.bmp",0;
+	npctalk "莎拉·艾琳 : 呵呵……原來如此……正如我所料。", 'sarah_10$;
+	sleep2 1500;
+	npctalk "莎拉·艾琳 : 那把劍就是線索嗎？", 'sarah_10$;
+	sleep2 1500;
+	npctalk "莎拉·艾琳 : 那麼芬里爾，也就是說千年封印能用它解開？", 'sarah_10$;
+	sleep2 1500;
+	unittalk getcharid(3), "" + strcharinfo(0) + " : 難道他真的是芬里爾本人？";
+	npctalk "芬里爾 : 這難道是……女武神！這樣就不好玩了。", 'fenrir_4$;
+	cutin "fenrir_b.bmp",2;
+	sleep2 2000;
+	npctalk "莎拉·艾琳 : 遲來的問候——我是莎拉·艾琳，瓦爾哈拉十二女武神之一。", 'sarah_10$;
+	cutin "sarah_hero3.bmp",0;
+	sleep2 1500;
+	npctalk "莎拉·艾琳 : 總之，也是為了實現芙蕾雅的旨意……呵呵……", 'sarah_10$;
+	npctalk "芬里爾 : 兩隻基加提斯！這場仗不好打。幫我一起擊敗基加提斯！", 'fenrir_4$;
+	cutin "fenrir_b.bmp",2;
+	sleep2 1500;
+	npctalk "莎拉·艾琳 : 上吧！基加提斯！還有我忠誠的怪物們！", 'sarah_10$;
+	npctalk "芬里爾 : 莎拉會躲起來不斷召喚怪物！那隻怪物我來處理，你去對付基加提斯！", 'fenrir_4$;
+	cutin "fenrir_b.bmp",255;
+	sleep2 1500;
+	disablenpc 'sarah_10$;
+	disablenpc instance_npcname("Gigantes#semi1");
+	disablenpc instance_npcname("Gigantes#semi2");
+	enablenpc instance_npcname("#fenrir_left_final_1");
+	monster 'map_glast$,49,363, "Gigantes#semi1", 3191,1, instance_npcname("#fenrir_left_final_1") + "::OnMobDead";// MM_M_GIGAN1
+	monster 'map_glast$,41,363, "Gigantes#semi2", 3192,1, instance_npcname("#fenrir_left_final_1") + "::OnMobDead";// MM_M_GIGAN2
+	donpcevent instance_npcname("#glast_event_9") + "::OnEvent";
+	setpcblock PCBLOCK_NPC, false;
+	end;
+OnEvent:
+	sleep 15000;
+	'timer_left_side = 0;
+	donpcevent instance_npcname("#glast_event_9") + "::OnStart";
+	end;
+
+OnStart:
+	initnpctimer;
+	npctalk "芬里爾 : 在大氣中震顫的氣流！讓我看看你的力量！", 'fenrir_4$;
+	callsub S_Spawn,1,3198;// MM_M_GALION
+
+	progressbar_npc "000000",5, 'fenrir_4$;	// note: display effect after dead of Gigantes
+	npctalk "芬里爾 : 光電擊！！！", 'fenrir_4$;
+	for ( .@i = 1; .@i < 9; .@i++ )
+		specialeffect EF_LIGHTBOLT, AREA, instance_npcname("#effect_glast_event02_" + .@i);
+	end;
+OnTimer6000:
+	killmonster 'map_glast$, instance_npcname("#glast_event_9") + "::OnMobDead";
+	end;
+OnTimer15000:
+	npctalk "芬里爾 : 以宇宙的火坑吞噬這股邪惡吧！", 'fenrir_4$;
+	callsub S_Spawn,2,3198;// MM_M_GALION
+	progressbar_npc "000000",5, 'fenrir_4$;
+	npctalk "芬里爾 : 連空間都能吞沒的獄火！隕石風暴～！！！！！", 'fenrir_4$;
+	for ( .@i = 1; .@i < 9; .@i++ )
+		specialeffect EF_METEORSTORM, AREA, instance_npcname("#effect_glast_event02_" + .@i);
+	end;
+OnTimer21000:
+	killmonster 'map_glast$, instance_npcname("#glast_event_9") + "::OnMobDead";
+	end;
+OnTimer30000:
+	npctalk "芬里爾 : 在大氣中震顫的氣流！讓我看看你的力量！", 'fenrir_4$;
+	callsub S_Spawn,1,3199;// MM_M_MUTANT_DRAGON
+	progressbar_npc "000000",5, 'fenrir_4$;
+	npctalk "芬里爾 : 光電擊！！！", 'fenrir_4$;
+	for ( .@i = 1; .@i < 9; .@i++ )
+		specialeffect EF_LIGHTBOLT, AREA, instance_npcname("#effect_glast_event02_" + .@i);
+	end;
+OnTimer36000:
+	killmonster 'map_glast$, instance_npcname("#glast_event_9") + "::OnMobDead";
+	end;
+OnTimer45000:
+	npctalk "芬里爾 : 以霜風凍結這股邪惡！！！", 'fenrir_4$;
+	callsub S_Spawn,2,3199;// MM_M_MUTANT_DRAGON
+	progressbar_npc "000000",5, 'fenrir_4$;
+	npctalk "芬里爾 : 連靈魂都能凍結的暴風！！暴風雪～！！！！！", 'fenrir_4$;
+	for ( .@i = 1; .@i < 9; .@i++ )
+		specialeffect EF_STORMGUST, AREA, instance_npcname("#effect_glast_event02_" + .@i);
+	end;
+OnTimer51000:
+	killmonster 'map_glast$, instance_npcname("#glast_event_9") + "::OnMobDead";
+	end;
+OnTimer55000:
+	'timer_left_side++;
+	if ('timer_left_side == 5) {
+		stopnpctimer;
+		donpcevent instance_npcname("#fenrir_left_vermilion") + "::OnEvent";
+	}
+	end;
+OnTimer60000:
+	donpcevent instance_npcname("#glast_event_9") + "::OnStart";
+	end;
+
+OnStop:
+	stopnpctimer;
+	end;
+
+OnMobDead:
+	end;
+
+S_Spawn:
+	.@mob_id = getarg(1);
+	.@label$ = instance_npcname("#glast_event_9") + "::OnMobDead";
+	if (getarg(0) == 1) {
+		monster 'map_glast$,43,355, "--ja--", .@mob_id,1, .@label$;
+		monster 'map_glast$,39,361, "--ja--", .@mob_id,1, .@label$;
+		monster 'map_glast$,48,361, "--ja--", .@mob_id,1, .@label$;
+		monster 'map_glast$,43,363, "--ja--", .@mob_id,1, .@label$;
+	}
+	else {
+		monster 'map_glast$,37,360, "--ja--", .@mob_id,1, .@label$;
+		monster 'map_glast$,37,362, "--ja--", .@mob_id,1, .@label$;
+		monster 'map_glast$,37,364, "--ja--", .@mob_id,1, .@label$;
+		monster 'map_glast$,37,366, "--ja--", .@mob_id,1, .@label$;
+		monster 'map_glast$,37,368, "--ja--", .@mob_id,1, .@label$;
+		monster 'map_glast$,41,371, "--ja--", .@mob_id,1, .@label$;
+		monster 'map_glast$,50,360, "--ja--", .@mob_id,1, .@label$;
+		monster 'map_glast$,50,362, "--ja--", .@mob_id,1, .@label$;
+		monster 'map_glast$,50,364, "--ja--", .@mob_id,1, .@label$;
+		monster 'map_glast$,50,366, "--ja--", .@mob_id,1, .@label$;
+		monster 'map_glast$,50,368, "--ja--", .@mob_id,1, .@label$;
+		monster 'map_glast$,46,371, "--ja--", .@mob_id,1, .@label$;
+	}
+	return;
+}
+
+1@glast,1,1,0	script	#fenrir_left_vermilion	HIDDEN_WARP_NPC,{
+	end;
+OnEvent:
+	enablenpc instance_npcname("#fenrir_left_vermilion");
+	initnpctimer;
+	npctalk "芬里爾 : 數不完啊。我該徹底了結這一切。", 'fenrir_4$;
+	progressbar_npc "000000",10, 'fenrir_4$;
+	end;
+OnTimer2000:
+	npctalk "芬里爾 : 無邊無際的深處君王，擁有美麗猩紅氣息的存在！！", 'fenrir_4$;
+	end;
+OnTimer4000:
+	npctalk "芬里爾 : 你所過之處，只會剩下虛無。", 'fenrir_4$;
+	end;
+OnTimer7000:
+	npctalk "芬里爾 : 能撼動地軸的力量！就在此時此地展現你的威儀吧！！！", 'fenrir_4$;
+	end;
+OnTimer10000:
+	stopnpctimer;
+	npctalk "芬里爾 : 朱紅之路！！！！", 'fenrir_4$;
+	for ( .@i = 1; .@i < 9; .@i++ )
+		specialeffect EF_LORD, AREA, instance_npcname("#effect_glast_event02_" + .@i);
+	killmonster 'map_glast$, instance_npcname("#fenrir_left_final_1") + "::OnMobDead";
+	donpcevent instance_npcname("#fenrir_left_final_1") + "::OnStart";
+	disablenpc instance_npcname("#fenrir_left_vermilion");
+	end;
+OnStop:
+	stopnpctimer;
+	disablenpc instance_npcname("#fenrir_left_vermilion");
+	end;
+}
+
+1@glast,1,1,0	script	#fenrir_left_final_1	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	initnpctimer;
+	end;
+OnTimer2000:
+	npctalk "芬里爾 : 好！我們打倒一隻基加提斯了！", 'fenrir_4$;
+	enablenpc 'sarah_10$;
+	end;
+OnTimer4000:
+	npctalk "莎拉·艾琳 : 果然，芬里爾，你不會輕易認輸！", 'sarah_10$;
+	end;
+OnTimer7000:
+	npctalk "芬里爾 : 馬上離開哨兵微風！", 'fenrir_4$;
+	end;
+OnTimer9000:
+	npctalk "莎拉·艾琳 : 呵呵……我才不要！", 'sarah_10$;
+	specialeffect EF_WL_TELEKINESIS_INTENSE, AREA, instance_npcname("#effect_glast_event02_bis");
+	end;
+OnTimer11000:
+	npctalk "莎拉·艾琳 : 想要回去的話，就到古拉特海姆城堡來！我會等你的！", 'sarah_10$;
+	end;
+OnTimer13000:
+	specialeffect EF_FIREPILLARON2, AREA, 'sarah_10$;
+	end;
+OnTimer14000:
+	disablenpc 'sarah_10$;
+	end;
+OnTimer16000:
+	npctalk "芬里爾 : 我們必須馬上追上去拿回那把劍！我要使用群體空間移動咒文！", 'fenrir_4$;
+	end;
+OnTimer19000:
+	npctalk "芬里爾 : 同時大規模傳送！", 'fenrir_4$;
+	end;
+OnTimer20000:
+	stopnpctimer;
+	//for ( .@i = 1; .@i < 8; .@i++ )
+	//	enablenpc instance_npcname("#glast_event_warp_" + .@i);	// warp to 105,369
+	areawarp 'map_glast$,26,338,59,375, 'map_glast$,105,369;
+	for ( .@i = 1; .@i < 9; .@i++ )
+		disablenpc instance_npcname("#effect_glast_event02_" + .@i);
+	disablenpc instance_npcname("#effect_glast_event02_bis");
+	disablenpc instance_npcname("#fenrir_left_final_1");
+	disablenpc 'fenrir_4$;
+	enablenpc instance_npcname("#glast_event_13");
+	enablenpc 'fenrir_5$;
+	end;
+
+OnMobDead:
+	if (mobcount( 'map_glast$, instance_npcname("#fenrir_left_final_1") + "::OnMobDead" ) < 1) {
+		donpcevent instance_npcname("#glast_event_9") + "::OnStop";
+		donpcevent instance_npcname("#fenrir_left_vermilion") + "::OnStop";
+		donpcevent instance_npcname("#fenrir_left_final_1") + "::OnStart";
+	}
+	end;
+}
+
+1@glast,44,357,8	duplicate(#effect_glast_event01_1)	芬里爾#glast_04::Fenrith Fenrir#glast_04	4_F_FENRIR
+1@glast,49,363,4	duplicate(#effect_glast_event01_1)	基加提斯#semi1::Gigantes#semi1	4_GIGANTES_SMALL
+1@glast,41,363,4	duplicate(#effect_glast_event01_1)	基加提斯#semi2::Gigantes#semi2	4_GIGANTES_SMALL
+1@glast,46,364,4	duplicate(#effect_glast_event01_1)	莎拉·艾琳#glast_10::Sarah Irene#glast_10	4_F_SARAH
+
+1@glast,52,345,4	duplicate(#effect_glast_event01_1)	#effect_glast_event02_1	CLEAR_NPC
+1@glast,44,350,4	duplicate(#effect_glast_event01_1)	#effect_glast_event02_2	CLEAR_NPC
+1@glast,35,360,4	duplicate(#effect_glast_event01_1)	#effect_glast_event02_3	CLEAR_NPC
+1@glast,44,360,4	duplicate(#effect_glast_event01_1)	#effect_glast_event02_4	CLEAR_NPC
+1@glast,52,360,4	duplicate(#effect_glast_event01_1)	#effect_glast_event02_5	CLEAR_NPC
+1@glast,35,368,4	duplicate(#effect_glast_event01_1)	#effect_glast_event02_6	CLEAR_NPC
+1@glast,53,368,4	duplicate(#effect_glast_event01_1)	#effect_glast_event02_7	CLEAR_NPC
+1@glast,44,371,4	duplicate(#effect_glast_event01_1)	#effect_glast_event02_8	CLEAR_NPC
+1@glast,44,366,4	duplicate(#effect_glast_event01_1)	#effect_glast_event02_bis	CLEAR_NPC
+
+// Event top side
+1@glast,133,365,0	script	#glast_event_13	HIDDEN_WARP_NPC,8,8,{
+	end;
+OnTouch:
+	disablenpc instance_npcname("#glast_event_13");
+	//for ( .@i = 1; .@i < 8; .@i++ )
+	//	disablenpc instance_npcname("#glast_event_warp_" + .@i);
+	setpcblock PCBLOCK_NPC, true;
+	cutin "fenrir_a.bmp",2;
+	sleep2 1000;
+	npctalk "芬里爾 : 我得去古拉特海姆城堡取回巴德爾之劍.", 'fenrir_5$;
+	sleep2 1500;
+	npctalk "芬里爾 : 一個人可能太吃力，我非常樂意接受你的幫助。", 'fenrir_5$;
+	sleep2 1500;
+	npctalk "芬里爾 : 時間不夠，我們沒辦法等太久。", 'fenrir_5$;
+	sleep2 1500;
+	npctalk "芬里爾 : 我會在古拉特海姆的中央城堡等你約 5 分鐘。", 'fenrir_5$;
+	sleep2 1500;
+	npctalk "芬里爾 : 那裡很危險，你不必覺得非幫我不可。必要時我會自己想辦法。", 'fenrir_5$;
+	viewpoint 1,199,237,1,0xFF0000;
+	sleep2 1500;
+	npctalk "芬里爾 : 那麼我先走一步！傳送！", 'fenrir_5$;
+	cutin "",255;
+	donpcevent instance_npcname("#glast_event_13") + "::OnBar";
+	setpcblock PCBLOCK_NPC, false;
+	end;
+OnBar:
+	progressbar_npc "000000",3, 'fenrir_5$;
+	disablenpc 'fenrir_5$;
+	donpcevent instance_npcname("#fenrir_boss_final_2") + "::OnStart";// timer (5 mins)
+	enablenpc instance_npcname("#glast_move_03");
+	enablenpc instance_npcname("#glast_event_15");
+	enablenpc 'fenrir_6$;
+	end;
+}
+
+1@glast,133,365,4	duplicate(#effect_glast_event01_1)	芬里爾#glast_05::Fenrith Fenrir#glast_05	4_F_FENRIR
+
+// Skipped left side
+1@glast,1,1,0	script	#fenrir_left_final_2	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	enablenpc instance_npcname("#fenrir_left_final_2");
+	initnpctimer;
+	end;
+OnTimer300000:
+	'skip_left_part = 1;
+	disablenpc instance_npcname("#glast_event_7");
+	disablenpc 'fenrir_3$;
+	mapannounce 'map_glast$, "芬里爾 : 好！我們打倒一隻基加提斯了！", bc_map,0xEBFF;
+	end;
+OnTimer302000:
+	mapannounce 'map_glast$, "莎拉·艾琳 : 果然，芬里爾，你不會輕易認輸！", bc_map,0xEBFF;
+	end;
+OnTimer305000:
+	mapannounce 'map_glast$, "芬里爾 : 馬上離開哨兵微風！", bc_map,0xEBFF;
+	end;
+OnTimer307000:
+	mapannounce 'map_glast$, "莎拉·艾琳 : 呵呵……我才不要！", bc_map,0xEBFF;
+	end;
+OnTimer309000:
+	mapannounce 'map_glast$, "莎拉·艾琳 : 想要回去的話，就到古拉特海姆城堡來！我會等你的！", bc_map,0xEBFF;
+	end;
+OnTimer311000:
+	mapannounce 'map_glast$, "芬里爾 : 我得去古拉特海姆城堡取回巴德爾之劍", bc_map,0xEBFF;
+	end;
+OnTimer313000:
+	mapannounce 'map_glast$, "芬里爾 : 一個人可能太吃力。如果你聽到了，我非常樂意接受你的幫助。", bc_map,0xEBFF;
+	end;
+OnTimer315000:
+	mapannounce 'map_glast$, "芬里爾 : 時間不夠，我們沒辦法等太久。", bc_map,0xEBFF;
+	end;
+OnTimer317000:
+	mapannounce 'map_glast$, "芬里爾 : 我會在古拉特海姆的中央城堡等你約 5 分鐘。", bc_map,0xEBFF;
+	end;
+OnTimer319000:
+	stopnpctimer;
+	mapannounce 'map_glast$, "芬里爾 : 那裡很危險，你不必覺得非幫我不可。必要時我會自己想辦法。", bc_map,0xEBFF;
+	enablenpc instance_npcname("#glast_move_03");
+	enablenpc 'fenrir_6$;
+	enablenpc instance_npcname("#glast_event_15");
+	disablenpc instance_npcname("#fenrir_left_final_2");
+	donpcevent instance_npcname("#fenrir_boss_final_2") + "::OnStart";// timer (5 mins)
+	end;
+OnStop:
+	stopnpctimer;
+	disablenpc instance_npcname("#fenrir_left_final_2");
+	end;
+}
+
+// Stairs final room
+1@glast,200,268,0	script	#glast_event_15	HIDDEN_WARP_NPC,7,7,{
+	end;
+OnTouch:
+	disablenpc instance_npcname("#glast_move_03");
+	disablenpc instance_npcname("#glast_event_15");
+	donpcevent instance_npcname("#fenrir_boss_final_2") + "::OnStop";
+	setpcblock PCBLOCK_NPC, true;
+	sleep2 1000;
+	npctalk "芬里爾 : 我正在等你。謝謝你沒有遲到。", 'fenrir_6$;
+	sleep2 1500;
+	npctalk "芬里爾 : 我們登上城堡去取回哨兵微風吧！莎拉一定在等我們！", 'fenrir_6$;
+	sleep2 1500;
+	disablenpc 'fenrir_6$;
+	enablenpc instance_npcname("#glast_move_03a");
+	enablenpc instance_npcname("#glast_event_18");
+	enablenpc instance_npcname("Sarah Irene#glast_17");
+	enablenpc 'fenrir_7$;
+	setpcblock PCBLOCK_NPC, false;
+	end;
+}
+
+1@glast,200,268,4	duplicate(#effect_glast_event01_1)	芬里爾#glast_06::Fenrith Fenrir#glast_06	4_F_FENRIR
+
+// Final room
+1@glast,199,336,0	script	#glast_event_18	HIDDEN_WARP_NPC,10,10,{
+	end;
+OnTouch:
+	disablenpc instance_npcname("#glast_event_18");
+	setpcblock PCBLOCK_NPC, true;
+	cutin "sarah_hero3.bmp",0;
+	sleep2 1000;
+	npctalk "莎拉·艾琳 : 等你們好久好久喔～芬里爾。", 'sarah_17$;
+	sleep2 1500;
+	cutin "fenrir_b.bmp",2;
+	npctalk "芬里爾 : 廢話少說，現在就把哨兵微風交出來！", 'fenrir_7$;
+	sleep2 1500;
+	cutin "sarah_hero3.bmp",0;
+	npctalk "莎拉·艾琳 : 有本事就試試看。", 'sarah_17$;
+	sleep2 1500;
+	cutin "fenrir_b.bmp",2;
+	npctalk "芬里爾 : 莎拉太強了，你們單獨面對她恐怕撐不住。必須由我來迎戰她！", 'fenrir_7$;
+	sleep2 1500;
+	npctalk "芬里爾 : 純白的枷鎖、永恆的牢獄，現在就與我締結契約吧！", 'fenrir_7$;
+	donpcevent instance_npcname("#glast_event_18") + "::OnBar";
+	sleep2 3000;
+	npctalk "芬里爾 : 白獄禁錮！！", 'fenrir_7$;
+	specialeffect EF_BOTTOM_BASILICA2, AREA, 'sarah_17$;
+	sleep2 1500;
+	npctalk "莎拉·艾琳 : 咳……呃……", 'sarah_17$;
+	npctalk "芬里爾 : 我用白獄禁錮削弱莎拉，趁她被枷鎖困住時迎戰她，", 'fenrir_7$;
+	sleep2 1500;
+	npctalk "芬里爾 : 她召喚的怪物就交給你了。一切拜託你了。", 'fenrir_7$;
+	sleep2 1500;
+	unittalk getcharid(3), "" + strcharinfo(0) + " : 遵命。強敵最能讓我熱血沸騰。";
+	sleep2 2000;
+	npctalk "芬里爾 : 這是一口氣猛攻、趁莎拉陷入重傷時解決她的戰術。記住，我們的對手非常強。", 'fenrir_7$;
+	sleep2 1500;
+	cutin "sarah_hero3_2.bmp",0;
+	npctalk "莎拉·艾琳 : 原來你的計謀就是用這種把戲綁住我？", 'sarah_17$;
+	sleep2 1500;
+	npctalk "莎拉·艾琳 : 還借助這種菜鳥冒險者的力量……", 'sarah_17$;
+	sleep2 1500;
+	npctalk "莎拉·艾琳 : 你就跟那把破劍一起從這裡消失吧！！", 'sarah_17$;
+	sleep2 1500;
+	cutin "",255;
+	hideonnpc 'sarah_17$;
+	donpcevent instance_npcname("#glast_event_19") + "::OnEvent";
+	monster 'map_glast$,200,336, "莎拉·艾琳#1",3190,1, instance_npcname("#fenrir_boss_final_1") + "::OnBossDead";	// MM_SARAH
+	'boss_id = $@mobid[0];
+	setpcblock PCBLOCK_NPC, false;
+	end;
+OnBar:
+	progressbar_npc "000000",3, 'fenrir_7$;
+	end;
+}
+
+1@glast,200,336,4	duplicate(#effect_glast_event01_1)	莎拉·艾琳#glast_17::Sarah Irene#glast_17	4_F_SARAH
+
+1@glast,197,330,8	script	芬里爾#glast_07::Fenrith Fenrir#glast_07	4_F_FENRIR,{
+	end;
+OnStart:
+	initnpctimer;
+	end;
+OnTimer1000:
+	specialeffect EF_TETRACASTING;
+	initnpctimer;
+	end;
+OnStop:
+	stopnpctimer;
+	end;
+}
+
+1@glast,212,350,0	script	#glast_event_19	HIDDEN_WARP_NPC,{
+	end;
+OnEvent:
+	enablenpc instance_npcname("#glast_event_19");
+	enablenpc instance_npcname("#fenrir_boss_final_1");
+	initnpctimer;
+	specialeffect EF_PRIMECHARGE4, AREA, 'fenrir_7$;
+	npctalk "芬里爾 : 奪命劇毒、暗黑之雲，出現在我面前，給予最痛苦的死亡吧！", 'fenrir_7$;
+	monster 'map_glast$,190,341, "巨大基加提斯#a1", 3194,1, instance_npcname("#fenrir_boss_final_1") + "::OnMobDead";// MM_L_GIGAN1
+	monster 'map_glast$,214,331, "巨大基加提斯#b2", 3195,1, instance_npcname("#fenrir_boss_final_1") + "::OnMobDead";// MM_L_GIGAN2
+	progressbar_npc "000000",10, 'fenrir_7$;
+	end;
+OnTimer1000:
+	specialeffect EF_BOTTOM_BASILICA2, AREA, 'sarah_17$;
+	end;
+OnTimer10000:
+	callsub S_Hit,1;
+	npctalk "芬里爾 : 去吧！毒霧侵蝕！！！！！", 'fenrir_7$;
+	specialeffect EF_POISONSMOKE, AREA, 'sarah_17$;
+	for ( .@i = 1; .@i <= 8; .@i++ )
+		specialeffect EF_POISONSMOKE, AREA, instance_npcname("#effect_glast_event03_" + .@i);
+	progressbar_npc "000000",10, 'fenrir_7$;
+	end;
+OnTimer10500:
+	unittalk 'boss_id, "莎拉·艾琳 : 真突然啊芬里爾。你就只有這種程度？";
+	end;
+OnTimer11000:
+	specialeffect EF_POISONSMOKE2, AREA, 'sarah_17$;
+	specialeffect EF_POISONSMOKE2, AREA, instance_npcname("#effect_glast_event03_1");
+	specialeffect EF_ENCHANTPOISON, AREA, instance_npcname("#effect_glast_event03_2");
+	specialeffect EF_POISONSMOKE2, AREA, instance_npcname("#effect_glast_event03_3");
+	specialeffect EF_ENCHANTPOISON, AREA, instance_npcname("#effect_glast_event03_4");
+	specialeffect EF_POISONSMOKE2, AREA, instance_npcname("#effect_glast_event03_5");
+	specialeffect EF_ENCHANTPOISON, AREA, instance_npcname("#effect_glast_event03_6");
+	specialeffect EF_POISONSMOKE2, AREA, instance_npcname("#effect_glast_event03_7");
+	specialeffect EF_ENCHANTPOISON, AREA, instance_npcname("#effect_glast_event03_8");
+	end;
+OnTimer13000:
+	npctalk "芬里爾 : 奪命劇毒、暗黑之雲，出現在我面前，給予最痛苦的死亡吧！", 'fenrir_7$;
+	specialeffect EF_PRIMECHARGE4, AREA, 'fenrir_7$;
+	specialeffect EF_POISONSMOKE2, AREA, 'sarah_17$;
+	specialeffect EF_POISONSMOKE2, AREA, instance_npcname("#effect_glast_event03_1");
+	specialeffect EF_ENCHANTPOISON, AREA, instance_npcname("#effect_glast_event03_2");
+	specialeffect EF_POISONSMOKE2, AREA, instance_npcname("#effect_glast_event03_3");
+	specialeffect EF_ENCHANTPOISON, AREA, instance_npcname("#effect_glast_event03_4");
+	specialeffect EF_POISONSMOKE2, AREA, instance_npcname("#effect_glast_event03_5");
+	specialeffect EF_ENCHANTPOISON, AREA, instance_npcname("#effect_glast_event03_6");
+	specialeffect EF_POISONSMOKE2, AREA, instance_npcname("#effect_glast_event03_7");
+	specialeffect EF_ENCHANTPOISON, AREA, instance_npcname("#effect_glast_event03_8");
+	end;
+OnTimer20000:
+	callsub S_Hit,2;
+	npctalk "芬里爾 : 去吧！毒霧侵蝕！！！！！", 'fenrir_7$;
+	specialeffect EF_POISONSMOKE, AREA, 'sarah_17$;
+	specialeffect EF_BOTTOM_BASILICA2, AREA, 'sarah_17$;
+	for ( .@i = 1; .@i <= 8; .@i++ )
+		specialeffect EF_POISONSMOKE, AREA, instance_npcname("#effect_glast_event03_" + .@i);
+	progressbar_npc "000000",30, 'fenrir_7$;
+	end;
+OnTimer20500:
+	unittalk 'boss_id, "莎拉·艾琳 : 再更賣力娛樂我一點！！";
+	end;
+OnTimer21000:
+	specialeffect EF_POISONSMOKE2, AREA, 'sarah_17$;
+	specialeffect EF_POISONSMOKE2, AREA, instance_npcname("#effect_glast_event03_1");
+	specialeffect EF_ENCHANTPOISON, AREA, instance_npcname("#effect_glast_event03_2");
+	specialeffect EF_POISONSMOKE2, AREA, instance_npcname("#effect_glast_event03_3");
+	specialeffect EF_ENCHANTPOISON, AREA, instance_npcname("#effect_glast_event03_4");
+	specialeffect EF_POISONSMOKE2, AREA, instance_npcname("#effect_glast_event03_5");
+	specialeffect EF_ENCHANTPOISON, AREA, instance_npcname("#effect_glast_event03_6");
+	specialeffect EF_POISONSMOKE2, AREA, instance_npcname("#effect_glast_event03_7");
+	specialeffect EF_ENCHANTPOISON, AREA, instance_npcname("#effect_glast_event03_8");
+	end;
+OnTimer23000:
+	npctalk "芬里爾 : 我對掌管火焰的你說——我，芬里斯，渴望永不熄滅的火焰……", 'fenrir_7$;
+	specialeffect EF_BEGINSPELL_YB, AREA, 'fenrir_7$;
+	specialeffect EF_POISONSMOKE2, AREA, 'sarah_17$;
+	specialeffect EF_POISONSMOKE2, AREA, instance_npcname("#effect_glast_event03_1");
+	specialeffect EF_ENCHANTPOISON, AREA, instance_npcname("#effect_glast_event03_2");
+	specialeffect EF_POISONSMOKE2, AREA, instance_npcname("#effect_glast_event03_3");
+	specialeffect EF_ENCHANTPOISON, AREA, instance_npcname("#effect_glast_event03_4");
+	specialeffect EF_POISONSMOKE2, AREA, instance_npcname("#effect_glast_event03_5");
+	specialeffect EF_ENCHANTPOISON, AREA, instance_npcname("#effect_glast_event03_6");
+	specialeffect EF_POISONSMOKE2, AREA, instance_npcname("#effect_glast_event03_7");
+	specialeffect EF_ENCHANTPOISON, AREA, instance_npcname("#effect_glast_event03_8");
+	end;
+OnTimer36000:
+	npctalk "芬里爾 : 無盡燃燒的烈焰，連靈魂都能燒焦的火！！現在就出現在我面前！！", 'fenrir_7$;
+	specialeffect EF_BEGINSPELL_YB, AREA, 'fenrir_7$;
+	specialeffect EF_BOTTOM_BASILICA2, AREA, 'sarah_17$;
+	end;
+OnTimer50000:
+	callsub S_Hit,3;
+	npctalk "芬里爾 : 顯現吧！！火焰印記！！！！", 'fenrir_7$;
+	specialeffect EF_DEMONICFIRE, AREA, 'sarah_17$;
+	progressbar_npc "000000",10, 'fenrir_7$;
+	end;
+OnTimer50500:
+	unittalk 'boss_id, "莎拉·艾琳 : 喔……還不賴嘛？可惜還不夠看！！";
+	end;
+OnTimer51000:
+	specialeffect EF_BOTTOM_BASILICA2, AREA, 'sarah_17$;
+	end;
+OnTimer53000:
+	npctalk "芬里爾 : 撼動大地的力量之源！！畏懼大地的力量吧！！！", 'fenrir_7$;
+	specialeffect EF_PRIMECHARGE4, AREA, 'fenrir_7$;
+	end;
+OnTimer60000:
+	callsub S_Hit,4;
+	npctalk "芬里爾 : 去吧！！大地崩裂！！！", 'fenrir_7$;
+	specialeffect EF_HEAVENSDRIVE, AREA, 'sarah_17$;
+	monster 'map_glast$,190,341, "巨大基加提斯#a1", 3194,1, instance_npcname("#fenrir_boss_final_1") + "::OnMobDead";// MM_L_GIGAN1
+	monster 'map_glast$,214,331, "巨大基加提斯#b2", 3195,1, instance_npcname("#fenrir_boss_final_1") + "::OnMobDead";// MM_L_GIGAN2
+	progressbar_npc "000000",10, 'fenrir_7$;
+	end;
+OnTimer60500:
+	unittalk 'boss_id, "莎拉·艾琳 : 芬里爾，你這種小孩子的魔法可以收起來了吧？";
+	end;
+OnTimer63000:
+	specialeffect EF_PRIMECHARGE4, AREA, 'fenrir_7$;
+	npctalk "芬里爾 : 撼動大地的力量之源！！畏懼大地的力量吧！！！", 'fenrir_7$;
+	end;
+OnTimer70000:
+	callsub S_Hit,5;
+	npctalk "芬里爾 : 去吧！！大地崩裂！！！", 'fenrir_7$;
+	specialeffect EF_HEAVENSDRIVE, AREA, 'sarah_17$;
+	specialeffect EF_BOTTOM_BASILICA2, AREA, 'sarah_17$;
+	progressbar_npc "000000",30, 'fenrir_7$;
+	end;
+OnTimer70500:
+	unittalk 'boss_id, "莎拉·艾琳 : 你以為這樣就打得贏我？";
+	end;
+OnTimer73000:
+	npctalk "芬里爾 : 北風無情而冰冷吐息，", 'fenrir_7$;
+	specialeffect EF_PRIMECHARGE2, AREA, 'fenrir_7$;
+	end;
+OnTimer85000:
+	npctalk "芬里爾 : 如寂靜的拂曉之霧般降臨，凍結萬物！！", 'fenrir_7$;
+	specialeffect EF_PRIMECHARGE2, AREA, 'fenrir_7$;
+	end;
+OnTimer100000:
+	callsub S_Hit,6;
+	npctalk "芬里爾 : 顯現吧！！！霜霧！！！！！", 'fenrir_7$;
+	specialeffect EF_FROSTMYSTY, AREA, 'sarah_17$;
+	specialeffect EF_BOTTOM_BASILICA2, AREA, 'sarah_17$;
+	specialeffect EF_FROSTMYSTY, AREA, 'sarah_17$;
+	progressbar_npc "000000",10, 'fenrir_7$;
+	end;
+OnTimer100500:
+	unittalk 'boss_id, "莎拉·艾琳 : 不錯嘛但……還差得遠呢！";
+	end;
+OnTimer103000:
+	npctalk "芬里爾 : 懷疑之力，強大的力量，深藏於心底的秘密之力！！！", 'fenrir_7$;
+	specialeffect EF_PRIMECHARGE, AREA, 'fenrir_7$;
+	end;
+OnTimer110000:
+	callsub S_Hit,7;
+	npctalk "芬里爾 : 現在！！念力浪潮！！！！", 'fenrir_7$;
+	specialeffect EF_SPR_PLANT10, AREA, 'sarah_17$;
+	specialeffect EF_BOTTOM_BASILICA2, AREA, 'sarah_17$;
+	progressbar_npc "000000",10, 'fenrir_7$;
+	end;
+OnTimer110500:
+	unittalk 'boss_id, "莎拉·艾琳 : 唔……沒用的芬里爾！";
+	end;
+OnTimer113000:
+	npctalk "芬里爾 : 懷疑之力，強大的力量，深藏於心底的秘密之力！！！", 'fenrir_7$;
+	specialeffect EF_PRIMECHARGE, AREA, 'fenrir_7$;
+	end;
+OnTimer120000:
+	callsub S_Hit,8;
+	npctalk "芬里爾 : 現在！！念力浪潮！！！！", 'fenrir_7$;
+	specialeffect EF_SPR_PLANT10, AREA, 'sarah_17$;
+	monster 'map_glast$,190,341, "巨大基加提斯#a1", 3194,1, instance_npcname("#fenrir_boss_final_1") + "::OnMobDead";// MM_L_GIGAN1
+	monster 'map_glast$,214,331, "巨大基加提斯#b2", 3195,1, instance_npcname("#fenrir_boss_final_1") + "::OnMobDead";// MM_L_GIGAN2
+	progressbar_npc "000000",30, 'fenrir_7$;
+	end;
+OnTimer120500:
+	unittalk 'boss_id, "莎拉·艾琳 : 咳……好煩人的魔法轟炸！！";
+	end;
+OnTimer123000:
+	npctalk "芬里爾 : 我對掌管火焰的你說——我，芬里斯，渴望永不熄滅的火焰……", 'fenrir_7$;
+	specialeffect EF_BEGINSPELL_YB, AREA, 'fenrir_7$;
+	end;
+OnTimer135000:
+	npctalk "芬里爾 : 無盡燃燒的烈焰，連靈魂都能燒焦的火！！現在就出現在我面前！！", 'fenrir_7$;
+	specialeffect EF_BEGINSPELL_YB, AREA, 'fenrir_7$;
+	specialeffect EF_BOTTOM_BASILICA2, AREA, 'sarah_17$;
+	end;
+OnTimer150000:
+	callsub S_Hit,9;
+	npctalk "芬里爾 : 顯現吧！！火焰印記！！！！", 'fenrir_7$;
+	specialeffect EF_DEMONICFIRE, AREA, 'sarah_17$;
+	specialeffect EF_BOTTOM_BASILICA2, AREA, 'sarah_17$;
+	progressbar_npc "000000",10, 'fenrir_7$;
+	end;
+OnTimer150500:
+	unittalk 'boss_id, "莎拉·艾琳 : 我是莎拉·艾琳！我不會這麼容易倒下！！！";
+	end;
+OnTimer153000:
+	npctalk "芬里爾 : 蒼穹的真怒、足以劈開大地的雷電……現在，在我面前倒下吧！！", 'fenrir_7$;
+	specialeffect EF_DQ9_CHARGE3, AREA, 'fenrir_7$;
+	end;
+OnTimer160000:
+	callsub S_Hit,10;
+	npctalk "芬里爾 : 來吧！！雷暴！！！！！", 'fenrir_7$;
+	specialeffect EF_THUNDERSTORM2, AREA, 'sarah_17$;
+	unittalk 'boss_id, "莎拉·艾琳 : 唔……你……比我預想的更強，芬里爾……";
+	progressbar_npc "000000",10, 'fenrir_7$;
+	end;
+OnTimer160500:
+	unittalk 'boss_id, "莎拉·艾琳 : 唔……你……比我預想的更強，芬里爾……";
+	end;
+OnTimer163000:
+	npctalk "芬里爾 : 蒼穹的真怒、足以劈開大地的雷電……現在，在我面前倒下吧！！", 'fenrir_7$;
+	specialeffect EF_DQ9_CHARGE3, AREA, 'fenrir_7$;
+	end;
+OnTimer170000:
+	callsub S_Hit,11;
+	npctalk "芬里爾 : 來吧！！雷暴！！！！！", 'fenrir_7$;
+	specialeffect EF_THUNDERSTORM2, AREA, 'sarah_17$;
+	specialeffect EF_BOTTOM_BASILICA2, AREA, 'sarah_17$;
+	progressbar_npc "000000",30, 'fenrir_7$;
+	end;
+OnTimer170500:
+	unittalk 'boss_id, "莎拉·艾琳 : 呃啊！！！！！！啊啊！！！！！";
+	end;
+OnTimer173000:
+	npctalk "芬里爾 : 北風無情而冰冷吐息，", 'fenrir_7$;
+	specialeffect EF_PRIMECHARGE2, AREA, 'fenrir_7$;
+	end;
+OnTimer180000:
+	monster 'map_glast$,190,341, "巨大基加提斯#a1", 3194,1, instance_npcname("#fenrir_boss_final_1") + "::OnMobDead";// MM_L_GIGAN1
+	monster 'map_glast$,185,331, "巨大基加提斯#a2", 3194,1, instance_npcname("#fenrir_boss_final_1") + "::OnMobDead";// MM_L_GIGAN1
+	monster 'map_glast$,209,341, "巨大基加提斯#b1", 3195,1, instance_npcname("#fenrir_boss_final_1") + "::OnMobDead";// MM_L_GIGAN2
+	monster 'map_glast$,214,331, "巨大基加提斯#b2", 3195,1, instance_npcname("#fenrir_boss_final_1") + "::OnMobDead";// MM_L_GIGAN2
+	end;
+OnTimer185000:
+	npctalk "芬里爾 : 如寂靜的拂曉之霧般降臨，凍結萬物！！", 'fenrir_7$;
+	specialeffect EF_PRIMECHARGE2, AREA, 'fenrir_7$;
+	specialeffect EF_BOTTOM_BASILICA2, AREA, 'sarah_17$;
+	end;
+OnTimer200000:
+	callsub S_Hit,12;
+	npctalk "芬里爾 : 顯現吧！！！霜霧！！！！！", 'fenrir_7$;
+	specialeffect EF_FROSTMYSTY, AREA, 'sarah_17$;
+	donpcevent 'fenrir_7$ + "::OnStart";
+	progressbar_npc "000000",50, 'fenrir_7$;
+	end;
+OnTimer200500:
+	unittalk 'boss_id, "莎拉·艾琳 : 呃啊！！！我要殺光你們全部！！！！！！";
+	specialeffect EF_FROSTMYSTY, AREA, 'sarah_17$;
+	specialeffect EF_BOTTOM_BASILICA2, AREA, 'sarah_17$;
+	end;
+OnTimer203000:
+	npctalk "芬里爾 : 貫穿蒼穹的天界之劍", 'fenrir_7$;
+	specialeffect EF_BLACKBODY, AREA, 'fenrir_7$;
+	specialeffect EF_RECOGNIZED, AREA, 'fenrir_7$;
+	end;
+OnTimer216000:
+	npctalk "芬里爾 : 我願暫借你的力量一用！！", 'fenrir_7$;
+	end;
+OnTimer230000:
+	npctalk "芬里爾 : 就在此揮落你那連真空都能撕裂的極致之力吧！！", 'fenrir_7$;
+	specialeffect EF_BOTTOM_BASILICA2, AREA, 'sarah_17$;
+	end;
+OnTimer239000:
+	monster 'map_glast$,190,341, "巨大基加提斯#a1", 3194,1, instance_npcname("#fenrir_boss_final_1") + "::OnMobDead";// MM_L_GIGAN1
+	monster 'map_glast$,185,331, "巨大基加提斯#a2", 3194,1, instance_npcname("#fenrir_boss_final_1") + "::OnMobDead";// MM_L_GIGAN1
+	monster 'map_glast$,209,341, "巨大基加提斯#b1", 3195,1, instance_npcname("#fenrir_boss_final_1") + "::OnMobDead";// MM_L_GIGAN2
+	monster 'map_glast$,214,331, "巨大基加提斯#b2", 3195,1, instance_npcname("#fenrir_boss_final_1") + "::OnMobDead";// MM_L_GIGAN2
+	end;
+OnTimer240000:
+	npctalk "芬里爾 : 掌控生死、貫穿時空之劍！！！", 'fenrir_7$;
+	end;
+OnTimer250000:
+	npctalk "芬里爾 : 出來吧，巴列提斯之槍！！！！！！", 'fenrir_7$;
+	specialeffect EF_PRESSURE3, AREA, 'sarah_17$;
+	for ( .@i = 1; .@i <= 8; .@i++ )
+		specialeffect EF_PRESSURE3, AREA, instance_npcname("#effect_glast_event03_" + .@i);
+	specialeffect EF_BOTTOM_BASILICA2, AREA, 'sarah_17$;
+	end;
+OnTimer253000:
+	setunitdata 'boss_id, UMOB_HP, 100;
+	specialeffect EF_PRESSURE3, AREA, 'sarah_17$;
+	for ( .@i = 1; .@i <= 8; .@i++ )
+		specialeffect EF_PRESSURE3, AREA, instance_npcname("#effect_glast_event03_" + .@i);
+	npctalk "芬里爾 : 現在！莎拉已陷入重傷！你必須解決她！快攻擊她！莎拉很強！", 'fenrir_7$;
+	mapannounce 'map_glast$, "芬里爾 : 現在！莎拉已陷入重傷！你們必須解決她！！快攻擊她！莎拉很強！", bc_map,0xEBFF;
+	npctalk "莎拉·艾琳 : 咳……這……不可能！！！我不能輸！！！！！", 'sarah_17$;
+	end;
+OnTimer263000:
+	npctalk "芬里爾 : 你們可能沒辦法獨力解決她，我來準備最後一發咒文！！", 'fenrir_7$;
+	progressbar_npc "000000",50, 'fenrir_7$;
+	end;
+OnTimer273000:
+	specialeffect EF_BOTTOM_BASILICA2, AREA, 'sarah_17$;
+	npctalk "芬里爾 : 貫穿蒼穹的天界之劍", 'fenrir_7$;
+	specialeffect EF_RECOGNIZED, AREA, 'fenrir_7$;
+	specialeffect EF_BLACKBODY, AREA, 'fenrir_7$;
+	end;
+OnTimer283000:
+	npctalk "芬里爾 : 我願暫借你的力量一用！！", 'fenrir_7$;
+	end;
+OnTimer293000:
+	npctalk "芬里爾 : 就在此揮落你那連真空都能撕裂的極致之力吧！！";
+	end;
+OnTimer303000:
+	npctalk "芬里爾 : 掌控生死、貫穿時空之劍！！！";
+	end;
+OnTimer313000:
+	npctalk "芬里爾 : 出來吧，巴列提斯之槍！！！！！！";
+	specialeffect EF_PRESSURE3, AREA, 'sarah_17$;
+	for ( .@i = 1; .@i <= 8; .@i++ )
+		specialeffect EF_PRESSURE3, AREA, instance_npcname("#effect_glast_event03_" + .@i);
+	donpcevent 'fenrir_7$ + "::OnStop";
+	end;
+OnTimer316000:
+	specialeffect EF_PRESSURE3, AREA, 'sarah_17$;
+	for ( .@i = 1; .@i <= 8; .@i++ )
+		specialeffect EF_PRESSURE3, AREA, instance_npcname("#effect_glast_event03_" + .@i);
+	killmonster 'map_glast$, instance_npcname("#fenrir_boss_final_1") + "::OnBossDead";
+	donpcevent instance_npcname("#fenrir_boss_final_1") + "::OnBossDead";
+	end;
+
+OnStop:
+	stopnpctimer;
+	disablenpc instance_npcname("#glast_event_19");
+	end;
+
+S_Hit:
+	getunitdata 'boss_id, .@data;
+	.@hp = .@data[UMOB_MAXHP] - ((.@data[UMOB_MAXHP] * getarg(0)) / 13);
+	setunitdata 'boss_id, UMOB_HP, .@hp;
+	return;
+}
+
+1@glast,1,1,0	script	#fenrir_boss_final_1	HIDDEN_WARP_NPC,{
+	end;
+OnBossDead:
+	donpcevent instance_npcname("#glast_event_19") + "::OnStop";
+	// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+	.@su_iid = instance_id();
+	if (!playerattached()) {
+		.@su_n = getmapunits(BL_PC, 'map_glast$, .@su_pc);
+		if (.@su_n > 0) attachrid(.@su_pc[0]);
+	}
+	if (playerattached() && !getd("$@SUDONE_" + .@su_iid)) {
+		setd "$@SUDONE_" + .@su_iid, 1;
+		callfunc "F_InstanceReward", 3, 7, 60, "GLAST", 1;
+	}
+	initnpctimer;
+	end;
+OnTimer1000:
+	killmonster 'map_glast$, instance_npcname("#fenrir_boss_final_1") + "::OnMobDead";
+	end;
+OnTimer6000:
+	disablenpc 'sarah_17$;
+	disablenpc 'fenrir_7$;
+	enablenpc 'fenrir_8$;
+	enablenpc 'sarah_20$;
+	end;
+OnTimer9000:
+	npctalk "芬里爾 : 哨兵微風！我拿到手了！", 'fenrir_8$;
+	end;
+OnTimer12000:
+	npctalk "莎拉·艾琳 : 咳……", 'sarah_20$;
+	end;
+OnTimer15000:
+	npctalk "芬里爾 : 有這個我就能找到巴德爾了！", 'fenrir_8$;
+	end;
+OnTimer18000:
+	npctalk "莎拉·艾琳 : 還沒結束呢！！", 'sarah_20$;
+	progressbar_npc "000000",2, 'sarah_20$;
+	end;
+OnTimer21000:
+	specialeffect EF_FIREPILLARON, AREA, 'fenrir_8$;
+	disablenpc 'fenrir_8$;
+	enablenpc 'fenrir_9$;
+	end;
+OnTimer24000:
+	npctalk "莎拉·艾琳 : 呵呵……你躲得跟老鼠一樣靈活。", 'sarah_20$;
+	end;
+OnTimer27000:
+	npctalk "莎拉·艾琳 : 不過，我可不能讓你帶著那個離開。", 'sarah_20$;
+	end;
+OnTimer30000:
+	npctalk "莎拉·艾琳 : 我要把這座城堡整個炸飛！喝啊！", 'sarah_20$;
+	progressbar_npc "000000",15, 'sarah_20$;
+	end;
+OnTimer33000:
+	npctalk "芬里爾 : 她打算讓這裡整個崩塌！我必須施展大規模傳送！！！", 'fenrir_9$;
+	progressbar_npc "000000",6, 'fenrir_9$;
+	end;
+OnTimer36000:
+	npctalk "芬里爾 : 再見了女武神！！哨兵微風我就收下了！後會有期！", 'fenrir_9$;
+	end;
+OnTimer39000:
+	for ( .@i = 1; .@i <= 8; .@i++ )
+		specialeffect EF_LORD, AREA, instance_npcname("#effect_glast_event03_" + .@i);
+	disablenpc 'fenrir_9$;
+	end;
+OnTimer40000:
+	stopnpctimer;
+	enablenpc instance_npcname("#glast_event_24");
+	enablenpc instance_npcname("Fenrith Fenrir#glast_10");
+	//for ( .@i = 11; .@i <= 16; .@i++ )
+	//	enablenpc instance_npcname("#glast_event_warp_" + .@i);// warp to 197,221
+	areawarp 'map_glast$,181,326,218,352, 'map_glast$,197,221;
+	for ( .@i = 1; .@i <= 8; .@i++ )
+		disablenpc instance_npcname("#effect_glast_event03_" + .@i);
+	disablenpc 'sarah_20$;
+	disablenpc instance_npcname("#fenrir_boss_final_1");
+	end;
+
+OnMobDead:
+	end;
+}
+
+1@glast,199,348,8	duplicate(#effect_glast_event01_1)	芬里爾#glast_08::Fenrith Fenrir#glast_08	4_F_FENRIR
+1@glast,201,346,4	duplicate(#effect_glast_event01_1)	芬里爾#glast_09::Fenrith Fenrir#glast_09	4_F_FENRIR
+1@glast,197,339,8	duplicate(#effect_glast_event01_1)	莎拉·艾琳#glast_20::Sarah Irene#glast_20	4_F_SARAH
+
+1@glast,201,336,4	duplicate(#effect_glast_event01_1)	#effect_glast_event03_1	CLEAR_NPC
+1@glast,201,337,4	duplicate(#effect_glast_event01_1)	#effect_glast_event03_2	CLEAR_NPC
+1@glast,200,337,4	duplicate(#effect_glast_event01_1)	#effect_glast_event03_3	CLEAR_NPC
+1@glast,199,337,4	duplicate(#effect_glast_event01_1)	#effect_glast_event03_4	CLEAR_NPC
+1@glast,199,336,4	duplicate(#effect_glast_event01_1)	#effect_glast_event03_5	CLEAR_NPC
+1@glast,199,335,4	duplicate(#effect_glast_event01_1)	#effect_glast_event03_6	CLEAR_NPC
+1@glast,200,335,4	duplicate(#effect_glast_event01_1)	#effect_glast_event03_7	CLEAR_NPC
+1@glast,201,335,4	duplicate(#effect_glast_event01_1)	#effect_glast_event03_8	CLEAR_NPC
+
+// Outside final room
+1@glast,200,224,0	script	#glast_event_24	HIDDEN_WARP_NPC,7,7,{
+	end;
+OnTouch:
+	disablenpc instance_npcname("#glast_event_24");
+	npctalk "芬里爾 : 呵呵……你確實身手不錯，但你低估了我，女武神。", 'fenrir_10$;
+	mapannounce 'map_glast$, "莎拉·艾琳 : 你以為能這麼輕易逃掉？我要把古拉特海姆化為地獄！！", bc_map,0xEBFF;
+	npctalk "芬里爾 : 我們在初遇的古拉特海姆入口會合！沒時間了！快！", 'fenrir_10$;
+	disablenpc 'fenrir_10$;
+	donpcevent instance_npcname("#sarah_wrath") + "::OnStart";
+	end;
+}
+
+1@glast,200,224,4	duplicate(#effect_glast_event01_1)	芬里爾#glast_10::Fenrith Fenrir#glast_10	4_F_FENRIR
+
+// Skipped final room
+1@glast,1,1,0	script	#fenrir_boss_final_2	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	enablenpc instance_npcname("#fenrir_boss_final_2");
+	initnpctimer;
+	end;
+OnTimer300000:
+	disablenpc instance_npcname("#glast_move_03");
+	disablenpc instance_npcname("#glast_event_15");
+	disablenpc 'fenrir_6$;
+	end;
+OnTimer305000:
+	mapannounce 'map_glast$, "芬里爾 : 哨兵微風！我拿到手了！", bc_map,0xEBFF;
+	end;
+OnTimer308000:
+	mapannounce 'map_glast$, "莎拉·艾琳 : 咳……", bc_map,0xEBFF;
+	end;
+OnTimer311000:
+	mapannounce 'map_glast$, "芬里爾 : 呵呵……你確實身手不錯，但你低估了我，女武神。", bc_map,0xEBFF;
+	end;
+OnTimer314000:
+	mapannounce 'map_glast$, "莎拉·艾琳 : 你倒是挺會取悅我的嘛，芬里斯……", bc_map,0xEBFF;
+	end;
+OnTimer317000:
+	mapannounce 'map_glast$, "莎拉·艾琳 : 你以為能這麼輕易逃掉？", bc_map,0xEBFF;
+	end;
+OnTimer320000:
+	mapannounce 'map_glast$, "莎拉·艾琳 : 我要把古拉特海姆化為地獄！！", bc_map,0xEBFF;
+	end;
+OnTimer323000:
+	mapannounce 'map_glast$, "芬里爾 : 現在不逃的話，我們就會死在莎拉的怪物和魔法之下！", bc_map,0xEBFF;
+	end;
+OnTimer326000:
+	mapannounce 'map_glast$, "芬里爾 : 我們在初遇的古拉特海姆入口會合！逃到那麼遠應該就安全了！", bc_map,0xEBFF;
+	end;
+OnTimer329000:
+	stopnpctimer;
+	mapannounce 'map_glast$, "芬里爾 : 沒時間了！快！", bc_map,0xEBFF;
+	donpcevent instance_npcname("#sarah_wrath") + "::OnStart";
+	end;
+OnStop:
+	stopnpctimer;
+	disablenpc instance_npcname("#fenrir_boss_final_2");
+	end;
+}
+
+// Bombs
+1@glast,1,1,0	script	#sarah_wrath	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	enablenpc instance_npcname("#sarah_wrath");
+	enablenpc instance_npcname("#glast_move_04");
+	enablenpc 'fenrir_11$;
+	enablenpc 'sarah_ego$;
+	hideonnpc 'sarah_ego$;
+	'back_to_entrance = 1;
+	enablenpc instance_npcname("#glast_move_01");
+	hideonnpc instance_npcname("#glast_move_01");
+	enablenpc instance_npcname("#glast_move_05");
+	initnpctimer;
+	end;
+OnTimer10000:
+	mapannounce 'map_glast$, "莎拉·艾琳 : 天真的小東西，你以為能這麼輕易逃掉？", bc_map,0xEBFF;
+	callsub S_Spawn,0;
+	end;
+OnTimer50000:
+	mapannounce 'map_glast$, "莎拉·艾琳 : 我的部下們會確實把你們殺掉！！！", bc_map,0xEBFF;
+	callsub S_Spawn,1;
+	end;
+OnTimer80000:
+	mapannounce 'map_glast$, "莎拉·艾琳 : 我不能讓你們逃走！！", bc_map,0xEBFF;
+	callsub S_Spawn,2;
+	end;
+OnTimer110000:
+	mapannounce 'map_glast$, "莎拉·艾琳 : 芬里爾……你以為逃了我就追蹤不到你？", bc_map,0xEBFF;
+	callsub S_Spawn,3;
+	end;
+OnTimer150000:
+	mapannounce 'map_glast$, "莎拉·艾琳 : 天真的小東西，你以為能這麼輕易逃掉？", bc_map,0xEBFF;
+	callsub S_Spawn,4;
+	end;
+OnTimer300000:
+	stopnpctimer;
+	mapannounce 'map_glast$, "莎拉·艾琳 : 哇哈哈哈哈哈哈哈！！古拉特海姆正被我的憤怒填滿！！", bc_map,0xEBFF;
+	for ( .@i = 1; .@i <= 14; .@i++ )
+		enablenpc instance_npcname("#glast_bomb_" + (.@i < 10 ? ("0"+.@i) : .@i));
+	end;
+OnStop:
+	stopnpctimer;
+	end;
+
+S_Spawn:
+	// inaccurate
+	switch( getarg(0) ) {
+	case 0:
+		monster 'map_glast$,204,52,"巨大基加提斯#aa1",3194,1;
+		monster 'map_glast$,201,55,"巨大基加提斯#aa1",3194,1;
+		monster 'map_glast$,196,53,"巨大基加提斯#aa1",3194,1;
+		monster 'map_glast$,205,80,"巨大基加提斯#aa2",3195,1;
+		monster 'map_glast$,210,77,"巨大基加提斯#aa2",3195,1;
+		monster 'map_glast$,205,73,"巨大基加提斯#aa2",3195,1;
+		monster 'map_glast$,236,96,"巨大基加提斯#aa5",3194,1;
+		monster 'map_glast$,234,96,"巨大基加提斯#aa5",3194,1;
+		monster 'map_glast$,234,96,"巨大基加提斯#aa5",3194,1;
+		monster 'map_glast$,185,79,"巨大基加提斯#bb3",3194,1;
+		monster 'map_glast$,189,78,"巨大基加提斯#bb3",3194,1;
+		monster 'map_glast$,194,85,"巨大基加提斯#bb3",3194,1;
+		monster 'map_glast$,168,113,"巨大基加提斯#bb4",3195,1;
+		monster 'map_glast$,174,122,"巨大基加提斯#bb4",3195,1;
+		break;
+	case 1:
+		monster 'map_glast$,131,182,"巨大基加提斯#bb11",3194,1;
+		monster 'map_glast$,133,174,"巨大基加提斯#bb11",3194,1;
+		monster 'map_glast$,134,187,"巨大基加提斯#bb11",3194,1;
+		monster 'map_glast$,202,196,"巨大基加提斯#aa9",3194,1;
+		monster 'map_glast$,196,194,"巨大基加提斯#aa9",3194,1;
+		monster 'map_glast$,199,190,"巨大基加提斯#aa9",3194,1;
+		monster 'map_glast$,233,198,"巨大基加提斯#bb8",3195,1;
+		monster 'map_glast$,231,193,"巨大基加提斯#bb8",3195,1;
+		monster 'map_glast$,232,196,"巨大基加提斯#bb8",3195,1;
+		monster 'map_glast$,258,196,"巨大基加提斯#bb7",3194,1;
+		monster 'map_glast$,265,187,"巨大基加提斯#bb7",3194,1;
+		monster 'map_glast$,263,195,"巨大基加提斯#bb7",3194,1;
+		monster 'map_glast$,271,106,"巨大基加提斯#aa6",3195,1;
+		monster 'map_glast$,266,107,"巨大基加提斯#aa6",3195,1;
+		monster 'map_glast$,272,109,"巨大基加提斯#aa6",3195,1;
+		break;
+	case 2:
+		monster 'map_glast$,127,204,"巨大基加提斯#bb12",3195,1;
+		monster 'map_glast$,130,205,"巨大基加提斯#bb12",3195,1;
+		monster 'map_glast$,130,213,"巨大基加提斯#bb12",3195,1;
+		monster 'map_glast$,139,243,"巨大基加提斯#bb19",3194,1;
+		monster 'map_glast$,143,241,"巨大基加提斯#bb19",3194,1;
+		monster 'map_glast$,146,234,"巨大基加提斯#bb19",3194,1;
+		monster 'map_glast$,199,218,"巨大基加提斯#aa14",3195,1;
+		monster 'map_glast$,201,219,"巨大基加提斯#aa14",3195,1;
+		monster 'map_glast$,193,212,"巨大基加提斯#aa14",3195,1;
+		monster 'map_glast$,261,251,"巨大基加提斯#aa18",3195,1;
+		monster 'map_glast$,257,254,"巨大基加提斯#aa18",3195,1;
+		monster 'map_glast$,257,250,"巨大基加提斯#aa18",3195,1;
+		monster 'map_glast$,146,45,"巨大基加提斯#bb35",3194,1;
+		monster 'map_glast$,145,49,"巨大基加提斯#bb35",3194,1;
+		monster 'map_glast$,144,44,"巨大基加提斯#bb35",3194,1;
+		break;
+	case 3:
+		monster 'map_glast$,67,259,"巨大基加提斯#aa29",3194,1;
+		monster 'map_glast$,68,261,"巨大基加提斯#aa29",3194,1;
+		monster 'map_glast$,61,260,"巨大基加提斯#aa29",3194,1;
+		monster 'map_glast$,64,208,"巨大基加提斯#aa30",3195,1;
+		monster 'map_glast$,67,210,"巨大基加提斯#aa30",3195,1;
+		monster 'map_glast$,63,204,"巨大基加提斯#aa30",3195,1;
+		monster 'map_glast$,87,57,"巨大基加提斯#aa33",3194,1;
+		monster 'map_glast$,81,64,"巨大基加提斯#aa33",3194,1;
+		monster 'map_glast$,83,58,"巨大基加提斯#aa33",3194,1;
+		monster 'map_glast$,107,47,"巨大基加提斯#aa34",3195,1;
+		monster 'map_glast$,105,45,"巨大基加提斯#aa34",3195,1;
+		monster 'map_glast$,102,48,"巨大基加提斯#aa34",3195,1;
+		monster 'map_glast$,80,152,"巨大基加提斯#bb31",3194,1;
+		monster 'map_glast$,82,149,"巨大基加提斯#bb31",3194,1;
+		monster 'map_glast$,75,156,"巨大基加提斯#bb31",3194,1;
+		monster 'map_glast$,85,106,"巨大基加提斯#bb32",3195,1;
+		monster 'map_glast$,82,111,"巨大基加提斯#bb32",3195,1;
+		monster 'map_glast$,78,112,"巨大基加提斯#bb32",3195,1;
+		monster 'map_glast$,55,149,"巨大基加提斯#bb36",3195,1;
+		monster 'map_glast$,56,143,"巨大基加提斯#bb36",3195,1;
+		monster 'map_glast$,49,142,"巨大基加提斯#bb36",3195,1;
+		break;
+	case 4:
+		monster 'map_glast$,262,215,"巨大基加提斯#aa17",3194,1;
+		monster 'map_glast$,266,212,"巨大基加提斯#aa17",3194,1;
+		monster 'map_glast$,260,219,"巨大基加提斯#aa17",3194,1;
+		monster 'map_glast$,253,47,"巨大基加提斯#aa26",3195,1;
+		monster 'map_glast$,263,42,"巨大基加提斯#aa26",3195,1;
+		monster 'map_glast$,255,39,"巨大基加提斯#aa26",3195,1;
+		monster 'map_glast$,202,219,"巨大基加提斯#bb15",3194,1;
+		monster 'map_glast$,201,222,"巨大基加提斯#bb15",3194,1;
+		monster 'map_glast$,201,220,"巨大基加提斯#bb15",3194,1;
+		monster 'map_glast$,231,210,"巨大基加提斯#bb16",3195,1;
+		monster 'map_glast$,345,117,"巨大基加提斯#bb27",3194,1;
+		monster 'map_glast$,341,115,"巨大基加提斯#bb27",3194,1;
+		monster 'map_glast$,351,121,"巨大基加提斯#bb27",3194,1;
+		monster 'map_glast$,346,252,"巨大基加提斯#bb28",3195,1;
+		monster 'map_glast$,351,256,"巨大基加提斯#bb28",3195,1;
+		monster 'map_glast$,345,254,"巨大基加提斯#bb28",3195,1;
+		break;
+	}
+	end;
+}
+
+1@glast,290,43,0	script	#glast_bomb_01	HIDDEN_WARP_NPC,10,10,{
+	end;
+OnTouch:
+	unitkill 0;
+	mapannounce 'map_glast$, "莎拉·艾琳 : 哇哈哈哈哈哈哈哈！！古拉特海姆正被我的憤怒填滿！！", bc_map,0xEBFF;
+	specialeffect2 EF_LORD;
+	sleep2 1000;
+	specialeffect2 EF_LORD;
+	end;
+}
+
+1@glast,234,47,0	duplicate(#glast_bomb_01)	#glast_bomb_02	HIDDEN_WARP_NPC,10,10
+1@glast,265,175,0	duplicate(#glast_bomb_01)	#glast_bomb_03	HIDDEN_WARP_NPC,10,10
+1@glast,135,176,0	duplicate(#glast_bomb_01)	#glast_bomb_04	HIDDEN_WARP_NPC,10,10
+1@glast,146,238,0	duplicate(#glast_bomb_01)	#glast_bomb_05	HIDDEN_WARP_NPC,10,10
+1@glast,165,212,0	duplicate(#glast_bomb_01)	#glast_bomb_06	HIDDEN_WARP_NPC,10,10
+1@glast,232,212,0	duplicate(#glast_bomb_01)	#glast_bomb_07	HIDDEN_WARP_NPC,10,10
+1@glast,253,241,0	duplicate(#glast_bomb_01)	#glast_bomb_08	HIDDEN_WARP_NPC,10,10
+1@glast,268,290,0	duplicate(#glast_bomb_01)	#glast_bomb_09	HIDDEN_WARP_NPC,10,10
+1@glast,132,289,0	duplicate(#glast_bomb_01)	#glast_bomb_10	HIDDEN_WARP_NPC,10,10
+1@glast,199,115,0	duplicate(#glast_bomb_01)	#glast_bomb_11	HIDDEN_WARP_NPC,10,10
+1@glast,139,46,0	duplicate(#glast_bomb_01)	#glast_bomb_12	HIDDEN_WARP_NPC,10,10
+1@glast,82,86,0	duplicate(#glast_bomb_01)	#glast_bomb_13	HIDDEN_WARP_NPC,10,10
+1@glast,68,226,0	duplicate(#glast_bomb_01)	#glast_bomb_14	HIDDEN_WARP_NPC,10,10
+
+// Back to entrance
+// event in #glast_move_01
+1@glast,359,294,4	script	芬里爾#glast_11::Fenrith Fenrir#glast_11	4_F_FENRIR,{
+	if (isbegin_quest(9337) == 0) {
+		if (select("跳過對話（直接領取）:觀看完整劇情") == 1) {
+			if (isbegin_quest(9337) != 0) { end; }
+			setquest 9337;// Wrapping up the Adventure
+			getitem 607,1;// Yggdrasilberry
+			getitem 608,1;// Seed_Of_Yggdrasil
+			mes "[芬里爾]";
+			mes "我們合作得很愉快";
+			mes "希望還有再會的一天。";
+			close;
+		}
+		cutin "fenrir_a.bmp",2;
+		mes "[芬里爾]";
+		mes "你平安抵達了！";
+		mes "剛才那危險的場面";
+		mes "真讓我擔心。";
+		mes "這份工作既艱難又危險";
+		mes "我很感謝你的幫忙。";
+		next;
+		mes "[芬里爾]";
+		mes "我覺得我們還會再見面";
+		mes "不過可能只是我的錯覺？";
+		mes "嗯……那就好。";
+		next;
+		mes "[芬里爾]";
+		mes "我們合作得很愉快";
+		mes "希望還有再會的一天。";
+		mes "另外要小心莎拉，";
+		mes "危險也可能找上你。";
+		setquest 9337;// Wrapping up the Adventure
+		getitem 607,1;// Yggdrasilberry
+		getitem 608,1;// Seed_Of_Yggdrasil
+		close2;
+		cutin "",255;
+		end;
+	}
+	mes "[芬里爾]";
+	mes "我們合作得很愉快";
+	mes "希望還有再會的一天。";
+	close;
+}
+
+1@glast,353,290,8	duplicate(#effect_glast_event01_1)	莎拉·艾琳的分身::Sarah Irene's alter ego	4_F_SARAH
+
+// Shards Events
+1@glast,290,147,4	script	古代基加提斯#glast_1::Ancient Gigantes#glast_1	4_GIGANTES_BIG,6,6,{
+	end;
+OnTouch:
+	disablenpc instance_npcname("Ancient Gigantes#glast_1");
+	.@label$ = instance_npcname("Ancient Gigantes#glast_1") + "::OnMobDead";
+	monster 'map_glast$,290,147, "古代基加提斯#X1",3196,1, .@label$;		// MM_L_GIGAN3
+	monster 'map_glast$,290,146, "古代中型基加提斯",3193,1, .@label$;	// MM_M_GIGAN3
+	monster 'map_glast$,288,147, "古代中型基加提斯",3193,1, .@label$;	// MM_M_GIGAN3
+	unittalk getcharid(3), "" + strcharinfo(0) + " : 這就是伯恩哈德教授所說的古代基加提斯！！";
+	enablenpc instance_npcname("Stone Gargoyle#glast_01");
+	enablenpc instance_npcname("Stone Gargoyle#glast_02");
+	enablenpc instance_npcname("Stone Gargoyle#glast_03");
+	enablenpc instance_npcname("Stone Gargoyle#glast_04");
+	enablenpc instance_npcname("Stone Gargoyle#glast_05");
+	enablenpc instance_npcname("Stone Gargoyle#glast_06");
+	end;
+OnMobDead:
+	end;
+}
+
+1@glast,300,248,4	script	古代基加提斯#glast_2::Ancient Gigantes#glast_2	4_GIGANTES_BIG,4,4,{
+	end;
+OnTouch:
+	disablenpc instance_npcname("Ancient Gigantes#glast_2");
+	.@label$ = instance_npcname("Ancient Gigantes#glast_2") + "::OnMobDead";
+	monster 'map_glast$,300,248, "古代基加提斯#X2",3196,1, .@label$;		// MM_L_GIGAN3
+	monster 'map_glast$,299,250, "古代中型基加提斯",3193,1, .@label$;	// MM_M_GIGAN3
+	monster 'map_glast$,302,246, "古代中型基加提斯",3193,1, .@label$;	// MM_M_GIGAN3
+	unittalk getcharid(3), "" + strcharinfo(0) + " : 這就是伯恩哈德教授所說的古代基加提斯！！";
+	enablenpc instance_npcname("Stone Gargoyle#glast_07");
+	enablenpc instance_npcname("Stone Gargoyle#glast_08");
+	enablenpc instance_npcname("Stone Gargoyle#glast_09");
+	enablenpc instance_npcname("Stone Gargoyle#glast_10");
+	enablenpc instance_npcname("Stone Gargoyle#glast_11");
+	end;
+OnMobDead:
+	end;
+}
+
+1@glast,292,344,4	script	古代基加提斯#glast_3::Ancient Gigantes#glast_3	4_GIGANTES_BIG,6,6,{
+	end;
+OnTouch:
+	disablenpc instance_npcname("Ancient Gigantes#glast_3");
+	.@label$ = instance_npcname("Ancient Gigantes#glast_3") + "::OnMobDead";
+	monster 'map_glast$,292,344, "古代基加提斯#X3",3196,1, .@label$;		// MM_L_GIGAN3
+	monster 'map_glast$,290,346, "古代中型基加提斯",3193,1, .@label$;	// MM_M_GIGAN3
+	monster 'map_glast$,291,344, "古代中型基加提斯",3193,1, .@label$;	// MM_M_GIGAN3
+	unittalk getcharid(3), "" + strcharinfo(0) + " : 這就是伯恩哈德教授所說的古代基加提斯！！";
+	enablenpc instance_npcname("Stone Gargoyle#glast_12");
+	enablenpc instance_npcname("Stone Gargoyle#glast_13");
+	enablenpc instance_npcname("Stone Gargoyle#glast_14");
+	end;
+OnMobDead:
+	end;
+}
+
+1@glast,107,147,6	script	古代基加提斯#glast_4::Ancient Gigantes#glast_4	4_GIGANTES_BIG,6,6,{
+	end;
+OnTouch:
+	disablenpc instance_npcname("Ancient Gigantes#glast_4");
+	.@label$ = instance_npcname("Ancient Gigantes#glast_4") + "::OnMobDead";
+	monster 'map_glast$,107,147, "古代基加提斯#X4",3196,1, .@label$;		// MM_L_GIGAN3
+	monster 'map_glast$,107,145, "古代中型基加提斯",3193,1, .@label$;	// MM_M_GIGAN3
+	monster 'map_glast$,106,148, "古代中型基加提斯",3193,1, .@label$;	// MM_M_GIGAN3
+	unittalk getcharid(3), "" + strcharinfo(0) + " : 這就是伯恩哈德教授所說的古代基加提斯！！";
+	enablenpc instance_npcname("Stone Gargoyle#glast_15");
+	enablenpc instance_npcname("Stone Gargoyle#glast_16");
+	enablenpc instance_npcname("Stone Gargoyle#glast_17");
+	enablenpc instance_npcname("Stone Gargoyle#glast_18");
+	enablenpc instance_npcname("Stone Gargoyle#glast_19");
+	enablenpc instance_npcname("Stone Gargoyle#glast_20");
+	end;
+OnMobDead:
+	end;
+}
+
+1@glast,98,248,6	script	古代基加提斯#glast_5::Ancient Gigantes#glast_5	4_GIGANTES_BIG,4,4,{
+	end;
+OnTouch:
+	disablenpc instance_npcname("Ancient Gigantes#glast_5");
+	.@label$ = instance_npcname("Ancient Gigantes#glast_5") + "::OnMobDead";
+	monster 'map_glast$,98,248, "古代基加提斯#X5",3196,1, .@label$;		// MM_L_GIGAN3
+	monster 'map_glast$,96,250, "古代中型基加提斯",3193,1, .@label$;	// MM_M_GIGAN3
+	monster 'map_glast$,98,247, "古代中型基加提斯",3193,1, .@label$;	// MM_M_GIGAN3
+	unittalk getcharid(3), "" + strcharinfo(0) + " : 這就是伯恩哈德教授所說的古代基加提斯！！";
+	enablenpc instance_npcname("Stone Gargoyle#glast_21");
+	enablenpc instance_npcname("Stone Gargoyle#glast_22");
+	enablenpc instance_npcname("Stone Gargoyle#glast_23");
+	enablenpc instance_npcname("Stone Gargoyle#glast_24");
+	enablenpc instance_npcname("Stone Gargoyle#glast_25");
+	end;
+OnMobDead:
+	end;
+}
+
+1@glast,107,344,6	script	古代基加提斯#glast_6::Ancient Gigantes#glast_6	4_GIGANTES_BIG,6,6,{
+	end;
+OnTouch:
+	disablenpc instance_npcname("Ancient Gigantes#glast_6");
+	.@label$ = instance_npcname("Ancient Gigantes#glast_6") + "::OnMobDead";
+	monster 'map_glast$,107,344, "古代基加提斯#X6",3196,1, .@label$;		// MM_L_GIGAN3
+	monster 'map_glast$,107,344, "古代中型基加提斯",3193,1, .@label$;	// MM_M_GIGAN3
+	monster 'map_glast$,109,346, "古代中型基加提斯",3193,1, .@label$;	// MM_M_GIGAN3
+	unittalk getcharid(3), "" + strcharinfo(0) + " : 這就是伯恩哈德教授所說的古代基加提斯！！";
+	enablenpc instance_npcname("Stone Gargoyle#glast_26");
+	enablenpc instance_npcname("Stone Gargoyle#glast_27");
+	enablenpc instance_npcname("Stone Gargoyle#glast_28");
+	end;
+OnMobDead:
+	end;
+}
+
+1@glast,277,130,8	script	Stone Gargoyle#glast_01	4_GARGOYLE_STATUE,2,2,{
+	end;
+OnTouch:
+	getmapxy .@map$,.@x,.@y, BL_NPC;
+	monster .@map$,.@x,.@y, "突變石像鬼",3197,1, instance_npcname( strnpcinfo(0) ) + "::OnMobDead";	// MM_M_GARGOYLE
+	disablenpc();
+	end;
+OnMobDead:
+	end;
+}
+
+1@glast,279,130,8	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_02	4_GARGOYLE_STATUE,2,2
+1@glast,281,130,8	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_03	4_GARGOYLE_STATUE,2,2
+1@glast,277,161,6	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_04	4_GARGOYLE_STATUE,2,2
+1@glast,279,161,6	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_05	4_GARGOYLE_STATUE,2,2
+1@glast,281,161,6	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_06	4_GARGOYLE_STATUE,2,2
+1@glast,277,250,6	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_07	4_GARGOYLE_STATUE,2,2
+1@glast,277,245,8	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_08	4_GARGOYLE_STATUE,2,2
+1@glast,272,248,6	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_09	4_GARGOYLE_STATUE,2,2
+1@glast,273,260,4	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_10	4_GARGOYLE_STATUE,2,2
+1@glast,273,235,2	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_11	4_GARGOYLE_STATUE,2,2
+1@glast,277,328,8	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_12	4_GARGOYLE_STATUE,2,2
+1@glast,279,328,8	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_13	4_GARGOYLE_STATUE,2,2
+1@glast,281,328,8	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_14	4_GARGOYLE_STATUE,2,2
+1@glast,122,132,2	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_15	4_GARGOYLE_STATUE,2,2
+1@glast,120,132,2	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_16	4_GARGOYLE_STATUE,2,2
+1@glast,118,132,2	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_17	4_GARGOYLE_STATUE,2,2
+1@glast,118,163,4	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_18	4_GARGOYLE_STATUE,2,2
+1@glast,120,163,4	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_19	4_GARGOYLE_STATUE,2,2
+1@glast,118,163,4	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_20	4_GARGOYLE_STATUE,2,2
+1@glast,122,250,4	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_21	4_GARGOYLE_STATUE,2,2
+1@glast,122,245,2	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_22	4_GARGOYLE_STATUE,2,2
+1@glast,126,248,4	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_23	4_GARGOYLE_STATUE,2,2
+1@glast,126,260,6	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_24	4_GARGOYLE_STATUE,2,2
+1@glast,126,235,8	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_25	4_GARGOYLE_STATUE,2,2
+1@glast,117,328,2	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_26	4_GARGOYLE_STATUE,2,2
+1@glast,119,328,2	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_27	4_GARGOYLE_STATUE,2,2
+1@glast,121,328,2	duplicate(Stone Gargoyle#glast_01)	Stone Gargoyle#glast_28	4_GARGOYLE_STATUE,2,2
+
+
+1@glast,1,1,0	script	#fenrir_spawn_chimera	HIDDEN_WARP_NPC,{
+	end;
+OnSpawn:
+	// Right side
+	monster 'map_glast$,351,259,"邪惡奇美拉#bb28",3200,1;
+	monster 'map_glast$,353,250,"邪惡奇美拉#bb28",3200,1;
+	monster 'map_glast$,351,243,"邪惡奇美拉#bb28",3200,1;
+	monster 'map_glast$,351,246,"邪惡奇美拉#bb28",3200,1;
+	monster 'map_glast$,355,248,"邪惡奇美拉#bb28",3200,1;
+	monster 'map_glast$,360,245,"邪惡奇美拉#bb28",3200,1;
+
+	monster 'map_glast$,298,209,"邪惡奇美拉#aa14",3200,1;
+	monster 'map_glast$,303,199,"邪惡奇美拉#aa14",3200,1;
+	monster 'map_glast$,298,198,"邪惡奇美拉#aa14",3200,1;
+	monster 'map_glast$,295,211,"邪惡奇美拉#aa14",3200,1;
+
+	monster 'map_glast$,307,163,"邪惡奇美拉#bb15",3200,1;
+	monster 'map_glast$,315,158,"邪惡奇美拉#bb15",3200,1;
+	monster 'map_glast$,318,163,"邪惡奇美拉#bb15",3200,1;
+	monster 'map_glast$,318,169,"邪惡奇美拉#bb15",3200,1;
+
+	monster 'map_glast$,337,119,"邪惡奇美拉#bb27",3200,1;
+	monster 'map_glast$,344,115,"邪惡奇美拉#bb27",3200,1;
+	monster 'map_glast$,353,117,"邪惡奇美拉#bb27",3200,1;
+	monster 'map_glast$,352,121,"邪惡奇美拉#bb27",3200,1;
+	monster 'map_glast$,345,114,"邪惡奇美拉#bb27",3200,1;
+	monster 'map_glast$,346,115,"邪惡奇美拉#bb27",3200,1;
+
+	monster 'map_glast$,264,36,"邪惡奇美拉#aa26",3200,1;
+	monster 'map_glast$,257,46,"邪惡奇美拉#aa26",3200,1;
+	monster 'map_glast$,253,44,"邪惡奇美拉#aa26",3200,1;
+	monster 'map_glast$,256,39,"邪惡奇美拉#aa26",3200,1;
+
+	// Bottom, left
+	monster 'map_glast$,207,46,"邪惡奇美拉#aa1",3200,1;
+	monster 'map_glast$,197,49,"邪惡奇美拉#aa1",3200,1;
+	monster 'map_glast$,190,52,"邪惡奇美拉#aa1",3200,1;
+	monster 'map_glast$,200,64,"邪惡奇美拉#aa1",3200,1;
+	monster 'map_glast$,206,76,"邪惡奇美拉#aa2",3200,1;
+	monster 'map_glast$,207,83,"邪惡奇美拉#aa2",3200,1;
+	monster 'map_glast$,186,82,"邪惡奇美拉#bb3",3200,1;
+	monster 'map_glast$,200,87,"邪惡奇美拉#aa2",3200,1;
+	monster 'map_glast$,188,86,"邪惡奇美拉#bb3",3200,1;
+	monster 'map_glast$,215,77,"邪惡奇美拉#aa2",3200,1;
+	monster 'map_glast$,183,90,"邪惡奇美拉#bb3",3200,1;
+	monster 'map_glast$,192,85,"邪惡奇美拉#bb3",3200,1;
+	monster 'map_glast$,154,36,"邪惡奇美拉#bb35",3200,1;
+	monster 'map_glast$,150,47,"邪惡奇美拉#bb35",3200,1;
+	monster 'map_glast$,138,52,"邪惡奇美拉#bb35",3200,1;
+	monster 'map_glast$,152,36,"邪惡奇美拉#bb35",3200,1;
+	monster 'map_glast$,105,50,"邪惡奇美拉#aa34",3200,1;
+	monster 'map_glast$,100,48,"邪惡奇美拉#aa34",3200,1;
+	monster 'map_glast$,106,52,"邪惡奇美拉#aa34",3200,1;
+	monster 'map_glast$,82,52,"邪惡奇美拉#aa33",3200,1;
+	monster 'map_glast$,85,51,"邪惡奇美拉#aa33",3200,1;
+	monster 'map_glast$,80,65,"邪惡奇美拉#aa33",3200,1;
+	monster 'map_glast$,79,58,"邪惡奇美拉#aa33",3200,1;
+	monster 'map_glast$,82,69,"邪惡奇美拉#aa33",3200,1;
+	monster 'map_glast$,97,41,"邪惡奇美拉#aa34",3200,1;
+	monster 'map_glast$,86,103,"邪惡奇美拉#bb32",3200,1;
+	monster 'map_glast$,82,102,"邪惡奇美拉#bb32",3200,1;
+	monster 'map_glast$,78,108,"邪惡奇美拉#bb32",3200,1;
+	monster 'map_glast$,85,109,"邪惡奇美拉#bb32",3200,1;
+	monster 'map_glast$,82,111,"邪惡奇美拉#bb32",3200,1;
+	monster 'map_glast$,80,144,"邪惡奇美拉#bb31",3200,1;
+	monster 'map_glast$,72,152,"邪惡奇美拉#bb31",3200,1;
+	monster 'map_glast$,88,159,"邪惡奇美拉#bb31",3200,1;
+	monster 'map_glast$,73,152,"邪惡奇美拉#bb31",3200,1;
+	monster 'map_glast$,83,160,"邪惡奇美拉#bb31",3200,1;
+	monster 'map_glast$,77,150,"邪惡奇美拉#bb31",3200,1;
+	monster 'map_glast$,62,207,"邪惡奇美拉#aa30",3200,1;
+	monster 'map_glast$,70,215,"邪惡奇美拉#aa30",3200,1;
+	monster 'map_glast$,58,209,"邪惡奇美拉#aa30",3200,1;
+	monster 'map_glast$,68,204,"邪惡奇美拉#aa30",3200,1;
+	monster 'map_glast$,67,214,"邪惡奇美拉#aa30",3200,1;
+	monster 'map_glast$,58,250,"邪惡奇美拉#aa29",3200,1;
+	monster 'map_glast$,64,257,"邪惡奇美拉#aa29",3200,1;
+	monster 'map_glast$,70,251,"邪惡奇美拉#aa29",3200,1;
+	monster 'map_glast$,65,247,"邪惡奇美拉#aa29",3200,1;
+	monster 'map_glast$,65,256,"邪惡奇美拉#aa29",3200,1;
+	monster 'map_glast$,60,255,"邪惡奇美拉#aa29",3200,1;
+	monster 'map_glast$,50,144,"邪惡奇美拉#bb36",3200,1;
+	monster 'map_glast$,52,143,"邪惡奇美拉#bb36",3200,1;
+	monster 'map_glast$,54,146,"邪惡奇美拉#bb36",3200,1;
+	monster 'map_glast$,55,140,"邪惡奇美拉#bb36",3200,1;
+
+	// Left inside
+	monster 'map_glast$,177,88,"邪惡奇美拉#bb4",3200,1;
+	monster 'map_glast$,163,108,"邪惡奇美拉#bb4",3200,1;
+	monster 'map_glast$,147,113,"邪惡奇美拉#bb4",3200,1;
+	monster 'map_glast$,136,179,"邪惡奇美拉#bb11",3200,1;
+	monster 'map_glast$,136,181,"邪惡奇美拉#bb11",3200,1;
+	monster 'map_glast$,125,190,"邪惡奇美拉#bb11",3200,1;
+	monster 'map_glast$,134,200,"邪惡奇美拉#bb12",3200,1;
+	monster 'map_glast$,134,190,"邪惡奇美拉#bb11",3200,1;
+	monster 'map_glast$,127,203,"邪惡奇美拉#bb12",3200,1;
+	monster 'map_glast$,151,206,"邪惡奇美拉#aa13",3200,1;
+	monster 'map_glast$,125,209,"邪惡奇美拉#bb12",3200,1;
+	monster 'map_glast$,134,204,"邪惡奇美拉#bb12",3200,1;
+	monster 'map_glast$,135,244,"邪惡奇美拉#bb19",3200,1;
+	monster 'map_glast$,149,250,"邪惡奇美拉#bb19",3200,1;
+	monster 'map_glast$,138,249,"邪惡奇美拉#bb19",3200,1;
+	monster 'map_glast$,136,251,"邪惡奇美拉#bb19",3200,1;
+	monster 'map_glast$,127,291,"邪惡奇美拉#bb20",3200,1;
+	monster 'map_glast$,126,288,"邪惡奇美拉#bb20",3200,1;
+	monster 'map_glast$,124,291,"邪惡奇美拉#bb20",3200,1;
+	monster 'map_glast$,135,309,"邪惡奇美拉#aa21",3200,1;
+	monster 'map_glast$,138,316,"邪惡奇美拉#aa21",3200,1;
+	monster 'map_glast$,139,324,"邪惡奇美拉#aa22",3200,1;
+	monster 'map_glast$,132,331,"邪惡奇美拉#aa22",3200,1;
+	monster 'map_glast$,129,315,"邪惡奇美拉#aa21",3200,1;
+	monster 'map_glast$,127,338,"邪惡奇美拉#aa22",3200,1;
+	monster 'map_glast$,126,327,"邪惡奇美拉#aa22",3200,1;
+	monster 'map_glast$,132,288,"邪惡奇美拉#bb20",3200,1;
+	monster 'map_glast$,138,309,"邪惡奇美拉#aa21",3200,1;
+
+	// Center and right side
+	monster 'map_glast$,158,214,"邪惡奇美拉#aa13",3200,1;
+	monster 'map_glast$,162,208,"邪惡奇美拉#aa13",3200,1;
+	monster 'map_glast$,166,215,"邪惡奇美拉#aa13",3200,1;
+	monster 'map_glast$,168,191,"邪惡奇美拉#aa10",3200,1;
+	monster 'map_glast$,164,186,"邪惡奇美拉#aa10",3200,1;
+	monster 'map_glast$,165,191,"邪惡奇美拉#aa10",3200,1;
+	monster 'map_glast$,177,189,"邪惡奇美拉#aa10",3200,1;
+	monster 'map_glast$,199,200,"邪惡奇美拉#aa9",3200,1;
+	monster 'map_glast$,205,195,"邪惡奇美拉#aa9",3200,1;
+	monster 'map_glast$,191,200,"邪惡奇美拉#aa9",3200,1;
+	monster 'map_glast$,196,192,"邪惡奇美拉#aa9",3200,1;
+	monster 'map_glast$,224,196,"邪惡奇美拉#bb8",3200,1;
+	monster 'map_glast$,233,196,"邪惡奇美拉#bb8",3200,1;
+	monster 'map_glast$,239,192,"邪惡奇美拉#bb8",3200,1;
+	monster 'map_glast$,231,193,"邪惡奇美拉#bb8",3200,1;
+	monster 'map_glast$,239,214,"邪惡奇美拉#bb16",3200,1;
+	monster 'map_glast$,232,213,"邪惡奇美拉#bb16",3200,1;
+	monster 'map_glast$,238,209,"邪惡奇美拉#bb16",3200,1;
+	monster 'map_glast$,244,220,"邪惡奇美拉#bb16",3200,1;
+	monster 'map_glast$,252,249,"邪惡奇美拉#aa18",3200,1;
+	monster 'map_glast$,268,221,"邪惡奇美拉#aa17",3200,1;
+	monster 'map_glast$,261,219,"邪惡奇美拉#aa17",3200,1;
+	monster 'map_glast$,261,248,"邪惡奇美拉#aa18",3200,1;
+	monster 'map_glast$,264,211,"邪惡奇美拉#aa17",3200,1;
+	monster 'map_glast$,267,210,"邪惡奇美拉#aa17",3200,1;
+	monster 'map_glast$,258,193,"邪惡奇美拉#bb7",3200,1;
+	monster 'map_glast$,258,192,"邪惡奇美拉#bb7",3200,1;
+	monster 'map_glast$,258,190,"邪惡奇美拉#bb7",3200,1;
+	monster 'map_glast$,269,192,"邪惡奇美拉#bb7",3200,1;
+	monster 'map_glast$,269,110,"邪惡奇美拉#aa6",3200,1;
+	monster 'map_glast$,266,105,"邪惡奇美拉#aa6",3200,1;
+	monster 'map_glast$,277,103,"邪惡奇美拉#aa6",3200,1;
+	monster 'map_glast$,263,107,"邪惡奇美拉#aa6",3200,1;
+	monster 'map_glast$,249,101,"邪惡奇美拉#aa5",3200,1;
+	monster 'map_glast$,237,93,"邪惡奇美拉#aa5",3200,1;
+	monster 'map_glast$,242,107,"邪惡奇美拉#aa5",3200,1;
+	monster 'map_glast$,237,105,"邪惡奇美拉#aa5",3200,1;
+	monster 'map_glast$,264,235,"邪惡奇美拉#aa18",3200,1;
+	monster 'map_glast$,260,255,"邪惡奇美拉#aa18",3200,1;
+	monster 'map_glast$,261,282,"邪惡奇美拉#bb23",3200,1;
+	monster 'map_glast$,260,284,"邪惡奇美拉#bb23",3200,1;
+	monster 'map_glast$,264,289,"邪惡奇美拉#bb23",3200,1;
+	monster 'map_glast$,268,301,"邪惡奇美拉#bb24",3200,1;
+	monster 'map_glast$,262,308,"邪惡奇美拉#bb24",3200,1;
+	monster 'map_glast$,273,306,"邪惡奇美拉#bb24",3200,1;
+	monster 'map_glast$,259,307,"邪惡奇美拉#bb24",3200,1;
+	monster 'map_glast$,269,283,"邪惡奇美拉#bb23",3200,1;
+	monster 'map_glast$,257,350,"邪惡奇美拉#aa25",3200,1;
+	monster 'map_glast$,268,350,"邪惡奇美拉#aa25",3200,1;
+	monster 'map_glast$,268,357,"邪惡奇美拉#aa25",3200,1;
+	monster 'map_glast$,271,358,"邪惡奇美拉#aa25",3200,1;
+	end;
+
+OnInstanceInit:
+	'skip_left_part = 0;
+	'back_to_entrance = 0;
+	'map_glast$ = instance_mapname("1@glast");
+	'fenrir_1$ = instance_npcname("Fenrith Fenrir#glast_01");
+	'fenrir_2$ = instance_npcname("Fenrith Fenrir#glast_02");
+	'fenrir_3$ = instance_npcname("Fenrith Fenrir#glast_03");
+	'fenrir_4$ = instance_npcname("Fenrith Fenrir#glast_04");
+	'fenrir_5$ = instance_npcname("Fenrith Fenrir#glast_05");
+	'fenrir_6$ = instance_npcname("Fenrith Fenrir#glast_06");
+	'fenrir_7$ = instance_npcname("Fenrith Fenrir#glast_07");
+	'fenrir_8$ = instance_npcname("Fenrith Fenrir#glast_08");
+	'fenrir_9$ = instance_npcname("Fenrith Fenrir#glast_09");
+	'fenrir_10$ = instance_npcname("Fenrith Fenrir#glast_10");
+	'fenrir_11$ = instance_npcname("Fenrith Fenrir#glast_11");
+	'sarah_10$ = instance_npcname("Sarah Irene#glast_10");
+	'sarah_17$ = instance_npcname("Sarah Irene#glast_17");
+	'sarah_20$ = instance_npcname("Sarah Irene#glast_20");
+	'sarah_ego$ = instance_npcname("Sarah Irene's alter ego");
+
+	// Entrance
+	disablenpc instance_npcname("#glast_event_3");
+	for ( .@i = 1; .@i < 8; .@i++ )
+		hideonnpc instance_npcname("#effect_glast_event01_" + .@i);
+	disablenpc instance_npcname("#glast_move_01");
+
+	// Fenrir bottom
+	disablenpc instance_npcname("#glast_event_5");
+	disablenpc 'fenrir_2$;
+
+	// Fenrir left side, entrance
+	disablenpc instance_npcname("#glast_event_7");
+	disablenpc 'fenrir_3$;
+
+	// Fenrir left side, inside
+	disablenpc 'fenrir_4$;
+	disablenpc 'sarah_10$;
+	disablenpc instance_npcname("Gigantes#semi1");
+	disablenpc instance_npcname("Gigantes#semi2");
+	disablenpc instance_npcname("#glast_event_9");
+	for ( .@i = 1; .@i < 9; .@i++ )
+		hideonnpc instance_npcname("#effect_glast_event02_" + .@i);
+	hideonnpc instance_npcname("#effect_glast_event02_bis");
+	//for ( .@i = 1; .@i < 8; .@i++ )
+	//	disablenpc instance_npcname("#glast_event_warp_" + .@i);
+	disablenpc instance_npcname("#fenrir_left_vermilion");
+	disablenpc instance_npcname("#fenrir_left_final_1");
+
+	// Event top side
+	disablenpc instance_npcname("#glast_event_13");
+	disablenpc 'fenrir_5$;
+
+	// Skipped left side
+	disablenpc instance_npcname("#fenrir_left_final_2");
+
+	// Stairs final room
+	disablenpc instance_npcname("#glast_move_03");
+	disablenpc instance_npcname("#glast_event_15");
+	disablenpc 'fenrir_6$;
+
+	// Final room
+	disablenpc instance_npcname("#glast_move_03a");
+	disablenpc instance_npcname("#glast_event_18");
+	disablenpc instance_npcname("Sarah Irene#glast_17");
+	disablenpc 'sarah_20$;
+	disablenpc 'fenrir_7$;
+	disablenpc 'fenrir_8$;
+	disablenpc 'fenrir_9$;
+	//for ( .@i = 11; .@i <= 16; .@i++ )
+	//	disablenpc instance_npcname("#glast_event_warp_" + .@i);
+	for ( .@i = 1; .@i <= 8; .@i++ )
+		hideonnpc instance_npcname("#effect_glast_event03_" + .@i);
+	disablenpc instance_npcname("#glast_event_19");
+	disablenpc instance_npcname("#fenrir_boss_final_1");
+
+	// Outside final room
+	disablenpc instance_npcname("#glast_event_24");
+	disablenpc 'fenrir_10$;
+
+	// Skipped final room
+	disablenpc instance_npcname("#fenrir_boss_final_2");
+
+	// Bombs
+	disablenpc instance_npcname("#sarah_wrath");
+	for ( .@i = 1; .@i <= 14; .@i++ )
+		disablenpc instance_npcname("#glast_bomb_" + (.@i < 10 ? ("0"+.@i) : .@i));
+
+	// Back to entrance
+	disablenpc instance_npcname("Sarah Irene's alter ego");
+	disablenpc 'fenrir_11$;
+	disablenpc instance_npcname("#glast_move_04");
+	disablenpc instance_npcname("#glast_move_05");
+
+	// Shards
+	for ( .@i = 1; .@i < 7; .@i++ )
+		disablenpc instance_npcname("Ancient Gigantes#glast_" + .@i);
+	for ( .@i = 1; .@i < 29; .@i++ )
+		disablenpc instance_npcname( "Stone Gargoyle#glast_" + (.@i < 10 ? ("0"+.@i) : .@i) );
+
+	// Spawn chimera
+	donpcevent instance_npcname("#fenrir_spawn_chimera") + "::OnSpawn";
+	end;
+}
+//============================================================
+// 普隆德拉快速入口：莎拉與芬里爾
+//============================================================
+prontera,58,54,4	script	莎拉與芬里爾	4_F_FENRIR,{
+	.@md_name$ = "Fenrir and Sarah";
+	.@disp$ = "莎拉與芬里爾";
+	mes "[芬里爾]";
+	mes "這裡是^0000FF" + .@disp$ + "^000000快速入口。";
+	mes "需求等級：Lv 145 以上｜無冷卻｜材料每帳號每日 1 次（04:00 重置）";
+	mes "產出莎拉耳環、魔石與芬里爾卡片";
+	if (BaseLevel < 145) {
+		mes "^FF0000需要基本等級 145 以上才可挑戰。^000000";
+		close;
+	}
+	if (getcharid(1) < 1) {
+		mes "^FF0000請先組成隊伍（1 人亦可）再前來挑戰。^000000";
+		close;
+	}
+	.@reenter = callfunc("F_REInstCanReenter", .@md_name$);
+	if (checkquest(9336,PLAYTIME) >= 0) erasequest 9336; // FreeRO daily-count: no cooldown
+	.@pt = checkquest(9336, PLAYTIME);
+	if (.@pt == 2) {
+		erasequest 9336;
+		.@pt = -1;
+	}
+	if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+		mes "^FF0000你目前仍在冷卻時間中（每 7 天 04:00 重置）。^000000";
+		close;
+	}
+	next;
+	.@menu$ = (is_party_leader() ? "開啟副本" : "") + ":進入副本:取消";
+	switch( select(.@menu$) ) {
+	case 1:
+		if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+			mes "[芬里爾]";
+			mes "^FF0000你目前仍在冷卻時間中。^000000";
+			close;
+		}
+		if (instance_create(.@md_name$) < 0) {
+			mes "[芬里爾]";
+			mes "^FF0000副本建立失敗，請確認隊伍尚未開啟其他副本。^000000";
+			close;
+		}
+		mes "[芬里爾]";
+		mes "副本已開啟！請選擇「進入副本」出發。";
+		close;
+	case 2:
+		switch( instance_enter(.@md_name$) ) {
+		case IE_NOMEMBER:
+			mes "[芬里爾]";
+			mes "^FF0000請先組成隊伍。^000000";
+			close;
+		case IE_NOINSTANCE:
+			mes "[芬里爾]";
+			mes "^FF0000隊伍尚未開啟此副本，請由隊長先開啟。^000000";
+			close;
+		case IE_OTHER:
+			mes "[芬里爾]";
+			mes "^FF0000發生未知錯誤，請稍後再試。^000000";
+			close;
+		case IE_OK:
+			if (!.@reenter) {
+				setquest 9336;
+				callfunc "F_REInstMarkEntered", .@md_name$;
+			}
+			callfunc "F_REInstPullParty", .@md_name$, "prontera", 145, 9336, 0, 0, 0;
+			end;
+		}
+	default:
+		close;
+	}
+OnInit:
+	waitingroom "[T3] 莎拉與芬里爾",0;
+	end;
+}
+
+1@glast	mapflag	nosave	SavePoint
+1@glast	mapflag	nomemo
+1@glast	mapflag	noteleport
+1@glast	mapflag	nobranch

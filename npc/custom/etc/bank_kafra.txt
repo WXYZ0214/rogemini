@@ -1,0 +1,116 @@
+//===== rAthena 腳本 =========================================
+//= 普隆德拉第二銀行（每日 0.01% 利息！）
+//===== 作者: =================================================
+//= Lupus (1.0)
+//===== 目前版本: =============================================
+//= 1.2a
+//===== 相容於: ===============================================
+//= rAthena 專案
+//===== 說明: =================================================
+//= 一個有利息百分比的銀行
+//===== 額外說明: =============================================
+// 尋找此公式來設定你的銀行每日利息百分比
+// #kafrabank/1000 = 每日 0.1% 利息
+// #kafrabank/100  = 每日 1% 利息
+// #kafrabank/10   = 每日 10% 利息
+//
+// 1.1 新增銀行操作紀錄 -> logmes "一些資訊";
+// 1.2 將最高利息設為 100,000z。這有助於避免
+//     在伺服器更改日期時的 Zeny 漏洞
+// 1.2a 修正錯誤的分身名稱。(bugreport:921) [Samuray22]
+//============================================================
+
+-	script	Bank Clerk::bankg	833,{
+	mes"[Maniss]";
+	mes strcharinfo(0)+"，歡迎光臨普隆德拉第二銀行！";
+
+	set @kb_int,(gettime(DT_MONTH)*31)+gettime(DT_DAYOFMONTH); //今天的天數
+	set @income,0;
+	//計算利息百分比
+	if (#kafrabank<=0 || #kb_int>=@kb_int) goto L_NoIncomeToday;
+	set @income,(#kafrabank/1000)*(@kb_int-#kb_int); //@income == 百分比金額
+	//最高利息常數：
+	if (@income>100000) set @income,100000;
+L_NoIncomeToday:
+	set #kb_int,@kb_int; //重置天數計時器
+
+	if(#kafrabank==0) mes "我們可以為您開立帳戶。";
+	if(@income>0) mes "今日利息：^135445" + callfunc("F_InsertComma",@income) + "^000000 Zeny。";
+	set #kafrabank,#kafrabank+@income;
+	if(#kafrabank>0) mes "您的帳戶：^135445" + callfunc("F_InsertComma",#kafrabank) + "^000000 Zeny。";
+	mes "您想要什麼服務？";
+	next;
+	if(#kafrabank==0) menu "-開立帳戶",-,"-離開",B_EXIT2;
+	if(#kafrabank>0) menu "-存款",-,"-提款",M_WITHDRAW,"-離開",B_EXIT2;
+
+	mes"[Maniss]";
+	mes "請告訴我您想存多少 Zeny。";
+	next;
+	if(input(@kafrabank) == 1) goto L_TOO_BIG_AMOUNT;
+
+	if(@kafrabank<1000) goto L_LESS_1000;
+	if(@kafrabank>zeny) goto L_NOT_ENOUGH;
+	set Zeny, Zeny-@kafrabank;
+	set #kafrabank,#kafrabank+@kafrabank;
+	mes"[Maniss]";
+	mes "您已存入 ^135445" + callfunc("F_InsertComma",@kafrabank) + "z^000000。";
+	//我們將這些 Zeny 操作記錄到日誌資料庫
+	logmes "Bank %: " + @income +"z, Deposit: "+ @kafrabank +"z, Final: "+ #kafrabank +"z";
+	goto B_EXIT;
+
+M_WITHDRAW:
+	if(#kafrabank==0) goto L_ZERO_ACCOUNT;
+	mes"[Maniss]";
+	mes "您的帳戶：^135445" + callfunc("F_InsertComma",#kafrabank) + "^000000 Zeny。";
+	mes "您想提多少 Zeny？";
+	next;
+	if(input(@kafrabank) == 1) goto L_TOO_BIG_AMOUNT;
+
+	if(@kafrabank<1) goto B_EXIT2;
+	if(@kafrabank>#kafrabank) goto L_NOT_ENOUGH;
+	set #kafrabank,#kafrabank-@kafrabank;
+	set Zeny, Zeny+@kafrabank;
+	mes"[Maniss]";
+	mes "這是您的 ^135445" + callfunc("F_InsertComma",@kafrabank) + "z^000000，請在這裡簽名...";
+	//我們將這些 Zeny 操作記錄到日誌資料庫
+	logmes "Bank %: " + @income +"z, Withdraw: "+ @kafrabank +"z, Final: "+ #kafrabank +"z";
+	goto B_EXIT;
+
+L_NOT_ENOUGH:
+	mes"[Maniss]";
+	mes "您沒有足夠的 Zeny 進行此操作。";
+	next;
+	goto B_EXIT2;
+
+L_ZERO_ACCOUNT:
+	mes"[Maniss]";
+	mes "您的帳戶中沒有任何 Zeny！";
+	next;
+	goto B_EXIT2;
+
+L_TOO_BIG_AMOUNT:
+	mes"[Maniss]";
+	mes "抱歉。一次最多只能存入 10,000,000 Zeny。";
+	next;
+	goto B_EXIT2;
+
+L_LESS_1000:
+	mes"[Maniss]";
+	mes "很抱歉，最低存款金額為 1,000 Zeny。";
+	next;
+	goto B_EXIT2;
+
+B_EXIT:
+	mes "好的... 歡迎再來！";
+	next;
+
+B_EXIT2:
+	mes"[Maniss]";
+	mes "感謝您使用我們的銀行服務。希望很快能再見到您。";
+	close;
+}
+
+prontera,131,190,1	duplicate(bankg)	Bank Clerk#1-1	833
+geffen,125,73,3	duplicate(bankg)	Bank Clerk#2-1	833
+izlude,145,107,1	duplicate(bankg)	Bank Clerk#3-1	833
+morocc,147,84,7	duplicate(bankg)	Bank Clerk#4-1	833

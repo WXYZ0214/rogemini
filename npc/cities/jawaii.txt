@@ -1,0 +1,1451 @@
+//===== rAthena Script =======================================
+//= 夏威夷（戀人的天堂）城鎮
+//===== By: ==================================================
+//= jAthena (1.0)
+//= DNett123 (1.1 - 1.5)
+//= L0ne_w0lf
+//===== Current Version: =====================================
+//= 3.7
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= [Official Conversion]
+//= 夏威夷城鎮 NPC
+//===== Additional Comments: =================================
+//= 1.0 Done By jAthena
+//= 1.1 Rough Translation [DNett123]
+//= 1.2 Started Grammer Corrections [DNett123]
+//= 1.3 Some Edits Thanks To Vidar & Fusion [DNett123]
+//= 1.4 Edited Dancer, Thanks ceskil [DNett123]
+//= 1.5 Fixed Script, and spelling errors, some thanks to Sparkles [DNett123]
+//= 1.6 Final corrections (not complete), thanks to the public, and DNett123!
+//= 1.6c added missing monsters. Still 1 type is missing [Lupus]
+//= 1.7 Fixed a lot of typos [Nexon]
+//= 1.8 Removed monster spawns, added aegis ep 8.5 spawns to npc/mobs/fields/jawaii.txt [MasterOfMuppets]
+//= 2.0 Updated the npcs according to iRO [MasterOfMuppets]
+//= 2.01 fixed missing @ at randomdrink, thanks to theultramage [Lupus]
+//= 2.02 Fixed Classic Suite NPC warping directly above a warp [Evera]
+//= 3.0 Rescripted to Aegis 10.3 standard. Contains all Jawaii-related NPCs. [L0ne_W0lf]
+//= 3.1 Fixed bugs with getpartnerid() (it never returns 1), fixed some conditons,
+//=     replaced getpartnerid() with ispartneron() at some tri-forks [Lupus]
+//= 3.2 Reverted ispartneron() BACK to getpartnerid(). [L0ne_W0lf]
+//=     None of the NPCs need the player's partner to be online.
+//= 3.3 Just a small fix up on the Bartender. [L0ne_W0lf]
+//= 3.3a Just a little typo error. [Samuray22]
+//= 3.4 Added missing checkweights. [L0ne_W0lf]
+//= 3.5 Replaced effect numerics with constants. [L0ne_W0lf]
+//= 3.6 Fixed bartender so he no longer hangs. [L0ne_W0lf]
+//= 3.7 Added Izlude RE coordinates. [Euphy]
+//============================================================
+
+// 夏威夷交通
+//============================================================
+jawaii,239,112,7	script	Mariner#toizu	100,{
+	mes "[船員]";
+	mes "這艘船";
+	mes "正駛向";
+	mes "^666699艾爾帕蘭^000000。";
+	mes "你在夏威夷玩得開心嗎？你應該先檢查一下";
+	mes "有沒有忘記什麼東西再出發。";
+	next;
+	mes "[船員]";
+	mes "那麼，";
+	mes "你想";
+	mes "回艾爾帕蘭嗎？";
+	next;
+	if (select("回去。:取消。") == 1) {
+		mes "[船員]";
+		mes "好的，讓我";
+		mes "帶你前往";
+		mes "艾爾帕蘭。";
+		close2;
+		if(checkre(0))
+			warp "izlude",195,212;
+		else
+			warp "izlude",176,182;
+		end;
+	}
+	mes "[船員]";
+	mes "慢慢來";
+	mes "隨便看看，";
+	mes "想看多久都行。";
+	mes "畢竟這不是";
+	mes "你常能來的";
+	mes "地方，你知道嗎？";
+	close;
+}
+
+jawaii,122,263,5	script	Mariner#toalbe	100,{
+	mes "[船員]";
+	mes "這艘船";
+	mes "正駛回";
+	mes "^003399阿爾貝塔^000000。";
+	mes "你在夏威夷玩得開心嗎？你應該先檢查一下";
+	mes "有沒有忘記什麼東西再出發。";
+	next;
+	mes "[船員]";
+	mes "那麼，你";
+	mes "準備好回";
+	mes "阿爾貝塔了嗎？";
+	next;
+	if (select("回去。:取消。") == 1) {
+		mes "[船員]";
+		mes "好的，讓我";
+		mes "帶你回";
+		mes "阿爾貝塔。";
+		close2;
+		warp "alberta",192,157;
+		end;
+	}
+	mes "[船員]";
+	mes "是啊......";
+	mes "盡情享受你的";
+	mes "假期吧。我們會";
+	mes "在你準備好的時候";
+	mes "出發。";
+	close;
+}
+
+// 夏威夷一般 NPC
+//============================================================
+jawaii,188,218,7	script	Tavern Lady#Jawaii	80,{
+	mes "[女士]";
+	mes "噢，天哪！";
+	mes "你不是要";
+	mes "去酒館吧？";
+	next;
+	if (select("不，我不去。:當然要去~") == 1) {
+		mes "[女士]";
+		mes "呼~！";
+		mes "謝天謝地！";
+		mes "只是因為......";
+		mes "酒館可能";
+		mes "不是你享受的";
+		mes "最佳場所。";
+		next;
+	}
+	mes "[女士]";
+	mes "雖然我在那裡工作，但我還是不敢相信那種地方存在！我是說，我以為酒精在盧恩─米德加茲王國是被禁止的！";
+	next;
+	mes "[女士]";
+	mes "我不知道單身的人是怎麼";
+	mes "找到這個地方的。但我聽說各種各樣的人因為不同的原因來這裡。";
+	next;
+	mes "[女士]";
+	mes "我甚至見過未婚的單身人士專程來這裡喝酒！噢！而且不知為何，一直有人從";
+	mes "酒館裡消失！";
+	next;
+	mes "[女士]";
+	mes "我不知道發生了什麼事？";
+	mes "^666666*嘆氣*^000000 我是那裡的女侍，但我還是想告訴你別進去......";
+	close;
+}
+
+jawaii,220,235,3	script	Jawaii Resident#heart	724,{
+	mes "[爪哇·爪哇]";
+	mes "你知道夏威夷";
+	mes "最美的地方";
+	mes "是哪裡嗎？";
+	next;
+	mes "[爪哇·爪哇]";
+	mes "是'心形島'，就在這裡稍微往北一點。心形島周圍的水不深，所以你小心的話可以直接走過去。";
+	next;
+	mes "[爪哇·爪哇]";
+	mes "那是和你愛的人";
+	mes "共享親密時光的最佳地點。那裡完全隱蔽，風景也非常美麗。";
+	next;
+	mes "[爪哇·爪哇]";
+	mes "當然，如果你是單身，";
+	mes "一個人去那裡";
+	mes "可能不是個好主意。";
+	mes "你看起來會像個";
+	mes "可悲的失敗者！";
+	close;
+}
+
+jawaii,240,146,5	script	Jawaii Resident#desc1	724,{
+	mes "[威伊·威伊]";
+	mes "歡迎來到夏威夷！";
+	next;
+	mes "[威伊·威伊]";
+	mes "在這裡，你可以享受蜜月，不用擔心任何打擾。你甚至不用理會那個臭名昭著的單身軍團！";
+	next;
+	mes "[威伊·威伊]";
+	mes "嗯，周圍有一些怪物，但只要你不先攻擊牠們就沒事。把牠們當作這座島嶼的原住民，另一個值得欣賞的風景。";
+	close;
+}
+
+jawaii,168,247,5	script	Jawaii Resident#desc2	724,{
+	mes "[瓦加·瓦加]";
+	mes "啊，你一定是遊客。";
+	mes "如果你迷路了，就往西走吧。新婚夫婦的住宿";
+	mes "位於夏威夷的西部。這裡的住宿";
+	mes "相當不錯。";
+	next;
+	mes "[瓦加·瓦加]";
+	mes "有四種不同主題的房間，你可以選擇自己喜歡的。附近有導覽員，如果你想了解更多可以去問他。";
+	next;
+	mes "[瓦加·瓦加]";
+	mes "想回去的時候，請往西北方去搭乘";
+	mes "前往阿爾貝塔的船。如果你想搭船去艾爾帕蘭，東南方有船在等著。";
+	close;
+}
+
+jawaii,165,121,1	script	Jawaii Resident#desc3	724,{
+	mes "[伊瓦·伊瓦]";
+	mes "夏威夷~";
+	mes "夏威~夷~";
+	mes "在這裡你";
+	mes "能找到幸福~";
+	next;
+	mes "[伊瓦·伊瓦]";
+	mes "噢，是不是很美？你什麼都不用做，只要放鬆，呼吸這寧靜的氛圍。這是夏威夷";
+	mes "最棒的事情之一。";
+	next;
+	mes "[伊瓦·伊瓦]";
+	mes "噢！有時候我們會在這個";
+	mes "舞台上辦演唱會。如果你擅長唱歌，何不";
+	mes "上台為我們";
+	mes "唱首歌呢？";
+	next;
+	mes "[伊瓦·伊瓦]";
+	mes "夏威夷~";
+	mes "夏威~夷~";
+	mes "在這裡你";
+	mes "能找到幸福~";
+	close;
+}
+
+jawaii,141,200,3	script	Employee#sroom	798,{
+	mes "[阿洛瓦]";
+	mes "歡......歡迎......？";
+	mes "這是我......我們的";
+	mes "甜甜房間。";
+	mes "我們，我們剛為你";
+	mes "打掃了這個";
+	mes "房間，當......當然。";
+	next;
+	mes "[阿洛瓦]";
+	mes "費......費用是是";
+	mes "每人1000 zeny？";
+	mes "請......請先付費，";
+	mes "我，我就讓你進去。我發......發誓！";
+	next;
+	mes "[阿洛瓦]";
+	mes "我，我也會幫你搬行李。但......但請先付費。不然，我老......老闆會不高興而且...... ^666666*吞口水*^000000";
+	next;
+	mes "[阿洛瓦]";
+	mes "^333333把我打死......^000000";
+	next;
+	if (select("使用。:取消。") == 1) {
+		mes "[阿洛瓦]";
+		if (Zeny > 999) {
+			mes "謝......謝謝你！";
+			mes "讓......讓我為你開門。";
+			mes "謝......謝謝你。";
+			mes "祝......祝你玩得開心。";
+			close2;
+			set Zeny, Zeny-1000;
+			warp "jawaii_in",116,64;
+			end;
+		}
+		mes "噢不！噢不不不不不。";
+		mes "這......這錢不夠？";
+		mes "我......我很抱歉，但我老......老闆會打我如果我不收錢就讓你";
+		mes "進去......";
+		close;
+	}
+	mes "[阿洛瓦]";
+	mes "^666666*嗚*^000000";
+	mes "但......但我保證這個房間是最漂亮最乾淨的房間！請......請再來！";
+	emotion ET_CRY;
+	close;
+}
+
+jawaii,108,199,5	script	Employee#antroom	74,{
+	mes "[派恩·奧蘭]";
+	mes "歡迎來到";
+	mes "古董房間。";
+	next;
+	mes "[派恩·奧蘭]";
+	mes "這個房間為戀人們提供了";
+	mes "一種華麗優雅的氛圍。";
+	mes "在這個房間裡，";
+	mes "年輕情侶可以享受各種舒適。";
+	next;
+	mes "[派恩·奧蘭]";
+	mes "所有的房間可能有相同的基本結構，但每個房間都有自己獨特的內部裝潢，以適合不同人的品味。";
+	next;
+	mes "[派恩·奧蘭]";
+	mes "如果您想在這裡住宿，需要在進入前支付每人1,000 zeny的費用。既然你來這裡是為了留下美好的蜜月回憶，";
+	mes "你應該住最好的房間。";
+	next;
+	mes "[派恩·奧蘭]";
+	mes "當你決定選擇古董房間時，請不要猶豫告訴我。一旦你做出了選擇，";
+	mes "我就會帶你去。";
+	next;
+	if (select("使用。:取消。") == 1) {
+		mes "[派恩·奧蘭]";
+		if (Zeny > 999) {
+			mes "謝謝您";
+			mes "使用";
+			mes "我們的服務。";
+			mes "請......";
+			mes "讓自己";
+			mes "舒服。";
+			close2;
+			set Zeny, Zeny-1000;
+			warp "jawaii_in",129,110;
+			end;
+		}
+		mes "很抱歉，但您似乎沒有足夠的錢。如果可以的話，何不檢查一下您目前的資金，看看能怎麼";
+		mes "處理這個情況呢？";
+		close;
+	}
+	mes "[派恩·奧蘭]";
+	mes "請......";
+	mes "慢慢來。";
+	mes "休閒的事";
+	mes "不應該匆忙。";
+	close;
+}
+
+jawaii,107,189,5	script	Employee#horoom	93,{
+	mes "[夏基·拉尼亞]";
+	mes "我帶你";
+	mes "去蜜月房間。";
+	mes "費用是1,000 zeny。";
+	next;
+	mes "[夏基·拉尼亞]";
+	mes "所以你想去嗎？";
+	next;
+	if (select("使用。:取消。") == 1) {
+		mes "[夏基·拉尼亞]";
+		if (Zeny > 999) {
+			mes "嗯，好吧。";
+			mes "走吧。";
+			close2;
+			set Zeny, Zeny-1000;
+			warp "jawaii_in",86,117;
+			end;
+		}
+		mes "你......";
+		mes "錢";
+		mes "不夠。";
+		mes "拜託，浪漫";
+		mes "是要花錢的，懂嗎？";
+		close;
+	}
+	mes "[夏基·拉尼亞]";
+	mes "沒問題。";
+	close;
+}
+
+jawaii,112,173,7	script	Employee#villroom	93,{
+	mes "[拉克斯·拉尼亞]";
+	mes "你好呀，";
+	mes "你還好嗎？";
+	mes "你在找";
+	mes "住宿的房間嗎？";
+	next;
+	mes "[拉克斯·拉尼亞]";
+	mes "這個叫做別墅房間。";
+	mes "我推薦這個房間給喜歡";
+	mes "住在有舒適氛圍、";
+	mes "像家一樣的地方的人。";
+	next;
+	mes "[拉克斯·拉尼亞]";
+	mes "跟其他所有房間一樣，";
+	mes "住宿費是1,000 zeny。";
+	mes "如果你願意的話，";
+	mes "我現在就可以帶你去別墅房間。";
+	mes "你想住嗎？";
+	next;
+	if (select("使用。:取消。") == 1) {
+		mes "[拉克斯·拉尼亞]";
+		if (Zeny > 999) {
+			mes "謝謝你~";
+			mes "祝您住宿愉快。";
+			close2;
+			set Zeny, Zeny-1000;
+			warp "jawaii_in",87,75;
+			end;
+		}
+		mes "噢真可惜！";
+		mes "您似乎";
+		mes "沒有足夠的錢......？";
+		mes "何不請你的";
+		mes "伴侶幫你";
+			mes "分擔費用呢？";
+		close;
+	}
+	mes "[拉克斯·拉尼亞]";
+	mes "沒問題~";
+	mes "如果你願意的話，可以去看看蜜月房間。雖然管理員Sharkie是個害羞的女孩，但那個房間真的很漂亮。";
+	close;
+}
+
+jawaii,214,168,5	script	Honeymoon Helper#Jawaii	71,{
+	mes "[助手]";
+	mes "沒有比夏威夷";
+	mes "更適合度蜜月";
+	mes "的地方了。";
+	next;
+	mes "[助手]";
+	mes "你何不充分利用在這裡的時間，創造許多甜蜜的回憶，讓你珍藏多年呢？";
+	next;
+	mes "[助手]";
+	mes "讓你想起快樂時光的紀念品可能是你最珍貴的財產。比如你的結婚戒指，或者婚禮上穿的燕尾服和婚紗......";
+	next;
+	mes "[助手]";
+	mes "即使婚禮已經結束，";
+	mes "回顧婚禮的快樂回憶不是很美好嗎？有了這本價格便宜的魔法相簿，現在你可以了！";
+	next;
+	mes "[助手]";
+	mes "它的名字是......";
+	mes "'甜蜜婚姻回憶'！！";
+	next;
+	mes "[助手]";
+	mes "它會用魔法力量瞬間將你帶到婚禮殿堂！";
+	mes "而且只需50,000 zeny......";
+	next;
+	if (select("我要買。:不用了，謝謝。") == 1) {
+		mes "[助手]";
+		if (Zeny > 49999) {
+			set Zeny, Zeny-50000;
+			getitem 681,1;// Memory_Of_Wedding
+			mes "非常感謝~！";
+			mes "請記住，你";
+			mes "應該和你的伴侶";
+			mes "在一個對你們兩人";
+			mes "都有特殊意義的地方使用。";
+			close;
+		}
+		mes "'甜蜜婚姻回憶'是50,000 zeny。但你身上似乎沒有足夠的錢。也許你和你的伴侶可以一起湊錢購買甜蜜婚姻回憶？";
+		close;
+	}
+	mes "[助手]";
+	mes "即使你們的關係結束了，";
+	mes "你們共同擁有的回憶將永遠留存......";
+	close;
+}
+
+// 夏威夷室內
+//============================================================
+jawaii_in,25,94,0	script	Employee#jaw1	724,{
+	mes "[員工 Tryteh]";
+	mes "歡迎來到夏威夷酒館~";
+	if (getpartnerid()) {
+		mes "總之，我真高興你們兩位結婚了。希望你們永遠幸福快樂~";
+		next;
+		mes "[員工 Tryteh]";
+		mes "如果碰到任何粗魯的客人，請小心一點。";
+		mes "他們可能喝醉了做出蠢事。你知道";
+		mes "的嘛......";
+		close;
+	}
+	else if (!getpartnerid()) {
+		mes "希望你在這裡";
+		mes "玩得開心。但盡量";
+		mes "別喝太多~";
+		close;
+	}
+	mes "希望你玩得開心。";
+	close;
+
+OnWelcome:
+	emotion ET_CHUP;
+	end;
+OnSolo:
+	emotion ET_HUK;
+	end;
+}
+
+jawaii_in,25,96,0	script	Employee#jaw2	724,{
+	mes "[員工 Fey]";
+	mes "歡迎來到夏威夷酒館~";
+	if (getpartnerid()) {
+		next;
+		mes "[員工 Fey]";
+		mes "我們希望你和你的愛人在這裡度過愉快的時光。這個地方是不是很舒適，";
+		mes "完美的浪漫氛圍呢？";
+		next;
+		mes "[員工 Fey]";
+		mes "如果不是那些'無敵單身軍團'的怪胎，那就太完美了。不知怎的，";
+		mes "幾個那種蠢蛋居然找到了這裡。去他們的！";
+		close;
+	}
+	else if (!getpartnerid()) {
+		mes "玩得開心！但拜託，";
+		mes "不要打擾這裡幸福已婚的人！";
+		close;
+	}
+	mes "希望你玩得開心~";
+	close;
+
+OnWelcome:
+	emotion ET_CHUP;
+	end;
+OnSolo:
+	emotion ET_HUK;
+	end;
+}
+
+jawaii_in,25,98,0	script	Employee#jaw3	724,{
+	mes "[員工 Buffy]";
+	mes "歡迎來到夏威夷酒館~";
+	if (getpartnerid()) {
+		next;
+		mes "[員工 Buffy]";
+		mes "噢~";
+		mes "看看你......";
+		mes "你看起來好完美";
+		if (Sex == SEX_MALE)
+			mes "和你太太~";
+		else
+			mes "和你先生~";
+		mes "啊啊啊，我也好想";
+		mes "趕快結婚~！";
+		close;
+	}
+	else if (!getpartnerid()) {
+		next;
+		mes "[員工 Buffy]";
+		mes "嗯......？";
+		mes "你看起來不像是";
+		mes "已婚的，對吧？";
+		if (Sex == SEX_MALE) {
+			next;
+			mes "[員工 Buffy]";
+			mes "我很會";
+			mes "做飯和打掃";
+			mes "^666666*咳咳*^000000 我有^FF0000好身材^000000。";
+			mes "你覺得如何......？";
+		}
+		close;
+	}
+	mes "希望你玩得開心。";
+	close;
+
+OnWelcome:
+	emotion ET_CHUP;
+	end;
+OnSolo:
+	emotion ET_HUK;
+	end;
+}
+
+jawaii_in,25,100,0	script	Employee#jaw4	724,{
+	mes "[員工 Itere]";
+	mes "歡迎來到";
+	mes "夏威夷酒館~";
+	if (getpartnerid()) {
+		next;
+		mes "[員工 Itere]";
+		mes "噢~";
+		mes "你看起來好幸福";
+		mes "能和你的";
+		mes "伴侶在這裡！好珍貴~";
+		close;
+	}
+	else if (!getpartnerid()) {
+		mes "希望你";
+		mes "住得愉快----";
+		mes "等一下......！";
+		next;
+		mes "[員工 Itere]";
+		mes "你是......";
+		mes "你該不會是";
+		mes "無敵單身軍團的人吧！";
+		next;
+		mes "[員工 Itere]";
+		mes "嗯，不管你做什麼，不要自暴自棄喝個爛醉然後";
+		mes "去煩那些已婚的情侶！";
+		close;
+	}
+	mes "希望你玩得開心。";
+	close;
+
+OnWelcome:
+	emotion ET_CHUP;
+	end;
+OnSolo:
+	emotion ET_HUK;
+	end;
+}
+
+jawaii_in,30,94,4	script	Employee#jaw5	724,{
+	mes "[員工 Tonia]";
+	mes "歡迎來到夏威夷酒館~";
+	if (getpartnerid()) {
+		next;
+		mes "[員工 Tonia]";
+		mes "恭喜你們兩位！";
+		next;
+		mes "[員工 Tonia]";
+		mes "^666666*嘆氣......*^000000";
+		mes "^333333希望那些單身軍團的白痴不要又喝醉做出蠢事......";
+		close;
+	}
+	else if (!getpartnerid()) {
+		mes "等一下。你是......！";
+		next;
+		mes "[員工 Tonia]";
+		mes "嘿----！";
+		mes "這裡不歡迎你！";
+		mes "別......別再喝了！立刻停止！";
+		close;
+	}
+	mes "希望你玩得開心。";
+	close;
+
+OnWelcome:
+	emotion ET_CHUP;
+	end;
+OnSolo:
+	emotion ET_HUK;
+	end;
+}
+
+jawaii_in,30,96,4	script	Employee#jaw6	724,{
+	mes "[員工 Kay]";
+	mes "歡迎來到夏威夷酒館~";
+	if (getpartnerid()) {
+		next;
+		mes "[員工 Kay]";
+		mes "天啊......！";
+		mes "最近我在這個地方應付太多醉漢了！要我一個人處理這些真的很辛苦......";
+		close;
+	}
+	else if (!getpartnerid()) {
+		mes "我理解你想放鬆休息一下，但請小心，不要喝太多。";
+		close;
+	}
+	mes "希望你玩得開心。";
+	close;
+
+OnWelcome:
+	emotion ET_CHUP;
+	end;
+OnSolo:
+	emotion ET_HUK;
+	end;
+}
+
+jawaii_in,30,98,4	script	Employee#jaw7	724,{
+	mes "[員工 Amy]";
+	mes "歡迎來到夏威夷酒館~";
+	if (getpartnerid()) {
+		mes "噢！你和你的伴侶看起來天生一對。像是，嗯，";
+		mes "槍和子彈！不對......？";
+		next;
+		mes "[員工 Amy]";
+		mes "那......";
+		mes "牛奶和餅乾？";
+		mes "琴通寧？";
+		mes "傑基．塔克";
+		mes "和 Chris Chan......？";
+		mes "嗯嗯嗯......";
+		close;
+	}
+	else if (!getpartnerid()) {
+		next;
+		mes "[員工 Amy]";
+		mes "嗯，我不覺得這個地方適合你。但，讓你喝酒享受一下我也沒意見，只要你不";
+		mes "鬧事就好。";
+		close;
+	}
+	mes "希望你玩得開心。";
+	close;
+
+OnWelcome:
+	emotion ET_CHUP;
+	end;
+OnSolo:
+	emotion ET_HUK;
+	end;
+}
+
+jawaii_in,30,100,4	script	Employee#jaw8	724,{
+	mes "[員工 Yasmine]";
+	mes "歡迎來到夏威夷酒館~";
+	if (getpartnerid()) {
+		mes "就像月亮和星星一樣，你和你的伴侶看起來天生一對。我真為你們高興！";
+		close;
+	}
+	else if (!getpartnerid()) {
+		next;
+		mes "[員工 Yasmine]";
+		mes "你看起來不屬於這裡，但我希望你有一天能找到你的完美伴侶。玩得開心！";
+		close;
+	}
+	mes "希望你玩得開心。";
+	close;
+
+OnWelcome:
+	emotion ET_CHUP;
+	end;
+OnSolo:
+	emotion ET_HUK;
+	end;
+}
+
+jawaii_in,28,96,0	script	jaw_em_order#Jawaii	-1,3,3,{
+OnTouch_:
+	if (getpartnerid()) {
+		donpcevent "Employee#jaw8::OnWelcome";
+		donpcevent "Employee#jaw7::OnWelcome";
+		donpcevent "Employee#jaw6::OnWelcome";
+		donpcevent "Employee#jaw5::OnWelcome";
+		donpcevent "Employee#jaw4::OnWelcome";
+		donpcevent "Employee#jaw3::OnWelcome";
+		donpcevent "Employee#jaw2::OnWelcome";
+		donpcevent "Employee#jaw1::OnWelcome";
+		end;
+	}
+	donpcevent "Employee#jaw8::OnSolo";
+	donpcevent "Employee#jaw7::OnSolo";
+	donpcevent "Employee#jaw6::OnSolo";
+	donpcevent "Employee#jaw5::OnSolo";
+	donpcevent "Employee#jaw4::OnSolo";
+	donpcevent "Employee#jaw3::OnSolo";
+	donpcevent "Employee#jaw2::OnSolo";
+	donpcevent "Employee#jaw1::OnSolo";
+	end;
+}
+
+jawaii_in,15,104,0	script	Waitress#jawaii	80,{
+	if (checkweight(1201,1) == 0) {
+		mes "^3355FF * 等一下！ *";
+		mes "你現在帶了太多物品。請先把一些東西存入卡普拉倉庫再試一次。^000000";
+		close;
+	}
+	if (getpartnerid()) {
+		mes "[女侍]";
+		mes "你好，";
+		mes "有什麼可以幫你的嗎？";
+		emotion ET_CHUP;
+		next;
+		switch(select("給我食物。:給我飲料。:酒吧在哪裡？")) {
+		case 1:
+			mes "[女侍]";
+			mes "你可以用";
+			mes "1,000 zeny買1個肉。";
+			mes "你要一個嗎？";
+			next;
+			if (select("好的。:什----！太貴了！") == 1) {
+				mes "[女侍]";
+				if (Zeny > 999) {
+					set Zeny, Zeny-1000;
+					getitem 517,1; //Meat
+					mes "給你~";
+					mes "請慢用~！";
+					close;
+				}
+				mes "很抱歉但是......";
+				mes "錢不夠......";
+				close;
+			}
+			mes "[女侍]";
+			mes "如果你";
+			mes "需要什麼，";
+			mes "請告訴我。";
+			close;
+
+		case 2:
+			mes "[女侍]";
+			mes "你可以用";
+			mes "1,000 zeny買";
+			mes "1瓶黃色藥水。";
+			mes "你要一個嗎？";
+			next;
+			if (select("好的。:什----！太貴了！") == 1) {
+				mes "[女侍]";
+				if (Zeny > 999) {
+					set Zeny, Zeny-1000;
+					getitem 503,1;// Yellow_Potion
+					mes "給你~";
+					mes "請慢用~！";
+					close;
+				}
+				mes "很抱歉，你沒有足夠的錢？！";
+				close;
+			}
+			mes "[女侍]";
+			mes "如果你";
+			mes "需要什麼，";
+			mes "請告訴我。";
+			close;
+
+		case 3:
+			mes "[女侍]";
+			mes "噢，往酒館中間走";
+			mes "就到了。希望你";
+			mes "玩得開心，但要小心";
+			mes "別喝太多！好好享受！";
+			close;
+		}
+	}
+	emotion ET_HUK;
+	mes "[女侍]";
+	mes "嘿，嘿......！";
+	mes "我不知道";
+	mes "你為什麼在這裡......";
+	next;
+	mes "[女侍]";
+	mes "但我們不能容忍單身的人在這裡騷擾幸福已婚的情侶。";
+	mes "喝完你的酒";
+	mes "就離開吧！";
+	next;
+	if (Select("我是單身軍團的成員！！:...我只是想恭喜他們...") == 1) {
+		mes "[員工]";
+		mes "是啊，對。";
+		mes "夠了。";
+		mes "你為什麼就不能為";
+		mes "別人高興呢？！";
+		next;
+		mes "[員工]";
+		mes "^666666*嘆氣*^000000";
+		mes "等你和伴侶";
+		mes "一起來的時候";
+		mes "我們就歡迎你，好嗎？";
+		close;
+	}
+	mes "[員工]";
+	mes "嗯？你剛才說";
+	mes "你想";
+	mes "恭喜他們？";
+	mes "噢，你一定是其中";
+	mes "一對情侶的";
+	mes "好朋友......";
+	next;
+	mes "[員工]";
+	mes "對不起！";
+	mes "讓我為";
+	mes "我的無禮道歉。";
+	mes "希望你";
+	mes "玩得開心。";
+	close;
+}
+
+jawaii_in,28,124,0	script	酒保#jaw	46,{
+	mes "[酒保]";
+	mes "歡迎來到";
+	mes "夏威夷酒館酒吧。";
+	mes "你想";
+	mes "喝什麼？";
+	next;
+	if (Zeny < 99) {
+		mes "[酒保]";
+		if (rand(1,100) > 29) {
+			mes "嗯，很抱歉";
+			mes "但你的錢";
+			mes "不夠";
+			mes "買一杯酒。";
+			close;
+		}
+		mes "....嗯......";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "嘿......！";
+		mes "酒保......";
+		mes "再給我一杯。";
+		next;
+		mes "[酒保]";
+		mes "好吧......";
+		mes "算我請的。";
+		mes "喝吧。";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "謝謝。";
+		close2;
+		percentheal -100,0;
+		end;
+	}
+	while(1) {
+		switch(select("讓酒保推薦。:我要一杯神槍手。:我要一杯Cobo。:我要一杯炸彈。:我要一杯妖怪。")) {
+		case 1:
+			set .@roof_jaw,.@roof_jaw+3;
+			if (.@roof_jaw > 9) {
+				mes "[酒保]";
+				mes "嗯......";
+				mes "你好像";
+				mes "喝得夠多了。";
+				mes "你確定沒問題嗎？";
+				next;
+				mes "["+strcharinfo(0)+"]";
+				mes "酒保，";
+				mes "我好沮喪";
+				mes "因為......";
+				input .@inputstr$;
+				mes .@inputstr$+"......";
+				next;
+				mes "[酒保]";
+				mes "好了......";
+				mes "讓我為你";
+				mes "調一杯^0000FF'特調J&Z'^000000。";
+				mes "這杯算我請的。";
+				next;
+				mes "["+strcharinfo(0)+"]";
+				mes "謝謝......";
+				mes "真的很感謝......";
+				close2;
+				percentheal -100,0;
+				end;
+			}
+			if (Zeny > 99) set Zeny, Zeny-100;
+			switch(rand(4)) {
+			case 1:
+				mes "[酒保]";
+				mes "嗯......";
+				mes "這杯雞尾酒如何？";
+				next;
+				mes "[酒保]";
+				mes "我推薦";
+				mes "'^0000FFBarcadie 150^000000。'";
+				mes "海盜的酒！";
+				next;
+				mes "^3355FF你端詳著";
+				mes "裝著光滑";
+				mes "棕色液體的";
+				mes "小杯子......^000000";
+				next;
+				mes "^3355FF雖然杯子很小，只裝了一點點，但裡面的液體聞起來還是挺危險的......^000000";
+				next;
+				mes "[酒保]";
+				mes "它很烈而且易燃，";
+				mes "所以你可能會覺得";
+				mes "喉嚨在燃燒。";
+				next;
+				mes "^3355FF你一口乾了。^000000";
+				specialeffect2 EF_VENOMDUST;
+				percentheal -20,0;
+				next;
+				break;
+			case 2:
+				mes "[酒保]";
+				mes "嗯......";
+				mes "這杯雞尾酒如何？";
+				next;
+				mes "[酒保]";
+				mes "我推薦'^0000FF黑色俄羅斯雙倍^000000。'它會讓你夢到自己躺在廣闊的俄羅斯平原上......";
+				next;
+				mes "^3355FF你端詳著裝著深棕色液體和冰塊的大杯子。香氣中帶有淡淡的甜味，還有一種";
+				mes "讓你想起留著鬍子的老人的麝香味。^000000";
+				next;
+				mes "[酒保]";
+				mes "我建議你慢慢喝，";
+				mes "因為它非常烈。據說黑色俄羅斯雙倍是俄羅斯黑手黨最喜歡的酒。";
+				next;
+				mes "^3355FF你一口一口地喝著，";
+				mes "品味著它濃郁";
+				mes "醇厚的風味。^000000";
+				specialeffect2 EF_FIREIVY;
+				percentheal -20,0;
+				next;
+				break;
+			case 3:
+				mes "[酒保]";
+				mes "那麼......";
+				mes "這個如何......？";
+				next;
+				mes "[酒保]";
+				mes "何不試試";
+				mes "'^0000FF火之吻";
+				mes "旋鳥踢^000000？'";
+				next;
+				mes "[酒保]";
+				mes "別被它甜美的香氣或美麗的紅色騙了。這是最烈的酒之一。";
+				next;
+				mes "^3355FF你收到一個水晶雞尾酒杯，杯緣撒了一點糖。它有著";
+				mes "讓你垂涎欲滴的甜美香氣。但你也能感覺到這是一杯危險的烈酒。";
+				next;
+				mes "[酒保]";
+				mes "喝之前先舔一下糖。那會讓味道更甜一點，也會減輕口感。";
+				next;
+				mes "^3355FF你小心翼翼地喝了一口。^000000";
+				specialeffect2 EF_DECAGILITY;
+				percentheal -20,0;
+				next;
+				break;
+			Default:
+				mes "[酒保]";
+				mes "我看看......";
+				mes "讓我想想";
+				mes "你可能";
+				mes "喜歡什麼。";
+				next;
+				mes "[酒保]";
+				mes "好了，來一杯";
+				mes "'^0000FF白色瑪格麗特'^000000如何？";
+				next;
+				mes "[酒保]";
+				mes "你會聞到一股酸酸的檸檬香氣，讓你口水直流。品嚐時，你會感受到一股愉悅溫暖的感覺蔓延全身。";
+				next;
+				mes "^3355FF你收到一個精緻的雞尾酒杯，杯緣撒了鹽和檸檬汁。酸酸的香味確實讓人垂涎。這麼誘人的東西怎麼會危險呢？";
+				next;
+				mes "[酒保]";
+				mes "它酸甜的口感也深受女性客人";
+				mes "喜愛。我保證你會喜歡它的味道。";
+				next;
+				mes "^3355FF你一口喝完了";
+				mes "美味的瑪格麗特。^000000";
+				specialeffect2 EF_MAGNUMBREAK;
+				percentheal -20,0;
+				next;
+			}
+			break;
+		case 2:
+			callsub S_KillChar,2,.@roof_jaw;
+			mes "當你想看起來超酷的時候，這就是最適合你的酒。這是一杯有特殊香氣的烈酒，所以喝神槍手的人通常被認為品味出眾。";
+			next;
+			mes "^3355FF你收到一個裝著灰色液體的簡單杯子。雖然聞起來有淡淡的甜味，但看起來像工業酒精。是時候鼓起勇氣喝一口了~";
+			next;
+			mes "[酒保]";
+			mes "那杯酒又苦又甜，就像人生一樣。用舌頭品味，不要一口喝完。";
+			next;
+			mes "^3355FF你慢慢喝了";
+			mes "一些神槍手。^000000";
+			next;
+			mes "["+strcharinfo(0)+"]";
+			mes "耶哈~！";
+			mes "我是牛仔英雄！";
+			mes "砰砰砰！";
+			next;
+			specialeffect2 EF_STEAL;
+			percentheal -10,0;
+			next;
+			break;
+
+		case 3:
+			callsub S_KillChar,2,.@roof_jaw;
+			mes "人們說Cobo調酒越喝越好喝。它會讓你越來越喜歡，有點像老朋友的陪伴。這是一杯適合任何時候和任何人一起喝的好酒。";
+			next;
+			mes "^3355FF酒保端來一個精美雕刻的杯子，裝著鈷藍色的液體，放在你面前。聞起來有宜人的酸甜香味。";
+			next;
+			mes "[酒保]";
+			mes "一旦你嚐過一次，就幾乎停不下來。口感如此順滑，";
+			mes "入喉更加順暢。";
+			next;
+			mes "^3355FF你三口";
+			mes "喝完了你的酒。";
+			mes "口中充滿了";
+			mes "奢華的酸甜";
+			mes "風味。^000000";
+			next;
+			mes "["+strcharinfo(0)+"]";
+			mes "啊啊啊啊~！";
+			mes "這杯酒真好喝！";
+			specialeffect2 EF_SANCTUARY;
+			percentheal -10,0;
+			next;
+			break;
+
+		case 4:
+			callsub S_KillChar,2,.@roof_jaw;
+			mes "這杯獻給想重溫狂野青春歲月、向為正義和自由而戰的人致敬、或者只是想喝到吐胃酸的人。";
+			mes "獻給想紀念為自由而戰的人們......";
+			next;
+			mes "^3355FF你收到一個裝滿棕色液體的平底杯。有一股非常濃烈的機油般的味道。有點讓你想起火藥。^000000";
+			next;
+			mes "[酒保]";
+			mes "它看起來可能太大一口喝不完，但我建議你一口氣喝完。如果慢慢喝，你會昏過去的。";
+			next;
+			mes "^3355FF你緊緊抓住";
+			mes "平底杯，";
+			mes "一口乾了。^000000";
+			next;
+			mes "^3355FF你覺得相當醉了。^000000";
+			specialeffect2 EF_BLASTMINEBOMB;
+			percentheal -10,0;
+			next;
+			break;
+
+		case 5:
+			callsub S_KillChar,1,.@roof_jaw;
+			mes "喜歡這杯酒的人不多。但喜歡的人，都非常熱愛。";
+			next;
+			mes "[酒保]";
+			mes "雖然它有著美麗誘人的顏色，但外表可能是騙人的。大部分人喝了一些之後感到";
+			mes "冰冷和空虛。";
+			next;
+			mes "^3355FF你收到一個歪歪扭扭的杯子，";
+			mes "裝滿了紫色液體。雖然聞起來不錯，但當你把它湊近臉時，有一種奇怪的厭惡感。";
+			next;
+			mes "[酒保]";
+			mes "如果你不想喝，現在告訴我。但試一次也許不錯，就當體驗一下。";
+			next;
+			mes "^3355FF你喝了一口，嘆了口氣。^000000";
+			next;
+			mes "^3355FF並發誓再也不喝了。^000000";
+			specialeffect2 EF_HIT6;
+			percentheal -10,0;
+			next;
+			break;
+		}
+
+		mes "["+strcharinfo(0)+"]";
+		mes "老闆......";
+		mes "再來一杯......";
+		next;
+	}
+	end;
+
+S_KillChar:
+	.@roof_jaw = getarg(1);
+	if (.@roof_jaw > 8) {
+		mes "[酒保]";
+		mes "算我請的。";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "謝謝......";
+		mes "酒保先生......";
+		close2;
+		percentheal -100,0;
+		end;
+	}
+	if (Zeny > 99) set Zeny, Zeny-100;
+	set .@roof_jaw,.@roof_jaw+getarg(0);
+	mes "[酒保]";
+	mes "給你。";
+	next;
+	mes "[酒保]";
+	return;
+}
+
+jawaii_in,43,115,0	script	Customer#jaw_1	97,{
+	mes "[布奇]";
+	if (!getpartnerid()) {
+		if (Zeny > 99) {
+			mes "呃呃......";
+			mes "可惡！我不";
+			mes "喜歡這個地方！";
+			mes "我一點都不喜歡！";
+			next;
+			mes "[布奇]";
+			mes "我簡不敢相信我的眼睛！其他人看起來都幸福得讓人噁心！這讓我覺得好慘！";
+			mes "你同意吧，對不對？！";
+			next;
+			mes "[布奇]";
+			mes "呃呃......";
+			mes "酒保！";
+			mes "再給我一杯！";
+			close;
+		}
+		mes "嘿，你怎麼不喝？";
+		mes "我猜你錢花光了吧。";
+		mes "但我知道你的感受。對這個地方到處卿卿我我感到噁心，對吧？";
+		next;
+		mes "[布奇]";
+		mes "嘿。";
+		mes "讓我請你";
+		mes "喝一杯！";
+		next;
+		mes "[布奇]";
+		mes "一口喝掉這杯，忘記你悲慘的人生！振作起來，你還有整個未來等著你，而且面前有一杯酒！來吧~！";
+		next;
+		mes "^3355FF他為我點了一杯JJ特調。^000000";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "可惡......！";
+		mes "可惡！最後";
+		mes "笑的人一定是我！";
+		next;
+		mes "^3355FF你喝到飽。^000000";
+		close2;
+		percentheal -100,0;
+		end;
+	}
+	mes "你看起來很幸福......";
+	mes "希望你能";
+	mes "永遠";
+	mes "保持這種感覺......";
+	mes " ";
+	mes "^666666*打嗝......！*^000000";
+	close;
+}
+
+jawaii_in,41,106,3	script	Customer#Cage	98,{
+	mes "[凱吉]";
+	if (getpartnerid()) {
+		mes "......呸！";
+		mes "你在高興什麼？";
+		mes "畢竟，大家都知道婚姻是為絕望孤獨的人設的騙局！";
+		next;
+		mes "[凱吉]";
+		if (Sex == SEX_MALE) {
+			mes "我不信任任何人！";
+			mes "你把自己綁在一個";
+			mes "美女身邊";
+			mes "一輩子，真是蠢！";
+			mes "聽到了嗎？！";
+			mes "蠢蛋！";
+		}
+		else {
+			mes "看看你！";
+			mes "你把自己綁在一個";
+			mes "帥哥身邊";
+			mes "一輩子，真是蠢！";
+			mes "聽到了嗎？蠢蛋！";
+		}
+		next;
+		mes "[凱吉]";
+		mes "單身生活";
+		mes "才是王道！";
+		mes "女人也許會打擊我的";
+		mes "精神，但她們永遠無法奪走......";
+		mes "我的自由！";
+		close;
+	}
+	mes "喝，喝......！！";
+	mes "吃，吃......！！";
+	mes "來吧，";
+	mes "我的單身";
+	mes "兄弟！";
+	next;
+	mes "[凱吉]";
+	mes "我們是自由的......！";
+	mes "我們從婚姻的";
+	mes "地獄中解脫了......！";
+	mes "我們是真誠又";
+	mes "有能力的單身者......！";
+	close;
+}
+
+// 普隆德拉城內
+//============================================================
+prt_in,173,13,4	script	Customer#SoloHan	86,{
+	mes "[索洛漢]";
+	if (!getpartnerid()) {
+		mes "老天......";
+		mes "我好像醉了~";
+		mes "^666666*打嗝......！*^000000";
+		next;
+		mes "[索洛漢]";
+		mes "嘿，你......！";
+		mes "你懂的，對吧？！";
+		mes "看到那些幸福已婚的情侶你不覺得火大嗎？！";
+		mes "是吧~？我也是！";
+		next;
+		mes "[索洛漢]";
+		mes "他們怎麼敢在我們這種人面前炫耀幸福----！！ ^666666*嗚*^000000 就因為他們找到了永恆的愛，就覺得自己比我們強？！";
+		next;
+		mes "[索洛漢]";
+		mes "我記得以前情侶們還懂得禮貌，在關起門來才卿卿我我。現在他們在公開場合牽手，甚至摟摟抱抱。拜託！去開個房間吧！";
+		next;
+		mes "[索洛漢]";
+		mes "我是說，^666666*嗚*^000000，又不是說，";
+		mes "我寂寞什麼的。我才不需----要女人~！";
+		mes "對吧，Bachewcca！";
+		next;
+		mes "[巴丘卡]";
+		mes "......！";
+		emotion ET_BEST, getnpcid(0, "Customer#Bachewcca");
+		next;
+		mes "[索洛漢]";
+		mes "結不結婚其實";
+		mes "不重要，對吧兄弟？對吧？！";
+		mes "來吧！跟我喝！！";
+		next;
+		mes "^3355FF他突然把我當成了好朋友。有點尷尬，但接受";
+		mes "免費的酒也不壞......^000000";
+		next;
+		mes "^3355FF* 咕嚕咕嚕咕嚕 *^000000";
+		percentheal -10,0;
+		next;
+		mes "[索洛漢]";
+		mes "所以，你怎麼說？";
+		mes "我們去有";
+		mes "真正好酒的地方吧。";
+		while(1) {
+			next;
+			if (select("......再來一杯。:......那是什麼地方？") == 1) {
+				mes "[索洛漢]";
+				mes "耶~！";
+				mes "就是這個精神！";
+				mes "嘿，Bachewcca......";
+				mes "我們喝吧！";
+				next;
+				mes "[巴丘卡]";
+				mes "^666666*哼！*^000000";
+				specialeffect EF_TALK_SCREAM,AREA,"Customer#Bachewcca";
+				next;
+				mes "[索洛漢]";
+				mes "敬......";
+				mes "敬單身！";
+				mes "永----永遠！！！";
+				next;
+				mes "^3355FF* 咕嚕咕嚕咕嚕 *^000000";
+				percentheal -10,0;
+				next;
+				set .@jaw_roof,.@jaw_roof+2;
+				mes "[索洛漢]";
+				if (.@jaw_roof > 8) {
+					mes "哇......";
+					mes "你還好嗎？";
+					mes "你看起來有點醉了......";
+					next;
+					mes "[索洛漢]";
+					mes "我想現在是讓你簽這個的完美時機！別擔心，我會直接送你去天堂！";
+					next;
+					if (select("簽名:拒絕簽名") == 1) {
+						mes "[索洛漢]";
+						mes "好的！";
+						mes "保重！";
+						mes "哈哈哈！";
+						close2;
+						percentheal 100,0;
+						break;
+					}
+					mes "[索洛漢]";
+					mes "噢......";
+					mes "老兄。";
+					mes "所以，你老是這樣";
+					mes "掃興的嗎？";
+					close;
+				}
+			}
+			if (.@jaw_roof > 6) {
+				mes "[索洛漢]";
+				mes "^666666*打嗝！*^000000";
+				mes "你想玩點";
+				mes "真正的樂子嗎？好吧，那在這裡簽個名。包在我身上，我會送你去天堂。";
+				next;
+				if (select("簽名:拒絕簽名") == 1) {
+					mes "[索洛漢]";
+					mes "好~！";
+					mes "保重，玩得開心！";
+					mes "幫我去騷擾一下那邊的情侶，好嗎？";
+					close2;
+					percentheal 100,0;
+					break;
+				}
+				mes "[索洛漢]";
+				mes "噢......";
+				mes "老兄。";
+				mes "難怪你單身。好東西擺在眼前你都認不出來。";
+				close;
+			}
+			set .@jaw_roof,.@jaw_roof+3;
+			mes "[索洛漢]";
+			mes "喝，喝！";
+			mes "那不夠！";
+			mes "再多喝點，兄弟！";
+			next;
+			mes "[索洛漢]";
+			mes "敬......";
+			mes "敬單身！";
+			mes "永遠。";
+			next;
+			mes "^3355FF*咕嚕咕嚕咕嚕*^000000";
+			percentheal -10,0;
+			next;
+		}
+		warp "jawaii_in",44,124;
+		end;
+	}
+	else if (getpartnerid()) {
+		mes "老天......";
+		mes "我好像醉了~";
+		mes "*打嗝！*";
+		next;
+		mes "[索洛漢]";
+		mes "......啥！？";
+		mes "老天！";
+		mes "別在我面前晃！";
+		if (Sex == SEX_MALE) {
+			mes "你聞起來像個，";
+			mes "被管得死死的";
+			mes "男朋友什麼的！";
+		}
+		else {
+			next;
+			mes "[索洛漢]";
+			mes "我一看就知道是個";
+			mes "愛嘮叨的老婆！去管管";
+			mes "你老公什麼的吧！";
+		}
+		next;
+		mes "[索洛漢]";
+		mes "別煩我！";
+		mes "我可不想沾染你們的婚姻幸福。來吧，Bachewcca！告訴他們這裡不歡迎他們這種人！";
+		next;
+		mes "[巴丘卡]";
+		mes "^666666*呃呃......！*^000000";
+		specialeffect EF_THROWITEM,AREA,"Customer#Bachewcca";
+		close;
+	}
+	mes "老天......";
+	mes "我好像醉了~";
+	mes "^666666*打嗝！*^000000";
+	next;
+	mes "[索洛漢]";
+	mes "那是什麼......？";
+	mes "這是我這週第三次喝到爛醉了嗎？Bachewcca，幫我數數！";
+	close;
+}
+
+prt_in,170,14,0	script	Customer#Bachewcca	89,{
+	mes "[巴丘卡]";
+	mes "..................";
+	mes "^666666*咕嚕......咕嚕......*^000000";
+	mes "呃呃呃！！真夠味！";
+	emotion ET_CRY;
+	close;
+}
+
+// 艾爾帕蘭
+//============================================================
+-	script	::Honeymoon_Helper_Izlude	-1,{
+	mes "[助手]";
+	mes "新婚夫婦和";
+	mes "老夫老妻......";
+	mes "我們誠摯邀請您來到夏威夷，";
+	mes "蜜月度假勝地！";
+	next;
+	switch(select("夏威夷？:去夏威夷吧~！:取消。")) {
+	case 1:
+		mes "[助手]";
+		mes "在遠離米德加特大陸的地方有一座島嶼。";
+		mes "那是一個非常寧靜美麗的島嶼度假勝地，只對";
+		mes "情侶開放。";
+		next;
+		mes "[助手]";
+		mes "這是專為米德加特公民提供的特別蜜月度假勝地獨家旅遊方案。價格100,000 zeny可能不便宜，但物超所值。";
+		next;
+		mes "[助手]";
+		mes "我保證你在婚姻中";
+		mes "能體驗到的最幸福時刻";
+		mes "有一些就在這座島上。這真的能用金錢衡量嗎？";
+		close;
+
+	case 2:
+		mes "[助手]";
+		if (!getpartnerid()) {
+			mes "嗯......";
+			mes "很遺憾，單身人士不被允許上島。你何不去普隆德拉的酒館忘卻你的孤獨呢？";
+			close;
+		}
+		else if (Zeny > 99999) {
+			set Zeny, Zeny-100000;
+			mes "一路順風......！！";
+			mes "讓我帶你";
+			mes "前往'夏威夷！'";
+			close2;
+			warp "jawaii",245,125;
+			end;
+		}
+		mes "正如我所說明的，您必須有100,000 zeny才能前往夏威夷。何不請你的伴侶幫忙湊旅費呢？";
+		close;
+
+	case 3:
+		mes "[助手]";
+		mes "沒有什麼比通過秘密前往";
+		mes "一個偏遠異國地區的旅行，更能與你心愛的人分享特別、隱密的時光了。";
+		next;
+		mes "[助手]";
+		mes "夏威夷的假期很可能會是你送給愛人";
+		mes "最棒的禮物~";
+		close;
+	}
+}

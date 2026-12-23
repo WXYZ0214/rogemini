@@ -1,0 +1,424 @@
+//===== 自由仙境 Script =======================================
+//= 舊自創 13 套影子裝備：階梯加成＋總精煉羈絆共鳴系統 (2026-12-07)
+//= 2026-12-08 削弱：拿掉四轉／2件ATK半／4件%半／6件改Boss無防20%／36絆無防5%／48絆Boss無防15%
+//= 呼叫方式：callfunc "F_CustomSuitResonance", <set_id 0..12>, <slot_idx 0..5>;
+//= slot_idx: 0=Shadow_Weapon, 1=Shadow_Armor, 2=Shadow_Shield, 3=Shadow_Shoes, 4=Shadow_Acc_L, 5=Shadow_Acc_R
+//=============================================================
+
+function	script	F_CustomSuitResonance	{
+	.@sid = getarg(0);
+	.@slot = getarg(1);
+
+	switch (.@sid) {
+	case 0:  setarray .@ids[0], 39100, 39102, 39103, 39104, 39101, 39134; break; // 金錢味覺 (A類)
+	case 1:  setarray .@ids[0], 39105, 39107, 39108, 39109, 39106, 39135; break; // 嗜血 (B類)
+	case 2:  setarray .@ids[0], 39111, 39113, 39114, 39115, 39112, 39136; break; // 巫毒 (C類)
+	case 3:  setarray .@ids[0], 39137, 39139, 39140, 39141, 39138, 39142; break; // 游隼 (A類)
+	case 4:  setarray .@ids[0], 39149, 39151, 39152, 39153, 39150, 39154; break; // 鬥志 (A類)
+	case 5:  setarray .@ids[0], 39155, 39157, 39158, 39159, 39156, 39160; break; // 兄弟會 (C類)
+	case 6:  setarray .@ids[0], 39161, 39163, 39164, 39165, 39162, 39166; break; // 上古禁咒 (B類)
+	case 7:  setarray .@ids[0], 39404, 39405, 39406, 39407, 39409, 39408; break; // 聖盾鎮壓 (A類)
+	case 8:  setarray .@ids[0], 39410, 39411, 39412, 39413, 39415, 39414; break; // 鬥氣破山 (A類)
+	case 9:  setarray .@ids[0], 39416, 39417, 39418, 39419, 39421, 39420; break; // 生化共鳴 (C類)
+	case 10: setarray .@ids[0], 39422, 39423, 39424, 39425, 39427, 39426; break; // 元素狂湧 (B類)
+	case 11: setarray .@ids[0], 39428, 39429, 39430, 39431, 39433, 39432; break; // 毒牙瞬殺 (A類)
+	case 12: setarray .@ids[0], 39434, 39435, 39436, 39437, 39439, 39438; break; // 血獅狂刃 (A類)
+	default: return;
+	}
+
+	setarray .@eqi[0], EQI_SHADOW_WEAPON, EQI_SHADOW_ARMOR, EQI_SHADOW_SHIELD, EQI_SHADOW_SHOES, EQI_SHADOW_ACC_L, EQI_SHADOW_ACC_R;
+
+	// 第一優先部位去重：僅讓身上裝備到的最前順位該套部件執行一次
+	.@first = -1;
+	.@cnt = 0;
+	.@refsum = 0;
+	for (.@i = 0; .@i < 6; .@i++) {
+		if (getequipid(.@eqi[.@i]) == .@ids[.@i]) {
+			if (.@first == -1) .@first = .@i;
+			.@cnt++;
+			.@refsum += getequiprefinerycnt(.@eqi[.@i]);
+		}
+	}
+	if (.@slot != .@first || .@cnt < 2)
+		return;
+
+	// === 通用 2 / 4 / 6 件基礎與移速 ===
+	if (.@cnt >= 2) {
+		bonus bMaxHPrate,10;
+		bonus bMaxSPrate,10;
+		bonus bAspdRate,5;
+	}
+	if (.@cnt >= 4) {
+		bonus bMaxHPrate,8;
+		bonus bMaxSPrate,5;
+		bonus bSpeedRate,20;
+	}
+	if (.@cnt >= 6) {
+		bonus bSpeedRate,10;
+	}
+
+	// === 總精煉羈絆共鳴（2026-12-08：36=一般無防5%；48=Boss無防15%；拿掉四轉 PAtk/SMatk）===
+	if (.@refsum >= 24) {
+		bonus bAllStats,3;
+		bonus bAtkRate,5;
+		bonus bMatkRate,5;
+		bonus bDelayrate,-5;
+	}
+	if (.@refsum >= 36) {
+		bonus bAllStats,5;
+		bonus2 bAddEle,Ele_All,8;
+		bonus2 bMagicAtkEle,Ele_All,8;
+		bonus2 bIgnoreDefClassRate,Class_Normal,5;
+		bonus2 bIgnoreMdefClassRate,Class_Normal,5;
+	}
+	if (.@refsum >= 48) {
+		bonus2 bAddClass,Class_Boss,12;
+		bonus2 bMagicAddClass,Class_Boss,12;
+		bonus bReduceDamageReturn,15;
+		bonus2 bIgnoreDefClassRate,Class_Boss,15;
+		bonus2 bIgnoreMdefClassRate,Class_Boss,15;
+	}
+
+	// === 各套裝專屬階梯（削弱：2件ATK/MATK半；4件%半；4件技能僅三轉/自創+20%；6件改Boss無防20%且不再疊技能%）===
+	switch (.@sid) {
+	case 0: // 金錢味覺 (A類純輸出)
+		if (.@cnt >= 2) { bonus bBaseAtk,20; bonus bHit,10; }
+		if (.@cnt >= 4) {
+			bonus bAtkRate,5;
+			bonus2 bIgnoreDefClassRate,Class_Normal,25; bonus2 bIgnoreDefClassRate,Class_Boss,25;
+			bonus2 bAddSize,Size_All,3;
+			.@sk = 20;
+		}
+		if (.@cnt >= 6) {
+			bonus2 bIgnoreDefClassRate,Class_Boss,20;
+			bonus bBaseAtk,60;
+		}
+		if (.@refsum >= 36) { bonus bAspdRate,8; bonus bSPGainValue,25; }
+		if (.@refsum >= 48) { bonus bHPGainValue,350; bonus2 bAddSize,Size_All,10; }
+		if (.@sk > 0) {
+			bonus2 bSkillAtk,"MC_MAMMONITE",.@sk;
+			bonus2 bSkillAtk,"FR_COIN_BLAST",.@sk;
+			bonus2 bSkillAtk,"NC_AXETORNADO",.@sk;
+			bonus2 bSkillAtk,"NC_ARMSCANNON",.@sk;
+			bonus2 bSkillAtk,"NC_POWERSWING",.@sk;
+			bonus2 bSkillAtk,"GN_CARTCANNON",.@sk;
+			bonus2 bSkillAtk,"GN_CART_TORNADO",.@sk;
+			bonus2 bSkillAtk,"CR_ACIDDEMONSTRATION",.@sk;
+		}
+		break;
+
+	case 1: // 嗜血 (B類中機能＋固傷＋衝擊之暈)
+		if (.@cnt >= 2) { bonus bBaseAtk,18; bonus bTrueDamage,120; }
+		if (.@cnt >= 4) {
+			bonus bAtkRate,4; bonus bTrueDamage,180;
+			bonus2 bIgnoreDefClassRate,Class_Normal,20; bonus2 bIgnoreDefClassRate,Class_Boss,20;
+			bonus2 bSubClass,Class_Normal,5; bonus2 bSubClass,Class_Boss,5;
+			.@sk = 20;
+		}
+		if (.@cnt >= 6) {
+			bonus bTrueDamage,350;
+			bonus2 bIgnoreDefClassRate,Class_Boss,20;
+			skill "FR_IMPACT_STUN",1;
+			bonus2 bSkillAtk,"FR_IMPACT_STUN",40;
+		}
+		if (.@refsum >= 36) { bonus2 bHpDrainRate,40,4; bonus bAspdRate,8; }
+		if (.@refsum >= 48) { bonus bTrueDamage,300; bonus2 bSubClass,Class_Boss,8; }
+		if (.@sk > 0) {
+			bonus2 bSkillAtk,"RK_IGNITIONBREAK",.@sk;
+			bonus2 bSkillAtk,"RK_HUNDREDSPEAR",.@sk;
+			bonus2 bSkillAtk,"RK_SONICWAVE",.@sk;
+			bonus2 bSkillAtk,"RK_DRAGONBREATH",.@sk;
+			bonus2 bSkillAtk,"LG_CANNONSPEAR",.@sk;
+			bonus2 bSkillAtk,"LG_OVERBRAND",.@sk;
+			bonus2 bSkillAtk,"LG_BANISHINGPOINT",.@sk;
+		}
+		break;
+
+	case 2: // 巫毒 (C類多特殊能力／輔助／掉寶)
+		if (.@cnt >= 2) { bonus bMatk,18; bonus bHealPower,12; bonus bVariableCastrate,-8; }
+		if (.@cnt >= 4) {
+			bonus bMatkRate,4; bonus bDelayrate,-8;
+			bonus2 bIgnoreMdefClassRate,Class_Normal,15; bonus2 bIgnoreMdefClassRate,Class_Boss,15;
+			bonus2 bSubClass,Class_Normal,6; bonus2 bSubClass,Class_Boss,6;
+			.@sk = 20;
+		}
+		if (.@cnt >= 6) {
+			bonus2 bDropAddRace,RC_All,10;
+			bonus bHealPower,18;
+			bonus bVariableCastrate,-12;
+			bonus2 bIgnoreMdefClassRate,Class_Boss,20;
+			skill "FR_MASS_RECOVERY",1;
+			bonus3 bAutoSpellWhenHit,"AL_ANGELUS",10,30;
+		}
+		if (.@refsum >= 36) { bonus bAllStats,5; bonus2 bSubEle,Ele_All,8; bonus bDelayrate,-7; }
+		if (.@refsum >= 48) { bonus bFixedCastrate,-25; bonus bSPrecovRate,30; bonus3 bAutoSpellWhenHit,"HP_ASSUMPTIO",5,30; }
+		if (.@sk > 0) {
+			bonus2 bSkillAtk,"AB_ADORAMUS",.@sk;
+			bonus2 bSkillAtk,"AB_JUDEX",.@sk;
+			bonus2 bSkillAtk,"SR_TIGERCANNON",.@sk;
+			bonus2 bSkillAtk,"FR_HOLY_NOVA",.@sk;
+		}
+		break;
+
+	case 3: // 游隼 (A類純輸出＋三重矢)
+		if (.@cnt >= 2) { bonus bBaseAtk,18; bonus bLongAtkRate,6; }
+		if (.@cnt >= 4) {
+			bonus bLongAtkRate,10; bonus bCritAtkRate,10;
+			bonus2 bIgnoreDefClassRate,Class_Normal,25; bonus2 bIgnoreDefClassRate,Class_Boss,25;
+			.@sk = 20;
+		}
+		if (.@cnt >= 6) {
+			bonus bLongAtkRate,10; bonus bAspdRate,8;
+			bonus2 bIgnoreDefClassRate,Class_Boss,20;
+			skill "FR_TRIPLE_ARROW",1;
+			bonus2 bSkillAtk,"FR_TRIPLE_ARROW",40;
+		}
+		if (.@refsum >= 36) { bonus bCritAtkRate,10; bonus bDelayrate,-6; }
+		if (.@refsum >= 48) { bonus2 bAddSize,Size_All,12; bonus bLongSPGainValue,25; }
+		if (.@sk > 0) {
+			bonus2 bSkillAtk,"RA_ARROWSTORM",.@sk;
+			bonus2 bSkillAtk,"RA_AIMEDBOLT",.@sk;
+			bonus2 bSkillAtk,"SN_SHARPSHOOTING",.@sk;
+			bonus2 bSkillAtk,"FR_PIERCING_ARROW",.@sk;
+			bonus2 bSkillAtk,"FR_AIMED_SHOT",.@sk;
+		}
+		break;
+
+	case 4: // 鬥志 (A類爆擊純輸出＋燃燒鬥志)
+		if (.@cnt >= 2) { bonus bBaseAtk,18; bonus bCritical,8; }
+		if (.@cnt >= 4) {
+			bonus bCritAtkRate,15; bonus bAspdRate,6;
+			bonus2 bIgnoreDefClassRate,Class_Normal,25; bonus2 bIgnoreDefClassRate,Class_Boss,25;
+			.@sk = 20;
+		}
+		if (.@cnt >= 6) {
+			bonus bCritAtkRate,18; bonus bCritical,10;
+			bonus2 bIgnoreDefClassRate,Class_Boss,20;
+			skill "FR_BURNING_SPIRIT",1;
+		}
+		if (.@refsum >= 36) { bonus bAtkRate,6; bonus2 bHpDrainRate,40,4; }
+		if (.@refsum >= 48) { bonus bCritAtkRate,12; bonus2 bAddSize,Size_All,10; }
+		if (.@sk > 0) {
+			bonus2 bSkillAtk,"GC_CROSSIMPACT",.@sk;
+			bonus2 bSkillAtk,"GC_ROLLINGCUTTER",.@sk;
+			bonus2 bSkillAtk,"GC_COUNTERSLASH",.@sk;
+			bonus2 bSkillAtk,"FR_ASSASSINATE",.@sk;
+			bonus2 bSkillAtk,"FR_WHIRLWIND_SLASH",.@sk;
+		}
+		break;
+
+	case 5: // 兄弟會 (C類多特殊能力／召喚／團隊)
+		if (.@cnt >= 2) { bonus bBaseAtk,15; bonus bHit,15; bonus bFlee,15; }
+		if (.@cnt >= 4) {
+			bonus bAtkRate,4; bonus bLongAtkRate,8;
+			bonus2 bIgnoreDefClassRate,Class_Normal,15; bonus2 bIgnoreDefClassRate,Class_Boss,15;
+			bonus bFlee2,6;
+			.@sk = 20;
+		}
+		if (.@cnt >= 6) {
+			bonus bFlee,20; bonus bFlee2,8;
+			bonus2 bIgnoreDefClassRate,Class_Boss,20;
+			skill "FR_BROTHERHOOD_CALL",1;
+			bonus3 bAutoSpell,"FR_BROTHERHOOD_CALL",1,80;
+			bonus bSPGainValue,30; bonus bLongSPGainValue,30;
+		}
+		if (.@refsum >= 36) { bonus2 bSubClass,Class_Normal,8; bonus2 bSubClass,Class_Boss,8; bonus bDelayrate,-6; }
+		if (.@refsum >= 48) { bonus2 bAddEle,Ele_All,10; bonus bHPGainValue,350; bonus bLongHPGainValue,350; }
+		if (.@sk > 0) {
+			bonus2 bSkillAtk,"SC_TRIANGLESHOT",.@sk;
+			bonus2 bSkillAtk,"SC_FATALMENACE",.@sk;
+			bonus2 bSkillAtk,"FR_SHADOW_STEP",.@sk;
+			bonus2 bSkillAtk,"FR_FAN_OF_KNIVES",.@sk;
+		}
+		break;
+
+	case 6: // 上古禁咒 (B類魔法特化＋自動詠唱)
+		if (.@cnt >= 2) { bonus bMatk,18; bonus bVariableCastrate,-8; }
+		if (.@cnt >= 4) {
+			bonus bMatkRate,5; bonus bVariableCastrate,-10;
+			bonus2 bIgnoreMdefClassRate,Class_Normal,20; bonus2 bIgnoreMdefClassRate,Class_Boss,20;
+			.@sk = 20;
+		}
+		if (.@cnt >= 6) {
+			bonus bMatkRate,8; bonus bDelayrate,-8;
+			bonus2 bIgnoreMdefClassRate,Class_Boss,20;
+			if (BaseJob == Job_Sage) {
+				bonus4 bAutoSpellOnSkill,"MG_FIREBOLT","WZ_METEOR",max(getskilllv("MG_FIREBOLT"),1),150;
+				bonus4 bAutoSpellOnSkill,"MG_COLDBOLT","WZ_STORMGUST",max(getskilllv("MG_COLDBOLT"),1),150;
+				bonus4 bAutoSpellOnSkill,"MG_LIGHTNINGBOLT","WZ_VERMILION",max(getskilllv("MG_LIGHTNINGBOLT"),1),150;
+				bonus4 bAutoSpellOnSkill,"MG_SOULSTRIKE","HW_NAPALMVULCAN",(max(getskilllv("MG_SOULSTRIKE"),1)+1)/2,150;
+			} else {
+				bonus2 bSkillAtk,"WZ_FIREPILLAR",200;
+			}
+		}
+		if (.@refsum >= 36) { bonus2 bMagicAddSize,Size_All,10; bonus bMagicSPGainValue,25; }
+		if (.@refsum >= 48) { bonus bFixedCastrate,-25; bonus bMagicHPGainValue,350; }
+		if (.@sk > 0) {
+			bonus2 bSkillAtk,"WZ_VERMILION",.@sk;
+			bonus2 bSkillAtk,"WZ_METEOR",.@sk;
+			bonus2 bSkillAtk,"WZ_STORMGUST",.@sk;
+			bonus2 bSkillAtk,"WL_CRIMSONROCK",.@sk;
+			bonus2 bSkillAtk,"WL_CHAINLIGHTNING",.@sk;
+			bonus2 bSkillAtk,"WL_COMET",.@sk;
+			bonus2 bSkillAtk,"WL_TETRAVORTEX",.@sk;
+			bonus2 bSkillAtk,"SO_PSYCHIC_WAVE",.@sk;
+			bonus2 bSkillAtk,"SO_DIAMONDDUST",.@sk;
+			bonus2 bSkillAtk,"FR_PYROBLAST",.@sk;
+			bonus2 bSkillAtk,"FR_ELEMENTAL_ORB",.@sk;
+		}
+		break;
+
+	case 7: // 聖盾鎮壓 (A類坦克＋神聖之錘/槍盾爆發)
+		if (.@cnt >= 2) { bonus bBaseAtk,18; bonus bMaxHPrate,10; bonus bDef,15; }
+		if (.@cnt >= 4) {
+			bonus bAtkRate,5; bonus2 bSubClass,Class_Boss,8;
+			bonus2 bIgnoreDefClassRate,Class_Normal,25; bonus2 bIgnoreDefClassRate,Class_Boss,25;
+			bonus2 bIgnoreMdefClassRate,Class_Normal,20; bonus2 bIgnoreMdefClassRate,Class_Boss,20;
+			.@sk = 20;
+		}
+		if (.@cnt >= 6) {
+			bonus bMaxHPrate,10; bonus2 bSubClass,Class_Normal,8; bonus2 bSubClass,Class_Boss,7;
+			bonus2 bIgnoreDefClassRate,Class_Boss,20;
+			bonus2 bIgnoreMdefClassRate,Class_Boss,20;
+			bonus bShortWeaponDamageReturn,10;
+			bonus3 bAutoSpell,"FR_HOLY_HAMMER",1,40;
+			bonus3 bAutoSpellWhenHit,"FR_HOLY_HAMMER",1,40;
+		}
+		if (.@refsum >= 36) { bonus bHPGainValue,350; bonus bDelayrate,-6; }
+		if (.@refsum >= 48) { bonus2 bAddSize,Size_All,12; bonus2 bSubEle,Ele_All,8; }
+		if (.@sk > 0) {
+			bonus2 bSkillAtk,"PA_SHIELDCHAIN",.@sk;
+			bonus2 bSkillAtk,"LG_CANNONSPEAR",.@sk;
+			bonus2 bSkillAtk,"LG_OVERBRAND",.@sk;
+			bonus2 bSkillAtk,"LG_BANISHINGPOINT",.@sk;
+			bonus2 bSkillAtk,"LG_RAYOFGENESIS",.@sk;
+			bonus2 bSkillAtk,"FR_HOLY_HAMMER",.@sk;
+		}
+		break;
+
+	case 8: // 鬥氣破山 (A類技能爆發＋光明波)
+		if (.@cnt >= 2) { bonus bBaseAtk,18; bonus bMaxSPrate,10; }
+		if (.@cnt >= 4) {
+			bonus bAtkRate,5; bonus bMaxHPrate,8;
+			bonus2 bIgnoreDefClassRate,Class_Normal,25; bonus2 bIgnoreDefClassRate,Class_Boss,25;
+			.@sk = 20;
+		}
+		if (.@cnt >= 6) {
+			bonus bBaseAtk,55; bonus bAspdRate,8;
+			bonus2 bIgnoreDefClassRate,Class_Boss,20;
+			bonus3 bAutoSpell,"FR_WAVE_OF_LIGHT",1,45;
+		}
+		if (.@refsum >= 36) { bonus bSPGainValue,25; bonus bVariableCastrate,-12; }
+		if (.@refsum >= 48) { bonus2 bAddSize,Size_All,12; bonus bMaxHPrate,10; }
+		if (.@sk > 0) {
+			bonus2 bSkillAtk,"MO_TRIPLEATTACK",.@sk;
+			bonus2 bSkillAtk,"MO_CHAINCOMBO",.@sk;
+			bonus2 bSkillAtk,"MO_COMBOFINISH",.@sk;
+			bonus2 bSkillAtk,"SR_TIGERCANNON",.@sk;
+			bonus2 bSkillAtk,"SR_RAMPAGEBLASTER",.@sk;
+			bonus2 bSkillAtk,"SR_KNUCKLEARROW",.@sk;
+			bonus2 bSkillAtk,"FR_WAVE_OF_LIGHT",.@sk;
+		}
+		break;
+
+	case 9: // 生化共鳴 (C類多特殊能力／藥水／召喚／減傷)
+		if (.@cnt >= 2) { bonus bBaseAtk,13; bonus bMatk,13; bonus bVariableCastrate,-8; }
+		if (.@cnt >= 4) {
+			bonus bAtkRate,4; bonus bMatkRate,4; bonus bVariableCastrate,-10;
+			bonus2 bIgnoreDefClassRate,Class_Normal,15; bonus2 bIgnoreDefClassRate,Class_Boss,15;
+			bonus2 bIgnoreMdefClassRate,Class_Normal,15; bonus2 bIgnoreMdefClassRate,Class_Boss,15;
+			.@sk = 20;
+		}
+		if (.@cnt >= 6) {
+			bonus2 bAddItemGroupHealRate,IG_Potion,60;
+			bonus2 bIgnoreDefClassRate,Class_Boss,20;
+			bonus2 bIgnoreMdefClassRate,Class_Boss,20;
+			bonus2 bSubClass,Class_Normal,8; bonus2 bSubClass,Class_Boss,8;
+			bonus3 bAutoSpellWhenHit,"WZ_QUAGMIRE",3,70;
+			bonus2 bSkillAtk,"FR_SUMMON_ART",60;
+		}
+		if (.@refsum >= 36) { bonus bFixedCastrate,-25; bonus bHPGainValue,300; bonus bSPGainValue,25; }
+		if (.@refsum >= 48) { bonus bAllStats,5; bonus2 bSubEle,Ele_All,10; }
+		if (.@sk > 0) {
+			bonus2 bSkillAtk,"CR_ACIDDEMONSTRATION",.@sk;
+			bonus2 bSkillAtk,"GN_CARTCANNON",.@sk;
+			bonus2 bSkillAtk,"GN_CART_TORNADO",.@sk;
+			bonus2 bSkillAtk,"GN_HELLS_PLANT",.@sk;
+		}
+		break;
+
+	case 10: // 元素狂湧 (B類四屬自動詠唱＋魔法連擊)
+		if (.@cnt >= 2) { bonus bMatk,18; bonus bAspdRate,5; }
+		if (.@cnt >= 4) {
+			bonus bMatkRate,5; bonus bVariableCastrate,-10;
+			bonus2 bIgnoreMdefClassRate,Class_Normal,20; bonus2 bIgnoreMdefClassRate,Class_Boss,20;
+			.@sk = 20;
+		}
+		if (.@cnt >= 6) {
+			bonus2 bMagicAtkEle,Ele_All,15;
+			bonus2 bIgnoreMdefClassRate,Class_Boss,20;
+			if (getskilllv("MG_COLDBOLT") > 0) bonus3 bAutoSpell,"MG_COLDBOLT",getskilllv("MG_COLDBOLT"),120;
+			if (getskilllv("MG_FIREBOLT") > 0) bonus3 bAutoSpell,"MG_FIREBOLT",getskilllv("MG_FIREBOLT"),120;
+			if (getskilllv("MG_LIGHTNINGBOLT") > 0) bonus3 bAutoSpell,"MG_LIGHTNINGBOLT",getskilllv("MG_LIGHTNINGBOLT"),120;
+			if (getskilllv("WZ_EARTHSPIKE") > 0) bonus3 bAutoSpell,"WZ_EARTHSPIKE",getskilllv("WZ_EARTHSPIKE"),120;
+		}
+		if (.@refsum >= 36) { bonus2 bMagicAddSize,Size_All,10; bonus bMagicSPGainValue,25; }
+		if (.@refsum >= 48) { bonus bDelayrate,-8; bonus bMagicHPGainValue,350; }
+		if (.@sk > 0) {
+			bonus2 bSkillAtk,"SO_PSYCHIC_WAVE",.@sk;
+			bonus2 bSkillAtk,"SO_DIAMONDDUST",.@sk;
+			bonus2 bSkillAtk,"SO_EARTHGRAVE",.@sk;
+			bonus2 bSkillAtk,"SO_VARETYR_SPEAR",.@sk;
+			bonus2 bSkillAtk,"FR_ELEMENTAL_ORB",.@sk + 10;
+		}
+		break;
+
+	case 11: // 毒牙瞬殺 (A類暗殺＋暴擊破防)
+		if (.@cnt >= 2) { bonus bBaseAtk,18; bonus bHit,20; bonus bFlee,20; }
+		if (.@cnt >= 4) {
+			bonus bAtkRate,5; bonus bCritAtkRate,15;
+			bonus2 bIgnoreDefClassRate,Class_Normal,25; bonus2 bIgnoreDefClassRate,Class_Boss,25;
+			.@sk = 20;
+		}
+		if (.@cnt >= 6) {
+			bonus bCritAtkRate,15; bonus bFlee,20; bonus bAspdRate,8;
+			bonus2 bIgnoreDefClassRate,Class_Boss,20;
+		}
+		if (.@refsum >= 36) { bonus2 bHpDrainRate,45,4; bonus bDelayrate,-6; }
+		if (.@refsum >= 48) { bonus2 bAddSize,Size_All,12; bonus bSPGainValue,25; }
+		if (.@sk > 0) {
+			bonus2 bSkillAtk,"AS_SONICBLOW",.@sk;
+			bonus2 bSkillAtk,"GC_CROSSIMPACT",.@sk;
+			bonus2 bSkillAtk,"GC_ROLLINGCUTTER",.@sk;
+			bonus2 bSkillAtk,"GC_COUNTERSLASH",.@sk;
+			bonus2 bSkillAtk,"FR_ASSASSINATE",.@sk;
+		}
+		break;
+
+	case 12: // 血獅狂刃 (A類範圍掃場＋旋風斬)
+		if (.@cnt >= 2) { bonus bBaseAtk,20; bonus bMaxHPrate,10; }
+		if (.@cnt >= 4) {
+			bonus bAtkRate,5; bonus bAspdRate,6;
+			bonus2 bIgnoreDefClassRate,Class_Normal,25; bonus2 bIgnoreDefClassRate,Class_Boss,25;
+			.@sk = 20;
+		}
+		if (.@cnt >= 6) {
+			bonus bBaseAtk,55; bonus bMaxHPrate,10;
+			bonus2 bIgnoreDefClassRate,Class_Boss,20;
+			bonus2 bHpDrainRate,50,5;
+		}
+		if (.@refsum >= 36) { bonus bCritAtkRate,15; bonus bDelayrate,-6; }
+		if (.@refsum >= 48) { bonus2 bAddSize,Size_All,12; bonus bSPGainValue,25; }
+		if (.@sk > 0) {
+			bonus2 bSkillAtk,"KN_BOWLINGBASH",.@sk;
+			bonus2 bSkillAtk,"RK_IGNITIONBREAK",.@sk;
+			bonus2 bSkillAtk,"RK_WINDCUTTER",.@sk;
+			bonus2 bSkillAtk,"RK_HUNDREDSPEAR",.@sk;
+			bonus2 bSkillAtk,"RK_SONICWAVE",.@sk;
+			bonus2 bSkillAtk,"RK_DRAGONBREATH",.@sk;
+			bonus2 bSkillAtk,"FR_WHIRLWIND_SLASH",.@sk;
+		}
+		break;
+	}
+	return;
+}

@@ -1,0 +1,248 @@
+//============================================================
+//= 《裂界紀元》第 12 章：創世者阿爾法
+//=   jupe_cave 入口(28,46)＋洞穴深處當「實驗室核心」
+//=   （原 jupe_core2：服務端有圖、自由仙境客戶端無 .rsw → Resource fail）
+//=   Rift_Ch12 0~5   Rift_Ch12Kills
+//= 稱號 1021 創世者之敵    39051 零式核心碎片
+//============================================================
+
+jupe_cave,28,46,4	script	零式#rift_ch12	100,{
+	if (Rift_Ch11 < 5) {
+		mes "[零式]";
+		mes "先在廢鐵鎮站穩，再衝機械城。";
+		close;
+	}
+	if (Rift_Ch12 < 1) Rift_Ch12 = 1;
+	if (Rift_Ch12 == 1) {
+		mes "[零式]";
+		mes "阿爾法的實驗室在洞穴深處。我會開路。";
+		mes "裡面有守衛，也有......他本人。";
+		next;
+		mes "[零式]";
+		mes "跟我進核心。";
+		next;
+		Rift_Ch12 = 2;
+		Rift_Ch12Kills = 0;
+		close2;
+		warp "jupe_cave",90,52;
+		end;
+	}
+	if (Rift_Ch12 >= 2 && Rift_Ch12 < 5) {
+		mes "[零式]";
+		mes "核心層還在運轉。要進去嗎？";
+		next;
+		if (select("進入機械城核心:離開") == 1) {
+			close2;
+			warp "jupe_cave",90,52;
+			end;
+		}
+		close;
+	}
+	mes "[零式]";
+	mes "（核心殘響）......任務完成。裂縫仍在擴大。";
+	next;
+	if (select("重設稱號創世者之敵:離開") == 1)
+		setchartitle 1021;
+	close;
+}
+
+jupe_cave,90,55,4	script	零式#rift_ch12b	100,{
+	if (Rift_Ch12 < 2) {
+		mes "[零式]";
+		mes "從洞穴入口進來。";
+		close;
+	}
+	if (Rift_Ch12 == 2) {
+		if (Rift_Ch12Kills < 4) {
+			mes "[零式]";
+			mes "先清 ^FF00004 名機械守衛^000000。（" + Rift_Ch12Kills + " / 4）";
+			next;
+			.@s = select("佈署機械守衛:回入口:離開");
+			if (.@s == 1) {
+				close2;
+				donpcevent "裂界紀元_Ch12控制::OnGuards";
+				end;
+			} else if (.@s == 2) {
+				close2;
+				warp "jupe_cave",30,46;
+				end;
+			}
+			close;
+		}
+		mes "[零式]";
+		mes "守衛倒了。阿爾法就在裂縫前--去跟他對話。";
+		next;
+		Rift_Ch12 = 3;
+		close;
+	}
+	if (Rift_Ch12 == 3) {
+		mes "[零式]";
+		mes "我去癱瘓巨人的關節。你吸引他的注意。";
+		close;
+	}
+	if (Rift_Ch12 == 4) {
+		mes "[零式]";
+		mes "化身還在。打到停機。";
+		mes "（要由你親手最後一擊；擊倒後會先發獎勵，關掉對話框也不影響。）";
+		next;
+		if (select("再召喚阿爾法化身:離開") == 1) {
+			if (mobcount("jupe_cave","裂界紀元_Ch12控制::OnBossDead") > 0 && gettimetick(2) - getvariableofnpc(.boss_t,"裂界紀元_Ch12控制") < 300) {
+				mes "[零式]";
+				mes "化身還在場上（可能是其他冒險者召喚的）。";
+				mes "先去打倒它；要由^FF0000任務中的你親手最後一擊^000000才算。";
+				close;
+			}
+			close2;
+			donpcevent "裂界紀元_Ch12控制::OnBoss";
+			end;
+		}
+		close;
+	}
+	mes "[零式]";
+	mes "（殘影）研究筆記......告訴你裂縫的秘密。去讀牆上的資料就好。";
+	next;
+	if (select("重設稱號:回入口") == 1)
+		setchartitle 1021;
+	else {
+		close2;
+		warp "jupe_cave",30,46;
+		end;
+	}
+	close;
+}
+
+jupe_cave,98,54,3	script	創世者·阿爾法#rift12	103,{
+	if (Rift_Ch12 < 3) {
+		mes "[阿爾法]";
+		mes "實驗室謝絕參觀。";
+		close;
+	}
+	if (Rift_Ch12 == 3) {
+		mes "[阿爾法]";
+		mes "生命是雜訊。機械是完美。虛淵者告訴我--";
+		mes "只要消滅所有血肉，世界就能安靜。";
+		next;
+		mes "[阿爾法]";
+		mes "零式？失敗品。你？噪音。";
+		next;
+		mes "[系統]";
+		mes "擊敗 ^FF0000阿爾法化身^000000。";
+		next;
+		Rift_Ch12 = 4;
+		if (mobcount("jupe_cave","裂界紀元_Ch12控制::OnBossDead") > 0 && gettimetick(2) - getvariableofnpc(.boss_t,"裂界紀元_Ch12控制") < 300) {
+			mes "[系統]";
+			mes "化身已經在場上了，直接去打倒它（要由你親手最後一擊）。";
+			close;
+		}
+		close2;
+		donpcevent "裂界紀元_Ch12控制::OnBoss";
+		end;
+	}
+	if (Rift_Ch12 == 4) {
+		mes "[阿爾法]";
+		mes "完美......不容否定！";
+		next;
+		if (select("再戰阿爾法化身:離開") == 1) {
+			if (mobcount("jupe_cave","裂界紀元_Ch12控制::OnBossDead") > 0 && gettimetick(2) - getvariableofnpc(.boss_t,"裂界紀元_Ch12控制") < 300) {
+				mes "[系統]";
+				mes "化身還在場上（可能是其他冒險者召喚的）。";
+				mes "先去打倒它；要由^FF0000任務中的你親手最後一擊^000000才算。";
+				close;
+			}
+			close2;
+			donpcevent "裂界紀元_Ch12控制::OnBoss";
+			end;
+		}
+		close;
+	}
+	mes "[阿爾法的終端]";
+	mes "（螢幕閃爍）研究中斷......虛淵裂縫失控......";
+	close;
+}
+
+jupe_cave,95,55,0	script	研究筆記終端#rift12	111,{
+	if (Rift_Ch12 < 5) {
+		mes "[終端]";
+		mes "權限不足。先處理阿爾法。";
+		close;
+	}
+	mes "[阿爾法的研究筆記]";
+	mes "鏽蝕紀元並非「未來必然」，而是虛淵者勝利的平行枝幹。";
+	mes "裂縫會繼續擴大--需尋找「識之遺物」才能辨識並封印。";
+	next;
+	mes "[系統]";
+	mes "（劇情提示完成，未發放實體道具。）";
+	close;
+}
+
+-	script	裂界紀元_Ch12控制	-1,{
+OnInit:
+	bindatcmd "riftch12", strnpcinfo(0) + "::OnGM", 60, 60;
+	end;
+OnGM:
+	dispbottom "[Ch12] Rift_Ch12=" + Rift_Ch12 + " Kills=" + Rift_Ch12Kills;
+	end;
+
+OnGuards:
+	killmonster "jupe_cave", "裂界紀元_Ch12控制::OnGDead";
+	// jupe_cave 可走格僅 y48-55；areamonster 含 y56+ 牆格，Large 怪會卡死
+	monster "jupe_cave",88,50,"機械守衛",31004,1,"裂界紀元_Ch12控制::OnGDead";
+	monster "jupe_cave",96,50,"機械守衛",31004,1,"裂界紀元_Ch12控制::OnGDead";
+	monster "jupe_cave",88,53,"機械守衛",31004,1,"裂界紀元_Ch12控制::OnGDead";
+	monster "jupe_cave",96,53,"機械守衛",31004,1,"裂界紀元_Ch12控制::OnGDead";
+	mapannounce "jupe_cave", "[裂界紀元] 機械守衛啟動！", bc_map, "0xCC66FF";
+	end;
+OnGDead:
+	if (playerattached() && Rift_Ch12 == 2) {
+		Rift_Ch12Kills += 1;
+		if (Rift_Ch12Kills > 4) Rift_Ch12Kills = 4;
+		dispbottom "[裂界紀元] 機械守衛 " + Rift_Ch12Kills + " / 4";
+	}
+	end;
+
+OnBoss:
+	killmonster "jupe_cave", "裂界紀元_Ch12控制::OnBossDead";
+	monster "jupe_cave",96,51,"阿爾法化身",31012,1,"裂界紀元_Ch12控制::OnBossDead";
+	.boss_t = gettimetick(2);
+	mapannounce "jupe_cave", "[裂界紀元] 創世者·阿爾法化身降臨！", bc_map, "0xFF6666";
+	end;
+OnBossDead:
+	if (!playerattached()) end;
+	if (Rift_Ch12 != 4) {
+		if (Rift_Ch12 >= 2 && Rift_Ch12 < 4)
+			dispbottom "[裂界紀元] 你還沒跟阿爾法對話，這次擊倒不算。先找阿爾法(98,54)。";
+		end;
+	}
+	// 2026-10-19：先發獎勵再顯示劇情；對話框被關掉／逾時也不會卡任務
+	Rift_Ch12 = 5;
+	getitem 39051,1;
+	setchartitle 1021;
+	announce "[裂界紀元] " + strcharinfo(0) + " 完成第 12 章「創世者阿爾法」。", 0, "0x99CCFF", FW_NORMAL, 12;
+	dispbottom "[裂界紀元] 第 12 章完成：稱號「創世者之敵」、裝備「零式核心碎片」已發放。";
+	mes "[阿爾法]";
+	mes "不......完美不該結束......";
+	next;
+	mes "[零式]";
+	mes "核心過載。我把巨人關節鎖死了--趁現在。";
+	next;
+	mes "[系統]";
+	mes "虛淵裂縫開始失控擴大。研究筆記終端已解鎖（附近）。";
+	mes "稱號「創世者之敵」、裝備「零式核心碎片」已發放。";
+	close;
+	end;
+
+OnMinute00:
+	if (gettime(3) % 6 == 0 && !$Rift_Ch12_Ramp) {
+		$Rift_Ch12_Ramp = 1;
+		killmonster "jupe_cave", "裂界紀元_Ch12控制::OnRampDead";
+		monster "jupe_cave",26,46,"失控機甲",31004,1,"裂界紀元_Ch12控制::OnRampDead";
+		monster "jupe_cave",35,46,"失控機甲",31004,1,"裂界紀元_Ch12控制::OnRampDead";
+		monster "jupe_cave",30,50,"失控機甲",31004,1,"裂界紀元_Ch12控制::OnRampDead";
+		announce "[裂界紀元] 機械城外圍暴走（jupe_cave）！", 0, "0xFF9966", FW_NORMAL, 12;
+	}
+	end;
+OnRampDead:
+	if (mobcount("jupe_cave","裂界紀元_Ch12控制::OnRampDead") <= 0)
+		$Rift_Ch12_Ramp = 0;
+	end;
+}

@@ -1,0 +1,367 @@
+//===== 自由仙境 天工系統：第二版野外採集點＋古物鑑定 ============
+//= 檔案：npc/custom/天工_採集2.txt（Big5／CP950＋CRLF）；函式在 天工_核心.txt（須先載入／先重載）
+//= 2026-12-19 第二版：釣魚 prt_fild05（水邊）、採露 prt_fild01、考古 moc_fild01、捕蟲 pay_fild01，各 8 點
+//= 規則同第一版：影子武器欄裝對應工具、進度條、每次嘗試耐久 -1（沒收穫也算）、
+//=   有收穫才消失，45 秒後在同圖預選格子隨機重生；同一點一段時間內只給第一個開始的人
+//= 特色（簡化版）：
+//=   釣魚：進度條後浮標下沉，1.5 秒內按「收竿」＝黃金秒數（必有收穫、25% 升一階）；
+//=         絕階只在黃金秒數出現；超過 5 秒才收竿＝魚跑了（仍扣耐久）
+//=   採露：伺服器時間 6～17 時為白天、18～5 時為夜晚；
+//=         清晨草露／朝陽紫氣／太陽真精只在白天，陰冷墓霧／太陰月華／幽冥鬼火只在夜晚（抽到另一邊就換成同階替代）
+//=   捕蟲：有收穫時 2% 變異靈蟲（同階再 1 個）、5% 蜂群暴怒（身邊出 3 隻 HORNET）
+//=   全類：有收穫時 3% 附帶 1 顆同階種子（靈田用，見 天工_靈田.txt）
+//=   考古：普隆德拉 186,191 古物鑑定師「整組鑑定」
+//= 重生格子：用 db/map_cache.dat（由客戶端 gat 轉出）預選「主區域可走、周圍 3x3 皆可走」的格子；
+//=   釣點只選離淺水 2 格內的岸邊
+//==============================================================
+-	script	天工採集點2::TG_NodeTpl2	-1,{
+	.@u$ = strnpcinfo(3);
+	.@c$ = charat(.@u$, 3);
+	if (.@c$ == "f")
+		.@cat = 4;
+	else if (.@c$ == "d")
+		.@cat = 5;
+	else if (.@c$ == "a")
+		.@cat = 6;
+	else
+		.@cat = 7;
+	if ($@TG_BASE[.@cat] == 0) {
+		dispbottom "【天工】系統資料尚未就緒，請通知 GM 重新載入天工核心。", 0xFF6666;
+		end;
+	}
+	.@key = .@cat * 100 + atoi(substr(.@u$, 4, getstrlen(.@u$) - 1));
+	.@cid = getcharid(0);
+	.@hold = (.@cat == 4) ? 15 : 8;
+	if (.tg_cl[.@key] && .tg_cl[.@key] != .@cid && gettimetick(2) - .tg_ct[.@key] < .@hold) {
+		dispbottom "【天工】其他冒險者正在這裡" + $@TG_ACT$[.@cat] + "，請換一個點。", 0xFF6666;
+		end;
+	}
+	getmapxy(.@pm$, .@px, .@py, BL_PC);
+	getmapxy(.@nm$, .@nx, .@ny, BL_NPC);
+	if (.@pm$ != .@nm$ || distance(.@px, .@py, .@nx, .@ny) > 3) {
+		dispbottom "【天工】距離太遠，請走到 3 格以內再" + $@TG_ACT$[.@cat] + "。", 0xFF6666;
+		end;
+	}
+	.@idx = callfunc("F_TG_ToolIdx", .@cat);
+	if (.@idx < 0)
+		end;
+	.@tt = @tg_tooltier;
+	.@uid = getinventoryinfo(.@idx, 11);
+	if (!checkweight(39716, 1)) {
+		dispbottom "【天工】負重或背包空格不足，請整理後再" + $@TG_ACT$[.@cat] + "。", 0xFF6666;
+		end;
+	}
+	.@h = gettime(DT_HOUR);
+	.@day = (.@h >= 6 && .@h < 18);
+	if (.@cat == 5) {
+		if (.@day)
+			dispbottom "【天工】現在是白天，靈氣中帶著朝陽與烈日的氣息。", 0xFFFF99;
+		else
+			dispbottom "【天工】現在是夜晚，月華與幽冥之氣正濃。", 0x9999FF;
+	}
+	.tg_cl[.@key] = .@cid;
+	.tg_ct[.@key] = gettimetick(2);
+	progressbar "ffff00", ((.@cat == 4) ? 4 : 5);
+
+	if (.tg_cl[.@key] != .@cid) {
+		dispbottom "【天工】這裡已經被其他冒險者採走了。", 0xFF6666;
+		end;
+	}
+	.@gold = 0;
+	if (.@cat == 4) {
+		mes "[天工釣點]";
+		mes "浮標在水面上輕輕晃動……";
+		sleep2 500 + rand(2000);
+		mes "^FF0000浮標猛然往下一沉！快收竿！^000000";
+		.@t0 = gettimetick(0);
+		select("收竿！");
+		.@dt = gettimetick(0) - .@t0;
+		close2;
+		if (.tg_cl[.@key] != .@cid) {
+			dispbottom "【天工】拖太久了，釣點已經被其他冒險者佔走。", 0xFF6666;
+			end;
+		}
+		if (.@dt <= 1500)
+			.@gold = 1;
+		else if (.@dt > 5000)
+			.@gold = -1;
+	}
+	.tg_cl[.@key] = 0;
+	if (getequipidx(EQI_SHADOW_WEAPON) != .@idx || getinventoryinfo(.@idx, 11) != .@uid) {
+		dispbottom "【天工】影子武器欄的工具已經更換，這次" + $@TG_ACT$[.@cat] + "中斷。", 0xFF6666;
+		end;
+	}
+	.@t = callfunc("F_TG_Roll", TG_LV, .@tt, 0);
+	if (.@cat == 4) {
+		if (.@gold == -1) {
+			.@t = 0;
+		} else if (.@gold == 1) {
+			if (.@t == 0)
+				.@t = 1;
+			// 升一階：珍階需天工 4 級、絕階需天工 7 級
+			if (.@t < 4 && rand(100) < 25) {
+				if (.@t == 1 || (.@t == 2 && TG_LV >= 4) || (.@t == 3 && TG_LV >= 7))
+					.@t++;
+			}
+		} else if (.@t == 4) {
+			.@t = 3;
+		}
+	}
+	.@id = 0;
+	.@id2 = 0;
+	.@seed = 0;
+	if (.@t > 0) {
+		.@id = callfunc("F_TG_PickId", .@cat, .@t);
+		if (.@cat == 5) {
+			// 偏移：0 清晨草露、10 朝陽紫氣、12 太陽真精（白天）；9 陰冷墓霧、11 太陰月華、14 幽冥鬼火（夜晚）
+			.@o = .@id - 39800;
+			if (.@day) {
+				if (.@o == 9)
+					.@o = 10;
+				else if (.@o == 11)
+					.@o = 12;
+				else if (.@o == 14)
+					.@o = 13;
+			} else {
+				if (.@o == 0)
+					.@o = 1;
+				else if (.@o == 10)
+					.@o = 9;
+				else if (.@o == 12)
+					.@o = 11;
+			}
+			.@id = 39800 + .@o;
+		}
+		if (.@cat == 7 && rand(100) < 2)
+			.@id2 = callfunc("F_TG_PickId", 7, .@t);
+		if (rand(100) < 3)
+			.@seed = callfunc("F_TG_PickId", 8, .@t);
+		.@cw_id[0] = .@id;
+		.@cw_n[0] = 1;
+		.@n = 1;
+		if (.@id2) {
+			if (.@id2 == .@id) {
+				.@cw_n[0]++;
+			} else {
+				.@cw_id[.@n] = .@id2;
+				.@cw_n[.@n] = 1;
+				.@n++;
+			}
+		}
+		if (.@seed) {
+			.@cw_id[.@n] = .@seed;
+			.@cw_n[.@n] = 1;
+			.@n++;
+		}
+		if (!checkweight2(.@cw_id, .@cw_n)) {
+			dispbottom "【天工】負重或背包空格不足，這次" + $@TG_ACT$[.@cat] + "作廢（不扣耐久）。", 0xFF6666;
+			end;
+		}
+		for (.@i = 0; .@i < .@n; .@i++)
+			getitem .@cw_id[.@i], .@cw_n[.@i];
+		if (.@gold == 1)
+			dispbottom "【天工】黃金秒數！收竿時機完美！", 0xFFCC00;
+		dispbottom "【天工】" + $@TG_ACT$[.@cat] + "：獲得「" + $@TG_TIER$[.@t] + "」" + $@TG_NM$[.@id - 39700] + " x1", (.@t >= 3) ? 0xFFCC00 : 0x00FF00;
+		if (.@id2)
+			dispbottom "【天工】抓到變異靈蟲！額外獲得 " + $@TG_NM$[.@id2 - 39700] + " x1", 0xFFCC00;
+		if (.@seed)
+			dispbottom "【天工】順手撿到種子「" + $@TG_NM$[.@seed - 39700] + "」x1，可以拿去天工靈田種植。", 0x00FFFF;
+		if (.@cat == 7 && rand(100) < 5) {
+			monster .@pm$, .@px, .@py, "暴怒的蜂群", 1004, 3;
+			dispbottom "【天工】驚動了蜂巢，蜂群暴怒衝了出來！", 0xFF6666;
+		}
+	} else if (.@gold == -1) {
+		dispbottom "【天工】收竿太慢，魚跑掉了……", 0xCCCCCC;
+	} else {
+		dispbottom "【天工】這次什麼都沒有收穫……", 0xCCCCCC;
+	}
+	callfunc "F_TG_GainExp", .@t;
+	callfunc "F_TG_Wear", .@idx;
+	if (.@t > 0) {
+		disablenpc .@u$;
+		initnpctimer;
+	}
+	end;
+
+OnTimer45000:
+	stopnpctimer;
+	callsub L_Move;
+	enablenpc strnpcinfo(3);
+	end;
+
+OnInit:
+	if (strnpcinfo(3) == "TG_NodeTpl2")
+		end;
+	if (!.tg_init) {
+		.tg_init = 1;
+		// 釣魚 prt_fild05 岸邊（29 格）
+		setarray .tg_px[400], 154,150,155,148,149,147,166,165,166,164,163,164,165,162,163,164,165,164,165,155,154,154,149,150;
+		setarray .tg_py[400], 235,235,236,235,234,234,238,237,236,236,235,234,233,234,233,232,231,230,229,235,236,234,235,234;
+		// 採露 prt_fild01（40 格）
+		setarray .tg_px[500], 221,240,166,227,192,209,189,199,165,231,242,252,180,189,194,227,243,185,174,228,238,252,222,253,214,242,188,176,258,173,199,183,185,213,211,193,251,244,163,233;
+		setarray .tg_py[500], 106,89,68,115,61,59,70,52,137,79,59,87,77,136,106,129,76,111,91,100,127,145,62,123,92,99,93,114,114,126,74,128,56,111,138,125,63,133,101,45;
+		// 考古 moc_fild01（40 格）
+		setarray .tg_px[600], 122,126,135,114,155,86,107,127,132,76,96,106,141,141,175,96,173,82,125,148,115,81,79,103,142,88,108,166,117,96,122,91,156,139,138,172,121,169,101,174;
+		setarray .tg_py[600], 142,220,177,178,235,193,154,190,138,190,229,218,171,230,219,142,234,155,170,179,225,201,235,235,141,137,206,168,210,170,199,159,210,195,151,198,231,152,177,177;
+		// 捕蟲 pay_fild01（40 格）
+		setarray .tg_px[700], 189,142,115,168,193,158,135,179,178,127,121,95,176,174,122,108,102,108,187,176,163,157,180,108,185,134,159,138,153,135,119,149,114,171,172,97,193,107,97,193;
+		setarray .tg_py[700], 297,237,312,306,310,265,319,284,236,312,249,293,300,258,291,306,261,285,252,246,276,251,265,231,323,303,284,273,241,263,230,262,262,268,291,312,287,317,239,237;
+		setarray .tg_pn[4], 24, 40, 40, 40;
+	}
+	callsub L_Move;
+	end;
+
+// 從本類別預選格子挑一個沒有其他同類點佔用的位置
+L_Move:
+	.@u$ = strnpcinfo(3);
+	.@c$ = charat(.@u$, 3);
+	if (.@c$ == "f")
+		.@cat = 4;
+	else if (.@c$ == "d")
+		.@cat = 5;
+	else if (.@c$ == "a")
+		.@cat = 6;
+	else
+		.@cat = 7;
+	.@d = atoi(substr(.@u$, 4, getstrlen(.@u$) - 1));
+	.@maxk = (.@cat == 4) ? 16 : 8;
+	.@n = .tg_pn[.@cat];
+	for (.@try = 0; .@try < 12; .@try++) {
+		.@r = rand(.@n);
+		for (.@k = 1; .@k <= .@maxk; .@k++) {
+			if (.@k != .@d && .tg_at[.@cat * 100 + .@k] == .@r + 1)
+				break;
+		}
+		if (.@k > .@maxk)
+			break;
+	}
+	.tg_at[.@cat * 100 + .@d] = .@r + 1;
+	movenpc .@u$, .tg_px[.@cat * 100 + .@r], .tg_py[.@cat * 100 + .@r];
+	return;
+}
+
+// 釣魚：普隆德拉野外 prt_fild05 水邊
+prt_fild05,152,235,4	duplicate(TG_NodeTpl2)	天工釣點#tgf1::TG_f1	1158
+prt_fild05,99,161,4	duplicate(TG_NodeTpl2)	天工釣點#tgf2::TG_f2	1158
+prt_fild05,207,31,4	duplicate(TG_NodeTpl2)	天工釣點#tgf3::TG_f3	1158
+prt_fild05,100,169,4	duplicate(TG_NodeTpl2)	天工釣點#tgf4::TG_f4	1158
+prt_fild05,209,42,4	duplicate(TG_NodeTpl2)	天工釣點#tgf5::TG_f5	1158
+prt_fild05,166,237,4	duplicate(TG_NodeTpl2)	天工釣點#tgf6::TG_f6	1158
+prt_fild05,45,180,4	duplicate(TG_NodeTpl2)	天工釣點#tgf7::TG_f7	1158
+prt_fild05,292,178,4	duplicate(TG_NodeTpl2)	天工釣點#tgf8::TG_f8	1158
+prt_fild05,166,236,4	duplicate(TG_NodeTpl2)	天工釣點#tgf9::TG_f9	1158
+prt_fild05,164,236,4	duplicate(TG_NodeTpl2)	天工釣點#tgf10::TG_f10	1158
+prt_fild05,163,235,4	duplicate(TG_NodeTpl2)	天工釣點#tgf11::TG_f11	1158
+prt_fild05,164,234,4	duplicate(TG_NodeTpl2)	天工釣點#tgf12::TG_f12	1158
+prt_fild05,165,233,4	duplicate(TG_NodeTpl2)	天工釣點#tgf13::TG_f13	1158
+prt_fild05,162,234,4	duplicate(TG_NodeTpl2)	天工釣點#tgf14::TG_f14	1158
+prt_fild05,163,233,4	duplicate(TG_NodeTpl2)	天工釣點#tgf15::TG_f15	1158
+prt_fild05,164,232,4	duplicate(TG_NodeTpl2)	天工釣點#tgf16::TG_f16	1158
+
+// 採露：普隆德拉野外 prt_fild01
+prt_fild01,221,106,4	duplicate(TG_NodeTpl2)	天工靈露#tgd1::TG_d1	1083
+prt_fild01,240,89,4	duplicate(TG_NodeTpl2)	天工靈露#tgd2::TG_d2	1083
+prt_fild01,166,68,4	duplicate(TG_NodeTpl2)	天工靈露#tgd3::TG_d3	1083
+prt_fild01,227,115,4	duplicate(TG_NodeTpl2)	天工靈露#tgd4::TG_d4	1083
+prt_fild01,192,61,4	duplicate(TG_NodeTpl2)	天工靈露#tgd5::TG_d5	1083
+prt_fild01,209,59,4	duplicate(TG_NodeTpl2)	天工靈露#tgd6::TG_d6	1083
+prt_fild01,189,70,4	duplicate(TG_NodeTpl2)	天工靈露#tgd7::TG_d7	1083
+prt_fild01,199,52,4	duplicate(TG_NodeTpl2)	天工靈露#tgd8::TG_d8	1083
+prt_fild01,165,137,4	duplicate(TG_NodeTpl2)	天工靈露#tgd9::TG_d9	1083
+prt_fild01,231,79,4	duplicate(TG_NodeTpl2)	天工靈露#tgd10::TG_d10	1083
+prt_fild01,242,59,4	duplicate(TG_NodeTpl2)	天工靈露#tgd11::TG_d11	1083
+prt_fild01,252,87,4	duplicate(TG_NodeTpl2)	天工靈露#tgd12::TG_d12	1083
+prt_fild01,180,77,4	duplicate(TG_NodeTpl2)	天工靈露#tgd13::TG_d13	1083
+prt_fild01,189,136,4	duplicate(TG_NodeTpl2)	天工靈露#tgd14::TG_d14	1083
+prt_fild01,194,106,4	duplicate(TG_NodeTpl2)	天工靈露#tgd15::TG_d15	1083
+prt_fild01,227,129,4	duplicate(TG_NodeTpl2)	天工靈露#tgd16::TG_d16	1083
+
+// 考古：夢羅克野外 moc_fild01（沙漠遺跡）
+moc_fild01,122,142,4	duplicate(TG_NodeTpl2)	天工遺跡#tga1::TG_a1	4_TREASURE_BOX
+moc_fild01,126,220,4	duplicate(TG_NodeTpl2)	天工遺跡#tga2::TG_a2	4_TREASURE_BOX
+moc_fild01,135,177,4	duplicate(TG_NodeTpl2)	天工遺跡#tga3::TG_a3	4_TREASURE_BOX
+moc_fild01,114,178,4	duplicate(TG_NodeTpl2)	天工遺跡#tga4::TG_a4	4_TREASURE_BOX
+moc_fild01,155,235,4	duplicate(TG_NodeTpl2)	天工遺跡#tga5::TG_a5	4_TREASURE_BOX
+moc_fild01,86,193,4	duplicate(TG_NodeTpl2)	天工遺跡#tga6::TG_a6	4_TREASURE_BOX
+moc_fild01,107,154,4	duplicate(TG_NodeTpl2)	天工遺跡#tga7::TG_a7	4_TREASURE_BOX
+moc_fild01,127,190,4	duplicate(TG_NodeTpl2)	天工遺跡#tga8::TG_a8	4_TREASURE_BOX
+moc_fild01,132,138,4	duplicate(TG_NodeTpl2)	天工遺跡#tga9::TG_a9	4_TREASURE_BOX
+moc_fild01,76,190,4	duplicate(TG_NodeTpl2)	天工遺跡#tga10::TG_a10	4_TREASURE_BOX
+moc_fild01,96,229,4	duplicate(TG_NodeTpl2)	天工遺跡#tga11::TG_a11	4_TREASURE_BOX
+moc_fild01,106,218,4	duplicate(TG_NodeTpl2)	天工遺跡#tga12::TG_a12	4_TREASURE_BOX
+moc_fild01,141,171,4	duplicate(TG_NodeTpl2)	天工遺跡#tga13::TG_a13	4_TREASURE_BOX
+moc_fild01,141,230,4	duplicate(TG_NodeTpl2)	天工遺跡#tga14::TG_a14	4_TREASURE_BOX
+moc_fild01,175,219,4	duplicate(TG_NodeTpl2)	天工遺跡#tga15::TG_a15	4_TREASURE_BOX
+moc_fild01,96,142,4	duplicate(TG_NodeTpl2)	天工遺跡#tga16::TG_a16	4_TREASURE_BOX
+
+// 捕蟲：斐揚野外 pay_fild01（樹林花叢）
+pay_fild01,189,297,4	duplicate(TG_NodeTpl2)	天工花叢#tgb1::TG_b1	1081
+pay_fild01,142,237,4	duplicate(TG_NodeTpl2)	天工花叢#tgb2::TG_b2	1081
+pay_fild01,115,312,4	duplicate(TG_NodeTpl2)	天工花叢#tgb3::TG_b3	1081
+pay_fild01,168,306,4	duplicate(TG_NodeTpl2)	天工花叢#tgb4::TG_b4	1081
+pay_fild01,193,310,4	duplicate(TG_NodeTpl2)	天工花叢#tgb5::TG_b5	1081
+pay_fild01,158,265,4	duplicate(TG_NodeTpl2)	天工花叢#tgb6::TG_b6	1081
+pay_fild01,135,319,4	duplicate(TG_NodeTpl2)	天工花叢#tgb7::TG_b7	1081
+pay_fild01,179,284,4	duplicate(TG_NodeTpl2)	天工花叢#tgb8::TG_b8	1081
+pay_fild01,178,236,4	duplicate(TG_NodeTpl2)	天工花叢#tgb9::TG_b9	1081
+pay_fild01,127,312,4	duplicate(TG_NodeTpl2)	天工花叢#tgb10::TG_b10	1081
+pay_fild01,121,249,4	duplicate(TG_NodeTpl2)	天工花叢#tgb11::TG_b11	1081
+pay_fild01,95,293,4	duplicate(TG_NodeTpl2)	天工花叢#tgb12::TG_b12	1081
+pay_fild01,176,300,4	duplicate(TG_NodeTpl2)	天工花叢#tgb13::TG_b13	1081
+pay_fild01,174,258,4	duplicate(TG_NodeTpl2)	天工花叢#tgb14::TG_b14	1081
+pay_fild01,122,291,4	duplicate(TG_NodeTpl2)	天工花叢#tgb15::TG_b15	1081
+pay_fild01,108,306,4	duplicate(TG_NodeTpl2)	天工花叢#tgb16::TG_b16	1081
+
+// 考古「整組鑑定」：同階整組各 1 → 隨機 1 個高一階考古物
+prontera,181,192,4	script	古物鑑定師#tg	4_M_OLDSCHOLAR,{
+	mes "[古物鑑定師]";
+	mes "考古挖到的古物，湊齊同一階的一整組交給我，";
+	mes "我就能從裡面鑑定出更高一階的寶貝。";
+	mes "^0000FF凡階 5 種各 1^000000 → 隨機 1 個靈階古物";
+	mes "^0000FF靈階 6 種各 1^000000 → 隨機 1 個珍階古物";
+	mes "^0000FF珍階 5 種各 1^000000 → 隨機 1 個絕階古物";
+	next;
+	.@s = select("鑑定凡階整組:鑑定靈階整組:鑑定珍階整組:離開");
+	if (.@s == 4)
+		close;
+	setarray .@off[1], 0, 5, 11;
+	setarray .@cnt[1], 5, 6, 5;
+	.@b = 39820 + .@off[.@s];
+	.@c = .@cnt[.@s];
+	mes "[古物鑑定師]";
+	for (.@i = 0; .@i < .@c; .@i++) {
+		if (countitem(.@b + .@i) < 1) {
+			mes "還缺「" + $@TG_NM$[.@b + .@i - 39700] + "」，湊齊再來吧。";
+			close;
+		}
+	}
+	mes "整組都在，要交給我鑑定嗎？";
+	mes "（會收走這 " + .@c + " 種各 1 個）";
+	next;
+	if (select("交給你鑑定:算了") == 2)
+		close;
+	mes "[古物鑑定師]";
+	.@r = callfunc("F_TG_PickId", 6, .@s + 1);
+	if (!checkweight(.@r, 1)) {
+		mes "你的負重或背包空格不足，整理一下再來。";
+		close;
+	}
+	for (.@i = 0; .@i < .@c; .@i++) {
+		if (countitem(.@b + .@i) < 1) {
+			mes "東西怎麼少了？湊齊再來吧。";
+			close;
+		}
+	}
+	for (.@i = 0; .@i < .@c; .@i++)
+		delitem .@b + .@i, 1;
+	getitem .@r, 1;
+	setarray .@xp[1], 3, 8, 15;
+	callfunc "F_TG_AddExp", .@xp[.@s];
+	mes "鑑定結果是……";
+	mes "「" + $@TG_TIER$[.@s + 1] + "」^0000FF" + $@TG_NM$[.@r - 39700] + "^000000！";
+	close;
+
+OnInit:
+	waitingroom "古物鑑定師", 0;
+	end;
+}

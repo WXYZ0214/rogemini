@@ -1,0 +1,93 @@
+# This file is a part of rAthena.
+#   Copyright(C) 2021 rAthena Development Team
+#   https://rathena.org - https://github.com/rathena
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <http://www.gnu.org/licenses/>.
+#
+###########################################################################
+# 魔物資料庫
+###########################################################################
+#
+# 魔物設定
+#
+###########################################################################
+# - Id                      魔物 ID。
+#   AegisName               伺服器名稱, 用於在腳本和查詢中引用魔物, 不應使用空格。
+#   Name                    英文名稱。
+#   JapaneseName            日文名稱。（預設值: 'Name' 的值）
+#   Level                   等級。 （預設值: 1）
+#   Hp                      總生命值。 （預設值: 1）
+#   Sp                      總魔力值。 （預設值: 1）
+#   BaseExp                 獲得的基礎經驗值。 （預設值: 0）
+#   JobExp                  獲得的職業經驗值。 （預設值: 0）
+#   MvpExp                  獲得的 MVP 經驗值。 （預設值: 0）
+#   Attack                  進階前為最小攻擊力, 進階後為基礎攻擊力。 （預設值: 0）
+#   Attack2                 進階前為最大攻擊力, 進階後為基礎魔法攻擊力。 （預設值: 0）
+#   Defense                 魔物的物理防禦力, 減少近戰和遠距物理攻擊/技能傷害。 （預設值: 0）
+#   MagicDefense            魔物的魔法防禦力, 減少魔法技能傷害。 （預設值: 0）
+#   Resistance              魔物的物理抗性, 減少近戰和遠距物理攻擊/技能傷害。 （預設值: 0）
+#   MagicResistance         魔物的魔法抗性, 減少魔法技能傷害。 （預設值: 0）
+#   Str                     力量, 影響攻擊力。 （預設值: 1）
+#   Agi                     敏捷, 影響迴避率。 （預設值: 1）
+#   Vit                     體質, 影響防禦力。 （預設值: 1）
+#   Int                     智力, 影響魔法攻擊力。 （預設值: 1）
+#   Dex                     靈巧, 影響命中率。 （預設值: 1）
+#   Luk                     幸運, 影響完全迴避/幸運迴避/幸運閃避率。 （預設值: 1）
+#   AttackRange             攻擊範圍。 （預設值: 0）
+#   SkillRange              技能施放範圍。 （預設值: 0）
+#   ChaseRange              追擊範圍。 （預設值: 0）
+#   Size                    體型。 （預設值: Small）
+#   Race                    種族。 （預設值: Formless）
+#   RaceGroups:             魔物可能屬於的次要種族群組列表。 （可選）
+#     <group>: <value>      要切換的群組。
+#   Element                 屬性。 （預設值: Neutral）
+#   ElementLevel            屬性等級。 （預設值: 1）
+#   WalkSpeed               行走速度。 (Default: DEFAULT_WALK_SPEED)
+#   AttackDelay             攻擊速度。 （預設值: 0）
+#   AttackMotion            攻擊動畫速度。 （預設值: 0）
+#   DamageMotion            受傷動畫速度。 （預設值: 0）
+#   DamageTaken             魔物受到傷害的比率。 （預設值: 100）
+#   Ai                      Aegis 魔物類型 AI 行為。 （預設值: 06）
+#   Class                   Aegis 魔物分類。 （預設值: Normal）
+#   Modes:                  AI、分類或屬性未定義的獨特行為列表。 （可選）
+#     <mode>: <value>       要切換的模式。
+#   MvpDrops:               可能的 MVP 獎勵道具列表。最多 MAX_MVP_DROP 個。 （可選）
+#     - Item                道具名稱。
+#       Rate                道具掉落率。 （預設值: 1）
+#       RandomOptionGroup   Random Option Group applied to item on drop. （預設值: None）
+#       Index               Index used for overwriting item. （可選）
+#   Drops:                  List of possible normal item drops. Max of MAX_MOB_DROP. （可選）
+#     - Item                道具名稱。
+#       Rate                道具掉落率。 （預設值: 1）
+#       StealProtected      If the item is shielded from TF_STEAL. （預設值: false）
+#       RandomOptionGroup   Random Option Group applied to item on drop. （預設值: None）
+#       Index               Index used for overwriting item. （可選）
+###########################################################################
+
+Header:
+  Type: MOB_DB
+  Version: 3
+
+Footer:
+  Imports:
+  - Path: db/pre-re/mob_db.yml
+    Mode: Prerenewal
+  - Path: db/re/mob_db.yml
+    Mode: Renewal
+  - Path: db/import/mob_db.yml
+  # 台版怪物名（只覆寫 Name／JapaneseName；須在 import/mob_db.yml 之後；updater\產生遊戲台版怪物名yml.py 產生）
+  - Path: db/import/mob_db_tw_name.yml
+  # Boss/MVP 強度與 HP 倍率覆寫（須在 import/mob_db.yml 之後）
+  # FreeRO 2026-12-03 切 R：暫不載 Pre-Re 底 scale（避免蓋掉 re HP）；回滾取消註解；重產見 boss-mvp-hp.mdc
+  # - Path: db/import/mob_db_boss_mvp_scale.yml

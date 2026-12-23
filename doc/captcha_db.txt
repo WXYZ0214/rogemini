@@ -1,0 +1,44 @@
+//===== rAthena Documentation ================================
+//= Captcha Database Structure
+//===== By: ==================================================
+//= rAthena Dev Team
+//===== Last Updated: ========================================
+//= 20220920
+//===== Description: =========================================
+//= Explanation of the captcha_db.yml file 和 structure.
+//============================================================
+
+---------------------------------------
+
+Id: Unique ID.
+
+---------------------------------------
+
+Filename: Name of the BMP image file (with location).
+		  The path of the file 能 be 不同 for 每個 captcha image, 但 it's best 練習 to keep them in the 相同 directory.
+
+Example:
+    Filename: db/import/captcha/rathena.bmp
+
+---------------------------------------
+
+Answer: Correct 回答 for the captcha (case-sensitive).
+
+---------------------------------------
+
+Bonus: NPC script that is ran 當 a captcha is successfully answered. Accepts 全部 forms of script constants, variables, as well as the
+	   unique player variable @captcha_retries. This variable 能 be used within the Bonus script to 獲得 the remaining retries a player
+	   有. Coupled with the script command 'getbattleflag()' this 可以 be used to assign 不同 bonuses based on success rate.
+
+Example:
+    # Give 等級 10 祝福 for 20 minutes with 否 failures, 其他 給 for 30 seconds.
+    Bonus: >
+      如果 (@captcha_retries == getbattleflag("macro_detection_retry")) {
+        # Player solved it on 第一 try
+        specialeffect2 EF_BLESSING;
+        sc_start SC_BLESSING,1200000,10;
+      } 其他 {
+        # Player needed 更多 than 一 try
+        specialeffect2 EF_BLESSING;
+        sc_start SC_BLESSING,30000,10;
+      }

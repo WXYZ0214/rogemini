@@ -1,0 +1,430 @@
+//===== rAthena Script =======================================
+//= In Memory of Heroes
+//===== By: ==================================================
+//= Kisuka
+//===== Current Version: =====================================
+//= 1.2
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= iRO Memorial Day (2008)
+//===== Additional Comments: =================================
+//= 1.0 First version. [Kisuka]
+//= 1.1 Many Many Fixes. [Kisuka]
+//= 1.2 Some changes. [Kisuka]
+//============================================================
+
+// Lauds
+//============================================================
+prontera,182,214,4	script	勞茲#Memorial	58,{
+	if (Memorial08 < 1) {
+		mes "[瘋狂薩哥勞茲]";
+		mes "嘿，喲！";
+		mes "你在那裡做什麼！？";
+		next;
+		mes "[瘋狂薩哥勞茲]";
+		mes "你知道今天是什麼日子嗎！？";
+		mes "這是個非常重要的日子！";
+		mes "一個需要銘記的重要日子！";
+		next;
+		mes "[瘋狂薩哥勞茲]";
+		mes "這是什麼！？";
+		emotion ET_SURPRISE;
+		next;
+		mes "[瘋狂薩哥勞茲]";
+		mes "你的毛巾在哪裡！？";
+		next;
+		mes "[" + strcharinfo(0) + "]";
+		mes "我的什麼？";
+		next;
+		mes "[瘋狂薩哥勞茲]";
+		mes "沒有毛巾你怎麼去旅行！？";
+		next;
+		mes "[瘋狂薩哥勞茲]";
+		mes "如果你覺得這只是普通的節日，我就不浪費口舌了。";
+		mes "但如果你想向偉大的士兵致敬，我會幫你準備。";
+		next;
+		if (select("大概是吧...:你是不是瘋了？") == 2) {
+			mes "[瘋狂薩哥勞茲]";
+			mes "好吧，那就別準備了！";
+			next;
+			mes "[瘋狂薩哥勞茲]";
+			mes "^FF0000你會後悔的！^000000";
+			close;
+		}
+		mes "[瘋狂薩哥勞茲]";
+		mes "太好了！";
+		mes "那麼仔細聽我說。";
+		next;
+		mes "[瘋狂薩哥勞茲]";
+		mes "在向陣亡士兵致敬之前，你必須裝備齊全。";
+		mes "沒有毛巾你會迷路的！";
+		mes "如果你帶材料來，我能為你做一條毛巾。";
+		next;
+		mes "[瘋狂薩哥勞茲]";
+		mes "仔細聽好。";
+		mes "帶來^FF000030個布料和20個柔毛^000000。";
+		set Memorial08,1;
+		close;
+	}
+
+	else if (Memorial08 == 1) {
+		if (countitem(1059) < 30 || countitem(914) < 20) {
+			mes "[瘋狂薩哥勞茲]";
+			mes "這些是什麼？不夠啊？！";
+			mes "*嘆氣* 我真的還要再說一次？！";
+			mes "帶來^FF000030個布料和20個柔毛^000000。";
+			close;
+		} else {
+			mes "***瘋狂薩戈勞茲似乎在自言自語***";
+			next;
+			mes "[瘋狂薩哥勞茲]";
+			mes "那麼，你帶毛巾材料來了嗎？";
+			next;
+			mes "[瘋狂薩哥勞茲]";
+			mes "太好了；你全帶來了。";
+			mes "那麼我會如約為你製作記憶毛巾。";
+			mes "等一下。";
+			next;
+			mes "[瘋狂薩哥勞茲]";
+			mes "給你！";
+			delitem 1059,30;
+			delitem 914,20;
+			getitem 6025,1;
+			getnameditem 6025,strcharinfo(0);
+			set Memorial08,2;
+			close;
+		}
+	}
+	
+	else if (Memorial08 == 2) {
+		mes "[瘋狂薩哥勞茲]";
+		mes "啊，你有了蓬鬆的新毛巾，我還繡了你的名字";
+		next;
+		mes "[瘋狂薩哥勞茲]";
+		mes "說說，你想去一趟紀念日的旅程嗎？";
+		next;
+		if (select("好啊。:不，我很忙。") == 2) {
+			mes "[瘋狂薩哥勞茲]";
+			mes "如果有人決定從你家裡開一條公路，別來找我哭！";
+			close;
+		}
+		mes "[瘋狂薩哥勞茲]";
+		mes "好。順便問一下，你知道毛巾是做什麼的嗎？";
+		next;
+		mes "[瘋狂薩哥勞茲]";
+		mes "看來你只是帶著它而不了解其意義。";
+		mes "真可惜！你應該去和^FF0000普隆德拉的格拉斯特^000000談談。";
+		set Memorial08,3;
+		close;
+	}
+
+	else if (Memorial08 == 3) {
+		mes "[瘋狂薩哥勞茲]";
+		mes "你還在這裡做什麼？";
+		mes "我叫你去和普隆德拉的格拉斯特談！";
+		close;
+	}
+
+	else if (Memorial08 == 4 || Memorial08 == 5 || Memorial08 == 6) {
+		mes "[瘋狂薩哥勞茲]";
+		mes "去幫格拉斯特，然後回來。";
+		close;
+	}
+
+	else if (Memorial08 == 7) {
+		mes "[瘋狂薩哥勞茲]";
+		mes "噢，你全帶來了。";
+		mes "哈哈哈！";
+		mes "哈哈哈哈哈哈!!!! 咳咳";
+		next;
+		mes "[瘋狂薩哥勞茲]";
+		mes "請給我吧。順便感謝你的辛苦。";
+		mes "說說，你從這趟旅程中學到了什麼嗎？";
+		mes "現在去普隆德拉12點鐘方向的紀念牌看看。";
+		next;
+		mes "[瘋狂薩哥勞茲]";
+		mes "你說你剛從那裡來是什麼意思？";
+		next;
+		mes "[瘋狂薩哥勞茲]";
+		mes "什麼？你為什麼把垃圾給我！";
+		mes "那些東西對我完全沒用。";
+		mes "你應該去紀念牌那裡！";
+		set Memorial08,8;
+		close;
+	}
+
+	else if (Memorial08 == 8) {
+		mes "[瘋狂薩哥勞茲]";
+		mes "別再給我垃圾了！";
+		mes "去普隆德拉12點鐘方向的紀念牌完成你的旅程！";
+		close;
+	}
+	
+	else if (Memorial08 >= 9) {
+		set .@RandomMsg, rand(1,5);
+		if (.@RandomMsg == 1) {
+			mes "[瘋狂薩哥勞茲]";
+			mes "別慌！";
+			emotion ET_SURPRISE;
+			close;
+		}
+		else if (.@RandomMsg == 2) {
+			mes "[瘋狂薩哥勞茲]";
+			mes "人生... 就像葡萄柚。";
+			mes "它是橘色軟軟的，裡面有幾個籽，有些人早餐吃半個。";
+			close;
+		}
+		else if (.@RandomMsg == 3) {
+			mes "[瘋狂薩哥勞茲]";
+			mes "這個故事有個重點，但記錄者暫時想不起來了。";
+			close;
+		}
+		else if (.@RandomMsg == 4) {
+			mes "[瘋狂薩哥勞茲]";
+			mes "42！";
+			close;
+		}
+		else if (.@RandomMsg == 5) {
+			mes "[瘋狂薩哥勞茲]";
+			mes "認為光靠馬鈴薯就能解決所有重大問題是個錯誤。";
+			close;
+		}
+	}
+}
+		
+// Memorial Plaque
+//============================================================
+prontera,153,286,4	script	紀念牌#Memorial	857,{
+	if (Memorial08 < 8) {
+		mes "[" + strcharinfo(0) + "]";
+		mes "- 這是一個佈滿灰塵的舊紀念牌。-";
+		close;
+	}
+	
+	else if (Memorial08 == 8) {
+		mes "[" + strcharinfo(0) + "]";
+		mes "- 這是一個佈滿灰塵的舊紀念牌。-";
+		mes "'這一定是Lauds所說的東西。'";
+		mes "'用毛巾把它擦乾淨吧。'";
+		next;
+		set Memorial08,9;
+		getexp 93750,43750;
+		goto L_CleanPlaque;
+	}
+	
+	else if (Memorial08 >= 9) {
+		goto L_CleanPlaque;
+	}
+	
+	L_CleanPlaque:
+		mes "- 你看到清潔後的紀念牌上的訊息。-";
+		next;
+		mes "-雖然沒有大理石雕刻來紀念他們，-";
+		mes "-也沒有石刻記錄他們的事蹟，-";
+		mes "-但他們的記憶將如他們所守護的土地般永恆。-";
+		mes "-丹尼爾·韋伯斯特-";
+		if (Memorial08 == 9) {
+			getexp 93750,43750;
+		}
+		next;
+		mes "-還有另一條訊息。-";
+		next;
+		mes "-我可能沒有到達我原本想去的地方，-";
+		mes "-但我認為我最終到了我該去的地方。-";
+		mes "- 道格拉斯·亞當斯。-";
+		if (Memorial08 == 9) { 
+			getexp 93750,43750;
+		}
+		next;
+		mes "-這是最後一條訊息。-";
+		next;
+		mes "-真正的英雄主義非常樸實，毫不戲劇化。-";
+		mes "-不是不惜代價超越他人的衝動，-";
+		mes "- 而是不惜代價服務他人的衝動。 -";
+		mes "- 亞瑟·阿什 -";
+		if (Memorial08 == 9) { 
+			getexp 93750,43750;
+			set Memorial08,10;
+		}
+		close;
+}
+
+// Grast
+//============================================================
+prontera,150,270,4	script	格拉斯特#Memorial	900,{
+	if (Memorial08 < 3) {
+		mes "[格拉斯特]";
+		mes "陣亡將士紀念日是悲傷而光榮的日子。";
+		mes "不知道有多少人還記得他們...";
+		close;
+	}
+	
+	else if (Memorial08 == 3) {
+		mes "[格拉斯特]";
+		mes "噢，那不是記憶毛巾嗎？";
+		mes "很高興遇到了解陣亡將士紀念日意義的人。";
+		next;
+		mes "[格拉斯特]";
+		mes "了解我們今天慶祝什麼很重要，你不覺得嗎？";
+		next;
+		mes "[格拉斯特]";
+		mes "如果你想進行陣亡將士紀念日之旅，應該帶我要求的材料來。";
+		next;
+		mes "[格拉斯特]";
+		mes "請帶來^FF0000各一個紅色藥水、綠色藥水、覺醒藥水和蝴蝶翅膀^000000。";
+		mes "我等你回來。";
+		set Memorial08,4;
+		close;
+	}
+
+	else if (Memorial08 == 4) {
+		if (countitem(501) < 1 || countitem(506) < 1 || countitem(656) < 1 || countitem(602) < 1) {
+			mes "[格拉斯特]";
+			mes "哎呀，你沒帶齊材料。";
+			mes "請確認你需要帶來";
+			mes "^FF0000各一個紅色藥水、綠色藥水、覺醒藥水和蝴蝶翅膀^000000。";
+			next;
+			mes "[格拉斯特]";
+			mes "之後你還要帶更多材料來。";
+			mes "如果覺得全收集太負擔，";
+			mes "我可以提供你所有材料。";
+			next;
+			if (select("我來收集剩下的。:給我材料。") == 2) {
+				goto L_GiveUp;
+			}
+			goto L_Continue;
+		} else {
+			mes "[格拉斯特]";
+			mes "噢，你帶來了我要求的材料。";
+			next;
+			mes "[格拉斯特]";
+			mes "嗯，你還需要一些東西...";
+			next;
+			mes "[格拉斯特]";
+			mes "請帶來^FF0000各一個陷阱、世界樹葉、藍色魔力礦石、水晶鏡、肉和胡蘿蔔。^000000";
+			mes "我等你回來。";
+			set Memorial08,5;
+			close;
+		}
+	}
+	
+	else if (Memorial08 == 5) {
+		if (countitem(1065) < 1 || countitem(610) < 1 || countitem(717) < 1 || countitem(747) < 1 || countitem(517) < 1 || countitem(515) < 1) {
+			mes "[格拉斯特]";
+			mes "哎呀，你沒帶齊材料。";
+			mes "請確認你需要帶來";
+			mes "^FF0000各一個陷阱、世界樹葉、藍色魔力礦石、水晶鏡、肉和胡蘿蔔^000000。";
+			next;
+			mes "[格拉斯特]";
+			mes "之後你還要帶更多材料來。";
+			mes "如果覺得全收集太負擔，我可以提供你所有材料。";
+			next;
+			if (select("我來收集剩下的。:給我材料。") == 2) {
+				goto L_GiveUp;
+			}
+			goto L_Continue;
+		} else {
+			mes "[格拉斯特]";
+			mes "噢，你帶來了我要求的所有東西。";
+			mes "嗯，我想你還需要一點點。";
+			next;
+			mes "[格拉斯特]";
+			mes "請帶來^FF0000各一個寵物孵化器、鞭炮、波利娃娃和花束^000000。";
+			set Memorial08,6;
+			close;
+		}
+	}
+	
+	else if (Memorial08 == 6) {
+		if (countitem(643) < 1 || countitem(12018) < 1 || countitem(741) < 1 || countitem(745) < 1) {
+			mes "[格拉斯特]";
+			mes "哎呀，你沒帶齊材料。";
+			mes "請確認你需要帶來";
+			mes "^FF0000各一個寵物孵化器、鞭炮、波利娃娃和花束";
+			next;
+			mes "[格拉斯特]";
+			mes "這是最後一批材料。";
+			mes "如果覺得全收集太負擔，我可以提供你所有材料。";
+			next;
+			mes "[格拉斯特]";
+			mes "不過如果我提供所有材料，就不必感謝你的服務了。";
+			mes "由你決定，" + strcharinfo(0) + "。";
+			next;
+			if (select("我來收集剩下的。:給我材料。") == 2) {
+				goto L_GiveUp;
+			}
+			goto L_Continue;
+		} else {
+			mes "[格拉斯特]";
+			mes "你帶來了我要求的材料嗎？";
+			mes "啊，感謝你的辛苦，你全帶來了。";
+			next;
+			mes "[格拉斯特]";
+			mes "希望你收集材料時學到了寶貴的一課。";
+			mes "我想給你一個小禮物感謝你的服務。";
+			next;
+			mes "[格拉斯特]";
+			mes "你看，我兩手各有一個不同的禮物。";
+			mes "最好的是兩個都給你，但...";
+			mes "想試試運氣嗎，" + strcharinfo(0) + "?";
+			next;
+			mes "[格拉斯特]";
+			mes "好了，你想選哪隻手？";
+			next;
+			if (select("左手。:右手。") == 2) {
+				mes "[格拉斯特]";
+				mes "你選了我的右手。";
+				mes "這是給你的禮物。";
+				mes "現在，請把這些材料帶給勞茲。";
+				set Memorial08, 7;
+				getitem 617,1;
+				close;
+			}
+			mes "[格拉斯特]";
+			mes "你選了我的左手。";
+			mes "這是給你的禮物。";
+			mes "現在，請把這些材料帶給勞茲。";
+			set Memorial08, 7;
+			getitem 12109,1;
+			close;
+		}
+	}
+	
+	else if (Memorial08 == 7) {
+		mes "[格拉斯特]";
+		mes "你見過勞茲了嗎？";
+		mes "希望你記住，你的自由和幸福建立在戰爭中犧牲的千萬生命之上。";
+		close;
+	}
+
+	else if (Memorial08 >= 8) {
+		mes "[格拉斯特]";
+		mes "毛巾大概是冒險者能擁有的最有用的東西。";
+		close;
+	}
+
+	L_GiveUp:
+		mes "[格拉斯特]";
+		mes "噢，我明白了。你最近很忙吧？";
+		mes "沒問題；我會給你所有補給...";
+		next;
+		mes "[格拉斯特]";
+		mes "給你。";
+		mes "我把所有物品壓縮成更緊湊的形式了。";
+		mes "你可以之後再為這額外服務感謝我。";
+		mes "請把它們帶給勞茲。";
+		set Memorial08,7;
+		getitem 7126,1;
+		next;
+		mes "[格拉斯特]";
+		mes "順帶一提，他遭遇了不幸的事故，有點失去理智。";
+		mes "即使他開始胡言亂語也別驚慌。";
+		close;
+	
+	L_Continue:
+		mes "[格拉斯特]";
+		mes "好主意。";
+		mes "那我等你回來。";
+		close;
+}

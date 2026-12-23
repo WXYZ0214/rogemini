@@ -1,0 +1,247 @@
+//===== rAthena 腳本 =======================================
+//= Euphy 的任務商店
+//===== 作者：==================================================
+//= Euphy
+//===== 目前版本：====================================
+//= 1.6c
+//===== 相容於：====================================
+//= rAthena 專案
+//===== 描述：=========================================
+//= 基於 Lunar 的動態任務商店，配置更簡單。
+//= 支援多個商店和現金點數。
+//= 物品預覽腳本由 ToastOfDoom 編寫。
+//===== 額外說明：=================================
+//= 1.0 初始腳本。
+//= 1.2 新增分類支援。
+//= 1.3 更多選項和修正。
+//= 1.4 新增除錯設定。
+//= 1.5 用商店 ID 取代分類。
+//= 1.6 新增購買可堆疊物品的支援。
+//= 1.6a 新增預覽時裝和披風的支援。
+//= 1.6b 新增 'disable_items' 指令。
+//= 1.6c 用 "F_InsertArticle" 取代函數 'A_An'。
+//============================================================
+
+// 商店 NPC -- 不提供參數則顯示整個選單。
+//	callfunc "qshop"{,<shop ID>{,<shop ID>{,...}}};
+//  在此新增你的 NPC
+//============================================================
+prontera,164,203,6	script	任務商店#1	998,{ callfunc "qshop"; }
+// prontera,165,203,6	script	任務商店#2	998,{ callfunc "qshop",1,2; }	// 呼叫下方定義的商店 1 和 2
+// 等等.. 在此新增你的商店 NPC '任務商店#XXX'
+//============================================================
+
+
+// 腳本核心 - 請勿重複此 NPC !!!!!!!!!!!!!
+//============================================================
+-	script	quest_shop	-1,{
+function Add; function Chk; function Slot;
+OnInit:
+	freeloop(1);
+
+// -----------------------------------------------------------
+//  基本商店設定。
+// -----------------------------------------------------------
+
+	set .Announce,1;	// 公告任務完成？(1: 是 / 0: 否)
+	set .ShowSlot,1;	// 顯示物品插槽？(2: 所有裝備 / 1: 若插槽 > 0 / 0: 從不)
+	set .ShowID,0;  	// 顯示物品 ID？(1: 是 / 0: 否)
+	set .ShowZeny,0;	// 顯示 Zeny 花費（如有）？(1: 是 / 0: 否)
+	set .MaxStack,100;	// 一次購買任務物品的最大數量。
+
+// -----------------------------------------------------------
+//  點數變數 -- 可選的任務需求。
+//	setarray .Points$[0],"<變數名稱>","<顯示名稱>";
+// -----------------------------------------------------------
+
+	setarray .Points$[0],
+		"#CASHPOINTS", "現金點數";
+
+
+//=====================================================================================
+// ------------------- 在此新增你的商店名稱和物品 --------------
+//=====================================================================================
+
+// -----------------------------------------------------------
+//  商店 ID -- 要新增商店，請複製檔案底部的範例資料。
+//	setarray .Shops$[1],"<商店 1>","<商店 2>"{,...};
+// -----------------------------------------------------------
+
+	setarray .Shops$[1],
+		"頭飾",	// 商店名稱 1
+		"武器",		// 商店名稱 2
+		"其他";		// 商店名稱 3
+
+// -----------------------------------------------------------
+//  任務物品 -- 請勿重複使用獎勵物品！
+//	Add(<商店 ID>,<獎勵 ID>,<獎勵數量>,
+//	    <Zeny 花費>,<點數花費>,
+//	    <需求物品 ID>,<需求物品數量>{,...});
+// -----------------------------------------------------------
+
+// 商店 1
+	Add(1,5022,1,0,0,7086,1,969,10,999,40,1003,50,984,2);
+	Add(1,5032,1,0,0,1059,250,2221,1,2227,1,7063,600);
+	Add(1,5027,1,0,0,2252,1,1036,400,7001,50,4052,1);
+	Add(1,5045,1,0,0,2252,1,1054,450,943,1200);
+
+// 商店 2
+	Add(2,1224,1,0,0,7297,30,969,10,999,50,714,10);
+	Add(2,1225,1,0,0,7292,30,969,10,999,50,714,10);
+
+// 商店 3
+	Add(3,531,1,3,0,512,1,713,1);
+	Add(3,532,1,3,0,513,1,713,1);
+	Add(3,533,1,3,0,514,1,713,1);
+	Add(3,534,1,3,0,515,1,713,1);
+
+// -----------------------------------------------------------
+
+//=====================================================================================
+// ------------------- 你的商店和物品已新增 ---------------------
+//=====================================================================================
+
+	freeloop(0);
+	set .menu$,"";
+	for(set .@i,1; .@i<=getarraysize(.Shops$); set .@i,.@i+1) {
+		set .menu$, .menu$+.Shops$[.@i]+":";
+		npcshopdelitem "qshop"+.@i,909;
+	}
+	end;
+
+OnMenu:
+	set .@size, getarraysize(@i);
+	if (!.@size) set @shop_index, select(.menu$);
+	else if (.@size == 1) set @shop_index, @i[0];
+	else {
+		for(set .@j,0; .@j<.@size; set .@j,.@j+1)
+			set .@menu$, .@menu$+.Shops$[@i[.@j]]+":";
+		set @shop_index, @i[select(.@menu$)-1];
+	}
+	deletearray @i[0],getarraysize(@i);
+	if (.Shops$[@shop_index] == "") {
+		message strcharinfo(0),"發生錯誤。";
+		end;
+	}
+	dispbottom "一次選擇一個物品。";
+	callshop "qshop"+@shop_index,1;
+	npcshopattach "qshop"+@shop_index;
+	end;
+
+OnBuyItem:
+	// .@q[] : 獎勵ID, 購買數量, 獎勵數量, 基礎數量, 需求Zeny, 需求點數, { 需求物品, 需求數量, ... }
+	setarray .@q[0],@bought_nameid[0],((@bought_quantity[0] > .MaxStack)?.MaxStack:@bought_quantity[0]);
+	copyarray .@q[3],getd(".q_"+@shop_index+"_"+.@q[0]+"[0]"),getarraysize(getd(".q_"+@shop_index+"_"+.@q[0]));
+	set .@q[2],.@q[1]*.@q[3];
+	if (!.@q[2] || .@q[2] > 30000) {
+		message strcharinfo(0),"你無法購買那麼多 "+getitemname(.@q[0])+"。";
+		end;
+	}
+	mes "[任務商店]";
+	mes "獎勵：^0055FF"+((.@q[2] > 1)?.@q[2]+"x ":"")+Slot(.@q[0])+"^000000";
+	mes "需求：";
+	disable_items;
+	if (.@q[4]) mes " > "+Chk(Zeny,.@q[4]*.@q[1])+(.@q[4]*.@q[1])+" Zeny^000000";
+	if (.@q[5]) mes " > "+Chk(getd(.Points$[0]),.@q[5]*.@q[1])+(.@q[5]*.@q[1])+" "+.Points$[1]+" ("+getd(.Points$[0])+"/"+(.@q[5]*.@q[1])+")^000000";
+	if (.@q[6]) for(set .@i,6; .@i<getarraysize(.@q); set .@i,.@i+2)
+		mes " > "+Chk(countitem(.@q[.@i]),.@q[.@i+1]*.@q[1])+((.ShowID)?"{"+.@q[.@i]+"} ":"")+Slot(.@q[.@i])+" ("+countitem(.@q[.@i])+"/"+(.@q[.@i+1]*.@q[1])+")^000000";
+	next;
+	setarray @qe[1], getiteminfo(.@q[0], ITEMINFO_LOCATIONS), getiteminfo(.@q[0], ITEMINFO_VIEW);
+	if (@qe[2] > 0 && ((@qe[1] & EQP_HEAD_LOW) || (@qe[1] & EQP_HEAD_TOP) || (@qe[1] & EQP_HEAD_MID) || (@qe[1] & EQP_COSTUME_HEAD_TOP) || (@qe[1] & EQP_COSTUME_HEAD_MID) || (@qe[1] & EQP_COSTUME_HEAD_LOW) || (@qe[1] & EQP_GARMENT) || (@qe[1] & EQP_COSTUME_GARMENT)))
+		set .@preview,1;
+	addtimer 1000, strnpcinfo(0)+"::OnEnd";
+	while(1) {
+		switch(select(" ~ 購買 ^0055FF"+getitemname(.@q[0])+"^000000:"+((.@preview && !@qe[7])?" ~ 預覽...":"")+": ~ ^777777取消^000000")) {
+		case 1:
+			if (@qe[0]) {
+				mes "[任務商店]";
+				mes "你缺少一個或多個任務需求。";
+				close;
+			}
+			if (!checkweight(.@q[0],.@q[2])) {
+				mes "[任務商店]";
+				mes "^FF0000你需要 "+(((.@q[2]*getiteminfo(.@q[0], ITEMINFO_WEIGHT))+Weight-MaxWeight)/10)+" 的額外負重容量才能完成此交易。^000000";
+				close;
+			}
+			if (.@q[4]) set Zeny, Zeny-(.@q[4]*.@q[1]);
+			if (.@q[5]) setd .Points$[0], getd(.Points$[0])-(.@q[5]*.@q[1]);
+			if (.@q[6]) for(set .@i,6; .@i<getarraysize(.@q); set .@i,.@i+2)
+				delitem .@q[.@i],.@q[.@i+1]*.@q[1];
+			getitem .@q[0],.@q[2];
+			if (.Announce) announce strcharinfo(0)+" 已製作 "+((.@q[2] > 1)?.@q[2]+"x "+getitemname(.@q[0]):callfunc("F_InsertArticle",getitemname(.@q[0])))+"！",0;
+			specialeffect2 EF_FLOWERLEAF;
+			close;
+		case 2:
+			setarray @qe[3], getlook(LOOK_HEAD_BOTTOM), getlook(LOOK_HEAD_TOP), getlook(LOOK_HEAD_MID), getlook(LOOK_ROBE), 1;
+			if ((@qe[1] & 1) || (@qe[1] & 4096)) changelook LOOK_HEAD_BOTTOM, @qe[2];
+			else if ((@qe[1] & 256) || (@qe[1] & 1024)) changelook LOOK_HEAD_TOP, @qe[2];
+			else if ((@qe[1] & 512) || (@qe[1] & 2048)) changelook LOOK_HEAD_MID, @qe[2];
+			else if ((@qe[1] & 4) || (@qe[1] & 8192)) changelook LOOK_ROBE, @qe[2];
+			break;
+		case 3:
+			close;
+		}
+	}
+
+OnEnd:
+	if (@qe[7]) {
+		changelook LOOK_HEAD_BOTTOM, @qe[3];
+		changelook LOOK_HEAD_TOP, @qe[4];
+		changelook LOOK_HEAD_MID, @qe[5];
+		changelook LOOK_ROBE, @qe[6];
+	}
+	deletearray @qe[0],8;
+	end;
+
+function Add {
+	if (getitemname(getarg(1)) == "null") {
+		debugmes "任務獎勵 #"+getarg(1)+" 無效（已跳過）。";
+		return;
+	}
+	setarray .@j[0],getarg(2),getarg(3),getarg(4);
+	for(set .@i,5; .@i<getargcount(); set .@i,.@i+2) {
+		if (getitemname(getarg(.@i)) == "null") {
+			debugmes "任務需求 #"+getarg(.@i)+" 無效（已跳過）。";
+			return;
+		} else
+			setarray .@j[.@i-2],getarg(.@i),getarg(.@i+1);
+	}
+	copyarray getd(".q_"+getarg(0)+"_"+getarg(1)+"[0]"),.@j[0],getarraysize(.@j);
+	npcshopadditem "qshop"+getarg(0),getarg(1),((.ShowZeny)?getarg(3):0);
+	return;
+}
+
+function Chk {
+	if (getarg(0) < getarg(1)) {
+		set @qe[0],1;
+		return "^FF0000";
+	} else
+		return "^00FF00";
+}
+
+function Slot {
+	set .@s$,getitemname(getarg(0));
+	switch(.ShowSlot) {
+		case 1: if (!getitemslots(getarg(0))) return .@s$;
+		case 2: if (getiteminfo(getarg(0), ITEMINFO_TYPE) == 4 || getiteminfo(getarg(0), ITEMINFO_TYPE) == 5) return .@s$+" ["+getitemslots(getarg(0))+"]";
+		default: return .@s$;
+	}
+}
+}
+
+function	script	qshop	{
+	deletearray @i[0],getarraysize(@i);
+	for(set .@i,0; .@i<getargcount(); set .@i,.@i+1)
+		set @i[.@i],getarg(.@i);
+	doevent "quest_shop::OnMenu";
+	end;
+}
+
+
+// 範例商店資料 -- 視需要複製。
+//============================================================
+-	shop	qshop1	-1,909:-1
+-	shop	qshop2	-1,909:-1
+-	shop	qshop3	-1,909:-1
+-	shop	qshop4	-1,909:-1
+-	shop	qshop5	-1,909:-1

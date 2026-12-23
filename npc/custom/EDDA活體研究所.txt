@@ -1,0 +1,691 @@
+//===== 自由仙境 Script =======================================
+//= EDDA 活體研究所（EDDA史詩：遠征旅途-活體研究所）記憶副本
+//= 來源：GNJOY 台灣公告 notice_view.aspx?id=4197（2020-12-08）
+//= instance_db Id 139「EDDA活體研究所」；地圖 1@gol1／1@gol2
+//= 入口：朱諾 yuno,216,345 席艾拉（官方公告座標）
+//= 規格（官方公告）：Lv170、每日 1 次（重置 04:00）、勘查／戰鬥模式擇一、隊長決定模式、入場後不可更換
+//= 獎勵（官方公告）：勘查＝生物研究零件 x2；戰鬥＝生物研究零件 x5＋生物研究卷宗 x3，Boss 死亡後有機率出現「???箱」
+//= 自擬（公告沒寫，詳見 record.md）：房間順序／怪物配置／牢籠機制／「???箱」出現機率 .chest_rate／勘查模式劇情對白
+//= 編碼：Big5/CP950 + CRLF；禁止用 UTF-8 工具存檔（見 encoding-and-file-ops.mdc）
+//============================================================
+
+// ---------- 入口：朱諾 席艾拉 ----------
+yuno,216,345,5	script	席艾拉#edda_ent	4_F_SCIENCE,{
+	.@name$ = "EDDA活體研究所";
+	mes "[席艾拉]";
+	mes "歡迎來到活體研究所的記憶體驗站。";
+	mes "^0000FF需求等級：Lv 170 以上^000000";
+	mes "^0000FF入場不限次數；通關獎勵每帳號每日 1 次（每日 04:00 重置），勘查／戰鬥模式共用^000000";
+	mes "^777777次數用完仍可進場遊玩，但不會發放通關獎勵與「神秘箱」。^000000";
+	next;
+	switch (select("說明故事背景:說明兩種模式:開啟副本（隊長）:變更模式（隊長，入場前）:進入副本:取消")) {
+	case 1:
+		mes "[席艾拉]";
+		mes "在里希塔樂鎮活體研究所發現被掩埋、無法進入的地下樓層。";
+		mes "在差不多時間前往活體研究所探險的冒險家，發現一個記錄媒介裝置。";
+		next;
+		mes "[席艾拉]";
+		mes "暫且稱為「虛擬音盤」的這個物品為虛擬裝置，是一個可以直接體驗過去發生過的事的記錄媒介。";
+		mes "在這個裝置中載有在活體研究所徘徊的思念體，是賽依連 溫莎與他的夥伴生前的面貌。";
+		next;
+		mes "[席艾拉]";
+		mes "為了體驗事實、收集數據，企業與政府專家找上了能力與資格兼備的你。";
+		mes "在虛擬音盤中等待的他們，現在化為思念體、成為連存在都變得虛無飄渺的活體研究所敵人。";
+		next;
+		mes "[席艾拉]";
+		mes "你將成為盧恩米德加茲 6 人探險隊的夥伴，一起揭發他們到底經歷了什麼事。";
+		close;
+	case 2:
+		mes "[席艾拉]";
+		mes "解讀虛擬音盤全部內容的工作，伴隨十分巨大的危險。";
+		mes "所以專家為了降低危險性、收集想要的數據，將解讀模式分為兩種。";
+		mes "兩種模式的進行方法與獎勵皆不同，請務必確認要進入哪一個模式並進行解讀數據。";
+		next;
+		mes "[席艾拉]";
+		mes "^0000FF勘查模式^000000：以賽依連與偵查隊經歷的事件為中心進行解讀。";
+		mes "對白與動畫較多，所需時間較長；戰鬥較少且容易。獎勵少於戰鬥模式，沒有額外獎勵。";
+		next;
+		mes "[席艾拉]";
+		mes "^FF0000戰鬥模式^000000：以賽依連與偵查隊經歷的事件戰鬥為中心進行解讀。";
+		mes "大多省略與簡述對白，將出現眾多敵人與艱難的地圖暗機關。獎勵多於勘查模式，有機率出現額外獎勵箱。";
+		next;
+		mes "[席艾拉]";
+		mes "1. 隊長可決定模式，副本入場前可替換。";
+		mes "2. 入場後無法替換，若自己為隊長，請務必確認持有何種模式。";
+		close;
+	case 3:
+		if (BaseLevel < 170) {
+			mes "[席艾拉]";
+			mes "^FF0000需要基本等級 170 以上。^000000";
+			close;
+		}
+		if (getcharid(1) < 1) {
+			mes "[席艾拉]";
+			mes "^FF0000請先組成隊伍（1 人亦可）。^000000";
+			close;
+		}
+		if (!is_party_leader()) {
+			mes "[席艾拉]";
+			mes "只有隊長可以開啟副本並決定模式。";
+			close;
+		}
+		.@iid = instance_id(IM_PARTY);
+		if (.@iid > 0 && instance_live_info(ILI_NAME, .@iid) == .@name$) {
+			mes "[席艾拉]";
+			mes "你的隊伍已經開啟了副本（目前模式：^0000FF" + (getd("$@EDDA_MODE_" + .@iid) == 1 ? "勘查模式" : "戰鬥模式") + "^000000）。";
+			mes "若隊員尚未入場，可選「變更模式」；請直接選「進入副本」。";
+			close;
+		}
+		mes "[席艾拉]";
+		mes "請選擇本次要解讀的模式。入場後無法更換。";
+		next;
+		.@m = select("勘查模式（對白多、戰鬥少、獎勵少）:戰鬥模式（敵人多、獎勵多、有額外獎勵箱）:取消");
+		if (.@m == 3)
+			close;
+		.@iid = instance_create(.@name$);
+		if (.@iid < 0) {
+			mes "[席艾拉]";
+			mes "^FF0000副本建立失敗，請稍後再試。^000000";
+			close;
+		}
+		setd "$@EDDA_MODE_" + .@iid, .@m;
+		setd "$@EDDA_ENT_" + .@iid, 0;
+		mes "[席艾拉]";
+		mes "副本已開啟（模式：^0000FF" + (.@m == 1 ? "勘查模式" : "戰鬥模式") + "^000000）。";
+		mes "請隊員到我這裡選「進入副本」。";
+		close;
+	case 4:
+		if (!is_party_leader()) {
+			mes "[席艾拉]";
+			mes "只有隊長可以變更模式。";
+			close;
+		}
+		.@iid = instance_id(IM_PARTY);
+		if (.@iid < 1 || instance_live_info(ILI_NAME, .@iid) != .@name$) {
+			mes "[席艾拉]";
+			mes "還沒有開啟副本。";
+			close;
+		}
+		if (getd("$@EDDA_ENT_" + .@iid) > 0) {
+			mes "[席艾拉]";
+			mes "^FF0000已有隊員入場，無法再替換模式。^000000";
+			close;
+		}
+		mes "[席艾拉]";
+		mes "目前模式：^0000FF" + (getd("$@EDDA_MODE_" + .@iid) == 1 ? "勘查模式" : "戰鬥模式") + "^000000。要換成哪一種？";
+		next;
+		.@m = select("勘查模式:戰鬥模式:取消");
+		if (.@m == 3)
+			close;
+		setd "$@EDDA_MODE_" + .@iid, .@m;
+		mes "[席艾拉]";
+		mes "已改為：^0000FF" + (.@m == 1 ? "勘查模式" : "戰鬥模式") + "^000000。";
+		close;
+	case 5:
+		if (BaseLevel < 170) {
+			mes "[席艾拉]";
+			mes "^FF0000需要基本等級 170 以上。^000000";
+			close;
+		}
+		if (getcharid(1) < 1) {
+			mes "[席艾拉]";
+			mes "^FF0000請先組成隊伍。^000000";
+			close;
+		}
+		.@iid = instance_id(IM_PARTY);
+		if (.@iid < 1 || instance_live_info(ILI_NAME, .@iid) != .@name$) {
+			mes "[席艾拉]";
+			mes "^FF0000請由隊長先開啟副本。^000000";
+			close;
+		}
+		switch (instance_enter(.@name$)) {
+		case IE_NOMEMBER:
+			mes "[席艾拉]";
+			mes "^FF0000請先組成隊伍。^000000";
+			close;
+		case IE_NOINSTANCE:
+			mes "[席艾拉]";
+			mes "^FF0000請由隊長先開啟副本。^000000";
+			close;
+		case IE_OTHER:
+			mes "[席艾拉]";
+			mes "^FF0000發生未知錯誤。^000000";
+			close;
+		case IE_OK:
+			EDDA_IID = .@iid;
+			setd "$@EDDA_ENT_" + .@iid, getd("$@EDDA_ENT_" + .@iid) + 1;
+			end;
+		}
+		end;
+	default:
+		close;
+	}
+	end;
+
+// 今天是否還能入場（每日 04:00 重置）；同一場進行中的副本可重進（斷線／死亡回城）
+S_CanEnter:
+	.@iid = getarg(0);
+	.@now = gettimetick(2);
+	.@sod = gettime(DT_HOUR) * 3600 + gettime(DT_MINUTE) * 60 + gettime(DT_SECOND);
+	.@reset = .@now - ((.@sod - 14400 + 86400) % 86400);
+	if (EDDA_ENT_TICK < .@reset)
+		return 1;
+	if (.@iid > 0 && EDDA_IID == .@iid && instance_live_info(ILI_NAME, .@iid) == "EDDA活體研究所")
+		return 1;
+	return 0;
+
+OnInit:
+	waitingroom "EDDA活體研究所",0;
+	end;
+}
+
+// ---------- 副本內：控制器（1@gol1） ----------
+1@gol1,1,1,0	script	#edda_ctrl	-1,{
+	end;
+
+OnInstanceInit:
+	'step = 0;
+	'mode = 0;
+	'room = 0;
+	'need = 0;
+	'kill = 0;
+	'clear = 0;
+	'boss_gid = 0;
+	'summoned = 0;
+	.chest_rate = 50;	// 自擬：Boss 死亡後「???箱」出現機率（%），公告只寫「有機率」
+	disablenpc instance_npcname("艾勒梅斯 蓋爾#edda_g1");
+	disablenpc instance_npcname("賽西爾 迪文#edda_g2");
+	disablenpc instance_npcname("賽依連 溫莎#edda_g3");
+	disablenpc instance_npcname("席艾拉#edda_g4");
+	disablenpc instance_npcname("席艾拉#edda_s8");
+	disablenpc instance_npcname("席艾拉#edda_s9");
+	disablenpc instance_npcname("席艾拉#edda_s10");
+	disablenpc instance_npcname("???箱#edda_chest");
+	enablenpc instance_npcname("席艾拉#edda_s1");
+	end;
+
+OnStartMode:
+	if ('step != 0)
+		end;
+	'mode = getd("$@EDDA_MODE_" + instance_id());
+	if ('mode != 1 && 'mode != 2)
+		'mode = 2;
+	.@map$ = instance_mapname("1@gol1");
+	if ('mode == 1) {
+		'step = 10;
+		.@gid = getnpcid(0, instance_npcname("席艾拉#edda_s1"));
+		unittalk .@gid, "請跟著他們的記憶走完一遍。要留意的線索都在對話裡。";
+		disablenpc instance_npcname("席艾拉#edda_s1");
+		enablenpc instance_npcname("艾勒梅斯 蓋爾#edda_g1");
+		enablenpc instance_npcname("賽西爾 迪文#edda_g2");
+		enablenpc instance_npcname("賽依連 溫莎#edda_g3");
+		enablenpc instance_npcname("席艾拉#edda_g4");
+		enablenpc instance_npcname("席艾拉#edda_s8");
+		instance_announce 0, "【勘查模式】記憶重現中……全員傳送至第一段記憶（艾勒梅斯與賽西爾）。各段記憶中與思念體對話即可前進。", bc_map, 0x99CCFF;
+		sleep 1500;
+		instance_warpall .@map$, 172, 121, instance_id();
+		end;
+	}
+	'step = 2;
+	'room = 2;
+	.@gid = getnpcid(0, instance_npcname("席艾拉#edda_s1"));
+	unittalk .@gid, "賽依連溫莎被移植了戰鬥核心取代心臟，過不了多久就會沒有呼吸了。";
+	disablenpc instance_npcname("席艾拉#edda_s1");
+	instance_announce 0, "【戰鬥模式】共 8 個房間。清除房間內所有敵人後，會自動前往下一個房間。", bc_map, 0xFFCC66;
+	sleep 2500;
+	instance_warpall .@map$, 172, 121, instance_id();
+	sleep 3000;
+	callsub S_Spawn;
+	end;
+
+// 各房間傳送點（x*1000+y）
+S_Land:
+	switch (getarg(0)) {
+	case 2: return 172121;
+	case 3: return 171212;
+	case 4: return 170277;
+	case 5: return 41289;
+	case 6: return 117042;
+	case 7: return 68119;
+	case 8: return 108216;
+	}
+	return 172121;
+
+// 刷出目前房間（'room）的怪物
+S_Spawn:
+	.@map$ = instance_mapname("1@gol1");
+	.@lbl$ = instance_npcname(strnpcinfo(0)) + "::OnRoomDead";
+	.@r = 'room;
+	switch (.@r) {
+	case 2:
+		setarray .@m[0], 20537, 20537, 20537, 20537, 20537, 20537, 20538, 20538, 20538, 20538, 20539, 20539, 20539, 20539;
+		setarray .@p[0], 147086, 182136, 186105, 165091, 199153, 194144, 181090, 162141, 162153, 185098, 155087, 182117, 172112, 171105;
+		break;
+	case 3:
+		setarray .@m[0], 20543, 20543, 20543, 20543, 20543, 20543, 20543, 20543, 20542, 20542, 20542, 20542, 20542, 20542;
+		setarray .@p[0], 150212, 148170, 197176, 177219, 144202, 174174, 159176, 142219, 142193, 157217, 190176, 149219, 145185, 183172;
+		break;
+	case 4:
+		setarray .@m[0], 20541, 20541, 20541, 20541, 20541, 20541, 20542, 20542, 20542, 20542, 20542, 20542, 20543, 20543, 20543, 20543;
+		setarray .@p[0], 165257, 175301, 173251, 161298, 142247, 179276, 193313, 192296, 185307, 189325, 147240, 187282, 168289, 189251, 182256, 145256;
+		break;
+	case 5:
+		setarray .@m[0], 20537, 20537, 20537, 20537, 20537, 20538, 20538, 20538, 20538, 20538, 20539, 20539, 20539, 20539, 20539, 20540, 20540;
+		setarray .@p[0], 47243, 11311, 59304, 42259, 14248, 46251, 33239, 61257, 12319, 28304, 59281, 43271, 11302, 26244, 70291, 48318, 31276;
+		break;
+	case 6:
+		setarray .@m[0], 20542, 20542, 20542, 20542, 20542, 20542, 20543, 20543, 20543, 20541, 20541, 20541;
+		setarray .@p[0], 138060, 144041, 145078, 93045, 145031, 128079, 120018, 108070, 93038, 115023, 93075, 92022;
+		break;
+	case 7:
+		setarray .@m[0], 20537, 20537, 20537, 20537, 20537, 20541, 20541, 20541, 20541, 20542, 20542, 20542, 20542, 20543, 20543, 20543, 20543;
+		setarray .@p[0], 39161, 63141, 90137, 58086, 47133, 80091, 88105, 94115, 80133, 94124, 40151, 95096, 78157, 39133, 95150, 73133, 98130;
+		break;
+	case 8:
+		setarray .@m[0], 20537, 20537, 20537, 20538, 20538, 20538, 20539, 20539, 20539, 20540, 20540, 20540, 20543, 20543, 20543, 20543;
+		setarray .@p[0], 132195, 115192, 113202, 135174, 134220, 87187, 103172, 131253, 87231, 92242, 87221, 110238, 91199, 127223, 94220, 120217;
+		break;
+	}
+	'need = 0;
+	'kill = 0;
+	if (.@r == 6) {
+		// 第 6 房：四角「水晶守衛」（HP x3），四座都擊倒才算清房
+		setarray .@cx[0], 145, 142, 94, 90;
+		setarray .@cy[0], 18, 68, 68, 18;
+		for (.@c = 0; .@c < 4; .@c++) {
+			$@mobid[0] = 0;
+			monster .@map$, .@cx[.@c], .@cy[.@c], "水晶守衛", 20541, 1, .@lbl$;
+			if ($@mobid[0] > 0) {
+				getunitdata $@mobid[0], .@d;
+				setunitdata $@mobid[0], UMOB_MAXHP, .@d[UMOB_MAXHP] * 3;
+				setunitdata $@mobid[0], UMOB_HP, .@d[UMOB_MAXHP] * 3;
+				'need++;
+			}
+		}
+		instance_announce 0, "【第 6 房】四個角落的水晶守衛擋住了去路！把全部敵人擊倒才能通過。", bc_map, 0xFFCC66;
+	}
+	for (.@i = 0; .@i < getarraysize(.@m); .@i++) {
+		$@mobid[0] = 0;
+		monster .@map$, .@p[.@i] / 1000, .@p[.@i] % 1000, "--ja--", .@m[.@i], 1, .@lbl$;
+		if ($@mobid[0] > 0)
+			'need++;
+	}
+	if ('need < 1) {
+		instance_announce 0, "【EDDA活體研究所】刷怪失敗，請離開副本後回報管理員。", bc_map, 0xFF0000;
+		return;
+	}
+	instance_announce 0, "【第 " + .@r + " 房】出現 " + 'need + " 隻敵人，請全部擊倒！", bc_map, 0x99CCFF;
+	return;
+
+OnRoomDead:
+	if ('step != 2)
+		end;
+	'kill++;
+	if ('kill < 'need) {
+		if (('need - 'kill) <= 3 || 'kill % 5 == 0)
+			instance_announce 0, "【第 " + 'room + " 房】尚餘 " + ('need - 'kill) + " 隻敵人。", bc_map, 0x99CCFF;
+		end;
+	}
+	'step = 20;	// 先鎖住，避免同時多隻死亡重複觸發
+	.@map$ = instance_mapname("1@gol1");
+	if ('room < 8) {
+		instance_announce 0, "第 " + 'room + " 房已淨空！3 秒後前往下一個房間。", bc_map, 0x66FF99;
+		sleep 3000;
+		'room++;
+		.@l = callsub(S_Land, 'room);
+		instance_warpall .@map$, .@l / 1000, .@l % 1000, instance_id();
+		sleep 3000;
+		'step = 2;
+		callsub S_Spawn;
+		end;
+	}
+	'step = 3;
+	enablenpc instance_npcname("席艾拉#edda_s8");
+	instance_announce 0, "第 8 房已淨空！請與房間中央的席艾拉對話，前往研究所地下的停屍間。", bc_map, 0xFFD700;
+	end;
+
+// 隊長在停屍間與席艾拉對話後開始 Boss 戰
+OnStartBoss:
+	if ('step != 3)
+		end;
+	'step = 5;
+	.@map$ = instance_mapname("1@gol2");
+	disablenpc instance_npcname("席艾拉#edda_s9");
+	instance_announce 0, "【無名劍士】……你們……不該來這裡。", bc_map, 0xFF6666;
+	sleep 2500;
+	$@mobid[0] = 0;
+	monster .@map$, 50, 63, "無名劍士", 20536, 1, instance_npcname(strnpcinfo(0)) + "::OnBossDead";
+	if ($@mobid[0] > 0) {
+		'boss_gid = $@mobid[0];
+		'summoned = 0;
+		donpcevent instance_npcname("#edda_bossai") + "::OnStart";
+	} else {
+		instance_announce 0, "【EDDA活體研究所】Boss 生成失敗，請再與席艾拉對話重試。", bc_map, 0xFF0000;
+		'step = 3;
+		enablenpc instance_npcname("席艾拉#edda_s9");
+	}
+	end;
+
+OnAddDead:
+	end;
+
+OnBossDead:
+	if ('clear)
+		end;
+	'clear = 1;
+	'step = 6;
+	'boss_gid = 0;
+	donpcevent instance_npcname("#edda_bossai") + "::OnStop";
+	.@map$ = instance_mapname("1@gol2");
+	if (mobcount(.@map$, instance_npcname(strnpcinfo(0)) + "::OnAddDead") > 0)
+		killmonster .@map$, instance_npcname(strnpcinfo(0)) + "::OnAddDead";
+	enablenpc instance_npcname("席艾拉#edda_s10");
+	instance_announce 0, "「無名劍士」已被擊倒！請與席艾拉對話領取獎勵並撤離。", bc_map, 0xFFD700;
+	if (rand(100) < .chest_rate) {
+		enablenpc instance_npcname("???箱#edda_chest");
+		instance_announce 0, "出現了「神秘箱」！已領取通關獎勵者，離開記憶副本前請務必點開並獲取道具。", bc_map, 0xFFD700;
+	}
+	end;
+}
+
+// ---------- 副本內：Boss 機制（1@gol2；牢籠＝自擬簡化版：定身 6 秒；50% HP 召喚援軍） ----------
+1@gol2,1,1,0	script	#edda_bossai	-1,{
+	end;
+OnStart:
+	'tick = 0;
+	initnpctimer;
+	end;
+OnTimer5000:
+	if ('clear || 'boss_gid <= 0 || !unitexists('boss_gid)) {
+		stopnpctimer;
+		end;
+	}
+	'tick++;
+	.@map$ = instance_mapname("1@gol2");
+	getunitdata 'boss_gid, .@d;
+	.@pct = .@d[UMOB_HP] / (.@d[UMOB_MAXHP] / 100);
+	// 每 20 秒把一名玩家關進牢籠（定身 6 秒）
+	if ('tick % 4 == 0) {
+		.@n = getmapunits(BL_PC, .@map$, .@pcs);
+		if (.@n > 0) {
+			.@t = .@pcs[(.@n > 1) ? rand(.@n) : 0]; // 2026-12-17 nightly fix: rand(1) errors when solo
+			sc_start SC_STUN, 6000, 0, 10000, SCSTART_NOAVOID, .@t;
+			instance_announce 0, "【無名劍士】" + rid2name(.@t) + " 被關進牢籠了！（6 秒）", bc_map, 0xFF6666;
+		}
+	}
+	// HP 低於 50%：「我們都到齊了」召喚援軍（只一次）
+	if (!'summoned && .@pct < 50) {
+		'summoned = 1;
+		unittalk 'boss_gid, "我們都到齊了。";
+		setarray .@am[0], 20540, 20540, 20537, 20538, 20539, 20541;
+		setarray .@ax[0], 44, 56, 46, 54, 44, 56;
+		setarray .@ay[0], 60, 60, 66, 66, 64, 64;
+		for (.@i = 0; .@i < getarraysize(.@am); .@i++)
+			monster .@map$, .@ax[.@i], .@ay[.@i], "--ja--", .@am[.@i], 1, instance_npcname("#edda_ctrl") + "::OnAddDead";
+		instance_announce 0, "【無名劍士】召喚了思念體援軍！", bc_map, 0xFF6666;
+	}
+	initnpctimer;
+	end;
+OnStop:
+	stopnpctimer;
+	end;
+}
+
+// ---------- 副本入口房（1@gol1 起點）席艾拉 ----------
+1@gol1,198,39,4	script	席艾拉#edda_s1	4_F_SCIENCE,{
+	mes "[席艾拉]";
+	if ('step != 0) {
+		mes "解讀已經開始了。";
+		close;
+	}
+	.@mode = getd("$@EDDA_MODE_" + instance_id());
+	mes "這裡是活體研究所的記憶重現區。本次解讀模式：^0000FF" + (.@mode == 1 ? "勘查模式" : "戰鬥模式") + "^000000。";
+	if (.@mode == 1) {
+		mes "以賽依連與偵查隊的足跡為中心，沿著他們留下的記憶走一遍。對白多、戰鬥少。";
+	} else {
+		mes "共有 8 個房間，每個房間都要先擊倒全部敵人才能前進。最後會在停屍間遭遇「無名劍士」。";
+	}
+	if (!is_party_leader()) {
+		next;
+		mes "[席艾拉]";
+		mes "請等隊長準備好之後開始解讀。";
+		close;
+	}
+	next;
+	mes "[席艾拉]";
+	mes "隊員都到齊了嗎？開始後全員會一起傳送。";
+	next;
+	if (select("開始解讀:再等一下") != 1)
+		close;
+	if ('step != 0)
+		close;
+	close2;
+	donpcevent instance_npcname("#edda_ctrl") + "::OnStartMode";
+	end;
+}
+
+// ---------- 勘查模式：記憶思念體 ----------
+// 第一段（官方公告截圖對白；字級過小處為推測：艾勒梅斯、賽西爾各一句）
+1@gol1,170,123,4	script	艾勒梅斯 蓋爾#edda_g1	4_M_MD_EREMES,{
+	mes "[艾勒梅斯 蓋爾]";
+	mes "我不是你的夥伴，跟調查隊也沒有關係，";
+	mes "我的任務是保護賽依連，讓我怎麼能放下武器呢？";
+	next;
+	mes "[艾勒梅斯 蓋爾]";
+	mes "（自擬）……算了。想知道這裡發生過什麼，就先去問賽西爾吧。";
+	@edda_g1 = instance_id();
+	close;
+}
+
+1@gol1,174,123,4	script	賽西爾 迪文#edda_g2	4_F_CECILIA,{
+	mes "[賽西爾 迪文]";
+	mes "……我的武器有沒有被沒收？";
+	mes "第一次來這裡，怎麼可以讓武器離開自己的手中？";
+	next;
+	mes "[賽西爾 迪文]";
+	mes "（自擬）這裡每一間房間都像在監視我們。繼續往裡走，賽依連應該在前面。";
+	if (@edda_g1 != instance_id()) {
+		next;
+		mes "[賽西爾 迪文]";
+		mes "（自擬）你還沒跟艾勒梅斯說過話吧？先去聽聽他怎麼說。";
+		close;
+	}
+	next;
+	if (select("前往下一段記憶:留在這裡") != 1)
+		close;
+	@edda_g2 = instance_id();
+	close2;
+	warp instance_mapname("1@gol1"), 171, 212;
+	end;
+}
+
+// 第三段／第四段對白皆為自擬，只依公告故事背景撰寫
+1@gol1,171,214,4	script	賽依連 溫莎#edda_g3	4_M_MD_SEYREN,{
+	mes "[賽依連 溫莎]";
+	mes "（自擬）這是研究所的樣本保管層……他們把活體當成零件一樣編號，真叫人作嘔。";
+	next;
+	mes "[賽依連 溫莎]";
+	mes "（自擬）夥伴們還在前面等我。你若也是探險隊的人，就跟上來吧。";
+	if (@edda_g2 != instance_id()) {
+		next;
+		mes "[賽依連 溫莎]";
+		mes "（自擬）你是從哪條路過來的？回頭看看前一段記憶，別漏掉任何線索。";
+		close;
+	}
+	next;
+	if (select("前往下一段記憶:留在這裡") != 1)
+		close;
+	@edda_g3 = instance_id();
+	close2;
+	warp instance_mapname("1@gol1"), 170, 277;
+	end;
+}
+
+1@gol1,170,279,4	script	席艾拉#edda_g4	4_F_SCIENCE,{
+	mes "[席艾拉]";
+	mes "賽依連溫莎被移植了戰鬥核心取代心臟，過不了多久就會沒有呼吸了。";
+	next;
+	mes "[席艾拉]";
+	mes "（自擬）虛擬音盤的記錄到這裡就快結束了。再往前一步，就是這段記憶的終點。";
+	if (@edda_g3 != instance_id()) {
+		next;
+		mes "[席艾拉]";
+		mes "（自擬）前面還有未解讀的記憶，請先回頭完成。";
+		close;
+	}
+	next;
+	if (select("前往記憶終點:留在這裡") != 1)
+		close;
+	@edda_g4 = instance_id();
+	close2;
+	warp instance_mapname("1@gol1"), 108, 216;
+	end;
+}
+
+// ---------- 第 8 房：勘查模式＝撤離領獎；戰鬥模式＝前往停屍間 ----------
+1@gol1,108,218,4	script	席艾拉#edda_s8	4_F_SCIENCE,{
+	mes "[席艾拉]";
+	if ('mode == 1) {
+		if (@edda_g4 != instance_id()) {
+			mes "（自擬）請先依序走完所有記憶，再來找我撤離。";
+			close;
+		}
+		.@cid = getcharid(0);
+		if (!getd("'edda_rw_" + .@cid)) {
+			if (checkweight(25787, 2) == 0) {
+				mes "^FF0000背包負重或空格不足，請整理後再來。^000000";
+				close;
+			}
+			if (callfunc("F_InsDailyTake", "EDDA_LAB", 1)) {
+				getitem 25787, 2;
+				setd "'edda_rwok_" + .@cid, 1;
+				mes "解讀完成。辛苦了。";
+				mes "這是在撤離時看似來不及回收的零件，請收下。";
+				mes "獲得 ^0000FF生物研究零件 x2^000000。";
+			} else {
+				mes "解讀完成。辛苦了。";
+				mes "^FF6600此帳號今日的通關獎勵次數已用完，本場不發放獎勵（每日 04:00 重置）。^000000";
+			}
+			setd "'edda_rw_" + .@cid, 1;
+		} else {
+			mes "本場獎勵已經領取過了。";
+		}
+		next;
+		if (select("撤離（回到朱諾）:留在這裡") == 1) {
+			close2;
+			warp "yuno", 216, 343;
+		}
+		end;
+	}
+	if ('step != 3) {
+		mes "還有敵人沒有清除，請先擊倒全部敵人。";
+		close;
+	}
+	mes "研究所的地下，還有一層停屍間。據說他們就在那裡……";
+	mes "準備好之後，由隊長帶領全員下去。";
+	if (!is_party_leader()) {
+		close;
+	}
+	next;
+	if (select("前往停屍間:再準備一下") != 1)
+		close;
+	if ('step != 3)
+		close;
+	close2;
+	instance_warpall instance_mapname("1@gol2"), 50, 30, instance_id();
+	enablenpc instance_npcname("席艾拉#edda_s9");
+	end;
+}
+
+// ---------- 停屍間（1@gol2） ----------
+1@gol2,50,25,4	script	席艾拉#edda_s9	4_F_SCIENCE,{
+	mes "[席艾拉]";
+	if ('step != 3) {
+		mes "戰鬥已經開始了。";
+		close;
+	}
+	mes "就是這裡。思念體的核心——「無名劍士」就在最深處。";
+	mes "牢籠會困住你們的行動，注意同伴的狀況；血量降低後，他會叫出更多思念體。";
+	if (!is_party_leader()) {
+		next;
+		mes "[席艾拉]";
+		mes "請等隊長準備好之後開始。";
+		close;
+	}
+	next;
+	if (select("開始戰鬥:再準備一下") != 1)
+		close;
+	if ('step != 3)
+		close;
+	close2;
+	donpcevent instance_npcname("#edda_ctrl") + "::OnStartBoss";
+	end;
+}
+
+1@gol2,51,65,4	script	席艾拉#edda_s10	4_F_SCIENCE,{
+	mes "[席艾拉]";
+	if (!'clear) {
+		mes "還沒有結束。";
+		close;
+	}
+	.@cid = getcharid(0);
+	if (!getd("'edda_rw_" + .@cid)) {
+		if (checkweight(25787, 5, 25786, 3) == 0) {
+			mes "^FF0000背包負重或空格不足，請整理後再來。^000000";
+			close;
+		}
+		if (callfunc("F_InsDailyTake", "EDDA_LAB", 1)) {
+			getitem 25787, 5;
+			getitem 25786, 3;
+			setd "'edda_rwok_" + .@cid, 1;
+			mes "解讀完成。這是在實驗撤離時看似來不及回收的零件與卷宗。";
+			mes "獲得 ^0000FF生物研究零件 x5^000000、^0000FF生物研究卷宗 x3^000000。";
+			mes "離開前，若出現了「神秘箱」，請務必先點開。";
+		} else {
+			mes "解讀完成。";
+			mes "^FF6600此帳號今日的通關獎勵次數已用完，本場不發放獎勵與「神秘箱」（每日 04:00 重置）。^000000";
+		}
+		setd "'edda_rw_" + .@cid, 1;
+	} else {
+		mes "本場獎勵已經領取過了。";
+	}
+	next;
+	if (select("撤離（回到朱諾）:留在這裡") == 1) {
+		close2;
+		warp "yuno", 216, 343;
+	}
+	end;
+}
+
+// 「???箱」：隨機獲得「反應物箱／文件箱／武器箱」的內容物一項（公告）；每人一次，三箱各 1/3（自擬）
+1@gol2,48,62,4	script	神秘箱::???箱#edda_chest	4_TREASURE_BOX,{
+	mes "[神秘箱]";
+	.@cid = getcharid(0);
+	if (!getd("'edda_rwok_" + .@cid)) {
+		mes "請先向席艾拉領取本場的通關獎勵，才能打開這個箱子。";
+		mes "^777777（今日通關獎勵次數已用完者無法開啟）^000000";
+		close;
+	}
+	if (!getd("'edda_ch_" + .@cid)) {
+		if (MaxWeight - Weight < 4000 || checkweight(501, 1) == 0) {
+			mes "^FF0000背包負重或空格不足（建議留 4000 以上空間），請整理後再來。^000000";
+			close;
+		}
+		.@r = rand(3);
+		if (.@r == 0)
+			getgroupitem(IG_BIO_REACTANT_BOX);
+		else if (.@r == 1)
+			getgroupitem(IG_BIO_DOCU_BOX);
+		else
+			getgroupitem(IG_BIO_W_BOX);
+		setd "'edda_ch_" + .@cid, 1;
+		mes "你打開了「神秘箱」，取得了裡面的東西。";
+	} else {
+		mes "你已經打開過這個箱子了。";
+	}
+	close;
+}
+
+// ---------- mapflag（nosave＝不可記錄於副本內） ----------
+1@gol1	mapflag	nosave	SavePoint
+1@gol2	mapflag	nosave	SavePoint

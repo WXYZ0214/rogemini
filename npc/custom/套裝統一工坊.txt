@@ -1,0 +1,840 @@
+//=============================================================================
+// 自由仙境 套裝統一工坊（T1～T6 六大世代獨立隔離材料系統）
+// 編碼：Big5 / CP950 + CRLF
+// 獨立隔離核心材料 ID：
+//   T1：40422 凝結的魔力
+//   T2：40423 神秘零件
+//   T3：40424 能量碎片
+//   T4：40425 紫水晶碎片
+//   T5：40426 雪花結晶
+//   T6：39956 星辰結晶
+// 鐵律：
+//   - 嚴禁使用 setrandomoption；附魔／升級均透過 getequiprandomoption + getitem3 完整保留天工 5 格詞條
+//   - 附魔僅開放第 2～4 洞（card1~card3），第 1 洞（card0）永遠保留給一般怪物卡片
+//   - 僅保留 T2（+9 幻象 → 全自動）跨階升級線，其餘套裝皆為獨立製作（強裝＝弱裝 1.5 倍）
+//=============================================================================
+
+prontera,148,161,4	script	套裝統一工坊#setuni	4_M_REPAIR,{
+	disable_items;
+	mes "[套裝統一工坊]";
+	mes "歡迎使用 ^0066CC六大世代套裝統一工坊^000000！";
+	mes "T1 凝結的魔力：" + countitem(40422) + "｜T2 神秘零件：" + countitem(40423);
+	mes "T3 能量碎片　：" + countitem(40424) + "｜T4 紫水晶碎片：" + countitem(40425);
+	mes "T5 雪花結晶　：" + countitem(40426) + "｜T6 星辰結晶：" + countitem(39956);
+	next;
+	switch (select(
+		"T2 跨階升級（+9 幻象 → 全自動）",
+		"裝備附魔（第 2～4 洞／保留天工詞條）",
+		"舊裝備分解回收（30%／限 +4 以下無卡）",
+		"官方舊材料換新材料（1：1 限期）",
+		"裝備製作／材料向上兌換（已移至兌換商）",
+		"查看系統說明",
+		"離開"
+	)) {
+	case 1: goto L_Upgrade;
+	case 2: goto L_Enchant;
+	case 3: goto L_Dismantle;
+	case 4: goto L_OldToNew;
+	case 5:
+		mes "[套裝統一工坊]";
+		mes "裝備製作與材料向上兌換已改為 ^0066CC以物易物^000000 介面。";
+		mes "請找旁邊的 ^0066CC套裝統一兌換商^000000（普隆德拉 152,161）。";
+		close;
+	case 6: goto L_Info;
+	default: close;
+	}
+
+//-----------------------------------------------------------------------------
+// 1. 基礎製作
+//-----------------------------------------------------------------------------
+L_Craft:
+	mes "[套裝統一工坊]";
+	mes "請選擇要獨立製作的裝備系列（強裝＝弱裝 1.5 倍消耗）：";
+	next;
+	switch (select(
+		"T1：莫拉物理套裝（30 個凝結的魔力）",
+		"T1：莫拉法系／輔助（30 個凝結的魔力）",
+		"T1：時光戰靴（45 個凝結的魔力）",
+		"T2：幻象系列（80 個神秘零件）",
+		"T2：全自動系列（120 個神秘零件，獨立製作）",
+		"T3：思念者系列（150 個能量碎片）",
+		"T3：戰死者頭具（225 個能量碎片）",
+		"T4：灰色之狼系列（400 個紫水晶碎片）",
+		"T4：雪花系列（600 個紫水晶碎片，獨立製作）",
+		"T5：凱渥寶樂格（600）／耶斯卡夫（900 個雪花結晶）",
+		"T6：霸肋深層／次元（900）／星座凱薩（1350 個星辰結晶）",
+		"返回"
+	)) {
+	case 1:
+		.@mat = 40422; .@mat_nm$ = "凝結的魔力";
+		setarray .@ids[0], 15042,2580,2479,2890, 15043,2581,2480, 15036,2574,2475,2883, 15037,2575,2476,2884, 15038,2577,2477,2886, 15039,2578,2478,2887;
+		setarray .@nms$[0],
+			"白羽戰袍","白羽披風","白羽戰靴","白羽胸針",
+			"黑羽戰袍","黑羽披風","黑羽戰靴",
+			"烏爾板甲","烏爾披風","烏爾戰靴","烏爾印記",
+			"佩茲板甲","佩茲披風","佩茲戰靴","佩茲印記",
+			"沙巴布衣","沙巴披肩","沙巴戰靴","沙巴戒指",
+			"那布布衣","那布披肩","那布戰靴","那布戒指";
+		setarray .@costs[0], 30,30,30,30, 30,30,30, 30,30,30,30, 30,30,30,30, 30,30,30,30, 30,30,30,30;
+		break;
+	case 2:
+		.@mat = 40422; .@mat_nm$ = "凝結的魔力";
+		setarray .@ids[0], 15025,2467,2859, 15026,2468,2860, 15027,2469,2861, 15028,2470,2862, 15029,2569,2471;
+		setarray .@nms$[0],
+			"金杖長袍","金杖之靴","金杖寶珠",
+			"水波長袍","水波之靴","水波寶珠",
+			"赤焰長袍","赤焰之靴","赤焰寶珠",
+			"森林長袍","森林之靴","森林寶珠",
+			"慈愛長袍","慈愛披肩","慈愛之靴";
+		setarray .@costs[0], 30,30,30, 30,30,30, 30,30,30, 30,30,30, 30,30,30;
+		break;
+	case 3:
+		.@mat = 40422; .@mat_nm$ = "凝結的魔力";
+		setarray .@ids[0], 22000,22001,22002,22003,22004,22005,22006,22007,22008,22009,22010,22011;
+		setarray .@nms$[0],
+			"時光力量戰靴（無洞）","時光智慧戰靴（無洞）","時光敏捷戰靴（無洞）",
+			"時光體力戰靴（無洞）","時光靈巧戰靴（無洞）","時光幸運戰靴（無洞）",
+			"時光力量戰靴[1]","時光體力戰靴[1]","時光靈巧戰靴[1]",
+			"時光智慧戰靴[1]","時光敏捷戰靴[1]","時光幸運戰靴[1]";
+		setarray .@costs[0], 45,45,45,45,45,45,45,45,45,45,45,45;
+		break;
+	case 4:
+		.@mat = 40423; .@mat_nm$ = "神秘零件";
+		setarray .@ids[0], 15376,15377,20933,20934,22196,22197,32207,32208,32209,32210;
+		setarray .@nms$[0],
+			"幻象機甲A型","幻象機甲B型","幻象推進翼A型","幻象推進翼B型",
+			"幻象戰靴A型","幻象戰靴B型","幻象助推器R","幻象助推器L",
+			"幻象戰鬥晶片R","幻象戰鬥晶片L";
+		setarray .@costs[0], 80,80,80,80,80,80,80,80,80,80;
+		break;
+	case 5:
+		.@mat = 40423; .@mat_nm$ = "神秘零件";
+		setarray .@ids[0], 450127,450128,480020,480021,470022,470023,490024,490025,490026,490027;
+		setarray .@nms$[0],
+			"全自動機甲A型","全自動機甲B型","全自動推進翼A型","全自動推進翼B型",
+			"全自動戰靴A型","全自動戰靴B型","全自動助推器R","全自動助推器L",
+			"全自動戰鬥晶片R","全自動戰鬥晶片L";
+		setarray .@costs[0], 120,120,120,120,120,120,120,120,120,120;
+		break;
+	case 6:
+		.@mat = 40424; .@mat_nm$ = "能量碎片";
+		setarray .@ids[0], 480024,32245;
+		setarray .@nms$[0], "思念者斗篷","思念之戒";
+		setarray .@costs[0], 150,150;
+		break;
+	case 7:
+		.@mat = 40424; .@mat_nm$ = "能量碎片";
+		setarray .@ids[0], 18971,18972,18973,18974,18975,18976,18977,18978,18979,18980,18981,18982,18983,18984;
+		setarray .@nms$[0],
+			"戰死者盧恩頭冠","戰死者米特拉","戰死者機械頭盔(紅)","戰死者機械頭盔(黃)",
+			"戰死者暗影手藝","戰死者詩人之歌","戰死者邁達斯低語","戰死者魔石帽",
+			"戰死者烈焰之魂","戰死者疾風低語","戰死者垂死天鵝","戰死者骨環頭冠",
+			"戰死者守護之冠","戰死者迷彩兔耳帽";
+		setarray .@costs[0], 225,225,225,225,225,225,225,225,225,225,225,225,225,225;
+		break;
+	case 8:
+		.@mat = 40425; .@mat_nm$ = "紫水晶碎片";
+		setarray .@ids[0], 450177,450178,480091,480090,470087,470088,490106,490107,490108;
+		setarray .@nms$[0],
+			"灰狼之服（鎧甲）","灰狼長袍（鎧甲）","灰狼披肩","灰狼圍巾",
+			"灰狼戰靴","灰狼長靴","灰狼墜飾（飾品）","灰狼戒指（飾品）","灰狼耳環（飾品）";
+		setarray .@costs[0], 400,400,400,400,400,400,400,400,400;
+		break;
+	case 9:
+		.@mat = 40425; .@mat_nm$ = "紫水晶碎片";
+		setarray .@ids[0], 39953,39954,39955;
+		setarray .@nms$[0], "雪花鎧甲","雪花斗篷","雪花戰靴";
+		setarray .@costs[0], 600,600,600;
+		break;
+	case 10:
+		.@mat = 40426; .@mat_nm$ = "雪花結晶";
+		setarray .@ids[0], 40427,40428,40429, 40430,40431,40432;
+		setarray .@nms$[0], "凱渥寶樂格鎧甲","凱渥寶樂格斗篷","凱渥寶樂格戰靴","耶斯卡夫鎧甲","耶斯卡夫斗篷","耶斯卡夫戰靴";
+		setarray .@costs[0], 600,600,600, 900,900,900;
+		break;
+	case 11:
+		.@mat = 39956; .@mat_nm$ = "星辰結晶";
+		setarray .@ids[0], 40433,40434,40435, 40436,40437,40438;
+		setarray .@nms$[0], "霸肋深層鎧甲","次元裂隙斗篷","次元裂隙戰靴","星座·凱薩鎧甲","星座·凱薩斗篷","星座·凱薩戰靴";
+		setarray .@costs[0], 900,900,900, 1350,1350,1350;
+		break;
+	default:
+		close;
+	}
+
+	.@sz = getarraysize(.@ids);
+	.@m$ = "";
+	for (.@i = 0; .@i < .@sz; .@i++) {
+		.@m$ = .@m$ + .@nms$[.@i] + "（" + .@costs[.@i] + "個）:";
+	}
+	.@m$ = .@m$ + "取消";
+	.@s = select(.@m$) - 1;
+	if (.@s < 0 || .@s >= .@sz) close;
+
+	.@tid = .@ids[.@s];
+	.@cost = .@costs[.@s];
+	mes "[套裝統一工坊]";
+	mes "製作目標：^0066CC" + .@nms$[.@s] + "^000000";
+	mes "所需材料：" + .@mat_nm$ + " x" + .@cost + "（持有：" + countitem(.@mat) + "）";
+	next;
+	if (select("確定製作", "取消") != 1) close;
+	if (countitem(.@mat) < .@cost) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000材料不足！^000000還需要 " + (.@cost - countitem(.@mat)) + " 個" + .@mat_nm$ + "。";
+		close;
+	}
+	if (!checkweight(.@tid, 1)) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000負重或背包空間不足！^000000請先清理背包。";
+		close;
+	}
+	delitem .@mat, .@cost;
+	getitem .@tid, 1;
+	specialeffect2 EF_REPAIRWEAPON;
+	mes "[套裝統一工坊]";
+	mes "^009900製作完成！^000000已獲得 ^0066CC" + getitemname(.@tid) + "^000000。";
+	close;
+
+//-----------------------------------------------------------------------------
+// 2. 階段鎖 +9 跨階升級進化
+//-----------------------------------------------------------------------------
+L_Upgrade:
+	mes "[套裝統一工坊]";
+	mes "跨階升級須將欲升級的裝備^FF6600穿在身上^000000！";
+	mes "升級時會保留原有的卡片與附魔（若有）。";
+	next;
+	switch (select(
+		"T2：+9 幻象防具 → 全自動防具",
+		"T2：幻象飾品 → 全自動飾品",
+		"離開"
+	)) {
+	case 1:
+		.@mat = 40423; .@mat_nm$ = "神秘零件";
+		.@base_cost = 120; .@keep_extra = 300;
+		.@base_zeny = 1000000; .@keep_zeny = 3000000;
+		.@req_ref = 9;
+		setarray .@slots[0], EQI_ARMOR, EQI_ARMOR, EQI_GARMENT, EQI_GARMENT, EQI_SHOES, EQI_SHOES;
+		setarray .@req_id[0], 15376, 15377, 20933, 20934, 22196, 22197;
+		setarray .@out_id[0], 450127, 450128, 480020, 480021, 470022, 470023;
+		setarray .@out_nm$[0],
+			"全自動機甲A型","全自動機甲B型","全自動推進翼A型",
+			"全自動推進翼B型","全自動戰靴A型","全自動戰靴B型";
+		break;
+	case 2:
+		.@mat = 40423; .@mat_nm$ = "神秘零件";
+		.@base_cost = 120; .@keep_extra = 0;
+		.@base_zeny = 1000000; .@keep_zeny = 1000000;
+		.@req_ref = 0;
+		setarray .@slots[0], EQI_ACC_R, EQI_ACC_L, EQI_ACC_R, EQI_ACC_L;
+		setarray .@req_id[0], 32207, 32208, 32209, 32210;
+		setarray .@out_id[0], 490024, 490025, 490026, 490027;
+		setarray .@out_nm$[0],
+			"全自動助推器R","全自動助推器L","全自動戰鬥晶片R","全自動戰鬥晶片L";
+		break;
+	default:
+		close;
+	}
+
+	.@sz = getarraysize(.@req_id);
+	.@m$ = "";
+	for (.@i = 0; .@i < .@sz; .@i++) {
+		.@m$ = .@m$ + .@out_nm$[.@i] + ":";
+	}
+	.@m$ = .@m$ + "取消";
+	.@s = select(.@m$) - 1;
+	if (.@s < 0 || .@s >= .@sz) close;
+
+	.@slot = .@slots[.@s];
+	.@eq = getequipid(.@slot);
+	if (.@eq != .@req_id[.@s]) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000對應欄位未穿戴指定裝備！^000000";
+		mes "請確認裝備已穿在正確位置（如右／左飾品）。";
+		close;
+	}
+	if (!getequipisequiped(.@slot)) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000裝備狀態異常（未鑑定或未穿戴）！^000000";
+		close;
+	}
+	.@ref = getequiprefinerycnt(.@slot);
+	if (.@ref < .@req_ref) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000精煉門檻不足！^000000";
+		mes "此升級要求至少 ^FF6600+" + .@req_ref + "^000000（目前 +" + .@ref + "）。";
+		close;
+	}
+
+	.@target_ref = 0;
+	.@cost = .@base_cost;
+	.@zcost = .@base_zeny;
+	if (.@req_ref > 0) {
+		mes "[套裝統一工坊]";
+		mes "請選擇精煉保留方式（目前 +" + .@ref + "）：";
+		next;
+		.@mode = select(
+			"精煉 -2（+" + (.@ref - 2) + "）｜" + .@mat_nm$ + " x" + .@base_cost + " + " + .@base_zeny + "z",
+			"完整保留 +" + .@ref + "｜" + .@mat_nm$ + " x" + (.@base_cost + .@keep_extra) + " + " + .@keep_zeny + "z",
+			"取消"
+		);
+		if (.@mode == 3) close;
+		if (.@mode == 1) {
+			.@target_ref = .@ref - 2;
+		} else {
+			.@target_ref = .@ref;
+			.@cost = .@base_cost + .@keep_extra;
+			.@zcost = .@keep_zeny;
+		}
+	} else {
+		mes "[套裝統一工坊]";
+		mes "進化為：^0066CC" + .@out_nm$[.@s] + "^000000";
+		mes "消耗：" + .@mat_nm$ + " x" + .@cost + " + " + .@zcost + "z";
+		next;
+		if (select("確定升級", "取消") != 1) close;
+	}
+
+	if (countitem(.@mat) < .@cost) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000材料不足！^000000需要 " + .@cost + " 個" + .@mat_nm$ + "。";
+		close;
+	}
+	if (Zeny < .@zcost) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000Zeny 不足！^000000需要 " + .@zcost + " Zeny。";
+		close;
+	}
+	if (!checkweight(.@out_id[.@s], 1)) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000負重或背包空間不足！^000000";
+		close;
+	}
+
+	if (getenchantgrade(.@slot) > 0) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000此裝備已有強化評級，無法在本工坊處理！^000000";
+		close;
+	}
+	.@c0 = getequipcardid(.@slot, 0);
+	.@c1 = getequipcardid(.@slot, 1);
+	.@c2 = getequipcardid(.@slot, 2);
+	.@c3 = getequipcardid(.@slot, 3);
+	for (.@oi = 0; .@oi < MAX_ITEM_RDM_OPT; .@oi++) {
+		.@opt_id[.@oi] = getequiprandomoption(.@slot, .@oi, ROA_ID);
+		.@opt_val[.@oi] = getequiprandomoption(.@slot, .@oi, ROA_VALUE);
+		.@opt_par[.@oi] = getequiprandomoption(.@slot, .@oi, ROA_PARAM);
+	}
+	.@bound = callsub(S_EquipBound, .@slot);
+	if (!delequip(.@slot)) {
+		mes "[套裝統一工坊]";
+		mes "發生錯誤，請截圖回報 GM。";
+		close;
+	}
+	delitem .@mat, .@cost;
+	Zeny -= .@zcost;
+	if (.@bound)
+		getitembound3 .@out_id[.@s], 1, 1, .@target_ref, 0, .@c0, .@c1, .@c2, .@c3, .@bound, .@opt_id, .@opt_val, .@opt_par;
+	else
+		getitem3 .@out_id[.@s], 1, 1, .@target_ref, 0, .@c0, .@c1, .@c2, .@c3, .@opt_id, .@opt_val, .@opt_par;
+	mes "[套裝統一工坊]";
+	mes "^009900跨階升級成功！^000000";
+	mes "已獲得 ^0066CC+" + .@target_ref + " " + .@out_nm$[.@s] + "^000000。";
+	close;
+
+//-----------------------------------------------------------------------------
+// 3. 雙軌附魔（便宜隨機／高額保底自選；寫入第 4／3 洞，絕不覆蓋卡片）
+//-----------------------------------------------------------------------------
+L_Enchant:
+	mes "[套裝統一工坊]";
+	mes "請選擇要附魔的裝備欄位（須穿戴於身上）：";
+	mes "^666666隨機附魔不爆裝；保底自選可直接指定最強詞條。^000000";
+	next;
+	switch (select(
+		"T1：莫拉套裝／時光戰靴",
+		"T2：鎧甲／披肩／鞋子／飾品（幻象／全自動）",
+		"T3：思念者／戰死者頭具",
+		"T4：鎧甲／披肩／鞋子／飾品（灰狼／雪花）",
+		"T5：鎧甲／披肩／鞋子（凱渥寶樂格／耶斯卡夫）",
+		"T6：鎧甲／披肩／鞋子（霸肋深層／次元／星座凱薩）",
+		"離開"
+	)) {
+	case 1:
+		.@tier = 1; .@mat = 40422; .@mat_nm$ = "凝結的魔力";
+		.@rand_cost = 5; .@rand_zeny = 50000;
+		.@pick_cost = 150; .@pick_zeny = 500000;
+		.@slot = callsub(S_PickSlot4);
+		break;
+	case 2:
+		.@tier = 2; .@mat = 40423; .@mat_nm$ = "神秘零件";
+		.@rand_cost = 10; .@rand_zeny = 100000;
+		.@pick_cost = 300; .@pick_zeny = 1000000;
+		.@slot = callsub(S_PickSlot4);
+		break;
+	case 3:
+		.@tier = 3; .@mat = 40424; .@mat_nm$ = "能量碎片";
+		.@rand_cost = 15; .@rand_zeny = 200000;
+		.@pick_cost = 500; .@pick_zeny = 3000000;
+		.@slot = callsub(S_PickSlotAll);
+		break;
+	case 4:
+		.@tier = 4; .@mat = 40425; .@mat_nm$ = "紫水晶碎片";
+		.@rand_cost = 20; .@rand_zeny = 300000;
+		.@pick_cost = 600; .@pick_zeny = 5000000;
+		.@slot = callsub(S_PickSlot4);
+		break;
+	case 5:
+		.@tier = 5; .@mat = 40426; .@mat_nm$ = "雪花結晶";
+		.@rand_cost = 30; .@rand_zeny = 500000;
+		.@pick_cost = 900; .@pick_zeny = 8000000;
+		.@slot = callsub(S_PickSlot4);
+		break;
+	case 6:
+		.@tier = 6; .@mat = 39956; .@mat_nm$ = "星辰結晶";
+		.@rand_cost = 40; .@rand_zeny = 800000;
+		.@pick_cost = 1200; .@pick_zeny = 12000000;
+		.@slot = callsub(S_PickSlot4);
+		break;
+	default:
+		close;
+	}
+	if (.@slot < 0) close;
+
+	.@eq = getequipid(.@slot);
+	if (.@eq <= 0 || !getequipisequiped(.@slot)) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000該欄位未穿戴已鑑定裝備！^000000";
+		close;
+	}
+	if (!callsub(S_IsTierItem, .@tier, .@eq)) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000該裝備不屬於 T" + .@tier + " 套裝系列！^000000";
+		close;
+	}
+
+	// 動態讀取裝備官方卡片洞數（Slots），僅開放大於 Slots 的洞位作為附魔洞（防誤蓋 2 洞裝卡片）
+	.@card_slots = getiteminfo(.@eq, ITEMINFO_SLOT);
+	if (.@card_slots >= 4) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000此裝備 4 洞皆為一般卡片洞，無法附魔！^000000";
+		close;
+	}
+	.@c0 = getequipcardid(.@slot, 0);
+	.@c1 = getequipcardid(.@slot, 1);
+	.@c2 = getequipcardid(.@slot, 2);
+	.@c3 = getequipcardid(.@slot, 3);
+	.@ref = getequiprefinerycnt(.@slot);
+	.@min_enc = (.@card_slots < 1) ? 1 : .@card_slots;
+	.@em$ = "";
+	.@ec = 0;
+	mes "[套裝統一工坊]";
+	mes "請選擇要附魔的洞位（前 " + .@min_enc + " 洞卡片與天工 5 格詞條永久保留）：";
+	for (.@ei = .@min_enc; .@ei <= 3; .@ei++) {
+		.@cid = getequipcardid(.@slot, .@ei);
+		mes "第 " + (.@ei + 1) + " 洞：" + (.@cid ? getitemname(.@cid) : "空");
+		.@em$ = .@em$ + "第 " + (.@ei + 1) + " 洞:";
+		.@epos[.@ec] = .@ei;
+		.@ec++;
+	}
+	.@em$ = .@em$ + "取消";
+	next;
+	.@enc_sel = select(.@em$) - 1;
+	if (.@enc_sel < 0 || .@enc_sel >= .@ec) close;
+	.@enc_pos = .@epos[.@enc_sel];
+	if (.@enc_pos == 2 && .@tier == 1 && .@ref < 9) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000高階附魔洞鎖定中！^000000";
+		mes "T1 時光戰靴需達到 ^FF6600+9^000000 才能解鎖第 3 洞高階附魔（目前 +" + .@ref + "）。";
+		close;
+	}
+
+	// 各世代獨立附魔池與權重（全部 ID 已驗證於 db/re/item_db_etc.yml；稀有約 8~10%）
+	if (.@enc_pos == 2 && .@tier == 1) {
+		setarray .@pool[0], 4875,4876,4877,4878,4879,4880;
+		setarray .@pool_nm$[0], "熊之力量","暴走魔法","光速瞬移","肌肉愚者","鷹眼","幸運日";
+		setarray .@pool_w[0], 20,15,20,20,15,10;
+	} else if (.@tier == 1) {
+		setarray .@pool[0], 4702,4712,4722,4732,4742,4752,4820,4812,4832,4863,4807;
+		setarray .@pool_nm$[0], "STR+3","INT+3","DEX+3","AGI+3","VIT+3","LUK+3","鬥志5","魔力4","名弓1","銳利1","攻擊速度1";
+		setarray .@pool_w[0], 14,14,14,14,14,14,6,6,6,6,6;
+	} else if (.@tier == 2) {
+		setarray .@pool[0], 4702,4712,4722,4732,4742,4752,4821,4826,4833,4864,4807,4881;
+		setarray .@pool_nm$[0], "STR+3","INT+3","DEX+3","AGI+3","VIT+3","LUK+3","鬥志6","魔力5","名弓2","銳利2","攻擊速度1","攻擊後延遲4";
+		setarray .@pool_w[0], 13,13,13,13,13,13,8,8,8,8,5,3;
+	} else if (.@tier == 3) {
+		setarray .@pool[0], 4703,4713,4723,4733,4743,4753,4821,4827,4834,4865,4881;
+		setarray .@pool_nm$[0], "STR+4","INT+4","DEX+4","AGI+4","VIT+4","LUK+4","鬥志6","魔力6","名弓3","銳利3","攻擊後延遲4";
+		setarray .@pool_w[0], 12,12,12,12,12,12,8,8,8,8,6;
+	} else {
+		setarray .@pool[0], 4703,4713,4723,4733,4743,4753,4821,4827,4835,4866,4876,4879,4880;
+		setarray .@pool_nm$[0], "STR+4","INT+4","DEX+4","AGI+4","VIT+4","LUK+4","鬥志6","魔力6","名弓4","銳利4","暴走魔法","鷹眼","幸運日";
+		setarray .@pool_w[0], 12,12,12,12,12,12,8,8,6,6,3,3,3;
+	}
+
+	mes "[套裝統一工坊]";
+	mes "目標欄位：" + getequipname(.@slot) + "（第 " + (.@enc_pos + 1) + " 洞）";
+	mes "1. 隨機附魔：" + .@mat_nm$ + " x" + .@rand_cost + " + " + .@rand_zeny + "z（不爆裝／權重抽選）";
+	mes "2. 保底自選：" + .@mat_nm$ + " x" + .@pick_cost + " + " + .@pick_zeny + "z";
+	next;
+	.@mode = select("便宜隨機附魔", "高額保底自選附魔", "取消");
+	if (.@mode == 3) close;
+
+	.@psz = getarraysize(.@pool);
+	if (.@mode == 1) {
+		.@cost = .@rand_cost; .@zcost = .@rand_zeny;
+		.@wtot = 0;
+		for (.@wi = 0; .@wi < .@psz; .@wi++) .@wtot += .@pool_w[.@wi];
+		.@roll = rand(.@wtot);
+		.@acc = 0;
+		.@chosen = .@pool[0];
+		for (.@wi = 0; .@wi < .@psz; .@wi++) {
+			.@acc += .@pool_w[.@wi];
+			if (.@roll < .@acc) { .@chosen = .@pool[.@wi]; break; }
+		}
+	} else {
+		.@cost = .@pick_cost; .@zcost = .@pick_zeny;
+		.@pm$ = "";
+		for (.@i = 0; .@i < .@psz; .@i++) .@pm$ = .@pm$ + .@pool_nm$[.@i] + ":";
+		.@pm$ = .@pm$ + "取消";
+		.@ps = select(.@pm$) - 1;
+		if (.@ps < 0 || .@ps >= .@psz) close;
+		.@chosen = .@pool[.@ps];
+	}
+
+	if (countitem(.@mat) < .@cost) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000材料不足！^000000需要 " + .@cost + " 個" + .@mat_nm$ + "。";
+		close;
+	}
+	if (Zeny < .@zcost) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000Zeny 不足！^000000需要 " + .@zcost + " Zeny。";
+		close;
+	}
+	if (!checkweight(.@eq, 1)) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000負重或背包空間不足！^000000";
+		close;
+	}
+
+	if (getenchantgrade(.@slot) > 0) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000此裝備已有強化評級，無法在本工坊處理！^000000";
+		close;
+	}
+	if (.@enc_pos == 3) .@c3 = .@chosen;
+	else if (.@enc_pos == 2) .@c2 = .@chosen;
+	else .@c1 = .@chosen;
+	for (.@oi = 0; .@oi < MAX_ITEM_RDM_OPT; .@oi++) {
+		.@opt_id[.@oi] = getequiprandomoption(.@slot, .@oi, ROA_ID);
+		.@opt_val[.@oi] = getequiprandomoption(.@slot, .@oi, ROA_VALUE);
+		.@opt_par[.@oi] = getequiprandomoption(.@slot, .@oi, ROA_PARAM);
+	}
+	.@bound = callsub(S_EquipBound, .@slot);
+	if (!delequip(.@slot)) {
+		mes "[套裝統一工坊]";
+		mes "發生錯誤，請截圖回報 GM。";
+		close;
+	}
+	delitem .@mat, .@cost;
+	Zeny -= .@zcost;
+	if (.@bound)
+		getitembound3 .@eq, 1, 1, .@ref, 0, .@c0, .@c1, .@c2, .@c3, .@bound, .@opt_id, .@opt_val, .@opt_par;
+	else
+		getitem3 .@eq, 1, 1, .@ref, 0, .@c0, .@c1, .@c2, .@c3, .@opt_id, .@opt_val, .@opt_par;
+	specialeffect2 EF_REPAIRWEAPON;
+	mes "[套裝統一工坊]";
+	mes "^009900附魔完成！^000000已獲得詞條：^0066CC" + getitemname(.@chosen) + "^000000。";
+	close;
+
+//-----------------------------------------------------------------------------
+// 4. 高損耗向上兌換（15:1）
+//-----------------------------------------------------------------------------
+L_Exchange:
+	mes "[套裝統一工坊]";
+	mes "高損耗材料向上兌換（15：1）：";
+	next;
+	switch (select(
+		"15 個 T1 凝結的魔力 → 1 個 T2 神秘零件（10,000z）",
+		"15 個 T2 神秘零件　 → 1 個 T3 能量碎片（20,000z）",
+		"15 個 T3 能量碎片　 → 1 個 T4 紫水晶碎片（50,000z）",
+		"15 個 T4 紫水晶碎片 → 1 個 T5 雪花結晶（80,000z）",
+		"15 個 T5 雪花結晶　 → 1 個 T6 星辰結晶（120,000z）",
+		"取消"
+	)) {
+	case 1: .@in = 40422; .@out = 40423; .@z = 10000; break;
+	case 2: .@in = 40423; .@out = 40424; .@z = 20000; break;
+	case 3: .@in = 40424; .@out = 40425; .@z = 50000; break;
+	case 4: .@in = 40425; .@out = 40426; .@z = 80000; break;
+	case 5: .@in = 40426; .@out = 39956; .@z = 120000; break;
+	default: close;
+	}
+	.@max = countitem(.@in) / 15;
+	if (.@max <= 0) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000材料不足！^000000至少需要 15 個來源材料。";
+		close;
+	}
+	mes "[套裝統一工坊]";
+	mes "目前最多可兌換 ^0066CC" + .@max + "^000000 次（單次上限 100）。";
+	mes "請輸入要兌換的數量（0 取消）：";
+	input .@amt;
+	if (.@amt <= 0) close;
+	if (.@amt > 100) .@amt = 100;
+	if (.@amt > .@max) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000材料不足！^000000";
+		close;
+	}
+	.@zcost = .@amt * .@z;
+	if (Zeny < .@zcost) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000Zeny 不足！^000000需要 " + .@zcost + " Zeny。";
+		close;
+	}
+	if (!checkweight(.@out, .@amt)) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000負重或背包空間不足！^000000";
+		close;
+	}
+	delitem .@in, .@amt * 15;
+	Zeny -= .@zcost;
+	getitem .@out, .@amt;
+	mes "[套裝統一工坊]";
+	mes "^009900兌換完成！^000000獲得 ^0066CC" + getitemname(.@out) + " x" + .@amt + "^000000。";
+	close;
+
+//-----------------------------------------------------------------------------
+// 5. 舊裝備分解回收（30%／防誤拆：精煉 +4 以下且第 1 洞無卡）
+//-----------------------------------------------------------------------------
+L_Dismantle:
+	mes "[套裝統一工坊]";
+	mes "請將欲分解回收的裝備^FF6600穿在身上^000000（回收基礎製作 30% 材料）。";
+	mes "^FF6600限制：精煉 +4 以下且第 1 洞無插卡才可分解。^000000";
+	next;
+	.@slot = callsub(S_PickSlotAll);
+	if (.@slot < 0) close;
+	.@eq = getequipid(.@slot);
+	if (.@eq <= 0 || !getequipisequiped(.@slot)) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000該欄位未穿戴裝備！^000000";
+		close;
+	}
+	.@ref = getequiprefinerycnt(.@slot);
+	if (.@ref > 4) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000防誤拆保護：精煉值超過 +4 禁止分解！^000000（目前 +" + .@ref + "）";
+		close;
+	}
+	.@card_slots = getiteminfo(.@eq, ITEMINFO_SLOT);
+	.@chk_slots = (.@card_slots < 1) ? 1 : .@card_slots;
+	for (.@ci = 0; .@ci < .@chk_slots; .@ci++) {
+		if (getequipcardid(.@slot, .@ci) > 0) {
+			mes "[套裝統一工坊]";
+			mes "^FF0000防誤拆保護：第 " + (.@ci + 1) + " 洞已插卡，禁止分解！^000000";
+			close;
+		}
+	}
+	.@mat = 0; .@ret = 0;
+	if (callsub(S_IsTierItem, 1, .@eq)) {
+		.@mat = 40422; .@ret = (.@eq >= 22000 && .@eq <= 22011) ? 13 : 9; // 時光45->13 / 莫拉30->9
+	} else if (callsub(S_IsTierItem, 2, .@eq)) {
+		.@mat = 40423; .@ret = (.@eq >= 450000) ? 36 : 24; // 120*0.3=36 / 80*0.3=24
+	} else if (callsub(S_IsTierItem, 3, .@eq)) {
+		.@mat = 40424; .@ret = (.@eq == 480024 || .@eq == 32245) ? 45 : 67; // 思念150->45 / 戰死225->67
+	} else if (callsub(S_IsTierItem, 4, .@eq)) {
+		.@mat = 40425; .@ret = (.@eq >= 39953 && .@eq <= 39955) ? 180 : 120; // 600*0.3=180 / 400*0.3=120
+
+	} else if (callsub(S_IsTierItem, 5, .@eq)) {
+		.@mat = 40426; .@ret = (.@eq >= 40430 && .@eq <= 40432) ? 270 : 180; // 900*0.3=270 / 600*0.3=180
+	} else if (callsub(S_IsTierItem, 6, .@eq)) {
+		.@mat = 39956; .@ret = (.@eq >= 40436 && .@eq <= 40438) ? 405 : 270; // 1350*0.3=405 / 900*0.3=270
+	}
+	if (.@mat == 0) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000此裝備不在可分解的 T1～T6 套裝清單中！^000000";
+		close;
+	}
+	mes "[套裝統一工坊]";
+	mes "分解目標：^FF0000+" + .@ref + " " + getequipname(.@slot) + "^000000";
+	mes "可回收　：^009900" + getitemname(.@mat) + " x" + .@ret + "^000000";
+	mes "^FF0000警告：裝備與附魔將一併消失，無法復原！^000000";
+	next;
+	if (select("確定分解", "取消") != 1) close;
+	if (!checkweight(.@mat, .@ret)) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000負重或背包空間不足！^000000";
+		close;
+	}
+	delequip .@slot;
+	getitem .@mat, .@ret;
+	mes "[套裝統一工坊]";
+	mes "^009900分解完成！^000000回收 " + getitemname(.@mat) + " x" + .@ret + "。";
+	close;
+
+//-----------------------------------------------------------------------------
+// 6. 一次性官方舊材料換新材料（1：1，不影響舊古城等官方 NPC）
+//-----------------------------------------------------------------------------
+L_OldToNew:
+	if (atoi(gettimestr("%Y%m%d", 21)) > 20261230) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000「官方舊材料 1：1 換新材料」過渡期已於 2026-12-30 截止。^000000";
+		close;
+	}
+	if (BaseLevel < 230 || !(eaclass() & (EAJL_THIRD | EAJL_FOURTH))) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000資格不符！^000000舊材料換新材料限 ^0066CCBase Lv.230 以上且三轉（含四轉）以上^000000角色兌換。";
+		close;
+	}
+	.@ip$ = getcharip();
+	.@aid = getcharid(3);
+	.@ip_idx = (getarraysize($SETUNI_OLDEX_IP$) > 0) ? inarray($SETUNI_OLDEX_IP$[0], .@ip$) : -1;
+	if (.@ip_idx >= 0 && $SETUNI_OLDEX_AID[.@ip_idx] != .@aid) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000此 IP 已有其他帳號兌換過！^000000同 IP 無法使用其他帳號重複兌換。";
+		close;
+	}
+	mes "[套裝統一工坊]";
+	mes "將先前取得之官方舊 ID 材料 ^0099001：1^000000 兌換為全新獨立隔離材料：";
+	mes "^FF6600※ 過渡期截止日：2026-12-30；每帳號／同 IP 各世代總上限 500 個。^000000";
+	mes "^FF6600※ 限 Base Lv.230 以上且三轉（含四轉）以上角色兌換。^000000";
+	next;
+	switch (select(
+		"T1：舊 6608 → 新 40422（剩餘額度：" + (500 - #SETUNI_OLDEX_T1) + "）",
+		"T2：舊 25669 → 新 40423（剩餘額度：" + (500 - #SETUNI_OLDEX_T2) + "）",
+		"T3：舊 6820 → 新 40424（剩餘額度：" + (500 - #SETUNI_OLDEX_T3) + "）",
+		"T4：舊 1000405 → 新 40425（剩餘額度：" + (500 - #SETUNI_OLDEX_T4) + "）",
+		"取消"
+	)) {
+	case 1: .@ot = 1; .@old = 6608; .@new = 40422; break;
+	case 2: .@ot = 2; .@old = 25669; .@new = 40423; break;
+	case 3: .@ot = 3; .@old = 6820; .@new = 40424; break;
+	case 4: .@ot = 4; .@old = 1000405; .@new = 40425; break;
+	default: close;
+	}
+	.@used = getd("#SETUNI_OLDEX_T" + .@ot);
+	.@rem = 500 - .@used;
+	if (.@rem <= 0) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000此帳號的 T" + .@ot + " 舊換新總額度（500 個）已用完！^000000";
+		close;
+	}
+	.@have = countitem(.@old);
+	if (.@have <= 0) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000背包內沒有該舊材料！^000000";
+		close;
+	}
+	.@max = (.@have < .@rem) ? .@have : .@rem;
+	mes "[套裝統一工坊]";
+	mes "本次最多可兌換 ^0066CC" + .@max + "^000000 個（剩餘額度：" + .@rem + "）。";
+	mes "請輸入要兌換的數量（0 取消）：";
+	input .@amt;
+	if (.@amt <= 0) close;
+	if (.@amt > .@max) .@amt = .@max;
+	if (!checkweight(.@new, .@amt)) {
+		mes "[套裝統一工坊]";
+		mes "^FF0000負重或背包空間不足！^000000";
+		close;
+	}
+	delitem .@old, .@amt;
+	setd "#SETUNI_OLDEX_T" + .@ot, .@used + .@amt;
+	if (.@ip_idx < 0) {
+		.@n = getarraysize($SETUNI_OLDEX_IP$);
+		$SETUNI_OLDEX_IP$[.@n] = .@ip$;
+		$SETUNI_OLDEX_AID[.@n] = .@aid;
+		.@ip_idx = .@n;
+	}
+	getitem .@new, .@amt;
+	mes "[套裝統一工坊]";
+	mes "^009900兌換完成！^000000已換得 ^0066CC" + getitemname(.@new) + " x" + .@amt + "^000000。";
+	close;
+
+//-----------------------------------------------------------------------------
+// 7. 系統說明
+//-----------------------------------------------------------------------------
+L_Info:
+	mes "[套裝統一工坊]";
+	mes "^0066CC=== 六大世代獨立核心材料 ===^000000";
+	mes "T1：40422 凝結的魔力｜T2：40423 神秘零件";
+	mes "T3：40424 能量碎片　｜T4：40425 紫水晶碎片";
+	mes "T5：40426 雪花結晶　｜T6：39956 星辰結晶";
+	next;
+	mes "[套裝統一工坊]";
+	mes "^0066CC=== 節奏鎖與安全規範 ===^000000";
+	mes "1. 各世代有 CD 副本最終王 100% 掉落（僅副本地圖／全隊存活各領 100%）";
+	mes "2. 附魔僅動第 2～4 洞，絕不動第 1 洞卡片與天工 5 格詞條";
+	mes "3. 僅保留 T2（+9 幻象→全自動）跨階升級；其餘獨立製作";
+	mes "4. 分解回收 30%（限 +4 以下且第 1 洞無卡）";
+	mes "5. 製作與 15：1 向上兌換請找 ^0066CC套裝統一兌換商^000000（152,161）";
+	close;
+
+//-----------------------------------------------------------------------------
+// Subroutines
+//-----------------------------------------------------------------------------
+S_PickSlot4:
+	switch (select("鎧甲", "披肩", "鞋子", "右側飾品", "左側飾品", "取消")) {
+	case 1: return EQI_ARMOR;
+	case 2: return EQI_GARMENT;
+	case 3: return EQI_SHOES;
+	case 4: return EQI_ACC_R;
+	case 5: return EQI_ACC_L;
+	default: return -1;
+	}
+
+S_PickSlotAll:
+	switch (select("頭上", "鎧甲", "披肩", "鞋子", "右側飾品", "左側飾品", "取消")) {
+	case 1: return EQI_HEAD_TOP;
+	case 2: return EQI_ARMOR;
+	case 3: return EQI_GARMENT;
+	case 4: return EQI_SHOES;
+	case 5: return EQI_ACC_R;
+	case 6: return EQI_ACC_L;
+	default: return -1;
+	}
+
+S_EquipBound:
+	.@idx = getequipidx(getarg(0));
+	getinventorylist getcharid(0), INV_IDX|INV_BOUND;
+	for (.@i = 0; .@i < @inventorylist_count; .@i++) {
+		if (@inventorylist_idx[.@i] == .@idx) return @inventorylist_bound[.@i];
+	}
+	return 0;
+
+S_IsTierItem:
+	.@t = getarg(0);
+	.@id = getarg(1);
+	if (.@t == 1) {
+		if (.@id >= 22000 && .@id <= 22011) return 1;
+		if (.@id >= 15025 && .@id <= 15029) return 1;
+		if (.@id >= 15036 && .@id <= 15039) return 1;
+		if (.@id == 15042 || .@id == 15043) return 1;
+		if (.@id == 2569 || .@id == 2574 || .@id == 2575 || .@id == 2577 || .@id == 2578 || .@id == 2580 || .@id == 2581) return 1;
+		if (.@id >= 2467 && .@id <= 2471) return 1;
+		if (.@id >= 2475 && .@id <= 2480) return 1;
+		if (.@id >= 2859 && .@id <= 2862) return 1;
+		if (.@id == 2883 || .@id == 2884 || .@id == 2886 || .@id == 2887 || .@id == 2890) return 1;
+		return 0;
+	}
+	if (.@t == 2) {
+		if (.@id == 15376 || .@id == 15377 || .@id == 20933 || .@id == 20934 || .@id == 22196 || .@id == 22197) return 1;
+		if (.@id >= 32207 && .@id <= 32210) return 1;
+		if (.@id == 450127 || .@id == 450128 || .@id == 480020 || .@id == 480021 || .@id == 470022 || .@id == 470023) return 1;
+		if (.@id >= 490024 && .@id <= 490027) return 1;
+		return 0;
+	}
+	if (.@t == 3) {
+		return ((.@id >= 18971 && .@id <= 18984) || .@id == 480024 || .@id == 32245);
+	}
+	if (.@t == 4) {
+		if (.@id == 450177 || .@id == 450178 || .@id == 480090 || .@id == 480091 || .@id == 470087 || .@id == 470088) return 1;
+		if (.@id >= 490106 && .@id <= 490108) return 1;
+		if (.@id >= 39953 && .@id <= 39955) return 1;
+		return 0;
+	}
+	if (.@t == 5) return (.@id >= 40427 && .@id <= 40432);
+	if (.@t == 6) return (.@id >= 40433 && .@id <= 40438);
+	return 0;
+
+OnInit:
+	waitingroom "套裝統一工坊", 0;
+	end;
+}

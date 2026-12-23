@@ -1,0 +1,406 @@
+//===== rAthena Script =======================================
+//= Infinite Space
+//===== Description: =========================================
+//= [Walkthrough Conversion]
+//= Infinite Space related merchants and enchanter
+//===== Changelogs: ==========================================
+//= 1.0 Initial release [crazyarashi]
+//= 1.1 Removed unecessary use of functions [Everade]
+//= 1.2 Added warp scroll merchant [Everade]
+//============================================================
+
+// 2026-12-13 item names in zh-TW (client iteminfo); do NOT touch item_db Name
+function	script	F_InfSpaceCnName	{
+	switch (getarg(0)) {
+		case 6905: return "破碎的魔法石";
+		case 1994: return "無限皮鞭";
+		case 1938: return "無限小提琴";
+		case 13323: return "無限飛鏢";
+		case 13126: return "無限手槍";
+		case 28703: return "無限短劍";
+		case 2024: return "無限雙手杖";
+		case 16038: return "無限鐵錘";
+		case 21014: return "無限雙手劍";
+		case 28105: return "無限戰斧";
+		case 18128: return "無限天弓";
+		case 15141: return "龜裂的古代鎧甲";
+		case 22075: return "龜裂的長靴";
+		case 20779: return "龜裂的斗篷";
+		case 19033: return "龜裂的古代飾品";
+	}
+	return getitemname(getarg(0));
+}
+
+// Food Merchant
+-	shop	inf_ration	-1,512:-1,513:-1,515:-1,516:-1
+
+cmd_fild07,63,268,1	script	Emergency Food Merchant#pa0829_01	4_M_BIBI,{
+	mes "[緊急糧食商人]";
+	mes "我這裡有很多東西，當然，不是免費的。";
+	close2;
+	callshop "inf_ration",1;
+	end;
+}
+
+// Warp Scroll Seller
+cmd_fild07,375,167,1	script	Ruins Black Trader#pa0829_01	4_F_JOB_HUNTER,{
+	mes "[遺跡黑市商人]";
+	mes "喂，每次都要走進走出這裡不是很累嗎？只要 ^0000ff20,000^000000 Zeny，你就能得到一張直接傳送到遺跡入口的卷軸，你覺得如何？";
+Purchase:
+	next;
+	switch( select( "給我一張", "不用了" )) {
+		case 1:
+			if (!checkweight(22980,1) || (MaxWeight - Weight) < 1000) {
+				mes "你身上的道具太多，無法繼續對話。";
+				mes "請整理一下道具後再試一次。";
+				close;
+			}
+			else if (Zeny < 20000) {
+				mes "[遺跡黑市商人]";
+				mes "看來你已經沒什麼錢了。一張卷軸要 20,000 Zeny。";
+				close;
+			}
+			Zeny -= 20000;
+			getitem 22980,1;
+			mes "[遺跡黑市商人]";
+			mes "真是筆好買賣。還要再來一張嗎？";
+			goto Purchase;
+		case 2:
+			mes "[遺跡黑市商人]";
+			mes "歡迎隨時再來";
+			close;
+	}
+}
+
+// Equipment Shop
+cmd_fild07,57,275,5	script	Artifact Appraiser#pa0829_01	1_F_02,{
+	if (0) {
+OnInit:
+		if (compare(strnpcinfo(0), "#craft") || compare(strnpcinfo(0), "#bio5"))
+			waitingroom strnpcinfo(1), 0;
+		end;
+	}
+	if (!checkweight(1201,1) || (MaxWeight - Weight) < 1000) {
+		mes "你身上的道具太多，無法繼續對話。";
+		mes "請整理一下道具後再試一次。";
+		close;
+	}
+	.@stone_id = 6905;
+	mes "[ 神器鑑賞家 ]";
+	mes "請選擇你想購買的裝備類型。只要你有" + callfunc("F_InfSpaceCnName",.@stone_id) + "。";
+	next;
+	switch (select("取消:武器:防具")) {
+		case 1:
+			mes "[ 神器鑑賞家 ]";
+			mes "隨時歡迎再來～";
+			close;
+
+		case 2:
+			setarray .@equip_id,1994,1938,13323,13126,28703,2024,16038,21014,28105,18128;
+			.@price = 50;
+			break;
+
+		case 3:
+			setarray .@equip_id,15141,22075,20779,19033;
+			.@price = 50;
+			break;
+	}
+	.@menu$ = "取消:";
+	for (.@i = 0; .@i < getarraysize(.@equip_id); .@i++)
+		.@menu$ += callfunc("F_InfSpaceCnName",.@equip_id[.@i]) + ":";
+	.@s = select(.@menu$) - 1;
+	switch (.@s) {
+		case 0:
+			mes "[ 神器鑑賞家 ]";
+			mes "隨時歡迎再來～";
+			close;
+
+		default:
+			.@s--;
+			mes "[ 神器鑑賞家 ]";
+			mes "你需要 ^0000FF" + .@price + "^000000 " + callfunc("F_InfSpaceCnName",.@stone_id) + "才能購買" + callfunc("F_InfSpaceCnName",.@equip_id[.@s]) + "~";
+			next;
+			if (select("取消:購買") == 1) {
+				mes "[ 神器鑑賞家 ]";
+				mes "隨時歡迎再來～";
+				close;
+			}
+			if (countitem(.@stone_id) < .@price) {
+				mes "[ 神器鑑賞家 ]";
+				mes "你沒有足夠的" + callfunc("F_InfSpaceCnName",.@stone_id) + "來購買這個道具。";
+				close;
+			}
+			mes "[ 神器鑑賞家 ]";
+			mes "感謝你的信任。下次歡迎再來。";
+			delitem .@stone_id,.@price;
+			getitem .@equip_id[.@s],1;
+			close;
+	}
+}
+
+// Equipment Enchanter
+cmd_fild07,60,275,3	script	Artifact Enhancer#pa0829_01	4_F_JOB_BLACKSMITH,{
+	if (0) {
+OnInit:
+		if (compare(strnpcinfo(0), "#craft") || compare(strnpcinfo(0), "#bio5"))
+			waitingroom strnpcinfo(1), 0;
+		end;
+	}
+	if (!checkweight(1201,1) || (MaxWeight - Weight) < 1000) {
+		mes "你身上的道具太多，無法繼續對話。";
+		mes "請整理一下道具後再試一次。";
+		close;
+	}
+	disable_items;
+	.@stone_id = 6905;
+	function equip_check;
+	mes "[ 神器強化師 ]";
+	mes "如果你想強化在無限空間取得的裝備，那你來對地方了。";
+	mes "你的倉庫裡有沒有" + callfunc("F_InfSpaceCnName",.@stone_id) + "？";
+	next;
+	switch (select("怎麼為裝備附魔？:為裝備附魔。:初始化裝備的附魔。")) {
+		case 1:
+			mes "[ 神器強化師 ]";
+			mes "只要探索帕羅斯燈塔下的空間，你就能取得" + callfunc("F_InfSpaceCnName",.@stone_id) + "。";
+			next;
+			mes "[ 神器強化師 ]";
+			mes "用那個材料，我可以強化你從無限空間取得的裝備。";
+			next;
+			mes "[ 神器強化師 ]";
+			mes "我只能附魔第 3 和第 4 個插槽。";
+			next;
+			mes "[ 神器強化師 ]";
+			mes "附魔的過程中裝備不會損毀，但初始化附魔時損毀的機率很高。";
+			next;
+			mes "[ 神器強化師 ]";
+			mes "那麼，想為裝備附魔的時候再來找我。";
+			break;
+
+		case 2:
+			.@stone_id = 6905;
+			.@fee = 20;
+			mes "[ 神器強化師 ]";
+			mes "請選擇你想附魔的裝備。";
+			next;
+			switch (select("取消:武器:鎧甲:鞋子:披肩:頭盔")) {
+				case 1:
+					mes "[ 神器強化師 ]";
+					mes "那麼，想為裝備附魔的時候再來找我。";
+					close;
+
+				case 2:
+					.@part = EQI_HAND_R;
+					break;
+
+				case 3:
+					.@part = EQI_ARMOR;
+					break;
+
+				case 4:
+					.@part = EQI_SHOES;
+					break;
+
+				case 5:
+					.@part = EQI_GARMENT;
+					break;
+
+				case 6:
+					.@part = EQI_HEAD_TOP;
+					break;
+			}
+			.@equip_id = getequipid(.@part);
+			.@refine = getequiprefinerycnt(.@part);
+			equip_check(.@equip_id);
+			for (.@i = 0;.@i < 4;.@i++) {
+				.@card[.@i] = getequipcardid(.@part,.@i);
+				.@check[.@i] = getequipcardid(.@part,.@i);
+			}
+			if (.@card[2] > 0) {
+				mes "[ 神器強化師 ]";
+				mes "我最多只能附魔到第三個插槽。你的裝備無法再繼續附魔了。";
+				close;
+			}
+			switch (.@part) {
+				case EQI_HAND_R:
+					setarray .@enchant$,
+					"4700,4701:4710,4711:4720,4721",
+					"4811,4810,4809,4808,4820,4821,4822,4823:4815,4814,4813,4812,4826,4827,4828,4829:4832,4833,4834,4835,4836,4837,4838,4839";
+					break;
+
+				case EQI_ARMOR:
+				case EQI_SHOES:
+					setarray .@enchant$,
+					"4700,4701,4702,4703:4710,4711,4712,4713:4720,4721,4722,4723",
+					"4795,4796,4797:4870,4871,4800:4870,4871,4800";
+					break;
+
+				case EQI_GARMENT:
+				case EQI_HEAD_TOP:
+					setarray .@enchant$,
+					"4700,4701,4702,4703:4710,4711,4712,4713:4720,4721,4722,4723",
+					"4861,4862,4867,4868,4900:4861,4862,4867,4868,4900:4861,4862,4867,4868,4900";
+					break;
+			}
+			.@slot = (.@card[3] > 0 ? 2 : 3);
+			.@index = (.@slot == 3 ? 0 : 1);
+			mes "[ 神器強化師 ]";
+			mes "你可以選擇 3 種附魔，附魔費用是" + .@fee + " " + callfunc("F_InfSpaceCnName",.@stone_id) + "。";
+			mes "我保證附魔過程不會有問題。";
+			next;
+			.@type = select("放棄:物理:魔法:遠距離") - 2;
+			mes "[ 神器強化師 ]";
+			if (.@slot == 3)
+				mes "好，開始第一次附魔。";
+			else
+				mes "好，進行第二次附魔。";
+			next;
+			if (select("我晚點再來。:請繼續。") == 1) {
+				mes "[ 神器強化師 ]";
+				mes "如果改變主意的話，再來找我。";
+				close;
+			}
+			if (countitem(.@stone_id) < .@fee) {
+				mes "[ 神器強化師 ]";
+				mes "嗯。對了，我看你是沒在聽，你的" + callfunc("F_InfSpaceCnName",.@stone_id) + "。";
+				close;
+			}
+			explode(.@T$,.@enchant$[.@index],":");
+			explode(.@TT$,.@T$[.@type],",");
+			.@enchant = atoi(.@TT$[rand(getarraysize(.@TT$))]);
+			.@card[.@slot] = .@enchant;
+			delitem .@stone_id,.@fee;
+			if (callfunc("F_IsEquipIDHack", .@part, .@equip_id) || callfunc("F_IsEquipRefineHack", .@part, .@refine) || callfunc("F_IsEquipCardHack", .@part, .@check[0], .@check[1], .@check[2], .@check[3]))
+				close;
+			// 2026-12-13 enchant_keep3: edit card slots in place (old delequip+getitem2 wiped random options/bound/grade/unique id)
+			.@ek_ix = getequipidx(.@part);
+			if (.@ek_ix < 0 || getequipid(.@part) != .@equip_id) {
+				mes "裝備已變更，請聯絡 GM。";
+				close;
+			}
+			unequipidx .@ek_ix;
+			.@ek_fail = 0;
+			setarray .@ek_c[0], .@card[0], .@card[1], .@card[2], .@card[3];
+			for (.@ek_k = 0; .@ek_k < 4; ++.@ek_k) {
+				if (getinventoryinfo(.@ek_ix, 6 + .@ek_k) != .@ek_c[.@ek_k]) {
+					if (setinventoryinfo(.@ek_ix, 6 + .@ek_k, .@ek_c[.@ek_k], 4) != 1) {
+						.@ek_fail = 1;
+						logmes "enchant_keep3 FAIL idx=" + .@ek_ix + " slot=" + .@ek_k + " card=" + .@ek_c[.@ek_k];
+					}
+				}
+			}
+			if (.@ek_fail)
+				mes "部分卡槽寫入失敗，請聯絡 GM（已記錄）。";
+			specialeffect2 EF_REPAIRWEAPON;
+			mes "[ 神器強化師 ]";
+			mes "嗯。做得很好。馬上確認一下你的裝備吧。";
+			break;
+		
+		case 3:
+			.@stone_id = 6905;
+			.@fee = 30;
+			.@break_chance = 30;
+			mes "[ 神器強化師 ]";
+			mes "請選擇你想附魔的裝備。";
+			next;
+			switch (select("取消:武器:鎧甲:鞋子:披肩:頭盔")) {
+				case 1:
+					mes "[ 神器強化師 ]";
+					mes "那麼，想為裝備附魔的時候再來找我。";
+					close;
+
+				case 2:
+					.@part = EQI_HAND_R;
+					break;
+
+				case 3:
+					.@part = EQI_ARMOR;
+					break;
+
+				case 4:
+					.@part = EQI_SHOES;
+					break;
+
+				case 5:
+					.@part = EQI_GARMENT;
+					break;
+
+				case 6:
+					.@part = EQI_HEAD_TOP;
+					break;
+			}
+			.@equip_id = getequipid(.@part);
+			.@refine = getequiprefinerycnt(.@part);
+			equip_check(.@equip_id);
+			for (.@i = 0; .@i < 4; .@i++) {
+				.@card[.@i] = getequipcardid(.@part,.@i);
+				.@check[.@i] = .@card[.@i];
+			}
+			if (.@card[3] == 0) {
+				mes "[ 神器強化師 ]";
+				mes "你的裝備上沒有任何附魔。";
+				close;
+			}
+			mes "[ 神器強化師 ]";
+			mes "初始化的過程中，你的無限空間裝備有可能會損毀。你還是要繼續嗎？";
+			next;
+			if (select("放棄:繼續") == 1) {
+				mes "[ 神器強化師 ]";
+				mes "如果改變主意的話，再來找我。";
+				close;
+			}
+			if (countitem(.@stone_id) < .@fee) {
+				mes "[ 神器強化師 ]";
+				mes "嗯。對了，我看你是沒在聽，你的" + callfunc("F_InfSpaceCnName",.@stone_id) + "。";
+				close;
+			}
+			delitem .@stone_id,.@fee;
+			if (callfunc("F_IsEquipIDHack", .@part, .@equip_id) || callfunc("F_IsEquipRefineHack", .@part, .@refine) || callfunc("F_IsEquipCardHack", .@part, .@check[0], .@check[1], .@check[2], .@check[3]))
+				close;
+			if (rand(1,100) > .@chance) {
+				// 2026-12-13 enchant_keep3: edit card slots in place (old delequip+getitem2 wiped random options/bound/grade/unique id)
+				.@ek_ix = getequipidx(.@part);
+				if (.@ek_ix < 0 || getequipid(.@part) != .@equip_id) {
+					mes "裝備已變更，請聯絡 GM。";
+					close;
+				}
+				unequipidx .@ek_ix;
+				.@ek_fail = 0;
+				setarray .@ek_c[0], .@card[0], .@card[1], 0, 0;
+				for (.@ek_k = 0; .@ek_k < 4; ++.@ek_k) {
+					if (getinventoryinfo(.@ek_ix, 6 + .@ek_k) != .@ek_c[.@ek_k]) {
+						if (setinventoryinfo(.@ek_ix, 6 + .@ek_k, .@ek_c[.@ek_k], 4) != 1) {
+							.@ek_fail = 1;
+							logmes "enchant_keep3 FAIL idx=" + .@ek_ix + " slot=" + .@ek_k + " card=" + .@ek_c[.@ek_k];
+						}
+					}
+				}
+				if (.@ek_fail)
+					mes "部分卡槽寫入失敗，請聯絡 GM（已記錄）。";
+				specialeffect2 EF_REPAIRWEAPON;
+				mes "[ 神器強化師 ]";
+				mes "嗯。做得很好。馬上確認一下你的裝備吧。";
+			} else {
+				delequip .@part;
+				specialeffect2 EF_REFINEFAIL;
+				mes "[ 神器強化師 ]";
+				mes "嗯，我已經警告過你了。你的運氣不太好，是吧？";
+			}
+			break;
+	}
+	close;
+
+	function	equip_check	{
+		setarray .@equip_id,1994,1938,13323,13126,28703,2024,16038,21014,28105,18128,15141,22075,20779,19033;
+		if (!getarg(0)) {
+			mes "[ 神器強化師 ]";
+			mes "你把裝備脫下來了嗎？";
+			close;
+		}
+		if (inarray(.@equip_id,getarg(0)) == -1) {
+			mes "[ 神器強化師 ]";
+			mes "這件裝備不適合附魔。別忘了只有無限裝備系列才能附魔。";
+			close;
+		}
+		return;
+	}
+}

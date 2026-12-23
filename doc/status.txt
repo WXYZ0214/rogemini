@@ -1,0 +1,310 @@
+//===== rAthena Documentation ================================
+//= 狀態 Change Database Structure
+//===== By: ==================================================
+//= rAthena Dev Team
+//===== Last Updated: ========================================
+//= 20221216
+//===== Description: =========================================
+//= Explanation of the 狀態.yml file 和 structure.
+//============================================================
+
+---------------------------------------
+
+狀態: 狀態 改變 name.
+
+See src/地圖/script_constants.hpp for SC_ constants.
+
+---------------------------------------
+
+Icon: 狀態 改變 icon 或 client effect that 會 be displayed client-side.
+
+See src/地圖/script_constants.hpp for EFST_ constants.
+
+---------------------------------------
+
+DurationLookup: Used for default duration lookup in skill_db.yml. The lookup is used for 一些 道具 bonuses as default duration.
+
+---------------------------------------
+
+States: Specified states given 當 the SC is active.
+
+	None               - 否 special state. (Default)
+	NoMove             - Cannot 移動.
+	NoMoveCond         - Condition check for SCS_NOMOVE.
+	NoPickItem         - Cannot pick 道具.
+	NoPickItemCond     - Condition check for SCS_NOPICKITEM.
+	NoDropItem         - Cannot drop 道具.
+	NoDropItemCond     - Condition check for SCS_NODROPITEM.
+	NoCast             - Cannot cast a 技能.
+	NoCastCond         - Condition check for SCS_NOCAST.
+	NoChat             - Cannot chat 和 打開 chat room.
+	NoChatCond         - Condition check for SCS_NOCHATCOND.
+	NoEquipItem        - Cannot put on 裝備.
+	NoEquipItemCond    - Condition check for SCS_NOEQUIPITEM.
+	NoUnEquipItem      - Cannot put off 裝備.
+	NoUnEquipItemCond  - Condition check for SCS_NOUNEQUIPITEM.
+	NoConsumeItem      - Cannot consume 道具.
+	NoConsumeItemCond  - Condition check for SCS_NOCONSUMEITEM.
+	NoAttack           - Cannot 攻擊.
+	NoAttackCond       - Condition check for SCS_NOATTACK.
+	NoWarp             - Cannot warp.
+	NoWarpCond         - Condition check for SCS_NOWARP.
+	NoDeathPenalty     - Cannot lose 經驗 on death.
+	NoDeathPenaltyCond - Condition check for SCS_NODEATHPENALTY.
+	NoInteract         - Cannot interact with client (坐/站 或 說話 with NPC).
+	NoInteractCond     - Condition check for SCS_NOINTERACT.
+
+States that 有 a suffix of "Cond" means the State 有 hard coded conditions in 狀態.cpp::status_calc_state
+
+---------------------------------------
+
+CalcFlags: Flag that indicates which 狀態 calculation needs to be performed. Even 如果 the value is changed in the status_db.yml the SC 必須 有 the respective bonus defined in source.
+
+	None    - Calculates nothing. (Default)
+	Base    - Base 狀態
+	MaxHp   - Maximum HP
+	MaxSp   - Maximum SP
+	Str     - STR
+	Agi     - AGI
+	Vit     - VIT
+	Int     - INT
+	Dex     - DEX
+	Luk     - LUK
+	Batk    - Base 攻擊
+	Watk    - Weapon 攻擊
+	Matk    - 魔法 攻擊
+	Hit     - Hit/accuracy rate
+	Flee    - Flee/dodge rate
+	Def     - 裝備 Defense
+	Def2    - Defense
+	Mdef    - 裝備 魔法 Defense
+	Mdef2   - 魔法 Defense
+	Speed   - Walk speed
+	Aspd    - 攻擊 speed
+	Dspd    - Damage delay speed
+	Cri     - Critical rate
+	Flee2   - Perfect dodge rate
+	Atk_Ele - 攻擊 屬性
+	Def_Ele - Defense 屬性
+	Mode    - Mode
+	Size    - Size
+	Race    - Race
+	Range   - Range
+	Regen   - Regeneration
+	MaxAp   - Maximum AP
+	Pow     - POW
+	Sta     - STA
+	Wis     - WIS
+	Spl     - SPL
+	Con     - CON
+	Crt     - CRT
+	Patk    - Physical 力量
+	Smatk   - Spell 魔法 攻擊
+	Res     - Physical Resistance
+	Mres    - 魔法 Resistance
+	Hplus   - 治癒 Plus
+	Crate   - Critical Rate
+	Dye     - Dye
+	All     - Calculates 全部 CalcFlags
+
+---------------------------------------
+
+Opt1: Special effect 當 狀態 is active (Aegis: BODYSTATE_*). This option is 不 stackable. These effects 也 apply their special behaviors.
+
+	None         - 否 effect (Default)
+	Stone        - Stone 詛咒 effect
+	StoneWait    - Stone 詛咒 incubation effect
+	Freeze       - Freeze effect
+	Stun         - Stun effect
+	Sleep        - Sleep effect
+	StoneWait    - Effect 之前 Stone is really applied
+	Burning      - Burning effect
+	Imprison     - Imprison effect
+	Crystalize   - Crystalize effect
+
+---------------------------------------
+
+Opt2: Special option/client effect 當 狀態 is active (Aegis: HEALTHSTATE_*).
+
+	None           - 否 effect (Default)
+	毒         - Posioned effect
+	詛咒          - 被詛咒的 effect
+	Silence        - Silenced effect
+	SignumCrucis   - Signum Crucis effect
+	Blind          - Blind effect
+	Angelus        - Angelus effect
+	Bleeding       - Bleeding effect
+	Dpoison        - Heavy Poisoned effect
+	Fear           - Fear effect
+
+---------------------------------------
+
+Opt3: Special option/client effect 當 狀態 is active (Aegis: SHOW_EFST_*)
+
+	Normal            - 否 effect (Default)
+	Quicken           - Quicken effect
+	OverThrust        - Overthrust effect
+	EnergyCoat        - 能量 大衣 effect
+	ExplosionSpirits  - Explosion Spirits effect
+	SteelBody         - 鋼鐵 Body effect
+	BladeStop         - 刀 停止 effect
+	AuraBlade         - Aura 刀 effect
+	Berserk           - Berserk effect
+	LightBlade        - 光明 刀 effect
+	Moonlit           - Moonlit effect
+	傀儡        - 傀儡 effect
+	Assumptio         - Assumptio effect
+	Warm              - Warm effect
+	Kaite             - Kaite effect
+	Bunsin            - Bunshin effect
+	SoulLink          - 靈魂 Link effect
+	Undead            - Undead effect
+	Contract          - Contract effect
+
+---------------------------------------
+
+Options: Special option/client effect state 當 狀態 is active.
+
+	什麼也沒有        - 否 effect (Default)
+	Sight          - Sight effect
+	Hide           - Hide effect
+	Cloak          - Cloaking effect
+	Falcon         - Falcon effect
+	Riding         - Riding effect
+	Invisible      - Invisible effect
+	Orcish         - Orcish effect, the ugly face!
+	Wedding        - Wedding costume
+	Ruwach         - Ruwach effect
+	ChaseWalk      - Chasewalk effect
+	Flying         - Flying effect (拳聖's Union)
+	Xmas           - Christmas costume
+	Transform      - Transformation
+	Summer         - Summer costume
+	Dragon1        - 龍
+	Dragon2        - 龍
+	Dragon3        - 龍
+	Dragon4        - 龍
+	Dragon5        - 龍
+	Wug            - Wug
+	WugRider       - Riding a Wug
+	Madogear       - Madogear
+	Hanbok         - Hanbok costume
+	Oktoberfest    - Oktoberfest costume
+
+---------------------------------------
+
+Flags: Various 狀態 flags for specific 狀態 改變 events.
+
+	None                  - 否 special flag. (Default)
+	BlEffect              - 狀態 應該 有 BL_SCEFFECT as relevant effect, 必須 有 an EFST (displays on BL_PC, BL_HOM, BL_MER, BL_MOB, BL_ELEM). BL_PC is the default value.
+	DisplayPc             - Displays 狀態 effect 當 player logs in.
+	DislpayNpc            - Displays 狀態 effect on a NPC.
+	Debuff                - 狀態 is considered a debuff. Used in combination with 'battle_config.debuff_on_logout'.
+	SetStand              - Sets player to standing state.
+	OverlapIgnoreLevel    - The 狀態 會 successfully activate for 任何 等級 如果 the 狀態 is 已經 active.
+	FailedMado            - Cannot be applied 如果 Madogear is active.
+	MadoCancel            - Cancels the 狀態 當 mounting Madogear.
+	MadoEndCancel         - Cancels the 狀態 當 unmounting Madogear.
+	MobLoseTarget         - When active on a 魔物 it 會 lose the target.
+	RestartOnMapWarp      - Restarts the timer of a 狀態 當 warping to 另一個 地圖.
+	SpreadEffect          - Passes the 狀態 onto a target 當 SC_DEADLYINFECT is active.
+	SendVal1              - Notifies the client of a 狀態 改變 (val1).
+	SendVal2              - Notifies the client of a 狀態 改變 (val2).
+	SendVal3              - Notifies the client of a 狀態 改變 (val3).
+
+	NoClearbuff           - Cannot be removed by 'status_change_clear_buffs()', 'sc_end SC_ALL', 'status_change_clear(3)', etc.
+	NoForcedEnd           - Cannot be removed by sc_end.
+	NoRemoveOnDead        - Cannot be removed 當 a player dies.
+	NoDispell             - Cannot be removed by SA_DISPELL.
+	NoClearance           - Cannot be removed by AB_CLEARANCE.
+	NoBanishingBuster     - Cannot be removed by RL_BANISHING_BUSTER.
+	NoSave                - Won't be saved 當 player logs out.
+	NoSaveInfinite        - Infinite duration 狀態 won't be saved 當 player logs out.
+	NoWarning             - Ignores the status_change_start check for statuses that 有 否 defining features associated to them in the 狀態 database.
+
+	RemoveOnDamaged       - Removed 當 receiving damage.
+	RemoveOnRefresh       - Removed by RK_REFRESH.
+	RemoveOnLuxAnima      - Removed by RK_LUXANIMA.
+	RemoveOnMapWarp       - Removed 當 warping to 另一個 地圖.
+	RemoveOnChangeMap     - Removed 當 changing 地圖-server.
+	RemoveChemicalProtect - Removed by AM_CP_ARMOR/AM_CP_HELM/AM_CP_SHIELD/AM_CP_WEAPON.
+	RemoveElementalOption - Removed by elemental changing modes/quitting/EL_TIDAL_WEAPON/EL_WATER_SCREEN on the 大師 和 elemental.
+	RemoveOnUnequip       - Removed 當 unequipping 任何 type of 裝備.
+	RemoveOnUnequipWeapon - Removed 當 unequipping a 武器.
+	RemoveOnUnequipArmor  - Removed 當 unequipping an 防具.
+	RemoveOnHermode       - Removed by CG_HERMODE.
+
+	StopAttacking         - Makes the unit stop attacking.
+	StopCasting           - Makes the unit stop casting 技能.
+	StopWalking           - Makes the unit stop walking.
+
+	BossResist            - Cannot be applied to Boss Monster (Mob 有 mode MD_STATUS_IMMUNE).
+	MvpResist             - Cannot be applied to MvP (Mob 有 mode MD_MVP).
+
+	SendOption            - Sends the STATE_CHANGE packet. For statuses that 有 Opt1, Opt2, 或 Opt3 values.
+	SendLook              - Sends the STATE_CHANGE packet. For statuses that 有 body/看 changes through 'Option' flags (只有 for players).
+	OnTouch               - Triggers OnTouch_ NPC events. For statuses that 有 an invisible effect.
+	UnitMove              - Triggers 當 the player 有 moved location 和 invokes the 技能 unit on place.
+	NonPlayer             - Sends the NPC_SHOWEFST_UPDATE packet. Used to send effects to NPC/魔物.
+
+	RequireWeapon         - 狀態 requires a 武器 to be equipped.
+	RequireNoWeapon       - 狀態 requires that 否 weapons be equipped.
+	RequireShield         - 狀態 requires a shield to be equipped.
+
+	SuperNoviceAngel      - 狀態 that is given from 超級初心者 天使.
+	TaekwonAngel          - 狀態 that is given from 跆拳 天使.
+
+---------------------------------------
+
+MinDuration: Minimum duration, in milliseconds, 之後 reduction calculation for 狀態 resistance.
+
+---------------------------------------
+
+MinRate: Minimum success rate, at n/10000, 之後 reduction calculation for 狀態 resistance.
+
+---------------------------------------
+
+Fail: List of 狀態 that causes the 狀態 to fail to activate.
+
+---------------------------------------
+
+EndOnStart: List of 狀態 that 會 結束 如果 the 狀態 activates.
+
+---------------------------------------
+
+EndReturn: List of 狀態 that 會 結束 如果 the 狀態 activates 和 it won't 給 its effect.
+           The statuses checked in this list are done at the beginning of status_change_start(). If at 最少 1 狀態 from this list
+		   is removed then it 會 返回 back 和 不 check anything 其他.
+
+---------------------------------------
+
+EndOnEnd: List of 狀態 that 會 結束 當 the 狀態 becomes inactive.
+
+---------------------------------------
+
+Notes:
+
+By default, statuses are 'Buff' (those that aren't explicitely given the 'Debuff' flag) which are removable by 'map_quit' in combination with 'battle_config.debuff_on_logout'.
+
+The NoClearbuff flag prevents 一些 permanent 和 non-permanent statuses that cannot be removed by 'status_change_clear', 'status_change_clear_buffs', 'map_quit', 或 其他
+clearing means.
+The function 'status_change_clear_buffs' is called by CG_TAROTCARD, RK_REFRESH, RK_LUXANIMA, CG_HERMODE, PA_GOSPEL, 和 LG_INSPIRATION.
+
+CG_TAROTCARD 和 CG_HERMODE 只有 remove buffs 當…時 PA_GOSPEL 和 LG_INSPIRATION remove buffs 和 debuffs.
+
+RK_REFRESH 和 RK_LUXANIMA 只有 remove statuses that 有 the Rem_On_Rerfresh 或 RemoveOnLuxAnima flag. Works 只是 喜歡 SA_DISPELL, AB_CLEARANCE, RL_BANISHING_BUSTER that 有 the
+effect to remove buffs 或 debuffs.
+
+---- Removed comments from source ----
+- Mado is immune to increase agi, 風 走, cart boost, etc (others above) [Ind]
+- Cart Boost cannot be affected by Slow grace. Assumed 如果 player got Slow Grace 第一, Cart Boost is failed since Cart Boost doesn't cancel Slow Grace effect
+  http://irowiki.org/wiki/Cart_Boost_%28Genetic%29 (view date: 2014-01-26)
+  http://irowiki.org/wiki/Cart_Boost (view date: 2014-01-26)
+- kRO Update 2014-02-12: Cannot be stacked with Platinum Alter 和 Madness Canceler (和 otherwise?) [Cydh]
+- SC_BERSERK, SC_SATURDAYNIGHTFEVER, 和 SC__BLOODYLUST are 全部 喜歡 berserk, do 不 everlap 每個 其他.
+- SC_STONE, SC_FREEZE, SC_DEEPSLEEP, SC_SLEEP, SC_STUN, SC_FREEZING, 和 SC_CRYSTALIZE cannot override 其他 opt1 狀態 changes. [Skotlex]
+  TODO: SC that 有 OPT1: SC_STONE, SC_FREEZE, SC_STUN, SC_SLEEP, SC_BURNING, SC_WHITEIMPRISON, SC_CRYSTALIZE
+- Immune to Frozen 和 Freezing 狀態 如果 under Warmer 狀態. [Jobbie]
+- SC_ONEHAND removes the Aspd 藥水 effect, as reported by Vicious. [Skotlex]
+- SC_ALL_RIDING. Already mounted, 只是 dismount.
+- SC_GN_CARTBOOST andSC_CARTBOOST cancel Decrease Agi, 但 拿 否 further effect [Skotlex]

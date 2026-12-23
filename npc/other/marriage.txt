@@ -1,0 +1,1000 @@
+//===== rAthena Script ======================================= 
+//= Player Marriage
+//===== By: ================================================== 
+//= L0ne_W0lf
+//===== Current Version: ===================================== 
+//= 1.5
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Official Marriage script.
+//= Added isloggedin() check, even though Aegis doesn't do it.
+//= Currently does not support same-Sex marriages.
+//= Old script located in: npc/custom/marriage.txt
+//= - Variable in use: wedding_sign (max 1)
+//= - Variable in use: $@wedding (max 1) 
+//= - Variable in use: $@wed_groom$ $@wed_bride$
+//===== Additional Comments: ================================= 
+//= 1.0 First version. [L0ne_W0lf]
+//= 1.1 Fixed a missing ")" [L0ne_W0lf]
+//= 1.2 Corrected duration of Wedding status. [L0ne_W0lf]
+//= 1.3 Changed permanent global variables to temporary ones. [Euphy]
+//=     Added GM NPCs (commented).
+//= 1.4 Added GM management function. [Euphy]
+//= 1.5 Added Marriage Covenant item and VIP features. [Euphy]
+//============================================================
+
+prt_church,97,100,4	script	Wedding Staff#w	71,{
+	cutin "wedding_marry01",2;
+	if (countitem(6026) == 0) {
+
+		// If the VIP system is enabled:
+		// - Non-VIP players must use a Marriage Covenant to get married.
+		// - VIP players may either pay the Zeny fee or use a Marriage Covenant.
+		if (VIP_SCRIPT && !vip_status(VIP_STATUS_ACTIVE)) {
+			mes "[快樂婚禮]";
+			mes "抱歉，你現在沒辦法結婚。";
+			mes "婚禮只開放給付費會員。";
+			mes "不過只要你有 ^FF0000結婚證書^000000，就可以結婚了！";
+			goto L_End;
+		}
+
+	} else
+		set .@covenant,1;
+	if (Upper == 2) {
+		mes "[快樂婚禮]";
+		mes "你好～";
+		mes "我叫快樂婚禮，";
+		mes "負責提供婚姻相關的";
+		mes "各種資訊。";
+		mes "那麼，你有什麼";
+		mes "想問的嗎？";
+		next;
+		if (select("我想結婚。:我不需要你幫忙！") == 1) {
+			mes "[快樂婚禮]";
+			mes "喔，很抱歉，";
+			mes "被收養的角色";
+			mes "是不能結婚的。";
+			mes "現在就好好享受";
+			mes "單純的童年時光";
+			mes "如何呢？";
+			goto L_End;
+		}
+		mes "[快樂婚禮]";
+		mes "喔，你當然不能！";
+		mes "小朋友是不能結婚的，";
+		mes "法律上不允許～";
+		mes "話說你真是";
+		mes "可愛得不得了呢，";
+		mes "對吧？";
+		goto L_End;
+	}
+	mes "[快樂婚禮]";
+	mes "婚姻是兩個靈魂";
+	mes "選擇永遠相守、";
+	mes "分享喜悅與人生的";
+	mes "美好結合。";
+	mes "你的生命中";
+	mes "有這樣特別的人嗎？";
+	next;
+	switch(select("詢問婚禮儀式:詢問結婚流程:申請結婚:我們是無敵單身軍團！")) {
+	case 1:
+		mes "[快樂婚禮]";
+		mes "睿智仁慈的";
+		mes "崔斯特拉姆三世國王";
+		mes "以前會親自主持婚禮，";
+		mes "但因為王室政務繁忙、";
+		mes "行程緊湊，";
+		mes "現在已無法主持。";
+		next;
+		mes "[快樂婚禮]";
+		mes "如今由愛之主教";
+		mes "沃瑪斯主教";
+		mes "主持婚禮。";
+		mes "他真是盧恩米德加爾特王國";
+		mes "的瑰寶。";
+		next;
+		mes "[快樂婚禮]";
+		mes "與人結婚是一輩子的事，";
+		mes "所以在求婚或接受求婚前，";
+		mes "請務必慎重考慮。";
+		mes "另外請記住，男性只能與女性結婚，";
+		mes "反之亦然。";
+		next;
+		mes "[快樂婚禮]";
+		mes "如果你夠幸運，找到了";
+		mes "真心想共度一生的人，";
+		mes "不妨鼓起勇氣開口求婚。";
+		mes "希望每個人都能找到";
+		mes "最適合自己的另一半～";
+		break;
+	case 2:
+		mes "[快樂婚禮]";
+		mes "婚禮流程的第一步";
+		mes "是完成申請。";
+		mes " ";
+		mes "新娘和新郎都申請完成後，";
+		mes "兩人必須";
+		mes "組成兩人隊伍。";
+		next;
+		mes "[快樂婚禮]";
+		mes "組成兩人隊伍後，";
+		mes "新人要去找沃瑪斯主教。";
+		mes "由新郎先開口，";
+		mes "並向主教說出新娘的正確名字，";
+		mes "否則儀式就會中斷。";
+		next;
+		mes "[快樂婚禮]";
+		mes "接著換新娘與主教對話，";
+		mes "說出新郎的";
+		mes "名字。";
+		mes "只要兩人都正確地";
+		mes "告訴主教對方的名字，";
+		mes "就能交換戒指。";
+		next;
+		mes "[快樂婚禮]";
+		mes "戒指一旦交換完成，";
+		mes "兩人便永遠結為連理。當然，";
+		mes "在那之前還有很多反悔的機會，所以……";
+		next;
+		mes "[快樂婚禮]";
+		mes "如果同時有太多對新人";
+		mes "想結婚，請排隊";
+		mes "依序與沃瑪斯主教對話，";
+		mes "因為一次只能";
+		mes "為一對新人舉行婚禮。";
+		next;
+		mes "[快樂婚禮]";
+		mes "最後，請盡快告訴";
+		mes "沃瑪斯主教你伴侶的正確名字，";
+		mes "別拖太久。如果花太多時間，";
+		mes "儀式會自動中止，就得重來一次。";
+		next;
+		mes "[快樂婚禮]";
+		mes "新娘要記住，在新郎";
+		mes "與沃瑪斯主教對話結束後，";
+		mes "只有 3 分鐘的時間";
+		mes "可以完成";
+		mes "自己的對話。";
+		next;
+		if (select("謝謝，幫了大忙！:輸入伴侶名字最簡單的方法？") == 1) {
+			mes "[快樂婚禮]";
+			mes "我在這裡就是為了讓婚禮";
+			mes "能盡可能順利地";
+			mes "進行。";
+			mes "如果有什麼";
+			mes "不懂的地方，";
+			mes "隨時再來問我。";
+			goto L_End;
+		}
+		mes "[快樂婚禮]";
+		mes "輸入伴侶名字最簡單的方法，";
+		mes "就是先私訊你的伴侶，";
+		mes "然後在聊天輸入框左邊的";
+		mes "名字欄位上";
+		mes "按滑鼠左鍵。";
+		next;
+		mes "[快樂婚禮]";
+		mes "按下『Ctrl』和『C』";
+		mes "複製名字，然後按下";
+		mes "『Insert』和『Shift』";
+		mes "就能把名字貼到";
+		mes "輸入欄裡。很簡單吧？";
+		next;
+		mes "[快樂婚禮]";
+		mes "好，現在來試試看。";
+		mes "用我剛才說的方法，";
+		mes "練習把伴侶的名字";
+		mes "告訴我吧。";
+		next;
+		input .@partner$;
+		mes "[快樂婚禮]";
+		mes "好的，等你決定要結婚了，";
+		mes "再回來找我";
+		mes "提出申請吧。";
+		mes " ";
+		mes "回頭見，冒險者～";
+		break;
+	case 3:
+		cutin "wedding_marry02",2;
+		if (VIP_SCRIPT) {
+			mes "[快樂婚禮]";
+			mes "^FF0000等一下！^000000";
+			mes "^FF0000如果你的帳號不是付費會員，就必須擁有結婚證書才能結婚。^000000";
+			mes "^FF0000登記婚禮之前，請先確認你和伴侶的帳號狀態。^000000";
+			next;
+		}
+		if (Sex == SEX_MALE) {
+			mes "[快樂婚禮]";
+			mes "所以你想結婚囉？";
+			mes "身為新郎，你需要準備";
+			if (.@covenant) {
+				mes "^3377FF1 件燕尾服^000000，並把 ^3377FF1 張結婚證書^000000 交給我。";
+				mes "新娘則要自備結婚禮服，並支付";
+				mes "1,200,000 Zeny，或同樣帶來結婚證書。";
+			} else {
+				mes "^3377FF1 件燕尾服^000000，並支付 ^3377FF1,300,000 Zeny^000000。";
+				mes "新娘則要自備結婚禮服，並支付";
+				mes "1,200,000 Zeny。";
+			}
+		} else {
+			mes "[快樂婚禮]";
+			mes "所以你想結婚囉？";
+			mes "身為新娘，你需要準備";
+			if (.@covenant) {
+				mes "^3377FF1 件結婚禮服^000000，並把 ^3377FF結婚證書^000000 交給我。";
+				mes "新郎則要帶燕尾服，並支付";
+				mes "1,300,000 Zeny，或同樣帶來結婚證書。";
+			} else {
+				mes "^3377FF1 件結婚禮服^000000，並支付 1,200,000 Zeny。新郎則要";
+				mes "帶燕尾服並支付 1,300,000 Zeny 才能結婚。";
+			}
+		}
+		next;
+		mes "[快樂婚禮]";
+		mes "另外新娘和新郎都需要";
+		mes "^3377FF1 枚鑽石戒指^000000，";
+		mes "用來與伴侶交換。";
+		mes "提出婚禮申請時，";
+		mes "這些道具都必須";
+		mes "準備齊全。";
+		next;
+		mes "[快樂婚禮]";
+		mes "準新娘和準新郎";
+		mes "都必須完成申請程序，";
+		mes "婚禮才能";
+		mes "舉行。";
+		mes "那麼，你要";
+		mes "申請結婚嗎？";
+		next;
+		if (select("是:否") == 1) {
+			if (getpartnerid()) {
+				cutin "wedding_marry02",2;
+				mes "[快樂婚禮]";
+				mes "很抱歉，你不能";
+				mes "再申請一次結婚！";
+				mes "我不能讓你這樣";
+				mes "背叛配偶，";
+				mes "而且重婚在盧恩米德加爾特";
+				mes "是違法的。";
+				break;
+			}
+			else if (wedding_sign == 1) {
+				mes "[快樂婚禮]";
+				mes "你不是已經";
+				mes "完成申請了嗎？";
+				mes "嗯，請確認你的伴侶";
+				mes "也完成了申請程序，";
+				mes "然後去找";
+				mes "沃瑪斯主教。";
+				break;
+			}
+			else if (BaseLevel < 45) {
+				mes "[快樂婚禮]";
+				mes "嗯，在考慮結婚之前，";
+				mes "你得先強壯到";
+				mes "足以保護";
+				mes "你所愛的人。";
+				mes "等你變得更強之後，";
+				mes "再來找我談吧。";
+				goto L_End;
+			}
+			else if (countitem(2613) < 1) {
+				mes "[快樂婚禮]";
+				mes "嗯？你是不是忘了帶";
+				mes "婚禮上要與伴侶交換的";
+				mes "鑽石戒指？";
+				mes " ";
+				mes "仔細找找，找到之後";
+				mes "再回來，好嗎？";
+				goto L_End;
+			}
+			else if (Sex == SEX_FEMALE) {
+				if (countitem(6026) == 0 && Zeny < 1200000) {
+					mes "[快樂婚禮]";
+					mes "很抱歉，所有新娘都必須";
+					mes "支付 1,200,000 Zeny";
+					mes "或帶來結婚證書，";
+					mes "才能進行婚禮儀式。";
+					mes "或許你可以請伴侶";
+					mes "幫忙";
+					mes "分擔費用？";
+					goto L_End;
+				}
+				else if (countitem(2338) < 1) {
+					mes "[快樂婚禮]";
+					mes "哎呀，你是不是忘了帶";
+					mes "結婚禮服？";
+					mes "快去找出來帶給我——";
+					mes "婚禮上";
+					mes "絕對";
+					mes "少不了它！";
+					goto L_End;
+				}
+			}
+			else if (Sex == SEX_MALE) {
+				if (countitem(6026) == 0 && Zeny < 1300000) {
+					mes "[快樂婚禮]";
+					mes "很抱歉，你的";
+					mes "沒有所有新郎都必須支付的";
+					mes "1,300,000 Zeny，";
+					mes "也沒有結婚證書。";
+					mes " ";
+					mes "你是不是把錢弄丟了？";
+					goto L_End;
+				}
+				else if (countitem(7170) < 1) {
+					mes "[快樂婚禮]";
+					mes "你的燕尾服呢？";
+					mes "婚禮上你一定要";
+					mes "穿著它！找出來";
+					mes "帶給我，我們才能";
+					mes "正式開始";
+					mes "婚禮，好嗎？";
+					goto L_End;
+				}
+			}
+			mes "[快樂婚禮]";
+			mes "嗯，看來你已經";
+			mes "準備齊全了。";
+			mes "雖然我不知道";
+			mes "你的伴侶是誰，";
+			mes "還是讓我第一個";
+			mes "恭喜你即將結婚～";
+			next;
+			mes "[快樂婚禮]";
+			mes "那麼，開始申請吧。";
+			mes "請在這裡寫下";
+			mes "你的正確名字。";
+			next;
+			while(1) {
+				input .@name$;
+				if (.@name$ != strcharinfo(0)) {
+					mes "[快樂婚禮]";
+					mes "唔，你必須完全照著";
+					mes "顯示的樣子寫下名字。";
+					mes "或許你該用";
+					mes "複製貼上的方式？";
+					mes "總之，我們再試一次。";
+					next;
+				}
+				else 
+					break;
+			}
+			mes "[快樂婚禮]";
+			mes "太好了，看來申請";
+			mes "已經完成了。";
+			mes "記得等一下與沃瑪斯主教";
+			mes "對話時，要告訴他";
+			mes "伴侶的正確名字，";
+			mes "知道嗎？";
+			next;
+			mes "[快樂婚禮]";
+			mes "等你的伴侶完成";
+			mes "申請程序後，";
+			mes "兩人一起去找主教，";
+			mes "就可以開始";
+			mes "婚禮儀式了。";
+			emotion ET_THROB;
+			next;
+			mes "[快樂婚禮]";
+			if (Sex == SEX_FEMALE) {
+				mes "因為你是新娘，";
+				mes "必須等新郎先與";
+				mes "沃瑪斯主教對話。";
+				mes "等他說完，";
+				mes "就輪到你和";
+				mes "沃瑪斯主教對話。";
+				if (.@covenant)
+					delitem 6026,1; //Marriage_Covenant
+				else
+					set Zeny, Zeny-1200000;
+				delitem 2338,1; //Wedding_Dress
+			}
+			else {
+				mes "因為你是新郎，";
+				mes "必須由你先與主教對話。";
+				mes "等你說完，";
+				mes "就輪到新娘";
+				mes "與沃瑪斯主教";
+				mes "對話。";
+				if (.@covenant)
+					delitem 6026,1; //Marriage_Covenant
+				else
+					set Zeny, Zeny-1300000;
+				delitem 7170,1; //Tuxedo
+			}
+			delitem 2613,1; //Diamond_Ring
+			set wedding_sign,1;
+			goto L_End;
+		}
+		mes "[快樂婚禮]";
+		mes "不要嗎……？";
+		mes "那麼，等你";
+		mes "準備好結婚了，";
+		mes "隨時回來找我申請，";
+		mes "好嗎？";
+		mes "祝你有美好的一天～";
+		break;
+	case 4:
+		cutin "wedding_marry02",2;
+		donpcevent "Single Army#Prontera::OnEnable";
+		donpcevent "Single Army#Geffen::OnEnable";
+		donpcevent "Single Army#Morocc::OnEnable";
+		donpcevent "Single Army#Payon::OnEnable";
+		donpcevent "Single Army#Amatsu::OnEnable";
+		donpcevent "Single Army#Kunlun::OnEnable";
+		emotion ET_HUK;
+		mes "[單身軍團]";
+		mes "^CC9933要做出好裝備，";
+		mes "就得靠自己";
+		mes "精煉！^000000";
+		emotion ET_ROCK, getnpcid(0, "Single Army#Prontera");
+		next;
+		mes "[單身軍團]";
+		mes "^330099在地下城組隊";
+		mes "根本是浪費時間！";
+		mes "我一個人";
+		mes "也辦得到！^000000";
+		emotion ET_ROCK, getnpcid(0, "Single Army#Geffen");
+		next;
+		mes "[單身軍團]";
+		mes "^666666哼，我從出生到轉職";
+		mes "全都是";
+		mes "自己一個人";
+		mes "練上來的！^000000";
+		emotion ET_ROCK, getnpcid(0, "Single Army#Morocc");
+		next;
+		mes "[單身軍團]";
+		mes "^666600是我「選擇」一個人";
+		mes "過聖誕節的……";
+		mes "玩接龍、";
+		mes "解填字遊戲！^000000";
+		emotion ET_ROCK, getnpcid(0, "Single Army#Payon");
+		next;
+		mes "[單身軍團]";
+		mes "^CC9966女人也許能擊碎我的心，";
+		mes "但她們永遠奪不走……";
+		mes "我的自由！^000000";
+		emotion ET_ROCK, getnpcid(0, "Single Army#Amatsu");
+		next;
+		mes "[單身軍團]";
+		mes "^669900……我們是自由之身！我們是";
+		mes "無敵單身軍團！^000000";
+		emotion ET_ROCK, getnpcid(0, "Single Army#Kunlun");
+		close2;
+		cutin "wedding_marry01",255;
+		emotion ET_SWEAT;
+		donpcevent "Single Army#Prontera::OnInit";
+		donpcevent "Single Army#Geffen::OnInit";
+		donpcevent "Single Army#Morocc::OnInit";
+		donpcevent "Single Army#Payon::OnInit";
+		donpcevent "Single Army#Amatsu::OnInit";
+		donpcevent "Single Army#Kunlun::OnInit";
+		end;
+	}
+	close2;
+	cutin "wedding_marry01",255;
+	end;
+
+L_End:
+	close2;
+	cutin "",255;
+	end;
+}
+
+prt_church,97,102,0	script	Single Army#Prontera	105,{
+	mes "[單身軍團]";
+	mes "^CC9933要做出好裝備，";
+	mes "就得靠自己";
+	mes "精煉！^000000";
+	close;
+
+OnInit:
+	hideonnpc "Single Army#Prontera";
+	end;
+
+OnEnable:
+	hideoffnpc "Single Army#Prontera";
+	emotion ET_GO;
+	end;
+}
+
+prt_church,98,102,0	script	Single Army#Geffen	705,{
+	mes "[單身軍團]";
+	mes "^330099在地下城組隊";
+	mes "根本是浪費時間！";
+	mes "我一個人";
+	mes "也辦得到！^000000";
+	close;
+
+OnInit:
+	hideonnpc "Single Army#Geffen";
+	end;
+
+OnEnable:
+	hideoffnpc "Single Army#Geffen";
+	emotion ET_GO;
+	end;
+}
+
+prt_church,99,102,0	script	Single Army#Morocc	707,{
+	mes "[單身軍團]";
+	mes "^666666哼，我從出生到轉職";
+	mes "全都是";
+	mes "自己一個人";
+	mes "練上來的！^000000";
+	close;
+
+OnInit:
+	hideonnpc "Single Army#Morocc";
+	end;
+
+OnEnable:
+	hideoffnpc "Single Army#Morocc";
+	emotion ET_GO;
+	end;
+}
+
+prt_church,100,102,0	script	Single Army#Payon	708,{
+	mes "[單身軍團]";
+	mes "^666600是我「選擇」一個人";
+	mes "過聖誕節的……";
+	mes "玩接龍、";
+	mes "解填字遊戲！^000000";
+	close;
+
+OnInit:
+	hideonnpc "Single Army#Payon";
+	end;
+
+OnEnable:
+	hideoffnpc "Single Army#Payon";
+	emotion ET_GO;
+	end;
+}
+
+prt_church,101,102,0	script	Single Army#Amatsu	767,{
+	mes "[單身軍團]";
+	mes "^CC9966女人也許能擊碎我的心，";
+	mes " 但她們永遠奪不走……";
+	mes "我的自由！^000000";
+	close;
+
+OnInit:
+	hideonnpc "Single Army#Amatsu";
+	end;
+
+OnEnable:
+	hideoffnpc "Single Army#Amatsu";
+	emotion ET_GO;
+	end;
+}
+
+prt_church,102,102,0	script	Single Army#Kunlun	780,{
+	mes "[單身軍團]";
+	mes "^669900……我們是自由之身！我們是";
+	mes "無敵單身軍團！^000000";
+	close;
+
+OnInit:
+	hideonnpc "Single Army#Kunlun";
+	end;
+
+OnEnable:
+	hideoffnpc "Single Army#Kunlun";
+	emotion ET_GO;
+	end;
+}
+
+prt_church,100,128,4	script	Bishop#w	60,{
+	cutin "wedding_bomars01",2;
+	if (Upper == 2) {
+		mes "[沃瑪斯]";
+		mes "你好啊，孩子。";
+		mes "你迷路了嗎？唔……";
+		mes "你知道爸爸媽媽";
+		mes "在哪裡嗎？";
+		close2;
+		cutin "wedding_bomars01",255;
+		end;
+	}
+
+	if (!getpartnerid()) {
+		if (!$@wedding) {
+			if (wedding_sign == 1) {
+				getpartymember(getcharid(1));
+				set .@partymembercount,$@partymembercount;
+				if (.@partymembercount == 2) {
+					if (Sex == SEX_MALE) {
+						set $@wedding,1;
+						initnpctimer;
+						mes "[沃瑪斯]";
+						mes "年輕的戀人啊，";
+						mes "請將這一刻銘記一生。";
+						mes "願你們的未來充滿平安";
+						mes "與喜樂，願你們共有的愛";
+						mes "隨著日子一天天增長。";
+						next;
+						mapannounce "prt_church","這是新郎 " + strcharinfo(0) + "...",bc_map;
+						mes "[沃瑪斯]";
+						mes "直到世界的盡頭，";
+						mes "願你始終站在";
+						mes "所愛之人身旁，";
+						mes "支持她、保護她。";
+						mes "那麼，能否告訴我";
+						mes "你新娘的名字？";
+						next;
+						input $@wed_bride$;
+						mes "[沃瑪斯]";
+						mes "" + strcharinfo(0) + "...";
+						mes "你是否以生命起誓，";
+						mes "永遠珍惜、";
+						mes "照顧你的新娘";
+						mes "" + $@wed_bride$ + "?";
+						next;
+						select("我願意。");
+						set $@wed_groom$,strcharinfo(0);
+						mes "[沃瑪斯]";
+						mes "接下來，";
+						mes "輪到新娘";
+						mes "許下誓言。";
+						mes "請她上前來……";
+						close2;
+						mapannounce "prt_church","新郎 " + strcharinfo(0) + " 已向 " + $@wed_bride$ + "...",bc_map;
+						cutin "",255;
+						end;
+					}
+					mes "[沃瑪斯]";
+					mes "很抱歉，婚禮必須";
+					mes "由新郎先與我";
+					mes "對話才能開始。";
+					mes "這是老派的規矩，";
+					mes "不過我得承認，";
+					mes "這確實能讓流程順暢。";
+					goto L_End;
+				}
+				mes "[沃瑪斯]";
+				mes "在結婚之前，";
+				mes "你必須先與伴侶";
+				mes "組成";
+				mes "兩人隊伍。";
+				mes "接著我們才能";
+				mes "進行儀式。";
+				goto L_End;
+			}
+			mes "[沃瑪斯]";
+			mes "你必須先向快樂婚禮";
+			mes "申請結婚，";
+			mes "才能舉行婚禮。";
+			mes "快樂婚禮會告訴你";
+			mes "還需要做哪些";
+			mes "結婚準備。";
+			goto L_End;
+		}
+		else if ($@wedding == 1) {
+			if (wedding_sign == 1) {
+				getpartymember(getcharid(1));
+				set .@partymembercount,$@partymembercount;
+				if (.@partymembercount == 2) {
+					if (Sex == SEX_FEMALE) {
+						if (strcharinfo(0) == $@wed_bride$) {
+							mes "[沃瑪斯]";
+							mes "年輕的戀人啊，";
+							mes "請將這一刻銘記一生。";
+							mes "願你們的未來充滿平安";
+							mes "與喜樂，願你們共有的愛";
+							mes "隨著日子一天天增長。";
+							next;
+							mapannounce "prt_church","讓我們聽聽新娘 "+$@wed_bride$+" 要說些什麼……",bc_map;
+							mes "[沃瑪斯]";
+							mes ""+$@wed_bride$+"...";
+							mes "你是否起誓永遠";
+							mes "忠於 "+$@wed_groom$+",";
+							mes "無論面對什麼樣的危險，";
+							mes "都陪伴在他身旁？";
+							next;
+							if (select("^FF0000不願意。^000000:我願意。") == 1) {
+								cutin "wedding_bomars03",2;
+								mapannounce "prt_church","下一對新人，請上前……",bc_map;
+								mes "[沃瑪斯]";
+								mes "所以說 "+$@wed_groom$;
+								mes "並不是你想";
+								mes "結婚的對象嗎？唔。";
+								mes "對於這場誤會，";
+								mes "我深感抱歉……";
+								set $@wedding,0;
+								close2;
+								stopnpctimer;
+								cutin "",255;
+								end;
+							}
+							mes "[沃瑪斯]";
+							mes "你是否真心起誓";
+							mes "忠貞與包容？";
+							mes "你願意與 "+$@wed_groom$+"?";
+							next;
+							if (select("是的，我願意。:^FF0000不願意。^000000") == 1) {
+								if (isloggedin(getcharid(3,$@wed_groom$))) {
+									if (marriage($@wed_groom$)) {
+										//Call Wedding effect
+										wedding;
+										//Give ring to Bride, and change to wedding sprite.
+										sc_start SC_Wedding,3600000,1;
+										getitem 2635,1; //Bride_Ring
+										//Give ring to Groom, and change to wedding sprite.
+										attachrid(getcharid(3,$@wed_groom$));
+										sc_start SC_Wedding,3600000,1;
+										getitem 2634,1; //Bridegroom_Ring
+										detachrid;
+										//Switch Script progression back to Bride
+										attachrid(getcharid(3,$@wed_bride$));
+										cutin "wedding_bomars02",2;
+										mapannounce "prt_church","我現在宣布，"+$@wed_groom$+" 與 "+$@wed_bride$+" 結為夫妻。",bc_map;
+										mes "[沃瑪斯]";
+										mes "以盧恩米德加爾特王國";
+										mes "王室主教之名，";
+										mes "我在此宣布";
+										mes "你們結為夫妻。";
+										mes "願你們的未來";
+										mes "充滿無盡的喜樂。";
+										next;
+										mes "[沃瑪斯]";
+										mes "最後……";
+										mes "永遠幸福喔，";
+										mes "親愛的 "+$@wed_bride$+"...";
+										set $@wed_groom$,"";
+										set $@wed_bride$,"";
+										set $@wedding,0;
+										close2;
+										stopnpctimer;
+										cutin "",255;
+										detachrid;
+										end;
+									}
+								}
+								cutin "wedding_bomars03",2;
+								mes "[沃瑪斯]";
+								mes "唔，看來你的新郎";
+								mes "在儀式結束前";
+								mes "就離開了，";
+								mes "請等他回來後";
+								mes "再試一次。";
+								goto L_End;
+							}
+							else {
+								cutin "wedding_bomars03",2;
+								mapannounce "prt_church","唉呀！"+$@wed_bride$+" 拒絕了 "+$@wed_groom$+" 的求婚！",bc_map;
+								mes "[沃瑪斯]";
+								mes "唔，看來你的新郎";
+								mes "你改變心意了。";
+								mes "雖然我為新郎";
+								mes "感到遺憾，但你必須";
+								mes "順從自己的心意。";
+								mes "快走吧！";
+							}
+							set $@wed_groom$,"";
+							set $@wed_bride$,"";
+							set $@wedding,0;
+							close2;
+							stopnpctimer;
+							cutin "",255;
+							end;
+						}
+						callsub S_Busy;
+					}
+					callsub S_Busy;
+				}
+				callsub S_Busy;
+			}
+			if (strcharinfo(0) == $@wed_bride$) {
+				mes "[沃瑪斯]";
+				mes "嗯？看來快樂婚禮";
+				mes "還沒收到你的";
+				mes "結婚申請，";
+				mes "請先去找她，";
+				mes "我們才能開始";
+				mes "婚禮儀式了。";
+				goto L_End;
+			}
+			callsub S_Busy;
+		}
+		callsub S_Busy;
+	}
+	mes "[沃瑪斯]";
+	mes "祝你們永遠幸福。";
+	mes "無論眼前的日子";
+	mes "多麼黑暗，";
+	mes "都要陪在所愛之人身旁，";
+	mes "懷抱希望";
+	mes "望向未來。";
+
+L_End:
+	close2;
+	cutin  "",255;
+	end;
+
+S_Busy:
+	if ($@wed_groom$ != "" && $@wed_bride$ != "") {
+		mes "[沃瑪斯]";
+		mes "目前正在舉行";
+		mes ""+ $@wed_bride$ +" 與";
+		mes ""+ $@wed_groom$;
+		mes "的婚禮。";
+		mes "請保持安靜。";
+		goto L_End;
+	}
+	mes "[沃瑪斯]";
+	mes "我正在為另一對新人";
+	mes "主持婚禮，";
+	mes "請耐心等待";
+	mes "輪到你們，謝謝體諒……";
+	goto L_End;
+
+OnStop:
+	stopnpctimer;
+	end;
+
+OnReset:
+	set $@wed_groom$,"";
+	set $@wed_bride$,"";
+	set $@wedding,0;
+	end;
+
+OnTimer180000:
+	mapannounce "prt_church","你回應得太慢了……下一對新人，請上前。",bc_map;
+	donpcevent "Bishop#w::OnReset";
+	stopnpctimer;
+	end;
+}
+
+prt_church,28,178,4	script	The King of Rune-Midgarts	108,{
+	callfunc "F_GM_NPC";
+	mes "[沃瑪斯]";
+	mes "你、你是誰？";
+	mes "你必須知道密碼";
+	mes "才能喚起";
+	mes "我的強大力量。";
+	next;
+	if (callfunc("F_GM_NPC",1854,0) < 1) {
+		mes "[沃瑪斯]";
+		mes "這裡";
+		mes "不是讓你";
+		mes "胡鬧的地方。";
+		close2;
+		warp "prt_church",101,102;
+		end;
+	}
+	mes "[婚禮開關]";
+	mes "婚禮儀式";
+	mes "出問題了嗎？";
+	mes "如果需要，我可以重設";
+	mes "沃瑪斯主教 NPC。";
+	next;
+	switch(select("不用了，謝謝:重設")) {
+	case 1:
+		mes "[婚禮開關]";
+		mes "那就這樣吧。";
+		mes "不過如果沃瑪斯主教";
+		mes "NPC 卡住了，";
+		mes "最好還是";
+		mes "重設一下。";
+		close;
+	case 2:
+		donpcevent "Bishop#w::OnStop";
+		donpcevent "Bishop#w::OnReset";
+		mapannounce "prt_church","你回應得太慢了……下一對新人，請上前。",bc_map;
+		mes "[婚禮開關]";
+		mes "沃瑪斯主教 NPC";
+		mes "已重新啟動，";
+		mes "現在應該可以";
+		mes "繼續舉行婚禮了。";
+		close;
+	}
+}
+
+prt_church,20,179,4	script	Divorce Staff	71,{
+	callfunc "F_GM_NPC";
+	mes "[壞結局]";
+	mes "糟糕……";
+	mes "你也知道我幫不了";
+	mes "你什麼。";
+	next;
+	if (callfunc("F_GM_NPC",1854,0) < 1) {
+		mes "[壞結局]";
+		mes "嗯……";
+		mes "你真的";
+		mes "不該出現在";
+		mes "這個地方……";
+		close;
+	}
+	mes "[壞結局]";
+	mes "很好，你知道密碼！";
+	mes "那麼，你要我";
+	mes "移除道具欄裡的";
+	mes "結婚戒指嗎？";
+	mes " ";
+	next;
+	switch(select("丟棄 1 枚結婚戒指。:留著。")) {
+	case 1:
+		set .@ring, (Sex == SEX_MALE)?2634:2635; //Bridegroom_Ring, Bride_Ring
+		if (countitem(.@ring)) {
+			delitem .@ring,1;
+			mes "[壞結局]";
+			mes "完成了！";
+		} else {
+			mes "[壞結局]";
+			mes "我找不到";
+			mes "結婚戒指……";
+			mes "請確認";
+			mes "它沒有被裝備著。";
+		}
+		close;
+	case 2:
+		mes "[壞結局]";
+		mes "你確定要";
+		mes "留著那枚戒指嗎？";
+		mes "好吧，不過要是造成困擾，";
+		mes "再來找我。";
+		close;
+	}
+}
+
+prt_church,22,179,4	script	Remarry Staff	71,{
+	callfunc "F_GM_NPC";
+	mes "[再婚]";
+	mes "嗯……？";
+	mes "你到底在這裡";
+	mes "做什麼？";
+	next;
+	if (callfunc("F_GM_NPC",1854,0) < 1) {
+		mes "[再婚]";
+		mes "啊！";
+		mes "像你這樣的冒險者";
+		mes "不該出現在";
+		mes "這個地方！";
+		close;
+	}
+	if (getpartnerid()) {
+		mes "[再婚]";
+		mes "嗯……";
+		mes "只有已婚的角色，";
+		mes "我才能為他";
+		mes "製作結婚戒指。";
+		close;
+	}
+	mes "[再婚]";
+	mes "啊，看來你";
+	mes "知道密碼。";
+	mes "好吧，如果你不小心";
+	mes "弄丟了結婚戒指，";
+	mes "我可以幫你做一枚新的。";
+	next;
+	switch(select("製作新的結婚戒指。:取消。")) {
+	case 1:
+		set .@ring, (Sex == SEX_MALE)?2634:2635; //Bridegroom_Ring, Bride_Ring
+		if (countitem(.@ring) || isequipped(.@ring)) {
+			mes "[再婚]";
+			mes "等等、等等……";
+			mes "你正戴著結婚戒指，";
+			mes "既然不需要第二枚，";
+			mes "我還是別";
+			mes "再幫你做了。";
+		} else {
+			getitem .@ring,1;
+			mes "[再婚]";
+			mes "拿去吧～";
+			mes "這是你嶄新的";
+			mes "結婚戒指！";
+		}
+		close;
+	case 2:
+		mes "[再婚]";
+		mes "好的。要是你哪天";
+		mes "弄丟了結婚戒指，";
+		mes "需要新的";
+		mes "就來找我，好嗎？";
+		close;
+	}
+}

@@ -1,0 +1,226 @@
+//===== 自由仙境 天工系統：天工雜貨商 ============================
+//= 檔案：npc/custom/天工_雜貨商.txt（Big5／CP950＋CRLF）
+//= 2026-12-19 第一版：販售凡階工具（39880 礦鎬／39884 伐木斧／39888 藥鋤），20,000 Zeny
+//= 2026-12-19 第二／三版：加賣凡階釣竿 39892／聚氣瓶 39896／考古鏟 39900／捕蟲網 39904（同價）、凡階種子 39840～39844 每顆 1,000 Zeny
+//= 用 getitem3 直接帶上隨機屬性 303「耐久度 50」（第 1 格）；靈階以上（耐久 150／400／1000）暫不販售
+//==============================================================
+prontera,181,204,4	script	天工雜貨商#tg	4_M_EINMINER,{
+	mes "[天工雜貨商]";
+	mes "採集要用的工具都在這裡！";
+	mes "工具要裝在^0000FF影子武器^000000欄才能用，";
+	mes "每把凡階工具耐久 50，每次採集（沒挖到也算）扣 1 點。";
+	mes "靈／珍／絕高階工具請至 ^0000FF187,204 天工副職總管^000000 找煉器師打造。";
+	next;
+	.@s = select("凡階礦鎬（挖礦）- 20,000 Zeny:凡階伐木斧（伐木）- 20,000 Zeny:凡階藥鋤（採藥）- 20,000 Zeny:凡階釣竿（釣魚）- 20,000 Zeny:凡階聚氣瓶（採露）- 20,000 Zeny:凡階考古鏟（考古）- 20,000 Zeny:凡階捕蟲網（捕蟲）- 20,000 Zeny:凡階種子（靈田用）- 1,000 Zeny:採集地點說明 / 一鍵傳送:修復靈／珍／絕高階工具:材料提純轉換（3換1）:離開");
+	if (.@s == 12)
+		close;
+	if (.@s == 11) goto L_Convert;
+	if (.@s == 10) goto L_Repair;
+	if (.@s == 9) {
+		mes "[天工雜貨商]";
+		mes "野外採集點：";
+		mes "　^0000FFprt_fild10^000000 天工礦脈 → 礦鎬";
+		mes "　^0000FFprt_fild00^000000 天工靈木 → 伐木斧";
+		mes "　^0000FFprt_fild09^000000 天工靈草 → 藥鋤";
+		mes "　^0000FFprt_fild05^000000 天工釣點（水邊）→ 釣竿";
+		mes "　^0000FFprt_fild01^000000 天工靈露 → 聚氣瓶";
+		mes "　^0000FFmoc_fild01^000000 天工遺跡 → 考古鏟";
+		mes "　^0000FFpay_fild01^000000 天工花叢 → 捕蟲網";
+		next;
+		mes "[天工雜貨商]";
+		mes "野外的魔物身上也會掉^0000FF獸皮獸材^000000（不用工具）。";
+		mes "撿到種子、幼苗、魚苗就拿去旁邊的^0000FF天工靈田^000000種，";
+		mes "考古挖到的古物湊齊一組可以找^0000FF古物鑑定師^000000。";
+		mes "旁邊的天工引路人可以帶你去天工礦場自動挖礦。";
+		next;
+		.@w = select("傳送：挖礦 (prt_fild10):傳送：伐木 (prt_fild00):傳送：採藥 (prt_fild09):傳送：釣魚 (prt_fild05):傳送：採露 (prt_fild01):傳送：考古 (moc_fild01):傳送：捕蟲 (pay_fild01):離開");
+		if (.@w == 8) close;
+		setarray .@wm$[1], "prt_fild10", "prt_fild00", "prt_fild09", "prt_fild05", "prt_fild01", "moc_fild01", "pay_fild01";
+		setarray .@wx[1], 200, 100, 140, 152, 221, 122, 189;
+		setarray .@wy[1], 220, 220, 300, 235, 106, 142, 297;
+		close2;
+		warp .@wm$[.@w], .@wx[.@w], .@wy[.@w];
+		end;
+	}
+	if (.@s == 8) {
+		mes "[天工雜貨商]";
+		mes "凡階種子每顆 1,000 Zeny，";
+		mes "種在旁邊的天工靈田，約 1 小時就能收成。";
+		next;
+		.@k = select("靈米種子:碧玉茶苗:凡品草籽:泥鰍魚苗:白玉蘿蔔種:算了");
+		if (.@k == 6)
+			close;
+		.@sd = 39839 + .@k;
+		mes "[天工雜貨商]";
+		mes "要買幾顆「" + $@TG_NM$[.@sd - 39700] + "」？（1～100）";
+		next;
+		input .@n, 1, 100;
+		mes "[天工雜貨商]";
+		if (.@n < 1 || .@n > 100) {
+			mes "數量要在 1～100 之間喔。";
+			close;
+		}
+		if (Zeny < .@n * 1000) {
+			mes "Zeny 不夠喔。";
+			close;
+		}
+		if (!checkweight(.@sd, .@n)) {
+			mes "負重或背包空格不足，先整理一下吧。";
+			close;
+		}
+		Zeny -= .@n * 1000;
+		getitem .@sd, .@n;
+		mes "這是你的「" + $@TG_NM$[.@sd - 39700] + "」x" + .@n + "，好好照顧它們！";
+		close;
+	}
+	.@id = 39880 + (.@s - 1) * 4;
+	mes "[天工雜貨商]";
+	mes "要買一把凡階" + $@TG_TOOL$[.@s] + "嗎？";
+	mes "價格：20,000 Zeny（耐久 50）";
+	next;
+	if (select("購買:算了") == 2)
+		close;
+	mes "[天工雜貨商]";
+	if (Zeny < 20000) {
+		mes "Zeny 不夠喔。";
+		close;
+	}
+	if (!checkweight(.@id, 1)) {
+		mes "負重或背包空格不足，先整理一下吧。";
+		close;
+	}
+	Zeny -= 20000;
+	setarray .@oid[0], 303;
+	setarray .@ov[0], 50;
+	setarray .@op[0], 0;
+	getitem3 .@id, 1, 1, 0, 0, 0, 0, 0, 0, .@oid, .@ov, .@op;
+	mes "這把" + $@TG_TOOL$[.@s] + "給你，";
+	mes "記得裝到^0000FF影子武器^000000欄！";
+	close;
+
+L_Repair:
+	.@idx = getequipidx(EQI_SHADOW_WEAPON);
+	mes "[天工雜貨商]";
+	if (.@idx < 0) {
+		mes "請先把要修復的^0000FF靈／珍／絕階工具^000000裝備在影子武器欄。";
+		close;
+	}
+	.@nid = getinventoryinfo(.@idx, 0);
+	if (.@nid < 39880 || .@nid > 39907 || getinventoryinfo(.@idx, 12) != 303) {
+		mes "影子武器欄的不是可修復的天工工具。";
+		close;
+	}
+	.@tier = (.@nid - 39880) % 4;
+	if (.@tier == 0) {
+		mes "凡階工具為消耗品，不提供修復（請直接買新的）。";
+		close;
+	}
+	setarray .@maxd[1], 150, 400, 1000;
+	setarray .@rmat[1], 39705, 39711, 39716;
+	setarray .@rz[1], 15000, 45000, 120000;
+	.@curd = getinventoryinfo(.@idx, 17);
+	.@md = .@maxd[.@tier];
+	if (.@curd >= .@md) {
+		mes "這把工具目前耐久已滿（" + .@curd + " / " + .@md + "），不需要修復。";
+		close;
+	}
+	.@mat = .@rmat[.@tier];
+	.@z = .@rz[.@tier];
+	mes "目前耐久：" + .@curd + " / ^0000FF" + .@md + "^000000";
+	mes "修復費用：" + $@TG_NM$[.@mat - 39700] + " x1 ＋ " + callfunc("F_InsertComma", .@z) + " Zeny";
+	next;
+	if (select("確定修復:取消") == 2) close;
+	if (countitem(.@mat) < 1 || Zeny < .@z) {
+		mes "[天工雜貨商]";
+		mes "材料或 Zeny 不足。";
+		close;
+	}
+	delitem .@mat, 1;
+	Zeny -= .@z;
+	setinventoryinfo(.@idx, 17, .@md, 3);
+	updateinventory;
+	mes "[天工雜貨商]";
+	mes "修復完成！耐久已恢復至 ^00AA00" + .@md + "^000000。";
+	close;
+
+L_Convert:
+	mes "[天工材料提純]";
+	mes "任何 ^0000FF9 大類 180 種天工材料^000000，皆可將「同類同階」任意 3 個轉換為指定 1 個！";
+	mes "費用：凡 5,000z ／ 靈 20,000z ／ 珍 60,000z ／ 絕 200,000z。";
+	next;
+	.@cat = select("挖礦:狩獵:釣魚:採藥:伐木:採露:考古:養殖:捕蟲:取消");
+	if (.@cat == 10) close;
+	.@tier = select("凡階 (3換1 + 5,000z):靈階 (3換1 + 20,000z):珍階 (3換1 + 60,000z):絕階 (3換1 + 200,000z):取消");
+	if (.@tier == 5) close;
+	setarray .@cbase[1], 39700, 39720, 39740, 39760, 39780, 39800, 39820, 39840, 39860;
+	setarray .@toff[1], 0, 5, 11, 16;
+	setarray .@tcnt[1], 5, 6, 5, 4;
+	setarray .@cz[1], 5000, 20000, 60000, 200000;
+	.@start = .@cbase[.@cat] + .@toff[.@tier];
+	.@cnt = .@tcnt[.@tier];
+	.@smenu$ = "";
+	for (.@i = 0; .@i < .@cnt; .@i++) {
+		.@id = .@start + .@i;
+		.@smenu$ += $@TG_NM$[.@id - 39700] + "（持有 " + countitem(.@id) + "）:";
+	}
+	.@smenu$ += "取消";
+	mes "[天工材料提純]";
+	mes "請選擇要^FF0000消耗 3 個^000000的來源材料：";
+	next;
+	.@src_i = select(.@smenu$) - 1;
+	if (.@src_i < 0 || .@src_i >= .@cnt) close;
+	.@src = .@start + .@src_i;
+	if (countitem(.@src) < 3) {
+		mes "[天工材料提純]";
+		mes "來源材料「" + $@TG_NM$[.@src - 39700] + "」不足 3 個。";
+		close;
+	}
+	.@dmenu$ = "";
+	for (.@i = 0; .@i < .@cnt; .@i++) {
+		.@id = .@start + .@i;
+		.@dmenu$ += $@TG_NM$[.@id - 39700] + ":";
+	}
+	.@dmenu$ += "取消";
+	mes "[天工材料提純]";
+	mes "請選擇要^00AA00換取 1 個^000000的目標材料：";
+	next;
+	.@dst_i = select(.@dmenu$) - 1;
+	if (.@dst_i < 0 || .@dst_i >= .@cnt) close;
+	.@dst = .@start + .@dst_i;
+	if (.@dst == .@src) {
+		mes "[天工材料提純]";
+		mes "不能換成同一種材料。";
+		close;
+	}
+	mes "[天工材料提純]";
+	mes "請輸入要轉換的組數（1～50，每組消耗 3 個）：";
+	next;
+	input .@times, 1, 50;
+	.@need_src = 3 * .@times;
+	.@z = .@cz[.@tier] * .@times;
+	if (countitem(.@src) < .@need_src) {
+		mes "[天工材料提純]";
+		mes "來源材料不足 " + .@need_src + " 個。";
+		close;
+	}
+	if (Zeny < .@z) {
+		mes "[天工材料提純]";
+		mes "Zeny 不足 " + callfunc("F_InsertComma", .@z) + "。";
+		close;
+	}
+	if (!checkweight(.@dst, .@times)) {
+		mes "[天工材料提純]";
+		mes "背包空間或負重不足。";
+		close;
+	}
+	delitem .@src, .@need_src;
+	Zeny -= .@z;
+	getitem .@dst, .@times;
+	mes "[天工材料提純]";
+	mes "提純完成！獲得「^0000FF" + $@TG_NM$[.@dst - 39700] + "^000000」x" + .@times + "。";
+	close;
+
+OnInit:
+	waitingroom "天工雜貨商", 0;
+	end;
+}

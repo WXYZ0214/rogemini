@@ -1,0 +1,134 @@
+//============================================================
+//= 《裂界紀元》第 19 章：裂痕修復者
+//=   1@def01 = 裂界震心
+//=   Rift_Ch19 0~5   Rift_Ch19Kills
+//= 稱號 1028 裂痕修復者
+//= 39074 空之鍵（劇情）    39059 時序守護徽章
+//============================================================
+
+prt_are01,97,63,4	script	時空觀測者#rift_ch19a	874,{
+	if (Rift_Ch18 < 5) {
+		mes "[時空觀測者]";
+		mes "影未斬。先完成第 18 章。";
+		close;
+	}
+	if (Rift_Ch19 < 1) Rift_Ch19 = 1;
+	if (Rift_Ch19 == 1) {
+		mes "[時空觀測者]";
+		mes "第一次裂界當日。倒數已經開始。";
+		mes "震心有 ^FF00006 隻裂界震心體^000000--限時感清剿後，合成空之鍵。";
+		next;
+		mes "[時空觀測者]";
+		mes "（可玩版：以清怪模擬限時壓力，實際倒數待後續加強。）";
+		next;
+		Rift_Ch19 = 2;
+		Rift_Ch19Kills = 0;
+		warp "1@def01",50,50;
+		close;
+	}
+	if (Rift_Ch19 < 5) {
+		mes "[時空觀測者]";
+		mes "震心通道仍開。";
+		next;
+		if (select("進入裂界震心:離開") == 1)
+			warp "1@def01",50,50;
+		close;
+	}
+	mes "[時空觀測者]";
+	mes "你已被彈回現世時間線。第 20 章在裂谷外圍等你。";
+	next;
+	.@s = select("前往裂谷外圍:重設稱號裂痕修復者:離開");
+	if (.@s == 1) {
+		warp "sp_cor",160,170;
+		end;
+	}
+	if (.@s == 2)
+		setchartitle 1028;
+	close;
+}
+
+1@def01,50,55,4	script	六柱結陣投影#rift_ch19b	105,{
+	if (Rift_Ch19 < 2) {
+		mes "[六柱結陣]";
+		mes "......震心未對齊。";
+		close;
+	}
+	if (Rift_Ch19 == 2) {
+		mes "[六柱結陣]";
+		mes "天穹將裂。快--清除 ^FF00006 隻裂界震心體^000000！";
+		mes "時之沙漏／生之玉簡／心之鈴／識之原核......基座之後再補。";
+		next;
+		Rift_Ch19 = 3;
+		Rift_Ch19Kills = 0;
+		close2;
+		donpcevent "裂界紀元_Ch19控制::OnCore";
+		end;
+	}
+	if (Rift_Ch19 == 3) {
+		if (Rift_Ch19Kills < 6) {
+			mes "[六柱結陣]";
+			mes "震心體 " + Rift_Ch19Kills + " / 6 --倒數還在響！";
+			next;
+			if (select("再佈署震心體:離開") == 1)
+				donpcevent "裂界紀元_Ch19控制::OnCore";
+			close;
+		}
+		mes "[六柱結陣]";
+		mes "空之鍵成形。黑祭司前身遠遁--莫爾德之路由此埋下。";
+		mes "時空折返......抓住徽章。";
+		next;
+		getitem 39074,1;
+		getitem 39059,1;
+		setchartitle 1028;
+		Rift_Ch19 = 5;
+		announce "[裂界紀元] " + strcharinfo(0) + " 完成第 19 章「裂痕修復者」。", 0, "0x99CCFF", FW_NORMAL, 12;
+		mes "稱號「裂痕修復者」、裝備「時序守護徽章」、劇情道具「空之鍵」。";
+		next;
+		if (select("前往裂谷外圍:回競技場") == 1) {
+			close2;
+			warp "sp_cor",160,170;
+			end;
+		}
+		close2;
+		warp "prt_are01",97,63;
+		end;
+	}
+	mes "[六柱結陣]";
+	mes "震心已平。現世前線在 sp_cor。";
+	next;
+	.@s = select("前往裂谷外圍:重設稱號裂痕修復者:離開");
+	if (.@s == 1) {
+		warp "sp_cor",160,170;
+		end;
+	}
+	if (.@s == 2)
+		setchartitle 1028;
+	close;
+}
+
+-	script	裂界紀元_Ch19控制	-1,{
+OnInit:
+	bindatcmd "riftch19", strnpcinfo(0) + "::OnGM", 60, 60;
+	end;
+OnGM:
+	dispbottom "[Ch19] Rift_Ch19=" + Rift_Ch19 + " Kills=" + Rift_Ch19Kills;
+	end;
+
+OnCore:
+	killmonster "1@def01", "裂界紀元_Ch19控制::OnCDead";
+	monster "1@def01",42,40,"裂界震心體",31005,1,"裂界紀元_Ch19控制::OnCDead";
+	monster "1@def01",57,40,"裂界震心體",31005,1,"裂界紀元_Ch19控制::OnCDead";
+	monster "1@def01",42,60,"裂界震心體",31005,1,"裂界紀元_Ch19控制::OnCDead";
+	monster "1@def01",57,60,"裂界震心體",31005,1,"裂界紀元_Ch19控制::OnCDead";
+	monster "1@def01",50,35,"裂界震心體",31005,1,"裂界紀元_Ch19控制::OnCDead";
+	monster "1@def01",50,65,"裂界震心體",31005,1,"裂界紀元_Ch19控制::OnCDead";
+	mapannounce "1@def01", "[裂界紀元] 裂界震心體出現--快清剿！", bc_map, "0xFF9966";
+	end;
+OnCDead:
+	if (playerattached() && Rift_Ch19 == 3) {
+		Rift_Ch19Kills += 1;
+		if (Rift_Ch19Kills > 6) Rift_Ch19Kills = 6;
+		dispbottom "[裂界紀元] 震心體 " + Rift_Ch19Kills + " / 6（限時感清剿中）";
+	}
+	end;
+}

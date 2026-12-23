@@ -1,0 +1,54 @@
+//===== rAthena Script =======================================
+//= 套裝體驗（prontera 156,181）
+//= 每帳號 1 次領 39645 伊甸園大滿貫箱(15日)；須確認當前角色領取。
+//= 帳號變數 #FR_EDEN_TRY_39645
+//============================================================
+
+prontera,156,181,4	script	套裝體驗	4_F_01,{
+	.@npc$ = "[套裝體驗]";
+	if (#FR_EDEN_TRY_39645) {
+		mes .@npc$;
+		mes "這個帳號已經領過套裝體驗箱了。";
+		mes "每個帳號限領 ^FF00001 次^000000。";
+		mes "同帳號其他角色無法再領。";
+		close;
+	}
+	mes .@npc$;
+	mes "歡迎體驗伊甸園大滿貫套裝！";
+	mes "將發給 ^0055FF當前角色^000000：";
+	mes "^0055FF伊甸園大滿貫箱(15日)^000000 ×1。";
+	mes "開箱可選高級物理／魔法＋影子套裝（各 15 日租期）。";
+	next;
+	mes .@npc$;
+	mes "^FF0000注意：每個帳號只能領 1 次。^000000";
+	mes "若在此角色領取，同帳號其他角色之後將無法再領。";
+	mes "請確認要用 ^0055FF" + strcharinfo(0) + "^000000 領取？";
+	next;
+	if (select("確認用當前角色領取:取消") == 2) {
+		mes .@npc$;
+		mes "已取消，尚未扣除領取資格。";
+		close;
+	}
+	if (#FR_EDEN_TRY_39645) {
+		mes .@npc$;
+		mes "這個帳號已經領過了。";
+		close;
+	}
+	if (!checkweight(39645,1)) {
+		mes .@npc$;
+		mes "背包空格或負重不足，請整理後再來。";
+		mes "（尚未扣除領取資格）";
+		close;
+	}
+	#FR_EDEN_TRY_39645 = 1;
+	getitem 39645,1;
+	query_sql("INSERT INTO `gm_tool_log` (`account_id`,`char_id`,`char_name`,`item_id`,`action`,`detail`,`ip`,`created_at`) VALUES (" + getcharid(3) + "," + getcharid(0) + ",'" + escape_sql(strcharinfo(0)) + "',39645,'eden_try_39645','npc','" + escape_sql(getcharip()) + "'," + gettimetick(2) + ")");
+	mes .@npc$;
+	mes "已發放 ^0055FF伊甸園大滿貫箱(15日)^000000×1！";
+	mes "請在背包開啟體驗；租期裝備到期會自動消失。";
+	close;
+
+OnInit:
+	waitingroom "套裝體驗",0;
+	end;
+}

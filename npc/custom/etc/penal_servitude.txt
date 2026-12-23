@@ -1,0 +1,190 @@
+//===== rAthena 腳本 =========================================
+//= 徒刑
+//===== 作者: =================================================
+//= Lupus
+//===== 目前版本: =============================================
+//= 1.2
+//===== 相容於: ===============================================
+//= rAthena 專案
+//===== 說明: =================================================
+//= 一個簡單的徒刑腳本。
+//= 可以稍微鼓舞你的囚犯。
+//===== 額外說明: =============================================
+// 此腳本使用第二個 KAFRA_BANK.TXT 的支票
+// 變數 PRISON - 計算你的入獄次數。
+// 1.1 英文翻譯
+// 1.2 稍微嚴格了條件
+//============================================================
+
+sec_pri,36,58,1	script	Chief Warder	105,{
+	mes "[Saddeus]";
+	emotion ET_QUESTION;
+	mes (Sex==SEX_MALE?"先生":"小姐")+" 囚犯 #"+BaseLevel+JobLevel+"，";
+	mes "那邊在吵什麼？";
+	next;
+	menu "放我出去，我付錢！",-, "讓我做工來換取自由！",M_Q1, "沒事",M_NO_THANKS;
+
+M_PAY:
+	mes "[Saddeus]";
+	set .@MUSTPAY,(PRISON+1)*1000000;
+	if (.@MUSTPAY<1000000) set .@MUSTPAY,1000000;
+	if (.@MUSTPAY>100000000) set .@MUSTPAY,100000000;
+	if (PRISON==0) mes "我不記得你。這是你第一次來嗎？";
+	if (PRISON>0) mes "又是你？有人從第一次來就沒學聰明...";
+	mes "好吧，我們可以用 ^FF0000"+.@MUSTPAY+"z^000000 釋放你。";
+	next;
+	menu "我付現金！",M_PAYCASH,"你收支票嗎？",M_PAYBANK,"我改變主意了。",-;
+
+	mes "[Saddeus]";
+	mes "你有時間好好想想...";
+	close;
+
+M_PAYCASH:
+	if (.@MUSTPAY>Zeny) goto L_NOCASH;
+	set Zeny,Zeny-.@MUSTPAY;
+	mes "[Saddeus]";
+	mes "好的，在這裡簽名。";
+	goto L_RELEASE;
+
+L_NOCASH:
+	mes "[Saddeus]";
+	mes "這是什麼？錢不夠！";
+	close;
+
+M_PAYBANK:
+	if (.@MUSTPAY>#kafrabank) goto L_NOBANK;
+	set #kafrabank,#kafrabank-.@MUSTPAY;
+	mes "[Saddeus]";
+	mes "好的，在你的支票上簽名。並在我的簿子上簽下你的名字。";
+	goto L_RELEASE;
+
+L_NOBANK:
+	mes "[Saddeus]";
+	if (#kafrabank==0) mes "你的檔案中沒有任何銀行帳戶資訊。";
+	if (#kafrabank!=0) mes "唉，這裡有你的銀行帳戶資訊... ^FF0000"+#kafrabank+"z^000000... 在檔案中。不夠。";
+	mes "別再玩這種蠢遊戲了！";
+	close;
+
+L_RELEASE:
+	set PRISON,PRISON+1;
+	next;
+	mes "[Saddeus]";
+	mes "你自由了！";
+	next;
+	savepoint "izlude",105,112;
+	warp "izlude",105,112;
+	close;
+
+M_Q1:
+	mes "[Saddeus]";
+	mes "我們的庫存缺少毒菇。記得你早上的稀粥嗎？來我們贊助的蘑菇農場工作如何？";
+	next;
+	menu "好吧，我做工！",-, "我喜歡這個監獄！",M_NO_THANKS;
+
+	mes "[Saddeus]";
+	if(checkcart() || checkfalcon() || checkriding()){
+		emotion ET_SCRATCH;
+		mes "抱歉，你必須先卸下你的手推車、大嘴鳥或獵鷹！";
+		close;
+	}
+	mes "去跟我們的監工 Oliver 談談。";
+	next;
+
+	nude;
+
+	set .@rw,rand(1,4);
+	if (.@rw==2) goto L_W2;
+	if (.@rw==3) goto L_W3;
+	if (.@rw==4) goto L_W4;
+
+L_W1:
+	savepoint "sec_in02",179,76;
+	warp "sec_in02",179,76;
+	close;
+
+L_W2:
+	savepoint "sec_in02",139,32;
+	warp "sec_in02",139,32;
+	close;
+
+L_W3:
+	savepoint "sec_in02",100,28;
+	warp "sec_in02",100,28;
+	close;
+
+L_W4:
+	savepoint "sec_in02",107,75;
+	warp "sec_in02",107,75;
+	close;
+
+M_NO_THANKS:
+	mes "[Saddeus]";
+	if (rand(2)) mes "今天是聖誕節嗎？";
+	mes "現在閉嘴，退後！";
+	if (rand(2)) emotion ET_HUK;
+	close;
+}
+
+sec_in02,137,57,1	script	Overseer	708,{
+	mes "[Oliver]";
+
+	delitem 4002,countitem(4002);//物品: Fabre_Card,
+	delitem 4009,countitem(4009);//物品: Chonchon_Card,
+	delitem 4022,countitem(4022);//物品: Spore_Card,
+	delitem 4048,countitem(4048);//物品: Poison_Spore_Card,
+
+	if (PRISON_Q <= 0 ) goto L_GET_Q;
+
+	mes "我要你收集 ^FF0000"+PRISON_Q+" 個橘色網狀菇^000000。";
+	if ( countitem(1069)<PRISON_Q ) close;//物品: Orange_Net_Mushroom,
+	mes "好吧... 把所有蘑菇交給我...";
+	mes "讓我看看... "+countitem(1069)+" 個幾乎可食的...";//物品: Orange_Net_Mushroom,
+	mes "和 "+countitem(1070)+" 個沒用的致命毒菇。";//物品: Orange_Gooey_Mushroom_,
+	next;
+	mes "[Oliver]";
+	mes "謝謝。你自由了！";
+	set PRISON_Q,0;
+	delitem 1069,countitem(1069);//物品: Orange_Net_Mushroom,
+	delitem 1070,countitem(1070);//物品: Orange_Gooey_Mushroom_,
+	next;
+	savepoint "izlude",105,112;
+	warp "izlude",105,112;
+	close;
+
+L_GET_Q:
+	set PRISON,PRISON+1;
+	if (PRISON > 1) mes "嗯... 你已經來過了... 唉唉...";
+
+	if ( countitem(1069) || countitem(1070) ) mes "丟掉這些蘑菇！！它們有毒！";//物品: Orange_Net_Mushroom, Orange_Gooey_Mushroom_,
+	delitem 1069,countitem(1069);//物品: Orange_Net_Mushroom,
+	delitem 1070,countitem(1070);//物品: Orange_Gooey_Mushroom_,
+
+	set PRISON_Q, PRISON*3 + BaseLevel/3;
+	set PRISON_Q, PRISON_Q * (readparam(bAspd)/55 + 1);
+	set PRISON_Q, PRISON_Q+rand(50,60);
+	mes "好吧，你必須帶給我 ^FF0000"+PRISON_Q+"^000000 個可食用的 ^FF0000橘色網狀菇^000000 毒..菇。";
+	if(readparam(bAspd)>=100) mes "你是個快手！那你得採更多蘑菇。";
+	if (rand(10)<4) mes "而你可以把致命的毒菇當早餐吃。";
+	close;
+}
+
+
+sec_in02	mapflag	nomemo
+sec_in02	mapflag	nosave	SavePoint
+sec_in02	mapflag	noteleport
+sec_in02	mapflag	nobranch
+sec_in02	mapflag	nowarp
+sec_in02	mapflag	nowarpto
+sec_in02	mapflag	noexp
+sec_in02	mapflag	noskill
+//sec_in02	mapflag	pvp
+//sec_in02	mapflag	pvp_noparty
+//sec_in02	mapflag	gvg
+sec_in02	mapflag	pvp_nightmaredrop	random,all,300
+sec_in02	mapflag	hidemobhpbar
+
+sec_in02,138,55,100,100	monster	Toadstool	1182,30,10000,10000
+sec_in02,138,55,100,100	monster	Fabre	1184,10,20000,20000
+sec_in02,138,55,100,100	monster	Chonchon	1183,11,20000,20000
+sec_in02,138,55,100,100	monster	Spore	1014,12,20000,20000
+sec_in02,138,55,100,100	monster	Poison Spore	1077,3,20000,20000

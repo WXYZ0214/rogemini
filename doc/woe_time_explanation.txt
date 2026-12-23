@@ -1,0 +1,102 @@
+//===== rAthena Documentation ================================
+//= WoE Time Explanation
+//===== By: ==================================================
+//= erKURITA
+//===== Last Updated: ========================================
+//= 20161206
+//===== Description: =========================================
+//= Details on the behavior of the default WoE controller.
+//============================================================
+
+There are 2 main commands that determine WoE times:
+OnClock<time>: 和 gettime(<type>).
+
+OnClock<time> triggers 當 <time> is reached.
+The format is HHMM, where H = hour, M = minute.
+OnClock2350: 會 跑 at 23:50, server time.
+
+gettime(<type>) is a function that checks for 某個
+情報 regarding time. The types are:
+
+	DT_SECOND - Seconds (of the current minute)
+	DT_MINUTE - Minutes (of the current hour)
+	DT_HOUR - Hour (of the current day)
+	DT_DAYOFWEEK - Week day (constants for MONDAY to SUNDAY are available)
+	DT_DAYOFMONTH - Day of the current month
+	DT_MONTH - Month (constants for JANUARY to DECEMBER are available)
+	DT_YEAR - Year
+	DT_DAYOFYEAR - Day of the year
+
+This way, we 能 check for a desired minute, hour, day, month, etc.
+
+-------------------------------------------------------------------------------
+
+Now the structure:
+
+	OnClock2100:	// Start time for Tuesday 和 Thursday
+	OnClock2300:	// 結束 time for Tuesday 和 Thursday
+	OnClock1600:	// Start time for Saturday
+	OnClock1800:	// 結束 time for Saturday
+
+These 4 labels 會 跑 一 之後 the 其他, reaching the next check:
+
+	如果((gettime(DT_DAYOFWEEK)==TUESDAY) && (gettime(DT_HOUR)>=21 && gettime(DT_HOUR)<23)) goto L_Start;
+	如果((gettime(DT_DAYOFWEEK)==THURSDAY) && (gettime(DT_HOUR)>=21 && gettime(DT_HOUR)<23)) goto L_Start;
+	如果((gettime(DT_DAYOFWEEK)==SATURDAY) && (gettime(DT_HOUR)>=16 && gettime(DT_HOUR)<18)) goto L_Start;
+
+This part 會 check for the times. Since both Start 和 結束 times 跑
+through the 相同 chain of commands, these are 重要的 checks to ensure
+it's the right time. Let's 拿 the following example:
+
+	如果((gettime(DT_DAYOFWEEK)==TUESDAY) && (gettime(DT_HOUR)>=21 && gettime(DT_HOUR)<23))
+
+The 第一 gettime() is checking for a type DT_DAYOFWEEK, the day of the week, 和 it's
+comparing it to the 一 desired, which is TUESDAY. The function 會
+返回 either true 或 false.
+
+The 第二 gettime is checking type DT_HOUR, the hour, 和 it's comparing
+it to 21. If the 第一 part is greater than 或 equal to (>=) the 第二 part,
+the comparison 會 返回 1.
+
+The 第三 和 last gettime is checking 再次 for the hour, 但 the time 有 to be 較少
+than the specified time (in this case, 23).
+
+Now, 看 at the parentheses. Parentheses are 非常 重要的 當 making comparisons
+和 conditions. Check the order of these. 我會 place dummy characters for this example:
+
+	如果 ((X && (Y && Z)) goto L_Start;
+
+It's saying, 如果 Y 和 Z are true, the condition is met. Now let's use 另一個 set
+of dummy characters. We're checking 如果 (Y && Z) = G:
+
+	如果 (X && G) goto L_Start;
+
+It's saying that 如果 X 和 G are true, the condition is met, thus proceeding to L_Start.
+
+Now, the last part of the script, regarding the 結束 of WoE time:
+
+	如果((gettime(DT_DAYOFWEEK)==TUESDAY) && (gettime(DT_HOUR)==23)) goto L_End;
+	如果((gettime(DT_DAYOFWEEK)==THURSDAY) && (gettime(DT_HOUR)==23)) goto L_End;
+	如果((gettime(DT_DAYOFWEEK)==SATURDAY) && (gettime(DT_HOUR)==18)) goto L_End;
+	結束;
+
+This is the 相同 as 之前, 但 it's checking for the day in the 第一 gettime() 和
+the hour on the 第二. If both conditions are true, WoE 會 結束. We're checking 
+here for the 結束 time, 不 the 開始.
+
+Another 重要的 thing is "OnAgitInit:". This special label 會 be 跑 as 很快 as the
+城堡 data is loaded from the char data. It 會 check for the above 開始 和 結束 times
+to 看到 如果 it's in WoE time, hence why the hours 有 to be checked.
+
+-------------------------------------------------------------------------------
+
+An example of how to set the WoE 所以 it starts on Monday, at 4 pm 和 ends up at 10 pm:
+
+	OnClock1600: // 16:00 = 4 pm
+	OnClock2200: // 22:00 = 10 pm
+
+	OnAgitInit: // This 能 只有 be written 一次: put OnClock above 和 the checks below.
+
+	如果 ((gettime(DT_DAYOFWEEK)==MONDAY) && (gettime(DT_HOUR)>=16 && gettime(DT_HOUR)<22)) goto L_Start;
+	如果 ((gettime(DT_DAYOFWEEK)==MONDAY) && (gettime(DT_HOUR)==22) goto L_End;
+	結束; // 別忘記 this!

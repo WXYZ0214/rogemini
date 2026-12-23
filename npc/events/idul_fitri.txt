@@ -1,0 +1,73 @@
+//===== rAthena Script ======================================= 
+//= Feast Day Of Ramadan Idul Fitri Event
+//===== By: ================================================== 
+//= $ephiroth
+//===== Current Version: ===================================== 
+//= 1.1
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= Info : Official idRO
+//= 2006/10/16: 1.0 Release and fully working. [$ephiroth]
+//= 1.1 Replaced effect numerics with constants. [Samuray22]
+//============================================================
+
+prontera,146,92,3	script	塞勒布	58,{
+	mes "[開齋節職員]";
+	if((gettime(DT_MONTH)==OCTOBER && (gettime(DT_DAYOFMONTH)==24 || gettime(DT_DAYOFMONTH)==25))==0) {
+		mes "恭喜！慶祝開齋節1427 H。";
+		specialeffect EF_SANDMAN;
+		close;
+	}
+	mes "嗨......^FF8800"+strcharinfo(0)+"^000000！！";
+	mes "開齋節第一天到了。";
+	mes "恭喜慶祝。";
+	mes "今天有特別活動。";
+	next;
+	mes "[開齋節職員]";
+	mes "今天的活動.....^009500開齋節任務！^000000";
+	next;
+	mes "[開齋節職員]";
+	mes "如果你有興趣參加，我會為你烹飪。";
+	next;
+	switch(select("好啊。我喜歡！！","下次.... 謝謝。")){
+	case 1:
+		mes "[開齋節職員]";
+		mes "我有你可能感興趣的東西。";
+		mes "我需要以下所有物品：";
+		mes "^D5A500 Ketupat Sayur 材料：^000000";
+		mes "^00B6FF~5個Ketupat，5個胡蘿蔔~，^000000";
+		mes "^CC6633~5個地瓜，10個肉~，^000000";
+		mes "^000088~2個綠色藥草，5個莖~。^000000";
+		next;
+		mes "[開齋節職員]";
+		if ( (countitem(552)<5 || countitem(515)<5 ||countitem(516)<5 || countitem(517)<10 || countitem(511)<2 || countitem(905)<5) ) { 
+			mes "你的物品不夠。";
+			mes "全部收集到再來。";
+			close;
+		}
+		delitem 552,5;
+		delitem 515,5;
+		delitem 516,2;
+		delitem 517,10;
+		delitem 511,2;
+		delitem 905,5;
+		mes "我看你已經有了所有需要的物品。";
+		mes "請稍等！！";
+		next;
+		mes "^009500-咕嚕咕嚕咕嚕~^000000";
+		mes "^009500-叮叮噹噹~^000000";
+		mes "^009500-鏗鏗鏘鏘~^000000";
+		getitem 583,1;
+		next;
+		mes "[開齋節職員]";
+		mes "感謝你參與這個特別活動。";
+		emotion ET_THANKS;
+		close;
+	case 2:
+		mes "[開齋節職員]";
+		mes "好吧，也許你會參加明天的任務。";
+		emotion ET_SCRATCH;
+		close;
+	}
+}

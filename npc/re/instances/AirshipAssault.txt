@@ -1,0 +1,1481 @@
+//===== rAthena Script =======================================
+//= Airship Assault Instance Script
+//===== Description ==========================================
+//= Heroes Trail Part-III 'Airship Assault' instance
+//===== Additional Comments: ================================= 
+//= [Official Conversion]
+//= 1.0 First Version [Ziu]
+//= 1.1 Fix Explosion Effect and add respawn attack visual mob [Ziu]
+//= 1.1a Change close;-> end; [Ziu]
+//= 2.0 English version [Secretdataz/Capuche]
+//= 2.1 Clean-up [Secretdataz]
+//= 2.2 Dialogues clean-ups [Aleos]
+//============================================================
+
+dali02,136,79,3	script	冒險家雷昂#air1::Adventurer Leon#air1	4_M_DST_GRAND,{
+	mes "[冒險家雷昂]";
+	mes "嗯……經過好幾天的觀察，這地方似乎是一個烙印著飛空艇記憶的裝置。";
+	next;
+	mes "[冒險家雷昂]";
+	mes "……那我就不清楚了，我沒有更多情報了……";
+	close;
+}
+
+dali02,142,81,3	script	次元裝置#air1::Dimensional Device#air1	PORTAL,{
+	if (checkquest(15050,PLAYTIME) == 2) {
+		erasequest 15050;// Memorial Dungeon: Airship Assault
+		erasequest 15051;
+	}
+	else if (checkquest(15051,PLAYTIME) == 2) {// Memorial Dungeon: Airship Assault
+		mes "^ff0000上次進入後 23 小時內，無法再次進入記憶副本。^000000";
+		close;
+	}
+	.@party_id = getcharid(1);
+	.@p_name$ = getpartyname(.@party_id);
+	.@md_name$ = "Assault on the Airship";
+
+	if (BaseLevel < 125) {
+		mes "^ff0000等級未達 125 級的角色無法進入此副本^000000";
+		close;
+	}
+	if (.@party_id < 1) {
+		mes "^ff0000必須建立或加入至少 1 人的隊伍才能進入。^000000";
+		close;
+	}
+	if (is_party_leader() == false) {
+		mes "^ff0000此記憶副本僅限 1 人，只有隊長可以進入。^000000";
+		close;
+	}
+	.@s = select( "為裝置充能", "使用裝置", "取消" );
+	if (is_party_leader(.@party_id) == false) {
+		mes "^ff0000此記憶副本僅限 1 人，只有隊長可以進入。^000000";
+		close;
+	}
+	switch(.@s) {
+	case 1:
+		if (instance_create(.@md_name$) < 0) {
+			mes "隊伍名稱：" + getpartyname( getcharid(1) );
+			mes "角色名稱：" + strcharinfo(0);
+			mes "^0000ff" + .@md_name$ + "^000000 - 建立失敗！";
+			close;
+		}
+		mes "^ff0000次元裝置形成後^000000";
+		mes "^ff0000再次點擊即可進入。^000000";
+		close;
+	case 2:
+		switch( instance_enter(.@md_name$) ) {
+		case IE_OK:
+			if (isbegin_quest(15050) == 0) {
+				setquest 15050;// Memorial Dungeon: Airship Assault
+				setquest 15051;// Memorial Dungeon: Airship Assault
+			}
+			mapannounce "dali02", "" + strcharinfo(0) + " 與隊伍「" + getpartyname( getcharid(1) ) + "」進入了副本「" + .@md_name$ + "」。", bc_map,"0x00ff99";
+			specialeffect2 EF_WARP;
+			// warp "1@air1",244,73;
+			end;
+		case IE_NOMEMBER:
+			mes "^ff0000必須建立或加入至少 1 人的隊伍才能進入。^000000";
+			close;
+		case IE_NOINSTANCE:
+			mes "^ff0000隊長尚未使用裝置。^000000";
+			close;
+		case IE_OTHER:
+			mes "發生未知錯誤。";// Custom
+			close;
+		}
+	case 3:
+		end;
+	}
+}
+
+// Warps
+1@air1,253,54,0	warp	warp1#air1	2,2,1@air1,91,68
+1@air1,104,72,0	warp	warp2a#air1	2,2,1@air1,101,200
+1@air1,104,52,0	warp	warp2b#air1	2,2,1@air1,101,176
+1@air1,103,200,0	warp	warp3a#air1	2,2,1@air2,104,52
+1@air1,103,176,0	warp	warp3b#air1	2,2,1@air2,104,52
+1@air2,88,67,0	warp	warp4a#air2	2,2,1@air2,247,53
+1@air2,244,73,0	script	warp5a#air2	WARPNPC,2,2,{
+	end;
+OnTouch:
+	mes "飛空艇逃生口已開啟，要前往哪裡？";
+	next;
+	switch( select( "返回普隆德拉", "返回次元裂縫（dali02）", "留在副本內" ) ) {
+	case 1:
+		warp "prontera",55,44;
+		end;
+	case 2:
+		warp "dali02",137,82;
+		end;
+	default:
+		close;
+	}
+}
+
+// Entrance
+1@air1,240,57,3	script	洛基#air1::Loki#air1	4_M_ROKI2,{
+	if ('airship_status == 0) {
+		cutin "ep14_roki02",2;
+		mes "[洛基]";
+		mes "……幸好這裡沒有那些煩人的東西……";
+		close3;
+	}
+	cutin "ep14_roki02",2;
+	mes "[洛基]";
+	mes "……無論如何我都會守住這裡。你們下去飛空艇裡面……！！";
+	close3;
+}
+
+1@air1,235,57,5	script	芬里爾#air1::Fenrir#air1	4_F_FENRIR,{
+	if ('airship_status == 0) {
+		cutin "fenrir_a",2;
+		mes "[芬里爾]";
+		mes "靠機械的力量在天上飛行……科技的進步真是了不起。";
+		next;
+		mes "[芬里爾]";
+		mes "但我感覺到某種力量……我想這艘飛空艇不可能只靠科技就飛上天。";
+		close3;
+	}
+	cutin "fenrir_b",2;
+	mes "[芬里爾]";
+	mes "我在這裡迎戰它們。混沌，你和伊莉絲下去飛空艇下層！";
+	close3;
+}
+
+1@air1,215,67,5	script	伊莉絲#air1::Iris#air1	4_F_IRIS,{ end; }
+1@air1,214,66,5	duplicate(Iris#air1)	混沌#air1::Chaos#air1	4_M_CHAOS
+
+1@air1,217,67,3	script	菲洛克船長#air1::Captain Ferlock#air1	4_M_REINDEER,{
+	if ('airship_status == 0) {
+		cutin "h_iris02",2;
+		mes "[伊莉絲]";
+		mes "哇～好棒喔！！風好涼爽～！！";
+		mes "太好了～我們在天上飛耶！而且還是免費的！";
+		next;
+		mes "[伊莉絲]";
+		mes "這麼大的船不用魔法就能飛，不是很神奇嗎？混沌？";
+		next;
+		cutin "h_chaos02",2;
+		mes "[混沌]";
+		mes "......";
+		next;
+		cutin "h_iris02",2;
+		mes "[伊莉絲]";
+		mes "……？？混沌？";
+		next;
+		cutin "h_chaos02",2;
+		mes "[混沌]";
+		mes "……賢者卡德門……";
+		next;
+		cutin "h_iris01",2;
+		mes "[伊莉絲]";
+		mes "你不聽我說話，在那裡幹什麼！！！！";
+		next;
+		cutin "h_chaos03",2;
+		mes "[混沌]";
+		mes "呃啊！啊啊～！！";
+		next;
+		cutin "h_iris01",2;
+		mes "[伊莉絲]";
+		mes "哼！誰叫你發呆，這是報應！";
+		next;
+		cutin "h_chaos03",2;
+		mes "[混沌]";
+		mes "啊……伊莉絲！！你想殺了我嗎～！！";
+		next;
+		cutin "h_iris01",2;
+		mes "[伊莉絲]";
+		mes "哼！你死才不關我的事……";
+		next;
+		cutin "fly_felrock2",2;
+		mes "[菲洛克船長]";
+		mes "喂！！不准在船上打打鬧鬧！！";
+		mes "現在的年輕人就是這樣，一點規矩都沒有！再胡鬧我就把你們全丟下船！！";
+		next;
+		cutin "h_iris02",2;
+		mes "[伊莉絲]";
+		mes "糟……對了船長，這麼大的飛空艇是怎麼飛上天的？實在太神奇了！";
+		next;
+		cutin "fly_felrock2",2;
+		mes "[菲洛克船長]";
+		mes "嗯？這是個好問題。";
+		mes "如你所見，我們先加熱大鍋爐把水煮沸，利用蒸氣的壓力推動活塞，帶動齒輪和渦輪，讓螺旋槳轉動。";
+		next;
+		cutin "h_iris02",2;
+		mes "[伊莉絲]";
+		mes "欸……原來這麼大的船是這樣浮起來的……但神秘感全沒了。我還以為會有什麼神奇的裝置……有點失望……";
+		next;
+		cutin "fly_felrock2",2;
+		mes "[菲洛克船長]";
+		mes "沒錯，這麼大的船光靠蒸氣是上不了天的。所以它用了一種叫做「盧恩引擎」的增幅裝置。";
+		next;
+		cutin "h_iris01",2;
+		mes "[伊莉絲]";
+		mes "盧恩引擎？那是什麼？";
+		next;
+		cutin "fly_felrock2",2;
+		mes "[菲洛克船長]";
+		mes "那是一種使用魔法石頭的裝置。";
+		mes "傳說說那是破碎之心墜落的碎片……荒誕的傳說，不過無所謂……";
+		next;
+		mes "[菲洛克船長]";
+		mes "那塊石頭就是所謂的「伊美爾之心」。只要與蒸氣機這類機械引擎結合，石頭散發的盧恩就會增幅能量。";
+		next;
+		mes "[菲洛克船長]";
+		mes "說真的，說是拇指大小的石頭推動這艘船也不為過。它擁有驚人的力量。";
+		next;
+		cutin "h_iris01",2;
+		mes "[伊莉絲]";
+		mes "那麼小的東西……！！！";
+		next;
+		cutin "ep14_roki02",2;
+		mes "[洛基]";
+		mes "……咦？";
+		mes "有東西朝這邊過來了……";
+		next;
+		cutin "",255;
+		mes "[衛兵]";
+		mes "警報！！警報！！7 點鐘方向有大批雙足飛龍！！";
+		next;
+		cutin "fly_felrock2",2;
+		mes "[菲洛克船長]";
+		mes "什麼？！";
+		next;
+		cutin "",255;
+		mes "[衛兵]";
+		mes "格……格林魔！！格林魔從雙足飛龍上跳下來了！！";
+		for ( .@i = 1; .@i <= 8; .@i++ )
+			enablenpc instance_npcname("Gremlin#" + .@i + "air1");
+		enablenpc instance_npcname("Rotar Zairo#1air1");
+		enablenpc instance_npcname("Rotar Zairo#2air1");
+		enablenpc instance_npcname("Acidus#1air1");
+		enablenpc instance_npcname("Acidus#2air1");
+		enablenpc instance_npcname("Wywern#air1");
+		'airship_status = 1;
+		next;
+	}
+	if ('airship_status == 1) {
+		cutin "h_chaos01",2;
+		mes "[混沌]";
+		mes "嗯……這又是什麼？";
+		next;
+		cutin "h_arcana02",2;
+		mes "[亞爾卡娜]";
+		mes "哈哈哈哈～讓各位久等啦！！";
+		mes "美麗的魔女亞爾卡娜，高空怪物秀突擊登場！！";
+		next;
+		cutin "h_chaos03",2;
+		mes "[混沌]";
+		mes "什……什麼秀？";
+		next;
+		cutin "h_arcana02",2;
+		mes "[亞爾卡娜]";
+		mes "那麼……開始吧！格林魔們～！！";
+		mes "派對時間開始～！！";
+		next;
+		cutin "",255;
+		mes "[衛兵]";
+		mes "船……船長！這次是來真的！";
+		mes "船上到處都是格林魔！！";
+		next;
+		cutin "fly_felrock2",2;
+		mes "[菲洛克船長]";
+		mes "什麼？！這些就是格林魔？！";
+		mes "你們這群混帳！！馬上從那裡下來！！";
+		next;
+		cutin "h_iris01",2;
+		mes "[伊莉絲]";
+		mes "船長，不需要這麼激動。";
+		mes "格林魔只是會玩弄機器的怪物。反而……";
+		next;
+		cutin "fly_felrock2",2;
+		mes "[菲洛克船長]";
+		mes "你在說什麼鬼話！！";
+		mes "我們現在在 8000 的高度！！一點小故障都可能造成致命墜機！";
+		next;
+		cutin "",255;
+		mes "[衛兵]";
+		mes "呃啊！！後方 1 號引擎！！";
+		mes "……糟糕！它們朝機房去了！我們必須守住盧恩引擎！！";
+		next;
+		cutin "fly_felrock2",2;
+		mes "[菲洛克船長]";
+		mes "該死……我把武器放哪了……";
+		mes "喂人類！！我去船長室找武器的時候，替我擋住那群討厭的傢伙！！";
+		next;
+		mes "[菲洛克船長]";
+		mes "尤其不能讓它們碰到盧恩引擎！！引擎一毀，船就再也飛不起來了！！";
+		next;
+		mes "[菲洛克船長]";
+		mes "可惡……要是武器在手……";
+		next;
+		cutin "h_chaos02",2;
+		mes "[混沌]";
+		mes "伊莉絲！！我們下去機房！洛基和芬里爾守住這裡！";
+		next;
+		cutin "h_iris01",2;
+		mes "[伊莉絲]";
+		mes "喔……好！好……走吧！！";
+		disablenpc instance_npcname("Captain Ferlock#air1");
+		if ('airship_status == 1)
+			donpcevent instance_npcname("#airshipputmob1") + "::OnStart";
+		close2;
+		cutin "",255;
+	}
+	end;
+}
+
+1@air1,236,57,3	duplicate(Iris#air1)	格林魔#1air1::Gremlin#1air1	3176
+1@air1,239,57,5	duplicate(Iris#air1)	格林魔#2air1::Gremlin#2air1	3176
+1@air1,230,50,5	duplicate(Iris#air1)	格林魔#3air1::Gremlin#3air1	3176
+1@air1,226,62,3	duplicate(Iris#air1)	格林魔#4air1::Gremlin#4air1	3176
+1@air1,241,48,3	duplicate(Iris#air1)	格林魔#5air1::Gremlin#5air1	3176
+1@air1,225,40,7	duplicate(Iris#air1)	格林魔#6air1::Gremlin#6air1	3176
+1@air1,236,48,7	duplicate(Iris#air1)	格林魔#7air1::Gremlin#7air1	3176
+1@air1,224,66,5	duplicate(Iris#air1)	格林魔#8air1::Gremlin#8air1	3176
+1@air1,213,75,5	duplicate(Iris#air1)	雙足飛龍#air1::Wywern#air1	3180
+1@air1,218,78,3	duplicate(Iris#air1)	酸性龍#1air1::Acidus#1air1	3178
+1@air1,208,78,5	duplicate(Iris#air1)	酸性龍#2air1::Acidus#2air1	3179
+1@air1,200,78,5	duplicate(Iris#air1)	羅塔傑洛#1air1::Rotar Zairo#1air1	3175
+1@air1,223,78,3	duplicate(Iris#air1)	羅塔傑洛#2air1::Rotar Zairo#2air1	3175
+
+// Step 1
+1@air1,0,0,0	script	#airshipputmob1	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	enablenpc instance_npcname("#airshipputmob1");
+	enablenpc instance_npcname("Traveling Knight#air1");
+	enablenpc instance_npcname("Passed out Drunkard#air1");
+	enablenpc instance_npcname("Wealthy man at a meal#a");
+	enablenpc instance_npcname("Free Riding Bard#air1");
+	enablenpc instance_npcname("Airship Cafeteria Manager#air1");
+	enablenpc instance_npcname("Gambling Spirit#air1");
+	'airship_status = 2;
+	initnpctimer;
+	end;
+OnTimer500:
+	disablenpc instance_npcname("Iris#air1");
+	disablenpc instance_npcname("Chaos#air1");
+	mapannounce 'map_air1$, "敵人突然出現，正試圖破壞飛空艇。", bc_map,"0xFFFF00";
+	
+	enablenpc instance_npcname("warp1#air1");
+	.@label$ = instance_npcname("#airshipputmob1") + "::OnMyMobDead";
+	monster 'map_air1$,113,66, "監視之眼",3177,1, .@label$;
+	monster 'map_air1$,113,58, "監視之眼",3177,1, .@label$;
+	monster 'map_air1$, 94,76, "監視之眼",3177,1, .@label$;
+	monster 'map_air1$, 96,46, "監視之眼",3177,1, .@label$;
+	monster 'map_air1$, 67,69, "監視之眼",3177,1, .@label$;
+	monster 'map_air1$, 67,54, "監視之眼",3177,1, .@label$;
+	monster 'map_air1$, 67,30, "監視之眼",3177,1, .@label$;
+	monster 'map_air1$, 46,57, "監視之眼",3177,1, .@label$;
+	monster 'map_air1$, 44,64, "監視之眼",3177,1, .@label$;
+	monster 'map_air1$, 35,45, "監視之眼",3177,1, .@label$;
+	monster 'map_air1$, 25,65, "監視之眼",3177,1, .@label$;
+	monster 'map_air1$, 25,63, "監視之眼",3177,1, .@label$;
+	monster 'map_air1$, 25,61, "監視之眼",3177,1, .@label$;
+	monster 'map_air1$, 36,79, "監視之眼",3177,1, .@label$;
+	monster 'map_air1$, 63,91, "監視之眼",3177,1, .@label$;
+
+	monster 'map_air1$,106,56, "羅塔薩伊羅",3175,1, .@label$;
+	monster 'map_air1$,115,68, "羅塔薩伊羅",3175,1, .@label$;
+	monster 'map_air1$, 95,64, "羅塔薩伊羅",3175,1, .@label$;
+	monster 'map_air1$, 96,56, "羅塔薩伊羅",3175,1, .@label$;
+	monster 'map_air1$, 82,77, "羅塔薩伊羅",3175,1, .@label$;
+	monster 'map_air1$, 63,30, "羅塔薩伊羅",3175,1, .@label$;
+	monster 'map_air1$, 44,61, "羅塔薩伊羅",3175,1, .@label$;
+	monster 'map_air1$, 42,53, "羅塔薩伊羅",3175,1, .@label$;
+	monster 'map_air1$, 33,54, "羅塔薩伊羅",3175,1, .@label$;
+	monster 'map_air1$, 18,65, "羅塔薩伊羅",3175,1, .@label$;
+	monster 'map_air1$, 18,61, "羅塔薩伊羅",3175,1, .@label$;
+	monster 'map_air1$, 18,56, "羅塔薩伊羅",3175,1, .@label$;
+	monster 'map_air1$, 32,71, "羅塔薩伊羅",3175,1, .@label$;
+	monster 'map_air1$, 69,90, "羅塔薩伊羅",3175,1, .@label$;
+	monster 'map_air1$, 84,45, "羅塔薩伊羅",3175,1, .@label$;
+	end;
+OnTimer1500:
+	mapannounce 'map_air1$, "前往飛空艇下層，擊敗敵人。", bc_map,"0xFFFF00";
+	end;
+OnTimer2500:
+	mapannounce 'map_air1$, "必須消滅該樓層的所有敵人才能繼續前進。", bc_map,"0xFFFF00";
+	stopnpctimer;
+	end;
+OnMyMobDead:
+	if (mobcount( 'map_air1$, instance_npcname("#airshipputmob1") + "::OnMyMobDead" ) < 1) {
+		mapannounce 'map_air1$, "這個樓層的敵人已全數消滅。前往下一層。", bc_map,"0xFFFF00";
+		disablenpc instance_npcname("#airshipputmob1");
+		donpcevent instance_npcname("#airshipputmob2") + "::OnStart";
+		'airship_status = 3;
+	}
+	end;
+}
+
+1@air1,120,62,3	script	四處旅行的騎士#air1::Traveling Knight#air1	4_M_JOB_KNIGHT1,{
+	mes "[四處旅行的騎士]";
+	mes "這些是什麼東西？";
+	mes "要把它們全砍了嗎？……算了，這點錢不值得我蹚這渾水……";
+	close2;
+	emotion ET_OHNO;
+	end;
+}
+
+1@air1,95,47,3	script	爛醉如泥的酒客#air1::Passed out Drunkard#air1	4_M_LIEMAN,{
+	mes "[爛醉如泥的酒客]";
+	mes "唔……喝醉了……打嗝";
+	mes "……呼……呼……呼嚕……";
+	close2;
+	emotion ET_CONFUSE;
+	end;
+}
+
+1@air1,75,71,5	script	進食中的富人#a::Wealthy man at a meal#a	1_M_JOBTESTER,{
+	mes "[進食中的富人]";
+	mes "這……這些怪物是什麼？！";
+	mes "竟敢打斷我珍貴的吃飯時間！衛兵！你們死哪去了！";
+	close;
+}
+
+1@air1,61,88,5	script	搭便車的詩人#air1::Free Riding Bard#air1	1_M_BARD,{
+	mes "[白搭便車的吟遊詩人]";
+	mes "哇……好華麗～好精采～";
+	mes "連船爆炸都這麼精采～哇～";
+	close;
+}
+
+1@air1,46,61,5	script	飛空艇食堂經理#air1::Airship Cafeteria Manager#air1	1_M_PUBMASTER,{
+	mes "[飛空艇食堂經理]";
+	mes "那些怪物看起來很兇，但它們也是我食堂的客人。";
+	mes "怪物客人，請問想吃點什麼？";
+	next;
+	mes "[飛空艇食堂經理]";
+	mes "啊……呃啊！救救我！！";
+	close;
+}
+
+1@air1,28,67,5	script	賭性堅強的傢伙#air1::Gambling Spirit#air1	4_M_YURI,{
+	mes "[賭性堅強的傢伙]";
+	mes "喂！別碰我的牌！";
+	mes "把你們的手和脖子都留下來！";
+	next;
+	mes "[賭性堅強的傢伙]";
+	mes "咦……？！";
+	mes "我才剛上手這些怪物就出現了？！是看我贏了一點想搶我的錢嗎？啊？！";
+	close;
+}
+
+// Step 2
+1@air1,0,0,0	script	#airshipputmob2	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	enablenpc instance_npcname("#airshipputmob2");
+	enablenpc instance_npcname("Airship Crew#1air1");
+	enablenpc instance_npcname("Airship Crew#2air1");
+	enablenpc instance_npcname("King's Escort#1air1");
+	enablenpc instance_npcname("King's Escort#2air1");
+	enablenpc instance_npcname("Tourist#1air1");
+	enablenpc instance_npcname("Tourist#2air1");
+	enablenpc instance_npcname("King of a Small Country#1air1");
+	enablenpc instance_npcname("warp2a#air1");
+	enablenpc instance_npcname("warp2b#air1");
+	.@label$ = instance_npcname("#airshipputmob2") + "::OnMyMobDead";
+
+	monster 'map_air1$,111,190, "格林魔",3176,1, .@label$;
+	monster 'map_air1$,120,190, "格林魔",3176,1, .@label$;
+	monster 'map_air1$, 97,198, "格林魔",3176,1, .@label$;
+	monster 'map_air1$, 97,201, "格林魔",3176,1, .@label$;
+	monster 'map_air1$, 82,191, "格林魔",3176,1, .@label$;
+	monster 'map_air1$, 82,199, "格林魔",3176,1, .@label$;
+	monster 'map_air1$, 66,197, "格林魔",3176,1, .@label$;
+	monster 'map_air1$, 67,161, "格林魔",3176,1, .@label$;
+	monster 'map_air1$, 54,173, "格林魔",3176,1, .@label$;
+	monster 'map_air1$, 69,213, "格林魔",3176,1, .@label$;
+	monster 'map_air1$, 43,175, "格林魔",3176,1, .@label$;
+	monster 'map_air1$, 36,190, "格林魔",3176,1, .@label$;
+	monster 'map_air1$, 41,202, "格林魔",3176,1, .@label$;
+	monster 'map_air1$, 26,195, "格林魔",3176,1, .@label$;
+	monster 'map_air1$, 20,193, "格林魔",3176,1, .@label$;
+
+	monster 'map_air1$, 82,186, "阿西德斯",3179,1, .@label$;
+	monster 'map_air1$, 81,202, "阿西德斯",3179,1, .@label$;
+	monster 'map_air1$, 97,178, "阿西德斯",3179,1, .@label$;
+	monster 'map_air1$, 97,175, "阿西德斯",3179,1, .@label$;
+	monster 'map_air1$, 67,180, "阿西德斯",3179,1, .@label$;
+	monster 'map_air1$, 65,157, "阿西德斯",3179,1, .@label$;
+	monster 'map_air1$, 64,212, "阿西德斯",3179,1, .@label$;
+	monster 'map_air1$, 37,173, "阿西德斯",3179,1, .@label$;
+	monster 'map_air1$, 37,201, "阿西德斯",3179,1, .@label$;
+	monster 'map_air1$, 32,186, "阿西德斯",3179,1, .@label$;
+	monster 'map_air1$, 20,181, "阿西德斯",3179,1, .@label$;
+	monster 'map_air1$, 18,186, "阿西德斯",3179,1, .@label$;
+	monster 'map_air1$, 55,200, "阿西德斯",3179,1, .@label$;
+	monster 'map_air1$,115,184, "阿西德斯",3179,1, .@label$;
+	monster 'map_air1$,115,189, "阿西德斯",3179,1, .@label$;
+	end;
+OnMyMobDead:
+	if (mobcount( 'map_air1$, instance_npcname("#airshipputmob2") + "::OnMyMobDead" ) < 1) {
+		mapannounce 'map_air1$, "這個樓層的敵人已全數消滅。前往機房入口。", bc_map,"0xFFFF00";
+		enablenpc instance_npcname("Iris#2air1");
+		enablenpc instance_npcname("Chaos#2air1");
+		enablenpc instance_npcname("Gremlin#2aair1");
+		disablenpc instance_npcname("#airshipputmob2");
+		'airship_status = 4;
+	}
+	end;
+}
+
+1@air1,93,193,3	script	飛空艇船員#1air1::Airship Crew#1air1	4_M_EIN_SOLDIER,{
+	mes "[飛空艇船員]";
+	mes "這裡是機房入口。別讓它們進來！";
+	close;
+}
+
+1@air1,22,182,7	script	飛空艇船員#2air1::Airship Crew#2air1	4_M_EIN_SOLDIER,{
+	mes "[飛空艇船員]";
+	mes "可惡……數量太多了！機房可能會失守！！";
+	close;
+}
+
+1@air1,43,191,4	script	國王的侍衛#1air1::King's Escort#1air1	8W_SOLDIER,{
+	mes "[國王的侍衛]";
+	mes "無論發生什麼事，都不能吵醒我們熟睡的國王！";
+	close;
+}
+1@air1,39,191,4	duplicate(King's Escort#1air1)	國王的侍衛#2air1::King's Escort#2air1	8W_SOLDIER
+
+1@air1,58,197,3	script	觀光客#1air1::Tourist#1air1	4_M_LIEMAN,{
+	mes "[" + strnpcinfo(1) + "]";
+	mes "……呼……呼……呼嚕……";
+	close;
+}
+1@air1,49,169,5	duplicate(Tourist#1air1)	觀光客#2air1::Tourist#2air1	4_M_LIEMAN
+1@air1,42,205,3	duplicate(Tourist#1air1)	小國國王#1air1::King of a Small Country#1air1	4_M_TRISTAN
+
+1@air1,88,187,5	duplicate(Iris#air1)	混沌#2air1::Chaos#2air1	4_M_CHAOS
+1@air1,93,188,5	duplicate(Iris#air1)	格林魔#2aair1::Gremlin#2aair1	3176
+
+1@air1,88,189,5	script	伊莉絲#2air1::Iris#2air1	4_F_IRIS,{
+	if ('airship_status == 4) {
+		cutin "h_chaos02",2;
+		mes "[混沌]";
+		mes "可惡……它們已經打到這裡了！多虧有你，盧恩引擎守住了。";
+		next;
+		cutin "h_iris01",2;
+		mes "[伊莉絲]";
+		mes "糟了！！有格林魔朝機房去了！！";
+		next;
+		cutin "h_chaos03",2;
+		mes "[混沌]";
+		mes "……！！我們必須阻止他！！";
+		next;
+		cutin "",255;
+		mes "[格林魔]";
+		mes "嘰嘰……！！";
+		if ('airship_status == 4) {
+			hideonnpc instance_npcname("Gremlin#2aair1");
+			donpcevent instance_npcname("#airshipputmob3") + "::OnStart";
+			donpcevent instance_npcname("firecontrol#air2") + "::OnStart";
+			'airship_status = 5;
+		}
+		next;
+	}
+	if ('airship_status == 5) {
+		specialeffect EF_SUI_EXPLOSION,AREA, instance_npcname("Gremlin#2aair1");
+		mes "- 啵！啵啵！";
+		next;
+		cutin "h_iris01",2;
+		mes "[伊莉絲]";
+		mes "咿呀！！";
+		next;
+		cutin "",255;
+		mes "[船組員]";
+		mes "呃啊！盧恩引擎！！機房爆炸了！！滅火隊！快滅火！！";
+		next;
+		cutin "h_chaos02",2;
+		mes "[混沌]";
+		mes "該死！！這裡太危險了！我們先離開！伊莉絲，快！！";
+		close2;
+		// 'airship_status = 6;// no consequence
+		cutin "",255;
+		disablenpc instance_npcname("Iris#2air1");
+		disablenpc instance_npcname("Chaos#2air1");
+		initnpctimer;
+	}
+	end;
+OnTimer1000:
+	mapannounce 'map_air1$, "在擊敗敵人的同時，前往飛空艇的甲板。", bc_map,"0xFFFF00";
+	stopnpctimer;
+	end;
+}
+
+// Step 3
+1@air2,0,0,0	script	#airshipputmob3	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	enablenpc instance_npcname("#airshipputmob3");
+	enablenpc instance_npcname("warp3a#air1");
+	enablenpc instance_npcname("warp3b#air1");
+	enablenpc instance_npcname("Passed out Drunkard#air2");
+	enablenpc instance_npcname("Wealthy man at a meal#b");
+	enablenpc instance_npcname("Traveling Knight#air2");
+	enablenpc instance_npcname("Free Riding Bard#air2");
+	enablenpc instance_npcname("Gambling Spirit#air2");
+	enablenpc instance_npcname("Airship Cafeteria Manager#air2");
+
+	.@label$ = instance_npcname("#airshipputmob3") + "::OnMyMobDead";
+	monster 'map_air2$,115,68, "監視之眼",3177,1, .@label$;
+	monster 'map_air2$,106,56, "監視之眼",3177,1, .@label$;
+	monster 'map_air2$, 95,64, "監視之眼",3177,1, .@label$;
+	monster 'map_air2$, 96,56, "監視之眼",3177,1, .@label$;
+	monster 'map_air2$, 84,45, "監視之眼",3177,1, .@label$;
+	monster 'map_air2$, 63,30, "監視之眼",3177,1, .@label$;
+	monster 'map_air2$, 76,77, "監視之眼",3177,1, .@label$;
+	monster 'map_air2$, 69,90, "監視之眼",3177,1, .@label$;
+	monster 'map_air2$, 50,57, "監視之眼",3177,1, .@label$;
+	monster 'map_air2$, 42,53, "監視之眼",3177,1, .@label$;
+	monster 'map_air2$, 32,71, "監視之眼",3177,1, .@label$;
+	monster 'map_air2$, 18,65, "監視之眼",3177,1, .@label$;
+	monster 'map_air2$, 18,61, "監視之眼",3177,1, .@label$;
+	monster 'map_air2$, 18,56, "監視之眼",3177,1, .@label$;
+	monster 'map_air2$, 33,54, "監視之眼",3177,1, .@label$;
+
+	monster 'map_air2$,113,66, "阿西德斯",3178,1, .@label$;
+	monster 'map_air2$,113,58, "阿西德斯",3178,1, .@label$;
+	monster 'map_air2$, 94,76, "阿西德斯",3178,1, .@label$;
+	monster 'map_air2$, 96,46, "阿西德斯",3178,1, .@label$;
+	monster 'map_air2$, 67,30, "阿西德斯",3178,1, .@label$;
+	monster 'map_air2$, 67,54, "阿西德斯",3178,1, .@label$;
+	monster 'map_air2$, 67,69, "阿西德斯",3178,1, .@label$;
+	monster 'map_air2$, 63,91, "阿西德斯",3178,1, .@label$;
+	monster 'map_air2$, 51,50, "阿西德斯",3178,1, .@label$;
+	monster 'map_air2$, 36,79, "阿西德斯",3178,1, .@label$;
+	monster 'map_air2$, 25,65, "阿西德斯",3178,1, .@label$;
+	monster 'map_air2$, 25,63, "阿西德斯",3178,1, .@label$;
+	monster 'map_air2$, 25,61, "阿西德斯",3178,1, .@label$;
+	monster 'map_air2$, 30,45, "阿西德斯",3178,1, .@label$;
+	monster 'map_air2$, 38,72, "阿西德斯",3178,1, .@label$;
+	end;
+OnMyMobDead:
+	if (mobcount( 'map_air2$, instance_npcname("#airshipputmob3") + "::OnMyMobDead" ) < 1) {
+		mapannounce 'map_air2$, "這個樓層的敵人已全數消滅。前往甲板。", bc_map,"0xFFFF00";
+		enablenpc instance_npcname("warp4a#air2");
+		enablenpc instance_npcname("Iris#air2");
+		enablenpc instance_npcname("Fenrir#air2");
+		enablenpc instance_npcname("Wywern#air2");
+		enablenpc instance_npcname("Wywern#2air2");
+		enablenpc instance_npcname("Wywern#3air2");
+		enablenpc instance_npcname("Acidus#1air2");
+		enablenpc instance_npcname("Acidus#2air2");
+		enablenpc instance_npcname("Rotar Zairo#1air2");
+		enablenpc instance_npcname("Rotar Zairo#2air2");
+		donpcevent instance_npcname("firecontrol2#air2") + "::OnStart";
+		disablenpc instance_npcname("#airshipputmob3");
+		'airship_status = 6;
+	}
+	end;
+}
+
+1@air2,95,47,3	duplicate(Passed out Drunkard#air1)	爛醉如泥的酒客#air2::Passed out Drunkard#air2	4_M_LIEMAN
+1@air2,75,71,5	duplicate(Wealthy man at a meal#a)	進食中的富人#b::Wealthy man at a meal#b	1_M_JOBTESTER
+
+1@air2,120,62,3	script	四處旅行的騎士#air2::Traveling Knight#air2	4_M_JOB_KNIGHT1,{
+	mes "[四處旅行的騎士]";
+	mes "啊……呃啊！！";
+	mes "要爆炸了！必須過去……必須到對面那艘飛空艇上！！";
+	close;
+}
+
+1@air2,61,88,5	script	搭便車的詩人#air2::Free Riding Bard#air2	1_M_BARD,{
+	mes "[白搭便車的吟遊詩人]";
+	mes "哇……好華麗～好精采～";
+	mes "連船爆炸都這麼精采～哇～";
+	close;
+}
+
+1@air2,28,67,5	script	賭性堅強的傢伙#air2::Gambling Spirit#air2	4_M_YURI,{
+	mes "[賭性堅強的傢伙]";
+	mes "這是什麼？火嗎？";
+	mes "啊啊啊啊啊～";
+	close;
+}
+
+1@air2,46,61,5	script	飛空艇食堂經理#air2::Airship Cafeteria Manager#air2	1_M_PUBMASTER,{
+	mes "[飛空艇食堂經理]";
+	mes "這艘船……要墜落了嗎……";
+	mes "但我要與這艘船共存亡。這艘船和我是一體的！";
+	next;
+	mes "[飛空艇食堂經理]";
+	mes "啊……呃啊！救救我！！";
+	close;
+}
+
+// Step 4
+1@air2,236,57,3	script	格林魔#1air2::Gremlin#1air2	3176,{
+	end;
+OnExplosion1:
+	specialeffect EF_SUI_EXPLOSION;
+	sleep 500;
+	specialeffect EF_SUI_EXPLOSION,AREA, instance_npcname("Gremlin#2air2");
+	sleep 500;
+	specialeffect EF_SUI_EXPLOSION,AREA, instance_npcname("Gremlin#3air2");
+	end;
+OnExplosion2:
+	specialeffect EF_SUI_EXPLOSION;
+	hideonnpc instance_npcname("Gremlin#1air2");
+	sleep 500;
+	specialeffect EF_SUI_EXPLOSION,AREA, instance_npcname("Gremlin#2air2");
+	hideonnpc instance_npcname("Gremlin#2air2");
+	sleep 500;
+	specialeffect EF_SUI_EXPLOSION,AREA, instance_npcname("Gremlin#3air2");
+	hideonnpc instance_npcname("Gremlin#3air2");
+	end;
+}
+
+1@air2,239,57,5	duplicate(Iris#air1)	格林魔#2air2::Gremlin#2air2	3176
+1@air2,230,50,5	duplicate(Iris#air1)	格林魔#3air2::Gremlin#3air2	3176
+1@air2,226,62,3	duplicate(Iris#air1)	格林魔#4air2::Gremlin#4air2	3176
+1@air2,241,48,3	duplicate(Iris#air1)	格林魔#5air2::Gremlin#5air2	3176
+1@air2,225,40,7	duplicate(Iris#air1)	格林魔#6air2::Gremlin#6air2	3176
+1@air2,236,48,7	duplicate(Iris#air1)	格林魔#7air2::Gremlin#7air2	3176
+1@air2,224,66,5	duplicate(Iris#air1)	格林魔#8air2::Gremlin#8air2	3176
+
+1@air2,229,56,5	duplicate(Iris#air1)	洛基#air2::Loki#air2	4_M_ROKI2
+1@air2,241,54,3	duplicate(Iris#air1)	伊莉絲#air2::Iris#air2	4_F_IRIS
+1@air2,213,75,5	duplicate(Iris#air1)	雙足飛龍#air2::Wywern#air2	3180
+1@air2,235,59,3	duplicate(Iris#air1)	雙足飛龍#2air2::Wywern#2air2	3180
+1@air2,235,49,3	duplicate(Iris#air1)	雙足飛龍#3air2::Wywern#3air2	3180
+1@air2,218,78,3	duplicate(Iris#air1)	酸性龍#1air2::Acidus#1air2	3178
+1@air2,208,78,5	duplicate(Iris#air1)	酸性龍#2air2::Acidus#2air2	3179
+1@air2,200,78,5	duplicate(Iris#air1)	羅塔傑洛#1air2::Rotar Zairo#1air2	3175
+1@air2,223,78,3	duplicate(Iris#air1)	羅塔傑洛#2air2::Rotar Zairo#2air2	3175
+
+1@air2,229,54,5	script	芬里爾#air2::Fenrir#air2	4_F_FENRIR,{
+	if ('airship_status != 6)
+		end;
+	cutin "fenrir_a",2;
+	mes "[芬里爾]";
+	mes "……這群混帳還源源不絕地湧上來。";
+	next;
+	cutin "h_guardian2",1;
+	mes "[?????]";
+	mes "果然。我們的直覺沒有錯。一路追隨邪惡之波來到這裡，果然有收穫。";
+	next;
+	cutin "h_iris01",2;
+	mes "[伊莉絲]";
+	mes "……？？是誰在那裡！！";
+	next;
+	cutin "h_guardian2",1;
+	mes "[?????]";
+	mes "讓我介紹一下……";
+	next;
+	mes "[?????]";
+	mes "濕婆！巴薩拉！拉克什米！";
+	mes "我們就是無堅不摧的遊俠戰隊！";
+	next;
+	cutin "h_guardian1",1;
+	mes "[守護女英雄]";
+	mes "守護女英雄！！";
+	next;
+	cutin "h_chaos02",2;
+	mes "[混沌]";
+	mes "......";
+	next;
+	cutin "fenrir_a",2;
+	mes "[芬里爾]";
+	mes "......";
+	next;
+	cutin "h_guardian1",1;
+	mes "[濕婆]";
+	mes "嗯？這是什麼反應？大家怎麼都冷冷的……是太過頭了嗎？";
+	next;
+	mes "[巴薩拉]";
+	mes "嗯，不不，大家只是被我們帥氣的登場迷住了而已。";
+	next;
+	mes "[拉克什米]";
+	mes "對啊對啊，為英雄的登場搞這麼大的排場是有點太誇張啦！！";
+	next;
+	cutin "h_iris02",2;
+	mes "[伊莉絲]";
+	mes "噗……";
+	mes "噗哈哈哈哈哈哈哈哈哈哈";
+	next;
+	mes "[伊莉絲]";
+	mes "什麼？這幾個笨蛋是誰？！";
+	mes "看看她們的衣服！！";
+	mes "那是舞台戲服嗎？她們到底是英雄還是藝人啊？";
+	next;
+	cutin "h_guardian3",1;
+	mes "[濕婆]";
+	mes "哼，你懂什麼！";
+	mes "你知道這些衣服多少錢嗎？不懂時尚的人真是沒救～";
+	next;
+	mes "[巴薩拉]";
+	mes "妳們幾個！現在不是閒聊的時候！我們去剷除邪惡之波吧！！";
+	next;
+	mes "[濕婆]";
+	mes "收到，巴薩拉！速戰速決解決掉吧！！";
+	mes "風魔金屬手裡劍！！喝啊！";
+	next;
+	cutin "",255;
+	mes "- 啵！啵啵！";
+	donpcevent instance_npcname("Gremlin#1air2") + "::OnExplosion1";
+	next;
+	cutin "h_iris01",2;
+	mes "[伊莉絲]";
+	mes "她們……她們到底是什麼人……徹頭徹尾的蠢蛋……";
+	next;
+	cutin "h_arcana02",2;
+	mes "[亞爾卡娜]";
+	mes "喔？天啊！";
+	mes "意想不到的援軍？";
+	mes "這場派對似乎會很有趣～";
+	next;
+	cutin "fenrir_a",2;
+	mes "[芬里爾]";
+	mes "等等！";
+	mes "這場派對到此為止比較好……這是怎麼回事？是芙蕾雅派你們來的嗎？";
+	next;
+	cutin "h_arcana02",2;
+	mes "[亞爾卡娜]";
+	mes "喔，你倒是毫無畏懼。";
+	mes "區區卑微的人類，竟敢直呼芙蕾雅之名。";
+	next;
+	cutin "fenrir_a",2;
+	mes "[芬里爾]";
+	mes "果然。你是芙蕾雅的棋子？";
+	next;
+	cutin "h_arcana01",2;
+	mes "[亞爾卡娜]";
+	mes "……小心。你再繼續說下去……";
+	mes "就會受到神罰！";
+	next;
+	donpcevent instance_npcname("Gremlin#1air2") + "::OnExplosion1";
+	cutin "fenrir_b",2;
+	mes "[芬里爾]";
+	mes "……！！";
+	next;
+	cutin "h_arcana02",2;
+	mes "[亞爾卡娜]";
+	mes "好～我讓你們見識點好東西。讓你們的腦袋冷靜一下。";
+	next;
+	cutin "fenrir_b",2;
+	mes "[芬里爾]";
+	mes "難道是……雙足飛龍之息？！";
+	next;
+	cutin "h_arcana02",2;
+	mes "[亞爾卡娜]";
+	mes "B.I.N.G.O. ～";
+	next;
+	cutin "",255;
+	mes "[雙足飛龍]";
+	mes "嗚喔喔……！！";
+	next;
+	cutin "fenrir_b",2;
+	mes "[芬里爾]";
+	mes "不……不要！！船！！";
+	next;
+	enablenpc instance_npcname("Loki#air2");
+	specialeffect EF_SUI_EXPLOSION,AREA, instance_npcname("Loki#air2");
+	cutin "",255;
+	mes "- 轟！！！";
+	next;
+	cutin "fenrir_a",2;
+	mes "[芬里爾]";
+	mes "……？！洛基！！";
+	next;
+	cutin "ep14_roki02",2;
+	mes "[洛基]";
+	mes "嗯……";
+	mes "我的新衣服毀了……";
+	next;
+	cutin "h_arcana02",2;
+	mes "[亞爾卡娜]";
+	mes "喔……你把雙足飛龍之息彈了回去……出乎意料的結果。但你能擋下這一發嗎？";
+	next;
+	cutin "",255;
+	mes "[雙足飛龍]";
+	mes "嗚喔喔……！！";
+	next;
+	cutin "ep14_roki02",2;
+	mes "[洛基]";
+	mes "煩人的害蟲……";
+	mes "你！我對付一隻，另一隻交給你……";
+	close2;
+	cutin "",255;
+	if ('airship_status == 6)
+		donpcevent instance_npcname("calla#air2") + "::OnStart";
+	end;
+}
+
+1@air2,104,72,0	script	calla#air2	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	'airship_status = 7;
+	disablenpc instance_npcname("Fenrir#air2");
+	disablenpc instance_npcname("Loki#air2");
+	disablenpc instance_npcname("Iris#air2");
+	disablenpc instance_npcname("Wywern#2air2");
+	disablenpc instance_npcname("Wywern#3air2");
+	enablenpc instance_npcname("calla#air2");
+	monster 'map_air2$,235,49,"雙足飛龍",3180,1, instance_npcname("calla#air2") + "::OnMyMobDead";// E1_G_S_NYDHOG
+	end;
+OnMyMobDead:
+	if (mobcount( 'map_air2$, instance_npcname("calla#air2") + "::OnMyMobDead" ) < 1) {
+		for ( .@i = 1; .@i <= 8; .@i++ )
+			enablenpc instance_npcname("Gremlin#" + .@i + "air2");
+		enablenpc instance_npcname("Iris#2air2");
+		enablenpc instance_npcname("Captain Ferlock#air2");
+		disablenpc instance_npcname("calla#air2");
+		'airship_status = 8;
+	}
+	end;
+}
+
+// Step 5
+1@air2,232,51,5	script	伊莉絲#2air2::Iris#2air2	4_F_IRIS,{
+	if ('airship_status != 8)
+		end;
+	mes "[格林魔們]";
+	mes "嘰嘰……咕哇～！！";
+	next;
+	cutin "h_iris01",2;
+	mes "[伊莉絲]";
+	mes "咿呀！還有更多這種東西！！";
+	next;
+	cutin "fly_felrock2",2;
+	mes "[菲洛克船長]";
+	mes "找到了！我的武器！嘿嘿嘿嘿";
+	next;
+	mes "[菲洛克船長]";
+	mes "讓你們知道攻擊我的船會有什麼下場！";
+	next;
+	mes "[菲洛克船長]";
+	mes "我就用我特製的「出埃及小丑 XIII 末日步槍」來了結你們！";
+	next;
+	cutin "h_iris01",2;
+	mes "[伊莉絲]";
+	mes "等……等一下……";
+	mes "你真要開那一槍？！";
+	next;
+	cutin "fly_felrock2",2;
+	mes "[菲洛克船長]";
+	mes "當然！";
+	mes "嘿嘿嘿嘿嘿嘿嘿嘿！";
+	next;
+	donpcevent instance_npcname("Gremlin#1air2") + "::OnExplosion2";
+	cutin "",255;
+	mes "- 砰！砰砰！砰！";
+	next;
+	mes "[格林魔們]";
+	mes "呃嘎！！";
+	next;
+	cutin "fly_felrock2",2;
+	mes "[菲洛克船長]";
+	mes "姆哈哈哈！";
+	mes "這滋味如何！！";
+	mes "姆哈哈哈哈哈";
+	next;
+	donpcevent instance_npcname("Gremlin#1air2") + "::OnExplosion1";
+	cutin "",255;
+	mes "- 砰！砰砰！砰！";
+	next;
+	mes "[衛兵]";
+	mes "呃啊……引……引擎！";
+	next;
+	cutin "fly_felrock2",2;
+	mes "[菲洛克船長]";
+	mes "什麼？！那群混帳把引擎弄得更慘了？！你們把我惹火了！！";
+	next;
+	cutin "h_iris01",2;
+	mes "[伊莉絲]";
+	mes "是你自己幹的好事！！";
+	next;
+	donpcevent instance_npcname("Gremlin#1air2") + "::OnExplosion1";
+	cutin "",255;
+	mes "- 砰！砰砰！砰！";
+	next;
+	cutin "fly_felrock2",2;
+	mes "[菲洛克船長]";
+	mes "混帳！去死！去死！";
+	mes "姆哈哈哈！!";
+	next;
+	cutin "h_iris01",2;
+	mes "[伊莉絲]";
+	mes "照這樣下去，我們會因為那個馴鹿船長墜機的！！快阻止那個船長！！我好怕……";
+	next;
+	mes "[伊莉絲]";
+	mes "怎麼阻止他？……說不定把他打到快死不掉的程度他就會清醒過來……拜託你了！！";
+	close2;
+	cutin "",255;
+	if ('airship_status == 8)
+		donpcevent instance_npcname("callb#air2") + "::OnStart";
+	end;
+}
+
+1@air2,247,51,3	duplicate(Iris#air1)	菲洛克船長#air2::Captain Ferlock#air2	4_M_REINDEER
+
+1@air2,104,52,0	script	callb#air2	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	'airship_status = 9;
+	for ( .@i = 1; .@i <= 8; .@i++ )
+		disablenpc instance_npcname("Gremlin#" + .@i + "air2");
+	disablenpc instance_npcname("Captain Ferlock#air2");
+	disablenpc instance_npcname("Iris#2air2");
+	enablenpc instance_npcname("callb#air2");
+	monster 'map_air2$,247,51,"失控的船長",3181,1, instance_npcname("callb#air2") + "::OnMyMobDead";// E1_FELOCK
+	end;
+OnMyMobDead:
+	if (mobcount( 'map_air2$, instance_npcname("callb#air2") + "::OnMyMobDead" ) < 1) {
+		// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+		.@su_iid = instance_id();
+		if (!playerattached()) {
+			.@su_n = getmapunits(BL_PC, 'map_air2$, .@su_pc);
+			if (.@su_n > 0) attachrid(.@su_pc[0]);
+		}
+		if (playerattached() && !getd("$@SUDONE_" + .@su_iid)) {
+			setd "$@SUDONE_" + .@su_iid, 1;
+			callfunc "F_InstanceReward", 2, 7, 45, "AIR", 1;
+		}
+		initnpctimer;
+	}
+	end;
+OnTimer6000:
+	enablenpc instance_npcname("Chaos#air2");
+	enablenpc instance_npcname("Captain Ferlock#2air2");
+	disablenpc instance_npcname("callb#air2");
+	'airship_status = 10;
+	stopnpctimer;
+	end;
+}
+
+// Final
+1@air2,239,58,5	script	混沌#air2::Chaos#air2	4_M_CHAOS,{
+	if ('airship_status > 10) {
+		cutin "h_chaos02",2;
+		mes "[混沌]";
+		mes "你們快離開這裡！！這艘船很危險！！";
+		close3;
+	}
+	cutin "fly_felrock2",2;
+	mes "[菲洛克船長]";
+	mes "哎呀……我殺紅眼亂開槍了。格林魔好像少了一大半？嘿嘿嘿嘿";
+	next;
+	cutin "h_iris01",2;
+	mes "[伊莉絲]";
+	mes "船會損壞都是因為你！！";
+	next;
+	cutin "h_arcana02",2;
+	mes "[亞爾卡娜]";
+	mes "替我們把事情都做完了。嗯，我想這樣差不多了吧？";
+	next;
+	mes "[亞爾卡娜]";
+	mes "那麼該是我們溜走的時候了……";
+	next;
+	cutin "h_guardian1",1;
+	mes "[拉克什米]";
+	mes "喔？……巴薩拉妳看。她們好像撤退了。";
+	next;
+	mes "[巴薩拉]";
+	mes "當然！！她們見識到我們的實力了嘛！！呵呵呵～";
+	next;
+	mes "[巴薩拉]";
+	mes "話說回來，補上最後一發風魔金屬手裡劍！！";
+	next;
+	for ( .@i = 1; .@i < 4; .@i++ ) {
+		enablenpc instance_npcname("Gremlin#" + .@i + "air2");
+		hideonnpc instance_npcname("Gremlin#" + .@i + "air2");
+	}
+	donpcevent instance_npcname("Gremlin#1air2") + "::OnExplosion1";
+	cutin "",255;
+	mes "- 砰砰！砰！";
+	next;
+	cutin "fenrir_b",2;
+	mes "[芬里爾]";
+	mes "咿呀！！我們好像要墜機了！！";
+	mes "……太短了……搆不到……";
+	next;
+	mes "[芬里爾]";
+	mes "……就這樣結束了嗎？";
+	mes "……像過去一樣，又是我搆不到的地方……";
+	mes "混沌……";
+	next;
+	cutin "ep14_roki02",2;
+	mes "[洛基]";
+	mes "……抓住";
+	next;
+	cutin "fenrir_b",2;
+	mes "[芬里爾]";
+	mes "洛……基？";
+	next;
+	cutin "ep14_roki02",2;
+	mes "[洛基]";
+	mes "看什麼看。來，上來……";
+	next;
+	cutin "",255;
+	mes "[衛兵]";
+	mes "所有引擎確認已停止運轉！！";
+	mes "我們必須趕快逃走！";
+	next;
+	cutin "fly_felrock2",2;
+	mes "[菲洛克船長]";
+	mes "可惡……";
+	mes "所有人快上救生艇！";
+	mes "讓乘客優先登上救生艇！完成登艇的救生艇立刻放行！";
+	next;
+	cutin "h_chaos02",2;
+	mes "[混沌]";
+	mes "等等！！還有人沒上艇！！";
+	next;
+	cutin "fly_felrock2",2;
+	mes "[菲洛克船長]";
+	mes "我們已經沒有辦法了！";
+	mes "再拖延下去，其他人也會陷入危險！！雖然遺憾，但我們已經盡力了！";
+	next;
+	cutin "h_chaos03",2;
+	mes "[混沌]";
+	mes "但留下來的人也是寶貴的性命！你要就這樣丟下他們？！啊？！";
+	next;
+	cutin "fly_felrock2",2;
+	mes "[菲洛克船長]";
+	mes "是啊，你說得對……";
+	mes "話說回來，善後就交給你了。我先走啦！！";
+	disablenpc instance_npcname("Captain Ferlock#2air2");
+	next;
+	cutin "h_chaos03",2;
+	mes "[混沌]";
+	mes "喂！你要去哪！呃啊！！";
+	mes "我一定會抓到你。我一定會殺了你！！";
+	next;
+	cutin "h_guardian1",1;
+	mes "[巴薩拉]";
+	mes "我們沒時間跟這些小格林魔糾纏。";
+	next;
+	mes "[巴薩拉]";
+	mes "我能感覺到更巨大的邪惡之波。";
+	mes "這些小傢伙就交給他們吧。走吧！";
+	next;
+	mes "[拉克什米＆濕婆]";
+	mes "收到！！遊俠飛行形態！！";
+	next;
+	cutin "h_iris01",2;
+	mes "[伊莉絲]";
+	mes "咦？喂！！";
+	mes "把船毀了你們想去哪裡？！";
+	next;
+	mes "[伊莉絲]";
+	mes "下次讓我逮到你們就一定讓你們死！！給我緊張一點！！懂了嗎？！給我記住，鄉巴佬們！！";
+	next;
+	cutin "h_guardian3",1;
+	mes "[守護女英雄]";
+	mes "……鄉巴佬？（憤怒）";
+	next;
+	mes "[守護女英雄]";
+	mes "褻瀆並譴責正義之道的人……我們應該毫不留情地降下正義制裁，對吧？";
+	next;
+	mes "[守護女英雄]";
+	mes "去死吧惡徒！！風魔金屬手裡劍！！";
+	next;
+	donpcevent instance_npcname("Gremlin#1air2") + "::OnExplosion1";
+	cutin "",255;
+	mes "- 砰！砰砰！砰！";
+	next;
+	cutin "h_iris01",2;
+	mes "[伊莉絲]";
+	mes "咿呀！！";
+	next;
+	cutin "h_guardian1",1;
+	mes "[守護女英雄]";
+	mes "啊哈哈哈哈哈！！";
+	mes "活該～！！走吧！！";
+	next;
+	cutin "h_chaos03",2;
+	mes "[混沌]";
+	mes "伊莉絲！！過來這裡！！";
+	mes "我們趕快找到芬里爾和洛基，然後離開這裡！！";
+	next;
+	cutin "h_chaos02",2;
+	mes "[混沌]";
+	mes "你們快離開這裡！！這艘船很危險！！";
+	close2;
+	if ('airship_status == 10){
+		'airship_status = 11;
+		enablenpc instance_npcname("warp5a#air2");
+		cutin "",255;
+		getexp 100000,65000;
+	}
+	end;
+}
+
+1@air2,243,58,3	duplicate(Iris#air1)	菲洛克船長#2air2::Captain Ferlock#2air2	4_M_REINDEER
+
+// Explosions
+1@air2,113,52,0	duplicate(Iris#air1)	fire1#air2	HIDDEN_WARP_NPC
+1@air2,115,68,0	duplicate(Iris#air1)	fire2#air2	HIDDEN_WARP_NPC
+1@air2,96,58,0	duplicate(Iris#air1)	fire3#air2	HIDDEN_WARP_NPC
+1@air2,90,75,0	duplicate(Iris#air1)	fire4#air2	HIDDEN_WARP_NPC
+1@air2,92,51,0	duplicate(Iris#air1)	fire5#air2	HIDDEN_WARP_NPC
+1@air2,77,42,0	duplicate(Iris#air1)	fire6#air2	HIDDEN_WARP_NPC
+1@air2,69,77,0	duplicate(Iris#air1)	fire7#air2	HIDDEN_WARP_NPC
+1@air2,50,49,0	duplicate(Iris#air1)	fire8#air2	HIDDEN_WARP_NPC
+1@air2,44,61,0	duplicate(Iris#air1)	fire9#air2	HIDDEN_WARP_NPC
+1@air2,31,53,0	duplicate(Iris#air1)	fire10#air2	HIDDEN_WARP_NPC
+1@air2,24,74,0	duplicate(Iris#air1)	fire11#air2	HIDDEN_WARP_NPC
+1@air2,43,45,0	duplicate(Iris#air1)	fire12#air2	HIDDEN_WARP_NPC
+1@air2,73,65,0	duplicate(Iris#air1)	fire13#air2	HIDDEN_WARP_NPC
+1@air2,53,72,0	duplicate(Iris#air1)	fire14#air2	HIDDEN_WARP_NPC
+1@air2,82,62,0	duplicate(Iris#air1)	fire15#air2	HIDDEN_WARP_NPC
+1@air2,234,70,0	duplicate(Iris#air1)	fire21#air2	HIDDEN_WARP_NPC
+1@air2,247,64,0	duplicate(Iris#air1)	fire22#air2	HIDDEN_WARP_NPC
+1@air2,230,33,0	duplicate(Iris#air1)	fire23#air2	HIDDEN_WARP_NPC
+1@air2,277,39,0	duplicate(Iris#air1)	fire25#air2	HIDDEN_WARP_NPC
+1@air2,223,50,0	duplicate(Iris#air1)	fire26#air2	HIDDEN_WARP_NPC
+1@air2,238,70,0	duplicate(Iris#air1)	fire29#air2	HIDDEN_WARP_NPC
+1@air2,238,32,0	duplicate(Iris#air1)	fire30#air2	HIDDEN_WARP_NPC
+
+1@air2,0,0,0	script	firecontrol#air2	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	enablenpc instance_npcname("firecontrol#air2");
+	for ( .@i = 1; .@i <= 15; .@i++ )
+		enablenpc instance_npcname("fire" + .@i + "#air2");
+	initnpctimer;
+	end;
+OnTimer1000:
+	specialeffect EF_BLASTMINEBOMB,AREA, instance_npcname("fire1#air2");
+	specialeffect EF_BLASTMINEBOMB,AREA, instance_npcname("fire8#air2");
+	end;
+OnTimer1400:
+	specialeffect EF_BLASTMINEBOMB,AREA, instance_npcname("fire2#air2");
+	specialeffect EF_BLASTMINEBOMB,AREA, instance_npcname("fire9#air2");
+	end;
+OnTimer1800:
+	specialeffect EF_BLASTMINEBOMB,AREA, instance_npcname("fire3#air2");
+	specialeffect EF_BLASTMINEBOMB,AREA, instance_npcname("fire10#air2");
+	end;
+OnTimer2200:
+	specialeffect EF_BLASTMINEBOMB,AREA, instance_npcname("fire4#air2");
+	specialeffect EF_BLASTMINEBOMB,AREA, instance_npcname("fire11#air2");
+	end;
+OnTimer2600:
+	specialeffect EF_BLASTMINEBOMB,AREA, instance_npcname("fire5#air2");
+	specialeffect EF_BLASTMINEBOMB,AREA, instance_npcname("fire12#air2");
+	end;
+OnTimer3000:
+	specialeffect EF_BLASTMINEBOMB,AREA, instance_npcname("fire6#air2");
+	specialeffect EF_BLASTMINEBOMB,AREA, instance_npcname("fire13#air2");
+	end;
+OnTimer3400:
+	specialeffect EF_BLASTMINEBOMB,AREA, instance_npcname("fire7#air2");
+	specialeffect EF_BLASTMINEBOMB,AREA, instance_npcname("fire14#air2");
+	end;
+OnTimer3800:
+	specialeffect EF_BLASTMINEBOMB,AREA, instance_npcname("fire15#air2");
+	initnpctimer;
+	end;
+}
+
+1@air2,0,0,0	script	firecontrol2#air2	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	enablenpc instance_npcname("firecontrol2#air2");
+	enablenpc instance_npcname("fire21#air2");
+	enablenpc instance_npcname("fire22#air2");
+	enablenpc instance_npcname("fire23#air2");
+	enablenpc instance_npcname("fire25#air2");
+	enablenpc instance_npcname("fire26#air2");
+	enablenpc instance_npcname("fire29#air2");
+	enablenpc instance_npcname("fire30#air2");
+	initnpctimer;
+	end;
+OnTimer1000:
+	specialeffect EF_BLASTMINEBOMB,AREA, instance_npcname("fire21#air2");
+	end;
+OnTimer1400:
+	specialeffect EF_BLASTMINEBOMB,AREA, instance_npcname("fire22#air2");
+	end;
+OnTimer1800:
+	specialeffect EF_BLASTMINEBOMB,AREA, instance_npcname("fire23#air2");
+	end;
+OnTimer2200:
+	specialeffect EF_BLASTMINEBOMB,AREA, instance_npcname("fire25#air2");
+	end;
+OnTimer2600:
+	specialeffect EF_BLASTMINEBOMB,AREA, instance_npcname("fire26#air2");
+	end;
+OnTimer3000:
+	specialeffect EF_BLASTMINEBOMB,AREA, instance_npcname("fire29#air2");
+	end;
+OnTimer3400:
+	specialeffect EF_BLASTMINEBOMB,AREA, instance_npcname("fire30#air2");
+	initnpctimer;
+	end;
+
+OnInstanceInit:
+	'airship_status = 0;
+
+	'map_air1$ = instance_mapname("1@air1");
+	'map_air2$ = instance_mapname("1@air2");
+
+	// Warps
+	disablenpc instance_npcname("warp1#air1");
+	disablenpc instance_npcname("warp2a#air1");
+	disablenpc instance_npcname("warp2b#air1");
+	disablenpc instance_npcname("warp3a#air1");
+	disablenpc instance_npcname("warp3b#air1");
+	disablenpc instance_npcname("warp4a#air2");
+	disablenpc instance_npcname("warp5a#air2");
+
+	// Entrance
+	disablenpc instance_npcname("Acidus#1air1");
+	disablenpc instance_npcname("Acidus#2air1");
+	disablenpc instance_npcname("Rotar Zairo#1air1");
+	disablenpc instance_npcname("Rotar Zairo#2air1");
+	disablenpc instance_npcname("Wywern#air1");
+	for ( .@i = 1; .@i <= 8; .@i++ )
+		disablenpc instance_npcname("Gremlin#" + .@i + "air1");
+
+	// Step 1
+	disablenpc instance_npcname("#airshipputmob1");
+	disablenpc instance_npcname("Traveling Knight#air1");
+	disablenpc instance_npcname("Passed out Drunkard#air1");
+	disablenpc instance_npcname("Wealthy man at a meal#a");
+	disablenpc instance_npcname("Free Riding Bard#air1");
+	disablenpc instance_npcname("Airship Cafeteria Manager#air1");
+	disablenpc instance_npcname("Gambling Spirit#air1");
+
+	// Step 2
+	disablenpc instance_npcname("#airshipputmob2");
+	disablenpc instance_npcname("Iris#2air1");
+	disablenpc instance_npcname("Chaos#2air1");
+	disablenpc instance_npcname("Gremlin#2aair1");
+	disablenpc instance_npcname("Airship Crew#1air1");
+	disablenpc instance_npcname("Airship Crew#2air1");
+	disablenpc instance_npcname("King's Escort#1air1");
+	disablenpc instance_npcname("King's Escort#2air1");
+	disablenpc instance_npcname("Tourist#1air1");
+	disablenpc instance_npcname("Tourist#2air1");
+	disablenpc instance_npcname("King of a Small Country#1air1");
+
+	// Step 3 - 1@air2
+	disablenpc instance_npcname("#airshipputmob3");
+	disablenpc instance_npcname("firecontrol#air2");
+	disablenpc instance_npcname("Passed out Drunkard#air2");
+	disablenpc instance_npcname("Wealthy man at a meal#b");
+	disablenpc instance_npcname("Traveling Knight#air2");
+	disablenpc instance_npcname("Free Riding Bard#air2");
+	disablenpc instance_npcname("Gambling Spirit#air2");
+	disablenpc instance_npcname("Airship Cafeteria Manager#air2");
+
+	// Step 4
+	disablenpc instance_npcname("calla#air2");
+	disablenpc instance_npcname("firecontrol2#air2");
+	disablenpc instance_npcname("Fenrir#air2");
+	disablenpc instance_npcname("Loki#air2");
+	disablenpc instance_npcname("Iris#air2");
+	disablenpc instance_npcname("Wywern#air2");
+	disablenpc instance_npcname("Wywern#2air2");
+	disablenpc instance_npcname("Wywern#3air2");
+	disablenpc instance_npcname("Acidus#1air2");
+	disablenpc instance_npcname("Acidus#2air2");
+	disablenpc instance_npcname("Rotar Zairo#1air2");
+	disablenpc instance_npcname("Rotar Zairo#2air2");
+	disablenpc instance_npcname("Captain Ferlock#air2");
+	for ( .@i = 1; .@i <= 3; .@i++ )
+		hideonnpc instance_npcname("Gremlin#" + .@i + "air2");
+	for ( .@i = 4; .@i <= 8; .@i++ )
+		disablenpc instance_npcname("Gremlin#" + .@i + "air2");
+
+	// Step 5
+	disablenpc instance_npcname("callb#air2");
+	disablenpc instance_npcname("Iris#2air2");
+
+	// Final
+	disablenpc instance_npcname("Chaos#air2");
+	disablenpc instance_npcname("Captain Ferlock#2air2");
+
+	// Blast
+	for ( .@i = 1; .@i <= 15; .@i++ )
+		disablenpc instance_npcname("fire" + .@i + "#air2");
+	disablenpc instance_npcname("fire21#air2");
+	disablenpc instance_npcname("fire22#air2");
+	disablenpc instance_npcname("fire23#air2");
+	disablenpc instance_npcname("fire25#air2");
+	disablenpc instance_npcname("fire26#air2");
+	disablenpc instance_npcname("fire29#air2");
+	disablenpc instance_npcname("fire30#air2");
+	end;
+}
+//============================================================
+// 普隆德拉快速入口：飛空艇襲擊
+//============================================================
+prontera,76,58,4	script	飛空艇襲擊	4_F_IRIS,{
+	.@md_name$ = "Assault on the Airship";
+	.@disp$ = "飛空艇襲擊";
+	mes "[飛空艇引導員]";
+	mes "這裡是^0000FF" + .@disp$ + "^000000快速入口。";
+	mes "需求等級：Lv 125 以上｜無冷卻｜材料每帳號每日 1 次（04:00 重置）";
+	mes "首領：^FF0000船長斐洛克（MVP）^000000｜產出飛空艇套裝";
+	if (BaseLevel < 125) {
+		mes "^FF0000需要基本等級 125 以上才可挑戰。^000000";
+		close;
+	}
+	if (getcharid(1) < 1) {
+		mes "^FF0000請先組成隊伍（1 人亦可）再前來挑戰。^000000";
+		close;
+	}
+	.@reenter = callfunc("F_REInstCanReenter", .@md_name$);
+	if (checkquest(15050,PLAYTIME) >= 0) erasequest 15050; // FreeRO daily-count: no cooldown
+	.@pt = checkquest(15050, PLAYTIME);
+	if (.@pt == 2) {
+		erasequest 15050;
+		.@pt = -1;
+	}
+	if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+		mes "^FF0000你目前仍在冷卻時間中（每日 04:00 重置）。^000000";
+		close;
+	}
+	next;
+	.@menu$ = (is_party_leader() ? "開啟副本" : "") + ":進入副本:取消";
+	switch( select(.@menu$) ) {
+	case 1:
+		if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+			mes "[飛空艇引導員]";
+			mes "^FF0000你目前仍在冷卻時間中。^000000";
+			close;
+		}
+		if (instance_create(.@md_name$) < 0) {
+			mes "[飛空艇引導員]";
+			mes "^FF0000副本建立失敗，請確認隊伍尚未開啟其他副本。^000000";
+			close;
+		}
+		mes "[飛空艇引導員]";
+		mes "副本已開啟！請選擇「進入副本」出發。";
+		close;
+	case 2:
+		switch( instance_enter(.@md_name$) ) {
+		case IE_NOMEMBER:
+			mes "[飛空艇引導員]";
+			mes "^FF0000請先組成隊伍。^000000";
+			close;
+		case IE_NOINSTANCE:
+			mes "[飛空艇引導員]";
+			mes "^FF0000隊伍尚未開啟此副本，請由隊長先開啟。^000000";
+			close;
+		case IE_OTHER:
+			mes "[飛空艇引導員]";
+			mes "^FF0000發生未知錯誤，請稍後再試。^000000";
+			close;
+		case IE_OK:
+			if (!.@reenter) {
+				setquest 15050;
+				callfunc "F_REInstMarkEntered", .@md_name$;
+			}
+			callfunc "F_REInstPullParty", .@md_name$, "prontera", 125, 15050, 0, 0, 0;
+			end;
+		}
+	default:
+		close;
+	}
+OnInit:
+	waitingroom "[T2] 飛空艇襲擊",0;
+	end;
+}

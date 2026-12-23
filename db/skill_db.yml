@@ -1,0 +1,151 @@
+# This file is a part of rAthena.
+#   Copyright(C) 2021 rAthena Development Team
+#   https://rathena.org - https://github.com/rathena
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <http://www.gnu.org/licenses/>.
+#
+###########################################################################
+# 技能資料庫
+###########################################################################
+#
+# 技能設定
+#
+###########################################################################
+# - Id                        唯一技能 ID。
+#   Name                      技能 Aegis 名稱。
+#   Description               技能描述。
+#   MaxLevel                  最大技能等級。
+#   Type                      技能類型。 （預設值: None）
+#   TargetType                技能目標類型。 （預設值: Passive）
+#   DamageFlags:              技能傷害屬性。
+#   Flags:                    技能資訊標記。
+#   Range:                    技能範圍。 （預設值: 0）
+#     - Level                 技能等級。
+#       Size                  特定技能等級的範圍。
+#   Hit                       技能命中類型。 （預設值: Normal）
+#   HitCount:                 技能命中次數。 （預設值: 0）
+#     - Level                 技能等級。
+#       Count                 特定技能等級的命中次數。
+#   Element:                  技能屬性。 （預設值: Neutral）
+#     - Level                 技能等級。
+#       Element               特定技能等級的屬性。
+#   SplashArea:               技能濺射影響範圍。 （預設值: 0）
+#     - Level                 技能等級。
+#       Area                  特定技能等級的濺射範圍。
+#   ActiveInstance:           地面上可同時存在的最大技能實例數量。 （預設值: 0）
+#     - Level                 技能等級。
+#       Max                   特定技能等級的活躍實例數。
+#   Knockback:                技能擊退的格數。 （預設值: 0）
+#     - Level                 技能等級。
+#       Amount                特定技能等級的擊退格數。
+#   GiveAp:                   技能施放成功時給予的 AP。 （預設值: 0）
+#     - Level                 技能等級。
+#       Amount                特定技能等級獲得的 AP。
+#   CopyFlags:                決定技能是否可被複製。 （可選）
+#     Skill:                  可複製的技能類型。
+#     RemoveRequirement:      移除需求類型。 （可選）
+#   NoNearNPC:                決定技能是否可在 NPC 附近使用。 （可選）
+#     AdditionalRange         距離 NPC 多少格內可施放技能。 （可選）
+#     Type:                   NPC 類型。
+#   CastCancel                被攻擊時是否取消施放。 （預設值: false）
+#   CastDefenseReduction      技能施放期間的防禦減少率。 （預設值: 0）
+#   CastTime:                 技能施放時間（毫秒）。 （預設值: 0）
+#     - Level                 技能等級。
+#       Time                  特定技能等級的施放時間（毫秒）。
+#   AfterCastActDelay:        施放後角色無法使用技能的時間（毫秒）。 （預設值: 0）
+#     - Level                 技能等級。
+#       Time                  特定技能等級的施放後動作延遲（毫秒）。
+#   AfterCastWalkDelay:       施放後角色無法移動的時間（毫秒）。 （預設值: 0）
+#     - Level                 技能等級。
+#       Time                  特定技能等級的施放後移動延遲（毫秒）。
+#   Duration1:                技能持續時間（毫秒）。 （預設值: 0）
+#     - Level                 技能等級。
+#       Time                  特定技能等級的技能持續時間（毫秒）。
+#   Duration2:                技能持續時間（毫秒）。 （預設值: 0）
+#     - Level                 技能等級。
+#       Time                  特定技能等級的技能持續時間（毫秒）。
+#   Cooldown:                 角色可再次使用相同技能前的冷卻時間（毫秒）。 （預設值: 0）
+#     - Level                 技能等級。
+#       Time                  特定技能等級的冷卻時間（毫秒）。
+#   FixedCastTime:            技能施放期間的固定施法時間（毫秒）。 （預設值: 0）
+#     - Level                 技能等級。
+#       Time                  特定技能等級的施放後動作延遲（毫秒）。
+#   CastTimeFlags:            技能施放時間的效果。 （可選）
+#   CastDelayFlags:           技能延遲的效果。 （可選）
+#   Requires:                 施放技能的需求列表。 （可選）
+#     HpCost:                 施放所需的 HP。 （預設值: 0）
+#       - Level               技能等級。
+#         Amount              特定技能等級所需的 HP。
+#     SpCost:                 施放所需的 SP。 （預設值: 0）
+#       - Level               技能等級。
+#         Amount              特定技能等級所需的 SP。
+#     ApCost:                 施放所需的 AP。 （預設值: 0）
+#       - Level               技能等級。
+#         Amount              特定技能等級所需的 AP。
+#     HpRateCost:             施放所需的 HP 比率。正值使用當前 HP, 負值使用最大 HP。 （預設值: 0）
+#       - Level               技能等級。
+#         Amount              特定技能等級所需的 HP 比率。
+#     SpRateCost:             施放所需的 SP 比率。正值使用當前 SP, 負值使用最大 SP。 （預設值: 0）
+#       - Level               技能等級。
+#         Amount              特定技能等級所需的 SP 比率。
+#     ApRateCost:             施放所需的 AP 比率。正值使用當前 AP, 負值使用最大 AP。 （預設值: 0）
+#       - Level               技能等級。
+#         Amount              特定技能等級所需的 AP 比率。
+#     MaxHpTrigger:           施放技能所需的最高 HP 量。 （預設值: 0）
+#       - Level               技能等級。
+#         Amount              特定技能等級的最高 HP 觸發量。
+#     ZenyCost:               施放所需的 Zeny。 （預設值: 0）
+#       - Level               技能等級。
+#         Amount              特定技能等級所需的 Zeny。
+#     Weapon:                 施放所需的武器。 （預設值: All）
+#     Ammo:                   施放所需的彈藥。 （預設值: None）
+#     AmmoAmount:             施放所需的彈藥數量。 （預設值: 0）
+#       - Level               技能等級。
+#         Amount              特定技能等級所需的彈藥數量。
+#     State                   施放所需的特殊狀態。 （預設值: None）
+#     Status:                 施放所需的狀態變化。 （預設值: nullptr）
+#     SphereCost:             Spirit sphere required to cast. （預設值: 0）
+#       - Level               技能等級。
+#         Amount              特定技能等級所需的彈珠數量。
+#     ItemCost:               施放所需的道具。 （預設值: 0）
+#       - Item                道具名稱。
+#         Amount              道具數量。
+#         Level               技能等級。若提供, 則技能道具檢查變為依等級而定。 （預設值: 套用至所有等級）
+#     Equipment:              施放所需裝備的道具。 （預設值: nullptr）
+#   Unit:                     技能單元值。 （可選）
+#     Id                      技能單元 ID。
+#     AlternateId:            替代技能單元 ID。 （預設值: 0）
+#     Layout:                 技能單元佈局。 （預設值: 0）
+#       - Level               技能等級。
+#         Size                特定技能等級的單元佈局。
+#     Range:                  技能單元範圍。 （預設值: 0）
+#       - Level               技能等級。
+#         Size                特定技能等級的單元範圍。
+#     Interval                技能單元間隔（毫秒）。 （預設值: 0）
+#     Target                  技能單元目標類型。 （預設值: All）
+#     Flag:                   技能單元標記。 （預設值: None）
+#   Status                    與技能相關聯的狀態變化。 （可選）
+###########################################################################
+
+Header:
+  Type: SKILL_DB
+  Version: 3
+
+Footer:
+  Imports:
+  - Path: db/pre-re/skill_db.yml
+    Mode: Prerenewal
+  - Path: db/re/skill_db.yml
+    Mode: Renewal
+  - Path: db/import/skill_db.yml

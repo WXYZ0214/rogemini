@@ -1,0 +1,1233 @@
+//===== rAthena Script =======================================
+//= Eden Group Quests - Mission [100-111]
+//===== By: ==================================================
+//= Capuche
+//===== Current Version: =====================================
+//= 1.2
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= [Official Conversion]
+//= Repeatable quests for players between BaseLevel 100 - 111.
+//===== Additional Comments: =================================
+//= 1.0 First version.
+//= 1.1 Added support to Para_Team_Mark_ in Eden Group. [Ragno]
+//= 1.2 Added use of F_HasEdenGroupMark function. [Ragno]
+//============================================================
+
+moc_para01,37,95,5	script	Gelkah#1	4_F_GELKA,{
+	cutin "gelca01",2;
+	if (checkweight(1201,1) == 0) {
+		mes "^FF0000-警告訊息-";
+		mes "- 請稍候片刻！！ -";
+		mes "- 你目前身上的道具 -";
+		mes "- 無法領取道具。 -";
+		mes "- 請減輕身上負重 -";
+		mes "- 請再試一次。 -^000000";
+		close2;
+		cutin "",255;
+		end;
+	}
+	mes "[蓋爾卡]";
+	if (!callfunc("F_HasEdenGroupMark")) {
+		mes "先出示你是伊甸園成員的證明，否則我沒話跟你說。";
+		mes "我只把委託交給基礎等級 ^FF0000100 - 110^000000 的冒險者。";
+	}
+	else if (BaseLevel < 100) {
+		mes "你還不夠成熟。至少要基礎等級 100，也就是至少三轉。";
+		next;
+		mes "[蓋爾卡]";
+		mes "這些委託來自米德加爾特以外的^FF0000別處^000000。";
+	}
+	else if (BaseLevel < 111) {
+		if (para_100lv01 == 0) {
+			mes "冒險者們！";
+			emotion ET_SMILE;
+			next;
+			cutin "gelca03",2;
+			mes "[蓋爾卡]";
+			mes "最近收到不少委託人的請求，正需要像你這樣的冒險者幫忙。";
+			next;
+			if (select( "我喜歡接委託！", "無聊任務……免了！" ) == 2) {
+				mes "[蓋爾卡]";
+				mes "你知道委託越難，報酬越好吧？";
+				next;
+			}
+			mes "[蓋爾卡]";
+			mes "其實我也不能隨便收路邊來的人。我師父最討厭優柔寡斷的人。";
+			next;
+			if (select( "你師父是誰？", "我不優柔寡斷！" ) == 1) {
+				cutin "gelca03",2;
+				mes "[蓋爾卡]";
+				mes "站在我旁邊那位就是我師父……他經過漫長的修行才回來。";
+				next;
+				mes "[蓋爾卡]";
+				mes "我懂你可能會想，為什麼修羅要拜大主教為師……";
+			}
+			else {
+				cutin "gelca03",2;
+				mes "[蓋爾卡]";
+				if (BaseLevel < 110)
+					mes "你以為自己三轉了就是老練冒險者……";
+				else
+					mes "我知道你並非純新手，但師父覺得你跟新手沒兩樣。依我看，你是很了不起的冒險者！";
+			}
+			next;
+			mes "[蓋爾卡]";
+			mes "我們需要願意幫忙的冒險者。你願意幫我們嗎？";
+			next;
+			cutin "gelca01",2;
+			if (select( "好，我來幫忙。", "我沒興趣幫你們。" ) == 2) {
+				mes "[蓋爾卡]";
+				mes "你沒做過怎麼知道。";
+			}
+			else {
+				mes "[蓋爾卡]";
+				mes "這就是冒險者該做的事！";
+				next;
+				mes "[蓋爾卡]";
+				mes "我想先確認你有沒有能力接委託。讓我想想……";
+				next;
+				mes "[蓋爾卡]";
+				mes "收集 50 個^ff0000布里刊。^000000 這是簡單又複雜的測試。";
+				next;
+				mes "[蓋爾卡]";
+				mes "在烏龜島或克雷斯特漢姆的魔物身上很容易找到。";
+				next;
+				mes "[蓋爾卡]";
+				mes "先把這個簡單的清完，再來接正式委託。";
+				setquest 13002;// Brigan collecting
+				para_100lv01 = 1;
+				para_100lv02 += 1;
+			}
+		}
+		else if (para_100lv01 == 1) {
+			if (countitem(7054) > 49) {// Brigan
+				mes "我要的布里刊都帶來了嗎？";
+				next;
+				mes "[蓋爾卡]";
+				mes "不用一個一個數。這項委託是在篩選最優秀的冒險者。";
+				next;
+				mes "[蓋爾卡]";
+				mes "別生氣，因為冒險者若在委託中受傷，最終責任在師父身上。";
+				next;
+				mes "[蓋爾卡]";
+				mes "師父認為冒險者的安全很重要，因為很多新委託都很危險。";
+				next;
+				cutin "rote01",2;
+				mes "[羅特爾特]";
+				mes "嗯……";
+				emotion ET_HNG, getnpcid(0, "Rohtert#12");
+				next;
+				cutin "gelca01",2;
+				mes "[蓋爾卡]";
+				mes "希望你沒偷看。評估你能否勝任一般委託，差不多要完成了。";
+				next;
+				mes "[蓋爾卡]";
+				mes "沒時間製作^ff0000伊甸園進階徽章。^000000";
+				next;
+				mes "[蓋爾卡]";
+				mes "^ff0000時間就是金錢，菜鳥！^000000";
+				mes "我覺得真正的師父聽起來就該是這樣吧？";
+				next;
+				mes "[蓋爾卡]";
+				mes strcharinfo(0) +"，我會幫你整理委託清單，現在去跟我師父打聲招呼、表達敬意吧。";
+				delitem 7054,50;// Brigan
+				completequest 13002;// Brigan collecting
+				para_100lv01 = 2;
+				getitem 6549,1;// Courtesy_Ticket
+			}
+			else {
+				cutin "gelca02",2;
+				mes "還沒找到 50 個布里刊？師父說這簡單得要命……";
+				next;
+				mes "[蓋爾卡]";
+				mes "請快一點！我們需要真正的冒險者來執行委託。";
+			}
+		}
+		else if (para_100lv01 == 2)
+			mes "等一下。我正在整理委託清單。還不確定該給你哪一份。我是好人啦。";
+		else if (para_100lv01 > 2) {
+			mes "委託清單好了。要開始嗎？";
+			next;
+			switch( select( "狩獵委託", "打聽消息", "出示好運彩券" ) ) {
+				mes "[蓋爾卡]";
+			case 1:
+				mes "不必一次接完全部委託。選一個符合你專長的委託地區，既能完成委託又能享受旅程。";
+				next;
+				switch( select( "克雷斯特漢姆相關委託", "灰燼虛空相關委託", "冰洞穴相關委託", "熔岩洞穴相關委託", "其他委託" ) ) {
+					mes "[蓋爾卡]";
+				case 1:
+					mes "以下是克雷斯特漢姆地區的委託。";
+					next;
+					switch( select( "狩獵卡拉特小丑", "狩獵捲甲蟲", "狩獵虎蜥人", "狩獵史汀", "狩獵狂暴米洛斯" ) ) {
+						mes "[蓋爾卡]";
+					case 1:
+						if (checkquest(13004,PLAYTIME) == 0)
+							mes "你剛完成一項委託。休息一下很重要。委託永遠不會少。";
+						else if (checkquest(13003,HUNTING) == 1) {
+							cutin "議殿蘋萄",3;  //carat_card
+							mes "這項委託是清除克雷斯特漢姆城一樓內的 ^0000FF30^000000 隻^FF0000卡拉特小丑^000000。";
+							next;
+							cutin "gelca01",2;
+							mes "[蓋爾卡]";
+							mes "完成委託後請再來告訴我。";
+						}
+						else if (checkquest(13003,HUNTING) == 2) {
+							mes "去可怕的古堡一定很辛苦。總有一天這也會成為我的寶貴經驗。";
+							callsub S_Quest,13003,13004,106000,148000;
+						}
+						else {
+							cutin "議殿蘋萄",3;  //carat_card
+							mes "這項委託來自夢羅克的商人，因為克雷斯特漢姆的這些魔物害他生意變差。";
+							next;
+							mes "[蓋爾卡]";
+							mes "伊甸園也知道理由不太高尚，但委託就是委託。請清除克雷斯特漢姆城內的^FF000030 隻卡拉特小丑^000000。";
+							callsub S_Quest,13004,13003;
+						}
+						break;
+					case 2:
+						if (checkquest(13006,PLAYTIME) == 0)
+							mes "你剛完成一項委託。請休息一下。委託永遠不會少。";
+						else if (checkquest(13005,HUNTING) == 1) {
+							cutin "嬴觼塭辦蝶蘋萄",3;  //arclouse_card
+							mes "請清除^FF000022 隻捲甲蟲^000000。";
+							next;
+							cutin "gelca01",2;
+							mes "[蓋爾卡]";
+							mes "清除完畢後請再來告訴我。";
+						}
+						else if (checkquest(13005,HUNTING) == 2) {
+							mes "你做得很好。";
+							emotion ET_BEST;
+							callsub S_Quest,13005,13006,106000,148000;
+						}
+						else {
+							cutin "嬴觼塭辦蝶蘋萄",3;  //arclouse_card
+							mes "你知道米德加爾特有當食物用的豆子嗎？捲甲蟲滾起來的樣子就像豆子。";
+							next;
+							mes "[蓋爾卡]";
+							mes "伊甸園總部想調查捲甲蟲，看能不能當吉祥物。";
+							next;
+							mes "[蓋爾卡]";
+							mes "請清除^FF000022 隻捲甲蟲^000000。";
+							if (callsub( S_Quest,13006,13005 ) == 0) {
+								mes "[蓋爾卡]";
+								mes "真可惜。這本來是個有趣的委託。";
+							}
+						}
+						break;
+					case 3:
+						if (checkquest(13008,PLAYTIME) == 0)
+							mes "你剛完成一項委託。冒險很重要，休息也很重要。委託永遠在等你。";
+						else if (checkquest(13007,HUNTING) == 1) {
+							cutin "嬴啾葬寰蘋萄",3;  //anolian_card
+							mes "有位僧侶正在朝聖，希望有人能對付那些像鱷魚的生物。";
+							next;
+							mes "[蓋爾卡]";
+							mes "總之，這項委託是清除地下水路的虎蜥人，好讓朝聖之路安全。";
+							next;
+							cutin "gelca01",2;
+							mes "[蓋爾卡]";
+							mes "清除完畢後請再來告訴我。";
+						}
+						else if (checkquest(13007,HUNTING) == 2) {
+							mes "這項委託你處理得不錯。";
+							callsub S_Quest,13007,13008,112000,186500;
+						}
+						else {
+							cutin "嬴啾葬寰蘋萄",3;  //anolian_card
+							mes "克雷斯特漢姆對冒險者是聖地，對僧侶似乎也是。我不太懂那裡到底有什麼吸引力。";
+							next;
+							mes "[蓋爾卡]";
+							mes "從修道院走到地下水路的朝聖本身就是一段旅程。委託是清除克雷斯特漢姆下水道的^FF000030 隻虎蜥人^000000，好讓朝聖安全。";
+							callsub S_Quest,13008,13007;
+						}
+						break;
+					case 4:
+						if (checkquest(13010,PLAYTIME) == 0)
+							mes "你剛完成一項委託。冒險很重要，休息也很重要。委託永遠在等你。";
+						else if (checkquest(13009,HUNTING) == 1) {
+							cutin "蝶た蘋萄",3;  //sting_card
+							mes "地下水路和地下洞窟裡有很多史汀，應該不難清。";
+							next;
+							mes "[蓋爾卡]";
+							mes "委託是清除地下水路與地下洞窟的^FF000030 隻史汀^000000，好讓朝聖安全。";
+							next;
+							cutin "gelca01",2;
+							mes "[蓋爾卡]";
+							mes "清除完畢後請再來告訴我。";
+						}
+						else if (checkquest(13009,HUNTING) == 2) {
+							mes "去又髒又臭的地下一定很辛苦。對你會是很好的經驗。";
+							callsub S_Quest,13009,13010,112000,186500;
+						}
+						else {
+							cutin "蝶た蘋萄",3;  //sting_card
+							mes "你聽過僧侶的朝聖嗎？地下水路和洞窟裡有太多史汀，打擾了平靜的僧侶們。";
+							next;
+							mes "[蓋爾卡]";
+							mes "師父因為尊敬那些僧侶才接了這項委託。委託是清除地下水路的^FF000030 隻史汀^000000，好讓朝聖安全。";
+							callsub S_Quest,13010,13009;
+						}
+						break;
+					case 5:
+						if (checkquest(13012,PLAYTIME) == 0)
+							mes "你剛完成一項委託。冒險很重要，休息也很重要。朝聖還會繼續，之後還會有委託。";
+						else if (checkquest(13011,HUNTING) == 1) {
+							cutin "詭檜盪辦煎蝶蘋萄",3;  //majoruros_card
+							mes "真好奇這些僧侶朝聖的理由，以及他們為何堅持……背後一定有隱情。";
+							next;
+							mes "[蓋爾卡]";
+							mes "以前這類委託是我在處理，但我很擔心。委託是清除地下洞窟二樓的^FF000030 隻狂暴米洛斯^000000。";
+							next;
+							cutin "gelca01",2;
+							mes "[蓋爾卡]";
+							mes "清除完畢後請再來告訴我。";
+						}
+						else if (checkquest(13011,HUNTING) == 2) {
+							mes "漫長的朝聖一定很累人。";
+							mes "對你會是很好的經驗。";
+							callsub S_Quest,13011,13012,112000,252000;
+						}
+						else {
+							cutin "詭檜盪辦煎蝶蘋萄",3;  //majoruros_card
+							mes "僧侶朝聖的目的地在克雷斯特漢姆城地下洞窟二樓。旅程不容易，但會是很好的經驗。";
+							next;
+							mes "[蓋爾卡]";
+							mes "狂暴米洛斯不好獵，請小心。委託是清除地下洞窟二樓的^FF000030 隻狂暴米洛斯^000000。";
+							callsub S_Quest,13012,13011;
+						}
+					}
+					break;
+				case 2:
+					mes "米德加爾特探險隊那邊湧進很多委託。";
+					next;
+					if (select( "狩獵委託","創傷" ) == 1) {
+						mes "[蓋爾卡]";
+						if (checkquest(13014,PLAYTIME) == 0)
+							mes "你剛完成一項委託。冒險很重要，休息也很重要。請休息一下。委託永遠不會少。";
+						else if (checkquest(13013,HUNTING) == 1) {
+							cutin "б敝襲塭蘋萄",3;  //pinguicula_card
+							mes "外域太空真神秘……魔物也很特別。";
+							next;
+							mes "[蓋爾卡]";
+							mes "這是個不尋常的委託。請清除^FF000030 隻捕蟲堇妖^000000。";
+							next;
+							cutin "gelca01",2;
+							mes "[蓋爾卡]";
+							mes "清除完畢後請再來告訴我。";
+						}
+						else if (checkquest(13013,HUNTING) == 2) {
+							mes "前往灰燼虛空一定很辛苦。";
+							mes "對你會是很好的經驗。";
+							callsub S_Quest,13013,13014,106000,148000;
+						}
+						else {
+							cutin "б敝襲塭蘋萄",3;  //pinguicula_card
+							mes "捕蟲堇妖是冒險者踏入灰燼虛空時最先遇到的魔物之一。他們希望我們減少探險隊營地附近的魔物。";
+							next;
+							mes "[蓋爾卡]";
+							mes "面對新魔物本來就容易出事。這是常見委託。請清除^FF000030 隻捕蟲堇妖^000000。";
+							callsub S_Quest,13014,13013;
+						}
+					}
+					else {
+						mes "[蓋爾卡]";
+						if (checkquest(13016,PLAYTIME) == 0)
+							mes "你剛完成一項委託。冒險很重要，休息也很重要。請休息一下。這委託不值得你那麼拚。";
+						else if (checkquest(13015,HUNTING) == 1) {
+							cutin "瑞衛螢塭漆蝶だ蘋萄",3;  //luciola_vespa_card
+							mes "這委託又怪、理由也怪，但我們還是該接。";
+							next;
+							mes "[蓋爾卡]";
+							mes "請清除^FF000030 隻魯修拉黃蜂^000000。";
+							next;
+							cutin "gelca01",2;
+							mes "[蓋爾卡]";
+							mes "清除完畢後請再來告訴我。";
+						}
+						else if (checkquest(13015,HUNTING) == 2) {
+							mes "做這種古怪委託一定很辛苦。";
+							callsub S_Quest,13015,13016,112000,186500;
+						}
+						else {
+							cutin "瑞衛螢塭漆蝶だ蘋萄",3;  //luciola_vespa_card
+							mes "這是非常私人的委託。不尋常，但委託人跟羅特爾特很熟……是「帥哥」提的。他幹嘛寫這個？";
+							next;
+							mes "[蓋爾卡]";
+							mes "他寫得太私人了：小時候被蜜蜂螫過，留下創傷，所以不敢去灰燼虛空。";
+							next;
+							mes "蓋爾卡正盯著羅特爾特看。";
+							next;
+							mes "[蓋爾卡]";
+							mes "看起來是為了增加前往新世界的旅人。請清除^FF000030 隻魯修拉黃蜂^000000。";
+							callsub S_Quest,13016,13015;
+						}
+					}
+					break;
+				case 3:
+					mes "拉赫的冰洞穴附近或裡面有很多委託。";
+					next;
+					switch( select( "狩獵沙漠之狼", "狩獵雪獸", "冰巨人……" ) ) {
+						mes "[蓋爾卡]";
+					case 1:
+						if (checkquest(13018,PLAYTIME) == 0)
+							mes "你剛完成一項委託。冒險很重要，休息也很重要。";
+						else if (checkquest(13017,HUNTING) == 1) {
+							cutin "等盪お選Щ蘋萄",3;  //desert_wolf_card
+							mes "你讀過舊書嗎？講一位冒險者跟大狼戰鬥，最後卻成了朋友。書名叫做《與狼共森巴》。";
+							next;
+							mes "[蓋爾卡]";
+							mes "小說終究是小說。請清除拉赫冰洞穴入口附近的^FF000030 隻沙漠之狼^000000。";
+							next;
+							cutin "gelca01",2;
+							mes "[蓋爾卡]";
+							mes "清除完畢後請再來告訴我。";
+						}
+						else if (checkquest(13017,HUNTING) == 2) {
+							mes "是不是很可愛？";
+							mes "對你會是很好的經驗。";
+							callsub S_Quest,13017,13018,106000,148000;
+						}
+						else {
+							cutin "等盪お選Щ蘋萄",3;  //desert_wolf_card
+							mes "冰洞穴就在拉赫正北方。問題是觀光客要去看冰洞穴時，會被狼嚇到。";
+							next;
+							mes "[蓋爾卡]";
+							mes "要是能跟狼聊天還一起森巴就有趣了！請清除冰洞穴附近的^FF000030 隻沙漠之狼^000000。";
+							callsub S_Quest,13018,13017;
+						}
+						break;
+					case 2:
+						if (checkquest(13020,PLAYTIME) == 0)
+							mes "你剛完成一項委託。冒險很重要，休息也很重要。";
+						else if (checkquest(13019,HUNTING) == 1) {
+							cutin "蝶喻檜橫蘋萄",3;  //snowier_card
+							mes "粗重的喘息、不安的眼神、刺骨的寒冷……這委託不容易，先把自己捂暖。";
+							next;
+							mes "[蓋爾卡]";
+							mes "請清除冰洞穴二樓的^FF000030 隻雪獸^000000。";
+							cutin "gelca01",2;
+							next;
+							mes "[蓋爾卡]";
+							mes "清除完畢後請再來告訴我。";
+						}
+						else if (checkquest(13019,HUNTING) == 2) {
+							mes "前往冰凍的冰洞穴一定很辛苦。";
+							mes "對你會是很好的經驗。";
+							callsub S_Quest,13019,13020,106000,148000;
+						}
+						else {
+							cutin "蝶喻檜橫蘋萄",3;  //snowier_card
+							mes "去過冰洞穴的人說，有吵鬧的魔物打擾參觀。如果你受得了，就請清掉牠們。";
+							next;
+							mes "[蓋爾卡]";
+							mes "請清除冰洞穴二樓的^FF000030 隻雪獸^000000。";
+							callsub S_Quest,13020,13019;
+						}
+						break;
+					case 3:
+						if (checkquest(13022,PLAYTIME) == 0)
+							mes "你剛完成一項委託。冒險很重要，休息也很重要。";
+						else if (checkquest(13021,HUNTING) == 1) {
+							cutin "嬴檜蝶じ驕蘋萄",3;  //ice_titan_card
+							mes "請清除冰洞穴的^FF000030 隻冰巨人^000000。";
+							next;
+							cutin "gelca01",2;
+							mes "[蓋爾卡]";
+							mes "清除完畢後請再來告訴我。";
+						}
+						else if (checkquest(13021,HUNTING) == 2) {
+							mes "前往又冷又暗的洞穴一定很辛苦。";
+							mes "對你會是很好的經驗。";
+							callsub S_Quest,13021,13022,112000,186500;
+						}
+						else {
+							cutin "嬴檜蝶じ驕蘋萄",3;  //ice_titan_card
+							mes "你去過拉赫北邊的冰洞穴嗎？洞穴深處有叫冰巨人的魔物。學者想確認牠們算不算石像鬼。";
+							next;
+							mes "[蓋爾卡]";
+							mes "委託是減少牠們的數量，好保護學者安全。請清除冰洞穴的^FF000030 隻冰巨人^000000。";
+							callsub S_Quest,13022,13021;
+						}
+					}
+					break;
+				case 4:
+					mes "有熔岩洞穴的狩獵委託。是克魔島的^DA26DA漂亮流浪女孩^000000提出的。";
+					next;
+					if (select( "狩獵七彩夢魘","狩獵七彩飛龍" ) == 1) {
+						mes "[蓋爾卡]";
+						if (checkquest(13024,PLAYTIME) == 0)
+							mes "你剛完成一項委託。謝謝你守護那份回憶……但你也該休息了。";
+						else if (checkquest(13023,HUNTING) == 1) {
+							cutin "釭檜お詭橫纔楝蘋萄",3;  //nightmare_terror_card
+							mes "女孩的回憶很重要！請清除^FF000030 隻七彩夢魘^000000。";
+							next;
+							cutin "gelca01",2;
+							mes "[蓋爾卡]";
+							mes "清除完畢後請再來告訴我。";
+						}
+						else if (checkquest(13023,HUNTING) == 2) {
+							mes "也顧慮一下別人的回憶吧。世上仍有美好。對你會是很好的經驗。";
+							callsub S_Quest,13023,13024,106000,148000;
+						}
+						else {
+							cutin "釭檜お詭橫纔楝蘋萄",3;  //nightmare_terror_card
+							mes "委託人跟戀人分手後再回熔岩洞穴，卻發現裡頭全是魔物，很難過。她顯然在那裡跟他度過很多時光，想要一片安寧。";
+							next;
+							mes "[蓋爾卡]";
+							mes "女孩的回憶很重要！請清除^FF000030 隻七彩夢魘^000000。";
+							callsub S_Quest,13024,13023;
+						}
+					}
+					else {
+						mes "[蓋爾卡]";
+						if (checkquest(13026,PLAYTIME) == 0)
+							mes "你剛完成一項委託。有沒有好好冷靜下來？好好休息吧。";
+						else if (checkquest(13025,HUNTING) == 1) {
+							cutin "奢醞裁葬攪蘋萄",3;  //flying_deleter_card
+							mes "有位委託人曾為戀人跳過美妙的舞。有一天，他們在熔岩洞穴跳舞時被七彩飛龍襲擊。";
+							next;
+							mes "[蓋爾卡]";
+							mes "那次攻擊毀了他們的舞，最後也毀了感情，因為那傢伙把被襲怪到女孩頭上。";
+							next;
+							mes "[蓋爾卡]";
+							mes "現在她把氣出在七彩飛龍身上，才提了這項委託。請清除^FF000030 隻空中七彩飛龍^000000。";
+							next;
+							cutin "gelca03",2;
+							mes "[蓋爾卡]";
+							mes "清除完畢後請再來告訴我。";
+						}
+						else if (checkquest(13025,HUNTING) == 2) {
+							cutin "gelca03",2;
+							mes "伊甸園守護愛、正義與米德加爾特！萬歲！";
+							mes "會是很好的回憶。";
+							callsub S_Quest,13025,13026,106000,148000;
+						}
+						else {
+							cutin "奢醞裁葬攪蘋萄",3;  //flying_deleter_card
+							mes "有位委託人曾為戀人跳過美妙的舞。有一天，他們在熔岩洞穴跳舞時被七彩飛龍襲擊。";
+							next;
+							mes "[蓋爾卡]";
+							mes "那次攻擊毀了他們的舞，最後也毀了感情，因為那傢伙把被襲怪到女孩頭上。";
+							next;
+							mes "[蓋爾卡]";
+							mes "現在她把氣出在七彩飛龍身上，才提了這項委託。請清除^FF000030 隻空中七彩飛龍^000000。";
+							callsub S_Quest,13026,13025;
+						}
+					}
+					break;
+				case 5:
+					mes "以下是來自米德加爾特各地的其他委託。";
+					next;
+					switch( select( "狩獵銀月魔女 - 尼芙菲姆", "狩獵米杜沙 - 克魔島", "狩獵胡狼頭神 - 人面獅身神殿" ) ) {
+						mes "[蓋爾卡]";
+					case 1:
+						if (checkquest(13041,PLAYTIME) == 0)
+							mes "我覺得你該休息一下。就算是冒險者也需要休息吧？";
+						else if (checkquest(13040,HUNTING) == 1) {
+							cutin "煎葬瑞葬蘋萄",3;  //loli_ruri_card
+							mes "伊甸園打算發公告：未成熟的冒險者不要被派去夜間委託，因為太危險。";
+							next;
+							mes "[蓋爾卡]";
+							mes "真不懂他們為什麼在搞這種^FF0000胡說八道^000000……讓人懷疑他們到底懂不懂冒險。";
+							next;
+							mes "[蓋爾卡]";
+							mes "在更多胡說八道出現以前，我們先接這個簡單委託。請清除尼芙菲姆的^FF000030 隻銀月魔女^000000。";
+							next;
+							cutin "gelca02",2;
+							mes "[蓋爾卡]";
+							mes "清除完畢後請再來告訴我。";
+						}
+						else if (checkquest(13040,HUNTING) == 2) {
+							mes "心靈有沒有受傷？很高興你平安回來。";
+							mes "對你會是很好的經驗。";
+							callsub S_Quest,13040,13041,112000,186500;
+						}
+						else {
+							cutin "煎葬瑞葬蘋萄",3;  //loli_ruri_card
+							mes "有個秘密結社請求伊甸園保護，說銀月魔女有精神力量。";
+							next;
+							mes "[蓋爾卡]";
+							mes "他們說會幫伊甸園裡疲憊的冒險者治療，作為交換，但我們不確定他們會不會真的做到。";
+							next;
+							mes "[蓋爾卡]";
+							mes "總之先接這個簡單委託。請清除尼芙菲姆的^FF000030 隻銀月魔女^000000。";
+							callsub S_Quest,13041,13040;
+						}
+						break;
+					case 2:
+						if (checkquest(13043,PLAYTIME) == 0)
+							mes "冒險很重要，休息也很重要。";
+						else if (checkquest(13042,HUNTING) == 1) {
+							cutin "詭舒餌蘋萄",3;  //medusa_card
+							mes "不懂師父為什麼喜歡這種委託。他還常說對冒險者來說，什麼委託都是好委託……";
+							next;
+							mes "[蓋爾卡]";
+							mes "請清除克魔島西邊洞窟的^FF000030 隻米杜沙^000000。";
+							next;
+							cutin "gelca01",2;
+							mes "[蓋爾卡]";
+							mes "清除完畢後請再來告訴我。";
+						}
+						else if (checkquest(13042,HUNTING) == 2) {
+							mes "克魔島海邊怎麼樣？別只顧著委託，也四處看看吧。";
+							mes "肯定會是很好的經驗。";
+							callsub S_Quest,13042,13043,106000,148000;
+						}
+						else {
+							cutin "詭舒餌蘋萄",3;  //medusa_card
+							mes "這是艾爾貝塔某位髮型設計師的委託。他想知道米杜沙頭上的蛇到底是真蛇，還是華麗的假髮……";
+							next;
+							mes "[蓋爾卡]";
+							mes "顯然是真蛇，但我們又何必踩碎這個瘋子的夢想對吧？";
+							next;
+							mes "[蓋爾卡]";
+							mes "我師父純粹因為這委託太瘋才接的。請清除克魔島西邊洞窟的^FF000030 隻米杜沙^000000。";
+							callsub S_Quest,13043,13042;
+						}
+						break;
+					case 3:
+						if (checkquest(13045,PLAYTIME) == 0)
+							mes "人面獅身神殿的委託完成了。請休息一下。";
+						else if (checkquest(13044,HUNTING) == 1) {
+							cutin "嬴援綠蝶蘋萄",3;  //anubis_card
+							mes "我本該自己調查委託人，但目前請先清除人面獅身神殿四樓的^FF000020 隻胡狼頭神^000000。";
+							next;
+							cutin "gelca01",2;
+							mes "[蓋爾卡]";
+							mes "清除完畢後請再來告訴我。";
+						}
+						else if (checkquest(13044,HUNTING) == 2) {
+							cutin "gelca02",2;
+							mes "人面獅身神殿真是座迷宮。";
+							mes "對你會是很好的經驗。";
+							callsub S_Quest,13044,13045,112000,186500;
+						}
+						else {
+							cutin "嬴援綠蝶蘋萄",3;  //anubis_card
+							mes "匿名委託人希望幫忙清理人面獅身神殿的魔物，因為冒險者很少再去夢羅克，那裡魔物似乎失控了。";
+							next;
+							mes "[蓋爾卡]";
+							mes "請清除人面獅身神殿四樓的^FF000020 隻胡狼頭神^000000。";
+							callsub S_Quest,13045,13044;
+						}
+					}
+				}
+				break;
+			case 2:
+				if (para_100lv02 < 20) {
+					.@ran = rand(1,3);
+					if (.@ran == 1)
+						mes "我們忙著處理該處理的委託。第一次承受這麼大的壓力。";
+					else if (.@ran == 2)
+						mes "我以為伊甸園很忙，沒想到忙成這樣。我應該更像個冒險者多出力！";
+					else {
+						cutin "gelca02",2;
+						mes "真想喝杯新鮮果汁……";
+					}
+				}
+				else if (para_100lv02 < 40) {
+					.@ran = rand(1,3);
+					if (.@ran == 1) {
+						cutin "gelca03",2;
+						mes "冒險者有時會把委託途中的特別東西或戰利品帶回來。真棒！";
+					}
+					else if (.@ran == 2)
+						mes "如果有好東西，"+ strcharinfo(0) +"，我會試著分你幾樣。冒險者太多，不確定夠不夠分。";
+					else
+						mes "處理文件一定很難。還是在外面跑比較輕鬆。";
+				}
+				else if (para_100lv02 < 60) {
+					if (para_100lv01 > 3) {
+						.@ran = rand(1,3);
+						if (.@ran == 1)
+							mes "有好東西我會告訴你。";
+						else if (.@ran == 2)
+							mes "委託習慣了嗎？我現在不是自己接委託，反而在指導冒險者，感覺真怪。";
+						else
+							mes "如果把克雷斯特漢姆的委託都接了再一個個清完，就太好了。";
+					}
+					else {
+						cutin "gelca03",2;
+						mes "我很忙，不過你清掉這麼多委託，"+ strcharinfo(0) +"，真的很感謝。我看看……有位冒險者委託時拿到的好食物。";
+						next;
+						mes "[蓋爾卡]";
+						mes "糟糕，我全吃光了？好吧只剩一個。請稍後再過來！";
+						para_100lv01 = 4;
+						getitem 608,1;// Seed_Of_Yggdrasil
+					}
+				}
+				else if (para_100lv02 < 80) {
+					cutin "gelca03",2;
+					if (para_100lv01 > 4)
+						mes "加油！"+ strcharinfo(0) +"，不確定他有沒有把你當徒弟。他就是管不住自己。";
+					else {
+						mes "委託做得有效率時，禮物會不斷送來。來，這個當獎品。";
+						para_100lv01 = 5;
+						getitem 607,1;// Yggdrasilberry
+					}
+				}
+				else if (para_100lv02 > 100) {
+					mes "跟師父一起做事雖然辛苦也很有趣吧，"+ strcharinfo(0) +"?";
+					next;
+					switch( select( "我討厭那個脾氣暴躁的傻瓜。", "我想讓你當師父。", "不管什麼戰鬥我都願意跟著你。" ) ) {
+						mes "[蓋爾卡]";
+					case 1:
+						mes "我懂你。我第一次在莫拉村遇見師父時，還跟他吵了一架。";
+						next;
+						mes "[蓋爾卡]";
+						mes "第一次見面時他差點哭出來。要假裝輸給他很難。請保密。";
+						emotion ET_SMILE;
+						break;
+					case 2:
+						if (Sex == SEX_MALE)
+							mes "我不確定自己適不適合那份工作。再說……";
+						else
+							mes "很抱歉這麼說，但我現在和永遠都是師父唯一的徒弟……他說過^FF0000我不需要醜女徒弟^000000，但我還是黏著他。";
+						break;
+					case 3:
+						cutin "gelca04",2;
+						mes "喔不……請別那樣。對不起，請對師父保密。是我說漏嘴了。";
+						emotion ET_SHY;
+						break;
+					}
+					next;
+					cutin "gelca03",2;
+					mes "[蓋爾卡]";
+					if (para_100lv01 > 5)
+						mes "剩下的委託加油。";
+					else {
+						mes "剩下的委託加油。^FF0000師父說他有話要跟你說。^000000";
+						para_100lv01 = 6;
+					}
+				}
+				else
+					mes "抱歉，我有點忙。能不能稍後再聊？";
+				break;
+			case 3:
+				cutin "gelca03",2;
+				mes "你有帶好運彩券來嗎？";
+				next;
+				if (countitem(6549) > 0) {// Courtesy_Ticket
+					if (select( "^FF0000好運彩券^000000？", "用彩券換獎品。" ) == 1) {
+						mes "[蓋爾卡]";
+						mes "我知道聽起來很幼稚，對吧？形狀就像我們小時候玩的那種卡片。";
+						next;
+						if (select( "卡片？那是什麼？", "呃，對啊，以前很好玩……" ) == 1) {
+							cutin "gelca02",2;
+							mes "[蓋爾卡]";
+							mes "抱歉……大概只有我們村流行。丟、加熱，再讓它飛出去。";
+							emotion ET_SORRY;
+							next;
+						}
+						cutin "gelca01",2;
+						mes "[蓋爾卡]";
+						mes "如你所見，是師父自己做的，還貼上自己的照片。他以前為了找做卡片的紙料到處旅行。";
+						next;
+						cutin "gelca02",2;
+						mes "[蓋爾卡]";
+						mes "若沒整理好，找紙的委託也會被加進委託清單。";
+						next;
+						mes "[蓋爾卡]";
+						mes "他看起來不像，其實人很好。師父用這個犒賞努力的冒險者。";
+						next;
+						cutin "gelca01",2;
+						mes "[蓋爾卡]";
+						mes "用 1、10、20、30 張彩券交換冒險故事或戰利品。";
+						next;
+						mes "[蓋爾卡]";
+						mes "聽冒險者的故事會是很好的經驗。我們從師父那聽過好多冒險。";
+						next;
+						mes "[蓋爾卡]";
+						mes "若你已經成熟到不需要委託，請注意你就不能再使用彩券。";
+					}
+					else {
+						mes "[蓋爾卡]";
+						mes "你想怎麼用這張彩券？";
+						next;
+						if (select( "兌換獎品", "聽故事並獲得經驗值" ) == 1) {
+							cutin "gelca03",2;
+							mes "[蓋爾卡]";
+							mes "你可以從這個袋子裡抽戰利品。就算抽到不想要的也別失望。你想換幾張？";
+							next;
+							.@amount = select( "兌換好運彩券 ^FF00001^000000 張", "兌換好運彩券 ^FF000010^000000 張" ) == 1 ? 1 : 10;
+							mes "[蓋爾卡]";
+							mes "請把彩券給我，把手伸進袋子裡抽。";
+							next;
+							if (countitem(6549) < .@amount) {// Courtesy_Ticket
+								mes "[蓋爾卡]";
+								mes "^FF0000好運彩券^000000不足。";
+							}
+							else {
+								mes "翻找中……";
+								next;
+								.@ran = rand(1,1000);
+								if (.@amount == 1) {
+									if (.@ran <= 100)
+										setarray .@item[0],505,2;// Blue_Potion
+									else if (.@ran <= 200)
+										setarray .@item[0],547,10;// White_Slim_Potion
+									else if (.@ran == 333)
+										setarray .@item[0],603,1;// Old_Blue_Box
+									else if (.@ran == 777)
+										setarray .@item[0],617,1;// Old_Violet_Box
+									else
+										setarray .@item[0],547,5;// White_Slim_Potion
+								}
+								else {
+									if (.@ran <= 100)
+										setarray .@item[0],608,1;	// Seed_Of_Yggdrasil
+									else if (.@ran <= 200)
+										setarray .@item[0],547,100;	// White_Slim_Potion
+									else if (.@ran >= 300 && .@ran <= 399)
+										setarray .@item[0],603,1;	// Old_Blue_Box
+									else if (.@ran >= 600 && .@ran <= 650)
+										setarray .@item[0],616,1;	// Old_Card_Album
+									else if (.@ran >= 700 && .@ran <= 800)
+										setarray .@item[0],617,1;	// Old_Violet_Box
+									else
+										setarray .@item[0],547,60;	// White_Slim_Potion
+								}
+								delitem 6549,.@amount;// Courtesy_Ticket
+								getitem .@item[0], .@item[1];
+								mes "你把手伸進袋子，抓到了 ^0000FF"+ .@item[1] +" "+ getitemname(.@item[0]) +"^000000.";
+								next;
+								if (.@amount == 10)
+									cutin "gelca03",2;
+								mes "[蓋爾卡]";
+								mes "好好運用它吧。";
+							}
+						}
+						else {
+							mes "[蓋爾卡]";
+							mes "好，用好運彩券跟你換個故事。";
+							next;
+							switch( select( "交出 ^FF000010^000000 張好運彩券", "交出 ^FF000020^000000 張好運彩券", "交出 ^FF000030^000000 張好運彩券" ) ) {
+								mes "[蓋爾卡]";
+							case 1:
+								if (countitem(6549) < 10)// Courtesy_Ticket
+									mes "你的好運彩券不夠。";
+								else {
+									.@story = rand(1,3);
+									if (.@story == 1) {
+										cutin "gelca02",2;
+										mes "你看過艾爾貝塔附近的沉船嗎？";
+										next;
+										mes "羅特爾特師父和我深入船裡，跟叫做^FF0000海盜之王^000000的魔物戰鬥。那天我下定決心要成為最厲害的冒險者。";
+										.@exp = 200000;
+										.@jexp = 148000;
+									}
+									else if (.@story == 2) {
+										cutin "gelca03",2;
+										mes "有一次，師父和我去克魔島西邊的洞窟，看到米杜沙時……";
+										next;
+										mes "天哪，他當時的表情真是無價！";
+										emotion ET_BIGTHROB;
+										emotion ET_THINK, playerattached();
+										.@exp = 180000;
+										.@jexp = 168000;
+									}
+									else {
+										mes "我曾在普隆德拉北邊的迷宮裡迷路。以為自己會永遠轉圈，最後才走出來。";
+										next;
+										mes "傳聞說，若在那迷宮迷路，就會變成那裡的魔物之一。";
+										.@exp = 220000;
+										.@jexp = 128000;
+									}
+									if (JobLevel < 6)
+										.@jexp = 106000;
+									getexp .@exp,.@jexp;
+									delitem 6549,10;
+									para_100lv02 += 1;
+								}
+								break;
+							case 2:
+								if (countitem(6549) < 20)// Courtesy_Ticket
+									mes "你的好運彩券不夠。";
+								else {
+									.@story = rand(1,3);
+									if (.@story == 1) {
+										cutin "gelca04",2;
+										mes "有一次我找到通往爪哇的密道……那裡只給情侶，但我們有些人還是知道怎麼去。";
+										next;
+										mes "沒有伴還去那裡有點沒用，不過算了。";
+										emotion ET_THROB;
+										.@exp = 550000;
+										.@jexp = 340000;
+									}
+									else if (.@story == 2) {
+										cutin "gelca03",2;
+										mes "有一次，師父加入過一個叫什麼翅膀……雞翅……的公會……";
+										next;
+										mes "那公會很好玩，因為沒人把事情當一回事，但師父受不了他們的懶散就離開了。";
+										.@exp = 400000;
+										.@jexp = 240000;
+									}
+									else {
+										mes "你上過^FF0000無限之塔^000000嗎？師父和我去過，但只到第 20 層，因為他爬的時候膝蓋撐不住了……";
+										next;
+										mes "^FF0000無限之塔^000000在海上某處。你得在艾爾貝塔找到叫詹瑟或詹什麼的人，他會載你過去。";
+										.@exp = 550000;
+										.@jexp = 290000;
+									}
+									if (JobLevel < 6)
+										.@jexp = 206000;
+									getexp .@exp, .@jexp;
+									delitem 6549,20;
+									para_100lv02 += 1;
+								}
+								break;
+							case 3:
+								if (countitem(6549) < 30)// Courtesy_Ticket
+									mes "你的好運彩券不夠。";
+								else {
+									.@story = rand(1,2);
+									if (.@story == 1) {
+										cutin "gelca04",2;
+										mes "師父的公會在灰燼虛空解散了，因為會長跟一些獨角飛馬戰鬥後失蹤。";
+										next;
+										mes "[蓋爾卡]";
+										mes "從那以後他開始對弱小的冒險者特別凶……";
+										next;
+										mes "[蓋爾卡]";
+										mes "我想他從此再也沒見過那個會長。";
+										getexp 650000,488000;
+									}
+									else {
+										cutin "gelca03",2;
+										mes "[蓋爾卡]";
+										mes "師父一開始是普隆德拉修道院很受歡迎的輔助僧侶。";
+										next;
+										mes "[蓋爾卡]";
+										mes "但因為好勝，也被當成麻煩人物，後來就離開了。";
+										getexp 700000,430000;
+									}
+									delitem 6549,30;
+									para_100lv02 += 1;
+								}
+								break;
+							}
+						}
+					}
+				}
+				else {
+					mes "[蓋爾卡]";
+					mes "若你又拿到好運彩券，請再來找我！";
+				}
+			}
+		}
+	}
+	else {
+		cutin "gelca03",2;
+		if (para_100lv02 > 100)
+			mes strcharinfo(0) +"！幹得好！還有更多委託，但要留給其他冒險者。";
+		if (para_100lv02 < 101)
+			mes "我不認為你適合我能給的委託。請去找其他冒險。";
+		callsub S_Hunting,13003,106000,148000,"卡拉特小丑";// <quest id>, <job exp if joblevel < 6>, <job exp>, <quest name>
+		callsub S_Hunting,13005,106000,148000,"捲甲蟲";
+		callsub S_Hunting,13007,112000,186500,"虎蜥人";
+		callsub S_Hunting,13009,112000,186500,"史汀";
+		callsub S_Hunting,13011,112000,252000,"狂暴米洛斯";
+		callsub S_Hunting,13013,106000,148000,"捕蟲堇妖";
+		callsub S_Hunting,13015,112000,186500,"魯修拉黃蜂";
+		callsub S_Hunting,13017,106000,148000,"沙漠之狼";
+		callsub S_Hunting,13019,106000,148000,"雪獸";
+		callsub S_Hunting,13021,112000,186500,"冰巨人";
+		callsub S_Hunting,13023,106000,148000,"七彩夢魘";
+		callsub S_Hunting,13025,106000,148000,"七彩飛龍";
+		callsub S_Hunting,13040,112000,186500,"銀月魔女";
+		callsub S_Hunting,13042,106000,148000,"米杜沙";
+		callsub S_Hunting,13044,112000,186500,"胡狼頭神";
+		setarray .@quest_id[0],13004,13006,13008,130010,13012,13014,13016,13018,13020,13022,13024,13026,13041,13043,13045;
+		for ( .@i = 0; .@i < 15; .@i++ ) {
+			if (checkquest(.@quest_id[.@i],PLAYTIME) == 2) {
+				erasequest .@quest_id[.@i];
+				break;
+			}
+		}
+	}
+	close2;
+	cutin "",255;
+	end;
+S_Quest:
+	if (getarg(2,0)) {
+		getitem 6549,1;// Courtesy_Ticket
+		para_100lv02 += 1;
+		if (JobLevel < 6)
+			getexp 550000,getarg(1);
+		else
+			getexp 550000,getarg(2);
+	}
+	else {
+		next;
+		cutin "gelca01",2;
+		if (select( "接受委託。","拒絕。" ) == 2)
+			return 0;
+		mes "[蓋爾卡]";
+		mes "清除完畢後請再來告訴我。";
+		if (getarg(0) == 13012) {
+			next;
+			mes "[蓋爾卡]";
+			mes "前往克雷斯特漢姆最下層的旅程很長，但組隊去的話會很有趣。";
+		}
+	}
+	if (isbegin_quest(getarg(0)))
+		erasequest getarg(0);
+	setquest getarg(1);
+	return 1;
+
+S_Hunting:
+	switch( checkquest(getarg(0),HUNTING) ) {
+	case -1:
+		return;
+	case 2:
+		next;
+		mes "[蓋爾卡]";
+		mes "你完成了委託";
+		mes "^FF0000"+ getarg(3) +"狩獵^000000.";
+		mes "我會登記你已完成這項委託。";
+		para_100lv02 += 1;
+		if (JobLevel < 6)
+			getexp 550000,getarg(1);
+		else
+			getexp 550000,getarg(2);
+		break;
+	case 0:
+	case 1:// untranslated these cases
+	}
+	erasequest getarg(0);
+	close2;
+	cutin "",255;
+	end;
+}
+
+moc_para01,41,95,5	script	Rohtert#12	4_M_ROTERT,{
+	mes "[羅特爾特]";
+	if (!callfunc("F_HasEdenGroupMark")) {
+		cutin "rote01",2;
+		mes "你連伊甸園的成員都不是。來這裡做什麼？";
+		mes "我只跟基礎等級 ^FF0000100 - 110^000000 的冒險者打交道。";
+	}
+	else {
+		cutin "rote03",2;
+		mes "......";
+		next;
+		mes "[羅特爾特]";
+		if (BaseLevel < 100)
+			mes "真是菜鳥……去多練練吧。什麼？不喜歡我說話的方式？那就變強啊。";
+		else if (BaseLevel > 110) {
+			mes "你這個冒險者成熟過頭了。跟我沒生意。滾吧。我只跟到 110 級的新三轉打交道。";
+			if (checkquest(13047,PLAYTIME) == 2)
+				erasequest 13047;
+			if (checkquest(13049,PLAYTIME) == 2)
+				erasequest 13049;
+			if (checkquest(13048,HUNTING) > -1)
+				erasequest 13048;
+			if (checkquest(13046,HUNTING) > -1)
+				erasequest 13046;
+		}
+		else if (para_100lv01 < 2) {
+			mes "嗯，小鬼想怎樣？以為我會說好啊我當你師父，把會的全教你？";
+			next;
+			mes "[羅特爾特]";
+			mes "我又不是慈善事業，滾。";
+		}
+		else if (para_100lv01 == 2) {
+			mes "你是新冒險者？";
+			next;
+			mes "[羅特爾特]";
+			mes "有一堆事要做，你卻在浪費時間煩我。去找蓋爾卡，她比我話多。";
+			next;
+			mes "[羅特爾特]";
+			mes "你看起來夠勇敢，能當個好冒險者，但在我眼裡你還是個新手。";
+			para_100lv01 = 3;
+		}
+		else if (para_100lv01 == 3) {
+			mes "我以前也是伊甸園的冒險者，跟你一樣，當然我是最厲害的那個。";
+			next;
+			mes "[羅特爾特]";
+			mes "我想我退休了，因為我的冒險本事強到沒必要跟你們這些小鬼競爭。";
+		}
+		else if (para_100lv01 == 4) {
+			mes "總之，我這是在給伊甸園面子。";
+			next;
+			mes "[羅特爾特]";
+			mes "我在找把友情或忠誠看得像老舊湯匙一樣的人。";
+			next;
+			if (select( "老舊什麼？", "你是壞人。" ) == 1) {
+				cutin "rote03",2;
+				mes "[羅特爾特]";
+				mes "你懂吧？老舊湯匙。腐屍戰俘會掉，看起來好像有用，其實沒什麼價值。";
+				next;
+				mes "[羅特爾特]";
+				mes "總之……你看起來算忠誠那類的……大概……";
+			}
+			else {
+				mes "[羅特爾特]";
+				mes "這感覺真怪。不算壞，但我猜我就是壞，而且我不在乎。";
+			}
+			next;
+			cutin "rote04",2;
+			mes "[羅特爾特]";
+			mes "記住要保持勇敢，傻冒險者。";
+		}
+		else if (para_100lv01 == 5) {
+			cutin "rote03",2;
+			mes "好！你已經盡力了。";
+			next;
+			mes "[羅特爾特]";
+			mes "我怕你會變成像蓋爾卡那樣。她像隻迷路的小狗。別像她。知道嗎？";
+		}
+		else if (para_100lv01 == 6) {
+			cutin "rote03",2;
+			mes "你忙著東張西望。";
+			next;
+			mes "[羅特爾特]";
+			if (checkquest(13046) == 2) {
+				if (checkquest(13047,PLAYTIME) == 0) {
+					mes "我的事辦完了。";
+					mes "我負責清文件。我討厭幹這種事。";
+					next;
+					mes "[羅特爾特]";
+					mes "我想我該再跟他談一次……明天再來！";
+				}
+				else if (checkquest(13047,PLAYTIME) == 2) {
+					mes "喔，過了多久了？";
+					erasequest 13047;// Tendrilion Request Timer
+				}
+				else if (checkquest(13049,PLAYTIME) == 0)
+					mes "白紙黑字。我討厭公文。可是我得做，所以這陣子會很忙。";
+				else if (checkquest(13048,HUNTING) == 1)
+					mes "我知道狩獵三角狂獅獸對你來說不會太難。";
+				else if (checkquest(13048,HUNTING) == 2) {
+					cutin "rote02",2;
+					mes "好！你越來越像個好冒險者了！盡力而為！";
+					erasequest 13048;// Tendrilion Request
+					setquest 13049;// Tendrilion Request Timer
+					getexp 352000,253000;
+				}
+				else {
+					cutin "rote02",2;
+					mes "三角狂獅獸……我想我們該再給牠上一課，讓牠知道誰才是老大！";
+					next;
+					if (select( "好好給牠上一課吧。", "我覺得一次就夠了。" ) == 2) {
+						mes "[羅特爾特]";
+						mes "沒關係，還有很多冒險者能做這事。";
+					}
+					else {
+						cutin "rote04",2;
+						mes "[羅特爾特]";
+						mes "不是因為我膽小。";
+						next;
+						mes "[羅特爾特]";
+						mes "祝你好運。這次務必把牠解決掉。哈哈哈！";
+						if (checkquest(13049,PLAYTIME) == 2)
+							erasequest 13049;
+						setquest 13048;// Tendrilion Request
+					}
+				}
+			}
+			else if (checkquest(13046,HUNTING) == 1)
+				mes "還在啊菜鳥？若你一個人應付不來，就叫朋友一起，這可不是輕鬆的差事。";
+			else if (checkquest(13046,HUNTING) == 2) {
+				mes "喔，你平安回來了！";
+				mes "看來你不像我想的那麼廢。";
+				completequest 13046;// Tendrilion Request
+				setquest 13047;// Tendrilion Request Timer
+				getexp 352000,253000;
+			}
+			else {
+				cutin "rote04",2;
+				mes "你介意做件簡單差事嗎？";
+				next;
+				if (select( "不介意！", "簡單差事是給簡單人做的。" ) == 2) {
+					mes "[羅特爾特]";
+					mes "你真是個奇怪的冒險者……";
+				}
+				else {
+					mes "[羅特爾特]";
+					mes "某個多風的好日子，我在米德加爾特聯合軍營地西南邊採花，好完成伊甸園的委託。";
+					next;
+					mes "[羅特爾特]";
+					mes "然後那東西突然出現了。";
+					next;
+					select("什麼東西？");
+					cutin "rote02",2;
+					mes "[羅特爾特]";
+					mes "是^FF0000天斯德里昂。^000000";
+					next;
+					cutin "gelca03",2;
+					mes "[^FF0000蓋爾卡^000000]";
+					mes "哎呀！其實是^FF0000三角狂獅獸^000000！！師父！";
+					next;
+					cutin "rote04",2;
+					mes "[羅特爾特]";
+					mes "好好好，說法不同意思一樣啦！";
+					emotion ET_HNG;
+					next;
+					cutin "gelca02",2;
+					mes "[^FF0000蓋爾卡^000000]";
+					mes "......";
+					next;
+					cutin "rote04",2;
+					mes "[羅特爾特]";
+					mes "我們對上那野獸的眼神時才發現，牠長得像獅子，卻不是普通動物。";
+					emotion ET_HNG;
+					next;
+					mes "[羅特爾特]";
+					mes "^8008F8我知道那是你死我活的局面。^000000";
+					next;
+					mes "[羅特爾特]";
+					mes "當然我輕鬆就收拾了那野獸！比從波利身上搶糖還簡單。";
+					next;
+					mes "[羅特爾特]";
+					mes "但出乎意料，那野獸又站起來了。我被迫又打倒它 12 次它才徹底倒下。那不是普通的天斯德里昂。";
+					next;
+					mes "[羅特爾特]";
+					mes "聽說牠還在到處遊蕩，但我現在有點忙。";
+					next;
+					mes "[羅特爾特]";
+					mes "我想請你去處理。對我來說一個人沒問題。但對你……我建議多帶幾個冒險者。";
+					next;
+					select("你確定真的是你自己幹的？");
+					mes "[羅特爾特]";
+					mes "我強這件事比次數更重要。去那裡把那野獸解決掉就對了。";
+					next;
+					mes "[羅特爾特]";
+					mes "你會在灰燼虛空的米德加爾特聯合軍營地西邊找到牠。";
+					next;
+					select("看來我沒得選了。");
+					cutin "rote03",2;
+					mes "[羅特爾特]";
+					mes "還在啊菜鳥？若你一個人應付不來，就叫朋友一起，這可不好對付。";
+					next;
+					cutin "gelca02",2;
+					mes "[^FF0000蓋爾卡^000000]";
+					mes "......."+ strcharinfo(0) +"，等一下……";
+					next;
+					cutin "gelca01",2;
+					mes "[^FF0000蓋爾卡^000000]";
+					mes "若找到牠別害怕。師父並沒有跟三角狂獅獸打上 12 次。";
+					next;
+					cutin "gelca03",2;
+					mes "[^FF0000蓋爾卡^000000]";
+					mes "事實上，師父當時醉得要命，幾乎不記得那回事。";
+					next;
+					cutin "gelca04",2;
+					mes "[^FF0000蓋爾卡^000000]";
+					mes "我當初放著不管，是因為看師父跟一隻三角狂獅獸打架有點可愛。現在這倒成了問題。";
+					next;
+					cutin "gelca01",2;
+					mes "[^FF0000蓋爾卡^000000]";
+					mes "請清掉一隻三角狂獅獸再回來。喔，還有，請對師父保密。";
+					setquest 13046;// Tendrilion Request
+				}
+			}
+		}
+	}
+	close2;
+	cutin "",255;
+	end;
+}

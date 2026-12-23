@@ -1,0 +1,516 @@
+//===== rAthena Script =======================================
+//= 尋寶者任務
+//===== 作者： ==================================================
+//= Fredzilla
+//===== 目前版本： =====================================
+//= 1.1
+//===== 相容於： =====================================
+//= rAthena 專案
+//===== 描述： =========================================
+//= 尋寶者任務的起點
+//===== 額外註解： =================================
+//= Event_THQS - 用於檢查你是否已經註冊
+//= #Treasure_Token - 用於追蹤代幣數量
+//= 1.0 - 直接從 Aegis NPC 檔案轉換
+//= 1.1 - 平衡了一些價格，修復 1 個缺失的標籤
+//=       移除了 Executioner&Mysteltain 劍 [Lupus]
+//============================================================
+
+prt_in,159,172,0	warp	thqwrp	3,3,yuno_in01,123,155
+
+prt_in,164,174,1	script	Treasure Hunter's Shop	65,{
+	mes "[Ash]";
+	mes "啊，"+strcharinfo(0)+"！歡迎來到尋寶者公會官方商店。";
+	mes "你目前擁有 ^FF0000"+#Treasure_Token+"^000000 個尋寶代幣！！！";
+	next;
+	menu "這個地方怎麼運作的？",-,"你們有什麼庫存？",N_Shop,"沒事",N_NVM;
+	mes "[Ash]";
+	mes "嗯，你看，在這裡你可以用尋寶者代幣兌換 Zeny 或由我們鐵匠鍛造的稀有武器。";
+	mes " ";
+	mes "每樣東西都有自己的價格，而獲取代幣的唯一方式就是完成指派給你的任務，系統通常是這樣運作的。";
+	mes " ";
+	mes "任務越難，你獲得的代幣就越多。所有紅色任務價值 4-8 個代幣，其餘的價值 1-5 個。";
+	mes " ";
+	mes "希望這解決了你的問題和疑問。";
+	close;
+N_NVM:
+	close;
+	end;
+N_Shop:
+//這裡開始變複雜了 :)
+	mes "[Ash]";
+	mes "好的，這是我們的商品大列表。";
+	mes " ";
+	mes "(註：T 代表尋寶代幣。)";
+	next;
+	menu "兌換 Zeny",-,"兌換武器",N_BuyWeps,"兌換卡片",N_BuyCards,"沒事",N_NVM;
+	mes "[Ash]";
+	mes "這是我們提供的。";
+	next;
+	menu "1000z - 1代幣",-,"10000z - 10代幣",N_10T,"100000z - 100代幣",N_100T,"沒事",N_NVM;
+	if (#Treasure_Token > 0) goto N_GetZeny1k;
+	mes "你的代幣不夠！";
+	close;
+N_GetZeny1k:
+	set #Treasure_Token,#Treasure_Token-1;
+	set Zeny, Zeny+1000;
+	close;
+N_10T:
+	if (#Treasure_Token > 9) goto N_GetZeny10k;
+	mes "你的代幣不夠！";
+	close;
+N_GetZeny10k:
+	set #Treasure_Token,#Treasure_Token-10;
+	set Zeny, Zeny+10000;
+	close;
+N_100T:
+	if (#Treasure_Token > 99) goto N_GetZeny100k;
+	mes "你的代幣不夠！";
+	close;
+N_GetZeny100k:
+	set #Treasure_Token,#Treasure_Token-100;
+	set Zeny, Zeny+100000;
+	close;
+
+N_BuyWeps:
+	mes "[Ash]";
+	mes "這是我們提供的。";
+	next;
+	menu "斧頭類",-,"單手劍類",N_1HandSword,"雙手劍類",N_2HandSword,"書本類",N_Book,"弓類",N_Bow,"拳刃類",N_Katar,"拳套類",N_Knuckle,"鈍器類",N_Mace,"鞭子類",N_Whip,"法杖類",N_Wand,"沒事",N_NVM;
+
+	mes "[Ash]";
+	mes "這是我們提供的。";
+	next;
+	menu "安息日之斧 - 160代幣",-,"屠殺之斧 - 160代幣",N_Slau,"戰斧 - 180代幣",N_Toma,"巨型斧 - 200代幣",N_GreatA,"斷頭台 - 200代幣",N_Guill,"沒事",N_NVM;
+
+	if (#Treasure_Token < 160) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-160;
+	getitem 1365,1;
+	logmes "尋寶代幣：購買了安息日之斧";
+	close;
+N_Slau:
+	if (#Treasure_Token < 160) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-160;
+	getitem 1367,1;
+	logmes "尋寶代幣：購買了屠殺之斧";
+	close;
+N_Toma:
+	if (#Treasure_Token < 180) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-180;
+	getitem 1368,1;
+	logmes "尋寶代幣：購買了戰斧";
+	close;
+N_GreatA:
+	if (#Treasure_Token < 200) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-200;
+	getitem 1364,1;
+	logmes "尋寶代幣：購買了巨型斧";
+	close;
+N_Guill:
+	if (#Treasure_Token < 200) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-200;
+	getitem 1369,1;
+	logmes "尋寶代幣：購買了斷頭台";
+	close;
+N_NeedToken:
+	mes "[Ash]";
+	mes "你的代幣不夠！";
+	close;
+
+
+N_1HandSword:
+	mes "[Ash]";
+	mes "這是我們提供的。";
+	next;
+	menu "鋒刃之劍 - 130代幣",-,"太陽之劍 - 150代幣",N_SolarS,"凱撒之劍 - 170代幣",N_CaesarS,"納甘 - 180代幣",N_Nagan,"無形劍 - 200代幣",N_ImmatS,"石中劍 - 200代幣",N_Excal,"飛星劍 - 240代幣",N_Byeoll,"泰爾芬 - 320代幣",N_Talef,"沒事",N_NVM;
+
+	if (#Treasure_Token < 130) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-130;
+	getitem 1132,1;
+	logmes "尋寶代幣：購買了鋒刃之劍";
+	close;
+N_SolarS:
+	if (#Treasure_Token < 150) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-150;
+	logmes "尋寶代幣：購買了太陽之劍";
+	getitem 1136,1;
+	close;
+N_CaesarS:
+	if (#Treasure_Token < 170) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-170;
+	logmes "尋寶代幣：購買了凱撒之劍";
+	getitem 1134,1;
+	close;
+N_Nagan:
+	if (#Treasure_Token < 180) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-180;
+	logmes "尋寶代幣：購買了納甘";
+	getitem 1130,1;
+	close;
+N_ImmatS:
+	if (#Treasure_Token < 200) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-200;
+	logmes "尋寶代幣：購買了無形劍";
+	getitem 1141,1;
+	close;
+N_Excal:
+	if (#Treasure_Token < 200) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-200;
+	logmes "尋寶代幣：購買了石中劍";
+	getitem 1137,1;
+	close;
+N_Byeoll:
+	if (#Treasure_Token < 240) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-240;
+	logmes "尋寶代幣：購買了飛星劍";
+	getitem 1140,1;
+	close;
+N_Talef:
+	if (#Treasure_Token < 320) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-320;
+	logmes "尋寶代幣：購買了泰爾芬";
+	getitem 1139,1;
+	close;
+
+
+N_2HandSword:
+	mes "[Ash]";
+	mes "這是我們提供的。";
+	next;
+	menu "屠龍劍 - 140代幣",-,"施瓦澤軍刀 - 200代幣",N_Schwe,"卡茨巴爾格 - 300代幣",N_Katzb,"村正 - 300代幣",N_Murama,"正宗 - 400代幣",N_Masamu,"巴爾蒙克 - 2000代幣",N_Balmu,"沒事",N_NVM;
+
+	if (#Treasure_Token < 140) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-140;
+	logmes "尋寶代幣：購買了屠龍劍";
+	getitem 1166,1;
+	close;
+N_Schwe:
+	if (#Treasure_Token < 200) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-200;
+	logmes "尋寶代幣：購買了施瓦澤軍刀";
+	getitem 1167,1;
+	close;
+N_Katzb:
+	if (#Treasure_Token < 300) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-300;
+	logmes "尋寶代幣：購買了卡茨巴爾格";
+	getitem 1170,1;
+	close;
+N_Murama:
+	if (#Treasure_Token < 300) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-300;
+	logmes "尋寶代幣：購買了村正";
+	getitem 1164,1;
+	close;
+N_Masamu:
+	if (#Treasure_Token < 400) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-400;
+	logmes "尋寶代幣：購買了正宗";
+	getitem 1165,1;
+	close;
+N_Balmu:
+	if (#Treasure_Token < 2000) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-2000;
+	logmes "尋寶代幣：購買了巴爾蒙克";
+	getitem 1161,1;
+	close;
+
+
+N_Book:
+	mes "[Ash]";
+	mes "這是我們提供的。";
+	next;
+	menu "烈日之書 - 80代幣",-,"怒海之書 - 80代幣",N_RoughSea,"乾風之書 - 80代幣",N_DryWinds,"豐壤之書 - 80代幣",N_RipeEarth,"啟示錄之書 - 80代幣",N_Revela,"聖經 - 90代幣",N_Bible,"石板 - 120代幣",N_Tablet,"沒事",N_NVM;
+
+	if (#Treasure_Token < 80) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-80;
+	logmes "尋寶代幣：購買了烈日之書";
+	getitem 1555,1;
+	close;
+N_RoughSea:
+	if (#Treasure_Token < 80) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-80;
+	logmes "尋寶代幣：購買了怒海之書";
+	getitem 1553,1;
+	close;
+N_DryWinds:
+	if (#Treasure_Token < 80) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-80;
+	logmes "尋寶代幣：購買了乾風之書";
+	getitem 1556,1;
+	close;
+N_RipeEarth:
+	if (#Treasure_Token < 80) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-80;
+	logmes "尋寶代幣：購買了豐壤之書";
+	getitem 1554,1;
+	close;
+N_Revela:
+	if (#Treasure_Token < 80) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-80;
+	logmes "尋寶代幣：購買了啟示錄之書";
+	getitem 1557,1;
+	close;
+N_Bible:
+	if (#Treasure_Token < 90) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-90;
+	logmes "尋寶代幣：購買了聖經";
+	getitem 1551,1;
+	close;
+N_Tablet:
+	if (#Treasure_Token < 120) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-120;
+	logmes "尋寶代幣：購買了石板";
+	getitem 1552,1;
+	close;
+
+N_Bow:
+	mes "[Ash]";
+	mes "這是我們提供的。";
+	next;
+	menu "魯德拉之弓 - 150代幣",-,"盜賊之王的弓 - 150代幣",N_Rogue,"沒事",N_NVM;
+
+	if (#Treasure_Token < 150) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-150;
+	logmes "尋寶代幣：購買了魯德拉之弓";
+	getitem 1720,1;
+	close;
+N_Rogue:
+	if (#Treasure_Token < 150) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-150;
+	logmes "尋寶代幣：購買了盜賊之王的弓";
+	getitem 1719,1;
+	close;
+
+N_Katar:
+	mes "[Ash]";
+	mes "這是我們提供的。";
+	next;
+	menu "烈焰之拳刃 - 70代幣",-,"寒冰之拳刃 - 70代幣",N_ColdIce,"穿風之拳刃 - 70代幣",N_PiercWind,"塵荊之拳刃 - 70代幣",N_DustyT,"食屍鬼的銳利腿骨 - 125代幣",N_Legbone,"滲透者 - 150代幣",N_Infiltra,"沒事",N_NVM;
+
+	if (#Treasure_Token < 70) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-70;
+	logmes "尋寶代幣：購買了烈焰之拳刃";
+	getitem 1258,1;
+	close;
+N_ColdIce:
+	if (#Treasure_Token < 70) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-70;
+	logmes "尋寶代幣：購買了寒冰之拳刃";
+	getitem 1256,1;
+	close;
+N_PiercWind:
+	if (#Treasure_Token < 70) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-70;
+	logmes "尋寶代幣：購買了穿風之拳刃";
+	getitem 1259,1;
+	close;
+N_DustyT:
+	if (#Treasure_Token < 70) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-70;
+	logmes "尋寶代幣：購買了塵荊之拳刃";
+	getitem 1257,1;
+	close;
+N_Legbone:
+	if (#Treasure_Token < 125) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-125;
+	logmes "尋寶代幣：購買了食屍鬼的銳利腿骨";
+	getitem 1260,1;
+	close;
+N_Infiltra:
+	if (#Treasure_Token < 150) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-150;
+	logmes "尋寶代幣：購買了滲透者";
+	getitem 1261,1;
+	close;
+
+N_Knuckle:
+	mes "[Ash]";
+	mes "這是我們提供的。";
+	next;
+	menu "凱撒拳套 - 75代幣",-,"狂暴之拳 - 75代幣",N_Berserk,"沒事",N_NVM;
+
+	if (#Treasure_Token < 75) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-75;
+	logmes "尋寶代幣：購買了凱撒拳套";
+	getitem 1813,1;
+	close;
+N_Berserk:
+	if (#Treasure_Token < 75) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-75;
+	logmes "尋寶代幣：購買了狂暴之拳";
+	getitem 1814,1;
+	close;
+
+N_Mace:
+	mes "[Ash]";
+	mes "這是我們提供的。";
+	next;
+	menu "尖刺之錘 - 65代幣",-,"斬擊之錘 - 90代幣",N_Slash,"大十字 - 100代幣",N_GrandC,"方陣舞之錘 - 110代幣",N_Quadr,"雷神之錘 - 1000代幣",N_MJ,"沒事",N_NVM;
+
+	if (#Treasure_Token < 65) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-65;
+	logmes "尋寶代幣：購買了尖刺之錘";
+	getitem 1523,1;
+	close;
+N_Slash:
+	if (#Treasure_Token < 90) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-90;
+	logmes "尋寶代幣：購買了斬擊之錘";
+	getitem 1526,1;
+	close;
+N_GrandC:
+	if (#Treasure_Token < 100) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-100;
+	logmes "尋寶代幣：購買了大十字";
+	getitem 1528,1;
+	close;
+N_Quadr:
+	if (#Treasure_Token < 110) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-110;
+	logmes "尋寶代幣：購買了方陣舞之錘";
+	getitem 1527,1;
+	close;
+N_MJ:
+	if (#Treasure_Token < 1000) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-1000;
+	logmes "尋寶代幣：購買了雷神之錘";
+	getitem 1530,1;
+	close;
+
+N_Whip:
+	mes "[Ash]";
+	mes "這是我們提供的。";
+	next;
+	menu "狂歡玫瑰 - 50代幣",-,"卡梅蒂 - 65代幣",N_Chemeti,"沒事",N_NVM;
+
+	if (#Treasure_Token < 50) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-50;
+	logmes "尋寶代幣：購買了狂歡玫瑰";
+	getitem 1963,1;
+	close;
+N_Chemeti:
+	if (#Treasure_Token < 65) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-65;
+	logmes "尋寶代幣：購買了卡梅蒂";
+	getitem 1964,1;
+	close;
+
+N_Wand:
+	mes "[Ash]";
+	mes "這是我們提供的。";
+	next;
+	menu "強力法杖 - 90代幣",-,"巫術之杖 - 150代幣",N_Wizardry,"骨杖 - 110代幣",N_BoneW,"靈魂之杖 - 120代幣",N_SOSoul,"沒事",N_NVM;
+
+	if (#Treasure_Token < 90) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-90;
+	logmes "尋寶代幣：購買了強力法杖";
+	getitem 1613,1;//Items: Mighty_Staff,
+	close;
+N_Wizardry:
+	if (#Treasure_Token < 150) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-150;
+	logmes "尋寶代幣：購買了巫術之杖";
+	getitem 1473,1;//Items: Wizardy_Staff,
+	close;
+N_BoneW:
+	if (#Treasure_Token < 110) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-110;
+	logmes "尋寶代幣：購買了骨杖";
+	getitem 1615,1;//Items: Bone_Wand,
+	close;
+N_SOSoul:
+	if (#Treasure_Token < 120) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-120;
+	logmes "尋寶代幣：購買了靈魂之杖";
+	getitem 1472,1;//Items: Staff_of_Soul,
+	close;
+
+N_BuyCards:
+	mes "[Ash]";
+	mes "這是我們提供的。所有卡片都是 300 代幣";
+	next;
+	menu "波利卡片 - 2代幣",-,"帕沙納卡片 - 420代幣",N_CPasana,"道克貝卡片 - 420代幣",N_CDok,"劍魚卡片 - 420代幣",N_CSFish,
+		"沙人卡片 - 420代幣",N_CSMan,"吸血蝙蝠卡片 - 360代幣",N_CDrain,"卡霍卡片 - 360代幣",N_CKaho,"曼陀羅卡片 - 360代幣",N_CMand,
+		"巴東卡片 - 360代幣",N_CVadon,"木乃伊卡片 - 540代幣",N_CMummy,"邪惡商人卡片 - 240代幣",N_CZeno,"禿鷹卡片 - 240代幣",N_CCond,
+		"殭屍卡片 - 210代幣",N_CZomb,"沒事",N_NVM;
+
+	if (#Treasure_Token < 2) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-2;
+	logmes "尋寶代幣：購買了波利卡片";
+	getitem 4001,1;//Items: Poring_Card,
+	close;
+
+N_CPasana:
+	if (#Treasure_Token < 420) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-420;
+	logmes "尋寶代幣：購買了帕沙納卡片";
+	getitem 4099,1;//Items: Pasana_Card,
+	close;
+N_CDok:
+	if (#Treasure_Token < 420) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-420;
+	logmes "尋寶代幣：購買了道克貝卡片";
+	getitem 4098,1;//Items: Dokebi_Card,
+	close;
+N_CSFish:
+	if (#Treasure_Token < 420) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-420;
+	logmes "尋寶代幣：購買了劍魚卡片";
+	getitem 4089,1;//Items: Sword_Fish_Card,
+	close;
+N_CSMan:
+	if (#Treasure_Token < 420) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-420;
+	logmes "尋寶代幣：購買了沙人卡片";
+	getitem 4101,1;//Items: Sand_Man_Card,
+	close;
+N_CDrain:
+	if (#Treasure_Token < 360) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-360;
+	logmes "尋寶代幣：購買了吸血蝙蝠卡片";
+	getitem 4069,1;//Items: Drainliar_Card,
+	close;
+N_CKaho:
+	if (#Treasure_Token < 360) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-360;
+	logmes "尋寶代幣：購買了卡霍卡片";
+	getitem 4065,1;//Items: Kaho_Card,
+	close;
+N_CMand:
+	if (#Treasure_Token < 360) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-360;
+	logmes "尋寶代幣：購買了曼陀羅卡片";
+	getitem 4030,1;//Items: Mandragora_Card,
+	close;
+N_CVadon:
+	if (#Treasure_Token < 360) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-360;
+	logmes "尋寶代幣：購買了巴東卡片";
+	getitem 4049,1;//Items: Vadon_Card,
+	close;
+N_CMummy:
+	if (#Treasure_Token < 540) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-540;
+	logmes "尋寶代幣：購買了木乃伊卡片";
+	getitem 4106,1;//Items: Mummy_Card,
+	close;
+N_CZeno:
+	if (#Treasure_Token < 240) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-240;
+	logmes "尋寶代幣：購買了邪惡商人卡片";
+	getitem 4096,1;//Items: Zenorc_Card,
+	close;
+N_CCond:
+	if (#Treasure_Token < 240) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-240;
+	logmes "尋寶代幣：購買了禿鷹卡片";
+	getitem 4015,1;//Items: Condor_Card,
+	close;
+N_CZomb:
+	if (#Treasure_Token < 210) goto N_NeedToken;
+	set #Treasure_Token,#Treasure_Token-210;
+	logmes "尋寶代幣：購買了殭屍卡片";
+	getitem 4038,1;//Items: Zombie_Card,
+	close;
+}

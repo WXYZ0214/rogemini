@@ -1,0 +1,26 @@
+//============================================================================
+// 2026-12-15 oneoff: Shenwan mail 4367x1 (mail 10012 empty attach fix)
+// mapreg: $RX_OLDKING_SHENWAN_1215
+//============================================================================
+
+-	script	RxOldKingShenwan1215	-1,{
+OnInit:
+	if ($RX_OLDKING_SHENWAN_1215) {
+		debugmes "RxOldKingShenwan1215: already done, skip";
+		end;
+	}
+	.sender$ = "系統補償";
+	.title$ = "獎勵發放通知";
+	.body$ = "因 RX 切卡兌換誤將 12/9 前舊王卡分解，特此依紀錄補回對應卡片，請從信箱附件領取。造成不便敬請見諒。自由仙境營運團隊 敬上";
+	setarray .@i[0], 4367;
+	setarray .@a[0], 1;
+	mail 2000840, .sender$, .title$, .body$, 0, .@i, .@a;
+	$RX_OLDKING_SHENWAN_1215 = 1;
+	if (attachrid(2000655)) {
+		if (getcharid(0) == 2000840)
+			dispbottom "【系統補償】舊王卡補發已寄到信箱，請打開信箱領取。";
+		detachrid;
+	}
+	debugmes "RxOldKingShenwan1215: mailed cid=2000840 card=4367 ok";
+	end;
+}

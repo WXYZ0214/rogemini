@@ -1,0 +1,261 @@
+//============================================================
+//= 《裂界紀元》第 2 章：亡國騎士
+//=   glast_01 = 斷劍峽谷（克雷斯特漢姆入口帶，避免深入高等怪區）
+//=   prt_monk = 黑棘修道院外觀（聖卡畢托利納修道院）
+//=   Rift_Ch2  0~5    Rift_Side2  0~3    Rift_Ch2Kills
+//=   $Rift_Ch2_Hunt  教派追擊進行中
+//= 稱號 1011 亡國騎士之友    獎勵 亡國殘劍／灰燼咒杖／亡國獵弓
+//============================================================
+
+glast_01,355,298,4	script	凱恩#rift_ch2	732,{
+	if (Rift_Ch1 < 5) {
+		mes "[醉漢]";
+		mes "......走開。這裡不是觀光區。";
+		close;
+	}
+	if (Rift_Ch2 < 1) {
+		mes "[醉漢]";
+		mes "灰燼村那個公主派你來的？先回去聽她把話說完。";
+		close;
+	}
+	if (Rift_Ch2 == 1) {
+		mes "[凱恩]";
+		mes "......賽蓮娜還活著？";
+		mes "王國沒了，騎士團也沒了。我只是個酒鬼。";
+		next;
+		mes "[凱恩]";
+		mes "別指望我再為誰拔劍。";
+		next;
+		Rift_Ch2 = 2;
+		Rift_Ch2Kills = 0;
+		mes "[系統]";
+		mes "虛淵教派追兵出現了！保護凱恩，擊殺 ^FF0000黑棘刺客^000000。";
+		close2;
+		donpcevent "裂界紀元_Ch2控制::OnSpawnHunt";
+		end;
+	}
+	if (Rift_Ch2 == 2) {
+		if (Rift_Ch2Kills < 4) {
+			mes "[凱恩]";
+			mes "少說話，先把那些黑袍解決掉！";
+			mes "（進度 " + Rift_Ch2Kills + " / 4）";
+			next;
+			if (select("再叫一波追兵:稍後再說") == 1)
+				donpcevent "裂界紀元_Ch2控制::OnSpawnHunt";
+			close;
+		}
+		mes "[凱恩]";
+		mes "......你還肯為一個亡國的人拼命。";
+		mes "好。我跟你走。";
+		next;
+		mes "[凱恩]";
+		mes "覆滅前，國王把六柱遺物之一";
+		mes "^0000FF時之沙漏^000000 託付給騎士團。";
+		mes "教派搶走後，藏在 ^FF0000黑棘修道院^000000。";
+		next;
+		Rift_Ch2 = 3;
+		mes "先去峽谷口找 ^0000FF卡普拉·艾莉絲^000000，她能幫忙傳訊。";
+		mes "再去聖卡畢托利納一帶查看修道院外圍。";
+		close;
+	}
+	if (Rift_Ch2 == 3) {
+		mes "[凱恩]";
+		mes "艾莉絲在入口附近。修道院外觀在 ^0000FFprt_monk^000000。";
+		next;
+		if (select("傳送到修道院外:離開") == 1)
+			warp "prt_monk",245,136;
+		close;
+	}
+	if (Rift_Ch2 == 4) {
+		mes "[凱恩]";
+		if (Rift_Ch3 >= 1) {
+			mes "你已踏入第 3 章……但第 2 章尚未結算。";
+			mes "請先在此領取稱號與武器，再繼續後續。";
+		} else {
+			mes "外圍看過了。回灰燼村向賽蓮娜領賞，或再跟我對話領取。";
+		}
+		next;
+		.@s = select("在此領取第2章獎勵:回灰燼村:離開");
+		if (.@s == 2)
+			warp "moc_ruins",155,140;
+		if (.@s != 1) close;
+		callfunc "F_Rift_GiveSet", 1;
+		setchartitle 1011;
+		Rift_Ch2 = 5;
+		announce "[裂界紀元] " + strcharinfo(0) + " 完成第 2 章「亡國騎士」。", 0, "0x99CCFF", FW_NORMAL, 12;
+		mes "[凱恩]";
+		mes "稱號「亡國騎士之友」。武器可再跟我換成七種專武之一。";
+		close;
+	}
+	mes "[凱恩]";
+	mes "下一站是修道院地底。準備好就來找我，或去外圍入口。";
+	next;
+	if (Rift_Ch3 < 1) {
+		.@s = select("前往黑棘修道院外:更換第2章武器:重設稱號亡國騎士之友:離開");
+		if (.@s == 1) warp "prt_monk",245,136;
+		else if (.@s == 2) callfunc "F_Rift_SwapSet", 1;
+		else if (.@s == 3) setchartitle 1011;
+		close;
+	}
+	.@s = select("更換第2章武器:重設稱號亡國騎士之友:離開");
+	if (.@s == 1) callfunc "F_Rift_SwapSet", 1;
+	else if (.@s == 2) setchartitle 1011;
+	close;
+}
+
+glast_01,368,308,3	script	卡普拉·艾莉絲#rift2	721,{
+	if (Rift_Ch2 < 3) {
+		mes "[卡普拉·艾莉絲]";
+		mes "卡普拉在各地收集裂界情報......";
+		mes "你若是灰燼村的見證者，先去找那個酒鬼劍士。";
+		close;
+	}
+	mes "[卡普拉·艾莉絲]";
+	mes "我是艾莉絲。卡普拉不會公開介入王室戰爭，";
+	mes "但傳送與補給，我可以開後門。";
+	next;
+	.@s = select("灰燼村:黑棘修道院外:藍灣鎮（需第4章）:離開");
+	if (.@s == 1) warp "moc_ruins",155,140;
+	else if (.@s == 2) warp "prt_monk",245,136;
+	else if (.@s == 3) {
+		if (Rift_Ch4 < 1) {
+			mes "南方航線還沒打開。";
+			close;
+		}
+		warp "alberta",192,157;
+	}
+	close;
+}
+
+glast_01,348,290,6	script	斷劍峽谷難民#rift2	849,{
+	if (Rift_Side2 >= 3) {
+		mes "[峽谷難民]";
+		mes "有凱恩在，我們好像又能喘口氣。";
+		close;
+	}
+	if (Rift_Side2 == 0) {
+		mes "[峽谷難民]";
+		mes "教派把糧食搶光了......求你帶 ^0000FF紅色藥水 x3^000000。";
+		next;
+		if (select("接取支線:現在沒空") == 2) close;
+		Rift_Side2 = 1;
+		close;
+	}
+	if (Rift_Side2 == 1) {
+		if (countitem(501) < 3) {
+			mes "[峽谷難民]";
+			mes "還差紅色藥水......（" + countitem(501) + " / 3）";
+			close;
+		}
+		delitem 501,3;
+		getitem 501,8;
+		getexp 800,300;
+		Rift_Side2 = 3;
+		mes "[峽谷難民]";
+		mes "謝謝......請千萬保護凱恩大人。";
+		close;
+	}
+	close;
+}
+
+prt_monk,248,139,4	script	黑棘門衛殘影#rift2	737,{
+	if (Rift_Ch2 < 3) {
+		mes "[殘影]";
+		mes "（修道院的門緊閉，空氣裡有腐臭的香。）";
+		close;
+	}
+	if (Rift_Ch2 == 3) {
+		mes "[殘影]";
+		mes "時之沙漏的波動......從地底迷宮傳來。";
+		mes "外圍只能探到這裡。真正的入口在迷宮層。";
+		next;
+		Rift_Ch2 = 4;
+		mes "[系統]";
+		mes "已確認修道院外圍。回斷劍峽谷向凱恩領取第 2 章獎勵。";
+		close;
+	}
+	if (Rift_Ch2 == 4) {
+		mes "[殘影]";
+		mes "外圍已探過。請先回斷劍峽谷向凱恩領取第 2 章獎勵，再來開啟迷宮。";
+		close;
+	}
+	if (Rift_Ch2 >= 5 && Rift_Ch3 < 5) {
+		mes "[殘影]";
+		mes "要進入地底聖堂嗎？（暫用迷宮 prt_maze）";
+		next;
+		if (select("進入第3章地底:離開") == 1) {
+			if (Rift_Ch3 < 1) Rift_Ch3 = 1;
+			warp "prt_maze01",176,24;
+		}
+		close;
+	}
+	mes "[殘影]";
+	mes "門後只剩虛淵的回音。";
+	close;
+}
+
+-	script	裂界紀元_Ch2控制	-1,{
+OnInit:
+	bindatcmd "riftch2", strnpcinfo(0) + "::OnGM", 60, 60;
+	end;
+OnGM:
+	dispbottom "[Ch2] Rift_Ch2=" + Rift_Ch2 + " Side=" + Rift_Side2 + " Kills=" + Rift_Ch2Kills + " Hunt=" + $Rift_Ch2_Hunt;
+	end;
+
+OnSpawnHunt:
+	killmonster "glast_01", "裂界紀元_Ch2控制::OnHuntDead";
+	monster "glast_01",352,292,"黑棘刺客",31001,1,"裂界紀元_Ch2控制::OnHuntDead";
+	monster "glast_01",358,286,"黑棘刺客",31001,1,"裂界紀元_Ch2控制::OnHuntDead";
+	monster "glast_01",346,296,"黑棘刺客",31001,1,"裂界紀元_Ch2控制::OnHuntDead";
+	monster "glast_01",360,300,"黑棘刺客",31001,1,"裂界紀元_Ch2控制::OnHuntDead";
+	mapannounce "glast_01", "[裂界紀元] 黑棘刺客襲擊凱恩！請在入口一帶迎擊。", bc_map, "0xCC66FF";
+	end;
+
+OnHuntDead:
+	if (playerattached() && Rift_Ch2 == 2) {
+		Rift_Ch2Kills += 1;
+		if (Rift_Ch2Kills > 4) Rift_Ch2Kills = 4;
+		dispbottom "[裂界紀元] 刺客擊退 " + Rift_Ch2Kills + " / 4";
+	}
+	end;
+
+// 每 4 小時：教派追擊（保護凱恩 5 分鐘＝清完 4 隻）
+OnMinute00:
+	if (gettime(3) % 4 != 0) end;
+	if ($Rift_Ch2_Hunt) end;
+	$Rift_Ch2_Hunt = 1;
+	$Rift_Ch2_Left = 4;
+	killmonster "glast_01", "裂界紀元_Ch2控制::OnEventDead";
+	monster "glast_01",352,292,"黑棘刺客",31001,1,"裂界紀元_Ch2控制::OnEventDead";
+	monster "glast_01",358,286,"黑棘刺客",31001,1,"裂界紀元_Ch2控制::OnEventDead";
+	monster "glast_01",346,296,"黑棘刺客",31001,1,"裂界紀元_Ch2控制::OnEventDead";
+	monster "glast_01",360,300,"黑棘刺客",31001,1,"裂界紀元_Ch2控制::OnEventDead";
+	announce "[裂界紀元] 教派追擊！斷劍峽谷（glast_01 入口）請在 5 分鐘內保護凱恩、消滅刺客！", 0, "0xCC66FF", FW_NORMAL, 12;
+	initnpctimer;
+	end;
+
+OnTimer300000:
+	stopnpctimer;
+	if (!$Rift_Ch2_Hunt) end;
+	if ($Rift_Ch2_Left > 0) {
+		announce "[裂界紀元] 教派追擊未能完全擋下......凱恩受了輕傷。", 0, "0xFF6666", FW_NORMAL, 12;
+		killmonster "glast_01", "裂界紀元_Ch2控制::OnEventDead";
+	} else {
+		announce "[裂界紀元] 教派追擊已擊退！凱恩暫時安全。", 0, "0x66FF99", FW_NORMAL, 12;
+	}
+	$Rift_Ch2_Hunt = 0;
+	end;
+
+OnEventDead:
+	if ($Rift_Ch2_Left > 0) $Rift_Ch2_Left -= 1;
+	if ($Rift_Ch2_Left <= 0 && $Rift_Ch2_Hunt) {
+		stopnpctimer;
+		$Rift_Ch2_Hunt = 0;
+		announce "[裂界紀元] 所有黑棘刺客已被消滅！凱恩贈與在場冒險者祝福。", 0, "0x66FF99", FW_NORMAL, 12;
+		if (playerattached()) {
+			getitem 501,5;
+			getexp 300,100;
+		}
+	}
+	end;
+}

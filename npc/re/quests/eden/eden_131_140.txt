@@ -1,0 +1,587 @@
+//===== rAthena Script =======================================
+//= Eden Group Quests - Mission [131-140]
+//===== By: ==================================================
+//= Capuche
+//===== Current Version: =====================================
+//= 1.2
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= [Official Conversion]
+//= Repeatable quests for players between BaseLevel 131 - 140.
+//===== Additional Comments: =================================
+//= 1.0 First version.
+//= 1.1 Added support to Para_Team_Mark_ in Eden Group. [Ragno]
+//= 1.2 Added use of F_HasEdenGroupMark function. [Ragno]
+//============================================================
+
+moc_para01,41,76,3	script	Ragi#1	4_M_RAGI,{
+	cutin "ragi01",0;
+	mes "[拉吉]";
+	if (!callfunc("F_HasEdenGroupMark")) {
+		mes "這裡只歡迎伊甸園的冒險者。";
+		mes "我只對基礎等級 ^FF0000130～140^000000 的冒險者發布委託。";
+	}
+	else if (para_130lv01 == 0) {
+		mes "你好，我是蒲公英樂團的新人拉吉。我代表艾鳩創作歌曲。你對故事有興趣嗎？";
+		next;
+		mes "[拉吉]";
+		mes "哈哈，我明明才剛加入卻要麻煩冒險者，真不好意思。";
+		next;
+		mes "[拉吉]";
+		mes "先看看清單吧，如果方便的話，能幫幫我嗎？";
+		para_130lv01 = 1;
+	}
+	else {
+		mes "我正在收集故事，好代表艾鳩寫成歌曲。";
+		next;
+		if (select( "收集故事的委託", "閒聊" ) == 1) {
+			mes "[拉吉]";
+			if (BaseLevel < 131) {
+				cutin "ragi02",0;
+				mes "這是艾鳩的委託，但很危險。你還得多成長一些。";
+			}
+			else if (BaseLevel < 141) {
+				mes "這首歌與故事和怪物有關。^FF0000請告訴我你在與牠們戰鬥時的感受。^000000";
+				next;
+				switch( select( "失落者的故事", "魔王的故事", "遠方傳來的故事" ) ) {
+					mes "[拉吉]";
+				case 1:
+					mes "里希塔樂鎮有許多我深信既悲傷又失落的故事。那些故事不該被遺忘，請告訴我你知道的。";
+					next;
+					switch( select( "闇●劍士 賽尼亞（劍士怪物）",
+									"闇●商人（商人怪物）",
+									"闇●盜賊（盜賊怪物）",
+									"闇●弓箭手（弓箭手怪物）",
+									"闇●服事（服事怪物）",
+									"闇●魔法師（魔法師怪物）" ) ) {
+						mes "[拉吉]";
+					case 1:
+						if (checkquest(13144,PLAYTIME) == 0)
+							mes "有些冒險者會跟我講一點故事，但還不足以寫成一首完整的歌。";
+						else if (checkquest(13143,HUNTING) == 1) {
+							cutin "?????????",3;  //ygnizem_card
+							mes "她是遠方一位悲哀的劍士。你覺得什麼把她帶到那裡呢？";
+							next;
+							mes "[拉吉]";
+							mes "對某些人來說這些是非常重要的故事。我想用這些故事寫歌，請幫幫我。";
+							cutin "ragi01",0;
+						}
+						else if (checkquest(13143,HUNTING) == 2) {
+							mes "你聽到什麼新故事了嗎？旅途中若有什麼故事，請告訴我。";
+							callsub S_Quest,13143,13144,1100000,300000;
+						}
+						else {
+							cutin "?????????",3;  //ygnizem_card
+							mes "有一位比任何劍士都強的女劍士，伊格尼傑姆·塞尼亞，那就是她的名字。我不確定是不是她本人，還是別人。";
+							next;
+							mes "[拉吉]";
+							mes "我不能讓她的故事消失。真希望你順路停下來。";
+							next;
+							cutin "ragi01",0;
+							if (select( "接受委託", "取消。" ) == 1) {
+								mes "[拉吉]";
+								mes "會比你想像的更危險。但故事必須傳達給每個人。";
+								callsub S_Quest,13144,13143;
+							}
+						}
+						break;
+					case 2:
+						if (checkquest(13146,PLAYTIME) == 0)
+							mes "有些冒險者會跟我講一點故事，但還不足以寫成一首完整的歌。";
+						else if (checkquest(13145,HUNTING) == 1) {
+							cutin "?????????",3;  //armaia_card
+							mes "她的旅程還能走多遠呢？我想她無法獨自完成吧。";
+							next;
+							mes "[拉吉]";
+							mes "你不覺得奇怪嗎，為什麼那趟旅程應該停下來？";
+							next;
+							mes "[拉吉]";
+							mes "我想用這些故事寫歌，請幫幫我。";
+							cutin "ragi01",0;
+						}
+						else if (checkquest(13145,HUNTING) == 2) {
+							mes "你聽到什麼新故事了嗎？旅途中若有什麼故事，請告訴我。";
+							callsub S_Quest,13145,13146,1100000,300000;
+						}
+						else {
+							cutin "?????????",3;  //armaia_card
+							mes "商人之女，亞爾米耶·汀澤，看起來像個有錢的女人，卻顯得不安全。";
+							next;
+							mes "[拉吉]";
+							mes "是什麼讓她消失？又為了什麼？請聽聽她的故事。";
+							next;
+							cutin "ragi01",0;
+							if (select( "接受委託", "取消。" ) == 1) {
+								mes "[拉吉]";
+								mes "會比你想像的更危險。但故事必須傳達下去。";
+								callsub S_Quest,13146,13145;
+							}
+						}
+						break;
+					case 3:
+						if (checkquest(13148,PLAYTIME) == 0)
+							mes "有些冒險者會跟我講一點故事，但還不足以寫成一首完整的歌。";
+						else if (checkquest(13147,HUNTING) == 1) {
+							cutin "?????????",3;  //whikebain_card
+							mes "是什麼打動了她的心？她以前只在乎金錢。";
+							next;
+							mes "[拉吉]";
+							mes "我想知道她的心曾走到多遠？請聽聽她的故事，請告訴我。";
+							next;
+							mes "[拉吉]";
+							mes "請為我們寫一首歌吧。";
+							cutin "ragi01",0;
+						}
+						else if (checkquest(13147,HUNTING) == 2) {
+							mes "你聽到什麼新故事了嗎？旅途中若有什麼故事，請告訴我。";
+							callsub S_Quest,13147,13148,1100000,300000;
+						}
+						else {
+							cutin "?????????",3;  //whikebain_card
+							mes "沒人知道是怎麼開始的。溫克拜恩·特雷斯這個名字，也許是找到真實同伴的人。";
+							next;
+							mes "[拉吉]";
+							mes "她也曾只在乎金錢。她的旅程走了多遠？請到里希塔樂鎮聽聽她的故事。";
+							next;
+							cutin "ragi01",0;
+							if (select( "接受委託", "取消。" ) == 1) {
+								mes "[拉吉]";
+								mes "會比你想像的更危險。但故事必須傳達下去。";
+								emotion ET_BEST;
+								callsub S_Quest,13148,13147;
+							}
+						}
+						break;
+					case 4:
+						if (checkquest(13150,PLAYTIME) == 0)
+							mes "有些冒險者會跟我講一點故事，但還不足以寫成一首完整的歌。";
+						else if (checkquest(13149,HUNTING) == 1) {
+							cutin "?????????",3;  //kavac_card
+							mes "是啊，我似乎在斐揚聽過同樣的名字，不確定是不是同一人。";
+							next;
+							mes "[拉吉]";
+							mes "請試著在里希塔樂鎮找到他，或是找到一把弓。";
+							next;
+							mes "[拉吉]";
+							mes "別忘了把聽到的故事告訴我。";
+							cutin "ragi01",0;
+						}
+						else if (checkquest(13149,HUNTING) == 2) {
+							mes "你聽到什麼新故事了嗎？旅途中若有什麼故事，請告訴我。";
+							callsub S_Quest,13149,13150,1100000,300000;
+						}
+						else {
+							cutin "?????????",3;  //kavac_card
+							mes "卡瓦奇·伊卡洛斯這名字，手比眼快，箭射得飛快。";
+							next;
+							mes "[拉吉]";
+							mes "我聽說他的影子與箭在某處徘徊。請去里希塔樂鎮，把他的故事告訴我。";
+							next;
+							cutin "ragi01",0;
+							if (select( "接受委託", "取消。" ) == 1) {
+								mes "[拉吉]";
+								mes "小心他的箭。說不定故事還沒講完，你就已經倒在冰冷的地板上。";
+								callsub S_Quest,13150,13149;
+							}
+						}
+						break;
+					case 5:
+						if (checkquest(13152,PLAYTIME) == 0)
+							mes "有些冒險者會跟我講一點故事，但還不足以寫成一首完整的歌。";
+						else if (checkquest(13151,HUNTING) == 1) {
+							cutin "????????",3;  //erend_card
+							mes "無論是為了友情還是任務，若那段旅程是為了某人，要停下來並不容易。";
+							next;
+							mes "[拉吉]";
+							mes "是什麼讓他們的旅程停下？裡面有怎樣的故事？";
+							next;
+							mes "[拉吉]";
+							mes "請到里希塔樂鎮查證那個故事。";
+							cutin "ragi01",0;
+						}
+						else if (checkquest(13151,HUNTING) == 2) {
+							mes "你聽到什麼新故事了嗎？旅途中若有什麼故事，請告訴我。";
+							callsub S_Quest,13151,13152,1100000,300000;
+						}
+						else {
+							cutin "????????",3;  //erend_card
+							mes "厄倫德·埃貝西是為了尋找某人而踏上旅程的人。";
+							next;
+							mes "[拉吉]";
+							mes "但我想……他的旅程也許也在里希塔樂鎮的某處停下了。請聽聽他的故事。";
+							next;
+							cutin "ragi01",0;
+							if (select( "接受委託", "取消。" ) == 1) {
+								mes "[拉吉]";
+								mes "請小心，別像這些 ^FF0000可憐的靈魂^000000 一樣迷失。";
+								callsub S_Quest,13152,13151;
+							}
+						}
+						break;
+					case 6:
+						if (checkquest(13154,PLAYTIME) == 0)
+							mes "有些冒險者會跟我講一點故事，但還不足以寫成一首完整的歌。";
+						else if (checkquest(13153,HUNTING) == 1) {
+							cutin "???????",3;  //rawrel_card
+							mes "對了，我讀過一本叫 ^FF0000如何成為巫師^000000 的書……";
+							next;
+							mes "[拉吉]";
+							mes "那本書說，有些二十五歲的魔法可能比年長巫師更強。";
+							next;
+							mes "[拉吉]";
+							mes "你在認真聽什麼？趕快完成關於勞烈爾·溫德故事的委託吧！";
+							cutin "ragi01",0;
+						}
+						else if (checkquest(13153,HUNTING) == 2) {
+							mes "你聽到什麼新故事了嗎？旅途中若有什麼故事，請告訴我。";
+							callsub S_Quest,13153,13154,1100000,300000;
+						}
+						else {
+							cutin "???????",3;  //rawrel_card
+							mes "勞烈爾·溫德為了報答某巫師的恩情，決定踏上艱難的旅程。";
+							next;
+							mes "[拉吉]";
+							mes "但是……這些有才的巫師沒能回來？是誰造成的？到里希塔樂鎮找線索吧。";
+							next;
+							cutin "ragi01",0;
+							if (select( "接受委託", "取消。" ) == 1) {
+								mes "[拉吉]";
+								mes "我喜歡這個故事，但若不想自己也變成故事的一部分，就要小心。";
+								callsub S_Quest,13154,13153;
+							}
+						}
+					}
+					break;
+				case 2:
+					mes "你知道撒旦夢羅克的故事嗎？即使時光流逝，我也想為他們的故事唱一首歌。";
+					next;
+					switch( select( "天使化身", "黑夜惡夢化身", "幽靈化身" ) ) {
+						mes "[拉吉]";
+					case 1:
+						if (checkquest(13156,PLAYTIME) == 0) {
+							mes "夢羅克的怪物長著像天使一樣的翅膀。說不定魔王夢羅克想當天使？";
+							next;
+							mes "[拉吉]";
+							mes "哈哈別介意，只是說故事的人開玩笑。下次再給我別的故事吧。";
+						}
+						else if (checkquest(13155,HUNTING) == 1) {
+							mes "外表看起來沒問題，但裡面……我敢說它們有血有肉！";
+							next;
+							mes "[拉吉]";
+							mes "當然，我沒有自己檢查過。你看，我只是個說故事的人。";
+							next;
+							mes "[拉吉]";
+							mes "但不安全……所以請小心！再多給我一些故事！說不定我會在附近遇見魔王夢羅克？";
+						}
+						else if (checkquest(13155,HUNTING) == 2) {
+							mes "哇，好多故事朝我湧來！謝謝你！";
+							callsub S_Quest,13155,13156,1100000,200000;
+						}
+						else {
+							mes "嗯……這首歌不是關於黑暗王子，而是取自聲稱見過他的人。";
+							next;
+							mes "[拉吉]";
+							mes "請幫我尋找飛翔的夢羅克化身，好讓我把故事寫出來。";
+							next;
+							if (select( "接受委託", "取消。" ) == 1) {
+								mes "[拉吉]";
+								mes "請務必討伐至少 30 隻像天使的夢羅克門徒之邪靈。";
+								emotion ET_KEK;
+								callsub S_Quest,13156,13155;
+							}
+						}
+						break;
+					case 2:
+						if (checkquest(13158,PLAYTIME) == 0) {
+							mes "故事還沒完成，下次再問你！";
+							cutin "ragi02",0;
+						}
+						else if (checkquest(13157,HUNTING) == 1) {
+							mes "形體尚未成形，牙齒卻非常尖銳。";
+							next;
+							mes "[拉吉]";
+							mes "你不覺得這會是個很有趣的故事嗎？";
+						}
+						else if (checkquest(13157,HUNTING) == 2) {
+							mes "哇，好多故事朝我湧來！謝謝你！";
+							callsub S_Quest,13157,13158,1100000,200000;
+						}
+						else {
+							mes "我不確定這些是不是全都出自魔王夢羅克本人，但像這樣的東西看起來很恐怖。";
+							next;
+							mes "[拉吉]";
+							mes "但我想裡面也會有故事。所以才造出這種生物。請找找看黑黑、像焦油一樣的東西。";
+							next;
+							if (select( "接受委託", "取消。" ) == 1) {
+								mes "[拉吉]";
+								mes "找出並消滅 30 隻夢羅克門徒之泥怪。";
+								callsub S_Quest,13158,13157;
+							}
+						}
+						break;
+					case 3:
+						if (checkquest(13160,PLAYTIME) == 0)
+							mes "沒穿衣服的生物形狀很詭異。哈哈別當真，我只是說故事的人。";
+						else if (checkquest(13159,HUNTING) == 1) {
+							mes "這個故事應該傳開來，給像我這樣弱的冒險者！因為不是人人都能當冒險者。";
+							next;
+							mes "[拉吉]";
+							mes "也許冒險者聽這類故事有好處。能在夢羅克附近幫我找找這些生物嗎？";
+						}
+						else if (checkquest(13159,HUNTING) == 2) {
+							mes "哇，好多故事朝我湧來！謝謝你！";
+							callsub S_Quest,13159,13160,1100000,200000;
+						}
+						else {
+							mes "這個有點奇怪……但也是夢羅克的化身。";
+							next;
+							mes "[拉吉]";
+							mes "但我很好奇，因為看起來像幽靈，攻擊好像沒用。";
+							next;
+							if (select( "接受委託", "取消。" ) == 1) {
+								mes "[拉吉]";
+								mes "請在討伐至少 30 隻夢羅克門徒之活屍之後，把故事寫出來！";
+								callsub S_Quest,13160,13159;
+							}
+						}
+					}
+					break;
+				case 3:
+					mes "我沒去過灰燼虛空，但聽說甲蟲大廳裡有很多有趣的生物。";
+					next;
+					switch( select( "獨角甲蟲的故事", "雙角甲蟲的故事", "鹿角甲蟲的故事", "尖角甲蟲的故事" ) ) {
+						mes "[拉吉]";
+					case 1:
+						if (checkquest(13162,PLAYTIME) == 0)
+							mes "我在寫獨角甲蟲的故事。一隻角比兩隻少！～我動筆了但不好收尾，能幫我嗎？";
+						else if (checkquest(13161,HUNTING) == 1) {
+							cutin "??????",3;  //scaraba_card
+							mes "牠們也有自己的故事對吧？首先我好奇那隻只有一隻角的長相。";
+							next;
+							cutin "ragi01",0;
+						}
+						else if (checkquest(13161,HUNTING) == 2) {
+							mes "獨角甲蟲在想什麼呢？我想寫成歌。謝謝你的幫忙！";
+							callsub S_Quest,13161,13162,1100000,200000;
+						}
+						else {
+							cutin "??????",3;  //scaraba_card
+							mes "新世界充滿神奇的怪物。牠們會成為想當冒險者的孩子的夢想。";
+							next;
+							mes "[拉吉]";
+							mes "我想寫一首關於 ^FF0000獨角甲蟲^000000 的歌！？孩子們一定會很喜歡。";
+							next;
+							cutin "ragi01",0;
+							if (select( "接受委託", "取消。" ) == 1) {
+								mes "[拉吉]";
+								mes "在甲蟲大廳東側附近就能找到牠們。";
+								callsub S_Quest,13162,13161;
+							}
+						}
+						break;
+					case 2:
+						if (checkquest(13164,PLAYTIME) == 0)
+							mes "我在寫故事……兩隻角比三隻少～我開始寫了卻完不成，你願意幫我嗎？";
+						else if (checkquest(13163,HUNTING) == 1) {
+							cutin "??????",3;  //scaraba_card
+							mes "那對角有點在意。一隻角和兩隻角有什麼差別？只是外表嗎？";
+							next;
+							mes "[拉吉]";
+							mes "也許是多餘的，但說故事的人好奇心很重要。哈哈哈。";
+							cutin "ragi01",0;
+						}
+						else if (checkquest(13163,HUNTING) == 2) {
+							mes "你平安回來了！怎麼樣？雙角甲蟲好像會是個有趣的故事，你真的做得很好。";
+							callsub S_Quest,13163,13164,1100000,200000;
+						}
+						else {
+							cutin "??????",3;  //scaraba_card
+							mes "我們在聊雙角甲蟲？還有一個不能不提的……就是雙角甲蟲！";
+							next;
+							mes "[拉吉]";
+							mes "我也不知道為什麼，只是聽人說的。我得寫歌，請去看看牠們的世界！";
+							next;
+							cutin "ragi01",0;
+							if (select( "接受委託", "取消。" ) == 1) {
+								mes "[拉吉]";
+								mes "在甲蟲大廳東側附近就能找到牠們。";
+								callsub S_Quest,13164,13163;
+							}
+						}
+						break;
+					case 3:
+						if (checkquest(13166,PLAYTIME) == 0)
+							mes "關於鹿角甲蟲的故事似乎還有更多！有空的話請幫幫我。";
+						else if (checkquest(13165,HUNTING) == 1) {
+							cutin "??????",3;  //scaraba_card
+							mes "傳言說還有更特別的甲蟲，更強也更可怕。";
+							next;
+							mes "[拉吉]";
+							mes "你覺得鹿角甲蟲會是其中之一嗎？";
+							cutin "ragi01",0;
+						}
+						else if (checkquest(13165,HUNTING) == 2) {
+							mes "長途旅行一定很累！若還有更多有趣的故事請告訴我！";
+							callsub S_Quest,13165,13166,1100000,200000;
+						}
+						else {
+							cutin "??????",3;  //scaraba_card
+							mes "這個非常獨特！角看起來像鹿，所以叫鹿角甲蟲。";
+							next;
+							mes "[拉吉]";
+							mes "不好奇為什麼長那樣的角嗎？我覺得背後有大家會喜歡的故事。可以請你這位冒險者去嗎？";
+							next;
+							cutin "ragi01",0;
+							if (select( "接受委託", "取消。" ) == 1) {
+								mes "[拉吉]";
+								mes "能請你找鹿角甲蟲的故事嗎？親身體驗大概是最好的。";
+								callsub S_Quest,13166,13165;
+							}
+						}
+						break;
+					case 4:
+						if (checkquest(13168,PLAYTIME) == 0)
+							mes "我覺得尖角甲蟲的故事還很多。有空的話請幫幫我。";
+						else if (checkquest(13167,HUNTING) == 1) {
+							cutin "??????",3;  //scaraba_card
+							mes "我的計畫是，為每種甲蟲各寫四段歌詞。";
+							next;
+							mes "[拉吉]";
+							mes "聽或唱的人都會被搞混而唱成惡作劇曲，聽起來很有趣對吧？";
+							cutin "ragi01",0;
+						}
+						else if (checkquest(13167,HUNTING) == 2) {
+							mes "謝謝！我一定能寫出很棒的歌曲。";
+							callsub S_Quest,13167,13168,1100000,200000;
+						}
+						else {
+							cutin "??????",3;  //scaraba_card
+							mes "我開始搞混了。我要把尖角甲蟲的故事寫成歌。";
+							next;
+							mes "[拉吉]";
+							mes "一首歌從獨角甲蟲開始，接著和尖角甲蟲一起唱。你願意幫我嗎？";
+							next;
+							cutin "ragi01",0;
+							if (select( "接受委託", "取消。" ) == 1) {
+								mes "[拉吉]";
+								mes "請在甲蟲大廳尋找尖角甲蟲的故事。戰鬥或親身經歷都可以。";
+								callsub S_Quest,13168,13167;
+							}
+						}
+						break;
+					}
+				}
+			}
+			else {
+				mes "我會繼續寫故事或歌曲。但冒險者該踏上新的冒險了。";
+				next;
+				callsub S_Erasequest,
+					13143,1,"伊格尼傑姆·塞尼亞",
+					13145,1,"亞爾米耶·汀澤",
+					13147,1,"溫克拜恩·特雷斯",
+					13149,1,"卡瓦奇·伊卡洛斯",
+					13151,1,"厄倫德·埃貝西",
+					13153,1,"勞烈爾·溫德",
+					13155,2,"像天使的夢羅克門徒之邪靈",
+					13157,2,"夢羅克門徒之泥怪",
+					13159,2,"夢羅克門徒之活屍",
+					13161,3,"獨角甲蟲",
+					13163,3,"雙角甲蟲",
+					13165,3,"鹿角甲蟲",
+					13167,3,"尖角甲蟲";
+				mes "[拉吉]";
+				mes "希望笑著告別後還能再見到你。";
+			}
+		}
+		else {
+			mes "[拉吉]";
+			mes "嗯，我還在幫艾鳩大人跑腿，比較忙。你有什麼問題嗎？";
+			next;
+			switch( select( "你的髮型去哪裡做的？", "請為我唱一首歌。", "你有女朋友嗎？", "關於艾鳩" ) ) {
+				mes "[拉吉]";
+			case 1:
+				mes "艾爾貝塔有個很厲害的髮型師，拿料理剪刀把我的頭髮剪得亂七八糟，看起來像非法營業。";
+				next;
+				mes "[拉吉]";
+				mes "有時候髮型或顏色很奇怪……但我還好沒死。";
+				break;
+			case 2:
+				mes "身為樂團成員我還沒寫出歌曲。總有一天會為你寫一首很棒的歌！";
+				break;
+			case 3:
+				cutin "ragi03",0;
+				mes "……";
+				next;
+				cutin "ragi02",0;
+				mes "[拉吉]";
+				mes "我心裡只有艾鳩，想不了別的事。就算只是單戀我也無所謂……";
+				break;
+			case 4:
+				mes "我永遠忘不了第一次見到她的那天。在依斯魯得港口那麼多人裡，她盯著我看。現在我幫她跑腿做些小事。";
+				next;
+				mes "[拉吉]";
+				mes "但唉，我覺得艾鳩喜歡別人。^FF0000我們從沒見過……但我恨他。^000000";
+				next;
+				mes "[拉吉]";
+				mes "但我更恨自己，因為就算她永遠不會看我，我仍想留在她身邊。哈哈我是不是太認真了？";
+				next;
+				mes "[拉吉]";
+				mes "我只是說故事的人……任何故事都能編，多半還摻了一點真相。";
+			}
+		}
+	}
+	close2;
+	cutin "",255;
+	end;
+S_Quest:
+	if (isbegin_quest(getarg(0)))
+		erasequest getarg(0);
+	setquest getarg(1);
+	if (getarg(2,0))
+		getexp getarg(2),getarg(3);
+	return;
+S_Erasequest:
+	.@total = getargcount();
+	for ( .@i = 0; .@i < .@total; .@i += 3 ) {
+		.@quest_id = getarg(.@i);
+		switch( checkquest(.@quest_id,HUNTING) ) {
+		case -1:
+			if (checkquest(.@quest_id+1) > -1)
+				erasequest (.@quest_id+1);
+			continue;
+		case 0:
+		case 1:
+			mes "[拉吉]";
+			switch( getarg(.@i+1) ) {
+			case 1:
+				mes "關於"+ getarg(.@i+2) +"的其餘故事就這樣吧，我去問別人了。";
+				break;
+			case 2:
+			case 3:
+				mes "我會請其他冒險者去聽聽"+ getarg(.@i+2) +"的故事。";
+				break;
+			}
+			break;
+		case 2:
+			mes "[拉吉]";
+			switch( getarg(.@i+1) ) {
+			case 1:
+				mes "你聽過"+ getarg(.@i+2) +"的故事了嗎？謝謝你，我保證會寫出好歌。";
+				getexp 1100000,300000;
+				break;
+			case 2:
+				mes "夢羅克的故事夠寫成歌了嗎？你做得很好。";
+				getexp 1100000,200000;
+				break;
+			case 3:
+				mes "你的冒險怎麼樣？有趣嗎？改天請讓我聽聽你的冒險故事。";
+				getexp 1100000,200000;
+				break;
+			}
+		}
+		erasequest .@quest_id;
+		next;
+	}
+	return;
+}

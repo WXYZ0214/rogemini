@@ -1,0 +1,272 @@
+//===== rAthena Script ======================================= 
+//= Hair Dyer
+//===== By: ================================================== 
+//= kobra_k88; L0ne_W0lf
+//===== Current Version: ===================================== 
+//= 1.5
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= Hair Dyer with standard palletes
+//===== Additional Comments: ================================= 
+//= Fully working
+//= 1.1 Bugfix: fixed missing menu label LEnd->M_End [Lupus]
+//= 1.2 Rescripted to Aegis 10.3 standards. [L0ne_W0lf]
+//= 1.3 Fixed problem what "freezes" the NPC. (bugreport:509) [Samuray22]
+//= 1.4 Fixed getlook checking the wrong color. (bugreport:2392) [L0ne_W0lf]
+//= 1.5 Added Lighthalzen Hair Dying NPC. [L0ne_W0lf]
+//= 1.6 Moving NPC Jovovich to Pre-Renewal [JohnnyPlayy]
+//============================================================ 
+
+// Lighthalzen
+lhz_in02,100,134,3	script	Hair Dyer#lich	850,{
+	mes "[蘿莎]";
+	if (Sex == SEX_MALE) {
+		mes "歡迎，快進來～";
+		mes "喔，看得出來你比";
+		mes "其他男生更懂得";
+		mes "照顧自己的頭髮呢。";
+		mes "要不要把頭髮";
+		mes "染成別的顏色呢？";
+	}
+	else {
+		mes "哇喔～你的髮型";
+		mes "是在哪裡做的啊？";
+		mes "我好喜歡！不過……";
+		mes "要是再染個顏色";
+		mes "一定會更漂亮，";
+		mes "你覺得如何呢？";
+	}
+	while (.@choose_success != 2) {
+		next;
+		switch(select("染髮:染髮說明:取消")) {
+		case 1:
+			mes "[蘿莎]";
+			mes "呵呵呵呵～";
+			mes "那麼你想試試";
+			mes "哪種顏色呢？鮮豔的";
+			mes "還是深色？性感還是可愛？";
+			next;
+			while (.@choose_success != 2) {
+				if (.@choose_success == 1) {
+					mes "[蘿莎]";
+					mes "喔，我喜歡這個顏色！";
+					mes "不過你要不要";
+					mes "換一個試試？";
+					next;
+					switch(select("是:否")) {
+					case 1:
+						mes "[蘿莎]";
+						mes "請再選一個";
+						mes "顏色吧～";
+						next;
+						break;
+					case 2:
+						mes "[蘿莎]";
+						mes "真是好選擇～";
+						mes "那麼，謝謝你的";
+						mes "惠顧，希望你";
+						mes "下次再來！";
+						close2;
+						set .@choose_success,2;
+						break;
+					}
+				}
+				while (.@choose_success != 2) {
+					switch(select("我要紅色。:我要黃色。:我要紫色。:我要赤色。:我要綠色。:我要藍色。:我要白色。:我要深棕色。:我喜歡現在的髮色。")) {
+					case 1:
+						set .@headpalette,8;
+						break;
+					case 2:
+						set .@headpalette,1;
+						break;
+					case 3:
+						set .@headpalette,2;
+						break;
+					case 4:
+						set .@headpalette,3;
+						break;
+					case 5:
+						set .@headpalette,4;
+						break;
+					case 6:
+						set .@headpalette,5;
+						break;
+					case 7:
+						set .@headpalette,6;
+						break;
+					case 8:
+						set .@headpalette,7;
+						break;
+					case 9:
+						if (.@choose_success != 0) {
+							mes "[蘿莎]";
+							mes "你確定嗎？";
+							mes "那好吧，你最清楚";
+							mes "怎樣才最適合自己，";
+							mes "老實說，";
+							mes "我也同意你的看法～";
+							close2;
+							set .@choose_success,2;
+						}
+						else {
+							mes "[蘿莎]";
+							mes "喔，這樣啊。不過";
+							mes "我還是覺得好可惜。";
+							mes "你要是染個別的顏色";
+							mes "一定會很好看的～";
+							close2;
+							set .@choose_success,2;
+						}
+						break;
+					}
+					if (getlook(VAR_HEADPALETTE) == .@headpalette) {
+						mes "[蘿莎]";
+						mes "嗯，你現在的髮色";
+						mes "還很漂亮，沒必要";
+						mes "再染成一樣的顏色，";
+						mes "如果你擔心的是";
+						mes "這件事的話。";
+						next;
+					}
+					else {
+						if ((.@headpalette == 8) && (countitem(975) == 0)) {
+							mes "[蘿莎]";
+							mes "喔，親愛的，很抱歉，";
+							mes "你沒有帶";
+							mes "我就沒辦法幫你染髮……";
+							mes "紅色染料，";
+							close2;
+							set .@choose_success,2;
+							break;
+						}
+						else if ((.@headpalette == 1) && (countitem(976) == 0)) {
+							mes "[蘿莎]";
+							mes "喔，親愛的，很抱歉，";
+							mes "你沒有帶";
+							mes "我就沒辦法幫你染髮……";
+							mes "黃色染料，";
+							close2;
+							set .@choose_success,2;
+							break;
+						}
+						else if ((.@headpalette == 2) && (countitem(981) == 0)) {
+							mes "[蘿莎]";
+							mes "喔，親愛的，很抱歉，";
+							mes "你沒有帶";
+							mes "我就沒辦法幫你染髮……";
+							mes "紫色染料，";
+							close2;
+							set .@choose_success,2;
+							break;
+						}
+						else if ((.@headpalette == 3) && (countitem(980) == 0)) {
+							mes "[蘿莎]";
+							mes "喔，親愛的，很抱歉，";
+							mes "你沒有帶";
+							mes "我就沒辦法幫你染髮……";
+							mes "赤色染料，";
+							close2;
+							set .@choose_success,2;
+							break;
+						}
+						else if ((.@headpalette == 4) && (countitem(979) == 0)) {
+							mes "[蘿莎]";
+							mes "喔，親愛的，很抱歉，";
+							mes "你沒有帶";
+							mes "我就沒辦法幫你染髮……";
+							mes "綠色染料，";
+							mes "要不要等你拿到";
+							mes "之後再回來呢？";
+							close2;
+							set .@choose_success,2;
+							break;
+						}
+						else if ((.@headpalette == 5) && (countitem(978) == 0)) {
+							mes "[蘿莎]";
+							mes "喔，親愛的，很抱歉，";
+							mes "你沒有帶";
+							mes "我就沒辦法幫你染髮……";
+							mes "藍色染料，";
+							mes "要不要等你拿到";
+							mes "之後再回來呢？";
+							close2;
+							set .@choose_success,2;
+							break;
+						}
+						else if ((.@headpalette == 6) && (countitem(982) == 0)) {
+							mes "[蘿莎]";
+							mes "喔，親愛的，很抱歉，";
+							mes "你沒有帶";
+							mes "我就沒辦法幫你染髮……";
+							mes "白色染料，";
+							close2;
+							set .@choose_success,2;
+							break;
+						}
+						else if ((.@headpalette == 7) && (countitem(983) == 0)) {
+							mes "[蘿莎]";
+							mes "喔，親愛的，很抱歉，";
+							mes "你沒有帶";
+							mes "我就沒辦法幫你染髮……";
+							mes "黑色染料，";
+							close2;
+							set .@choose_success,2;
+							break;
+						}
+						if (Zeny < 1000) {
+							mes "[蘿莎]";
+							mes "喔，親愛的，真的很抱歉，";
+							mes "我的服務費是";
+							mes "1,000 Zeny，你是不是";
+							mes "忘記帶錢了呢？";
+							close2;
+							set .@choose_success,2;
+							break;
+						}
+						if (.@headpalette == 8) delitem 975,1; //Scarlet_Dyestuffs
+						else if (.@headpalette == 1) delitem 976,1; //Lemon_Dyestuffs
+						else if (.@headpalette == 2) delitem 981,1; //Violet_Dyestuffs
+						else if (.@headpalette == 3) delitem 980,1; //Orange_Dyestuffs
+						else if (.@headpalette == 4) delitem 979,1; //Darkgreen_Dyestuffs
+						else if (.@headpalette == 5) delitem 978,1; //Cobaltblue_Dyestuffs
+						else if (.@headpalette == 6) delitem 982,1; //White_Dyestuffs
+						else if (.@headpalette == 7) delitem 983,1; //Black_Dyestuffs
+						set Zeny, Zeny-1000;
+						setlook VAR_HEADPALETTE,.@headpalette;
+						set .@choose_success,1;
+						break;
+					}
+				}
+			}
+			break;
+		case 2:
+			mes "[蘿莎]";
+			mes "當你心情低落的時候、";
+			mes "當你想為心愛的人";
+			mes "打扮得漂亮一點的時候，";
+			mes "或者只是想換個";
+			mes "新造型的時候，";
+			mes "要不要染個頭髮呢？";
+			next;
+			mes "[蘿莎]";
+			mes "你只需要準備一個";
+			mes "想要顏色的染料，";
+			mes "再加上 1,000 Zeny";
+			mes "的服務費";
+			mes "就可以了。";
+			mes "我隨時為你的美麗服務～";
+			break;
+		case 3:
+			mes "[蘿莎]";
+			mes "你知道嗎，只要在";
+			mes "外表上多下點工夫，";
+			mes "不只看起來更好看，";
+			mes "連心情都會跟著變好。";
+			mes "這很合理吧，";
+			mes "你說是不是？";
+			close;
+		}
+	}
+	close;
+}

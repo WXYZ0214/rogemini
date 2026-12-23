@@ -1,0 +1,200 @@
+//============================================================
+//= 《裂界紀元》第 4 章：流亡之路
+//=   cmd_fild01 = 南方商路    alberta = 藍灣鎮
+//=   Rift_Ch4 0~5   Rift_Side4
+//= 稱號 1013 流亡者    39035 藍灣航海圖
+//============================================================
+
+cmd_fild01,328,168,3	script	賽蓮娜#rift_ch4	727,{
+	if (Rift_Ch3 < 5) {
+		mes "[賽蓮娜]";
+		mes "......我還沒辦法走這條路。";
+		close;
+	}
+	if (Rift_Ch4 < 1) {
+		mes "[賽蓮娜]";
+		mes "凱恩死了。我什麼都保護不了。";
+		next;
+		mes "[賽蓮娜]";
+		mes "沿途全是難民......我們只是在逃。";
+		next;
+		if (select("鼓勵她：集結反抗，不要只逃亡:讓她再靜一靜") == 2) close;
+		mes "[賽蓮娜]";
+		mes "......你說得對。活著的人還需要一個名字去跟隨。";
+		Rift_Ch4 = 1;
+		next;
+		mes "去藍灣鎮找鎮長，安置難民。艾莉絲會在港口。";
+		close;
+	}
+	if (Rift_Ch4 < 5) {
+		mes "[賽蓮娜]";
+		mes "港口在前面。我在藍灣等你。";
+		next;
+		if (select("前往藍灣鎮:離開") == 1)
+			warp "alberta",192,157;
+		close;
+	}
+	mes "[賽蓮娜]";
+	mes "東邊的海......生之玉簡的線索在蒼穹域。";
+	close;
+}
+
+alberta,117,66,5	script	藍灣鎮鎮長#rift4	709,{
+	if (Rift_Ch4 < 1) {
+		mes "[藍灣鎮鎮長]";
+		mes "最近從北方來的難民太多了......";
+		close;
+	}
+	if (Rift_Ch4 == 1) {
+		mes "[藍灣鎮鎮長]";
+		mes "公主殿下？！請務必幫忙安置。";
+		mes "先聽 ^0000FF難民代表^000000 的需求，再來找我。";
+		Rift_Ch4 = 2;
+		close;
+	}
+	if (Rift_Ch4 == 2) {
+		mes "[藍灣鎮鎮長]";
+		mes "難民代表在碼頭附近。";
+		close;
+	}
+	if (Rift_Ch4 == 3) {
+		mes "[藍灣鎮鎮長]";
+		mes "物資有著落了。去碼頭找卡普拉特務與銀鷗船長。";
+		Rift_Ch4 = 4;
+		close;
+	}
+	if (Rift_Ch4 == 4) {
+		mes "[藍灣鎮鎮長]";
+		mes "東渡的事交給船長吧。需要的話我可以證明你的身份。";
+		close;
+	}
+	mes "[藍灣鎮鎮長]";
+	mes "藍灣永遠歡迎流亡者。";
+	next;
+	if (select("重設稱號流亡者:離開") == 1)
+		setchartitle 1013;
+	close;
+}
+
+alberta,198,152,3	script	難民代表#rift4	849,{
+	if (Rift_Ch4 < 2) {
+		mes "[難民代表]";
+		mes "有人能聽我們說話嗎......";
+		close;
+	}
+	if (Rift_Ch4 == 2) {
+		if (Rift_Side4 < 1) {
+			mes "[難民代表]";
+			mes "孩子們在發燒。請送 ^0000FF紅色藥水 x5^000000。";
+			next;
+			if (select("接下物資任務:稍後") == 2) close;
+			Rift_Side4 = 1;
+			close;
+		}
+		if (countitem(501) < 5) {
+			mes "[難民代表]";
+			mes "藥水還不夠。（" + countitem(501) + " / 5）";
+			close;
+		}
+		delitem 501,5;
+		Rift_Ch4 = 3;
+		Rift_Side4 = 2;
+		getexp 1000,400;
+		mes "[難民代表]";
+		mes "謝謝。請回報鎮長。";
+		close;
+	}
+	mes "[難民代表]";
+	mes "有落腳處了。願海風保佑你。";
+	close;
+}
+
+alberta,190,162,6	script	卡普拉·艾莉絲#rift4	721,{
+	if (Rift_Ch4 < 4) {
+		mes "[卡普拉·艾莉絲]";
+		mes "東方有另一件遺物：^0000FF生之玉簡^000000。";
+		mes "但海路被教派艦隊封了。先把鎮上的事做完。";
+		close;
+	}
+	mes "[卡普拉·艾莉絲]";
+	mes "情報確認。突破封鎖只能靠走私線--銀鷗。";
+	next;
+	.@s = select("灰燼村:斷劍峽谷:落櫻島（需第5章）:離開");
+	if (.@s == 1) warp "moc_ruins",155,140;
+	else if (.@s == 2) warp "glast_01",368,304;
+	else if (.@s == 3) {
+		if (Rift_Ch5 < 5) { mes "航線還沒打通。"; close; }
+		warp "amatsu",198,84;
+	}
+	close;
+}
+
+alberta,201,168,4	script	走私船長·銀鷗#rift4	85,{
+	if (Rift_Ch4 < 4) {
+		mes "[銀鷗]";
+		mes "船不是慈善堂。先去見鎮長。";
+		close;
+	}
+	if (Rift_Ch4 == 4) {
+		mes "[銀鷗]";
+		mes "教派艦隊在外海轉。你若能把風聲壓住，";
+		mes "我就載你們東渡。先把第 4 章的名分領了。";
+		next;
+		getitem 39035,1;
+		setchartitle 1013;
+		Rift_Ch4 = 5;
+		announce "[裂界紀元] " + strcharinfo(0) + " 完成第 4 章「流亡之路」。", 0, "0x99CCFF", FW_NORMAL, 12;
+		mes "稱號「流亡者」、飾品「藍灣航海圖」。";
+		mes "準備好就跟我說「開船」（第 5 章）。";
+		close;
+	}
+	mes "[銀鷗]";
+	mes "風向不錯。要開船東渡嗎？";
+	next;
+	.@s = select("開船（第5章）:重設稱號流亡者:離開");
+	if (.@s == 1) {
+		if (Rift_Ch5 < 1) Rift_Ch5 = 1;
+		// 勿傳 108,88：該格緊貼官方海洞入口傳送陣 izd01→iz_dun00，落地即進海洞1F
+		warp "izlu2dun",120,72;
+	} else if (.@s == 2)
+		setchartitle 1013;
+	close;
+}
+
+-	script	裂界紀元_Ch4控制	-1,{
+OnInit:
+	bindatcmd "riftch4", strnpcinfo(0) + "::OnGM", 60, 60;
+	end;
+OnGM:
+	dispbottom "[Ch4] Rift_Ch4=" + Rift_Ch4 + " Side=" + Rift_Side4 + " Fleet=" + $Rift_Ch4_Fleet;
+	end;
+
+OnMinute00:
+	if (gettime(3) % 3 != 0) end;
+	if ($Rift_Ch4_Fleet) end;
+	$Rift_Ch4_Fleet = 1;
+	$Rift_Ch4_Left = 1;
+	killmonster "cmd_fild01", "裂界紀元_Ch4控制::OnFleetDead";
+	monster "cmd_fild01",317,177,"教派艦隊長",31002,1,"裂界紀元_Ch4控制::OnFleetDead";
+	announce "[裂界紀元] 教派艦隊巡邏！南方商路（cmd_fild01）出現艦隊長，請於 8 分鐘內擊破。", 0, "0x66CCFF", FW_NORMAL, 12;
+	initnpctimer;
+	end;
+
+OnTimer480000:
+	stopnpctimer;
+	if (!$Rift_Ch4_Fleet) end;
+	if ($Rift_Ch4_Left > 0) {
+		announce "[裂界紀元] 艦隊長逃走了......走私船暫時無法出航。", 0, "0xFF6666", FW_NORMAL, 12;
+		killmonster "cmd_fild01", "裂界紀元_Ch4控制::OnFleetDead";
+	}
+	$Rift_Ch4_Fleet = 0;
+	end;
+
+OnFleetDead:
+	$Rift_Ch4_Left = 0;
+	$Rift_Ch4_Fleet = 0;
+	stopnpctimer;
+	announce "[裂界紀元] 教派艦隊長已倒下，走私航線暫時暢通！", 0, "0x66FF99", FW_NORMAL, 12;
+	if (playerattached()) getexp 500,200;
+	end;
+}

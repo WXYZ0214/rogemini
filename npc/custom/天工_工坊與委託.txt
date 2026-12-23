@@ -1,0 +1,934 @@
+//===== 自由仙境 天工系統：副職工坊與防騙委託台 ==========================
+//= 檔案：npc/custom/天工_工坊與委託.txt（Big5／CP950＋CRLF）
+//= 規則：
+//=   - 每個角色僅能綁定 1 種生活職業，選定後不可更換
+//=   - 副職滿級不代表 100% 成功：高階道具／10級詞條皆維持稀缺成功率（10級最高 10%）
+//=   - 委託單存於永久全域變數 $TG_ORD_*（伺服器重開不遺失），7～10 級須消耗珍／絕階副材
+//==============================================================
+
+prontera,187,204,4	script	天工副職總管#tg	4_M_ALCHE_C,{
+	mes "[天工副職總管]";
+	mes "天工等級：^0088AA" + (TG_LV >= 10 ? "Lv.10（已滿級）" : "Lv." + TG_LV + "（經驗 " + TG_EXP + " / " + (100 << TG_LV) + "）") + "^000000";
+	mes "目前生活職業：^0000FF" + callfunc("F_TG_JobName", TG_JOB) + "^000000" + (TG_JOB > 0 ? (TG_JOB_LV >= 10 ? "（Lv.10｜已滿級）" : "（Lv." + TG_JOB_LV + "｜經驗 " + TG_JOB_EXP + " / " + (100 << TG_JOB_LV) + "）") : "");
+	mes "‧ 煉器師：打造第 1 格「煉器」＋靈／珍／絕高階工具";
+	mes "‧ 陣法師：布置第 2 格「陣法」＋玄武／聚靈陣盤";
+	mes "‧ 符文師：製作「技能卷軸」與「防退護符」";
+	mes "‧ 煉丹師：煉製「祝福丹／精力丹／龍涎靈丹」";
+	next;
+	.@sel = select("選擇生活職業（綁定角色）:製作副職專屬產物:查看副職說明:離開");
+	if (.@sel == 4) close;
+	if (.@sel == 3) {
+		mes "[天工副職總管]";
+		mes "‧ 每個角色僅能選擇 1 種生活職業（Lv 0～10），成功 +10 經驗、失敗 +1 經驗。";
+		mes "‧ 副職等級越高，解鎖上限與成功率越高（^FF0000但高階絕品永遠不會是 100%^000000）。";
+		mes "‧ 第 1 格「煉器」／第 2 格「陣法」請至旁邊 ^0000FF187,201 天工委託台^000000。";
+		close;
+	}
+	if (.@sel == 1) {
+		mes "[天工副職總管]";
+		if (TG_JOB > 0) {
+			mes "你已經專精「^0000FF" + callfunc("F_TG_JobName", TG_JOB) + " Lv." + TG_JOB_LV + "^000000」。";
+			mes "^FF0000每個角色僅能選擇一種生活職業，選定後無法更換。^000000";
+			close;
+		}
+		mes "^FF0000注意：每個角色僅能選擇一種生活職業，選定後無法更換！^000000";
+		next;
+		.@nj = select("煉器師（第1格煉器＋高階工具）:陣法師（第2格陣法＋陣盤）:符文師（技能卷軸／防退護符）:煉丹師（祝福丹／精力丹／龍涎靈丹）:再考慮一下");
+		if (.@nj == 5) close;
+		mes "[天工副職總管]";
+		mes "確定要就職為「^0000FF" + callfunc("F_TG_JobName", .@nj) + "^000000」嗎？^FF0000選定後無法更換。^000000";
+		next;
+		if (select("確定就職:取消") == 2) close;
+		TG_JOB = .@nj;
+		TG_JOB_LV = 0;
+		TG_JOB_EXP = 0;
+		mes "[天工副職總管]";
+		mes "恭喜！你已就職成為「^0000FF" + callfunc("F_TG_JobName", TG_JOB) + "^000000」。";
+		close;
+	}
+
+	if (TG_JOB == 1) goto L_RefinerMenu;
+	if (TG_JOB == 2) goto L_CraftArrays;
+	if (TG_JOB == 3) goto L_CraftScrolls;
+	if (TG_JOB == 4) goto L_CraftPills;
+	mes "[天工副職總管]";
+	mes "請先選擇一個生活職業。";
+	close;
+
+L_CraftArrays:
+	mes "[陣法師工坊 - 天工陣盤]";
+	mes "請選擇要刻畫的消耗型陣盤（可交易，跨類材料）：";
+	next;
+	.@aa = select("初階聚氣小陣盤（Lv.0｜5分障壁Lv5+聖母Lv3）:玄武固陣盤（Lv.2+｜10分障壁Lv10+VIT/AGI+5）:聚靈戰陣盤（Lv.5+｜5分神威/聖母/幸運Lv5）:取消");
+	if (.@aa == 4) close;
+	if (.@aa == 1) {
+		.@nlv = 0; .@aid = 39927; .@an$ = "初階聚氣小陣盤";
+		.@m1 = 39780; .@q1 = 2; // 粗松原木
+		.@m2 = 39800; .@q2 = 2; // 清晨草露
+		.@m3 = 0; .@q3 = 0;
+		.@az = 5000;
+		.@arate = 75 + TG_JOB_LV * 2;
+		if (.@arate > 95) .@arate = 95;
+	} else if (.@aa == 2) {
+		.@nlv = 2; .@aid = 39925; .@an$ = "天工玄武固陣盤";
+		.@m1 = 39785; .@q1 = 2; // 鐵力木
+		.@m2 = 39805; .@q2 = 2; // 霜雪結晶
+		.@m3 = 39865; .@q3 = 1; // 百花靈蜜
+		.@az = 25000;
+		.@arate = 60 + TG_JOB_LV * 3;
+	} else {
+		.@nlv = 5; .@aid = 39926; .@an$ = "天工聚靈戰陣盤";
+		.@m1 = 39791; .@q1 = 2; // 幽暗藤蔓
+		.@m2 = 39811; .@q2 = 2; // 朝陽紫氣
+		.@m3 = 39871; .@q3 = 1; // 黃金蜂皇漿
+		.@az = 60000;
+		.@arate = 35 + TG_JOB_LV * 3;
+	}
+	if (TG_JOB_LV < .@nlv) {
+		mes "[陣法師工坊]";
+		mes "陣法師等級不足，需要 Lv." + .@nlv + "。";
+		close;
+	}
+	mes "[陣法師工坊]";
+	mes "目標：^0000FF" + .@an$ + "^000000 x1（成功率 " + .@arate + "%）";
+	mes "材料1：" + $@TG_NM$[.@m1 - 39700] + " x" + .@q1 + "（持有 " + countitem(.@m1) + "）";
+	mes "材料2：" + $@TG_NM$[.@m2 - 39700] + " x" + .@q2 + "（持有 " + countitem(.@m2) + "）";
+	if (.@m3 > 0) mes "材料3：" + $@TG_NM$[.@m3 - 39700] + " x" + .@q3 + "（持有 " + countitem(.@m3) + "）";
+	mes "單次費用：" + callfunc("F_InsertComma", .@az) + " Zeny";
+	mes "請輸入要刻畫的次數（1～50）：";
+	next;
+	input .@qty, 1, 50;
+	if (countitem(.@m1) < .@q1 * .@qty || countitem(.@m2) < .@q2 * .@qty || (.@m3 > 0 && countitem(.@m3) < .@q3 * .@qty) || Zeny < .@az * .@qty) {
+		mes "[陣法師工坊]";
+		mes "材料或 Zeny 不足（刻畫 " + .@qty + " 次需 " + callfunc("F_InsertComma", .@az * .@qty) + " Zeny）。";
+		close;
+	}
+	if (!checkweight(.@aid, .@qty)) {
+		mes "[陣法師工坊]";
+		mes "負重或背包空格不足。";
+		close;
+	}
+	delitem .@m1, .@q1 * .@qty;
+	delitem .@m2, .@q2 * .@qty;
+	if (.@m3 > 0) delitem .@m3, .@q3 * .@qty;
+	Zeny -= .@az * .@qty;
+	.@ok = 0;
+	for (.@i = 0; .@i < .@qty; .@i++) {
+		if (rand(100) < .@arate) .@ok++;
+	}
+	if (.@ok > 0) getitem .@aid, .@ok;
+	.@jexp = .@ok * 10 + (.@qty - .@ok);
+	callfunc "F_TG_AddJobExp", .@jexp;
+	mes "[陣法師工坊]";
+	mes "批量刻畫完成（" + .@qty + " 次）：成功 ^00AA00" + .@ok + "^000000 次、失敗 ^FF0000" + (.@qty - .@ok) + "^000000 次。";
+	mes "獲得「" + .@an$ + "」x" + .@ok + "，陣法師經驗 +" + .@jexp + "。";
+	close;
+
+L_RefinerMenu:
+	mes "[煉器師工坊]";
+	mes "請選擇要製作的項目（可獲得煉器師副職經驗）：";
+	next;
+	.@rm = select("打造採集工具（Lv0～8）:鍛造升階石頭（鑄造石｜Lv1+ 練等省料）:取消");
+	if (.@rm == 3) close;
+	if (.@rm == 2) goto L_CraftRefinerStones;
+
+L_CraftTools:
+	mes "[煉器師工坊 - 採集工具鍛造]";
+	mes "請選擇要打造的工具類別（耐久：凡50／靈150／珍400／絕1000）：";
+	next;
+	.@cat = select("礦鎬:伐木斧:藥鋤:釣竿:聚氣瓶:考古鏟:捕蟲網:取消");
+	if (.@cat == 8) close;
+	.@tier_sel = select("凡階工具（Lv0｜新手練等省料）:靈階工具（Lv2｜滿級最高80%）:珍階工具（Lv5｜滿級最高65%）:絕階工具（Lv8｜滿級最高45%）:取消");
+	if (.@tier_sel == 5) close;
+	.@tier = .@tier_sel - 1;
+	setarray .@need_lv[0], 0, 2, 5, 8;
+	if (TG_JOB_LV < .@need_lv[.@tier]) {
+		mes "[煉器師工坊]";
+		mes "煉器師等級不足，需要 Lv." + .@need_lv[.@tier] + "。";
+		close;
+	}
+	setarray .@ore[0], 39700, 39705, 39711, 39716;
+	setarray .@wood[0], 39780, 39785, 39791, 39796;
+	setarray .@mq[0], 2, 5, 5, 4;
+	setarray .@mz[0], 5000, 50000, 180000, 500000;
+	setarray .@dur[0], 50, 150, 400, 1000;
+	setarray .@base_r[0], 80, 45, 30, 15;
+	.@rate = .@base_r[.@tier] + (TG_JOB_LV * 35) / 10;
+	if (.@tier == 0 && .@rate > 95) .@rate = 95;
+	if (.@tier == 1 && .@rate > 80) .@rate = 80;
+	if (.@tier == 2 && .@rate > 65) .@rate = 65;
+	if (.@tier == 3 && .@rate > 45) .@rate = 45;
+
+	.@tid = 39880 + (.@cat - 1) * 4 + .@tier;
+	.@m1 = .@ore[.@tier];
+	.@m2 = .@wood[.@tier];
+	.@q = .@mq[.@tier];
+	.@z = .@mz[.@tier];
+	mes "[煉器師工坊]";
+	mes "打造：^0000FF" + $@TG_TIER$[.@tier + 1] + "‧" + $@TG_TOOL$[.@cat] + "^000000（耐久 " + .@dur[.@tier] + "）";
+	mes "成功率：^FF6600" + .@rate + "%^000000（失敗材料不退還，副職經驗+1）";
+	mes "材料：" + $@TG_NM$[.@m1 - 39700] + " x" + .@q + "（" + countitem(.@m1) + "）";
+	mes "　　　" + $@TG_NM$[.@m2 - 39700] + " x" + .@q + "（" + countitem(.@m2) + "）";
+	mes "費用：" + callfunc("F_InsertComma", .@z) + " Zeny";
+	next;
+	if (select("確定打造:取消") == 2) close;
+	if (countitem(.@m1) < .@q || countitem(.@m2) < .@q || Zeny < .@z) {
+		mes "[煉器師工坊]";
+		mes "材料或 Zeny 不足。";
+		close;
+	}
+	if (!checkweight(.@tid, 1)) {
+		mes "[煉器師工坊]";
+		mes "背包空間或負重不足。";
+		close;
+	}
+	delitem .@m1, .@q;
+	delitem .@m2, .@q;
+	Zeny -= .@z;
+	if (rand(100) < .@rate) {
+		setarray .@opt_id[0], 303;
+		setarray .@opt_val[0], .@dur[.@tier];
+		setarray .@opt_par[0], 0;
+		getitem3 .@tid, 1, 1, 0, 0, 0, 0, 0, 0, .@opt_id, .@opt_val, .@opt_par;
+		callfunc "F_TG_AddJobExp", 10;
+		mes "[煉器師工坊]";
+		mes "^00AA00打造成功！^000000獲得「" + $@TG_TIER$[.@tier + 1] + "‧" + $@TG_TOOL$[.@cat] + "」。";
+	} else {
+		callfunc "F_TG_AddJobExp", 1;
+		mes "[煉器師工坊]";
+		mes "^FF0000打造失敗！^000000材料已消耗（煉器師經驗 +1）。";
+	}
+	close;
+
+L_CraftRefinerStones:
+	mes "[煉器師工坊 - 鍛造升階石頭]";
+	mes "煉器師 Lv.1 起可鍛造各階鑄造石（比鑄造台省料，且可獲得副職經驗）：";
+	next;
+	.@st = select("凡階鑄造石（Lv1+｜省料練等）:靈階鑄造石（Lv1+｜省料練等）:珍階鑄造石（Lv4+｜省料練等）:絕階鑄造石（Lv7+｜省料練等）:取消");
+	if (.@st == 5) close;
+	setarray .@slv[1], 1, 1, 4, 7;
+	if (TG_JOB_LV < .@slv[.@st]) {
+		mes "[煉器師工坊]";
+		mes "煉器師等級不足，需要 Lv." + .@slv[.@st] + "。";
+		close;
+	}
+	.@sid = 39920 + .@st;
+	setarray .@sn$[1], "凡階鑄造石", "靈階鑄造石", "珍階鑄造石", "絕階鑄造石";
+	.@prev = 0;
+	if (.@st == 1) {
+		.@m1 = 39700; .@q1 = 2; // 青崗岩
+		.@m2 = 39780; .@q2 = 2; // 粗松原木
+		.@m3 = 39760; .@q3 = 1; // 止血青草
+		.@sz = 4000;
+		.@srate = 80 + TG_JOB_LV * 2;
+		if (.@srate > 95) .@srate = 95;
+	} else if (.@st == 2) {
+		.@m1 = 39705; .@q1 = 2; // 玄鐵礦石
+		.@m2 = 39785; .@q2 = 2; // 鐵力木
+		.@m3 = 39765; .@q3 = 1; // 凝血花
+		.@prev = 39921;
+		.@sz = 15000;
+		.@srate = 65 + TG_JOB_LV * 2;
+		if (.@srate > 90) .@srate = 90;
+	} else if (.@st == 3) {
+		.@m1 = 39711; .@q1 = 2; // 紫雷晶石
+		.@m2 = 39731; .@q2 = 2; // 千年靈鹿皮
+		.@m3 = 39831; .@q3 = 1; // 上古銘文拓片
+		.@prev = 39922;
+		.@sz = 50000;
+		.@srate = 45 + TG_JOB_LV * 2;
+		if (.@srate > 75) .@srate = 75;
+	} else {
+		.@m1 = 39716; .@q1 = 2; // 虛空結晶
+		.@m2 = 39796; .@q2 = 1; // 遠古琥珀
+		.@m3 = 39776; .@q3 = 1; // 千年人參王
+		.@prev = 39923;
+		.@sz = 120000;
+		.@srate = 25 + TG_JOB_LV * 2;
+		if (.@srate > 55) .@srate = 55;
+	}
+	mes "[煉器師工坊 - 鍛造升階石頭]";
+	mes "目標：^0000FF" + .@sn$[.@st] + "^000000 x1（成功率 " + .@srate + "%）";
+	mes "材料1：" + $@TG_NM$[.@m1 - 39700] + " x" + .@q1 + "（持有 " + countitem(.@m1) + "）";
+	mes "材料2：" + $@TG_NM$[.@m2 - 39700] + " x" + .@q2 + "（持有 " + countitem(.@m2) + "）";
+	mes "材料3：" + $@TG_NM$[.@m3 - 39700] + " x" + .@q3 + "（持有 " + countitem(.@m3) + "）";
+	if (.@prev > 0) mes "材料4：" + .@sn$[.@st - 1] + " x1（持有 " + countitem(.@prev) + "）";
+	mes "單次費用：" + callfunc("F_InsertComma", .@sz) + " Zeny";
+	mes "請輸入要鍛造的次數（1～50）：";
+	next;
+	input .@qty, 1, 50;
+	if (countitem(.@m1) < .@q1 * .@qty || countitem(.@m2) < .@q2 * .@qty || countitem(.@m3) < .@q3 * .@qty || (.@prev > 0 && countitem(.@prev) < .@qty) || Zeny < .@sz * .@qty) {
+		mes "[煉器師工坊]";
+		mes "材料或 Zeny 不足（鍛造 " + .@qty + " 次需 " + callfunc("F_InsertComma", .@sz * .@qty) + " Zeny）。";
+		close;
+	}
+	if (!checkweight(.@sid, .@qty)) {
+		mes "[煉器師工坊]";
+		mes "背包空間或負重不足。";
+		close;
+	}
+	delitem .@m1, .@q1 * .@qty;
+	delitem .@m2, .@q2 * .@qty;
+	delitem .@m3, .@q3 * .@qty;
+	if (.@prev > 0) delitem .@prev, .@qty;
+	Zeny -= .@sz * .@qty;
+	.@ok = 0;
+	for (.@i = 0; .@i < .@qty; .@i++) {
+		if (rand(100) < .@srate) .@ok++;
+	}
+	if (.@ok > 0) getitem .@sid, .@ok;
+	.@jexp = .@ok * 10 + (.@qty - .@ok);
+	callfunc "F_TG_AddJobExp", .@jexp;
+	mes "[煉器師工坊]";
+	mes "批量鍛造完成（" + .@qty + " 次）：成功 ^00AA00" + .@ok + "^000000 次、失敗 ^FF0000" + (.@qty - .@ok) + "^000000 次。";
+	mes "獲得「" + .@sn$[.@st] + "」x" + .@ok + "，煉器師經驗 +" + .@jexp + "。";
+	close;
+
+L_CraftScrolls:
+	mes "[符文師工坊 - 技能卷軸與防退護符]";
+	mes "請選擇要製作的天工產物（可交易，依等級提升成功率）：";
+	next;
+	.@s = select(
+		"致命塗毒卷軸（Lv2｜珍品）",
+		"聖母之祈福卷軸（Lv1｜靈品）",
+		"霸邪之陣卷軸（Lv1｜靈品）",
+		"加速術卷軸（Lv0｜凡品）",
+		"天使之賜福卷軸（Lv0｜凡品）",
+		"心神凝聚卷軸（Lv1｜靈品）",
+		"天工防退護符（Lv3｜珍品）",
+		"戰神突破卷軸（Lv5｜珍品 ATK/MATK+30）",
+		"天工絕品防退護符（Lv8｜絕品 不退+15%）",
+		"取消"
+	);
+	if (.@s == 10) close;
+	setarray .@sid[1],   39908, 39909, 39910, 39911, 39912, 39913, 39916, 39917, 39918;
+	setarray .@slv[1],   2,     1,     1,     0,     0,     1,     3,     5,     8;
+	setarray .@stier[1], 3,     2,     2,     1,     1,     2,     3,     3,     4; // 1凡 2靈 3珍 4絕
+	setarray .@sm1[1],   39725, 39805, 39725, 39748, 39748, 39805, 39771, 39731, 39876;
+	setarray .@sm2[1],   39748, 39785, 39865, 39780, 39760, 39865, 39871, 39811, 39836;
+	setarray .@sq[1],    3,     2,     2,     2,     2,     2,     2,     2,     2;
+	setarray .@sz[1],    40000, 15000, 15000, 10000, 10000, 15000, 80000, 120000, 300000;
+	if (TG_JOB_LV < .@slv[.@s]) {
+		mes "[符文師工坊]";
+		mes "符文師等級不足，需要 Lv." + .@slv[.@s] + "。";
+		close;
+	}
+	.@tt = .@stier[.@s];
+	setarray .@br[1], 65, 45, 30, 15;
+	setarray .@mr[1], 95, 80, 65, 45;
+	.@rate = .@br[.@tt] + TG_JOB_LV * 3;
+	if (.@rate > .@mr[.@tt]) .@rate = .@mr[.@tt];
+	.@m1 = .@sm1[.@s];
+	.@m2 = .@sm2[.@s];
+	.@q = .@sq[.@s];
+	.@z = .@sz[.@s];
+	mes "[符文師工坊]";
+	mes "成功率：^FF6600" + .@rate + "%^000000（最高 " + .@mr[.@tt] + "%）";
+	mes "材料：" + $@TG_NM$[.@m1 - 39700] + " x" + .@q + "（" + countitem(.@m1) + "）";
+	mes "　　　" + $@TG_NM$[.@m2 - 39700] + " x" + .@q + "（" + countitem(.@m2) + "）";
+	mes "單次費用：" + callfunc("F_InsertComma", .@z) + " Zeny";
+	mes "請輸入要製作的次數（1～50）：";
+	next;
+	input .@qty, 1, 50;
+	if (countitem(.@m1) < .@q * .@qty || countitem(.@m2) < .@q * .@qty || Zeny < .@z * .@qty) {
+		mes "[符文師工坊]";
+		mes "材料或 Zeny 不足（製作 " + .@qty + " 次需 " + callfunc("F_InsertComma", .@z * .@qty) + " Zeny）。";
+		close;
+	}
+	if (!checkweight(.@sid[.@s], .@qty)) {
+		mes "[符文師工坊]";
+		mes "背包空間或負重不足。";
+		close;
+	}
+	delitem .@m1, .@q * .@qty;
+	delitem .@m2, .@q * .@qty;
+	Zeny -= .@z * .@qty;
+	.@ok = 0;
+	for (.@i = 0; .@i < .@qty; .@i++) {
+		if (rand(100) < .@rate) .@ok++;
+	}
+	if (.@ok > 0) getitem .@sid[.@s], .@ok;
+	.@jexp = .@ok * 10 + (.@qty - .@ok);
+	callfunc "F_TG_AddJobExp", .@jexp;
+	mes "[符文師工坊]";
+	mes "批量製作完成（" + .@qty + " 次）：成功 ^00AA00" + .@ok + "^000000 次、失敗 ^FF0000" + (.@qty - .@ok) + "^000000 次。";
+	mes "符文師經驗 +" + .@jexp + "。";
+	close;
+
+L_CraftPills:
+	mes "[煉丹師工坊 - 天工丹藥]";
+	mes "請選擇要煉製的丹藥（可交易，支援 1～50 批量煉製）：";
+	next;
+	.@p = select(
+		"天工精力丹（Lv0｜凡品 +30精力）",
+		"天工祝福丹（Lv1｜靈品 +10%成功率）",
+		"天工霸體力丹（Lv2｜靈品 STR/VIT+15 ATK+5%）",
+		"天工靈慧魔丹（Lv2｜靈品 INT/DEX+15 MATK+5%）",
+		"天工疾風身法丹（Lv3｜靈品 AGI/LUK+20 FLEE/HIT+30）",
+		"天工金剛護體丹（Lv4｜珍品 HP/SP+15% VIT+20）",
+		"天工戰神極限丹（Lv5｜珍品 STR/AGI/DEX+30 ATK+10%）",
+		"天工魔導極限丹（Lv5｜珍品 INT/VIT/LUK+30 MATK+10%）",
+		"天工極品祝福丹（Lv6｜珍品 +15%成功率）",
+		"天工龍涎靈丹（Lv8｜絕品 10分鐘HP+10%三圍+5）",
+		"取消"
+	);
+	if (.@p == 11) close;
+	setarray .@pid[1],   39915, 39914, 39928, 39929, 39930, 39931, 39932, 39933, 39919, 39920;
+	setarray .@plv[1],   0,     1,     2,     2,     3,     4,     5,     5,     6,     8;
+	setarray .@ptier[1], 1,     2,     2,     2,     2,     3,     3,     3,     3,     4;
+	setarray .@pm1[1],   39760, 39765, 39765, 39765, 39865, 39771, 39771, 39771, 39851, 39776;
+	setarray .@pm2[1],   39860, 39865, 39748, 39805, 39805, 39751, 39871, 39811, 39771, 39756;
+	setarray .@pq[1],    3,     3,     2,     2,     2,     2,     2,     2,     2,     2;
+	setarray .@pz[1],    10000, 25000, 30000, 30000, 40000, 80000, 120000, 120000, 100000, 280000;
+	if (TG_JOB_LV < .@plv[.@p]) {
+		mes "[煉丹師工坊]";
+		mes "煉丹師等級不足，需要 Lv." + .@plv[.@p] + "。";
+		close;
+	}
+	.@tt = .@ptier[.@p];
+	setarray .@br[1], 65, 45, 30, 15;
+	setarray .@mr[1], 95, 80, 65, 45;
+	.@rate = .@br[.@tt] + TG_JOB_LV * 3;
+	if (.@rate > .@mr[.@tt]) .@rate = .@mr[.@tt];
+	.@m1 = .@pm1[.@p];
+	.@m2 = .@pm2[.@p];
+	.@q = .@pq[.@p];
+	.@z = .@pz[.@p];
+	mes "[煉丹師工坊]";
+	mes "成功率：^FF6600" + .@rate + "%^000000（最高 " + .@mr[.@tt] + "%）";
+	mes "材料：" + $@TG_NM$[.@m1 - 39700] + " x" + .@q + "（" + countitem(.@m1) + "）";
+	mes "　　　" + $@TG_NM$[.@m2 - 39700] + " x" + .@q + "（" + countitem(.@m2) + "）";
+	mes "單次費用：" + callfunc("F_InsertComma", .@z) + " Zeny";
+	mes "請輸入要煉製的次數（1～50）：";
+	next;
+	input .@qty, 1, 50;
+	if (countitem(.@m1) < .@q * .@qty || countitem(.@m2) < .@q * .@qty || Zeny < .@z * .@qty) {
+		mes "[煉丹師工坊]";
+		mes "材料或 Zeny 不足（煉製 " + .@qty + " 次需 " + callfunc("F_InsertComma", .@z * .@qty) + " Zeny）。";
+		close;
+	}
+	if (!checkweight(.@pid[.@p], .@qty)) {
+		mes "[煉丹師工坊]";
+		mes "背包空間或負重不足。";
+		close;
+	}
+	delitem .@m1, .@q * .@qty;
+	delitem .@m2, .@q * .@qty;
+	Zeny -= .@z * .@qty;
+	.@ok = 0;
+	for (.@i = 0; .@i < .@qty; .@i++) {
+		if (rand(100) < .@rate) .@ok++;
+	}
+	if (.@ok > 0) getitem .@pid[.@p], .@ok;
+	.@jexp = .@ok * 10 + (.@qty - .@ok);
+	callfunc "F_TG_AddJobExp", .@jexp;
+	mes "[煉丹師工坊]";
+	mes "批量煉製完成（" + .@qty + " 次）：成功 ^00AA00" + .@ok + "^000000 次、失敗 ^FF0000" + (.@qty - .@ok) + "^000000 次。";
+	mes "煉丹師經驗 +" + .@jexp + "。";
+	close;
+
+OnInit:
+	waitingroom "天工副職總管", 0;
+	end;
+}
+
+//==============================================================
+// 天工防騙委託台（第 1 格煉器／第 2 格陣法；裝備不轉移；永久保存 $TG_ORD_*）
+//==============================================================
+prontera,187,201,4	script	天工委託台#tg	4_BOARD3,{
+	mes "[天工委託台]";
+	mes "第 1 格「煉器」限煉器師、第 2 格「陣法」限陣法師施作。";
+	mes "本委託台採^00AA00防騙遠端施作^000000：裝備不交給別人，材料與工錢由系統託管。";
+	next;
+	.@act = select("下達委託單（公開懸賞／指定師傅）:師傅接單看板:查看／取消我的委託單:每日天工懸賞任務（每日3輪）:離開");
+	if (.@act == 5) close;
+	if (.@act == 2) goto L_AcceptOrder;
+	if (.@act == 3) goto L_MyOrders;
+	if (.@act == 4) goto L_DailyBounty;
+
+	.@menu$ = "";
+	for (.@i = 0; .@i < 10; .@i++) {
+		.@idx = getequipidx(.eqi[.@i]);
+		.@sidx[.@i] = .@idx;
+		.@dup = 0;
+		for (.@j = 0; .@j < .@i; .@j++) {
+			if (.@idx >= 0 && .@sidx[.@j] == .@idx) .@dup = 1;
+		}
+		if (.@idx < 0) .@menu$ += .eqn$[.@i] + "：（未裝備）:";
+		else if (.@dup) .@menu$ += .eqn$[.@i] + "：（與上方同一件）:";
+		else .@menu$ += .eqn$[.@i] + ":";
+	}
+	.@menu$ += "離開";
+	mes "[天工委託台]";
+	mes "請選擇要委託的裝備部位：";
+	next;
+	.@s = select(.@menu$) - 1;
+	if (.@s < 0 || .@s >= 10) close;
+	.@eqi = .eqi[.@s];
+	.@idx = .@sidx[.@s];
+	if (.@idx < 0) {
+		mes "[天工委託台]";
+		mes "這個部位沒有裝備。";
+		close;
+	}
+	.@uid = getinventoryinfo(.@idx, 11);
+	mes "[天工委託台]";
+	mes "部位：" + .eqn$[.@s];
+	mes "第1格（煉器）：" + callfunc("F_TG_OptDesc", getinventoryinfo(.@idx, 12), getinventoryinfo(.@idx, 17), getinventoryinfo(.@idx, 22));
+	mes "第2格（陣法）：" + callfunc("F_TG_OptDesc", getinventoryinfo(.@idx, 13), getinventoryinfo(.@idx, 18), getinventoryinfo(.@idx, 23));
+	next;
+	.@kind = select("委託第 1 格【煉器】（煉器師）:委託第 2 格【陣法】（陣法師）:清除第1或第2格（100,000 Zeny）:取消");
+	if (.@kind == 4) close;
+	if (.@kind == 3) {
+		.@cs = select("清除第 1 格:清除第 2 格:取消");
+		if (.@cs == 3) close;
+		.@coid = getinventoryinfo(.@idx, 11 + .@cs);
+		if (.@coid == 0) {
+			mes "[天工委託台]";
+			mes "第 " + .@cs + " 格原本就是空的，無須清除。";
+			close;
+		}
+		.@cdesc$ = callfunc("F_TG_OptDesc", .@coid, getinventoryinfo(.@idx, 16 + .@cs), getinventoryinfo(.@idx, 21 + .@cs));
+		mes "[天工委託台]";
+		mes "確定要花費 ^0000FF100,000 Zeny^000000 清除「" + .@cdesc$ + "」嗎？";
+		mes "^FF0000清除後無法復原！^000000";
+		next;
+		if (select("取消:確定清除") == 1) close;
+		if (Zeny < 100000) { mes "[天工委託台]"; mes "Zeny 不足 100,000。"; close; }
+		Zeny -= 100000;
+		setinventoryinfo(.@idx, 11 + .@cs, 0);
+		dispbottom "【天工】已清除" + .eqn$[.@s] + "第 " + .@cs + " 格詞條。", 0x00FF00;
+		close;
+	}
+
+	.@slot = .@kind - 1;
+	.@dn = getarraysize($TG_ORD_ID);
+	for (.@di = 0; .@di < .@dn; .@di++) {
+		if ($TG_ORD_ID[.@di] > 0 && $TG_ORD_OCID[.@di] == getcharid(0) && $TG_ORD_EQI[.@di] == .@eqi && $TG_ORD_SLOT[.@di] == .@slot) {
+			mes "[天工委託台]";
+			mes "這個部位的第 " + (.@slot + 1) + " 格已經有進行中的委託單（#" + $TG_ORD_ID[.@di] + "），";
+			mes "請先等待完成，或到「查看／取消我的委託單」取消後再下單。";
+			close;
+		}
+	}
+	.@oid = getinventoryinfo(.@idx, 12 + .@slot);
+	.@lvraw = getinventoryinfo(.@idx, 22 + .@slot);
+	.@base_id = (.@slot == 0) ? 420 : 400;
+	if (.@oid != 0 && (.@oid < .@base_id || .@oid > .@base_id + 9)) {
+		mes "[天工委託台]";
+		mes "該格位已有其他系統詞條，請先清除。";
+		close;
+	}
+	if (.@oid == 0) {
+		.@amenu$ = "";
+		for (.@k = 0; .@k < 10; .@k++)
+			.@amenu$ += ((.@slot == 0) ? $@TG_RN$[.@k] : $@TG_ZN$[.@k]) + ":";
+		.@amenu$ += "取消";
+		mes "[天工委託台]";
+		mes "請選擇要附加的" + ((.@slot == 0) ? "煉器" : "陣法") + "屬性：";
+		next;
+		.@a = select(.@amenu$) - 1;
+		if (.@a < 0 || .@a >= 10) close;
+		.@lv = 0;
+	} else {
+		.@a = .@oid - .@base_id;
+		.@lv = .@lvraw;
+		if (.@lv < 1 || .@lv > 10) .@lv = 1;
+		if (.@lv >= 10) {
+			mes "[天工委託台]";
+			mes "該詞條已經滿級（10 級）。";
+			close;
+		}
+	}
+	.@nl = .@lv + 1;
+	.@tier = (.@nl <= 3) ? 1 : ((.@nl <= 6) ? 2 : ((.@nl <= 9) ? 3 : 4));
+	// 全部 20 種礦石／靈木依屬性分散對應
+	setarray .@tmod[1], 5, 6, 5, 4;
+	.@mat = ((.@slot == 0) ? 39700 : 39780) + .toff[.@tier] + (.@a % .@tmod[.@tier]);
+	.@mq = .mq[.@tier];
+	.@mat2 = 0; .@mq2 = 0;
+	.@mat3 = 0; .@mq3 = 0;
+	// 全階級跨類搭配：煉器＝礦石＋獸皮(全階)＋水產(4~10級)；陣法＝靈木＋採露(全階)＋蟲材(4~10級)
+	.@mat2 = ((.@slot == 0) ? 39720 : 39800) + .toff[.@tier] + (.@a % .@tmod[.@tier]);
+	.@mq2 = (.@tier == 4) ? 1 : 2;
+	if (.@tier >= 2) {
+		.@mat3 = ((.@slot == 0) ? 39740 : 39860) + .toff[.@tier] + ((.@a + 1) % .@tmod[.@tier]);
+		.@mq3 = 1;
+	}
+	.@fee_sys = .mz[.@tier];
+	mes "[天工委託台]";
+	mes "目標：" + ((.@slot == 0) ? "煉器" : "陣法") + " Lv." + .@nl + "（10級最高僅 10% 成功率）";
+	mes "主材：" + $@TG_NM$[.@mat - 39700] + " x" + .@mq + "（" + countitem(.@mat) + "）";
+	if (.@mat2 > 0) mes "副材1：" + $@TG_NM$[.@mat2 - 39700] + " x" + .@mq2 + "（" + countitem(.@mat2) + "）";
+	if (.@mat3 > 0) mes "副材2：" + $@TG_NM$[.@mat3 - 39700] + " x" + .@mq3 + "（" + countitem(.@mat3) + "）";
+	mes "系統費：" + callfunc("F_InsertComma", .@fee_sys) + " Zeny";
+	mes "請選擇委託方式：";
+	next;
+	.@mode = select("公開懸賞（所有符合資格的在線師傅皆可接單）:指定師傅（輸入角色名稱，可輸入自己）:取消");
+	if (.@mode == 3) close;
+	.@mcid = 0;
+	if (.@mode == 2) {
+		mes "[天工委託台]";
+		mes "請輸入指派師傅^0000FF角色名稱^000000（可輸入自己）：";
+		next;
+		input .@craft_name$;
+		if (.@craft_name$ == "") close;
+		.@mcid = getcharid(0, .@craft_name$);
+		if (.@mcid <= 0) {
+			mes "[天工委託台]";
+			mes "找不到在線角色「" + .@craft_name$ + "」。";
+			close;
+		}
+	}
+	mes "[天工委託台]";
+	mes "請輸入給師傅的^0000FF工錢 Zeny^000000（0=無償）：";
+	next;
+	input .@pay, 0, 100000000;
+	.@tot_z = .@fee_sys + .@pay;
+	if (countitem(.@mat) < .@mq || (.@mat2 > 0 && countitem(.@mat2) < .@mq2) || (.@mat3 > 0 && countitem(.@mat3) < .@mq3) || Zeny < .@tot_z) {
+		mes "[天工委託台]";
+		mes "材料或 Zeny 不足（需 " + callfunc("F_InsertComma", .@tot_z) + " Zeny）。";
+		close;
+	}
+	delitem .@mat, .@mq;
+	if (.@mat2 > 0) delitem .@mat2, .@mq2;
+	if (.@mat3 > 0) delitem .@mat3, .@mq3;
+	Zeny -= .@tot_z;
+	$TG_ORD_SEQ++;
+	.@oid_seq = $TG_ORD_SEQ;
+	// 尋找空槽位重用，避免 $TG_ORD_* 無限增長
+	.@n = getarraysize($TG_ORD_ID);
+	.@idx_arr = .@n;
+	for (.@ii = 0; .@ii < .@n; .@ii++) {
+		if ($TG_ORD_ID[.@ii] == 0) { .@idx_arr = .@ii; break; }
+	}
+	$TG_ORD_ID[.@idx_arr] = .@oid_seq;
+	$TG_ORD_OCID[.@idx_arr] = getcharid(0);
+	$TG_ORD_ONAME$[.@idx_arr] = strcharinfo(0);
+	$TG_ORD_MCID[.@idx_arr] = .@mcid;
+	$TG_ORD_EQI[.@idx_arr] = .@eqi;
+	$TG_ORD_UID[.@idx_arr] = .@uid;
+	$TG_ORD_SLOT[.@idx_arr] = .@slot;
+	$TG_ORD_ATTR[.@idx_arr] = .@a;
+	$TG_ORD_NLV[.@idx_arr] = .@nl;
+	$TG_ORD_MAT[.@idx_arr] = .@mat;
+	$TG_ORD_MQ[.@idx_arr] = .@mq;
+	$TG_ORD_MAT2[.@idx_arr] = .@mat2;
+	$TG_ORD_MQ2[.@idx_arr] = .@mq2;
+	$TG_ORD_MAT3[.@idx_arr] = .@mat3;
+	$TG_ORD_MQ3[.@idx_arr] = .@mq3;
+	$TG_ORD_SYSZ[.@idx_arr] = .@fee_sys;
+	$TG_ORD_PAY[.@idx_arr] = .@pay;
+	$TG_ORD_BLESS[.@idx_arr] = @tg_pill_bless;
+	$TG_ORD_GUARD[.@idx_arr] = @tg_talisman;
+	$TG_ORD_TIME[.@idx_arr] = gettimetick(2);
+	@tg_pill_bless = 0;
+	@tg_talisman = 0;
+	mes "[天工委託台]";
+	mes "委託單 #^0000FF" + .@oid_seq + "^000000 已建立（已永久存檔）！";
+	if ($TG_ORD_BLESS[.@idx_arr] > 0 || $TG_ORD_GUARD[.@idx_arr] > 0)
+		mes "已附帶：" + ($TG_ORD_BLESS[.@idx_arr] > 0 ? "祝福丹+" + $TG_ORD_BLESS[.@idx_arr] + "% " : "") + ($TG_ORD_GUARD[.@idx_arr] > 0 ? "防退護符" : "");
+	if (.@mcid > 0)
+		dispbottom "【天工委託台】" + strcharinfo(0) + " 向你發出了委託單 #" + .@oid_seq + "，請至普隆德拉 187,201 接單。", 0x00FFAA, .@mcid;
+	else
+		mes "已張貼至^00AA00公開懸賞看板^000000，任何符合資格的師傅皆可接單！";
+	close;
+
+L_AcceptOrder:
+	if (TG_JOB != 1 && TG_JOB != 2) {
+		mes "[天工委託台]";
+		mes "只有「煉器師」與「陣法師」可以接單施作。";
+		close;
+	}
+	.@my_cid = getcharid(0);
+	.@need_slot = (TG_JOB == 1) ? 0 : 1;
+	.@n = getarraysize($TG_ORD_ID);
+	.@now = gettimetick(2);
+	.@omenu$ = "";
+	.@cnt = 0;
+	for (.@i = 0; .@i < .@n && .@cnt < 40; .@i++) {
+		if ($TG_ORD_ID[.@i] > 0 && ($TG_ORD_MCID[.@i] == 0 || $TG_ORD_MCID[.@i] == .@my_cid) && $TG_ORD_SLOT[.@i] == .@need_slot) {
+			if ($TG_ORD_TIME[.@i] > 0 && .@now - $TG_ORD_TIME[.@i] > 604800) continue;
+			.@oi[.@cnt] = .@i;
+			.@oidl[.@cnt] = $TG_ORD_ID[.@i];
+			.@tag$ = ($TG_ORD_MCID[.@i] == 0 ? "[公開]" : "[指定]");
+			if ($TG_ORD_BLESS[.@i] > 0) .@tag$ += "[+祝]";
+			if ($TG_ORD_GUARD[.@i] > 0) .@tag$ += "[護符]";
+			.@omenu$ += .@tag$ + "#" + $TG_ORD_ID[.@i] + " " + $TG_ORD_ONAME$[.@i] + " Lv" + $TG_ORD_NLV[.@i] + "（" + $TG_ORD_PAY[.@i] + "z）:";
+			.@cnt++;
+		}
+	}
+	if (.@cnt == 0) {
+		mes "[天工委託台]";
+		mes "目前看板上沒有你能接單的委託單。";
+		close;
+	}
+	.@omenu$ += "取消";
+	mes "[天工委託台]";
+	mes "請選擇要接單施作的委託：";
+	next;
+	.@pick = select(.@omenu$) - 1;
+	if (.@pick < 0 || .@pick >= .@cnt) close;
+	.@k = .@oi[.@pick];
+	if ($TG_ORD_ID[.@k] != .@oidl[.@pick]) {
+		mes "[天工委託台]";
+		mes "這張委託單已經被取消或完成了，請重新開啟看板。";
+		close;
+	}
+	.@ocid = $TG_ORD_OCID[.@k];
+	.@eqi = $TG_ORD_EQI[.@k];
+	.@uid = $TG_ORD_UID[.@k];
+	.@slot = $TG_ORD_SLOT[.@k];
+	.@a = $TG_ORD_ATTR[.@k];
+	.@nl = $TG_ORD_NLV[.@k];
+	.@pay = $TG_ORD_PAY[.@k];
+	if (.@nl > .cap[TG_JOB_LV]) {
+		mes "[天工委託台]";
+		mes "你的副職等級為 Lv." + TG_JOB_LV + "，最高僅能施作到第 " + .cap[TG_JOB_LV] + " 級（本單目標 " + .@nl + " 級）。";
+		close;
+	}
+	if (!isloggedin(getcharid(3, $TG_ORD_ONAME$[.@k]), .@ocid)) {
+		mes "[天工委託台]";
+		mes "委託人不在線上，請等對方上線後再施作。";
+		close;
+	}
+	.@tidx = getequipidx(.@eqi, .@ocid);
+	if (.@tidx < 0 || getinventoryinfo(.@tidx, 11, .@ocid) != .@uid) {
+		mes "[天工委託台]";
+		mes "委託人已卸下或更換該件裝備，無法施作。";
+		close;
+	}
+	.@base_id = (.@slot == 0) ? 420 : 400;
+	.@cur_id = getinventoryinfo(.@tidx, 12 + .@slot, .@ocid);
+	.@cur_lv = getinventoryinfo(.@tidx, 22 + .@slot, .@ocid);
+	if (.@cur_id != 0 && .@cur_lv < 1) .@cur_lv = 1;
+	if (.@nl == 1)
+		.@st_ok = (.@cur_id == 0);
+	else
+		.@st_ok = (.@cur_id == .@base_id + .@a && .@cur_lv == .@nl - 1);
+	if (!.@st_ok) {
+		mes "[天工委託台]";
+		mes "裝備上的詞條狀態已和下單時不同，這張委託單已失效。";
+		mes "請委託人到「查看／取消我的委託單」取消並取回材料與 Zeny。";
+		close;
+	}
+	// 成功率依副職等級調整，滿級 10 級施作 10 級詞條最高剛好 10%
+	if (.@nl <= 4) .@rate = 80 + (TG_JOB_LV * 15) / 10;
+	else if (.@nl <= 6) .@rate = 55 + TG_JOB_LV * 2;
+	else if (.@nl == 7) .@rate = 35 + (TG_JOB_LV * 15) / 10;
+	else if (.@nl == 8) .@rate = 25 + TG_JOB_LV;
+	else if (.@nl == 9) .@rate = 12 + (TG_JOB_LV * 8) / 10;
+	else .@rate = 5 + TG_JOB_LV / 2; // Lv10 -> 10%
+	if ($TG_ORD_BLESS[.@k] > 0 && .@rate < 100) {
+		.@rate += $TG_ORD_BLESS[.@k];
+		if (.@rate > 100) .@rate = 100;
+	}
+
+	mes "[天工委託台]";
+	mes "委託人：" + $TG_ORD_ONAME$[.@k] + "（#" + $TG_ORD_ID[.@k] + "）";
+	mes "目標：" + ((.@slot == 0) ? "煉器 " + $@TG_RN$[.@a] : "陣法 " + $@TG_ZN$[.@a]) + " Lv." + .@nl;
+	mes "成功率：^FF6600" + .@rate + "%^000000　工錢：" + callfunc("F_InsertComma", .@pay) + " Zeny";
+	if (.@nl >= 7)
+		mes (($TG_ORD_GUARD[.@k] > 0) ? "（本單附防退護符，失敗不倒退）" : "^FF0000失敗會讓委託人的詞條倒退 1 級（最低 6 級）。^000000");
+	mes "失敗仍會收取工錢，並獲得 1 點副職經驗。";
+	next;
+	if (select("確定施作:取消") == 2) close;
+	.@tidx = getequipidx(.@eqi, .@ocid);
+	.@cur_id = (.@tidx >= 0) ? getinventoryinfo(.@tidx, 12 + .@slot, .@ocid) : -1;
+	.@cur_lv = (.@tidx >= 0) ? getinventoryinfo(.@tidx, 22 + .@slot, .@ocid) : -1;
+	if (.@cur_id != 0 && .@cur_lv < 1) .@cur_lv = 1;
+	if (.@nl == 1)
+		.@st_ok = (.@cur_id == 0);
+	else
+		.@st_ok = (.@cur_id == .@base_id + .@a && .@cur_lv == .@nl - 1);
+	if ($TG_ORD_ID[.@k] != .@oidl[.@pick] || .@tidx < 0 || getinventoryinfo(.@tidx, 11, .@ocid) != .@uid || !.@st_ok || !isloggedin(getcharid(3, $TG_ORD_ONAME$[.@k]), .@ocid)) {
+		mes "[天工委託台]";
+		mes "委託單或裝備狀態已改變（或委託人已離線），本次施作取消，材料未動。";
+		close;
+	}
+	.@ok = (rand(100) < .@rate);
+	.@lv = .@nl - 1;
+	.@saved = 0;
+	if (.@ok) {
+		.@new = .@nl;
+	} else {
+		.@new = .@lv;
+		if (.@nl >= 7) {
+			if ($TG_ORD_GUARD[.@k] > 0) {
+				.@saved = 1;
+			} else {
+				.@new = .@lv - 1;
+				if (.@new < 6) .@new = 6;
+			}
+		}
+	}
+	.@base_id = (.@slot == 0) ? 420 : 400;
+	if (.@new > 0) {
+		.@newv = callsub(S_CraftVal, .@slot, .@a, .@new);
+		setinventoryinfo(.@tidx, 12 + .@slot, .@base_id + .@a, 3, .@ocid);
+		setinventoryinfo(.@tidx, 17 + .@slot, .@newv, 3, .@ocid);
+		setinventoryinfo(.@tidx, 22 + .@slot, .@new, 0, .@ocid);
+	}
+	$TG_ORD_ID[.@k] = 0;
+	$TG_ORD_BLESS[.@k] = 0;
+	$TG_ORD_GUARD[.@k] = 0;
+	$TG_ORD_TIME[.@k] = 0;
+	if (.@pay > 0) Zeny += .@pay;
+	callfunc "F_TG_AddJobExp", (.@ok ? 10 : 1);
+	if (.@ok) {
+		dispbottom "【天工委託】委託完成（成功率" + .@rate + "%）！" + (.@slot == 0 ? "煉器" : "陣法") + "達第 " + .@new + " 級（工錢 " + .@pay + "z、經驗+10）。", 0x00FF00;
+		dispbottom "【天工委託】" + strcharinfo(0) + " 已替你的裝備施作成功！達第 " + .@new + " 級。", 0x00FF00, .@ocid;
+	} else {
+		dispbottom "【天工委託】施作失敗（成功率" + .@rate + "%，結果第 " + .@new + " 級" + (.@saved ? "，防退護符保級" : "") + "），已結算工錢 " + .@pay + "z、經驗+1。", 0xFFCC00;
+		dispbottom "【天工委託】" + strcharinfo(0) + " 施作未能突破，目前第 " + .@new + " 級" + (.@saved ? "（防退護符生效未倒退）" : "") + "。", 0xFF6666, .@ocid;
+	}
+	close;
+
+L_MyOrders:
+	.@my_cid = getcharid(0);
+	.@n = getarraysize($TG_ORD_ID);
+	.@now = gettimetick(2);
+	.@mmenu$ = "";
+	.@cnt = 0;
+	for (.@i = 0; .@i < .@n && .@cnt < 40; .@i++) {
+		if ($TG_ORD_ID[.@i] > 0 && $TG_ORD_OCID[.@i] == .@my_cid) {
+			.@oi[.@cnt] = .@i;
+			.@oidl[.@cnt] = $TG_ORD_ID[.@i];
+			.@exp$ = ($TG_ORD_TIME[.@i] > 0 && .@now - $TG_ORD_TIME[.@i] > 604800) ? "[已過期]" : "";
+			.@mmenu$ += .@exp$ + "取消 #" + $TG_ORD_ID[.@i] + "（退還全部材料與 " + ($TG_ORD_SYSZ[.@i] + $TG_ORD_PAY[.@i]) + "z）:";
+			.@cnt++;
+		}
+	}
+	if (.@cnt == 0) {
+		mes "[天工委託台]";
+		mes "你目前沒有進行中的委託單。";
+		close;
+	}
+	.@mmenu$ += "返回";
+	mes "[天工委託台]";
+	mes "選擇要取消並全額退款的委託單：";
+	next;
+	.@pick = select(.@mmenu$) - 1;
+	if (.@pick < 0 || .@pick >= .@cnt) close;
+	.@k = .@oi[.@pick];
+	if ($TG_ORD_ID[.@k] != .@oidl[.@pick]) {
+		mes "[天工委託台]";
+		mes "這張委託單已經完成或被取消了，無法重複退款。";
+		close;
+	}
+	// 合併 checkweight2 檢查所有主副材料＋退回的祝福丹／護符
+	.@cwi[0] = $TG_ORD_MAT[.@k];
+	.@cwn[0] = $TG_ORD_MQ[.@k];
+	.@cc = 1;
+	if ($TG_ORD_MAT2[.@k] > 0) { .@cwi[.@cc] = $TG_ORD_MAT2[.@k]; .@cwn[.@cc] = $TG_ORD_MQ2[.@k]; .@cc++; }
+	if ($TG_ORD_MAT3[.@k] > 0) { .@cwi[.@cc] = $TG_ORD_MAT3[.@k]; .@cwn[.@cc] = $TG_ORD_MQ3[.@k]; .@cc++; }
+	.@rf = 0;
+	if ($TG_ORD_BLESS[.@k] >= 15 && $TG_ORD_GUARD[.@k] > 0) .@rf = 39918;
+	else if ($TG_ORD_BLESS[.@k] >= 15) .@rf = 39919;
+	else if ($TG_ORD_BLESS[.@k] > 0 && $TG_ORD_GUARD[.@k] > 0) .@rf = -1;
+	else if ($TG_ORD_BLESS[.@k] > 0) .@rf = 39914;
+	else if ($TG_ORD_GUARD[.@k] > 0) .@rf = 39916;
+	.@rf2 = 0;
+	if (.@rf == -1) { .@rf = 39914; .@rf2 = 39916; }
+	if (.@rf > 0) { .@cwi[.@cc] = .@rf; .@cwn[.@cc] = 1; .@cc++; }
+	if (.@rf2 > 0) { .@cwi[.@cc] = .@rf2; .@cwn[.@cc] = 1; .@cc++; }
+	.@cw = checkweight2(.@cwi, .@cwn);
+	if (!.@cw) {
+		mes "[天工委託台]";
+		mes "背包負重或空格不足，無法退還全部材料。";
+		close;
+	}
+	$TG_ORD_ID[.@k] = 0;
+	if (.@rf > 0) getitem .@rf, 1;
+	if (.@rf2 > 0) getitem .@rf2, 1;
+	$TG_ORD_BLESS[.@k] = 0;
+	$TG_ORD_GUARD[.@k] = 0;
+	$TG_ORD_TIME[.@k] = 0;
+	getitem $TG_ORD_MAT[.@k], $TG_ORD_MQ[.@k];
+	if ($TG_ORD_MAT2[.@k] > 0) getitem $TG_ORD_MAT2[.@k], $TG_ORD_MQ2[.@k];
+	if ($TG_ORD_MAT3[.@k] > 0) getitem $TG_ORD_MAT3[.@k], $TG_ORD_MQ3[.@k];
+	Zeny += ($TG_ORD_SYSZ[.@k] + $TG_ORD_PAY[.@k]);
+	mes "[天工委託台]";
+	mes "已取消委託並全額退還材料與 Zeny" + ((.@rf > 0) ? "（含祝福丹／防退護符）" : "") + "。";
+	close;
+
+L_DailyBounty:
+	.@today = gettime(DT_YYYYMMDD);
+	if (#TG_BQ_DAY != .@today) {
+		#TG_BQ_DAY = .@today;
+		#TG_BQ_CNT = 0;
+		#TG_BQ_ID = rand(1, 5);
+	}
+	mes "[天工每日懸賞]";
+	if (#TG_BQ_CNT >= 3) {
+		mes "今日天工懸賞已全部完成（^00AA003 / 3^000000），明天再來吧！";
+		close;
+	}
+	if (#TG_BQ_ID < 1 || #TG_BQ_ID > 5) #TG_BQ_ID = rand(1, 5);
+	if (#TG_BQ_ID == 1) { .@m1 = 39700; .@q1 = 5; .@m2 = 39760; .@q2 = 5; }
+	else if (#TG_BQ_ID == 2) { .@m1 = 39780; .@q1 = 5; .@m2 = 39740; .@q2 = 3; }
+	else if (#TG_BQ_ID == 3) { .@m1 = 39800; .@q1 = 5; .@m2 = 39860; .@q2 = 3; }
+	else if (#TG_BQ_ID == 4) { .@m1 = 39820; .@q1 = 3; .@m2 = 39840; .@q2 = 3; }
+	else { .@m1 = 39701; .@q1 = 5; .@m2 = 39761; .@q2 = 5; }
+	mes "今日進度：^0000FF" + #TG_BQ_CNT + " / 3^000000";
+	mes "需要繳交：";
+	mes "‧ " + $@TG_NM$[.@m1 - 39700] + " x" + .@q1 + "（持有 " + countitem(.@m1) + "）";
+	mes "‧ " + $@TG_NM$[.@m2 - 39700] + " x" + .@q2 + "（持有 " + countitem(.@m2) + "）";
+	mes "獎勵：天工經驗 +80、副職經驗 +15、^0000FF凡階鑄造石 x1^000000、15,000 Zeny";
+	next;
+	if (select("繳交任務材料:稍後再來") == 2) close;
+	if (countitem(.@m1) < .@q1 || countitem(.@m2) < .@q2) {
+		mes "[天工每日懸賞]";
+		mes "材料不足喔！可找天工引路人傳送至採集地圖收集。";
+		close;
+	}
+	if (!checkweight(39921, 1)) {
+		mes "[天工每日懸賞]";
+		mes "背包空間或負重不足，無法領取凡階鑄造石。";
+		close;
+	}
+	delitem .@m1, .@q1;
+	delitem .@m2, .@q2;
+	#TG_BQ_CNT++;
+	#TG_BQ_ID = rand(1, 5);
+	Zeny += 15000;
+	getitem 39921, 1;
+	callfunc "F_TG_AddExp", 80;
+	if (TG_JOB > 0) callfunc "F_TG_AddJobExp", 15;
+	mes "[天工每日懸賞]";
+	mes "^00AA00懸賞完成！^000000獲得凡階鑄造石 x1、15,000 Zeny 與天工／副職經驗！";
+	close;
+
+S_CraftVal:
+	.@sl = getarg(0);
+	.@aa = getarg(1);
+	.@ll = getarg(2);
+	if (.@sl == 0) {
+		if (.@aa <= 1) return .@ll * 5;
+		if (.@aa == 4 || .@aa == 5) return .vpierce[.@ll];
+		if (.@aa == 9) return .@ll;
+		return .vboss[.@ll];
+	} else {
+		if (.@aa == 4) return .@ll * 10;
+		if (.@aa == 5) return .vpierce[.@ll];
+		if (.@aa == 7) return .vboss[.@ll];
+		if (.@aa == 0 || .@aa == 6 || .@aa == 8) return .v6[.@ll];
+		if (.@aa == 9) return .v5[.@ll];
+		return .v8[.@ll];
+	}
+
+OnInit:
+	waitingroom "天工防騙委託台", 0;
+	setarray .eqi[0], EQI_HEAD_TOP, EQI_HEAD_MID, EQI_HEAD_LOW, EQI_ARMOR, EQI_HAND_R, EQI_HAND_L, EQI_GARMENT, EQI_SHOES, EQI_ACC_L, EQI_ACC_R;
+	setarray .eqn$[0], "頭上", "頭中", "頭下", "鎧甲", "右手", "左手", "披肩", "鞋子", "左飾品", "右飾品";
+	setarray .cap[0], 3, 3, 4, 4, 5, 5, 6, 7, 8, 9, 10;
+	setarray .vboss[1], 1, 2, 3, 4, 5, 6, 8, 9, 10, 12;
+	setarray .vpierce[1], 2, 3, 4, 6, 8, 9, 11, 12, 13, 15;
+	setarray .v8[1], 1, 2, 3, 4, 5, 6, 6, 7, 7, 8;
+	setarray .v6[1], 1, 1, 2, 2, 3, 3, 4, 4, 5, 6;
+	setarray .v5[1], 1, 1, 2, 2, 3, 3, 4, 4, 4, 5;
+	setarray .toff[1], 0, 5, 11, 16;
+	setarray .mq[1], 3, 3, 3, 2;
+	setarray .mz[1], 10000, 35000, 100000, 250000;
+	end;
+}

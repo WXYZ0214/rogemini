@@ -1,0 +1,734 @@
+//===== rAthena Script ======================================= 
+//= Magic Book Seller
+//===== By: ================================================== 
+//= Masao, Muad_Dib (translation)
+//===== Current Version: ===================================== 
+//= 1.4
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= An NPC which sells you different kinds of Magic Books.
+//===== Additional Comments: ================================= 
+//= 1.0 First Version. [Masao]
+//= 1.1 Optimized. [Euphy]
+//= 1.1a Updated NPC name to "Master Velofos". [Euphy]
+//= 1.1b Fixed the rand part in "Mysterious Documents" to match
+//=	 Aegis & fixed a bracket issue. [Capuche]
+//= 1.2 Updates Magic Books gained from Lea. [Aleos]
+//= 1.3 Fixes checkquest calls. [Everade]
+//= 1.4 Added EAJ_WARLOCK so that jobs after Warlock such as 
+//      Arch Mage can enter. [Mazvi]
+//============================================================ 
+
+// Main Quest :: war_book
+//============================================================
+geffen_in,176,105,4	script	Master Velofos	1_M_WIZARD,{
+	if (checkweight(1201,1) == 0) {
+		mes "你帶的東西太多了。請先清出一些背包空間。";
+		close;
+	}
+	if ((MaxWeight - Weight) < 1000) {
+		mes "你的負重太高了。請先減輕重量。";
+		close;
+	}
+	if ((Upper == 2) && (Class != Job_Baby_Warlock)) {
+		mes "[偉洛佛斯大師]";
+		mes "你還是個小鬼嗎？";
+		mes "我可不是來當保姆的。快走開！";
+		close;
+	}
+	if ((eaclass()&EAJ_THIRDMASK)!=EAJ_WARLOCK) {
+		mes "[偉洛佛斯大師]";
+		mes "哈哈，你也在追求新的知識嗎？";
+		next;
+		mes "[偉洛佛斯大師]";
+		mes "抱歉，我的知識與你無關。";
+		close;
+	}
+	if (getskilllv(2230) < 1) {
+		mes "[偉洛佛斯大師]";
+		mes "嗯，其他條件你都符合了，只差一項：你必須學會釋放。";
+		next;
+		mes "[偉洛佛斯大師]";
+		mes "先把那招學會。我有好多東西想告訴你。";
+		close;
+	}
+	mes "[偉洛佛斯大師]";
+	mes "歡迎，我的朋友。";
+	mes "恭喜你踏入嶄新的魔法世界。";
+	next;
+	mes "[偉洛佛斯大師]";
+	mes "我們這些魔法修行者，總是渴求新的知識與力量。";
+	next;
+	mes "[偉洛佛斯大師]";
+	mes "我們忍受巨大的艱辛與痛苦，只為達成所求。當終於成功時，那種成就感難以言喻。正因如此，你我才選擇了魔法之路。";
+	next;
+	mes "[偉洛佛斯大師]";
+	mes "對了，今天找我有什麼事嗎？";
+	next;
+	switch (select("沒什麼。:你知道閱讀魔法書嗎？:什麼是魔法儲存？:我可以拿到魔法書嗎？:沒有魔法儲存也能用閱讀魔法書嗎？:關於究極魔法書")) {
+	case 1:
+		mes "[偉洛佛斯大師]";
+		mes "哈！你真傻。";
+		close;
+	case 2:
+		mes "[偉洛佛斯大師]";
+		mes "閱讀魔法書字面上就是「讀一本魔法書」。你知道怎麼使用魔法書嗎？";
+		next;
+		switch (select("知道。:不知道。")) {
+		case 1:
+			mes "[偉洛佛斯大師]";
+			mes "那就好，不需要再多講一課了。";
+			close;
+		case 2:
+			mes "[偉洛佛斯大師]";
+			mes "魔法書是進階型的魔法卷軸。卷軸上的咒語用過一次就會消失，但魔法書裡的咒語可以多次施放。";
+			next;
+			mes "[偉洛佛斯大師]";
+			mes "把卷軸上的咒語想成一條鐵絲吧。鐵絲拿來撬門或做別的事之後，會彎曲變形、失去原本形狀。魔法書裡的咒語則比較像形狀記憶合金。";
+			next;
+			mes "[偉洛佛斯大師]";
+			mes "咦，你不知道什麼是形狀記憶合金？嗯，只要記住這一點：用形狀記憶合金做的鐵絲，過一段時間會恢復原狀。";
+			next;
+			mes "[偉洛佛斯大師]";
+			mes "就像那種合金一樣，魔法書上的咒語用過之後仍會保留，只是再次使用前需要一段恢復時間。";
+			next;
+			mes "[偉洛佛斯大師]";
+			mes "……噢，我不是故意講這麼久。總之，你可以用魔法書施放已經學會的咒語。它的概念和一般咒語不同。";
+			next;
+			select("有什麼差別？");
+			mes "[偉洛佛斯大師]";
+			mes "你問為什麼要把已會的咒語寫進魔法書？";
+			next;
+			mes "[偉洛佛斯大師]";
+			mes "好問題。這跟魔法儲存有關。";
+			next;
+			mes "[偉洛佛斯大師]";
+			mes "你已經學會釋放，能在真正施放前先持有四種元素的能量。魔法儲存和釋放很相似。";
+			next;
+			mes "[偉洛佛斯大師]";
+			mes "既然你學會了釋放，也就有能力使用魔法儲存。這個我們稍後再談。";
+			next;
+			mes "[偉洛佛斯大師]";
+			mes "你知道如何先持有一道已會的咒語，再用釋放在想要的時機施放。";
+			next;
+			mes "[偉洛佛斯大師]";
+			mes "攜帶四元素法球，也與魔法儲存有關。";
+			next;
+			mes "[偉洛佛斯大師]";
+			mes "如你所知，四元素是火、水、風、地。能自由運用它們，是魔法的基本原理。";
+			next;
+			mes "[偉洛佛斯大師]";
+			mes "我們人類用火把保存火、用扇子鼓動風、用碗裝水，也用黏土製作陶器。";
+			next;
+			mes "[偉洛佛斯大師]";
+			mes "這些活動或許與魔法不同，但就運用四元素這一點來說是一樣的。";
+			next;
+			mes "[偉洛佛斯大師]";
+			mes "當你用複雜的咒語召喚暴風、降下雷霆或焚燒一片區域時，會大量消耗身心的能量。";
+			next;
+			mes "[偉洛佛斯大師]";
+			mes "若無法儲存如此強大的咒語，或無法控制它們，身心可能受到難以修復的傷害。";
+			next;
+			mes "[偉洛佛斯大師]";
+			mes "所以我們才用魔法書來減輕負擔。它能在你專注於儲存魔力時，召喚預先備好的咒語。";
+			next;
+			mes "[偉洛佛斯大師]";
+			mes "不過有一個缺點：魔法書無法用於你尚未學會的咒語。";
+			next;
+			mes "[偉洛佛斯大師]";
+			mes "如先前所述，魔法書裡的咒語傾向回到原本的樣子。";
+			next;
+			mes "[偉洛佛斯大師]";
+			mes "也就是說，作為圓陣術者，你無法更改或自行創造魔法書裡的咒語。";
+			next;
+			mes "[偉洛佛斯大師]";
+			mes "就算創造出來，它的力量也會超出你的負荷。";
+			next;
+			mes "[偉洛佛斯大師]";
+			mes "要使用閱讀魔法書，必須先學會魔法儲存來束縛魔力。";
+			close;
+		}
+	case 3:
+		mes "[偉洛佛斯大師]";
+		mes "魔法儲存用於魔力束縛。它能把一道咒語嵌入圓陣。";
+		next;
+		mes "[偉洛佛斯大師]";
+		mes "魔法圓陣彼此有機運作。用魔法儲存束縛咒語後，在施放釋放之前，咒語不會發動。";
+		next;
+		mes "[偉洛佛斯大師]";
+		mes "當然，持續束縛咒語會消耗魔力，但比傳統咒語消耗得少。";
+		next;
+		mes "[偉洛佛斯大師]";
+		mes "咒語越強大，魔法儲存就越困難。";
+		next;
+		mes "[偉洛佛斯大師]";
+		mes "弱小的咒語，一個圓陣大概能束縛兩三道；強大的咒語，可能只能束縛一兩道。";
+		next;
+		mes "[偉洛佛斯大師]";
+		mes "這完全取決於你操控咒語的能力。學會之後親自嘗試、體驗魔法儲存，才能真正理解。";
+		close;
+	case 4:
+		mes "[偉洛佛斯大師]";
+		mes "抱歉，我這裡只有給初學者的魔法書，顯然不適合你。還是想要嗎？";
+		next;
+		switch (select("當然要。:進階的書要去哪找？")) {
+		case 1:
+			mes "[偉洛佛斯大師]";
+			mes "請去文獻庫找[莉亞]談談。跟她說你需要我存放在那裡的魔法書。";
+			next;
+			mes "[偉洛佛斯大師]";
+			mes "順便提醒，她不會白白給你。預先想好她大概會跟你要些什麼！";
+			if (wm_book < 1) set wm_book, 1;
+			close;
+		case 2:
+			mes "[偉洛佛斯大師]";
+			mes "抱歉，管理層最近決定限制多重圓陣術者取得魔法書，因為人數增加得比預期快。";
+			next;
+			mes "[偉洛佛斯大師]";
+			mes "努力找或許還找得到，但我手上沒有。";
+			next;
+			mes "[偉洛佛斯大師]";
+			mes "若管理層解除限制，你會第一個知道。別擔心。";
+			close;
+		}
+	case 5:
+		mes "[偉洛佛斯大師]";
+		mes "若不用魔法儲存就想束縛魔力，什麼也不會發生，因為你沒有容器去托住魔力。";
+		next;
+		mes "[偉洛佛斯大師]";
+		mes "就像水需要碗才能盛住一樣。";
+		next;
+		mes "[偉洛佛斯大師]";
+		mes "問題出在你硬要施放尚未學會的咒語時。那一定會反噬你。";
+		next;
+		mes "[偉洛佛斯大師]";
+		mes "當然，傷害不會太嚴重：你會睡著，或陷入混亂。那是因為你試圖召喚並持有未學會的咒語時，魔法書與魔法儲存的力量互相衝突。";
+		next;
+		mes "[偉洛佛斯大師]";
+		mes "別為了看會怎樣就自己去試！施法途中睡著？對我們這些魔法修行者來說，沒有比這更丟臉的了。";
+		close;
+	case 6:
+		if ((BaseLevel > 139) && (getskilllv(2217) > 0 || getskilllv(2213) > 0)) {
+			if (mac_book < 1) {
+				mes "[偉洛佛斯大師]";
+				mes "抱歉，能不能去問別人？我現在有點忙。";
+				close;
+			}
+			if (mac_book == 1) {
+				mes "[偉洛佛斯大師]";
+				mes "咦，你在找究極魔法書？誰叫你來的？";
+				next;
+				select("莉亞小姐。");
+				mes "[偉洛佛斯大師]";
+				mes "抱歉，關於究極魔法書，留下來的資料不多。";
+				next;
+				mes "[偉洛佛斯大師]";
+				mes "米德加爾特大陸上有幾位學者曾試著收集古代魔法書並重現那本書，但是……";
+				next;
+				select("但是什麼？");
+				mes "[偉洛佛斯大師]";
+				mes "對了，或許他會知道些什麼。";
+				next;
+				select("果然，我就知道會變成這樣！");
+				mes "[偉洛佛斯大師]";
+				mes "我弟弟跟你一樣，對重現究極魔法書很感興趣。";
+				next;
+				mes "[偉洛佛斯大師]";
+				mes "他叫加爾佛斯。";
+				mes "他一直對古代魔法書抱著極大興趣。";
+				next;
+				mes "[偉洛佛斯大師]";
+				mes "我沒支持他，也沒給過研究建議，因為我以為他很快就會放棄，但是……";
+				next;
+				mes "[偉洛佛斯大師]";
+				mes "如果他有什麼有用的發現，或許對你有幫助。";
+				next;
+				select("加爾佛斯現在在哪？");
+				mes "[偉洛佛斯大師]";
+				mes "聽說他在次元裂縫另一側的探險營地附近，尋找古代魔法書的資訊。";
+				next;
+				mes "[偉洛佛斯大師]";
+				mes "若想見他，得做好長途旅行的準備。";
+				set mac_book,2;
+				close;
+			}
+			if (mac_book > 1) {
+				mes "[偉洛佛斯大師]";
+				mes "加爾佛斯在次元裂縫另一側的探險營地附近。";
+				next;
+				mes "[偉洛佛斯大師]";
+				mes "若想見他，得做好長途旅行的準備。";
+				close;
+			}
+		}
+		mes "[偉洛佛斯大師]";
+		mes "哈哈，抱歉，你該先把身體練強，而不是急著製作魔法書。";
+		close;
+	}
+}
+
+geffen_in,175,112,4	script	Lea	2_F_MAGICMASTER,{
+	if (checkweight(1201,1) == 0) {
+		mes "你帶的東西太多了。請先清出一些背包空間。";
+		close;
+	}
+	if ((MaxWeight - Weight) < 1000) {
+		mes "你的負重太高了。請先減輕重量。";
+		close;
+	}
+	if (wm_book > 0 && ((eaclass()&EAJ_THIRDMASK)==EAJ_WARLOCK)) {
+		mes "[莉亞]";
+		mes "有什麼需要為您服務的嗎？";
+		next;
+		select("偉洛佛斯大師要我來拿他的魔法書。");
+		mes "[莉亞]";
+		mes "你是來借書的嗎？";
+		next;
+		switch (select("讓我想想。:我要中級魔法書。:我要高級魔法書。:我要究極魔法書。")) {
+		case 1:
+			mes "[莉亞]";
+			mes "沒問題。";
+			close;
+		case 2:
+			mes "[莉亞]";
+			mes "啊，你要中級魔法書。只要支付^4d4dff10 萬 Zeny 的借閱保證金^000000，我們就借你一本中級魔法書。";
+			next;
+			mes "[莉亞]";
+			mes "你想要哪一種魔法書？";
+			next;
+			set .@i, select("讓我想想。:魔法書(暴風雪):魔法書(怒雷強擊):魔法書(隕石術)")-1;
+			mes "[莉亞]";
+			if (!.@i) {
+				mes "沒問題。";
+				close;
+			}
+			setarray .@Books[0],100065,100066,100067;
+			if (countitem(.@Books[.@i-1])) {
+				mes "你已經有那本魔法書了。在歸還之前不能再借新的。";
+				next;
+				mes "[莉亞]";
+				mes "你知不知道有多少人也想借你手上那本？想一次佔兩本未免太自私了吧。";
+				close;
+			}
+			if (Zeny > 99999) {
+				mes "謝謝你的保證金。歸還日期寫在書背的借閱卡上。請別弄丟或損壞，以免要賠補償金。";
+				next;
+				mes "[莉亞]";
+				mes "借閱究極魔法書時，必須先歸還中級與高級魔法書。記住你只是借用，請好好保管。";
+				Zeny -= 100000;
+				getitem .@Books[.@i-1],1; //WL_MB_SG, WL_MB_LOV, WL_MB_MS
+				close;
+			}
+			mes "^4d4dff借閱保證金為 10 萬 Zeny^000000。因為更換了魔法書，保證金已重新調整。";
+			close;
+		case 3:
+			mes "[莉亞]";
+			mes "噢，你要高級魔法書？政策已改為無條件收取借閱保證金，不再沿用以往苛刻的借閱條件。";
+			mes "高級魔法書的^4d4dff借閱保證金為 50 萬 Zeny^000000。";
+			next;
+			mes "[莉亞]";
+			mes "你想要哪一種魔法書？";
+			next;
+			set .@i, select("讓我想想。:魔法書(吸星大法):魔法書(凍僵術):魔法書(地牛翻身):魔法書(碧血隕石):魔法書(連鎖電擊)")-1;
+			mes "[莉亞]";
+			if (!.@i) {
+				mes "沒問題。";
+				close;
+			}
+			setarray .@Books[0],100068,100069,100070,100071,100072;
+			if (countitem(.@Books[.@i-1])) {
+				mes "你已經有那本魔法書了。在歸還之前不能再借新的。";
+				next;
+				mes "[莉亞]";
+				mes "你知不知道有多少人也想借你手上那本？想一次佔兩本未免太自私了吧。";
+				close;
+			}
+			if (Zeny > 499999) {
+				mes "謝謝你的保證金。歸還日期寫在書背的借閱卡上。請別弄丟或損壞，以免要賠補償金。";
+				next;
+				mes "[莉亞]";
+				mes "借閱究極魔法書時，必須先歸還中級與高級魔法書。記住你只是借用，請好好保管。";
+				Zeny -= 500000;
+				getitem .@Books[.@i-1],1; //WL_MB_DL, WL_MB_JF, WL_MB_ES, WL_MB_CR, WL_MB_CL
+				close;
+			}
+			mes "^4d4dff借閱保證金為 50 萬 Zeny^000000。因為更換了魔法書，保證金已重新調整。";
+			close;
+		case 4:
+			if ((BaseLevel > 139) && (mac_book < 1) && ((getskilllv(2217) > 0) || (getskilllv(2213) > 0))) {
+				mes "[莉亞]";
+				mes "你……你剛才是說究極魔法書？";
+				next;
+				mes "[莉亞]";
+				mes "天啊……";
+				mes "真不敢相信真的有人想要那本書。";
+				next;
+				select("請別跟我說你們沒有。");
+				mes "[莉亞]";
+				mes "坦白說，我連究極魔法書長什麼樣都沒見過。";
+				next;
+				mes "[莉亞]";
+				mes "若想多了解那本書，去問偉洛佛斯大師吧。";
+				next;
+				mes "[莉亞]";
+				mes "抱歉，我幫不上更多忙。";
+				set mac_book,1;
+				close;
+			}
+			if ((BaseLevel > 139) && (mac_book > 0) && ((getskilllv(2217) > 0) || (getskilllv(2213) > 0))) {
+				mes "[莉亞]";
+				mes "關於那本書的資訊，去問偉洛佛斯大師吧。";
+				close;
+			}
+			mes "[莉亞]";
+			mes "嗯……不如再多練習一陣子？";
+			next;
+			mes "[莉亞]";
+			mes "要取得究極魔法書，必須達到等級 140，並學會屬性漩渦與毀滅慧星。";
+			next;
+			mes "[莉亞]";
+			mes "那本書可不是隨便誰都能用的，知道嗎？";
+			close;
+		}
+	}
+	mes "[莉亞]";
+	mes "歡迎來到魔法文獻庫。在符合條件的情況下，可以在此閱讀與借閱書籍。";
+	close;
+}
+
+mid_camp,255,244,4	script	Galfos	4_M_JOB_WIZARD,{
+	if (checkweight(1201,1) == 0) {
+		mes "你帶的東西太多了。請先清出一些背包空間。";
+		close;
+	}
+	if ((MaxWeight - Weight) < 1000) {
+		mes "你的負重太高了。請先減輕重量。";
+		close;
+	}
+	if ((Upper == 2) && (Class != Job_Baby_Warlock)) {
+		mes "[加爾佛斯]";
+		mes "你還是個小鬼嗎？";
+		mes "我可不是來當保姆的。快走開！";
+		close;
+	}
+	if ((eaclass()&EAJ_THIRDMASK)!=EAJ_WARLOCK) {
+		mes "[加爾佛斯]";
+		mes "右臂覺得熱、左臂覺得冷。這種怪天氣我永遠習慣不了！";
+		close;
+	}
+	if (getskilllv(2230) < 1) {
+		mes "[加爾佛斯]";
+		mes "啊，再待下去會出事。說不定我已經……";
+		close;
+	}
+	if (BaseLevel < 140 || (getskilllv(2217) < 1 && getskilllv(2213) < 1)) {
+		mes "[加爾佛斯]";
+		mes "抱歉，我可不跟還沒準備好的人說話。";
+		close;
+	}
+	if (mac_book < 2) {
+		mes "[加爾佛斯]";
+		mes "你看起來很強，但好像跟我沒什麼事好談。";
+		close;
+	}
+	if (mac_book == 2) {
+		mes "[加爾佛斯]";
+		mes "找我有什麼事嗎？";
+		next;
+		select("聽說你在研究究極魔法書。");
+		mes "[加爾佛斯]";
+		mes "怎麼，你也感興趣？";
+		mes "沒想到真有人對那本書感興趣。沒錯，我正在研究那本魔法書。你怎麼知道的？";
+		next;
+		select("你是偉洛的弟弟，對吧？");
+		mes "[加爾佛斯]";
+		mes "對，我是加爾佛斯，偉洛佛斯是我哥哥。";
+		next;
+		mes "[加爾佛斯]";
+		mes "等一下，";
+		mes "是那個老頭把我推薦給你的？";
+		next;
+		select("沒錯。");
+		mes "[加爾佛斯]";
+		mes "哇！";
+		mes "真令人意外。他從來沒把我的研究當一回事。終於改變想法，我很高興。";
+		next;
+		mes "[加爾佛斯]";
+		mes "嘿！你來的時機正好：我正需要一名實驗對象。";
+		next;
+		select("實驗對象？");
+		mes "[加爾佛斯]";
+		mes "坦白說，我只對製作出究極魔法書感興趣。";
+		next;
+		mes "[加爾佛斯]";
+		mes "我不擅長使用魔法，打架更寧可靠拳頭。儘管如此，我覺得魔法書實在太迷人了。";
+		next;
+		mes "[加爾佛斯]";
+		mes "問題是，就算做出究極魔法書，我也用不了。所以沒辦法自己測試。";
+		next;
+		mes "[加爾佛斯]";
+		mes "因此我一直在等像你這樣真正的魔法修行者，來幫我測試究極魔法書。";
+		next;
+		select("（他在說什麼？）");
+		mes "[加爾佛斯]";
+		mes "我的研究幾乎完成了，";
+		mes "只差最後一個問題，就能製作出魔法書。";
+		next;
+		mes "[加爾佛斯]";
+		mes "要重現古代的究極魔法書，我需要一件神器，以及融入其中的咒語。";
+		next;
+		mes "[加爾佛斯]";
+		mes "咒語我已依古代文獻完美復原，但必要的神器資訊仍然毫無頭緒。";
+		next;
+		mes "[加爾佛斯]";
+		mes "啊，不過還有一線希望！";
+		next;
+		select("（終於有進展了！）");
+		mes "[加爾佛斯]";
+		mes "哈哈……";
+		mes "邪惡巨人的首都艾爾迪卡斯特有一座偉大的文獻庫，收錄了這個世界的所有知識。";
+		next;
+		mes "[加爾佛斯]";
+		mes "或許那裡能找到關於究極魔法書所需神器的資訊。";
+		next;
+		mes "[加爾佛斯]";
+		mes "你知道該怎麼做吧？盡全力在艾爾迪卡斯特文獻庫找出神器的資訊。";
+		next;
+		mes "[加爾佛斯]";
+		mes "然後製作出神器帶回來。之後我們再談製作魔法書的事。";
+		set mac_book,3;
+		close;
+	}
+	if (mac_book == 3) {
+		mes "[加爾佛斯]";
+		mes "你知道該怎麼做吧？盡全力在艾爾迪卡斯特文獻庫找出神器的資訊。";
+		next;
+		mes "[加爾佛斯]";
+		mes "然後製作出神器帶回來。之後我們再談製作魔法書的事。";
+		close;
+	}
+	if (mac_book == 4) {
+		mes "[加爾佛斯]";
+		mes "噢，你找到";
+		mes "什麼有用的東西了嗎？";
+		next;
+		set .@i, select("我已經完全掌握毀滅慧星。:我已精通屬性漩渦的極致。");
+		mes "[加爾佛斯]";
+		if ((.@i == 1 && countitem(100073)) || (.@i == 2 && countitem(100074))) {
+			mes "開玩笑的吧？你已經有書了！";
+			close;
+		}
+		if ((.@i == 1 && checkquest(12218) == 2) || (.@i == 2 && checkquest(12219) == 2 && checkquest(12220) == 2 && checkquest(12221) == 2 && checkquest(12222) == 2)) {
+			mes "天啊，我感覺到你身上湧出驚人的能量。太好了！我們可以開始製作究極魔法書了。";
+			next;
+			mes "[加爾佛斯]";
+			mes "不過有個問題：我窮到連買製作工具的錢都沒有。";
+			next;
+			mes "[加爾佛斯]";
+			mes "至少需要^0000aa50 萬 Zeny^000000 才能買齊必要工具。你有錢嗎？";
+			next;
+			if(select("什、什麼？沒有！:有。") == 1) {
+				mes "[加爾佛斯]";
+				mes "啊，沒有嗎？真可惜，但我也沒辦法。等你湊夠錢再來，好嗎？";
+				close;
+			}
+			mes "[加爾佛斯]";
+			if (Zeny >= 500000) {
+				mes "那好，開始吧！";
+				next;
+				specialeffect2 EF_DISPELL;
+				progressbar "ffff00",4;
+				specialeffect2 EF_LORD;
+				set Zeny, Zeny - 500000;
+				getitem 100072+.@i,1; //WL_MB_CM, WL_MB_TV
+				mes "[加爾佛斯]";
+				mes "哇，差點被這股驚人的魔力衝昏頭！這是你的魔法書。";
+				next;
+				mes "[加爾佛斯]";
+				mes "謝謝你讓我的夢想成真。若還需要這種書，隨時再來。";
+				close;
+			}
+			mes "嘿，我說過了吧？沒錢就買不起製作工具！";
+			close;
+		}
+		mes "你確定找到了嗎？看起來你還沒學會我們需要的東西……";
+		close;
+	}
+	mes "[加爾佛斯]";
+	mes "還需要別的嗎？";
+	close;
+}
+
+dic_in01,25,190,0	script	Mysterious Documents	CLEAR_NPC,{
+	if (isequipped(2782) < 1) {
+		mes "最好別忘了把戒指裝備上。";
+		close;
+	}
+	if (ep13_3_invite < 5) {
+		mes "靠近文件時，一名像文獻庫管理員的邪惡巨人似乎想呼叫守衛高爾頓。你得趕快離開這裡。";
+		close;
+	}
+	if (checkquest(12165,PLAYTIME) == 1) {
+		mes "這些文件讓你覺得想吐。等胃舒服一點再回來吧。";
+		close;
+	}
+	if (checkquest(12165,PLAYTIME) == 2) {
+		mes "你不再那麼想吐了。現在應該可以繼續了。";
+		erasequest 12165;
+		close;
+	}
+	if ((BaseLevel < 140) || (getskilllv(2217) < 1) && (getskilllv(2213) < 1)) {
+		mes "這個容器裡的文件難以辨讀。試著閱讀也沒用。";
+		close;
+	}
+	specialeffect2 EF_DISPELL;
+	progressbar "ffff00",4;
+	if (mac_book < 3) {
+		mes "你發現了關於魔法、加速與粒子波的紀錄。";
+		close;
+	}
+	if (mac_book == 3) {
+		mes "你發現了關於魔法、加速與粒子波的紀錄。這些文件一定就是加爾佛斯在找的。";
+		set mac_book, 4;
+		close;
+	}
+	if (mac_book == 4) {
+		set .@r, rand(1,10);
+		if (.@r == 1) {
+			if (getskilllv(2213) > 0) {
+				if (checkquest(12218) == 1) {
+					mes "你已經擁有這份文件。";
+					close;
+				}
+				mes "^660066要製作熔岩精華，必須在托爾火山地下城 2 樓最炙熱之處，精煉 40 個燃燒的心臟。^000000";
+				mes "^660066必須借助該處最強大的力量來完成。自古以來，人類便以這種方法研究魔法粒子的加速。^000000";
+				next;
+				mes "你發現了^990099熔岩精華製作法^000000。詳情請查看任務視窗。";
+				specialeffect2 EF_STEAL;
+				close2;
+				setquest 12218;
+				end;
+			}
+			mes "這份文件裡看起來沒有有用的東西。";
+			close;
+		}
+		if (.@r == 2) {
+			if (getskilllv(2217) > 0) {
+				if (checkquest(12219) == 1) {
+					mes "你已經擁有這份文件。";
+					close;
+				}
+				mes "^660066火焰精華可在托爾火山地下城 1 樓的穩固地面上精煉。精煉需要 10 個火種。^000000";
+				mes "^660066根據人類的資訊，這種精華構成四種自然元素之一。^000000";
+				next;
+				mes "你發現了^990099火焰精華製作法^000000。詳情請查看任務視窗。";
+				specialeffect2 EF_STEAL;
+				close2;
+				setquest 12219;
+				end;
+			}
+			mes "這份文件裡看起來沒有有用的東西。";
+			close;
+		}
+		if (.@r == 3) {
+			if (getskilllv(2217) > 0) {
+				if (checkquest(12220) == 1) {
+					mes "你已經擁有這份文件。";
+					close;
+				}
+				mes "^660066我在冰洞 3 樓深處成功精煉出冰川精華。若想嘗試，準備 10 個冰心臟並前往下列地點。^000000";
+				next;
+				mes "你發現了^990099冰川精華製作法^000000。詳情請查看任務視窗。";
+				specialeffect2 EF_STEAL;
+				close2;
+				setquest 12220;
+				end;
+			}
+			mes "這份文件裡看起來沒有有用的東西。";
+			close;
+		}
+		if (.@r == 4) {
+			if (getskilllv(2217) > 0) {
+				if (checkquest(12221) == 1) {
+					mes "你已經擁有這份文件。";
+					close;
+				}
+				mes "^660066我從礦山地下城 2 樓的古老岩石中精煉出化石精華。目前為止，那是所有試驗場中最穩定的地方。";
+				mes "若想嘗試，準備 10 個朱畢雷前往地下城。祝你好運。^000000";
+				next;
+				mes "你發現了^990099化石精華製作法^000000。詳情請查看任務視窗。";
+				specialeffect2 EF_STEAL;
+				close2;
+				setquest 12221;
+				end;
+			}
+			mes "這份文件裡看起來沒有有用的東西。";
+			close;
+		}
+		if (.@r == 5) {
+			if (getskilllv(2217) > 0) {
+				if (checkquest(12222) == 1) {
+					mes "你已經擁有這份文件。";
+					close;
+				}
+				mes "^660066為了精煉暴風精華，我造訪風之精靈所在的崑崙神仙棋盤。";
+				mes "精煉過程不難，但找到催化劑舞獅的假牙費了好一番工夫。^000000";
+				next;
+				mes "你發現了^990099暴風精華製作法^000000。詳情請查看任務視窗。";
+				specialeffect2 EF_STEAL;
+				close2;
+				setquest 12222;
+				end;
+			}
+			mes "這份文件裡看起來沒有有用的東西。";
+			close;
+		}
+		if (.@r == 10) {
+			mes "你突然感到不適，這股噁心不易消退。稍後再來找需要的文件吧。";
+			setquest 12165;
+			close;
+		}
+		mes "這裡看起來沒什麼特別的。";
+		close;
+	}
+	mes "你不再需要搜索這個地方了。";
+	close;
+}
+
+function	script	Magic_Book_Essence	{
+	if (MaxWeight - Weight < 1000) {
+		mes "請減輕背包負擔。";
+		close;
+	}
+	.@item_req = getarg(1);
+	.@req_amount = getarg(2);
+	if (checkquest(getarg(0)) == 1 && countitem(.@item_req) >= .@req_amount) {
+		specialeffect2 EF_BLIND;
+		specialeffect2 EF_BEGINSPELL;
+		progressbar "ffff00",4;
+		delitem .@item_req,.@req_amount;
+		if (rand(2)) {
+			mes "你使用了"+ callfunc("F_InsertPlural",.@req_amount,getitemname(.@item_req)) +"製作出 ^999900"+ getarg(3) +"精華^000000。";
+			next;
+			mes "^008800"+getarg(3)+"精華會永久存在，除非出了問題。^000000";
+			completequest getarg(0);
+			specialeffect2 EF_LORD;
+			close;
+		}
+		mes "^008888你未能使用"+ callfunc("F_InsertPlural",.@req_amount,getitemname(.@item_req)) +".^000000";
+		close;
+	}
+	if (checkquest(getarg(0)) == 2) {
+		mes "你已經在此區域製作過"+getarg(3)+"精華。";
+		close;
+	}
+	mes "已經有人使用過這個區域了。";
+	close;
+}
+thor_v02,163,104,0	script	Powerful Lava Energy#33	CLEAR_NPC,{ callfunc "Magic_Book_Essence",12218,7097,40,"熔岩"; end; }
+thor_v01,185,91,0	script	Powerful Flame Energy#33	CLEAR_NPC,{ callfunc "Magic_Book_Essence",12219,7098,10,"火焰"; end; }
+ice_dun03,137,148,0	script	Powerful Glacier Energy	CLEAR_NPC,{ callfunc "Magic_Book_Essence",12220,7561,10,"冰川"; end; }
+ein_dun02,181,124,0	script	Powerful Fossil Energy	CLEAR_NPC,{ callfunc "Magic_Book_Essence",12221,7312,10,"化石"; end; }
+gon_dun02,252,198,0	script	Powerful Storm Energy#33	CLEAR_NPC,{ callfunc "Magic_Book_Essence",12222,7266,10,"暴風"; end; }

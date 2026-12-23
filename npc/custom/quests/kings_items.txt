@@ -1,0 +1,79 @@
+//===== rAthena 腳本 =======================================
+//= 活動王者物品
+//===== 作者：=================================================
+//= $ephiroth
+//===== 目前版本：============================================
+//= 1.1
+//===== 相容於：==============================================
+//= rAthena 專案
+//===== 描述：================================================
+//= 大皇冠任務與石中劍任務的結合。
+//===== 額外註解：============================================
+//= 2006/09/27：1.0 發布且完全可用。[$ephiroth]
+//= 1.1 優化。[Euphy]
+//============================================================
+
+prt_castle,80,170,4	script	King of Prontera	108,{
+	mes "[King of Prontera]";
+	mes "你好，你能幫幫我嗎？";
+	next;
+	if(select("當然，我能做什麼？:抱歉，我很忙。")==2) {
+		mes "[King of Prontera]";
+		mes "好吧，沒關係，我相信會有別人幫忙的。";
+		close; }
+	mes "[King of Prontera]";
+	mes "謝謝你。嗯，我旁邊的女兒有點調皮...";
+	mes "如果你能幫她拿到這些物品，我相信她會安靜下來的。";
+	mes "我會把我的皇冠或我的劍作為獎勵給你。";
+	next;
+	setarray .@Items1[0],5007,742,30,741,50,753,20,732,1,710,20,629,20;
+	setarray .@Items2[0],1137,2254,1,2282,1,714,1;
+	switch(select("你需要什麼？:我有物品了！:算了。")) {
+		case 1:
+			for(set .@i,1; .@i<3; set .@i,.@i+1) {
+				mes "[King of Prontera]";
+				mes "如果你能幫我拿到：";
+				for(set .@j,1; .@j<getarraysize(getd(".@Items"+.@i)); set .@j,.@j+2)
+					mes " ~ ^0055FF"+getd(".@Items"+.@i+"["+(.@j+1)+"]")+"^000000x "+getitemname(getd(".@Items"+.@i+"["+.@j+"]"));
+				mes "我會給你我的"+((.@i == 2 )?"劍。":"皇冠。");
+				if (.@i==2) close;
+				next; }
+		case 2:
+			mes "[King of Prontera]";
+			mes "你想要哪個物品？";
+			next;
+			set .@i, select("皇冠:劍");
+			for(set .@j,1; .@j<getarraysize(getd(".@Items"+.@i)); set .@j,.@j+2)
+				if (countitem(getd(".@Items"+.@i+"["+.@j+"]")) < getd(".@Items"+.@i+"["+(.@j+1)+"]")) set .@nr,1;
+			mes "[King of Prontera]";
+			if (.@nr) {
+				mes "你還缺少一些東西。";
+				mes "收集齊所有物品後再來吧。";
+				close; }
+			for(set .@j,1; .@j<getarraysize(getd(".@Items"+.@i)); set .@j,.@j+2)
+				delitem getd(".@Items"+.@i+"["+.@j+"]"), getd(".@Items"+.@i+"["+(.@j+1)+"]");
+			getitem getd(".@Items"+.@i+"[0]"),1;
+			mes "太感謝你了！！";
+			mes "這一定能讓她安靜下來。";
+			mes "如約所說，這是我的"+((.@i==1)?"皇冠。":"劍。");
+			close;
+		case 3:
+			mes "[King of Prontera]";
+			mes "好吧，沒關係，我相信會有別人幫忙的。";
+			close;
+	}
+}
+
+prt_castle,84,170,4	script	King's Daughter	62,{
+	mes "[King's Daughter]";
+	mes "哼，我現在討厭我爸爸！！";
+	next;
+	if(select("為什麼？:隨便...")==2) {
+		mes "[King's Daughter]";
+		mes "那就這樣吧！哼！！";
+		close; }
+	mes "[King's Daughter]";
+	mes "哼，他不給我想要的東西！！";
+	mes "他是普隆德拉的國王。他應該能給我任何東西！！！";
+	close;
+}

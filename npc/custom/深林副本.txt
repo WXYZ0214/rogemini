@@ -1,0 +1,607 @@
+//===== rAthena Script =======================================
+//= Instance: Deep Forest.（深林副本）
+//===== Description: =========================================
+//- [Walkthrough conversion]
+//- Part of the Spirit Handler job change.
+//- Total : 6 steps.
+//- 自由仙境移植：rAthena master npc/re/instances/DeepForest.txt
+//-   對話繁體化；instance 名稱字串維持 "Deep Forest"（須與 instance_db 一致）。
+//-   入口為移植簡化版，原版需靈道士轉職任務；待主人決定是否開放。
+//-   （原版入口在 npc/re/jobs/doram/spirit_handler.txt 的 Suspicious Light#JQ_SH，
+//-    需 quest 11782；本服無此轉職檔，入口拿掉職業／任務條件，只保留隊伍建立／進入流程。）
+//===== Changelogs: ==========================================
+//= 1.0 First version. [Atemo]
+//= 1.0-FR 2026-12-21 移植 Pandas、繁體化、補副本地圖 mapflag、加最小入口 NPC。
+//= 1.1-FR 2026-12-21 怪物死亡觸發的劇情改成先存進度再播（防斷線卡副本）。
+//============================================================
+
+// 副本地圖保護（instance 複本會沿用原圖 mapflag）
+1@exsh	mapflag	nosave	SavePoint
+1@exsh	mapflag	nomemo
+1@exsh	mapflag	noteleport
+1@exsh	mapflag	nobranch
+
+// 入口（移植簡化版）
+// 入口為移植簡化版，原版需靈道士轉職任務；待主人決定是否開放。
+// 原版：isbegin_quest(11782) 才可建立／進入，且非隊長無法進入。
+// 簡化：需有隊伍；隊長可建立副本並進入；非隊長只能進入已建立的副本。
+pay_fild09,108,346,3	script	可疑的光芒#JQ_SH	4_ENERGY_WHITE,{
+	.@md_name$ = "Deep Forest";
+
+	if (getcharid(1) == 0) {
+		mes "- 一道可疑的波紋若隱若現。 -";
+		mes "- 似乎必須組成隊伍才能靠近。 -";
+		close;
+	}
+	mes "- 哲浩消失的地方，浮現出一道可疑的波紋。 -";
+	next;
+	if (is_party_leader() == true)
+		.@create$ = "打開門扉。";
+	switch( select( .@create$, "進入。", "離開。" ) ) {
+	case 1:
+		if (is_party_leader() == false)
+			end;
+		.@ret = instance_create(.@md_name$);
+		if (.@ret == -3) {
+			mes "- 波紋已經在晃動了。 -";
+			mes "- 你的隊伍已經有開啟中的副本。 -";
+			close;
+		}
+		if (.@ret < 0) {
+			mes "^ff0000發生未知的錯誤（代碼 " + .@ret + "）。^000000";
+			close;
+		}
+		mes "- 波紋開始劇烈晃動……";
+		mes "稍等一下再進去吧。 -";
+		close;
+	case 2:
+		switch( instance_enter(.@md_name$) ) {
+		case IE_OTHER:
+			mes "^ff0000發生未知的錯誤。^000000";
+			close;
+		case IE_NOINSTANCE:
+			mes "- 波紋還很微弱。";
+			mes "請隊長先打開門扉再進入。 -";
+			close;
+		case IE_NOMEMBER:
+			mes "- 只有隊伍成員才能進入。 -";
+			close;
+		case IE_OK:
+			mapannounce "pay_fild09", "隊伍[" + getpartyname( getcharid(1) ) + "]的成員 " + strcharinfo(0) + " 進入了深林。", bc_map, 0xFF99;
+			// warp "1@exsh",90,35;
+			end;
+		}
+		end;
+	case 3:
+		close;
+	}
+	end;
+}
+
+// Entrance
+1@exsh,90,25,0	script	#outexsh	WARPNPC,4,4,{
+	end;
+OnTouch:
+	if (select( "離開深林。", "留下來。" ) == 1) {
+		warp "pay_fild09",114,343;
+		end;
+	}
+	end;
+
+OnInstanceInit:
+	'step = 0;
+	'map_1exsh$ = instance_mapname("1@exsh");
+	end;
+}
+
+1@exsh,90,53,0	script	#shbr1	WARPNPC,4,4,{
+	mes "- 似乎有股神秘的力量擋住了去路。先跟哲浩談談吧。 -";
+	close2;
+	warp 'map_1exsh$,90,38;
+	end;
+}
+
+// Unknown effect
+// 1@exsh,90,53,0	script	#shbr2	WARPNPC,4,4
+
+
+// Step 1
+1@exsh,92,38,3	script	哲浩#sh1	4_EXJOB_CHUL_HO,{
+	if ('step == 0) {
+		setpcblock( PCBLOCK_NPC, true );
+		npctalk "哲浩：你馬上就跟過來了呢！";
+		cutin "ex_sh_chulho01.png",2;
+		sleep2 2000;
+		npctalk "哲浩：空氣中瀰漫著一股殺氣，看來玄祿非常生氣。";
+		cutin "ex_sh_chulho02.png",2;
+		sleep2 2000;
+		cloakoffnpc( instance_npcname("???#sh1_s") );
+		// npctalk "??? : Who is it!!! It smells fishy!!!";	// bug?
+		npctalk "???：是誰！！！有股可疑的味道！！！", instance_npcname("???#sh1_s");
+		cutin "",255;
+		sleep2 2000;
+		npctalk "哲浩：是我！！是我啦！！我是哲浩！！！";
+		cutin "ex_sh_chulho01.png",2;
+		sleep2 2000;
+		// npctalk "??? : I've never smelled anything like that!!!";
+		npctalk "???：我從來沒聞過這種味道！！！", instance_npcname("???#sh1_s");
+		cutin "",255;
+		sleep2 2000;
+		// npctalk "??? : Get out of this forest right now!!";
+		npctalk "???：馬上給我滾出這座森林！！", instance_npcname("???#sh1_s");
+		sleep2 1000;
+		npctalk "哲浩：哇啊！！幹嘛突然打我啦！！！";
+		cutin "ex_sh_chulho02.png",2;
+		sleep2 2000;
+		npctalk "哲浩：啊啊！！我受不了了！！！";
+		sleep2 1000;
+		npctalk "哲浩：先讓這傢伙冷靜下來，再進森林吧！！！";
+		cutin "",255;
+		cloakonnpc( instance_npcname("???#sh1_s") );
+		setpcblock( PCBLOCK_NPC, false );
+		disablenpc();
+		if ('step == 0)
+			donpcevent instance_npcname("doram_job_change_mob_1") + "::OnStart";
+		end;
+	}
+}
+
+1@exsh,93,39,3	duplicate(dummy_cloaked_npc)	???#sh1_s	G_RAKE_SCARABA
+
+
+// Step 2
+1@exsh,93,39,3	script	doram_job_change_mob_1	-1,{
+	end;
+OnStart:
+	'step = 1;
+	monster 'map_1exsh$,93,39,"???","G_RAKE_SCARABA",1, instance_npcname("doram_job_change_mob_1") + "::OnMobDead";
+	.@mode = ( MD_CANMOVE | MD_AGGRESSIVE | MD_CANATTACK | MD_TELEPORTBLOCK | MD_DETECTOR );
+	setunitdata( $@mobid[0], UMOB_MODE, .@mode );
+	end;
+OnMobDead:
+	if ('step != 1 || mobcount( 'map_1exsh$, instance_npcname("doram_job_change_mob_1") + "::OnMobDead" ) != 0)
+		end;
+	// 劇情前先存進度：先開路、推進步驟，劇情中斷線也不會卡關
+	'step = 3;
+	disablenpc instance_npcname("#shbr1");
+	// disablenpc instance_npcname("#shbr2");
+	cloakoffnpc( instance_npcname("哲浩#sh1_1") );
+	setpcblock( PCBLOCK_NPC, true );
+	sleep2 2000;
+	npctalk "哲浩：這到底是怎麼回事！", instance_npcname("哲浩#sh1_1");
+	cutin "ex_sh_chulho02.png",2;
+	sleep2 2000;
+	npctalk "哲浩：得去找玄祿才行。", instance_npcname("哲浩#sh1_1");
+	sleep2 2000;
+	npctalk "哲浩：這裡是正門，我們快點進去吧。", instance_npcname("哲浩#sh1_1");
+	sleep2 2000;
+	cutin "",255;
+	cloakonnpc( instance_npcname("哲浩#sh1_1") );
+	setpcblock( PCBLOCK_NPC, false );
+	end;
+}
+
+1@exsh,92,38,3	duplicate(dummy_cloaked_npc)	哲浩#sh1_1	4_EXJOB_CHUL_HO
+
+
+// Step 3
+1@exsh,86,83,5	script	守衛#md1	4_M_PAY_SOLDIER,3,3,{
+	if ('step == 3) {
+		mes "[守衛]";
+		mes "這裡不能通行。";
+		mes "回去吧。";
+		next;
+		select( "請求他們放行。" );
+		mes "[守衛]";
+		mes "玄祿大人交代過，不准放可疑的人進來！！";
+		close2;
+		setpcblock( PCBLOCK_NPC, true );
+		.@npc_a$ = instance_npcname("哲浩#sh_c1");
+		.@npc_b$ = instance_npcname("基述#sh_k1");
+		cloakoffnpc( .@npc_a$ );
+		cloakoffnpc( .@npc_b$ );
+		npctalk "基述：哎呀～", .@npc_b$;
+		cutin "ex_sh_kisul01.png",2;
+		sleep2 2000;
+		npctalk "基述：他的角可真多啊！", .@npc_b$;
+		cutin "ex_sh_kisul02.png",2;
+		sleep2 2000;
+		npctalk "基述：他還年輕不懂事，請多包涵～", .@npc_b$;
+		sleep2 2000;
+		npctalk "基述：哈哈哈哈哈！", .@npc_b$;
+		sleep2 2000;
+		npctalk "哲浩：可是為什麼要打我啦！", .@npc_a$;
+		cutin "ex_sh_chulho02.png",2;
+		sleep2 2000;
+		npctalk "基述：不是叫你別亂吃東西嗎？", .@npc_b$;
+		cutin "ex_sh_kisul01.png",2;
+		sleep2 2000;
+		npctalk "基述：吃了那個藥，你也不會像其他野獸那樣變化。", .@npc_b$;
+		cutin "ex_sh_kisul02.png",2;
+		sleep2 2000;
+		npctalk "基述：身上的味道散不掉，被當成可疑人物也是理所當然的！", .@npc_b$;
+		cutin "ex_sh_kisul03.png",2;
+		sleep2 2000;
+		npctalk "哲浩：別光說風涼話，快來幫我啦！", .@npc_a$;
+		cutin "ex_sh_chulho02.png",2;
+		sleep2 2000;
+		npctalk "基述：又不難，你就好好加油吧。", .@npc_b$;
+		cutin "ex_sh_kisul01.png",2;
+		sleep2 2000;
+		npctalk "基述：好久沒看到這麼有趣的事了～", .@npc_b$;
+		cutin "ex_sh_kisul02.png",2;
+		sleep2 2000;
+		npctalk "哲浩：啊啊啊！！！", .@npc_a$;
+		cutin "",255;
+		cloakonnpc( .@npc_a$ );
+		cloakonnpc( .@npc_b$ );
+		mapannounce 'map_1exsh$, "守衛：我叫你們回去了！！！", bc_map, 0xB7EE,FW_NORMAL,16;
+		sleep2 3000;
+		// 守衛消失與出怪必須連續執行（中間不可 sleep2），斷線才不會出現「沒守衛也沒怪」
+		disablenpc instance_npcname("守衛#md1");
+		disablenpc instance_npcname("守衛#md2");
+		setpcblock( PCBLOCK_NPC, false );
+		mapannounce 'map_1exsh$, "守衛：不想回去的話，就先過我們這一關！！！！", bc_map, 0xB7EE,FW_NORMAL,16;
+		if ('step == 3)
+			donpcevent instance_npcname("doram_job_change_mob_2") + "::OnStart";
+		end;
+	}
+	end;
+
+OnTouch:
+	mes "[守衛]";
+	mes "這裡不能通行。";
+	mes "回去吧。";
+	close2;
+	warp 'map_1exsh$,90,75;
+	end;
+}
+1@exsh,93,83,3	duplicate(守衛#md1)	守衛#md2	4_M_PAY_SOLDIER,3,3
+
+
+// Step 4
+1@exsh,93,39,3	script	doram_job_change_mob_2	-1,{
+	end;
+OnStart:
+	'step = 4;
+	.@event$ = instance_npcname("doram_job_change_mob_2") + "::OnMobDead";
+	.@mode = ( MD_CANMOVE | MD_AGGRESSIVE | MD_CANATTACK | MD_TELEPORTBLOCK | MD_DETECTOR );
+
+	monster 'map_1exsh$,87,77,"深林守護者","G_RAKE_SCARABA",1, .@event$;
+	setunitdata( $@mobid[0], UMOB_MODE, .@mode );
+	monster 'map_1exsh$,87,75,"深林守護者","G_RAKE_SCARABA",1, .@event$;
+	setunitdata( $@mobid[0], UMOB_MODE, .@mode );
+	monster 'map_1exsh$,92,77,"深林守護者","G_RAKE_SCARABA",1, .@event$;
+	setunitdata( $@mobid[0], UMOB_MODE, .@mode );
+	monster 'map_1exsh$,92,75,"深林守護者","G_RAKE_SCARABA",1, .@event$;
+	setunitdata( $@mobid[0], UMOB_MODE, .@mode );
+	end;
+OnMobDead:
+	if ('step != 4 || mobcount( 'map_1exsh$, instance_npcname("doram_job_change_mob_2") + "::OnMobDead" ) != 0)
+		end;
+	.@npc_a$ = instance_npcname("基述#sh_k1");
+	.@npc_b$ = instance_npcname("哲浩#sh_c1");
+
+	// 劇情前先存進度：先推進步驟並顯示玄祿，劇情中斷線也不會卡關
+	'step = 6;
+	cloakoffnpc( instance_npcname("玄祿#sh1") );
+	setpcblock( PCBLOCK_NPC, true );
+	cloakoffnpc( .@npc_a$ );
+	cloakoffnpc( .@npc_b$ );
+	npctalk "哲浩：天啊！", .@npc_b$;
+	cutin "ex_sh_chulho02.png",2;
+	sleep2 2000;
+	npctalk "哲浩：我還以為要死了……", .@npc_b$;
+	emotion ET_CRY;
+	sleep2 2000;
+	npctalk "基述：看你慌成那樣，真是辛苦了……", .@npc_a$;
+	cutin "ex_sh_kisul01.png",2;
+	sleep2 2000;
+	npctalk "哲浩：你明明就只是在旁邊看！！！", .@npc_b$;
+	cutin "ex_sh_chulho02.png",2;
+	sleep2 2000;
+	npctalk "基述：嗯……", .@npc_a$;
+	cutin "ex_sh_kisul01.png",2;
+	sleep2 2000;
+	npctalk "基述：我想想……", .@npc_a$;
+	sleep2 2000;
+	npctalk "哲浩：不要無視我說的話啦！", .@npc_b$;
+	cutin "ex_sh_chulho02.png",2;
+	sleep2 2000;
+	npctalk "基述：開始飄出不祥的氣味了，你最好快點去找玄祿。", .@npc_a$;
+	cutin "ex_sh_kisul02.png",2;
+	sleep2 2000;
+	npctalk "基述：玄祿的話，他總是待在那裡。", .@npc_a$;
+	sleep2 2000;
+	npctalk "哲浩：那他就在北邊的主殿附近！", .@npc_b$;
+	cutin "ex_sh_chulho01.png",2;
+	sleep2 2000;
+	npctalk "基述：別傻站著，快動起來。", .@npc_a$;
+	cutin "ex_sh_kisul02.png",2;
+	sleep2 1000;
+	cloakonnpc( .@npc_b$ );
+	cloakonnpc( .@npc_a$ );
+	cutin "",255;
+	setpcblock( PCBLOCK_NPC, false );
+	end;
+}
+
+1@exsh,91,79,3	duplicate(dummy_cloaked_npc)	哲浩#sh_c1	4_EXJOB_CHUL_HO
+1@exsh,87,80,5	duplicate(dummy_cloaked_npc)	基述#sh_k1	4_EXJOB_KI_SUL
+
+
+// Step 5
+1@exsh,87,146,5	duplicate(dummy_cloaked_npc)	哲浩#sh_c2	4_EXJOB_CHUL_HO
+1@exsh,92,146,3	duplicate(dummy_cloaked_npc)	基述#sh_k2	4_EXJOB_KI_SUL
+1@exsh,93,139,1	duplicate(dummy_cloaked_npc)	??????#sh_y2	G_THA_ODIUM
+1@exsh,92,140,1	duplicate(dummy_cloaked_npc)	光生#sh_t2	4_M_DARKPRIEST
+1@exsh,93,139,1	duplicate(dummy_cloaked_npc)	李大監#sh_y2	2_M_PHARMACIST
+
+1@exsh,90,148,3	script(CLOAKED)	玄祿#sh1	4_EXJOB_HYUN_ROK,{
+	if ('step == 6) {
+		setpcblock( PCBLOCK_NPC, true );
+		.@npc_a$ = instance_npcname("哲浩#sh_c2");
+		.@npc_b$ = instance_npcname("基述#sh_k2");
+		.@npc_c$ = instance_npcname("??????#sh_y2");
+		.@npc_d$ = instance_npcname("光生#sh_t2");
+		.@npc_e$ = instance_npcname("李大監#sh_y2");
+
+		npctalk "玄祿：哲浩、基述，你們回來了。";
+		cutin "ex_sh_hyunrok01.png",2;
+		cloakoffnpc( .@npc_a$ );
+		cloakoffnpc( .@npc_b$ );
+		sleep2 2000;
+		npctalk "哲浩：原來你在這裡！", .@npc_a$;
+		emotion ET_BLABLA, getnpcid(0,.@npc_a$);
+		cutin "ex_sh_chulho01.png",2;
+		sleep2 2000;
+		npctalk "哲浩：我找你找了好久耶！", .@npc_a$;
+		sleep2 2000;
+		npctalk "玄祿：我記得我只出去了一下子。";
+		cutin "ex_sh_hyunrok01.png",2;
+		sleep2 2000;
+		npctalk "玄祿：不過，你旁邊這位是……？";
+		sleep2 2000;
+		npctalk "玄祿：你是怎麼進到這個地方的？";
+		sleep2 2000;
+		npctalk "哲浩：你在說什麼啊！", .@npc_a$;
+		emotion ET_SMILE, getnpcid(0,.@npc_a$);
+		cutin "ex_sh_chulho01.png",2;
+		sleep2 2000;
+		npctalk "哲浩：這個人跟我一樣是老虎啊！", .@npc_a$;
+		cutin "ex_sh_chulho03.png",2;
+		emotion ET_HUK, playerattached();
+		sleep2 2000;
+		npctalk "玄祿：你在胡說什麼？";
+		emotion ET_PROFUSELY_SWEAT;
+		cutin "ex_sh_hyunrok01.png",2;
+		sleep2 2000;
+		npctalk "玄祿：他跟我們不同，不屬於這座森林，是森林外的人啊。";
+		sleep2 2000;
+		npctalk "基述：哈哈哈哈哈！！！", .@npc_b$;
+		cutin "ex_sh_kisul01.png",2;
+		emotion ET_SMILE, getnpcid(0,.@npc_b$);
+		sleep2 2000;
+		npctalk "基述：我就覺得奇怪，原來你都不知道？！", .@npc_b$;
+		cutin "ex_sh_kisul02.png",2;
+		sleep2 2000;
+		npctalk "哲浩：什麼？！", .@npc_a$;
+		cutin "ex_sh_chulho02.png",2;
+		emotion ET_HUK, getnpcid(0,.@npc_a$);
+		sleep2 2000;
+		npctalk "哲浩：他身上的味道明明跟我一模一樣！！！", .@npc_a$;
+		sleep2 2000;
+		npctalk "玄祿：雖然他跟哲浩你確實有幾分相似……";
+		cutin "ex_sh_hyunrok01.png",2;
+		sleep2 2000;
+		npctalk "哲浩：啊啊啊！！！", .@npc_a$;
+		cutin "ex_sh_chulho02.png",2;
+		sleep2 2000;
+		npctalk "玄祿：總之，住在森林外的人，還是回到外面去比較好。";
+		cutin "ex_sh_hyunrok01.png",2;
+		sleep2 2000;
+		npctalk "玄祿：擾亂森林的那些人，又要靠近了。";
+		sleep2 2000;
+		npctalk "玄祿：我們不能坐視不管。";
+		sleep2 2000;
+		npctalk "基述：啊～", .@npc_b$;
+		cutin "ex_sh_kisul01.png",2;
+		sleep2 2000;
+		npctalk "基述：你又打算做什麼麻煩事了嗎？", .@npc_b$;
+		emotion ET_SLEEPY, getnpcid(0,.@npc_b$);
+		sleep2 1000;
+		cutin "",255;
+		cloakoffnpc( .@npc_e$ );
+		sleep2 2000;
+		npctalk "李大監：這裡是哪裡？", .@npc_e$;
+		emotion ET_STARE_ABOUT, getnpcid(0,.@npc_e$);
+		sleep2 2000;
+		npctalk "李大監：光生，我看你走得太深了，這種事何不交給下人去辦？", .@npc_e$;
+		emotion ET_SCRATCH, getnpcid(0,.@npc_e$);
+		sleep2 3000;
+		npctalk "李大監：這到底是什麼鬼東西！", .@npc_e$;
+		emotion ET_HUK, getnpcid(0,.@npc_e$);
+		sleep2 2000;
+		npctalk "李大監：野獸怎麼還穿著衣服？", .@npc_e$;
+		sleep2 2000;
+		npctalk "玄祿：你也太無禮了吧！！！";
+		cutin "ex_sh_hyunrok01.png",2;
+		sleep2 2000;
+		cutin "",255;
+		npctalk "李大監：哎呀！", .@npc_e$;
+		emotion ET_HUK, getnpcid(0,.@npc_e$);
+		sleep2 2000;
+		npctalk "李大監：長角的人！！！", .@npc_e$;
+		sleep2 1000;
+		cloakoffnpc( .@npc_d$ );
+		sleep2 2000;
+		npctalk "光生：喔喔！！！！", .@npc_d$;
+		emotion ET_COOL, getnpcid(0,.@npc_d$);
+		sleep2 2000;
+		npctalk "光生：我終於找到了！！！", .@npc_d$;
+		sleep2 2000;
+		npctalk "光生：任何人都無法踏入的深林中，那些神秘的野獸！！！！", .@npc_d$;
+		sleep2 2000;
+		npctalk "光生：傳說中只要把那對角切下來熬成藥，就能長生不老的靈獸，就在我眼前！！！！", .@npc_d$;
+		emotion ET_SEXY, getnpcid(0,.@npc_d$);
+		sleep2 2000;
+		npctalk "玄祿：退下！！！好大的膽子！";
+		cutin "ex_sh_hyunrok01.png",2;
+		sleep2 2000;
+		cutin "",255;
+		npctalk "光生：嘿嘿嘿嘿！！！", .@npc_d$;
+		sleep2 2000;
+		npctalk "光生：憑森林裡的野獸，是擋不住我的！", .@npc_d$;
+		emotion ET_KIK, getnpcid(0,.@npc_d$);
+		sleep2 2000;
+		npctalk "光生：因為吃過我的藥的動物，全都只能乖乖聽我的命令。", .@npc_d$;
+		sleep2 2000;
+		npctalk "李大監：啊啊啊！！！", .@npc_e$;
+		sleep2 350;
+		cloakonnpc( .@npc_e$ );
+		cloakoffnpc( .@npc_c$ );
+		emotion ET_HUK, getnpcid(0,.@npc_a$);
+		emotion ET_HUK, getnpcid(0,.@npc_b$);
+		emotion ET_HUK, playerattached();
+		emotion ET_SURPRISE;
+		sleep2 2000;
+		npctalk "??????：太過分了！！！", .@npc_c$;
+		emotion ET_FRET, getnpcid(0,.@npc_c$);
+		sleep2 2000;
+		npctalk "玄祿：啊啊！！";
+		cutin "ex_sh_hyunrok01.png",2;
+		sleep2 2000;
+		npctalk "玄祿：天啊！！！";
+		sleep2 2000;
+		npctalk "哲浩：嗚哇啊啊！！！好噁心！！！！！", .@npc_a$;
+		emotion ET_PROFUSELY_SWEAT, getnpcid(0,.@npc_a$);
+		cutin "ex_sh_chulho02.png",2;
+		emotion ET_HUK, getnpcid(0,.@npc_a$);
+		sleep2 2000;
+		npctalk "哲浩：我也會變成那個樣子嗎！！！", .@npc_a$;
+		sleep2 2000;
+		npctalk "基述：冷靜點，待著別動。", .@npc_b$;
+		cutin "ex_sh_kisul03.png",2;
+		sleep2 2000;
+		npctalk "基述：事情變得比我想的還有趣呢。", .@npc_b$;
+		cutin "ex_sh_kisul01.png",2;
+		emotion ET_KIK, getnpcid(0,.@npc_b$);
+		sleep2 2000;
+		npctalk "哲浩：現在不是看戲的時候啦！", .@npc_a$;
+		cutin "ex_sh_chulho02.png",2;
+		sleep2 2000;
+		npctalk "哲浩：要是我也變成那種怪物怎麼辦！", .@npc_a$;
+		sleep2 2000;
+		npctalk "基述：好啦，先讓那些怪物睡著，再來慢慢談吧。", .@npc_b$;
+		cutin "ex_sh_kisul02.png",2;
+		sleep2 2000;
+		cloakonnpc( .@npc_a$ );
+		cloakonnpc( .@npc_b$ );
+		cloakonnpc( .@npc_c$ );
+		cloakonnpc( .@npc_d$ );
+		cutin "",255;
+		setpcblock( PCBLOCK_NPC, false );
+		disablenpc();
+		mapannounce 'map_1exsh$, "??????：嘎啊啊啊！！！", bc_map, 0xB7EE,FW_NORMAL,16;
+		mapannounce 'map_1exsh$, "??????：呼喝！！！！", bc_map, 0xB7EE,FW_NORMAL,16;
+		if ('step == 6)
+			donpcevent instance_npcname("doram_job_change_mob_3") + "::OnStart";
+		end;
+	}
+	end;
+}
+
+
+// Step 6
+1@exsh,90,148,3	script(CLOAKED)	玄祿#sh2	4_EXJOB_HYUN_ROK,{
+	if ('step >= 8) {	// custom (debug)
+		warp "pay_fild09",113,343;
+		end;
+	}
+	end;
+}
+
+1@exsh,93,39,3	script	doram_job_change_mob_3	-1,{
+	end;
+OnStart:
+	'step = 7;
+	.@event$ = instance_npcname("doram_job_change_mob_3") + "::OnMobDead";
+	monster 'map_1exsh$,92,140,"??????","G_THA_ODIUM",1, .@event$;
+	monster 'map_1exsh$,92,140,"??????","G_THA_ODIUM",1, .@event$;
+	monster 'map_1exsh$,92,140,"??????","G_THA_ODIUM",1, .@event$;
+	end;
+OnMobDead:
+	if ('step != 7 || mobcount( 'map_1exsh$, instance_npcname("doram_job_change_mob_3") + "::OnMobDead" ) != 0)
+		end;
+	// 劇情前先存進度：先改任務、推進步驟；劇情中斷線時可點玄祿或入口離開
+	'step = 9;
+	if (isbegin_quest(11782) == 1) {
+		erasequest 11782;
+		setquest 11769;
+	}
+
+	setpcblock( PCBLOCK_NPC, true );
+	.@npc_a$ = instance_npcname("哲浩#sh_c2");
+	.@npc_b$ = instance_npcname("基述#sh_k2");
+	.@npc_c$ = instance_npcname("光生#sh_t2");
+	.@npc_d$ = instance_npcname("玄祿#sh2");
+
+	cloakoffnpc( .@npc_a$ );
+	cloakoffnpc( .@npc_b$ );
+	cloakoffnpc( .@npc_c$ );
+	cloakoffnpc( .@npc_d$ );
+	sleep2 2000;
+	npctalk "光生：呃啊！！", .@npc_c$;
+	emotion ET_HUK, getnpcid(0,.@npc_c$);
+	sleep2 2000;
+	npctalk "光生：為什麼！！！", .@npc_c$;
+	sleep2 2000;
+	npctalk "玄祿：憑那點力量就想征服這座森林，未免太魯莽了。", .@npc_d$;
+	cutin "ex_sh_hyunrok01.png",2;
+	sleep2 2000;
+	npctalk "玄祿：你最好回到你該待的地方去。", .@npc_d$;
+	sleep2 2000;
+	cutin "",255;
+	npctalk "光生：呃啊啊啊！！！！！", .@npc_c$;
+	sleep2 500;
+	cloakonnpc( .@npc_c$ );
+	sleep2 1500;
+	npctalk "玄祿：哪怕只留下些微痕跡，對你來說恐怕都太多了；但願這段殘存的性命，能成為你反省罪孽的機會。", .@npc_d$;
+	cutin "ex_sh_hyunrok01.png",2;
+	sleep2 2000;
+	npctalk "玄祿：還有 " + strcharinfo(0) + "，儘管我先前如此無禮，你仍出手相助，真的非常感謝。", .@npc_d$;
+	sleep2 2000;
+	npctalk "哲浩：謝謝你！", .@npc_a$;
+	cutin "ex_sh_chulho01.png",2;
+	sleep2 2000;
+	npctalk "哲浩：既然教訓了壞人，那我們來開派對吧！", .@npc_a$;
+	sleep2 2000;
+	npctalk "基述：開宴會是不錯，但在森林待太久的話，就再也回不去了。", .@npc_b$;
+	cutin "ex_sh_kisul01.png",2;
+	sleep2 2000;
+	npctalk "哲浩：那就可以一直跟我玩啦！", .@npc_a$;
+	cutin "ex_sh_chulho01.png",2;
+	sleep2 2000;
+	npctalk "玄祿：那是不行的。", .@npc_d$;
+	cutin "ex_sh_hyunrok01.png",2;
+	sleep2 2000;
+	npctalk "玄祿：現在就讓我送你回去吧。", .@npc_d$;
+	sleep2 2000;
+	npctalk "哲浩：嘖──", .@npc_a$;
+	cutin "ex_sh_chulho02.png",2;
+	emotion ET_CRY, getnpcid(0,.@npc_a$);
+	sleep2 2000;
+	npctalk "玄祿：趁你還沒被這裡迷住之前，快回去吧。", .@npc_d$;
+	cutin "ex_sh_hyunrok01.png",2;
+	sleep2 2000;
+	npctalk "玄祿：我在森林入口留了一封短信，離開前請看一看。", .@npc_d$;
+	sleep2 2000;
+	npctalk "玄祿：拜託了……", .@npc_d$;
+	sleep2 2000;
+	npctalk "玄祿：一路平安……", .@npc_d$;
+	sleep2 2000;
+	setpcblock( PCBLOCK_NPC, false );
+	cutin "",255;
+	warp "pay_fild09",113,343;
+	end;
+}

@@ -1,0 +1,213 @@
+//===== rAthena Script =======================================
+//= Advanced Refiner
+//===== Description: =========================================
+//= [Official Conversion]
+//= Refiner that uses Enriched ores to increase upgrade success.
+//= - Dialog is only partly official to iRO.
+//= - Uses the iRO position for this NPC.
+//===== Changelog: ===========================================
+//= 1.0 First Version. [L0ne_W0lf]
+//= 1.1 Fixed a weird carriage return. o_o [L0ne_W0lf]
+//= 1.2 Optimizing refine method [Zephyrus]
+//= 1.3 Typo fixes [Yommy]
+//= 1.4 Removed unnecessary dialogs [Zephyrus]
+//= 1.4a Added 'disable_items' command. [Euphy]
+//= 1.4b Fixed coordinates. [Euphy]
+//= 1.5 Some official script updates. [Euphy]
+//= 1.6 Added VIP features. [Euphy]
+//= 1.7 Removed re-roll behavior. [Secret]
+//============================================================
+
+payon,157,146,6	script	Suhnbi#cash	85,{
+	disable_items;
+	mes "[孫比]";
+	mes "我是武器工匠，";
+	mes "武器、防具還有各種裝備";
+	mes "我都能精煉，";
+	mes "說說你想精煉什麼吧。";
+	next;
+
+	setarray .@indices[1], EQI_HEAD_TOP, EQI_ARMOR, EQI_HAND_L, EQI_HAND_R, EQI_GARMENT, EQI_SHOES, EQI_ACC_L, EQI_ACC_R, EQI_HEAD_MID, EQI_HEAD_LOW;
+	for(set .@i,1; .@i<=10; set .@i,.@i+1) {
+		if (getequipisequiped(.@indices[.@i])) {
+			set .@menu$, .@menu$ + F_getpositionname(.@indices[.@i]) + "-[" + getequipname(.@indices[.@i]) + "]";
+			set .@equipped,1;
+		}
+		set .@menu$, .@menu$ + ":";
+	}
+	if (.@equipped == 0) {
+		mes "[孫比]";
+		mes "你身上好像沒有我能精煉的東西……";
+		close;
+	}
+	set .@part, .@indices[ select(.@menu$) ];
+
+	if (!getequipisequiped(.@part)) //custom check
+		close;
+	if (!getequipisenableref(.@part)) {
+		mes "[孫比]";
+		mes "去找別的鐵匠吧，這東西沒辦法精煉。";
+		close;
+	}
+	if (getequiprefinerycnt(.@part) >= 10) {
+		mes "[孫比]";
+		mes "嗯……這已經被人精煉到極限了，我沒辦法再加工下去。";
+		close;
+	}
+
+	.@refineitemid = getequipid(.@part); // save id of the item
+	.@refinerycnt = getequiprefinerycnt(.@part); //save refinery count
+	.@price = getequiprefinecost(.@part, REFINE_COST_ENRICHED, REFINE_ZENY_COST);
+	.@material = getequiprefinecost(.@part, REFINE_COST_ENRICHED, REFINE_MATERIAL_ID);
+	.@itemtype = getiteminfo( .@refineitemid, ITEMINFO_TYPE );
+
+	// Make sure you have the necessary items and Zeny to refine your items
+	// Determines chance of failure and verifies that you want to continue.
+	callsub S_RefineValidate,.@itemtype,.@material,.@price,.@part,.@refineitemid,.@refinerycnt;
+
+	mes "[孫比]";
+	mes "鏘！鏘！鏘！";
+	if (getequippercentrefinery(.@part, true) > rand(100)) {
+		successrefitem .@part;
+		next;
+		emotion ET_BEST;
+		mes "[孫比]";
+		mes "好啦！完成了。";
+		mes "我已經很久沒做出這麼棒的"+((.@itemtype == IT_WEAPON)?"武器":"防具")+"了。它變得更強了，你一定很開心吧！";
+		close;
+	}
+	failedrefitem .@part;
+	next;
+	emotion (!rand(5))?ET_MONEY:ET_HUK;
+	mes "[孫比]";
+	mes "唔嗚嗚嗚嗚——！！！";
+	next;
+	mes "[孫比]";
+	mes "...";
+	mes ".....";
+	mes "……呼呼呼呼～";
+	mes "……這是你的選擇加上我的手藝，不要後悔。";
+	close;
+
+S_RefineValidate:
+	.@itemtype = getarg(0);
+	.@item_req = getarg(1);
+	.@price = getarg(2);
+	.@part = getarg(3);
+	setarray .@card[0], getequipcardid(.@part,0), getequipcardid(.@part,1), getequipcardid(.@part,2), getequipcardid(.@part,3);
+
+	if( .@itemtype == IT_ARMOR ){
+		.@equip_lv = getequiparmorlv( .@part );
+
+		// If the VIP system is enabled, the prices for non-VIP players are considerably higher.
+		if (VIP_SCRIPT && !vip_status(VIP_STATUS_ACTIVE)) {
+			switch(.@equip_lv) {
+				case 1:
+					set .@price, .@price * 10;
+					break;
+				default:
+					// TODO:
+					close;
+			}
+		}
+	}else if( .@itemtype == IT_WEAPON ){
+		.@equip_lv = getequipweaponlv( .@part );
+
+		// If the VIP system is enabled, the prices for non-VIP players are considerably higher.
+		if (VIP_SCRIPT && !vip_status(VIP_STATUS_ACTIVE)) {
+			switch( .@equip_lv ){
+				case 1:
+					set .@price, .@price * 40;
+					break;
+				case 2:
+					set .@price, .@price * 50;
+					break;
+				case 3:
+					set .@price, .@price * 2;
+					break;
+				case 4:
+					set .@price, .@price * 2;
+					break;
+				default:
+					// TODO:
+					close;
+			}
+		}
+	}else{
+		// TODO:
+		close;
+	}
+
+	mes "[孫比]";
+	if (.@itemtype == IT_WEAPON)
+		mes "你想精煉等級 "+ .@equip_lv +" 的武器嗎？";
+	mes "要精煉它，你需要 1 個 ^ff9999"+ getitemname(.@item_req) +"^000000 和 "+ .@price +" Zeny。";
+	mes "你要繼續嗎？";
+	next;
+	if(select("是:否") == 1) {
+		if (getequippercentrefinery(.@part) < 100) {
+			if (.@itemtype == IT_WEAPON) {
+				mes "[孫比]";
+				mes "哇！！";
+				mes "這把武器看起來";
+				mes "已經精煉過……";
+				mes "很多次了……";
+				mes "要是再精煉下去，";
+				mes "可能會損毀。";
+				next;
+				mes "一旦損毀，";
+				mes "就再也不能用了！";
+				mes "裡面的卡片和所有屬性都 ^ff0000會消失^000000！";
+				mes "^ff0000而且裝備本身也會損毀！^000000";
+				mes "你確定還要繼續嗎？";
+				next;
+				if(select("是:否") == 2) {
+					mes "[孫比]";
+					mes "很好。";
+					mes "因為要是硬要精煉害武器毀了，我的心情也會很差。";
+					close;
+				}
+			} else {
+				mes "[孫比]";
+				mes "嘻嘻、嘻嘻，喔，你膽子不小，居然敢精煉這個。";
+				mes "你知道這相當冒險吧？";
+				next;
+				mes "防具一旦損毀，就再也不能使用了。";
+				mes "連卡片和所有強化都會 ^ff0000完全消失^000000。";
+				//mes "Everything will disappear. As in... GONE!";
+				mes "你真的還要繼續嗎？";
+				next;
+				if(select("是:否") == 2) {
+					mes "[孫比]";
+					mes "真是胡鬧，白白浪費我寶貴的時間。";
+					mes "滾吧，小鬼。";
+					close;
+				}
+			}
+		}
+		if (countitem(.@item_req) > 0 && Zeny > .@price) {
+			delitem .@item_req,1;
+			set Zeny, Zeny - .@price;
+
+			// anti-hack
+			if (callfunc("F_IsEquipIDHack", .@part, getarg(4)) ||
+				callfunc("F_IsEquipRefineHack", .@part, getarg(5)) || callfunc("F_IsEquipCardHack", .@part, .@card[0], .@card[1], .@card[2], .@card[3])) {
+				mes "[霍林克]";
+				emotion ET_FRET;
+				mes "等一下……";
+				mes "你當我是笨蛋嗎？！";
+				mes "你趁我沒看到把東西掉包了！給我出去！";
+				close;
+			}
+
+			return;
+		}
+		mes "[孫比]";
+		mes "你就只有這些嗎？";
+		mes "非常抱歉，材料不齊我什麼也做不了。而且我的手工也該收點費用吧？";
+		close;
+	}
+	mes "[孫比]";
+	mes "就算你不高興，我也沒辦法……";
+	close;
+}

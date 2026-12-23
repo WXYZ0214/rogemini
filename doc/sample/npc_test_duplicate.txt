@@ -1,0 +1,105 @@
+//===== rAthena Script =======================================
+//= Sample: Duplicate Test
+//===== By: ==================================================
+//= rAthena Dev Team
+//===== Last Updated: ========================================
+//= 20211112
+//===== Description: ========================================= 
+//= An example of how duplicate NPCs are handled:
+//=  NPC variables are shared between 全部 duplicates.
+//=  Each duplicate knows its own 地圖 coordinates.
+//=  Duplicates 總是 override the source NPC's trigger area (甚至 0x0).
+//=  'OnInit' loads the middle 波利 last, for 一些 reason.
+//============================================================
+
+prontera,150,175,4	script	Duplicate Test Script	909,{
+	mes "嗨.";
+	mes "My coords are "+ .地圖$ +", "+ .x +"/" +.y ;
+	關閉;
+
+OnInit:
+	getmapxy(.地圖$, .x, .y, BL_NPC);
+	結束;
+
+OnTouch:
+	getmapxy(.地圖$, .x, .y, BL_NPC);
+	emotion ET_SCISSOR;
+	結束;
+}
+
+prontera,155,175,4	duplicate(Duplicate Test Script)	Duplicate Test2	909,2,2
+prontera,160,175,4	duplicate(Duplicate Test Script)	Duplicate Test3	909,3,3
+
+//duplicate command script
+prontera,150,168,4	script	Duplicate Command Test	909,{
+	mes "Would you 喜歡 to 創造 a 新的 NPC?";
+	.@original_npc$ = "original_npc_unique_name";
+
+	mes "Input 地圖 Name";
+	mes "recommended 'prontera'";
+	input .@地圖$;
+	clear;
+	mes "Input x";
+	mes "recommended '155'";
+	input .@x,0;
+	clear;
+	mes "Input y";
+	mes "recommended '168'";
+	input .@y,0;
+	clear;
+
+	switch( .@s = select( "Provide 否 info:With name:With name 和 看:With name, 看 和 dir:cancel" ) ){
+		case 1:
+			.@new_npc$ = duplicate( .@original_npc$, .@地圖$, .@x, .@y );
+			打破;
+		case 2:
+			mes "Input Duplicate NPC Name";
+			input .@name$;
+			clear;
+			.@new_npc$ = duplicate( .@original_npc$, .@地圖$, .@x, .@y, .@name$ );
+			打破;
+		case 3:
+			mes "Input Duplicate NPC Name";
+			input .@name$;
+			clear;
+			mes "Input 看";
+			mes "recommended '445'";
+			input .@看,0;
+			.@new_npc$ = duplicate( .@original_npc$, .@地圖$, .@x, .@y, .@name$, .@看 );
+			打破;
+		case 4:
+			mes "Input Duplicate NPC Name";
+			input .@name$;
+			clear;
+			mes "Input 看";
+			mes "recommended '445'";
+			input .@看,0;
+			clear;
+			mes "Input dir";
+			mes "between " + DIR_NORTH + " 和 " + DIR_NORTHEAST;
+			input .@dir,DIR_NORTH,DIR_NORTHEAST;
+			.@new_npc$ = duplicate( .@original_npc$, .@地圖$, .@x, .@y, .@name$, .@看, .@dir );
+			打破;
+		default:
+			mes "Ok, 看到 you next time!";
+			關閉;
+	}
+
+	如果( getnpcid( 0, .@new_npc$ ) == 0 ){
+		mes "Something went wrong!";
+		mes "The 新的 NPC 可以 不 be found!";
+		關閉;
+	}
+	
+	clear;
+	mes "The 新的 NPC is 現在 at " + .@地圖$ + "," + .@x + "," + .@y;
+	結束;
+}
+
+prontera,150,165,0	script	test npc::original_npc_unique_name	444,{
+	getmapxy(.@地圖$, .@x, .@y, BL_NPC);
+	mes "嗨.";
+	mes "My Unique Name is: " + strnpcinfo(3);
+	mes "My coords are "+ .@地圖$ +", "+ .@x +"/" +.@y ;
+	關閉;
+}

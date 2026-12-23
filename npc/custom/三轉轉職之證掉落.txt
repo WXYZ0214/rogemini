@@ -1,0 +1,57 @@
+// 三轉轉職之證 39502 掉落（2026-12-03 主人定案）
+// 規則：Lv>=85 一般怪／所有 BOSS／MVP（含 Lv<85）皆 0.01%
+// 機率：rand(1,10000) <= 1（＝0.01%；對齊中秋／裂界材料萬分之一寫法）
+// 掛載：autofarm_quest_board OnNPCKillEvent → job3rd_cert_onkill
+// 不處理 39503／39504；略過玩家召喚物（UMOB_MASTERAID>0）
+
+-	script	Job3rdCertDrop#ctrl	-1,{
+OnInit:
+	.item_id = 39502;
+	.drop_den = 10000;
+	.drop_num = 1;	// 0.01%
+	.min_lv = 85;
+	end;
+}
+
+function	script	job3rd_cert_onkill	{
+	if (killedrid <= 0)
+		return;
+	if (killedgid > 0 && unitexists(killedgid)) {
+		getunitdata killedgid, .@ud;
+		if (.@ud[UMOB_MASTERAID] > 0)
+			return;
+	}
+	.@id = getvariableofnpc(.item_id, "Job3rdCertDrop#ctrl");
+	if (.@id <= 0)
+		.@id = 39502;
+	.@lv = getmonsterinfo(killedrid, MOB_LV);
+	.@mode = getmonsterinfo(killedrid, MOB_MODE);
+	.@boss = 0;
+	if (.@mode & MD_MVP)
+		.@boss = 1;
+	if (.@mode & MD_BOSS)
+		.@boss = 1;
+	if (getmonsterinfo(killedrid, MOB_MVPEXP) > 0)
+		.@boss = 1;
+	.@minlv = getvariableofnpc(.min_lv, "Job3rdCertDrop#ctrl");
+	if (.@minlv < 1)
+		.@minlv = 85;
+	if (!.@boss && .@lv < .@minlv)
+		return;
+	.@den = getvariableofnpc(.drop_den, "Job3rdCertDrop#ctrl");
+	.@num = getvariableofnpc(.drop_num, "Job3rdCertDrop#ctrl");
+	if (.@den < 1)
+		.@den = 10000;
+	if (.@num < 1)
+		.@num = 1;
+	if (rand(1, .@den) > .@num)
+		return;
+	if (!checkweight(.@id, 1)) {
+		dispbottom "[三轉轉職之證] 負重或空格不足，與掉落擦肩而過…";
+		return;
+	}
+	getitem .@id, 1;
+	dispbottom "[三轉轉職之證] 擊殺 " + getmonsterinfo(killedrid, MOB_NAME) + " 獲得了 " + getitemname(.@id) + "！";
+	announce "[三轉轉職之證] " + strcharinfo(0) + " 擊殺 " + getmonsterinfo(killedrid, MOB_NAME) + " 獲得了 " + getitemname(.@id) + "！", bc_all, 0x66CCFF;
+	return;
+}

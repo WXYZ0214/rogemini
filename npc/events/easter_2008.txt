@@ -1,0 +1,837 @@
+//===== rAthena Script =======================================
+//= Easter Event (2008)
+//===== By: ==================================================
+//= Kisuka
+//===== Current Version: =====================================
+//= 1.1
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= iRO Easter Event. (2008)
+//= Create Holy Eggs
+//= Help a suspicious man.
+//===== Additional Comments: =================================
+//= 1.0 First version. [Kisuka]
+//= 1.1 Corrected a small bug. [L0ne_W0lf]
+//============================================================
+
+// Prontera
+prontera,111,99,5	script	蛋商人#prt::EggVendor	98,{
+	mes "[蛋商人]";
+	mes "^FF0000雞蛋^000000！快來";
+	mes "買多少雞蛋";
+	mes "都可以，隨時";
+	mes "都能買！嘿夥計，你想";
+	mes "看看這些雞";
+	mes "蛋嗎？";
+	next;
+	while(1) {
+		switch(select("你在做什麼？:為什麼是雞蛋？:好的，我買一些。:不用了。")) {
+		case 1:
+			mes "[蛋商人]";
+			mes "我是--？我是";
+			mes "賣雞蛋的！";
+			mes "在這個特別活動";
+			mes "期間，我賣多少";
+			mes "雞蛋都行";
+			mes "每個只要500 zeny！";
+			next;
+			mes "[蛋商人]";
+			mes "男孩、女孩、朋友、";
+			mes "家人、老人、年輕";
+			mes "人，嗯，可能不是大部分";
+			mes "素食主義者或生食主義者，";
+			mes "但幾乎所有人都喜歡雞蛋！";
+			next;
+			mes "[蛋商人]";
+			mes "你能想像一個";
+			mes "沒有雞蛋的世界嗎？那就沒有";
+			mes "麵包、糕點、蛋糕";
+			mes "或糖霜... 冰淇淋";
+			mes "會變得更稀...";
+			mes "惡作劇也不會那麼有趣...";
+			next;
+			break;
+		case 2:
+			mes "[蛋商人]";
+			mes "我不太確定為什麼，但";
+			mes "雞蛋在這個時節";
+			mes "很受歡迎。";
+			mes "它們現在是熱銷商品";
+			mes "我打算趁機賺一筆！";
+			next;
+			break;
+		case 3:
+			mes "[蛋商人]";
+			mes "太好了！你要多少？";
+			mes "記住每個";
+			mes "雞蛋500 zeny。";
+			mes "記住你不會";
+			mes "總是能這麼";
+			mes "輕易買到雞蛋！";
+			next;
+			while(1) {
+				input .@input;
+				if (.@input == 0) {
+					mes "[蛋商人]";
+					mes "嘿，如果你不";
+					mes "買東西的話，";
+					mes "能不能讓個路";
+					mes "好讓我";
+					mes "服務其他客人？";
+					close;
+				}
+				else if (.@input < 0 || .@input > 1000) {
+					mes "[蛋商人]";
+					mes "嘿，能不能給";
+					mes "我個正確的數字？我也";
+					mes "不能一次賣你超過";
+					mes "1000個雞蛋，";
+					mes "你知道的。來吧，告訴我";
+					mes "你到底要多少。";
+					next;
+				}
+				else {
+					set .@egg_zeny,.@input*500;
+					if (Zeny < .@egg_zeny) {
+						mes "[蛋商人]";
+						mes "你的Zeny不夠。";
+						next;
+						mes "[蛋商人]";
+						mes "不打折，去拿足夠的Zeny再來。";
+						close;
+					}
+					else {
+						if (checkweight(7605,.@input) == 0) {
+							mes "[蛋商人]";
+							mes "嘿，我知道你很想";
+							mes "買一些雞";
+							mes "蛋，但你現在";
+							mes "帶不了那麼多。為什麼";
+							mes "不先騰出一些";
+							mes "背包空間呢？。";
+							close;
+						}
+						else {
+							mes "[蛋商人]";
+							mes "這是你的雞蛋！";
+							mes "我猜有什麼慶典";
+							mes "需要用到它們，";
+							mes "但我什麼都";
+							mes "不知道。好吧，祝你";
+							mes "玩得開心，下次見！";
+							set Zeny, Zeny-.@egg_zeny;
+							getitem 7605,.@input; //Chicken_Egg
+							close;
+						}
+					}
+				}
+			}
+		case 4:
+			mes "[蛋商人]";
+			mes "不買";
+			mes "雞蛋嗎？好吧，";
+			mes "傳聞說";
+			mes "有什麼慶典";
+			mes "會用到它們...";
+			mes "你真的能錯過嗎？";
+			close;
+		}
+	}
+}
+
+prontera,113,98,0	script	樸素的大嬸#prt::EggMatron	701,{
+	mes "[樸素的大嬸]";
+	mes "這個慶典一定";
+	mes "很有趣！噢！";
+	mes "我該買些雞";
+	mes "蛋來做裝飾。";
+	next;
+	mes "[樸素的大嬸]";
+	mes "說到這個，";
+	mes "聽說能製作";
+	mes "聖蛋的修女回到了";
+	mes "普隆德拉。不過我想";
+	mes "她用的是雞蛋而不是";
+	mes "普通雞蛋來製作。";
+	close;
+}
+
+prontera,108,96,5	script	脾氣暴躁的老頭#prt::EggGeezer	709,{
+	mes "[脾氣暴躁的老頭]";
+	mes ".嘿，你知道雞蛋";
+	mes "怎麼會變得這麼";
+	mes "貴嗎？我是說，500 zeny";
+	mes "很多！我想是因為";
+	mes "夢羅克有個人想";
+	mes "囤積大量聖蛋！";
+	next;
+	mes "[脾氣暴躁的老頭]";
+	mes "我不知道他給";
+	mes "那些聖蛋";
+	mes "什麼，但冒險者們";
+	mes "帶著聖蛋成群結隊";
+	mes "去找他。我想知道他";
+	mes "給了他們什麼作為回報？";
+	close2;
+	if (easter2008 < 1) {
+		set easter2008,1;
+	}
+	end;
+}
+
+// Payon
+payon,172,173,5	duplicate(EggVendor)	蛋商人#pay	98
+payon,175,171,1	duplicate(EggMatron)	樸素的大嬸#pay	701
+payon,170,171,5	duplicate(EggGeezer)	脾氣暴躁的老頭#pay	709
+
+// Geffen
+geffen,136,64,5	duplicate(EggVendor)	蛋商人#gef	98
+geffen,138,63,1	duplicate(EggMatron)	樸素的大嬸#gef	701
+geffen,133,63,5	duplicate(EggGeezer)	脾氣暴躁的老頭#gef	709
+
+// Al De Baran
+aldebaran,133,119,5	duplicate(EggVendor)	蛋商人#alde	98
+aldebaran,135,117,1	duplicate(EggMatron)	樸素的大嬸#ald	701
+aldebaran,132,116,5	duplicate(EggGeezer)	脾氣暴躁的老頭#ald	709
+
+// Alberta
+alberta,90,55,5	duplicate(EggVendor)	蛋商人#alb	98
+alberta,92,53,1	duplicate(EggMatron)	樸素的大嬸#alb	701
+alberta,88,52,5	duplicate(EggGeezer)	脾氣暴躁的老頭#alb	709
+
+// Create Holy Eggs
+prontera,230,312,3	script	納倫#es07	79,{
+	mes "[納倫]";
+	mes "你好！如果你願意，";
+	mes "我可以把你的雞";
+	mes "蛋轉化成";
+	mes "聖蛋。這是我";
+	mes "為了慶祝這個";
+	mes "神聖季節而做的事。";
+	next;
+	mes "[納倫]";
+	mes "聖蛋代表";
+	mes "重生，而且很恰當地，";
+	mes "可以用來恢復";
+	mes "你朋友的生命。";
+	mes "你要我";
+	mes "做一些給你嗎？";
+	next;
+	switch(select("製作聖蛋需要什麼？:我想製作聖蛋。:下次再說。")) {
+	case 1:
+		mes "[納倫]";
+		mes "每個聖蛋";
+		mes "你要我";
+		mes "製作的，你需要";
+		mes "帶來...";
+		next;
+		mes "[納倫]";
+		mes "^4D4DFF1個白色藥草^000000,";
+		mes "^4D4DFF1個綠色藥草^000000,";
+		mes "^4D4DFF1個黃色藥草^000000,";
+		mes "^4D4DFF1個聖水^000000, 和";
+		mes "^4D4DFF1個雞蛋^000000。";
+		close;
+	case 2:
+		mes "[納倫]";
+		mes "好的，你要我";
+		mes "做多少";
+		mes "聖蛋呢？";
+		mes "我一次最多只能";
+		mes "做10個聖蛋。";
+		mes "輸入''0''取消。";
+		next;
+		while(1) {
+			input .@input;
+			if (.@input == 0) {
+				mes "[納倫]";
+				mes "噢，你改變";
+				mes "主意了？隨時來找我";
+				mes "要我幫你";
+				mes "做聖蛋的話~";
+				close;
+			}
+			else if (.@input < 0 || .@input > 10) {
+				mes "[納倫]";
+				mes "抱歉，我一次";
+				mes "最多只能做10個";
+				mes "聖蛋。如果想";
+				mes "取消，就輸入''0.''";
+				next;
+			}
+			else {
+				if ((countitem(509) < .@input) || (countitem(511) < .@input) || (countitem(508) < .@input) || (countitem(523) < .@input) || (countitem(7605) < .@input)) {
+					mes "[納倫]";
+					mes "抱歉，你的";
+					mes "物品不夠製作";
+					mes "聖蛋。你需要";
+					mes "以下物品來讓我製作";
+					mes "每個聖蛋。";
+					next;
+					mes "[納倫]";
+					mes "^4D4DFF1個白色藥草^000000,";
+					mes "^4D4DFF1個綠色藥草^000000,";
+					mes "^4D4DFF1個黃色藥草^000000,";
+					mes "^4D4DFF1個聖水^000000, 和";
+					mes "^4D4DFF1個雞蛋^000000。";
+					close;
+				}
+				else {
+					break;
+				}
+			}
+		}
+		if (checkweight(12019,.@input) == 0) {
+			mes "[納倫]";
+			mes "抱歉，你";
+			mes "帶不了";
+			mes "那麼多聖蛋...";
+			mes "你最好先騰出更多";
+			mes "背包空間。";
+			close;
+		}
+		else {
+			delitem 509,.@input; //White_Herb
+			delitem 511,.@input; //Green_Herb
+			delitem 508,.@input; //Yellow_Herb
+			delitem 523,.@input; //Holy_Water
+			delitem 7605,.@input; //Egg
+			getitem 12019,.@input; //Holy_Egg
+			mes "[納倫]";
+			mes "謝謝你！";
+			mes "希望你喜?";
+			mes "這些聖蛋~";
+			mes "願上帝的愛與你同在。";
+			close;
+		}
+	case 3:
+		mes "[納倫]";
+		mes "好的，我了解。";
+		mes "願上帝保佑你。";
+		close;
+	}
+}
+
+// Easter Quest
+morocc,131,26,5	script	秘密部隊#egg	880,{
+	if (easter2008 == 1) {
+		mes "[部隊隊員]";
+		mes "你好嗎？";
+		mes "死亡... 是無法逃避的。";
+		mes "即使你也有一天會死。但...";
+		next;
+		if (countitem(12019) > 0) {
+			mes "[部隊隊員]";
+			mes "噢，對。就是它。";
+			mes "你有了。你拿的蛋";
+			mes "有著秘密的力量。";
+			mes "我想... 是的。像你";
+			mes "這樣的人會了解";
+			mes "我們，適合加入我們。";
+			next;
+			mes "[部隊隊員]";
+			mes "你何不";
+			mes "加入我們呢？";
+			next;
+			switch(select("為什麼？:嗯... 但你很可疑！")) {
+			case 1:
+				mes "[部隊隊員]";
+				mes "看來我引起了你的";
+				mes "興趣！好吧，如果你想";
+				mes "加入我們並了解更多，";
+				mes "那何不帶";
+				mes "10個聖蛋來？";
+				mes "這是我的條件。";
+				set easter2008,2;
+				close;
+			case 2:
+				mes "[部隊隊員]";
+				mes "真的？好吧，我想";
+				mes "也沒辦法。讓我";
+				mes "向你保證我們的";
+				mes "組織是";
+				mes "為了更大的善。";
+				close;
+			}
+		}
+		else {
+			mes "[部隊隊員]";
+			mes "我們都應該享受";
+			mes "還能享受的時光。";
+			mes "誰知道？也許";
+			mes "這一生之後";
+			mes "還有其他人生。";
+			mes "也許，也許....";
+			close;
+		}
+	}
+	else if (easter2008 == 2) {
+		mes "[部隊隊員]";
+		mes "啊，你回來了。";
+		mes "你還是想";
+		mes "加入我們嗎？如果是，";
+		mes "希望你帶了";
+		mes "我要求的10個聖蛋。";
+		next;
+		switch(select("給予聖蛋:不給聖蛋")) {
+		case 1:
+			mes "[部隊隊員]";
+			mes "所以你確實想";
+			mes "加入我們的組織。";
+			mes "首先，讓我確認你";
+			mes "帶了聖蛋...";
+			next;
+			if (countitem(12019) > 9) {
+				mes "[部隊隊員]";
+				mes "很好。作為回報";
+				mes "這些聖蛋，讓";
+				mes "我給你一個小禮物";
+				mes "歡迎加入。現在，我可以";
+				mes "告訴你我們做什麼。";
+				delitem 12019,10; //Holy_Egg
+				set easter2008,3;
+				getitem 644,2; //Gift_Box
+				next;
+				mes "[部隊隊員]";
+				mes "^333333*咳咳*^000000";
+				mes "抱歉，我--";
+				mes "^333333*咳！*^000000 有... 有點";
+				mes "喉嚨痛。等一下...";
+				close;
+			}
+			else {
+				mes "[部隊隊員]";
+				mes "嗯。你的聖蛋";
+				mes "不夠達到我";
+				mes "設的條件。你是不是";
+				mes "放在倉庫了？";
+				close;
+			}
+		case 2:
+			mes "[部隊隊員]";
+			mes "嗯？我想我也";
+			mes "不能怪你對我們";
+			mes "有點懷疑。讓我";
+			mes "向你保證我們的";
+			mes "是神聖的使命。";
+			close;
+		}
+	}
+	else if (easter2008 == 3) {
+		mes "[部隊隊員]";
+		mes "我們是一個";
+		mes "致力於...";
+		mes "復活已故英雄的組織！";
+		next;
+		mes "[部隊隊員]";
+		mes "你帶來的那些聖蛋";
+		mes "有力量恢復";
+		mes "死者的生命。";
+		mes "大量使用的話...";
+		mes "甚至能復活";
+		mes "古代隕落的英雄！";
+		next;
+		mes "[部隊隊員]";
+		mes "當你帶來";
+		mes "33個聖蛋，我會";
+		mes "附魔它們讓你";
+		mes "能在古代英雄";
+		mes "隕落的地方使用。";
+		next;
+		mes "[部隊隊員]";
+		mes "去帶來";
+		mes "33個聖蛋！我會";
+		mes "在這裡等你回來...";
+		set easter2008,4;
+		close;
+	}
+	else if (easter2008 == 4) {
+		mes "[部隊隊員]";
+		mes "啊，你回來了";
+		mes "現在，你帶了";
+		mes "任務需要的33個聖蛋嗎？";
+		next;
+		switch(select("給予聖蛋:不給聖蛋")) {
+		case 1:
+			if (countitem(12019) > 32) {
+				mes "[部隊隊員]";
+				mes "啊，這些可以！";
+				mes "現在，記下我";
+				mes "描述的目的地，";
+				mes "我為這些聖蛋";
+				mes "注入額外的魔法。";
+				next;
+				if (BaseLevel < 41) {
+					mes "[部隊隊員]";
+					mes "你必須去";
+					mes "斐揚地下城的入口，";
+					mes "一位敏捷的英雄隕落之處。";
+					mes "在那裡獻祭聖蛋，";
+					mes "然後回來找我。現在...";
+					mes "去吧，讓他復活！";
+					set easter2008,5;
+					close;
+				}
+				else if ((BaseLevel > 40) && (BaseLevel < 61)) {
+					mes "[部隊隊員]";
+					mes "去依斯魯德";
+					mes "地下城3樓... 一位英雄。";
+					mes "追求智慧的英雄隕落";
+					mes "在4樓入口。";
+					mes "在那裡獻祭聖蛋，";
+					mes "讓他復活！";
+					set easter2008,6;
+					close;
+				}
+				else if ((BaseLevel > 60) && (BaseLevel < 81)) {
+					mes "[部隊隊員]";
+					mes "去廢棄礦坑";
+					mes "地下城，一位勇敢的英雄";
+					mes "為保護同伴而犧牲。";
+					mes "一到3樓就獻祭聖蛋。";
+					mes "盡快獻祭聖蛋。";
+					mes "去吧，讓他復活！";
+					set easter2008,7;
+					close;
+				}
+				else {
+					mes "[部隊隊員]";
+					mes "去葛拉斯特海姆，";
+					mes "一到2樓就";
+					mes "獻祭聖蛋。";
+					mes "一位英雄隕落";
+					mes "在那裡，但你要";
+					mes "讓他回到人間！";
+					set easter2008,8;
+					close;
+				}
+			}
+			else {
+				mes "[部隊隊員]";
+				mes "嗯？這不是";
+				mes "33個聖蛋。你是不是";
+				mes "放了一些在倉庫？";
+				close;
+			}
+		case 2:
+			mes "[部隊隊員]";
+			mes "你不明白";
+			mes "我們事業的";
+			mes "正義嗎？讓隕落的";
+			mes "英雄回來能更快";
+			mes "為我們的土地帶來和平！";
+			close;
+		}
+	}
+	else if (easter2008 >= 5 && easter2008 <= 8) {
+		mes "[部隊隊員]";
+		mes "你忘了";
+		mes "該去哪裡嗎？";
+		mes "讓我提醒你";
+		mes "以免你";
+		mes "迷路...";
+		next;
+		mes "[部隊隊員]";
+		switch(easter2008) {
+		case 5:
+			mes "[部隊隊員]";
+			mes "你必須去";
+			mes "斐揚地下城的入口，";
+			mes "一位敏捷的英雄隕落之處。";
+			mes "在那裡獻祭聖蛋，";
+			mes "然後回來找我。現在...";
+			mes "去吧，讓他復活！";
+			close;
+		case 6:
+			mes "[部隊隊員]";
+			mes "去依斯魯德";
+			mes "地下城3樓... 一位英雄。";
+			mes "追求智慧的英雄隕落";
+			mes "在4樓入口。";
+			mes "在那裡獻祭聖蛋，";
+			mes "讓他復活！";
+			close;
+		case 7:
+			mes "[部隊隊員]";
+			mes "去廢棄礦坑";
+			mes "地下城，一位勇敢的英雄";
+			mes "為保護同伴而犧牲。";
+			mes "一到3樓就獻祭聖蛋。";
+			mes "盡快獻祭聖蛋。";
+			mes "去吧，讓他復活！";
+			close;
+		case 8:
+			mes "去葛拉斯特海姆，";
+			mes "一到2樓就";
+			mes "獻祭聖蛋。";
+			mes "一位英雄隕落";
+			mes "在那裡，但你要";
+			mes "讓他回到人間！";
+			close;
+		}
+	}
+	else if (easter2008 == 9) {
+		mes "[部隊隊員]";
+		mes "啊，希望你帶來了";
+		mes "好消息。";
+		mes "成功了嗎？";
+		next;
+		mes "[" + strcharinfo(0) + "]";
+		mes "其實...";
+		mes "什麼都沒發生....";
+		next;
+		mes "[部隊隊員]";
+		mes "什麼？不可能。";
+		mes "魔法... 應該";
+		mes "夠強大了...";
+		mes "好吧，很可惜我們";
+		mes "失敗了。即便如此，我還是";
+		mes "感謝你至今的幫忙...";
+		next;
+		mes "[部隊隊員]";
+		mes "我們會調查";
+		mes "哪裡出了問題，";
+		mes "明年再試一次。";
+		mes "再見了，朋友，希望";
+		mes "你能再次協助我們。";
+		set easter2008,10;
+		if (BaseLevel < 41) {
+			getexp 5000,0;
+			getexp 5000,0;
+		}
+		else if ((BaseLevel > 40) && (BaseLevel < 61)) {
+			getexp 50000,0;
+			getexp 50000,0;
+		}
+		else if ((BaseLevel > 60) && (BaseLevel < 81)) {
+			getexp 500000,0;
+		}
+		else if ((BaseLevel > 80) && (BaseLevel < 99)) {
+			getexp 1000000,0;
+		}
+		else {
+			if (Upper == 2) {
+				getexp 0,10000000;
+			}
+			else {
+				getexp 2000000,0;
+			}
+		}
+		close;
+	}
+	else {
+		mes "[部隊隊員]";
+		mes "噓！不要告訴任何人";
+		mes "我在這裡。";
+		close;
+	}
+}
+
+pay_dun00,22,127,0	script	痕跡#egg1	844,{
+	if (easter2008 == 5) {
+		mes "[" + strcharinfo(0) + "]";
+		mes "好吧...";
+		mes "這就是那個";
+		mes "特務成員";
+		mes "要我找的地方...";
+		mes "是時候用掉";
+		mes "這些聖蛋了。";
+		next;
+		if (countitem(12019) > 32) {
+			mes "[" + strcharinfo(0) + "]";
+			mes "開始了...";
+			mes "這真的能讓";
+			mes "這位古代英雄";
+			mes "復活嗎？我...";
+			mes "有點害怕！";
+			next;
+			mes "[" + strcharinfo(0) + "]";
+			mes "...............................";
+			mes "...............................";
+			mes "...............................";
+			mes "...............................";
+			mes "...............................";
+			next;
+			mes "[" + strcharinfo(0) + "]";
+			mes "^333333*呼!*^000000 什麼都沒發生！";
+			mes "我最好回去找";
+			mes "那個特務成員，告訴";
+			mes "他沒有成功。";
+			close2;
+			delitem 12019,33; //Holy_Egg
+			set easter2008,9;
+			end;
+		}
+		else {
+			mes "[" + strcharinfo(0) + "]";
+			mes "咦？我把那";
+			mes "33個聖蛋";
+			mes "放到哪了？";
+			close;
+		}
+	}
+	else {
+		mes "[" + strcharinfo(0) + "]";
+		mes "這裡曾有什麼，";
+		mes "但我無法確定";
+		mes "那是什麼...";
+		close;
+	}
+}
+
+iz_dun02,340,346,0	script	痕跡#egg	844,{
+	if (easter2008 == 6) {
+		mes "[" + strcharinfo(0) + "]";
+		mes "好吧...";
+		mes "這就是那個";
+		mes "特務成員";
+		mes "要我找的地方...";
+		mes "是時候用掉";
+		mes "這些聖蛋了。";
+		next;
+		if (countitem(12019) > 32) {
+			mes "[" + strcharinfo(0) + "]";
+			mes "開始了...";
+			mes "這真的能讓";
+			mes "這位古代英雄";
+			mes "復活嗎？我...";
+			mes "有點害怕！";
+			next;
+			mes "[" + strcharinfo(0) + "]";
+			mes "...............................";
+			mes "...............................";
+			mes "...............................";
+			mes "...............................";
+			mes "...............................";
+			next;
+			mes "[" + strcharinfo(0) + "]";
+			mes "^333333*呼!*^000000 什麼都沒發生！";
+			mes "我最好回去找";
+			mes "那個特務成員，告訴";
+			mes "他沒有成功。";
+			close2;
+			delitem 12019,33; //Holy_Egg
+			set easter2008,9;
+			end;
+		}
+		else {
+			mes "[" + strcharinfo(0) + "]";
+			mes "咦？我把那";
+			mes "33個聖蛋";
+			mes "放到哪了？";
+			close;
+		}
+	}
+	else {
+		mes "[" + strcharinfo(0) + "]";
+		mes "這裡曾有什麼，";
+		mes "但我無法確定";
+		mes "那是什麼...";
+		close;
+	}
+}
+
+mjo_dun03,308,256,0	script	痕跡#egg2	844,{
+	if (easter2008 == 7) {
+		mes "[" + strcharinfo(0) + "]";
+		mes "好吧...";
+		mes "這就是那個";
+		mes "特務成員";
+		mes "要我找的地方...";
+		mes "是時候用掉";
+		mes "這些聖蛋了。";
+		next;
+		if (countitem(12019) > 32) {
+			mes "[" + strcharinfo(0) + "]";
+			mes "開始了...";
+			mes "這真的能讓";
+			mes "這位古代英雄";
+			mes "復活嗎？我...";
+			mes "有點害怕！";
+			next;
+			mes "[" + strcharinfo(0) + "]";
+			mes "...............................";
+			mes "...............................";
+			mes "...............................";
+			mes "...............................";
+			mes "...............................";
+			next;
+			mes "[" + strcharinfo(0) + "]";
+			mes "^333333*呼!*^000000 什麼都沒發生！";
+			mes "我最好回去找";
+			mes "那個特務成員，告訴";
+			mes "他沒有成功。";
+			close2;
+			delitem 12019,33; //Holy_Egg
+			set easter2008,9;
+			end;
+		}
+		else {
+			mes "[" + strcharinfo(0) + "]";
+			mes "咦？我把那";
+			mes "33個聖蛋";
+			mes "放到哪了？";
+			close;
+		}
+	}
+	else {
+		mes "[" + strcharinfo(0) + "]";
+		mes "這裡曾有什麼，";
+		mes "但我無法確定";
+		mes "那是什麼...";
+		close;
+	}
+}
+
+gl_prison,157,176,0	script	痕跡#egg3	844,{
+	if (easter2008 == 8) {
+		mes "[" + strcharinfo(0) + "]";
+		mes "好吧...";
+		mes "這就是那個";
+		mes "特務成員";
+		mes "要我找的地方...";
+		mes "是時候用掉";
+		mes "這些聖蛋了。";
+		next;
+		if (countitem(12019) > 32) {
+			mes "[" + strcharinfo(0) + "]";
+			mes "開始了...";
+			mes "這真的能讓";
+			mes "這位古代英雄";
+			mes "復活嗎？我...";
+			mes "有點害怕！";
+			next;
+			mes "[" + strcharinfo(0) + "]";
+			mes "...............................";
+			mes "...............................";
+			mes "...............................";
+			mes "...............................";
+			mes "...............................";
+			next;
+			mes "[" + strcharinfo(0) + "]";
+			mes "^333333*呼!*^000000 什麼都沒發生！";
+			mes "我最好回去找";
+			mes "那個特務成員，告訴";
+			mes "他沒有成功。";
+			close2;
+			delitem 12019,33; //Holy_Egg
+			set easter2008,9;
+			end;
+		}
+		else {
+			mes "[" + strcharinfo(0) + "]";
+			mes "咦？我把那";
+			mes "33個聖蛋";
+			mes "放到哪了？";
+			close;
+		}
+	}
+	else {
+		mes "[" + strcharinfo(0) + "]";
+		mes "這裡曾有什麼，";
+		mes "但我無法確定";
+		mes "那是什麼...";
+		close;
+	}
+}

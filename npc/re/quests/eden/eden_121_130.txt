@@ -1,0 +1,809 @@
+//===== rAthena Script =======================================
+//= Eden Group Quests - Mission [121-130]
+//===== By: ==================================================
+//= Capuche
+//===== Current Version: =====================================
+//= 1.2
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= [Official Conversion]
+//= Repeatable quests for players between BaseLevel 121 - 130.
+//===== Additional Comments: =================================
+//= 1.0 First version.
+//= 1.1 Added support to Para_Team_Mark_ in Eden Group. [Ragno]
+//= 1.2 Added use of F_HasEdenGroupMark function. [Ragno]
+//============================================================
+
+moc_para01,44,81,3	script	Melody-Jack#1	4_M_MELODY,8,8,{
+	mes "[旋律傑克]";
+	if (!callfunc("F_HasEdenGroupMark")) {
+		mes "你是誰？滾出去！";
+		mes "我只跟基礎等級 ^FF0000121～130^000000 的冒險者說話。";
+	}
+	else if (para_120lv01 == 0)
+		mes "什麼？別煩我，我現在很忙。";
+	else if (para_120lv01 == 1) {
+		mes "你是從那個小女孩那邊接到委託的？就是那邊那個嬌小、話多、半裸的那個？";
+		next;
+		select("說是。", "避而不答。");
+		mes "[旋律傑克]";
+		mes "不。我不在乎。只要你不是迷路才闖進這房間就好。我需要的是人，那種傻瓜除外。";
+		next;
+		mes "[旋律傑克]";
+		mes "請聽我說，我有個很誘人的提議。";
+		next;
+		mes "[旋律傑克]";
+		mes "我是 ^ff0000旋律－傑克！^000000 匕首技巧無人能及。";
+		next;
+		mes "旋律傑克朝你的方向揮了一下匕首。";
+		next;
+		mes "[旋律傑克]";
+		mes "我有資格接秘密任務。而現在，你運氣不錯。";
+		next;
+		mes "[旋律傑克]";
+		mes "看來我得放棄一項任務、一筆交易和一個承諾，我現在接不了。";
+		next;
+		mes "[旋律傑克]";
+		mes "接下我的任務，幫艾鳩解決委託。我會補償你。";
+		next;
+		mes "[旋律傑克]";
+		mes "我們的交易對艾鳩保密。如果你沒有九條命……那就開始吧。";
+		para_120lv01 = 2;
+	}
+	else if (para_120lv01 > 1) {
+		mes "......";
+		next;
+		if (select( "讓我看看委託！", "閒聊。" ) == 2) {
+			mes "[旋律傑克]";
+			mes "什麼？你對我有興趣？";
+			next;
+			switch( select( "我有興趣。", "關於委託", "關於交易", "什麼是承諾？" ) ) {
+				mes "[旋律傑克]";
+			case 1:
+				mes "那就走開。我對你沒興趣。";
+				close;
+			case 2:
+				mes "因為信用太差，我停不下來。快把我逼瘋了。";
+				next;
+				mes "[旋律傑克]";
+				mes "能跟你這種冒險者訂雙重契約真是幸運。那些不在我們契約裡。";
+				close;
+			case 3:
+				mes "說實話，我不覺得有誰值得信任。信任或承諾都很蠢。";
+				next;
+				mes "[旋律傑克]";
+				mes "我只相信我和我的交易。信任或承諾一破就成空，但交易破了就有補償，或報復。";
+				close;
+			case 4:
+				mes "這些小鬼都是誰？";
+				next;
+				mes "[旋律傑克]";
+				mes "我白跑一趟，但職責還是得盡。我不欠任何人。";
+				close;
+			}
+		}
+		mes "[旋律傑克]";
+		if (BaseLevel < 121)
+			mes "喔，我弄錯了。你不是我要找的等級。我要找基礎等級 121 到 130 的冒險者。";
+		else if (BaseLevel < 131) {
+			mes "我不喜歡，但交易就是交易。請先去艾鳩要你搜索的地方清掉魔物再回來。";
+			next;
+			switch( select( "塔納托斯之塔相關", "拉赫神殿相關", "無名島相關", "深淵湖相關" ) ) {
+				mes "[旋律傑克]";
+			case 1:
+				mes "塔納托斯之塔是最麻煩的地方。別擔心報酬，我說話算話。";
+				next;
+				switch( select( "代行刑者", "慰勞者", "安息者", "監視者" ) ) {
+					mes "[旋律傑克]";
+				case 1:
+					if (checkquest(13120,PLAYTIME) == 0)
+						mes "今天的演奏好像結束了。我放不下心，萬一魔物突然出現呢。";
+					else if (checkquest(13119,HUNTING) == 1) {
+						cutin "????????",3;  //retribution_card
+						mes "我不喜歡那東西，不是因為艾鳩不喜歡……你憑什麼？誰在懲罰誰？";
+						next;
+						mes "[旋律傑克]";
+						mes "這些是世上最危險的生物之一。牠們不配得到正義。";
+						next;
+						cutin "",255;
+						mes "[旋律傑克]";
+						mes "你當然可以信任我，因為我相信真正的交易。把那些東西清掉吧。";
+					}
+					else if (checkquest(13119,HUNTING) == 2) {
+						mes "清完了？這樣那個小鬼今天就不會被打擾了。幹得好。";
+						callsub S_Quest,13119,13120,1;
+					}
+					else {
+						cutin "????????",3;  //retribution_card
+						mes "你知道，塔納托斯之塔是艾鳩最在意的地方。某種意義上最危險。";
+						next;
+						mes "[旋律傑克]";
+						mes "請清掉魔物來幫艾鳩。外行人只會把事情搞砸。";
+						next;
+						cutin "",255;
+						if (select( "接受委託。", "停止。" ) == 1) {
+							mes "[旋律傑克]";
+							mes "數量一定很多。別忘了保密。";
+							callsub S_Quest,13120,13119;
+						}
+					}
+					close;
+				case 2:
+					if (checkquest(13122,PLAYTIME) == 0)
+						mes "今天的演奏好像結束了。我放不下心……萬一魔物突然出現呢？";
+					else if (checkquest(13121,HUNTING) == 1) {
+						cutin "?????",3;  //solace_card
+						mes "那建築不像人類設計的，而且總有怪異的旋律在響。";
+						next;
+						mes "[旋律傑克]";
+						mes "別沉進那旋律的氣氛裡，那可能是你聽見的最後一首歌。";
+						next;
+						cutin "",255;
+						mes "[旋律傑克]";
+						mes "記住，世上有種尖銳如刀、能殺人的怪音樂。";
+					}
+					else if (checkquest(13121,HUNTING) == 2) {
+						mes "聽過牠們演奏的旋律嗎？如果那個小鬼又開始演奏，你就有機會了。";
+						callsub S_Quest,13121,13122,1;
+					}
+					else {
+						cutin "?????",3;  //solace_card
+						mes "美麗的旋律。也許是因為生物在演奏，才顯得美。";
+						next;
+						mes "[旋律傑克]";
+						mes "不過那也是障礙。交易永遠優先於私心。所以去清掉慰勞者。";
+						next;
+						cutin "",255;
+						if (select( "接受委託。", "停止。" ) == 1) {
+							mes "[旋律傑克]";
+							mes "我們只是履行交易。現在去清掉那些東西。";
+							callsub S_Quest,13122,13121;
+						}
+					}
+					close;
+				case 3:
+					if (checkquest(13124,PLAYTIME) == 0)
+						mes "今天的演奏好像結束了。我放不下心……萬一魔物突然出現呢？";
+					else if (checkquest(13123,HUNTING) == 1) {
+						cutin "????????",3;  //shelter_card
+						mes "你知道變成魔物的天使嗎？我不知道那是不是天使，但外表像天使。";
+						next;
+						mes "[旋律傑克]";
+						mes "別被美麗外表嚇到，不管它是天使還是魔物。你該做你的工作。";
+						next;
+						mes "[旋律傑克]";
+						mes "凡事都有時機。也許你接下這委託，就是因為時機到了。";
+						cutin "",255;
+					}
+					else if (checkquest(13123,HUNTING) == 2) {
+						mes "很好。若有人在找我，告訴我。那樣我可能得改交易細節。";
+						callsub S_Quest,13123,13124,1;
+					}
+					else {
+						cutin "????????",3;  //shelter_card
+						mes "你知道變成魔物的天使嗎？我不知道那是不是天使，但外表像天使。";
+						next;
+						mes "[旋律傑克]";
+						mes "我不在乎是真天使還是魔物。清掉安息者。";
+						next;
+						cutin "",255;
+						if (select( "接受委託。", "停止。" ) == 1) {
+							mes "[旋律傑克]";
+							mes "凋謝的花被雨和風打落。那就是你該做的。";
+							emotion ET_BEST;
+							callsub S_Quest,13124,13123;
+						}
+					}
+					close;
+				case 4:
+					if (checkquest(13126,PLAYTIME) == 0)
+						mes "今天的演奏結束了。我放不下心，萬一魔物突然出現呢。";
+					else if (checkquest(13125,HUNTING) == 1) {
+						cutin "???????",3;  //observation_card
+						mes "一踏進塔納托斯之塔上層，你大概就感覺到牠們在盯著你。";
+						next;
+						mes "[旋律傑克]";
+						mes "監視者不好對付，務必做好戰鬥準備。";
+						next;
+						mes "[旋律傑克]";
+						mes "真是適合赴死的日子。不是你就是牠們，盡力吧。";
+						cutin "",255;
+					}
+					else if (checkquest(13125,HUNTING) == 2) {
+						mes "你看起來還行。也許比我想的強？雖然我沒親眼看過。";
+						callsub S_Quest,13125,13126,1;
+					}
+					else {
+						cutin "???????",3;  //observation_card
+						mes "若艾鳩委託，你就會遇見牠們。監視者。";
+						next;
+						mes "[旋律傑克]";
+						mes "希望牠們也被清掉，好讓她輕鬆提出這趟冒險委託。";
+						next;
+						cutin "",255;
+						if (select( "接受委託。", "停止。" ) == 1) {
+							mes "[旋律傑克]";
+							mes "為了委託的委託……隨便啦。";
+							callsub S_Quest,13126,13125;
+						}
+					}
+					close;
+				}
+			case 2:
+				mes "艾鳩的冒險會通往拉赫神殿。好吧……她在找的^FF0000那個人^000000出現在哪都不奇怪。";
+				next;
+				switch( select( "潘貝勒克與伊西拉", "異形", "阿卡布與埃奇歐" ) ) {
+					mes "[旋律傑克]";
+				case 1:
+					if (checkquest(13128,PLAYTIME) == 0)
+						mes "你可以休息一天。你清得夠多了，但狂熱者卻變多了。";
+					else if (checkquest(13127,HUNTING) == 1) {
+						cutin "?????",3;  //isilla_card
+						mes "自以為正確的人最危險。這世界滿是傻瓜。";
+						next;
+						mes "[旋律傑克]";
+						mes "最後還會逼別人相信他們所信的。去清掉潘貝勒克與伊西拉吧。";
+						next;
+						mes "[旋律傑克]";
+						mes "本來不關我的事。但這次不同。那個小鬼可能有危險，快去清掉這些魔物。";
+						cutin "",255;
+					}
+					else if (checkquest(13127,HUNTING) == 2) {
+						mes "就一天。沒問題。";
+						callsub S_Quest,13127,13128,1;
+					}
+					else {
+						cutin "??????",3;  //vanberk_card
+						mes "拉赫的聖所禁止普通人進入。這你該知道。";
+						next;
+						mes "[旋律傑克]";
+						mes "他們以為能在那找到線索，但那裡不安全。你該先清掉潘貝勒克與伊西拉。";
+						next;
+						cutin "",255;
+						if (select( "接受委託。", "停止。" ) == 1) {
+							mes "[旋律傑克]";
+							mes "盡快全部清掉。";
+							emotion ET_SPARK;
+							callsub S_Quest,13128,13127;
+						}
+					}
+					close;
+				case 2:
+					if (checkquest(13130,PLAYTIME) == 0)
+						mes "未知的魔物很危險，先清掉。有事我會通知你。";
+					else if (checkquest(13129,HUNTING) == 1) {
+						cutin "??????",3;  //hodremlin_card
+						mes "冰冷的獠牙可能逼近。牠的牙比你的手還快。";
+						next;
+						mes "[旋律傑克]";
+						mes "拉赫聖所會從四面八方逼近。這隻你要小心。";
+						next;
+						mes "[旋律傑克]";
+						mes "只想著眼前的工作就夠了。";
+						cutin "",255;
+					}
+					else if (checkquest(13129,HUNTING) == 2) {
+						mes "我倒不太擔心，你安全嗎？沒被咬吧？";
+						callsub S_Quest,13129,13130,1;
+					}
+					else {
+						cutin "??????",3;  //hodremlin_card
+						mes "狂熱者是問題。更嚴重的是牠們會突然出現。";
+						next;
+						mes "[旋律傑克]";
+						mes "毫不猶豫地除掉 ^FF0000異形^000000。因為牠們非常危險。";
+						next;
+						cutin "",255;
+						if (select( "接受委託。", "停止。" ) == 1) {
+							mes "[旋律傑克]";
+							mes "需要的是比頭腦更快的手。我不擔心，但你要小心。";
+							callsub S_Quest,13130,13129;
+						}
+					}
+					close;
+				case 3:
+					if (checkquest(13132,PLAYTIME) == 0)
+						mes "既然你還能說話。現在沒有委託。休息一天吧。";
+					else if (checkquest(13131,HUNTING) == 1) {
+						cutin "?????",3;  //echio_card
+						mes "這裡充滿瘋狂。我只覺得惡心。";
+						next;
+						mes "[旋律傑克]";
+						mes "只是我的感覺，你也許會喜歡。我敢說 ^FF0000阿卡布^000000 和 ^FF0000埃奇歐^000000 不會喜歡你。";
+						next;
+						mes "[旋律傑克]";
+						mes "牠們會朝你衝來。別猶豫，專注工作。";
+						cutin "",255;
+					}
+					else if (checkquest(13131,HUNTING) == 2) {
+						mes "找到誰了嗎？我不會擔心。承諾就是承諾，交易就是交易。";
+						callsub S_Quest,13131,13132,1;
+					}
+					else {
+						cutin "?????",3;  //agav_card
+						mes "拉赫聖所裡確實愈來愈危險，但艾鳩不會在意我們還不確定的事。";
+						next;
+						mes "[旋律傑克]";
+						mes "還不算太糟。但有人需要幫忙？去清掉拉赫神殿裡的 ^FF0000阿卡布^000000 和 ^FF0000埃奇歐^000000 吧。";
+						next;
+						cutin "",255;
+						if (select( "接受委託。", "停止。" ) == 1) {
+							mes "[旋律傑克]";
+							mes "我走不開，就此別過。";
+							callsub S_Quest,13132,13131;
+						}
+					}
+					close;
+				}
+			case 3:
+				mes "無名島一般冒險者並不熟悉。艾鳩對那裡也有興趣。";
+				next;
+				switch( select( "狩獵襤褸腐屍", "狩獵屠殺腐屍", "狩獵惡耗女妖" ) ) {
+					mes "[旋律傑克]";
+				case 1:
+					if (checkquest(13134,PLAYTIME) == 0)
+						mes "襤褸腐屍減少了。暫時很適合推進艾鳩的委託。";
+					else if (checkquest(13133,HUNTING) == 1) {
+						cutin "???????",3;  //ragged_zombie_card
+						mes "在無名島什麼都容易遇上。真無聊。";
+						next;
+						mes "[旋律傑克]";
+						mes "除掉牠，幫幫艾鳩和其他冒險者。";
+						cutin "",255;
+					}
+					else if (checkquest(13133,HUNTING) == 2) {
+						mes "你洗澡了嗎？這裡有味道。不過我相信那味道讓你吃足苦頭。";
+						callsub S_Quest,13133,13134,1;
+					}
+					else {
+						cutin "???????",3;  //ragged_zombie_card
+						mes "死者會在夜晚回來。「回來」聽起來怪。別廢話了。";
+						next;
+						mes "[旋律傑克]";
+						mes "希望清掉 ^FF0000襤褸腐屍^000000。到處都是，很簡單。";
+						next;
+						cutin "",255;
+						if (select( "接受委託。", "停止。" ) == 1) {
+							mes "[旋律傑克]";
+							mes "去 ^FF0000洗個澡^000000，就不會再臭了。";
+							callsub S_Quest,13134,13133;
+						}
+					}
+					close;
+				case 2:
+					if (checkquest(13136,PLAYTIME) == 0)
+						mes "我知道去無名島的委託不容易，但若你再加入我會很高興。";
+					else if (checkquest(13135,HUNTING) == 1) {
+						cutin "???????",3;  //zombie_slaughter_card
+						mes "踏進無名島對我也不容易。我沒那麼有耐心。";
+						next;
+						mes "[旋律傑克]";
+						mes "但冒險者該挑戰一次。^FF0000屠殺腐屍^000000 值得清掉。";
+						cutin "",255;
+					}
+					else if (checkquest(13135,HUNTING) == 2) {
+						mes "你很厲害！清完了。牠們要再出現得花點時間。";
+						callsub S_Quest,13135,13136,1;
+					}
+					else {
+						cutin "???????",3;  //zombie_slaughter_card
+						mes "牠們跟襤褸腐屍不同，很危險，因為會揮舞尖銳的東西。";
+						next;
+						mes "[旋律傑克]";
+						mes "請清掉 ^FF0000屠殺腐屍^000000。小心避開牠們的刀刃。";
+						next;
+						cutin "",255;
+						if (select( "接受委託。", "停止。" ) == 1) {
+							mes "[旋律傑克]";
+							mes "你要忙的事很多，我就少說了。清掉牠們。";
+							callsub S_Quest,13136,13135;
+						}
+					}
+					close;
+				case 3:
+					if (checkquest(13138,PLAYTIME) == 0)
+						mes "惡耗女妖清掉了。委託反正解決了，但還沒結束。遲早又會需要。";
+					else if (checkquest(13137,HUNTING) == 1) {
+						cutin "????",3;  //banshee_card
+						mes "冒險時你會發現，有時會遇上不受歡迎的東西，不管是魔物還是同伴。";
+						next;
+						mes "[旋律傑克]";
+						mes "這委託對我就是那樣。我就是不喜歡那些生物，也不喜歡給這委託的理由。";
+						cutin "",255;
+					}
+					else if (checkquest(13137,HUNTING) == 2) {
+						mes "你一定累了。硬闖超出能力的地方。別生氣，我會為此給你報酬。";
+						callsub S_Quest,13137,13138,1;
+					}
+					else {
+						cutin "????",3;  //banshee_card
+						mes "請清掉無名島內的 ^FF0000惡耗女妖^000000。別說不。你也知道這也是為了艾鳩。";
+						next;
+						mes "[旋律傑克]";
+						mes "惡耗女妖和艾鳩都夠煩。我才不會接這委託，但你會不同。對吧？";
+						next;
+						cutin "",255;
+						if (select( "接受委託。", "停止。" ) == 1) {
+							mes "[旋律傑克]";
+							mes "看吧？有人需要這委託。清掉無名島的 ^FF0000惡耗女妖^000000。";
+							callsub S_Quest,13138,13137;
+						}
+					}
+					close;
+				}
+			case 4:
+				mes "深淵湖有來自小女孩的委託。非常勤奮。";
+				next;
+				if (select( "紅貝勒斯與綠貝勒斯已清除。", "黃俄希托斯與灰俄希托斯已清除。" ) == 1) {
+					mes "[旋律傑克]";
+					if (checkquest(13140,PLAYTIME) == 0)
+						mes "綠龍和紅龍讓我想起西瓜。";
+					else if (checkquest(13139,HUNTING) == 1) {
+						cutin "???????",3;  //ferus_card
+						mes "深淵湖……你該不會知道怎麼進去吧？你不會是那種連這情報都沒有的冒險者吧？";
+						next;
+						mes "[旋律傑克]";
+						mes "以防萬一給你線索：鑰匙和入口就在那附近能找到。";
+						cutin "",255;
+					}
+					else if (checkquest(13139,HUNTING) == 2) {
+						mes "龍都清完了嗎？休息一天吧。";
+						callsub S_Quest,13139,13140,1;
+					}
+					else {
+						cutin "???????",3;  //ferus__card
+						mes "深淵湖裡外都是龍。龍並不特別，只是太多了。";
+						next;
+						mes "[旋律傑克]";
+						mes "紅貝勒斯和綠貝勒斯哪個比較危險？我不知道。兩個都清掉。";
+						next;
+						cutin "",255;
+						if (select( "接受委託。", "停止。" ) == 1) {
+							mes "[旋律傑克]";
+							mes "綠的紅的都不礙事。但無論如何，清完再回來。";
+							callsub S_Quest,13140,13139;
+						}
+					}
+				}
+				else {
+					mes "[旋律傑克]";
+					if (checkquest(13142,PLAYTIME) == 0)
+						mes "休息吧。我們還得再去制服俄希托斯龍。";
+					else if (checkquest(13141,HUNTING) == 1) {
+						cutin "????????",3;  //acidus__card
+						mes "深淵湖並不近。但值得一訪。";
+						next;
+						mes "[旋律傑克]";
+						mes "嚴格來說這是訓練，但假裝你在幫人就好。會有報酬。";
+						cutin "",255;
+					}
+					else if (checkquest(13141,HUNTING) == 2) {
+						mes "你比我想的更有天分。若找到戰術，下次好好應付。這門功課交給你了。";
+						callsub S_Quest,13141,13142,1;
+					}
+					else {
+						cutin "??????",3;  //acidus_card
+						mes "深淵湖裡有龍棲息的洞穴。數量很多，但會飛的東西很煩。";
+						next;
+						mes "[旋律傑克]";
+						mes "盡你所能制服牠們。別在意顏色，反正都要清。";
+						next;
+						cutin "",255;
+						if (select( "接受委託。", "停止。" ) == 1) {
+							mes "[旋律傑克]";
+							mes "在深淵湖最底層制服黃俄希托斯與灰俄希托斯。";
+							callsub S_Quest,13142,13141;
+						}
+					}
+				}
+				close;
+			}
+		}
+		else {
+			mes "你是幫完艾鳩了，還是放棄了？反正我跟你沒生意了。";
+			next;
+			callsub S_Erasequest,
+				13119,"代行刑者",
+				13121,"慰勞者",
+				13123,"安息者",
+				13125,"監視者",
+				13127,"潘貝勒克和伊西拉",
+				13129,"異形",
+				13131,"阿卡布和埃奇歐",
+				13133,"襤褸腐屍",
+				13135,"屠殺腐屍",
+				13137,"惡耗女妖",
+				13139,"貝勒斯 ",
+				13141,"俄希托斯";
+			mes "[旋律傑克]";
+			mes "不確定你有沒有找到要找的……我不能再介入了。謝謝。";
+		}
+	}
+	close;
+S_Quest:
+	if (isbegin_quest(getarg(0)))
+		erasequest getarg(0);
+	setquest getarg(1);
+	if (getarg(2,0))
+		getexp 900000,200000;
+	return;
+S_Erasequest:
+	.@total = getargcount();
+	for ( .@i = 0; .@i < .@total; .@i += 2 ) {
+		.@quest_id = getarg(.@i);
+		switch( checkquest(.@quest_id,HUNTING) ) {
+		case -1:
+			if (checkquest(.@quest_id+1) > -1)
+				erasequest (.@quest_id+1);
+			continue;
+		case 0:
+		case 1:
+			mes "[旋律傑克]";
+			mes getarg(.@i+1) +"已清除。不必再接更多委託。";
+			break;
+		case 2:
+			mes "[旋律傑克]";
+			mes getarg(.@i+1) +"已清除。交易就是交易。我該拿報酬了。";
+			getexp 900000,200000;
+			break;
+		}
+		erasequest .@quest_id;
+		next;
+	}
+	return;
+OnTouch_:
+	if (para_120lv01 == 1) {
+		emotion ET_SURPRISE;
+		mes "[旋律傑克]";
+		mes "喂！……等等？";
+		close;
+	}
+	end;
+}
+
+moc_para01,17,77,5	script	Aigu#1	4_F_IU,{
+	mes "[艾鳩]";
+	if (!callfunc("F_HasEdenGroupMark")) {
+		mes "喔，你怎麼不是伊甸園的一員？";
+		mes "我只跟基礎等級 ^FF0000121～130^000000 的冒險者說話。";
+	}
+	else if (para_120lv01 == 0) {
+		cutin "igu01",2;
+		mes "嗨？像今天這麼好的天氣。能拜託你一件事嗎？聽說伊甸園的冒險者人都很好。";
+		next;
+		if (select( "我可不是那種好人。", "好，我幫忙。" ) == 1) {
+			cutin "igu05",2;
+			mes "[艾鳩]";
+			mes "噁……討厭。";
+		}
+		else {
+			cutin "igu03",2;
+			mes "[艾鳩]";
+			mes "真的嗎？那我自我介紹！我是 ^ff0000蒲公英樂團團長艾鳩。^000000";
+			next;
+			mes "[艾鳩]";
+			mes "我剛從地方公演回來。有個人我想見卻失蹤了，所以來伊甸園發委託。";
+			next;
+			mes "[艾鳩]";
+			mes "因為沒人負責，大家又都忙，我決定自己發委託。謝謝幫忙。";
+			para_120lv01 = 1;
+		}
+	}
+	else if (para_120lv01 > 0) {
+		cutin "igu01",2;
+		mes "能回到米德加爾特真好！跟第一天一樣興奮。";
+		next;
+		if (select( "你的委託是什麼？", "談點別的。" ) == 2) {
+			cutin "igu01",2;
+			mes "[艾鳩]";
+			mes "蒲公英樂團走遍世界，把療癒的音樂帶給人們";
+			next;
+			cutin "igu02",2;
+			mes "[艾鳩]";
+			mes "其實我們的歌沒有魔法，但我確定有幫助，因為是我在唱。";
+		}
+		else if (BaseLevel < 121) {
+			cutin "igu04",2;
+			mes "[艾鳩]";
+			mes "感覺你現在還難接下我的委託？現在接只會讓更多人迷路。不如先旅行拓展視野？";
+		}
+		else if (BaseLevel < 131) {
+			mes "[艾鳩]";
+			mes "我為正在找的人和迷路的冒險者設了庇護所。我想知道有哪些冒險者去過那裡。";
+			next;
+			switch( select( "搜索塔納托斯之塔", "搜索拉赫聖所", "搜索無名島", "搜索深淵湖" ) ) {
+				mes "[艾鳩]";
+			case 1:
+				if (checkquest(13115,PLAYTIME) == 0)
+					mes "既然找到了某人的痕跡，還有希望，過一陣子我再請你搜索。";
+				else if (isbegin_quest(13111) == 1) {
+					cutin "igu04",2;
+					mes "你知道有人去過，卻不知道是誰？謝謝。但既然還不知道是誰，明天再請你搜索吧。";
+					callsub S_Quest,13111,13115,1250000,300000;
+				}
+				else if (isbegin_quest(13107) == 1)
+					mes "塔頂也許找得到庇護所。就算那庇護所也只有水和篝火。";
+				else {
+					mes "因為危險的魔物和塔納托斯之塔的高度，冒險者很容易迷路。但對某些冒險者並非不可能，請幫我查看。";
+					next;
+					if (select( "開始搜索。", "取消。" ) == 1) {
+						mes "[艾鳩]";
+						mes "塔納托斯之塔在修發茲發德共和國北方！離朱諾或惠民特都不遠。";
+						callsub S_Quest,13115,13107;// Thanatos Tower Search
+					}
+				}
+				break;
+			case 2:
+				if (checkquest(13116,PLAYTIME) == 0)
+					mes "拉赫搜得夠了。過一陣子再請你。";
+				else if (isbegin_quest(13112) == 1) {
+					mes "旅途怎麼樣？沒特別消息。但還沒結束，我會再請你搜索。";
+					callsub S_Quest,13112,13116,1000000,300000;
+				}
+				else if (isbegin_quest(13108) == 1)
+					mes "聖所不能用平常方式進去。不容易，但我們能在拉赫找到線索。";
+				else {
+					cutin "igu03",2;
+					mes "拉赫神殿裡有聖所。一旦進去，有可能被困在裡面。";
+					next;
+					mes "[艾鳩]";
+					mes "請到第 2 層中段東南側看看，有沒有迷路冒險者的痕跡。";
+					next;
+					if (select( "開始搜索。", "停止。" ) == 1) {
+						cutin "igu05",2;
+						mes "[艾鳩]";
+						mes "祝你搜索平安。";
+						callsub S_Quest,13116,13108;// Rachel holy ground Search
+					}
+				}
+				break;
+			case 3:
+				if (checkquest(13117,PLAYTIME) == 0)
+					mes "無名島的搜索改天再繼續。先休息一下如何？";
+				else if (isbegin_quest(13113) == 1) {
+					mes "謝謝！也有流浪冒險者在幫忙！無論如何還要繼續搜。下次再請幫我。";
+					callsub S_Quest,13113,13117,900000,300000;
+				}
+				else if (isbegin_quest(13109) == 1) {
+					cutin "igu04",2;
+					mes "也許……跟死者一起喝酒閒晃。但請跟我說說話。";
+				}
+				else {
+					cutin "igu03",2;
+					mes "對，也許他們被死者抓住才回不來！無名島沒問題的！請搜索無名島。";
+					next;
+					if (select( "開始搜索。", "停止。" ) == 1) {
+						cutin "igu01",2;
+						mes "[艾鳩]";
+						mes "我會請你搜索無名島修道院地下 1 層。除非你自願，否則我不會讓你冒那個險。";
+						callsub S_Quest,13117,13109;// Unknown island Search
+					}
+				}
+				break;
+			case 4:
+				if (checkquest(13118,PLAYTIME) == 0)
+					mes "過一陣子我會再試著搜索深淵湖。";
+				else if (isbegin_quest(13114) == 1) {
+					cutin "igu05",2;
+					mes "你平安回來了，但看你的表情大概沒什麼好結果。我會再搜，別失望！謝謝。";
+					callsub S_Quest,13114,13118,900000,200000;
+				}
+				else if (isbegin_quest(13110) == 1) {
+					cutin "igu05",2;
+					mes "也許因為湖底沒找到魔物，失望得掉下去了。";
+				}
+				else {
+					mes "我建議仔細搜索深淵湖，尤其是湖心的洞穴。";
+					next;
+					mes "[艾鳩]";
+					mes "對！美好冒險的結局需要龍！我聽說湖底有魔物。";
+					next;
+					if (select( "開始搜索。", "停止。" ) == 1) {
+						mes "[艾鳩]";
+						mes "深淵湖是去惠民特最快的路。請去地下洞穴第 3 層！";
+						callsub S_Quest,13118,13110;// Abyss Lake Search
+					}
+				}
+			}
+		}
+		else {
+			cutin "igu04",2;
+			mes "[艾鳩]";
+			mes "現在不能再給你搜索任務了！你需要適合等級的更高挑戰。";
+			callsub S_Erasequest,
+				13107,"Thanatos Tower",
+				13108,"Rachel Shrine",
+				13109,"Nameless Island",
+				13110,"Abyss Lake";
+			callsub S_Erasequest2,
+				13111,"Thanatos Tower",1250000,300000,
+				13112,"Rachel Shrine",1000000,300000,
+				13113,"Nameless Island",900000,300000,
+				13114,"Abyss Lake",900000,200000;
+			for ( .@i = 13115; .@i <= 13118; .@i++ )
+				if (isbegin_quest(.@i)) erasequest .@i;
+		}
+	}
+	close2;
+	cutin "",255;
+	end;
+S_Quest:
+	if (isbegin_quest(getarg(0)))
+		erasequest getarg(0);
+	setquest getarg(1);
+	if (getarg(2,0))
+		getexp getarg(2),getarg(3);
+	return;
+S_Erasequest:
+	.@total = getargcount();
+	for ( .@i = 0; .@i < .@total; .@i += 2 ) {
+		if (isbegin_quest(getarg(.@i))) {
+			next;
+			mes "[艾鳩]";
+			mes "喔，你還在進行"+ getarg(.@i+1) +"冒險任務。我幫你清掉紀錄，好讓你做更好的任務。";
+			erasequest getarg(.@i);
+		}
+	}
+	return;
+S_Erasequest2:
+	.@total = getargcount();
+	for ( .@i = 0; .@i < .@total; .@i += 4 ) {
+		if (isbegin_quest(getarg(.@i))) {
+			next;
+			mes "[艾鳩]";
+			mes "喔，你已經完成"+ getarg(.@i+1) +"冒險了。謝謝你幫我完成這項任務！";
+			erasequest getarg(.@i);
+			getexp getarg(.@i+2),getarg(.@i+3);
+		}
+	}
+	return;
+}
+
+-	script	Trace of an adventurer	-1,{
+	.@quest = 13106 + atoi(strnpcinfo(2));
+	.@delay = 13110 + atoi(strnpcinfo(2));
+	if (isbegin_quest(.@quest) == 1) {
+		mes "我發現有人來過的痕跡，但找不到線索。回去向艾鳩報告吧。";
+		erasequest .@quest;
+		setquest .@delay;
+	}
+	else
+		mes "這裡有人來過的痕跡。";
+	close;
+}
+thana_step,167,292,5	duplicate(Trace of an adventurer)	Trace of an adventurer#1	4_TRACE
+ra_san05,265,69,5	duplicate(Trace of an adventurer)	Trace of an adventurer#2	4_TRACE
+abbey02,155,290,5	duplicate(Trace of an adventurer)	Trace of an adventurer#3	4_TRACE
+abyss_03,102,140,5	duplicate(Trace of an adventurer)	Trace of an adventurer#4	4_TRACE
+
+tha_t06,126,128,3	script	Suspicious Monster#1	4_DEVIRUCHI,{
+	mes "[偽裝的冒險者]";
+	mes "我只是為了 5000 Zeny 在這危險地方工作……你是接下伊甸園委託的冒險者嗎？";
+	next;
+	switch( select( "是","否" ) ) {
+		mes "[偽裝的冒險者]";
+	case 1:
+		if (BaseLevel < 121 || BaseLevel > 130) {
+			mes "第一眼就看出不是你！";
+			close;
+		}
+		mes "正在進行艾鳩委託的冒險者，會代替艾鳩被傳送到上層。";
+		next;
+		if (select( "上去。", "不要上去。" ) == 1) {
+			mes "[偽裝的冒險者]";
+			if (isbegin_quest(13107) != 1)
+				mes "看來你目前沒在做塔納托斯之塔的冒險委託。抱歉，我這是為了艾鳩，不是為你。";
+			else {
+				mes "小心！上去就下不來了。為了艾鳩！";
+				close2;
+				warp "thana_step",69,369;
+				end;
+			}
+		}
+		close;
+	case 2:
+		mes "或者請假裝不認識我！若你拆穿我，我會有危險！";
+		close;
+	}
+}

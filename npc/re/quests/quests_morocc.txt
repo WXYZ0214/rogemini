@@ -1,0 +1,258 @@
+//===== rAthena Script =======================================
+//= Morocc Quest NPCs
+//===== By: ==================================================
+//= Euphy
+//===== Current Version: =====================================
+//= 1.1
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= [Official Conversion]
+//= Quest NPCs related to Morocc.
+//===== Additional Comments: =================================
+//= 1.0 First Version.
+//= 1.0a Gathered remaining dialogues. [Euphy]
+//= 1.1 Added new warpers for Satan Morocc maps. [Euphy]
+//============================================================
+
+// Stop Post Quest
+// ============================================================
+morocc,152,167,4	duplicate(William)	William#moc	89
+
+// Binoculars Quest
+// ============================================================
+morocc,169,168,4	duplicate(Alchemist)	Alchemist#moc	64
+
+// Resurrection of Satan Morocc
+// ============================================================
+-	script	Continental Guard#man	-1,{
+	mes "[大陸衛隊]";
+	mes "總部偵測到異常的時空現象，已下令封鎖此區域。";
+	next;
+	mes "[大陸衛隊]";
+	mes "若你執意前往下一區，後果請自行負責。";
+	next;
+	switch(select("算了。:進入原野。")) {
+	case 1:
+		mes "[大陸衛隊]";
+		mes "明智的選擇。";
+		mes "一路平安。";
+		close;
+	case 2:
+		mes "[大陸衛隊]";
+		mes "我明白了。";
+		mes "馬上送你到原野。";
+		close2;
+		warp "moc_fild20",208,207;
+		end;
+	}
+}
+moc_fild07,380,202,1	duplicate(Continental Guard#man)	Continental Guard#man1	852
+moc_fild11,189,360,6	duplicate(Continental Guard#man)	Continental Guard#man2	852
+prt_fild10,263,23,1	duplicate(Continental Guard#man)	Continental Guard#man3	852
+prt_fild09,95,19,1	duplicate(Continental Guard#man)	Continental Guard#man4	852
+prt_fild09,246,17,1	duplicate(Continental Guard#man)	Continental Guard#man5	852
+moc_fild13,32,171,6	duplicate(Continental Guard#man)	Continental Guard#man6	852
+moc_fild16,124,381,4	duplicate(Continental Guard#man)	Continental Guard#man7	852
+moc_fild16,333,380,4	duplicate(Continental Guard#man)	Continental Guard#man8	852
+moc_fild01,84,19,1	duplicate(Continental Guard#man)	Continental Guard#man9	852
+
+morocc,176,101,3	duplicate(Continental Official)	Continental Official#mor	754
+
+// Pyramids Nightmare Mode :: nightmare_pry
+//============================================================
+moc_prydb1,103,54,3	script	Suspicious Cat#night	547,{
+	mes "[可疑的貓咪]";
+	mes "真不敢相信木乃伊能把我搞成這樣。哎喲，好痛。可不能讓人發現……";
+	next;
+	if(select("木乃伊？發生什麼事？:假裝什麼都不知道。") == 2)
+		close;
+	mes "[可疑的貓咪]";
+	mes "被你抓到了！可惡……沒想到盜墓者的名聲會被糟蹋成這樣……";
+	next;
+	mes "[可疑的貓咪]";
+	mes "但是拜託，它們太奇怪了！只是木乃伊而已，知道嗎？不該那麼強啊！";
+	next;
+	if(select("很強的木乃伊？它們在哪？:結束對話。") == 2) {
+		mes "[可疑的貓咪]";
+		mes "什麼～你不想聽我的故事？好啊！最好別在別的地方提我的名字！";
+		close;
+	}
+	mes "[可疑的貓咪]";
+	mes "哈哈，這是秘密。";
+	mes "我是在偷竊時發現的……不對，我是說，只是路過金字塔而已。";
+	next;
+	mes "[可疑的貓咪]";
+	mes "看到木乃伊朝我走來時，我還心想「隨便啦」沒放在心上。結果它一巴掌就把我打趴了！怎麼能對這麼可愛的貓咪下手！你這包繃帶的怪物……給我等著瞧！";
+	next;
+	if(select("我也想去。:結束對話。") == 2)
+		close;
+	mes "[可疑的貓咪]";
+	mes "才不要！那條路是我花好多時間才找到的！！";
+	next;
+	mes "[可疑的貓咪]";
+	mes "嗯……但如果你堅持，給我 5000 Zeny，我就帶你去。";
+	mes "什麼～？別那樣看我！你知道貓咪在米德加爾特活下去有多難嗎！";
+	next;
+	mes "[可疑的貓咪]";
+	mes "^FF0000不過仔細想想，像你這種弱雞過去也撐不久。運氣好大概只能撐一秒？^000000";
+	mes "好吧，反正不關我的事。但我可有警告過你！";
+	next;
+	switch(select("支付 5,000 zeny 出發。:算了。")) {
+	case 1:
+		if (Zeny < 5000) {
+			mes "[可疑的貓咪]";
+			mes "你想去哪啊！窮成這樣！";
+			close;
+		}
+		set Zeny, Zeny-5000;
+		mes "[可疑的貓咪]";
+		mes "呸，這些舊錢算什麼……你沒有閃閃發亮的東西嗎？！";
+		mes "啊，跟上我！";
+		close2;
+		warp "moc_prydn1",93,96;
+		end;
+	case 2:
+		mes "[可疑的貓咪]";
+		mes "天哪，你連 5000 Zeny 都沒有吧？";
+		close;
+	}
+}
+
+moc_prydn1,94,98,3	script	Suspicious Cat#night2	547,{
+	mes "[可疑的貓咪]";
+	mes "你一不注意，那隻蠢木乃伊又打了我一巴掌！吸鼻子……我們回去吧，喵！";
+	next;
+	switch(select("返回盜賊公會:消滅維特:消滅古代木乃伊:沒什麼事")) {
+	case 1:
+		mes "[可疑的貓咪]";
+		mes "對對……我們回去吧。";
+		close2;
+		warp "moc_prydb1",100,57;
+		end;
+	case 2:
+		set .@playtime, checkquest(2290,PLAYTIME);
+		if (.@playtime == 0 || .@playtime == 1) {
+			mes "[可疑的貓咪]";
+			mes "看那維特，怕我們了吧！呀哈哈！至少一陣子內我們安全了！";
+			close;
+		} else if (.@playtime == 2)
+			erasequest 2290;
+		set .@hunting, checkquest(2289,HUNTING);
+		if (.@hunting == -1) {
+			mes "[可疑的貓咪]";
+			mes "你知道貓跟狗處不來嗎？";
+			next;
+			mes "[可疑的貓咪]";
+			mes "看看那隻又醜又可怕的維特。它皺著臉、搖著尾巴，還想靠近。";
+			mes "喔，你沒有尾巴對吧？它把我當成眼中釘，現在想找我打架！";
+			next;
+			mes "[可疑的貓咪]";
+			mes "看它那樣又貪又流口水……連呼吸方式我都不喜歡。受不了它那種咕嚕咕嚕的聲音……";
+			mes "很明顯它在等機會從背後偷襲我。";
+			next;
+			mes "[可疑的貓咪]";
+			mes "天哪，要不是我肚子痛，早就把它臉抓爛了！";
+			mes "喂，可不是因為我怕馬尤魯喔！";
+			next;
+			mes "[可疑的貓咪]";
+			mes "想回家的話，最好先把那隻醜狗打一頓！不然它會咬你！";
+			next;
+			switch(select("幫他:離遠一點")) {
+			case 1:
+				mes "[可疑的貓咪]";
+				mes "好，目標數量是 20！加油！";
+				setquest 2289;
+				close;
+			case 2:
+				mes "[可疑的貓咪]";
+				mes "哼！你不關心我？好啊，叛徒！";
+				close;
+			}
+		} else if (.@hunting == 0 || .@hunting == 1) {
+			mes "[可疑的貓咪]";
+			mes "維特的特訓順利嗎？";
+			next;
+			switch(select("當然。:我想停止。")) {
+			case 1:
+				mes "[可疑的貓咪]";
+				mes "很好。繼續保持！";
+				close;
+			case 2:
+				mes "[可疑的貓咪]";
+				mes "什麼？你太不負責任了！";
+				erasequest 2289;
+				close;
+			}
+		} else if (.@hunting == 2) {
+			mes "[可疑的貓咪]";
+			mes "嘿，你還挺有用的！幹得好！";
+			mes "那維特一陣子內不敢靠近這裡了吧？姆哈哈！";
+			changequest 2289,2290;
+			getexp 300000,100000;
+			close;
+		}
+	case 3:
+		set .@playtime, checkquest(2291,PLAYTIME);
+		if (.@playtime == 0 || .@playtime == 1) {
+			mes "[可疑的貓咪]";
+			mes "很好，我會好好利用你爭取到的時間！但得先處理這個肚子痛……";
+			close;
+		} else if (.@playtime == 2)
+			erasequest 2291;
+		set .@hunting, checkquest(2292,HUNTING);
+		if (.@hunting == -1) {
+			mes "[可疑的貓咪]";
+			mes "珍貴寶物應該就藏在這裡深處的秘密地方！";
+			mes "我敢肯定木乃伊的珍貴寶物藏在地下二層。";
+			next;
+			mes "[可疑的貓咪]";
+			mes "可古代木乃伊趁我不備，一傢伙打在我頭上！";
+			next;
+			mes "[可疑的貓咪]";
+			mes "它們一定是想摧毀我優越的腦細胞，好阻止我找到寶物！！";
+			next;
+			mes "[可疑的貓咪]";
+			mes "它們阻止不了我！我們去解決古代木乃伊吧！！";
+			next;
+			mes "[可疑的貓咪]";
+			mes "別問為什麼！我相信你也不想讓那些美麗的寶物永遠藏在黑暗裡！";
+			next;
+			switch(select("幫他:離遠一點")) {
+			case 1:
+				mes "[可疑的貓咪]";
+				mes "好，目標數量是 20！加油！";
+				setquest 2292;
+				close;
+			case 2:
+				mes "[可疑的貓咪]";
+				mes "呸，你真冷血。";
+				close;
+			}
+		} else if (.@hunting == 0 || .@hunting == 1) {
+			mes "[可疑的貓咪]";
+			mes "跟古代木乃伊的戰鬥順利嗎？";
+			next;
+			switch(select("當然。:我想停止。")) {
+			case 1:
+				mes "[可疑的貓咪]";
+				mes "很好。繼續保持！";
+				close;
+			case 2:
+				mes "[可疑的貓咪]";
+				mes "什麼？你太不負責任了！";
+				erasequest 2292;
+				close;
+			}
+		} else if (.@hunting == 2) {
+			mes "[可疑的貓咪]";
+			mes "嘿，你還挺有用的！幹得好！";
+			mes "那古代木乃伊一陣子內不敢靠近這裡了吧？姆哈哈！";
+			changequest 2292,2291;
+			getexp 600000,200000;
+			close;
+		}
+	case 4:
+		close;
+	}
+}

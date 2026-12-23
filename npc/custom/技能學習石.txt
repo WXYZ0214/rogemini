@@ -1,0 +1,150 @@
+//===== 技能學習石 ============================================
+//= 雙擊道具 39022 後，選擇目前職業尚未學會的任務技能。
+//= 學會才消耗 1 顆；取消不消耗。無實體 NPC。
+//= 緊急治療／裝死：轉職時由 F_GetPlatinumSkills 贈送，不在此清單。
+//============================================================
+
+function	script	F_SkillStone_Push	{
+	if (getskilllv(getarg(0)) > 0)
+		return;
+	.@i = getarraysize(@skstone_id$);
+	setarray @skstone_id$[.@i], getarg(0);
+	setarray @skstone_name$[.@i], getarg(1);
+	return;
+}
+
+function	script	F_SkillLearningStone	{
+	deletearray @skstone_id$;
+	deletearray @skstone_name$;
+
+	switch (BaseClass) {
+	case Job_Novice:
+		break;
+	case Job_Swordman:
+		callfunc "F_SkillStone_Push", "SM_MOVINGRECOVERY", "移動時恢復HP";
+		callfunc "F_SkillStone_Push", "SM_FATALBLOW", "致命一擊";
+		callfunc "F_SkillStone_Push", "SM_AUTOBERSERK", "狂暴狀態";
+		break;
+	case Job_Mage:
+		callfunc "F_SkillStone_Push", "MG_ENERGYCOAT", "能量外套";
+		break;
+	case Job_Archer:
+		callfunc "F_SkillStone_Push", "AC_MAKINGARROW", "製作箭";
+		callfunc "F_SkillStone_Push", "AC_CHARGEARROW", "後推射擊";
+		break;
+	case Job_Acolyte:
+		callfunc "F_SkillStone_Push", "AL_HOLYLIGHT", "神聖之光";
+		break;
+	case Job_Merchant:
+		callfunc "F_SkillStone_Push", "MC_LOUD", "大聲吶喊";
+		callfunc "F_SkillStone_Push", "MC_CHANGECART", "改裝手推車";
+		callfunc "F_SkillStone_Push", "MC_CARTREVOLUTION", "手推車攻擊";
+		break;
+	case Job_Thief:
+		callfunc "F_SkillStone_Push", "TF_SPRINKLESAND", "噴砂";
+		callfunc "F_SkillStone_Push", "TF_BACKSLIDING", "後退迴避";
+		callfunc "F_SkillStone_Push", "TF_PICKSTONE", "撿石頭";
+		callfunc "F_SkillStone_Push", "TF_THROWSTONE", "投擲石頭";
+		break;
+	}
+
+	switch (BaseJob) {
+	case Job_Knight:
+		callfunc "F_SkillStone_Push", "KN_CHARGEATK", "衝鋒攻擊";
+		break;
+	case Job_Priest:
+		callfunc "F_SkillStone_Push", "PR_REDEMPTIO", "贖罪";
+		break;
+	case Job_Wizard:
+		callfunc "F_SkillStone_Push", "WZ_SIGHTBLASTER", "火神守護";
+		break;
+	case Job_Blacksmith:
+		callfunc "F_SkillStone_Push", "BS_UNFAIRLYTRICK", "詭詐交易";
+		callfunc "F_SkillStone_Push", "BS_GREED", "貪婪";
+		break;
+	case Job_Hunter:
+		callfunc "F_SkillStone_Push", "HT_PHANTASMIC", "幻影箭";
+		break;
+	case Job_Assassin:
+		callfunc "F_SkillStone_Push", "AS_SONICACCEL", "音速加速";
+		callfunc "F_SkillStone_Push", "AS_VENOMKNIFE", "毒刃";
+		break;
+	case Job_Crusader:
+		callfunc "F_SkillStone_Push", "CR_SHRINK", "退縮";
+		break;
+	case Job_Monk:
+		callfunc "F_SkillStone_Push", "MO_KITRANSLATION", "氣功轉移";
+		callfunc "F_SkillStone_Push", "MO_BALKYOUNG", "爆氣";
+		break;
+	case Job_Sage:
+		callfunc "F_SkillStone_Push", "SA_CREATECON", "元素轉換器製作";
+		.@ele = getskilllv("SA_ELEMENTFIRE") + getskilllv("SA_ELEMENTGROUND") + getskilllv("SA_ELEMENTWIND") + getskilllv("SA_ELEMENTWATER");
+		if (.@ele == 0) {
+			callfunc "F_SkillStone_Push", "SA_ELEMENTFIRE", "火屬性變化";
+			callfunc "F_SkillStone_Push", "SA_ELEMENTGROUND", "地屬性變化";
+			callfunc "F_SkillStone_Push", "SA_ELEMENTWIND", "風屬性變化";
+			callfunc "F_SkillStone_Push", "SA_ELEMENTWATER", "水屬性變化";
+		}
+		break;
+	case Job_Rogue:
+		callfunc "F_SkillStone_Push", "RG_CLOSECONFINE", "絕對束縛";
+		break;
+	case Job_Alchemist:
+		callfunc "F_SkillStone_Push", "AM_BIOETHICS", "生命倫理";
+		break;
+	case Job_Bard:
+		callfunc "F_SkillStone_Push", "BA_PANGVOICE", "醜惡之聲";
+		break;
+	case Job_Dancer:
+		callfunc "F_SkillStone_Push", "DC_WINKCHARM", "媚眼";
+		break;
+	}
+
+	.@n = getarraysize(@skstone_id$);
+	if (.@n < 1) {
+		mes "[技能學習石]";
+		mes "你目前職業的任務技能都已經學會了。";
+		close;
+	}
+
+	mes "[技能學習石]";
+	mes "目前職業：^0055FF" + jobname(Class) + "^000000";
+	mes "選擇要學習的任務技能。";
+	mes "學會後會消耗 ^0000FF1 顆技能學習石^000000。";
+	next;
+
+	.@menu$ = "";
+	for (.@i = 0; .@i < .@n; .@i++)
+		.@menu$ = .@menu$ + @skstone_name$[.@i] + ":";
+	.@menu$ = .@menu$ + "取消";
+	.@sel = select(.@menu$);
+	if (.@sel > .@n) {
+		mes "[技能學習石]";
+		mes "已取消。";
+		close;
+	}
+
+	.@idx = .@sel - 1;
+	.@sid$ = @skstone_id$[.@idx];
+	.@sname$ = @skstone_name$[.@idx];
+	deletearray @skstone_id$;
+	deletearray @skstone_name$;
+
+	if (countitem(39022) < 1) {
+		mes "[技能學習石]";
+		mes "背包裡沒有技能學習石。";
+		close;
+	}
+	if (getskilllv(.@sid$) > 0) {
+		mes "[技能學習石]";
+		mes "你已經學會「" + .@sname$ + "」了。";
+		close;
+	}
+
+	delitem 39022, 1;
+	skill .@sid$, 1, SKILL_PERM;
+	specialeffect2 EF_ABSORBSPIRITS;
+	mes "[技能學習石]";
+	mes "已學會「^0055FF" + .@sname$ + "^000000」。";
+	close;
+}

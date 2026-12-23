@@ -1,0 +1,283 @@
+//===== rAthena Script =======================================
+//= Lunar New Year Event (2008)
+//===== By: ==================================================
+//= L0ne_W0lf
+//===== Current Version: =====================================
+//= 1.1
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= iRO Lunar New Year event; Year of the Rat. (2008)
+//= Kill Cramps, Taruus, and Matrins to retrieve "Rice Pouches"
+//= in return for various rice-themed foods, envelopes, and
+//= a "New year Doll" egg. Rates are guessed.
+//=
+//= Cramp, Tarou, and Matrin drops altered, Uncomment in
+//= mob_db2 to enable. [required]
+//=
+//= Miss Lunar NPC uses the sprite 4_f_nacoruri, which isn't
+//= standard in kRO's data files. If you're having problems
+//= or are unsure if your client supports that sprite, an
+//= alternate NPC header has been included.
+//===== Additional Comments: =================================
+//= 1.0 First version. [L0ne_W0lf]
+//= 1.1 Added missing checkweights. [L0ne_W0lf]
+//============================================================
+
+payon_in01,193,30,4	script	磨米奶奶#rat	78,{
+	mes "[磨米奶奶]";
+	if (!lunar_rat) {
+		mes "那些骯髒的小";
+		mes "動物！跑來";
+		mes "跑去，偷走東西";
+		mes "！要是牠們";
+		mes "沒那麼快就好了...";
+		next;
+		select("怎麼了？");
+		mes "[磨米奶奶]";
+		mes "噢，我正在做";
+		mes "一些年糕和";
+		mes "糕點來慶祝";
+		mes "新年，但這些";
+		mes "動物偷走了";
+		mes "我準備的米袋。";
+		next;
+		select("米袋？");
+		mes "[磨米奶奶]";
+		mes "是的，我兒子需要";
+		mes "米袋來在臼中";
+		mes "搗米，但如果";
+		mes "我連米都沒有";
+		mes "就做不了糕點。你";
+		mes "能幫幫我嗎？";
+		next;
+		if (select("當然。:我根本不認識你。") == 1) {
+			set lunar_rat,1;
+			mes "[" + strcharinfo(0)+"]";
+			mes "當然。";
+			mes "我能做什麼？";
+			next;
+			mes "[磨米奶奶]";
+			mes "嗯，你覺得";
+			mes "能抓住偷走";
+			mes "我米袋的動物嗎？";
+			mes "牠們是藍色和";
+			mes "白色的老鼠，還有";
+			mes "討厭的小鼴鼠。";
+			next;
+			select("沒問題。");
+			mes "[" + strcharinfo(0)+"]";
+			mes "沒問題。";
+			mes "我會抓住那些動物，";
+			mes "並帶回所有";
+			mes "能找到的米袋。";
+			next;
+			mes "[磨米奶奶]";
+			mes "噢，謝謝你！";
+			mes "祝你好運抓住";
+			mes "那些害蟲~";
+			close;
+		}
+		mes "[磨米奶奶]";
+		mes "我... 嗯...";
+		mes "說得對，但我";
+		mes "本打算給你";
+		mes "好東西作為";
+		mes "回報。我知道你";
+		mes "不是壞人，所以...";
+		close;
+	}
+	else if ((lunar_rat >= 1 && lunar_rat <= 2) || lunar_rat == 4) {
+		if (countitem(7770) >= 1 && lunar_rat == 2) {
+			mes "噢，那是";
+			mes "我兒子做的甜米嗎？";
+			mes "能給我嗎？";
+			mes "請在這裡等一下，";
+			mes "我給你做些糕點~";
+			delitem 7770,1; //Sweet_rice
+			set lunar_rat,3;
+			close;
+		}
+		else if (lunar_rat == 4) {
+			if (countitem(7770) >= 1) {
+				mes "噢，那是";
+				mes "我兒子做的甜米嗎？";
+				mes "能給我嗎？";
+				mes "請在這裡等一下，";
+				mes "我給你做些糕點~";
+				delitem 7770,1; //Sweet_rice
+				set lunar_rat,5;
+				close;
+			}
+			mes "噢，所有的";
+			mes "米袋在哪？我們";
+			mes "需要它們來做更多年糕...";
+			close;
+		}
+		else if (countitem(7869) < 1 && lunar_rat <= 2) {
+			mes "噢，那些白色和";
+			mes "藍色的老鼠可能";
+			mes "偷了我的米袋";
+			mes "那些鼴鼠可能也";
+			mes "拿了。真是討厭的";
+			mes "小動物，不是嗎？";
+			close;
+		}
+		mes "噢，那是我的";
+		mes "米袋嗎？抱歉，";
+		mes "但我髖部疼痛..";
+		mes "能否麻煩你";
+		mes "幫我送到";
+		mes "我兒子那裡？";
+		set lunar_rat,2;
+		close;
+	}
+	else if (lunar_rat == 3 || lunar_rat == 5) {
+		set .@reward,rand(1,100);
+		if (.@reward <= 5) {
+			if (lunar_rat == 3) {
+				getitem 9038,1; // New_Year_Doll_Egg
+				set lunar_rat,4;
+			}
+			else if (lunar_rat == 5) {
+				getitem 668,1; // Red_Envelope
+			}
+		}
+		else if (.@reward >= 6 && .@reward <= 10) getitem 12198,2; // Lucky_Rice_Cake
+		else if (.@reward >= 11 && .@reward <= 30) getitem 12195,3; // Plain_Rice_Cake
+		else if (.@reward >= 31 && .@reward <= 40) getitem 12196,2; // Hearty_Rice_Cake
+		else if (.@reward >= 41 && .@reward <= 55) getitem 12123,2; // Honey_Pastry
+		else if (.@reward >= 56 && .@reward <= 70) getitem 12122,2; // Sesame_Pastry
+		else if (.@reward >= 71 && .@reward <= 80) getitem 12124,2; // Rainbow_Cake
+		else if (.@reward >= 81 && .@reward <= 90) getitem 12198,2; // Korean_Rice_Cake
+		else if (.@reward >= 91 && .@reward <= 100) getitem 12197,3; // Salty_Rice_Cake
+		// After getting the egg there is a chance to get an envelope with each turn in
+		if (rand(1,20) <= 5 && lunar_rat == 4) getitem 668,1; // Red_Envelope
+		// Set the quest accordingly for repeat turn-ins.
+		if (lunar_rat == 3) set lunar_rat,2;
+		else if (lunar_rat == 5) set lunar_rat,4;
+		mes "這遠不足以";
+		mes "回報你為我";
+		mes "所做的，但我想";
+		mes "送你這個剛做好的";
+		mes "糕點。請享用~";
+		next;
+		mes "[磨米奶奶]";
+		mes "謝謝你的";
+		mes "甜米！我會";
+		mes "為你做";
+		mes "美味的東西，如果你";
+		mes "再帶來，好嗎？";
+		close;
+	}
+}
+
+payon,215,127,4	script	磨米男子#rat	54,{
+	mes "[磨米男子]";
+	if (!lunar_rat) {
+		mes "真讓人心碎...";
+		mes "我媽花了這麼多";
+		mes "時間準備";
+		mes "新年的米，卻全被";
+		mes "老鼠和害蟲偷走了！";
+		close;
+	}
+	else if (lunar_rat == 1) {
+		mes "我聽母親說";
+		mes "你在幫她。";
+		mes "她是位慈祥的老太太吧？";
+		mes "如果你找到米袋，";
+		mes "也許該讓她";
+		mes "先檢查一下。";
+		close;
+	}
+	else if (lunar_rat >= 2) {
+		if (countitem(7869) < 1) {
+			mes "如果你帶來";
+			mes "米袋，我就能";
+			mes "搗成甜米。";
+			mes "你是來幫我";
+			mes "母親的，對吧？謝謝，";
+			mes "真的很感謝。";
+			close;
+		}
+		mes "噢，你帶來了";
+		mes "我母親的米袋？";
+		mes "等一下，我";
+		mes "把米搗成";
+		mes "糊狀，馬上好。";
+		next;
+		mes "[磨米男子]";
+		mes "呼！哈！嘿呀！";
+		mes "咻沙！咻沙！";
+		mes "喀搭搭搭搭搭！";
+		mes "咻沙！";
+		next;
+		mes "[磨米男子]";
+		mes "好了。來，這";
+		mes "甜米已經";
+		mes "可以做成糕點了";
+		mes "能請你帶到";
+		mes "我母親那裡嗎？";
+		delitem 7869,1; //Rice_Pouch
+		getitem 7770,1; //Sweet_Rice
+		close;
+	}
+}
+
+//payon,126,113,4	script	月小姐#rat	862,{
+payon,126,113,4	script	月小姐#rat	719,{
+	mes "[月小姐]";
+	if ((MaxWeight-Weight) < 3000 || checkweight(1201,1) == 0) {
+		mes "噢，抱歉，但我們";
+		mes "無法交易，如果你";
+		mes "帶太多東西的話。";
+		mes "能否把一些";
+		mes "物品存到卡普拉服務處？";
+		close;
+	}
+	if (lunar_rat < 4) {
+		mes "我想賺足夠的";
+		mes "錢買那個大的";
+		mes "新月銀髮簪。";
+		mes "我得盡量多賣";
+		mes "這些麻糬！";
+		close;
+	}
+	else if (lunar_rat >= 4) {
+		mes "噢，你好！我在賣";
+		mes "用甜米做的";
+		mes "特別年糕。你可以";
+		mes "自己吃，或餵給";
+		mes "你的新年娃娃，如果";
+		mes "你有這種寵物的話。";
+		next;
+		mes "[月小姐]";
+		mes "總之，我賣";
+		mes "10個麻糬3000 zeny";
+		mes "想試試嗎？";
+		next;
+		if (select("好:不要") == 1) {
+			if (Zeny >= 3000) {
+				set Zeny,Zeny-3000;
+				getitem 554,10; // Mojji
+				mes "[月小姐]";
+				mes "謝謝，祝你";
+				mes "新年快樂！";
+				mes "請再來~";
+				close;
+			}
+			mes "[月小姐]";
+			mes "噢，抱歉，你";
+			mes "zeny不夠";
+			mes "現在....";
+			close;
+		}
+		mes "[月小姐]";
+		mes "噢，好吧。我會";
+		mes "在這裡，如果你或";
+		mes "朋友想要麻糬";
+		mes "再來，好嗎？再見~";
+		close;
+	}
+}

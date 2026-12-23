@@ -1,0 +1,120 @@
+//============================================================
+// 稱號系統 NPC
+// 功能: 自動賦予稱號 + 擁有清單寫入（裝備欄／稱號簿）
+// 稱號清單:
+//   1005 = 新手探險家 (新玩家自動賦予)
+//   1006 = 資深探險家 (創角超過3天)
+//   1007 = 菁英冒險家 (創角超過7天)
+//   4 = 城主 (擁有城堡的公會會長)
+//============================================================
+
+-	script	title_system	-1,{
+OnPCLoginEvent:
+	.@aid = getcharid(3);
+	// 已拿滿 1005/1006/1007：不再查 charlog（省登入 SQL）
+	if (!(haschartitle(1005) && haschartitle(1006) && haschartitle(1007))) {
+		.@create_time$ = #TITLE_REG_TIME$;
+		if (.@create_time$ == "") {
+			query_sql "SELECT DATE_FORMAT(MIN(time), '%Y-%m-%d %H:%i:%s') FROM charlog WHERE account_id = " + .@aid, .@create_time$;
+			#TITLE_REG_TIME$ = .@create_time$;
+		}
+		if (.@create_time$ == "") {
+			.@days = 0;
+		} else {
+			query_sql "SELECT DATEDIFF(NOW(), '" + .@create_time$ + "')", .@days;
+		}
+		gainchartitle 1005;
+		if (.@days >= 3)
+			gainchartitle 1006;
+		if (.@days >= 7)
+			gainchartitle 1007;
+	} else {
+		.@days = 7;
+	}
+
+	.@current_title = getchartitle();
+
+	// 新玩家: 自動顯示「新手探險家」
+	if (.@current_title == 0) {
+		setchartitle 1005;
+		.@current_title = 1005;
+	}
+
+	// 超過3天: 若仍顯示新手探險家則升級顯示
+	if (.@days >= 3 && .@current_title == 1005) {
+		setchartitle 1006;
+		.@current_title = 1006;
+		dispbottom "[稱號系統] 您已成為「資深探險家」！";
+	}
+
+	// 超過7天: 若仍顯示資深探險家則升級顯示
+	if (.@days >= 7 && .@current_title == 1006) {
+		setchartitle 1007;
+		.@current_title = 1007;
+		dispbottom "[稱號系統] 您已成為「菁英冒險家」！";
+	}
+
+	// 城主判斷: 檢查玩家是否為某城堡的公會會長
+	if (getcharid(2) > 0) {
+		.@gid = getcharid(2);
+		.@is_guildmaster = 0;
+		for (.@i = 1; .@i <= 5; .@i++) {
+			.@map$ = "prtg_cas0" + .@i;
+			if (getcastledata(.@map$, CD_GUILD_ID) == .@gid) {
+				if (getguildmasterid(.@gid) == getcharid(0)) {
+					.@is_guildmaster = 1;
+				}
+			}
+		}
+		for (.@i = 1; .@i <= 5; .@i++) {
+			.@map$ = "payg_cas0" + .@i;
+			if (getcastledata(.@map$, CD_GUILD_ID) == .@gid) {
+				if (getguildmasterid(.@gid) == getcharid(0)) {
+					.@is_guildmaster = 1;
+				}
+			}
+		}
+		for (.@i = 1; .@i <= 5; .@i++) {
+			.@map$ = "aldeg_cas0" + .@i;
+			if (getcastledata(.@map$, CD_GUILD_ID) == .@gid) {
+				if (getguildmasterid(.@gid) == getcharid(0)) {
+					.@is_guildmaster = 1;
+				}
+			}
+		}
+		for (.@i = 1; .@i <= 5; .@i++) {
+			.@map$ = "gefg_cas0" + .@i;
+			if (getcastledata(.@map$, CD_GUILD_ID) == .@gid) {
+				if (getguildmasterid(.@gid) == getcharid(0)) {
+					.@is_guildmaster = 1;
+				}
+			}
+		}
+		for (.@i = 1; .@i <= 5; .@i++) {
+			.@map$ = "schg_cas0" + .@i;
+			if (getcastledata(.@map$, CD_GUILD_ID) == .@gid) {
+				if (getguildmasterid(.@gid) == getcharid(0)) {
+					.@is_guildmaster = 1;
+				}
+			}
+		}
+		for (.@i = 1; .@i <= 5; .@i++) {
+			.@map$ = "arug_cas0" + .@i;
+			if (getcastledata(.@map$, CD_GUILD_ID) == .@gid) {
+				if (getguildmasterid(.@gid) == getcharid(0)) {
+					.@is_guildmaster = 1;
+				}
+			}
+		}
+
+		if (.@is_guildmaster) {
+			title_castle_master = 1;
+		} else {
+			title_castle_master = 0;
+		}
+	} else {
+		title_castle_master = 0;
+	}
+
+	end;
+}

@@ -1,0 +1,373 @@
+//============================================================
+//= RX Flow B 2026-12-16: offline purge done; main picks 2 only
+//= Pool = pre-clear held kinds per group; Main only
+//= Flags: #FR_RX_HOLD2 done; #FR_RX_HOLD2_CLR on success; $FR_RX_HOLD2_G* group done
+//= Fix 2026-12-16d: restore G7/G9/G11 pre-clear pools (opts 14->71); keep G1/3/4/5/6
+//= Fix 2026-12-16c: ESC clear busy+close; OnPCLogout; busy TTL3s; freeloop for 82-AID scans
+//= MVP+BOSS purged offline SQL (inv/cart/stor); NOT mail
+//= backup/rx_hold2_flowb_20261216/
+//============================================================
+
+-	script	FrRxHold2	-1,{
+OnInit:
+	setarray .aids[0], 2000000, 2000001, 2000008, 2000041, 2000043, 2000066, 2000074, 2000079, 2000088, 2000124, 2000131, 2000134, 2000142, 2000305, 2000316, 2000323, 2000324, 2000326, 2000328, 2000330, 2000340, 2000341, 2000343, 2000345, 2000346, 2000347, 2000350, 2000352, 2000354, 2000355, 2000356, 2000357, 2000359, 2000360, 2000361, 2000362, 2000363, 2000372, 2000375, 2000376, 2000377, 2000378, 2000380, 2000384, 2000387, 2000392, 2000393, 2000395, 2000396, 2000398, 2000399, 2000409, 2000411, 2000412, 2000415, 2000416, 2000418, 2000419, 2000421, 2000422, 2000423, 2000424, 2000425, 2000426, 2000427, 2000428, 2000429, 2000430, 2000446, 2000464, 2000466, 2000467, 2000472, 2000502, 2000521, 2000597, 2000629, 2000655, 2000664, 2000674, 2000768, 9000078;
+	setarray .grp_aid[0], 2000008, 2000041, 2000043, 2000074, 2000079, 2000088, 2000124, 2000131, 2000134, 2000142, 2000323, 2000359, 2000360, 2000361, 2000362, 2000363, 2000375, 2000376, 2000377, 2000378, 2000380, 2000384, 2000387, 2000396, 2000398, 2000399, 2000409, 2000411, 2000412, 2000415, 2000416, 2000418, 2000419, 2000421, 2000472, 2000001, 2000066, 2000395, 2000324, 2000326, 2000328, 2000330, 2000340, 2000341, 2000343, 2000345, 2000346, 2000347, 2000350, 2000352, 2000354, 2000355, 2000356, 2000357, 2000392, 2000393, 2000422, 2000423, 2000424, 2000425, 2000426, 2000427, 2000428, 2000429, 2000430, 2000446, 2000464, 2000466, 2000467, 2000629, 9000078, 2000655, 2000664, 2000674, 2000768, 2000000, 2000305, 2000316, 2000372, 2000502, 2000521, 2000597;
+	setarray .grp_gid[0], 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 5, 6, 7, 8, 9, 10, 11;
+	setarray .main_of[0], 2000000, 2000066, 2000124, 2000124, 2000124, 2000066, 2000124, 2000124, 2000124, 2000124, 2000124, 2000124, 2000124, 2000305, 2000316, 2000124, 2000328, 2000328, 2000328, 2000328, 2000328, 2000328, 2000328, 2000328, 2000328, 2000328, 2000328, 2000328, 2000328, 2000328, 2000328, 2000328, 2000124, 2000124, 2000124, 2000124, 2000124, 2000372, 2000124, 2000124, 2000124, 2000124, 2000124, 2000124, 2000124, 2000328, 2000328, 2000066, 2000124, 2000124, 2000124, 2000124, 2000124, 2000124, 2000124, 2000124, 2000124, 2000124, 2000124, 2000328, 2000328, 2000328, 2000328, 2000328, 2000328, 2000328, 2000328, 2000328, 2000328, 2000328, 2000328, 2000328, 2000124, 2000502, 2000521, 2000597, 2000328, 2000655, 2000655, 2000655, 2000655, 2000328;
+	setarray .opt_gid[0], 1, 1, 1, 1, 3, 3, 3, 4, 4, 4, 5, 5, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7;
+	setarray .opt_gid[40], 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 11, 11, 11, 11, 11;
+	setarray .opt_nid[0], 4128, 4357, 4399, 4441, 4077, 4290, 4291, 4183, 4302, 4399, 4134, 4143, 4047, 4169, 4005, 4047, 4054, 4077, 4145, 4174, 4179, 4183, 4207, 4210, 4241, 4246, 4247, 4254, 4266, 4277, 4291, 4303, 4305, 4306, 4330, 4403, 4430, 4561, 4563, 4564;
+	setarray .opt_nid[40], 4576, 4577, 27119, 27150, 27151, 27362, 27363, 300100, 300103, 300239, 4047, 4054, 4128, 4144, 4169, 4174, 4211, 4241, 4403, 4662, 27126, 27362, 27363, 300100, 300217, 300239, 4047, 4127, 4211, 4290, 27363;
+	setarray .opt_name$[0], "黃金蟲卡片", "闇●騎士領主 賽依連卡片", "魔劍士 達納托斯的記憶卡片", "墮落大神官卡片";
+	setarray .opt_name$[4], "劍魚卡片", "狂暴月夜貓卡片", "Kobold Leader卡片", "流浪之狼卡片";
+	setarray .opt_name$[8], "塔奧群卡卡片", "魔劍士 達納托斯的記憶卡片", "德古拉卡片", "獸人英雄卡片";
+	setarray .opt_name$[12], "幽靈波利卡片", "黑暗幻影卡片", "Santa Poring卡片", "幽靈波利卡片";
+	setarray .opt_name$[16], "天使波利卡片", "劍魚卡片", "貝雷傑卡片", "惡魔波利卡片";
+	setarray .opt_name$[20], "龍蠅卡片", "流浪之狼卡片", "神秘之劍卡片", "流浪者卡片";
+	setarray .opt_name$[24], "聖天使波利卡片", "突擊兵卡片", "海星卡片", "獸牙怪卡片";
+	setarray .opt_name$[28], "藍瘋兔卡片", "艾斯恩魔女卡片", "Kobold Leader卡片", "巨大白幽靈卡片";
+	setarray .opt_name$[32], "烏龜將軍卡片", "蛙王卡片", "墨蛇君卡片", "齊爾-D-01卡片";
+	setarray .opt_name$[36], "伊夫利特卡片", "闇●智者 西里亞卡片", "闇●創造者 普拉梅姆卡片", "闇●神行太保 科迪卡片";
+	setarray .opt_name$[40], "喬伊亞卡片", "埃維亞卡片", "不祥烏龜將軍卡片", "劇毒凱美拉卡片";
+	setarray .opt_name$[44], "邪心獵人 伊芙卡片", "汙染蜘蛛女王卡片", "汙染黑暗之王卡片", "格蘭帕皮利亞卡片";
+	setarray .opt_name$[48], "青琴公主卡片", "無語的蟻后卡", "幽靈波利卡片", "天使波利卡片";
+	setarray .opt_name$[52], "黃金蟲卡片", "歐西里斯卡片", "黑暗幻影卡片", "惡魔波利卡片";
+	setarray .opt_name$[56], "蝗蟲之王卡片", "聖天使波利卡片", "齊爾-D-01卡片", "大型蛋黃波利卡片";
+	setarray .opt_name$[60], "波伊塔塔卡片", "汙染蜘蛛女王卡片", "汙染黑暗之王卡片", "格蘭帕皮利亞卡片";
+	setarray .opt_name$[64], "炙熱炎狼卡片", "無語的蟻后卡", "幽靈波利卡片", "夢魘卡片";
+	setarray .opt_name$[68], "蝗蟲之王卡片", "狂暴月夜貓卡片", "汙染黑暗之王卡片";
+	.opt_n = 71;
+	setarray .cards[0], 4005, 4028, 4047, 4054, 4074, 4077, 4121, 4123, 4127, 4128, 4131, 4132, 4134, 4135, 4137, 4142, 4143, 4144, 4145, 4146, 4147, 4148, 4155, 4163, 4168, 4169, 4174, 4179, 4183, 4188, 4197, 4207, 4210, 4211, 4236, 4241, 4246, 4247, 4250, 4254, 4263, 4266, 4273, 4276, 4277, 4290, 4291, 4302, 4303, 4305, 4306, 4310, 4318, 4320, 4324, 4330, 4336, 4342, 4352, 4357, 4359, 4361, 4363, 4365, 4367, 4372, 4374, 4376, 4384, 4386, 4399, 4403, 4407, 4408, 4410, 4419, 4425, 4427, 4428, 4430, 4441, 4456, 4463, 4507, 4509, 4520, 4525, 4560, 4561, 4562, 4563, 4564, 4565, 4566, 4574, 4575, 4576, 4577, 4578, 4579, 4580, 4581, 4592, 4625, 4629, 4636, 4647, 4648, 4649, 4650, 4651, 4652, 4662, 27020, 27025, 27081, 27104, 27105, 27113, 27119, 27126, 27150, 27151, 27152, 27162, 27164, 27294, 27319, 27362, 27363, 31023, 31026, 300078, 300079, 300080, 300100, 300103, 300107, 300217, 300239;
+	.card_n = 140;
+	.card_in$ = "4005,4028,4047,4054,4074,4077,4121,4123,4127,4128,4131,4132,4134,4135,4137,4142,4143,4144,4145,4146,4147,4148,4155,4163,4168,4169,4174,4179,4183,4188,4197,4207,4210,4211,4236,4241,4246,4247,4250,4254,4263,4266,4273,4276,4277,4290,4291,4302,4303,4305,4306,4310,4318,4320,4324,4330,4336,4342,4352,4357,4359,4361,4363,4365,4367,4372,4374,4376,4384,4386,4399,4403,4407,4408,4410,4419,4425,4427,4428,4430,4441,4456,4463,4507,4509,4520,4525,4560,4561,4562,4563,4564,4565,4566,4574,4575,4576,4577,4578,4579,4580,4581,4592,4625,4629,4636,4647,4648,4649,4650,4651,4652,4662,27020,27025,27081,27104,27105,27113,27119,27126,27150,27151,27152,27162,27164,27294,27319,27362,27363,31023,31026,300078,300079,300080,300100,300103,300107,300217,300239";
+	debugmes "FrRxHold2: aids=" + getarraysize(.aids) + " opts=" + .opt_n + " cards=" + .card_n;
+	end;
+
+OnPCLogoutEvent:
+	@fr_rx_hold2_busy = 0;
+	@fr_rx_hold2_busy_ts = 0;
+	end;
+
+OnPCLoginEvent:
+	freeloop(1);
+	if (!callsub(L_IsWL)) {
+		freeloop(0);
+		end;
+	}
+	setoption Option_Invisible,0;
+	setpcblock PCBLOCK_IMMUNE,0;
+	if (#FR_RX_HOLD2) {
+		freeloop(0);
+		end;
+	}
+	if (callsub(L_GroupDoneQuiet)) {
+		freeloop(0);
+		end;
+	}
+	if (!callsub(L_IsMain)) {
+		dispbottom "【RX補償】請改用本組主帳領取（選 2 張）。分身無法領取。";
+		freeloop(0);
+		end;
+	}
+	if (callsub(L_CountPool) < 1) {
+		callsub L_MarkGroupDone;
+		dispbottom "【RX補償】本組清前沒有可選的 MVP/BOSS 卡種，已結案。";
+		freeloop(0);
+		end;
+	}
+	dispbottom "【RX補償】約 15 秒後開啟選卡（亦可至普隆德拉 156,177 NPC）。";
+	deltimer "FrRxHold2::OnMenu";
+	addtimer 15000, "FrRxHold2::OnMenu";
+	freeloop(0);
+	end;
+
+OnMenu:
+	freeloop(1);
+	if (#FR_RX_HOLD2) {
+		freeloop(0);
+		end;
+	}
+	if (!callsub(L_IsWL)) {
+		freeloop(0);
+		end;
+	}
+	if (@fr_rx_hold2_busy) {
+		.@busy_age = gettimetick(2) - @fr_rx_hold2_busy_ts;
+		if (@fr_rx_hold2_busy_ts < 1 || .@busy_age < 0 || .@busy_age >= 3) {
+			@fr_rx_hold2_busy = 0;
+			@fr_rx_hold2_busy_ts = 0;
+		} else {
+			dispbottom "【RX補償】選單處理中，請稍候再點（約3秒）。";
+			freeloop(0);
+			end;
+		}
+	}
+	@fr_rx_hold2_busy = 1;
+	@fr_rx_hold2_busy_ts = gettimetick(2);
+	if (callsub(L_GroupDoneQuiet)) {
+		@fr_rx_hold2_busy = 0;
+		@fr_rx_hold2_busy_ts = 0;
+		freeloop(0);
+		end;
+	}
+	goto L_Start;
+
+L_IsWL:
+	.@aid = getcharid(3);
+	for (.@i = 0; .@i < getarraysize(.aids); .@i++) {
+		if (.aids[.@i] == .@aid)
+			return 1;
+	}
+	return 0;
+
+L_IsMain:
+	.@aid = getcharid(3);
+	for (.@i = 0; .@i < getarraysize(.aids); .@i++) {
+		if (.aids[.@i] == .@aid)
+			return (.main_of[.@i] == .@aid);
+	}
+	return 0;
+
+L_MyGroupId:
+	.@aid = getcharid(3);
+	for (.@i = 0; .@i < getarraysize(.grp_aid); .@i++) {
+		if (.grp_aid[.@i] == .@aid)
+			return .grp_gid[.@i];
+	}
+	return 0;
+
+L_GetGDone:
+	.@g = getarg(0);
+	if (.@g == 1) return $FR_RX_HOLD2_G1;
+	if (.@g == 2) return $FR_RX_HOLD2_G2;
+	if (.@g == 3) return $FR_RX_HOLD2_G3;
+	if (.@g == 4) return $FR_RX_HOLD2_G4;
+	if (.@g == 5) return $FR_RX_HOLD2_G5;
+	if (.@g == 6) return $FR_RX_HOLD2_G6;
+	if (.@g == 7) return $FR_RX_HOLD2_G7;
+	if (.@g == 8) return $FR_RX_HOLD2_G8;
+	if (.@g == 9) return $FR_RX_HOLD2_G9;
+	if (.@g == 10) return $FR_RX_HOLD2_G10;
+	if (.@g == 11) return $FR_RX_HOLD2_G11;
+	return 0;
+
+L_SetGDone:
+	.@g = getarg(0);
+	if (.@g == 1) { $FR_RX_HOLD2_G1 = 1; return; }
+	if (.@g == 2) { $FR_RX_HOLD2_G2 = 1; return; }
+	if (.@g == 3) { $FR_RX_HOLD2_G3 = 1; return; }
+	if (.@g == 4) { $FR_RX_HOLD2_G4 = 1; return; }
+	if (.@g == 5) { $FR_RX_HOLD2_G5 = 1; return; }
+	if (.@g == 6) { $FR_RX_HOLD2_G6 = 1; return; }
+	if (.@g == 7) { $FR_RX_HOLD2_G7 = 1; return; }
+	if (.@g == 8) { $FR_RX_HOLD2_G8 = 1; return; }
+	if (.@g == 9) { $FR_RX_HOLD2_G9 = 1; return; }
+	if (.@g == 10) { $FR_RX_HOLD2_G10 = 1; return; }
+	if (.@g == 11) { $FR_RX_HOLD2_G11 = 1; return; }
+	return;
+
+L_GroupDoneQuiet:
+	.@g = callsub(L_MyGroupId);
+	if (.@g < 1)
+		return 0;
+	if (callsub(L_GetGDone, .@g) > 0) {
+		#FR_RX_HOLD2 = 1;
+		dispbottom "【RX補償】同組已完成清卡選卡，本帳結案。";
+		return 1;
+	}
+	.@maid = 0;
+	.@aid = getcharid(3);
+	for (.@i = 0; .@i < getarraysize(.aids); .@i++) {
+		if (.aids[.@i] == .@aid) {
+			.@maid = .main_of[.@i];
+			break;
+		}
+	}
+	if (.@maid < 1)
+		return 0;
+	.@done = 0;
+	query_sql("SELECT CAST(`value` AS SIGNED) FROM `acc_reg_num` WHERE `account_id`=" + .@maid + " AND `key`='#FR_RX_HOLD2' AND `index`=0 LIMIT 1", .@done);
+	if (.@done < 1)
+		return 0;
+	#FR_RX_HOLD2 = 1;
+	callsub L_SetGDone, .@g;
+	dispbottom "【RX補償】同組已完成清卡選卡，本帳結案。";
+	return 1;
+
+L_CountPool:
+	.@g = callsub(L_MyGroupId);
+	.@n = 0;
+	for (.@i = 0; .@i < .opt_n; .@i++) {
+		if (.opt_gid[.@i] == .@g)
+			.@n++;
+	}
+	return .@n;
+
+L_MarkGroupDone:
+	.@g = callsub(L_MyGroupId);
+	#FR_RX_HOLD2 = 1;
+	#FR_RX_HOLD2_CLR = 1;
+	callsub L_SetGDone, .@g;
+	for (.@i = 0; .@i < getarraysize(.grp_aid); .@i++) {
+		if (.grp_gid[.@i] != .@g)
+			continue;
+		.@oa = .grp_aid[.@i];
+		if (.@oa == getcharid(3))
+			continue;
+		query_sql("INSERT INTO `acc_reg_num` (`account_id`,`key`,`index`,`value`) VALUES (" + .@oa + ", '#FR_RX_HOLD2', 0, 1) ON DUPLICATE KEY UPDATE `value`=1");
+	}
+	return;
+
+L_Start:
+	if (#FR_RX_HOLD2) {
+		@fr_rx_hold2_busy = 0;
+		@fr_rx_hold2_busy_ts = 0;
+		freeloop(0);
+		end;
+	}
+	if (callsub(L_GroupDoneQuiet)) {
+		@fr_rx_hold2_busy = 0;
+		@fr_rx_hold2_busy_ts = 0;
+		freeloop(0);
+		end;
+	}
+	if (!callsub(L_IsMain)) {
+		freeloop(0);
+		mes "【RX補償】";
+		mes "請改用本組主帳領取。分身無法領取。";
+		@fr_rx_hold2_busy = 0;
+		@fr_rx_hold2_busy_ts = 0;
+		close;
+	}
+	.@g = callsub(L_MyGroupId);
+	deletearray .@nid[0], 256;
+	deletearray .@nm$[0], 256;
+	.@n = 0;
+	for (.@i = 0; .@i < .opt_n; .@i++) {
+		if (.opt_gid[.@i] != .@g)
+			continue;
+		.@nid[.@n] = .opt_nid[.@i];
+		.@nm$[.@n] = .opt_name$[.@i] + "(" + .opt_nid[.@i] + ")";
+		.@n++;
+	}
+	if (.@n < 1) {
+		callsub L_MarkGroupDone;
+		freeloop(0);
+		mes "【RX補償】本組 12/9 後無多出之可選卡種。";
+		@fr_rx_hold2_busy = 0;
+		@fr_rx_hold2_busy_ts = 0;
+		close;
+	}
+	freeloop(0);
+	mes "【RX補償】";
+	mes "12/9 前原有正統 MVP 王卡已保留／補還（RODEX 信箱）。";
+	mes "12/9 後新增的 MVP＋BOSS 異常卡片已於維護離線清除。";
+	mes "請從「12/9 後新增卡池」選 ^0000FF2^000000 張（第2張不可與第1張同 ID）。";
+	mes "成功領獎僅一次；ESC 取消本次不會結案，之後可再領。";
+	next;
+L_BuildMenu:
+	mes "【RX補償】請選第 1 張：";
+	next;
+	.@menu$ = "";
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (.@i)
+			.@menu$ += ":";
+		.@menu$ += .@nm$[.@i];
+	}
+L_Pick1:
+	.@s1 = prompt(.@menu$);
+	if (.@s1 < 1 || .@s1 > .@n) {
+		mes "已取消本次選擇。尚未結案，之後可再找 NPC 或重登領取。";
+		@fr_rx_hold2_busy = 0;
+		@fr_rx_hold2_busy_ts = 0;
+		close;
+	}
+	.@id1 = .@nid[.@s1 - 1];
+	.@nm1$ = .@nm$[.@s1 - 1];
+	if (.@n == 1) {
+		.@id2 = 0;
+		goto L_Give;
+	}
+	mes "已選：" + .@nm1$;
+	mes "請選第 2 張（不可相同 ID）。";
+	next;
+	.@menu2$ = "";
+	deletearray .@nid2[0], 256;
+	deletearray .@nm2$[0], 256;
+	.@n2 = 0;
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (.@nid[.@i] == .@id1)
+			continue;
+		.@nid2[.@n2] = .@nid[.@i];
+		.@nm2$[.@n2] = .@nm$[.@i];
+		if (.@n2)
+			.@menu2$ += ":";
+		.@menu2$ += .@nm$[.@i];
+		.@n2++;
+	}
+	if (.@n2 < 1) {
+		.@id2 = 0;
+		goto L_Give;
+	}
+L_Pick2:
+	.@s2 = prompt(.@menu2$);
+	if (.@s2 < 1 || .@s2 > .@n2) {
+		mes "已取消本次選擇。尚未結案，之後可再找 NPC 或重登領取。";
+		@fr_rx_hold2_busy = 0;
+		@fr_rx_hold2_busy_ts = 0;
+		close;
+	}
+	.@id2 = .@nid2[.@s2 - 1];
+L_Give:
+	freeloop(1);
+	if (#FR_RX_HOLD2) {
+		freeloop(0);
+		mes "【RX補償】本帳／同組已結案。";
+		@fr_rx_hold2_busy = 0;
+		@fr_rx_hold2_busy_ts = 0;
+		close;
+	}
+	if (callsub(L_GroupDoneQuiet)) {
+		freeloop(0);
+		@fr_rx_hold2_busy = 0;
+		@fr_rx_hold2_busy_ts = 0;
+		close;
+	}
+	if ((.@id2 > 0 && !checkweight(.@id1, 1, .@id2, 1)) || (.@id2 < 1 && !checkweight(.@id1, 1))) {
+		freeloop(0);
+		mes "負重或空格不足。請清出空間後找 NPC 重選（尚未結案）。";
+		@fr_rx_hold2_busy = 0;
+		@fr_rx_hold2_busy_ts = 0;
+		close;
+	}
+	getitem .@id1, 1;
+	if (.@id2 > 0)
+		getitem .@id2, 1;
+	freeloop(1);
+	callsub L_MarkGroupDone;
+	freeloop(0);
+	logmes "FrRxHold2 aid=" + getcharid(3) + " g=" + .@g + " c1=" + .@id1 + " c2=" + .@id2;
+	mes "已發放。同組結案。舊卡換幣寄回請另看信箱（獨立）。";
+	@fr_rx_hold2_busy = 0;
+	@fr_rx_hold2_busy_ts = 0;
+	close;
+
+
+}
+
+prontera,156,177,4	script	RX清卡選2#hold2	4_M_SANTA,{
+	if (#FR_RX_HOLD2) {
+		mes "【RX補償】本帳／同組已結案。";
+		close;
+	}
+	if (@fr_rx_hold2_busy) {
+		.@busy_age = gettimetick(2) - @fr_rx_hold2_busy_ts;
+		if (@fr_rx_hold2_busy_ts < 1 || .@busy_age < 0 || .@busy_age >= 3) {
+			@fr_rx_hold2_busy = 0;
+			@fr_rx_hold2_busy_ts = 0;
+		}
+	}
+	doevent "FrRxHold2::OnMenu";
+	end;
+}
+

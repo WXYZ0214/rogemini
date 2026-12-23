@@ -1,0 +1,80 @@
+//===== rAthena Script =======================================
+//= Sample: Bank Test
+//===== By: ==================================================
+//= rAthena Dev Team
+//===== Last Updated: ========================================
+//= 20140208
+//===== Description: ========================================= 
+//= Contains commands needed for a basic bank.
+//============================================================
+
+prontera,162,188,1	script	Bank Test	112,{
+	cutin "kafra_06",2;
+
+	mes "[Bank Test]";
+	mes "歡迎來到 普隆德拉's Bank Test.";
+	mes "You 能 只有 deposit a minimal of";
+	mes "1000z. 你想要什麼 to do?";
+	next;
+	switch (select("Deposit","Withdraw","離開")) {
+	case 1:
+		mes "[Bank Test]";
+		mes "How 很多 do you 想要 to deposit?";
+		next;
+		input .@kafrabank;
+
+		如果 (.@kafrabank < 1000) {
+			mes "[Bank Test]";
+			mes "The minimum deposit is 1000z";
+			next;
+			打破;
+		}
+		如果 (.@kafrabank > Zeny) {
+			mes "[Bank Test]";
+			mes "You don't 有 足夠 money.";
+			next;
+			打破;
+		}
+		Zeny -= .@kafrabank;
+		#kafrabank += .@kafrabank;
+		mes "[Bank Test]";
+		mes "You 現在 有 ^135445" + Zeny + "z^000000";
+		mes "和 your bank account ^135445" + #kafrabank + "z^000000";
+		next;
+		打破;
+	case 2:
+		如果 (#kafrabank == 0) {
+			mes "[Bank Test]";
+			mes "Your bank account is currently empty, you 能't withdraw.";
+			next;
+			打破;
+		}
+		mes "[Bank Test]";
+		mes "Current balance: ^135445" + #kafrabank + "^000000z";
+		mes "How 很多 do you 想要 to withdraw?";
+		next;
+		input .@kafrabank;
+
+		如果 (.@kafrabank < 1)
+			打破;
+		如果 (.@kafrabank > #kafrabank) {
+			mes "[Bank Test]";
+			mes "You 能't withdraw 更多 than ^135445"+ #kafrabank + "^000000z.";
+			next;
+			打破;
+		}
+		#kafrabank -= .@kafrabank;
+		Zeny += .@kafrabank;
+		mes "[Bank Test]";
+		mes "You 現在 有 ^135445" + Zeny + "z^000000";
+		mes "和 your bank account ^135445" + #kafrabank + "z^000000";
+		next;
+		打破;
+	case 3:
+		打破;
+	}
+
+	mes "Good bye!";
+	cutin "kafra_06",255;
+	關閉;
+}

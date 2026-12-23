@@ -1,0 +1,266 @@
+//===== 自由仙境 Script =======================================
+//= 元素輪迴祭壇
+//= 地圖 guild_vs4；週一～六 20:30～21:00；入口 prontera 164,143
+//= 2026-12-19 修正（主人核准後上正式）：
+//=  1. 怪物全改非 MVP 元素怪；祭壇內 nomobloot 不掉寶、gvg off（PvE）
+//=  2. 通關須本場擊殺 5 隻以上、同帳號每場限領一份；背包不足改 RODEX 寄碎片
+//=  3. 波次推進改 NPC 計時器（不再掛在擊殺者身上 sleep2）
+//=  4. 等候室重建前先 delwaitingroom；祭壇內加出口 NPC
+//============================================================
+
+guild_vs4	mapflag	nowarp
+guild_vs4	mapflag	nowarpto
+guild_vs4	mapflag	noteleport
+guild_vs4	mapflag	monster_noteleport
+guild_vs4	mapflag	nosave	SavePoint
+guild_vs4	mapflag	nomemo
+guild_vs4	mapflag	nobranch
+guild_vs4	mapflag	nopenalty
+guild_vs4	mapflag	noicewall
+guild_vs4	mapflag	nomobloot
+guild_vs4	mapflag	gvg	off
+
+prontera,164,143,4	script	元素祭壇傳送員	4_F_SISTER,{
+	.@gm = 99;
+	mes "[元素祭壇傳送員]";
+	mes "元素輪迴祭壇：火→水→風→地四波試煉。";
+	mes "開放：^0000FF週一～六 20:30～21:00^000000。";
+	if (getvariableofnpc(.active, "EL_Control"))
+		mes "^009900祭壇進行中^000000。";
+	else
+		mes "^999999目前關閉^000000。";
+	next;
+	if (getgmlevel() >= .@gm)
+		.@c = select("進入祭壇:玩法說明:GM 管理:離開");
+	else
+		.@c = select("進入祭壇:玩法說明:離開");
+	switch (.@c) {
+	case 1:
+		if (!getvariableofnpc(.active, "EL_Control")) {
+			mes "祭壇尚未開放。";
+			close;
+		}
+		if (BaseLevel < 80) {
+			mes "需要基本等級 80。";
+			close;
+		}
+		close2;
+		warp "guild_vs4", 50, 50;
+		end;
+	case 2:
+		mes "開場 60 秒後出第一波；每波 12 隻元素僕從，";
+		mes "清完或 90 秒後出現元素王，打倒 5 秒後進下一波。";
+		mes "四波通關時人在祭壇、且本場親手擊殺 5 隻以上的角色，";
+		mes "可得套裝碎片 x3、副本積分 +15（同帳號每場限一份）。";
+		mes "背包負重／空格不足時，碎片改以郵件寄送。";
+		mes "祭壇內魔物不掉落物品；可找出口守衛離開。";
+		close;
+	case 3:
+		if (getgmlevel() < .@gm) close;
+		switch (select("立即開場:立即結束:離開")) {
+		case 1: donpcevent "EL_Control::OnManualStart"; close;
+		case 2: donpcevent "EL_Control::OnStop"; close;
+		}
+		close;
+	}
+	close;
+
+OnInit:
+	.@a = getvariableofnpc(.active, "EL_Control");
+	delwaitingroom;
+	waitingroom (.@a ? "元素祭壇 進行中" : "元素祭壇 週一至六20:30"), 0;
+	end;
+}
+
+guild_vs4,50,46,4	script	祭壇出口守衛	4_M_SAGE_C,{
+	mes "[祭壇出口守衛]";
+	mes "要離開元素祭壇嗎？";
+	mes "^FF0000離開後本場擊殺數不保留，通關時不在祭壇無法領獎。^000000";
+	next;
+	if (select("離開祭壇:留下") == 1) {
+		close2;
+		warp "prontera", 164, 181;
+		end;
+	}
+	close;
+}
+
+-	script	EL_Control	-1,{
+OnInit:
+	.map$ = "guild_vs4";
+	.active = 0;
+	.wave = 0;
+	.phase = 0; // 0關閉 1小怪 2元素王 3波間 4結算後 5開場準備
+	.mob_left = 0;
+	.session = 0;
+	.need_kill = 5;
+	setarray .wname$[0], "火", "水", "風", "地";
+	setarray .hint$[0], "建議用水屬性攻擊", "建議用風屬性攻擊", "建議用地屬性攻擊", "建議用火屬性攻擊";
+	// 元素僕從（非 MVP）：1372 魔羌 火3 Lv80、1406 釣魚河童 水1 Lv83、1321 刺尾蜻蜓 風2 Lv86、1316 岩石龜 地2 Lv92
+	setarray .addmob[0], 3234, 3236, 3239, 3218;
+	// 元素王（Boss 非 MVP）：1283 凱美拉 火3、2208 野貓騎士 水2、1259 獅鷲獸 風4、1289 狂暴蟻后 地4
+	setarray .kingmob[0], 20419, 20811, 20922, 20923;
+	setarray .rw_item[0], 39118;
+	setarray .rw_amt[0], 3;
+	.rw_point = 15;
+	end;
+
+OnClock2030:
+	if (gettime(DT_DAYOFWEEK) == SUNDAY) end;
+	if (.active) end;
+	callsub L_Start;
+	end;
+
+OnClock2100:
+	if (!.active) end;
+	callsub L_Stop;
+	end;
+
+OnManualStart:
+	if (.active) end;
+	callsub L_Start;
+	end;
+
+OnStop:
+	if (!.active) end;
+	callsub L_Stop;
+	end;
+
+L_Start:
+	stopnpctimer;
+	.active = 1;
+	.wave = 0;
+	.mob_left = 0;
+	.session = gettimetick(2);
+	killmonsterall .map$;
+	mapwarp .map$, "prontera", 164, 181;
+	announce "【元素祭壇】輪迴試煉開始！請至普隆德拉 164,143 找元素祭壇傳送員（Lv80 以上），60 秒後第一波。本場擊殺 5 隻以上並通關：套裝碎片×3＋副本積分+15。", bc_all | bc_blue;
+	donpcevent "元素祭壇傳送員::OnInit";
+	.phase = 5;
+	initnpctimer;
+	return;
+
+L_Stop:
+	stopnpctimer;
+	.active = 0;
+	.wave = 0;
+	.phase = 0;
+	.mob_left = 0;
+	killmonsterall .map$;
+	mapwarp .map$, "prontera", 164, 181;
+	announce "【元素祭壇】本場結束。", bc_all | bc_blue;
+	donpcevent "元素祭壇傳送員::OnInit";
+	return;
+
+L_NextWave:
+	stopnpctimer;
+	.wave++;
+	.phase = 1;
+	.mob_left = 12;
+	.@w = .wave - 1;
+	mapannounce .map$, "【元素祭壇】第 " + .wave + " 波（" + .wname$[.@w] + "）— " + .hint$[.@w], bc_map, 0xFFAA00;
+	areamonster .map$, 32, 32, 68, 68, "元素僕從[" + .wname$[.@w] + "]", .addmob[.@w], 12, "EL_Control::OnMobDead";
+	initnpctimer;
+	return;
+
+L_SpawnKing:
+	stopnpctimer;
+	.phase = 2;
+	.mob_left = 1;
+	.@w = .wave - 1;
+	mapannounce .map$, "【元素祭壇】元素王[" + .wname$[.@w] + "]降臨！", bc_map, 0xFFAA00;
+	monster .map$, 50, 50, "元素王[" + .wname$[.@w] + "]", .kingmob[.@w], 1, "EL_Control::OnKingDead";
+	return;
+
+L_CountKill:
+	if (!playerattached()) return;
+	if (@EL_sess != .session) {
+		@EL_sess = .session;
+		@EL_kills = 0;
+	}
+	@EL_kills++;
+	return;
+
+OnTimer5000:
+	if (!.active || .phase != 3) end;
+	if (.wave >= 4)
+		callsub L_Clear;
+	else
+		callsub L_NextWave;
+	end;
+
+OnTimer8000:
+	if (.phase != 4) end;
+	callsub L_Stop;
+	end;
+
+OnTimer60000:
+	if (!.active || .phase != 5) end;
+	callsub L_NextWave;
+	end;
+
+OnTimer90000:
+	if (!.active || .phase != 1) end;
+	mapannounce .map$, "【元素祭壇】第 " + .wave + " 波時間到！強制進入下一階段。", bc_map, 0xFF6666;
+	killmonster .map$, "EL_Control::OnMobDead";
+	.mob_left = 0;
+	callsub L_SpawnKing;
+	end;
+
+OnMobDead:
+	if (!.active || .phase != 1) end;
+	callsub L_CountKill;
+	.mob_left--;
+	if (.mob_left > 0) end;
+	callsub L_SpawnKing;
+	end;
+
+OnKingDead:
+	if (!.active || .phase != 2) end;
+	callsub L_CountKill;
+	.mob_left = 0;
+	.phase = 3;
+	stopnpctimer;
+	initnpctimer;
+	if (.wave >= 4)
+		mapannounce .map$, "【元素祭壇】最後的元素王倒下！5 秒後結算獎勵。", bc_map, 0x66FF66;
+	else
+		mapannounce .map$, "【元素祭壇】元素王倒下！5 秒後開始第 " + (.wave + 1) + " 波。", bc_map, 0x66FF66;
+	end;
+
+L_Clear:
+	stopnpctimer;
+	.phase = 4;
+	.@sess = .session;
+	mapannounce .map$, "【元素祭壇】四象輪迴完成！發放獎勵（本場擊殺 " + .need_kill + " 隻以上）。", bc_map, 0x66FF66;
+	.@n = getmapunits(BL_PC, .map$, .@aid);
+	freeloop(1);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (!attachrid(.@aid[.@i])) continue;
+		.@k = (@EL_sess == .@sess) ? @EL_kills : 0;
+		if (.@k < .need_kill) {
+			dispbottom "【元素祭壇】本場擊殺 " + .@k + " 隻，未達 " + .need_kill + " 隻，無法領取通關獎勵。", 0xFF6666;
+			detachrid;
+			continue;
+		}
+		if (#EL_CLAIM == .@sess) {
+			dispbottom "【元素祭壇】本帳號本場已領過通關獎勵（每帳號每場限一份）。", 0xFF6666;
+			detachrid;
+			continue;
+		}
+		if (checkweight(.rw_item[0], .rw_amt[0])) {
+			getitem .rw_item[0], .rw_amt[0];
+			.@how$ = "已放入背包";
+		} else {
+			mail getcharid(0), "元素祭壇", "元素祭壇通關獎勵", "背包負重或空格不足，套裝碎片 x3 改以郵件寄送，請收信領取。", 0, .rw_item, .rw_amt;
+			.@how$ = "背包不足，已改寄郵件";
+		}
+		#DUNGEON_POINT += .rw_point;
+		#EL_CLAIM = .@sess;
+		dispbottom "【元素祭壇】通關：套裝碎片 x3（" + .@how$ + "）、副本積分 +" + .rw_point + "（目前 " + #DUNGEON_POINT + "）。", 0x66FF66;
+		detachrid;
+	}
+	freeloop(0);
+	initnpctimer;
+	return;
+}

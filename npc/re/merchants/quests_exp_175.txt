@@ -1,0 +1,90 @@
+//===== rAthena Script =======================================
+//= Merchants from new dungeons for Level 175
+//===== Description: =========================================
+//= [Walkthrough Conversion]
+//--- Merchants related to new dungeons.
+//===== Changelog: ===========================================
+//= 1.0 Initial release of Einbech Dungeon 3 merchants. [Capuche]
+//============================================================
+
+einbech,149,257,4	script	Site manager Elmen#extdq0	4_TOWER_16,{
+	if (checkweight(25814,100) == 0 || checkweight(1201,1) == 0 || (MaxWeight - Weight) < 10000) {
+		mes "- 你身上的道具太多，無法繼續。 -";
+		close;
+	}
+	mes "[艾爾門]";
+	mes "你好，冒險者。";
+	mes "如果你是來購買戴尼特採礦裝備，或是想把礦石精煉成戴尼特，那你來對地方了。";
+	next;
+	switch( select( "戴尼特精煉", "戴尼特商店", "戴尼特裝備交換" ) ) {
+	case 1:
+		npctalk "艾爾門：一次最多可以精煉 100 個戴尼特。機器很小。", "", bc_self;
+		mes "[艾爾門]";
+		mes "" + mesitemlink(25814) + "精煉礦石。";
+		mes "" + mesitemlink(25809) + "^777777(目前" + countitem(25809) + ")^000000";
+		mes "" + mesitemlink(25810) + "^777777(目前" + countitem(25810) + ")^000000";
+		mes "" + mesitemlink(25811) + "^777777(目前" + countitem(25811) + ")^000000";
+		mes "" + mesitemlink(25812) + "^777777(目前" + countitem(25812) + ")^000000";
+		mes "" + mesitemlink(25813) + "^777777(目前" + countitem(25813) + ")^000000";
+		mes "五種礦石各需要一個。";
+		next;
+		input .@val;
+		if (.@val > 100) {
+			mes "[艾爾門]";
+			mes "很抱歉，冒險者。";
+			mes "戴尼特精煉一次最多只能精煉 100 個？因為機器很小，沒辦法。請多包涵。";
+			close;
+		}
+		if (.@val == 0) {
+			mes "[艾爾門]";
+			mes "要取消嗎？";
+			mes "如果需要精煉戴尼特，隨時來找我。除了我之外沒有人會做。";
+			close;
+		}
+		if (countitem(25809) < .@val || countitem(25810) < .@val || countitem(25811) < .@val || countitem(25812) < .@val || countitem(25813) < .@val) {
+			mes "[艾爾門]";
+			mes "喂！這樣大家都很難做事，你該不會把精煉需要的材料用光了吧？材料！";
+			close;
+		}
+		specialeffect EF_REPAIRWEAPON;
+		progressbar_npc "FFFF00",1;
+		delitem 25809,.@val;	// Ein_REDIUM
+		delitem 25810,.@val;	// Ein_RINDIUM
+		delitem 25811,.@val;	// Ein_ODIUM
+		delitem 25812,.@val;	// Ein_PURDIUM
+		delitem 25813,.@val;	// Ein_WHIDIUM
+		getitem 25814,.@val;	// Ein_DYNITE
+		mes "[艾爾門]";
+		mes "" + .@val + "個戴尼特已經精煉完成。今天真是完美！";
+		close;
+	case 2:
+		mes "[艾爾門]";
+		mes "這裡有各種飾品和改造許可證。購買前請仔細看看你想要什麼。";
+		close2;
+		callshop "barter_ein_dun03";
+		end;
+	case 3:
+		mes "[艾爾門]";
+		mes "我可以讓你用戴尼特交換裝備，不過它們都已經密封在箱子裡了。";
+		mes "給我 50 個^4d4dff戴尼特^000000，我就幫你打開一個^4d4dff武器箱^000000。";
+		next;
+		mes "[艾爾門]";
+		mes "我不知道會開出什麼，不過品質都很好。要打開看看嗎？";
+		next;
+		if (select( "閉上眼睛交換吧。", "不要交換。" ) == 2) {
+			mes "[艾爾門]";
+			mes "嘖，這樣太浪費了，明明很划算的。";
+			close;
+		}
+		if (countitem(25814) < 50) {
+			mes "[艾爾門]";
+			mes "朋友，你的戴尼特不夠。";
+			mes "因為不知道會開出什麼，所以很難在別的地方用這種價格買到這類裝備。";
+			close;
+		}
+		delitem 25814,50;
+		// unknown text
+		getgroupitem(IG_EIN_1HITEMBOX);
+		end;
+	}
+}

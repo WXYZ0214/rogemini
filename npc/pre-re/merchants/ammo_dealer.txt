@@ -1,0 +1,120 @@
+//===== rAthena Script =======================================
+//= Bullet Dealers
+//===== Description: =========================================
+//= Bullet trader.
+//===== Changelogs: ==========================================
+//= 1.0 First version [Playtester]
+//= 1.1 Converted from Aegis [Paradox924X]
+//= 1.2 More optimized conversion [Legionaire]
+//= 1.2a Removed .GATs [Lupus]
+//= 1.3 Fixed [Playtester] Optimized. Got rid of @vars [Lupus]
+//= 1.4 Updated to match AEGIS script. [Kisuka]
+//= 1.5 Updated to match AEGIS script again. [Masao]
+//= 1.6 Moved Izlude duplicate to pre-re/re paths. [Euphy]
+//= 2.0 Clean-up. [Capuche]
+//= 2.1 Fixes Issue #1482, where Rebellion jobs cannot use this npc. [Limestone]
+//============================================================
+
+alberta,118,160,3	script	子彈商人東尼#alb::bdt	4_M_04,{
+	mes "[東尼]";
+	if (BaseClass == Job_Gunslinger) {
+		mes "我是東尼，子彈商人。";
+		mes "當您";
+		mes "彈藥不足時就來找我。只要帶來";
+		mes "材料，我就會為您";
+		mes "製作所需的子彈。";
+		next;
+		switch(select("毒之彈:烈焰彈:雷光彈:盲之彈:冰凍彈:取消")) {
+		case 1: callsub S_BulletTrade,937,10,13205;// <item required>, <amount req>, <bullet id>
+		case 2: callsub S_BulletTrade,7097,2,13203;
+		case 3: callsub S_BulletTrade,7053,3,13204;
+		case 4: callsub S_BulletTrade,1024,5,13206;
+		case 5: callsub S_BulletTrade,7054,2,13207;
+		case 6:
+			mes "[東尼]";
+			mes "改變心意了嗎？";
+			mes "嗯，如果您以後需要";
+			mes "子彈，我會在";
+			mes "這裡。隨時回來";
+			mes "當您覺得需要更多";
+			mes "彈藥時，槍手。";
+			close;
+		}
+	}
+	mes "嘿，我是東尼。我負責";
+	mes "為槍手";
+	mes "分配和";
+	mes "製造子彈。這就是";
+	mes "我們公會";
+	mes "做事的方式。";
+	next;
+	mes "[東尼]";
+	mes "很抱歉如果您是";
+	mes "來買子彈的。";
+	mes "我只和";
+	mes "正式的槍手做生意。";
+	close;
+
+S_BulletTrade:
+	.@required_id = getarg(0);
+	.@required_amount = getarg(1);
+	.@bullet_id = getarg(2);
+
+	mes "[東尼]";
+	mes "每";
+	mes callfunc("F_InsertPlural",30,getitemname(.@bullet_id))+",";
+	mes "您必須給我";
+	mes "1 個炭石、";
+	mes "1 個磷石，和";
+	mes callfunc("F_InsertPlural",.@required_amount,getitemname(.@required_id))+".";
+	next;
+	mes "[東尼]";
+	mes "請記住我一次";
+	mes "最多能給 500 組";
+	mes "30 發子彈。請";
+	mes "輸入您想要的";
+	mes "子彈組數。如果想";
+	mes "取消，請輸入''0''。";
+	next;
+	input .@amount;
+	mes "[東尼]";
+	if (.@amount < 1 || .@amount > 500) {
+		mes "嘿，我不能給您";
+		mes "那麼多子彈。別";
+		mes "忘了輸入一個";
+		mes "不超過 500 的數字";
+		mes "如果您想用";
+		mes "物品換子彈的話。";
+	}
+	else if (countitem(1010) >= .@amount && countitem(1011) >= .@amount && countitem(.@required_id) >= (.@amount*.@required_amount)) {
+		if (checkweight(.@bullet_id,.@amount * 30) == 0) {
+			mes "咦？您的背包";
+			mes "沒有足夠空間";
+			mes "放這麼多子彈。";
+			mes "清出更多空間後";
+			mes "再回來吧。試著把一些";
+			mes "東西放進卡普拉倉庫。";
+		} else {
+			mes "太好了，一切看來";
+			mes "都沒問題。讓我拿走";
+			mes "這些材料，這是";
+			mes "您的子彈。很高興";
+			mes "和您做生意~";
+			delitem 1010,.@amount; //Phracon
+			delitem 1011,.@amount; //Emveretarcon
+			delitem .@required_id,.@amount * .@required_amount;
+			getitem .@bullet_id,.@amount * 30;
+		}
+	} else {
+		mes "嗯。看來您";
+		mes "沒有足夠的材料";
+		mes "做那麼多子彈。嗯，";
+		mes "沒關係。收集齊";
+		mes "所有需要的東西後";
+		mes "再回來吧，好嗎？";
+	}
+	close;
+}
+
+que_ng,187,156,3	duplicate(bdt)	子彈商人東尼#ng	86
+izlude,171,133,3	duplicate(bdt)	子彈商人東尼#iz	86

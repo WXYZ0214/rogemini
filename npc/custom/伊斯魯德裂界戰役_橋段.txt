@@ -1,0 +1,40 @@
+//===== 自由仙境 Script =======================================
+//= 伊斯魯德裂界戰役-橋段（國王失蹤公告；勝敗皆播）
+//============================================================
+
+-	script	IzludeArcBridge	-1,{
+OnInit:
+	end;
+OnSiegeEnd:
+	$SIEGE_ARC_KING_MISSING = 1;
+	$SIEGE_ARC_MISSING_DONE = 1;
+	if ($SIEGE_RESULT == 1)
+		announce "【裂界戰役】夜色裡，伊斯魯德國王悄然失蹤。王城下令禁止公開搜救。", bc_all, "0xAAAAAA";
+	else
+		announce "【裂界戰役】混亂餘波中，伊斯魯德國王失蹤。當局低調封鎖消息。", bc_all, "0xAAAAAA";
+	end;
+}
+
+function	script	F_ArcCh3_FieldWarpMenu	{
+
+	mes "[裂界戰役]";
+	mes "第三章護王野戰於^0055FF每週日 20:30～21:25^000000舉行；";
+	mes "集合地點為吉芬原野 13（gef_fild13）王城前線。";
+	mes " ";
+	mes "^777777第一章：週一三五 22:00 伊斯魯德守城（攻城掠地）。^000000";
+	mes "^777777第二章：週二四六 20:00～23:30，伊斯魯德騎士團密使，5～6 人隊伍。^000000";
+	mes "^777777需本週守城勝利且個人累積傷害達標（#SIEGE_ARC_ATTEND）。^000000";
+	next;
+	if (select("傳送至護王集合點:返回") == 2)
+		return;
+	mes "[裂界戰役]";
+	mes "正在傳送至護王集合點……";
+	close2;
+	warp "gef_fild13", 150, 235;
+	end;
+}
+
+function	script	arc_campaign_brief_menu	{
+	callfunc "F_ArcCh3_FieldWarpMenu";
+	return;
+}

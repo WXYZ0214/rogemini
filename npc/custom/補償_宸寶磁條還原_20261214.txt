@@ -1,0 +1,107 @@
+//============================================================
+// 2026-12-14 宸寶 全自動鎧甲B 隨機附魔(磁條)還原（主人下令）
+// 事件：官方麗莎(enchan_sage_legacy_17_2)舊版以 delequip+getitem2 重建裝備，丟掉 12/13 02:35 給的 5 條隨機附魔（12/13 23:23 已修 NPC）
+// 對象（精確比對）：char_id 2001022(宸寶)／account 2000008／450128 +12／unique_id 8594324048577090／5 條 option 全 0
+// 還原內容：302=500、5=+2、9=+1、20=+3、21=+1，parm 全 0
+// 做法：setinventoryinfo 原地設 option（不脫裝、不刪件、不碰 mail／P點／Zeny／卡片）
+// 流程：OnInit（帳號 2000008 在線時即時處理）＋OnPCLoginEvent
+// 旗標：COMP_ENCH_1214B_TRY（寫入前設，只嘗試一次）；COMP_ENCH_1214B（讀回 5 條皆正確才設）
+//============================================================
+
+-	script	RestoreEnchChenBao20261214	-1,{
+OnInit:
+	.cid = 2001022;
+	.aid = 2000008;
+	.nid = 450128;
+	.uid$ = "8594324048577090";
+	setarray .oid[0], 302, 5, 9, 20, 21;
+	setarray .oval[0], 500, 2, 1, 3, 1;
+	if (attachrid(.aid)) {
+		callsub L_Do;
+		detachrid;
+	}
+	end;
+
+OnPCLoginEvent:
+	callsub L_Do;
+	end;
+
+L_Do:
+	if (getcharid(0) != .cid)
+		return 0;
+	if (COMP_ENCH_1214B || COMP_ENCH_1214B_TRY)
+		return 0;
+
+	// 1) 以 unique_id 找衣服
+	getinventorylist;
+	.@idx = -1;
+	for (.@i = 0; .@i < @inventorylist_count; .@i++) {
+		if (@inventorylist_id[.@i] != .nid)
+			continue;
+		.@x = @inventorylist_idx[.@i];
+		if (("" + getinventoryinfo(.@x, 11)) != .uid$)
+			continue;
+		.@idx = .@x;
+		break;
+	}
+	if (.@idx < 0) {
+		logmes "RestoreEnchChenBao SKIP item not in inventory cid=" + getcharid(0);
+		debugmes "RestoreEnchChenBao: item not in inventory, skip";
+		return 0;
+	}
+
+	// 2) 核對：+12、數量 1、option 全 0
+	if (getinventoryinfo(.@idx, 0) != .nid || getinventoryinfo(.@idx, 1) != 1 || getinventoryinfo(.@idx, 3) != 12) {
+		logmes "RestoreEnchChenBao SKIP id/amount/refine mismatch cid=" + getcharid(0);
+		debugmes "RestoreEnchChenBao: id/amount/refine mismatch, skip";
+		return 0;
+	}
+	.@sum = 0;
+	for (.@j = 12; .@j <= 26; .@j++)
+		.@sum += getinventoryinfo(.@idx, .@j);
+	if (.@sum != 0) {
+		logmes "RestoreEnchChenBao SKIP item already has random options cid=" + getcharid(0);
+		debugmes "RestoreEnchChenBao: item already has random options, skip";
+		return 0;
+	}
+	.@c0 = getinventoryinfo(.@idx, 6);
+	.@c1 = getinventoryinfo(.@idx, 7);
+	.@c2 = getinventoryinfo(.@idx, 8);
+	.@c3 = getinventoryinfo(.@idx, 9);
+	.@bound = getinventoryinfo(.@idx, 27);
+	.@eqloc = getinventoryinfo(.@idx, 2);
+
+	// 3) 寫入（先設只嘗試一次旗標；前 14 次不重算／不刷新背包，最後一次才重算並刷新）
+	COMP_ENCH_1214B_TRY = 1;
+	logmes "RestoreEnchChenBao BEGIN cid=" + getcharid(0) + " idx=" + .@idx + " uid=" + .uid$ + " cards=" + .@c0 + "," + .@c1 + "," + .@c2 + "," + .@c3 + " bound=" + .@bound + " eqloc=" + .@eqloc;
+	for (.@k = 0; .@k < 5; .@k++) {
+		setinventoryinfo(.@idx, 12 + .@k, .oid[.@k], 3);
+		setinventoryinfo(.@idx, 17 + .@k, .oval[.@k], 3);
+		setinventoryinfo(.@idx, 22 + .@k, 0, 3);
+	}
+	setinventoryinfo(.@idx, 22, 0, 0);
+
+	// 4) 讀回驗證（5 條 id／val／parm＋原有資料不變）
+	.@ok = 1;
+	for (.@k = 0; .@k < 5; .@k++) {
+		if (getinventoryinfo(.@idx, 12 + .@k) != .oid[.@k] || getinventoryinfo(.@idx, 17 + .@k) != .oval[.@k] || getinventoryinfo(.@idx, 22 + .@k) != 0)
+			.@ok = 0;
+	}
+	if (getinventoryinfo(.@idx, 0) != .nid || getinventoryinfo(.@idx, 3) != 12 || getinventoryinfo(.@idx, 6) != .@c0 || getinventoryinfo(.@idx, 7) != .@c1 || getinventoryinfo(.@idx, 8) != .@c2 || getinventoryinfo(.@idx, 9) != .@c3 || getinventoryinfo(.@idx, 27) != .@bound || getinventoryinfo(.@idx, 2) != .@eqloc || ("" + getinventoryinfo(.@idx, 11)) != .uid$)
+		.@ok = 0;
+	if (!.@ok) {
+		// 失敗：把 5 條 option 清回原本的全 0（id=0 會連 val／parm 一起清），不設完成旗標
+		for (.@k = 0; .@k < 5; .@k++)
+			setinventoryinfo(.@idx, 12 + .@k, 0, 3);
+		setinventoryinfo(.@idx, 12, 0, 0);
+		logmes "RestoreEnchChenBao FAIL verify mismatch, rolled back cid=" + getcharid(0);
+		debugmes "RestoreEnchChenBao: verify FAILED, rolled back, flag not set";
+		dispbottom "【磁條還原】處理失敗，請聯絡 GM。";
+		return 0;
+	}
+	COMP_ENCH_1214B = 1;
+	logmes "RestoreEnchChenBao OK cid=" + getcharid(0) + " opts=" + .oid[0] + "/" + .oval[0] + "," + .oid[1] + "/" + .oval[1] + "," + .oid[2] + "/" + .oval[2] + "," + .oid[3] + "/" + .oval[3] + "," + .oid[4] + "/" + .oval[4];
+	debugmes "RestoreEnchChenBao: restored OK cid=" + getcharid(0);
+	dispbottom "【磁條還原】您的全自動鎧甲B已還原 5 條隨機附魔，請查看裝備資訊。";
+	return 1;
+}

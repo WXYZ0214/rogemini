@@ -1,0 +1,434 @@
+//===== rAthena Script ======================================= 
+//= Card Separation System
+//===== By: ================================================== 
+//= Muad_Dib
+//===== Current Version: ===================================== 
+//= 1.1
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Separates cards from equipment.
+//===== Additional Comments: ================================= 
+//= 1.0 First Version. [Euphy]
+//= 1.1 Added "Richard" NPC. [Euphy]
+//============================================================ 
+
+-	script	::CardSeparation_mal	-1,{
+	disable_items;
+	if (checkweight(1201,1) == 0) {
+		mes "你身上的道具種類太多了。請先減少一些道具再繼續。";
+		close;
+	}
+	if (MaxWeight - Weight < 10000) {
+		mes "你身上的道具太重，無法繼續。請先減輕重量再繼續。";
+		close;
+	}
+	if (strnpcinfo(1) == "Jeremy") {
+		set .@Jeremy,1;
+		set .@n$, "[傑瑞米]";
+		setarray .@equip_name$[0],  "Armor",  "Shoes",  "Garment", "Upper Hat";
+		setarray .@equip_slot[0], EQI_ARMOR,EQI_SHOES,EQI_GARMENT,EQI_HEAD_TOP;
+
+		mes .@n$;
+		mes "好久不見～";
+		mes "我學會了一項新技術，可以把卡片從鎧甲、鞋子、披肩和頭飾上分離出來。要試試看嗎？";
+	} else {
+		set .@Jeremy,0;
+		set .@n$, "[理查]";
+		setarray .@equip_name$[0], "Left hand", "Right hand";
+		setarray .@equip_slot[0],   EQI_HAND_L,   EQI_HAND_R;
+
+		mes .@n$;
+		mes "傻傑瑞米不願意碰武器和盾牌，因為上面的卡片可能會受損。所以我才準備了分離武器和盾牌卡片的技術……";
+	}
+	next;
+	mes .@n$;
+	mes "一般費用是 1,000,000 Zeny。在分離卡片的過程中，你可以使用^990000能降低裝備或卡片損毀機率的特殊道具^000000。這部分我們不額外收費。";
+	next;
+	mes .@n$;
+	mes "即使使用了特殊道具，還是有可能會損毀。另外，^ff0000精煉度可能會消失^000000。你有要分離的裝備嗎？";
+	next;
+
+	for(set .@i,0; .@i<getarraysize(.@equip_slot); set .@i,.@i+1) {
+		if (getequipisequiped(.@equip_slot[.@i]) && getequipexpiretick(.@equip_slot[.@i]) == 0)
+			set .@menu$, .@menu$+getequipname(.@equip_slot[.@i])+":";
+		else
+			set .@menu$, .@menu$+"^999999"+.@equip_name$[.@i]+"（空）^000000:";
+	}
+
+	set .@i, select("停止作業:"+((.@Jeremy)?"這是怎麼辦到的？":"")+":"+.@menu$);
+	switch(.@i) {
+	case 1:
+		mes .@n$;
+		mes "需要這項服務的話，隨時來這裡找我。";
+		close;
+	case 2:
+		mes .@n$;
+		mes "你想知道這有什麼特別的對吧？嗯，我不喜歡只給個說明而已，就讓我告訴你事情的經過吧……";
+		next;
+		mes "^000099傑瑞米正在伸展肩膀和雙手。他可能在等著有人來跟他說話。^000000";
+		next;
+		mes .@n$;
+		mes "你知道綿綿島的特產是罐頭嗎？";
+		next;
+		select("我當然知道。有那麼稀奇嗎？");
+		mes .@n$;
+		mes "嘿嘿……大家都喜歡嘛。不過以前有過一些問題。";
+		next;
+		select("問題？是有什麼魚出了問題嗎？");
+		mes .@n$;
+		mes "不，魚沒有問題。問題在於加工後產生的大量魚油。那可是工業廢棄物。";
+		next;
+		mes .@n$;
+		mes "不過，經過活化精煉處理後，這些魚油變得很有價值，可以用來保養舊裝備和當作工業潤滑劑。";
+		next;
+		mes .@n$;
+		mes "此外，這種油對於把卡片從已裝備的武器上分離出來非常有用，所以高級潤滑油和普通潤滑油是無法用 Zeny 買到的。";
+		next;
+		mes .@n$;
+		mes "嗯，錢的事不用擔心。高級潤滑油當然比較貴。如果你付一些 Zeny，我可以給你比較便宜的潤滑油。";
+		next;
+		mes .@n$;
+		mes "成功率如何我不敢保證。不過反正很便宜，對吧？";
+		close;
+	default:
+		set .@equip_num, .@equip_slot[.@i-3];
+		if (!getequipisequiped(.@equip_num)) {
+			mes .@n$;
+			if (.@Jeremy)
+				mes "這個部位什麼都沒有？";
+			else
+				mes "那個部位什麼都沒有？";
+			close;
+		}
+		if (getequipexpiretick(.@equip_num) != 0) {
+			mes .@n$;
+			mes "^FF0000時效（租賃）裝備無法分離卡片。^000000";
+			close;
+		}
+		break;
+	}
+
+	setarray .@check_equip_card[0], getequipcardid(.@equip_num,0),getequipcardid(.@equip_num,1),getequipcardid(.@equip_num,2),getequipcardid(.@equip_num,3);
+	setarray .@equip_card[0], .@check_equip_card[0], .@check_equip_card[1], .@check_equip_card[2], .@check_equip_card[3];
+	set .@mvp_list$,
+		"|4408|4128|4456|4168|4142"+  //Gloom_Under_Night_Card, Golden_Bug_Card, Nidhogg_Shadow_Card, Dark_Lord_Card, Doppelganger_Card
+		"|4134|4137|4386|4407|4357"+  //Dracula_Card, Drake_Card, Detale_Card, Randgris_Card, B_Seyren_Card
+		"|4146|4132|4147|4372|4145"+  //Maya_Card, Mistress_Card, Baphomet_Card, Bacsojin_Card, Berzebub_Card
+		"|4374|4352|4367|4236|4425"+  //Apocalips_H_Card, B_Ygnizem_Card, B_Shecil_Card, Amon_Ra_Card, Atroce_Card
+		"|4359|4123|4144|4135|4143"+  //B_Eremes_Card, Eddga_Card, Osiris_Card, Orc_Load_Card, Orc_Hero_Card
+		"|4263|4131|4430|4276|4419"+  //Incant_Samurai_Card, Moonlight_Flower_Card, Ifrit_Card, Lord_Of_Death_Card, Ktullanux_Card
+		"|4403|4399|4376|4441|4302"+  //Kiel_Card, Thanatos_Card, Lady_Tanee_Card, Fallen_Bishop_Card, Tao_Gunka_Card
+		"|4305|4148|4318|4121|4365"+  //Turtle_General_Card, Pharaoh_Card, Knight_Windstorm_Card, Phreeoni_Card, B_Katrinn_Card
+		"|4363|4324|4361|4330|4342|"; //B_Magaleta_Card, Garm_Card, B_Harword_Card, Dark_Snake_Lord_Card, Rsx_0806_Card
+
+	if (.@Jeremy) {
+		for ( .@i = 0; .@i < MAX_SLOTS; .@i++ ) {
+			if (getiteminfo(.@equip_card[.@i], ITEMINFO_SUBTYPE) == CARD_ENCHANT)
+				.@equip_card[.@i] = 0;// Armor Enchant System
+		}
+		if (!getarraysize(.@equip_card)) {
+			mes .@n$;
+			mes "沒有插上卡片。要不要再確認一次？";
+			close;
+		}
+		if ((.@equip_card[0] && compare(.@mvp_list$,"|"+.@equip_card[0]+"|")) ||
+			(.@equip_card[1] && compare(.@mvp_list$,"|"+.@equip_card[1]+"|")) ||
+			(.@equip_card[2] && compare(.@mvp_list$,"|"+.@equip_card[2]+"|")) ||
+			(.@equip_card[3] && compare(.@mvp_list$,"|"+.@equip_card[3]+"|")))
+			set .@boss_chk,1;
+	} else {
+		// Official "Richard" script uses a hardcoded list including every possible item.
+		//if (!getequipisequiped(.@equip_num)) {
+		//	mes "[Richard]";
+		//	mes "I'm sorry. We don't provide that equipment yet.";
+		//	close;
+		//}
+
+		mes "[理查]";
+		mes "你想分離第幾個插槽的卡片？從左邊的插槽開始，依序是 1、2、3、4。";
+		next;
+		set .@menu$,"";
+		for ( .@i = 0; .@i < MAX_SLOTS; .@i++ ) {
+			if (.@equip_card[.@i] && getiteminfo(.@equip_card[.@i], ITEMINFO_SUBTYPE) == CARD_NORMAL) // Armor Enchant System
+				.@menu$ = .@menu$ + "插槽 " + (.@i+1) + " - " + getitemname(.@equip_card[.@i])+":";
+			else {
+				.@menu$ = .@menu$ + "^777777插槽 " + (.@i+1) + " - 無卡片^000000:";
+			}
+		}
+		set .@i, select("停止作業:"+.@menu$);
+		switch(.@i) {
+		case 1:
+			mes .@n$;
+			mes "需要這項服務的話，請來找我。";
+			close;
+		default:
+			set .@slot, .@i-2;
+			if (.@equip_card[.@slot] == 0 || getiteminfo(.@equip_card[.@slot], ITEMINFO_SUBTYPE) == CARD_ENCHANT) {
+				mes .@n$;
+				mes "這個插槽沒有插上任何卡片。要不要再確認一次？";
+				close;
+			}
+			break;
+		}
+		if (compare(.@mvp_list$,"|"+.@equip_card[.@slot]+"|"))
+			set .@boss_chk,1;
+	}
+	// 2026-12-13 enchant_keep3: make sure returned cards fit before charging anything
+	.@ek_gn = 0;
+	if (.@Jeremy) {
+		for (.@i = 0; .@i < MAX_SLOTS; .@i++) {
+			if (.@equip_card[.@i]) {
+				.@ek_gid[.@ek_gn] = .@equip_card[.@i];
+				.@ek_gam[.@ek_gn] = 1;
+				.@ek_gn += 1;
+			}
+		}
+	} else {
+		.@ek_gid[0] = .@equip_card[.@slot];
+		.@ek_gam[0] = 1;
+		.@ek_gn = 1;
+	}
+	if (.@ek_gn && !checkweight2(.@ek_gid, .@ek_gam)) {
+		mes .@n$;
+		mes "你的背包空間或負重不足，請整理後再來。";
+		close;
+	}
+	if (.@boss_chk == 0) {
+		mes .@n$;
+		if (.@Jeremy)
+			mes "除了卡片以外，^ff0000所有附魔效果都會消失。^000000如果你同意，請選擇作業方式：";
+		else
+			mes "請選擇作業費用。";
+		next;
+		set .@menu$,
+			"下次再說……:"+
+			((Zeny >= 1000000)?"使用 1,000,000 Zeny（不使用特殊道具）:":"^999999使用 1,000,000 Zeny（不足）^000000:")+
+			((countitem(6441))?"使用高級潤滑油:":"^999999高級潤滑油（不足）^000000:")+
+			((countitem(6440))?"使用普通潤滑油":"^999999普通潤滑油（不足）^000000");
+		switch(select(.@menu$)) {
+		case 1:
+			mes .@n$;
+			mes "需要這項服務的話，隨時來這裡找我。";
+			close;
+		case 2:
+			if (Zeny < 1000000) {
+				mes .@n$;
+				mes "你的 Zeny 不夠。請帶足夠的費用再來。";
+				close;
+			}
+			mes .@n$;
+			mes "這是相當舊的裝備。作業過程中卡片或裝備損毀的機率很高。你確定要繼續嗎？";
+			next;
+			if(select("下次再說……:繼續") == 1) {
+				mes .@n$;
+				mes "需要這項服務的話，隨時來這裡找我。";
+				close;
+			}
+			set .@sf_c_num,150;
+			set .@sf_r_num,150;
+			set .@sf_w_num,150;
+			if (getequipexpiretick(.@equip_num) != 0) { mes .@n$; mes "裝備已變更或為時效（租賃）裝備，無法分離卡片，本次未收取任何費用。"; close; }
+			set Zeny, Zeny - 1000000;
+			break;
+		case 3:
+			if (countitem(6441) == 0) {
+				mes .@n$;
+				mes "你沒有高級潤滑油。";
+				close;
+			}
+			mes .@n$;
+			mes "如果使用高級潤滑油，損毀的機率會大幅降低，但我無法保證百分之百安全。你確定要繼續嗎？";
+			next;
+			if(select("下次再說……:繼續") == 1) {
+				mes .@n$;
+				mes "需要這項服務的話，隨時來這裡找我。";
+				close;
+			}
+			set .@sf_c_num,75;
+			set .@sf_r_num,75;
+			set .@sf_w_num,75;
+			if (getequipexpiretick(.@equip_num) != 0) { mes .@n$; mes "裝備已變更或為時效（租賃）裝備，無法分離卡片，本次未收取任何費用。"; close; }
+			delitem 6441,1; //High_RankLubricant
+			break;
+		case 4:
+			if (countitem(6440) == 0) {
+				mes .@n$;
+				mes "你沒有普通潤滑油。";
+				close;
+			}
+			mes .@n$;
+			mes "如果使用普通潤滑油，損毀的機率會大幅降低，但我無法保證百分之百安全。你確定要繼續嗎？";
+			next;
+			if(select("下次再說……:繼續") == 1) {
+				mes .@n$;
+				mes "需要這項服務的話，隨時來這裡找我。";
+				close;
+			}
+			set .@sf_c_num,75;
+			set .@sf_r_num,150;
+			set .@sf_w_num,150;
+			if (getequipexpiretick(.@equip_num) != 0) { mes .@n$; mes "裝備已變更或為時效（租賃）裝備，無法分離卡片，本次未收取任何費用。"; close; }
+			delitem 6440,1; //General_Lubricant
+			break;
+		}
+	} else if (.@boss_chk == 1) {
+		mes .@n$;
+		mes "這件裝備上有珍貴的 MVP 卡片。這張卡片無法用潤滑油分離。如果你帶超級界面活性劑^0000ff王水瓶^000000來，我就能作業。";
+		next;
+		switch(select("下次再說……:我有王水瓶。")) {
+		case 1:
+			mes .@n$;
+			mes "需要這項服務的話，隨時來這裡找我。";
+			close;
+		case 2:
+			if (countitem(6443) == 0) {
+				mes .@n$;
+				mes "你沒有王水瓶。";
+				close;
+			}
+			break;
+		}
+		mes .@n$;
+		if (.@Jeremy) {
+			mes "除了卡片以外，^ff0000所有附魔效果都會消失。^000000如果你同意，請選擇作業方式：";
+			set .@menu$,"好，就這麼做！";
+		} else {
+			mes "可以繼續嗎？";
+			set .@menu$,"我知道了。動作快一點！";
+		}
+		next;
+		switch(select("下次再說……:"+.@menu$)) {
+		case 1:
+			mes .@n$;
+			mes "需要這項服務的話，隨時來這裡找我。";
+			close;
+		case 2:
+			set .@sf_c_num,60;
+			set .@sf_r_num,60;
+			set .@sf_w_num,60;
+			if (getequipexpiretick(.@equip_num) != 0) { mes .@n$; mes "裝備已變更或為時效（租賃）裝備，無法分離卡片，本次未收取任何費用。"; close; }
+			delitem 6443,1; //Sillit_Pong_Bottle
+			break;
+		}
+	}
+
+	set .@equip_id, getequipid(.@equip_num);
+	set .@equip_refine, getequiprefinerycnt(.@equip_num);
+
+	// anti-hack
+	if (callfunc("F_IsEquipCardHack", .@equip_num, .@check_equip_card[0], .@check_equip_card[1], .@check_equip_card[2], .@check_equip_card[3]))
+		close;
+
+	// 2026-12-13 enchant_keep3: separate cards in place (old delequip+getitem2 wiped random options/bound/grade/unique id)
+	.@ek_ix = getequipidx(.@equip_num);
+	if (.@ek_ix < 0 || getequipid(.@equip_num) != .@equip_id) {
+		mes .@n$;
+		mes "裝備已變更，請聯絡 GM。";
+		close;
+	}
+	.@equip_refine0 = .@equip_refine;
+	.@ek_bad = 0;
+	setarray .@ek_ok[0], 1, 1, 1, 1;
+
+	// Chance of retaining refine level.
+	if (rand(1,.@sf_r_num) >= 61)
+		set .@equip_refine,0;
+
+	if (.@Jeremy) {
+		// Chance of retaining equipment.
+		if (rand(1,.@sf_w_num) < 61) {
+			set .@equip_safe,1;
+			unequipidx .@ek_ix;
+			for (.@ek_k = 0; .@ek_k < 4; ++.@ek_k) {
+				if (getinventoryinfo(.@ek_ix, 6 + .@ek_k) != 0) {
+					if (setinventoryinfo(.@ek_ix, 6 + .@ek_k, 0, 4) != 1) {
+						.@ek_ok[.@ek_k] = 0;
+						.@ek_bad = 1;
+						logmes "enchant_keep3 FAIL idx=" + .@ek_ix + " slot=" + .@ek_k;
+					}
+				}
+			}
+			if (.@equip_refine < .@equip_refine0)
+				setinventoryinfo(.@ek_ix, 3, .@equip_refine, 4);
+		} else {
+			delequip .@equip_num;
+		}
+
+		// Chance of retaining cards.
+		for(set .@i,0; .@i<4; set .@i,.@i+1) {
+			if (.@equip_card[.@i] && .@ek_ok[.@i]) {
+				if (rand(1,.@sf_c_num) < 61)
+					getitem .@equip_card[.@i],1;
+				else
+					set .@card_break,1;
+			}
+		}
+	} else {
+		set .@card, .@equip_card[.@slot];
+		set .@check_equip_card[.@slot],0;
+
+		// Chance of retaining equipment (all enchantments are preserved).
+		if (rand(1,.@sf_w_num) < 61) {
+			set .@equip_safe,1;
+			unequipidx .@ek_ix;
+			if (getinventoryinfo(.@ek_ix, 6 + .@slot) != 0) {
+				if (setinventoryinfo(.@ek_ix, 6 + .@slot, 0, 4) != 1) {
+					.@ek_ok[.@slot] = 0;
+					.@ek_bad = 1;
+					logmes "enchant_keep3 FAIL idx=" + .@ek_ix + " slot=" + .@slot;
+				}
+			}
+			if (.@equip_refine < .@equip_refine0)
+				setinventoryinfo(.@ek_ix, 3, .@equip_refine, 4);
+		} else {
+			delequip .@equip_num;
+		}
+
+		// Chance of retaining card (only when the slot was really cleared).
+		if (.@ek_ok[.@slot]) {
+			if (rand(1,.@sf_c_num) < 61)
+				getitem .@card,1;
+			else
+				set .@card_break,1;
+		}
+	}
+
+	// Display corresponding effect.
+	if (!.@equip_safe && .@card_break)
+		specialeffect2 EF_LORD;
+	else if (.@equip_safe && .@card_break)
+		specialeffect2 EF_SUI_EXPLOSION;
+	else if (!.@equip_safe && !.@card_break)
+		specialeffect2 EF_FIREPILLAR;
+	else
+		specialeffect2 EF_MAXPOWER;
+
+	if (.@ek_bad)
+		mes "^ff0000部分卡槽寫入失敗，未取出的卡片仍在裝備上，請聯絡 GM（已記錄）。^000000";
+
+	// Output results.
+	mes "-- 卡片分離結果 --";
+	if (.@equip_safe) {
+		mes "卡片分離的過程中沒有發生裂痕。";
+		mes "^0000FF裝備分離正常。^000000";
+	} else {
+		mes "卡片分離的過程中發生了裂痕。";
+		mes "裝備已經損毀。^ff0000無法復原。^000000";
+	}
+	mes "-------------------";
+	if (!.@card_break) {
+		mes "卡片分離的過程中沒有發生表面侵蝕。";
+		mes "^0000ff卡片分離成功。^000000";
+	} else {
+		mes "卡片分離的過程中發生了表面侵蝕。";
+		mes "卡片已經損毀。^ff0000無法復原。^000000";
+	}
+	next;
+	mes .@n$;
+	mes "以上就是卡片分離的結果。歡迎再來。";
+	close;
+}
+malangdo,215,166,4	duplicate(CardSeparation_mal)	Jeremy#pa0829	553	// Armors :: mal_yong
+malangdo,208,166,6	duplicate(CardSeparation_mal)	Richard#pa0829	559	// Weapons :: soc_weapon

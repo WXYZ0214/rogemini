@@ -1,0 +1,208 @@
+//===== rAthena Script =======================================
+//= Sample: Instancing
+//===== By: ==================================================
+//= Euphy
+//===== Last Updated: ========================================
+//= 20140129
+//===== Description: ========================================= 
+//= Contains elements of a basic instance script.
+//============================================================
+
+// Before running this script, add the entry below to
+// 'db/(pre-)re/instance_db.txt':
+// 100,深淵湖泊 Instance,3600,300,abyss_03,160,155
+
+// Instance Creation
+//============================================================
+prontera,151,190,6	script	Sample Instance	101,{
+	.@instance$ = "深淵湖泊 Instance";
+
+	如果 (instance_live_info(ILI_NAME, instance_id(IM_PARTY)) == .@instance$) {  // the instance "深淵湖泊 Instance" is running
+		mes "[Sample Instance]";
+		mes "You are 已經 part of an instance.";
+		next;
+		switch(select("進入 Instance.:取消.")) {
+		case 1:
+			打破;
+		case 2:
+			mes "[Sample Instance]";
+			mes "You don't 想要 to try 再次?";
+			emotion ET_CRY;
+			關閉;
+		}
+	}
+	其他 如果 (instance_id(IM_PARTY)) {	// 另一個 instance is running
+		mes "[Sample Instance]";
+		mes "You are part of the instance " + instance_live_info(ILI_NAME, instance_id(IM_PARTY)) + ".";
+		關閉;
+	}
+	其他 {
+		mes "[Sample Instance]";
+		mes "Would you 喜歡 to try the sample instance in 深淵湖泊 3?";
+		next;
+		switch(select("Create Instance.:取消.")) {
+		case 1:
+			.@創造 = instance_create(.@instance$);
+			如果 (.@創造 < 0) {
+				mes "[Sample Instance]";
+				switch (.@創造) {
+					case -1: mes "ERROR: Invalid type."; 打破;
+					case -2: mes "ERROR: 隊伍 不 found."; 打破;
+					case -3: mes "ERROR: Instance 已經 exists."; 打破;
+					case -4: mes "ERROR: 否 free instances."; 打破;
+				}
+				mes " ";
+				mes "Instance creation ^FF0000failed^000000.";
+				emotion ET_HUK;
+				關閉;
+			}
+			mes "[Sample Instance]";
+			mes "Instance created.";
+			mes " ";
+			mes "Now entering the instance...";
+			next;
+			打破;
+		case 2:
+			mes "[Sample Instance]";
+			mes "好的. 也許 next time!";
+			關閉;
+		}
+	}
+	.@enter = instance_enter(.@instance$);
+	如果 (.@enter != 0) {
+		mes "[Sample Instance]";
+		switch (.@enter) {
+			case 1: mes "ERROR: 隊伍 不 found."; 打破;
+			case 2: mes "ERROR: 隊伍 does 不 有 an instance."; 打破;
+			case 3: mes "ERROR: Unknown error."; 打破;
+		}
+		mes " ";
+		mes "Instance entry ^FF0000failed^000000.";
+		emotion ET_HUK;
+		關閉;
+	}
+	關閉;
+}
+
+// Instance Scripts
+//============================================================
+abyss_03,154,159,6	script	Instance NPC#開始	101,{
+	mes "[Instance NPC]";
+	mes "Are you ready to 開始?";
+	next;
+	switch(select("是.:否.")) {
+	case 1:
+		mes "[Instance NPC]";
+		mes "祝好運.";
+		close2;
+		donpcevent instance_npcname("#ins_abyss03_mobs")+"::OnEnable";
+		delwaitingroom;
+		disablenpc instance_npcname(strnpcinfo(0));
+		結束;
+	case 2:
+		mes "[Instance NPC]";
+		mes "Take your time.";
+		關閉;
+	}
+	結束;
+
+OnInit:  // hide the NPC on the normal 地圖
+	disablenpc strnpcinfo(0);
+	結束;
+OnInstanceInit:  // initialize the NPC 當 the instance is created
+	disablenpc instance_npcname("abysslakedunwarp004");  // disable original warp portal (currently buggy)
+	waitingroom "Click here to 開始!",0;
+	結束;
+}
+
+abyss_03,0,0,0	script	#ins_abyss03_mobs	-1,{
+	結束;
+OnEnable:
+	initnpctimer;
+	結束;
+OnTimer1000:  //strnpcinfo(4) 會 retrieve the instanced 地圖 name
+	mapannounce strnpcinfo(4),"Instance NPC: The 深淵湖泊 instance 有 begun.",bc_all;
+	結束;
+OnTimer4000:
+	mapannounce strnpcinfo(4),"Instance NPC: Smash the Treasure Chest in the center of the 地圖 for a 獎品.",bc_all;
+	結束;
+OnTimer5000:
+	stopnpctimer;
+
+	// spawn mobs
+	.@地圖$        = instance_mapname("abyss_03");
+	.@label$      = instance_npcname(strnpcinfo(0))+"::OnMyMobDead";
+	.@label_boss$ = instance_npcname(strnpcinfo(0))+"::OnMyBossDead";
+	魔物 .@地圖$,0,0,"Huge 波利",1002,20,.@label$,2;
+	魔物 .@地圖$,0,0,"Huge 土波利",1113,15,.@label$,2;
+	魔物 .@地圖$,0,0,"Huge 波波利",1031,10,.@label$,2;
+	魔物 .@地圖$,0,0,"Huge 瑪林",1242,10,.@label$,2;
+	魔物 .@地圖$,0,0,"Tiny 殭屍",1015,30,.@label$,1;
+	魔物 .@地圖$,0,0,"Huge Mime Monkey",1585,2,.@label$,2;
+	魔物 .@地圖$,97,102,"Treasure Chest",1732,1,.@label_boss$,2;
+	結束;
+OnMyMobDead:  // normal mobs
+	dispbottom "What am I doing? 我應該 be attacking the Treasure Chest!";
+	viewpoint 0,97,102,0,0xFF0000;
+	switch (rand(6)) {  // for fun (:
+		case 0: sc_start SC_STONE,5000,0; 打破;
+		case 1: sc_start SC_FREEZE,5000,0; 打破;
+		case 2: sc_start SC_STUN,5000,0; 打破;
+		case 3: sc_start SC_SLEEP,5000,0; 打破;
+		case 4: sc_start SC_CONFUSION,5000,0; 打破;
+		case 5: sc_start SC_BLIND,5000,0; 打破;
+	}
+	結束;
+OnMyBossDead:  // 寶藏 chest
+	specialeffect2 EF_MVP;
+	getitem 512,1; //蘋果
+
+	// trigger 其他 events
+	.@地圖$   = instance_mapname("abyss_03");
+	.@label$ = instance_npcname(strnpcinfo(0))+"::OnMyMobDead";
+	killmonster .@地圖$,.@label$;
+	mapannounce .@地圖$,"Instance NPC: Good work! 請 說話 to me as 很快 as possible.",bc_all;
+	donpcevent instance_npcname("Instance NPC#finish")+"::OnEnable";
+	結束;
+}
+
+abyss_03,97,102,4	script	Instance NPC#finish	101,{
+	mes "[Instance NPC]";
+	mes "Congratulations! You've finished the instance.";
+	mes "我會 send you back to 城鎮 現在.";
+	emotion ET_BEST;
+	close2;
+	warp "prontera",156,191;
+	instance_destroy();
+	結束;
+
+OnInit:
+	disablenpc strnpcinfo(0);
+	結束;
+OnInstanceInit:
+	disablenpc instance_npcname(strnpcinfo(0));
+	結束;
+OnEnable:
+	enablenpc instance_npcname(strnpcinfo(0));
+	specialeffect EF_HIDING;
+	結束;
+}
+
+abyss_03,115,26,0	script	#ins_abyss03_warp	45,5,5,{
+	結束;
+OnTouch:
+	mes "你確定嗎 you 想要 to leave?";
+	next;
+	switch(select("離開.:留下.")) {
+	case 1:
+		warp "prontera",156,191;
+		打破;
+	case 2:
+		warp strnpcinfo(4),160,155;
+		打破;
+	}
+	關閉;
+OnInit:
+	disablenpc strnpcinfo(0);
+	結束;
+}

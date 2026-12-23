@@ -1,0 +1,101 @@
+//============================================================
+//= 《霜瀾江湖錄》第 1 章：偽印過港
+//= prontera → amatsu｜JH_Ch1｜稱號1070｜39610/39614
+//============================================================
+
+prontera,141,192,4	script	霜瀾商路牙人#jh1	84,{
+	if (JH_Ch1 >= 5) {
+		mes "[霜瀾商路牙人]";
+		mes "你已過港。要回青瀾港嗎？";
+		next;
+		if (select("前往青瀾港:離開") == 1) warp "amatsu",225,95;
+		close;
+	}
+	if (JH_Ch1 >= 1) {
+		mes "[霜瀾商路牙人]";
+		mes "港上還在等你核對古玉。";
+		next;
+		if (select("傳送青瀾港:稍後") == 1) warp "amatsu",225,95;
+		close;
+	}
+	mes "[霜瀾商路牙人]";
+	mes "澄曜商路缺人——有箱「古玉」要過霜瀾江青瀾港。";
+	mes "這是獨立篇章 ^0000FF《霜瀾江湖錄》^000000，與裂界無關。";
+	next;
+	if (select("接委託:先不要") == 2) close;
+	mes "[霜瀾商路牙人]";
+	mes "到港找 ^0000FF港埠管事^000000 學驗砂三問。碼頭上青瀾門與鐵砂幫常吵。";
+	close2;
+	JH_Ch1 = 1;
+	if (!countitem(39610)) getitem 39610,1;
+	warp "amatsu",225,95;
+	end;
+
+OnInit:
+	waitingroom "霜瀾江湖錄", 0;
+	end;
+}
+
+amatsu,225,95,4	script	港埠管事#jh1	709,{
+	if (JH_Ch1 < 1) { mes "[港埠管事]"; mes "請先回普隆德拉接商路委託。"; close; }
+	if (JH_Ch1 >= 5) { mes "[港埠管事]"; mes "過港已結。下一站：洛陽赤潮樓。"; close; }
+	if (JH_Ch1 == 1) {
+		mes "[港埠管事]";
+		mes "這枚「古玉」星紋不對勁。驗砂三問：重量、星紋、溫觸。";
+		next;
+		mes "[港埠管事]"; mes "真印重量？"; next;
+		if (select("輕若紙:沉如小錘重心偏中:忽輕忽重") != 2) { mes "[港埠管事]"; mes "不對。"; close; }
+		mes "[港埠管事]"; mes "星紋在月光下？"; next;
+		if (select("整面刺眼:細線微閃:完全無光") != 2) { mes "[港埠管事]"; mes "假貨常整面發光。"; close; }
+		mes "[港埠管事]"; mes "指腹溫觸？"; next;
+		if (select("瞬間燙:先涼後微溫:一直冰") != 2) { mes "[港埠管事]"; mes "真印是先涼後微溫。"; close; }
+		mes "[港埠管事]";
+		mes "三問皆不像真印——多半偽印。先別聲張，去勸碼頭兩邊。";
+		JH_Ch1 = 2; close;
+	}
+	if (JH_Ch1 == 2) { mes "[港埠管事]"; mes "去找沈青瀾與賀鐵舟。"; close; }
+	if (JH_Ch1 == 3) { mes "[港埠管事]"; mes "北側邊卡在盤查，自己選說法。"; close; }
+	if (JH_Ch1 == 4) {
+		mes "[港埠管事]"; mes "過港記錄壓下了。領薄禮吧。";
+		if (!callfunc("F_JH_CheckWeight",39614,1)) close;
+		next;
+		delitem 39610,countitem(39610);
+		getitem 39614,1; getexp 50000,25000; setchartitle 1070;
+		JH_Ch1 = 5; if (JH_Ch2 < 1) JH_Ch2 = 1;
+		callfunc "F_JH_AnnounceClear",1,"偽印過港";
+		mes "[港埠管事]"; mes "稱號「霜瀾過客」。下一章去洛陽赤潮樓找紅蘅。"; close;
+	}
+	close;
+}
+
+amatsu,232,100,3	script	沈青瀾#jh1	727,{
+	if (JH_Ch1 < 2) { mes "[沈青瀾]"; mes "有事請先找港埠管事。"; close; }
+	if (JH_Ch1 == 2) {
+		mes "[沈青瀾]"; mes "鐵砂又抽過路成。你站哪邊？"; next;
+		.@s = select("勸和各退一步:幫青瀾:幫鐵砂");
+		if (.@s == 1) { #JH_SECT = 4; mes "[沈青瀾]"; mes "中立也好，先收刀。"; }
+		else if (.@s == 2) { #JH_SECT = 1; mes "[沈青瀾]"; mes "青瀾記得人情。"; }
+		else { #JH_SECT = 2; mes "[沈青瀾]"; mes "你選鐵砂？今日先不打。"; }
+		next; mes "[賀鐵舟]"; mes "哼。邊卡在北，別惹軍方。";
+		JH_Ch1 = 3; close;
+	}
+	mes "[沈青瀾]"; mes "江風大，把領巾繫緊。"; close;
+}
+
+amatsu,238,98,5	script	賀鐵舟#jh1	753,{
+	if (JH_Ch1 == 2) { mes "[賀鐵舟]"; mes "跟沈青瀾說去。抽成是活命錢。"; close; }
+	mes "[賀鐵舟]"; mes "駁船時刻在我這。"; close;
+}
+
+amatsu,217,140,4	script	邊卡軍士#jh1	105,{
+	if (JH_Ch1 < 3) { mes "[邊卡軍士]"; mes "前方盤查。"; close; }
+	if (JH_Ch1 == 3) {
+		mes "[邊卡軍士]"; mes "箱內古玉形似軍印殘樣。怎麼過？"; next;
+		.@c = select("出示商盟牒說明偽印:硬闖:請求暫扣聯查");
+		if (.@c == 1) { #JH_COURT = 3; mes "[邊卡軍士]"; mes "記下：商盟線。"; }
+		else if (.@c == 2) { #JH_COURT = 2; mes "[邊卡軍士]"; mes "你趁亂過卡，軍方會盯你。"; getexp 5000,2000; }
+		else { #JH_COURT = 1; mes "[邊卡軍士]"; mes "聯查。督軍府會記得。"; }
+		JH_Ch1 = 4; next; mes "[系統]"; mes "回港埠管事領獎。"; close;
+	}
+	mes "[邊卡軍士]"; mes "過卡已入冊。"; close;
+}

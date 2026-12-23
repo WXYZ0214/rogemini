@@ -1,0 +1,64 @@
+---
+description: 使用本機 Stable Diffusion Forge AI 繪圖製作／大量批量產出《自由仙境》道具圖示、頭飾、掉落物、地圖素材，並轉檔成 RO 256 色洋紅底 BMP 與 SPR/ACT 時使用
+alwaysApply: false
+---
+
+# 自由仙境 AI 美術素材出圖與批次轉檔（Forge + 轉檔工具）
+
+完整文件與變更紀錄見 `C:\Users\adi\Desktop\RO美工\agent.md`；轉檔參數詳見 `C:\Users\adi\Desktop\RO美工\轉檔工具\使用說明.txt`。
+
+## 一、硬性規則（必守）
+1. **隔離正式服**：本機同時跑正式服，嚴禁改動伺服器程式、資料庫、連接埠或客戶端／GRF。
+2. **萬象煉道優先**：本機 Forge（`http://127.0.0.1:7860`）與《萬象煉道》共用且**萬象煉道優先**。出圖前必須先查 `/sdapi/v1/progress`，若忙碌就等候，不可強行中斷他人工作。
+3. **嚴格單張排隊、低負載**：大量產圖時一律**逐張串行**（`512×512`、`batch_size=1`、`steps 20~24`），絕不可平行送出多張請求。
+4. **略過代理**：本機有系統代理 `127.0.0.1:17890`，呼叫本機 API 一律加 `curl.exe --noproxy "*"`。
+5. **不改 Forge 設定**：啟動檔為桌面 `C:\Users\adi\Desktop\AI繪圖.bat`（`E:\AI\Forge\webui\`，`--api`，**不可加 `--xformers`**）。若 `127.0.0.1:7860` 沒開，先請老闆確認是否開啟，不要自行修改啟動參數或切換模型（主力模型 `DreamShaper_8_pruned.safetensors`）。
+6. **先驗收再上線**：所有成品只輸出到 `C:\Users\adi\Desktop\RO美工\` 底下，做好預覽圖給老闆確認，**未經老闆同意不可放進客戶端、GRF 或推送更新**。
+
+## 二、大量畫道具素材標準流程（Batch Item Pipeline）
+
+### 步驟 1：規劃檔名與提示詞
+- 檔名一律用**英文、數字、底線**，建議 `類別_名稱`（例如 `potion_red`、`ore_crystal`、`scroll_fire`、`gem_emerald`）。
+- **已驗證好用的道具正面提示詞範本**：
+  `flat 2D cartoon illustration, a single <物品英文描述>, object only, no character, isolated prop, centered, wide empty margin, plain white background, bold dark outline, colorful Ragnarok Online style, simple cel shading`
+- **已驗證好用的負面提示詞**：
+  `(person:1.5), (girl:1.5), (1girl:1.5), (character:1.4), face, head, body, human, hands, text, watermark, circle, badge, frame, table, floor, shadow, scenery, photo, realistic, 3d render`
+- **實測避坑**：
+  - 避免寫 `item icon`，模型有時會多畫一個圓形徽章底。
+  - 不要寫洋紅底（模型畫不出來），寫 `plain white background, no shadow` 讓轉檔工具去背最穩。
+  - 若畫**頭飾**，純文字易畫出人臉；改用 `img2img` 餵簡易剪影／舊頭飾底圖，或搭配 LoRA／ControlNet。
+
+### 步驟 2：逐張批次出圖（自動排隊）
+直接呼叫既有腳本 `C:\Users\adi\Desktop\RO美工\tools\forge_gen.ps1`（內建查進度、忙碌自動每 8 秒等待）：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Users\adi\Desktop\RO美工\tools\forge_gen.ps1" `
+  -Name "potion_blue" `
+  -Prompt "flat 2D cartoon illustration, a single small round glass bottle with glowing blue mana potion liquid and cork stopper, object only, no character, isolated prop, centered, wide empty margin, plain white background, bold dark outline, colorful Ragnarok Online style, simple cel shading" `
+  -Steps 24 -Cfg 7 -OutDir "C:\Users\adi\Desktop\RO美工\raw"
+```
+
+- 大量製作時，用單一 PowerShell `foreach` 迴圈依序呼叫 `forge_gen.ps1`（每張間隔 1~2 秒，不並行），先出 3~5 張小批給老闆確認風格，再跑整批。
+
+### 步驟 3：批次去背並轉成 RO 規格
+把挑好的 PNG 複製到 `C:\Users\adi\Desktop\RO美工\轉檔工具\input\道具\`，執行（全程自動低優先權）：
+
+```powershell
+C:\Users\adi\Desktop\RO美工\轉檔工具\venv\Scripts\python.exe `
+  C:\Users\adi\Desktop\RO美工\轉檔工具\ro_art_converter.py item `
+  "C:\Users\adi\Desktop\RO美工\轉檔工具\input\道具" `
+  -o "C:\Users\adi\Desktop\RO美工\轉檔工具\output\道具"
+```
+
+- 產出位置：`轉檔工具\output\道具\`
+  - `item\名稱.bmp`：24×24 背包圖示（8-bit 256 色，索引 0 = 洋紅 `#FF00FF`）
+  - `collection\名稱.bmp`：75×100 說明大圖（8-bit 256 色，索引 0 = 洋紅 `#FF00FF`）
+  - `sprite\名稱.spr` / `.act`：地上掉落物（SPR v2.1 RLE / ACT v2.5）
+  - `preview\名稱_preview.png`：棋盤格放大預覽圖
+- **去背微調**：預設 `--bg-mode auto`。若背景有漸層或殘影去不乾淨，改試 `--bg-mode rembg` 或調大 `--bg-tol`（預設 40）。
+- **頭飾轉檔**：改用 `headgear` 模式（支援 `--slot top|mid|low`、`--offset-x`、`--offset-y`、`--ro-names`），詳見 `轉檔工具\使用說明.txt`。
+- **地圖產生器**：見 `C:\Users\adi\Desktop\RO美工\轉檔工具\ro_map_gen.py` 與 `一鍵產出_地圖.bat`。
+
+### 步驟 4：驗收與紀錄
+- 產完一批後，檢查 `preview\` 確認去背乾淨、24×24 辨識度清楚，把預覽圖整理給老闆看。
+- 若修改了 `C:\Users\adi\Desktop\RO美工\` 內的任何腳本或工具，必須同步更新 `C:\Users\adi\Desktop\RO美工\agent.md` 底部的變更紀錄。

@@ -1,0 +1,937 @@
+//===== rAthena 腳本 =========================================
+//= 婚禮腳本
+//===== 作者: =================================================
+//= AppleGirl, Evera
+//===== 目前版本: =============================================
+//= 2.9
+//===== 相容於: ===============================================
+//= rAthena 專案
+//===== 說明: =================================================
+//= 適用於各種婚禮的完整婚禮腳本
+//===== 額外說明: =============================================
+// 1.1 女同性戀和男同性戀婚禮 [ShadowLady]
+// 2.0 完全重寫 [Skotlex]
+// 2.9 稍微符合 iRO 官方 NPC 名稱 [DracoRPG]
+//============================================================
+
+// 設定變數: 
+-	script	marriage_init	-1,{
+OnInit:
+	set $@wed_allow, 0;	//若為 1，允許同性婚姻。
+	set $@wed_veil, 0;	//設為 0 可停用新娘面紗檢查
+
+//用來兌換婚戒的物品 ID（設為 0 則停用）:
+	set $@wed_ring, 2613;
+
+	set $@wed_groom_reg, 1300000;	//新郎登記費用
+	set $@wed_bride_reg, 1200000; //新娘登記費用
+	set $@wed_divorce_fee, 50000;	//離婚費用
+	set $@wedding_effect, 1; //特效顯示在誰身上: 0: 神父, 1: 新娘, 2: 新郎
+	end;
+}
+
+// 其他設定:
+// 第 61,62 行: 神父位置、 sprite 和名稱。
+// 第 437,438 行: 登記位置、 sprite 和名稱。 
+// 第 813,814 行: 離婚位置、 sprite 和名稱。
+
+// 變數說明:
+// $wed_progress	表示有婚禮正在進行
+// $wed_groom$ - 新郎名稱儲存
+// $wed_groom_sex - 新郎性別（用於同性婚姻戒指給予）
+// $wed_bride$ - 新娘名稱儲存
+// $wed_bride_sex - 新郎性別（用於同性婚姻戒指給予）
+// $wed_groom_progress - 記錄新郎部分的進度
+// $wed_bride_progress - 記錄新娘部分的進度
+// 0: 未登記。 1: 已登記。 2: 已接受伴侶。 3: 準備
+// 領取戒指。 4: 已領取戒指。 5: 準備好結婚。 6: 已經
+// 是一對情侶。
+// 婚禮。
+// $wedding_effect_id - 當啟用 wedding_effect 時，設定要顯示特效的
+// 玩家 ID。
+// $divorce_progress	表示有離婚正在進行
+// $@divorcer$ 要求離婚的人的名字
+// $@divorcee 伴侶的 ID，需要接受離婚並付款。
+
+//神父 - 官方 iRO sprite 和對話中的名稱（地圖上的名稱未確認）
+prt_church,100,123,4	script	Vomars	60,{
+	set @name$,"Vomars";
+
+	function SF_wed_end;
+	function SF_equip_check;
+	function SF_Groom;
+	function SF_Bride;
+	function SF_AcceptGroom;
+	function SF_AcceptBride;
+	function SF_RetrieveRingM;
+	function SF_RetrieveRingF;
+	function SF_RingsAccepted;
+	function SF_StartCeremony;
+	
+	if (getpartnerid() > 0) {
+		mes "["+@name$+"]";
+		mes "我祝福你，祝你們有美好的婚姻生活。";
+		close;
+	}
+	if ($wed_progress == 0) { // Official iRO dialog
+		mes "["+@name$+"]";
+		mes "你必須先向 Happy Marry";
+		mes "申請結婚";
+		mes "才能結婚。";
+		mes "Happy Marry 會告訴你";
+		mes "你還需要做什麼";
+		mes "來準備結婚";
+		close;
+	} // 官方 iRO 對話結束
+	
+	if (strcharinfo(0) == $wed_groom$) {
+		SF_Groom();
+		end;
+	}
+	if (strcharinfo(0) == $wed_bride$) {
+		SF_Bride();
+		end;
+	}
+	mes "["+@name$+"]";
+	if ($wed_groom_progress == 0 || $wed_bride_progress == 0) {
+		mes "有一場婚禮正在籌備中。請不要打擾我。";
+		close;
+	}
+	if ($wed_groom_progress == 6) {
+		mes "我正在為 "+$wed_groom$+" 和 "+$wed_bride$+" 舉行婚禮，現在反對已經太遲了。請讓我繼續。";
+		close;
+	}
+	mes "我將為 "+$wed_groom$+" 和 "+$wed_bride$+" 舉行婚禮，你有異議嗎？";
+	if (select("抱歉，請繼續。","是的，我有異議。") == 2) {
+		//中止
+		npctalk @name$ +" : 各位女士先生，"+strcharinfo(0)+" 對這場婚禮有異議！";
+		SF_wed_end();
+		mes "為什麼他們不應該結婚？";
+		input $@msg$;
+		npctalk @name$ +" : "+ strcharinfo(0) +" 的異議是: "+$@msg$;
+		emotion ET_CRY;
+		mes "我明白了...";
+	} else
+		mes "好吧，去坐下享受婚禮吧。";
+	close;
+
+function SF_Groom {
+	if ($wed_bride_progress == 0) {
+		mes "["+@name$+"]";
+		mes "看來你的新娘還沒到達並登記。";
+		close;
+	}
+	if (SF_equip_check() == 0)
+		close;
+
+	switch($wed_groom_progress) {
+	case 1:
+		SF_AcceptBride();
+		break;
+	case 2:
+		mes "["+@name$+"]";
+		mes "我正在等你的伴侶接受你以開始婚禮。";
+		close;
+	case 3:
+		SF_RetrieveRingM();
+		break;
+	case 4:
+		mes "["+@name$+"]";
+		mes "你的伴侶的婚戒還沒領取。婚禮將在你們兩人都領取戒指後開始。";
+		close;
+	case 5:
+		mes "["+@name$+"]";
+		SF_StartCeremony();
+		break;
+	default:
+		mes "["+@name$+"]";
+		mes "請現在不要打擾我。";
+		close;
+	}
+}
+
+function SF_Bride {
+	if ($wed_groom_progress == 0) {
+		mes "["+@name$+"]";
+		mes "看來你的新郎還沒到達並登記。";
+		close;
+	}
+
+	if (SF_equip_check() == 0)
+		close;
+
+	switch ($wed_bride_progress) {
+	case 1:
+		SF_AcceptGroom();
+		break;
+	case 2:
+		mes "["+@name$+"]";
+		mes "我正在等你的伴侶接受你以開始婚禮。";
+		close;
+	case 3:
+		SF_RetrieveRingF();
+		break;
+	case 4:
+		mes "["+@name$+"]";
+		mes "你的伴侶的婚戒還沒領取。婚禮將在你們兩人都領取戒指後開始。";
+		close;
+	case 5:
+		mes "["+@name$+"]";
+		SF_StartCeremony();
+		break;
+	default:
+		mes "["+@name$+"]";
+		mes "請現在不要打擾我。";
+		close;
+	}
+}
+
+function SF_AcceptGroom {
+	mes "["+@name$+"]";
+	mes $wed_bride$+"，"+$wed_groom$+" 請求成為你終身的丈夫。你接受嗎？";
+	next;
+	switch(select("我需要時間考慮。","不，我不接受！","是的，我接受！")) {
+	case 1:
+		mes "["+@name$+"]";
+		mes "你說什麼！？";
+		mes "呃.. *咳* *咳* 好吧... 想清楚後再回來。";
+		emotion ET_ANGER;
+		close;
+	case 2:
+		mes "["+@name$+"]";
+		mes "！！";
+		mes "啊... 呃... 嗯... 好吧。你們兩個似乎有些分歧需要先解決。";
+		close2;
+		emotion ET_HUK;
+		npctalk @name$ +" : 各位女士先生，"+$wed_bride$+" 拒絕了與 "+$wed_groom$+" 的婚禮！";
+		SF_wed_end();
+		break;
+	case 3:
+		set $wed_bride_progress,2;
+		if ($wed_groom_progress == 2) {
+			SF_RingsAccepted();
+			break;
+		}
+		emotion ET_OK;
+		mes "["+@name$+"]";
+		mes "在你的新郎同意後，你們將獲得戒指，婚禮將開始，你們將正式結婚。";
+		close;
+	}
+}
+
+function SF_AcceptBride {
+	mes "["+@name$+"]";
+	mes $wed_groom$+"，"+$wed_bride$+" 請求成為你終身的妻子。你接受嗎？";
+	next;
+	switch(select("我需要時間考慮。","不，我不接受！","是的，我接受！")) {
+	case 1:
+		mes "["+@name$+"]";
+		mes "你說什麼！？";
+		mes "呃.. *咳* *咳* 好吧... 想清楚後再回來。";
+		emotion ET_ANGER;
+		close;
+	case 2:
+		mes "["+@name$+"]";
+		mes "！！";
+		mes "啊... 呃... 嗯... 好吧。你們兩個似乎有些分歧需要先解決。";
+		emotion ET_HUK;
+		close2;
+		npctalk @name$ +" : 各位女士先生，"+$wed_groom$+" 拒絕了與 "+$wed_bride$+" 的婚禮！";
+		SF_wed_end();
+		break;
+	case 3:
+		set $wed_groom_progress,2;
+		if ($wed_bride_progress == 2) {
+			SF_RingsAccepted();
+			break;
+		}
+		emotion ET_OK;
+		mes "["+@name$+"]";
+		mes "在你的新娘同意後，你們將獲得戒指，婚禮將開始，你們將正式結婚。";
+		close;
+	}
+}
+
+function SF_RingsAccepted {
+	mes "["+@name$+"]";
+	mes "既然你們兩人都接受了，婚禮將開始。請你和你的伴侶上前領取你們的戒指。";
+	set $wed_bride_progress,3;
+	set $wed_groom_progress,3;
+	announce $wed_groom$+" 和 "+$wed_bride$+" 的婚禮將在教堂舉行！",8;
+	close2;
+	emotion ET_THROB;
+	npctalk @name$ +" : 請新郎和新娘上前領取戒指？";
+}
+
+function SF_RetrieveRingM {
+	mes "["+@name$+"]";
+	if ($@wed_ring && countitem($@wed_ring) < 1) {
+		mes "你的 "+getitemname($@wed_ring)+" 怎麼了？你沒有弄丟吧...？我們需要它來繼續婚禮！";
+		close;
+	}
+	if ($wed_bride_sex)
+		set @item, 2634;	//新郎的婚戒
+	else
+		set @item, 2635;	//新娘的婚戒
+	if (getnameditem(@item,$wed_groom$) == 0) {
+		mes "你似乎沒有足夠的空間攜帶戒指... 去清出一些空間再回來領取你伴侶的戒指。";
+		close;
+	}
+	mes "這是給你新娘的婚戒。";
+	if ($@wed_ring) delitem $@wed_ring,1;
+	set $wed_groom_progress,4;
+	
+	if ($wed_bride_progress == 4)
+		SF_StartCeremony();
+	else {
+		mes "一旦你的新娘領取了戒指，婚禮就會開始。";
+		close;
+	}
+}
+
+function SF_RetrieveRingF {
+	mes "["+@name$+"]";
+	if ($@wed_ring && countitem($@wed_ring) < 1) {
+		mes "你的 "+getitemname($@wed_ring)+" 怎麼了？你沒有弄丟吧...？我們需要它來繼續婚禮！";
+		close;
+	}
+	if ($wed_groom_sex)
+		set @item, 2634;	//新郎的婚戒
+	else
+		set @item, 2635;	//新娘的婚戒
+
+	if (getnameditem(@item,$wed_bride$) == 0) {
+		mes "你似乎沒有足夠的空間攜帶戒指... 去清出一些空間再回來領取你伴侶的戒指。";
+		close;
+	}
+	mes "這是給你新郎的婚戒。";
+	if ($@wed_ring) delitem $@wed_ring,1;
+	set $wed_bride_progress,4;
+
+	if ($wed_groom_progress == 4)
+		SF_StartCeremony();
+	else {
+		mes "一旦你的新郎領取了戒指，婚禮就會開始。";
+		close;
+	}
+}
+
+function SF_StartCeremony {
+	mes "我現在開始婚禮，你們將被宣佈為夫妻。";
+	set $wed_bride_progress,5;
+	set $wed_groom_progress,5;
+	set $@msg$,$wed_groom$;
+	if (strcharinfo(0) == $wed_groom$)
+		set $@msg$,$wed_bride$;
+	if (marriage($@msg$) == 0) {
+		next;
+		mes "["+@name$+"]";
+		mes +$@msg$++" 在哪裡？？如果少了一個人我就不能為你們主持婚禮...";
+		close;
+	}
+	set $wed_bride_progress,6;
+	set $wed_groom_progress,6;
+	initnpctimer;
+	close;
+}
+
+OnTimer1000:
+	npctalk @name$ +" : 各位女士先生，我們現在將這兩位戀人結為神聖的婚姻。";
+	end;
+	
+OnTimer5000:
+	npctalk @name$ +" : 從今以後，你們兩人的生命將交織在一起，靈魂也將如此。";
+	end;
+
+OnTimer10000:
+	npctalk @name$ +" : 你們將在最好的和最壞的時光中互相尊重和珍惜對方。";
+	end;
+	
+OnTimer15000:
+	npctalk @name$ +" : 對方的安全和幸福現在也將成為你的責任。";
+	end;
+	
+OnTimer20000:
+	npctalk @name$ +" : 願在疾病或健康中，你們的愛如烈火般燃燒，沒有任何力量能熄滅它。";
+	end;
+	
+OnTimer25000:
+	npctalk @name$ +" : 在場各位見證了賦予你們的誓言，你們必須遵守它們。";
+	end;
+	
+OnTimer30000:
+	npctalk @name$ +" : 了解我們只不過是這地球上的凡人，但這正是我們的勝利。";
+	end;
+	
+OnTimer35000:
+	npctalk @name$ +" : 我們現在將這兩個凡人結合，創造不朽的愛。";
+	end;
+	
+OnTimer40000:
+	npctalk @name$ +" : "+ $wed_groom$ +"，你已接受娶 "+$wed_bride$+" 為你合法的妻子，";
+	end;
+	
+OnTimer45000:
+	npctalk @name$ +" : 而你，"+$wed_bride$+"，已接受嫁給 "+$wed_groom$+" 為你合法的丈夫。";
+	end;
+
+OnTimer50000:
+	npctalk @name$ +" : 因此，現在，憑藉賦予我的權力...";
+	end;
+
+OnTimer55000:
+	npctalk @name$ +" : 我宣佈你們為夫妻，你可以親吻新娘並交換戒指。";
+	if ($wedding_effect_id && isloggedin($wedding_effect_id))
+	{
+		attachrid($wedding_effect_id);
+		wedding;
+		detachrid;
+	} else
+		wedding;
+	SF_wed_end();
+	stopnpctimer;
+	end;
+
+//子功能: 檢查新郎/新娘是否仍穿著他們的服裝。
+function SF_equip_check {
+	if (Sex == SEX_MALE && getequipid(EQI_ARMOR) != 7170) {
+		mes "["+@name$+"]";
+		mes "孩子，你的 "+getitemname(7170)+" 怎麼了？";
+		emotion ET_THINK;
+		return 0;
+	}
+	if (Sex == SEX_FEMALE && getequipid(EQI_ARMOR) != 2338) {
+		mes "["+@name$+"]";
+		mes "孩子，在婚禮期間你應該隨時穿著 "+getitemname(2338)+"...";
+		emotion ET_THINK;
+		return 0;
+	}
+	if (Sex == SEX_FEMALE && $@wed_veil && getequipid(EQI_HEAD_TOP) != 2206) {
+		mes "["+@name$+"]";
+		mes "孩子，你還不能摘下你的 "+getitemname(2206)+"....";
+		emotion ET_THINK;
+		return 0;
+	}
+	return 1;
+}
+
+//子功能: 重置婚禮變數。
+function SF_wed_end {
+	set $wed_groom$,"";
+	set $wed_groom_sex, 0;
+	set $wed_bride$,"";
+	set $wed_bride_sex, 0;
+	set $wed_groom_progress,0;
+	set $wed_bride_progress,0;
+	set $wed_progress,0;
+	set $wedding_effect_id,0;
+}
+
+OnInit:
+	if ($wed_groom_progress==6) {
+		SF_wed_end();
+	}
+	end;
+}
+
+//登記與狀態
+prt_church,106,99,3	script	Happy Marry	67,{
+	set @name$,"Marry";
+	if (getpartnerid() > 0) {
+		mes "["+@name$+"]";
+		mes "婚姻不是很美好嗎？";
+		close;
+	}
+	
+	function SF_WedProgress;
+	function SF_Principles;
+	function SF_Procedure;
+	function SF_Register;
+	function SF_TryRegister;
+
+	if ($wed_progress) {
+		SF_WedProgress();
+		end;
+	}
+	
+	do {
+		mes "["+@name$+"]";
+		mes "婚姻... 真是美好的事。";
+		mes "你想和某人結婚嗎？";
+		next;
+		set @menu, select(
+			"我要永遠單身！",
+			"說明婚姻的原則。",
+			"說明婚姻的程序。",
+			"我想和某人結婚。"
+		);
+		switch (@menu) {
+		case 1: //離開
+			mes "["+@name$+"]";
+			mes "那樣的話，享受你的單身生活吧。";
+			close;
+		case 2: //原則
+			SF_Principles();
+			break;
+		case 3: //程序
+			SF_Procedure();
+			break;
+		case 4: //登記
+			SF_Register();
+			break;
+		}
+	} while (@menu > 1);
+	end;
+
+function SF_Register {
+	if ($@wed_allow) { //角色選擇
+		mes "["+@name$+"]";
+		mes "好吧，你想登記為什麼角色？";
+		next;
+		set @submenu, select("新郎","新娘","取消");
+	} else if (Sex == SEX_MALE) { //新郎
+		mes "["+@name$+"]";
+		mes "好吧，你要登記為新郎嗎？";
+		next;
+		if (select("是","我改變主意了。")==1)
+			set @submenu, 1;
+		else
+			set @submenu, 3;
+	} else { //新娘
+		mes "["+@name$+"]";
+		mes "好吧，你要登記為新娘嗎？";
+		next;
+		if (select("是","我改變主意了。")==1)
+			set @submenu, 2;
+		else
+			set @submenu, 3;
+	}
+	switch (@submenu) {
+	case 1: //新郎
+		SF_TryRegister(0);
+		set $wed_progress,1;
+		mes "["+@name$+"]";
+		mes "你現在已登記為新郎。";
+		mes "告訴你的新娘盡快登記。";
+		emotion ET_SCRATCH;
+		initnpctimer;
+		close;
+	case 2: //新娘
+		SF_TryRegister(1);
+		set $wed_progress,1;
+		mes "["+@name$+"]";
+		mes "你現在已登記為新娘。";
+		mes "告訴你的新郎盡快登記。";
+		emotion ET_SCRATCH;
+		initnpctimer;
+		close;
+	default: //取消
+		mes "["+@name$+"]";
+		mes "準備好時再回來。";
+		close;
+	}
+}
+	
+function SF_WedProgress {
+	if (strcharinfo(0) == $wed_groom$) {
+		mes "["+@name$+"]";
+		if ($wed_bride_progress > 0)
+			mes "神父會處理婚禮的其餘部分。";
+		else
+			mes "告訴你的新娘來登記，怎麼拖這麼久？時間快到了。";
+		close;
+	}
+	if (strcharinfo(0) == $wed_bride$) {
+		mes "["+@name$+"]";
+		if ($wed_groom_progress > 0) 
+			mes "神父會處理婚禮的其餘部分。";
+		else
+			mes "告訴你的新郎來登記，怎麼拖這麼久？時間快到了。";
+		close;
+	}
+	if (($wed_groom_progress == 0) && (Sex == SEX_MALE || $@wed_allow == 1)) {
+		mes "["+@name$+"]";
+		mes $wed_bride$+" 正在等新郎登記。你是來登記為新郎的人嗎？";
+		next;
+		if (select("是的，我是。","抱歉，你認錯人了。") == 1) {
+			SF_TryRegister(0);
+			stopnpctimer;
+			set $wed_groom_progress,1;
+			mes "["+@name$+"]";
+			mes "好吧，現在去找神父重申你的誓言，婚禮就會開始。"; 
+			emotion ET_BEST;
+			close2;
+			npctalk @name$ +" : 登記完成。"+$wed_groom$+" 和 "+$wed_bride$+"，請向神父重申你們的誓言。";
+			emotion ET_BEST;
+			end;
+		} else {
+			mes "["+@name$+"]";
+			mes "我明白了。抱歉打擾你了。";
+			close;
+		}
+
+	}
+	if (($wed_bride_progress == 0) && (Sex == SEX_FEMALE || $@wed_allow == 1)) {
+		mes "["+@name$+"]";
+		mes $wed_groom$+" 正在等新娘登記。你是來登記為新娘的人嗎？";
+		next;
+		if(select("是的，我是。","抱歉，你認錯人了。") == 1) {
+			SF_TryRegister(1);
+			stopnpctimer;
+			mes "["+@name$+"]";
+			mes "好吧，現在去找神父重申你的誓言，婚禮就會開始。"; 
+			emotion ET_BEST;
+			close2;
+			npctalk @name$ +" : 登記完成。"+$wed_groom$+" 和 "+$wed_bride$+"，請向神父重申你們的誓言。";
+			emotion ET_BEST;
+			end;
+		} else {
+			mes "["+@name$+"]";
+			mes "我明白了。抱歉打擾你了。";
+			close;
+		}
+	}
+	mes "["+@name$+"]";
+	mes "有一場婚禮正在進行。";
+	mes "你想知道婚禮的進度嗎？";
+	next;
+	if (select("是","否") != 1) {
+		mes "["+@name$+"]";
+		mes "好好享受婚禮吧。";
+		close;
+	}
+	//顯示進度
+	mes "["+@name$+"]";
+	switch ($wed_groom_progress) {
+	case 0:
+		mes "新郎還沒登記。";
+		break;
+	case 1:
+		mes "新郎 "+$wed_groom$+" 還沒接受新娘。";
+		break;
+	case 2:
+		mes "新郎 "+$wed_groom$+" 正在等新娘的接受。";
+		break;
+	case 3:
+		mes "新郎 "+$wed_groom$+" 還沒領取戒指。";
+		break;
+	case 4:
+		mes "新郎 "+$wed_groom$+" 正在等新娘領取戒指。";
+		break;
+	}
+	switch ($wed_bride_progress) {
+	case 0:
+		mes "新娘還沒登記。";
+		break;
+	case 1:
+		mes "新娘 "+$wed_bride$+" 還沒確認新郎。";
+		break;
+	case 2:
+		mes "新娘 "+$wed_bride$+" 正在等新郎的接受。";
+		break;
+	case 3:
+		mes "新娘 "+$wed_bride$+" 還沒領取戒指。";
+		break;
+	case 4:
+		mes "新娘 "+$wed_bride$+" 正在等新郎領取戒指。";
+		break;
+	case 5:
+		mes "我們正在等 "+$wed_groom$+" 和 "+$wed_bride$+" 一起到場才能為他們主持婚禮。";
+		break;
+	case 6:
+		mes $wed_groom$+" 和 "+$wed_bride$+" 的婚禮已經在進行了。";
+		break;
+	}
+	mes "享受剩下的婚禮吧。";
+	close;
+}
+
+OnInit:
+	if ($wed_groom_progress + $wed_bride_progress == 1)
+		initnpctimer;
+	end;
+
+OnTimer60000:
+	//登記失敗。
+	if ($wed_bride_progress == 1)
+		set $@msg$, $wed_bride$;
+	else
+		set $@msg$, $wed_groom$;
+
+	npctalk @name$ +" : 登記超時。沒有人想和 "+$@msg$+" 結婚嗎..？";
+	emotion ET_SCRATCH;
+	
+	set $wed_groom$,"";
+	set $wed_groom_sex, 0;
+	set $wed_bride$,"";
+	set $wed_bride_sex, 0;
+	set $wed_groom_progress,0;
+	set $wed_bride_progress,0;
+	set $wed_progress,0;
+	stopnpctimer;
+	end;
+
+//子功能 SF_TryRegister (int bride)
+function SF_TryRegister {
+	set @bride, getarg(0);
+	set @type$, "新郎";
+	if (@bride)
+		set @type$, "新娘";
+		
+	mes "["+@name$+"]";
+	mes "在登記為"+@type$+"之前，讓我檢查你是否符合所有條件...";
+	next;
+	if (Upper == 2) {
+		mes "["+@name$+"]";
+		mes "天啊，你太小了，還不能考慮結婚！";
+		emotion ET_SURPRISE;
+		close;
+	}
+	if (Sex == SEX_MALE)
+		set @item, 7170;
+	else
+		set @item, 2338;
+	
+	if (getequipid(EQI_ARMOR) != @item) {
+		mes "["+@name$+"]";
+		mes "如果你想結婚，你應該穿著 "+getitemname(@item)+"。";
+		close;
+	}
+	if (Sex == SEX_FEMALE && $@wed_veil && getequipid(EQI_HEAD_TOP) != 2206) {
+		mes "["+@name$+"]";
+		mes "你的 "+getitemname(2206)+" 在哪裡？它是你禮服的必要配件。";
+		close;
+	}
+	if ($@wed_ring && countitem($@wed_ring) < 1) {
+		mes "["+@name$+"]";
+		mes "戒指呢？親愛的，你需要一個 "+getitemname($@wed_ring)+" 來交換戒指。";
+		close;
+	}
+	if (@bride)
+		set @cost, $@wed_bride_reg;
+	else 
+		set @cost, $@wed_groom_reg;
+
+	if (Zeny < @cost) {
+		mes "["+@name$+"]";
+		mes "很抱歉，你沒有足夠的錢支付登記費。";
+		mes "湊到 "+@cost+"z 後再回來。"; 
+		close;
+	}
+	set Zeny,Zeny-@cost;
+	sc_start SC_Wedding,3600000,1; //開始婚禮效果 (SC_WEDDING)
+	if (@bride) {
+		set $wed_bride_progress,1;
+		set $wed_bride$,strcharinfo(0);
+		set $wed_bride_sex, Sex;
+		if ($@wedding_effect == 1) //儲存帳號 ID 用於特效。
+			set $wedding_effect_id, getcharid(3);
+	} else {
+		set $wed_groom_progress,1;
+		set $wed_groom$,strcharinfo(0);
+		set $wed_groom_sex, Sex;
+		if ($@wedding_effect == 2) //儲存帳號 ID 用於特效。
+			set $wedding_effect_id, getcharid(3);
+	}
+}
+
+//說明婚禮原則...
+function SF_Principles {
+	mes "["+@name$+"]";
+	mes "婚禮由我們的神父主持，旨在促進情侶之間的愛與和平。";
+	next;
+	mes "["+@name$+"]";
+	mes "求婚必須謹慎有禮，一旦結為夫妻，就無法輕易解除。";
+	next;
+	mes "["+@name$+"]";
+	mes "因婚姻結合的兩人必須永遠在一起，直到死亡將他們分開。";
+	next;
+	mes "["+@name$+"]";
+	if ($@wed_allow == 1)
+		mes "雖然通常只有男性可以和女性結婚（反之亦然），但我們的神父比較開明，他允許所有性別組合。";
+	else
+		mes "男性只能和女性結婚，女性只能和男性結婚，教會不允許其他形式的結合。";
+	next;
+	mes "["+@name$+"]";
+	mes "如果你有一個想共度餘生的另一半，那就不要害羞，勇敢求婚吧。";
+	next;
+	mes "["+@name$+"]";
+   mes "我祝福所有希望從此幸福快樂的情侶們...";
+	next;
+}
+
+//說明婚禮程序...
+function SF_Procedure {
+	mes "["+@name$+"]";
+	mes "首先，新郎和新娘都必須向我登記。";
+	next;
+	if ($@wed_allow == 1) {
+		mes "["+@name$+"]";
+		mes "登記條件為:";
+		mes "- 男性必須穿著 "+getitemname(7170)+"。";
+		mes "- 女性必須穿著 "+getitemname(2338)+"。";
+		if ($@wed_veil) mes "- 女性還必須戴上面紗 "+getitemname(2206)+"。";
+		if ($@wed_ring) mes "- 兩人都必須各擁有一個 "+getitemname($@wed_ring)+"。";
+		if ($@wed_groom_reg > 0) mes "- 新郎的登記費為 "+$@wed_groom_reg+"z。";
+		if ($@wed_bride_reg > 0) mes "- 新娘的登記費為 "+$@wed_bride_reg+"z。";
+	} else {
+		mes "["+@name$+"]";
+		mes "新郎的登記條件為:";
+		mes "- 穿著 "+getitemname(7170)+"。";
+		if ($@wed_ring) mes "- 擁有一個 "+getitemname($@wed_ring)+"。";
+		if ($@wed_groom_reg > 0) mes "- 支付登記費 "+$@wed_groom_reg+"z。";
+		next;
+		mes "["+@name$+"]";
+		mes "新娘的登記條件為:";
+		mes "- 穿著 "+getitemname(2338)+"。";
+		if ($@wed_veil) mes "- 戴上面紗 "+getitemname(2206)+"。";
+		if ($@wed_ring) mes "- 擁有一個 "+getitemname($@wed_ring)+"。";
+		if ($@wed_bride_reg > 0) mes "- 支付登記費 "+$@wed_bride_reg+"z。";
+	}
+	next;
+	mes "["+@name$+"]";
+	mes "我不需要多說，但收養的孩子太小了不能結婚。";
+	mes "新郎和新娘必須在一分鐘內相繼登記，否則婚禮將被取消。所以確保你們兩人都準備好並符合登記條件。";
+	next;
+	mes "["+@name$+"]";
+	mes "兩人都向我登記後，你們必須去向神父宣誓並接受你登記的伴侶。如果因為某種原因你拒絕了你登記的伴侶，婚禮將被取消...";
+	next;
+	mes "["+@name$+"]";
+	mes "如果你們彼此接受，那麼婚禮就確定了，儀式將開始。";
+	if ($@wed_ring) {
+		mes "但首先，你需要準備好你們的戒指。";
+		next;
+		mes "["+@name$+"]";
+		mes "再次和神父談話，他會用你的 "+getitemname($@wed_ring)+" 換取婚戒。你們兩人都領取戒指後，婚禮就會開始。";
+	}
+	next;
+	mes "["+@name$+"]";
+	mes "如果有多對情侶想結婚，你們應該排隊，因為神父一次只能主持一場婚禮。";
+	next;
+}
+}
+
+prt_church,94,99,4	script	Sister Lisa	79,{
+	set @name$,"Lisa";
+
+	function SF_DivorceEnd;
+	function SF_InProgress;
+	
+	if ($@divorce_progress==1) {
+		goto SF_InProgress;
+		end;
+	}
+	
+	do {
+		mes "["+@name$+"]";
+		mes "離婚真是令人悲傷的事...";
+		if (getpartnerid() == 0) {
+			mes "人們不應該對他人許下輕率的誓言，你不覺得嗎？";
+			close;
+		}
+		mes "你該不會想離婚吧？";
+		next;
+		set @menu, select(
+			"我現在很幸福，謝謝。",
+			"說明離婚。",
+			"說明條件。",
+			"我想離婚。"
+		);
+		switch (@menu) {
+		case 1:
+			mes "["+@name$+"]";
+			mes "很高興聽到這個。";
+			close;
+		case 2: //說明
+			mes "["+@name$+"]";
+			mes "雖然有人說一旦結為夫妻就無法解除，但有時候有必要糾正我們過去的錯誤..";
+			next;
+			mes "["+@name$+"]";
+			mes "這很悲哀，但卻是事實。如果你不幸嫁/娶錯了人，可以選擇離婚，而不是和錯的人共度餘生。";
+			next;
+			break;
+		case 3: //條件
+			mes "["+@name$+"]";
+			mes "要申請離婚，我需要你們兩人都同意。";
+			mes "你申請離婚後，你的配偶有一分鐘的時間同意，然後你們就會離婚。";
+			if ($@wed_divorce_fee > 0) mes "費用為 "+$@wed_divorce_fee+"z，由確認離婚的人支付，所以提前計劃好如何分攤費用。";
+			next;
+			break;
+		case 4: //離婚
+			mes "["+@name$+"]";
+			mes "你不應該後悔人生中做出的選擇。";
+			mes "你確定要離婚嗎？";
+			next;
+			if (select("等等... 我需要想想。","絕對要") != 2) {
+				mes "["+@name$+"]";
+				mes "你應該好好想想。";
+				close;
+			} 
+			mes "["+@name$+"]";
+			set $@divorcee,getpartnerid();
+			set $@divorcer$,strcharinfo(0);
+			set $@divorce_progress,1;
+			initnpctimer;
+			mes "好吧，讓你的伴侶來確認，然後我會收取離婚申請費。";
+			close;
+		}
+	} while (@menu > 1);
+end;
+
+function SF_InProgress {
+	if (strcharinfo(0) == $@divorcer$) { 
+		mes "["+@name$+"]";
+		mes "...我還在等你的伴侶確認離婚程序。";
+		close;
+	}
+	if (getcharid(0) != $@divorcee) {
+		mes "["+@name$+"]";
+		mes "我正在處理 "+$@divorcer$+" 的離婚。";
+		mes "你知道配偶是誰嗎？";
+		close;
+	}
+	//確認...
+	mes "["+@name$+"]";
+	mes $@divorcer$+" 要求和你離婚。如果你接受，並且有 "+$@wed_divorce_fee+"z 的費用，我就會為你們辦理離婚。";
+	mes "那麼，我應該進行離婚嗎？";
+	next;
+	if (select("我不想離婚....","是的，我們已經同意了。")!=2) {
+		mes "["+@name$+"]";
+		mes "希望你們能解決問題。";
+		emotion ET_GOODBOY;
+		goto SF_DivorceEnd;
+		close;
+	}
+	if (Zeny < $@wed_divorce_fee) {
+		mes "["+@name$+"]";
+		mes "嗯，我無法為你辦理離婚，因為你沒有足夠的費用。要你的伴侶借你一些嗎？";
+		close;
+	}
+	if (!(divorce())) {
+		mes "["+@name$+"]";
+		mes "+$@divorcer$+"+" 去哪了？除非你們兩人都在這裡，否則我無法為你們離婚...";
+		emotion ET_PROFUSELY_SWEAT;
+		close;
+	}
+	set Zeny,Zeny-$@wed_divorce_fee;
+	announce $@divorcer$+" 剛和 "+strcharinfo(0)+" 離婚了...", 8;
+	mes "["+@name$+"]";
+	mes "你的離婚已辦理。你們不再是夫妻了。";
+	emotion ET_CRY;
+	goto SF_DivorceEnd;
+	close;
+}
+
+function SF_DivorceEnd {
+	stopnpctimer;
+	set $@divorce_progress,0;
+	set $@divorcee,0;
+	set $@divorcer$,"";
+}
+
+OnTimer60000:
+	npctalk @name$ +" : 離婚確認時間到了。"+$@divorcer$+" 的配偶去哪了...";
+	emotion ET_QUESTION;
+	SF_DivorceEnd();
+	end;
+}

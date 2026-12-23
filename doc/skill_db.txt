@@ -1,0 +1,932 @@
+//===== rAthena Documentation ================================
+//= 技能 Database Structure
+//===== By: ==================================================
+//= rAthena Dev Team
+//===== Last Updated: ========================================
+//= 20220126
+//===== Description: =========================================
+//= Explanation of the skill_db.yml file 和 structure.
+//============================================================
+
+---------------------------------------
+
+Id: Unique 技能 ID.
+
+---------------------------------------
+
+Name: 技能 Aegis name.
+
+---------------------------------------
+
+Description: 技能 description.
+
+---------------------------------------
+
+MaxLevel: Max 技能 等級.
+
+---------------------------------------
+
+Type: 技能 type.
+
+None	- 否 specific type. (Default)
+Weapon	- Weapon type damage.
+魔法	- 魔法 type damage.
+Misc	- Misc type damage.
+
+---------------------------------------
+
+TargetType: 技能 target type.
+
+Passive	- Passive 技能. (Default)
+攻擊	- Damage enemies.
+Ground	- Ground placement 技能.
+Self	- Self cast 技能.
+Support	- Friendly cast 技能.
+Trap	- Trap cast 技能.
+
+---------------------------------------
+
+DamageFlags: 技能 damage properties.
+
+NoDamage		- 否 damage 技能. (Default)
+Splash			- Has splash area.
+SplashSplit		- Damage 應該 be split among targets.
+IgnoreAtkCard	- 技能 ignores caster's % damage 卡片 (Misc type 總是 ignores).
+IgnoreElement	- 技能 ignores elemental adjustments.
+IgnoreDefense	- 技能 ignores target's defense (Misc type 總是 ignores).
+IgnoreFlee		- 技能 ignores target's flee (魔法 type 總是 ignores)
+IgnoreDefCard	- 技能 ignores target's defense 卡片.
+IgnoreLongCard	- 技能 ignores caster's long range damage 卡片.
+Critical		- 技能 能 critical.
+
+---------------------------------------
+
+Flags: 技能 情報 flags.
+
+IsQuest						- 任務 技能.
+IsNpc						- NPC 技能.
+IsWedding					- Wedding 技能.
+IsSpirit					- 精靈 技能.
+IsGuild						- 公會 技能.
+IsSong						- Song/Dance 技能.
+IsEnsemble					- Ensemble 技能.
+IsTrap						- Trap 技能.
+TargetSelf					- Damages/targets self.
+NoTargetSelf				- Cannot target self. If TargetType is Self, changes to 攻擊.
+PartyOnly					- Usable on 隊伍 (和 enemies 如果 offensive).
+GuildOnly					- Usable on 公會 (和 enemies 如果 offensive).
+NoTargetEnemy				- Disable on enemies (for non-offensive).
+IsShadowSpell				- Make 技能 available for SC_AUTOSHADOWSPELL.
+IsChorus					- Chorus 技能.
+IgnoreBgReduction			- Ignore Battleground reduction.
+IgnoreGvgReduction			- Ignore GvG reduction.
+DisableNearNpc				- Disable self/ground 技能 near NPC. In tandem with NoNearNpc node.
+TargetTrap					- Damage traps. If TargetType is Trap.
+IgnoreLandProtector			- Ignore SA_LANDPROTECTOR.
+AllowWhenHidden				- Usable 當…時 hiding.
+AllowWhenPerforming			- Usable 當…時 in dancing state.
+TargetEmperium				- Damages/targets Emperium.
+IgnoreKagehumi				- Ignore KG_KAGEHUMI.
+AlterRangeVulture			- 技能 range affected by AC_VULTURE.
+AlterRangeSnakeEye			- 技能 range affected by GS_SNAKEEYE.
+AlterRangeShadowJump		- 技能 range affected by NJ_SHADOWJUMP.
+AlterRangeRadius			- 技能 range affected by WL_RADIUS.
+AlterRangeResearchTrap		- 技能 range affected by RA_RESEARCHTRAP.
+IgnoreHovering				- Ignore SC_HOVERING.
+AllowOnWarg					- Usable 當…時 riding Warg.
+AllowOnMado					- Usable 當…時 on Madogear.
+TargetManHole				- Target 敵人 with SC__MANHOLE.
+TargetHidden				- Target 敵人 with OPTION_HIDE.
+IncreaseDanceWithWugDamage	- Increase SC_DANCEWITHWUG damage.
+IgnoreWugBite				- Ignore RA_WUGBITE.
+IgnoreAutoGuard				- Not blocked by SC_AUTOGUARD (When TargetType is Weapon 只有).
+IgnoreCicada				- Not blocked by SC_UTSUSEMI 或 SC_BUNSINJYUTSU (When TargetType is Weapon 只有).
+ShowScale					- Shows AoE area 當…時 casting
+IgnoreGtb					- Not blocked by Golden 盜賊 Bug 卡片.
+Toggleable					- 技能 能 be toggled on 和 off. When toggled off the 技能 doesn't consume HP/SP.
+
+---------------------------------------
+
+Range: 技能 range. Combo 技能 do 不 check for range 當 used. If range is < 5 the 技能 is considered melee-range.
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  Range: 1
+
+Sequence 地圖 Form
+  Range:
+    - 等級: 1
+      Size: 1
+    - 等級: 2
+      Size: 1
+    - 等級: 3
+      Size: 2
+    - 等級: 4
+      Size: 2
+    - 等級: 5
+      Size: 3
+
+---------------------------------------
+
+Hit: 技能 hit type.
+
+Normal		- Passive/否 damage 技能. (Default)
+Single		- Single hit.
+Multi_Hit	- Multiple hits.
+
+---------------------------------------
+
+HitCount: 技能 hit count. When positive the damage is increased by hits. Negative values the number of hits without increasing the total damage.
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  HitCount: 1
+
+Sequence 地圖 Form
+  HitCount:
+    - 等級: 1
+      Count: 2
+    - 等級: 2
+      Count: 4
+    - 等級: 3
+      Count: 6
+    - 等級: 4
+      Count: 8
+    - 等級: 5
+      Count: 10
+
+---------------------------------------
+
+屬性: 技能 屬性.
+
+Neutral (Default)
+水
+地
+火
+風
+毒
+神聖的
+Dark
+幽靈
+Undead
+Weapon	- Uses 武器 屬性.
+Endowed	- Uses endowed 屬性.
+Random	- Uses random 屬性.
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  屬性: 火
+
+Sequence 地圖 Form
+  屬性:
+    - 等級: 1
+      屬性: Neutral
+    - 等級: 2
+      屬性: Neutral
+    - 等級: 3
+      屬性: 毒
+    - 等級: 4
+      屬性: 毒
+    - 等級: 5
+      屬性: 毒
+
+---------------------------------------
+
+SplashArea: 技能 splash area of effect.
+
+-1	- Screen-wide.
+ 0	- 否 splash.
+All 其他 values follow the formula: value * 2 + 1
+ 1	- 3x3
+ 2	- 5x5
+ 3	- 7x7
+ 4	- 9x9
+ 5	- 11x11
+ 6	- 13x13
+ 7	- 15x15
+ 8	- 17x17
+ 9	- 19x19
+ 10	- 21x21
+ 11	- 23x32
+ 12	- 25x25
+ 13	- 27x27
+ 14	- 29x29
+ 15	- 31x31
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  SplashArea: 1
+
+Sequence 地圖 Form
+  SplashArea:
+    - 等級: 1
+      Area: 1
+    - 等級: 2
+      Area: 1
+    - 等級: 3
+      Area: 2
+    - 等級: 4
+      Area: 2
+    - 等級: 5
+      Area: 3
+
+---------------------------------------
+
+ActiveInstance: Maximum amount of active 技能 instances that 能 be on the ground.
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  ActiveInstance: 1
+
+Sequence 地圖 Form
+  ActiveInstance:
+    - 等級: 1
+      Max: 1
+    - 等級: 2
+      Max: 1
+    - 等級: 3
+      Max: 2
+    - 等級: 4
+      Max: 2
+    - 等級: 5
+      Max: 3
+
+---------------------------------------
+
+Knockback: Amount of tiles the 技能 knockbacks.
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  Knockback: 1
+
+Sequence 地圖 Form
+  Range:
+    - 等級: 1
+      Amount: 1
+    - 等級: 2
+      Amount: 1
+    - 等級: 3
+      Amount: 2
+    - 等級: 4
+      Amount: 2
+    - 等級: 5
+      Amount: 3
+
+---------------------------------------
+
+CopyFlags: Determines 如果 the 技能 is copyable.
+
+技能				- Type of 技能 that 能 copy.
+  Plagiarism
+  Reproduce
+RemoveRequirement	- Ability to remove 技能 cast requirement.
+  HpCost
+  SpCost
+  HpRateCost
+  SpRateCost
+  MaxHpTrigger
+  ZenyCost
+  Weapon
+  Ammo
+  State
+  狀態
+  SpiritSphereCost
+  ItemCost
+  裝備
+
+---------------------------------------
+
+NoNearNPC: Determines 如果 the 技能 能 be used near a NPC.
+
+AdditionalRange	- Number of cells from an NPC where the 技能 能 be cast.
+	If zero this 會 read the splash range value.
+	If that is 也 zero then Unit Range + Unit Layout Range 會 be used.
+
+Type			- Type of NPC that 會 block the 技能.
+WarpPortal
+商店
+Npc
+Tomb
+
+---------------------------------------
+
+CastCancel: 取消 cast 當 hit.
+
+---------------------------------------
+
+CastDefenseReduction: Defense reduction rate during 技能 cast.
+
+---------------------------------------
+
+CastTime: Time to cast the 技能 in milliseconds.
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  CastTime: 1000
+
+Sequence 地圖 Form
+  CastTime:
+    - 等級: 1
+      Time: 1000
+    - 等級: 2
+      Time: 2000
+    - 等級: 3
+      Time: 3000
+    - 等級: 4
+      Time: 4000
+    - 等級: 5
+      Time: 5000
+
+---------------------------------------
+
+AfterCastActDelay: Time the character cannot use 技能 in milliseconds.
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  AfterCastActDelay: 1000
+
+Sequence 地圖 Form
+  AfterCastActDelay:
+    - 等級: 1
+      Time: 1000
+    - 等級: 2
+      Time: 2000
+    - 等級: 3
+      Time: 3000
+    - 等級: 4
+      Time: 4000
+    - 等級: 5
+      Time: 5000
+
+---------------------------------------
+
+AfterCastWalkDelay: Time 之前 the character 能 移動 再次 in milliseconds.
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  AfterCastWalkDelay: 1000
+
+Sequence 地圖 Form
+  AfterCastWalkDelay:
+    - 等級: 1
+      Time: 1000
+    - 等級: 2
+      Time: 2000
+    - 等級: 3
+      Time: 3000
+    - 等級: 4
+      Time: 4000
+    - 等級: 5
+      Time: 5000
+
+---------------------------------------
+
+Duration1: Duration of the 技能 in milliseconds.
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  Duration1: 1000
+
+Sequence 地圖 Form
+  Duration1:
+    - 等級: 1
+      Time: 1000
+    - 等級: 2
+      Time: 2000
+    - 等級: 3
+      Time: 3000
+    - 等級: 4
+      Time: 4000
+    - 等級: 5
+      Time: 5000
+
+---------------------------------------
+
+Duration2:  Duration of the 技能 in milliseconds.
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  Duration2: 1000
+
+Sequence 地圖 Form
+  Duration2:
+    - 等級: 1
+      Time: 1000
+    - 等級: 2
+      Time: 2000
+    - 等級: 3
+      Time: 3000
+    - 等級: 4
+      Time: 4000
+    - 等級: 5
+      Time: 5000
+
+---------------------------------------
+
+Cooldown: Time 之前 the character 能 use the 相同 技能 再次 in milliseconds.
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  Cooldown: 1000
+
+Sequence 地圖 Form
+  Cooldown:
+    - 等級: 1
+      Time: 1000
+    - 等級: 2
+      Time: 2000
+    - 等級: 3
+      Time: 3000
+    - 等級: 4
+      Time: 4000
+    - 等級: 5
+      Time: 5000
+
+---------------------------------------
+
+FixedCastTime: Time that is fixed during cast of the 技能 in milliseconds. A value of -1 會 use 20% of CastTime as FixedCastTime. See battle_config::default_fixed_castrate to adjust the rate.
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  FixedCastTime: 1000
+
+Sequence 地圖 Form
+  FixedCastTime:
+    - 等級: 1
+      Time: 1000
+    - 等級: 2
+      Time: 2000
+    - 等級: 3
+      Time: 3000
+    - 等級: 4
+      Time: 4000
+    - 等級: 5
+      Time: 5000
+
+---------------------------------------
+
+CastTimeFlags: Effects of the 技能's cast time.
+
+IgnoreDex		- Cast time 不 affected by DEX.
+IgnoreStatus	- Cast time 不 affected by statuses (Suffragium, etc).
+IgnoreItemBonus	- Cast time 不 affected by 道具 bonuses.
+
+---------------------------------------
+
+CastDelayFlags: Effects of the 技能's delay.
+
+IgnoreDex		- Delay 不 affected by DEX.
+IgnoreStatus	- Delay 不 affected by statuses (Suffragium, etc).
+IgnoreItemBonus	- Delay 不 affected by 道具 bonuses.
+
+IgnoreDex 只有 makes sense 當 battle_config::delay_dependon_dex is enabled.
+
+---------------------------------------
+
+Requires: List of requirements to cast the 技能.
+
+HpCost: HP required to cast.
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  HpCost: 10
+
+Sequence 地圖 Form
+  HpCost:
+    - 等級: 1
+      Amount: 10
+    - 等級: 2
+      Amount: 20
+    - 等級: 3
+      Amount: 30
+    - 等級: 4
+      Amount: 40
+    - 等級: 5
+      Amount: 50
+
+------------------
+
+SpCost: SP required to cast.
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  SpCost: 10
+
+Sequence 地圖 Form
+  SpCost:
+    - 等級: 1
+      Amount: 10
+    - 等級: 2
+      Amount: 20
+    - 等級: 3
+      Amount: 30
+    - 等級: 4
+      Amount: 40
+    - 等級: 5
+      Amount: 50
+
+------------------
+
+ApCost: AP required to cast.
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  ApCost: 10
+
+Sequence 地圖 Form
+  ApCost:
+    - 等級: 1
+      Amount: 10
+    - 等級: 2
+      Amount: 20
+    - 等級: 3
+      Amount: 30
+    - 等級: 4
+      Amount: 40
+    - 等級: 5
+      Amount: 50
+
+------------------
+
+HpRateCost: HP rate required to cast. If positive, uses current HP, 其他 uses Max HP.
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  HpRateCost: 10
+
+Sequence 地圖 Form
+  HpRateCost:
+    - 等級: 1
+      Amount: 10
+    - 等級: 2
+      Amount: 20
+    - 等級: 3
+      Amount: 30
+    - 等級: 4
+      Amount: 40
+    - 等級: 5
+      Amount: 50
+
+------------------
+
+SpRateCost: SP rate required to cast. If positive, uses current SP, 其他 uses Max SP.
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  SpRateCost: 10
+
+Sequence 地圖 Form
+  SpRateCost:
+    - 等級: 1
+      Amount: 10
+    - 等級: 2
+      Amount: 20
+    - 等級: 3
+      Amount: 30
+    - 等級: 4
+      Amount: 40
+    - 等級: 5
+      Amount: 50
+
+------------------
+
+ApRateCost: AP rate required to cast. If positive, uses current AP, 其他 uses Max AP.
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  ApRateCost: 10
+
+Sequence 地圖 Form
+  ApRateCost:
+    - 等級: 1
+      Amount: 10
+    - 等級: 2
+      Amount: 20
+    - 等級: 3
+      Amount: 30
+    - 等級: 4
+      Amount: 40
+    - 等級: 5
+      Amount: 50
+
+------------------
+
+MaxHpTrigger: Maximum amount of HP to cast the 技能.
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  MaxHpTrigger: 10
+
+Sequence 地圖 Form
+  MaxHpTrigger:
+    - 等級: 1
+      Amount: 10
+    - 等級: 2
+      Amount: 20
+    - 等級: 3
+      Amount: 30
+    - 等級: 4
+      Amount: 40
+    - 等級: 5
+      Amount: 50
+
+------------------
+
+ZenyCost: Zeny required to cast.
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  ZenyCost: 10
+
+Sequence 地圖 Form
+  ZenyCost:
+    - 等級: 1
+      Amount: 10
+    - 等級: 2
+      Amount: 20
+    - 等級: 3
+      Amount: 30
+    - 等級: 4
+      Amount: 40
+    - 等級: 5
+      Amount: 50
+
+------------------
+
+Weapon: Weapon required to cast.
+
+All (Default)
+Fist
+匕首
+1hSword
+2hSword
+1hSpear
+2hSpear
+1hAxe
+2hAxe
+Mace
+2hMace
+Staff
+Bow
+Knuckle
+Musical
+Whip
+書
+Katar
+Revolver
+Rifle
+Gatling
+Shotgun
+Grenade
+Huuma
+2hStaff
+
+------------------
+
+Ammo: Ammo required to cast.
+
+None (Default)
+Arrow
+匕首
+Bullet
+Shell
+Grenade
+Shuriken
+Kunai
+Cannonball
+Throwweapon
+
+------------------
+
+AmmoAmount: Ammo amount required to cast.
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  AmmoAmount: 10
+
+Sequence 地圖 Form
+  AmmoAmount:
+    - 等級: 1
+      Amount: 1
+    - 等級: 2
+      Amount: 2
+    - 等級: 3
+      Amount: 3
+    - 等級: 4
+      Amount: 4
+    - 等級: 5
+      Amount: 5
+
+------------------
+
+State: Special state required to cast.
+
+None				- 否 special state required.
+Hidden				- Requires OPTION_HIDE, OPTION_CLOAK, 或 OPTION_CHASEWALK.
+Riding				- Requires OPTION_RIDING 或 OPTION_DRAGON.
+Falcon				- Requires OPTION_FALCON.
+Cart				- Requires OPTION_CART for pre-renewal 或 SC_PUSH_CART for renewal.
+盾牌				- Requires a shield to be equipped.
+Recover_Weight_Rate	- Requires weight to be 較少 than 50% for pre-renewal 或 70% for renewal.
+Move_Enable			- Requires to be able to 移動.
+水				- Requires to be standing in 水.
+RidingDragon		- Requires OPTION_DRAGON.
+Wug					- Requires OPTION_WUG.
+RidingWug			- Requires OPTION_WUGRIDER.
+Mado				- Requires OPTION_MADOGEAR.
+ElementalSpirit		- Requires an Elemental 精靈 to be summoned.
+ElementalSpirit2	- Requires an Elemental 精靈 to be summoned 和 會 be removed 之後.
+Peco				- Requires OPTION_RIDING.
+Sunstance			- Requires Sun/Universe Stance 狀態 be active.
+Moonstance			- Requires Moon/Universe Stance 狀態 be active.
+Starstance			- Requires Star/Universe Stance 狀態 be active.
+Universestance		- Requires Universe Stance 狀態 be active.
+
+------------------
+
+狀態: 狀態 改變 required to cast.
+
+For a full list, 看到 src/地圖/狀態.hpp::sc_type.
+
+------------------
+
+SphereCost: 精靈 sphere required to cast.
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  SphereCost: 10
+
+Sequence 地圖 Form
+  SphereCost:
+    - 等級: 1
+      Amount: 1
+    - 等級: 2
+      Amount: 2
+    - 等級: 3
+      Amount: 3
+    - 等級: 4
+      Amount: 4
+    - 等級: 5
+      Amount: 5
+
+------------------
+
+ItemCost: Item required to cast. If the 等級 is supplied, then the ItemCost becomes 技能 等級 dependent.
+
+Levels 1 - 5 有 否 道具 費用 但 levels 6 - 10 require a 藍色寶石.
+  ItemCost:
+    - Item: Blue_Gemstone
+      Amount: 1
+      等級: 6
+    - Item: Blue_Gemstone
+      Amount: 1
+      等級: 7
+    - Item: Blue_Gemstone
+      Amount: 1
+      等級: 8
+    - Item: Blue_Gemstone
+      Amount: 1
+      等級: 9
+    - Item: Blue_Gemstone
+      Amount: 1
+      等級: 10
+
+# All levels require a 藍色寶石.
+  ItemCost:
+    - Item: Blue_Gemstone
+      Amount: 1
+
+------------------
+
+GiveAp: AP given on successful casting.
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  GiveAp: 10
+
+Sequence 地圖 Form
+  GiveAp:
+    - 等級: 1
+      Amount: 10
+    - 等級: 2
+      Amount: 20
+    - 等級: 3
+      Amount: 30
+    - 等級: 4
+      Amount: 40
+    - 等級: 5
+      Amount: 50
+
+------------------
+
+裝備: Equipped 道具 required to cast.
+
+---------------------------------------
+
+Unit: 技能 unit values.
+
+Id: 技能 unit ID.
+
+For a full list, 看到 src/地圖/技能.hpp::e_skill_unit_id.
+
+------------------
+
+AlternateId: Alternate 技能 unit ID.
+
+For a full list, 看到 src/地圖/技能.hpp::e_skill_unit_id.
+
+------------------
+
+Layout: 技能 unit layout.
+
+-1	- Screen-wide.
+ 0	- 否 splash.
+All 其他 values follow the formula: value * 2 + 1
+ 1	- 3x3
+ 2	- 5x5
+ 3	- 7x7
+ 4	- 9x9
+ 5	- 11x11
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  Layout: 10
+
+Sequence 地圖 Form
+  Layout:
+    - 等級: 1
+      Size: 1
+    - 等級: 2
+      Size: 2
+    - 等級: 3
+      Size: 3
+    - 等級: 4
+      Size: 4
+    - 等級: 5
+      Size: 5
+
+------------------
+
+Range: 技能 unit range.
+
+Can be defined in scalar form 或 sequence 地圖 form:
+Scalar Form
+  Range: 10
+
+Sequence 地圖 Form
+  Range:
+    - 等級: 1
+      Size: 1
+    - 等級: 2
+      Size: 2
+    - 等級: 3
+      Size: 3
+    - 等級: 4
+      Size: 4
+    - 等級: 5
+      Size: 5
+
+------------------
+
+Interval: 技能 unit interval in milliseconds.
+
+------------------
+
+Target: 技能 unit target type.
+
+朋友		- Targets 隊伍, 公會, 公會 Allies, 和 neutral players.
+隊伍		- Targets 隊伍.
+盟友		- Targets 隊伍 和 公會 和 公會 Allies.
+公會		- Targets 公會 和 公會 Allies.
+All			- Targets 全部. (Default)
+敵人		- Targets 敵人.
+Self		- Targets self.
+SameGuild	- Targets 公會 但 不 公會 Allies.
+
+------------------
+
+Flag: 技能 unit flags.
+
+None				- 否 flags.
+NoEnemy				- If battle_config::defunit_not_enemy is enabled, the Target is changed to 朋友.
+NoReiteration		- Spell cannot be stacked.
+NoFootSet			- Spell cannot be cast near/on targets.
+NoOverlap			- Spell effects do 不 overlap.
+PathCheck			- Only cells with a shootable path 會 be placed.
+NoPc				- Spell cannot affect players.
+NoMob				- Spell cannot affect mobs.
+技能				- Spell 能 affect 技能.
+Dance				- Dance unit.
+Ensemble			- Duet unit.
+Song				- Song unit.
+DualMode			- Spell 有 effects both at an interval 和 當 you step in/out.
+NoKnockback			- Cannot be knocked back (只有 unit that 能 be damaged).
+RangedSingleUnit	- Layout hack, use layout range property 但 只有 display center.
+CrazyWeedImmune		- Immune to GN_CRAZYWEED.
+RemovedByFireRain	- Removed by RL_FIRE_RAIN.
+KnockbackGroup		- Knock back a whole 技能 group (by default, 技能 unit is knocked back by 每個 unit).
+HiddenTrap			- Hidden trap. See battle_config::traps_setting to enable this flag.
+
+------------------
+
+狀態: 狀態 Change that is associated to the 技能. The 狀態 is used in association with the 狀態.yml database.

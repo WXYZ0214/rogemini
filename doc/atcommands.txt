@@ -1,0 +1,1940 @@
+//===== rAthena Documentation ================================
+//= Atcommand List
+//===== By: ==================================================
+//= rAthena Dev Team
+//===== Last Updated: ========================================
+//= 20171011
+//===== Description: =========================================
+//= List of available atcommands 和 their functions.
+//============================================================
+
+This file describes the usage of in-game commands 和 assumes that
+'/conf/atcommand_athena.conf' 有 the following:
+	atcommand_symbol : "@"
+	charcommand_symbol: "#"
+
+Some commands cannot be used from console 或 script command to prevent 地圖-server crashed.
+See atcommand.cpp::atcommand_basecommands for restricted commands. 請 告訴 us 如果 任何
+其他 atcommand that causes 地圖-server crashed executed by console 或 script commands.
+
+To 搜尋 for a command, write "@" 之前 the command name (ex. @commands).
+The format of this file is as follows:
+	1. System Commands
+	2. Database Commands
+	3. Player 情報 Commands
+	4. Action Commands
+	5. Administrative Commands
+	6. 隊伍 Commands
+	7. 公會 Commands
+	8. Pet Commands
+	9. Homunculus Commands
+	10. Channel Commands
+	11. Clan Commands
+
+======================
+| 1. System Commands |
+======================
+
+@version
+
+Displays SVN version of the server.
+
+---------------------------------------
+
+@rates
+
+Displays the server rates.
+
+Output Example:
+經驗 rates: Base 1.00x / Job 1.00x
+Normal Drop Rates: Common 1.00x / Healing 1.00x / Usable 1.00x 裝備 1.00x / Card 1.00x
+Boss Drop Rates:  Common 1.00x / Healing 1.00x / Usable 1.00x 裝備 1.00x / Card 1.00x
+Other Drop Rates: MvP 1.00x / Card-Based 1.00x / Treasure 1.00x
+
+---------------------------------------
+
+@time
+
+Displays the local server time, along with day/night 情報.
+ 
+---------------------------------------
+
+@uptime
+
+Show server uptime since last 地圖 server restart.
+
+Output Example:
+Server Uptime: 3 days, 8 hours, 6 minutes, 4 seconds.
+
+---------------------------------------
+
+@refresh
+@refreshall
+
+Synchronizes the player's position on the client with the 一 stored on the server.
+Additionally, @refreshall 會 refresh 全部 online players.
+
+---------------------------------------
+
+@showexp
+
+Toggles the display of 經驗 gain messages.
+
+---------------------------------------
+
+@showzeny
+
+Toggles the display of Zeny gain messages.
+Configuration for zeny being dropped by mobs is in '/conf/戰鬥/魔物.conf':
+zeny_from_mobs: 是
+
+---------------------------------------
+
+@showdelay
+
+Shows 或 hides the red "Cannot use the 技能" 訊息.
+
+Output Example:
+[Storm Gust] Cannot use the 技能.
+
+---------------------------------------
+
+@noask
+
+Toggles automatic rejection of deals 和 invites.
+
+---------------------------------------
+
+@noks
+
+Toggles Kill Steal Protection.
+
+---------------------------------------
+
+@font <type 0-9>
+
+Sets the client font.
+
+Available types:
+-- 0: Default
+-- 1: RixLoveangel
+-- 2: RixSquirrel
+-- 3: NHCgogo
+-- 4: RixDiary
+-- 5: RixMiniHeart
+-- 6: RixFreshman
+-- 7: RixKid
+-- 8: RixMagic
+-- 9: RixJJangu
+
+---------------------------------------
+
+@agitstart
+@agitend
+
+Starts 或 ends 戰爭 of Emperium [FE] by invoking scripts with the
+OnAgitStart/OnAgitEnd labels.
+
+---------------------------------------
+
+@agitstart2
+@agitend2
+
+Starts 或 ends 戰爭 of Emperium [SE] by invoking scripts with the
+OnAgitStart2/OnAgitEnd2 labels.
+
+---------------------------------------
+
+@agitstart3
+@agitend3
+
+Starts 或 ends 戰爭 of Emperium [TE] by invoking scripts with the
+OnAgitStart3/OnAgitEnd3 labels.
+
+---------------------------------------
+
+@pvpon
+@pvpoff
+
+Enables 或 disables PvP (Player vs. Player) mode on a 地圖.
+
+---------------------------------------
+
+@gvgon
+@gvgoff
+
+Enables 或 disables GvG (公會 vs. 公會) mode on a 地圖.
+
+---------------------------------------
+
+@skillon
+@skilloff
+
+Enables 或 disables 技能 usage on a 地圖.
+
+---------------------------------------
+
+@allowks
+
+Toggles Kill Steal Protection on a 地圖.
+
+---------------------------------------
+
+@day
+@night
+
+Sets the server to day 或 night mode.
+
+---------------------------------------
+
+@sound <filename>
+
+Plays the specified sound.
+
+---------------------------------------
+
+@snow
+@clouds
+@clouds2
+@fog
+@fireworks
+@sakura
+@leaves
+
+Toggles weather effects on your 地圖.
+
+---------------------------------------
+
+@clearweather
+
+Stops 全部 weather effects. May require a 地圖 改變 或 @refresh
+for the effect to stop client-side.
+
+---------------------------------------
+
+@mapflag <flag> <value 0-1>
+
+Sets a mapflag for the current 地圖 (1 = On, 0 = Off).
+
+---------------------------------------
+
+@addwarp <地圖> <x> <y> <npc name>
+
+Creates a warp portal on the character's current coordinates that lasts until the next reboot.
+The name parameter is mandatory 和 如果 it 已經 exists, the server 會 automagically assign a name,
+和 it 會 be displayed 只有 一次 in the chat window.
+
+Example:
+@addwarp prontera 50 50 my_warp_sample
+
+Output:
+New warp NPC 'my_warp_sample' created.
+
+---------------------------------------
+
+@effect <effect ID>
+
+Creates a visual effect on 或 around the character.
+A list of IDs 和 descriptions of the effects 能 be found in '/doc/effect_list.txt'.
+
+---------------------------------------
+
+@misceffect <effect ID>
+
+Does 一些 visual effect on the character.
+Possible effect IDs:
+	0 = base 等級 up
+	1 = job 等級 up
+	2 = refine failure
+	3 = refine success
+	4 = game over
+	5 = pharmacy success
+	6 = pharmacy failure
+	7 = base 等級 up (super 初心者)
+	8 = job 等級 up (super 初心者)
+	9 = base 等級 up (taekwon)
+
+---------------------------------------
+
+@displayskill <技能 ID> {<技能 等級>}
+
+Displays the animation of a 技能 without really using it (debug function).
+
+---------------------------------------
+
+@option {<param 1> {<param 2> {<param 3>}}}
+
+Adds visual effects to the attached character.
+If 否 parameter is specified, a list of available options 會 be returned.
+
+---------------------------------------
+
+@displaystatus <狀態 type> <flag> <tick> {<val1> {<val2> {<val3>}}}
+
+Displays a 狀態 改變 without really applying it (debug function).
+
+---------------------------------------
+
+@send <Hex Number> {<value>}
+
+Used for testing packet sends from the client (debug function).
+Value: <type=B(default),W,L><number> 或 S<length>"<string>"
+
+---------------------------------------
+
+@mapinfo {<type 0-3> {<地圖>}}
+
+Displays 情報 about the current 地圖 或 the 一 specified.
+
+Available types:
+-- 0: General 情報 和 mapflags (總是 shown).
+-- 1: Players.
+-- 2: NPCs.
+-- 3: Chatrooms.
+
+Output Example:
+------ 地圖 Info ------
+地圖 Name: prontera | Players In 地圖: 1 | NPCs In 地圖: 127 | Chats In 地圖: 0
+------ 地圖 Flags ------
+城鎮 地圖
+Autotrade Enabled
+PvP Flags: 
+GvG Flags: 
+瞬間移動 Flags: 
+否 Exp Penalty: On | 否 Zeny Penalty: On
+Weather Flags: Displays Night | 
+Other Flags: NoBranch | Reset | 
+Other Flags: 
+
+---------------------------------------
+
+@gat
+
+Gives 情報 about terrain/area (debug function).
+
+Output Example: 
+prontera (x= 165, y= 202) 00 00 00 00 00
+prontera (x= 165, y= 201) 01 00 00 00 00
+prontera (x= 165, y= 200) 01 00 00 00 00
+prontera (x= 165, y= 199) 01 00 00 00 00
+prontera (x= 165, y= 198) 01 00 00 00 00
+
+---------------------------------------
+
+@showrate
+
+When VIP is enabled, the rate 情報 總是 be shown 當 每 player load 地圖.
+Use this command to disable 或 enable that rate 情報.
+
+---------------------------------------
+
+========================
+| 2. Database Commands |
+========================
+
+@mobinfo <mob name/ID>
+
+Displays 魔物 情報 (rates, stats, drops, MVP data).
+
+Example:
+@mobinfo 波利
+
+Output:
+Monster: '波利'/'波利'/'PORING' (1002)
+Lv: 1 HP:60 Base EXP:27 Job EXP:20 HIT:103 FLEE:183
+DEF:2 MDEF:5 STR:6 AGI:1 VIT:1 INT:1 DEX:6 LUK:5
+ATK:8~9 Range:1~10~12 Size:Medium Race:Plant 屬性:水 (Lv:1)
+土波利:
+ - 果凿 70.00% - 短劍[4] 1.00% etc...
+ 
+---------------------------------------
+
+@iteminfo <道具 name/ID>
+
+Displays 道具 情報 (type, 價格, weight, drops).
+
+Example:
+@iteminfo 果凿
+
+Output:
+Item: '果凿'/'果凿'[0] (909) Type: Etc. | Extra Effect: None
+NPC 購買:6z, 出售:3z | Weight: 1.0
+- Maximal 魔物 drop 改變: 75.00%
+
+---------------------------------------
+
+@whodrops <道具 name/ID>
+
+Displays a list of mobs which drop the specified 道具.
+Only the highest drop rates are shown. 
+
+---------------------------------------
+
+@autoloot {<%>}
+
+Enables 或 disables autolooting 道具 from killed mobs.
+If a percentage is given, 只有 道具 dropped at that rate 和 below 會 be autolooted.
+
+---------------------------------------
+
+@alootid <+/- 道具 name/ID>
+@alootid reset
+
+Starts 或 stops autolooting a specified 道具.
+Typing "reset" 會 clear the autoloot 道具 list.
+By default, 10 道具 能 be autolooted at 一 time.
+
+---------------------------------------
+
+@autoloottype <+/- type name/ID>
+@autoloottype reset
+
+Starts 或 stops autolooting a specified 道具 type.
+Type List: healing = 0, usable = 2, etc = 3, 武器 = 4, 防具 = 5, 卡片 = 6, petegg = 7, petarmor = 8, ammo = 10
+Typing "reset" 會 clear the autoloot 道具 list.
+
+---------------------------------------
+
+@mobsearch <魔物 name>
+
+Locates 和 displays the position of a 某個 mob on the current 地圖.
+
+Output Example:
+1[155:184] 波利
+2[154:188] 波利
+3[127:146] 波利
+
+---------------------------------------
+
+@idsearch <道具 name>
+
+Looks up an 道具 by name (或 part of a name).
+
+---------------------------------------
+
+@showmobs <魔物 name/ID>
+
+Locates 和 displays the position of a 某個 mob on your mini-地圖.
+This shows up as a 小的 white cross (+).
+
+---------------------------------------
+
+@whereis
+
+Displays the maps in which 魔物 normally spawns.
+This does 不 include mobs summoned by scripts.
+
+---------------------------------------
+
+@skillid <技能 name>
+
+Looks up a 技能 by name (或 part of a name).
+
+---------------------------------------
+
+@skilltree <技能 ID> <target>
+
+Lists requirements to obtain the specified 技能 on the target character.
+
+---------------------------------------
+
+@questskill {<技能 ID>}
+@lostskill {<技能 ID>}
+
+Permanently adds 或 removes the specified 任務 技能.
+If 否 技能 ID is specified, a list of available 技能 會 be returned.
+
+---------------------------------------
+
+@useskill <技能 ID> <技能 等級> <target>
+
+Casts the specified 技能.
+
+Example:
+@useskill 28 5 Char2
+-> casts 等級 5 治癒 on player Char2
+
+---------------------------------------
+
+==================================
+| 3. Player 情報 Commands |
+==================================
+
+@commands
+
+Displays a list of @ commands available to the player.
+
+---------------------------------------
+
+@charcommands
+
+Displays a list of # commands available to the player.
+
+---------------------------------------
+
+@幫助 <command>
+
+Displays the 幫助 訊息 for the specified command.
+
+---------------------------------------
+
+@exp
+
+Displays current levels 和 % progress.
+
+Output Example:
+Base 等級: 13 (3.323%) | Job 等級: 10 (0.000%)
+
+---------------------------------------
+
+@stats
+
+Displays the stats of the attached player in your chat bar.
+
+---------------------------------------
+
+@storagelist <player name>
+
+Displays 卡普拉 storage contents of the specified player.
+
+---------------------------------------
+
+@cartlist <player name>
+
+Displays cart contents of the specified player.
+
+---------------------------------------
+
+@itemlist
+
+Displays inventory contents of the attached player.
+
+---------------------------------------
+
+@who {<filter>}
+@who2 {<filter>}
+@who3 {<filter>}
+
+Returns a list of online characters.
+If a filter is given, the list 會 be restricted to names containing the filter string.
+@who 會 也 返回 character positions.
+@who2 會 也 返回 job classes.
+@who3 會 也 返回 parties/guilds.
+
+---------------------------------------
+
+@whomap {<地圖>}
+@whomap2 {<地圖>}
+@whomap3 {<地圖>}
+
+Returns a list of online characters in a specific 地圖.
+If a 地圖 is given, the list 會 be restricted to characters on the specified 地圖.
+@whomap 會 也 返回 character positions.
+@whomap2 會 也 返回 job classes.
+@whomap3 會 也 返回 parties/guilds.
+
+---------------------------------------
+
+@whogm {<filter>}
+
+Returns a list of GMs online.
+If a filter is given, the list 會 be restricted to names containing the filter string.
+For those who are higher GM 等級 than yourself, 只有 name is shown.
+For the rest, the command acts as a combination of @who+@who2+@who3.
+
+---------------------------------------
+
+@users
+
+Displays distribution of players on the server per 地圖 (% on 每個 地圖 which 有 players.)
+
+Output Example:
+prontera: 1 (50%)
+prt_fild01: 1 (50%)
+全部: 2
+
+---------------------------------------
+
+@where <player_name>
+
+Locates a player on a 地圖. The player 必須 be online.
+
+---------------------------------------
+
+@jailtime
+
+Displays remaining jail time.
+If @jail was used, the chat window 會 display "You 有 been jailed indefinitely".
+
+---------------------------------------
+
+@accinfo <player name/account id>
+
+Searches for an account by ID 或 a character name, 和 outputs detailed 情報.
+Password 會 只有 be displayed for group levels lower than yours.
+To 搜尋 partial names, "%" 能 be used as a wildcard.
+
+Example:
+@accinfo Test%
+
+Output:
+-- Account 2000001 --
+User: user123 | GM Group: 0 | State: 0
+Password: password123
+Account e-mail: a@a.com
+Last IP: 127.0.0.1 (Unknown)
+This user 有 logged 27 times, the last time were at 2012-11-24 17:29:07
+-- Character Details --
+[Slot/CID: 0/150001] Test1 | High 劍士 | 等級: 99/50 | Off
+[Slot/CID: 1/150002] Test2 | 符文騎士 | 等級: 150/50 | On
+
+======================
+| 4. Action Commands |
+======================
+
+@me <訊息>
+
+Displays the text as a normal 訊息 with the format "*name <訊息>*" instead of "name: <訊息>".
+
+---------------------------------------
+
+@storage
+
+Opens your 卡普拉 storage.
+ 
+---------------------------------------
+
+@mail
+
+Opens your mailbox.
+
+---------------------------------------
+
+@auction
+
+Opens the auction window.
+
+---------------------------------------
+
+@identify
+@identifyall
+
+Opens the Identification window 如果 任何 unappraised 道具 are in your inventory.
+@identifyall 會 automatically identify 全部 unappraised 道具 in your inventory.
+
+---------------------------------------
+
+@交易 <player name>
+
+Opens the 交易 window with the specified player.
+
+---------------------------------------
+
+@autotrade
+
+Allows you 繼續 vending offline, then logs off.
+The character 會 繼續 vending until you log in to that account 再次,
+全部 道具 are sold, 或 the mapserver closes.
+
+---------------------------------------
+
+@魔物 <魔物 name/ID> {<amount>}
+/魔物 <魔物 name>
+@monstersmall <魔物 name/ID> {<amount>}
+@monsterbig <魔物 name/ID> {<amount>}
+
+Spawns the specified 魔物.
+If an amount is given, that number 會 be spawned.
+Additionally, 魔物 size 能 be adjusted.
+
+---------------------------------------
+
+@summon <魔物 name/ID> {<duration>}
+
+Spawns mobs that treat you as their 大師.
+If a duration is specified, they 會 stay with you until the duration 有 ended.
+
+---------------------------------------
+
+@clone <player name/ID>
+@slaveclone <player name/ID>
+@evilclone <player name/ID>
+
+Spawns a clone of the specified player.
+@clone 會 spawn a supportive clone.
+@slaveclone 會 spawn a supportive clone that follows the creator around.
+@evilclone 會 spawn an aggressive clone.
+
+---------------------------------------
+
+@道具 <道具 name/ID>{:<道具 name/ID>:...} {<amount>}
+/道具 <道具 name>
+
+Creates an 道具 (或 multiple 道具).
+
+---------------------------------------
+
+@itemall <道具 name/ID> {<amount>}
+
+Gives the specified 道具 to all online players (including the caster).
+Amount defaults to 1.
+
+---------------------------------------
+
+@itemmap <道具 name/ID> {<amount>}
+
+Gives the specified 道具 to all online players on the caster's current map
+(including the caster). Amount defaults to 1.
+
+---------------------------------------
+
+@item2 <道具 name/ID> <quantity> <identify_flag> <refine> <attribute> <card1> <card2> <card3> <card4>
+
+Creates an 道具 with the given parameters (the '卡片' 能 be 任何 道具).
+identify_flag: 0 = unidentified, 1 = identified
+attribute: 0 = 不 broken, 1 = broken
+
+---------------------------------------
+
+@itembound <道具 name/ID>{:<道具 name/ID>:...} <amount> <bound type>
+@itembound2 <道具 name/ID> <quantity> <identify_flag> <refine> <attribute> <card1> <card2> <card3> <card4> <bound type>
+
+Creates an 道具 bounded to the character.
+The 道具 cannot be dropped, sold, vended, auctioned, 或 mailed, 和 in 一些 cases cannot be traded 或 stored.
+
+Available types:
+-- 1: Account
+-- 2: 公會
+-- 3: 隊伍
+-- 4: Character
+
+---------------------------------------
+
+@delitem <道具 name/ID> <amount>
+
+Deletes the specified 道具 from the player's inventory.
+
+---------------------------------------
+
+@produce <equip name/ID> <屬性> <# of Very's>
+
+Creates a 武器 with the given parameters.
+
+Example:
+@produce 1602 1 2
+-> crafts an 道具 called "Very Very Strong Char's 冰 Rod".
+
+---------------------------------------
+
+@refine <equip position> <+/- amount>
+
+Refines an equipped 道具 by the specified amount.
+0: All 裝備
+1: Lower Headgear
+2: Right Hand
+4: Garment
+8: Left Accessory
+16: Body Armor
+32: Left Hand
+64: Shoes
+128: Right Accessory
+256: Top Headgear
+512: Mid Headgear
+65536: 暗影 Armor
+131072: 暗影 Weapon
+262144: 暗影 盾牌
+524288: 暗影 Shoes
+1048576: 暗影 Right Accessory
+2097152: 暗影 Left Accessory
+
+---------------------------------------
+
+@grade <equip position> <+/- amount>
+
+Enchantgrade an equipped 道具 by the specified amount.
+0: All 裝備
+1: Lower Headgear
+2: Right Hand
+4: Garment
+8: Left Accessory
+16: Body Armor
+32: Left Hand
+64: Shoes
+128: Right Accessory
+256: Top Headgear
+512: Mid Headgear
+
+---------------------------------------
+
+@repairall
+
+Repairs 全部 broken 道具 in your inventory.
+
+---------------------------------------
+
+@dropall {<道具 type>}
+
+土波利 全部 道具 based on the 道具 type.
+
+Valid 道具 types:
+    -1 = All Items (default)
+     0 = Healing Items
+     2 = Useable Items
+     3 = Etc Items
+     4 = Armors
+     5 = Weapons
+     6 = Cards
+     7 = Pet Eggs
+     8 = Pet Armors
+     10 = Ammunition Items
+
+Example:
+To drop 全部 weapons in inventory...
+@dropall 5
+
+---------------------------------------
+
+@stockall {<道具 type>}
+
+Transfer 全部 道具 from cart to inventory based on the 道具 type.
+
+Valid 道具 types:
+    -1 = All (default)
+     0 = Healing
+     2 = Usable
+     3 = Etc
+     4 = Armors
+     5 = Weapons
+     6 = Cards
+     7 = Pet Eggs
+     8 = Pet Armors
+     10 = Ammunition
+
+Example:
+To transfer 全部 weapons from cart to inventory...
+@stockall 5
+
+---------------------------------------
+
+@storeall
+
+Places 全部 inventory 和 equipped 道具 directly into your 卡普拉 倉庫.
+
+---------------------------------------
+
+@itemreset
+
+Deletes 全部 inventory 道具 (不 equipped 道具).
+
+---------------------------------------
+
+@clearstorage
+@cleargstorage
+
+Deletes 全部 道具 in storage (或 公會 storage).
+
+---------------------------------------
+
+@clearcart
+
+Deletes 全部 道具 in cart, 但 does 不 remove the cart.
+
+---------------------------------------
+
+@cleanarea
+@cleanmap
+
+Deletes floor 道具 in sight range 或 across the entire 地圖.
+
+---------------------------------------
+
+@拯救
+
+Sets your 拯救 point as your current 地圖 coordinates.
+
+---------------------------------------
+
+@memo {<position 0-2>}
+
+Saves a warp point for the "傳送 Portal" 技能.
+If a number is 不 specified, the command 會 output 全部 currently saved locations.
+Location "void" indicates an empty warp point.
+
+---------------------------------------
+
+@load
+
+Warps to your 拯救 point.
+
+---------------------------------------
+
+@跳 {<x> <y>}
+
+Warps to the given coordinates on the current 地圖.
+If 否 coordinates are entered, a random location 會 be chosen.
+
+---------------------------------------
+
+@去 {<location name/ID>}
+
+Warps to predefined locations in major cities.
+If 否 ID is given, 全部 available maps 會 be displayed in the chat window.
+Locations 和 coordinates are stored in '/src/地圖/atcommand.cpp'.
+
+Restriction:
+	- Used from console
+
+---------------------------------------
+
+@warp <地圖> {<x> <y>}
+/mm <地圖> {<x> <y>}
+/mapmove <地圖> {<x> <y>}
+
+Warps to the specified 地圖.
+If 否 coordinates are entered, a random location 會 be chosen.
+
+Restriction:
+	- Used from console
+
+---------------------------------------
+
+@jumpto <player name/ID>
+/shift <player name>
+@follow <player name>
+
+Warps to the specified player.
+Additionally, @follow 會 track the player's movements until turned off.
+
+---------------------------------------
+
+@recall <player name>
+/summon <player name>
+@recallall
+
+Warps a character to your position.
+Additionally, @recallall 會 recall the entire server.
+
+---------------------------------------
+
+@tonpc <npc name>
+
+Warps to the specified npc.
+
+---------------------------------------
+
+@killer
+
+Allows you to 攻擊 其他 players outside of PvP.
+
+---------------------------------------
+
+@killable
+
+Allows 其他 players to 攻擊 you outside of PvP.
+
+---------------------------------------
+
+@blvl <+/- amount>
+@jlvl <+/- amount>
+
+Changes base 或 job 等級 by the specified amount.
+
+Restriction:
+	- Used from console
+
+---------------------------------------
+
+@str <+/- amount>
+@agi <+/- amount>
+@vit <+/- amount>
+@int <+/- amount>
+@dex <+/- amount>
+@luk <+/- amount>
+
+Changes the specified 屬性 of your character.
+
+---------------------------------------
+
+@allstats {<+/- amount>}
+
+Changes 全部 stats of your character.
+If 否 amount is given, sets 全部 stats to the maximum (default is 99).
+
+---------------------------------------
+
+@allskill
+
+Gives your character 全部 技能 in their current 技能 tree.
+
+---------------------------------------
+
+@stpoint <+/- amount>
+@skpoint <+/- amount>
+
+Changes unused 狀態 或 技能 points by the specified amount.
+
+---------------------------------------
+
+@resetstat
+/resetstate
+@resetskill
+/resetskill
+@reset
+
+Resets stats (@streset), 技能 (@skreset), 或 both (@reset).
+
+---------------------------------------
+
+@feelreset
+
+Resets a 拳聖's marked maps.
+Only works on 拳聖 和 Star Emperor classes.
+
+---------------------------------------
+
+@hatereset
+
+Resets a 拳聖's marked 魔物.
+Only works on 拳聖 和 Star Emperor classes.
+
+---------------------------------------
+
+@jobchange <job name>
+@jobchange <job ID> {<upper>}
+
+Changes your job.
+An 'upper' value 能 be specified with a job ID to produce its normal (0), advanced (1), 或 baby (2) version.
+If 否 job is given, a list of 全部 available jobs 會 be returned.
+Note that jobs 22 (Wedding), 26 (Summer), 27 (Christmas), 和 28 (Hanbok) are 不 available via @job.
+
+Restriction:
+	- Used from console
+
+---------------------------------------
+
+@speed <0-1000>
+
+Sets the speed at which the character walks 和 attacks.
+Default is 150 (0 is fastest, 1000 is slowest).
+
+---------------------------------------
+
+@spiritball <0-100>
+
+Summons the specified amount of 精靈 spheres around you.
+
+---------------------------------------
+
+@soulball <0-20>
+
+Summons the specified amount of 靈魂 spheres around you.
+
+---------------------------------------
+
+@mount {<龍 color 1-5>}
+@mount {<madogear type 0-2>}
+@mount2
+
+Toggles mounting/unmounting a job mount (@mount) 或 cash mount (@mount2).
+
+---------------------------------------
+
+@zeny <+/- amount>
+
+Changes Zeny by the specified amount.
+
+---------------------------------------
+
+@cash <+/- amount>
+
+Changes Cash Points by the specified amount.
+
+---------------------------------------
+
+@points <+/- amount>
+
+Changes 卡普拉 Points by the specified amount.
+
+---------------------------------------
+
+@model <hair style> <hair color> <cloth color>
+@hairstyle <default: 0-27>
+@haircolor <default: 0-8>
+@dye <default: 0-4>
+@bodystyle <default: 0-1>
+
+Changes appearance based on the given parameters.
+The min/max values are set in '/conf/戰鬥/client.conf'.
+
+Appearance changed via @bodystyle won't 拯救 unless
+'save_body_style' is enabled in '/conf/戰鬥/client.conf'
+
+---------------------------------------
+
+@changelook {position} <view ID>
+
+Changes the player's appearance to the specified view ID.
+If 否 position is given, the command defaults to headgear.
+1: Top
+2: Middle
+3: Bottom
+4: Weapon
+5: 盾牌
+6: Shoes
+7: Robe
+
+---------------------------------------
+
+@costume {<costume name>}
+
+Changes the player's visible appearance to that of the selected costume.
+
+Available costumes:
+Wedding,
+Xmas,
+Summer,
+Hanbok,
+Oktoberfest
+
+Typing the command without a costume name 會 display available costumes. If the
+player is wearing a costume it 會 be removed.
+
+---------------------------------------
+
+@changedress
+
+Removes 全部 character costumes.
+
+---------------------------------------
+
+@fakename {<text string>}
+
+Temporarily changes name to the specified string (lasts until player logs out).
+If 否 string is given, the character's real name 會 be re-applied.
+
+---------------------------------------
+
+@size <0-2>
+@sizeall <0-2>
+
+Changes your size (0 = Normal, 1 = Small, 2 = Large).
+Additionally, @sizeall 會 改變 the size of 全部 online players.
+
+---------------------------------------
+
+@duel {<duel participant count>}
+@duel {<player name>}
+@invite <player name>
+@accept
+@reject
+@leave
+
+Duel-organizing commands.
+When specifying the participant count accepted values are 2 ~ 65535.
+Some options 能 be found in '/conf/戰鬥/misc.conf'.
+
+---------------------------------------
+
+@heal {<hp> {<sp>}}
+
+Heals the specified amount of HP 和 SP.
+If 否 paramters are given, the character 會 be fully healed.
+
+---------------------------------------
+
+@alive
+@raisemap
+@raise
+
+Resurrection commands.
+@alive 會 revive the attached player.
+@raisemap 會 revive 全部 players on the 地圖.
+@raise 會 revive 全部 players on the server.
+
+---------------------------------------
+
+@disguise <魔物/npc name/ID>
+@undisguise
+@disguiseall <魔物/npc name/ID>
+@undisguiseall
+
+Disguises 或 undisguises player as a 魔物/NPC sprite.
+Additionally, @disguiseall/@undisguiseall 會 disguise 全部 online players.
+
+---------------------------------------
+
+@monsterignore
+
+Makes you immune to attacks (魔物/players/技能 cannot target/hit you).
+
+---------------------------------------
+
+@hide
+/hide
+
+Toggles GM Hide (total invisibility to characters 和 魔物).
+
+---------------------------------------
+
+@npctalk <npc name> <訊息>
+
+Command what 其他 npcs 說.
+Displays the 訊息 above the NPC's head (喜歡 the 'npctalk' script command).
+
+---------------------------------------
+
+@vip <+/- time> <player name>
+
+Set a player in VIP mode for a limited time.
+Time 可以 be reduced 和 如果 below 現在 VIP mode is removed
+Time elements: y/a, m, d/j, h, mn, s
+
+Example:
+@vip +2h mychar
+-> set mychar's account as VIP for 2 hours.
+
+---------------------------------------
+
+@fullstrip <player name>
+
+Unequip 全部 道具 from a player.
+
+---------------------------------------
+
+@cart <cart ID>
+
+Give 或 remove a cart to a player 和 也 改變 the cart skin based on ID:
+  0: remove cart
+1-5: normal carts
+6-9: 新的 carts (available for PACKETVER >= 20120201)
+
+---------------------------------------
+
+@cloneequip <char_id>
+@cloneequip "<char name>"
+
+'Clone' 其他 player's equipments then equip them.
+
+---------------------------------------
+
+@clonestat <char_id>
+@clonestat "<char name>"
+
+'Clone' 其他 player's stats.
+
+---------------------------------------
+
+@limitedsale
+
+Opens the limited sale window.
+
+---------------------------------------
+
+@camerainfo {<range> <rotation> <latitude>}
+
+Displays/hides camera 情報 from the client.
+If args are given, sets camera position.
+
+---------------------------------------
+
+@enchantgradeui
+
+Opens the enchantgrade UI.
+
+---------------------------------------
+
+@setcard <equip position> <slot> <card_id>
+
+Adds a 卡片 或 enchant to the specific slot of the 裝備.
+
+<equip position>:
+1: Lower Headgear
+2: Right Hand
+4: Garment
+8: Left Accessory
+16: Body Armor
+32: Left Hand
+64: Shoes
+128: Right Accessory
+256: Top Headgear
+512: Mid Headgear
+
+<slot> number: 0-3.
+<card_id>: Can actually be 任何 existing 卡片 或 enchant 道具. Put 0 to remove it.
+
+---------------------------------------
+
+==============================
+| 5. Administrative Commands |
+==============================
+
+@langtype <language>
+
+Changes the language attached to the player's account (#langtype).
+If 否 parameter is given, a list of available languages is displayed.
+All languages are defined in '/src/common/msg_conf.hpp'.
+
+---------------------------------------
+
+@email <current@email.tld> <新的@email.tld>
+
+Changes the email address attached the player's account.
+Note: This command doesn't validate the email address itself, 但 checks the structure of the email (xxx@xxx).
+
+Example:
+@email a@b.com b@b.com
+
+Output:
+Fail 訊息: Invalid email. If you 有 default e-mail, type a@a.com.
+Success 訊息: 情報 sent to login-server via char-server.
+
+---------------------------------------
+
+@changesex
+
+Changes the gender attached to the player's account.
+
+---------------------------------------
+
+@changecharsex
+
+Changes the gender attached to the player's character.
+
+---------------------------------------
+
+@marry <player 1> <player 2>
+@divorce <player>
+
+Marries 或 divorces 二 players.
+
+---------------------------------------
+
+@adopt <player>
+
+Adopts the specified player with the attached character as 一 of the parents.
+
+---------------------------------------
+
+@refineui
+
+Opens the refine user interface.
+
+Note: This command requires packet version 2016-10-12 或 newer.
+
+---------------------------------------
+
+@stylist
+
+Opens the stylist user interface.
+
+Note: This command requires packet version 2015-11-04 或 newer.
+
+---------------------------------------
+
+@request <訊息>
+
+Sends a 訊息 to 全部 connected GMs (via the GM whisper system).
+
+---------------------------------------
+
+@gmotd
+
+Displays the motd file to 全部 players.
+
+---------------------------------------
+
+@broadcast <訊息>
+/b <訊息>
+/nb <訊息>
+@localbroadcast <訊息>
+/lb <訊息>
+/nlb <訊息>
+
+Announces a 訊息 in yellow text.
+Except for /nb 和 /nlb, the 訊息 會 be prefixed with the name of the attached character.
+@broadcast 會 be shown to the entire server.
+@localbroadcast 會 be shown on the player's 地圖 只有.
+
+---------------------------------------
+
+@kami <訊息>
+@kamib <訊息>
+@kamic <color> <訊息>
+@lkami <訊息>
+
+Announces a 訊息 without a name prefix.
+@kami 會 broadcast in yellow text.
+@kamib 會 broadcast in blue text.
+@kamic 會 broadcast in the specified color (a hexadecimal value).
+@lkami 會 broadcast on the attached character's current 地圖.
+
+Example:
+@kamic FF0000 This 訊息 is in red.
+
+---------------------------------------
+
+@killmonster
+@killmonster2
+
+Kills 全部 魔物 on the 地圖.
+Additionally, @killmonster2 會 prevent the 魔物 from dropping 道具 (except looted 道具).
+
+---------------------------------------
+
+@殺死
+@nuke <player name>
+@doommap
+@doom
+
+Kill commands.
+@殺死 會 殺死 the attached player.
+@nuke 會 殺死 the specified player 和 交易 area splash damage.
+@doommap 會 殺死 全部 players on the 地圖.
+@doom 會 殺死 全部 players on the server.
+
+---------------------------------------
+
+@mute <time> <player name>
+@mutearea <time>
+@unmute <player name>
+
+Mutes 或 unmutes a player (prevents talking, usage of 技能, 和 commands).
+@mutearea 會 mute 每 player on screen for the specified time.
+
+---------------------------------------
+
+@jail <player name>
+@jailfor <time> <player name>
+@unjail <player name>
+
+Sends the specified character to jail.
+If a time is 不 specified (jailfor), the player 會 be jailed indefinitely.
+
+---------------------------------------
+
+@kick <player name/ID>
+
+Kick a player from the server.
+
+Restriction:
+	- Used from 'atcommand' 或 'useatcmd' by autotrader
+
+---------------------------------------
+
+@kickall
+/killall
+
+Disconnects a user 或 全部 users from the server.
+
+---------------------------------------
+
+@ban <+/- time> <player name>
+@unban <player name>
+
+Bans 或 unbans a player account for a limited time.
+Time elements: y/a, m, d/j, h, mn, s
+
+Example:
+@ban +2d Char2
+-> bans Char2's account for 2 days.
+
+---------------------------------------
+
+@block <player name>
+@unblock <player name>
+
+Blocks 或 unblocks a player from logging in indefinitely.
+
+---------------------------------------
+
+@charban <+/- time> <player name>
+@charunban <player name>
+
+Bans 或 unbans a player for a limited time. 
+(Very similar to @ban 和 但 for 1 character 只有)
+Time elements: y/a, m, d/j, h, mn, s
+
+Example:
+@charban +2d Char2
+-> bans Char2's for 2 days.
+
+---------------------------------------
+
+@mapexit
+
+Sends quit signal to mapserver, saving 全部 data 和 causing a graceful shutdown.
+This 會 也 send a packet to clients causing them to 關閉.
+
+---------------------------------------
+
+@reload <type>
+@reloadatcommand
+@reloadbattleconf
+@reloadinstancedb
+@reloaditemdb
+@reloadmobdb
+@reloadmotd
+@reloadmsgconf
+@reloadpcdb
+@reloadquestdb
+@reloadscript
+@reloadskilldb
+@reloadstatusdb
+@reloadachievementdb
+@reloadattendancedb
+@reloadbarterdb
+
+Reloads a database 或 configuration file.
+
+Databases:
+-- instancedb: Instance Database
+-- itemdb: Item Database
+-- mobdb: Monster Database
+-- questdb: 任務 Database
+-- script: NPC Scripts 和 Barter Database
+-- skilldb: 技能 Database
+-- achievementdb: Achievement Database
+-- attendancedb: Attendance Database
+-- barterdb: Barter Database
+
+Configuration files:
+-- atcommand: Atcommand Settings
+-- battleconf: 戰鬥 Settings (可以 require relog)
+-- motd: 訊息 of the Day
+-- msgconf: 訊息 Configuration
+-- pcdb: Player Settings
+-- statusdb: 狀態 Settings
+
+Affected files:
+-- atcommand: atcommands.yml, groups.conf
+-- battleconf: battle_athena.conf, battle_conf.txt
+-- instancedb: instance_db.yml
+-- itemdb: item_db.yml, item_group_db.yml, item_noequip.txt, item_combos.yml, item_randomopt_db.yml, item_randomopt_group.yml
+-- mobdb: mob_db.yml, mob_item_ratio.yml, mob_chat_db.yml, mob_avail.yml, mob_summon.yml, pet_db.yml, homunculus_db.txt, homun_skill_tree.txt, exp_homun.yml, mercenary_db.yml, elemental_db.yml
+-- motd: motd.txt
+-- msgconf: atcommands.yml
+-- pcdb: statpoint.yml, job_exp.yml, skill_tree.yml, attr_fix.yml, job_stats.yml, job_basepoints.yml, level_penalty.yml
+-- questdb: quest_db.yml
+-- script: /npc/*.txt, /npc/*.conf, /npc/barters.yml
+-- skilldb: skill_db.yml, skill_nocast_db.txt, skill_changematerial_db.txt, skill_damage_db.txt, abra_db.yml, create_arrow_db.yml, produce_db.txt, spellbook_db.yml, magicmushroom_db.yml
+-- statusdb: attr_fix.yml, size_fix.yml, refine.yml
+-- achievementdb: achievement_db.yml
+-- attendancedb: attendance.yml
+-- barterdb: /npc/barters.yml
+
+Restriction:
+	- Used from 'atcommand' 或 'useatcmd'. For @reload & @reloadscript
+
+---------------------------------------
+
+@set <variable> {<value>}
+
+Changes a player 或 account variable to the specified value.
+If 否 value is given, the variable's current value 會 be displayed.
+Note that the value of a string variable 可以 be typed with 或 without double quotes.
+
+---------------------------------------
+
+@setbattleflag <flag> <value> {<reload>}
+
+Changes a battle_config flag without rebooting the server.
+If a value is given for reload, then the server 會 attempt to reload the mob database
+如果 the config being changed is EXP/drop related.
+
+---------------------------------------
+
+@adjgroup <group ID>
+
+Temporarily changes the group of a character (lasts until player logs out).
+The groups are defined in '/conf/groups.conf'.
+
+---------------------------------------
+
+@addperm {<permission name>}
+@rmvperm {<permission name>}
+
+Temporarily changes the permissions of a character (lasts until player logs out).
+If 否 permission is given, a list of available permissions 會 be returned.
+
+---------------------------------------
+
+@npcmove <x> <y> <npc name>
+
+Moves an NPC to a specified coordinate on its 地圖.
+
+---------------------------------------
+
+@hidenpc <npc name>
+@shownpc <npc name>
+
+Toggles the visibility of an NPC's sprite.
+
+---------------------------------------
+
+@loadnpc <path>
+
+Loads an NPC script by path.
+
+Example:
+@loadnpc npc/custom/jobmaster.txt
+
+---------------------------------------
+
+@unloadnpc <npc name>
+
+Unloads an NPC.
+
+Example:
+@unloadnpc Job 大師
+
+---------------------------------------
+
+@unloadnpcfile <path>
+
+Unloads 全部 NPCs in a file.
+
+Example:
+@unloadnpcfile npc/custom/jobmaster.txt
+
+---------------------------------------
+
+@reloadnpcfile <path>
+
+Unloads 和 loads an NPC.
+Same as @unloadnpcfile 和 @loadnpc 但 ran as 一 command.
+
+Example:
+@reloadnpcfile npc/custom/jobmaster.txt
+
+---------------------------------------
+
+=====================
+| 6. 隊伍 Commands |
+=====================
+
+@隊伍 <party_name>
+
+Organizes a 新的 隊伍, with the attached character as 隊長.
+ 
+---------------------------------------
+
+@partyoption <pickup share: 是/否> <道具 distribution: 是/否>
+
+Changes 隊伍 options for 經驗 sharing 和 道具 sharing.
+
+---------------------------------------
+
+@changeleader <party_member_name>
+
+Changes the 隊長 of your 隊伍 to 另一個 成員.
+You 必須 be the 隊伍 隊長 to use this command.
+
+---------------------------------------
+
+@partyrecall <隊伍 name>
+
+Warps 全部 online characters of a 隊伍 to your location.
+
+---------------------------------------
+
+@partyspy <隊伍 name>
+
+Allows you to spy on 任何 隊伍's 隊伍 Chat.
+At 最少 一 成員 of that 隊伍 必須 be online.
+NOTE: 地圖 server needs to be configured to enable spying to use this command (enable_spy: 是)
+
+---------------------------------------
+
+@partysharelvl <value>
+
+Temporarily adjusts the 隊伍 share 等級 range (lasts until character server restarts).
+The permanent value is defined by 'party_share_level' in '/conf/inter_athena.conf'.
+
+---------------------------------------
+
+=====================
+| 7. 公會 Commands |
+=====================
+
+@公會 <公會 name>
+
+Creates a 新的 公會, with the attached character as guildmaster.
+
+---------------------------------------
+
+@breakguild
+
+Breaks the 公會 of the attached character.
+You 必須 be the guildmaster to use this command.
+
+---------------------------------------
+
+@changegm <guild_member_name>
+
+Changes the guildmaster of your 公會 to 另一個 成員.
+You 必須 be the guildmaster to use this command.
+
+---------------------------------------
+
+@guildstorage
+
+Opens your 公會 storage.
+
+---------------------------------------
+
+@glvl <+/- amount>
+
+Changes 公會 等級 by the specified amount.
+
+---------------------------------------
+
+@disguiseguild <魔物/npc name/ID> <公會 name/ID>
+@undisguiseguild
+
+Disguises 或 undisguises 全部 online characters of a 公會.
+ 
+---------------------------------------
+
+@sizeguild <size> <公會 name>
+
+Changes the size of 全部 online characters of a 公會.
+
+---------------------------------------
+
+@guildrecall <公會 name>
+
+Warps 全部 online characters of a 公會 to your location.
+
+---------------------------------------
+
+@guildspy <公會 name>
+
+Allows you to spy on 任何 公會's 公會 Chat. 
+At 最少 一 成員 of that 公會 必須 be online.
+NOTE: 地圖 server needs to be configured to enable spying to use this command (enable_spy: 是)
+
+---------------------------------------
+
+===================
+| 8. Pet Commands |
+===================
+
+@makeegg <egg ID>
+
+Creates a Pet Egg based on the given ID.
+
+---------------------------------------
+
+@hatch
+
+Opens the Hatch window (喜歡 using a Pet Incubator).
+
+---------------------------------------
+
+@pettalk <訊息>
+
+Command what the player's pet 會 說.
+
+---------------------------------------
+
+@petrename
+
+If you 有 不 已經 renamed your pet, you 能 do this on the Pet window.
+If you 有 renamed your pet, this command 會 allow you to use the
+the rename option on the window 再次.
+
+---------------------------------------
+
+@petfriendly <0-1000>
+
+Sets the intimacy 等級 of your pet, with 1000 being "Loyal".
+
+---------------------------------------
+
+@pethungry <0-100>
+
+Sets the hunger 等級 of your pet, with 100 being "Stuffed".
+
+---------------------------------------
+
+==========================
+| 9. Homunculus Commands |
+==========================
+
+@makehomun <Homunculus ID>
+
+Creates the specified homunculus.
+
+---------------------------------------
+
+@homevolution
+@hommutate {<Homunculus ID>}
+
+Evolves 或 mutates your homunculus, 如果 possible.
+If 否 Homunculus ID is specified for @hommutate, a random ID is chosen.
+If it doesn't work, the /swt emotion is shown.
+
+---------------------------------------
+
+@hominfo
+@homstats
+
+Displays homunculus stats in 不同 formats.
+
+Output Example [@hominfo]:
+Homunculus Stats:
+HP: 153/153 - SP: 54/54
+ATK: 59 - MATK: 69~69
+Hungry: 29 - Intimacy: 5
+Stats: Str 24 / Agi 25 / Vit 18 / Int 40 / Dex 31 / Luk 14
+
+Output Example [@homstats]:
+Homunculus growth stats (Lv 1 Lif):
+Max HP: 153 (151~160)
+Max SP: 54 (50~60)
+Str: 20 (18~22)
+Agi: 22 (21~24)
+Vit: 16 (16~20)
+Int: 40 (39~45)
+Dex: 29 (25~34)
+Luk: 14 (13~15)
+
+---------------------------------------
+
+@homshuffle
+
+Re-calculates homunculus stats, as 如果 the homunculus was re-leveled from 等級 1.
+
+---------------------------------------
+
+@homtalk <訊息>
+
+Command what the player's homunculus 會 說.
+
+---------------------------------------
+
+@homlevel <+/- amount>
+
+Changes homunculus 等級 by the specified amount.
+
+---------------------------------------
+
+@homfriendly <0-1000>
+
+Sets the intimacy 等級 of your homunculus, with 1000 being "Loyal".
+
+---------------------------------------
+
+@homhungry <0-100>
+
+Sets the hunger 等級 of your homunculus, with 100 being "Stuffed".
+
+---------------------------------------
+
+========================
+| 10. Channel Commands |
+========================
+
+@join <#channel_name> {<password>}
+@channel join <#channel_name> {<password>}
+
+Joins the specified channel.
+
+---------------------------------------
+
+@channel leave <#channel_name>
+
+Leaves the specified channel.
+
+---------------------------------------
+
+@channel 創造 <#channel_name> <channel_password>
+
+Creates a 新的 channel.
+'allow_user_channel_creation' 必須 be enabled in '/conf/channels.conf'.
+
+---------------------------------------
+
+@channel delete <#channel_name>
+
+Destroys the specified channel.
+
+---------------------------------------
+
+@channel list
+@channel list mine
+@channel list colors
+
+'list' displays a list of 全部 public channels.
+'list mine' displays a list of channels you 有 joined.
+'list colors' displays a list of 全部 available colors for custom channels.
+
+---------------------------------------
+
+@fontcolor <color_name>
+
+Sets channel chat font color for the invoking character 只有.
+Typing "Normal" returns text to the normal channel color.
+If 否 parameter is given, a list of available colors is displayed.
+Option 'ColorOverride' 必須 be enabled for this to 拿 effect.
+
+---------------------------------------
+
+@channel setcolor <#channel_name> <color_name>
+
+Changes the text color of the specified channel.
+You 必須 either be the channel's owner 或 有 the channel_admin permission.
+All colors are defined in '/conf/channels.conf'.
+
+---------------------------------------
+
+@channel setopt <#channel_name> <option> <value>
+
+Sets an option 和 value for the specified channel.
+You 必須 either be the channel's owner 或 有 the channel_admin permission.
+
+Available options:
+-- 'JoinAnnounce <1|0>' : Toggles channel announcement 當 a 新的 player enters.
+-- 'MessageDelay <0-10>' : Sets the delay (in seconds) for messages sent to the channel.
+-- 'ColorOverride <1|0>' : Toggles the permission for players to 改變 their color through @fontcolor.
+
+---------------------------------------
+
+@channel ban <#channel_name> <player>
+@channel unban <#channel_name> <player>
+@channel unbanall <#channel_name>
+@channel banlist <#channel_name>
+
+Bans 或 unbans a player from the specified channel.
+'unbanall' clears 全部 bans from the channel.
+'banlist' displays a list of 全部 players banned from the channel.
+
+---------------------------------------
+
+@channel bindto <#channel_name>
+@channel unbind
+
+Binds 或 unbinds your global chat with the specified channel, which sends 全部 global messages to the specified channel.
+
+---------------------------------------
+
+@setquest <任務 ID>
+@erasequest <任務 ID>
+@completequest <任務 ID>
+@checkquest <任務 ID>
+
+Changes/checks the 狀態 of the specified 任務 ID.
+
+---------------------------------------
+
+=====================
+| 11. Clan Commands |
+=====================
+
+@clanspy <clan name>
+
+Allows you to spy on 任何 clan's Clan Chat.
+At 最少 一 成員 of that clan 必須 be online.
+NOTE: 地圖 server needs to be configured to enable spying to use this command (enable_spy: 是)
+
+---------------------------------------

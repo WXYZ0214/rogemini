@@ -1,0 +1,405 @@
+/*=======================================================================================================================
+
+- 腳本名稱: 波士尼亞
+- 腳本作者：嘿brother延邊F4
+- 適用環境: PADAS 
+- 注意事項：
+- 學術研究用途,請勿用於違法行為
+- 請勿轉載,公開上傳等.
+- 請保留以上資訊.
+
+=========================================================================================================================*/
+
+function	script	inst_auto_warp	{
+	.@iid = instance_id(IM_PARTY);
+	.@tier = (.@iid > 0) ? getinstancevar('bsna_tier, .@iid) : 1;
+	if (.@tier < 1 || .@tier > 3) .@tier = 1;
+	.@need = .@tier;
+	set .@md_name$, (.@tier == 1) ? "波士尼亞" : "進階波士尼亞";
+	// 同一副本可重新入場；新副本須等個人冷卻結束。
+	if (bosnia_next_entry > gettimetick(2) && (!instance_id(IM_PARTY) || InstanceRecaller_Id != instance_id(IM_PARTY))) {
+		mes "波士尼亞冷卻中，剩餘 "+((bosnia_next_entry-gettimetick(2)+59)/60)+" 分鐘。";
+		close;
+	}
+	// 2026-10-11 每人首次進入本副本需 1 張波士尼亞入場券（7227），不收 Zeny
+	.@iid = instance_id(IM_PARTY);
+	if (.@iid && InstanceRecaller_Id != .@iid && countitem(7227) < .@need) {
+		dispbottom "【波士尼亞】缺少 波士尼亞入場券，無法進入副本。", 0xFF6666;
+		end;
+	}
+	switch(instance_enter(.@md_name$)) {
+		case 3:
+				mes "[^FF7700"+strnpcinfo(1)+"^000000]";
+				mes .@md_name$+" 副本不存在";
+				mes "請先組成隊伍再來";
+				break;
+		case 2:
+				mes "[^FF7700"+strnpcinfo(1)+"^000000]";
+				mes .@md_name$+" 副本不存在";
+				mes "隊長尚未申請波士尼亞副本";
+				break;
+		case 1:
+				mes "[^FF7700"+strnpcinfo(1)+"^000000]";
+				mes "只有申請 "+.@md_name$+" 副本的隊員才可以進入";
+				break;
+		case 0:
+				if (InstanceRecaller_Id != instance_id(IM_PARTY)) {
+					delitem 7227,.@need;
+					bosnia_next_entry = gettimetick(2) + 43200;
+					dispbottom "已進入波士尼亞（扣除 波士尼亞入場券 x"+.@need+"）。";
+				} else
+					dispbottom "已進入波士尼亞。";
+				InstanceRecaller_Id = instance_id(IM_PARTY);
+				break;
+	}
+	end;
+
+}
+
+
+
+prontera,78,67,5	script	波士尼亞入口	414,{
+	
+	// 2026-10-11 入場改為每人 1 張波士尼亞入場券（7227），不再收 Zeny
+	
+	mes "請選擇難度。";
+	.@mode = select("進階二轉（入場券x1 / I代隨機套裝箱x1）:三轉（入場券x2 / 隨機職業套裝箱x2）:四轉（入場券x3 / 隨機職業套裝箱x3）");
+	.@tier = .@mode;
+	.@need = .@mode;
+	.@md_name$ = (.@tier == 1) ? "波士尼亞" : "進階波士尼亞";
+	setarray .@tlabel$[1], "進階二轉波士尼亞", "三轉波士尼亞", "四轉波士尼亞";
+	.@show_name$ = .@tlabel$[.@tier];
+
+
+	mes "[波士尼亞入口]";
+	mes "【"+.@show_name$+"】隊長入場立即開戰，共 12 回（清完即出下一回、無等待）。";
+	mes "進階二轉：3 MVP＋6 小怪；三轉：3 MVP＋8 小怪；四轉：4 MVP＋10 小怪。";
+	mes "挑戰限時 2 小時；從各玩家首次進入起計算 12 小時冷卻。冷卻中可重返原副本。";
+	mes "每人首次進入需 "+.@need+" 張"+mesitemlink(7227)+"（不收 Zeny）；重返同一副本不再扣。";
+	mes "隊長開場時，全隊在線隊員都必須持有入場券。";
+	mes "禁止使用蒼蠅翅膀與瞬間移動；可使用蝴蝶翅膀離開。";
+	next;
+		if (is_party_leader())
+			.@choice = select("建立^007fd4"+.@md_name$+"^000000副本:進入^007fd4"+.@md_name$+"^000000副本:銷毀目前副本:查看召喚魔物清單");
+		else
+			.@choice = (select("進入^007fd4"+.@md_name$+"^000000副本:查看召喚魔物清單") == 1) ? 2 : 4;
+		switch (.@choice)
+		{
+		
+			case 1:
+					if (bosnia_next_entry > gettimetick(2)) goto notime;	
+					if( is_party_leader() == false ){
+						mes "只有隊長可以建立副本。";
+						close;
+					}
+					if (!instance_check_party(getcharid(1),1)) {
+						mes "[^FF7700"+strnpcinfo(1)+"^000000]";
+						mes "請先組成隊伍再來。";
+						close;
+					}
+					.@new_iid = instance_create(.@md_name$);
+					if (.@new_iid < 0) {
+						mes "[^FF7700"+strnpcinfo(1)+"^000000]";
+						mes "隊伍名稱: "+getpartyname(getcharid(1));
+						mes "隊　　長: "+strcharinfo(0);
+						mes "^0000ff"+.@md_name$+" ^000000- 創建失敗!";
+						close;
+					}
+					mes "[^FF7700"+strnpcinfo(1)+"^000000]";
+					setinstancevar('bsna_tier, .@tier, .@new_iid);
+					mes "- ^FF0000創建成功（"+.@show_name$+"）^000000 -";
+					mes "- 每人首次進入需 "+.@need+" 張波士尼亞入場券 -";
+					mes "- 目前可進入^007fd4"+.@md_name$+"^000000 -";
+					close;			
+			case 2:
+					.@iid = instance_id(IM_PARTY);
+					if (bosnia_next_entry > gettimetick(2) && (!.@iid || InstanceRecaller_Id != .@iid)) goto notime;
+					.@started = 0;
+					if (.@iid > 0) .@started = getinstancevar('Start,.@iid);
+					if (.@iid && !.@started && !is_party_leader()) {
+						mes "請等待隊長首次入場並開始挑戰。";
+						close;
+					}
+					if (.@iid && InstanceRecaller_Id != .@iid && countitem(7227) < .@need) {
+						mes "[^FF7700"+strnpcinfo(1)+"^000000]";
+						mes "首次進入本次副本需要 1 張"+mesitemlink(7227)+"。";
+						mes "可在副本積分商店兌換。";
+						close;
+					}
+					if (is_party_leader() && .@iid && !.@started) {
+						// 開場會把全隊在線隊員自動傳入，先確認每人都有入場券
+						.@pid = getcharid(1);
+						getpartymember .@pid, 1, .@pcid;
+						getpartymember .@pid, 2, .@paid;
+						getpartymember .@pid, 0, .@pname$;
+						.@now = gettimetick(2);
+						.@miss$ = "";
+						.@nmiss = 0;
+						for (.@i = 0; .@i < getarraysize(.@pcid); .@i++) {
+							if (!isloggedin(.@paid[.@i], .@pcid[.@i])) continue;
+							if (getvar(InstanceRecaller_Id, .@pcid[.@i]) == .@iid) continue;
+							if (getvar(bosnia_next_entry, .@pcid[.@i]) > .@now) continue;
+							if (countitem(7227, .@paid[.@i]) < .@need) {
+								.@miss$ = .@miss$ + (.@nmiss ? "、" : "") + .@pname$[.@i];
+								.@nmiss++;
+							}
+						}
+						if (.@nmiss) {
+							mes "[^FF7700"+strnpcinfo(1)+"^000000]";
+							mes "以下隊員沒有"+mesitemlink(7227)+"，全隊無法開始：";
+							mes "^FF0000"+.@miss$+"^000000";
+							mes "（冷卻中、不會被傳入的隊員不檢查）";
+							close;
+						}
+					}
+					
+					switch(instance_enter(.@md_name$)) {
+					
+						case 3:
+								mes "[^FF7700"+strnpcinfo(1)+"^000000]";
+								mes .@md_name$+" 副本不存在";
+								mes "請先組成隊伍再來";
+								break;
+						case 2:
+								mes "[^FF7700"+strnpcinfo(1)+"^000000]";
+								mes .@md_name$+" 副本不存在";
+								mes "隊長尚未申請波士尼亞副本";
+								break;
+						case 1:
+								mes "[^FF7700"+strnpcinfo(1)+"^000000]";
+								mes "只有申請 "+.@md_name$+" 副本的隊員才可以進入";
+								break;
+								
+						case 0:
+								.@iid = instance_id(IM_PARTY);
+								if (InstanceRecaller_Id != .@iid) {
+									delitem 7227,.@need;
+									bosnia_next_entry = gettimetick(2) + 43200;
+									InstanceRecaller_Id = .@iid;
+									dispbottom "【波士尼亞】已扣除 波士尼亞入場券 x"+.@need+"。";
+								}
+								.@started = 0;
+								if (.@iid > 0) .@started = getinstancevar('Start,.@iid);
+								if ( .@iid > 0 && is_party_leader() && !.@started ) {
+									setinstancevar('Start, 1, .@iid);
+									// 入口 NPC 不在副本內，instance_npcname 必須帶副本編號，否則腳本中止、不會召喚 MVP
+									donpcevent instance_npcname("#bsnaControl", .@iid)+"::OnStart";
+									script4each "{ callfunc \"inst_auto_warp\"; }",6,getcharid(1);
+								}
+								break;
+					}
+					close;
+			case 3:
+					mes "[^FF7700"+strnpcinfo(1)+"^000000]";
+					if (!instance_id(IM_PARTY)) {
+						mes "目前沒有可銷毀的副本。";
+						close;
+					}
+					instance_destroy instance_id(IM_PARTY);
+					mes "副本已銷毀；若冷卻尚未結束，仍須等候才能再次建立。";
+					close;		
+			case 4:
+					.@total = getarraysize($@FreeBosniaMvpId);
+					mes "[波士尼亞召喚清單]";
+					mes "共 "+.@total+" 種 MVP；每回隨機召喚 3 隻。";
+					mes "名稱依伺服器魔物資料庫顯示。";
+					for (.@i = 0; .@i < .@total; .@i++) {
+						if (.@i && .@i % 8 == 0) {
+							next;
+							mes "[波士尼亞召喚清單]";
+						}
+						if (.@i == 0) mes "原有 MVP：";
+						if (.@i == 40) mes "生命體研究所 MVP：";
+						mes $@FreeBosniaMvpId[.@i]+"｜"+getmonsterinfo($@FreeBosniaMvpId[.@i],MOB_NAME);
+					}
+					close;
+		}
+		end;
+		
+
+notime:
+	mes "波士尼亞冷卻中，剩餘 "+((bosnia_next_entry-gettimetick(2)+59)/60)+" 分鐘。";
+	close;
+
+OnInit:
+	waitingroom "波士尼亞 進二/三轉/四轉",0;
+	// 單一召喚池供入口清單與副本召喚共用，避免公告與實際設定不同。
+	// 原有 MVP（40 種）。
+	setarray $@FreeBosniaMvpId[0],
+		1038,1039,1046,1059,1086,1087,1112,1115,1147,1150,
+		1157,1159,1190,1251,1252,1272,1312,1373,1389,1418,
+		1492,1511,1583,1623,1630,1658,1685,1688,1708,1719,
+		1734,1751,1768,1779,1785,1832,1871,1874,1885,2022,
+		// 生命體研究所 3F 進階二轉闇系 MVP（6 種）。
+		1646,1647,1648,1649,1650,1651;
+	setarray $@FreeBosniaAdvId[0],
+		1038,1039,1087,1157,1190,1272,1511,1623,1685,1688,
+		1719,1734,1751,1768,1785,1832,1871,1917;
+	setarray $@FreeBosniaNrmId[0],
+		1046,1059,1086,1112,1115,1147,1150,1159,1251,1252,
+		1312,1389,1418,1492,1583,1630,1658,1885;
+	// 四轉 MVP 池（含研3/研4/安達雷斯/尼德霍格/高難 MVP）
+	setarray $@FreeBosnia4thId[0],
+		1646,1647,1648,1649,1650,1651,2235,2236,2237,2238,
+		2239,2240,2241,2476,2022,1917,1874,1832,1751,1871;
+	// 同級距小怪池（皆為 mob_db 已驗證之 Normal 怪）
+	setarray $@FreeBosniaMob1[0],
+		1713,1714,1716,1717,1752,1753,1670,1671,1672,1673;
+	setarray $@FreeBosniaMob2[0],
+		1634,1635,1636,1637,1638,1639,2221,2222,2223,2224,2225,2226,2227,2083,2084,2085,2086;
+	setarray $@FreeBosniaMob3[0],
+		20929,20930,20931,20932,20933,20935,21300,21302,21303,21305,21306,21307,21308;
+
+	end;
+
+}
+
+1@bsna,0,0,0	script	#bsnaControl	-1,{
+
+OnInstanceInit:
+	// 召喚池統一在入口 NPC 的 OnInit 初始化。
+	.wave = 0;
+	.cleared = 0;
+	end;
+
+OnStart:
+	if (.wave) end;
+	donpcevent instance_npcname(strnpcinfo(0))+"::OnWave";
+	donpcevent instance_npcname("#bsnaExpiry")+"::OnStart";
+	// 2026-11-20: clear-then-next-wave (no 5min timer)
+	end;
+
+OnWave:
+	.@tier = 'bsna_tier;
+	if (.@tier < 1 || .@tier > 3) .@tier = (instance_live_info(ILI_NAME) == "進階波士尼亞") ? 2 : 1;
+	if (.@tier == 3) {
+		copyarray .@pool[0], $@FreeBosnia4thId[0], getarraysize($@FreeBosnia4thId);
+		copyarray .@mpool[0], $@FreeBosniaMob3[0], getarraysize($@FreeBosniaMob3);
+		.@boss_cnt = 4; .@mob_cnt = 10;
+		.@hp_r = 1500; .@atk_r = 260; .@def_add = 350; .@mdef_add = 120;
+		.@m_hp_r = 300; .@m_atk_r = 160; .@m_def_add = 150;
+		.@tname$ = "四轉";
+	} else if (.@tier == 2) {
+		copyarray .@pool[0], $@FreeBosniaAdvId[0], getarraysize($@FreeBosniaAdvId);
+		copyarray .@mpool[0], $@FreeBosniaMob2[0], getarraysize($@FreeBosniaMob2);
+		.@boss_cnt = 3; .@mob_cnt = 8;
+		.@hp_r = 800; .@atk_r = 220; .@def_add = 250; .@mdef_add = 80;
+		.@m_hp_r = 250; .@m_atk_r = 150; .@m_def_add = 100;
+		.@tname$ = "三轉";
+	} else {
+		copyarray .@pool[0], $@FreeBosniaNrmId[0], getarraysize($@FreeBosniaNrmId);
+		copyarray .@mpool[0], $@FreeBosniaMob1[0], getarraysize($@FreeBosniaMob1);
+		.@boss_cnt = 3; .@mob_cnt = 6;
+		.@hp_r = 300; .@atk_r = 150; .@def_add = 150; .@mdef_add = 40;
+		.@m_hp_r = 150; .@m_atk_r = 120; .@m_def_add = 50;
+		.@tname$ = "進階二轉";
+	}
+	if (.wave >= 12) end;
+	.wave++;
+	// 不重複抽取同一回的 MVP；不同回合可以重複。
+	setarray .@selected[0], -1, -1, -1, -1;
+	.@spawned$ = "";
+	for (.@i = 0; .@i < .@boss_cnt; .@i++) {
+		do {
+			.@pick = rand(getarraysize(.@pool));
+		} while (.@pick == .@selected[0] || .@pick == .@selected[1] || .@pick == .@selected[2] || .@pick == .@selected[3]);
+		.@selected[.@i] = .@pick;
+		.@mob_id = .@pool[.@pick];
+		.@g = monster(strnpcinfo(4),0,0,"--ja--",.@mob_id,1,instance_npcname(strnpcinfo(0))+"::OnBossDead");
+		if (.@g > 0 && unitexists(.@g)) {
+			getunitdata .@g, .@d;
+			.@hp = .@d[UMOB_MAXHP] / 10 * .@hp_r / 10;
+			setunitdata .@g, UMOB_MAXHP, .@hp;
+			setunitdata .@g, UMOB_HP, .@hp;
+			setunitdata .@g, UMOB_ATKMIN, max(1, .@d[UMOB_ATKMIN] * .@atk_r / 100);
+			setunitdata .@g, UMOB_ATKMAX, max(1, .@d[UMOB_ATKMAX] * .@atk_r / 100);
+			setunitdata .@g, UMOB_DEF, min(450, .@d[UMOB_DEF] + .@def_add);
+			setunitdata .@g, UMOB_MDEF, min(160, .@d[UMOB_MDEF] + .@mdef_add);
+			if (.@tier == 3) callfunc "F_FR_BossScale", .@g, 6;
+		}
+		if (.@i) .@spawned$ = .@spawned$ + "、";
+		.@spawned$ = .@spawned$ + getmonsterinfo(.@mob_id,MOB_NAME)+" ("+.@mob_id+")";
+	}
+	// 同步召喚同級距護衛小怪
+	for (.@m = 0; .@m < .@mob_cnt; .@m++) {
+		.@mid = .@mpool[rand(getarraysize(.@mpool))];
+		.@mg = monster(strnpcinfo(4),0,0,"--ja--",.@mid,1,instance_npcname(strnpcinfo(0))+"::OnBossDead");
+		if (.@mg > 0 && unitexists(.@mg)) {
+			getunitdata .@mg, .@md;
+			.@mhp = min(2000000000, max(1, .@md[UMOB_MAXHP] / 10 * .@m_hp_r / 10));
+			setunitdata .@mg, UMOB_MAXHP, .@mhp;
+			setunitdata .@mg, UMOB_HP, .@mhp;
+			setunitdata .@mg, UMOB_ATKMIN, max(1, .@md[UMOB_ATKMIN] * .@m_atk_r / 100);
+			setunitdata .@mg, UMOB_ATKMAX, max(1, .@md[UMOB_ATKMAX] * .@m_atk_r / 100);
+			setunitdata .@mg, UMOB_DEF, min(400, .@md[UMOB_DEF] + .@m_def_add);
+		}
+	}
+	mapannounce instance_mapname("1@bsna"),"[波士尼亞-"+.@tname$+"] 第 "+.wave+" / 12 回："+.@spawned$+"＋同級小怪 x"+.@mob_cnt+" 已出現！",bc_map;
+	end;
+
+OnBossDead:
+	.@left = mobcount(strnpcinfo(4),instance_npcname(strnpcinfo(0))+"::OnBossDead");
+	if (.@left > 0) {
+		if (.@left <= 5 || .@left % 3 == 0)
+			mapannounce instance_mapname("1@bsna"),"[波士尼亞] 剩餘 "+.@left+" 隻魔物。",bc_map;
+		end;
+	}
+	// 清完當前回立即出下一回（無延遲）；12 回全清才通關
+	if (.@left == 0 && .wave < 12) {
+		mapannounce instance_mapname("1@bsna"),"[波士尼亞] 本回已清完，立即召喚下一回！",bc_map;
+		donpcevent instance_npcname(strnpcinfo(0))+"::OnWave";
+		end;
+	}
+	if (.wave >= 12 && .@left == 0) {
+		if (.cleared) end;
+		.cleared = 1;
+		mapannounce instance_mapname("1@bsna"),"[波士尼亞] 12 回魔物全部清除，挑戰完成！",bc_map;
+		.@tier = 'bsna_tier;
+		if (.@tier < 1 || .@tier > 3) .@tier = (instance_live_info(ILI_NAME) == "進階波士尼亞") ? 2 : 1;
+		.@orig = playerattached();
+		.@n = getmapunits(BL_PC, strnpcinfo(4), .@aids);
+		for (.@i = 0; .@i < .@n; .@i++) {
+			if (attachrid(.@aids[.@i])) {
+				if (.@tier == 3) {
+					getitem 39253,3;
+					dispbottom "【波士尼亞-四轉】通關獎勵：隨機職業套裝箱 x3。";
+				} else if (.@tier == 2) {
+					getitem 39253,2;
+					dispbottom "【波士尼亞-三轉】通關獎勵：隨機職業套裝箱 x2。";
+				} else {
+					getitem 39450,1;
+					dispbottom "【波士尼亞-進階二轉】通關獎勵：I代隨機套裝箱 x1。";
+				}
+			}
+		}
+		detachrid;
+		if (.@orig)
+			attachrid .@orig;
+		instance_warpall "prontera",151,120,instance_id();
+		instance_destroy instance_id();
+	}
+	end;
+
+}
+
+// 獨立 2 小時期限計時（與波次無關）。
+1@bsna,0,0,0	script	#bsnaExpiry	-1,{
+	end;
+OnStart:
+	initnpctimer;
+	end;
+OnTimer7200000:
+	mapannounce instance_mapname("1@bsna"),"[波士尼亞] 挑戰時間已到，副本結束。",bc_map;
+	instance_warpall "prontera",151,120,instance_id();
+	instance_destroy instance_id();
+	end;
+
+}
+
+1@bsna	mapflag	nomemo
+1@bsna	mapflag	noteleport
+1@bsna	mapflag	nosave	SavePoint
+1@bsna	mapflag	nopenalty
+1@bsna	mapflag	nobranch
+1@bsna	mapflag	monster_noteleport
+1@bsna	mapflag	partylock

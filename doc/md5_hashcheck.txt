@@ -1,0 +1,54 @@
+//===== rAthena Documentation ================================
+//= MD5 Hash Check
+//===== By: ==================================================
+//= rAthena Dev Team
+//===== Last Updated: ========================================
+//= 20140208
+//===== Description: =========================================
+//= This file outlines the login server's MD5 hash check.
+//============================================================
+
+The login server is able to perform a check of the client's MD5 hash.
+This 會 ensure that a user 有 不 tampered with the client 和 that
+the client is the 一 specific to your server.
+
+The client 能 只有 send the correct MD5 hash to the server on 某個
+server types, 所以 a client diff is required to ensure the hash is sent.
+請 refer to your client diff tool manual for the appropriate patch,
+called "Force Send Client Hash Packet" 或 a similar name. A link
+containing the WeeDiffGen plugin 能 be found at:
+http://rathena.org/board/topic/70841-r16771-client-md5-hash-check/
+
+The server-side settings for the hash check are located in
+'conf\login_athena.conf':
+
+// Client MD5 hash check
+// If turned on, the login server 會 check 如果 the client's hash matches
+// the value below, 和 會 不 connect tampered clients.
+// Note: 看到 'doc/md5_hashcheck.txt' for 更多 details.
+client_hash_check: off
+
+// Client MD5 hashes
+// The client with the specified hash 能 be used to log in by players with
+// a group_id equal to 或 greater than the given value.
+// If you specify 'disabled' as hash, players with a group_id greater than 或
+// equal to the given value 會 be able to log in regardless of hash (和 甚至
+// 如果 their client does 不 send a hash at 全部.)
+// Format: group_id, hash
+// Note: 看到 'doc/md5_hashcheck.txt' for 更多 details.
+client_hash: 0, 113e195e6c051bb1cfb12a644bb084c5
+client_hash: 10, cb1ea78023d337c38e8ba5124e2338ae
+client_hash: 99, disabled
+
+To enable MD5 hash checks, set 'client_hash_check' to 'on' 和 add 一
+'client_hash' entry for 每個 client you 想要 to use.
+The group_id 能 be 任何 of the groups in 'conf/groups.conf', 和 it is
+useful in case 如果 you 想要 to allow GMs to use a 不同 client
+than normal players; for example, a GM client 可以 be hexed
+differently, perhaps with dual-clienting enabled 和 chat flood
+disabled.
+You 會 需要 to replace the example MD5 hashes with the actual hash of
+your client. You 能 use 任何 MD5 hash tools to generate it, e.g.:
+- md5sum (command line) on linux
+- WinMD5 on Windows
+- md5 (command line) on Mac OS X

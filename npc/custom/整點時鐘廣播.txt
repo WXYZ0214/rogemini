@@ -1,0 +1,63 @@
+//============================================================
+// 整點時鐘廣播 NPC
+// 功能: 每整點全服廣播時間，並切換白天／夜晚
+// 規則: 自中午 12 點起每 2 小時交替
+//       12:00-13:59 白天 → 14:00-15:59 夜晚 → 16:00-17:59 白天 ...
+//============================================================
+
+-	script	整點時鐘	-1,{
+OnInit:
+	callsub S_ApplyDayNight;
+	end;
+
+OnHour00:
+OnHour01:
+OnHour02:
+OnHour03:
+OnHour04:
+OnHour05:
+OnHour06:
+OnHour07:
+OnHour08:
+OnHour09:
+OnHour10:
+OnHour11:
+OnHour12:
+OnHour13:
+OnHour14:
+OnHour15:
+OnHour16:
+OnHour17:
+OnHour18:
+OnHour19:
+OnHour20:
+OnHour21:
+OnHour22:
+OnHour23:
+	callsub S_ApplyDayNight;
+	callsub S_AnnounceTime;
+	end;
+
+S_ApplyDayNight:
+	.@h = gettime(DT_HOUR);
+	.@offset = .@h - 12;
+	if (.@offset < 0)
+		.@offset = .@offset + 24;
+	if ((.@offset % 4) < 2)
+		day;
+	else
+		night;
+	return;
+
+S_AnnounceTime:
+	.@time$ = gettimestr("%H:%M", 21);
+	.@h = gettime(DT_HOUR);
+	.@offset = .@h - 12;
+	if (.@offset < 0)
+		.@offset = .@offset + 24;
+	if ((.@offset % 4) < 2)
+		announce "【世界時鐘】現在時間 " + .@time$ + " - 白天", 0, "0xFFE566", FW_NORMAL, 12;
+	else
+		announce "【世界時鐘】現在時間 " + .@time$ + " - 夜晚", 0, "0x8888FF", FW_NORMAL, 12;
+	return;
+}

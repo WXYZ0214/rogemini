@@ -1,0 +1,286 @@
+# This file is a part of rAthena.
+#   Copyright(C) 2022 rAthena Development Team
+#   https://rathena.org - https://github.com/rathena
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <http://www.gnu.org/licenses/>.
+#
+###########################################################################
+# Status Change Database
+###########################################################################
+#
+# Status Change Settings
+#
+###########################################################################
+# - Status                    Status change name.
+#   Icon                      Status change icon. (Default: EFST_BLANK)
+#   DurationLookup            Default status change duration. （預設值: 0）
+#   States:                   Status change state to determine player states. （預設值: None）
+#   CalcFlags:                Status change calculation to indicate which stat is adjusted. （預設值: None）
+#   Opt1                      Special effect when a status change is active. Non-stackable. （預設值: None）
+#   Opt2:                     Special options/client effects when a status change is active. （預設值: None）
+#   Opt3:                     Special options/client effects when a status change is active. （預設值: Normal）
+#   Options:                  Special options/client effects when a status change is active. (Default: Nothing)
+#   Flags:                    Special flags which trigger during certain events.  （預設值: None）
+#   MinRate                   Minimum rate after status change reduction (10000 = 100%). （預設值: 0）
+#   MinDuration               Minimum duration in milliseconds after status change reduction. （預設值: 1）
+#   Fail:                     List of Status Changes that causes the status to fail to activate. （可選）
+#   EndOnStart:               List of Status Changes that will end when the status activates. （可選）
+#   EndReturn:                List of Status Changes that will end when the status activates and won't give its effect. （可選）
+#   EndOnEnd:                 List of Status Changes that will end when the status becomes inactive. （可選）
+###########################################################################
+
+Header:
+  Type: STATUS_DB
+  Version: 3
+
+Body:
+  - Status: Almighty
+    Icon: EFST_ALMIGHTY
+    CalcFlags:
+      Batk: true
+      Matk: true
+    Flags:
+      NoRemoveOnDead: true
+      NoClearbuff: true
+      NoDispell: true
+      NoBanishingBuster: true
+      NoClearance: true
+    EndOnStart:
+      UltimateCook: true
+  # 攻速藥互斥：集中(Aspdpotion0)／覺醒(1)／波色克(2)／無限攻速(3) 啟動時清掉另外三階，只留一個狀態圖示
+  - Status: Aspdpotion0
+    EndOnStart:
+      Aspdpotion1: true
+      Aspdpotion2: true
+      Aspdpotion3: true
+  - Status: Aspdpotion1
+    EndOnStart:
+      Aspdpotion0: true
+      Aspdpotion2: true
+      Aspdpotion3: true
+  - Status: Aspdpotion2
+    EndOnStart:
+      Aspdpotion0: true
+      Aspdpotion1: true
+      Aspdpotion3: true
+  - Status: Aspdpotion3
+    EndOnStart:
+      Aspdpotion0: true
+      Aspdpotion1: true
+      Aspdpotion2: true
+  # FreeRO：鬥志套裝「燃燒鬥志」（DurationLookup→FR_BURNING_SPIRIT）
+  # 狀態圖：獨立 EFST_FR_BURNING_SPIRIT=1450＋本機 FR_BURNING_SPIRIT.tga／stateicon（勿改 EDP／DARKCROW）
+  - Status: Fr_Burning_Spirit
+    Icon: EFST_FR_BURNING_SPIRIT
+    DurationLookup: FR_BURNING_SPIRIT
+    Flags:
+      NoSave: true
+      RemoveOnHermode: true
+  # FreeRO：雷雲風暴（下線即結束 NoSave；死亡預設清除）
+  # 狀態圖：獨立 EFST_FR_THUNDER_CLOUD_STORM=1451＋本機 FR_THUNDER_CLOUD_STORM.tga／stateicon
+  - Status: Fr_Thunder_Cloud_Storm
+    Icon: EFST_FR_THUNDER_CLOUD_STORM
+    DurationLookup: FR_THUNDER_CLOUD_STORM
+    Flags:
+      NoSave: true
+      RemoveOnHermode: true
+  # FreeRO：玻璃大砲（無固定時限；下線／死亡結束；Duration1=每秒扣 SP 間隔）
+  # 狀態圖：獨立 EFST_FR_GLASS_CANNON=1452＋本機 FR_GLASS_CANNON.tga／stateicon（持續顯示無倒數）
+  - Status: Fr_Glass_Cannon
+    Icon: EFST_FR_GLASS_CANNON
+    DurationLookup: FR_GLASS_CANNON
+    Flags:
+      NoSave: true
+      RemoveOnHermode: true
+  # FreeRO：劍氣波（Toggle 開關；無固定時限；下線／死亡結束；射程擴展為 6 格）
+  # 狀態圖：獨立 EFST_FR_SWORD_WAVE=1453＋本機 FR_SWORD_WAVE.tga／stateicon（持續顯示無倒數）
+  - Status: Fr_Sword_Wave
+    Icon: EFST_FR_SWORD_WAVE
+    DurationLookup: FR_SWORD_WAVE
+    CalcFlags:
+      Range: true
+    Flags:
+      NoSave: true
+      RemoveOnHermode: true
+  # FreeRO 第一、二批：恢復祈禱（HoT 每 3 秒回復；下線即結束）
+  - Status: Fr_Renew
+    Icon: EFST_FR_RENEW
+    DurationLookup: FR_RENEW
+    Flags:
+      NoSave: true
+      RemoveOnHermode: true
+  # FreeRO 第一、二批：秘法屏障（護盾吸收；被打破時 3×3 引爆；val1＝剩餘護盾值）
+  - Status: Fr_Arcane_Barrier
+    Icon: EFST_FR_ARCANE_BARRIER
+    DurationLookup: FR_ARCANE_BARRIER
+    Flags:
+      NoSave: true
+      RemoveOnHermode: true
+  # FreeRO 第一、二批：獵人印記（目標 debuff；受遠程物理傷害增加）
+  - Status: Fr_Hunters_Mark
+    Icon: EFST_FR_HUNTERS_MARK
+    DurationLookup: FR_AIMED_SHOT
+    Flags:
+      NoSave: true
+      RemoveOnHermode: true
+  # FreeRO 第一、二批：戰鬥之聲（隊伍 buff：HIT＋10／CRI＋5；ATK／MATK＋3% 走 battle 結算）
+  # 加成寫在 status_calc_pc，須 All 才會即時重算
+  - Status: Fr_Battle_Voice
+    Icon: EFST_FR_BATTLE_VOICE
+    DurationLookup: FR_BATTLE_VOICE
+    CalcFlags:
+      All: true
+    Flags:
+      NoSave: true
+      RemoveOnHermode: true
+  # FreeRO 第三、四批：守護之靈（致死傷害→保留並回復至 MaxHP20%，觸發一次結束）
+  - Status: Fr_Guardian_Spirit
+    Icon: EFST_FR_GUARDIAN_SPIRIT
+    DurationLookup: FR_GUARDIAN_SPIRIT
+    Flags:
+      NoSave: true
+      RemoveOnHermode: true
+  # FreeRO 第三、四批：淬鍊之魂（武器精鍊值視同＋3；status_calc_pc 精鍊表處理，須 All 即時重算）
+  - Status: Fr_Tempered_Soul
+    Icon: EFST_FR_TEMPERED_SOUL
+    DurationLookup: FR_TEMPERED_SOUL
+    CalcFlags:
+      All: true
+    Flags:
+      NoSave: true
+      RemoveOnHermode: true
+  # FreeRO 第三、四批：生命體共鳴（生命體 ATK／MATK＋20%、主人 ATK＋5%；結算層處理）
+  - Status: Fr_Homun_Resonance
+    Icon: EFST_FR_HOMUN_RESONANCE
+    DurationLookup: FR_HOMUN_RESONANCE
+    Flags:
+      NoSave: true
+      RemoveOnHermode: true
+  # FreeRO 第三、四批：煙霧彈地面單位（val1＝1 隊友 FLEE＋20／2 敵人遠程物理命中－20%，後者在 battle.cpp）
+  - Status: Fr_Smoke_Bomb
+    Icon: EFST_FR_SMOKE_BOMB
+    DurationLookup: FR_SMOKE_BOMB
+    CalcFlags:
+      Flee: true
+    Flags:
+      NoSave: true
+      RemoveOnHermode: true
+  # FreeRO 第三、四批：月之姿態（Toggle；MaxHP＋8%／DEF＋5；每 5 秒扣 8 SP）
+  - Status: Fr_Lunar_Stance
+    Icon: EFST_FR_LUNAR_STANCE
+    DurationLookup: FR_LUNAR_STANCE
+    CalcFlags:
+      All: true
+    Flags:
+      NoSave: true
+      RemoveOnHermode: true
+  # FreeRO：三轉／四轉變身卷軸（39308／39309；腳本 sc_start，時間由腳本以真實時間補回 → NoSave）
+  # val1＝職業類型 1 近戰／2 法系／3 忍者，0＝依 BaseJob 自動判斷；加成在 status.cpp／battle.cpp（Pandas_FreeRO_JobLook_Scroll_Bonus）
+  # 不可驅散／淨化／清除增益；死亡不移除（NoRemoveOnDead；腳本亦不清）；再次使用覆蓋重計；三轉／四轉互斥
+  - Status: Fr_JobLook3
+    Icon: EFST_FR_JOBLOOK3
+    CalcFlags:
+      All: true
+    Flags:
+      NoRemoveOnDead: true
+      NoSave: true
+      NoDispell: true
+      NoClearance: true
+      NoBanishingBuster: true
+      NoClearbuff: true
+      OverlapIgnoreLevel: true
+    EndOnStart:
+      Fr_JobLook4: true
+  - Status: Fr_JobLook4
+    Icon: EFST_FR_JOBLOOK4
+    CalcFlags:
+      All: true
+    Flags:
+      NoRemoveOnDead: true
+      NoSave: true
+      NoDispell: true
+      NoClearance: true
+      NoBanishingBuster: true
+      NoClearbuff: true
+      OverlapIgnoreLevel: true
+    EndOnStart:
+      Fr_JobLook3: true
+  # FreeRO 自創：心靈震波念能感染 Debuff（Icon＋倒數；時長由 skill.cpp sc_start4 傳入，目前 1 秒；下線／死亡清除）
+  - Status: Fr_Breaker_Infection
+    Icon: EFST_FR_BREAKER_INFECTION
+    Flags:
+      NoSave: true
+  # FreeRO：殺戮模式（39469；10 分鐘；死亡結束；與防護互斥）
+  - Status: Fr_Kill_Mode
+    Icon: EFST_FR_KILL_MODE
+    Flags:
+      NoDispell: true
+      NoClearance: true
+      NoBanishingBuster: true
+      NoClearbuff: true
+      OverlapIgnoreLevel: true
+    EndOnStart:
+      Fr_Kill_Guard: true
+  # FreeRO：殺戮防護（39470；1 小時可疊加；死亡不結束；與殺戮互斥）
+  - Status: Fr_Kill_Guard
+    Icon: EFST_FR_KILL_GUARD
+    Flags:
+      NoRemoveOnDead: true
+      NoDispell: true
+      NoClearance: true
+      NoBanishingBuster: true
+      NoClearbuff: true
+      OverlapIgnoreLevel: true
+    EndOnStart:
+      Fr_Kill_Mode: true
+  # FreeRO：星盤狀態圖（常駐；僅顯示，加成仍走 OnPCStatCalcEvent）
+  - Status: Fr_Star_Panel
+    Icon: EFST_FR_STAR_PANEL
+    Flags:
+      NoRemoveOnDead: true
+      NoSave: true
+      NoDispell: true
+      NoClearance: true
+      NoBanishingBuster: true
+      NoClearbuff: true
+      OverlapIgnoreLevel: true
+  # FreeRO：天賦狀態圖（常駐；僅顯示，加成仍走 OnPCStatCalcEvent）
+  - Status: Fr_Talent_Panel
+    Icon: EFST_FR_TALENT_PANEL
+    Flags:
+      NoRemoveOnDead: true
+      NoSave: true
+      NoDispell: true
+      NoClearance: true
+      NoBanishingBuster: true
+      NoClearbuff: true
+      OverlapIgnoreLevel: true
+  # FreeRO：九轉還魂丹（每秒 HP；小/中/大共用 SC，val1＝回復量）
+  - Status: Fr_Nine_Revival
+    Icon: EFST_FR_NINE_REVIVAL
+    Flags:
+      NoRemoveOnDead: true
+      NoDispell: true
+      NoClearance: true
+      OverlapIgnoreLevel: true
+      RemoveOnHermode: true
+  # FreeRO：大還丹（每秒 SP；小/中/大共用 SC，val1＝回復量）
+  - Status: Fr_Great_Restore
+    Icon: EFST_FR_GREAT_RESTORE
+    Flags:
+      NoRemoveOnDead: true
+      NoDispell: true
+      NoClearance: true
+      OverlapIgnoreLevel: true
+      RemoveOnHermode: true

@@ -1,0 +1,58 @@
+//===== 限時活動：怪物 Zeny 掉落 +30% =======================
+//= 期間：2026/10/23～10/26（至週二 00:00）
+//= 擊殺怪物時依等級補發約 30% 等值 Zeny（近似官方公式）
+//============================================================
+
+-	script	活動怪物Zeny加成	-1,{
+OnInit:
+	.event_start = 20261023;
+	.event_end = 20261026;
+	end;
+
+OnClock0800:
+	callsub S_CheckAnnounce;
+	end;
+
+OnClock2000:
+	callsub S_CheckAnnounce;
+	end;
+
+S_CheckAnnounce:
+	.@today = gettime(DT_YYYYMMDD);
+	if (.@today < .event_start || .@today > .event_end) end;
+	if (.@today == .event_start)
+		announce "【限時活動】10/23～10/26 怪物掉落的 Zeny 提升 30%（至週二 00:00 截止）！", 0, "0x00AAFF", FW_NORMAL, 12;
+	if (.@today == .event_end + 1)
+		announce "【限時活動】怪物 Zeny +30% 活動已結束，感謝參與！", 0, "0xFF8800", FW_NORMAL, 12;
+	end;
+
+}
+
+// 擊殺加成改由「掛機任務擊殺計數」統一 OnNPCKillEvent 呼叫（避免事件佇列滿）
+function	script	event_zeny_bonus_onkill	{
+	.@today = gettime(DT_YYYYMMDD);
+	.@start = getvariableofnpc(.event_start, "活動怪物Zeny加成");
+	.@end = getvariableofnpc(.event_end, "活動怪物Zeny加成");
+	if (.@today < .@start || .@today > .@end) return;
+	if (killedrid <= 0) return;
+	.@lv = getmonsterinfo(killedrid, MOB_LV);
+	if (.@lv <= 0) return;
+	// 近似 (lv + rnd(0..lv)) * 30%；須用 rand(0,lv)，rand(lv) 在 lv=1 時 range=0 會報錯
+	.@bonus = (.@lv + rand(0, .@lv)) * 30 / 100;
+	if (.@bonus <= 0) return;
+	Zeny += .@bonus;
+	return;
+}
+
+prontera,150,180,4	script	活動公告員#zeny9030	4_F_KAFRA6,{
+	mes "[活動公告員]";
+	mes "^0055FF【限時活動】^000000";
+	mes "活動期間：^0000FF10/23～10/26（至週二 00:00）^000000";
+	mes "怪物掉落的 ^FFD700Zeny^000000 提升 ^FF000030%^000000！";
+	mes "（擊殺怪物時自動加成，無需報名）";
+	close;
+
+OnInit:
+	waitingroom "Zeny+30% 至週二 00:00", 0;
+	end;
+}

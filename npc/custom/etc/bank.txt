@@ -1,0 +1,118 @@
+//===== rAthena 腳本 =========================================
+//= 銀行員腳本
+//===== 作者: =================================================
+//= Syrus22 (1.0)
+//===== 目前版本: =============================================
+//= 2.0
+//===== 相容於: ===============================================
+//= rAthena 專案
+//===== 說明: =================================================
+//= 一個帳號共用的銀行員，用來儲存 Zeny
+//===== 額外說明: =============================================
+//= Syrus22 - 腳本頂部有一個可選的交易手續費。
+//= 要使用它，只需更改第一個 set 指令，
+//= 將 cost 變數設為你想要的手續費金額。
+//= 版本 2.0：優化並將腳本提升至標準。[Jguy]
+//============================================================
+
+prontera,132,217,5	script	Banker	109,{
+	set @cost,500;
+	mes "[銀行員]";
+	mes "歡迎光臨普隆德拉第一銀行。今天有什麼能為您效勞的嗎？";
+	next;
+	switch(select("我想存款。:我想提款。:我目前的餘額是多少？:取消")) {
+	case 1:
+		mes "[銀行員]";
+		mes "好的... 您想存多少？一次最多可存 999,999 Zeny。";
+		next;
+		if (@cost > 0) {
+			mes "[銀行員]";
+			mes "哦，請注意所有交易都會收取 " +@cost + " Zeny 的手續費！";
+			next;
+		}
+		input @deposit;
+		if (@deposit < 1) {
+			mes "請確認您要求存入的是一個真實的金額。";
+			close;
+		}
+		else if (@deposit > Zeny) {
+			mes "看來您沒有那麼多 Zeny 可以存入！";
+			close;
+		}
+		else if (@deposit > (Zeny - @cost)) {
+			mes "您需要 " + @cost + " Zeny 來支付交易手續費！";
+			close;
+		}
+		else {
+			set Zeny,Zeny - @deposit;
+			set Zeny,Zeny - @cost;
+			set #bankstorage,#bankstorage + @deposit;
+			mes "[銀行員]";
+			mes "非常感謝... 您的 Zeny 會被妥善保管。";
+			close;
+		}
+	case 2:
+		mes "[銀行員]";
+		mes "好的... 您想提多少？一次最多可提 999,999 Zeny";
+		next;
+		if (@cost > 0) {
+			mes "[銀行員]";
+			mes "哦，請注意所有交易都會收取 " +@cost + " Zeny 的手續費！";
+			next;
+		}
+		input @withdrawl;
+		if (@withdrawl < 1) {
+			mes "請不要開玩笑。我需要一個真實的金額來提款。";
+			close;
+		}
+		else if (@withdrawl > #bankstorage) {
+			mes "您的帳戶中只有 ^00FF00" + callfunc("F_InsertComma",#bankstorage) +"^000000 Zeny！";
+			close;
+		}
+		else if ((@cost > Zeny) && ((Zeny + @withdrawl) > @cost)) {
+			mes "[銀行員]";
+			mes "您目前沒有足夠的 Zeny 支付手續費。要我?您的提款中直接扣除手續費嗎？";
+			next;
+			switch(select("好的。:不用了，謝謝")){
+			case 1:
+				mes "[銀行員]";
+				mes "從您的提款中扣除 " + @cost + " 來支付手續費...";
+				set @withdrawl,@withdrawl - @cost;
+				set #bankstorage,#bankstorage - @cost;
+				set @cost,0;
+				next;
+				set Zeny,Zeny - @cost;
+				set Zeny,Zeny + @withdrawl;
+				set #bankstorage,#bankstorage - @withdrawl;
+				mes "[銀行員]";
+				mes "這是您的 Zeny。祝您有美好的一天。";
+				close;
+			case 2:
+				mes "[銀行員]";
+				mes "好的... 歡迎再來。";
+				close;
+			}
+		}
+		else {
+			set Zeny,Zeny - @cost;
+			set Zeny,Zeny + @withdrawl;
+			set #bankstorage,#bankstorage - @withdrawl;
+			mes "[銀行員]";
+			mes "這是您的 Zeny。祝您有美好的一天。";
+			close;
+		}
+	case 3:
+		mes "[銀行員]";
+		mes "嗯... 讓我查一下資料。";
+		next;
+		mes "*翻閱文件聲*";
+		next;
+		mes "[銀行員]";
+		mes "您的帳戶中目前有 " + callfunc("F_InsertComma",#bankstorage) + " Zeny。";
+		close;
+	case 4:
+		mes "[銀行員]";
+		mes "好的... 歡迎再來。";
+		close;
+	}
+}

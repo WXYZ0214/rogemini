@@ -1,0 +1,293 @@
+//===== rAthena Script =======================================
+//= Official Kunlun Power Arena
+//===== By: ==================================================
+//= KarLaeda
+//===== Current Version: =====================================
+//= 1.2
+//===== Compatible With: =====================================
+//= rAthena Project; SVN r9000+
+//===== Additional Comments: =================================
+//= [Official Conversion]
+//= 1.1 Corrected NPC names to fall within proper restrictions. [L0ne_W0lf]
+//= 1.2 Cleaning. [Euphy]
+//============================================================
+
+gonryun,180,118,4	script	Iron man#gnp	85,{
+	if (checkweight(1201,1) == 0) {
+		mes "- 等一下！！ -";
+		mes "- 你現在身上的道具 -";
+		mes "- 實在太多了。 -";
+		mes "- 請減輕一些重量 -";
+		mes "- 之後再試一次。 -";
+		close;
+	}
+	if (BaseJob == Job_Novice) {
+		mes "[宋武道]";
+		mes "這裡不准小孩子進來。";
+		close;
+	}
+	if (in_battle == 3) set in_battle,1;
+	if (in_battle < 1) {
+		mes "[宋武道]";
+		mes "嘿嘿～這可不是";
+		mes "每天都看得到的東西。";
+		mes "喔～你看起來力氣不小！";
+		mes "要試試看嗎？";
+		next;
+		switch(select("有何不可？:？？？？？:不了，謝謝。")){
+		case 1:
+			mes "[宋武道]";
+			mes "哈哈～我就知道你會試。";
+			mes "要是你能把這個舉起來，";
+			mes "我就告訴你一件有趣的事。";
+			mes "準備好了嗎？";
+			next;
+			mes "^0000FF宋武道指著一塊石頭，";
+			mes "要你把它舉起來。";
+			if (BaseJob < Job_Knight) callsub L_Lifting,690;
+			else if (BaseClass == Job_Swordman || BaseClass == Job_Thief || BaseClass == Job_Merchant || BaseJob == Job_Monk) callsub L_Lifting,1100;
+			else callsub L_Lifting,730;
+			break;
+		case 2:
+			mes "[宋武道]";
+			mes "這沒什麼大不了的。";
+			mes "如果你自認力氣夠大，";
+			mes "這會是個體驗新事物的";
+			mes "好機會，要試試看嗎？？";
+			break;
+		case 3:
+			mes "[宋武道]";
+			mes "看來是不了……";
+			emotion ET_HNG;
+			break;
+		}
+	} else if (in_battle == 1) {
+		mes "[宋武道]";
+		mes "很高興又見到你！";
+		mes "要來一次嗎？？";
+		next;
+		if (select("好啊:下次吧") == 1) {
+			mes "[宋武道]";
+			mes "很好！哈哈。";
+			mes "我喜歡你的自信。";
+			mes "祝你好運～";
+			close2;
+			warp "gon_test",53,6;
+			end;
+		} else {
+			mes "[宋武道]";
+			mes "嗯……好吧。";
+			mes "那就下次見了。";
+		}
+	} else {
+		mes "[宋武道]";
+		mes "你從那裡逃出來啦？";
+		mes "看來你的力氣還不夠！";
+		mes "我再給你一次機會。";
+		mes "下次見。";
+		emotion ET_HNG;
+		set in_battle,1;
+	}
+	close;
+
+L_Lifting:
+	if (checkweight(7049,getarg(0))) {
+		mes "你輕鬆地舉起了石頭。^000000";
+		set in_battle,1;
+		getitem 7049, getarg(0); // Stone
+		next;
+		emotion ET_BEST;
+		mes "[宋武道]";
+		mes "哇～太出色了～";
+		mes "下次見面時，我帶你去";
+		mes "一個好地方。";
+		mes "再見囉～";
+	} else {
+		mes "對你來說似乎太重了。^000000";
+		next;
+		mes "[宋武道]";
+		mes "你的鍛鍊還不夠。";
+		mes "多練練再回來吧。";
+	}
+	return;
+}
+
+gon_test,50,14,4	script	Administrator#gnp	780,{
+	mes "[管理員]";
+	if (BaseJob == Job_Novice) {
+		mes "這裡不准小孩子進來。";
+		close;
+	}
+	if ($@in_battle) {
+		mes "抱歉，格鬥場現在";
+		mes "有人在使用。";
+		mes "請稍後再來。";
+		close;
+	}
+	mes "準備好了嗎？";
+	mes " ";
+	mes "提醒你，參加格鬥";
+	mes "要付 500 Zeny。";
+	next;
+	if (select("好，讓我上場！:請等一下。") == 2) {
+		mes "[管理員]";
+		mes "好的，下次見。";
+		close;
+	}
+	if (Zeny < 500) {
+		mes "[管理員]";
+		mes "很抱歉，你的 Zeny 不夠。";
+		close;
+	}
+	set Zeny,Zeny - 500;
+	set in_battle,1;
+	warp "gon_test",42,86;
+	set $@in_battle,1;
+	setnpctimer 0,"Summoner#gnp";
+	startnpctimer "Summoner#gnp";
+	end;
+}
+
+gon_test,42,89,4	script	Summoner#gnp	774,{
+	mes "[宋然宇]";
+	if (in_battle == 3) {
+		mes "請先完成登記再回來。";
+		close;
+	} else if (in_battle == 2) {
+		mes "你已經打過一場了。";
+		mes "一次只能進行一場對戰。";
+		mes "想跟其他怪物對戰的話，";
+		mes "請重新入場。";
+		close;
+	}
+	mes "歡迎光臨。";
+	mes "你要召喚哪一種怪物？";
+	next;
+	set .@gnpGroup, select("第 1 組:第 2 組:第 3 組:第 4 組:第 5 組:第 6 組:第 7 組:第 8 組:第 9 組:第 10 組:第 11 組");
+	set .@gnpGroupMob$,.gnpMobsName$[(.@gnpGroup-1)*6];
+	for (set .@i,1; .@i < 6; set .@i, .@i+1)
+		set .@gnpGroupMob$, .@gnpGroupMob$ + ":" + .gnpMobsName$[(.@gnpGroup-1)*6 + .@i];
+	set .@gnpMob, select(.@gnpGroupMob$);
+	mes "[宋然宇]";
+	mes "戰鬥開始！";
+	close2;
+	set in_battle,2;
+	if (getnpctimer(0) < 180000) monster "gon_test",56,86,.gnpMobsName$[(.@gnpGroup-1)*6 + .@gnpMob - 1],.gnpMobsId[(.@gnpGroup-1)*6 + .@gnpMob - 1],1,"Summoner#gnp::OnGnpMobDead";
+	end;
+OnInit:
+	initnpctimer;
+	stopnpctimer;
+	setarray .gnpMobsName$[0],"Leather ribbon","Sitotoxism","Certificate of blood donation","Tarantulla","DangRangKwon","Molar of Desert";
+	setarray .gnpMobsId[0],1419,1428,1434,1430,1457,1432;
+	setarray .gnpMobsName$[6],"Hog Skeleton","Cannibal Bear","Miner","Fighting Dog","Mermaid Princess","Only Son";
+	setarray .gnpMobsId[6],1462,1442,1469,1460,1425,1472;
+	setarray .gnpMobsName$[12],"SamYeupchoom","Hunting Dog","Nutcracker","Sea Horse","JAKK","Corpse";
+	setarray .gnpMobsId[12],1454,1455,1443,1426,1436,1423;
+	setarray .gnpMobsName$[18],"Marduk","Onion Stem","Worm","Autodoll","Girl with Matches","Red Evil";
+	setarray .gnpMobsId[18],1458,1440,1429,1459,1444,1422;
+	setarray .gnpMobsName$[24],"Naga","Mold","Tracing Missiles","Aryong","Abiryong","Bacterium";
+	setarray .gnpMobsId[24],1421,1481,1424,1465,1466,1433;
+	setarray .gnpMobsName$[30],"Winning System","Fat Archer","Little black goat","Perverted","Treasure Box","Greenhorn";
+	setarray .gnpMobsId[30],1427,1473,1431,1446,1474,1471;
+	setarray .gnpMobsName$[36],"Hurricane","External Hog","Landlord of Maze","Knight of grudge","Archer of grudge","Papillon";
+	setarray .gnpMobsId[36],1450,1439,1461,1467,1453,1479;
+	setarray .gnpMobsName$[42],"Lip","Wendigo","E Card","Tentacle Monster","Muscular Alarm","Devil Cross";
+	setarray .gnpMobsId[42],1451,1475,1437,1441,1476,1435;
+	setarray .gnpMobsName$[48],"Maggot","Large Frame","Season of reading","Shining Fingers","Handbag","Major knight of grudge";
+	setarray .gnpMobsId[48],1477,1448,1478,1489,1488,1438;
+	setarray .gnpMobsName$[54],"Queen","Man of Fire","Sword of Executor","Mutant Dragon","Mixed Soup","Great Sword";
+	setarray .gnpMobsId[54],1482,1464,1487,1449,1456,1486;
+	setarray .gnpMobsName$[60],"Monster Bird","Torturer","Warrior","Vice-Torturer","Huge Sword";
+	setarray .gnpMobsId[60],1447,1483,1490,1484,1485;
+	end;
+
+OnTimer120000:
+	areaannounce "gon_test",41,81,74,92,"剩 1 分鐘",0;
+	end;
+
+OnTimer180000:
+	killmonster "gon_test","Summoner#gnp::OnGnpMobDead";
+	end;
+
+OnTimer182000:
+	areaannounce "gon_test",41,81,74,92,"時間到。",0;
+	end;
+
+OnGnpMobDead:
+	setnpctimer 0;
+	set in_battle,1;
+	areaannounce "gon_test",41,81,74,92,"謝謝你，歡迎再來。",0;
+	sleep 4000;
+OnTimer184000:
+	stopnpctimer;
+	areawarp "gon_test",41,81,74,92,"gon_test",44,4;
+	set $@in_battle,0;
+	end;
+}
+
+gon_test,46,14,3	script	Guide of field of fight	770,{
+	mes "[宋熙妍]";
+	mes ".....";
+	mes "你好呀～";
+	mes "這裡是格鬥場。";
+	mes "有什麼問題嗎？";
+	next;
+	switch(select("格鬥場？:小姐有空嗎？:進場。:出去。:沒有。")){
+	case 1:
+		mes "[宋熙妍]";
+		mes "就像這裡的名字一樣，";
+		mes "這是進行對戰的場地。";
+		mes "我們準備了各種";
+		mes "不同等級的怪物。";
+		next;
+		mes "[宋熙妍]";
+		mes "第一級的頭目魔物還在準備中。";
+		mes "進場需要收取少許費用。";
+		break;
+	case 2:
+		mes "[宋熙妍]";
+		mes "呃……你說什麼？";
+		mes "啊，我現在恐怕得工作……";
+		mes "抱歉……";
+		break;
+	case 3:
+		mes "[宋熙妍]";
+		mes "好的，謝謝你。";
+		mes "祝你玩得愉快。";
+		close2;
+		set in_battle,3;
+		warp "gon_test",25,98;
+		end;
+	case 4:
+		mes "[宋熙妍]";
+		mes "謝謝你。";
+		mes "歡迎再來。";
+		close2;
+		warp "gonryun",177,112;
+		end;
+	case 5:
+		mes "[宋熙妍]";
+		mes "........";
+		mes "再見……";
+		break;
+	}
+	close;
+}
+
+gon_test,70,103,3	script	ChowAnAn#gnp	773,{
+	mes "[周安安]";
+	mes "要回去了嗎？";
+	next;
+	if (select("是。:否。") == 1) {
+		mes "[周安安]";
+		mes "謝謝你。";
+		mes "歡迎再來。";
+		close2;
+		set in_battle,1;
+		warp "gon_test",44,4;
+		end;
+	}
+	mes "[周安安]";
+	mes "謝謝你。";
+	close;
+}

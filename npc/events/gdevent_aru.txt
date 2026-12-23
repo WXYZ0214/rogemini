@@ -1,0 +1,1539 @@
+//===== rAthena Script ======================================= 
+//= Guild dungeon event, Arunafeltz.
+//===== By: ================================================== 
+//= L0ne_W0lf
+//===== Current Version: ===================================== 
+//= 1.2
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= Guild dungeon event, Arunafeltz. Retrieve Morestone's
+//= pickaxe from Kublin.
+//===== Additional Comments: =================================
+//= 1.0 First version
+//= 1.1 Changed spawn timer to 1 hour. [L0ne_w0lf]
+//= 1.2 Added GM management function. [Euphy]
+//============================================================
+
+arug_dun01,1,1,1	script	怪物控制者#aru_gd	81,{
+OnInit:
+	donpcevent "Monster Controler1#aru::OnKill";
+	initnpctimer;
+	end;
+
+OnTimer3600000:
+	donpcevent "Monster Controler1#aru::OnEnable";
+	mapannounce "arug_dun01", "庫布林: 啊啊！",bc_map,"0x99CC00";
+	mapannounce "arug_dun01", "摩爾斯通: 站住！你這小偷！",bc_map,"0x99CC00";
+	stopnpctimer;
+	end;
+}
+
+arug_dun01,1,2,1	script	Monster Controler1#aru	81,{
+OnEnable:
+	set .@callwhere,rand(1,4);
+	if (.@callwhere == 1) {
+		monster "arug_dun01",150,340,"Kublin",1980,1,"Monster Controler1#aru::OnMyMobDead";
+	}
+	else if (.@callwhere == 2) {
+		monster "arug_dun01",232,293,"Kublin",1980,1,"Monster Controler1#aru::OnMyMobDead";
+	}
+	else if (.@callwhere == 3) {
+		monster "arug_dun01",156,167,"Kublin",1980,1,"Monster Controler1#aru::OnMyMobDead";
+	}
+	else {
+		monster "arug_dun01",243,56,"Kublin",1980,1,"Monster Controler1#aru::OnMyMobDead";
+	}
+	end;
+
+OnKill:
+	killmonster "arug_dun01","Monster Controler1#aru::OnMyMObDead";
+	end;
+
+OnMyMobDead:
+	if (mobcount("arug_dun01","Monster Controler1#aru::OnMyMObDead") == 0) {
+		mapannounce "arug_dun01", "庫布林: 啊啊！",bc_map,"0x99CC00";
+		mapannounce "arug_dun01", "摩爾斯通: 我好像聽到庫布林在尖叫!! 誰在那裡？庫布林怎麼了？喂你！",bc_map,"0x99CC00";
+		donpcevent "矮人#aru_gd::OnEnable";
+	}
+	end;
+}
+
+arug_dun01,199,195,5	script	矮人#aru_gd	826,{
+	if (getcharid(2) == 0) {
+		mes "[矮人]";
+		mes "你有沒有看到一個醜陋的哥布林經過？他偷了我的東西！";
+		close;
+	}
+	set .@chk_urquest,checkquest(2143,PLAYTIME);
+	set .@chk_yourgdname$,getguildname(getcharid(2));
+	if ($@gdeventv_a1 == 0) {
+		if ($@gdevents_a$ == "") {
+			set $@gdeventv_a1,1;
+			set $@gdevents_a$,.@chk_yourgdname$;
+			mes "[矮人]";
+			mes "救救我！";
+			mes "拜託，幫幫我！";
+			next;
+			switch(select("發生什麼事了?:不用了。")) {
+			case 1:
+				mes "[矮人]";
+				mes "我是摩爾斯通，我收集稀有寶石。";
+				next;
+				mes "[摩爾史東]";
+				mes "旅途中聽說瓦爾弗雷亞和尼德霍格有很多寶石，所以我就來了。";
+				mes "但這裡的土壤非常堅硬。幸好我的^3131FF鶴嘴鋤^000000從不讓我失望！";
+				next;
+				select("鶴嘴鋤！");
+				mes "[摩爾史東]";
+				mes "是的，我心愛的鶴嘴鋤！";
+				mes "我總是隨身攜帶它，你知道嗎？";
+				next;
+				mes "[摩爾史東]";
+				mes "我們一起在這裡開始工作。";
+				mes "幾天後，我們終於找到了什麼！";
+				next;
+				select("什麼奇怪的東西??");
+				mes "[摩爾史東]";
+				mes "不，但價值不菲。";
+				mes "但我們沒多少時間慶祝。突然間，一個怪物出現搶走了我的鶴嘴鋤。";
+				mes "他的名字叫^3131FF庫布林^000000！";
+				next;
+				mes "[摩爾史東]";
+				mes "他偷了我的鶴嘴鋤！";
+				mes "沒有它我活不下去...";
+				next;
+				if (countitem(6010) > 0) {
+					mes "[" + strcharinfo(0) + "]";
+					mes "這是你在找的鶴嘴鋤嗎？";
+					next;
+					mes "[摩爾史東]";
+					mes "你找到了我的鶴嘴鋤？";
+					mes "請讓我看看！";
+					next;
+					mes "[摩爾史東]";
+					mes "天哪！你把它還給我了！";
+					mes "我珍貴的鶴嘴鋤，我以為永遠失去你了。";
+					next;
+					mes "[摩爾史東]";
+					mes "你真了不起！你是哪個公會的？";
+					mes "是重力還是水星？";
+					next;
+					mes "[" + strcharinfo(0) + "]";
+					mes "我是 ^3131FF"+.@chk_yourgdname$+"^ 的成員。";
+					next;
+					mes "[摩爾史東]";
+					mes "噢...那個公會將得到我最高的敬意。";
+					next;
+					mes "[摩爾史東]";
+					mes "噢！我的朋友，我非常感謝你的幫助。";
+					mes "作為獎勵，我告訴你一個我最近發現的神秘區域。";
+					next;
+					select("神秘區域？");
+					mes "[摩爾史東]";
+					mes "沒錯。我在附近挖掘時發現的。";
+					mes "看起來是為某種特殊目的而建，但附近沒有寶石，所以我沒興趣。";
+					next;
+					mes "[摩爾史東]";
+					mes "與其獨自前往，和朋友一起去應該更有趣...";
+					next;
+					mes "[摩爾史東]";
+					mes "如果你願意，我可以帶^3131FF你和你的公會成員^000000去探索那個區域。";
+					mes "你現在想去嗎？";
+					next;
+					switch(select("等等！我還沒準備好。:走吧！")) {
+					case 1:
+						set $@gdeventv_a1,0;
+						set $@gdevents_a$,"";
+						mes "[摩爾史東]";
+						mes "慢慢來，找個地方集合你的朋友。";
+						close;
+					case 2:
+						mes "[摩爾史東]";
+						mes "好的！走吧。";
+						mes "如果你的朋友之後再來找我，我會再次帶他們去那個區域。";
+						mes "別忘了，矮人是知恩圖報的種族！哈哈哈！";
+						delitem 6010,1; //Pickaxe
+						set $@gdeventv_a1,1;
+						set $@gdevents_a$,.@chk_yourgdname$;
+						close2;
+						setquest 2144;
+						warp "arug_que01",103,133;
+						end;
+					}
+				}
+				else {
+					set $@gdeventv_a1,0;
+					set $@gdevents_a$,"";
+					mes "[摩爾史東]";
+					mes "我來告訴你怎麼找到他。";
+					mes "庫布林戴著一頂荒謬的金帽子，靠這個應該很容易認出他。";
+					close;
+				}
+			case 2:
+				set $@gdeventv_a1,0;
+				set $@gdevents_a$,"";
+				emotion ET_CRY;
+				mes "[矮人]";
+				mes "啊啊...";
+				close;
+			}
+		}
+		else if ($@gdevents_a$ == .@chk_yourgdname$) {
+			set .@chk_urquest1,checkquest(2144);
+			if ((.@chk_urquest1 == 0) || (.@chk_urquest1 == 1)) {
+				mes "[摩爾史東]";
+				mes "我摩爾斯通已經和"+$@gdevents_a$+"公會結盟了。";
+				mes "噢，你是成員。";
+				mes "你想去那個神秘區域嗎？";
+				next;
+				switch(select("走吧。:不用了，謝謝。")) {
+				case 1:
+					mes "[摩爾史東]";
+					mes "希望你玩得開心，我的朋友。";
+					close2;
+					warp "arug_que01",103,133;
+					end;
+				case 2:
+					mes "[摩爾史東]";
+					mes "需要幫忙的話，儘管開口。";
+					mes "啊！別忘了，我討厭怪物！所以我不想看到它們。你最好另請別的事。";
+					close;
+				}
+			}
+			else {
+				set $@gdeventv_a1,1;
+				set $@gdevents_a$,.@chk_yourgdname$;
+				mes "[矮人]";
+				mes "救救我！";
+				mes "拜託，幫幫我！";
+				next;
+				switch(select("發生什麼事了?:不用了。")) {
+				case 1:
+					mes "[矮人]";
+					mes "我是摩爾斯通，我收集稀有寶石。";
+					next;
+					mes "[摩爾史東]";
+					mes "旅途中聽說瓦爾弗雷亞和尼德霍格有很多寶石，所以我就來了。";
+					mes "但這裡的土壤非常堅硬。幸好我的^3131FF鶴嘴鋤^000000從不讓我失望！";
+					next;
+					select("鶴嘴鋤！");
+					mes "[摩爾史東]";
+					mes "是的，我心愛的鶴嘴鋤！";
+					mes "我總是隨身攜帶它，你知道嗎？";
+					next;
+					mes "[摩爾史東]";
+					mes "我們一起在這裡開始工作。";
+					mes "幾天後，我們終於找到了什麼！";
+					next;
+					select("什麼奇怪的東西??");
+					mes "[摩爾史東]";
+					mes "不，但價值不菲。";
+					mes "但我們沒多少時間慶祝。突然間，一個怪物出現搶走了我的鶴嘴鋤。";
+					mes "他的名字叫^3131FF庫布林^000000！";
+					next;
+					mes "[摩爾史東]";
+					mes "他偷了我的鶴嘴鋤！";
+					mes "沒有它我活不下去...";
+					next;
+					if (countitem(6010) > 0) {
+						mes "[" + strcharinfo(0) + "]";
+						mes "這是你在找的鶴嘴鋤嗎？";
+						next;
+						mes "[摩爾史東]";
+						mes "你找到了我的鶴嘴鋤？";
+						mes "請讓我看看！";
+						next;
+						mes "[摩爾史東]";
+						mes "天哪！你把它還給我了！";
+						mes "我珍貴的鶴嘴鋤，我以為永遠失去你了。";
+						next;
+						mes "[摩爾史東]";
+						mes "你真了不起！你是哪個公會的？";
+						mes "是重力還是水星？";
+						next;
+						mes "[" + strcharinfo(0) + "]";
+						mes "我是 ^3131FF"+.@chk_yourgdname$+"^ 的成員。";
+						next;
+						mes "[摩爾史東]";
+						mes "噢...那個公會將得到我最高的敬意。";
+						next;
+						mes "[摩爾史東]";
+						mes "噢！我的朋友，我非常感謝你的幫助。";
+						mes "作為獎勵，我告訴你一個我最近發現的神秘區域。";
+						next;
+						select("神秘區域？");
+						mes "[摩爾史東]";
+						mes "沒錯。我在附近挖掘時發現的。";
+						mes "看起來是為某種特殊目的而建，但附近沒有寶石，所以我沒興趣。";
+						next;
+						mes "[摩爾史東]";
+						mes "與其獨自前往，和朋友一起去應該更有趣...";
+						next;
+						mes "[摩爾史東]";
+						mes "如果你願意，我可以帶^3131FF你和你的公會成員^000000去探索那個區域。";
+						mes "你現在想去嗎？";
+						next;
+						switch(select("等等！我還沒準備好。:走吧！")) {
+						case 1:
+							set $@gdeventv_a1,0;
+							set $@gdevents_a$,"";
+							mes "[摩爾史東]";
+							mes "慢慢來，找個地方集合你的朋友。";
+							close;
+						case 2:
+							mes "[摩爾史東]";
+							mes "好的！走吧。";
+							mes "如果你的朋友之後再來找我，我會再次帶他們去那個區域。";
+							mes "別忘了，矮人是知恩圖報的種族！哈哈哈！";
+							delitem 6010,1; //Pickaxe
+							set $@gdeventv_a1,1;
+							set $@gdevents_a$,.@chk_yourgdname$;
+							close2;
+							setquest 2144;
+							warp "arug_que01",103,133;
+							end;
+						}
+					}
+					else {
+						set $@gdeventv_a1,0;
+						set $@gdevents_a$,"";
+						mes "[摩爾史東]";
+						mes "我來告訴你怎麼找到他。";
+						mes "庫布林戴著一頂荒謬的金帽子，靠這個應該很容易認出他。";
+						close;
+					}
+				case 2:
+					set $@gdeventv_a1,0;
+					set $@gdevents_a$,"";
+					emotion ET_CRY;
+					mes "[矮人]";
+					mes "啊....";
+					close;
+				}
+			}
+		}
+		else {
+			mes "[摩爾史東]";
+			mes "我摩爾斯通已經和"+$@gdevents_a$+"公會結盟了。";
+			mes "嗯，你不是成員。";
+			mes "能替我向他們問好嗎？";
+			close;
+		}
+	}
+	else {
+		if ($@gdevents_a$ == .@chk_yourgdname$) {
+			set .@chk_urquest1,checkquest(2144);
+			if ((.@chk_urquest1 == 0) || (.@chk_urquest1 == 1)) {
+				mes "[摩爾史東]";
+				mes "[摩爾史東]";
+				mes "我摩爾斯通已經和"+$@gdevents_a$+"公會結盟了。";
+				mes "噢，你是成員。";
+				mes "你想去那個神秘區域嗎？";
+				next;
+				switch(select("走吧。:不用了，謝謝。")) {
+				case 1:
+					mes "[摩爾史東]";
+					mes "希望你玩得開心，我的朋友。";
+					close2;
+					warp "arug_que01",103,133;
+					end;
+				case 2:
+					mes "[摩爾史東]";
+					mes "需要幫忙的話，儘管開口。";
+					mes "啊！別忘了，我討厭怪物！所以我不想看到它們。你最好另請別的事。";
+					close;
+				}
+			}
+			else {
+				set $@gdeventv_a1,1;
+				set $@gdevents_a$,.@chk_yourgdname$;
+				mes "[矮人]";
+				mes "救救我！";
+				mes "拜託，幫幫我！";
+				next;
+				switch(select("發生什麼事了?:不用了。")) {
+				case 1:
+					mes "[矮人]";
+					mes "我是摩爾斯通，我收集稀有寶石。";
+					next;
+					mes "[摩爾史東]";
+					mes "旅途中聽說瓦爾弗雷亞和尼德霍格有很多寶石，所以我就來了。";
+					mes "但這裡的土壤非常堅硬。幸好我的^3131FF鶴嘴鋤^000000從不讓我失望！";
+					next;
+					select("鶴嘴鋤！");
+					mes "[摩爾史東]";
+					mes "是的，我心愛的鶴嘴鋤！";
+					mes "我總是隨身攜帶它，你知道嗎？";
+					next;
+					mes "[摩爾史東]";
+					mes "我們一起在這裡開始工作。";
+					mes "幾天後，我們終於找到了什麼！";
+					next;
+					select("什麼奇怪的東西??");
+					mes "[摩爾史東]";
+					mes "不，但價值不菲。";
+					mes "但我們沒多少時間慶祝。突然間，一個怪物出現搶走了我的鶴嘴鋤。";
+					mes "他的名字叫^3131FF庫布林^000000！";
+					next;
+					mes "[摩爾史東]";
+					mes "他偷了我的鶴嘴鋤！";
+					mes "沒有它我活不下去...";
+					next;
+					if (countitem(6010) > 0) {
+						mes "[" + strcharinfo(0) + "]";
+						mes "這是你在找的鶴嘴鋤嗎？";
+						next;
+						mes "[摩爾史東]";
+						mes "你找到了我的鶴嘴鋤？";
+						mes "請讓我看看！";
+						next;
+						mes "[摩爾史東]";
+						mes "天哪！你把它還給我了！";
+						mes "我珍貴的鶴嘴鋤，我以為永遠失去你了。";
+						next;
+						mes "[摩爾史東]";
+						mes "你真了不起！你是哪個公會的？";
+						mes "是重力還是水星？";
+						next;
+						mes "[" + strcharinfo(0) + "]";
+						mes "我是 ^3131FF"+.@chk_yourgdname$+"^ 的成員。";
+						next;
+						mes "[摩爾史東]";
+						mes "噢...那個公會將得到我最高的敬意。";
+						next;
+						mes "[摩爾史東]";
+						mes "噢！我的朋友，我非常感謝你的幫助。";
+						mes "作為獎勵，我告訴你一個我最近發現的神秘區域。";
+						next;
+						select("神秘區域？");
+						mes "[摩爾史東]";
+						mes "沒錯。我在附近挖掘時發現的。";
+						mes "看起來是為某種特殊目的而建，但附近沒有寶石，所以我沒興趣。";
+						next;
+						mes "[摩爾史東]";
+						mes "與其獨自前往，和朋友一起去應該更有趣...";
+						next;
+						mes "[摩爾史東]";
+						mes "如果你願意，我可以帶^3131FF你和你的公會成員^000000去探索那個區域。";
+						mes "你現在想去嗎？";
+						next;
+						switch(select("等等！我還沒準備好。:走吧！")) {
+						case 1:
+							set $@gdeventv_a1,0;
+							set $@gdevents_a$,"";
+							mes "[摩爾史東]";
+							mes "慢慢來，找個地方集合你的朋友。";
+							close;
+						case 2:
+							mes "[摩爾史東]";
+							mes "好的！走吧。";
+							mes "如果你的朋友之後再來找我，我會再次帶他們去那個區域。";
+							mes "別忘了，矮人是知恩圖報的種族！哈哈哈！";
+							delitem 6010,1; //Pickaxe
+							set $@gdeventv_a1,1;
+							set $@gdevents_a$,.@chk_yourgdname$;
+							close2;
+							setquest 2144;
+							warp "arug_que01",103,133;
+							end;
+						}
+					}
+					else {
+						set $@gdeventv_a1,0;
+						set $@gdevents_a$,"";
+						mes "[摩爾史東]";
+						mes "我來告訴你怎麼找到他。";
+						mes "庫布林戴著一頂荒謬的金帽子，靠這個應該很容易認出他。";
+						close;
+					}
+				case 2:
+					set $@gdeventv_a1,0;
+					set $@gdevents_a$,"";
+					emotion ET_CRY;
+					mes "[矮人]";
+					mes "啊....";
+					close;
+				}
+			}
+		}
+		else {
+			mes "[摩爾史東]";
+			mes "我摩爾斯通已經和"+$@gdevents_a$+"公會結盟了。";
+			mes "嗯，你不是成員。";
+			mes "能替我向他們問好嗎？";
+			close;
+		}
+	}
+	end;
+
+OnInit:
+	disablenpc "矮人#aru_gd";
+	set $@gdeventv_a1,0;
+	set $@gdevents_a$,"";
+	end;
+
+OnEnable:
+	enablenpc "矮人#aru_gd";
+	end;
+}
+
+arug_que01,100,81,3	script	皮埃羅皮爾#aru_gd	715,{
+	specialeffect EF_POISONHIT;
+	set .@sprchg_gd,rand(1,5);
+	if (.@sprchg_gd == 1) {
+		setnpcdisplay "皮埃羅皮爾#aru_gd",950;
+	}
+	else if (.@sprchg_gd == 2) {
+		setnpcdisplay "皮埃羅皮爾#aru_gd",715;
+	}
+	else if (.@sprchg_gd == 3) {
+		setnpcdisplay "皮埃羅皮爾#aru_gd",714;
+	}
+	else if (.@sprchg_gd == 4) {
+		setnpcdisplay "皮埃羅皮爾#aru_gd",785;
+	}
+	else {
+		setnpcdisplay "皮埃羅皮爾#aru_gd",876;
+	}
+	if (checkweight(1201,1) == 0) {
+		mes "- 等等!! -";
+		mes "- 你帶了太多物品， -";
+		mes "- 無法接收材料。 -";
+		mes "- 請使用卡普拉服務， -";
+		mes "- 之後再回來。 -";
+		close;
+	}
+	if (is_guild_leader() == true) {
+		if ($@gdeventv_a2 == 0) {
+			set .@que_2143,checkquest(2143,PLAYTIME);
+			if (.@que_2143 == -1) {
+				setnpcdisplay "皮埃羅皮爾#aru_gd",715;
+				mes "一個孤獨的小丑在變戲法。";
+				next;
+				mes "仔細看，小丑只是一個看起來像人的木偶。";
+				next;
+				mes "小丑停下來，然後開始跟著你的動作移動，嘴裡發出聲音。";
+				next;
+				mes "[皮埃羅皮爾]";
+				mes "嗶嗶嗶。";
+				mes "你好，我的朋友們！";
+				mapannounce "arug_que01", "皮耶羅: 嗶嗶嗶！你好，我的朋友們！",bc_map,"0x99CC00";
+				next;
+				mes "[皮埃羅皮爾]";
+				mes "我是蓋爾加斯的忠實僕人，我終於收到了命令。";
+				mes "聽到所有笑聲我很高興，但沒有主人的許可，我什麼都不能做。";
+				mapannounce "arug_que01", "皮耶羅: 聽到所有笑聲我很高興，但沒有主人的許可，我什麼都不能做。",bc_map,"0x99CC00";
+				next;
+				mes "[皮埃羅皮爾]";
+				mes "你得到蓋爾加斯的許可了嗎？";
+				mapannounce "arug_que01", "皮耶羅: 你得到蓋爾加斯的許可了嗎？",bc_map,"0x99CC00";
+				next;
+				switch(select("我需要確認一下。:沒有。")) {
+				case 1:
+					mes "[皮埃羅皮爾]";
+					mes "請把手掌給我。";
+					mapannounce "arug_que01", "皮耶羅: 請把手掌給我。",bc_map,"0x99CC00";
+					next;
+					mes "[皮埃羅皮爾]";
+					mes "讓我看看...";
+					mapannounce "arug_que01", "皮耶羅: 讓我看看...",bc_map,"0x99CC00";
+					next;
+					emotion ET_THINK;
+					mes "[皮埃羅皮爾]";
+					mes "嗯...";
+					mapannounce "arug_que01", "皮耶羅: 嗯...",bc_map,"0x99CC00";
+					next;
+					emotion ET_THINK;
+					mes "[皮埃羅皮爾]";
+					mes "好的，我明白了...";
+					mapannounce "arug_que01", "皮耶羅: 好的，我明白了...",bc_map,"0x99CC00";
+					next;
+					emotion ET_THINK;
+					mes "[皮埃羅皮爾]";
+					mes "確實...";
+					mapannounce "arug_que01", "皮耶羅: 確實...",bc_map,"0x99CC00";
+					next;
+					emotion ET_STARE;
+					mes "[皮埃羅皮爾]";
+					mes "驗證完成！";
+					mapannounce "arug_que01", "皮耶羅: 驗證完成！",bc_map,"0x99CC00";
+					next;
+					break;
+				case 2:
+					mes "[皮埃羅皮爾]";
+					mes "嗯？沒錯。";
+					mes "那個人什麼時候來？我好無聊~！";
+					close;
+				}
+				mes "[皮埃羅皮爾]";
+				mes "^3131FF<你是那種每天只想著廢話的人，一點專注力都沒有。>^000000";
+				mapannounce "arug_que01", "皮耶羅: <你是那種每天只想著廢話的人，一點專注力都沒有。>",bc_map,"0x99CC00";
+				next;
+				emotion ET_DELIGHT;
+				mes "[皮埃羅皮爾]";
+				mes "嗯？你不這麼認為？";
+				mapannounce "arug_que01", "皮耶羅: 嗯？你不這麼認為？",bc_map,"0x99CC00";
+				next;
+				emotion ET_SMILE;
+				mes "[皮埃羅皮爾]";
+				mes "哈哈，開玩笑的。嗶嗶。";
+				mes "啊，你就是主人說的那個人。";
+				mapannounce "arug_que01", "皮耶羅: 哈哈，開玩笑的。嗶嗶。你就是主人說的那個人。",bc_map,"0x99CC00";
+				next;
+				mes "[皮埃羅皮爾]";
+				mes "來吧，蓋爾加斯給你留了訊息。";
+				mes "雖然有點舊了，但應該還看得清楚。";
+				next;
+				mes "[皮埃羅皮爾]";
+				mes "好了，開始吧！";
+				setquest 2143;
+				donpcevent "格加斯#aru_gd::OnEnable";
+				close;
+			}
+			else if ((.@que_2143 == 0) || (.@que_2143 == 1)) {
+				mes "[皮埃羅皮爾]";
+				mes "等我看完主人的訊息再說。嗶嗶。";
+				close;
+			}
+			else {
+				mes "[皮埃羅皮爾]";
+				mes "我的主人蓋爾加斯真誠地祝你和你家人每天都快樂。";
+				next;
+				mes "[皮埃羅皮爾]";
+				mes "好了，你想玩蓋爾加斯為你準備的遊戲嗎？";
+				next;
+				switch(select("遊戲說明。:跳過說明。:拒絕遊戲。")) {
+				case 1:
+					mes "[皮埃羅皮爾]";
+					mes "主人準備的遊戲非常獨特，簡單又有趣！";
+					mapannounce "arug_que01", "皮耶羅: 主人準備的遊戲非常獨特，簡單又有趣！",bc_map,"0x99CC00";
+					next;
+					mes "[皮埃羅皮爾]";
+					mes "叫做\"尋找藏寶圖\"!!";
+					mapannounce "arug_que01", "皮耶羅: 叫做\"尋找藏寶圖\"!!",bc_map,"0x99CC00";
+					next;
+					mes "[皮埃羅皮爾]";
+					mes "你看到這片大綠地了嗎？嗶嗶？";
+					mes "我要在這裡展示最不可思議的魔法。";
+					mes "我要把這裡變得非常白。非~常白！";
+					mapannounce "arug_que01", "皮耶羅: 我要把這裡變得非常白。非~常白！",bc_map,"0x99CC00";
+					next;
+					mes "[皮埃羅皮爾]";
+					mes "遊戲說明就是在時間限制內找到藏寶圖。";
+					mes "聽起來很簡單吧？";
+					mapannounce "arug_que01", "皮耶羅: 遊戲說明就是在時間限制內找到藏寶圖。聽起來很簡單吧？",bc_map,"0x99CC00";
+					next;
+					break;
+				case 2:
+					break;
+				case 3:
+					emotion ET_CRY;
+					mes "[皮埃羅皮爾]";
+					mes "噢，你不想玩嗎？";
+					close;
+				}
+				mes "[皮埃羅皮爾]";
+				mes "好了，我準備開始了。";
+				mes "我們開始吧？嗶嗶？";
+				next;
+				switch(select("不。:開始。")) {
+				case 1:
+					mes "[皮埃羅皮爾]";
+					mes "準備好了再告訴我。";
+					close;
+				case 2:
+					mes "[皮埃羅皮爾]";
+					mes "好的！開始吧！";
+					next;
+					mes "[皮埃羅皮爾]";
+					mes "女士們，先生們。";
+					mapannounce "arug_que01", "皮耶羅: 女士們，先生們。",bc_map,"0x99CC00";
+					next;
+					mes "[皮埃羅皮爾]";
+					mes "誰能在這白色世界中找到藏寶圖？";
+					mapannounce "arug_que01", "皮耶羅: 誰能在這白色世界中找到藏寶圖？",bc_map,"0x99CC00";
+					next;
+					mes "[皮埃羅皮爾]";
+					mes "在你們之中，誰會是幸運兒？";
+					mapannounce "arug_que01", "皮耶羅: 在你們之中，誰會是幸運兒？",bc_map,"0x99CC00";
+					next;
+					mes "[皮埃羅皮爾]";
+					mes "遊戲.. 開始！";
+					mapannounce "arug_que01", "皮耶羅: 遊戲.. 開始！",bc_map,"0x99CC00";
+					set $@gdeventv_a2,1;
+					donpcevent "控制者#gdevent_a::Ongame_start";
+					erasequest 2143;
+					close;
+				}
+			}
+		}
+		else if ($@gdeventv_a2 == 1) {
+			mes "[皮埃羅皮爾]";
+			mes "你找到藏寶圖了嗎？";
+			mes "讓我看看你手上有什麼！嗶嗶！";
+			next;
+			mes "[皮埃羅皮爾]";
+			mes "讓我看看...";
+			next;
+			if (countitem(6031) > 0) {
+				donpcevent "控制者#gdevent_a::OnStop";
+				set $@gdeventv_a2,3;
+				donpcevent "eff_mvp#aru_gd::Onmvp";
+				mes "[皮埃羅皮爾]";
+				mes "哇~~!!";
+				mes "成功~!!";
+				mes "太成功了~!!";
+				mapannounce "arug_que01", "皮耶羅: 哇~~!! 成功~!! 太成功了~!!",bc_map,"0x99CC00";
+				delitem 6031,1; //Glitering_PaperB
+				close;
+			}
+			else {
+				if (countitem(6030) > 0) {
+					mes "[皮埃羅皮爾]";
+					mes "啊，真可惜，你好像還沒找到藏寶圖。";
+					mes "快點！時間快到了！趕快！";
+					close;
+				}
+				else {
+					mes "[皮埃羅皮爾]";
+					mes "我什麼都沒看到。你開始了嗎？嗶？";
+					mes "嘿嘿，你跟我說話的時候，時間正在慢慢流逝~";
+					close;
+				}
+			}
+		}
+		else if ($@gdeventv_a2 == 2) {
+			mes "[皮埃羅皮爾]";
+			mes "哇，怎麼會這樣~!!";
+			mes "不夠？但這才讓遊戲有趣不是嗎？哈哈哈！";
+			next;
+			mes "[皮埃羅皮爾]";
+			mes "你覺得怎麼樣？";
+			next;
+			switch(select("挺難的。:我應該成功的...")) {
+			case 1:
+				mes "[皮埃羅皮爾]";
+				mes "就像大海撈針！";
+				mes "很難，但找到的話，值得十倍的努力。嗶嗶。";
+				next;
+				break;
+			case 2:
+				mes "[皮埃羅皮爾]";
+				mes "啊~! 時間就是金錢。";
+				mes "寶貴的時間過得真快。";
+				next;
+				break;
+			}
+			mes "[皮埃羅皮爾]";
+			mes "我皮耶羅不是無情的小丑！嗶嗶。";
+			mapannounce "arug_que01", "皮耶羅: 我皮耶羅不是無情的小丑！嗶嗶。",bc_map,"0x99CC00";
+			next;
+			mes "[皮埃羅皮爾]";
+			mes "你的成功就是我的快樂！";
+			mes "我再給你一次機會。怎麼樣？嗶？";
+			mapannounce "arug_que01", "皮耶羅: 我再給你一次機會。怎麼樣？嗶？",bc_map,"0x99CC00";
+			next;
+			mes "[皮埃羅皮爾]";
+			mes "好了，我準備開始了。";
+			mes "我們開始吧？嗶嗶？";
+			mapannounce "arug_que01", "皮耶羅: 好了，我準備開始了。我們開始吧？嗶嗶？",bc_map,"0x99CC00";
+			next;
+			switch(select("不。:開始。")) {
+			case 1:
+				mes "[皮埃羅皮爾]";
+				mes "準備好了再告訴我。";
+				close;
+			case 2:
+				mes "[皮埃羅皮爾]";
+				mes "好的！開始吧！";
+				next;
+				mes "[皮埃羅皮爾]";
+				mes "女士們，先生們。";
+				mapannounce "arug_que01", "皮耶羅: 女士們，先生們。",bc_map,"0x99CC00";
+				next;
+				mes "[皮埃羅皮爾]";
+				mes "誰能在這白色世界中找到藏寶圖？";
+				mapannounce "arug_que01", "皮耶羅: 誰能在這白色世界中找到藏寶圖？",bc_map,"0x99CC00";
+				next;
+				mes "[皮埃羅皮爾]";
+				mes "在你們之中，誰會是幸運兒？";
+				mapannounce "arug_que01", "皮耶羅: 在你們之中，誰會是幸運兒？",bc_map,"0x99CC00";
+				next;
+				mes "[皮埃羅皮爾]";
+				mes "遊戲.. 開始！";
+				mapannounce "arug_que01", "皮耶羅: 遊戲.. 開始！",bc_map,"0x99CC00";
+				set $@gdeventv_a2,10;
+				donpcevent "控制者#gdevent_a::Ongame_start";
+				close;
+			}
+		}
+		else if ($@gdeventv_a2 == 3) {
+			set .@que_2143,checkquest(2143);
+			if (.@que_2143 == 3) {
+				erasequest 2143;
+			}
+			mes "[皮埃羅皮爾]";
+			mes "你是怎麼做到的？";
+			mapannounce "arug_que01", "皮耶羅: 你是怎麼做到的？",bc_map,"0x99CC00";
+			next;
+			mes "[皮埃羅皮爾]";
+			mes "你居然在大海撈針成功了！";
+			mes "太厲害了！";
+			mapannounce "arug_que01", "皮耶羅: 你居然在大海撈針成功了！太厲害了！！",bc_map,"0x99CC00";
+			next;
+			mes "[皮埃羅皮爾]";
+			mes "你完成了不可思議的任務，我要給你主人準備的精彩禮物！！哈！";
+			mapannounce "arug_que01", "皮耶羅: 你完成了不可思議的任務，我要給你主人準備的精彩禮物！！哈！",bc_map,"0x99CC00";
+			mapannounce "arug_que01", "皮耶羅: 來，收下皮耶的寶箱吧。",bc_map,"0x99CC00";
+			donpcevent "eff_mvp#aru_gd::Onmvp";
+			set $@gdeventv_a2,5;
+			getitem 14596,10; //Pierre_Treasurebox
+			close;
+		}
+		else if ($@gdeventv_a2 == 4) {
+			mes "[皮埃羅皮爾]";
+			mes "不可思議！難以置信！嗶嗶！";
+			close;
+		}
+		else if ($@gdeventv_a2 == 5) {
+			mapannounce "arug_que01", "皮耶羅: 看到你們的笑容，皮耶羅覺得很幸福~ 下次見！",bc_map,"0x99CC00";
+			mes "[皮埃羅皮爾]";
+			mes "你玩得開心嗎？";
+			next;
+			mes "[皮埃羅皮爾]";
+			mes "看到你的笑容，皮耶羅覺得很幸福~";
+			next;
+			mes "[皮埃羅皮爾]";
+			mes "希望能很快再見到你，我現在得變回木偶了。";
+			mes "下次見！";
+			erasequest 2144;
+			close;
+		}
+		else {
+			mes "[皮埃羅皮爾]";
+			mes "你找到藏寶圖了嗎？";
+			mes "讓我看看你手上有什麼！嗶嗶！";
+			next;
+			mes "[皮埃羅皮爾]";
+			mes "讓我看看。";
+			next;
+			if (countitem(6031) > 0) {
+				donpcevent "控制者#gdevent_a::OnStop";
+				set $@gdeventv_a2,3;
+				donpcevent "eff_mvp#aru_gd::Onmvp";
+				mes "[皮埃羅皮爾]";
+				mes "哇~~!!";
+				mes "成功~!!";
+				mes "太成功了~!!";
+				delitem 6031,1; //Glitering_PaperB
+				close;
+			}
+			else {
+				if (countitem(6030) > 0) {
+					mes "[皮埃羅皮爾]";
+					mes "啊，真可惜，你好像還沒找到藏寶圖。";
+					mes "快點！時間快到了！趕快！";
+					close;
+				}
+				else {
+					mes "[皮埃羅皮爾]";
+					mes "我什麼都沒看到。你開始了嗎？嗶？";
+					mes "嘿嘿，你跟我說話的時候，時間正在慢慢流逝~";
+					close;
+				}
+			}
+		}
+	}
+	else {
+		if ($@gdeventv_a2 == 0) {
+			setnpcdisplay "皮埃羅皮爾#aru_gd",715;
+			mes "一個孤獨的小丑在變戲法。";
+			next;
+			mes "仔細看，小丑只是一個看起來像人的木偶。";
+			next;
+			mes "小丑停下來，然後開始跟著你的動作移動，嘴裡發出聲音。";
+			next;
+			mes "[皮埃羅皮爾]";
+			mes "嗶嗶嗶。";
+			mes "你好，我的朋友們！";
+			mapannounce "arug_que01", "皮耶羅: 嗶嗶嗶！你好，我的朋友們！",bc_map,"0x99CC00";
+			next;
+			mes "[皮埃羅皮爾]";
+			mes "我是蓋爾加斯的忠實僕人，我終於收到了命令。";
+			mes "聽到所有笑聲我很高興，但沒有主人的許可，我什麼都不能做。";
+			mapannounce "arug_que01", "皮耶羅: 聽到所有笑聲我很高興，但沒有主人的許可，我什麼都不能做。",bc_map,"0x99CC00";
+			next;
+			mes "[皮埃羅皮爾]";
+			mes "你得到蓋爾加斯的許可了嗎？";
+			mapannounce "arug_que01", "皮耶羅: 你得到蓋爾加斯的許可了嗎？",bc_map,"0x99CC00";
+			next;
+			switch(select("我需要確認一下。:沒有。")) {
+			case 1:
+				mes "[皮埃羅皮爾]";
+				mes "請把手掌給我。";
+				mapannounce "arug_que01", "皮耶羅: 請把手掌給我。",bc_map,"0x99CC00";
+				next;
+				mes "[皮埃羅皮爾]";
+				mes "讓我看看...";
+				mapannounce "arug_que01", "皮耶羅: 讓我看看...",bc_map,"0x99CC00";
+				next;
+				emotion ET_THINK;
+				mes "[皮埃羅皮爾]";
+				mes "嗯...";
+				mapannounce "arug_que01", "皮耶羅: 嗯...",bc_map,"0x99CC00";
+				next;
+				emotion ET_THINK;
+				mes "[皮埃羅皮爾]";
+				mes "好的，我明白了...";
+				mapannounce "arug_que01", "皮耶羅: 好的，我明白了...",bc_map,"0x99CC00";
+				next;
+				emotion ET_THINK;
+				mes "[皮埃羅皮爾]";
+				mes "確實...";
+				mapannounce "arug_que01", "皮耶羅: 確實...",bc_map,"0x99CC00";
+				next;
+				emotion ET_STARE;
+				mes "[皮埃羅皮爾]";
+				mes "驗證完成！";
+				mapannounce "arug_que01", "皮耶羅: 驗證完成！",bc_map,"0x99CC00";
+				next;
+				break;
+			case 2:
+				mes "[皮埃羅皮爾]";
+				mes "嗯？沒錯。";
+				mes "那個人什麼時候來？我好無聊~！";
+				close;
+			}
+			emotion ET_SMILE;
+			mes "[皮埃羅皮爾]";
+			mes "^3131FF<雖然你是個怪人，但看起來很專注>^000000。嗶嗶。";
+			next;
+			emotion ET_PROFUSELY_SWEAT;
+			mes "[皮埃羅皮爾]";
+			mes "嗯？你不這麼認為？";
+			next;
+			mes "[皮埃羅皮爾]";
+			mes "我主人指定的是^3131FF< 一個能領導很多人的人 >^000000。嗶。";
+			next;
+			mes "[皮埃羅皮爾]";
+			mes "皮耶羅也想成為那樣的人。嗶。";
+			close;
+		}
+		else if ($@gdeventv_a2 == 1) {
+			mes "[皮埃羅皮爾]";
+			mes "你找到藏寶圖了嗎？";
+			mes "讓我看看你手上有什麼！嗶嗶！";
+			next;
+			mes "[皮埃羅皮爾]";
+			mes "讓我看看...";
+			next;
+			if (countitem(6031) > 0) {
+				donpcevent "控制者#gdevent_a::OnStop";
+				set $@gdeventv_a2,3;
+				donpcevent "eff_mvp#aru_gd::Onmvp";
+				mes "[皮埃羅皮爾]";
+				mes "哇~~!!";
+				mes "成功~!!";
+				mes "太成功了~!!";
+				mapannounce "arug_que01", "皮耶羅: 哇~~!! 成功~!! 太成功了~!!",bc_map,"0x99CC00";
+				delitem 6031,1; //Glitering_PaperB
+				close;
+			}
+			else {
+				if (countitem(6030) > 0) {
+					mes "[皮埃羅皮爾]";
+					mes "啊，真可惜，你好像還沒找到藏寶圖。";
+					mes "快點！時間快到了！趕快！";
+					close;
+				}
+				else {
+					mes "[皮埃羅皮爾]";
+					mes "我什麼都沒看到。你開始了嗎？嗶？";
+					mes "嘿嘿，你跟我說話的時候，時間正在慢慢流逝~";
+					close;
+				}
+			}
+		}
+		else if ($@gdeventv_a2 == 2) {
+			mes "[皮埃羅皮爾]";
+			mes "哇，怎麼會這樣~!!";
+			mes "不夠？但這才讓遊戲有趣不是嗎？哈哈哈！";
+			close;
+		}
+		else if ($@gdeventv_a2 == 3) {
+			mes "[皮埃羅皮爾]";
+			mes "恭喜，你成功了！";
+			mes "其他細節我會和你的會長談。";
+			close;
+		}
+		else if ($@gdeventv_a2 == 4) {
+			mes "[皮埃羅皮爾]";
+			mes "不可思議！難以置信！嗶嗶！";
+			close;
+		}
+		else if ($@gdeventv_a2 == 5) {
+			mes "[皮埃羅皮爾]";
+			mes "你玩得開心嗎？";
+			next;
+			mes "[皮埃羅皮爾]";
+			mes "看到你的笑容，皮耶羅覺得很幸福~";
+			next;
+			mes "[皮埃羅皮爾]";
+			mes "希望能很快再見到你，我現在得變回木偶了。";
+			mes "下次見！";
+			close;
+		}
+		else {
+			mes "[皮埃羅皮爾]";
+			mes "你找到寶藏了嗎？";
+			mes "現在讓我看看你手上的東西！";
+			next;
+			mes "[皮埃羅皮爾]";
+			mes "讓我看看...";
+			next;
+			if (countitem(6031) > 0) {
+				donpcevent "控制者#gdevent_a::OnStop";
+				set $@gdeventv_a2,3;
+				donpcevent "eff_mvp#aru_gd::Onmvp";
+				mes "[皮埃羅皮爾]";
+				mes "哇~~!!";
+				mes "成功~!!";
+				mes "太成功了~!!";
+				delitem 6031,1; //Glitering_PaperB
+				close;
+			}
+			else {
+				if (countitem(6030) > 0) {
+					mes "[皮埃羅皮爾]";
+					mes "啊，真可惜，你好像還沒找到藏寶圖。";
+					mes "快點！時間快到了！趕快！";
+					close;
+				}
+				else {
+					mes "[皮埃羅皮爾]";
+					mes "我什麼都沒看到。你開始了嗎？嗶？";
+					mes "嘿嘿，你跟我說話的時候，時間正在慢慢流逝~";
+					close;
+				}
+			}
+		}
+	}
+}
+
+arug_que01,10,10,3	script	控制者#gdevent_a	81,{
+OnInit:
+	set $@gdeventv_a2,0;
+	end;
+
+Onwin:
+	donpcevent "treg#aru_gd::OnEnable";
+	end;
+
+Ongame_start:
+	initnpctimer;
+	donpcevent "paper_sp_1_a::OnEnable";
+	donpcevent "paper_sp_2_a::OnEnable";
+	donpcevent "paper_sp_3_a::OnEnable";
+	donpcevent "paper_sp_4_a::OnEnable";
+	donpcevent "paper_sp_5_a::OnEnable";
+	donpcevent "paper_sp_6_a::OnEnable";
+	donpcevent "paper_sp_7_a::OnEnable";
+	donpcevent "paper_sp_8_a::OnEnable";
+	donpcevent "paper_sp_9_a::OnEnable";
+	set .@roulette_where,rand(1,9);
+	if (.@roulette_where == 1) {
+		donpcevent "paper_sp_1_a::OnBingo";
+	}
+	else if (.@roulette_where == 2) {
+		donpcevent "paper_sp_2_a::OnBingo";
+	}
+	else if (.@roulette_where == 3) {
+		donpcevent "paper_sp_3_a::OnBingo";
+	}
+	else if (.@roulette_where == 4) {
+		donpcevent "paper_sp_4_a::OnBingo";
+	}
+	else if (.@roulette_where == 5) {
+		donpcevent "paper_sp_5_a::OnBingo";
+	}
+	else if (.@roulette_where == 6) {
+		donpcevent "paper_sp_6_a::OnBingo";
+	}
+	else if (.@roulette_where == 7) {
+		donpcevent "paper_sp_7_a::OnBingo";
+	}
+	else if (.@roulette_where == 8) {
+		donpcevent "paper_sp_8_a::OnBingo";
+	}
+	else {
+		donpcevent "paper_sp_9_a::OnBingo";
+	}
+	end;
+
+OnStop:
+	stopnpctimer;
+	end;
+
+OnTimer40000:
+	mapannounce "arug_que01", "皮耶羅: 時間快到了，快點！",bc_map,"0x99CC00";
+	end;
+
+OnTimer60000:
+	mapannounce "arug_que01", "皮耶羅: 時間到！",bc_map,"0x99CC00";
+	mapwarp "arug_que01","arug_que01",100,79;
+	enablenpc "removepp_aru_gd";
+	set $@gdeventv_a2,2;
+	end;
+
+OnTimer63000:
+	stopnpctimer;
+	end;
+}
+
+arug_que01,87,93,0	script	paper_sp_1_a	139,{
+	end;
+
+OnEnable:
+	set .@paper_while1,0;
+	while(1) {
+		if (.@paper_while1 == 100) {
+			break;
+		}
+		else {
+			set .@paper_while1,.@paper_while1+1;
+			set .@paper_x1,rand(81,95);
+			set .@paper_y1,rand(87,100);
+			makeitem 6030,1,"arug_que01",.@paper_x1,.@paper_y1; //Glitering_PaperA
+		}
+	}
+	end;
+
+OnBingo:
+	set .@paper_x1,rand(81,95);
+	set .@paper_y1,rand(87,100);
+	makeitem 6031,1,"arug_que01",.@paper_x1,.@paper_y1; //Glitering_PaperB
+	end;
+}
+
+arug_que01,102,93,0	script	paper_sp_2_a	139,{
+	end;
+
+OnEnable:
+	set .@paper_while2,0;
+	while(1) {
+		if (.@paper_while2 == 100) {
+			break;
+		}
+		else {
+			set .@paper_while2,.@paper_while2+1;
+			set .@paper_x2,rand(96,110);
+			set .@paper_y2,rand(87,100);
+			makeitem 6030,1,"arug_que01",.@paper_x2,.@paper_y2; //Glitering_PaperA
+		}
+	}
+	end;
+
+OnBingo:
+	set .@paper_x2,rand(96,110);
+	set .@paper_y2,rand(87,100);
+	makeitem 6031,1,"arug_que01",.@paper_x2,.@paper_y2; //Glitering_PaperB
+	end;
+}
+
+arug_que01,117,93,0	script	paper_sp_3_a	139,{
+	end;
+
+OnEnable:
+	set .@paper_while3,0;
+	while(1) {
+		if (.@paper_while3 == 100) {
+			break;
+		}
+		else {
+			set .@paper_while3,.@paper_while3+1;
+			set .@paper_x3,rand(111,124);
+			set .@paper_y3,rand(87,100);
+			makeitem 6030,1,"arug_que01",.@paper_x3,.@paper_y3; //Glitering_PaperA
+		}
+	}
+	end;
+
+OnBingo:
+	set .@paper_x3,rand(111,124);
+	set .@paper_y3,rand(87,100);
+	makeitem 6031,1,"arug_que01",.@paper_x3,.@paper_y3; //Glitering_PaperB
+	end;
+}
+
+arug_que01,87,80,0	script	paper_sp_4_a	139,{
+	end;
+
+OnEnable:
+	set .@paper_while4,0;
+	while(1) {
+		if (.@paper_while4 == 100) {
+			break;
+		}
+		else {
+			set .@paper_while4,.@paper_while4+1;
+			set .@paper_x4,rand(81,95);
+			set .@paper_y4,rand(73,86);
+			makeitem 6030,1,"arug_que01",.@paper_x4,.@paper_y4; //Glitering_PaperA
+		}
+	}
+	end;
+
+OnBingo:
+	set .@paper_x4,rand(81,95);
+	set .@paper_y4,rand(73,86);
+	makeitem 6031,1,"arug_que01",.@paper_x4,.@paper_y4; //Glitering_PaperB
+	end;
+}
+
+arug_que01,102,80,0	script	paper_sp_5_a	139,{
+	end;
+
+OnEnable:
+	set .@paper_while5,0;
+	while(1) {
+		if (.@paper_while5 == 100) {
+			break;
+		}
+		else {
+			set .@paper_while5,.@paper_while5+1;
+			set .@paper_x5,rand(96,110);
+			set .@paper_y5,rand(73,86);
+			makeitem 6030,1,"arug_que01",.@paper_x5,.@paper_y5; //Glitering_PaperA
+		}
+	}
+	end;
+
+OnBingo:
+	set .@paper_x5,rand(96,110);
+	set .@paper_y5,rand(73,86);
+	makeitem 6031,1,"arug_que01",.@paper_x5,.@paper_y5; //Glitering_PaperB
+	end;
+}
+
+arug_que01,117,80,0	script	paper_sp_6_a	139,{
+	end;
+
+OnEnable:
+	set .@paper_while6,0;
+	while(1) {
+		if (.@paper_while6 == 100) {
+			break;
+		}
+		else {
+			set .@paper_while6,.@paper_while6+1;
+			set .@paper_x6,rand(111,124);
+			set .@paper_y6,rand(73,86);
+			makeitem 6030,1,"arug_que01",.@paper_x6,.@paper_y6; //Glitering_PaperA
+		}
+	}
+	end;
+
+OnBingo:
+	set .@paper_x6,rand(111,124);
+	set .@paper_y6,rand(73,86);
+	makeitem 6031,1,"arug_que01",.@paper_x6,.@paper_y6; //Glitering_PaperB
+	end;
+}
+
+arug_que01,87,65,0	script	paper_sp_7_a	139,{
+	end;
+
+OnEnable:
+	set .@paper_while7,0;
+	while(1) {
+		if (.@paper_while7 == 100) {
+			break;
+		}
+		else {
+			set .@paper_while7,.@paper_while7+1;
+			set .@paper_x7,rand(81,95);
+			set .@paper_y7,rand(59,72);
+			makeitem 6030,1,"arug_que01",.@paper_x7,.@paper_y7; //Glitering_PaperA
+		}
+	}
+	end;
+
+OnBingo:
+	set .@paper_x7,rand(81,95);
+	set .@paper_y7,rand(59,72);
+	makeitem 6031,1,"arug_que01",.@paper_x7,.@paper_y7; //Glitering_PaperB
+	end;
+}
+
+arug_que01,102,65,0	script	paper_sp_8_a	139,{
+	end;
+
+OnEnable:
+	set .@paper_while8,0;
+	while(1) {
+		if (.@paper_while8 == 100) {
+			break;
+		}
+		else {
+			set .@paper_while8,.@paper_while8+1;
+			set .@paper_x8,rand(96,110);
+			set .@paper_y8,rand(59,72);
+			makeitem 6030,1,"arug_que01",.@paper_x8,.@paper_y8; //Glitering_PaperA
+		}
+	}
+	end;
+
+OnBingo:
+	set .@paper_x8,rand(96,110);
+	set .@paper_y8,rand(59,72);
+	makeitem 6031,1,"arug_que01",.@paper_x8,.@paper_y8; //Glitering_PaperB
+	end;
+}
+
+arug_que01,117,65,0	script	paper_sp_9_a	139,{
+	end;
+
+OnEnable:
+	set .@paper_while9,0;
+	while(1) {
+		if (.@paper_while9 == 100) {
+			break;
+		}
+		else {
+			set .@paper_while9,.@paper_while9+1;
+			set .@paper_x9,rand(111,124);
+			set .@paper_y9,rand(59,72);
+			makeitem 6030,1,"arug_que01",.@paper_x9,.@paper_y9; //Glitering_PaperA
+		}
+	}
+	end;
+
+OnBingo:
+	set .@paper_x9,rand(111,124);
+	set .@paper_y9,rand(59,72);
+	makeitem 6031,1,"arug_que01",.@paper_x9,.@paper_y9; //Glitering_PaperB
+	end;
+}
+
+arug_que01,100,80,0	script	removepp_aru_gd	-1,5,5,{
+	end;
+
+OnInit:
+	disablenpc "removepp_aru_gd";
+	end;
+
+OnTouch:
+	set .@paper_aru_gd,countitem(6030);
+	set .@spaper_aru_gd,countitem(6031);
+	if ((.@paper_aru_gd > 0) || (.@spaper_aru_gd > 0)) {
+		delitem 6030,.@paper_aru_gd; //Glitering_PaperA
+		delitem 6031,.@spaper_aru_gd; //Glitering_PaperB
+	}
+	end;
+}
+
+arug_que01,6,6,1	script	eff_mvp#aru_gd	844,{
+	end;
+
+Onmvp:
+	initnpctimer;
+	end;
+
+OnTimer1000:
+	specialeffect EF_MVP,AREA,"paper_sp_1_a";
+	specialeffect EF_MVP,AREA,"paper_sp_3_a";
+	specialeffect EF_MVP,AREA,"paper_sp_5_a";
+	specialeffect EF_MVP,AREA,"paper_sp_7_a";
+	specialeffect EF_MVP,AREA,"paper_sp_9_a";
+	end;
+
+OnTimer2000:
+	specialeffect EF_MVP,AREA,"paper_sp_2_a";
+	specialeffect EF_MVP,AREA,"paper_sp_4_a";
+	specialeffect EF_MVP,AREA,"paper_sp_6_a";
+	specialeffect EF_MVP,AREA,"paper_sp_8_a";
+	end;
+
+OnTimer3000:
+	specialeffect EF_MVP,AREA,"paper_sp_1_a";
+	specialeffect EF_MVP,AREA,"paper_sp_3_a";
+	specialeffect EF_MVP,AREA,"paper_sp_5_a";
+	specialeffect EF_MVP,AREA,"paper_sp_7_a";
+	specialeffect EF_MVP,AREA,"paper_sp_9_a";
+	end;
+
+OnTimer4000:
+	specialeffect EF_MVP,AREA,"paper_sp_2_a";
+	specialeffect EF_MVP,AREA,"paper_sp_4_a";
+	specialeffect EF_MVP,AREA,"paper_sp_6_a";
+	specialeffect EF_MVP,AREA,"paper_sp_8_a";
+	stopnpctimer;
+	end;
+}
+
+arug_que01,100,75,5	script	格加斯#aru_gd	412,{
+	end;
+
+OnInit:
+	disablenpc "格加斯#aru_gd";
+	end;
+
+OnEnable:
+	enablenpc "格加斯#aru_gd";
+	specialeffect EF_FORESTLIGHT;
+	initnpctimer;
+	end;
+
+OnTimer5000:
+	mapannounce "arug_que01", "格加斯：我親愛的朋友，你過得好嗎？這是我為你準備的東西。",bc_map,"0xFFFF00";
+	end;
+
+OnTimer10000:
+	mapannounce "arug_que01", "格加斯：你還記得我們年輕的時候嗎？我們每天吵架，簡直像不共戴天的仇人。",bc_map,"0xFFFF00";
+	end;
+
+OnTimer15000:
+	mapannounce "arug_que01", "格加斯：不管大人們怎麼勸，我們都不打算改，哈哈。",bc_map,"0xFFFF00";
+	end;
+
+OnTimer20000:
+	mapannounce "arug_que01", "格加斯：但我相信在內心深處，我們都很珍惜彼此的友情。",bc_map,"0xFFFF00";
+	end;
+
+OnTimer25000:
+	mapannounce "arug_que01", "格加斯：當我在妙勒尼爾山遺失母親的遺物時，是你來找我的。",bc_map,"0xFFFF00";
+	end;
+
+OnTimer30000:
+	mapannounce "arug_que01", "格加斯：你把母親的遺物交還給我時，我連一句謝謝都說不出口。",bc_map,"0xFFFF00";
+	end;
+
+OnTimer35000:
+	mapannounce "arug_que01", "格加斯：直到我變成老頭子，還是說不出口。",bc_map,"0xFFFF00";
+	end;
+
+OnTimer40000:
+	mapannounce "arug_que01", "格加斯：我不久前才打聽到你的下落。聽說你在照顧孤兒？",bc_map,"0xFFFF00";
+	end;
+
+OnTimer45000:
+	mapannounce "arug_que01", "格加斯：請收下這份禮物，這是一個沒用的老朋友送給你和孩子們的心意，希望你們會喜歡，哈哈。",bc_map,"0xFFFF00";
+	end;
+
+OnTimer50000:
+	mapannounce "arug_que01", "格加斯：小丑皮爾會幫助你。希望你能藉這個機會回到過去，和孩子們好好享受一番。",bc_map,"0xFFFF00";
+	disablenpc "格加斯#aru_gd";
+	stopnpctimer;
+	end;
+}
+
+arug_que01,104,140,0	warp	back#aru_gd	1,1,arug_dun01,199,192
+
+/*
+arug_que01,104,140,1	script	treg#aru_gd	844,{
+	end;
+
+OnEnable:
+	monster "arug_que01",87,93,"Poporing",1031,1,"treg#aru_gd::OnMyMobDead";
+	monster "arug_que01",102,93,"Poporing",1031,1,"treg#aru_gd::OnMyMobDead";
+	monster "arug_que01",117,93,"Poporing",1031,1,"treg#aru_gd::OnMyMobDead";
+	monster "arug_que01",87,80,"Poporing",1031,1,"treg#aru_gd::OnMyMobDead";
+	monster "arug_que01",102,80,"Poporing",1031,1,"treg#aru_gd::OnMyMobDead";
+	monster "arug_que01",117,80,"Poporing",1031,1,"treg#aru_gd::OnMyMobDead";
+	monster "arug_que01",87,65,"Poporing",1031,1,"treg#aru_gd::OnMyMobDead";
+	monster "arug_que01",102,65,"Poporing",1031,1,"treg#aru_gd::OnMyMobDead";
+	monster "arug_que01",117,65,"Poporing",1031,1,"treg#aru_gd::OnMyMobDead";
+	end;
+
+OnMyMobDead:
+	if (mobcount("arug_que01","treg#aru_gd::OnMyMobDead") == 0) {
+		mapannounce "arug_que01", "小丑皮爾：嗶！喔，你已經打開禮物啦？現在動作真快，嗶！",bc_map,"0x99CC00";
+		set $@gdeventv_a2,5;
+	}
+	end;
+}
+*/
+
+arug_que01,98,105,3	script	#aru_flower_01::GD_Ev_Flower	978,{
+	end;
+}
+
+arug_que01,94,105,3	duplicate(GD_Ev_Flower)	#aru_flower_02	977
+arug_que01,90,105,3	duplicate(GD_Ev_Flower)	#aru_flower_03	978
+arug_que01,86,105,3	duplicate(GD_Ev_Flower)	#aru_flower_04	977
+arug_que01,82,105,3	duplicate(GD_Ev_Flower)	#aru_flower_05	978
+arug_que01,79,103,3	duplicate(GD_Ev_Flower)	#aru_flower_06	977
+arug_que01,79,100,3	duplicate(GD_Ev_Flower)	#aru_flower_07	978
+arug_que01,79,97,3	duplicate(GD_Ev_Flower)	#aru_flower_08	977
+arug_que01,79,97,3	duplicate(GD_Ev_Flower)	#aru_flower_09	978
+arug_que01,79,94,3	duplicate(GD_Ev_Flower)	#aru_flower_10	977
+arug_que01,79,91,3	duplicate(GD_Ev_Flower)	#aru_flower_11	978
+arug_que01,79,88,3	duplicate(GD_Ev_Flower)	#aru_flower_12	977
+arug_que01,79,85,3	duplicate(GD_Ev_Flower)	#aru_flower_13	978
+arug_que01,79,82,3	duplicate(GD_Ev_Flower)	#aru_flower_14	977
+arug_que01,79,79,3	duplicate(GD_Ev_Flower)	#aru_flower_15	978
+arug_que01,79,76,3	duplicate(GD_Ev_Flower)	#aru_flower_16	977
+arug_que01,79,73,3	duplicate(GD_Ev_Flower)	#aru_flower_17	978
+arug_que01,79,70,3	duplicate(GD_Ev_Flower)	#aru_flower_18	977
+arug_que01,79,67,3	duplicate(GD_Ev_Flower)	#aru_flower_19	978
+arug_que01,79,64,3	duplicate(GD_Ev_Flower)	#aru_flower_20	977
+arug_que01,79,61,3	duplicate(GD_Ev_Flower)	#aru_flower_21	978
+arug_que01,79,58,3	duplicate(GD_Ev_Flower)	#aru_flower_22	977
+arug_que01,84,58,3	duplicate(GD_Ev_Flower)	#aru_flower_23	978
+arug_que01,89,58,3	duplicate(GD_Ev_Flower)	#aru_flower_24	977
+arug_que01,94,58,3	duplicate(GD_Ev_Flower)	#aru_flower_25	978
+arug_que01,99,58,3	duplicate(GD_Ev_Flower)	#aru_flower_26	977
+arug_que01,104,58,3	duplicate(GD_Ev_Flower)	#aru_flower_27	978
+arug_que01,109,58,3	duplicate(GD_Ev_Flower)	#aru_flower_28	977
+arug_que01,114,58,3	duplicate(GD_Ev_Flower)	#aru_flower_29	978
+arug_que01,119,58,3	duplicate(GD_Ev_Flower)	#aru_flower_30	977
+arug_que01,124,58,3	duplicate(GD_Ev_Flower)	#aru_flower_31	978
+arug_que01,129,58,3	duplicate(GD_Ev_Flower)	#aru_flower_32	977
+arug_que01,129,105,3	duplicate(GD_Ev_Flower)	#aru_flower_33	978
+arug_que01,129,103,3	duplicate(GD_Ev_Flower)	#aru_flower_34	977
+arug_que01,129,100,3	duplicate(GD_Ev_Flower)	#aru_flower_35	978
+arug_que01,129,97,3	duplicate(GD_Ev_Flower)	#aru_flower_36	977
+arug_que01,129,97,3	duplicate(GD_Ev_Flower)	#aru_flower_37	978
+arug_que01,129,94,3	duplicate(GD_Ev_Flower)	#aru_flower_38	977
+arug_que01,129,91,3	duplicate(GD_Ev_Flower)	#aru_flower_39	978
+arug_que01,129,88,3	duplicate(GD_Ev_Flower)	#aru_flower_40	977
+arug_que01,129,85,3	duplicate(GD_Ev_Flower)	#aru_flower_41	978
+arug_que01,129,82,3	duplicate(GD_Ev_Flower)	#aru_flower_42	977
+arug_que01,129,79,3	duplicate(GD_Ev_Flower)	#aru_flower_43	978
+arug_que01,129,76,3	duplicate(GD_Ev_Flower)	#aru_flower_44	977
+arug_que01,129,73,3	duplicate(GD_Ev_Flower)	#aru_flower_45	978
+arug_que01,129,70,3	duplicate(GD_Ev_Flower)	#aru_flower_46	977
+arug_que01,129,67,3	duplicate(GD_Ev_Flower)	#aru_flower_47	978
+arug_que01,129,64,3	duplicate(GD_Ev_Flower)	#aru_flower_48	977
+arug_que01,129,61,3	duplicate(GD_Ev_Flower)	#aru_flower_49	978
+arug_que01,129,58,3	duplicate(GD_Ev_Flower)	#aru_flower_50	977
+arug_que01,124,105,3	duplicate(GD_Ev_Flower)	#aru_flower_51	978
+arug_que01,119,105,3	duplicate(GD_Ev_Flower)	#aru_flower_52	977
+arug_que01,114,105,3	duplicate(GD_Ev_Flower)	#aru_flower_53	978
+arug_que01,109,105,3	duplicate(GD_Ev_Flower)	#aru_flower_54	977
+arug_que01,104,105,3	duplicate(GD_Ev_Flower)	#aru_flower_55	976
+
+arug_dun01,5,5,1	script	活動控制者#aru_gd	81,{
+	if (callfunc("F_GM_NPC",1854,0) < 1) {
+		mes "密碼錯誤。";
+		close;
+	} else {
+		mes "有什麼能幫你的嗎？";
+		next;
+		switch(select("重置。:不用了，謝謝。")) {
+		case 1:
+			mes "已完成。";
+			donpcevent "Monster Controler1#aru::OnControler1#aru_gd";
+			donpcevent "Monster Controler1#aru::OnControler1#aru_gd";
+			disablenpc "矮人#aru_gd";
+			set $@gdeventv_a1,0;
+			set $@gdeventv_a2,0;
+			set $@gdevents_a$,"";
+			close;
+		case 2:
+			mes "再見~";
+			close;
+		}
+	}
+}

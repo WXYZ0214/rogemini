@@ -1,0 +1,317 @@
+//===== 自由仙境 打洞師（官方打洞 NPC 合併版） ==========================
+//= 來源：rAthena 官方 Pre-Re 打洞 NPC
+//=   npc/merchants/socket_enchant.txt（賽亞布倫 Seiyablem，Ep11.1）
+//=   npc/merchants/socket_enchant2.txt（雷布倫 Leablem，Ep12，含太陽神之帽特殊服務）
+//=   兩支官方檔已在 npc/scripts_athena.conf、npc/pre-re/scripts_athena.conf 註解停用
+//= 2026-10-15 主人需求：
+//=   可打洞裝備照官方清單（武器 54 件＋防具 58 件，共 112 件）
+//=   材料統一：打洞石 39313 ×1 ＋ 2,000,000 Zeny（成功或失敗都扣）
+//=   例外：太陽神之帽 5022→5353 照官方雷布倫特殊服務（黃金 969 ×2＋2 億 Zeny、成功率 90%、失敗全部消失）
+//=   成功率 10%，失敗裝備消失；成功給官方對應有洞版本（+0、無卡片、無附魔）
+//=   改為直接從背包挑選「那一件」裝備（delitemidx 指定背包序號），不會刪錯同 ID 的其他件
+//=   穿在身上／租借的裝備不列入
+//= 2026-10-15 01:29 主人：精鍊／卡片／附魔、太陽神之帽、綁定都維持官方
+//=   （官方 getitem 給一般道具，綁定不保留）
+//= 數值都在 OnInit 設定區
+//====================================================================
+amatsu,109,145,4	script	打洞師	84,{
+	if (checkweight(1201,1) == 0) {
+		mes "- 等一下！！ -";
+		mes "- 你現在帶了 -";
+		mes "- 太多物品了。 -";
+		mes "- 請先減輕一些重量 -";
+		mes "- 後再來。 -";
+		close;
+	}
+	disable_items;
+	mes .n$;
+	mes "我是一名專門為武器和防具添加插槽的工程師。";
+	mes "賽亞布倫和雷布倫兩兄弟能處理的裝備，現在都由我來服務。";
+	mes "一般裝備都只收 ^FF0000" + callfunc("F_ItemCn_All",.stone) + " ×" + .cost_st + "^000000 和 ^FF0000" + callfunc("F_InsertComma", .cost_z) + " Zeny^000000。";
+	mes "但成功率只有 ^FF0000" + .rate + "%^000000，^FF0000失敗裝備會消失^000000。";
+	mes "（" + callfunc("F_ItemCn_All",.sun_src) + " 照雷布倫的特殊規則另計）";
+	next;
+	switch (select("選擇背包中的裝備打洞:可打洞裝備清單:插槽嘗試資訊:取消")) {
+	case 1:
+		break;
+	case 2:
+		mes .n$;
+		mes "^0000FF【武器】^000000";
+		for (.@i = 0; .@i < .nweap; .@i++) {
+			.@t$ = .@t$ + (.@t$ == "" ? "" : "、") + callfunc("F_ItemCn_All",.src[.@i]);
+			if ((.@i + 1) % 4 == 0 || .@i == .nweap - 1) {
+				mes .@t$;
+				.@t$ = "";
+			}
+		}
+		next;
+		mes .n$;
+		mes "^0000FF【防具】^000000";
+		.@total = getarraysize(.src);
+		for (.@i = .nweap; .@i < .@total; .@i++) {
+			.@t$ = .@t$ + (.@t$ == "" ? "" : "、") + callfunc("F_ItemCn_All",.src[.@i]);
+			if ((.@i - .nweap + 1) % 4 == 0 || .@i == .@total - 1) {
+				mes .@t$;
+				.@t$ = "";
+			}
+		}
+		close;
+	case 3:
+		mes .n$;
+		mes "打洞的規則請記清楚：";
+		mes "．一般裝備每次需要 " + callfunc("F_ItemCn_All",.stone) + " ×" + .cost_st + "＋" + callfunc("F_InsertComma", .cost_z) + " Zeny。";
+		mes "．成功率 ^FF0000" + .rate + "%^000000，^FF0000失敗裝備會消失^000000。";
+		mes "．" + callfunc("F_ItemCn_All",.sun_src) + " 特別：" + callfunc("F_ItemCn_All",.sun_mat) + " ×" + .sun_mat_n + "＋" + callfunc("F_InsertComma", .sun_zeny) + " Zeny，成功率 ^FF0000" + .sun_rate + "%^000000，失敗同樣會消失。";
+		mes "．^FF0000無論成功或失敗，材料與 Zeny 都不退還。^000000";
+		next;
+		mes .n$;
+		mes "．成功後會換成 ^0000FF+0 的有洞版本^000000：";
+		mes "  ^FF0000精鍊值、插在上面的卡片、隨機附魔都會消失^000000。";
+		mes "．綁定的裝備，打洞後會換成一般（未綁定）的有洞版本。";
+		mes "．請先把裝備^FF0000脫下放在背包^000000，穿在身上的我不收。";
+		mes "．租借（有期限）的裝備不能打洞。";
+		mes "．背包裡有好幾件同名裝備時，會由你指定要打哪一件。";
+		close;
+	case 4:
+		mes .n$;
+		mes "保重，冒險者。";
+		mes "如果你什麼時候想嘗試為裝備添加插槽，再來找我吧。";
+		close;
+	}
+
+	getinventorylist;
+	.@n = 0;
+	.@worn = 0;
+	.@rent = 0;
+	.@menu$ = "";
+	.@fl = freeloop();
+	freeloop(1);
+	for (.@i = 0; .@i < @inventorylist_count; .@i++) {
+		.@k = inarray(.src, @inventorylist_id[.@i]);
+		if (.@k < 0)
+			continue;
+		if (@inventorylist_equip[.@i] || @inventorylist_equipswitch[.@i]) {
+			.@worn++;
+			continue;
+		}
+		if (@inventorylist_expire[.@i]) {
+			.@rent++;
+			continue;
+		}
+		.@c1 = @inventorylist_card1[.@i];
+		.@forged = (.@c1 == 255 || .@c1 == 254 || .@c1 == 256);
+		.@cards = 0;
+		if (!.@forged) {
+			for (.@j = 1; .@j <= 4; .@j++) {
+				if (getd("@inventorylist_card" + .@j + "[" + .@i + "]") > 0)
+					.@cards++;
+			}
+		}
+		.@opts = 0;
+		for (.@j = 1; .@j <= 5; .@j++) {
+			if (getd("@inventorylist_option_id" + .@j + "[" + .@i + "]") != 0)
+				.@opts++;
+		}
+		.@c_idx[.@n] = @inventorylist_idx[.@i];
+		.@c_id[.@n] = @inventorylist_id[.@i];
+		.@c_k[.@n] = .@k;
+		.@c_ref[.@n] = @inventorylist_refine[.@i];
+		.@c_cards[.@n] = .@cards;
+		.@c_opts[.@n] = .@opts;
+		.@c_forged[.@n] = .@forged;
+		.@c_bound[.@n] = @inventorylist_bound[.@i];
+		.@c_uid$[.@n] = @inventorylist_uid$[.@i];
+		.@label$ = replacestr(callfunc("F_ItemCn_All",.@c_id[.@n]), ":", "：");
+		if (.@c_ref[.@n])
+			.@label$ = "+" + .@c_ref[.@n] + " " + .@label$;
+		if (.@cards)
+			.@label$ = .@label$ + "【卡" + .@cards + "】";
+		if (.@opts)
+			.@label$ = .@label$ + "【附魔" + .@opts + "】";
+		if (.@forged)
+			.@label$ = .@label$ + "【鍛造】";
+		if (.@c_bound[.@n])
+			.@label$ = .@label$ + "【綁定】";
+		.@menu$ = .@menu$ + .@label$ + ":";
+		.@n++;
+	}
+	freeloop(.@fl);
+	if (.@n == 0) {
+		mes .n$;
+		mes "你的背包裡沒有我能打洞的裝備。";
+		if (.@worn)
+			mes "有 " + .@worn + " 件可打洞的裝備正穿在身上，請先^FF0000脫下^000000再來。";
+		if (.@rent)
+			mes "有 " + .@rent + " 件是租借裝備，租借裝備不能打洞。";
+		mes "可以選「可打洞裝備清單」看看我能處理哪些裝備。";
+		close;
+	}
+	mes .n$;
+	mes "請選擇要打洞的那一件裝備。";
+	if (.@worn)
+		mes "（另有 " + .@worn + " 件穿在身上的沒有列出，要打請先脫下）";
+	next;
+	.@s = select(.@menu$ + "取消") - 1;
+	if (.@s >= .@n) {
+		mes .n$;
+		mes "需要一些時間考慮，是嗎？";
+		mes "好吧，我能理解。";
+		close;
+	}
+	.@idx = .@c_idx[.@s];
+	.@eid = .@c_id[.@s];
+	.@ref = .@c_ref[.@s];
+	.@uid$ = .@c_uid$[.@s];
+	.@bound = .@c_bound[.@s];
+	.@newid = .dst[.@c_k[.@s]];
+	if (.@eid == .sun_src) {
+		.@mat = .sun_mat;
+		.@mat_n = .sun_mat_n;
+		.@zeny = .sun_zeny;
+		.@rate = .sun_rate;
+	} else if (.@eid == .mj_src) {
+		.@mat = .stone;
+		.@mat_n = 1;
+		.@zeny = .mj_zeny;
+		.@rate = .mj_rate;
+	} else {
+		.@mat = .stone;
+		.@mat_n = .cost_st;
+		.@zeny = .cost_z;
+		.@rate = .rate;
+	}
+
+	mes .n$;
+	mes "目標：^0000FF" + (.@ref ? "+" + .@ref + " " : "") + callfunc("F_ItemCn_All",.@eid) + "^000000（" + getitemslots(.@eid) + " 洞）";
+	mes "成功後：^0000FF" + callfunc("F_ItemCn_All",.@newid) + "^000000（" + getitemslots(.@newid) + " 洞，+0）";
+	mes "材料：" + callfunc("F_ItemCn_All",.@mat) + " ×" + .@mat_n + "（持有 " + countitem(.@mat) + "）";
+	mes "費用：" + callfunc("F_InsertComma", .@zeny) + " Zeny";
+	mes "成功率：^FF0000" + .@rate + "%^000000";
+	mes "^FF0000無論成功或失敗，材料與 Zeny 都會扣除。^000000";
+	if (countitem(.@mat) < .@mat_n || Zeny < .@zeny) {
+		next;
+		mes .n$;
+		mes "我很想繼續這次添加插槽的嘗試，但你還缺少一些東西。";
+		if (countitem(.@mat) < .@mat_n)
+			mes "^FF0000" + callfunc("F_ItemCn_All",.@mat) + "不足。^000000";
+		if (Zeny < .@zeny)
+			mes "^FF0000Zeny 不足。^000000";
+		close;
+	}
+	next;
+	mes .n$;
+	mes "^FF0000【警告】成功率 " + .@rate + "%，失敗裝備會消失！^000000";
+	mes "成功時會換成 +0 的有洞版本：";
+	mes "．^FF0000精鍊值會歸零^000000" + (.@ref ? "（目前 +" + .@ref + "）" : "");
+	mes "．^FF0000插在上面的卡片會消失^000000" + (.@c_cards[.@s] ? "（目前 " + .@c_cards[.@s] + " 張）" : "");
+	mes "．^FF0000附魔會消失^000000" + (.@c_opts[.@s] ? "（目前 " + .@c_opts[.@s] + " 條隨機附魔）" : "");
+	if (.@c_forged[.@s])
+		mes "．^FF0000鍛造者名稱與屬性會消失^000000";
+	if (.@bound)
+		mes "．^FF0000綁定狀態不會保留^000000（打洞後為一般道具）。";
+	next;
+	if (select("我了解風險，嘗試添加插槽:取消") == 2) {
+		mes .n$;
+		mes "需要一些時間考慮，是嗎？";
+		mes "只要記住，如果你總是求穩的話，生活就沒什麼樂趣了～";
+		close;
+	}
+	mes .n$;
+	mes "^FF0000最後確認：^000000";
+	mes "成功率只有 ^FF0000" + .@rate + "%^000000，^FF0000失敗裝備會消失^000000，";
+	mes "附魔與卡片無論成敗都會消失，材料與 Zeny 也不退還。";
+	mes "對象：^0000FF" + (.@ref ? "+" + .@ref + " " : "") + callfunc("F_ItemCn_All",.@eid) + "^000000";
+	next;
+	if (select("確定打洞（失敗裝備會消失）:取消") == 2) {
+		mes .n$;
+		mes "好吧，下次再來。";
+		close;
+	}
+
+	// 執行前再確認那一件還在原背包序號（避免對話中交易／丟棄／穿上）
+	getinventorylist;
+	.@ok = 0;
+	for (.@i = 0; .@i < @inventorylist_count; .@i++) {
+		if (@inventorylist_idx[.@i] != .@idx)
+			continue;
+		if (@inventorylist_id[.@i] == .@eid && @inventorylist_uid$[.@i] == .@uid$ && @inventorylist_refine[.@i] == .@ref && !@inventorylist_equip[.@i] && !@inventorylist_equipswitch[.@i] && !@inventorylist_expire[.@i])
+			.@ok = 1;
+		break;
+	}
+	mes .n$;
+	if (!.@ok) {
+		mes "裝備有變動，請重新操作。";
+		close;
+	}
+	if (countitem(.@mat) < .@mat_n || Zeny < .@zeny) {
+		mes "材料或 Zeny 不足。";
+		close;
+	}
+	if (!checkweight(.@newid, 1)) {
+		mes "背包空間或負重不足。";
+		close;
+	}
+	.@success = (rand(100) < .@rate);
+	// 原裝備無論成敗都刪除；只刪選中的那一格
+	if (!delitemidx(.@idx, 1)) {
+		mes "發生錯誤，沒有扣除任何東西，請截圖回報 GM。";
+		close;
+	}
+	delitem .@mat, .@mat_n;
+	Zeny -= .@zeny;
+	if (.@success) {
+		getitem .@newid, 1;
+		specialeffect EF_SANCTUARY;
+		mes "太好了，看起來成功了。";
+		mes "做得相當不錯。恭喜！";
+		mes "獲得 ^0000FF" + callfunc("F_ItemCn_All",.@newid) + "^000000（" + getitemslots(.@newid) + " 洞）。";
+		close;
+	}
+	specialeffect EF_SUI_EXPLOSION;
+	mes "哇！......非常抱歉，失敗了。";
+	mes "^FF0000" + callfunc("F_ItemCn_All",.@eid) + " 消失了。^000000";
+	mes "這是你的運氣，由神註定的，好嗎？";
+	mes "別太失望，下次再試吧。";
+	close;
+
+OnInit:
+	.n$ = "[打洞師]";
+	.stone = 39313;	// 打洞石
+	.cost_st = 1;
+	.cost_z = 2000000;
+	.rate = 10;	// 成功率 %
+	// 太陽神之帽：官方雷布倫特殊服務（socket_enchant2.txt）黃金×2＋2 億 Zeny、成功率 90%、失敗全部消失
+	.sun_src = 5022;
+	.sun_mat = 969;
+	.sun_mat_n = 2;
+	.sun_zeny = 200000000;
+	.sun_rate = 90;
+	// .src 原裝備 → .dst 官方有洞版本（同索引對應）；前 .nweap 筆是武器，其餘是防具
+	// 武器：賽亞布倫 C/B/A/S → 雷布倫 C/B/A/S；防具：賽亞布倫 C/B/A/S → 雷布倫 C/B/A/S → 太陽神之帽
+	.nweap = 54;
+	setarray .src[0],1460,1950,1901,1519,1219,1714,1407,1123,1905,1954,1801,1713,1718,1619;
+	setarray .src[14],1168,1129,1261,1722,1522,1814,1163,1413,1239,1230,1236,13002,1135,1466;
+	setarray .src[28],1617,1554,1553,1556,1555,1304,1113,1523,13001,1257,1258,1256,1259,1524;
+	setarray .src[42],1918,1970,1477,1474,1167,1468,1225,1166,1224,1232,1528,1169,2307,2309;
+	setarray .src[56],2232,2216,2107,2314,2325,2321,2405,2403,2503,2101,2103,2105,5046,2230;
+	setarray .src[70],5114,2109,2330,2341,2316,2335,2411,5092,2505,2228,2337,2299,2507,2251;
+	setarray .src[84],2246,2605,2264,2256,2258,5017,5019,2235,2234,5053,2343,2602,2601,2619;
+	setarray .src[98],2253,5012,2244,5016,2609,2409,2287,2425,2334,2327,2111,2522,2339,5022;
+	setarray .dst[0],1461,1951,1902,1520,1220,1716,1408,1128,1906,1955,1802,1715,1726,1620;
+	setarray .dst[14],1171,1149,1266,1727,1532,1816,1172,1418,13016,13017,13018,13019,13400,1476;
+	setarray .dst[28],1618,1569,1568,1571,1570,1309,1114,1538,13030,1276,1277,1275,1278,1539;
+	setarray .dst[42],1922,1976,1479,1480,1178,1481,13032,1180,13031,13033,1540,1179,2308,2310;
+	setarray .dst[56],2233,2217,2108,2315,2326,2322,2406,2404,2504,2102,2104,2106,5168,2231;
+	setarray .dst[70],5120,2121,2331,2342,2317,2336,2412,5093,2506,2229,2359,5157,2525,5158;
+	setarray .dst[84],5159,2625,5167,5160,5161,5162,5163,5165,5164,5166,2360,2622,2621,2671;
+	setarray .dst[98],5351,5347,5348,5349,2715,2432,5350,2434,2372,2373,2128,2523,2371,5353;
+	setarray .src[112], 2629;
+	setarray .dst[112], 39685;
+	// Magingiorde 2629: stone+zeny, 80pct, dst 39685 (max 1 slot); rent via expire
+	.mj_src = 2629;
+	.mj_dst = 39685;
+	.mj_rate = 80;
+	.mj_zeny = 2000000;
+	waitingroom "官方裝備打洞",0;
+	end;
+}

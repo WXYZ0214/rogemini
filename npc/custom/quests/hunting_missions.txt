@@ -1,0 +1,336 @@
+//===== rAthena Script =======================================
+//= 狩獵任務
+//===== 作者：==================================================
+//= Euphy
+//===== 目前版本：==============================================
+//= 1.4
+//===== 相容於：================================================ 
+//= rAthena Project
+//===== 描述：==================================================
+//= 隨機狩獵任務。
+//= 獎勵根據任務難度而定。
+//= 
+//= 注意：需要 SQL 魔物資料庫。
+//===== 額外說明：==============================================
+//= 1.0 初始腳本。
+//= 1.1 小幅改善與修正。
+//= 1.2 新增組隊支援，並以
+//=     SQL 查詢取代黑名單，兩者皆感謝 AnnieRuru。
+//= 1.3 重新加入適用於 SQL 查詢的黑名單。
+//= 1.3a 新增任務重置選項。
+//= 1.3b 函數更新。
+//= 1.4 檢查已刪除角色，感謝 AnnieRuru。
+//=     語法更新與風格清理。
+//============================================================
+
+prontera,152,187,6	script	狩獵任務	4_F_EDEN_MASTER,{
+function Chk;
+	mes "[狩獵任務]";
+	mes "你好，" + strcharinfo(0) + "！";
+	if (!#Mission_Delay) {
+		next;
+		mes "[狩獵任務]";
+		mes "我找不到任何記錄……";
+		mes "你一定是新來的吧！";
+		emotion ET_HUK;
+		next;
+		callsub Mission_Info;
+		emotion ET_GO;
+		#Mission_Delay = 1;
+		close;
+	}
+	mes F_Rand("一如既往地努力工作……", "希望你沒有在偷懶……");
+	mes "有什麼我可以";
+	mes "幫忙的嗎？";
+	mes " ";
+	mes "^777777~ 你已完成 " + F_InsertPlural(Mission_Total,"個任務","個任務","^0055FF%d^777777 %s") + "。 ~^000000";
+	next;
+	switch(select(
+		((!Mission0) ? " ~ 新任務::" : ": ~ 任務狀態: ~ 放棄任務") +
+		": ~ 說明: ~ 任務商店: ~ 查看頂尖獵人: ~ ^777777取消^000000"
+	)) {
+	case 1:
+		mes "[狩獵任務]";
+		if (#Mission_Count) {
+			mes "你已經開始了一個任務";
+			mes "在另一個角色上。";
+			if (!@hm_char_del_check) {  // 檢查已刪除的角色
+				query_sql("SELECT 1 FROM `char_reg_num` WHERE `key` = 'Mission0' AND `char_id` IN(SELECT `char_id` FROM `char` WHERE `account_id` = " + getcharid(3) + ")", .@i);
+				if (!.@i) {
+					next;
+					mes "[狩獵任務]";
+					mes "我似乎找不到任何記錄";
+					mes "關於那個角色的……";
+					mes "請稍等一下。";
+					emotion ET_SCRATCH;
+					#Mission_Count = 0;
+				}
+				@hm_char_del_check = true;
+			}
+			close;
+		}
+		if (#Mission_Delay > gettimetick(2) && .Delay) {
+			mes "恐怕你需要等待 " + Time2Str(#Mission_Delay) + " 才能再接另一個任務。";
+			close;
+		}
+		mes "你需要狩獵：";
+		query_sql("SELECT ID FROM `" + .mob_db$ + "` WHERE left(name_aegis, 4) != 'meta' AND left(name_aegis, 2) != 'E_' AND base_exp > 0 AND job_exp > 0 AND (class != 'boss' OR class is null) AND (drop3_item like '%_card' OR drop4_item like '%_card' OR drop5_item like '%_card' OR drop6_item like '%_card' OR drop7_item like '%_card' OR drop8_item like '%_card' OR drop9_item like '%_card' OR drop10_item like '%_card') AND ID < 2000 AND instr('"+.Blacklist$+"',ID) = 0 ORDER BY rand() LIMIT " + .Quests, .@mob);
+		
+		for (.@i = 0; .@i < .Quests; .@i++) {
+			setd "Mission" + .@i, .@mob[.@i];
+			setd "Mission" + .@i +"_", 0;
+		}
+		#Mission_Count = rand(.Count[0], .Count[1]);
+		callsub Mission_Status;
+		next;
+		mes "[狩獵任務]";
+		mes "完成後回來";
+		mes "回報。";
+		mes "祝你好運！";
+		close;
+	case 2:
+		mes "[狩獵任務]";
+		mes "任務狀態：";
+		callsub Mission_Status;
+		close;
+	case 3:
+		mes "[狩獵任務]";
+		mes "你真的要";
+		mes "放棄你的任務嗎？";
+		if (.Reset < 0 && .Delay)
+			mes "你的冷卻時間不會被重置。";
+		else if (.Reset > 0)
+			mes "需要花費 " + F_InsertComma(.Reset) + " Zeny。";
+		next;
+		switch(select(" ~ 放棄...: ~ ^777777取消^000000")) {
+		case 1:
+			if (.Reset > 0) {
+				if (Zeny < .Reset) {
+					mes "[狩獵任務]";
+					mes "你沒有足夠的";
+					mes "Zeny 來放棄這個任務。";
+					emotion ET_SORRY;
+					close;
+				}
+				Zeny -= .Reset;
+				emotion ET_MONEY;
+			}
+			mes "[狩獵任務]";
+			mes "好的，我已經取消了";
+			mes "你目前的任務。";
+			specialeffect2 EF_STORMKICK4;
+			for (.@i = 0; .@i < .Quests; .@i++) {
+				setd "Mission"+.@i, 0;
+				setd "Mission"+.@i+"_", 0;
+			}
+			#Mission_Count = 0;
+			if (.Reset < 0 && .Delay)
+				#Mission_Delay = gettimetick(2) + (.Delay * 3600);
+			close;
+		case 2:
+			mes "[狩獵任務]";
+			mes "我就知道你在開玩笑！";
+			mes "繼續加油吧。";
+			emotion ET_SMILE;
+			close;
+		}
+	case 4:
+		callsub Mission_Info;
+		close;
+	case 5:
+		mes "[狩獵任務]";
+		mes "你有 ^0055FF" + #Mission_Points + "^000000 任務點數。";
+		mes "好好使用它們吧！";
+		callshop "mission_shop",1;
+		npcshopattach "mission_shop";
+		end;
+	case 6:
+		mes "[狩獵任務]";
+		mes "頂尖獵人是：";
+		query_sql("SELECT char_id AS id, (SELECT `name` FROM `char` WHERE char_id = id),`value` FROM `char_reg_num` WHERE `key` = 'Mission_Total' ORDER BY CAST(`value` AS SIGNED) DESC LIMIT 5", .@id, .@name$, .@val);
+		for (.@i = 0; .@i < 5; .@i++)
+			mes "  [排名 " + (.@i+1) + "]  " + ((.@name$[.@i] == "") ? "^777777無" : "^0055FF" + .@name$[.@i]+"^000000 : ^FF0000" + .@val[.@i] + " 點") + "^000000";
+		close;
+	case 7:
+		mes "[狩獵任務]";
+		mes "沒事嗎？好吧……";
+		emotion ET_SCRATCH;
+		close;
+	}
+	end;
+
+Mission_Status:
+	@f = false;
+	deletearray .@j[0], getarraysize(.@j);
+	for (.@i = 0; .@i < .Quests; .@i++) {
+		.@j[.@i] = getd("Mission" + .@i);
+		.@j[.Quests] = .@j[.Quests] + strmobinfo(3,.@j[.@i]);
+		.@j[.Quests+1] = .@j[.Quests+1] + (strmobinfo(6,.@j[.@i]) / (getbattleflag("base_exp_rate") / 100) * .Modifier[0]);
+		.@j[.Quests+2] = .@j[.Quests+2] + (strmobinfo(7,.@j[.@i]) / (getbattleflag("job_exp_rate") / 100) * .Modifier[1]);
+		mes " > "+Chk(getd("Mission"+.@i+"_"),#Mission_Count) + strmobinfo(1,.@j[.@i]) + " (" + getd("Mission"+.@i+"_") + "/" + #Mission_Count + ")^000000";
+	}
+
+	// 獎勵公式：
+	.@Mission_Points = 3 + (.@j[.Quests] / .Quests / 6);
+	.@Base_Exp = #Mission_Count * .@j[.Quests+1] / 5;
+	.@Job_Exp = #Mission_Count * .@j[.Quests+2] / 5;
+	.@Zeny = #Mission_Count * .Quests * .@j[.@i] * .Modifier[2];
+
+	next;
+	mes "[狩獵任務]";
+	mes "任務獎勵：";
+	mes " > 任務點數：^0055FF" + .@Mission_Points + "^000000";
+	mes " > 基礎經驗值：^0055FF" + F_InsertComma(.@Base_Exp) + "^000000";
+	mes " > 職業經驗值：^0055FF" + F_InsertComma(.@Job_Exp) + "^000000";
+	mes " > Zeny：^0055FF" + F_InsertComma(.@Zeny) + "^000000";
+	if (@f) {
+		@f = false;
+		return;
+	}
+	next;
+	mes "[狩獵任務]";
+	mes "哦，你完成了！";
+	mes "做得好。";
+	mes "這是你的獎勵。";
+	emotion ET_BEST;
+	specialeffect2 EF_ANGEL;
+	specialeffect2 EF_TRUESIGHT;
+	#Mission_Points += .@Mission_Points;
+	BaseExp += .@Base_Exp;
+	JobExp += .@Job_Exp;
+	Zeny += .@Zeny;
+	for (.@i = 0; .@i < .Quests; .@i++) {
+		setd "Mission" + .@i, 0;
+		setd "Mission" + .@i+"_", 0;
+	}
+	#Mission_Count = 0;
+	if (.Delay)
+		#Mission_Delay = gettimetick(2) + (.Delay * 3600);
+	Mission_Total++;
+	if (Mission_Total == 1)
+		query_sql("INSERT INTO `char_reg_num` (`char_id`,`key`,`index`,`value`) VALUES (" + getcharid(0) + ",'Mission_Total','0',1)");
+	else
+		query_sql("UPDATE `char_reg_num` SET `value` = " + Mission_Total + " WHERE `char_id` = " + getcharid(0) + " AND `key` = 'Mission_Total'");
+	close;
+
+Mission_Info:
+	mes "[狩獵任務]";
+	mes "如果你願意的話，我可以";
+	mes "指派你一個隨機狩獵任務。";
+	mes "有些比其他更容易，但";
+	mes "獎勵會隨難度增加。";
+	next;
+	mes "[狩獵任務]";
+	mes "任務點數是共用的";
+	mes "所有角色之間共用。";
+	if (.Delay)
+		mes "冷卻時間也是。";
+	mes "你不能同時在";
+	mes "多個角色上接任務。";
+	next;
+	mes "[狩獵任務]";
+	mes "你可以開始一個任務";
+	mes (.Delay ? "每 " + ((.Delay == 1) ? "小時。" : .Delay + " 小時。") : "隨時。");
+	mes "就是這些了～";
+	return;
+
+function Chk {
+	if (getarg(0) < getarg(1)) {
+		@f = true;
+		return "^FF0000";
+	} else
+		return "^00FF00";
+}
+
+OnBuyItem:
+	.@size = getarraysize(@bought_nameid);
+	for (.@i = 0; .@i < .@size; .@i++) {
+		.@j = inarray(.Shop, @bought_nameid[.@i]);
+		.@cost += (.Shop[.@j+1] * @bought_quantity[.@i]);
+	}
+	mes "[狩獵任務]";
+	if (.@cost > #Mission_Points)
+		mes "你沒有足夠的任務點數。";
+	else {
+		for (.@i = 0; .@i < .@size; .@i++) {
+			getitem @bought_nameid[.@i], @bought_quantity[.@i];
+			dispbottom "已購買 " + @bought_quantity[.@i] + "x " + getitemname(@bought_nameid[.@i]) + "。";
+		}
+		#Mission_Points -= .@cost;
+		mes "交易完成。";
+		emotion ET_MONEY;
+	}
+	deletearray @bought_nameid[0], .@size;
+	deletearray @bought_quantity[0], .@size;
+	close;
+
+OnNPCKillEvent:
+	if (!getcharid(1) || !.Party) {
+		if (!#Mission_Count || !Mission0) end;
+		for (.@i = 0; .@i < .Quests; .@i++) {
+			if (strmobinfo(1,killedrid) == strmobinfo(1,getd("Mission" + .@i))) {
+				if (getd("Mission" + .@i + "_") < #Mission_Count) {
+					dispbottom "[狩獵任務] 已擊殺 " + (set(getd("Mission" + .@i + "_"),getd("Mission" + .@i + "_") + 1)) +
+					           " / " + #Mission_Count + " " + strmobinfo(1,killedrid) + "。";
+					end;
+				}
+			}
+		}
+	} else if (.Party) {
+		.@mob = killedrid;
+		getmapxy(.@map1$,.@x1,.@y1);
+		getpartymember getcharid(1),1;
+		getpartymember getcharid(1),2;
+		for (.@i = 0; .@i < $@partymembercount; .@i++) {
+			if (isloggedin($@partymemberaid[.@i], $@partymembercid[.@i])) {
+				set .@Mission_Count, getvar(#Mission_Count, $@partymembercid[.@i]);
+				set .@Mission0, getvar(Mission0, $@partymembercid[.@i]);
+				set .@HP, readparam(HP, $@partymembercid[.@i]);
+
+				if (.@Mission_Count && .@Mission0 && .@HP > 0) {
+					getmapxy(.@map2$,.@x2,.@y2,BL_PC,rid2name($@partymemberaid[.@i]));
+					if ((.@map1$ == .@map2$ || .Party == 1) && (distance(.@x1,.@y1,.@x2,.@y2) <= 30 || .Party < 3)) {
+						for (.@j = 0; .@j < .Quests; .@j++) {
+							.@my_mob_id = getvar( getd("Mission"+.@j),$@partymembercid[.@i] );
+							.@my_count = getvar( getd("Mission"+.@j+"_"), $@partymembercid[.@i] );
+							if (strmobinfo(1,.@mob) == strmobinfo(1,.@my_mob_id)) {
+								if (.@my_count < .@Mission_Count) {
+									setd "Mission"+.@j+"_", (.@my_count+1), $@partymembercid[.@i];
+									dispbottom "[狩獵任務] 已擊殺 " + (.@my_count+1) + " / " + .@Mission_Count + " " + strmobinfo(1,.@mob) + "。", 0x777777, $@partymembercid[.@i];
+									break;
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	end;
+
+OnInit:
+	.Delay = 12;            // 任務冷卻時間，以小時為單位（0 為停用）。
+	.Quests = 4;            // 每個任務的子任務數量（增加獎勵）。
+	.Party = 3;             // 組隊選項：0（不含組隊擊殺），1（含組隊擊殺），2（僅同地圖），3（僅螢幕範圍內）
+	.Reset = -1;            // 重置選項：-1（放棄任務設定冷卻時間），0（無冷卻時間），[Zeny]（放棄任務的花費，無冷卻時間）
+	setarray .Count[0],     // 每個子任務的最小與最大魔物數量（增加獎勵）。
+		40,70;
+	setarray .Modifier[0],  // 基礎經驗值、職業經驗值和 Zeny 獎勵的倍率。
+		getbattleflag("base_exp_rate")/100,getbattleflag("job_exp_rate")/100,60;
+	.mob_db$ =              // SQL 魔物資料庫的表名
+		(checkre(0))?"mob_db_re":"mob_db";
+	setarray .Shop[0],      // 獎勵物品：<ID>,<點數花費>（每次狩獵約 10~20 點）。
+		512,1,513,1,514,1,538,5,539,5,558,10,561,10;
+	.Blacklist$ =           // 黑名單魔物 ID。
+		"1062,1088,1183,1186,1200,1212,1220,1221,1234,1235,"+
+		"1244,1245,1250,1268,1290,1293,1294,1296,1298,1299,"+
+		"1300,1301,1303,1304,1305,1306,1308,1309,1311,1313,"+
+		"1515,1588,1618,1676,1677,1678,1679,1796,1797,1974,"+
+		"1975,1976,1977,1978,1979";
+
+	npcshopdelitem "mission_shop",512;
+	for (.@i = 0; .@i < getarraysize(.Shop); .@i += 2)
+		npcshopadditem "mission_shop", .Shop[.@i], .Shop[.@i+1];
+	end;
+}
+-	shop	mission_shop	-1,512:-1

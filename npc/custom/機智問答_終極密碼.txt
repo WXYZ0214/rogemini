@@ -1,0 +1,695 @@
+//===== 終極密碼/終極炸彈（原「機智問答」NPC，2026-10-08 改名）========================
+//= 改編自經典 EA 終極密碼 v1.3，適配 rAthena
+//= 主城 NPC：prontera,231,61 ｜ 活動地圖：quiz_00
+//============================================================
+
+// 活動地圖限制（與官方 quiz_00 部分重疊，重複設定無害）
+quiz_00	mapflag	nopenalty
+quiz_00	mapflag	noteleport
+quiz_00	mapflag	nodrop
+quiz_00	mapflag	nomemo
+quiz_00	mapflag	monster_noteleport
+quiz_00	mapflag	nosave	SavePoint
+quiz_00	mapflag	nobranch
+quiz_00	mapflag	nochat
+quiz_00	mapflag	novending
+quiz_00	mapflag	noicewall
+quiz_00	mapflag	noskill
+quiz_00	mapflag	nocostume
+
+prontera,231,61,5	script	終極密碼/終極炸彈	607,{
+	mes "[終極密碼/終極炸彈]";
+	mes "歡迎參加機智活動！請選擇：";
+	next;
+	switch (select("益智問答（300題挑戰）", "終極密碼／終極炸彈", "離開")) {
+	case 1:
+		// 主人暫關：益智問答腳本已自 conf 卸載；還原時改回 callfunc "QuizTrivia_Start";
+		mes "[益智問答]";
+		mes "目前暫時關閉，請稍後再來。";
+		close;
+		end;
+	case 2:
+		callfunc "f_Code_Main_NPC", 0;
+		end;
+	case 3:
+		close;
+	}
+	end;
+
+// 2026-10-23 主人改：每天只開 00:00 一場（00:00 開放報名、00:10 開始）
+OnClock0000:
+	callfunc "f_Code_Main_NPC", 1;
+	end;
+
+OnInit:
+	set $@Code_State, 0;
+	set $@Code_Type, 2;
+	set $@Code_Name$, "密碼";
+	set $@Code_Zeny, 50000;
+	set $@Code_P1, 5;
+	set $@Code_P2, 1000;
+	set $@Code_P3, 3;
+	set $@Code_P4, 3;
+	setarray $@Code_Prize[1], 39084, 1;
+	set $@Main_Twon$, "prontera 154 180";
+	waitingroom "終極密碼 猜數字贏轉蛋", 0;
+	end;
+
+// 活動結束後 SYS_Code_Join 會刪掉本 NPC 的聊天室，這裡重建說明
+OnChatReset:
+	delwaitingroom;
+	waitingroom "終極密碼 猜數字贏轉蛋", 0;
+	end;
+}
+
+function	script	f_Code_Main_NPC	{
+	if (getarg(0) == 1)
+		goto OpenDailyCode;
+
+	if (getgmlevel() >= 1) {
+		mes "[終極密碼/終極炸彈]";
+		mes "GM 管理選單";
+		switch ($@Code_State) {
+		case 0:
+			mes "現在的活動狀態：^ff0000關閉中^000000";
+			mes "現在時間：^FF0000" + gettimestr("%Y-%m/%d %H:%M:%S", 21) + "^000000";
+			switch (select("跳過 GM 選單", "現在開啟【終極密碼】", "現在開啟【終極炸彈】", "進入活動場地(隱身)", "進入活動場地")) {
+			case 1: goto MENU01;
+			case 2: goto Start_Code;
+			case 3: goto Start_Bom;
+			case 4: goto GMIn01;
+			case 5: goto GMIn02;
+			}
+			break;
+		case 1:
+			mes "現在的活動狀態：^ffa500報名中^000000";
+			mes "現在時間：^FF0000" + gettimestr("%Y-%m/%d %H:%M:%S", 21) + "^000000";
+			switch (select("跳過 GM 選單", "現在進行【活動】", "進入活動場地(隱身)", "進入活動場地")) {
+			case 1: goto MENU01;
+			case 2:
+				setnpctimer 595000, "SYS_Code_Join";
+				mes "[終極密碼/終極炸彈]";
+				announce "[活動公告]：【終極" + $@Code_Name$ + "】被 GM 啟動了，五秒後進行，要參加的請找【終極密碼/終極炸彈】NPC 報名!! 獎勵：道館轉蛋排名獎＋參與天賦點+1 ", 0, "0xFF0000", FW_NORMAL, 12;
+				mes "【終極" + $@Code_Name$ + "】五秒後進行";
+				close;
+			case 3: goto GMIn01;
+			case 4: goto GMIn02;
+			}
+			break;
+		case 2:
+			mes "現在的活動狀態：^008000進行中^000000";
+			mes "現在時間：^FF0000" + gettimestr("%Y-%m/%d %H:%M:%S", 21) + "^000000";
+			switch (select("跳過 GM 選單", "進入活動場地(隱身)", "進入活動場地")) {
+			case 1: goto MENU01;
+			case 2: goto GMIn01;
+			case 3: goto GMIn02;
+			}
+			break;
+		}
+MENU01:
+		next;
+	}
+
+	set @Prize_Name$, "第1名 " + getitemname($@Code_Prize[1]) + "×" + ($@Code_Prize[2] * 3) + "、第2名×" + ($@Code_Prize[2] * 2) + "、第3名×" + $@Code_Prize[2];
+	for (set @TEMP, 3; @TEMP < getarraysize($@Code_Prize); set @TEMP, @TEMP + 2)
+		set @Prize_Name$, @Prize_Name$ + "、" + getitemname($@Code_Prize[@TEMP]) + "[" + $@Code_Prize[@TEMP + 1] + "個]";
+
+	if ($@Code_State == 0) {
+		if (Get_Code == 1) {
+			mes "[終極密碼/終極炸彈]";
+			mes "活動費用退回了，請確認";
+			set Zeny, Zeny + $@Code_Zeny;
+			set Get_Code, 0;
+			next;
+		}
+		mes "[終極密碼/終極炸彈]";
+		mes "【終極密碼】固定場次：";
+		mes "^FF6600 每天 00:00 一場^000000";
+		mes "活動獎品^FF6600(依名次)^000000：";
+		mes "^FF6600" + @Prize_Name$ + "^000000";
+		mes "請踴躍參加！";
+		close;
+	}
+
+	if ($@Code_State == 2) {
+		mes "[終極密碼/終極炸彈]";
+		mes "【終極" + $@Code_Name$ + "】已經開始了，請參加下一場次";
+		close;
+	}
+
+	if ($@Code_State == 1 && Get_Code == 1) {
+		for (set @TEMP, 1; @TEMP <= $@Code_People_Num; set @TEMP, @TEMP + 1) {
+			if ($@Code_People_Temp[@TEMP] == getcharid(0))
+				goto Code_Waiting;
+		}
+		mes "[終極密碼/終極炸彈]";
+		mes "您有[報名但未參與活動記錄]";
+		mes "前回報名費用已退回，請確認";
+		set Zeny, Zeny + $@Code_Zeny;
+		set Get_Code, 0;
+		next;
+	}
+
+	if ($@Code_State == 1) {
+		mes "[終極密碼/終極炸彈]";
+		mes "【終極" + $@Code_Name$ + "】規則如下：";
+		switch ($@Code_Type) {
+		case 1:
+			mes "^FF6600☆ 優先猜中金庫密碼的為勝利者^000000";
+			break;
+		case 2:
+			mes "^FF6600☆ 不踩到炸彈，存活越久的為勝利者^000000";
+			break;
+		}
+		mes "☆ " + $@Code_Name$ + "範圍：１～人數×２００";
+		mes "☆ 超時未輸入【終極" + $@Code_Name$ + "】者淘汰";
+		next;
+		if ($@Code_People_Num != 0) {
+			mes "[終極密碼/終極炸彈]";
+			mes "目前的報名名單：";
+			for (set @TEMP, 1; @TEMP < $@Code_People_Num + 1; set @TEMP, @TEMP + 1)
+				mes @TEMP + ". ^FF6600" + $@Code_People_Temp$[@TEMP] + "^000000";
+			mes "------------------------";
+			next;
+		}
+		mes "[終極密碼/終極炸彈]";
+		mes "【終極" + $@Code_Name$ + "】開放報名中";
+		mes "報名費用：^FF6600" + callfunc("F_InsertComma", $@Code_Zeny) + " Zeny^000000";
+		if ($@Code_Bom_Prize[1] != 0 && $@Code_Type == 2) {
+			mes "活動獎品：^FF6600";
+			for (set @TEMP, 1; @TEMP <= $@Code_P4 * 2; set @TEMP, @TEMP + 2) {
+				if ($@Code_Bom_Prize[@TEMP] != 0)
+					mes "第" + (@TEMP + 1) / 2 + "名：" + getitemname($@Code_Bom_Prize[@TEMP]) + "[" + $@Code_Bom_Prize[@TEMP + 1] + "個]";
+			}
+		} else {
+			mes "活動獎品^FF6600(依名次)^000000：";
+			mes "^FF6600" + @Prize_Name$ + "^000000";
+		}
+		mes "^FF0000報名前請詳讀規則^000000";
+		if (select("我要參加", "我不想要參加") == 2)
+			goto EXIT;
+		if (Zeny < $@Code_Zeny)
+			goto NO_ZENY;
+		if ($@Code_People_Num >= $@Code_P2) {
+			mes "[終極密碼/終極炸彈]";
+			mes "抱歉，活動人數已滿（最多 " + $@Code_P2 + " 人）";
+			close;
+		}
+		set Get_Code, 1;
+		set $@Code_People_Num, $@Code_People_Num + 1;
+		$@Code_People_Temp[$@Code_People_Num] = getcharid(0);
+		$@Code_People_Temp$[$@Code_People_Num] = strcharinfo(0);
+		set Zeny, Zeny - $@Code_Zeny;
+		goto Code_Waiting;
+	}
+	return;
+
+NO_ZENY:
+	mes "[終極密碼/終極炸彈]";
+	mes "你的 Zeny 不足，無法參加";
+	close;
+
+Code_Waiting:
+	mes "[終極密碼/終極炸彈]";
+	mes "你已報名，請等待活動開始";
+	mes "^FF6600時間到會自動傳送入場^000000";
+	mes "目前報名名單：";
+	for (set @TEMP, 1; @TEMP < $@Code_People_Num + 1; set @TEMP, @TEMP + 1)
+		mes @TEMP + ". ^FF6600" + $@Code_People_Temp$[@TEMP] + "^000000";
+	close;
+
+EXIT:
+	mes "[終極密碼/終極炸彈]";
+	mes "想參加時再來找我吧";
+	close;
+
+Start_Code:
+	next;
+	set $@Code_Type, 1;
+	set $@Code_Name$, "密碼";
+	initnpctimer "SYS_Code_Join";
+	mes "[終極密碼/終極炸彈]";
+	mes "已開啟【終極密碼】";
+	sleep2 1000;
+	goto MENU01;
+
+Start_Bom:
+	deletearray $@Code_Bom_Prize[1], $@Code_P4 * 2;
+	next;
+	for (set @TEMP, 1; @TEMP <= $@Code_P4; set @TEMP, @TEMP + 1) {
+Bom_Prize_Name:
+		mes "[終極密碼/終極炸彈]";
+		mes "^FF6600請設置活動獎品、數量^000000";
+		if (@TEMP == 1)
+			mes "輸入 ^FF00009^000000 取消自訂獎品";
+		else
+			mes "輸入 ^FF00009^000000 終止自訂獎品";
+		mes "最多設置到第 " + $@Code_P4 + " 名獎品";
+		mes "請輸入 ^FF0000第 " + @TEMP + " 名^000000 獎品 ID";
+		next;
+		close2;
+		input @TEMP1;
+		if (@TEMP1 == 9)
+			goto Bom_menu;
+		if (getitemname(@TEMP1) == "null") {
+			mes "^FF0000沒有這個物品，請重新輸入^000000";
+			next;
+			goto Bom_Prize_Name;
+		}
+Bom_Prize_Num:
+		next;
+		mes "獎品：" + getitemname(@TEMP1);
+		mes "請輸入獎品數量";
+		close2;
+		input @TEMP2;
+		if (@TEMP2 <= 0) {
+			mes "^FF0000數量不可低於 1^000000";
+			goto Bom_Prize_Num;
+		}
+		next;
+		$@Code_Bom_Prize[(@TEMP * 2) - 1] = @TEMP1;
+		$@Code_Bom_Prize[@TEMP * 2] = @TEMP2;
+	}
+Bom_menu:
+	if ($@Code_Bom_Prize[1] != 0) {
+		mes "[終極密碼/終極炸彈]";
+		mes "您設置的獎品：^FF6600";
+		for (set @TEMP, 1; @TEMP <= $@Code_P4 * 2; set @TEMP, @TEMP + 2) {
+			if ($@Code_Bom_Prize[@TEMP] != 0)
+				mes "第" + (@TEMP + 1) / 2 + "名：" + getitemname($@Code_Bom_Prize[@TEMP]) + "[" + $@Code_Bom_Prize[@TEMP + 1] + "個]";
+		}
+		mes "^000000------------------------";
+		if (select("正確", "返回修改") == 2)
+			goto Start_Bom;
+		next;
+	}
+	set $@Code_Type, 2;
+	set $@Code_Name$, "炸彈";
+	initnpctimer "SYS_Code_Join";
+	delwaitingroom "終極密碼/終極炸彈";
+	waitingroom "＊【終極" + $@Code_Name$ + "】＊", 0;
+	mes "[終極密碼/終極炸彈]";
+	mes "已開啟【終極炸彈】";
+	sleep2 1000;
+	goto MENU01;
+
+GMIn01:
+	setoption Option_Invisible, true;
+GMIn02:
+	warp "quiz_00", 10, 116;
+	end;
+
+OpenDailyCode:
+	if ($@Code_State != 0)
+		end;
+	set $@Code_Type, 1;
+	set $@Code_Name$, "密碼";
+	initnpctimer "SYS_Code_Join";
+	delwaitingroom "終極密碼/終極炸彈";
+	waitingroom "＊【終極" + $@Code_Name$ + "】＊", 0;
+	end;
+}
+
+-	script	SYS_Code_Join	-1,{
+OnTimer1000:
+	hideonnpc "CodeHost#quiz";
+	disablenpc "CodeHost#quiz";
+	deletearray $@Code_People_Temp[1], $@Code_P2;
+	deletearray $@Code_People_Temp$[1], $@Code_P2;
+	set $@Code_People_Num, 0;
+	set $@Code_State, 1;
+	announce "[活動公告]：【終極" + $@Code_Name$ + "】還有10分鐘就要開始，要參加的請找【終極密碼/終極炸彈】NPC 報名!! 獎勵：道館轉蛋排名獎＋參與天賦點+1 ", 0, "0xFF0000", FW_NORMAL, 12;
+	end;
+
+OnTimer300000:
+	announce "[活動公告]：【終極" + $@Code_Name$ + "】還有5分鐘就要開始，要參加的請找【終極密碼/終極炸彈】NPC 報名!! 獎勵：道館轉蛋排名獎＋參與天賦點+1 ", 0, "0xFF0000", FW_NORMAL, 12;
+	end;
+
+OnTimer420000:
+	announce "[活動公告]：【終極" + $@Code_Name$ + "】還有3分鐘就要開始，要參加的請找【終極密碼/終極炸彈】NPC 報名!! 獎勵：道館轉蛋排名獎＋參與天賦點+1 ", 0, "0xFF0000", FW_NORMAL, 12;
+	end;
+
+OnTimer600000:
+	for (set .TEMP, 1; .TEMP <= $@Code_People_Num; set .TEMP, .TEMP + 1) {
+Check_Code1:
+		if (attachrid(getcharid(3, $@Code_People_Temp$[.TEMP])) == 0) {
+			set $@Code_People_Num, $@Code_People_Num - 1;
+			deletearray $@Code_People_Temp[.TEMP], 1;
+			deletearray $@Code_People_Temp$[.TEMP], 1;
+			detachrid;
+			goto Check_Code1;
+		}
+		detachrid;
+	}
+	if ($@Code_People_Num == 0)
+		goto No_people;
+	if ($@Code_People_Num < $@Code_P1)
+		goto LESS_PEOPLE;
+	set $@Code_State, 2;
+	// 2026-10-23 參與獎名單：開場時在場的參賽者（活動結束各天賦點 +1，同 IP 最多 2 人）
+	deletearray $@CodePartAid;
+	deletearray $@CodePartCid;
+	for (set .TEMP, 1; .TEMP <= $@Code_People_Num; set .TEMP, .TEMP + 1) {
+		$@CodePartAid[.TEMP - 1] = getcharid(3, $@Code_People_Temp$[.TEMP]);
+		$@CodePartCid[.TEMP - 1] = $@Code_People_Temp[.TEMP];
+	}
+	announce "[活動公告]：【終極" + $@Code_Name$ + "】參加人員： ", 0, "0xFF0000", FW_NORMAL, 12;
+	announce "------------------------ ", 0, "0xFF0000", FW_NORMAL, 12;
+	for (set .TEMP, 1; .TEMP <= $@Code_People_Num; set .TEMP, .TEMP + 1) {
+		announce .TEMP + ". " + $@Code_People_Temp$[.TEMP] + " ", 0, "0xFF0000", FW_NORMAL, 12;
+		if (attachrid(getcharid(3, $@Code_People_Temp$[.TEMP]))) {
+			warp "quiz_00", 10, 116;
+			detachrid;
+		}
+		sleep2 100;
+	}
+	announce "------------------------ ", 0, "0xFF0000", FW_NORMAL, 12;
+	announce "[活動公告]：【終極" + $@Code_Name$ + "】參加 " + $@Code_People_Num + " 人，現在開始!! ", 0, "0xFF0000", FW_NORMAL, 12;
+	sleep2 1000;
+	initnpctimer "SYS_Code_Index";
+	goto SYS_EndTime;
+
+LESS_PEOPLE:
+	announce "[活動公告]：【終極" + $@Code_Name$ + "】報名 " + $@Code_People_Num + " 人（在線） ", 0, "0xFF0000", FW_NORMAL, 12;
+	announce "[活動公告]：人數低於 " + $@Code_P1 + " 人，本回取消 ", 0, "0xFF0000", FW_NORMAL, 12;
+	announce "[活動公告]：已報名者請找 NPC 領回報名費 ", 0, "0xFF0000", FW_NORMAL, 12;
+	goto SYS_EndTimer;
+
+No_people:
+	announce "[活動公告]：【終極" + $@Code_Name$ + "】無人參加，本回取消 ", 0, "0xFF0000", FW_NORMAL, 12;
+
+SYS_EndTimer:
+	set $@Code_State, 0;
+
+SYS_EndTime:
+	stopnpctimer;
+	setnpctimer 0, "SYS_Code_Join";
+	delwaitingroom "終極密碼/終極炸彈";
+	donpcevent "終極密碼/終極炸彈::OnChatReset";
+	end;
+}
+
+quiz_00,11,116,5	script	SYS_Code_Index	-1,{
+OnTimer100:
+	mapannounce "quiz_00", "【終極" + $@Code_Name$ + "】開始前，請先詳讀規則： ", bc_map, "0xFF0000";
+	switch ($@Code_Type) {
+	case 1:
+		mapannounce "quiz_00", "☆ 優先猜中金庫密碼的為勝利者 ", bc_map, "0xFF0000";
+		break;
+	case 2:
+		mapannounce "quiz_00", "☆ 不踩到炸彈，存活越久的為勝利者 ", bc_map, "0xFF0000";
+		break;
+	}
+	mapannounce "quiz_00", "☆ 密碼範圍：1～人數×200 ", bc_map, "0xFF0000";
+	mapannounce "quiz_00", "☆ 超時未輸入【終極" + $@Code_Name$ + "】者淘汰 ", bc_map, "0xFF0000";
+	mapannounce "quiz_00", "☆ 再給各位 20 秒準備，【終極" + $@Code_Name$ + "】即將開始 ", bc_map, "0xFF0000";
+	end;
+
+OnTimer20100:
+	set $@TEMP_P, 1;
+	switch ($@Code_Type) {
+	case 1:
+		set $@TEMP_N, $@Code_P3;
+		if ($@Code_People_Num < $@TEMP_N)
+			set $@TEMP_N, $@Code_People_Num;
+		break;
+	case 2:
+		set $@TEMP_N, $@Code_P4;
+		if ($@Code_Bom_Prize[1] != 0) {
+			for (set .TEMP, 2; .TEMP <= $@Code_P4 * 2; set .TEMP, .TEMP + 2) {
+				if ($@Code_Bom_Prize[.TEMP] == 0)
+					set $@TEMP_N, $@TEMP_N - 1;
+			}
+		}
+		if ($@Code_People_Num < $@TEMP_N)
+			set $@TEMP_N, $@Code_People_Num;
+		break;
+	}
+	set $@TEMP_C_MIN, 1;
+	set $@TEMP_C_MAX, ($@Code_People_Num * 200);
+	if ($@TEMP_C_MAX < 3)
+		set $@TEMP_C_MAX, 3;
+	set $@TEMP_CODE, rand(2, $@TEMP_C_MAX - 1);
+	hideoffnpc "CodeHost#quiz";
+	enablenpc "CodeHost#quiz";
+	initnpctimer "CodeHost#quiz";
+	stopnpctimer;
+	setnpctimer 0, "SYS_Code_Index";
+	end;
+}
+
+quiz_00,16,116,5	script	CodeHost#quiz	793,{
+	set Get_Code, 0;
+	if (getcharid(0) != $@Code_People_Temp[$@TEMP_P]) {
+		mes strcharinfo(0) + "，還沒輪到你，別亂點！";
+		close;
+	}
+	mapannounce "quiz_00", "【終極" + $@Code_Name$ + "】：" + $@TEMP_C_MIN + " ～ " + $@TEMP_C_MAX, bc_map, "0xFFFFFF";
+	mapannounce "quiz_00", strcharinfo(0) + "，請於時限內輸入【終極" + $@Code_Name$ + "】 ", bc_map, "0xFFFFFF";
+	next;
+	close2;
+	input @temp;
+Last_Num_Prg:
+	if (@temp == $@TEMP_CODE) {
+		switch ($@Code_Type) {
+		case 1:
+			mapannounce "quiz_00", strcharinfo(0) + "，恭喜你猜中了【終極" + $@Code_Name$ + "】! ", bc_map, "0x00FF00";
+			emotion ET_BEST;
+			announce "[活動公告]：【終極" + $@Code_Name$ + "】第 " + ($@Code_P3 - $@TEMP_N + 1) + " 名：" + strcharinfo(0) + "! ", 0, "0x00FF00", FW_NORMAL, 12;
+			.@n = $@Code_Prize[2] * $@TEMP_N;
+			if (checkweight($@Code_Prize[1], .@n)) {
+				getitem $@Code_Prize[1], .@n;
+			} else {
+				setarray .@mi[0], $@Code_Prize[1];
+				setarray .@ma[0], .@n;
+				mail getcharid(0), "遊戲區", "遊戲轉蛋獎勵", "終極" + $@Code_Name$ + "名次獎勵：遊戲轉蛋 x" + .@n + "。背包空間或負重不足，改以郵件寄送。", 0, .@mi, .@ma;
+				dispbottom "背包空間或負重不足，遊戲轉蛋 x" + .@n + " 已寄到 RODEX 信箱。";
+			}
+			announce "[活動公告]：恭喜 " + strcharinfo(0) + " 獲得 [" + getitemname($@Code_Prize[1]) + " x" + .@n + "] ", 0, "0x00FF00", FW_NORMAL, 12;
+			set $@TEMP_N, $@TEMP_N - 1;
+			if ($@Code_State == 0)
+				goto End_Code_Warp;
+			break;
+		case 2:
+			if ($@TEMP_N < $@Code_People_Num) {
+				mapannounce "quiz_00", strcharinfo(0) + "，你踩到炸彈了! ", bc_map, "0xFF0000";
+				emotion ET_HUK;
+			}
+			if ($@TEMP_N >= $@Code_People_Num)
+				goto Code_Bom_F1;
+			break;
+		}
+		sleep2 2000;
+		warp "prontera", 154, 180;
+		set $@Code_People_Num, $@Code_People_Num - 1;
+		deletearray $@Code_People_Temp[$@TEMP_P], 1;
+		deletearray $@Code_People_Temp$[$@TEMP_P], 1;
+		set $@TEMP_C_MIN, 1;
+		set $@TEMP_C_MAX, ($@Code_People_Num * 200);
+		if ($@TEMP_C_MAX < 3)
+			set $@TEMP_C_MAX, 3;
+		set $@TEMP_CODE, rand(2, $@TEMP_C_MAX - 1);
+		setnpctimer 0, "CodeHost#quiz";
+		end;
+	}
+	if (@temp > $@TEMP_C_MIN && @temp < $@TEMP_C_MAX) {
+		if ($@Code_Type == 1)
+			mapannounce "quiz_00", strcharinfo(0) + "，可惜沒猜中! ", bc_map, "0xFFFF00";
+		else
+			mapannounce "quiz_00", strcharinfo(0) + "，好險，沒踩到炸彈! ", bc_map, "0xFFFF00";
+		if (@temp > $@TEMP_CODE)
+			set $@TEMP_C_MAX, @temp;
+		if (@temp < $@TEMP_CODE)
+			set $@TEMP_C_MIN, @temp;
+		set $@TEMP_P, $@TEMP_P + 1;
+		setnpctimer 0, "CodeHost#quiz";
+		end;
+	}
+	if (@temp <= $@TEMP_C_MIN || @temp >= $@TEMP_C_MAX) {
+		mapannounce "quiz_00", strcharinfo(0) + "，請輸入範圍內的數字 ", bc_map, "0xFF0000";
+		end;
+	}
+	end;
+
+Code_Bom_F1:
+	mapannounce "quiz_00", strcharinfo(0) + "，恭喜存活!第 " + $@TEMP_N + " 名 ", bc_map, "0x00FF00";
+	emotion ET_SMILE;
+	announce "[活動公告]：【終極" + $@Code_Name$ + "】第 " + $@TEMP_N + " 名：" + strcharinfo(0) + "! ", 0, "0x00FF00", FW_NORMAL, 12;
+	if ($@Code_Bom_Prize[1] != 0) {
+		getitem $@Code_Bom_Prize[($@TEMP_N * 2) - 1], $@Code_Bom_Prize[($@TEMP_N * 2)];
+		announce "[活動公告]：恭喜 " + strcharinfo(0) + " 獲得 [" + getitemname($@Code_Bom_Prize[($@TEMP_N * 2) - 1]) + " x" + $@Code_Bom_Prize[($@TEMP_N * 2)] + "] ", 0, "0x00FF00", FW_NORMAL, 12;
+	} else {
+		.@n = $@Code_Prize[2] * ($@Code_P4 - $@TEMP_N + 1);
+		if (checkweight($@Code_Prize[1], .@n)) {
+			getitem $@Code_Prize[1], .@n;
+		} else {
+			setarray .@mi[0], $@Code_Prize[1];
+			setarray .@ma[0], .@n;
+			mail getcharid(0), "遊戲區", "遊戲轉蛋獎勵", "終極" + $@Code_Name$ + "名次獎勵：遊戲轉蛋 x" + .@n + "。背包空間或負重不足，改以郵件寄送。", 0, .@mi, .@ma;
+			dispbottom "背包空間或負重不足，遊戲轉蛋 x" + .@n + " 已寄到 RODEX 信箱。";
+		}
+		announce "[活動公告]：恭喜 " + strcharinfo(0) + " 獲得 [" + getitemname($@Code_Prize[1]) + " x" + .@n + "] ", 0, "0x00FF00", FW_NORMAL, 12;
+	}
+	set $@TEMP_N, $@TEMP_N - 1;
+	if ($@Code_State == 0)
+		goto End_Code_Warp;
+	sleep2 2000;
+	warp "prontera", 154, 180;
+	set $@Code_People_Num, $@Code_People_Num - 1;
+	deletearray $@Code_People_Temp[$@TEMP_P], 1;
+	deletearray $@Code_People_Temp$[$@TEMP_P], 1;
+	set $@TEMP_C_MIN, 1;
+	set $@TEMP_C_MAX, ($@Code_People_Num * 200);
+	if ($@TEMP_C_MAX < 3)
+		set $@TEMP_C_MAX, 3;
+	set $@TEMP_CODE, rand(2, $@TEMP_C_MAX - 1);
+	setnpctimer 0, "CodeHost#quiz";
+	end;
+
+OnTimer100:
+	if ($@TEMP_N >= 1 && $@Code_People_Num == 1) {
+		set $@Code_State, 0;
+		stopnpctimer;
+		if (attachrid(getcharid(3, $@Code_People_Temp$[1]))) {
+			switch ($@Code_Type) {
+			case 1:
+				@temp = $@TEMP_CODE;
+				detachrid;
+				if (attachrid(getcharid(3, $@Code_People_Temp$[1])))
+					goto Last_Num_Prg;
+				end;
+			case 2:
+				set $@TEMP_N, 1;
+				detachrid;
+				if (attachrid(getcharid(3, $@Code_People_Temp$[1])))
+					goto Code_Bom_F1;
+				end;
+			}
+		}
+		end;
+	}
+	delwaitingroom "CodeHost#quiz";
+	waitingroom "＊活動主持人＊", 0;
+	if ($@TEMP_N == 0)
+		goto End_Code_Warp;
+Check_Code:
+	if ($@Code_People_Num == 0)
+		goto End_Code;
+	if ($@Code_People_Temp$[$@TEMP_P] != "") {
+		if (attachrid(getcharid(3, $@Code_People_Temp$[$@TEMP_P])) == 0) {
+			set $@Code_People_Num, $@Code_People_Num - 1;
+			deletearray $@Code_People_Temp[$@TEMP_P], 1;
+			deletearray $@Code_People_Temp$[$@TEMP_P], 1;
+			goto Check_Code;
+		}
+		detachrid;
+	}
+	if ($@Code_People_Temp$[$@TEMP_P] == "")
+		set $@TEMP_P, 1;
+	mapannounce "quiz_00", "【終極" + $@Code_Name$ + "】[剩 " + $@TEMP_N + " 獎][第 " + $@TEMP_P + " / " + $@Code_People_Num + " 位] ", bc_map, "0xFFFFFF";
+	mapannounce "quiz_00", "【終極" + $@Code_Name$ + "】：" + $@TEMP_C_MIN + " ～ " + $@TEMP_C_MAX, bc_map, "0xFFFFFF";
+	mapannounce "quiz_00", "請 [ " + $@Code_People_Temp$[$@TEMP_P] + " ] 20 秒內點主持人輸入數字 ", bc_map, "0xFFFFFF";
+	if ($@TEMP_C_MAX - $@TEMP_C_MIN == 2 && $@Code_People_Num > 1) {
+		mapannounce "quiz_00", "只剩 1 個號碼!自動判定... ", bc_map, "0xFF0000";
+		if (attachrid(getcharid(3, $@Code_People_Temp$[$@TEMP_P]))) {
+			set @temp, $@TEMP_CODE;
+			goto Last_Num_Prg;
+		}
+	}
+	end;
+
+OnTimer20100:
+	mapannounce "quiz_00", "[ " + $@Code_People_Temp$[$@TEMP_P] + " ] 超時淘汰 ", bc_map, "0xFF0000";
+	if (attachrid(getcharid(3, $@Code_People_Temp$[$@TEMP_P]))) {
+		warp "prontera", 154, 180;
+		detachrid;
+	}
+	deletearray $@Code_People_Temp[$@TEMP_P], 1;
+	deletearray $@Code_People_Temp$[$@TEMP_P], 1;
+	set $@Code_People_Num, $@Code_People_Num - 1;
+	end;
+
+OnTimer21500:
+	setnpctimer 0, "CodeHost#quiz";
+	initnpctimer "CodeHost#quiz";
+	end;
+
+End_Code_Warp:
+	if ($@Code_People_Num == 0)
+		goto End_Code;
+	for (set .TEMP, 1; .TEMP <= $@Code_People_Num; set .TEMP, .TEMP + 1) {
+		if (attachrid(getcharid(3, $@Code_People_Temp$[.TEMP]))) {
+			warp "prontera", 154, 180;
+			detachrid;
+		}
+		sleep2 100;
+	}
+
+End_Code:
+	// 2026-10-23 參與獎：所有參賽者天賦點 +1（同 IP 最多 2 人）
+	callfunc "F_CodeTalent";
+	hideonnpc "CodeHost#quiz";
+	disablenpc "CodeHost#quiz";
+	delwaitingroom "CodeHost#quiz";
+	waitingroom "請等待活動開始", 0;
+	announce "[活動公告]：【終極" + $@Code_Name$ + "】本回結束，謝謝參與 ", 0, "0xFF8800", FW_NORMAL, 12;
+	stopnpctimer;
+	setnpctimer 0, "CodeHost#quiz";
+	set $@TEMP_P, 0;
+	set $@Code_State, 0;
+	end;
+
+OnInit:
+	disablenpc "CodeHost#quiz";
+	waitingroom "請等待活動開始", 0;
+	end;
+}
+
+// 2026-10-23 參與獎：開場時在場的參賽者各天賦點 +1；同 IP（login.last_ip）最多 2 個帳號
+// 127.0.0.1∕::1∕空白視為未知，不限制
+function	script	F_CodeTalent	{
+	.@n = getarraysize($@CodePartAid);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@aid[.@i] = $@CodePartAid[.@i];
+		.@cid[.@i] = $@CodePartCid[.@i];
+	}
+	deletearray $@CodePartAid;
+	deletearray $@CodePartCid;
+	if (!.@n)
+		return;
+	.@orig = playerattached();
+	.@fl = freeloop();
+	freeloop(1);
+	.@given = 0;
+	for (.@i = 0; .@i < .@n; .@i++) {
+		deletearray .@ipr$;
+		query_sql("SELECT `last_ip` FROM `login` WHERE `account_id`=" + .@aid[.@i] + " LIMIT 1", .@ipr$);
+		.@ip$ = .@ipr$[0];
+		.@ok = 1;
+		if (.@ip$ != "" && .@ip$ != "127.0.0.1" && .@ip$ != "::1" && .@ip$ != "::ffff:127.0.0.1" && .@ip$ != "0.0.0.0") {
+			.@k = inarray(.@ips$, .@ip$);
+			if (.@k < 0) {
+				.@k = getarraysize(.@ips$);
+				.@ips$[.@k] = .@ip$;
+			}
+			if (.@ipc[.@k] >= 2)
+				.@ok = 0;
+			else
+				.@ipc[.@k]++;
+		}
+		if (!.@ok)
+			continue;
+		callfunc "F_TalentGrantPoints", 1, .@cid[.@i], 1;
+		.@given++;
+		if (attachrid(.@aid[.@i])) {
+			callfunc "F_TalentLoad";
+			dispbottom "【終極" + $@Code_Name$ + "】參與獎：天賦點 +1（目前 " + TALENT_SP + " 點）。", 0x66FF66;
+			detachrid;
+		}
+	}
+	freeloop(.@fl);
+	if (.@orig)
+		attachrid .@orig;
+	announce "【終極" + $@Code_Name$ + "】參與獎：天賦點 +1，共 " + .@given + " 名（同 IP 最多 2 人）。", 0, "0x66FF66", FW_NORMAL, 12;
+	return;
+}

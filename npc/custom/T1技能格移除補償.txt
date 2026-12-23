@@ -1,0 +1,147 @@
+//============================================================
+// T1 三轉技能格移除補償
+// 決策：改R三轉_主人決策_20261203.md；2026-12-03 P0 啟用（測服）
+// 規則：
+//   - 天賦點返還：已學節點 801/802/803 各 5 點 + 該格技能升級已花點數 -> talent_points.sp
+//   - 不發 P 點（主人 2026-12-03 定案：拿掉 P 點補償，只返還天賦點）
+//   - 清 talent_skill、talent_data 節點 801-803、撤 SKILL_PERM_GRANT
+//   - 旗標：角色 FR_T1_CHAR（已補償／已處理）
+// 觸發：
+//   - OnPCLoginEvent（.enabled=1）→ callfunc F_T1SlotComp（同步）
+//   - 三轉／四轉轉職 NPC 刪表前 callfunc "F_T1SlotComp"（禁止 doevent 排隊蒸發）
+//   - GM @t1comp status|enable|disable|self|online
+// 安全：禁止直接 INSERT mail；通知用 mail() 腳本指令
+//============================================================
+
+// 同步可被 callfunc 呼叫；轉職對話中必須走這條，不可 doevent 進 eventqueue
+function	script	F_T1SlotComp	{
+	if (!getvariableofnpc(.enabled, "T1SlotComp"))
+		return 0;
+	if (FR_T1_CHAR)
+		return 0;
+	.@cid = getcharid(0);
+	.@aid = getcharid(3);
+	if (.@cid <= 0 || .@aid <= 0)
+		return 0;
+
+	.@slots = 0;
+	.@up_refund = 0;
+	deletearray .@sk;
+	deletearray .@lv;
+	deletearray .@slot;
+	.@n = query_sql("SELECT `slot`,`skill_id`,`skill_lv` FROM `talent_skill` WHERE `char_id`=" + .@cid, .@slot, .@sk, .@lv);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (.@sk[.@i] > 0)
+			.@slots++;
+		.@L = .@lv[.@i];
+		for (.@u = 2; .@u <= .@L; .@u++)
+			.@up_refund += getvariableofnpc(.up_cost[.@u], "T1SlotComp");
+		if (.@sk[.@i] > 0)
+			skill .@sk[.@i], 0, SKILL_PERM_GRANT;
+	}
+
+	.@node_refund = 0;
+	.@nc = query_sql("SELECT `node_id` FROM `talent_data` WHERE `char_id`=" + .@cid + " AND `node_id` IN (801,802,803)", .@nd);
+	for (.@i = 0; .@i < .@nc; .@i++)
+		.@node_refund += 5;
+
+	// 無技能格／節點：靜默標記已處理，不寄信
+	if (.@n <= 0 && .@nc <= 0) {
+		FR_T1_CHAR = 1;
+		return 0;
+	}
+
+	.@talent_refund = .@node_refund + .@up_refund;
+	if (.@talent_refund > 0) {
+		query_sql("INSERT INTO `talent_points` (`char_id`,`sp`,`spent`) VALUES (" + .@cid + "," + .@talent_refund + ",0) ON DUPLICATE KEY UPDATE `sp`=`sp`+" + .@talent_refund + ",`spent`=GREATEST(`spent`-(" + .@talent_refund + "),0)");
+	}
+	query_sql("DELETE FROM `talent_data` WHERE `char_id`=" + .@cid + " AND `node_id` IN (801,802,803)");
+	query_sql("DELETE FROM `talent_skill` WHERE `char_id`=" + .@cid);
+
+	TALENT_SLOT_SK[1] = 0;
+	TALENT_SLOT_SK[2] = 0;
+	TALENT_SLOT_SK[3] = 0;
+	TALENT_SLOT_LV[1] = 0;
+	TALENT_SLOT_LV[2] = 0;
+	TALENT_SLOT_LV[3] = 0;
+	callfunc "F_TalentLoad";
+
+	FR_T1_CHAR = 1;
+
+	.@msg$ = "天賦點返還 " + .@talent_refund + "（節點 " + .@node_refund + " + 升級 " + .@up_refund + "）；技能格 " + .@slots + "。";
+	mail getcharid(0), getvariableofnpc(.sender$, "T1SlotComp"), getvariableofnpc(.title$, "T1SlotComp"), getvariableofnpc(.body$, "T1SlotComp") + " " + .@msg$, 0;
+	dispbottom "[T1Comp] " + .@msg$;
+	return 1;
+}
+
+-	script	T1SlotComp	-1,{
+OnInit:
+	.enabled = 1;
+	.sender$ = "自由仙境營運團隊";
+	.title$ = "T1 技能格移除補償";
+	.body$ = "因開放真三轉，天賦「三轉技能格」已關閉。已返還該格天賦點（節點點＋升級點），不另發 P 點。詳情見公告。自由仙境營運團隊 敬上";
+	setarray .up_cost[2], 1, 1, 1, 2, 2, 2, 3, 3, 3;
+	bindatcmd "t1comp", "T1SlotComp::OnAtcmd", 99, 99;
+	debugmes "T1SlotComp: loaded enabled=" + .enabled;
+	end;
+
+OnPCLoginEvent:
+	if (!.enabled) end;
+	if (FR_T1_CHAR) end;
+	callfunc "F_T1SlotComp";
+	end;
+
+// 保留標籤相容；內部改同步 callfunc（轉職請直接 callfunc，勿 doevent）
+OnApply:
+	if (!.enabled) end;
+	callfunc "F_T1SlotComp";
+	end;
+
+OnAtcmd:
+	if (getgmlevel() < 99) end;
+	.@a$ = .@atcmd_parameters$[0];
+	if (.@a$ == "status") {
+		dispbottom "[T1Comp] enabled=" + .enabled + " #FR_T1_COMP=" + #FR_T1_COMP + " FR_T1_CHAR=" + FR_T1_CHAR;
+		end;
+	}
+	if (.@a$ == "enable") {
+		.enabled = 1;
+		dispbottom "[T1Comp] ENABLED.";
+		end;
+	}
+	if (.@a$ == "disable") {
+		.enabled = 0;
+		dispbottom "[T1Comp] DISABLED.";
+		end;
+	}
+	if (.@a$ == "self") {
+		if (!.enabled) {
+			dispbottom "[T1Comp] disabled. @t1comp enable first.";
+			end;
+		}
+		.@r = callfunc("F_T1SlotComp");
+		dispbottom "[T1Comp] self result=" + .@r;
+		end;
+	}
+	if (.@a$ == "online") {
+		if (!.enabled) {
+			dispbottom "[T1Comp] disabled.";
+			end;
+		}
+		freeloop(1);
+		.@n = getunits(BL_PC, .@aids);
+		.@ok = 0;
+		for (.@i = 0; .@i < .@n; .@i++) {
+			if (!attachrid(.@aids[.@i]))
+				continue;
+			if (!(checkvending() & 2))
+				.@ok += callfunc("F_T1SlotComp");
+			detachrid;
+		}
+		freeloop(0);
+		dispbottom "[T1Comp] online scanned=" + .@n + " applied=" + .@ok;
+		end;
+	}
+	dispbottom "[T1Comp] usage: @t1comp status|enable|disable|self|online";
+	end;
+}

@@ -1,0 +1,183 @@
+//=============================================================================
+// 自由仙境 T6 終局副本：星座塔（Constellation Tower，instance_db Id 62）
+// 編碼：Big5 / CP950 + CRLF
+// 門檻：Base Lv.200 以上且四轉（EAJL_FOURTH），24 小時冷卻（86400 秒）
+// 獎勵：擊敗最終王呼叫 F_InstanceReward(6, 34, 46) → T6 星辰結晶(39956)
+//=============================================================================
+
+prontera,106,50,4	script	星座塔引導員#ct62	4_M_SAGE_C,{
+	.@cd_left = 0;
+	mes "[星座塔引導員]";
+	mes "此處通往 ^0066CCT6 終局副本「星座塔」^000000。";
+	mes "入場門檻：四轉且 ^FF6600Base Lv.200^000000 以上。";
+	mes "無冷卻｜材料每帳號每日 ^0066CC1 次^000000（04:00 重置；打倒最終王才扣次數，每次 39956 星辰結晶 34～46 個）。";
+	if (.@cd_left > 0) {
+		.@hh = .@cd_left / 3600;
+		.@mm = (.@cd_left % 3600) / 60;
+		mes "剩餘冷卻：^FF0000" + .@hh + " 小時 " + .@mm + " 分鐘^000000";
+	} else {
+		mes "冷卻狀態：^009900可挑戰^000000";
+	}
+	next;
+	switch (select("開啟星座塔副本（隊長）", "進入星座塔", "離開")) {
+	case 1:
+		if (BaseLevel < 200 || !(eaclass() & EAJL_FOURTH)) {
+			mes "[星座塔引導員]";
+			mes "^FF0000資格不符！^000000需要四轉且 Base Lv.200 以上。";
+			close;
+		}
+		if (.@cd_left > 0) {
+			mes "[星座塔引導員]";
+			mes "^FF0000冷卻尚未結束！^000000請稍後再來。";
+			close;
+		}
+		.@pid = getcharid(1);
+		if (!.@pid) {
+			mes "[星座塔引導員]";
+			mes "^FF0000請先組成隊伍！^000000（單人亦可自建隊伍）";
+			close;
+		}
+		if (getpartyleader(.@pid, 2) != getcharid(0)) {
+			mes "[星座塔引導員]";
+			mes "^FF0000只有隊長可以開啟副本！^000000";
+			close;
+		}
+		.@res = instance_create("Constellation Tower");
+		if (.@res < 0) {
+			mes "[星座塔引導員]";
+			mes "^FF0000副本建立失敗^000000（代碼：" + .@res + "）。可能已建立或副本數已達上限。";
+			close;
+		}
+		mes "[星座塔引導員]";
+		mes "^009900星座塔已開啟！^000000請選擇「進入星座塔」。";
+		close;
+	case 2:
+		if (BaseLevel < 200 || !(eaclass() & EAJL_FOURTH)) {
+			mes "[星座塔引導員]";
+			mes "^FF0000資格不符！^000000需要四轉且 Base Lv.200 以上。";
+			close;
+		}
+		if (.@cd_left > 0) {
+			mes "[星座塔引導員]";
+			mes "^FF0000冷卻尚未結束！^000000";
+			close;
+		}
+		switch (instance_enter("Constellation Tower")) {
+		case IE_OK:
+			mapannounce "prontera", "[星座塔] 隊伍「" + strcharinfo(1) + "」踏入了終局副本「星座塔」！", bc_map, "0x00CCFF";
+			end;
+		case IE_NOMEMBER:
+			mes "[星座塔引導員]"; mes "請先組成隊伍。"; close;
+		case IE_NOINSTANCE:
+			mes "[星座塔引導員]"; mes "尚未開啟星座塔副本。"; close;
+		case IE_OTHER:
+		default:
+			mes "[星座塔引導員]"; mes "無法進入副本，請稍後再試。"; close;
+		}
+	default:
+		close;
+	}
+
+OnInit:
+	waitingroom "[T6] 星座塔", 0;
+	end;
+}
+
+//-----------------------------------------------------------------------------
+// 副本內控制器（3 階段挑戰：守衛群 → 雙護法 → 星座主宰）
+//-----------------------------------------------------------------------------
+1@ch_t,1,1,0	script	#ct62_ctrl	-1,{
+	end;
+OnInstanceInit:
+	'ct62_step = 0;
+	'ct62_left = 0;
+	'ct62_map$ = instance_mapname("1@ch_t");
+	end;
+}
+
+1@ch_t,48,188,4	script	星辰碑#ct62_start	4_ENERGY_BLUE,{
+	if ('ct62_step == 0) {
+		mes "[星辰碑]";
+		mes "星座塔的封印正在顫動……準備好迎接 ^FF66003 階段終局試煉^000000 了嗎？";
+		next;
+		if (select("解除封印（開始第 1 階段）", "稍等", "離開星座塔") == 3) {
+			warp "prontera", 106, 48;
+			end;
+		}
+		if ('ct62_step != 0) close;
+		'ct62_step = 1;
+		'ct62_left = 12;
+		mapannounce 'ct62_map$, "[星座塔] 第 1 階段：擊敗 12 隻星界守衛！", bc_map, "0xFFFF00";
+		.@ev$ = instance_npcname("#ct62_ctrl_ev") + "::OnWave1Dead";
+		areamonster 'ct62_map$, 40, 178, 53, 198, "星界守衛", 1833, 6, .@ev$;
+		areamonster 'ct62_map$, 40, 178, 53, 198, "星界侍衛", 1831, 6, .@ev$;
+		close;
+	}
+	if ('ct62_step == 4) {
+		mes "[星辰碑]";
+		mes "^009900恭喜通關星座塔！^000000要返回普隆德拉嗎？";
+		next;
+		if (select("返回普隆德拉", "留在副本內") == 1)
+			warp "prontera", 106, 48;
+		close;
+	}
+	mes "[星辰碑]";
+	mes "試煉進行中（目前階段：" + 'ct62_step + " / 3，剩餘目標：" + 'ct62_left + "）。";
+	next;
+	if (select("繼續戰鬥", "退出星座塔") == 2)
+		warp "prontera", 106, 48;
+	close;
+}
+
+1@ch_t,1,2,0	script	#ct62_ctrl_ev	-1,{
+	end;
+OnWave1Dead:
+	if ('ct62_step != 1) end;
+	'ct62_left--;
+	if ('ct62_left > 0) {
+		mapannounce 'ct62_map$, "[星座塔] 剩餘星界守衛：" + 'ct62_left + " 隻", bc_map, "0x00CCFF";
+		end;
+	}
+	'ct62_step = 2;
+	'ct62_left = 2;
+	mapannounce 'ct62_map$, "[星座塔] 第 2 階段：雙星辰護法降臨！", bc_map, "0xFFAA00";
+	.@ev$ = instance_npcname("#ct62_ctrl_ev") + "::OnWave2Dead";
+	monster 'ct62_map$, 48, 175, "星辰護法·左衛", 21310, 1, .@ev$;
+	monster 'ct62_map$, 48, 190, "星辰護法·右衛", 21311, 1, .@ev$;
+	end;
+
+OnWave2Dead:
+	if ('ct62_step != 2) end;
+	'ct62_left--;
+	if ('ct62_left > 0) {
+		mapannounce 'ct62_map$, "[星座塔] 剩餘星辰護法：" + 'ct62_left + " 隻", bc_map, "0xFFAA00";
+		end;
+	}
+	'ct62_step = 3;
+	'ct62_left = 1;
+	mapannounce 'ct62_map$, "[星座塔] 最終階段：星座主宰現身！", bc_map, "0xFF3333";
+	.@ev$ = instance_npcname("#ct62_ctrl_ev") + "::OnBossDead";
+	monster 'ct62_map$, 48, 185, "星座主宰", 1830, 1, .@ev$;
+	.@gid = $@mobid[0];
+	if (.@gid > 0 && unitexists(.@gid)) {
+		getunitdata .@gid, .@d;
+		.@hp = min(2000000000, max(.@d[UMOB_MAXHP] * 3, 50000000));
+		setunitdata .@gid, UMOB_MAXHP, .@hp;
+		setunitdata .@gid, UMOB_HP, .@hp;
+		callfunc "F_FR_BossScale", .@gid, 6;	// FreeRO 2026-12-22：T6 強度下限
+	}
+	end;
+
+OnBossDead:
+	if ('ct62_step != 3) end;
+	'ct62_step = 4;
+	'ct62_left = 0;
+	mapannounce 'ct62_map$, "[星座塔] 恭喜擊敗星座主宰！正在發放 T6 星辰結晶獎勵……", bc_map, "0x33FF66";
+	if (!playerattached()) {
+		.@n = getmapunits(BL_PC, 'ct62_map$, .@pc);
+		if (.@n > 0) attachrid(.@pc[0]);
+	}
+	if (playerattached())
+		callfunc "F_InstanceReward", 6, 34, 46, "CH_T", 1;
+	end;
+}

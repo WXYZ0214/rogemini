@@ -1,0 +1,1134 @@
+//===== 自由仙境 Script =======================================
+//= 每週爬塔（每週輪替詞綴＋固定層數＋排行競爭）
+//===== 說明 ==================================================
+//= 入口：prontera 108,53「每週爬塔」
+//= 副本：db/import/instance_db.yml Id 12「每週爬塔」（來源圖 guild_vs3，NoNpc／NoMapFlag，腳本自設 mapflag）
+//= 排行資料表：sql-files/weekly_tower.sql（須先由主人匯入；沒有資料表時入口不開放）
+//= 玩法：
+//=  - 個人或組隊（隊長建立，最多 5 人，在線隊友自動拉進場）；每帳號每天 3 次，進場即扣
+//=  - 每層清光魔物 → 5 秒後全員拉回中央、倒下的人復活 → 下一層；每 10 層一次 BOSS 層
+//=  - 魔物從固定魔物池依層數挑選；每往上一層 HP +8%、ATK +6%、DEF／MDEF +1（上限 85，Pre-Re 防禦是減傷%）
+//=  - 總時限 20 分鐘（第 1 層開始計時）；時間到／全員倒下／到頂（100 層）就結算
+//=  - 成績＝清除層數，同層比用時（第 1 層開始到最後一次清層）；隊伍成績算每個成員
+//=  - 離開副本圖（斷線、回儲存點、被傳走）＝出局，沒有成績；副本內無經驗、不掉寶
+//=  - 每週詞綴（週一 00:00 輪替，從詞綴池抽 2 種）：狂暴、堅韌、迅捷、分裂、時間壓力、禁藥
+//=  - 排行寫在 SQL weekly_tower_rank（結算時每人最多 1 筆）；換週由 weekly_tower_state 搶結算權，
+//=    測服與正式共用資料庫、同時開著也只有一台會寄上週獎勵、兩邊詞綴一致
+//=  - 每週一結算上週前 10 名：RODEX 寄遊戲轉蛋＋Zeny；天賦點照攻城掠地寫 talent_points
+//=  - 里程碑：本週首次清到第 10／20／30 層各寄一次獎
+//=  - GM 帳號預設不列排行、不拿里程碑（GM 選單可切換）；GM 指定起始層或詞綴＝測試場，不留紀錄
+//= 狀態：$@TW_*（以副本 ID 為索引）、$@TWP_*（以帳號 ID 為索引）、$@TWC_*（參數）、$@TWR_*（排行快取）
+//=       $@TW_week 本週代碼（週一日期 YYYYMMDD）、$@TW_amask 本週詞綴位元（詞綴 n ＝ 1 << (n-1)）
+//= 角色變數：TW_WK（紀錄所屬週）TW_WF／TW_WT（本週最佳層數／用時毫秒）TW_MS（本週里程碑位元）
+//=           TW_AllF／TW_AllT（歷史最佳）TW_GMCNT（GM 本人計入排行）
+//= 帳號變數：#TW_DD／#TW_DN（每日次數）
+//============================================================
+
+// 週代碼＝該週週一的日期（YYYYMMDD）；參數 0＝本週、1＝上週
+function	script	F_TW_WeekKey	{
+	.@back = (gettime(DT_DAYOFWEEK) + 6) % 7 + 7 * getarg(0, 0);
+	return atoi(gettimestr("%Y%m%d", 21, gettimetick(2) - .@back * 86400));
+}
+
+function	script	F_TW_AfxName	{
+	switch (getarg(0)) {
+	case 1: return "狂暴";
+	case 2: return "堅韌";
+	case 3: return "迅捷";
+	case 4: return "分裂";
+	case 5: return "時間壓力";
+	case 6: return "禁藥";
+	}
+	return "";
+}
+
+function	script	F_TW_AfxDesc	{
+	switch (getarg(0)) {
+	case 1: return "魔物攻擊力 +" + $@TWC_rage + "%";
+	case 2: return "魔物 HP +" + $@TWC_tough + "%";
+	case 3: return "魔物移動與攻擊間隔變成原本的 " + $@TWC_swift + "%（更快）";
+	case 4: return "一般魔物倒下時分裂出 " + $@TWC_splitn + " 隻小型分身（BOSS 與分身不會再分裂）";
+	case 5: return "總時限縮短為 " + ($@TWC_tplimit / 60000) + " 分鐘，每清一層 +" + ($@TWC_tpadd / 1000) + " 秒（最多 " + ($@TWC_tpmax / 60000) + " 分鐘）";
+	case 6: return "場內禁止使用任何道具（含回復藥水）";
+	}
+	return "";
+}
+
+// 參數 詞綴位元 → 「狂暴、分裂」
+function	script	F_TW_AfxList	{
+	.@m = getarg(0);
+	.@s$ = "";
+	for (.@i = 1; .@i <= 6; .@i++)
+		if (.@m & (1 << (.@i - 1)))
+			.@s$ = .@s$ + (.@s$ != "" ? "、" : "") + callfunc("F_TW_AfxName", .@i);
+	return (.@s$ == "" ? "無" : .@s$);
+}
+
+// 每日次數（需附著玩家；帳號變數，跨日歸零）：參數 0 查剩餘／1 用掉一次（1 已扣、0 已用完）／-1 退回一次
+function	script	F_TW_Daily	{
+	.@d = gettime(DT_YYYYMMDD);
+	if (#TW_DD != .@d) {
+		#TW_DD = .@d;
+		#TW_DN = 0;
+	}
+	if (getarg(0) < 0) {
+		if (#TW_DN > 0)
+			#TW_DN--;
+		return 1;
+	}
+	if (#TW_DN >= $@TWC_daily)
+		return 0;
+	if (getarg(0)) {
+		#TW_DN++;
+		return 1;
+	}
+	return $@TWC_daily - #TW_DN;
+}
+
+function	script	F_TW_Time	{
+	.@s = getarg(0) / 1000;
+	return "" + (.@s / 60) + " 分 " + (.@s % 60) + " 秒";
+}
+
+// 寄獎（不需附著）：角色ID, 帳號ID, 標題, 內文, 遊戲轉蛋數, Zeny, 天賦點
+// 天賦點照攻城掠地寫 talent_points；在線就順便重讀天賦（對話中讀不到的話，下次登入自動讀）
+function	script	F_TW_Give	{
+	.@cid = getarg(0);
+	.@aid = getarg(1);
+	.@g = getarg(4);
+	.@z = getarg(5);
+	.@tp = getarg(6);
+	if (.@g > 0) {
+		setarray .@it[0], $@TWC_gacha;
+		setarray .@am[0], .@g;
+		mail .@cid, "每週爬塔", getarg(2), getarg(3), .@z, .@it, .@am;
+	} else
+		mail .@cid, "每週爬塔", getarg(2), getarg(3), .@z;
+	if (.@tp > 0) {
+		callfunc "F_TalentGrantPoints", .@tp, .@cid, 1;
+		if (isloggedin(.@aid, .@cid)) {
+			.@orig = playerattached();
+			if (attachrid(.@aid, 0)) {
+				callfunc "F_TalentLoad";
+				dispbottom "每週爬塔：天賦點 +" + .@tp + "。", 0x66FF66;
+				detachrid;
+			}
+			if (.@orig)
+				attachrid .@orig;
+		}
+	}
+	return;
+}
+
+// 建立副本後設定：副本ID, 模式, 詞綴位元, 起始層-1, 測試場
+function	script	F_TW_Setup	{
+	.@iid = getarg(0);
+	.@map$ = instance_mapname("guild_vs3", .@iid);
+	$@TW_map$[.@iid] = .@map$;
+	$@TW_im[.@iid] = getarg(1);
+	$@TW_am[.@iid] = getarg(2);
+	$@TW_fl[.@iid] = getarg(3);     // 目前層數（進行中的那一層）
+	$@TW_clr[.@iid] = getarg(3);    // 已清除層數
+	$@TW_test[.@iid] = getarg(4);
+	$@TW_wk[.@iid] = $@TW_week;     // 建立時的週代碼（跨週的場次不列排行）
+	$@TW_state[.@iid] = 0;          // 0 準備 1 戰鬥 2 清層等待 3 結算
+	$@TW_t0[.@iid] = 0;             // 第一位玩家進場時間
+	$@TW_nt[.@iid] = 0;             // 下一層開始時間
+	$@TW_fs[.@iid] = 0;             // 第 1 層開始時間（用時起點）
+	$@TW_end[.@iid] = 0;            // 時限
+	$@TW_ct[.@iid] = 0;             // 最後一次清層時的用時
+	$@TW_cnt[.@iid] = 0;            // 本場進過場的人數（魔物數量／HP 倍率用，出局／倒下都不減）
+	$@TW_boss[.@iid] = 0;
+	$@TW_hint[.@iid] = 0;
+	$@TW_warn[.@iid] = 0;
+	$@TW_c0[.@iid] = gettimetick(0);
+	$@TW_ros$[.@iid] = "|";         // 名單（帳號 ID 以 | 分隔）
+	$@TW_out$[.@iid] = "|";         // 已出局
+	$@TW_wait$[.@iid] = "|";        // 組隊開局待強拉
+	$@TW_lda[.@iid] = 0;
+	$@TW_ldc[.@iid] = 0;
+	setmapflag .@map$, mf_noteleport;
+	setmapflag .@map$, mf_noreturn;
+	setmapflag .@map$, mf_nowarp;
+	setmapflag .@map$, mf_nowarpto;
+	setmapflag .@map$, mf_nomemo;
+	setmapflag .@map$, mf_nosave;
+	setmapflag .@map$, mf_nobranch;
+	setmapflag .@map$, mf_nopenalty;
+	setmapflag .@map$, mf_noicewall;
+	setmapflag .@map$, mf_nomobloot;
+	setmapflag .@map$, mf_nomvploot;
+	setmapflag .@map$, mf_nobaseexp;
+	setmapflag .@map$, mf_nojobexp;
+	setmapflag .@map$, mf_notrade;
+	setmapflag .@map$, mf_novending;
+	setmapflag .@map$, mf_nodrop;
+	setmapflag .@map$, mf_partylock;
+	setmapflag .@map$, mf_monster_noteleport;
+	if (getarg(2) & 32)
+		setmapflag .@map$, mf_nouseitem;    // 詞綴「禁藥」
+	$@TW_list[getarraysize($@TW_list)] = .@iid;
+	return;
+}
+
+prontera,72,67,4	script	每週爬塔	4_F_VALKYRIE,{
+	mes "[^0066FF每週爬塔^000000]";
+	mes "一層一層往上爬，清光魔物就能前往下一層！";
+	mes "每週一 00:00 換詞綴、結算排行。";
+	if ($@TW_week) {
+		mes "本週詞綴：^FF0000" + callfunc("F_TW_AfxList", $@TW_amask) + "^000000";
+		mes "今日剩餘次數：^0055FF" + callfunc("F_TW_Daily", 0) + "^000000／" + $@TWC_daily;
+	} else
+		mes "^FF0000（爬塔資料準備中，請稍後再來）^000000";
+	next;
+	.@gm = (getgmlevel() >= $@TWC_gmlv);
+	switch (select("個人挑戰:組隊挑戰（隊長建立）:進入隊伍的挑戰:本週詞綴說明:本週排行榜:上週排行榜:我的紀錄:玩法與獎勵說明:" + (.@gm ? "^FF0000GM 測試選單^000000" : "") + ":離開")) {
+	case 1:
+		callsub L_Create, IM_CHAR;
+		end;
+	case 2:
+		callsub L_Create, IM_PARTY;
+		end;
+	case 3:
+		callsub L_Enter;
+		end;
+	case 4:
+		mes "[^0066FF每週爬塔^000000]";
+		if (!$@TW_amask) {
+			mes "本週沒有詞綴（或資料準備中）。";
+			close;
+		}
+		for (.@i = 1; .@i <= 6; .@i++)
+			if ($@TW_amask & (1 << (.@i - 1)))
+				mes "^FF0000■ " + callfunc("F_TW_AfxName", .@i) + "^000000：" + callfunc("F_TW_AfxDesc", .@i);
+		mes "詞綴每週一 00:00 隨機抽 " + $@TWC_afxn + " 種。";
+		close;
+	case 5:
+		callsub L_ShowRank, 0;
+		end;
+	case 6:
+		callsub L_ShowRank, 1;
+		end;
+	case 7:
+		callsub L_My;
+		end;
+	case 8:
+		callsub L_Help;
+		end;
+	case 9:
+		callsub L_GM;
+		end;
+	}
+	close;
+
+L_Create:
+	.@im = getarg(0);
+	mes "[^0066FF每週爬塔^000000]";
+	if (!$@TW_week || !$@TW_sqlok) {
+		mes "爬塔資料準備中（排行資料表未建立，或剛重新載入），請稍後再來。";
+		close;
+	}
+	if (.@im == IM_PARTY) {
+		if (!getcharid(1)) {
+			mes "請先組成隊伍。";
+			close;
+		}
+		if (!is_party_leader()) {
+			mes "只有隊長可以建立組隊挑戰。";
+			close;
+		}
+	}
+	.@old = instance_id(.@im);
+	if (.@old) {
+		.@on$ = instance_live_info(ILI_NAME, .@old);
+		if (.@on$ == "每週爬塔")
+			mes "已經有進行中的爬塔挑戰，請等它結束。";
+		else
+			mes "目前已經有其他副本「" + .@on$ + "」，請先結束它。";
+		close;
+	}
+	if (callfunc("F_TW_Daily", 0) <= 0) {
+		mes "今天的挑戰次數已經用完了（每天 " + $@TWC_daily + " 次），明天再來吧。";
+		close;
+	}
+	.@am = $@TW_amask;
+	.@sf = 1;
+	.@test = 0;
+	if (getgmlevel() >= $@TWC_gmlv) {
+		if (@TW_gmfl > 1) {
+			.@sf = @TW_gmfl;
+			.@test = 1;
+		}
+		if (@TW_gmafx) {
+			.@am = (@TW_gmafx < 0 ? 0 : @TW_gmafx);
+			.@test = 1;
+		}
+	}
+	mes "" + (.@im == IM_PARTY ? "組隊" : "個人") + "挑戰，從第 " + .@sf + " 層開始。";
+	mes "本場詞綴：^FF0000" + callfunc("F_TW_AfxList", .@am) + "^000000";
+	mes "總時限 " + (((.@am & 16) ? $@TWC_tplimit : $@TWC_tlimit) / 60000) + " 分鐘；進場就會用掉 1 次今日次數。";
+	if (.@im == IM_PARTY)
+		mes "在線隊友（最多 " + ($@TWC_maxpt - 1) + " 位）會被自動拉進場，開始後不能中途加入。";
+	if (.@test)
+		mes "^FF0000GM 測試場：不留紀錄、不列排行。^000000";
+	next;
+	if (select("開始挑戰:取消") == 2)
+		close;
+	.@iid = instance_create("每週爬塔", .@im);
+	if (.@iid <= 0) {
+		mes "[^0066FF每週爬塔^000000]";
+		mes "建立失敗（代碼 " + .@iid + "），請稍後再試。";
+		close;
+	}
+	callfunc "F_TW_Setup", .@iid, .@im, .@am, .@sf - 1, .@test;
+	if (.@im == IM_PARTY)
+		callsub L_Roster, .@iid;
+	else
+		$@TW_ros$[.@iid] = "|" + getcharid(3) + "|";
+	callsub L_DoEnter, .@iid;
+	end;
+
+// 組隊開局：隊長建立這一刻決定名單（含隊長最多 $@TWC_maxpt 人），名單內的隊友由 TW_Core 下一輪（1 秒內）強拉
+// 不拉：離線、離線掛機、開店中、所在地圖禁止傳送；正在和 NPC 對話的人等對話結束再拉（準備時間內）
+L_Roster:
+	.@iid = getarg(0);
+	.@me = getcharid(3);
+	.@pid = getcharid(1);
+	$@TW_lda[.@iid] = .@me;
+	$@TW_ldc[.@iid] = getcharid(0);
+	$@TW_ros$[.@iid] = "|" + .@me + "|";
+	.@cnt = getpartymember(.@pid, 1, .@pc);
+	getpartymember .@pid, 2, .@pa;
+	.@n = 0;
+	.@skip$ = "";
+	for (.@i = 0; .@i < .@cnt; .@i++) {
+		.@ma = .@pa[.@i];
+		.@mc = .@pc[.@i];
+		if (.@ma == .@me || !isloggedin(.@ma, .@mc))
+			continue;
+		.@nm$ = strcharinfo(0, .@mc);
+		.@why$ = "";
+		if (.@n >= $@TWC_maxpt - 1)
+			.@why$ = "人數已滿";
+		else if (checksuspend(.@ma) != SUSPEND_MODE_NONE)
+			.@why$ = "離線掛機中";
+		else if (checkvending(.@nm$))
+			.@why$ = "開店中";
+		else if (getmapflag(strcharinfo(3, .@mc), mf_nowarp))
+			.@why$ = "所在地圖禁止傳送";
+		if (.@why$ != "") {
+			.@skip$ = .@skip$ + .@nm$ + "（" + .@why$ + "） ";
+			if (.@why$ != "離線掛機中")
+				dispbottom "每週爬塔：隊長開始了挑戰，但你" + .@why$ + "，沒有被拉進場。", 0xFF6666, .@mc;
+			continue;
+		}
+		$@TWP_cid[.@ma] = .@mc;
+		$@TW_ros$[.@iid] = $@TW_ros$[.@iid] + .@ma + "|";
+		$@TW_wait$[.@iid] = $@TW_wait$[.@iid] + .@ma + "|";
+		dispbottom "每週爬塔：隊長開始了挑戰，你馬上會被拉進副本（正在對話的話，結束對話後才拉）。", 0xFFCC00, .@mc;
+		.@n++;
+	}
+	dispbottom "每週爬塔：組隊挑戰已建立，" + .@n + " 位在線隊友會被自動拉進來；開始後不能中途加入。", 0xFFCC00;
+	if (.@skip$ != "")
+		dispbottom "每週爬塔：沒有拉進來的隊友：" + .@skip$, 0xFF6666;
+	return;
+
+// 被隊長拉的時候正在對話（例如正在跟這個 NPC 說話）→ 準備時間內可以自己從這裡進場
+L_Enter:
+	mes "[^0066FF每週爬塔^000000]";
+	.@iid = 0;
+	if (getcharid(1)) {
+		.@iid = instance_id(IM_PARTY);
+		if (instance_live_info(ILI_NAME, .@iid) != "每週爬塔")
+			.@iid = 0;
+	}
+	if (!.@iid) {
+		mes "你的隊伍目前沒有進行中的爬塔挑戰。";
+		close;
+	}
+	.@a = getcharid(3);
+	if ($@TW_state[.@iid] == 0 && compare($@TW_wait$[.@iid], "|" + .@a + "|")) {
+		$@TW_wait$[.@iid] = replacestr($@TW_wait$[.@iid], "|" + .@a + "|", "|");
+		if (callfunc("F_TW_Daily", 0) <= 0) {
+			mes "你今天的挑戰次數已用完，這一場無法進場。";
+			close;
+		}
+		callsub L_DoEnter, .@iid;
+		end;
+	}
+	if (compare($@TW_ros$[.@iid], "|" + .@a + "|"))
+		mes "你已經離開（或錯過進場）這一場了，不能再回去。";
+	else
+		mes "這一場已經開始，無法中途加入，請等隊友打完。";
+	close;
+
+L_DoEnter:
+	.@iid = getarg(0);
+	if (!callfunc("F_TW_Daily", 1)) {
+		mes "[^0066FF每週爬塔^000000]";
+		mes "今天的挑戰次數已經用完了。";
+		close;
+	}
+	$@TWP_cid[getcharid(3)] = getcharid(0);
+	.@r = instance_enter("每週爬塔", -1, -1, getcharid(0), .@iid);
+	if (.@r != IE_OK) {
+		callfunc "F_TW_Daily", -1;
+		mes "[^0066FF每週爬塔^000000]";
+		mes "進入失敗（代碼 " + .@r + "），請稍後再試。";
+		close;
+	}
+	end;
+
+// 參數 0＝本週（30 秒快取）／1＝上週（換週才重讀）
+L_ShowRank:
+	.@k = getarg(0);
+	mes "[^0066FF每週爬塔^000000]";
+	if (!$@TW_sqlok || !$@TW_week) {
+		mes "排行資料準備中。";
+		close;
+	}
+	.@w = callfunc("F_TW_WeekKey", .@k);
+	if (.@k == 0) {
+		if ($@TWR_cw != .@w || gettimetick(2) >= $@TWR_ct) {
+			$@TWR_cw = .@w;
+			$@TWR_ct = gettimetick(2) + 30;
+			deletearray $@TWR_cn$;
+			deletearray $@TWR_cf;
+			deletearray $@TWR_cm;
+			query_sql("SELECT c.`name`,r.`floors`,r.`ms` FROM `weekly_tower_rank` r JOIN `char` c ON c.`char_id`=r.`char_id` WHERE r.`week`=" + .@w + " ORDER BY r.`floors` DESC,r.`ms` ASC,r.`updated` ASC LIMIT 10", $@TWR_cn$, $@TWR_cf, $@TWR_cm);
+		}
+		.@n = getarraysize($@TWR_cf);
+		mes "本週（" + .@w + " 起）排行：";
+		for (.@i = 0; .@i < .@n; .@i++)
+			mes "第 " + (.@i + 1) + " 名 " + $@TWR_cn$[.@i] + "：" + $@TWR_cf[.@i] + " 層／" + callfunc("F_TW_Time", $@TWR_cm[.@i]);
+	} else {
+		if ($@TWR_lw != .@w) {
+			$@TWR_lw = .@w;
+			deletearray $@TWR_ln$;
+			deletearray $@TWR_lf;
+			deletearray $@TWR_lm;
+			query_sql("SELECT c.`name`,r.`floors`,r.`ms` FROM `weekly_tower_rank` r JOIN `char` c ON c.`char_id`=r.`char_id` WHERE r.`week`=" + .@w + " ORDER BY r.`floors` DESC,r.`ms` ASC,r.`updated` ASC LIMIT 10", $@TWR_ln$, $@TWR_lf, $@TWR_lm);
+		}
+		.@n = getarraysize($@TWR_lf);
+		mes "上週（" + .@w + " 起）排行：";
+		for (.@i = 0; .@i < .@n; .@i++)
+			mes "第 " + (.@i + 1) + " 名 " + $@TWR_ln$[.@i] + "：" + $@TWR_lf[.@i] + " 層／" + callfunc("F_TW_Time", $@TWR_lm[.@i]);
+	}
+	if (!.@n)
+		mes "目前還沒有人上榜。";
+	close;
+
+L_My:
+	mes "[^0066FF每週爬塔^000000]";
+	.@cur = ($@TW_week && TW_WK == $@TW_week);
+	if (.@cur && TW_WF > 0) {
+		mes "本週最佳：^0055FF" + TW_WF + " 層^000000（用時 " + callfunc("F_TW_Time", TW_WT) + "）";
+		if ($@TW_sqlok) {
+			.@r = 0;
+			query_sql("SELECT COUNT(*) FROM `weekly_tower_rank` WHERE `week`=" + $@TW_week + " AND (`floors`>" + TW_WF + " OR (`floors`=" + TW_WF + " AND `ms`<" + TW_WT + "))", .@r);
+			mes "本週名次：第 " + (.@r + 1) + " 名";
+		}
+	} else
+		mes "本週還沒有紀錄。";
+	.@c = getarraysize($@TWC_msf);
+	for (.@i = 0; .@i < .@c; .@i++)
+		mes "里程碑 第 " + $@TWC_msf[.@i] + " 層：" + ((.@cur && (TW_MS & (1 << .@i))) ? "^009900已領取^000000" : "未達成");
+	if (TW_AllF > 0)
+		mes "歷史最佳：" + TW_AllF + " 層（用時 " + callfunc("F_TW_Time", TW_AllT) + "）";
+	mes "今日剩餘次數：" + callfunc("F_TW_Daily", 0) + "／" + $@TWC_daily;
+	close;
+
+L_Help:
+	mes "[^0066FF每週爬塔^000000]";
+	mes "^0055FF■ 規則^000000";
+	mes "‧個人或組隊（隊長建立，最多 " + $@TWC_maxpt + " 人）。";
+	mes "‧每個帳號每天 " + $@TWC_daily + " 次，進場就算一次。";
+	mes "‧清光該層魔物後 " + ($@TWC_next / 1000) + " 秒，全員拉回中央、倒下的隊友復活，進入下一層。";
+	mes "‧每 " + $@TWC_bossfl + " 層是 BOSS 層。";
+	mes "‧每往上一層，魔物 HP +" + $@TWC_hpfl + "%、攻擊 +" + $@TWC_atkfl + "%、防禦 +" + $@TWC_deffl + "。";
+	mes "‧總時限 " + ($@TWC_tlimit / 60000) + " 分鐘（第 1 層開始計時），時間到或全員倒下就結算。";
+	mes "‧副本內沒有經驗、不掉寶；離開副本＝出局、沒有成績。";
+	next;
+	mes "[^0066FF每週爬塔^000000]";
+	mes "^0055FF■ 排行^000000";
+	mes "‧成績＝清除層數，同層比用時；隊伍成績算每個成員。";
+	mes "‧每週一 00:00 結算上週前 10 名，獎勵用郵件寄出：";
+	for (.@i = 0; .@i < 10; .@i++)
+		mes "  第 " + (.@i + 1) + " 名：遊戲轉蛋×" + $@TWC_rkg[.@i] + "、" + callfunc("F_InsertComma", $@TWC_rkz[.@i]) + " Zeny" + ($@TWC_rkt[.@i] ? "、天賦點 " + $@TWC_rkt[.@i] : "");
+	next;
+	mes "[^0066FF每週爬塔^000000]";
+	mes "^0055FF■ 里程碑（每週每角色各一次，郵件寄出）^000000";
+	.@c = getarraysize($@TWC_msf);
+	for (.@i = 0; .@i < .@c; .@i++)
+		mes "‧首次清除第 " + $@TWC_msf[.@i] + " 層：遊戲轉蛋×" + $@TWC_msg[.@i] + "、" + callfunc("F_InsertComma", $@TWC_msz[.@i]) + " Zeny" + ($@TWC_mst[.@i] ? "、天賦點 " + $@TWC_mst[.@i] : "");
+	close;
+
+L_GM:
+	mes "[^FF0000每週爬塔 GM 測試^000000]";
+	mes "下一場起始層：" + (@TW_gmfl > 1 ? @TW_gmfl : 1) + "（大於 1＝測試場）";
+	mes "下一場詞綴：" + (@TW_gmafx ? callfunc("F_TW_AfxList", (@TW_gmafx < 0 ? 0 : @TW_gmafx)) + "（測試場）" : "照本週");
+	mes "本角色計入排行：" + (TW_GMCNT ? "^FF0000是（會寫入共用資料庫、可能寄獎）^000000" : "否");
+	mes "資料表：" + ($@TW_sqlok ? "OK" : "^FF0000未建立^000000") + "／週代碼 " + $@TW_week;
+	next;
+	switch (select("設定下一場起始層:設定下一場詞綴:清除測試設定:切換本角色計入排行:重置我今天的次數:預覽本週結算名單（不寄出）:重新讀取週資料:取消")) {
+	case 1:
+		mes "[^FF0000每週爬塔 GM 測試^000000]";
+		mes "輸入起始層（1＝正常，最大 " + $@TWC_maxfl + "）：";
+		next;
+		input .@v, 1, $@TWC_maxfl;
+		@TW_gmfl = .@v;
+		mes "[^FF0000每週爬塔 GM 測試^000000]";
+		mes "下一場從第 " + .@v + " 層開始" + (.@v > 1 ? "（測試場，不留紀錄）" : "") + "。";
+		close;
+	case 2:
+		mes "[^FF0000每週爬塔 GM 測試^000000]";
+		mes "選第一個詞綴：";
+		next;
+		.@m = 0;
+		.@s = select("狂暴:堅韌:迅捷:分裂:時間壓力:禁藥:不要詞綴");
+		if (.@s <= 6) {
+			.@m = 1 << (.@s - 1);
+			mes "[^FF0000每週爬塔 GM 測試^000000]";
+			mes "選第二個詞綴：";
+			next;
+			.@s2 = select("狂暴:堅韌:迅捷:分裂:時間壓力:禁藥:只要一個");
+			if (.@s2 <= 6)
+				.@m = .@m | (1 << (.@s2 - 1));
+		}
+		@TW_gmafx = (.@m ? .@m : -1);
+		mes "[^FF0000每週爬塔 GM 測試^000000]";
+		mes "下一場詞綴：" + callfunc("F_TW_AfxList", .@m) + "（測試場，不留紀錄）。";
+		close;
+	case 3:
+		@TW_gmfl = 0;
+		@TW_gmafx = 0;
+		mes "[^FF0000每週爬塔 GM 測試^000000]";
+		mes "已清除，下一場照正常規則。";
+		close;
+	case 4:
+		TW_GMCNT = !TW_GMCNT;
+		mes "[^FF0000每週爬塔 GM 測試^000000]";
+		mes "本角色計入排行：" + (TW_GMCNT ? "是（測服與正式共用資料庫，會進正式排行、可能被寄獎）" : "否") + "。";
+		close;
+	case 5:
+		#TW_DD = 0;
+		#TW_DN = 0;
+		mes "[^FF0000每週爬塔 GM 測試^000000]";
+		mes "已重置本帳號今天的次數。";
+		close;
+	case 6:
+		mes "[^FF0000每週爬塔 GM 測試^000000]";
+		if (!$@TW_sqlok || !$@TW_week) {
+			mes "資料表未建立或週資料未讀取。";
+			close;
+		}
+		.@n = query_sql("SELECT c.`name`,r.`floors`,r.`ms` FROM `weekly_tower_rank` r JOIN `char` c ON c.`char_id`=r.`char_id` WHERE r.`week`=" + $@TW_week + " ORDER BY r.`floors` DESC,r.`ms` ASC,r.`updated` ASC LIMIT 10", .@nm$, .@f, .@t);
+		mes "本週若現在結算（不會寄出）：";
+		for (.@i = 0; .@i < .@n; .@i++)
+			mes "" + (.@i + 1) + ". " + .@nm$[.@i] + " " + .@f[.@i] + " 層／" + callfunc("F_TW_Time", .@t[.@i]) + " → 轉蛋×" + $@TWC_rkg[.@i] + "、" + $@TWC_rkz[.@i] + "z" + ($@TWC_rkt[.@i] ? "、天賦 " + $@TWC_rkt[.@i] : "");
+		if (!.@n)
+			mes "（沒有人上榜）";
+		close;
+	case 7:
+		donpcevent "TW_Core::OnRecheck";
+		mes "[^FF0000每週爬塔 GM 測試^000000]";
+		mes "已要求重新讀取，約 1 秒後生效。";
+		close;
+	}
+	close;
+
+OnInit:
+	waitingroom "每週爬塔 挑戰", 0;
+	end;
+}
+
+-	script	TW_Core	-1,{
+OnInit:
+	// ===== 可調整參數 =====
+	$@TWC_daily = 3;            // 每個帳號每天可挑戰次數（進場即扣）
+	$@TWC_maxpt = 5;            // 組隊最多人數（含隊長）
+	$@TWC_prep = 15000;         // 第一位玩家進場後幾毫秒開始第 1 層
+	$@TWC_next = 5000;          // 清層後幾毫秒進入下一層
+	$@TWC_tlimit = 1200000;     // 總時限毫秒（20 分鐘，第 1 層開始計時）
+	$@TWC_tplimit = 900000;     // 詞綴「時間壓力」總時限（15 分鐘）
+	$@TWC_tpadd = 20000;        // 詞綴「時間壓力」每清一層加時毫秒
+	$@TWC_tpmax = 1500000;      // 詞綴「時間壓力」加時上限（25 分鐘）
+	$@TWC_hard = 1770000;       // 建立後幾毫秒強制結算（instance_db TimeLimit 1800 秒，提前 30 秒；系統銷毀不會結算）
+	$@TWC_maxfl = 100;          // 最高層數（清完算登頂）
+	$@TWC_hpfl = 18;             // 每往上一層魔物 HP +%（線性：第 F 層＝100＋8×(F-1) %）
+	$@TWC_atkfl = 10;            // 每往上一層魔物 ATK +%
+	$@TWC_deffl = 4;            // 每往上一層魔物 DEF／MDEF +點（Pre-Re 防禦是減傷%，用加點不用乘）
+	$@TWC_defcap = 350;          // 加上去的 DEF／MDEF 上限（原本就超過的魔物維持原值）
+	$@TWC_cnt = 8;              // 第 1 層魔物數（單人）
+	$@TWC_cntfl = 4;            // 每幾層多 1 隻
+	$@TWC_cntmax = 20;          // 單人魔物數上限
+	$@TWC_cntpt = 3;            // 每多 1 位隊員多幾隻
+	$@TWC_hppt = 35;            // 每多 1 位隊員魔物 HP +%
+	$@TWC_bossfl = 10;          // 每幾層一次 BOSS 層
+	$@TWC_bosshp = 600;         // BOSS HP 再乘 %
+	$@TWC_bossadd = 4;          // BOSS 層另外帶幾隻一般魔物（每多 1 位隊員再 +1）
+	$@TWC_annfl = 20;           // 清到幾層以上全服公告
+	$@TWC_gmlv = 99;            // GM 測試選單／GM 判定門檻（getgmlevel）
+	// 副本圖 guild_vs3 中央競技場（已用地圖快取確認可走格 97%）
+	$@TWC_ex = 50;              // 起點／每層拉回點
+	$@TWC_ey = 50;
+	$@TWC_x1 = 32;              // 一般魔物出生範圍
+	$@TWC_y1 = 31;
+	$@TWC_x2 = 76;
+	$@TWC_y2 = 68;
+	$@TWC_bx = 54;              // BOSS 出生點
+	$@TWC_by = 62;
+	// 詞綴（1 狂暴 2 堅韌 3 迅捷 4 分裂 5 時間壓力 6 禁藥）
+	setarray $@TWC_afxpool[0], 1, 2, 3, 4, 5, 6;   // 詞綴池（想停用某個詞綴就從這裡拿掉）
+	$@TWC_afxn = 2;             // 每週抽幾種（1～2）
+	$@TWC_rage = 30;            // 狂暴：ATK +%
+	$@TWC_tough = 50;           // 堅韌：HP +%
+	$@TWC_swift = 70;           // 迅捷：移動／攻擊間隔變成原本的 %
+	$@TWC_splitn = 2;           // 分裂：分出幾隻
+	$@TWC_splithp = 30;         // 分裂：分身 HP %（以同層同種魔物計）
+	$@TWC_splitatk = 50;        // 分裂：分身 ATK %
+	// 獎勵（既有道具；天賦點照攻城掠地寫 talent_points）
+	$@TWC_gacha = 39084;        // 遊戲轉蛋
+	setarray $@TWC_rkg[0], 10, 8, 6, 4, 4, 2, 2, 2, 2, 2;      // 第 1～10 名：遊戲轉蛋數
+	setarray $@TWC_rkz[0], 5000000, 3000000, 2000000, 1000000, 1000000, 500000, 500000, 500000, 500000, 500000;  // Zeny
+	setarray $@TWC_rkt[0], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0;       // 天賦點（2026-10-22（10.21 需求）移除天賦點獎勵；玩家已有點數保留）
+	setarray $@TWC_msf[0], 10, 20, 30;              // 里程碑層數
+	setarray $@TWC_msg[0], 1, 2, 3;                 // 里程碑遊戲轉蛋數
+	setarray $@TWC_msz[0], 300000, 500000, 1000000; // 里程碑 Zeny
+	setarray $@TWC_mst[0], 0, 0, 0;                 // 里程碑天賦點（2026-10-22（10.21 需求）移除天賦點獎勵；玩家已有點數保留）
+	// 魔物池（Pre-Re；1～10 層／11～20／21～30／31 層以後，每隻有 25% 機會換成前一階）
+	setarray .t1[0], 1101, 1163, 1192, 1195, 1131, 1294, 1213, 1263;
+	setarray .t2[0], 1132, 1290, 1376, 1381, 1382, 1384, 1652, 1654, 1655, 1656;
+	setarray .t3[0], 1219, 1310, 1208, 1653, 1657, 1385;
+	setarray .t4[0], 1268, 1634, 1635, 1636, 1637, 1638, 1639;
+	// BOSS（非 MVP 的 BOSS 級魔物，依序輪替：第 10、20、30… 層）
+	setarray .boss[0], 1205, 1259, 1203, 1283, 1388, 1302;
+	.wkchk = 0;
+	$@TW_sqlok = 0;
+	initnpctimer;
+	end;
+
+OnRecheck:
+	$@TW_sqlok = 0;
+	.wkchk = 0;
+	end;
+
+// 勿改成空事件：魔物帶這兩個事件名，mobcount 才能算本層剩餘數；空事件會改觸發全服 OnNPCKillEvent
+// OnMobDead 只在詞綴「分裂」時做事（附著擊殺者，取死亡位置分裂）；OnSplitDead 是分身，不再分裂
+OnSplitDead:
+	end;
+
+OnMobDead:
+	if (!playerattached())
+		end;
+	.@m$ = strcharinfo(3);
+	.@iid = 0;
+	for (.@k = getarraysize($@TW_list) - 1; .@k >= 0; .@k--) {
+		if ($@TW_map$[$@TW_list[.@k]] == .@m$) {
+			.@iid = $@TW_list[.@k];
+			break;
+		}
+	}
+	if (!.@iid || $@TW_state[.@iid] != 1 || !($@TW_am[.@iid] & 8))
+		end;
+	.@g = killedgid;
+	if (.@g == $@TW_boss[.@iid])
+		end;
+	.@mid = killedrid;
+	if (unitexists(.@g)) {
+		getunitdata .@g, .@d;
+		.@x = .@d[UMOB_X];
+		.@y = .@d[UMOB_Y];
+	} else
+		getmapxy(.@m2$, .@x, .@y, BL_PC);
+	for (.@i = 0; .@i < $@TWC_splitn; .@i++)
+		$@mobid[.@i] = 0;
+	monster .@m$, .@x, .@y, "--ja--", .@mid, $@TWC_splitn, "TW_Core::OnSplitDead", 1;
+	for (.@i = 0; .@i < $@TWC_splitn; .@i++)
+		if ($@mobid[.@i] > 0)
+			callsub L_MobSet, $@mobid[.@i], $@TW_hr[.@iid], $@TW_ar[.@iid], $@TW_da[.@iid], $@TW_pr[.@iid], $@TWC_splithp, $@TWC_splitatk, $@TW_am[.@iid];
+	end;
+
+OnTimer1000:
+	initnpctimer;
+	if (gettimetick(2) >= .wkchk) {
+		.wkchk = gettimetick(2) + 60;
+		callsub L_WeekCheck;
+	}
+	.@now = gettimetick(0);
+	freeloop(1);
+	for (.@k = getarraysize($@TW_list) - 1; .@k >= 0; .@k--) {
+		.@iid = $@TW_list[.@k];
+		if (instance_live_info(ILI_NAME, .@iid) != "每週爬塔") {
+			callsub L_Clean, .@iid;
+			continue;
+		}
+		callsub L_Tick, .@iid, .@now;
+	}
+	freeloop(0);
+	end;
+
+// 每 60 秒：確認資料表 → 讀本週代碼與詞綴；換週時用 UPDATE ... WHERE week=舊值 搶結算權，只有搶到的伺服器寄上週獎勵
+L_WeekCheck:
+	if (!$@TW_sqlok) {
+		.@c = 0;
+		query_sql("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('weekly_tower_rank','weekly_tower_state','weekly_tower_reward')", .@c);
+		if (.@c < 3) {
+			if (!.sqlwarn) {
+				.sqlwarn = 1;
+				debugmes "weekly_tower: SQL tables missing, import sql-files/weekly_tower.sql first.";
+			}
+			return;
+		}
+		$@TW_sqlok = 1;
+	}
+	.@wk = callfunc("F_TW_WeekKey", 0);
+	.@sw = 0;
+	.@a1 = 0;
+	.@a2 = 0;
+	if (query_sql("SELECT `week`,`afx1`,`afx2` FROM `weekly_tower_state` WHERE `id`=1", .@sw, .@a1, .@a2) < 1)
+		query_sql("INSERT IGNORE INTO `weekly_tower_state` (`id`,`week`,`afx1`,`afx2`) VALUES (1,0,0,0)");
+	if (.@sw < .@wk) {
+		.@c = getarraysize($@TWC_afxpool);
+		.@n1 = $@TWC_afxpool[rand(.@c)];
+		.@n2 = 0;
+		if ($@TWC_afxn >= 2 && .@c >= 2) {
+			do {
+				.@n2 = $@TWC_afxpool[rand(.@c)];
+			} while (.@n2 == .@n1);
+		}
+		query_sql("UPDATE `weekly_tower_state` SET `week`=" + .@wk + ",`afx1`=" + .@n1 + ",`afx2`=" + .@n2 + ",`settled`=NOW() WHERE `id`=1 AND `week`=" + .@sw);
+		.@rc = 0;
+		query_sql("SELECT ROW_COUNT()", .@rc);
+		if (.@rc == 1 && .@sw > 0) {
+			callsub L_PayWeek, .@sw;
+			announce "【每週爬塔】新的一週開始了！本週詞綴：" + callfunc("F_TW_AfxList", (1 << (.@n1 - 1)) | (.@n2 ? 1 << (.@n2 - 1) : 0)), bc_all, 0x66CCFF;
+		}
+		query_sql("SELECT `week`,`afx1`,`afx2` FROM `weekly_tower_state` WHERE `id`=1", .@sw, .@a1, .@a2);
+	}
+	$@TW_week = .@sw;
+	$@TW_amask = (.@a1 ? 1 << (.@a1 - 1) : 0) | (.@a2 ? 1 << (.@a2 - 1) : 0);
+	return;
+
+// 寄上週前 10 名獎勵（換週時只跑一次；每筆另記 weekly_tower_reward 供查帳）
+L_PayWeek:
+	.@w = getarg(0);
+	.@n = query_sql("SELECT r.`char_id`,r.`account_id`,r.`floors`,r.`ms`,c.`name` FROM `weekly_tower_rank` r JOIN `char` c ON c.`char_id`=r.`char_id` WHERE r.`week`=" + .@w + " ORDER BY r.`floors` DESC,r.`ms` ASC,r.`updated` ASC LIMIT 10", .@cid, .@aid, .@fl, .@ms, .@nm$);
+	.@top$ = "";
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@r = .@i + 1;
+		callfunc "F_TW_Give", .@cid[.@i], .@aid[.@i], "每週爬塔 第 " + .@r + " 名", "恭喜你在每週爬塔（" + .@w + " 那一週）拿到第 " + .@r + " 名！成績：清除 " + .@fl[.@i] + " 層，用時 " + callfunc("F_TW_Time", .@ms[.@i]) + "。" + ($@TWC_rkt[.@i] ? "另有天賦點 " + $@TWC_rkt[.@i] + " 已直接加到角色。" : ""), $@TWC_rkg[.@i], $@TWC_rkz[.@i], $@TWC_rkt[.@i];
+		query_sql("INSERT IGNORE INTO `weekly_tower_reward` (`week`,`char_id`,`place`,`floors`,`ms`,`gacha`,`zeny`,`talent`) VALUES (" + .@w + "," + .@cid[.@i] + "," + .@r + "," + .@fl[.@i] + "," + .@ms[.@i] + "," + $@TWC_rkg[.@i] + "," + $@TWC_rkz[.@i] + "," + $@TWC_rkt[.@i] + ")");
+		if (.@i < 3)
+			.@top$ = .@top$ + " 第" + .@r + "名 " + .@nm$[.@i] + "（" + .@fl[.@i] + " 層）";
+	}
+	if (.@n > 0)
+		announce "【每週爬塔】上週排行已結算，前 " + .@n + " 名獎勵已用郵件寄出！" + .@top$, bc_all, 0x66CCFF;
+	return;
+
+L_Tick:
+	.@iid = getarg(0);
+	.@now = getarg(1);
+	if ($@TW_state[.@iid] == 3)
+		return;
+	.@map$ = $@TW_map$[.@iid];
+	if (callsub(L_PartyCheck, .@iid))
+		return;
+	if (.@now - $@TW_c0[.@iid] >= $@TWC_hard) {
+		mapannounce .@map$, "每週爬塔：副本時間到！", bc_map, 0xFF6666;
+		callsub L_Settle, .@iid, 2;
+		return;
+	}
+	.@n = getmapunits(BL_PC, .@map$, .@aid);
+	if (.@n <= 0)
+		return;
+	if (!$@TW_t0[.@iid]) {
+		$@TW_t0[.@iid] = .@now;
+		$@TW_nt[.@iid] = .@now + $@TWC_prep;
+		mapannounce .@map$, "每週爬塔：" + ($@TWC_prep / 1000) + " 秒後開始第 " + ($@TW_fl[.@iid] + 1) + " 層！本場詞綴：" + callfunc("F_TW_AfxList", $@TW_am[.@iid]), bc_map, 0x66CCFF;
+	}
+	.@live = 0;
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@a = .@aid[.@i];
+		.@cid = convertpcinfo(.@a, CPC_CHAR);
+		// 不在名單或已出局（GM 傳送等繞路方式）：送回儲存點
+		if (!compare($@TW_ros$[.@iid], "|" + .@a + "|") || compare($@TW_out$[.@iid], "|" + .@a + "|")) {
+			dispbottom "每週爬塔：你不在這一場的名單內，已送回儲存點。", 0xFF6666, .@cid;
+			warp "SavePoint", 0, 0, .@cid;
+			continue;
+		}
+		$@TWP_cid[.@a] = .@cid;
+		if ($@TWP_iid[.@a] != .@iid) {
+			$@TWP_iid[.@a] = .@iid;
+			$@TW_cnt[.@iid]++;
+		}
+		if (readparam(Hp, .@cid) > 0)
+			.@live++;
+	}
+	.@st = $@TW_state[.@iid];
+	if (.@st != 0 && !.@live) {
+		mapannounce .@map$, "每週爬塔：全員倒下，挑戰結束。", bc_map, 0xFF6666;
+		callsub L_Settle, .@iid, 0;
+		return;
+	}
+	if (.@st != 0) {
+		if (.@now >= $@TW_end[.@iid]) {
+			mapannounce .@map$, "每週爬塔：時間到！", bc_map, 0xFF6666;
+			callsub L_Settle, .@iid, 2;
+			return;
+		}
+		.@left = ($@TW_end[.@iid] - .@now) / 1000;
+		if (.@left <= 60 && $@TW_warn[.@iid] < 2) {
+			$@TW_warn[.@iid] = 2;
+			mapannounce .@map$, "每週爬塔：剩下 1 分鐘！", bc_map, 0xFF6666;
+		} else if (.@left <= 300 && $@TW_warn[.@iid] < 1) {
+			$@TW_warn[.@iid] = 1;
+			mapannounce .@map$, "每週爬塔：剩下 5 分鐘！", bc_map, 0xFFCC00;
+		}
+	}
+	if (.@st == 0 || .@st == 2) {
+		if (.@now >= $@TW_nt[.@iid]) {
+			if (.@st == 0) {
+				$@TW_fs[.@iid] = .@now;
+				$@TW_end[.@iid] = .@now + (($@TW_am[.@iid] & 16) ? $@TWC_tplimit : $@TWC_tlimit);
+			}
+			callsub L_NextFloor, .@iid;
+		}
+		return;
+	}
+	.@left = mobcount(.@map$, "TW_Core::OnMobDead") + mobcount(.@map$, "TW_Core::OnSplitDead");
+	if (.@left > 0) {
+		if (.@left <= 3 && .@now >= $@TW_hint[.@iid]) {
+			$@TW_hint[.@iid] = .@now + 20000;
+			mapannounce .@map$, "第 " + $@TW_fl[.@iid] + " 層還剩 " + .@left + " 隻魔物！", bc_map, 0xFFCC00;
+		}
+		return;
+	}
+	// 清層
+	.@f = $@TW_fl[.@iid];
+	$@TW_clr[.@iid] = .@f;
+	$@TW_ct[.@iid] = .@now - $@TW_fs[.@iid];
+	$@TW_boss[.@iid] = 0;
+	if (.@f >= $@TWC_maxfl) {
+		mapannounce .@map$, "每週爬塔：登頂！清除全部 " + .@f + " 層！", bc_map, 0xFFCC00;
+		callsub L_Settle, .@iid, 1;
+		return;
+	}
+	.@add$ = "";
+	if ($@TW_am[.@iid] & 16) {
+		.@cap = $@TW_fs[.@iid] + $@TWC_tpmax;
+		$@TW_end[.@iid] += $@TWC_tpadd;
+		if ($@TW_end[.@iid] > .@cap)
+			$@TW_end[.@iid] = .@cap;
+		.@add$ = "（時間 +" + ($@TWC_tpadd / 1000) + " 秒）";
+	}
+	$@TW_state[.@iid] = 2;
+	$@TW_nt[.@iid] = .@now + $@TWC_next;
+	mapannounce .@map$, "第 " + .@f + " 層清除！用時 " + callfunc("F_TW_Time", $@TW_ct[.@iid]) + .@add$ + "，" + ($@TWC_next / 1000) + " 秒後前往第 " + (.@f + 1) + " 層" + (((.@f + 1) % $@TWC_bossfl == 0) ? "（BOSS 層！）" : "") + "。", bc_map, 0x66FF66;
+	return;
+
+// 前往下一層：全員拉回起點、倒下的人復活，再刷怪
+L_NextFloor:
+	.@iid = getarg(0);
+	.@map$ = $@TW_map$[.@iid];
+	$@TW_fl[.@iid]++;
+	.@f = $@TW_fl[.@iid];
+	$@TW_state[.@iid] = 1;
+	$@TW_hint[.@iid] = 0;
+	.@n = getmapunits(BL_PC, .@map$, .@aid);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@a = .@aid[.@i];
+		.@cid = $@TWP_cid[.@a];
+		if ($@TWP_iid[.@a] != .@iid || !.@cid)
+			continue;
+		if (readparam(Hp, .@cid) <= 0)
+			recovery 0, .@cid, 4;
+		warp .@map$, $@TWC_ex + rand(-2, 2), $@TWC_ey + rand(-2, 2), .@cid;
+	}
+	.@cnt = callsub(L_Spawn, .@iid, .@f);
+	.@tl = ($@TW_end[.@iid] - gettimetick(0)) / 1000;
+	if (.@tl < 0)
+		.@tl = 0;
+	mapannounce .@map$, "【第 " + .@f + " 層】" + ((.@f % $@TWC_bossfl == 0) ? "BOSS 層！" : "") + "魔物 " + .@cnt + " 隻，剩餘時間 " + (.@tl / 60) + " 分 " + (.@tl % 60) + " 秒。", bc_map, 0x66CCFF;
+	return;
+
+// 刷一層魔物，回傳刷出數；倍率記在 $@TW_hr／ar／pr／da 給分裂分身用
+L_Spawn:
+	.@iid = getarg(0);
+	.@f = getarg(1);
+	.@map$ = $@TW_map$[.@iid];
+	.@pc = $@TW_cnt[.@iid];
+	if (.@pc < 1)
+		.@pc = 1;
+	.@am = $@TW_am[.@iid];
+	.@hpr = 100 + $@TWC_hpfl * (.@f - 1);
+	.@atkr = 100 + $@TWC_atkfl * (.@f - 1);
+	if (.@am & 2)
+		.@hpr = .@hpr * (100 + $@TWC_tough) / 100;
+	if (.@am & 1)
+		.@atkr = .@atkr * (100 + $@TWC_rage) / 100;
+	.@ptr = 100 + $@TWC_hppt * (.@pc - 1);
+	.@defa = $@TWC_deffl * (.@f - 1);
+	$@TW_hr[.@iid] = .@hpr;
+	$@TW_ar[.@iid] = .@atkr;
+	$@TW_pr[.@iid] = .@ptr;
+	$@TW_da[.@iid] = .@defa;
+	.@tier = (.@f - 1) / 10 + 1;
+	if (.@tier > 4)
+		.@tier = 4;
+	.@boss = (.@f % $@TWC_bossfl == 0);
+	if (.@boss)
+		.@cnt = $@TWC_bossadd + (.@pc - 1);
+	else {
+		.@cnt = $@TWC_cnt + (.@f - 1) / $@TWC_cntfl;
+		if (.@cnt > $@TWC_cntmax)
+			.@cnt = $@TWC_cntmax;
+		.@cnt += $@TWC_cntpt * (.@pc - 1);
+	}
+	.@total = 0;
+	for (.@i = 0; .@i < .@cnt; .@i++) {
+		.@t = .@tier;
+		if (.@t > 1 && rand(100) < 25)
+			.@t--;
+		switch (.@t) {
+		case 1: .@mid = .t1[rand(getarraysize(.t1))]; break;
+		case 2: .@mid = .t2[rand(getarraysize(.t2))]; break;
+		case 3: .@mid = .t3[rand(getarraysize(.t3))]; break;
+		default: .@mid = .t4[rand(getarraysize(.t4))]; break;
+		}
+		$@mobid[0] = 0;
+		areamonster .@map$, $@TWC_x1, $@TWC_y1, $@TWC_x2, $@TWC_y2, "--ja--", .@mid, 1, "TW_Core::OnMobDead";
+		if ($@mobid[0] > 0) {
+			callsub L_MobSet, $@mobid[0], .@hpr, .@atkr, .@defa, .@ptr, 100, 100, .@am;
+			.@total++;
+		}
+	}
+	if (.@boss) {
+		.@mid = .boss[(.@f / $@TWC_bossfl - 1) % getarraysize(.boss)];
+		$@mobid[0] = 0;
+		monster .@map$, $@TWC_bx, $@TWC_by, "--ja--", .@mid, 1, "TW_Core::OnMobDead";
+		$@TW_boss[.@iid] = $@mobid[0];
+		if ($@mobid[0] > 0) {
+			callsub L_MobSet, $@mobid[0], .@hpr, .@atkr, .@defa, .@ptr, $@TWC_bosshp, 100, .@am;
+			.@total++;
+		}
+	}
+	return .@total;
+
+// 參數 GID, HP%, ATK%, DEF加點, 人數HP%, 額外HP%, 額外ATK%, 詞綴位元（以該魔物生成時的實際數值為底）
+L_MobSet:
+	.@g = getarg(0);
+	if (!unitexists(.@g))
+		return;
+	getunitdata .@g, .@d;
+	.@hp = .@d[UMOB_MAXHP] * 3 / 10 * getarg(1) / 10;
+	.@hp = .@hp / 10 * getarg(4) / 10;
+	.@hp = .@hp / 10 * getarg(5) / 10;
+	if (.@hp < 1)
+		.@hp = 1;
+	.@a1 = .@d[UMOB_ATKMIN] * getarg(2) / 100 * getarg(6) / 100;
+	.@a2 = .@d[UMOB_ATKMAX] * getarg(2) / 100 * getarg(6) / 100;
+	.@d_def = .@d[UMOB_DEF];
+	.@def = .@d_def + getarg(3);
+	if (.@def > $@TWC_defcap)
+		.@def = max(.@d_def, $@TWC_defcap);
+	.@d_mdef = .@d[UMOB_MDEF];
+	.@mdef = .@d_mdef + getarg(3);
+	if (.@mdef > 150)
+		.@mdef = max(.@d_mdef, 150);
+	setunitdata .@g, UMOB_MAXHP, .@hp;
+	setunitdata .@g, UMOB_HP, .@hp;
+	setunitdata .@g, UMOB_ATKMIN, .@a1;
+	setunitdata .@g, UMOB_ATKMAX, .@a2;
+	setunitdata .@g, UMOB_DEF, .@def;
+	setunitdata .@g, UMOB_MDEF, .@mdef;
+	setunitdata .@g, UMOB_MODE, .@d[UMOB_MODE] | MD_CANMOVE | MD_AGGRESSIVE | MD_CANATTACK;
+	if (getarg(7) & 4) {
+		setunitdata .@g, UMOB_SPEED, max(50, .@d[UMOB_SPEED] * $@TWC_swift / 100);
+		setunitdata .@g, UMOB_ADELAY, max(200, .@d[UMOB_ADELAY] * $@TWC_swift / 100);
+		setunitdata .@g, UMOB_AMOTION, max(100, .@d[UMOB_AMOTION] * $@TWC_swift / 100);
+	}
+	return;
+
+// 每秒（個人／組隊皆是）：1) 開局強拉待拉名單（只有組隊會有） 2) 已進場卻不在副本圖上的人判出局
+// 3) 全員出局就銷毀副本（不結算、沒有成績）；回傳 1＝副本已銷毀
+L_PartyCheck:
+	.@iid = getarg(0);
+	.@map$ = $@TW_map$[.@iid];
+	if ($@TW_wait$[.@iid] != "|") {
+		deletearray .@w$;
+		explode(.@w$, $@TW_wait$[.@iid], "|");
+		.@c = getarraysize(.@w$);
+		.@left$ = "|";
+		for (.@i = 0; .@i < .@c; .@i++) {
+			.@a = atoi(.@w$[.@i]);
+			if (!.@a)
+				continue;
+			.@cid = $@TWP_cid[.@a];
+			if (!isloggedin(.@a, .@cid))
+				continue;
+			if ($@TW_state[.@iid] != 0) {
+				dispbottom "每週爬塔：準備時間已過你還沒進場，本場無法再加入，請等隊友打完。", 0xFF6666, .@cid;
+				continue;
+			}
+			// attachrid 第二參數 0：玩家正在和 NPC 對話就失敗（強拉會讓對話卡住），下一輪再試
+			if (!attachrid(.@a, 0)) {
+				.@left$ = .@left$ + .@a + "|";
+				continue;
+			}
+			if (!callfunc("F_TW_Daily", 1)) {
+				detachrid;
+				dispbottom "每週爬塔：你今天的挑戰次數已用完，沒有被帶入副本。", 0xFF6666, .@cid;
+				if (isloggedin($@TW_lda[.@iid], $@TW_ldc[.@iid]))
+					dispbottom "每週爬塔：隊友 " + strcharinfo(0, .@cid) + " 今天次數已用完，未進場。", 0xFF6666, $@TW_ldc[.@iid];
+				continue;
+			}
+			if (readparam(Hp, .@cid) <= 0)
+				recovery 0, .@cid;
+			if (instance_enter("每週爬塔", -1, -1, .@cid, .@iid) == IE_OK)
+				dispbottom "每週爬塔：隊長開始了挑戰，你被拉進副本了！", 0xFFCC00, .@cid;
+			else {
+				callfunc "F_TW_Daily", -1;
+				dispbottom "每週爬塔：拉進副本失敗（可能已離開隊伍），本場無法加入。", 0xFF6666, .@cid;
+			}
+			detachrid;
+		}
+		$@TW_wait$[.@iid] = .@left$;
+	}
+	.@n = getmapunits(BL_PC, .@map$, .@on);
+	.@onmap$ = "|";
+	for (.@i = 0; .@i < .@n; .@i++)
+		.@onmap$ = .@onmap$ + .@on[.@i] + "|";
+	deletearray .@r$;
+	explode(.@r$, $@TW_ros$[.@iid], "|");
+	.@c = getarraysize(.@r$);
+	for (.@i = 0; .@i < .@c; .@i++) {
+		.@a = atoi(.@r$[.@i]);
+		// 只看已經進過場的人；還在換圖讀取中的人 $@TWP_iid 還沒設定，不會誤判
+		if (!.@a || $@TWP_iid[.@a] != .@iid || compare(.@onmap$, "|" + .@a + "|"))
+			continue;
+		$@TW_out$[.@iid] = $@TW_out$[.@iid] + .@a + "|";
+		$@TWP_iid[.@a] = 0;
+		.@cid = $@TWP_cid[.@a];
+		.@nm$ = "一位隊友";
+		if (isloggedin(.@a, .@cid)) {
+			.@nm$ = strcharinfo(0, .@cid);
+			dispbottom "每週爬塔：你已離開副本而出局，這一場不會留下成績。", 0xFF6666, .@cid;
+		}
+		if (.@n > 0)
+			mapannounce .@map$, "每週爬塔：" + .@nm$ + " 離開副本出局了。", bc_map, 0xFF6666;
+	}
+	// 有人進過場、現在圖上沒人、也沒有待拉的人＝全員出局：直接銷毀讓隊伍可以開新場
+	if (!.@n && $@TW_t0[.@iid] && $@TW_wait$[.@iid] == "|") {
+		killmonster .@map$, "TW_Core::OnMobDead";
+		killmonster .@map$, "TW_Core::OnSplitDead";
+		instance_destroy .@iid;
+		callsub L_Clean, .@iid;
+		return 1;
+	}
+	return 0;
+
+// 結算：參數 副本ID, 結果（0 全員倒下／1 登頂／2 時間到）；只結算名單內、沒出局（打到最後仍在副本內）的人
+L_Settle:
+	.@iid = getarg(0);
+	.@res = getarg(1);
+	$@TW_state[.@iid] = 3;
+	.@map$ = $@TW_map$[.@iid];
+	.@f = $@TW_clr[.@iid];
+	.@t = $@TW_ct[.@iid];
+	.@test = $@TW_test[.@iid];
+	.@cur = ($@TW_week && $@TW_wk[.@iid] == $@TW_week);
+	killmonster .@map$, "TW_Core::OnMobDead";
+	killmonster .@map$, "TW_Core::OnSplitDead";
+	if (.@res == 1)
+		.@rs$ = "登頂！";
+	else if (.@res == 2)
+		.@rs$ = "時間到。";
+	else
+		.@rs$ = "全員倒下。";
+	.@names$ = "";
+	.@n = getmapunits(BL_PC, .@map$, .@aid);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@a = .@aid[.@i];
+		.@cid = $@TWP_cid[.@a];
+		if (!.@cid || $@TWP_iid[.@a] != .@iid || compare($@TW_out$[.@iid], "|" + .@a + "|"))
+			continue;
+		$@TWP_iid[.@a] = 0;
+		.@names$ = .@names$ + strcharinfo(0, .@cid) + " ";
+		dispbottom "每週爬塔結算：" + .@rs$ + "清除 " + .@f + " 層" + (.@f > 0 ? "，用時 " + callfunc("F_TW_Time", .@t) : "") + "。", 0xFFCC00, .@cid;
+		if (.@test)
+			dispbottom "每週爬塔：這是 GM 測試場，不留紀錄、不列排行。", 0xAAAAAA, .@cid;
+		else if (.@f > 0)
+			callsub L_Record, .@a, .@cid, .@f, .@t, .@cur, ($@TW_im[.@iid] == IM_PARTY);
+		recovery 0, .@cid;
+		warp "prontera", 156, 180, .@cid;
+	}
+	if (!.@test && .@f >= $@TWC_annfl && .@names$ != "")
+		announce "【每週爬塔】" + .@names$ + "清除了第 " + .@f + " 層！（用時 " + callfunc("F_TW_Time", .@t) + "）", bc_all, 0x66CCFF;
+	$@TWR_ct = 0;
+	instance_destroy .@iid;
+	callsub L_Clean, .@iid;
+	return;
+
+// 個人紀錄＋排行＋里程碑：參數 帳號ID, 角色ID, 層數, 用時, 本週場次, 組隊
+// 排行每人最多寫 1 筆（只有刷新本週紀錄時才寫）；SQL 只在結算時執行
+L_Record:
+	.@a = getarg(0);
+	.@cid = getarg(1);
+	.@f = getarg(2);
+	.@t = getarg(3);
+	if (.@f > getvar(TW_AllF, .@cid) || (.@f == getvar(TW_AllF, .@cid) && .@t < getvar(TW_AllT, .@cid))) {
+		set TW_AllF, .@f, .@cid;
+		set TW_AllT, .@t, .@cid;
+	}
+	if (!getarg(4))
+		return;
+	if (getgmlevel(.@cid) > 0 && !getvar(TW_GMCNT, .@cid)) {
+		dispbottom "每週爬塔：GM 帳號預設不列排行、不拿里程碑（GM 選單可切換）。", 0xAAAAAA, .@cid;
+		return;
+	}
+	.@wk = $@TW_week;
+	if (getvar(TW_WK, .@cid) != .@wk) {
+		set TW_WK, .@wk, .@cid;
+		set TW_WF, 0, .@cid;
+		set TW_WT, 0, .@cid;
+		set TW_MS, 0, .@cid;
+	}
+	if (.@f > getvar(TW_WF, .@cid) || (.@f == getvar(TW_WF, .@cid) && .@t < getvar(TW_WT, .@cid))) {
+		set TW_WF, .@f, .@cid;
+		set TW_WT, .@t, .@cid;
+		if ($@TW_sqlok)
+			query_sql("INSERT INTO `weekly_tower_rank` (`week`,`char_id`,`account_id`,`floors`,`ms`,`party`) VALUES (" + .@wk + "," + .@cid + "," + .@a + "," + .@f + "," + .@t + "," + getarg(5) + ") ON DUPLICATE KEY UPDATE `party`=IF(VALUES(`floors`)>`floors` OR (VALUES(`floors`)=`floors` AND VALUES(`ms`)<`ms`),VALUES(`party`),`party`),`ms`=IF(VALUES(`floors`)>`floors` OR (VALUES(`floors`)=`floors` AND VALUES(`ms`)<`ms`),VALUES(`ms`),`ms`),`floors`=GREATEST(`floors`,VALUES(`floors`))");
+		dispbottom "每週爬塔：刷新本週個人紀錄！（" + .@f + " 層／" + callfunc("F_TW_Time", .@t) + "）", 0x66FF66, .@cid;
+	}
+	.@ms = getvar(TW_MS, .@cid);
+	.@c = getarraysize($@TWC_msf);
+	for (.@i = 0; .@i < .@c; .@i++) {
+		if (.@f < $@TWC_msf[.@i] || (.@ms & (1 << .@i)))
+			continue;
+		.@ms = .@ms | (1 << .@i);
+		set TW_MS, .@ms, .@cid;
+		callfunc "F_TW_Give", .@cid, .@a, "每週爬塔里程碑", "恭喜本週首次清除第 " + $@TWC_msf[.@i] + " 層！這是你的里程碑獎勵。" + ($@TWC_mst[.@i] ? "另有天賦點 " + $@TWC_mst[.@i] + " 已直接加到角色。" : ""), $@TWC_msg[.@i], $@TWC_msz[.@i], $@TWC_mst[.@i];
+		dispbottom "每週爬塔：達成本週里程碑「第 " + $@TWC_msf[.@i] + " 層」！獎勵已寄到信箱。", 0x66FF66, .@cid;
+	}
+	return;
+
+L_Clean:
+	.@iid = getarg(0);
+	for (.@k = getarraysize($@TW_list) - 1; .@k >= 0; .@k--)
+		if ($@TW_list[.@k] == .@iid)
+			deletearray $@TW_list[.@k], 1;
+	$@TW_map$[.@iid] = "";
+	$@TW_state[.@iid] = 0;
+	$@TW_t0[.@iid] = 0;
+	$@TW_fl[.@iid] = 0;
+	$@TW_clr[.@iid] = 0;
+	$@TW_am[.@iid] = 0;
+	$@TW_test[.@iid] = 0;
+	$@TW_boss[.@iid] = 0;
+	$@TW_cnt[.@iid] = 0;
+	$@TW_ros$[.@iid] = "";
+	$@TW_out$[.@iid] = "";
+	$@TW_wait$[.@iid] = "";
+	return;
+}

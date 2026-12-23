@@ -1,0 +1,547 @@
+//===== 自由仙境 Script ======================================
+//= 世界首領（裂界古龍 31058）
+//===== 說明 =================================================
+//= 每天 12:00、18:00 在 prt_fild07 出現；每週六 21:00 加開固定場（20:50／20:55 預告）。各場限時 40 分；前一場進行中則跳過該場。
+//= 打倒掉落：諸神附魔材料 39473～39476 各 1%；神器製作材料（7073～7092、7058，各 1%；與官方 god_weapon_creation 同款）；自創技能書 0.5%。mob_db 上限 10 筆：附魔＋3 主線材＋三書；其餘 18 種由腳本 L_GodCraftDrop。
+//= 血量剩 75／50／25% 全服公告；打倒依「個人對首領造成的總傷害」排名發獎；時間到就逃走（失敗）。
+//= 傷害統計：Pandas 實時事件 OnPCAttackExpress（普攻／技能結算時觸發；生命體／傭兵／召喚物算主人）。
+//= 獎勵：線上且背包、金錢上限夠 → 直接給；否則寄 RODEX。每帳號每場次只領一次（#WB_CLAIM＝日期×10＋場次）。
+//= 天賦點寫法同攻城掠地（talent_points＋F_TalentLoad）。
+//= GM（等級 >= .gm_lv）可在普隆德拉 NPC 手動開始（正式／測試不發獎）、強制結束、開關每日自動。
+//= 同 IP 限制：結算時查 login.last_ip，同一 IP 依排名只留前 .ip_max 個帳號有參與／排名獎（本機／區網位址不限）。
+//= Discord：出現／打倒／逃走寫一筆到 worldboss_event（sql-files/worldboss_event.sql，未匯入就不寫），dc機器人讀取後發公告。
+//= 測服判斷：有載入 測服標記.txt＝測服（Discord 紀錄 srv=1）；測服同樣每日自動排程。
+//= 數值都在 OnInit；改完 @reloadnpcfile 本檔即可（會清掉場上首領）。
+//============================================================
+
+prontera,143,150,4	script	世界首領::WorldBoss	4_M_KNIGHT_GOLD,{
+	mes "[世界首領]";
+	if (.running) {
+		mes "^FF0000裂界古龍^000000 正在 " + .map_name$ + " (" + .bx + "," + .by + ") 肆虐！";
+		mes "剩餘時間約 " + ((.end_tick - gettimetick(2)) / 60 + 1) + " 分鐘，目前 " + getarraysize(.d_aid) + " 人參戰。";
+		.@k = inarray(.d_aid, getcharid(3));
+		if (.@k >= 0)
+			mes "你目前的累積傷害：^0000FF" + .d_val[.@k] + "^000000";
+	} else {
+		mes "每天 ^0000FF12:00^000000、^0000FF18:00^000000；每週六 ^0000FF21:00^000000 固定場。";
+		mes "^FF0000裂界古龍^000000 會降臨 " + .map_name$ + "。";
+		mes "限時 " + (.duration / 60) + " 分鐘，依個人總傷害排名發獎。";
+		if (.last_top$ != "")
+			mes "上次排名：" + .last_top$;
+	}
+	next;
+	.@gm = (getgmlevel() >= .gm_lv);
+	.@s = select("獎勵說明:" + (.@gm ? "GM 管理" : "") + ":離開");
+	if (.@s == 1) {
+		mes "[世界首領]";
+		mes "累積傷害達 " + .min_dmg + " 以上算參與：";
+		mes "參與獎：遊戲轉蛋 x" + .all_box + "、" + .all_zeny + " Zeny";
+		mes "第 1／2／3 名：再加轉蛋 x" + .rank_box[1] + "／x" + .rank_box[2] + "／x" + .rank_box[3] + "";
+		if (.rank1_cash > 0)
+			mes "傷害第 1 名：再加 ^FF0000商城點數 " + .rank1_cash + "P^000000";
+		mes "第 4～10 名：再加轉蛋 x" + .rank_box[4];
+		mes "最後一擊：再加轉蛋 x" + .last_box + "、" + .last_zeny + " Zeny";
+		mes "每帳號每天每場次限領一次（12:00／18:00；週六 21:00 為第 3 場）；離線或背包滿改寄信箱。";
+		mes "打倒首領另有機率掉落：諸神附魔材料、神器製作材料（各約 1%）、自創技能書（約 0.5%）。";
+		close;
+	}
+	if (.@s != 2)
+		close;
+	mes "[世界首領 GM]";
+	mes "狀態：" + (.running ? "進行中" : "未開始") + "；每日自動：" + (.auto_on ? "開" : "關");
+	next;
+	.@s = select("手動開始（正式發獎）:手動開始（測試，不發獎）:強制結束（算逃走）:切換每日自動:離開");
+	if (.@s == 1 || .@s == 2) {
+		if (.running) {
+			mes "已經在進行中。";
+			close;
+		}
+		close2;
+		callsub L_Start, (.@s == 1);
+		end;
+	}
+	if (.@s == 3) {
+		if (!.running) {
+			mes "目前沒有進行中。";
+			close;
+		}
+		close2;
+		callsub L_Escape, 1;
+		end;
+	}
+	if (.@s == 4) {
+		.auto_on = !.auto_on;
+		mes "每日自動已" + (.auto_on ? "開啟" : "關閉") + "（重載本檔會回到預設開啟）。";
+		close;
+	}
+	close;
+
+// ---------- 每日排程（12:00／18:00） ----------
+OnClock1150:
+OnClock1750:
+	if (!.auto_on || .running)
+		end;
+	.@m = (gettime(DT_HOUR) == 11) ? 12 : 18;
+	announce "【世界首領】10 分鐘後（" + .@m + ":00），裂界古龍將降臨 " + .map_name$ + "！限時 " + (.duration / 60) + " 分鐘。請至普隆德拉 prontera 143,150 找世界首領查詢，或直接前往該地圖！獎勵：依傷害排名道館轉蛋＋Zeny。", bc_all, "0xFFCC00";
+	end;
+
+OnClock1155:
+OnClock1755:
+	if (!.auto_on || .running)
+		end;
+	.@m = (gettime(DT_HOUR) == 11) ? 12 : 18;
+	announce "【世界首領】5 分鐘後（" + .@m + ":00），裂界古龍將降臨 " + .map_name$ + "！請至普隆德拉 prontera 143,150 找世界首領查詢，或直接前往該地圖！獎勵：依傷害排名道館轉蛋＋Zeny。", bc_all, "0xFFCC00";
+	end;
+
+OnClock1200:
+	if (!.auto_on || .running)
+		end;
+	.spawn_slot = 1;
+	callsub L_Start, 1;
+	end;
+
+OnClock1800:
+	if (!.auto_on || .running)
+		end;
+	.spawn_slot = 2;
+	callsub L_Start, 1;
+	end;
+
+
+// ---------- 每週六 21:00 固定場 ----------
+OnClock2050:
+	if (!.auto_on || gettime(DT_DAYOFWEEK) != SATURDAY)
+		end;
+	if (.running)
+		end;
+	announce "【世界首領】10 分鐘後（21:00 固定場），裂界古龍將降臨 " + .map_name$ + "！限時 " + (.duration / 60) + " 分鐘。請至普隆德拉 prontera 143,150 找世界首領查詢，或直接前往該地圖！獎勵：依傷害排名道館轉蛋＋Zeny。", bc_all, "0xFFCC00";
+	end;
+
+OnClock2055:
+	if (!.auto_on || gettime(DT_DAYOFWEEK) != SATURDAY)
+		end;
+	if (.running)
+		end;
+	announce "【世界首領】5 分鐘後（21:00 固定場），裂界古龍將降臨 " + .map_name$ + "！請至普隆德拉 prontera 143,150 找世界首領查詢，或直接前往該地圖！獎勵：依傷害排名道館轉蛋＋Zeny。", bc_all, "0xFFCC00";
+	end;
+
+OnClock2100:
+	if (!.auto_on || .running || gettime(DT_DAYOFWEEK) != SATURDAY)
+		end;
+	.spawn_slot = 3;
+	callsub L_Start, 1;
+	end;
+
+// ---------- 開始 ----------
+// getarg(0)：1 正式發獎／0 GM 測試不發獎
+L_Start:
+	if (.spawn_slot <= 0) {
+		.@hr = gettime(DT_HOUR);
+		.@wd = gettime(DT_DAYOFWEEK);
+		if (.@wd == SATURDAY && .@hr == 21)
+			.spawn_slot = 3;
+		else if (.@hr >= 12 && .@hr < 18)
+			.spawn_slot = 1;
+		else if (.@hr >= 18 && .@hr < 21)
+			.spawn_slot = 2;
+		else
+			.spawn_slot = 1;
+	}
+	if (playerattached())
+		detachrid;
+	killmonster .map$, "WorldBoss::OnBossDead";
+	.@x = .x;
+	.@y = .y;
+	for (.@i = 0; .@i < 30 && !checkcell(.map$, .@x, .@y, CELL_CHKPASS); .@i++) {
+		.@x = .x + rand(-20, 20);
+		.@y = .y + rand(-20, 20);
+	}
+	if (!checkcell(.map$, .@x, .@y, CELL_CHKPASS)) {
+		.@x = 0;
+		.@y = 0;
+	}
+	monster .map$, .@x, .@y, "--ja--", .mob_id, 1, "WorldBoss::OnBossDead";
+	.gid = $@mobid[0];
+	if (.gid <= 0 || !unitexists(.gid, 1)) {
+		.gid = 0;
+		announce "【世界首領】召喚失敗，本次活動取消，請通知 GM。", bc_all, "0xFF9966";
+		return;
+	}
+	if (.hp_override > 0) {
+		setunitdata .gid, UMOB_MAXHP, .hp_override;
+		setunitdata .gid, UMOB_HP, .hp_override;
+	}
+	getunitdata .gid, .@u;
+	.bx = .@u[UMOB_X];
+	.by = .@u[UMOB_Y];
+	.running = 1;
+	.reward = getarg(0);
+	.end_tick = gettimetick(2) + .duration;
+	.hp_stage = 0;
+	.warned = 0;
+	deletearray .d_aid;
+	deletearray .d_cid;
+	deletearray .d_name$;
+	deletearray .d_val;
+	deletearray .claim_aid;
+	.claim_key = gettime(DT_YYYYMMDD) * 10 + .spawn_slot;
+	announce "【世界首領】裂界古龍降臨 " + .map_name$ + " (" + .bx + "," + .by + ")！請直接前往該座標討伐（限時 " + (.duration / 60) + " 分鐘，依傷害排名發獎：道館轉蛋＋Zeny" + (.reward ? "" : "（GM 測試場，不發獎）") + "）！", bc_all, "0xFF4444";
+	callsub L_DcLog, 1, 0, 0, 0, 0, 0, 0, 0, 0;
+	initnpctimer;
+	return;
+
+// ---------- 每 3 秒檢查：血量公告／剩餘時間／逃走 ----------
+OnTimer3000:
+	if (!.running) {
+		stopnpctimer;
+		end;
+	}
+	if (!unitexists(.gid, 1)) {
+		.running = 0;
+		.gid = 0;
+		stopnpctimer;
+		announce "【世界首領】裂界古龍不知去向，本次活動結束（無獎勵）。", bc_all, "0xFF9966";
+		callsub L_DcLog, 3, getarraysize(.d_aid), 0, 0, 0, 0, 0, 0, 0;
+		end;
+	}
+	.@left = .end_tick - gettimetick(2);
+	if (.@left <= 0) {
+		callsub L_Escape, 0;
+		end;
+	}
+	getunitdata .gid, .@u;
+	.@m = max(.@u[UMOB_MAXHP] / 100, 1);
+	.@pct = .@u[UMOB_HP] / .@m;
+	while (.hp_stage < getarraysize(.hp_mark) && .@pct <= .hp_mark[.hp_stage]) {
+		announce "【世界首領】裂界古龍血量剩下 " + .hp_mark[.hp_stage] + "%！目前 " + getarraysize(.d_aid) + " 人參戰，地點 " + .map_name$ + "。", bc_all, "0xFFCC00";
+		.hp_stage++;
+	}
+	if (.warned < 1 && .@left <= 600) {
+		.warned = 1;
+		announce "【世界首領】剩下 10 分鐘！裂界古龍血量 " + .@pct + "%，打不倒就會逃走！", bc_all, "0xFF9966";
+	}
+	if (.warned < 2 && .@left <= 300) {
+		.warned = 2;
+		announce "【世界首領】剩下 5 分鐘！裂界古龍血量 " + .@pct + "%！", bc_all, "0xFF9966";
+	}
+	initnpctimer;
+	end;
+
+// ---------- 逃走（時間到／GM 強制結束） ----------
+// getarg(0)：1 GM 強制結束
+L_Escape:
+	.running = 0;
+	stopnpctimer;
+	killmonster .map$, "WorldBoss::OnBossDead";
+	.gid = 0;
+	announce "【世界首領】" + (getarg(0) ? "GM 強制結束，" : "時間到！") + "裂界古龍逃回裂界了，本次討伐失敗（參戰 " + getarraysize(.d_aid) + " 人，無獎勵）。", bc_all, "0xFF9966";
+	callsub L_DcLog, 3, getarraysize(.d_aid), 0, 0, 0, 0, 0, 0, 0;
+	deletearray .d_aid;
+	deletearray .d_cid;
+	deletearray .d_name$;
+	deletearray .d_val;
+	.spawn_slot = 0;
+	return;
+
+
+// ---------- 神器製作材料（mob_db 滿筆，擊殺者獨立 1% 抽每種） ----------
+L_GodCraftDrop:
+	for (.@i = 0; .@i < getarraysize(.god_craft_drop); .@i++) {
+		if (rand(1, 10000) <= .god_craft_rate)
+			getitem .god_craft_drop[.@i], 1;
+	}
+	return;
+
+// ---------- 首領死亡（RID＝擊殺者或傷害最高者） ----------
+OnBossDead:
+	if (!.running)
+		end;
+	.running = 0;
+	.gid = 0;
+	stopnpctimer;
+	.@last_aid = 0;
+	.@last_cid = 0;
+	.@last_name$ = "";
+	if (playerattached()) {
+		if (killerrid == getcharid(3)) {
+			.@last_aid = getcharid(3);
+			.@last_cid = getcharid(0);
+			.@last_name$ = strcharinfo(0);
+			callsub L_GodCraftDrop;
+		}
+	}
+	callsub L_Finish, .@last_aid, .@last_cid, .@last_name$;
+	end;
+
+// ---------- 排名、公告、發獎 ----------
+L_Finish:
+	.@last_aid = getarg(0);
+	.@last_cid = getarg(1);
+	.@last_name$ = getarg(2);
+	.@fl = freeloop();
+	freeloop(1);
+	.@n = getarraysize(.d_aid);
+	.@c = 0;
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (.d_val[.@i] >= .min_dmg) {
+			.@idx[.@c] = .@i;
+			.@c++;
+		}
+	}
+	for (.@i = 0; .@i < .@c - 1; .@i++) {
+		.@best = .@i;
+		for (.@j = .@i + 1; .@j < .@c; .@j++) {
+			if (.d_val[.@idx[.@j]] > .d_val[.@idx[.@best]])
+				.@best = .@j;
+		}
+		if (.@best != .@i) {
+			.@t = .@idx[.@i];
+			.@idx[.@i] = .@idx[.@best];
+			.@idx[.@best] = .@t;
+		}
+	}
+	// 同 IP 限制：依排名順序，每個非本機 IP 只留前 .ip_max 個帳號（只在結算查 SQL）
+	.@banned = 0;
+	if (.ip_max > 0 && .@c > 0) {
+		.@qn = 0;
+		for (.@i = 0; .@i < .@c; .@i += 100) {
+			.@in$ = "";
+			for (.@j = .@i; .@j < .@c && .@j < .@i + 100; .@j++)
+				.@in$ += (.@in$ == "" ? "" : ",") + .d_aid[.@idx[.@j]];
+			deletearray .@ra;
+			deletearray .@rip$;
+			query_sql("SELECT `account_id`,`last_ip` FROM `login` WHERE `account_id` IN (" + .@in$ + ")", .@ra, .@rip$);
+			.@rn = getarraysize(.@ra);
+			for (.@j = 0; .@j < .@rn; .@j++) {
+				.@qa[.@qn] = .@ra[.@j];
+				.@qip$[.@qn] = .@rip$[.@j];
+				.@qn++;
+			}
+		}
+		.@ipn = 0;
+		.@k2 = 0;
+		for (.@i = 0; .@i < .@c; .@i++) {
+			.@ip$ = "";
+			.@p = inarray(.@qa, .d_aid[.@idx[.@i]]);
+			if (.@p >= 0)
+				.@ip$ = .@qip$[.@p];
+			.@free = (.@ip$ == "");
+			for (.@j = 0; !.@free && .@j < getarraysize(.ip_free$); .@j++) {
+				if (strpos(.@ip$, .ip_free$[.@j]) == 0)
+					.@free = 1;
+			}
+			if (!.@free) {
+				.@p = inarray(.@ips$, .@ip$);
+				if (.@p < 0) {
+					.@p = .@ipn;
+					.@ips$[.@p] = .@ip$;
+					.@ipn++;
+				}
+				if (.@ipc[.@p] >= .ip_max) {
+					.@banned++;
+					continue;
+				}
+				.@ipc[.@p]++;
+			}
+			.@keep[.@k2] = .@idx[.@i];
+			.@k2++;
+		}
+		deletearray .@idx;
+		for (.@i = 0; .@i < .@k2; .@i++)
+			.@idx[.@i] = .@keep[.@i];
+		.@c = .@k2;
+		if (.@banned)
+			announce "【世界首領】同一 IP 超過 " + .ip_max + " 個帳號，已排除 " + .@banned + " 個帳號的參與／排名獎。", bc_all, "0xFF9966";
+	}
+	.@msg$ = "";
+	for (.@i = 0; .@i < .@c && .@i < 3; .@i++)
+		.@msg$ += " 第" + (.@i + 1) + "名 " + .d_name$[.@idx[.@i]] + "（" + .d_val[.@idx[.@i]] + "）";
+	if (.@msg$ == "")
+		.@msg$ = " 無人達到參與門檻";
+	.last_top$ = .@msg$;
+	announce "【世界首領】裂界古龍被討伐了！" + (.@last_name$ != "" ? "最後一擊：" + .@last_name$ + "。" : ""), bc_all, "0x66FF66";
+	announce "【世界首領】傷害排名：" + .@msg$ + "。共 " + .@c + " 人獲得參與獎" + (.reward ? "" : "（GM 測試場，不發獎）") + "。", bc_all, "0x66FF66";
+	if (.reward) {
+		.@last_done = 0;
+		.spawn_slot = max(.spawn_slot, 1);
+		for (.@i = 0; .@i <= .@c; .@i++) {
+			if (.@i < .@c) {
+				.@k = .@idx[.@i];
+				.@aid = .d_aid[.@k];
+				.@cid = .d_cid[.@k];
+				.@rank = .@i + 1;
+			} else {
+				if (!.@last_aid || .@last_done)
+					break;
+				.@aid = .@last_aid;
+				.@cid = .@last_cid;
+				.@rank = 0;
+			}
+			.@is_last = (.@last_aid && .@aid == .@last_aid);
+			if (.@is_last)
+				.@last_done = 1;
+			.@box = (.@rank ? .all_box : 0) + ((.@rank >= 1 && .@rank <= 10) ? .rank_box[.@rank] : 0) + (.@is_last ? .last_box : 0);
+			.@zeny = (.@rank ? .all_zeny : 0) + (.@is_last ? .last_zeny : 0);
+			.@tp = (.@rank >= 1 && .@rank <= 3) ? .rank_tp[.@rank] : 0;
+			.@cash = (.@rank == 1) ? .rank1_cash : 0;
+			callsub L_Give, .@aid, .@cid, .@rank, .@box, .@zeny, .@tp, 0, .@is_last, .@cash;
+		}
+	}
+	for (.@i = 0; .@i < 3 && .@i < .@c; .@i++) {
+		.@tc[.@i] = .d_cid[.@idx[.@i]];
+		.@td[.@i] = .d_val[.@idx[.@i]];
+	}
+	callsub L_DcLog, 2, .@c, .@tc[0], .@td[0], .@tc[1], .@td[1], .@tc[2], .@td[2], .@last_cid;
+	freeloop(.@fl);
+	if (playerattached())
+		detachrid;
+	deletearray .d_aid;
+	deletearray .d_cid;
+	deletearray .d_name$;
+	deletearray .d_val;
+	.spawn_slot = 0;
+	return;
+
+// getarg：帳號, 角色, 名次(0=只有最後一擊), 轉蛋數, Zeny, 天賦點, 週次, 是否最後一擊, 商城點數
+L_Give:
+	.@aid = getarg(0);
+	.@cid = getarg(1);
+	.@rank = getarg(2);
+	.@box = getarg(3);
+	.@zeny = getarg(4);
+	.@tp = getarg(5);
+	.@wk = getarg(6);
+	.@is_last = getarg(7);
+	.@cash = getarg(8, 0);
+	if (.@box <= 0 && .@zeny <= 0 && .@tp <= 0 && .@cash <= 0)
+		return;
+	if (inarray(.claim_aid, .@aid) >= 0)
+		return;
+	.@on = 0;
+	if (attachrid(.@aid)) {
+		.@ck = (.claim_key > 0) ? .claim_key : (gettime(DT_YYYYMMDD) * 10 + max(.spawn_slot, 1));
+		if (#WB_CLAIM == .@ck) {
+			detachrid;
+			return;
+		}
+		#WB_CLAIM = .@ck;
+		.@on = (getcharid(0) == .@cid);
+	}
+	.claim_aid[getarraysize(.claim_aid)] = .@aid;
+	// 2026-11-20 老闆：活動不發P點；入帳程式已停用（勿只靠 .rank1_cash=0）
+	// if (.@cash > 0) {
+	// 	if (playerattached())
+	// 		#CASHPOINTS += .@cash;
+	// 	else
+	// 		query_sql("INSERT INTO `acc_reg_num` (`account_id`,`key`,`index`,`value`) VALUES (" + .@aid + ",'#CASHPOINTS',0," + .@cash + ") ON DUPLICATE KEY UPDATE `value` = `value` + " + .@cash);
+	// 	debugmes "[世界首領] 傷害第1名 商城點數 +" + .@cash + " aid=" + .@aid + " cid=" + .@cid;
+	// }
+	if (.@tp > 0)
+		callfunc "F_TalentGrantPoints", .@tp, .@cid, 1;
+	.@given = 0;
+	if (.@on && (.@box <= 0 || checkweight(.gacha, .@box)) && Zeny + .@zeny <= MAX_ZENY) {
+		if (.@box > 0)
+			getitem .gacha, .@box;
+		if (.@zeny > 0)
+			Zeny += .@zeny;
+		.@given = 1;
+	}
+	.@what$ = (.@rank ? "傷害第 " + .@rank + " 名" : "") + (.@is_last ? (.@rank ? "＋" : "") + "最後一擊" : "");
+	if (!.@given && (.@box > 0 || .@zeny > 0)) {
+		.@body$ = "裂界古龍討伐獎勵（" + .@what$ + "）：遊戲轉蛋 x" + .@box + "、" + .@zeny + " Zeny。";
+		if (.@box > 0) {
+			setarray .@mi[0], .gacha;
+			setarray .@ma[0], .@box;
+			mail .@cid, "世界首領", "世界首領討伐獎勵", .@body$, .@zeny, .@mi, .@ma;
+		} else
+			mail .@cid, "世界首領", "世界首領討伐獎勵", .@body$, .@zeny;
+	}
+	if (playerattached()) {
+		dispbottom "【世界首領】" + .@what$ + "：遊戲轉蛋 x" + .@box + "、" + .@zeny + " Zeny" + (.@given ? "已放入背包" : "已寄到信箱") + (.@tp > 0 ? "，天賦點 +" + .@tp : "") + "。", 0x66FF66;
+		if (.@tp > 0 && .@on)
+			callfunc "F_TalentLoad";
+		detachrid;
+	}
+	return;
+
+// ---------- Discord 紀錄（dc機器人讀 worldboss_event 發公告；每次活動最多 2 筆） ----------
+// getarg：種類(1 出現／2 打倒／3 逃走), 人數, 第1名角色, 傷害, 第2名角色, 傷害, 第3名角色, 傷害, 最後一擊角色
+L_DcLog:
+	if (!.dc_ok)
+		return;
+	query_sql("INSERT INTO `worldboss_event` (`srv`,`test`,`kind`,`map`,`x`,`y`,`minutes`,`players`,`cid1`,`dmg1`,`cid2`,`dmg2`,`cid3`,`dmg3`,`last_cid`) VALUES (" + .is_test + "," + (.reward ? 0 : 1) + "," + getarg(0) + ",'" + escape_sql(.map$) + "'," + .bx + "," + .by + "," + (.duration / 60) + "," + getarg(1) + "," + getarg(2) + "," + getarg(3) + "," + getarg(4) + "," + getarg(5) + "," + getarg(6) + "," + getarg(7) + "," + getarg(8) + ")");
+	return;
+
+// ---------- 傷害統計（每次攻擊都會進來，第一行就要擋掉無關的） ----------
+OnPCAttackExpress:
+	if (@attack_target_gid != .gid || !.running)
+		end;
+	.@d = @attack_damage_right + @attack_damage_left;
+	if (.@d <= 0)
+		end;
+	.@aid = getcharid(3);
+	.@k = inarray(.d_aid, .@aid);
+	if (.@k < 0) {
+		.@k = getarraysize(.d_aid);
+		.d_aid[.@k] = .@aid;
+		.d_cid[.@k] = getcharid(0);
+		.d_name$[.@k] = strcharinfo(0);
+	}
+	.d_val[.@k] = min(.d_val[.@k] + .@d, 2000000000);
+	end;
+
+// 離線時已寄信的帳號，上線補記 #WB_CLAIM
+OnPCLoginEvent:
+	if (.claim_key > 0 && inarray(.claim_aid, getcharid(3)) >= 0 && #WB_CLAIM != .claim_key)
+		#WB_CLAIM = .claim_key;
+	end;
+
+OnInit:
+	// ===== 可調整設定 =====
+	.gm_lv = 99;
+	.mob_id = 31058;
+	.map$ = "prt_fild07";
+	.map_name$ = "普隆德拉原野 07 (prt_fild07)";
+	.x = 200;
+	.y = 200;
+	.spawn_slot = 0;
+	.duration = 2400;		// 限時秒數（40 分鐘）
+	.hp_override = 0;		// >0：出生後覆寫血量；0：用 mob_db（目前 7500 萬）
+	.min_dmg = 10000;		// 累積傷害達此值才算參與
+	setarray .hp_mark[0], 75, 50, 25;
+	.gacha = 39084;			// 遊戲轉蛋
+	.all_box = 1;
+	.all_zeny = 500000;
+	setarray .rank_box[1], 10, 7, 5, 3, 3, 3, 3, 3, 3, 3;
+	setarray .rank_tp[1], 0, 0, 0;	// 2026-10-22（10.21 需求）移除天賦點獎勵；玩家已有點數保留
+	.rank1_cash = 0;		// 2026-11-20：入帳程式已註解；原 300，2026-10-26 起改 0
+	.last_box = 5;
+	.last_zeny = 1000000;
+	.auto_on = 1;
+	.ip_max = 2;			// 同一 IP 最多幾個帳號有參與／排名獎（0＝不限）；.ip_free$ 開頭的位址不限制（ROWEB 經代理是 127.0.0.1）
+	.god_craft_rate = 100;	// 製作材料機率萬分比（100＝1%）
+	setarray .god_craft_drop[0], 7075, 7076, 7077, 7078, 7079, 7080, 7081, 7082, 7083, 7084, 7085, 7086, 7087, 7088, 7089, 7090, 7091, 7092;
+	// mob_db 已含 7073 Jewel_Of_Prayer、7074 Iron_Glove、7058 Gullraifnir 各 1%
+	setarray .ip_free$[0], "127.", "::1", "::ffff:127.", "0.0.0.0", "192.168.", "10.";
+	// ===== 環境判斷：只有測服載入 測服標記.txt =====
+	.is_test = npcexists("FreeRO_TestServer");
+	if (.is_test)
+		.auto_on = 1;		// 測服也自動排程（僅測服 127.0.0.1:5122）
+	// Discord 紀錄表（sql-files/worldboss_event.sql），沒匯入就不寫
+	deletearray .@t$;
+	query_sql("SHOW TABLES LIKE 'worldboss_event'", .@t$);
+	.dc_ok = (getarraysize(.@t$) > 0);
+	// ===== 狀態重置 =====
+	stopnpctimer;
+	killmonster .map$, "WorldBoss::OnBossDead";
+	.running = 0;
+	.gid = 0;
+	deletearray .d_aid;
+	deletearray .d_cid;
+	deletearray .d_name$;
+	deletearray .d_val;
+	deletearray .claim_aid;
+	.claim_key = 0;
+	waitingroom "世界首領", 0;
+	end;
+}

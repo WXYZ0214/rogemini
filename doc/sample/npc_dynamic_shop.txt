@@ -1,0 +1,93 @@
+//===== rAthena Script =======================================
+//= Sample: Dynamic 商店
+//===== By: ==================================================
+//= Lance
+//===== Last Updated: ========================================
+//= 20140208
+//===== Description: ========================================= 
+//= Contains commands needed for a dynamic 商店.
+//============================================================
+
+// Dummy 商店 to insert 道具 into:
+-	商店	dyn_shop1	-1,501:50.
+
+prontera,181,200,4	script	Dynamic 商店	123,{
+	callshop "dyn_shop1",0;
+	npcshopattach "dyn_shop1";
+	結束;
+
+OnSellItem:
+	for (.@i = 0; .@i < getarraysize(@sold_nameid); .@i++) {
+		如果 (countitem(@sold_nameid[.@i]) < @sold_quantity[.@i] || @sold_quantity[.@i] <= 0) {
+			mes "omgh4x!";
+			關閉;
+		} 其他 如果 (@sold_nameid[.@i] == 501){
+			delitem 501, @sold_quantity[.@i];
+			set $@rpotsleft, $@rpotsleft + @sold_quantity[.@i];
+			set Zeny, Zeny + @sold_quantity[.@i]*20;
+		} 其他 如果 (@sold_nameid[.@i] == 502){
+			delitem 502, @sold_quantity[.@i];
+			$@opotsleft += @sold_quantity[.@i];
+			set Zeny, Zeny + @sold_quantity[.@i]*100;
+		} 其他 {
+			mes "抱歉, I don't 需要 your 道具.";
+			關閉;
+		}
+	}
+	deletearray @sold_quantity, getarraysize(@sold_quantity);
+	deletearray @sold_nameid, getarraysize(@sold_nameid);
+	mes "Deal completed.";
+	關閉;
+
+OnBuyItem:
+	for (.@i = 0; .@i < getarraysize(@bought_nameid); .@i++){
+		如果 (@bought_quantity[.@i] <= 0){
+			mes "omgh4x!";
+			關閉;
+		} 其他 如果 (@bought_nameid[.@i] == 501){
+			如果 (@bought_quantity[.@i] > $@rpotsleft){
+				如果 ($@rpotsleft > 0){
+					@bought_quantity[.@i] = $@rpotsleft;
+				} 其他 {
+					mes "We are out of red potions!";
+					關閉;
+				}
+			}
+			如果 (Zeny >= 40*@bought_quantity[.@i]){
+				set Zeny, Zeny - 40*@bought_quantity[.@i];
+				getitem 501, @bought_quantity[.@i];
+				$@rpotsleft -= @bought_quantity[.@i];
+			} 其他 {
+				mes "You 有 insufficient cash.";
+				關閉;
+			}
+		} 其他 /*如果 (@bought_nameid[.@i] == 502)*/ {
+			如果 (@bought_quantity[.@i] > $@opotsleft){
+				如果 ($@opotsleft > 0){
+					@bought_quantity[.@i] = $@opotsleft;
+				} 其他 {
+					mes "We are out of orange potions!";
+					關閉;
+				}
+			}
+			如果 (Zeny >= 200*@bought_quantity[.@i]){
+				set Zeny, Zeny - 200*@bought_quantity[.@i];
+				getitem 502, @bought_quantity[.@i];
+				$@opotsleft -= @bought_quantity[.@i];
+			} 其他 {
+				mes "You 有 insufficient cash.";
+				關閉;
+			}
+		}
+	}
+	deletearray @bought_quantity, getarraysize(@bought_quantity);
+	deletearray @bought_nameid, getarraysize(@bought_nameid);
+	mes "交易 done.";
+	關閉;
+
+OnInit:
+	npcshopitem "dyn_shop1", 501,40,502,200;
+	$@rpotsleft = 10;
+	$@opotsleft = 10;
+	結束;
+}

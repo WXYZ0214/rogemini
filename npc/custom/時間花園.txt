@@ -1,0 +1,1630 @@
+//===== rAthena Script =======================================
+//= Hall of Life（時間花園／生命殿堂）
+//===== Description: =========================================
+//= [Walkthrough Conversion]
+//= Quest NPCs - Hall of Life
+//===== Changelog: ===========================================
+//= 1.0 Initial release [Atemo]
+//= 本服移植（2026-12-21）：
+//=  - 繁體化對話／選單／NPC 顯示名（跨 NPC 引用已同步）
+//=  - 次元結界#got1／#got2 改用 WARPNPC（客戶端無 GATE_SKYBLUE 精靈）
+//=  - 移除通行點 OnTouch 內 sleep2（本服規則：OnTouch 禁用 sleep2）
+//=  - 亞空間販賣機#3／#4 附魔暫停（item_enchant ID 117-124,142 不存在）
+//=  - 便利販賣機儲存點服務補 end，避免落入倉庫收費
+//=  - 精靈客訴終端機：合併 checkweight2 後才發補償；收集委託需已接任務才可交付
+//=  - 封印靈石補發庇護前補 checkweight
+//=  - #wp12 引用的 Dimensional Prison 名稱修正為實際 NPC 名
+//=  - 次元監獄（副本）尚未實作，點擊顯示未開放訊息
+//============================================================
+
+function	script	F_mesnavi	{
+	return "<NAVI>[" + getarg(0) + "]<INFO>" + getarg(1) + "," + getarg(2) + "," + getarg(3) + ",0,101,0</INFO></NAVI>";
+}
+
+// Warps
+// 本服：原 GATE_SKYBLUE 客戶端無精靈檔，改用 WARPNPC（觸發範圍不變）
+xmas_fild01,158,246,2	script	次元結界#got1	WARPNPC,2,2,{
+	// Fallthrough
+OnTouch:
+	warp "t_garden",116,47;
+	end;
+
+OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "BaseLevel >= 250 && isbegin_quest(12592) == 0" );
+	end;
+}
+
+t_garden,111,36,2	script	次元結界#got2	WARPNPC,2,2,{
+	// Fallthrough
+OnTouch:
+	warp "xmas_fild01",150,240;
+	end;
+}
+
+// t_garden,118,66,0	script	#wp01	HIDDEN_WARP_NPC,3,1,{	// (NPC name is not unique)
+// 本服：OnTouch 禁用 sleep2，原 setpcblock＋sleep2 500 已移除
+t_garden,118,66,0	script	#wp01_t_garden	HIDDEN_WARP_NPC,3,1,{
+	end;
+OnTouch:
+	specialeffect2 EF_FLOWERCAST;
+	if (BaseLevel < 250)
+		warp "xmas_fild01",150,240;
+	else
+		warp "t_garden",118,79;
+	end;
+}
+
+// t_garden,118,72,0	script	#wp02	HIDDEN_WARP_NPC,3,1,{	// (NPC name is not unique)
+t_garden,118,72,0	script	#wp02_t_garden	HIDDEN_WARP_NPC,3,1,{
+	end;
+OnTouch:
+	specialeffect2 EF_FLOWERCAST;
+	if (BaseLevel < 250)
+		warp "xmas_fild01",150,240;
+	else
+		warp "t_garden",118,61;
+	end;
+}
+
+
+// Quest starter
+t_garden,116,47,0	script	#life_wp11	HIDDEN_WARP_NPC,2,2,{
+	end;
+OnTouch:
+	if (BaseLevel < 250)
+		end;
+	if (isbegin_quest(12592) == 0) {
+		removespecialeffect 1145, AREA, "奧斯卡#life";
+		cloakoffnpcself( "奧斯卡#life" );
+		cloakoffnpcself( "蕾蒂西亞#life" );
+		cloakoffnpcself( "莉吉兒#life" );
+		specialeffect 1145, AREA, "奧斯卡#life";
+		end;
+	}
+	end;
+}
+
+t_garden,114,49,6	script(CLOAKED)	蕾蒂西亞#life	4_4JOB_LETICIA,{
+	mes "^0000ff她正忙著向奧斯卡解釋事情，沒空理你。^000000";
+	close;
+}
+
+t_garden,118,49,3	script(CLOAKED)	莉吉兒#life	4_CS_RIGEL,{
+	mes "^0000ff他們似乎正專心聽著奧斯卡和蕾蒂西亞的對話。^000000";
+	close;
+}
+
+t_garden,119,46,2	script(CLOAKED)	奧斯卡#life	4_ED_OSCAR,{
+	if (BaseLevel < 250)
+		end;
+	if (isbegin_quest(12592) == 0) {
+		emotion ET_THROB;
+		mes "^0000ff奧斯卡似乎正在和某人說話。^000000";
+		next;
+		if (select( "離開", "在旁邊偷聽" ) == 1) {
+			mes "^0000ff偷聽這種事，果然還是算了吧。^000000";
+			close;
+		}
+		cutin "OSCAR03.bmp",2;
+		mes "[奧斯卡]";
+		mes "所以妳的意思是，妳碰巧在路緹附近發現一道裂縫，走進來就找到了這座花園？";
+		next;
+		cutin "4job_leticia_01.png",2;
+		mes "[蕾蒂西亞]";
+		mes "沒錯！";
+		next;
+		cutin "OSCAR03.bmp",2;
+		mes "[奧斯卡]";
+		mes "蕾蒂西亞，妳為什麼要這麼做？";
+		next;
+		cutin "4job_leticia_04.png",2;
+		mes "[蕾蒂西亞]";
+		mes "為什麼？這地方看起來不是很有用嗎？漂亮的花園，加上一棟來歷不明的宅邸！太完美了，奧斯卡！";
+		next;
+		cutin "OSCAR03.bmp",2;
+		mes "[奧斯卡]";
+		mes "妳不懂，蕾蒂西亞。妳發現了裂縫，我問的是妳為什麼沒把它消滅，反而把我叫來這裡。";
+		next;
+		cutin "4job_leticia_05.png",2;
+		mes "[蕾蒂西亞]";
+		mes "這個嘛……把它毀掉太可惜了嘛。";
+		next;
+		cutin "OSCAR03.bmp",2;
+		mes "[奧斯卡]";
+		mes "因為可惜所以沒毀掉～然後呢？";
+		next;
+		cutin "4job_leticia_02.png",2;
+		mes "[蕾蒂西亞]";
+		mes "奧斯卡，你一直到處流浪，連個像樣的住處都沒有。就算你人再好，也不能老是這樣到處當志工啊！";
+		next;
+		cutin "OSCAR09.bmp",2;
+		mes "[奧斯卡]";
+		mes "嗯？";
+		next;
+		cutin "rigel_halfeyes02.png",2;
+		mes "[莉吉兒]";
+		mes "蕾蒂西亞是在拜託你別再像個無家可歸的人，買棟像樣的房子，過得像個星座一點。一直無視別人的話可不好。";
+		next;
+		cutin "OSCAR07.bmp",2;
+		mes "[奧斯卡]";
+		mes "無家可歸……我有那麼糟嗎？蕾蒂西亞，妳是這樣看我的嗎？";
+		next;
+		cutin "4job_leticia_02.png",2;
+		mes "[蕾蒂西亞]";
+		mes "就連很久以前來到這片大陸的貝特爾吉斯，都已經有自己像樣的家了！奧斯卡卻還這樣居無定所地到處晃，我覺得太說不過去了！";
+		next;
+		cutin "OSCAR04.bmp",2;
+		mes "[奧斯卡]";
+		mes "好，我明白妳的意思了。不過我還得想想該怎麼妥善處理這裡……";
+		next;
+		cutin "rigel05.png",2;
+		mes "[莉吉兒]";
+		mes "就我看過的部分，這裡有幾條不穩定的次元通道，不過似乎不怎麼危險。蕾蒂西亞說得有道理。";
+		next;
+		cutin "rigel_halfeyes02.png",2;
+		mes "[莉吉兒]";
+		mes "我想我和蕾蒂西亞能替這些不穩定的次元通道找到適當的用途。蕾蒂西亞，妳覺得呢？";
+		next;
+		cutin "4job_leticia_05.png",2;
+		mes "[蕾蒂西亞]";
+		mes "我同意，莉吉兒！花園中央附近的不穩定區域，我想可以用地下城的形式加上限制來穩定它。這部分交給我！";
+		next;
+		cutin "rigel_halfeyes02.png",2;
+		mes "[莉吉兒]";
+		mes "花園北邊的花圃很不穩定，還連接著其他次元。那邊由我來處理。";
+		next;
+		cutin "OSCAR05.bmp",2;
+		mes "[奧斯卡]";
+		mes "哇，沒想到妳們兩個這麼合得來。該不會是事先串通好的吧？";
+		next;
+		cutin "rigel_halfeyes01.png",2;
+		mes "[莉吉兒]";
+		mes "那不重要，奧斯卡。你對中央那棟宅邸有什麼感覺嗎？";
+		next;
+		cutin "OSCAR01.bmp",2;
+		mes "[奧斯卡]";
+		mes "喔，妳是說『那個』？我感覺得很清楚。";
+		next;
+		cutin "rigel_halfeyes02.png",2;
+		mes "[莉吉兒]";
+		mes "這似乎是和^0000ff時間^000000有關的問題，我和蕾蒂西亞應該都無能為力。奧斯卡，你辦得到吧？";
+		next;
+		cutin "OSCAR07.bmp",2;
+		mes "[奧斯卡]";
+		mes "唉……那是我的責任，不管成不成，我都該去一趟。";
+		next;
+		cutin "4job_leticia_05.png",2;
+		mes "[蕾蒂西亞]";
+		mes "那我們先去整理花園吧。附近剛好有個在偷聽的冒險家，一起帶去正好！";
+		next;
+		select( "咦？我也要去？" );
+		cutin "4job_leticia_04.png",2;
+		mes "[蕾蒂西亞]";
+		mes "這不是廢話嗎？都聽到這裡了，你應該也知道是怎麼回事了吧。別說傻話，跟我進花園就對了。";
+		setquest 12592;
+		completequest 12592;
+		setquest 12593;
+		setquest 12594;
+		setquest 12618;
+		close2;
+		cutin "",255;
+		cloakonnpcself( "奧斯卡#life" );
+		cloakonnpcself( "蕾蒂西亞#life" );
+		cloakonnpcself( "莉吉兒#life" );
+		end;
+	}
+	end;
+
+OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "BaseLevel >= 250 && isbegin_quest(12592) == 0" );
+	end;
+}
+
+
+// A. Quests to access dungeons
+// t_garden,118,91,0	script	#wp01	HIDDEN_WARP_NPC,2,2,{	// (NPC name is not unique)
+t_garden,118,91,0	script	#wp01_t_garden_1	HIDDEN_WARP_NPC,2,2,{
+	end;
+OnTouch:
+	if (isbegin_quest(12592) == 2) {
+		cloakoffnpcself( "蕾蒂西亞#life2" );	// note: always uncloaked at this point
+		end;
+	}
+	end;
+}
+
+t_garden,118,91,6	script(CLOAKED)	蕾蒂西亞#life2	4_4JOB_LETICIA,{
+	if (isbegin_quest(12593) == 1) {
+		cutin "4job_leticia_02.png",2;
+		mes "[蕾蒂西亞]";
+		mes "那棟宅邸裡的時間流動和我們現在的時間不一樣。所以我們也不知道奧斯卡什麼時候才能完全修復宅邸。";
+		next;
+		cutin "4job_leticia_01.png",2;
+		mes "[蕾蒂西亞]";
+		mes "但我們也不能乾等著。而且聽來到這裡的精靈們說，似乎還有別的事要我們處理。";
+		next;
+		cutin "4job_leticia_05.png",2;
+		mes "[蕾蒂西亞]";
+		mes "我聽說原本守護這個空間的精靈們，被不知為何變得兇暴的同伴給趕了出去。";
+		next;
+		cutin "4job_leticia_04.png",2;
+		mes "[蕾蒂西亞]";
+		mes "大概是能量流動不穩定，讓自然屬性扭曲變質，精靈們才變得兇暴。我請牠們先到花園西北邊休息一陣子。";
+		next;
+		cutin "4job_leticia_04.png",2;
+		mes "[蕾蒂西亞]";
+		mes "照牠們的說法，原因似乎出在從連接這裡的次元跑來的外來精靈，所以最好減少那些外來者的數量。";
+		next;
+		cutin "4job_leticia_01.png",2;
+		mes "[蕾蒂西亞]";
+		mes "這部分需要你幫忙。我得把東西兩側的能量流聚集起來做成一道門，我們走吧。";
+		completequest 12593;
+		setquest 12595;
+		setquest 12596;
+		close3;
+	}
+	if (isbegin_quest(12595) == 1 || isbegin_quest(12596) == 1) {
+		cutin "4job_leticia_01.png",2;
+		mes "[蕾蒂西亞]";
+		mes "出口還沒全部啟動。把東邊和西邊的出口都啟動後再來找我。";
+		close3;
+	}
+	if (isbegin_quest(12620) == 0) {
+		cutin "4job_leticia_01.png",2;
+		setpcblock PCBLOCK_NPC, true;
+		sleep2 500;
+		setpcblock PCBLOCK_NPC, false;
+		cutin "4job_leticia_05.png",2;
+		mes "[蕾蒂西亞]";
+		mes "我們把附近所有求救的精靈都集中到中央廣場的西北邊了。牠們真的很吵。";
+		next;
+		cutin "4job_leticia_03.png",2;
+		mes "[蕾蒂西亞]";
+		mes "牠們大概就在等你過去。要不要幫牠們由你決定，不過幫精靈的忙不會吃虧的。建議你至少去一次。";
+		setquest 12620;
+		close3;
+	}
+	cutin "4job_leticia_01.png",2;
+	mes "[蕾蒂西亞]";
+	mes "你和精靈們談過了嗎？和牠們交朋友不會有壞處的。";
+	close3;
+
+OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(12593) == 1" );
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(12620) == 0 && isbegin_quest(12595) == 2 && isbegin_quest(12596) == 2" );
+	end;
+}
+
+t_garden,82,92,0	script	#life_wp2	HIDDEN_WARP_NPC,3,3,{
+	end;
+OnTouch:
+	switch( isbegin_quest(12595) ) {
+	case 0:
+		end;
+	case 1:
+		cutin "4job_leticia_01.png",2;
+		mes "[蕾蒂西亞]";
+		mes "好，這樣就夠了。這會在那邊的時間封印上，打開一條通往不潔能量所在之處的通道。";
+		next;
+		cutin "4job_leticia_02.png",2;
+		mes "[蕾蒂西亞]";
+		mes "準備好了嗎？那就把手往前伸，眼睛盯著封印，想像把我給你的力量集中到封印上。";
+		// close2;
+		next;
+		select( "伸出手注視封印" );
+		setpcblock PCBLOCK_NPC, true;
+		cutin "",255;
+		specialeffect2 EF_BEGINSPELL_N3;
+		sleep2 2500;
+		specialeffect EF_LORD, AREA, "時間通道#1";
+		sleep2 1500;
+		specialeffect EF_BAKU, AREA, "時間通道#1";
+		sleep2 1000;
+		specialeffect EF_THUNDERSTORM2, AREA, "時間通道#1";
+		cloakoffnpcself( "時間通道#1" );
+		sleep2 1000;
+		setpcblock PCBLOCK_NPC, false;
+		if (isbegin_quest(12596) == 1) {
+			cutin "4job_leticia_04.png",2;
+			mes "[蕾蒂西亞]";
+			mes "那麼，另一邊也打開吧。移動到這道門對面的位置。";
+			completequest 12595;
+			close3;
+		}
+		cutin "4job_leticia_04.png",2;
+		mes "[蕾蒂西亞]";
+		mes "比你想的簡單吧？這樣在奧斯卡整理好宅邸之前，就能阻止奇怪的傢伙湧進花園了，真是鬆了一口氣。";
+		next;
+		cutin "4job_leticia_01.png",2;
+		mes "[蕾蒂西亞]";
+		mes "既然你都已經幫了我，從現在起每天都得跟我一起工作。沒什麼大不了的，去減少這道通道下方地下城裡那些不潔之物的數量吧。";
+		next;
+		select( "這話好像在哪裡聽過" );
+		cutin "4job_leticia_03.png",2;
+		mes "[蕾蒂西亞]";
+		mes "你在嘀咕什麼？有什麼不滿嗎？";
+		next;
+		select( "沒有。" );
+		cutin "4job_leticia_05.png",2;
+		mes "[蕾蒂西亞]";
+		mes "我想這樣就完成了。先到中央廣場來一下，我們談談下一件事。";
+		completequest 12595;
+		close3;
+	case 2:
+		cloakoffnpcself( "時間通道#1" );
+		end;
+	}
+	end;
+
+OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(12595) == 1" );
+	end;
+}
+
+// t_garden,78,92,2	script(CLOAKED)	Passage of Time#1	GATE_SKYBLUE,2,2,{	// unknown OnTouch effect (NPC unreachable)
+t_garden,78,92,2	script(CLOAKED)	時間通道#1	GATE_SKYBLUE,{
+	if (isbegin_quest(12595) != 2)
+		end;
+	if (isbegin_quest(12596) != 2) {
+		cutin "4job_leticia_01.png",2;
+		mes "[蕾蒂西亞]";
+		mes "出口還沒全部啟動。把東邊和西邊的出口都啟動後再來找我。";
+		close3;
+	}
+	switch( select( "遺忘的記憶 第1區 6點鐘方向", "遺忘的記憶 第1區 中央", "遺忘的記憶 第1區 10點鐘方向" ) ) {
+	case 1:
+		warp "for_dun01",159,35;
+		break;
+	case 2:
+		warp "for_dun01",101,136;
+		break;
+	case 3:
+		warp "for_dun01",62,266;
+		break;
+	}
+	end;
+}
+
+t_garden,151,92,0	script	#life_wp3	HIDDEN_WARP_NPC,3,3,{
+	end;
+OnTouch:
+	switch( isbegin_quest(12596) ) {
+	case 0:
+		end;
+	case 1:
+		cutin "4job_leticia_01.png",2;
+		mes "[蕾蒂西亞]";
+		mes "好，這樣就夠了。這會在那邊的時間封印上，打開一條通往不潔能量所在之處的通道。";
+		next;
+		cutin "4job_leticia_02.png",2;
+		mes "[蕾蒂西亞]";
+		mes "準備好了嗎？那就把手往前伸，眼睛盯著封印，想像把我給你的力量集中到封印上。";
+		// close2;
+		next;
+		select( "伸出手注視封印" );
+		setpcblock PCBLOCK_NPC, true;
+		cutin "",255;
+		specialeffect2 EF_BEGINSPELL_N3;
+		sleep2 2000;
+		specialeffect EF_LORD, AREA, "時間通道#2";
+		sleep2 2000;
+		specialeffect EF_BAKU, AREA, "時間通道#2";
+		sleep2 1000;
+		specialeffect EF_THUNDERSTORM2, AREA, "時間通道#2";
+		cloakoffnpcself( "時間通道#2" );
+		sleep2 1000;
+		setpcblock PCBLOCK_NPC, false;
+		if (isbegin_quest(12595) == 1) {
+			cutin "4job_leticia_04.png",2;
+			mes "[蕾蒂西亞]";
+			mes "那麼，另一邊也打開吧。移動到這道門對面的位置。";
+			completequest 12596;
+			close3;
+		}
+		cutin "4job_leticia_04.png",2;
+		mes "[蕾蒂西亞]";
+		mes "比你想的簡單吧？這樣在奧斯卡整理好宅邸之前，就能阻止奇怪的傢伙湧進花園了，真是鬆了一口氣。";
+		next;
+		cutin "4job_leticia_01.png",2;
+		mes "[蕾蒂西亞]";
+		mes "既然你都已經幫了我，從現在起每天都得跟我一起工作。沒什麼大不了的，去減少這道通道下方地下城裡那些不潔之物的數量吧。";
+		next;
+		select( "這話好像在哪裡聽過" );
+		cutin "4job_leticia_03.png",2;
+		mes "[蕾蒂西亞]";
+		mes "你在嘀咕什麼？有什麼不滿嗎？";
+		next;
+		select( "沒有。" );
+		cutin "4job_leticia_05.png",2;
+		mes "[蕾蒂西亞]";
+		mes "我想這樣就完成了。先到中央廣場來一下，我們談談下一件事。";
+		completequest 12596;
+		close3;
+	case 2:
+		cloakoffnpcself( "時間通道#2" );
+		end;
+	}
+	end;
+
+OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(12596) == 1" );
+	end;
+}
+
+// t_garden,157,92,2	script(CLOAKED)	Passage of Time#2	GATE_SKYBLUE,2,2,{	// unknown OnTouch effect (NPC unreachable)
+t_garden,157,92,2	script(CLOAKED)	時間通道#2	GATE_SKYBLUE,{
+	if (isbegin_quest(12596) != 2)
+		end;
+	if (isbegin_quest(12595) != 2) {
+		cutin "4job_leticia_01.png",2;
+		mes "[蕾蒂西亞]";
+		mes "出口還沒全部啟動。把東邊和西邊的出口都啟動後再來找我。";
+		close3;
+	}
+	switch( select( "遺忘的記憶 第2區 7點鐘方向", "遺忘的記憶 第2區 1點鐘方向", "遺忘的記憶 第2區 5點鐘方向" ) ) {
+	case 1:
+		warp "for_dun02",33,55;
+		break;
+	case 2:
+		warp "for_dun02",211,269;
+		break;
+	case 3:
+		warp "for_dun02",271,38;
+		break;
+	}
+	end;
+}
+
+
+for_dun01,100,146,2	script	空間座標探測器#1	4_SYSTEM_BOX,{
+	mes "要回到時間花園嗎？";
+	next;
+	if (select( "取消", "返回" ) == 1)
+		end;
+	warp "t_garden",83,92;
+	end;
+
+OnInit:
+	questinfo( QTYPE_CLICKME, QMARK_YELLOW, "isbegin_quest(12595) == 2" );
+	end;
+}
+for_dun01,128,282,2	duplicate(空間座標探測器#1)	空間座標探測器#2	4_SYSTEM_BOX
+for_dun01,55,142,2	duplicate(空間座標探測器#1)	空間座標探測器#3	4_SYSTEM_BOX
+for_dun01,262,167,2	duplicate(空間座標探測器#1)	空間座標探測器#4	4_SYSTEM_BOX
+for_dun01,204,67,2	duplicate(空間座標探測器#1)	空間座標探測器#5	4_SYSTEM_BOX
+for_dun01,57,270,2	duplicate(空間座標探測器#1)	空間座標探測器#6	4_SYSTEM_BOX
+for_dun01,65,34,2	duplicate(空間座標探測器#1)	空間座標探測器#7	4_SYSTEM_BOX
+for_dun01,146,27,2	duplicate(空間座標探測器#1)	空間座標探測器#8	4_SYSTEM_BOX
+for_dun01,154,139,2	duplicate(空間座標探測器#1)	空間座標探測器#9	4_SYSTEM_BOX
+for_dun01,124,203,2	duplicate(空間座標探測器#1)	空間座標探測器#10	4_SYSTEM_BOX
+for_dun01,267,265,2	duplicate(空間座標探測器#1)	空間座標探測器#11	4_SYSTEM_BOX
+
+
+for_dun02,190,147,2	script	空間座標探測器#12	4_SYSTEM_BOX,{
+	mes "要回到時間花園嗎？";
+	next;
+	if (select( "取消", "返回" ) == 1)
+		end;
+	warp "t_garden",152,92;
+	end;
+
+OnInit:
+	questinfo( QTYPE_CLICKME, QMARK_YELLOW, "isbegin_quest(12596) == 2" );
+	end;
+}
+for_dun02,143,149,2	duplicate(空間座標探測器#12)	空間座標探測器#13	4_SYSTEM_BOX
+for_dun02,276,29,2	duplicate(空間座標探測器#12)	空間座標探測器#14	4_SYSTEM_BOX
+for_dun02,106,34,2	duplicate(空間座標探測器#12)	空間座標探測器#15	4_SYSTEM_BOX
+for_dun02,216,271,2	duplicate(空間座標探測器#12)	空間座標探測器#16	4_SYSTEM_BOX
+for_dun02,64,268,2	duplicate(空間座標探測器#12)	空間座標探測器#17	4_SYSTEM_BOX
+for_dun02,18,170,2	duplicate(空間座標探測器#12)	空間座標探測器#18	4_SYSTEM_BOX
+for_dun02,16,92,2	duplicate(空間座標探測器#12)	空間座標探測器#19	4_SYSTEM_BOX
+for_dun02,29,52,2	duplicate(空間座標探測器#12)	空間座標探測器#20	4_SYSTEM_BOX
+for_dun02,276,255,2	duplicate(空間座標探測器#12)	空間座標探測器#21	4_SYSTEM_BOX
+for_dun02,283,197,2	duplicate(空間座標探測器#12)	空間座標探測器#22	4_SYSTEM_BOX
+
+
+// B. Event with Oscar
+t_garden,118,141,0	script	#life_wp4	HIDDEN_WARP_NPC,3,3,{
+	end;
+OnTouch:
+	if (isbegin_quest(12618) == 1) {
+		cloakoffnpcself( "奧斯卡#life2" );
+		end;
+	}
+	end;
+}
+
+// t_garden,118,142,3	script(CLOAKED)	Oscar#life2	4_ED_OSCAR,2,2,{	// unknown OnTouch effect
+t_garden,118,142,3	script(CLOAKED)	奧斯卡#life2	4_ED_OSCAR,{
+	if (isbegin_quest(12618) == 1) {
+		cutin "OSCAR01.bmp",2;
+		mes "[奧斯卡]";
+		mes "啊，" + strcharinfo(0) + "。";
+		next;
+		cutin "OSCAR09.bmp",2;
+		mes "[奧斯卡]";
+		mes "說真的，很抱歉在不知不覺中把你捲進我們的事情。";
+		next;
+		select( "你要進宅邸嗎？" );
+		cutin "OSCAR01.bmp",2;
+		mes "[奧斯卡]";
+		mes "看來只能這樣了。這棟宅邸是多條時間線錯綜交纏的空間，我想其他人應該碰不了。";
+		next;
+		select( "宅邸裡有什麼我能幫忙的嗎？" );
+		cutin "OSCAR05.bmp",2;
+		mes "[奧斯卡]";
+		mes "" + strcharinfo(0) + "，我和你合作過很多次，本來很想請你跟我一起去，但這次恐怕不行。";
+		next;
+		cutin "OSCAR09.bmp",2;
+		mes "[奧斯卡]";
+		mes "這棟宅邸內部的時間流速似乎和外面的世界差很多。我猜大概是……1000分之1？說不定還更多。";
+		next;
+		select( "也就是說……" );
+		cutin "OSCAR07.bmp",2;
+		mes "[奧斯卡]";
+		mes "也就是說，就算只在宅邸裡待幾天，外面的世界可能已經過了好幾年，甚至幾十年。像" + strcharinfo(0) + "這樣的人類，大概很難承受吧。";
+		next;
+		cutin "OSCAR01.bmp",2;
+		mes "[奧斯卡]";
+		mes "等宅邸內部整理好，很可能已經過了相當長的時間。得盡快結束才行……";
+		next;
+		cloakoffnpcself( "蕾蒂西亞#life3" );
+		cutin "4job_leticia_01.png",2;
+		mes "[蕾蒂西亞]";
+		mes "喔，你現在要進去了嗎？";
+		next;
+		cutin "OSCAR01.bmp",2;
+		mes "[奧斯卡]";
+		mes "嗯，我得進去了。蕾蒂西亞，希望在我整理完宅邸出來之前，妳別惹麻煩，好好照顧花園。";
+		next;
+		cutin "4job_leticia_05.png",2;
+		mes "[蕾蒂西亞]";
+		mes "喔，這你不用擔心。我會確保你和現實世界完全隔絕的。";
+		next;
+		cutin "OSCAR01.bmp",2;
+		mes "[奧斯卡]";
+		mes "好吧，那就拜託妳了。對了，" + strcharinfo(0) + "，如果你有空，希望你能幫幫蕾蒂西亞。她實在太懶了……";
+		next;
+		cutin "4job_leticia_04.png",2;
+		mes "[蕾蒂西亞]";
+		mes "冒險家這邊我會照顧，就這樣吧，快進去。";
+		next;
+		cutin "OSCAR03.bmp",2;
+		mes "[奧斯卡]";
+		mes "好，我會把事情處理完，盡快出來。到時見。";
+		close2;
+		cutin "",255;
+		specialeffect EF_BEGINSPELL_N4;
+		setpcblock PCBLOCK_NPC, true;
+		sleep2 2000;
+		cloakonnpcself( "奧斯卡#life2" );
+		setpcblock PCBLOCK_NPC, false;
+		cutin "4job_leticia_02.png",2;
+		mes "[蕾蒂西亞]";
+		mes "嗯，奧斯卡應該會處理好吧……別光站著，來幫我和莉吉兒做事。";
+		close2;
+		cutin "",255;
+		cloakonnpcself( "蕾蒂西亞#life3" );
+		completequest 12618;
+		end;
+	}
+	end;
+
+OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(12618) == 1" );
+	end;
+}
+
+t_garden,115,139,7	duplicate(dummy_cloaked_npc)	蕾蒂西亞#life3	4_4JOB_LETICIA
+
+
+// C. Instances
+// t_garden,166,217,0	script	#wp11	HIDDEN_WARP_NPC,2,2,{	// (NPC name is not unique)
+t_garden,166,217,0	script	#wp11_t_garden	HIDDEN_WARP_NPC,2,2,{
+	end;
+OnTouch:
+	if (isbegin_quest(12594) == 1) {
+		cloakoffnpcself( "莉吉兒#life2" );
+		end;
+	}
+	end;
+}
+
+t_garden,166,217,3	script(CLOAKED)	莉吉兒#life2	4_CS_RIGEL,{
+	if (isbegin_quest(12594) == 1) {
+		cutin "rigel01.png",2;
+		mes "[莉吉兒]";
+		mes "你來了，" + strcharinfo(0) + "。";
+		mes "離宅邸這麼遠，又不會打擾到奧斯卡，很合適吧？";
+		next;
+		select( "妳打算在這裡做什麼？" );
+		cutin "rigel02.png",2;
+		mes "[莉吉兒]";
+		mes "從現在起，我們要在這裡建一座監獄。一座關押非常危險又不穩定的囚犯的監獄。";
+		next;
+		select( "妳要在花圃裡建監獄？" );
+		cutin "rigel01.png",2;
+		mes "[莉吉兒]";
+		mes "反正這裡只會當作通道，監獄本身連接到另一個次元。我會把他們留在那邊，沒打算毀掉花圃。";
+		next;
+		mes "[莉吉兒]";
+		mes "我們在稍微往北的地方設了一份監獄出入名單。只有登記在名單上的人才能進入監獄，先去登記吧。";
+		close2;
+		completequest 12594;
+		setquest 12597;
+		cutin "",255;
+		end;
+	}
+	cutin "rigel01.png",2;
+	mes "[莉吉兒]";
+	mes "先去找我設置在稍微往北一點的封印靈石吧。";
+	close3;
+
+OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(12594) == 1" );
+	end;
+}
+
+
+// t_garden,162,222,5	script	#lank_board	4_4JOB_PHANTOMBOOK1,{
+	// mes "--- Strategy ranking ---";
+	// mes "1st place - none";
+	// mes "2nd place - none";
+	// mes "3rd place - none";
+	// mes "4th place - none";
+	// mes "5th place - none";
+	// mes "-----------------";
+	// mes "※ The strategy record is updated every 5 minutes.";
+	// mes "If recording does not occur immediately, please wait for a while and check.";
+	// close;
+// }
+
+// t_garden,166,235,0	script	#wp12	HIDDEN_WARP_NPC,3,3,{	// (NPC name is not unique)
+// 本服：原檔此處引用 "Dimensional Prison#1/#2"（不存在），修正為實際 NPC 名 次元監獄#1/#2
+t_garden,166,235,0	script	#wp12_t_garden	HIDDEN_WARP_NPC,3,3,{
+	end;
+OnTouch:
+	switch( isbegin_quest(12597) ) {
+	case 0:
+		end;
+	case 1:
+		cloakoffnpcself( "封印靈石#life2" );
+		end;
+	case 2:
+		cloakoffnpcself( "封印靈石#life2" );
+		cloakoffnpcself( "次元監獄#1" );
+		cloakoffnpcself( "次元監獄#2" );
+		end;
+	}
+	end;
+}
+
+t_garden,166,235,3	script(CLOAKED)	封印靈石#life2	HEROS_OUT_ORB,{
+	switch( isbegin_quest(12597) ) {
+	case 0:
+		end;
+	case 1:
+		mes "[封印靈石]";
+		mes "^ff0000未認證的使用者。^000000";
+		next;
+		cutin "rigel_halfeyes01.png",2;
+		mes "[莉吉兒]";
+		mes "別發呆，把手伸出來。";
+		mes "把拇指放在展開的靈石右下方，其餘手指放在上方，集中精神。";
+		next;
+		select( "把手放在指引上" );
+		setpcblock PCBLOCK_NPC, true;
+		cutin "",255;
+		specialeffect2 EF_BEGINSPELL_N5;
+		sleep2 2000;
+		specialeffect EF_LORD, AREA, "次元監獄#1";
+		sleep2 500;
+		specialeffect EF_LORD, AREA, "次元監獄#2";
+		sleep2 1500;
+		specialeffect EF_BAKU, AREA, "次元監獄#1";
+		sleep2 500;
+		specialeffect EF_BAKU, AREA, "次元監獄#2";
+		sleep2 500;
+		specialeffect EF_THUNDERSTORM2, AREA, "次元監獄#1";
+		sleep2 500;
+		setpcblock PCBLOCK_NPC, false;
+		specialeffect EF_THUNDERSTORM2, AREA, "次元監獄#2";
+		cloakoffnpcself( "次元監獄#1" );
+		cloakoffnpcself( "次元監獄#2" );
+		sleep2 1500;
+		cutin "rigel_halfeyes01.png",2;
+		mes "[莉吉兒]";
+		mes "看來登記得很順利。現在你已完成辨識監獄、進出監獄的基本準備。其他問題請參考這份指南。";
+		next;
+		select( "妳要把誰關進那座監獄？" );
+		cutin "rigel_annoying01.png",2;
+		mes "[莉吉兒]";
+		mes "^bb0000分身怪。^000000";
+		next;
+		cutin "rigel_halfeyes01.png",2;
+		mes "[莉吉兒]";
+		mes "你可能覺得不過是個分身怪，何必大驚小怪，但要關在這裡的傢伙，和你所想的分身怪完全不是同一個等級。";
+		next;
+		mes "[莉吉兒]";
+		mes "牠是最惡劣的存在，不只模仿能力或外貌，還會吞噬目標的靈魂，直接變成那個存在本身。";
+		next;
+		select( "牠現在變成誰的樣子？" );
+		cutin "rigel_annoying01.png",2;
+		mes "[莉吉兒]";
+		mes "我。";
+		next;
+		select( "這是什麼意思？" );
+		cutin "rigel_halfeyes01.png",2;
+		mes "[莉吉兒]";
+		mes "這個囚犯吞噬了第326次元的我，也就是莉吉兒，成了一個自稱生命星座的存在。";
+		next;
+		mes "[莉吉兒]";
+		mes "等我趕去救我自己時，已經太遲了。一看到那個和我一模一樣、昏迷不醒的人，我就明白了。那已經不是我。";
+		next;
+		cutin "rigel_annoying01.png",2;
+		mes "[莉吉兒]";
+		mes "雖然我們趁那傢伙還無法好好運用力量時封印了牠，但牠總有一天可能會衝破封印。";
+		next;
+		select( "妳為什麼不親自打倒那個罪犯？" );
+		cutin "rigel01.png",2;
+		mes "[莉吉兒]";
+		mes "不知道是哪裡出了錯，世界把牠認定為另一個生命星座。星座若攻擊同一個星座，就會違反次元法則，立刻失去力量。";
+		next;
+		mes "[莉吉兒]";
+		mes "而且萬一牠真的奪走了我的存在，事情就再也無法挽回了。";
+		next;
+		select( "囚犯有沒有可能奪取我們的身體？" );
+		cutin "rigel_close02.png",2;
+		mes "[莉吉兒]";
+		mes "這真是我幾百年來聽過最好笑的笑話之一。";
+		next;
+		cutin "rigel_halfeyes02.png",2;
+		mes "[莉吉兒]";
+		mes "好不容易才佔據了不死之身，你會放棄它，回到凡人的身體嗎？";
+		next;
+		select( "如果性命受到威脅，說不定會。" );
+		cutin "rigel_halfeyes01.png",2;
+		mes "[莉吉兒]";
+		mes "嗯，我完全不同意這種看法，不過還是讓你安心一點。牠被我施加的層層封印包圍著。";
+		next;
+		mes "[莉吉兒]";
+		mes "就算牠想奪取你和你同伴的身體，也發揮不出那種力量。";
+		next;
+		cutin "rigel_close01.png",2;
+		mes "[莉吉兒]";
+		mes "說來話長。監獄的資訊會另外張貼在監獄入口，記得定期查看。";
+		next;
+		mes "[莉吉兒]";
+		mes "期待看到你和同伴們在這裡大顯身手。";
+		close2;
+		cutin "",255;
+		completequest 12597;
+		cloakonnpcself( "莉吉兒#life2" );
+		end;
+	case 2:
+		break;
+	}
+	mes "[封印靈石]";
+	mes "正確的監獄管理指南。您想查看什麼？";
+	next;
+	while(1) {
+		switch( select( "停止查看", "補發星座的庇護", "被關押的囚犯資訊", "監獄進入資訊", "結界資訊", "陷阱資訊", "聖域資訊", "異界資訊", "危險徵兆資訊", "囚犯恢復力資訊" ) ) {
+		case 1:
+			end;
+		case 2:
+			if (countitem(420231) - isequippedcnt(420231) < 1) {
+				mes "[封印靈石]";
+				mes "請再次確認是否已登錄在^ff0000裝備組合設定^000000中，以及是否已經裝備。";
+				mes " ";
+				mes "即使你擁有兩個以上的庇護，仍以刻在冒險家^ff0000靈魂中的紀錄為優先^000000，建議將多餘的庇護賣給商店處理。";
+				next;
+				if (select( "取消", "補發" ) == 1)
+					continue;
+				if (!checkweight(420231,1)) {
+					mes "[封印靈石]";
+					mes "^ff0000背包負重或空格不足，請整理後再試。^000000";
+					close;
+				}
+				mes "[封印靈石]";
+				mes "已根據刻在冒險家靈魂中的紀錄，";
+				mes "補發刻有^0000ff1級^000000結界的庇護。";
+				getitem2 420231,1,1,0,0,0,0,0,312453;	// MD_Hol_Protection
+				close;
+			}
+			mes "[封印靈石]";
+			mes "你的背包裡已經有核發的庇護了。只有在背包裡沒有星座的庇護時，才能補發。";
+			close;
+		case 3:
+			mes "[囚犯資訊指南]";
+			mes "依照本書記載，左邊是關押著原本負責管理次元罪犯的看守們的熔岩湖；右邊則是關押著次元管理者的生命殿堂。";
+			mes " ";
+			mes "看守們原本負責監視次元罪犯，但不知從何時起，他們表現出想保護次元罪犯的意圖。";
+			next;
+			mes "[囚犯資訊指南]";
+			mes "因此，生命星座將身為看守的4位神獸囚犯，關進一個與次元罪犯完全隔離的次元。";
+			mes " ";
+			mes "主要囚犯，也就是次元罪犯，是一隻奪取了第326次元生命星座外貌與能力的分身型魔物。目前其危險程度從未被測量過，因此沒有紀錄。";
+			next;
+			mes "[囚犯資訊指南]";
+			mes "可以確定的是，次元罪犯奪取了次元生命星座的身體與力量。";
+			mes " ";
+			mes "由於這一連串事件，第326次元不只生命星座，連4神獸也都空缺。因此使用者管理這座監獄時，必須以兩大目標為主。";
+			next;
+			mes "-第一-";
+			mes "必須定期攻擊次元罪犯，防止牠囤積力量。";
+			mes " ";
+			mes "牠現在也正在累積龐大的生命能量，可能對次元世界造成嚴重的危險。";
+			next;
+			mes "-第二-";
+			mes "必須測量並記錄次元罪犯所發揮的力量等級。";
+			mes " ";
+			mes "與此相關，進入監獄時可以裝備受星座觸及的庇護，並依附在其上的結界等級，來測量、記錄危險程度。";
+			next;
+			mes "-第三-";
+			mes "雖然重要性較低，但仍需定期前往看守們的監獄削弱他們的力量。";
+			mes " ";
+			mes "目前被關押的看守們，是可能同情次元罪犯逃獄的危險勢力。請定期以武力壓制他們，並沒收他們管理／製作的監獄鑰匙。";
+			next;
+			mes "[囚犯資訊指南]";
+			mes "以上是關押在監獄中的囚犯資訊。還需要其他資訊嗎？";
+			break;
+		case 4:
+			mes "[進入資訊指南]";
+			mes "監獄分為關押看守的區域，以及關押次元罪犯的區域。";
+			mes " ";
+			mes "首先，關押看守的熔岩湖每天可以進入一次。沒有額外的封印，只要遵守每天一次的規定，進入就沒有特別的限制。";
+			next;
+			mes "[進入資訊指南]";
+			mes "關押次元罪犯的生命殿堂，";
+			mes "只有持有" + mesitemlink(1001415) + "時才能進入。";
+			mes " ";
+			mes "除了地下城1小時的時間限制外，只要有鑰匙，想進去幾次都可以。";
+			next;
+			mes "[進入資訊指南]";
+			mes "不過，在生命殿堂領取過一次獎勵後，^ff0000一週內^000000都無法再次領取生命殿堂的獎勵。當然，即使如此仍可自由進入。";
+			mes " ";
+			mes "還需要其他資訊嗎？";
+			break;
+		case 5:
+			mes "[結界資訊指南]";
+			mes "次元罪犯的力量，被生命星座莉吉兒緊緊束縛的結界所封印。";
+			mes " ";
+			mes "因此進入監獄管理時，首先遇到的次元罪犯，會受到調整成只能發揮最低力量的結界限制。";
+			next;
+			mes "[結界資訊指南]";
+			mes "不過，如果對次元罪犯施以適當的矯正使其屈服，你可以領取相應的^ff0000報酬^000000，或是延後領取報酬，換取解鎖下一個^ff0000結界^000000等級的機會。";
+			next;
+			mes "[結界資訊指南]";
+			mes "如果想要更高的報酬等級，請記住：比起選擇領取報酬，透過突破結界快速提升等級會更有利。";
+			next;
+			mes "[結界資訊指南]";
+			mes "不過，單純提高結界等級並不一定有利。";
+			mes " ";
+			mes "如果矯正次元罪犯失敗，下次進入監獄時，你能應付的結界等級會降低1級。^000000";
+			next;
+			mes "[結界資訊指南]";
+			mes "建議不要過度執著於無法應付的結界，而是努力做到穩定的矯正。";
+			mes " ";
+			mes "還需要其他資訊嗎？";
+			break;
+		case 6:
+			mes "[陷阱資訊指南]";
+			mes "次元罪犯運用自己的力量，在其空間中生成能移動時間的陷阱，以阻擋外來入侵者。";
+			mes " ";
+			mes "這個陷阱的危險程度依結界等級而不同，離監獄中心越遠，破壞力越強。";
+			next;
+			mes "[陷阱資訊指南]";
+			mes "此外，^ff0000你或同伴每被陷阱傷害一次，次元罪犯的攻擊力就會變得更強。^000000";
+			next;
+			mes "[陷阱資訊指南]";
+			mes "如果監獄裡布滿陷阱，可以利用異界來重置陷阱。這部分請參考異界的資訊。";
+			mes " ";
+			mes "還需要其他資訊嗎？";
+			break;
+		case 7:
+			mes "[聖域資訊指南]";
+			mes "次元罪犯會定期在自身周圍建立聖域，使自己免疫物理與魔法攻擊。";
+			mes " ";
+			mes "這似乎是複製了高階星座才能使用的能力，無法以任何方式解除。";
+			next;
+			mes "[聖域資訊指南]";
+			mes "不過，只要把宣告聖域的次元罪犯拉出聖域，聖域就會被取消。如果次元罪犯利用聖域橫衝直撞，就把牠拉出聖域。";
+			mes " ";
+			mes "還需要其他資訊嗎？";
+			break;
+		case 8:
+			mes "[異界資訊指南]";
+			mes "當監獄中的陷阱數量超過一定數量時，監獄北側會出現通往異界的傳送門。";
+			mes " ";
+			mes "異界中存在著次元罪犯不完整的幻影，而這些幻影與次元罪犯之間有著不完整的連結。";
+			next;
+			mes "[異界資訊指南]";
+			mes "異界的幻影全數被擊倒的瞬間，原本世界的次元罪犯會受到強烈衝擊，陷入一段時間的暈眩狀態。";
+			mes " ";
+			mes "這一刻，監獄內的陷阱會被重置，次元罪犯累積的攻擊力全部恢復原狀，且其所有防禦力會在短時間內大幅降低。";
+			next;
+			mes "[異界資訊指南]";
+			mes "不過，通往異界的傳送門不應讓太多人使用。";
+			mes " ";
+			mes "因為每有一個人通過傳送門，次元罪犯的每秒恢復量就會增加一定數值；若數值疊加，牠能在一瞬間恢復體力。";
+			next;
+			mes "[異界資訊指南]";
+			mes "請記住，要擊殺異界的幻影，最好由少數攻擊力強、機動性高的隊員來進行。";
+			mes " ";
+			mes "還需要其他資訊嗎？";
+			break;
+		case 9:
+			mes "[危險徵兆指南]";
+			mes "矯正次元罪犯時，若看到地面出現異常效果，請迅速離開該區域。";
+			mes " ";
+			mes "這個效果是次元罪犯即將施展大範圍強力影響的前兆。";
+			next;
+			mes "[危險徵兆指南]";
+			mes "次元罪犯的影響可能造成禁錮效果、嚴重撕裂傷與凍傷，有時甚至會致命。";
+			mes " ";
+			mes "片刻都不要讓視線離開地面，並對四面八方保持警戒。";
+			mes " ";
+			mes "還需要其他資訊嗎？";
+			break;
+		case 10:
+			mes "[恢復力資訊指南]";
+			mes "次元罪犯擁有即時恢復體力的能力。因此除非打擊超過這個恢復能力，否則可能無法正常矯正。";
+			mes " ";
+			mes "淨化異界的瞬間，在次元罪犯陷入暈眩的期間，其恢復率會大幅下降。";
+			next;
+			mes "[恢復力資訊指南]";
+			mes "不過別忘了，^ff0000恢復力也會隨使用傳送門淨化異界的人數成比例增加^000000。";
+			mes "如果傳送門使用者過多，恢復力急遽上升，可能導致無法正常矯正。";
+			mes " ";
+			mes "還需要其他資訊嗎？";
+			break;
+		}
+		next;
+	}
+	end;
+
+OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(12597) == 1" );
+	end;
+}
+
+
+// t_garden,158,235,2	script(CLOAKED)	Dimension Prison#1	GATE_SKYBLUE,2,2,{	// unknown OnTouch effect
+// 本服：生命殿堂副本（instance）master 未實作，點擊顯示未開放
+t_garden,158,235,2	script(CLOAKED)	次元監獄#1	GATE_SKYBLUE,{
+	if (isbegin_quest(12597) != 2)
+		end;
+	if (checkweight(1201,1) == 0) {
+		mes "^ff0000道具種類或負重過多，請整理背包。^000000";
+		close;
+	}
+	if (getcharid(1) < 1) {
+		mes "^0000ff請組成至少一人的隊伍後再進行。^000000";
+		close;
+	}
+	// ...
+	mes "^ff0000次元監獄目前尚未開放，敬請期待。^000000";
+	close;
+}
+
+// t_garden,173,235,2	script(CLOAKED)	Dimension Prison#2	GATE_SKYBLUE,2,2,{	// unknown OnTouch effect
+t_garden,173,235,2	script(CLOAKED)	次元監獄#2	GATE_SKYBLUE,{
+	if (isbegin_quest(12597) != 2)
+		end;
+	if (checkweight(1201,1) == 0) {
+		mes "^ff0000道具種類或負重過多，請整理背包。^000000";
+		close;
+	}
+	// ...
+	mes "^ff0000次元監獄目前尚未開放，敬請期待。^000000";
+	close;
+}
+
+
+
+// Daily Quests
+// t_garden,105,118,0	script	#wp01	HIDDEN_WARP_NPC,6,5,{	// (NPC name is not unique)
+t_garden,105,118,0	script	#wp01_t_garden_2	HIDDEN_WARP_NPC,6,5,{
+	end;
+OnTouch:
+	.@state = isbegin_quest(12620);
+	if (.@state == 0)
+		end;
+	cloakoffnpcself( "阿多爾#life2" );
+	cloakoffnpcself( "迪路維歐#life2" );
+	cloakoffnpcself( "普羅賽拉#life2" );
+	cloakoffnpcself( "泰勒莫特斯#life2" );
+	cloakoffnpcself( "賽潘斯#life2" );
+
+	if (.@state == 1) {
+		mes "[泰勒莫特斯]";
+		mes "^777700喔，蕾蒂西亞派來的冒險家終於到了。^000000";
+		next;
+		mes "[阿多爾]";
+		mes "^aa0000冒險家！你有戰鬥的覺悟嗎？我們可不需要弱者！^000000";
+		next;
+		mes "[迪路維歐]";
+		mes "^0000ff阿多爾！你忘了蕾蒂西亞要你至少保持禮貌嗎？^000000";
+		next;
+		mes "[普羅賽拉]";
+		mes "^00cc00迪路維歐說得對。對來幫助我們的人類，多少該表現出一些禮節。^000000";
+		next;
+		select( "沒關係，請告訴我該做什麼" );
+		mes "[賽潘斯]";
+		mes "^aa00aa我們是來自與這座花園相連之世界的古老精靈。幫助各種自然元素保持和諧，是刻在我們靈體中的本能。^000000";
+		next;
+		mes "[賽潘斯]";
+		mes "^aa00aa然而，自從被一場奇怪的次元風暴席捲之後，與這座花園相連之世界的元素開始失控，最後逐漸變成了精靈。^000000";
+		next;
+		mes "[泰勒莫特斯]";
+		mes "^777700如果元素持續變成精靈，構成這個世界的物質界終將崩潰。必須阻止這件事。^000000";
+		next;
+		mes "[迪路維歐]";
+		mes "^0000ff冒險家，不能再讓元素變成精靈了。請用你的力量把它們送回大自然。^000000";
+		next;
+		mes "[泰勒莫特斯]";
+		mes "^777700這並不是在破壞自然，而是把變成精靈、正在消失的元素送回原本的位置。你願意答應我們的請求嗎？^000000";
+		next;
+		select( "我願意。" );
+		mes "[阿多爾]";
+		mes "^aa0000你還挺好溝通的嘛！好，那我每天都會告訴你該做什麼！^000000";
+		next;
+		mes "[阿多爾]";
+		mes "^aa0000我們把星座們準備的神聖道具放在對面。用人類的話來說，那叫做自動販賣機。^000000";
+		next;
+		mes "[阿多爾]";
+		mes "^aa0000幫助我們和星座們在這裡工作的報酬，會透過那個神聖道具領取。^000000";
+		next;
+		completequest 12620;
+		navigateto("t_garden",126,117);
+		end;
+	}
+	end;
+}
+
+t_garden,97,114,5	script(CLOAKED)	迪路維歐#life2	4_EM_DILUVIO,{
+	if (isbegin_quest(12620) != 2)
+		end;
+	if (checkweight(1201,1) == 0) {	// Useless check ?
+		mes "道具種類或負重過多，無法與精靈溝通。";
+		close;
+	}
+	switch( checkquest(12598,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes "^ff0000今日的委託已經領取過了，無法再領取。^000000";
+		close;
+	case 2:
+		erasequest 12598;
+		break;
+	}
+	if (F_queststatus( HAVEQUEST,12633,12634,12635,12636 ) == -1) {
+		mes "^0000ff還有尚未完成的委託。在" + F_mesnavi("精靈客訴終端機", "t_garden",128,122) + "完成所有委託之前，無法領取新委託或重置。^000000";
+		close;
+	}
+	mes "[迪路維歐]";
+	mes "我的目標是把在遺忘的記憶中逐漸實體化的水精靈送回元素狀態。希望你能幫忙。";
+	next;
+	if (select( "下次再幫你。", "我來幫你。" ) == 1)
+		end;
+	mes "[迪路維歐]";
+	mes "這是給你的委託清單。非常感謝。";
+	close2;
+	.@quest_id[0] = rand(12633,12634);
+	.@quest_id[1] = rand(12635,12636);
+	setquest .@quest_id[0];
+	setquest .@quest_id[1];
+	setquest 12598;
+	open_quest_ui(.@quest_id[0]);
+	end;
+
+OnInit:
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "isbegin_quest(12620) == 2 && (checkquest(12598,PLAYTIME) == -1 || checkquest(12598,PLAYTIME) == 2) && F_queststatus( HAVEQUEST,12633,12634,12635,12636 ) == 0" );
+	end;
+}
+
+t_garden,100,117,5	script(CLOAKED)	泰勒莫特斯#life2	4_EM_TERREMOTUS,{
+	if (isbegin_quest(12620) != 2)
+		end;
+	if (checkweight(1201,1) == 0) {
+		mes "道具種類或負重過多，無法與精靈溝通。";
+		close;
+	}
+	switch( checkquest(12599,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes "^ff0000今日的委託已經領取過了，無法再領取。^000000";
+		close;
+	case 2:
+		erasequest 12599;
+		break;
+	}
+	if (F_queststatus( HAVEQUEST,12621,12622,12623,12624 ) == -1) {
+		mes "^0000ff還有尚未完成的委託。在" + F_mesnavi("精靈客訴終端機", "t_garden",128,122) + "完成所有委託之前，無法領取新委託或重置。^000000";
+		close;
+	}
+	mes "[泰勒莫特斯]";
+	mes "大地的元素必須維持元素狀態。如果它們繼續變成精靈，最後連一撮土都不會剩下。你願意幫我嗎？";
+	next;
+	if (select( "下次再幫你。", "我來幫你。" ) == 1)
+		end;
+	mes "[泰勒莫特斯]";
+	mes "今天要拜託你的就這些。慢慢看吧。";
+	close2;
+	.@quest_id[0] = rand(12621,12622);
+	.@quest_id[1] = rand(12623,12624);
+	setquest .@quest_id[0];
+	setquest .@quest_id[1];
+	setquest 12599;
+	open_quest_ui(.@quest_id[0]);
+	end;
+
+OnInit:
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "isbegin_quest(12620) == 2 && (checkquest(12599,PLAYTIME) == -1 || checkquest(12599,PLAYTIME) == 2) && F_queststatus( HAVEQUEST,12621,12622,12623,12624 ) == 0" );
+	end;
+}
+
+t_garden,103,120,5	script(CLOAKED)	賽潘斯#life2	4_EM_SERPENS,{
+	if (isbegin_quest(12620) != 2)
+		end;
+	if (checkweight(1201,1) == 0) {
+		mes "道具種類或負重過多，無法與精靈溝通。";
+		close;
+	}
+	switch( checkquest(12600,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes "^ff0000今日的委託已經領取過了，無法再領取。^000000";
+		close;
+	case 2:
+		erasequest 12600;
+		break;
+	}
+	if (F_queststatus( HAVEQUEST,12637,12638,12639,12640,12641,12642,12643 ) == -1) {
+		mes "^0000ff還有尚未完成的委託。在" + F_mesnavi("精靈客訴終端機", "t_garden",128,122) + "完成所有委託之前，無法領取新委託或重置。^000000";
+		close;
+	}
+	mes "[賽潘斯]";
+	mes "健康的元素逐漸墮落，我卻無法阻止它們變成精靈，實在看不下去。我需要你的力量，防止它們陷入憤怒而遭到汙染。";
+	next;
+	if (select( "下次再幫你。", "我來幫你。" ) == 1)
+		end;
+	mes "[賽潘斯]";
+	mes "今天又要拜託你這種事，真抱歉。非常感謝。";
+	close2;
+	.@quest_id[0] = rand(12637,12638);
+	.@quest_id[1] = rand(12639,12643);
+	setquest .@quest_id[0];
+	setquest .@quest_id[1];
+	setquest 12600;
+	open_quest_ui(.@quest_id[0]);
+	end;
+
+OnInit:
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "isbegin_quest(12620) == 2 && (checkquest(12600,PLAYTIME) == -1 || checkquest(12600,PLAYTIME) == 2) && F_queststatus( HAVEQUEST,12637,12638,12639,12640,12641,12642,12643 ) == 0" );
+	end;
+}
+
+t_garden,106,123,5	script(CLOAKED)	普羅賽拉#life2	4_EM_PROCELLA,{
+	if (isbegin_quest(12620) != 2)
+		end;
+	if (checkweight(1201,1) == 0) {
+		mes "道具種類或負重過多，無法與精靈溝通。";
+		close;
+	}
+	switch( checkquest(12601,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes "^ff0000今日的委託已經領取過了，無法再領取。^000000";
+		close;
+	case 2:
+		erasequest 12601;
+		break;
+	}
+	if (F_queststatus( HAVEQUEST,12629,12630,12631,12632 ) == -1) {
+		mes "^0000ff還有尚未完成的委託。在" + F_mesnavi("精靈客訴終端機", "t_garden",128,122) + "完成所有委託之前，無法領取新委託或重置。^000000";
+		close;
+	}
+	mes "[普羅賽拉]";
+	mes "風代表生命之源，也就是大氣。如果風的元素持續變成精靈，這個次元的所有生物終將死亡。我需要有人幫忙。";
+	next;
+	if (select( "下次再幫你。", "我來幫你。" ) == 1)
+		end;
+	mes "[普羅賽拉]";
+	mes "很高興有人能解決這個問題。請好好完成我的委託。";
+	close2;
+	.@quest_id[0] = rand(12629,12630);
+	.@quest_id[1] = rand(12631,12632);
+	setquest .@quest_id[0];
+	setquest .@quest_id[1];
+	setquest 12601;
+	open_quest_ui(.@quest_id[0]);
+	end;
+
+OnInit:
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "isbegin_quest(12620) == 2 && (checkquest(12601,PLAYTIME) == -1 || checkquest(12601,PLAYTIME) == 2) && F_queststatus( HAVEQUEST,12629,12630,12631,12632 ) == 0" );
+	end;
+}
+
+t_garden,109,126,5	script(CLOAKED)	阿多爾#life2	4_EM_ARDOR,{
+	if (isbegin_quest(12620) != 2)
+		end;
+	if (checkweight(1201,1) == 0) {
+		mes "道具種類或負重過多，無法與精靈溝通。";
+		close;
+	}
+	switch( checkquest(12602,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes "^ff0000今日的委託已經領取過了，無法再領取。^000000";
+		close;
+	case 2:
+		erasequest 12602;
+		break;
+	}
+	if (F_queststatus( HAVEQUEST,12625,12626,12627,12628 ) == -1) {
+		mes "^0000ff還有尚未完成的委託。在" + F_mesnavi("精靈客訴終端機", "t_garden",128,122) + "完成所有委託之前，無法領取新委託或重置。^000000";
+		close;
+	}
+	mes "[阿多爾]";
+	mes "變成精靈、會自己行動思考的火焰本身就很危險。你不覺得就這樣放著太危險了嗎？我不是在拜託你，照我的指示做就對了。";
+	next;
+	if (select( "下次再幫你。", "我來幫你。" ) == 1)
+		end;
+	mes "[阿多爾]";
+	mes "這是你非做不可的事。最好盡快完成。";
+	close2;
+	.@quest_id[0] = rand(12625,12626);
+	.@quest_id[1] = rand(12627,12628);
+	setquest .@quest_id[0];
+	setquest .@quest_id[1];
+	setquest 12602;
+	open_quest_ui(.@quest_id[0]);
+	end;
+
+OnInit:
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "isbegin_quest(12620) == 2 && (checkquest(12602,PLAYTIME) == -1 || checkquest(12602,PLAYTIME) == 2) && F_queststatus( HAVEQUEST,12625,12626,12627,12628 ) == 0" );
+	end;
+}
+
+
+// Uncloak quest NPC rewards and exchange/enchants NPCs
+t_garden,126,123,0	script	#v_wp01	HIDDEN_WARP_NPC,3,3,{
+	end;
+OnTouch:
+	if (isbegin_quest(12620) != 2)
+		end;
+	cloakoffnpcself( "亞空間販賣機#1" );
+	cloakoffnpcself( "亞空間販賣機#2" );
+	cloakoffnpcself( "亞空間販賣機#3" );
+	cloakoffnpcself( "精靈客訴終端機#1" );
+	end;
+}
+t_garden,130,119,0	duplicate(#v_wp01)	#v_wp02	HIDDEN_WARP_NPC,3,3
+t_garden,134,115,0	duplicate(#v_wp01)	#v_wp03	HIDDEN_WARP_NPC,4,4
+
+
+// Quest rewards
+// 本服：原檔逐筆 callsub 連發補償（每筆 getitem 1 個），改為先統計、合併 checkweight2 通過後才逐筆發放；
+//       收集委託（12639～12643）原檔只檢查道具數量，補上 isbegin_quest == 1 才可交付（防無任務重複領經驗）
+t_garden,126,126,2	script(CLOAKED)	精靈客訴終端機#1	4_VENDING_MACHINE2,{
+	if (isbegin_quest(12620) != 2)
+		end;
+	if (checkweight(1201,1) == 0) {
+		mes "道具種類或負重過多，無法與結界溝通。";
+		close;
+	}
+	mes "[精靈客訴終端機]";
+	mes "精靈與人類的對話，零障礙溝通。我們會傾聽每位顧客的聲音。這裡是同時處理精靈客訴與補償的綜合資訊終端機 Kiosk 5000。請問需要什麼服務？";
+	next;
+	if (select( "離開選單", "處理精靈客訴" ) == 1) {
+		mes "[精靈客訴終端機]";
+		mes "再見。";
+		close;
+	}
+	mes "[精靈客訴終端機]";
+	mes "我們將自動處理您持有的所有已完成精靈委託。";
+	next;
+	mes "[精靈客訴終端機]";
+
+	// 討伐委託：任務 ID／名稱／補償道具／Base 經驗（×10 次）
+	setarray .@hq[0], 12621,12622,12623,12624, 12625,12626,12627,12628, 12629,12630,12631,12632, 12633,12634,12635,12636, 12637,12638;
+	setarray .@hn$[0], "泰勒莫特斯的委託 1","泰勒莫特斯的委託 2","泰勒莫特斯的委託 3","泰勒莫特斯的委託 4",
+		"阿多爾的委託 1","阿多爾的委託 2","阿多爾的委託 3","阿多爾的委託 4",
+		"普羅賽拉的委託 1","普羅賽拉的委託 2","普羅賽拉的委託 3","普羅賽拉的委託 4",
+		"迪路維歐的委託 1","迪路維歐的委託 2","迪路維歐的委託 3","迪路維歐的委託 4",
+		"賽潘斯的委託 1","賽潘斯的委託 2";
+	setarray .@hr[0], 1001464,1001464,1001464,1001464,	// Energy_Of_Ground
+		1001461,1001461,1001461,1001461,	// Energy_Of_Flame
+		1001463,1001463,1001463,1001463,	// Energy_Of_Wind
+		1001462,1001462,1001462,1001462,	// Energy_Of_Water
+		1001465,1001465;	// Grace_Of_Spirit
+	setarray .@he[0], 13890900,13890900,13890900,13890900, 13890900,13890900,13890900,13890900, 13890900,13890900,13890900,13890900, 13890900,13890900,13890900,13890900, 27176580,27176580;
+
+	// 收集委託：任務 ID／名稱／需求道具／需求數量／補償道具／Base 經驗（×10 次）
+	setarray .@gq[0], 12639,12640,12641,12642,12643;
+	setarray .@gn$[0], "賽潘斯的委託 3","賽潘斯的委託 4","賽潘斯的委託 5","賽潘斯的委託 6","賽潘斯的委託 7";
+	setarray .@gi[0], 1001433,1001434,1001435,1001436,1001432;	// Contored_Agn/Aqu/Ven/Ter/Spi_Wrath
+	setarray .@ga[0], 10,10,10,10,20;
+	setarray .@gr[0], 1001461,1001462,1001463,1001464,1001465;
+	setarray .@ge[0], 27176580,27176580,27176580,27176580,27176580;
+
+	// 第 1 步：統計可領項目與補償總數（1001461～1001465 共 5 種）
+	.@hs = getarraysize(.@hq);
+	for ( .@i = 0; .@i < .@hs; ++.@i ) {
+		if (checkquest(.@hq[.@i],HUNTING) == 2) {
+			.@hok[.@i] = 1;
+			.@rc[.@hr[.@i] - 1001461] += 1;
+		}
+	}
+	.@gs = getarraysize(.@gq);
+	for ( .@i = 0; .@i < .@gs; ++.@i ) {
+		if (isbegin_quest(.@gq[.@i]) == 1 && countitem(.@gi[.@i]) >= .@ga[.@i]) {
+			.@gok[.@i] = 1;
+			.@rc[.@gr[.@i] - 1001461] += 1;
+		}
+	}
+	.@n = 0;
+	for ( .@i = 0; .@i < 5; ++.@i ) {
+		if (.@rc[.@i] > 0) {
+			.@cw_id[.@n] = 1001461 + .@i;
+			.@cw_amt[.@n] = .@rc[.@i];
+			++.@n;
+		}
+	}
+	if (.@n == 0) {
+		mes "看來沒有可處理的精靈客訴。若您處理了與精靈有關的客訴，歡迎隨時再來。謝謝。";
+		close;
+	}
+
+	// 第 2 步：合併檢查負重／空格，不足則整筆不處理
+	if (!checkweight2(.@cw_id, .@cw_amt)) {
+		mes "^ff0000背包負重或空格不足，無法領取補償。請整理背包後再試。^000000";
+		close;
+	}
+
+	// 第 3 步：逐筆處理（中間無對話暫停）
+	.@count = 0;
+	for ( .@i = 0; .@i < .@hs; ++.@i ) {
+		if (.@hok[.@i]) {
+			mes "^0000ff" + .@hn$[.@i] + " 完成^000000 - 已支付補償。";
+			erasequest .@hq[.@i];
+			getitem .@hr[.@i],1;
+			for ( .@j = 0; .@j < 10; ++.@j )
+				getexp .@he[.@i], 0;
+			++.@count;
+		}
+	}
+	for ( .@i = 0; .@i < .@gs; ++.@i ) {
+		if (.@gok[.@i]) {
+			mes "^0000ff" + .@gn$[.@i] + " 完成^000000 - 已支付補償。";
+			erasequest .@gq[.@i];
+			delitem .@gi[.@i],.@ga[.@i];
+			getitem .@gr[.@i],1;
+			for ( .@j = 0; .@j < 10; ++.@j )
+				getexp .@ge[.@i], 0;
+			++.@count;
+		}
+	}
+	mes "------------";
+	mes "以上共處理了 " + .@count + " 件客訴。";
+	close;
+
+OnInit:
+	setunittitle( getnpcid(0), "<元素最新型號>" );
+
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(12621,HUNTING) == 2" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(12622,HUNTING) == 2" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(12623,HUNTING) == 2" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(12624,HUNTING) == 2" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(12625,HUNTING) == 2" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(12626,HUNTING) == 2" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(12627,HUNTING) == 2" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(12628,HUNTING) == 2" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(12629,HUNTING) == 2" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(12630,HUNTING) == 2" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(12631,HUNTING) == 2" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(12632,HUNTING) == 2" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(12633,HUNTING) == 2" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(12634,HUNTING) == 2" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(12635,HUNTING) == 2" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(12636,HUNTING) == 2" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(12637,HUNTING) == 2" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(12638,HUNTING) == 2" );
+
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "isbegin_quest(12639) == 1 && countitem(1001433) >= 10" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "isbegin_quest(12640) == 1 && countitem(1001434) >= 10" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "isbegin_quest(12641) == 1 && countitem(1001435) >= 10" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "isbegin_quest(12642) == 1 && countitem(1001436) >= 10" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "isbegin_quest(12643) == 1 && countitem(1001432) >= 20" );
+	end;
+}
+
+
+// Exchange and enchants
+t_garden,129,123,2	script(CLOAKED)	亞空間販賣機#1	HEROS_IN_ORB_1,{
+	if (isbegin_quest(12620) != 2)
+		end;
+	if (checkweight(1201,1) == 0) {
+		mes "道具種類或負重過多，無法與結界溝通。";
+		close;
+	}
+	npctalk "你想要的東西這裡都有。想進行什麼交易？", "", bc_self;
+	switch( select( "取消", "屬性能量交易", "季節能量交易", "各類消耗品交易" ) ) {
+	case 1:
+		end;
+	case 2:
+		callshop( "barter_t_garden_1" );
+		break;
+	case 3:
+		callshop( "barter_t_garden_2" );
+		break;
+	case 4:
+		callshop( "barter_t_garden_3" );
+		break;
+	}
+	end;
+
+OnInit:
+	setunittitle( getnpcid(0), "<歡迎交易各類商品>" );
+	end;
+}
+
+t_garden,132,120,2	script(CLOAKED)	亞空間販賣機#2	HEROS_IN_ORB_2,{
+	if (isbegin_quest(12620) != 2)
+		end;
+	if (checkweight(1201,1) == 0) {
+		mes "道具種類或負重過多，無法與結界溝通。";
+		close;
+	}
+	npctalk "這裡專門處理裝備。想進行什麼交易？", "", bc_self;
+	switch( select( "取消", "購買生命循環飾品", "購買神獸披風", "強化神獸披風" ) ) {
+	case 1:
+		end;
+	case 2:
+		callshop( "barter_t_garden_4" );
+		end;
+	case 3:
+		callshop( "barter_t_garden_5" );
+		end;
+	case 4:
+		item_reform("Season_H_Upgrade");
+		end;
+	}
+	end;
+
+OnInit:
+	setunittitle( getnpcid(0), "<服裝強化專家>" );
+	end;
+}
+
+// 本服：待主人決定：item_enchant ID 117-124,142 不存在（master 與 Pandas item_enchant.yml 皆無），附魔暫不開放
+t_garden,135,117,2	script(CLOAKED)	亞空間販賣機#3	HEROS_IN_ORB_3,{
+	if (isbegin_quest(12620) != 2)
+		end;
+	if (checkweight(1201,1) == 0) {
+		mes "道具種類或負重過多，無法與結界溝通。";
+		close;
+	}
+	npctalk "我們會用心為您附魔從火焰湖取得的裝備。有想要的選項嗎？", "", bc_self;
+	mes "^FF0000附魔服務尚未開放。^000000";
+	close;
+	// 待主人決定：item_enchant ID 117-124,142 不存在
+	// switch( select( "Divine Beast's Cloak - Spring", "Divine Beast's Cloak - Summer", "Divine Beast's Cloak - Fall", "Divine Beast's Cloak - Winter" ) ) {
+	// case 1:
+	// 	item_enchant(117);
+	// 	break;
+	// case 2:
+	// 	item_enchant(119);
+	// 	break;
+	// case 3:
+	// 	item_enchant(121);
+	// 	break;
+	// case 4:
+	// 	item_enchant(123);
+	// 	break;
+	// }
+	// end;
+
+OnInit:
+	setunittitle( getnpcid(0), "<神獸披風附魔>" );
+	end;
+}
+
+// 本服：同上，附魔暫不開放（原檔 #v_wp01 也沒有 cloakoff 這台，維持隱藏）
+t_garden,138,114,2	script(CLOAKED)	亞空間販賣機#4	HEROS_IN_ORB_4,{
+	if (isbegin_quest(12620) != 2)
+		end;
+	if (checkweight(1201,1) == 0) {
+		mes "道具種類或負重過多，無法與結界溝通。";
+		close;
+	}
+	npctalk "我們傾注全力為循環裝備附魔。有想要的選項嗎？", "", bc_self;
+	mes "^FF0000附魔服務尚未開放。^000000";
+	close;
+	// 待主人決定：item_enchant ID 117-124,142 不存在
+	// switch( select( "Circle of Life Accessories", "Circle of Life-Spring", "Circle of Life-Summer", "Circle of Life-Autumn", "Circle of Life-Winter" ) ) {
+	// case 1:
+	// 	item_enchant(142);
+	// 	break;
+	// case 2:
+	// 	item_enchant(118);
+	// 	break;
+	// case 3:
+	// 	item_enchant(120);
+	// 	break;
+	// case 4:
+	// 	item_enchant(122);
+	// 	break;
+	// case 5:
+	// 	item_enchant(124);
+	// 	break;
+	// }
+	// end;
+
+OnInit:
+	setunittitle( getnpcid(0), "<生命循環附魔>" );
+	end;
+}
+
+
+// Storages
+-	shop	t_garden_shop	-1,501:-1
+
+// 本服：case 5（儲存點）原檔 break 會落入下方 100z 倉庫收費，改為 end
+t_garden,156,222,2	script	便利販賣機#1	4_VENDING_MACHINE2,{
+	// switch( select( "Tool Dealer", "Storage 1 (100z)", "Storage 2 (100z)", "Storage 3 (100z)", "Use savepoint service" ) ) {
+	switch( select( "道具商人", "倉庫 1 (100z)", "", "", "使用儲存點服務" ) ) {
+	case 1:
+		callshop( "t_garden_shop", 2 );
+		end;
+	case 2:
+		.@storage_num = 1;
+		break;
+	case 3:
+		.@storage_num = 2;
+		break;
+	case 4:
+		.@storage_num = 3;
+		break;
+	case 5:
+		npctalk "" + strcharinfo(0) + "，您的位置已安全儲存。", "", bc_self;
+
+		.@num = atoi( strnpcinfo(2) );
+		if (.@num == 1)
+			savepoint "t_garden",156,220;
+		else if (.@num == 2)
+			savepoint "t_garden",97,135;
+		else if (.@num == 3)
+			savepoint "t_garden",90,115;
+		else if (.@num == 4)
+			savepoint "t_garden",137,106;
+		end;
+	}
+	if (Zeny < 100) {
+		npctalk "使用倉庫請投入 100 Zeny。", "", bc_self;
+		end;
+	}
+	Zeny -= 100;
+	npctalk "為您開啟 " + .@storage_num + " 號倉庫。感謝您的使用。", "", bc_self;
+	openstorage;
+	end;
+
+OnInit:
+	questinfo( QTYPE_CLICKME, QMARK_YELLOW, "isbegin_quest(12592) == 2" );
+	end;
+}
+t_garden,97,138,6	duplicate(便利販賣機#1)	便利販賣機#2	4_VENDING_MACHINE2
+t_garden,91,116,2	duplicate(便利販賣機#1)	便利販賣機#3	4_VENDING_MACHINE2
+t_garden,144,116,2	duplicate(便利販賣機#1)	便利販賣機#4	4_VENDING_MACHINE2

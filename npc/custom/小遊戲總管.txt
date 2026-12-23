@@ -1,0 +1,353 @@
+//============================================================
+//= 小遊戲總管（整合 6 大常駐小活動入口與獎勵說明）
+//= 地點：prontera,164,138,4
+//============================================================
+
+prontera,164,138,4	script	小遊戲總管	4_F_VALKYRIE2,{
+L_Menu:
+	mes "[小遊戲總管]";
+	mes "歡迎來到自由仙境小遊戲中心！";
+	mes "請選擇要參加的小遊戲或查看獎勵說明：";
+	.@sel = select(
+		"尋找蘑菇 （09：30／19：30｜星芒碎片＋積分）",
+		"真假寶箱大亂鬥 （00：30／18：45｜轉蛋＋硬幣＋星芒）",
+		"眼疾手快 （全天候｜遊戲積分 1～10）",
+		"黃金波利商隊 （10：30／17：30｜沿途戰利品）",
+		"自由益智問答 （20：00｜遊戲轉蛋）",
+		"變裝猜謎 （03：00／11：00｜打卡轉蛋）",
+		"查看各小遊戲時段與詳細獎勵",
+		"離開"
+	);
+	switch (.@sel) {
+	case 1: goto L_Mushroom;
+	case 2: goto L_Chest;
+	case 3: goto L_FastEye;
+	case 4: goto L_Caravan;
+	case 5: goto L_Quiz;
+	case 6: goto L_Disguise;
+	case 7: goto L_Rewards;
+	default: close;
+	}
+
+L_Mushroom:
+	.@status = getvariableofnpc(.status, "尋找蘑菇#mush");
+	.@map$ = getvariableofnpc(.event_map$, "尋找蘑菇#mush");
+	.@prize = getvariableofnpc(.prize, "尋找蘑菇#mush");
+	.@gm = getvariableofnpc(.GM, "尋找蘑菇#mush");
+	mes "[尋找蘑菇]";
+	if (.@status == 1) {
+		.@count = mobcount(.@map$, "尋找蘑菇#mush::OnMobKilled");
+		if (.@count > 0) {
+			mes "目前在 ^0066FF" + .@map$ + "^000000 還有 ^FF0000" + .@count + "^000000 個蘑菇！";
+			mes "擊殺可獲得 " + getitemname(.@prize) + "×3 ＋ 遊戲積分+2！";
+			next;
+			goto L_Menu;
+		}
+		set getvariableofnpc(.event_map$, "尋找蘑菇#mush"), "";
+		set getvariableofnpc(.status, "尋找蘑菇#mush"), 0;
+		stopnpctimer "尋找蘑菇#mush";
+		mes "所有蘑菇已被擊殺，本場活動已結束。";
+	} else {
+		mes "目前沒有進行中的蘑菇活動。";
+	}
+	mes "開放時段：^0000FF每天 09:30、19:30^000000";
+	mes "獎勵：每朵 " + getitemname(.@prize) + "×3 ＋ 遊戲積分+2。";
+	if (!.@status && getgmlevel() >= .@gm) {
+		next;
+		if (select("GM：立即開啟活動:返回主選單:離開") == 1) {
+			donpcevent "尋找蘑菇#mush::OnClock0930";
+			mes "[尋找蘑菇]";
+			mes "已觸發尋找蘑菇活動！";
+			close;
+		}
+		goto L_Menu;
+	}
+	next;
+	goto L_Menu;
+
+L_Chest:
+	.@gm = 99;
+	mes "[真假寶箱大亂鬥]";
+	mes "場上 20 個寶箱，敲對有獎、敲錯有陷阱！";
+	mes "時段：^0000FF每天 00:30～01:00、18:45～19:15^000000。";
+	if (getvariableofnpc(.active, "TB_Control"))
+		mes "狀態：^009900活動進行中^000000。";
+	else
+		mes "狀態：^999999目前未開放^000000。";
+	if (getgmlevel() >= .@gm)
+		.@c = select("進入場地:玩法與獎勵說明:GM 管理:返回主選單:離開");
+	else
+		.@c = select("進入場地:玩法與獎勵說明:返回主選單:離開");
+	if (.@c == 1) {
+		if (!getvariableofnpc(.active, "TB_Control")) {
+			mes "[真假寶箱大亂鬥]";
+			mes "活動尚未開始。";
+			next;
+			goto L_Menu;
+		}
+		if (BaseLevel < 50) {
+			mes "[真假寶箱大亂鬥]";
+			mes "需要基本等級 50 才能入場。";
+			next;
+			goto L_Menu;
+		}
+		close2;
+		warp "quiz_01", 140, 285;
+		end;
+	} else if (.@c == 2) {
+		mes "[真假寶箱大亂鬥]";
+		mes "‧ 真箱（5個）：遊戲轉蛋 ＋ 卡片硬幣";
+		mes "‧ 普通箱（10個）：星芒碎片";
+		mes "‧ 陷阱箱（5個）：冰凍／緩速／變波利並全圖公告";
+		next;
+		goto L_Chest;
+	} else if (.@c == 3 && getgmlevel() >= .@gm) {
+		switch (select("立即開場:立即結束:返回")) {
+		case 1: donpcevent "TB_Control::OnManualStart"; close;
+		case 2: donpcevent "TB_Control::OnStop"; close;
+		default: goto L_Chest;
+		}
+	} else if ((getgmlevel() >= .@gm && .@c == 4) || (getgmlevel() < .@gm && .@c == 3)) {
+		goto L_Menu;
+	}
+	close;
+
+L_FastEye:
+	mes "[^0066FF眼疾手快^000000]";
+	mes "場上有 15 隻波利，只有 1 隻是真的！";
+	mes "打死真的 ^0055FF+2^000000，假的 ^FF0000-1^000000。";
+	mes "4 秒內沒打到真的就會全部重刷；一共 60 秒。";
+	switch (select("個人挑戰:組隊挑戰（隊長）:進入隊伍的挑戰:玩法與獎勵說明:返回主選單:離開")) {
+	case 1:
+		callsub L_Eye_Create, IM_CHAR;
+		end;
+	case 2:
+		callsub L_Eye_Create, IM_PARTY;
+		end;
+	case 3:
+		callsub L_Eye_Enter;
+		end;
+	case 4:
+		mes "[^0066FF眼疾手快^000000]";
+		mes "‧ 每人／每隊獨立副本，互不搶怪。";
+		mes "‧ 真假波利外觀一樣，靠反應找出真的。";
+		mes "‧ 結束依分數給遊戲積分 1～10（#GAME_POINT）。";
+		mes "‧ 個人最佳：" + EYE_Best + " 分。";
+		next;
+		goto L_FastEye;
+	case 5:
+		goto L_Menu;
+	default:
+		close;
+	}
+
+L_Eye_Create:
+	.@im = getarg(0);
+	mes "[^0066FF眼疾手快^000000]";
+	if (.@im == IM_PARTY) {
+		if (!getcharid(1)) {
+			mes "請先組成隊伍。";
+			next;
+			goto L_FastEye;
+		}
+		if (!is_party_leader()) {
+			mes "只有隊長可以建立組隊挑戰。";
+			next;
+			goto L_FastEye;
+		}
+	}
+	.@old = instance_id(.@im);
+	if (.@old) {
+		.@on$ = instance_live_info(ILI_NAME, .@old);
+		if (.@on$ == "眼疾手快")
+			mes "已經有進行中的挑戰，請等它結束。";
+		else
+			mes "目前已經有其他副本「" + .@on$ + "」，請先結束它。";
+		next;
+		goto L_FastEye;
+	}
+	mes "" + (.@im == IM_PARTY ? "組隊" : "個人") + "挑戰，限時 " + $@EYEC_sec + " 秒。";
+	if (.@im == IM_PARTY)
+		mes "在線隊友（最多 " + ($@EYEC_maxpt - 1) + " 位）會被自動拉進場。";
+	if (select("開始:返回") == 2)
+		goto L_FastEye;
+	.@iid = instance_create("眼疾手快", .@im);
+	if (.@iid <= 0) {
+		mes "[^0066FF眼疾手快^000000]";
+		mes "建立失敗（代碼 " + .@iid + "），請稍後再試。";
+		close;
+	}
+	callfunc "F_EYE_Setup", .@iid, .@im;
+	if (.@im == IM_PARTY)
+		callsub L_Eye_Roster, .@iid;
+	else {
+		$@EYE_ros$[.@iid] = "|" + getcharid(3) + "|";
+		$@EYEP_cid[getcharid(3)] = getcharid(0);
+	}
+	callsub L_Eye_DoEnter, .@iid;
+	end;
+
+L_Eye_Roster:
+	.@iid = getarg(0);
+	.@me = getcharid(3);
+	.@pid = getcharid(1);
+	$@EYE_ros$[.@iid] = "|" + .@me + "|";
+	$@EYEP_cid[.@me] = getcharid(0);
+	.@cnt = getpartymember(.@pid, 1, .@pc);
+	getpartymember .@pid, 2, .@pa;
+	.@n = 0;
+	for (.@i = 0; .@i < .@cnt; .@i++) {
+		.@ma = .@pa[.@i];
+		.@mc = .@pc[.@i];
+		if (.@ma == .@me || !isloggedin(.@ma, .@mc))
+			continue;
+		if (.@n >= $@EYEC_maxpt - 1)
+			break;
+		if (checksuspend(.@ma) != SUSPEND_MODE_NONE)
+			continue;
+		$@EYEP_cid[.@ma] = .@mc;
+		$@EYE_ros$[.@iid] = $@EYE_ros$[.@iid] + .@ma + "|";
+		$@EYE_wait$[.@iid] = $@EYE_wait$[.@iid] + .@ma + "|";
+		dispbottom "眼疾手快：隊長開始了挑戰，你馬上會被拉進副本。", 0xFFCC00, .@mc;
+		.@n++;
+	}
+	dispbottom "眼疾手快：組隊挑戰已建立，" + .@n + " 位隊友將被拉進場。", 0xFFCC00;
+	return;
+
+L_Eye_Enter:
+	mes "[^0066FF眼疾手快^000000]";
+	.@iid = 0;
+	if (getcharid(1)) {
+		.@iid = instance_id(IM_PARTY);
+		if (instance_live_info(ILI_NAME, .@iid) != "眼疾手快")
+			.@iid = 0;
+	}
+	if (!.@iid) {
+		mes "你的隊伍目前沒有進行中的挑戰。";
+		next;
+		goto L_FastEye;
+	}
+	.@a = getcharid(3);
+	if ($@EYE_state[.@iid] == 0 && compare($@EYE_wait$[.@iid], "|" + .@a + "|")) {
+		$@EYE_wait$[.@iid] = replacestr($@EYE_wait$[.@iid], "|" + .@a + "|", "|");
+		$@EYEP_cid[.@a] = getcharid(0);
+		callsub L_Eye_DoEnter, .@iid;
+		end;
+	}
+	mes "這一場已經開始或你已不在名單內。";
+	next;
+	goto L_FastEye;
+
+L_Eye_DoEnter:
+	.@iid = getarg(0);
+	close2;
+	if (instance_enter("眼疾手快", -1, -1, getcharid(0), .@iid) != IE_OK) {
+		dispbottom "眼疾手快：進場失敗。", 0xFF6666;
+		end;
+	}
+	$@EYEP_cid[getcharid(3)] = getcharid(0);
+	if (!$@EYE_t0[.@iid])
+		$@EYE_t0[.@iid] = gettimetick(2);
+	dispbottom "眼疾手快：進場成功！準備開始…", 0x66FF66;
+	end;
+
+L_Caravan:
+	.@gm = 99;
+	mes "[黃金波利商隊大進擊]";
+	mes "護送黃金波利商隊，沿途擊敗劫匪！";
+	mes "時段：^0000FF每天 10:30～10:55、17:30～17:55^000000。";
+	if (getvariableofnpc(.active, "GP_Control"))
+		mes "狀態：^009900商隊出發中^000000。";
+	else
+		mes "狀態：^999999目前無商隊^000000。";
+	if (getgmlevel() >= .@gm)
+		.@c = select("進入護送:玩法與獎勵說明:GM 管理:返回主選單:離開");
+	else
+		.@c = select("進入護送:玩法與獎勵說明:返回主選單:離開");
+	if (.@c == 1) {
+		if (!getvariableofnpc(.active, "GP_Control")) {
+			mes "[黃金波利商隊大進擊]";
+			mes "商隊尚未出發。";
+			next;
+			goto L_Menu;
+		}
+		close2;
+		warp "force_1-1", 26, 26;
+		end;
+	} else if (.@c == 2) {
+		mes "[黃金波利商隊大進擊]";
+		mes "商隊沿 5 個節點前進；每站清完劫匪會在地上留下戰利品。";
+		next;
+		goto L_Caravan;
+	} else if (.@c == 3 && getgmlevel() >= .@gm) {
+		switch (select("立即出發:立即結束:返回")) {
+		case 1: donpcevent "GP_Control::OnManualStart"; close;
+		case 2: donpcevent "GP_Control::OnStop"; close;
+		default: goto L_Caravan;
+		}
+	} else if ((getgmlevel() >= .@gm && .@c == 4) || (getgmlevel() < .@gm && .@c == 3)) {
+		goto L_Menu;
+	}
+	close;
+
+L_Quiz:
+	mes "[自由益智問答]";
+	if ($@QuizeStart == 0) {
+		mes "目前尚未開放報名！";
+		mes "開放時段：^0000FF每天 20:00 開放報名（20:15 開始）^000000。";
+		mes "獎勵：遊戲轉蛋。";
+		next;
+		goto L_Menu;
+	}
+	if ($@QuizeStart != 1) {
+		mes "遊戲正在進行中，請等下一場！";
+		next;
+		goto L_Menu;
+	}
+	mes "目前正在開放報名，請問要參加機智問答嗎？";
+	if (select("是，前往會場:返回主選單:離開") == 1) {
+		if ($@QuizeStart != 1) {
+			mes "[自由益智問答]";
+			mes "遊戲已經開始了！";
+			close;
+		}
+		close2;
+		warp "quiz_01.gat", 140, 285;
+		end;
+	}
+	if (@menu == 2)
+		goto L_Menu;
+	close;
+
+L_Disguise:
+	mes "[變裝猜謎]";
+	mes "活動時間：^0000FF每天 03:00、11:00^000000";
+	mes "活動地點：普隆德拉 ^0066FF164,163^000000（本 NPC 正上方）";
+	mes "玩法：NPC 會變裝成隨機魔物，在公開頻道輸入正確魔物名稱即可搶答！";
+	mes "獎勵：每題答對獲得 ^009900打卡轉蛋 ×1^000000（共 10 題）。";
+	next;
+	goto L_Menu;
+
+L_Rewards:
+	mes "[各小遊戲時段與詳細獎勵一覽]";
+	mes "^0066FF1. 尋找蘑菇^000000（09:30 / 19:30）";
+	mes "  隨機城鎮出現蘑菇，每朵掉落^009900星芒碎片×3＋遊戲積分+2^000000。";
+	mes "^0066FF2. 真假寶箱大亂鬥^000000（00:30 / 18:45）";
+	mes "  真箱得^009900遊戲轉蛋＋卡片硬幣^000000；普通箱得^009900星芒碎片^000000。";
+	mes "^0066FF3. 眼疾手快^000000（全天候個人／組隊）";
+	mes "  限時 60 秒挑真波利，依分數獲^009900遊戲積分 1～10 點^000000。";
+	next;
+	mes "[各小遊戲時段與詳細獎勵一覽]";
+	mes "^0066FF4. 黃金波利商隊大進擊^000000（10:30 / 17:30）";
+	mes "  護送商隊沿 5 站清剿劫匪，地面掉落^009900豐富戰利品^000000。";
+	mes "^0066FF5. 自由益智問答^000000（20:00 報名 / 20:15 開賽）";
+	mes "  答對機智題與選擇題，贏得^009900遊戲轉蛋^000000。";
+	mes "^0066FF6. 變裝猜謎^000000（03:00 / 11:00 @普隆德拉 164,163）";
+	mes "  共 10 題搶答魔物名稱，每題得^009900打卡轉蛋×1^000000。";
+	next;
+	goto L_Menu;
+
+OnInit:
+	waitingroom "小遊戲總管", 0;
+	end;
+}

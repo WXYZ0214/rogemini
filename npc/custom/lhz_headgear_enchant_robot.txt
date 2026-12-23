@@ -1,0 +1,197 @@
+//===== 自由仙境 自訂腳本 =======================================
+//= <戰死者之墓頭具>附魔機器人  prontera,114,118
+//= 參考 TWRO 2022-03 戰死者之墓頭具優化（指定附魔 NPC）
+//= 內容：
+//=  1. 指定第二洞（卡片索引 1）特殊附魔：不屈/霸氣/魔精/銳氣/精弓/金剛/博愛 LV1
+//=     咒怨碎片(23016) x200 + 5,000,000 Zeny
+//=  2. 第二洞特殊附魔保底升階（不會失敗）LV1->LV7
+//=     LV1->2 x100+3,500,000 / LV2->3 x200+5,000,000
+//=     LV3->4 x250+8,000,000 / LV4->5 x350+14,000,000
+//=     LV5->6 x700 / LV6->7 x1000（只收咒怨碎片，不收 Zeny；LV7 為上限）
+//= 條件：頭上段裝備神秘頭盔 18971~18984，且第三洞、第四洞都已附魔。
+//= 改附魔用 setinventoryinfo 原地改卡槽，保留精煉、卡片、隨機屬性、綁定、unique_id。
+//= 2026-12-08 新增（Grok）
+//= 2026-12-13 位置改到普隆德拉中央 y=216 一排（原 lhz_d_n2,43,49；腳本不綁地圖）；修正：指定附魔完成訊息卡住（三元運算會同時算兩邊、.@series=-1 讀陣列出錯）；升階上限 LV5->LV7；2026-12-13 晚再移至 prontera,114,118,4（原「影子精煉師#craft」位置；該複製 NPC 已在 裝備製作專區.txt 註解移除）
+//============================================================
+prontera,123,121,4	script	<戰死者之墓頭具>附魔機器人#lhzd2	2_SLOT_MACHINE,{
+	disable_items;
+	.@n$ = "[附魔機器人]";
+	// 特殊附魔：名稱、LV1 道具編號（LV1~LV10 為連號）
+	setarray .@ename$[0], "不屈", "霸氣", "魔精", "銳氣", "精弓", "金剛", "博愛";
+	setarray .@ebase[0], 29706, 29061, 29071, 29081, 29091, 29101, 29111;
+	// 升階費用（索引＝目前等級-1）
+	setarray .@up_frag[0], 100, 200, 250, 350, 700, 1000;
+	setarray .@up_zeny[0], 3500000, 5000000, 8000000, 14000000, 0, 0;
+	.@set_frag = 200;
+	.@set_zeny = 5000000;
+
+	mes .@n$;
+	mes "叮叮叮～歡迎光臨！";
+	mes "我可以幫 ^0000FF戰死者之墓頭具^000000 的";
+	mes "^0000FF第二洞^000000 指定特殊附魔，";
+	mes "還能把特殊附魔 ^FF0000保底升階到 LV7^000000（不會失敗）。";
+	mes "^FF0000※頭具的第三洞、第四洞要先附魔好。^000000";
+	next;
+	switch(select("指定第二洞特殊附魔", "第二洞特殊附魔升階", "價目與說明", "離開")) {
+	case 1: .@mode = 1; break;
+	case 2: .@mode = 2; break;
+	case 3:
+		mes .@n$;
+		mes "^0000FF【指定特殊附魔】^000000";
+		mes "咒怨碎片 x200 + 5,000,000 Zeny";
+		mes "可選：不屈、霸氣、魔精、銳氣、精弓、金剛、博愛（LV1）";
+		next;
+		mes .@n$;
+		mes "^0000FF【特殊附魔升階（保底）】^000000";
+		mes "LV1→LV2：咒怨碎片 x100 + 3,500,000 Zeny";
+		mes "LV2→LV3：咒怨碎片 x200 + 5,000,000 Zeny";
+		mes "LV3→LV4：咒怨碎片 x250 + 8,000,000 Zeny";
+		mes "LV4→LV5：咒怨碎片 x350 + 14,000,000 Zeny";
+		mes "LV5→LV6：咒怨碎片 x700";
+		mes "LV6→LV7：咒怨碎片 x1000（LV7 為上限）";
+		next;
+		mes .@n$;
+		mes "請把戰死者之墓頭具（神秘系列頭具）";
+		mes "^FF0000戴在頭上^000000再來找我。";
+		mes "第三洞、第四洞都附魔好才能使用。";
+		mes "第二洞已經有特殊附魔時，請用升階；";
+		mes "第二洞是素質附魔的話，指定後會被換掉。";
+		close;
+	default:
+		mes .@n$;
+		mes "歡迎再來玩～";
+		close;
+	}
+
+	// ---- 檢查頭具 ----
+	.@equip_id = getequipid(EQI_HEAD_TOP);
+	if (.@equip_id < 18971 || .@equip_id > 18984) {
+		mes .@n$;
+		mes "嗶嗶！偵測不到戰死者之墓頭具。";
+		mes "請把 ^0000FF神秘系列頭具^000000 戴在頭上再來。";
+		close;
+	}
+	.@idx = getequipidx(EQI_HEAD_TOP);
+	if (.@idx < 0) {
+		mes .@n$;
+		mes "嗶嗶！讀取裝備失敗，請重新穿戴後再試。";
+		close;
+	}
+	.@c1 = getequipcardid(EQI_HEAD_TOP, 1);
+	.@c2 = getequipcardid(EQI_HEAD_TOP, 2);
+	.@c3 = getequipcardid(EQI_HEAD_TOP, 3);
+	if (.@c2 == 0 || .@c3 == 0) {
+		mes .@n$;
+		mes "嗶嗶！這頂頭具的 ^FF0000第三洞或第四洞還沒附魔^000000。";
+		mes "請先到「徘徊的邪念」附魔好再來。";
+		close;
+	}
+	// 判斷第二洞目前是哪個特殊附魔、幾級
+	.@series = -1;
+	.@lv = 0;
+	for (.@i = 0; .@i < 7; .@i++) {
+		if (.@c1 >= .@ebase[.@i] && .@c1 <= .@ebase[.@i] + 9) {
+			.@series = .@i;
+			.@lv = .@c1 - .@ebase[.@i] + 1;
+			break;
+		}
+	}
+
+	if (.@mode == 1) {
+		// ---- 指定特殊附魔 ----
+		if (.@series >= 0) {
+			mes .@n$;
+			mes "第二洞已經有特殊附魔：";
+			mes "^0000FF" + .@ename$[.@series] + " LV" + .@lv + "^000000";
+			mes "要提升請選「第二洞特殊附魔升階」。";
+			close;
+		}
+		mes .@n$;
+		mes "要指定哪一種特殊附魔（LV1）？";
+		mes "費用：咒怨碎片 x" + .@set_frag + " + " + F_InsertComma(.@set_zeny) + " Zeny";
+		if (.@c1)
+			mes "^FF0000※第二洞目前的附魔會被換掉。^000000";
+		next;
+		.@s = select("不屈", "霸氣", "魔精", "銳氣", "精弓", "金剛", "博愛", "取消") - 1;
+		if (.@s == 7) {
+			mes .@n$;
+			mes "歡迎再來玩～";
+			close;
+		}
+		.@new = .@ebase[.@s];
+		.@need_frag = .@set_frag;
+		.@need_zeny = .@set_zeny;
+		.@done$ = .@ename$[.@s] + " LV1";
+		mes .@n$;
+		mes "要把第二洞指定為 ^0000FF" + .@ename$[.@s] + " LV1^000000 嗎？";
+		mes "費用：咒怨碎片 x" + .@need_frag + " + " + F_InsertComma(.@need_zeny) + " Zeny";
+		next;
+	} else {
+		// ---- 升階 ----
+		if (.@series < 0) {
+			mes .@n$;
+			mes "第二洞沒有特殊附魔，不能升階。";
+			mes "請先用「指定第二洞特殊附魔」。";
+			close;
+		}
+		if (.@lv >= 7) {
+			mes .@n$;
+			mes "目前是 ^0000FF" + .@ename$[.@series] + " LV" + .@lv + "^000000。";
+			mes "我只能保底升到 LV7，這裡沒辦法再升了。";
+			close;
+		}
+		.@new = .@c1 + 1;
+		.@need_frag = .@up_frag[.@lv - 1];
+		.@need_zeny = .@up_zeny[.@lv - 1];
+		.@done$ = .@ename$[.@series] + " LV" + (.@lv + 1);
+		mes .@n$;
+		mes "要把 ^0000FF" + .@ename$[.@series] + " LV" + .@lv + "^000000";
+		mes "升到 ^0000FF" + .@ename$[.@series] + " LV" + (.@lv + 1) + "^000000 嗎？（保底，不會失敗）";
+		.@cost$ = "費用：咒怨碎片 x" + .@need_frag;
+		if (.@need_zeny > 0) .@cost$ += " + " + F_InsertComma(.@need_zeny) + " Zeny";
+		mes .@cost$;
+		next;
+	}
+
+	if (select("確定", "取消") == 2) {
+		mes .@n$;
+		mes "歡迎再來玩～";
+		close;
+	}
+
+	// ---- 再次確認裝備沒有被換掉 ----
+	if (getequipidx(EQI_HEAD_TOP) != .@idx || getequipid(EQI_HEAD_TOP) != .@equip_id
+		|| getequipcardid(EQI_HEAD_TOP, 1) != .@c1 || getequipcardid(EQI_HEAD_TOP, 2) != .@c2
+		|| getequipcardid(EQI_HEAD_TOP, 3) != .@c3) {
+		mes .@n$;
+		mes "嗶嗶！裝備有變動，請重新操作。";
+		close;
+	}
+	if (countitem(23016) < .@need_frag || Zeny < .@need_zeny) {
+		mes .@n$;
+		mes "材料不足喔！需要：";
+		mes "咒怨碎片 x" + .@need_frag + "（目前 " + countitem(23016) + "）";
+		if (.@need_zeny > 0) mes F_InsertComma(.@need_zeny) + " Zeny（目前 " + F_InsertComma(Zeny) + "）";
+		close;
+	}
+	// 先改附魔，改好才收費
+	if (setinventoryinfo(.@idx, 7, .@new, 4) != 1) {
+		mes .@n$;
+		mes "嗶嗶！附魔失敗，沒有收取任何費用。";
+		mes "請截圖告訴管理員。";
+		logmes "lhzd2_enchant FAIL item=" + .@equip_id + " idx=" + .@idx + " old=" + .@c1 + " new=" + .@new;
+		close;
+	}
+	delitem 23016, .@need_frag;
+	Zeny -= .@need_zeny;
+	logmes "lhzd2_enchant OK mode=" + .@mode + " item=" + .@equip_id + " old=" + .@c1 + " new=" + .@new + " frag=" + .@need_frag + " zeny=" + .@need_zeny;
+	specialeffect2 EF_REFINEOK;
+	mes .@n$;
+	mes "叮叮叮！^FF0000大獎！^000000";
+	mes "第二洞附魔完成！^0000FF" + .@done$ + "^000000";
+	close;
+
+OnInit:
+	waitingroom "附魔機器人(拉霸機)", 0;
+	end;
+}

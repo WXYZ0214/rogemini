@@ -1,0 +1,45 @@
+//===== 自由仙境 Script =======================================
+//= 副本禁止瞬間移動（2026-11-22 主人指示「所有副本都禁止瞬間移動」）
+//= 1) 裂界紀元劇情戰鬥圖補 noteleport（其他副本來源圖原本就有 noteleport，
+//=    副本建立時會複製來源圖的地圖標記；肉鴿／爬塔／眼疾手快由各自腳本 setmapflag）
+//= 2) 無限蒼蠅翅膀 39004、大蒼蠅翅膀 12212 走 warp "Random"，本服 warp "Random"
+//=    會無視 noteleport，所以在副本地圖（副本實例圖／下列地圖）另外擋。
+//= 只含地圖標記與過濾事件，不生怪，可安全 @loadnpc／@reloadnpcfile。
+//============================================================
+1@mir	mapflag	noteleport
+1@gef	mapflag	noteleport
+1@def01	mapflag	noteleport
+1@def02	mapflag	noteleport
+1@def03	mapflag	noteleport
+1@infi	mapflag	noteleport
+1@dth3	mapflag	noteleport
+
+-	script	#InstNoTeleport	-1,{
+OnInit:
+	setarray .maps$, "1@mir","1@gef","1@def01","1@def02","1@def03","1@infi","1@dth3","prtg_cas02";
+	.maps_n = getarraysize(.maps$);
+	end;
+
+OnPCUseItemFilter:
+	.@id = @useitem_nameid;
+	if (.@id != 39004) {
+		if (.@id != 12212) end;
+	}
+	.@m$ = strcharinfo(3);
+	if (!getmapflag(.@m$, mf_noteleport)) end;
+	.@hit = 0;
+	if (compare(.@m$, "#")) {
+		.@hit = 1;
+	} else {
+		for (.@i = 0; .@i < .maps_n; .@i++) {
+			if (.@m$ == .maps$[.@i]) {
+				.@hit = 1;
+				break;
+			}
+		}
+	}
+	if (!.@hit) end;
+	dispbottom "【副本】此處禁止瞬間移動。";
+	processhalt;
+	end;
+}

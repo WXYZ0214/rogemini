@@ -1,0 +1,24 @@
+//============================================================
+//= RODEX 返還原主：沈萬三 (aid 2000655 / cid 2000840)
+//= 12/9 當天交易出去之 12/9 前原有 MVP 卡：4305x1, 4144x1, 4330x1, 4425x1
+//= Flag: $RX_RESTORE_ORIG_2000655_1216
+//============================================================
+
+-	script	RxRestoreOrig2000655	-1,{
+OnInit:
+	if ($RX_RESTORE_ORIG_2000655_1216) {
+		debugmes "RxRestoreOrig2000655: already done, skip";
+		end;
+	}
+	.sender$ = "系統補償";
+	.title$ = "12/9前原有MVP卡片補還";
+	.body$ = "經核對 12/9 前原有卡片紀錄，特此將原屬您帳號之正統 MVP 卡片透過信箱返還，請於信箱領取。自由仙境營運團隊 敬上";
+	deletearray .@i[0], 10;
+	deletearray .@a[0], 10;
+	setarray .@i[0], 4305, 4144, 4330, 4425;
+	setarray .@a[0], 1, 1, 1, 1;
+	mail 2000840, .sender$, .title$, .body$, 0, .@i, .@a;
+	$RX_RESTORE_ORIG_2000655_1216 = 1;
+	debugmes "RxRestoreOrig2000655: DONE mail cid=2000840 4 cards, flag=1";
+	end;
+}

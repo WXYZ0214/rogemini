@@ -1,0 +1,512 @@
+//===== rAthena 腳本 =========================================
+//= 封閉測試領獎（有登記者一次領齊；RODEX 郵件發放）
+//= GM：39021 封閉測試登記查詢卷
+//= 帳號變數 #CBT_RewardClaim = 99 表示已完整發放
+//============================================================
+
+prontera,156,173,4	script	封測領獎專員	833,{
+	callfunc "cbt_claim_player_menu";
+	end;
+
+OnInit:
+	waitingroom "封測領獎專員", 0;
+	end;
+}
+
+//===== 封測領獎（玩家）======================================
+function	script	cbt_claim_player_menu	{
+	.@aid = getcharid(3);
+	.@cid = getcharid(0);
+	query_sql("SELECT `userid` FROM `login` WHERE `account_id` = " + .@aid + " LIMIT 1", .@userid$);
+	if (.@userid$ == "")
+		.@userid$ = "AID" + .@aid;
+
+	.@n = query_sql("SELECT `id`,`status` FROM `cbt_reward_reg` WHERE `future_userid` = '" + escape_sql(.@userid$) + "' OR `account_id` = " + .@aid + " LIMIT 1",
+		.@rid, .@st);
+
+	mes "[封測領獎專員]";
+	mes "歡迎！這裡發放^0000FF封閉測試參與獎勵^000000。";
+	mes " ";
+	mes "^777777僅封測期間已登記、且以登記的「正式帳號」";
+	mes "登入者可領取。^000000";
+	mes "^00AA00無須轉生、無等級／職業／主線限制，一次領齊。^000000";
+	mes "獎勵以 ^0000FFRODEX 郵件^000000 寄送（共 3 封）。";
+	next;
+
+	if (.@n <= 0) {
+		mes "[封測領獎專員]";
+		mes "查無你的登記資料。";
+		mes "目前帳號：^0000FF" + .@userid$ + "^000000";
+		mes "請確認是否以封測登記的「正式帳號」登入。";
+		close;
+	}
+	if (.@st == 2) {
+		mes "[封測領獎專員]";
+		mes "你的登記已被標記為作廢，無法領獎。";
+		mes "若有疑問請聯絡 GM。";
+		close;
+	}
+	if (#CBT_RewardClaim >= 99) {
+		mes "[封測領獎專員]";
+		mes "你已領取過封測獎勵（郵箱內應有 3 封郵件）。";
+		mes "登記編號：#" + .@rid;
+		mes "若郵件未收齊請聯絡 GM。";
+		close;
+	}
+
+	if (#CBT_RewardClaim >= 1 && #CBT_RewardClaim < 99) {
+		mes "[封測領獎專員]";
+		mes "^FF8800先前因等級／階段限制可能未領完整。^000000";
+		mes "現在已改為 ^00AA00無須轉生、一次領齊^000000，";
+		mes "將以郵件補發全套獎勵。";
+		next;
+	}
+
+	mes "[封測領獎專員]";
+	mes "登記編號：#" + .@rid;
+	mes " ";
+	mes "獎勵內容（郵件一次發放）：";
+	mes "· 藍色藥水 ×100";
+	mes "· 輕盈藍色藥水箱子 ×2";
+	mes "· 服飾抽獎券 ×3";
+	mes "· 老舊收集冊 ×1、影子掉寶鎧甲箱 ×1";
+	mes "· 背包擴充券 ×5";
+	mes "· Zeny 500,000、影子掉寶戰靴箱 ×1";
+	mes "· 健身房會員券 ×5、超黏掉寶糖 ×2";
+	mes "· 影子掉寶耳環箱 ×1、具有魔力的卡片冊子 ×1";
+	mes "· 影子掉寶戒指箱 ×1";
+	next;
+	if (select("確認領取（寄至郵箱）:離開") == 2)
+		close;
+
+	callfunc "cbt_claim_mail_all", .@cid;
+	#CBT_RewardClaim = 99;
+	query_sql("UPDATE `cbt_reward_reg` SET `status`=1 WHERE `id`=" + .@rid);
+	mes "[封測領獎專員]";
+	mes "^00AA00封測獎勵已寄出！^000000";
+	mes "請開啟 ^0000FFRODEX 郵箱^000000 收取 3 封郵件。";
+	close;
+}
+
+function	script	cbt_claim_mail_all	{
+	.@cid = getarg(0);
+	.@from$ = "封測獎勵";
+
+	setarray .@id1[0], 505, 13810, 39080, 616, 39028;
+	setarray .@amt1[0], 100, 2, 3, 1, 1;
+	mail .@cid, .@from$, "封測參與獎勵(1/3)", "感謝參與封閉測試！請領取附件。", 0, .@id1, .@amt1;
+
+	setarray .@id2[0], 25793, 39029, 7776, 12412, 39030;
+	setarray .@amt2[0], 5, 1, 5, 2, 1;
+	mail .@cid, .@from$, "封測參與獎勵(2/3)", "封測獎勵續（2/3）。", 0, .@id2, .@amt2;
+
+	setarray .@id3[0], 12246, 39031;
+	setarray .@amt3[0], 1, 1;
+	mail .@cid, .@from$, "封測參與獎勵(3/3)", "封測獎勵最後一封，含 Zeny。", 500000, .@id3, .@amt3;
+	return;
+}
+
+//===== 封測登記（已結束；保留函式供 GM 查詢）================
+function	script	cbt_reg_player_menu	{
+	.@min_lv = 70;
+	.@cool = 86400; // 24 小時
+	.@aid = getcharid(3);
+	.@cid = getcharid(0);
+	.@cname$ = strcharinfo(0);
+	.@now = gettimetick(2);
+	.@ip$ = getcharip();
+
+	query_sql("SELECT `userid` FROM `login` WHERE `account_id` = " + .@aid + " LIMIT 1", .@userid$);
+	if (.@userid$ == "")
+		.@userid$ = "AID" + .@aid;
+
+	.@n = query_sql("SELECT `id`,`future_userid`,`line_id`,`note`,`status`,`base_level`,`updated_at`,`created_at` FROM `cbt_reward_reg` WHERE `account_id` = " + .@aid + " LIMIT 1",
+		.@rid, .@fut$, .@line$, .@note$, .@st, .@reg_lv, .@upd, .@crt);
+
+	mes "[封閉測試登記員]";
+	mes "歡迎參加封閉測試。";
+	mes "請留下你「正式營運」預計使用的帳號與 LINE，";
+	mes "開服後我們會依此發放測試參與獎勵。";
+	mes " ";
+	mes "條件：角色等級 >= " + .@min_lv;
+	mes "限制：同一個測試帳號只能登記一筆。";
+	next;
+
+	if (BaseLevel < .@min_lv) {
+		mes "[封閉測試登記員]";
+		mes "你目前等級為 " + BaseLevel + "。";
+		mes "請先升到 " + .@min_lv + " 級再來登記。";
+		close;
+	}
+
+	if (.@n > 0) {
+		mes "[封閉測試登記員]";
+		mes "你已完成登記。";
+		mes "發獎狀態：" + callfunc("cbt_reg_status_name", .@st);
+		mes " ";
+		mes "詳細資料（未來帳號、LINE 等）僅供 GM 查詢。";
+		mes "若要修改請選「修改資料」。";
+		next;
+		.@sel = select("修改資料:離開");
+		if (.@sel == 2) close;
+		if (.@now - .@upd < .@cool) {
+			.@left = .@cool - (.@now - .@upd);
+			.@h = .@left / 3600;
+			.@m = (.@left % 3600) / 60;
+			mes "[封閉測試登記員]";
+			mes "修改有 24 小時冷卻。";
+			mes "還需等待約 " + .@h + " 小時 " + .@m + " 分。";
+			close;
+		}
+		callfunc "cbt_reg_input_form", 1, .@aid, .@cid, .@cname$, .@userid$, .@ip$, .@fut$, .@line$, .@note$;
+		close;
+	}
+
+	.@sel = select("開始登記:離開");
+	if (.@sel == 2) close;
+	callfunc "cbt_reg_input_form", 0, .@aid, .@cid, .@cname$, .@userid$, .@ip$, "", "", "";
+	close;
+}
+
+// .@mode 0=新增 1=修改
+function	script	cbt_reg_input_form	{
+	.@mode = getarg(0);
+	.@aid = getarg(1);
+	.@cid = getarg(2);
+	.@cname$ = getarg(3);
+	.@userid$ = getarg(4);
+	.@ip$ = getarg(5);
+	.@old_fut$ = getarg(6);
+	.@old_line$ = getarg(7);
+	.@old_note$ = getarg(8);
+	.@now = gettimetick(2);
+
+	mes "[封閉測試登記員]";
+	mes "請輸入「正式營運」預計創建的帳號。";
+	mes "（4～23 字，英數與底線，不可空白）";
+	next;
+	input .@fut$;
+	.@fut$ = callfunc("cbt_reg_trim", .@fut$);
+	if (!callfunc("cbt_reg_valid_userid", .@fut$)) {
+		mes "[封閉測試登記員]";
+		mes "帳號格式不正確。";
+		mes "請使用 4～23 個英數或底線字元。";
+		close;
+	}
+
+	.@dup = query_sql("SELECT `account_id` FROM `cbt_reward_reg` WHERE `future_userid` = '" + escape_sql(.@fut$) + "' LIMIT 1", .@other_aid);
+	if (.@dup > 0 && .@other_aid != .@aid) {
+		mes "[封閉測試登記員]";
+		mes "這個未來帳號已被其他人登記。";
+		mes "請換一個名稱。";
+		close;
+	}
+
+	mes "[封閉測試登記員]";
+	mes "請輸入你的 LINE ID。";
+	mes "（2～64 字）";
+	next;
+	input .@line$;
+	.@line$ = callfunc("cbt_reg_trim", .@line$);
+	if (getstrlen(.@line$) < 2 || getstrlen(.@line$) > 64) {
+		mes "[封閉測試登記員]";
+		mes "LINE ID 長度需為 2～64。";
+		close;
+	}
+
+	mes "[封閉測試登記員]";
+	mes "備註（選填，可直接取消／留空）。";
+	mes "最多 100 字。";
+	next;
+	input .@note$;
+	.@note$ = callfunc("cbt_reg_trim", .@note$);
+	if (getstrlen(.@note$) > 100) {
+		mes "[封閉測試登記員]";
+		mes "備註太長，請縮短至 100 字以內。";
+		close;
+	}
+
+	mes "[封閉測試登記員]";
+	mes "請確認以下資料：";
+	mes "測試帳號：" + .@userid$;
+	mes "未來帳號：^0000FF" + .@fut$ + "^000000";
+	mes "LINE ID：^0000FF" + .@line$ + "^000000";
+	if (.@note$ != "")
+		mes "備註：" + .@note$;
+	mes " ";
+	mes "送出後若要修改，需等待 24 小時。";
+	next;
+	if (select("確認送出:再改一次:取消") != 1)
+		close;
+
+	if (.@mode == 0) {
+		.@ok = query_sql("INSERT INTO `cbt_reward_reg` (`account_id`,`userid`,`char_id`,`char_name`,`base_level`,`future_userid`,`line_id`,`note`,`status`,`gm_note`,`ip`,`created_at`,`updated_at`) VALUES (" +
+			.@aid + ",'" + escape_sql(.@userid$) + "'," + .@cid + ",'" + escape_sql(.@cname$) + "'," + BaseLevel + ",'" +
+			escape_sql(.@fut$) + "','" + escape_sql(.@line$) + "','" + escape_sql(.@note$) + "',0,'','" +
+			escape_sql(.@ip$) + "'," + .@now + "," + .@now + ")");
+		if (.@ok < 0) {
+			mes "[封閉測試登記員]";
+			mes "寫入失敗（可能帳號或未來帳號已被登記）。";
+			close;
+		}
+		mes "[封閉測試登記員]";
+		mes "登記完成，謝謝你的參與！";
+		close;
+	}
+
+	query_sql("UPDATE `cbt_reward_reg` SET `char_id`=" + .@cid +
+		",`char_name`='" + escape_sql(.@cname$) +
+		"',`base_level`=" + BaseLevel +
+		",`future_userid`='" + escape_sql(.@fut$) +
+		"',`line_id`='" + escape_sql(.@line$) +
+		"',`note`='" + escape_sql(.@note$) +
+		"',`ip`='" + escape_sql(.@ip$) +
+		"',`updated_at`=" + .@now +
+		" WHERE `account_id`=" + .@aid);
+	mes "[封閉測試登記員]";
+	mes "資料已更新。";
+	close;
+}
+
+//===== GM 道具入口（39021）==================================
+function	script	cbt_reg_gm_item	{
+	callfunc "cbt_reg_gm_log", 39021, "open_menu", "開啟封閉測試登記查詢";
+	callfunc "cbt_reg_gm_menu";
+	return;
+}
+
+function	script	cbt_reg_gm_log	{
+	.@item = getarg(0);
+	.@act$ = getarg(1);
+	.@detail$ = getarg(2);
+	.@now = gettimetick(2);
+	query_sql("INSERT INTO `gm_tool_log` (`account_id`,`char_id`,`char_name`,`item_id`,`action`,`detail`,`ip`,`created_at`) VALUES (" +
+		getcharid(3) + "," + getcharid(0) + ",'" + escape_sql(strcharinfo(0)) + "'," + .@item + ",'" +
+		escape_sql(.@act$) + "','" + escape_sql(.@detail$) + "','" + escape_sql(getcharip()) + "'," + .@now + ")");
+	return;
+}
+
+function	script	cbt_reg_gm_menu	{
+	while (1) {
+		mes "[CBT 登記查詢]";
+		mes "此選單僅能透過 GM 道具開啟。";
+		mes "操作會寫入 gm_tool_log。";
+		next;
+		.@sel = select(
+			"最近登記列表",
+			"搜尋：測試帳號",
+			"搜尋：未來帳號",
+			"搜尋：LINE",
+			"統計總覽",
+			">=70級未登記帳號",
+			"標記發獎狀態",
+			"寫入 GM 備註",
+			"離開"
+		);
+		switch (.@sel) {
+			case 1: callfunc "cbt_reg_gm_list"; break;
+			case 2: callfunc "cbt_reg_gm_search", 1; break;
+			case 3: callfunc "cbt_reg_gm_search", 2; break;
+			case 4: callfunc "cbt_reg_gm_search", 3; break;
+			case 5: callfunc "cbt_reg_gm_stats"; break;
+			case 6: callfunc "cbt_reg_gm_missing"; break;
+			case 7: callfunc "cbt_reg_gm_set_status"; break;
+			case 8: callfunc "cbt_reg_gm_set_note"; break;
+			default: close;
+		}
+	}
+	return;
+}
+
+function	script	cbt_reg_gm_list	{
+	.@n = query_sql("SELECT `id`,`userid`,`future_userid`,`line_id`,`base_level`,`status` FROM `cbt_reward_reg` ORDER BY `id` DESC LIMIT 15",
+		.@id, .@u$, .@f$, .@l$, .@lv, .@st);
+	callfunc "cbt_reg_gm_log", 39021, "list", "查看最近 " + .@n + " 筆";
+	mes "[最近登記]";
+	if (.@n <= 0) {
+		mes "目前沒有任何登記。";
+		next;
+		return;
+	}
+	for (.@i = 0; .@i < .@n; .@i++) {
+		mes "#" + .@id[.@i] + " " + .@u$[.@i] + " → " + .@f$[.@i];
+		mes " LINE:" + .@l$[.@i] + " Lv" + .@lv[.@i] + " " + callfunc("cbt_reg_status_name", .@st[.@i]);
+	}
+	next;
+	return;
+}
+
+// .@mode 1=userid 2=future 3=line
+function	script	cbt_reg_gm_search	{
+	.@mode = getarg(0);
+	mes "[搜尋]";
+	if (.@mode == 1) mes "請輸入測試帳號（完整或片段）：";
+	else if (.@mode == 2) mes "請輸入未來帳號（完整或片段）：";
+	else mes "請輸入 LINE（完整或片段）：";
+	next;
+	input .@q$;
+	.@q$ = callfunc("cbt_reg_trim", .@q$);
+	if (.@q$ == "") {
+		mes "關鍵字不可空白。";
+		next;
+		return;
+	}
+	.@esc$ = escape_sql(.@q$);
+	if (.@mode == 1)
+		.@col$ = "`userid`";
+	else if (.@mode == 2)
+		.@col$ = "`future_userid`";
+	else
+		.@col$ = "`line_id`";
+
+	.@n = query_sql("SELECT `id`,`userid`,`future_userid`,`line_id`,`note`,`status`,`base_level`,`gm_note` FROM `cbt_reward_reg` WHERE " + .@col$ + " LIKE '%" + .@esc$ + "%' ORDER BY `id` DESC LIMIT 20",
+		.@id, .@u$, .@f$, .@l$, .@note$, .@st, .@lv, .@gm$);
+	callfunc "cbt_reg_gm_log", 39021, "search", .@col$ + "=" + .@q$ + " hits=" + .@n;
+	mes "[搜尋結果]";
+	if (.@n <= 0) {
+		mes "沒有符合的資料。";
+		next;
+		return;
+	}
+	for (.@i = 0; .@i < .@n; .@i++) {
+		mes "==== #" + .@id[.@i] + " ====";
+		mes "測試：" + .@u$[.@i] + "（Lv" + .@lv[.@i] + "）";
+		mes "未來：" + .@f$[.@i];
+		mes "LINE：" + .@l$[.@i];
+		mes "狀態：" + callfunc("cbt_reg_status_name", .@st[.@i]);
+		if (.@note$[.@i] != "") mes "備註：" + .@note$[.@i];
+		if (.@gm$[.@i] != "") mes "GM：" + .@gm$[.@i];
+	}
+	next;
+	return;
+}
+
+function	script	cbt_reg_gm_stats	{
+	query_sql("SELECT COUNT(*) FROM `cbt_reward_reg`", .@total);
+	query_sql("SELECT COUNT(*) FROM `cbt_reward_reg` WHERE `status`=0", .@s0);
+	query_sql("SELECT COUNT(*) FROM `cbt_reward_reg` WHERE `status`=1", .@s1);
+	query_sql("SELECT COUNT(*) FROM `cbt_reward_reg` WHERE `status`=2", .@s2);
+	query_sql("SELECT COUNT(DISTINCT c.`account_id`) FROM `char` c LEFT JOIN `cbt_reward_reg` r ON r.`account_id`=c.`account_id` WHERE c.`base_level`>=70 AND r.`id` IS NULL", .@miss);
+	callfunc "cbt_reg_gm_log", 39021, "stats", "total=" + .@total;
+	mes "[統計總覽]";
+	mes "登記總數：" + .@total;
+	mes "未發獎：" + .@s0;
+	mes "已發獎：" + .@s1;
+	mes "作廢：" + .@s2;
+	mes ">=70級未登記帳號數：" + .@miss;
+	next;
+	return;
+}
+
+function	script	cbt_reg_gm_missing	{
+	.@n = query_sql("SELECT l.`account_id`, l.`userid`, MAX(c.`base_level`) AS mlv FROM `char` c INNER JOIN `login` l ON l.`account_id`=c.`account_id` LEFT JOIN `cbt_reward_reg` r ON r.`account_id`=c.`account_id` WHERE c.`base_level`>=70 AND r.`id` IS NULL GROUP BY l.`account_id`, l.`userid` ORDER BY mlv DESC LIMIT 20",
+		.@aid, .@u$, .@lv);
+	callfunc "cbt_reg_gm_log", 39021, "missing", "rows=" + .@n;
+	mes "[>=70級未登記]";
+	if (.@n <= 0) {
+		mes "目前沒有符合條件的帳號。";
+		next;
+		return;
+	}
+	for (.@i = 0; .@i < .@n; .@i++)
+		mes .@u$[.@i] + " (AID " + .@aid[.@i] + ") 最高Lv" + .@lv[.@i];
+	next;
+	return;
+}
+
+function	script	cbt_reg_gm_set_status	{
+	mes "[標記發獎狀態]";
+	mes "請輸入登記編號 #id：";
+	next;
+	input .@id;
+	if (.@id <= 0) {
+		mes "無效編號。";
+		next;
+		return;
+	}
+	.@n = query_sql("SELECT `userid`,`future_userid`,`status` FROM `cbt_reward_reg` WHERE `id`=" + .@id + " LIMIT 1", .@u$, .@f$, .@st);
+	if (.@n <= 0) {
+		mes "找不到 #" + .@id;
+		next;
+		return;
+	}
+	mes "#" + .@id + " " + .@u$ + " → " + .@f$;
+	mes "目前：" + callfunc("cbt_reg_status_name", .@st);
+	next;
+	.@ns = select("設為未發獎:設為已發獎:設為作廢:取消") - 1;
+	if (.@ns == 3) return;
+	query_sql("UPDATE `cbt_reward_reg` SET `status`=" + .@ns + " WHERE `id`=" + .@id);
+	callfunc "cbt_reg_gm_log", 39021, "set_status", "id=" + .@id + " status=" + .@ns;
+	mes "已更新為：" + callfunc("cbt_reg_status_name", .@ns);
+	next;
+	return;
+}
+
+function	script	cbt_reg_gm_set_note	{
+	mes "[GM 備註]";
+	mes "請輸入登記編號 #id：";
+	next;
+	input .@id;
+	if (.@id <= 0) {
+		mes "無效編號。";
+		next;
+		return;
+	}
+	.@n = query_sql("SELECT `userid`,`future_userid`,`gm_note` FROM `cbt_reward_reg` WHERE `id`=" + .@id + " LIMIT 1", .@u$, .@f$, .@gm$);
+	if (.@n <= 0) {
+		mes "找不到 #" + .@id;
+		next;
+		return;
+	}
+	mes "#" + .@id + " " + .@u$ + " → " + .@f$;
+	mes "目前 GM 備註：" + (.@gm$ != "" ? .@gm$ : "(無)");
+	next;
+	mes "請輸入新的 GM 備註（最多 200 字）：";
+	next;
+	input .@note$;
+	.@note$ = callfunc("cbt_reg_trim", .@note$);
+	if (getstrlen(.@note$) > 200) {
+		mes "太長了。";
+		next;
+		return;
+	}
+	query_sql("UPDATE `cbt_reward_reg` SET `gm_note`='" + escape_sql(.@note$) + "' WHERE `id`=" + .@id);
+	callfunc "cbt_reg_gm_log", 39021, "set_gm_note", "id=" + .@id;
+	mes "已儲存。";
+	next;
+	return;
+}
+
+//===== 小工具 ===============================================
+function	script	cbt_reg_status_name	{
+	.@s = getarg(0);
+	if (.@s == 1) return "已發獎";
+	if (.@s == 2) return "作廢";
+	return "未發獎";
+}
+
+function	script	cbt_reg_trim	{
+	.@s$ = getarg(0);
+	while (getstrlen(.@s$) > 0 && charat(.@s$, 0) == " ")
+		.@s$ = delchar(.@s$, 0);
+	while (getstrlen(.@s$) > 0 && charat(.@s$, getstrlen(.@s$) - 1) == " ")
+		.@s$ = delchar(.@s$, getstrlen(.@s$) - 1);
+	return .@s$;
+}
+
+function	script	cbt_reg_valid_userid	{
+	.@s$ = getarg(0);
+	.@len = getstrlen(.@s$);
+	if (.@len < 4 || .@len > 23)
+		return 0;
+	for (.@i = 0; .@i < .@len; .@i++) {
+		.@c$ = charat(.@s$, .@i);
+		.@ok = 0;
+		if (.@c$ >= "0" && .@c$ <= "9") .@ok = 1;
+		if (.@c$ >= "a" && .@c$ <= "z") .@ok = 1;
+		if (.@c$ >= "A" && .@c$ <= "Z") .@ok = 1;
+		if (.@c$ == "_") .@ok = 1;
+		if (!.@ok) return 0;
+	}
+	return 1;
+}

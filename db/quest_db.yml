@@ -1,0 +1,58 @@
+# This file is a part of rAthena.
+#   Copyright(C) 2021 rAthena Development Team
+#   https://rathena.org - https://github.com/rathena
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <http://www.gnu.org/licenses/>.
+#
+###########################################################################
+# 任務資料庫
+###########################################################################
+#
+# 任務設定
+#
+###########################################################################
+# - Id                     任務 ID。
+#   Title                  任務標題。
+#   TimeLimit              任務到期前的時間。 （預設值: 0）
+#   Targets:               任務目標對象。 （預設值: null）
+#     - Mob                要擊殺的魔物名稱。
+#       Count              要擊殺的魔物數量。設為 0 則匯入時跳過此目標。
+#       Id                 任務 ID 的唯一目標索引。需要正數。
+#       Race               魔物種族目標。 （預設值: All）
+#       Size               魔物體型目標。 （預設值: All）
+#       Element            魔物屬性目標。 （預設值: All）
+#       MinLevel           最低魔物等級目標。若未提供但 MaxLevel 已定義, 則 MinLevel 為 1。設為 0 則匯入時忽略 MinLevel。 （預設值: 0）
+#       MaxLevel           最高魔物等級目標。設為 0 則匯入時忽略 MaxLevel。 （預設值: 0）
+#       Location           計算擊殺數的地圖名稱。 （預設值: All）
+#       MapName            任務介面中顯示的地圖名稱。 (Default: empty string)
+#       MapMobTargets      魔物名稱列表。只有列表中的名稱才會增加擊殺計數。僅在使用 Id 時生效。 (Default: all monsters)
+#         <name>: <bool>   魔物名稱及是否將該魔物加入或移除列表。
+#   Drops:                 任務道具掉落目標。 （預設值: null）
+#     - Mob                要擊殺的魔物。0 表示套用於所有魔物。 （預設值: 0）
+#       Item               要掉落的道具。
+#       Count              掉落的道具數量。不可堆疊道具預設為 1。 （預設值: 1）
+#       Rate               道具掉落率。（10000 = 100%）
+###########################################################################
+
+Header:
+  Type: QUEST_DB
+  Version: 3
+
+Footer:
+  Imports:
+  - Path: db/pre-re/quest_db.yml
+    Mode: Prerenewal
+  - Path: db/re/quest_db.yml
+    Mode: Renewal
+  - Path: db/import/quest_db.yml

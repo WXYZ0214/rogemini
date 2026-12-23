@@ -1,0 +1,15 @@
+// 遊戲內綁定 Discord：@dclink 代碼  （放 npc\custom\ 並加進 scripts_custom.conf）
+-	script	DCLink	-1,{
+OnInit:
+	bindatcmd "dclink",strnpcinfo(3)+"::OnCmd",0,99;
+	end;
+OnCmd:
+	.@code$ = strtoupper(.@atcmd_parameters$[0]);
+	if (getstrlen(.@code$) != 6) { dispbottom "用法：@dclink 綁定碼"; end; }
+	query_sql "SELECT discord_id FROM discord_link_code WHERE code='"+escape_sql(.@code$)+"' AND expires>NOW()",.@did$;
+	if (.@did$ == "") { dispbottom "綁定碼錯誤或已過期"; end; }
+	query_sql "REPLACE INTO discord_link(discord_id,account_id) VALUES('"+.@did$+"',"+getcharid(3)+")";
+	query_sql "DELETE FROM discord_link_code WHERE code='"+escape_sql(.@code$)+"'";
+	dispbottom "Discord 綁定成功！";
+	end;
+}

@@ -1,0 +1,871 @@
+//===== 贊助專員 ===============================================
+//= 文件：贊助專員.md
+//= SQL：sql-files/donate_claim.sql、sponsor_settlement.sql、donate_total.sql
+//= 累積：approved 入帳加 donate_total；階段獎 donate_tier_claim；領獎 callfunc donate_pack_open
+//= 換算：預設 1 元(TWD) = 1 現金點（可調 .rate_points）
+//= 審核通過：入帳 #CASHPOINTS＋RODEX 回條；呼叫 referral_cash_kickback；單筆回饋見 L_GmApprove（2026-10-25 新制）
+//= GM：getcharid(3)==2000000（<REDACTED_ACCOUNT>）或 ==2000750（角色 GM02∕帳號 play103104）可審核
+//= 分帳：區間通過統計＋手動記入主人∕GM02 份額＋結清標記；參考比例主人 65%∕GM02 35%（仍可手動改；欄位沿用 owner_share∕accountant_share）
+//= 2026-11-17：單筆滿額四檔新制；永久 VIP 改累儲6000
+//============================================================
+
+prontera,149,193,4	script	贊助專員	833,{
+	.@npc$ = "[贊助專員]";
+	.@rate = .rate_points;
+	.@min_amt = .min_amount;
+	.@max_amt = .max_amount;
+	.@max_pending = .max_pending;
+
+	if (getcharid(3) == 2000000 || getcharid(3) == 2000750) {
+		switch (select("審核申請:分帳統計:提交贊助申請:查我的申請:累積贊助查詢:領取階段獎勵:回填累積總額:離開")) {
+		case 1:
+			callsub L_GmReview;
+			end;
+		case 2:
+			callsub L_SettleMenu;
+			end;
+		case 3:
+			callsub L_PlayerApply;
+			end;
+		case 4:
+			callsub L_PlayerStatus;
+			end;
+		case 5:
+			callsub L_PlayerTotal;
+			end;
+		case 6:
+			callsub L_PlayerClaim;
+			end;
+		case 7:
+			callsub L_BackfillTotal;
+			end;
+		case 8:
+			end;
+		}
+	}
+
+	mes .@npc$;
+	mes "你好，我是贊助專員。";
+	mes "儲值請先找 Discord 主人（adi）確認；目前入帳管道為 ^0000FFATM 轉帳^000000。";
+	mes "換算：^0000FF1 元 = " + .@rate + " 點^000000（現金點）。";
+	mes "單筆滿額贈禮（達檔一併領較低檔）：1000 限時VIP30天∕3000 禮盒x4+技能石x300∕5000 魔卡冊x4∕8000 黃金卡冊x1。";
+	mes "永久 VIP 改由累儲 NT$6,000 領取（已永久改送 +9 精煉券）。";
+	mes "送出後會進入待審核，通過後點數入帳並寄郵件回條。";
+	next;
+	switch (select("提交贊助申請:查我的申請:累積贊助查詢:領取階段獎勵:離開")) {
+	case 1:
+		callsub L_PlayerApply;
+		end;
+	case 2:
+		callsub L_PlayerStatus;
+		end;
+	case 3:
+		callsub L_PlayerTotal;
+		end;
+	case 4:
+		callsub L_PlayerClaim;
+		end;
+	case 5:
+		end;
+	}
+	end;
+
+//===== 玩家：提交 =====
+L_PlayerApply:
+	.@npc$ = "[贊助專員]";
+	.@rate = .rate_points;
+	.@min_amt = .min_amount;
+	.@max_amt = .max_amount;
+	.@max_pending = .max_pending;
+	.@aid = getcharid(3);
+	.@cid = getcharid(0);
+	.@name$ = strcharinfo(0);
+
+	.@pending = 0;
+	query_sql("SELECT COUNT(*) FROM `donate_claim` WHERE `account_id` = " + .@aid + " AND `status` = 'pending'", .@pending);
+	if (.@pending >= .@max_pending) {
+		mes .@npc$;
+		mes "你目前還有 ^FF0000" + .@pending + "^000000 筆待審核申請。";
+		mes "請等 GM 審完後再送，勿重複提交。";
+		close;
+	}
+
+	mes .@npc$;
+	mes "請輸入本次贊助金額（整數新台幣）。";
+	mes "範圍：" + .@min_amt + " ～ " + .@max_amt + " 元。";
+	mes "換算：1 元 = " + .@rate + " 點。";
+	next;
+	input .@amount;
+	if (.@amount < .@min_amt || .@amount > .@max_amt) {
+		mes .@npc$;
+		mes "金額不合法。請輸入 " + .@min_amt + "～" + .@max_amt + "。";
+		close;
+	}
+
+	mes .@npc$;
+	mes "贊助管道僅開放 ^0000FFATM^000000。";
+	next;
+	.@ch = select("ATM:取消");
+	if (.@ch == 2)
+		close;
+	.@channel$ = "ATM";
+
+	mes .@npc$;
+	mes "請輸入要轉出的 ^0000FF帳號後五碼^000000。";
+	mes "（ATM 轉帳對帳用，須剛好 5 碼數字）";
+	next;
+	input .@ref$;
+	if (.@ref$ == "" || getstrlen(.@ref$) != 5) {
+		mes .@npc$;
+		mes "請輸入剛好 5 碼（轉出帳號後五碼）。";
+		close;
+	}
+	.@digit_ok = 1;
+	for (.@di = 0; .@di < 5; .@di++) {
+		.@dc$ = charat(.@ref$, .@di);
+		if (.@dc$ < "0" || .@dc$ > "9")
+			.@digit_ok = 0;
+	}
+	if (!.@digit_ok) {
+		mes .@npc$;
+		mes "後五碼須為數字 0～9。";
+		close;
+	}
+
+	.@points = .@amount * .@rate;
+	mes .@npc$;
+	mes "請確認申請內容：";
+	mes "金額：^0000FF" + .@amount + "^000000 元";
+	mes "預計點數：^0000FF" + .@points + "^000000 點";
+	mes "管道：" + .@channel$;
+	mes "轉出帳號後五碼：" + .@ref$;
+	next;
+	if (select("確認送出:再想想") == 2)
+		close;
+
+	.@pending = 0;
+	query_sql("SELECT COUNT(*) FROM `donate_claim` WHERE `account_id` = " + .@aid + " AND `status` = 'pending'", .@pending);
+	if (.@pending >= .@max_pending) {
+		mes .@npc$;
+		mes "送出前偵測到已有待審筆，已取消本次送出。";
+		close;
+	}
+
+	.@userid$ = "";
+	query_sql("SELECT `userid` FROM `login` WHERE `account_id` = " + .@aid + " LIMIT 1", .@userid$);
+
+	query_sql("INSERT INTO `donate_claim` (`account_id`,`char_id`,`char_name`,`userid`,`amount_twd`,`points`,`channel`,`ref_code`,`status`) VALUES (" +
+		.@aid + "," + .@cid + ",'" + escape_sql(.@name$) + "','" + escape_sql(.@userid$) + "'," +
+		.@amount + "," + .@points + ",'" + escape_sql(.@channel$) + "','" + escape_sql(.@ref$) + "','pending')");
+
+	.@id = 0;
+	.@created$ = "";
+	query_sql("SELECT `id`, DATE_FORMAT(`created_at`,'%Y-%m-%d %H:%i:%s') FROM `donate_claim` WHERE `account_id` = " + .@aid + " AND `status` = 'pending' ORDER BY `id` DESC LIMIT 1", .@id, .@created$);
+
+	mes .@npc$;
+	mes "^00AA00已送出，進入待審核。^000000";
+	mes "－－ 回條 －－";
+	mes "申請編號：#" + .@id;
+	mes "時間：" + .@created$;
+	mes "金額：" + .@amount + " 元";
+	mes "管道：" + .@channel$;
+	mes "轉出帳號後五碼：" + .@ref$;
+	mes "預計點數：" + .@points + " 點";
+	mes "請保留回條，並通知 GM。";
+	close;
+
+//===== 玩家：查詢 =====
+L_PlayerStatus:
+	.@npc$ = "[贊助專員]";
+	.@aid = getcharid(3);
+	.@n = query_sql("SELECT `id`,`amount_twd`,`channel`,`ref_code`,`status`,DATE_FORMAT(`created_at`,'%m-%d %H:%i'),IFNULL(`reject_reason`,''),`points` FROM `donate_claim` WHERE `account_id` = " + .@aid + " ORDER BY `id` DESC LIMIT 10", .@ids, .@amts, .@chs$, .@refs$, .@sts$, .@times$, .@reasons$, .@pts);
+	mes .@npc$;
+	if (.@n <= 0) {
+		mes "目前沒有申請紀錄。";
+		close;
+	}
+	mes "最近 " + .@n + " 筆申請：";
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@st$ = .@sts$[.@i];
+		if (.@st$ == "pending")
+			.@stc$ = "^FF8800待審核^000000";
+		else if (.@st$ == "approved")
+			.@stc$ = "^00AA00已通過（" + .@pts[.@i] + "點）^000000";
+		else
+			.@stc$ = "^FF0000已拒絕^000000";
+		mes "#" + .@ids[.@i] + " " + .@times$[.@i] + " " + .@amts[.@i] + "元 " + .@stc$;
+		mes "  管道:" + .@chs$[.@i] + " 後五碼:" + .@refs$[.@i];
+		if (.@st$ == "rejected" && .@reasons$[.@i] != "")
+			mes "  原因:" + .@reasons$[.@i];
+	}
+	close;
+
+
+//===== 玩家：累積查詢 =====
+L_PlayerTotal:
+	.@npc$ = "[贊助專員]";
+	.@aid = getcharid(3);
+	.@total = 0;
+	query_sql("SELECT IFNULL(`total_amount`,0) FROM `donate_total` WHERE `account_id` = " + .@aid + " LIMIT 1", .@total);
+	.@c6000 = 0; .@c10000 = 0; .@c20000 = 0;
+	query_sql("SELECT 1 FROM `donate_tier_claim` WHERE `account_id` = " + .@aid + " AND `tier` = 6000 LIMIT 1", .@c6000);
+	query_sql("SELECT 1 FROM `donate_tier_claim` WHERE `account_id` = " + .@aid + " AND `tier` = 10000 LIMIT 1", .@c10000);
+	query_sql("SELECT 1 FROM `donate_tier_claim` WHERE `account_id` = " + .@aid + " AND `tier` = 20000 LIMIT 1", .@c20000);
+	mes .@npc$;
+	mes "帳號累積贊助：^0000FF" + .@total + "^000000 元。";
+	mes "目前現金點：^0000FF" + #CASHPOINTS + "^000000 點。";
+	mes " ";
+	mes "階段獎勵：";
+	if (.@c6000) mes "· NT$6,000：^00AA00已領^000000";
+	else if (.@total >= 6000) mes "· NT$6,000：^0000FF可領^000000";
+	else mes "· NT$6,000：未達（差 " + (6000 - .@total) + "）";
+	if (.@c10000) mes "· NT$10,000：^00AA00已領^000000";
+	else if (.@total >= 10000) mes "· NT$10,000：^0000FF可領^000000";
+	else mes "· NT$10,000：未達（差 " + (10000 - .@total) + "）";
+	if (.@c20000) mes "· NT$20,000：^00AA00已領^000000";
+	else if (.@total >= 20000) mes "· NT$20,000：^0000FF可領^000000";
+	else mes "· NT$20,000：未達（差 " + (20000 - .@total) + "）";
+	if (callfunc("midautumn_event_active")) {
+		.@e6000 = 0; .@e10000 = 0; .@e20000 = 0;
+		query_sql("SELECT 1 FROM `donate_tier_claim` WHERE `account_id` = " + .@aid + " AND `tier` = 906000 LIMIT 1", .@e6000);
+		query_sql("SELECT 1 FROM `donate_tier_claim` WHERE `account_id` = " + .@aid + " AND `tier` = 910000 LIMIT 1", .@e10000);
+		query_sql("SELECT 1 FROM `donate_tier_claim` WHERE `account_id` = " + .@aid + " AND `tier` = 920000 LIMIT 1", .@e20000);
+		mes " ";
+		mes "中秋累積額外贈與：";
+		if (.@e6000) mes "· NT$6,000 額外：^00AA00已領^000000";
+		else if (.@total >= 6000) mes "· NT$6,000 額外：^0000FF可領^000000";
+		else mes "· NT$6,000 額外：未達";
+		if (.@e10000) mes "· NT$10,000 額外：^00AA00已領^000000";
+		else if (.@total >= 10000) mes "· NT$10,000 額外：^0000FF可領^000000";
+		else mes "· NT$10,000 額外：未達";
+		if (.@e20000) mes "· NT$20,000 額外：^00AA00已領^000000";
+		else if (.@total >= 20000) mes "· NT$20,000 額外：^0000FF可領^000000";
+		else mes "· NT$20,000 額外：未達";
+	}	mes "請用「領取階段獎勵」領取（各門檻限一次）。";
+	close;
+
+//===== 玩家：領取階段獎勵 =====
+L_PlayerClaim:
+	.@npc$ = "[贊助專員]";
+	.@aid = getcharid(3);
+	.@total = 0;
+	query_sql("SELECT IFNULL(`total_amount`,0) FROM `donate_total` WHERE `account_id` = " + .@aid + " LIMIT 1", .@total);
+	.@c6000 = 0; .@c10000 = 0; .@c20000 = 0;
+	query_sql("SELECT 1 FROM `donate_tier_claim` WHERE `account_id` = " + .@aid + " AND `tier` = 6000 LIMIT 1", .@c6000);
+	query_sql("SELECT 1 FROM `donate_tier_claim` WHERE `account_id` = " + .@aid + " AND `tier` = 10000 LIMIT 1", .@c10000);
+	query_sql("SELECT 1 FROM `donate_tier_claim` WHERE `account_id` = " + .@aid + " AND `tier` = 20000 LIMIT 1", .@c20000);
+
+	.@menu$ = "";
+	.@n = 0;
+	cleararray .@tiers[0], 0, 8;
+	cleararray .@kinds[0], 0, 8;
+	if (.@total >= 6000 && !.@c6000) {
+		.@tiers[.@n] = 6000;
+		.@kinds[.@n] = 0;
+		.@menu$ = .@menu$ + "領取 NT$6,000 獎勵";
+		.@n++;
+	}
+	if (.@total >= 10000 && !.@c10000) {
+		if (.@n) .@menu$ = .@menu$ + ":";
+		.@tiers[.@n] = 10000;
+		.@kinds[.@n] = 0;
+		.@menu$ = .@menu$ + "領取 NT$10,000 獎勵";
+		.@n++;
+	}
+	if (.@total >= 20000 && !.@c20000) {
+		if (.@n) .@menu$ = .@menu$ + ":";
+		.@tiers[.@n] = 20000;
+		.@kinds[.@n] = 0;
+		.@menu$ = .@menu$ + "領取 NT$20,000 獎勵";
+		.@n++;
+	}
+	if (callfunc("midautumn_event_active")) {
+		.@e6000 = 0; .@e10000 = 0; .@e20000 = 0;
+		query_sql("SELECT 1 FROM `donate_tier_claim` WHERE `account_id` = " + .@aid + " AND `tier` = 906000 LIMIT 1", .@e6000);
+		query_sql("SELECT 1 FROM `donate_tier_claim` WHERE `account_id` = " + .@aid + " AND `tier` = 910000 LIMIT 1", .@e10000);
+		query_sql("SELECT 1 FROM `donate_tier_claim` WHERE `account_id` = " + .@aid + " AND `tier` = 920000 LIMIT 1", .@e20000);
+		if (.@total >= 6000 && !.@e6000) {
+			if (.@n) .@menu$ = .@menu$ + ":";
+			.@tiers[.@n] = 6000;
+			.@kinds[.@n] = 1;
+			.@menu$ = .@menu$ + "中秋額外 NT$6,000（星芒+套裝）";
+			.@n++;
+		}
+		if (.@total >= 10000 && !.@e10000) {
+			if (.@n) .@menu$ = .@menu$ + ":";
+			.@tiers[.@n] = 10000;
+			.@kinds[.@n] = 1;
+			.@menu$ = .@menu$ + "中秋額外 NT$10,000（星芒+套裝）";
+			.@n++;
+		}
+		if (.@total >= 20000 && !.@e20000) {
+			if (.@n) .@menu$ = .@menu$ + ":";
+			.@tiers[.@n] = 20000;
+			.@kinds[.@n] = 1;
+			.@menu$ = .@menu$ + "中秋額外 NT$20,000（星芒+套裝）";
+			.@n++;
+		}
+	}	mes .@npc$;
+	mes "累積：^0000FF" + .@total + "^000000 元。";
+	if (.@n <= 0) {
+		mes "目前沒有可領的階段獎勵∕中秋額外。";
+		mes "（未達門檻或已全部領過；中秋額外僅活動期）";
+		close;
+	}
+	mes "請選擇要領取的門檻：";
+	next;
+	.@menu$ = .@menu$ + ":取消";
+	.@sel = select(.@menu$);
+	if (.@sel > .@n)
+		close;
+	.@tier = .@tiers[.@sel - 1];
+	.@kind = .@kinds[.@sel - 1];
+	mes .@npc$;
+	if (.@kind == 1) {
+		mes "確認領取中秋額外 NT$" + .@tier + "（星芒碎片＋套裝碎片）？";
+		mes "僅中秋活動期可領，各門檻限一次。";
+	} else {
+		mes "確認領取 NT$" + .@tier + " 階段獎勵？";
+		mes "各門檻僅能領一次，請確認背包空間。";
+	}
+	next;
+	if (select("確認領取:取消") == 2)
+		close;
+	if (.@kind == 1)
+		.@ok = callfunc("midautumn_donate_extra", .@tier);
+	else
+		.@ok = callfunc("donate_pack_open", .@tier, 1);
+	mes .@npc$;
+	if (.@ok)
+		mes "^00AA00領取成功。^000000請查看背包與聊天欄。";
+	else
+		mes "^FF0000領取失敗。^000000（已領∕負重不足∕未達標，詳見聊天欄）";
+	close;
+
+//===== GM：回填累積 =====
+L_BackfillTotal:
+	.@npc$ = "[贊助專員]";
+	mes .@npc$;
+	mes "將以 ^0000FFdonate_claim 已通過訂單 SUM^000000";
+	mes "覆寫各帳號 donate_total（可重複執行）。";
+	next;
+	if (select("確認回填:取消") == 2)
+		close;
+	.@n = query_sql("SELECT `account_id`, SUM(`amount_twd`) FROM `donate_claim` WHERE `status` = 'approved' GROUP BY `account_id`", .@aids, .@sums);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		query_sql("INSERT INTO `donate_total` (`account_id`,`total_amount`) VALUES (" + .@aids[.@i] + "," + .@sums[.@i] + ") ON DUPLICATE KEY UPDATE `total_amount` = " + .@sums[.@i]);
+	}
+	mes .@npc$;
+	mes "^00AA00已回填 " + .@n + " 個帳號。^000000";
+	close;
+//===== GM：審核 =====
+L_GmReview:
+	.@npc$ = "[贊助專員]";
+	.@n = query_sql("SELECT `id`,`char_name`,`userid`,`amount_twd`,`channel`,`ref_code`,DATE_FORMAT(`created_at`,'%m-%d %H:%i'),`account_id`,`char_id`,`points` FROM `donate_claim` WHERE `status` = 'pending' ORDER BY `id` ASC LIMIT 20", .@ids, .@names$, .@uids$, .@amts, .@chs$, .@refs$, .@times$, .@aids, .@cids, .@pts);
+	if (.@n <= 0) {
+		mes .@npc$;
+		mes "目前沒有待審核申請。";
+		close;
+	}
+
+	mes .@npc$;
+	mes "待審核：" + .@n + " 筆（最多列 20）";
+	.@menu$ = "";
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (.@i)
+			.@menu$ = .@menu$ + ":";
+		.@menu$ = .@menu$ + "#" + .@ids[.@i] + " " + .@names$[.@i] + " " + .@amts[.@i] + "元";
+	}
+	.@menu$ = .@menu$ + ":取消";
+	next;
+	.@sel = select(.@menu$);
+	if (.@sel > .@n)
+		close;
+
+	.@idx = .@sel - 1;
+	.@id = .@ids[.@idx];
+	.@name$ = .@names$[.@idx];
+	.@uid$ = .@uids$[.@idx];
+	.@amount = .@amts[.@idx];
+	.@channel$ = .@chs$[.@idx];
+	.@ref$ = .@refs$[.@idx];
+	.@time$ = .@times$[.@idx];
+	.@aid = .@aids[.@idx];
+	.@cid = .@cids[.@idx];
+	.@points = .@pts[.@idx];
+	if (.@points <= 0)
+		.@points = .@amount * .rate_points;
+
+	mes .@npc$;
+	mes "申請 #" + .@id;
+	mes "角色：^0000FF" + .@name$ + "^000000（CID " + .@cid + "）";
+	mes "帳號：" + .@uid$ + "（AID " + .@aid + "）";
+	mes "金額：" + .@amount + " 元 → " + .@points + " 點";
+	mes "管道：" + .@channel$;
+	mes "轉出帳號後五碼：" + .@ref$;
+	mes "時間：" + .@time$;
+	next;
+	switch (select("通過並入帳:拒絕:返回")) {
+	case 1:
+		callsub L_GmApprove, .@id, .@aid, .@cid, .@name$, .@amount, .@points, .@channel$, .@ref$;
+		end;
+	case 2:
+		callsub L_GmReject, .@id, .@cid, .@name$, .@amount, .@channel$, .@ref$;
+		end;
+	case 3:
+		callsub L_GmReview;
+		end;
+	}
+	end;
+
+L_GmApprove:
+	.@id = getarg(0);
+	.@aid = getarg(1);
+	.@cid = getarg(2);
+	.@name$ = getarg(3);
+	.@amount = getarg(4);
+	.@points = getarg(5);
+	.@channel$ = getarg(6);
+	.@ref$ = getarg(7);
+	.@npc$ = "[贊助專員]";
+
+	.@st$ = "";
+	query_sql("SELECT `status` FROM `donate_claim` WHERE `id` = " + .@id + " LIMIT 1", .@st$);
+	if (.@st$ != "pending") {
+		mes .@npc$;
+		mes "此筆狀態已變更（" + .@st$ + "），無法通過。";
+		close;
+	}
+
+	mes .@npc$;
+	mes "確認通過 #" + .@id + "？";
+	mes "將入帳 ^0000FF" + .@points + "^000000 現金點，並寄 RODEX 回條。";
+	next;
+	if (select("確認通過:取消") == 2)
+		close;
+
+	.@gm_aid = getcharid(3);
+	.@gm_name$ = strcharinfo(0);
+	query_sql("UPDATE `donate_claim` SET `status` = 'approved', `points` = " + .@points + ", `gm_aid` = " + .@gm_aid + ", `gm_name` = '" + escape_sql(.@gm_name$) + "', `reviewed_at` = NOW() WHERE `id` = " + .@id + " AND `status` = 'pending'");
+	.@st2$ = "";
+	query_sql("SELECT `status` FROM `donate_claim` WHERE `id` = " + .@id + " LIMIT 1", .@st2$);
+	if (.@st2$ != "approved") {
+		mes .@npc$;
+		mes "更新失敗（可能已被其他人審過）。";
+		close;
+	}
+
+	// 單筆贊助回饋（2026-11-18：達檔一併領較低檔；單筆不送永久 VIP；累儲另算勿混）
+	// >=1000：限時 VIP 30 天（已限時->到期+30；已永久 vip_base>=4 -> 6230×1+6234×3）
+	// >=3000：再加 39167×4 + 39022×300
+	// >=5000：再加 12246×4
+	// >=8000：再加 39088×1
+	.@bonus_n = 0;
+	.@cash_bonus = 0;
+	.@gift$ = "";
+	.@vip_temp_applied = 0;
+	deletearray .@bonus_ids;
+	deletearray .@bonus_amts;
+	if (.@amount >= 1000) {
+		.@vl = 0; .@vb = 0; .@vexp = 0;
+		query_sql("SELECT IFNULL(`vip_level`,0), IFNULL(`vip_base_level`,0), IFNULL(`vip_expire`,0) FROM `pandas_vip_level` WHERE `account_id` = " + .@aid, .@vl, .@vb, .@vexp);
+		.@now = gettimetick(2);
+		if (.@vb >= 4) {
+			.@bonus_ids[.@bonus_n] = 6230; .@bonus_amts[.@bonus_n] = 1; .@bonus_n++;
+			.@bonus_ids[.@bonus_n] = 6234; .@bonus_amts[.@bonus_n] = 3; .@bonus_n++;
+			.@gift$ = "武器精煉+7券 ×1、防具精煉+7券 ×3（已永久VIP改送）";
+		} else {
+			if (.@vexp > .@now)
+				.@new_expire = .@vexp + (30 * 86400);
+			else
+				.@new_expire = .@now + (30 * 86400);
+			.@base_keep = .@vb;
+			if (.@base_keep < 1) .@base_keep = 1;
+			query_sql("INSERT INTO `pandas_vip_level` (`account_id`,`vip_level`,`vip_base_level`,`vip_expire`) VALUES (" + .@aid + ",5," + .@base_keep + "," + .@new_expire + ") ON DUPLICATE KEY UPDATE `vip_level` = 5, `vip_base_level` = " + .@base_keep + ", `vip_expire` = " + .@new_expire);
+			.@vip_temp_applied = 1;
+			if (.@vexp > .@now)
+				.@gift$ = "限時 VIP 到期日 +30 天";
+			else
+				.@gift$ = "限時 VIP 30 天";
+		}
+	}
+	if (.@amount >= 3000) {
+		.@bonus_ids[.@bonus_n] = 39167; .@bonus_amts[.@bonus_n] = 4; .@bonus_n++;
+		.@bonus_ids[.@bonus_n] = 39022; .@bonus_amts[.@bonus_n] = 300; .@bonus_n++;
+		if (.@gift$ != "") .@gift$ = .@gift$ + "、";
+		.@gift$ = .@gift$ + "活動贊助額外贈禮盒 ×4、技能學習石 ×300";
+	}
+	if (.@amount >= 5000) {
+		.@bonus_ids[.@bonus_n] = 12246; .@bonus_amts[.@bonus_n] = 4; .@bonus_n++;
+		if (.@gift$ != "") .@gift$ = .@gift$ + "、";
+		.@gift$ = .@gift$ + "具有魔力的卡片冊子 ×4";
+	}
+	if (.@amount >= 8000) {
+		.@bonus_ids[.@bonus_n] = 39088; .@bonus_amts[.@bonus_n] = 1; .@bonus_n++;
+		if (.@gift$ != "") .@gift$ = .@gift$ + "、";
+		.@gift$ = .@gift$ + "黃金卡冊 ×1";
+	}
+	.@points_total = .@points + .@cash_bonus;
+
+
+
+	// 入帳現金點（在線直接設、離線寫 acc_reg_num）；在線贈禮進背包，離線夾 RODEX
+	.@me = getcharid(3);
+	.@online = 0;
+	if (isloggedin(.@aid) && attachrid(.@aid)) {
+		.@online = 1;
+		set #CASHPOINTS, #CASHPOINTS + .@points_total;
+		dispbottom "[贊助專員] 贊助已通過，入帳 " + .@points_total + " 現金點。";
+		for (.@i = 0; .@i < .@bonus_n; .@i++)
+			getitembound .@bonus_ids[.@i], .@bonus_amts[.@i], BOUND_ACCOUNT;
+		if (.@vip_temp_applied) {
+			@vip_level = 5;
+			refresh_pandas_vip;
+		}
+		if (.@gift$ != "")
+			dispbottom "[贊助專員] 單筆贊助回饋：" + .@gift$ + "。";
+		if (.@me && .@me != .@aid)
+			attachrid .@me;
+	} else {
+		query_sql("INSERT INTO `acc_reg_num` (`account_id`,`key`,`index`,`value`) VALUES (" + .@aid + ",'#CASHPOINTS',0," + .@points_total + ") ON DUPLICATE KEY UPDATE `value` = `value` + " + .@points_total);
+	}
+
+	query_sql("INSERT INTO `donate_total` (`account_id`,`total_amount`) VALUES (" + .@aid + "," + .@amount + ") ON DUPLICATE KEY UPDATE `total_amount` = `total_amount` + " + .@amount);
+	.@tot = 0;
+	query_sql("SELECT IFNULL(`total_amount`,0) FROM `donate_total` WHERE `account_id` = " + .@aid + " LIMIT 1", .@tot);
+
+	.@body$ = "贊助審核已通過。\n金額：" + .@amount + " 元\n管道：" + .@channel$ + "\n轉出帳號後五碼：" + .@ref$ + "\n已入帳現金點：" + .@points_total + " 點。\n帳號累積贊助：" + .@tot + " 元。\n達門檻可至贊助專員領取階段獎勵。\n請重新登入確認點數；本信請保留查核。";
+	.@body0$ = .@body$;
+	if (.@gift$ != "") {
+		.@body$ = .@body$ + "\n單筆贊助回饋：" + .@gift$;
+		if (.@online)
+			.@body$ = .@body$ + "（已放入背包）。";
+		else
+			.@body$ = .@body$ + "（物品已夾於本信，請於 RODEX 領取）。";
+	}
+	// RODEX 內文上限 500 bytes：超過則改用簡短說明，避免寄信失敗
+	if (getstrlen(.@body$) > 490)
+		.@body$ = .@body0$ + "\n單筆贊助回饋：明細較長，物品" + (.@online ? "已放入背包" : "已附於本信及「贊助回饋（續）」信") + "。";
+	// RODEX 一封最多 5 件：離線且超過 5 件時，多的每 5 件另寄一封（2026-10-24）
+	if (.@online == 0 && .@bonus_n > 5) {
+		for (.@j = 5; .@j < .@bonus_n; .@j += 5) {
+			deletearray .@x_ids; deletearray .@x_amts; deletearray .@x_ref; deletearray .@x_bnd;
+			for (.@i = .@j; .@i < .@bonus_n && .@i < .@j + 5; .@i++) {
+				.@x_ids[.@i - .@j] = .@bonus_ids[.@i];
+				.@x_amts[.@i - .@j] = .@bonus_amts[.@i];
+				.@x_ref[.@i - .@j] = 0;
+				.@x_bnd[.@i - .@j] = BOUND_ACCOUNT;
+			}
+			mail .@cid, "贊助專員", "贊助回饋（續）", "單筆贊助回饋的其餘物品，請於 RODEX 領取。", 0, .@x_ids, .@x_amts, .@x_ref, .@x_bnd;
+		}
+		deletearray .@bonus_ids[5], .@bonus_n - 5;
+		deletearray .@bonus_amts[5], .@bonus_n - 5;
+		.@bonus_n = 5;
+	}
+	if (.@online == 0 && .@bonus_n > 0) {
+		deletearray .@b_ref; deletearray .@b_bnd;
+		for (.@i = 0; .@i < .@bonus_n; .@i++) { .@b_ref[.@i] = 0; .@b_bnd[.@i] = BOUND_ACCOUNT; }
+		mail .@cid, "贊助專員", "贊助通過通知", .@body$, 0, .@bonus_ids, .@bonus_amts, .@b_ref, .@b_bnd;
+	} else
+		mail .@cid, "贊助專員", "贊助通過通知", .@body$;
+
+	// 2026-11-17：單筆不再送永久 VIP（改走累儲 6000）
+	callfunc "referral_cash_kickback", .@points, .@aid;
+
+	mes .@npc$;
+	mes "^00AA00已通過。^000000";
+	mes "#" + .@id + " " + .@name$ + " +" + .@points_total + " 點。";
+	mes "累積贊助：" + .@tot + " 元。";
+	mes "已寄 RODEX，並觸發介紹抽成檢查。";
+	if (.@gift$ != "")
+		mes "單筆回饋：" + .@gift$ + "。";
+	close;
+
+L_GmReject:
+	.@id = getarg(0);
+	.@cid = getarg(1);
+	.@name$ = getarg(2);
+	.@amount = getarg(3);
+	.@channel$ = getarg(4);
+	.@ref$ = getarg(5);
+	.@npc$ = "[贊助專員]";
+
+	.@st$ = "";
+	query_sql("SELECT `status` FROM `donate_claim` WHERE `id` = " + .@id + " LIMIT 1", .@st$);
+	if (.@st$ != "pending") {
+		mes .@npc$;
+		mes "此筆狀態已變更（" + .@st$ + "）。";
+		close;
+	}
+
+	mes .@npc$;
+	mes "請輸入拒絕原因（可留空）。";
+	next;
+	input .@reason$;
+	if (getstrlen(.@reason$) > 100)
+		.@reason$ = substr(.@reason$, 0, 100);
+
+	mes .@npc$;
+	mes "確認拒絕 #" + .@id + "（" + .@name$ + "）？";
+	if (.@reason$ != "")
+		mes "原因：" + .@reason$;
+	next;
+	if (select("確認拒絕:取消") == 2)
+		close;
+
+	.@gm_aid = getcharid(3);
+	.@gm_name$ = strcharinfo(0);
+	query_sql("UPDATE `donate_claim` SET `status` = 'rejected', `reject_reason` = '" + escape_sql(.@reason$) + "', `gm_aid` = " + .@gm_aid + ", `gm_name` = '" + escape_sql(.@gm_name$) + "', `reviewed_at` = NOW() WHERE `id` = " + .@id + " AND `status` = 'pending'");
+	.@st2$ = "";
+	query_sql("SELECT `status` FROM `donate_claim` WHERE `id` = " + .@id + " LIMIT 1", .@st2$);
+	if (.@st2$ != "rejected") {
+		mes .@npc$;
+		mes "更新失敗（可能已被其他人審過）。";
+		close;
+	}
+
+	.@body$ = "贊助申請未通過。\n金額：" + .@amount + " 元\n管道：" + .@channel$ + "\n轉出帳號後五碼：" + .@ref$;
+	if (.@reason$ != "")
+		.@body$ = .@body$ + "\n原因：" + .@reason$;
+	.@body$ = .@body$ + "\n有疑問請聯繫 GM，並保留本信。";
+	mail .@cid, "贊助專員", "贊助未通過通知", .@body$;
+
+	mes .@npc$;
+	mes "已標記拒絕，並寄通知信給 " + .@name$ + "。";
+	close;
+
+//===== GM：分帳統計 =====
+L_SettleMenu:
+	.@npc$ = "[贊助專員]";
+	mes .@npc$;
+	mes "分帳統計（只算 ^0000FF已通過^000000，依審核日）。";
+	mes "參考比例：主人 ^0000FF65%^000000∕GM02 ^0000FF35%^000000（建議金額依此算，仍可手動改）。";
+	mes "結清時填主人份與 GM02 份，數字仍可改。";
+	next;
+	switch (select("本月通過:上月通過:自訂起訖日:查看結清紀錄:標記已結清:離開")) {
+	case 1:
+		.@y = gettime(DT_YEAR);
+		.@m = gettime(DT_MONTH);
+		.@from = .@y * 10000 + .@m * 100 + 1;
+		.@to = gettime(DT_YYYYMMDD);
+		callsub L_SettleShow, .@from, .@to;
+		end;
+	case 2:
+		.@y = gettime(DT_YEAR);
+		.@m = gettime(DT_MONTH) - 1;
+		if (.@m < 1) {
+			.@m = 12;
+			.@y -= 1;
+		}
+		.@from = .@y * 10000 + .@m * 100 + 1;
+		.@to = .@y * 10000 + .@m * 100 + 31;
+		callsub L_SettleShow, .@from, .@to;
+		end;
+	case 3:
+		mes .@npc$;
+		mes "請輸入起日 YYYYMMDD（例 20260901）。";
+		next;
+		input .@from;
+		if (.@from < 20000101 || .@from > 20991231) {
+			mes .@npc$;
+			mes "起日格式不正確。";
+			close;
+		}
+		mes .@npc$;
+		mes "請輸入訖日 YYYYMMDD（例 20260930）。";
+		next;
+		input .@to;
+		if (.@to < 20000101 || .@to > 20991231 || .@to < .@from) {
+			mes .@npc$;
+			mes "訖日格式不正確（須 ? 起日）。";
+			close;
+		}
+		callsub L_SettleShow, .@from, .@to;
+		end;
+	case 4:
+		callsub L_SettleList;
+		end;
+	case 5:
+		callsub L_SettleMark;
+		end;
+	case 6:
+		end;
+	}
+	end;
+
+L_SettleShow:
+	.@from = getarg(0);
+	.@to = getarg(1);
+	.@npc$ = "[贊助專員]";
+	.@cnt = 0;
+	.@total = 0;
+	query_sql("SELECT COUNT(*), IFNULL(SUM(`amount_twd`),0) FROM `donate_claim` WHERE `status` = 'approved' AND DATE_FORMAT(`reviewed_at`,'%Y%m%d')+0 >= " + .@from + " AND DATE_FORMAT(`reviewed_at`,'%Y%m%d')+0 <= " + .@to, .@cnt, .@total);
+
+	.@hint = .settle_hint_pct;
+	.@hint_owner = .@total * .@hint / 100;
+	.@hint_acc = .@total - .@hint_owner;
+
+	mes .@npc$;
+	mes "區間：^0000FF" + .@from + " ～ " + .@to + "^000000";
+	mes "通過筆數：^0000FF" + .@cnt + "^000000";
+	mes "通過總額：^0000FF" + .@total + "^000000 元（＝點）";
+	.@gm02_share = .@hint_acc;
+	mes "參考分帳（主人 " + .@hint + "%∕GM02 " + .gm02_share_pct + "%）：";
+	mes "主人約 ^0000FF" + .@hint_owner + "^000000 元∕GM02 約 ^0000FF" + .@hint_acc + "^000000 元";
+	if (getcharid(3) == .gm02_aid)
+		mes "以上 GM02 金額為你本區間可分（每筆 " + .gm02_share_pct + "%）。";
+	mes "（參考值可改；實際以你輸入為準）";
+	next;
+	switch (select("建立結清紀錄:返回分帳選單:離開")) {
+	case 1:
+		callsub L_SettleCreate, .@from, .@to, .@cnt, .@total, .@hint_owner, .@hint_acc;
+		end;
+	case 2:
+		callsub L_SettleMenu;
+		end;
+	case 3:
+		end;
+	}
+	end;
+
+L_SettleCreate:
+	.@from = getarg(0);
+	.@to = getarg(1);
+	.@cnt = getarg(2);
+	.@total = getarg(3);
+	.@def_owner = getarg(4);
+	.@def_acc = getarg(5);
+	.@npc$ = "[贊助專員]";
+
+	mes .@npc$;
+	mes "請輸入 ^0000FF主人份^000000（元）。";
+	mes "建議參考：" + .@def_owner + "（可改）";
+	next;
+	input .@owner;
+	if (.@owner < 0) {
+		mes .@npc$;
+		mes "金額不可為負。";
+		close;
+	}
+
+	mes .@npc$;
+	mes "請輸入 ^0000FFGM02 份^000000（元）。";
+	mes "建議參考：" + .@def_acc + "（可改）";
+	next;
+	input .@acc;
+	if (.@acc < 0) {
+		mes .@npc$;
+		mes "金額不可為負。";
+		close;
+	}
+
+	mes .@npc$;
+	mes "備註（可留空，例：已轉帳∕手續費另計）。";
+	next;
+	input .@note$;
+	if (getstrlen(.@note$) > 200)
+		.@note$ = substr(.@note$, 0, 200);
+
+	.@sum = .@owner + .@acc;
+	mes .@npc$;
+	mes "請確認結清紀錄：";
+	mes "區間：" + .@from + " ～ " + .@to;
+	mes "通過：" + .@cnt + " 筆∕" + .@total + " 元";
+	mes "主人份：" + .@owner + " 元";
+	mes "GM02 份：" + .@acc + " 元";
+	mes "雙方合計：" + .@sum + " 元";
+	if (.@sum != .@total)
+		mes "^FF8800注意：雙方合計 ≠ 通過總額（可能含手續費調整）。^000000";
+	if (.@note$ != "")
+		mes "備註：" + .@note$;
+	mes "建立後預設為 ^FF0000未結清^000000。";
+	next;
+	if (select("確認建立:取消") == 2)
+		close;
+
+	.@gm_aid = getcharid(3);
+	.@gm_name$ = strcharinfo(0);
+	query_sql("INSERT INTO `sponsor_settlement` (`date_from`,`date_to`,`approved_count`,`total_twd`,`owner_share`,`accountant_share`,`settled`,`note`,`gm_aid`,`gm_name`) VALUES (" + .@from + "," + .@to + "," + .@cnt + "," + .@total + "," + .@owner + "," + .@acc + ",0,'" + escape_sql(.@note$) + "'," + .@gm_aid + ",'" + escape_sql(.@gm_name$) + "')");
+
+	.@sid = 0;
+	query_sql("SELECT `id` FROM `sponsor_settlement` ORDER BY `id` DESC LIMIT 1", .@sid);
+
+	mes .@npc$;
+	mes "^00AA00已建立結清紀錄 #" + .@sid + "^000000";
+	mes "狀態：未結清。對完帳後可選「標記已結清」。";
+	close;
+
+L_SettleList:
+	.@npc$ = "[贊助專員]";
+	.@n = query_sql("SELECT `id`,`date_from`,`date_to`,`approved_count`,`total_twd`,`owner_share`,`accountant_share`,`settled`,IFNULL(`note`,''),DATE_FORMAT(`created_at`,'%m-%d') FROM `sponsor_settlement` ORDER BY `id` DESC LIMIT 10", .@ids, .@froms, .@tos, .@cnts, .@totals, .@owners, .@accs, .@sets, .@notes$, .@times$);
+	mes .@npc$;
+	if (.@n <= 0) {
+		mes "尚無結清紀錄。";
+		close;
+	}
+	mes "最近 " + .@n + " 筆結清紀錄：";
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (.@sets[.@i])
+			.@sc$ = "^00AA00已結清^000000";
+		else
+			.@sc$ = "^FF0000未結清^000000";
+		mes "#" + .@ids[.@i] + " " + .@times$[.@i] + " " + .@froms[.@i] + "~" + .@tos[.@i] + " " + .@sc$;
+		mes "  通過" + .@cnts[.@i] + "筆/" + .@totals[.@i] + " 主" + .@owners[.@i] + " GM02 " + .@accs[.@i];
+		if (.@notes$[.@i] != "")
+			mes "  註:" + .@notes$[.@i];
+	}
+	close;
+
+L_SettleMark:
+	.@npc$ = "[贊助專員]";
+	.@n = query_sql("SELECT `id`,`date_from`,`date_to`,`total_twd`,`owner_share`,`accountant_share` FROM `sponsor_settlement` WHERE `settled` = 0 ORDER BY `id` ASC LIMIT 20", .@ids, .@froms, .@tos, .@totals, .@owners, .@accs);
+	if (.@n <= 0) {
+		mes .@npc$;
+		mes "沒有未結清紀錄。";
+		close;
+	}
+	mes .@npc$;
+	mes "未結清：" + .@n + " 筆";
+	.@menu$ = "";
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (.@i)
+			.@menu$ = .@menu$ + ":";
+		.@menu$ = .@menu$ + "#" + .@ids[.@i] + " " + .@froms[.@i] + "~" + .@tos[.@i] + " " + .@totals[.@i] + "元";
+	}
+	.@menu$ = .@menu$ + ":取消";
+	next;
+	.@sel = select(.@menu$);
+	if (.@sel > .@n)
+		close;
+	.@idx = .@sel - 1;
+	.@id = .@ids[.@idx];
+
+	mes .@npc$;
+	mes "確認將 #" + .@id + " 標為 ^00AA00已結清^000000？";
+	mes "區間：" + .@froms[.@idx] + " ～ " + .@tos[.@idx];
+	mes "總額：" + .@totals[.@idx] + "∕主" + .@owners[.@idx] + "∕GM02 " + .@accs[.@idx];
+	next;
+	if (select("確認結清:取消") == 2)
+		close;
+
+	query_sql("UPDATE `sponsor_settlement` SET `settled` = 1, `settled_at` = NOW() WHERE `id` = " + .@id + " AND `settled` = 0");
+	.@ok = 0;
+	query_sql("SELECT `settled` FROM `sponsor_settlement` WHERE `id` = " + .@id + " LIMIT 1", .@ok);
+	mes .@npc$;
+	if (.@ok)
+		mes "^00AA00#" + .@id + " 已標記結清。^000000";
+	else
+		mes "更新失敗（可能已結清）。";
+	close;
+
+OnInit:
+	.rate_points = 1;
+	.min_amount = 1;
+	.max_amount = 100000;
+	.max_pending = 1;
+	.settle_hint_pct = 65; // 參考分帳：主人 65%
+	.gm02_aid = 2000750; // 角色 GM02∕帳號 play103104
+	.gm02_share_pct = 35; // 參考分帳：GM02 35%；建議金額＝總額－主人份，合計對齊
+	waitingroom "贊助專員", 0;
+	end;
+}

@@ -1,0 +1,114 @@
+//============================================================================
+// 寄賣所（拍賣行幣別宣告／規則）
+// 變數：#CONSIGN_CURRENCY（帳號；0=Zeny 1=P點；預設 0）
+//       #CASHPOINTS（帳號；P點餘額；贊助專員 1 元＝1 點）
+// NPC：auction_01 170,45／auction_02 140,20（座標可調整）
+// GM：@consign add/sub/set <量>（P點管理）
+//     @consigncurrency <0|1>（宣告上架幣別；測試用）
+// 詳細設計見 寄賣商品_企劃.md
+//============================================================================
+
+-	script	ConsignSys	-1,{
+OnInit:
+	bindatcmd "consign", "ConsignSys::OnConsignAtcmd", 60, 99;
+	bindatcmd "consigncurrency", "ConsignSys::OnConsCurrAtcmd", 60, 99;
+	end;
+
+OnConsignAtcmd:
+	.@n = getarraysize(.@atcmd_parameters$);
+	if (.@n == 0) {
+		dispbottom "[P點] 本帳號 P點：" + #CASHPOINTS + " 點。";
+		dispbottom "用法：@consign | @consign add <量> | @consign sub <量> | @consign set <量>";
+		end;
+	}
+	.@act$ = .@atcmd_parameters$[0];
+	if (.@n < 2) {
+		dispbottom "[P點] 請指定數量。例：@consign add 10";
+		end;
+	}
+	.@amt = atoi(.@atcmd_parameters$[1]);
+	if (.@act$ == "add") {
+		// 2026-10-10 禁止 GM 產生 P點
+		dispbottom "[P點] GM 不可增加 P點（指令已停用）。";
+		end;
+		#CASHPOINTS += .@amt;
+		dispbottom "[P點] 已增加 " + .@amt + "，目前 " + #CASHPOINTS + " 點。";
+		end;
+	}
+	if (.@act$ == "sub") {
+		#CASHPOINTS -= .@amt;
+		if (#CASHPOINTS < 0)
+			#CASHPOINTS = 0;
+		dispbottom "[P點] 已減少 " + .@amt + "，目前 " + #CASHPOINTS + " 點。";
+		end;
+	}
+	if (.@act$ == "set") {
+		if (.@amt < 0)
+			.@amt = 0;
+		if (.@amt > #CASHPOINTS) {
+			dispbottom "[P點] GM 不可調高 P點（只能調低）。";
+			end;
+		}
+		#CASHPOINTS = .@amt;
+		dispbottom "[P點] 已設為 " + #CASHPOINTS + " 點。";
+		end;
+	}
+	dispbottom "[P點] 未知動作。可用：add / sub / set";
+	end;
+
+OnConsCurrAtcmd:
+	.@n = getarraysize(.@atcmd_parameters$);
+	if (.@n >= 1) {
+		#CONSIGN_CURRENCY = (atoi(.@atcmd_parameters$[0]) == 1) ? 1 : 0;
+		dispbottom "[寄賣] 上架幣別已宣告為 " + (#CONSIGN_CURRENCY == 1 ? "P點" : "Zeny") + "。";
+	} else
+		dispbottom "[寄賣] 目前宣告：" + (#CONSIGN_CURRENCY == 1 ? "P點" : "Zeny") + "。用法：@consigncurrency <0|1>";
+	end;
+}
+
+prontera,164,178,5	script	寄賣所	833,{
+	mes "[寄賣所]";
+	mes "您好，這裡是寄賣所。";
+	mes " ";
+	mes "目前上架宣告：^0000FF" + (#CONSIGN_CURRENCY == 1 ? "P點" : "Zeny") + "^000000";
+	mes "P點餘額：^0000FF" + #CASHPOINTS + " 點";
+	next;
+	switch (select("宣告以Zeny上架:宣告以P點上架:寄賣規則:離開")) {
+	case 1:
+		#CONSIGN_CURRENCY = 0;
+		mes "[寄賣所]";
+		mes "接下來上架將以 ^0000FFZeny^000000 計價。";
+		mes "提醒：Zeny 標價須至少 ^FF00001,000,000^000000（上架費 12,000 z/小時）。";
+		mes "按下一步會直接打開拍賣視窗。";
+		close2;
+		openauction;
+		end;
+	case 2:
+		#CONSIGN_CURRENCY = 1;
+		mes "[寄賣所]";
+		mes "接下來上架將以 ^0000FFP點^000000 計價。";
+		mes "提醒：P點標價 1 至 ^FF00001,000,000^000000 點、免上架費。";
+		mes "拍賣視窗中的價格以純數字顯示（小數字＝P點標的）。";
+		mes "按下一步會直接打開拍賣視窗。";
+		close2;
+		openauction;
+		end;
+	case 3:
+		mes "[寄賣規則]";
+		mes "- 上架費：Zeny 標的 12,000 z/小時；P點標的免費。";
+		mes "- 成交手續費：10%（自賣家應收款扣除；兩種幣別都收）。";
+		mes "- 拍賣視窗價格為純數字，請依數字分帶判斷幣別：";
+		mes "  Zeny 標的至少 1,000,000；P點標的至多 1,000,000。";
+		mes "- 成交後商品以 RODEX 郵件寄給買家（離線可收）。";
+		mes "- P點成交款／退款結算至帳號 P點（#CASHPOINTS，同帳共用）。";
+		mes "- 流標商品以郵件退回賣家。";
+		close;
+	}
+	close;
+
+OnInit:
+	waitingroom "寄賣所",0;
+	end;
+}
+
+auction_02,140,20,5	duplicate(寄賣所)	寄賣所2	833

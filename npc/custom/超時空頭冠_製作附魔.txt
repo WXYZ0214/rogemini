@@ -1,0 +1,645 @@
+//===== 自由仙境 自訂腳本 =======================================
+//= 超時空頭冠（時間之環）兌換員＋附魔機器人
+//= 參考：rowestgirl 2023-01 TWRO「超時空頭冠 裝備製作／附魔／重置」整理
+//= 本服 item_db 與客戶端 iteminfo 皆已內建下列道具（不新增任何道具）：
+//=   封印超時空頭冠 25864 / 超時空寶石原石 25865 / 超時空魔力 25866 / 超時空魔力碎片 25867
+//=   時間之環（各職業頭冠，頭上段，[1]洞）19474~19492
+//= 附魔卡（Enchant 類卡片，皆為既有道具）：
+//=   素質 力量4700~4703 體質4740~4743 智力4710~4713 幸運4750~4753（+1~+4）
+//=   超時空附魔寶石 力量29672~74 敏捷29675~77 體質29678~80 智力29681~83 靈巧29684~86 幸運29687~89（Lv1~3）
+//=   第二洞 尖銳4818/4817/4816/4843 名弓4832~4835 攻擊後延遲4869/4872/4873/4881 魔力4815/4814/4813/4812（Lv1~4）
+//=   第二洞特殊 霸氣29061 魔精29071 銳氣29081 精弓29091 金剛29101 博愛29111（Lv1，各自連號到 Lv10）
+//= 流程：兌換員＝5 封印頭冠換各職業頭冠／分解封印頭冠；附魔機器人＝附魔(第四→第三→第二洞)、第二洞特殊升階、重置。
+//= 改卡槽用 setinventoryinfo 原地改（保留精煉、卡片、綁定、unique_id）；先改好才收材料。
+//= 不產生 P點、不新增道具。2026-12-13 新增（僅測服）
+//= 2026-12-13 第二版：兌換員加「線上積分買封印頭冠」（250／個、每帳號每週 2 個）；機器人原加「購買喵楊桃果實」（2026-12-14 停用）；
+//=   分解改 碎片10~30／原石2~5／魔力4~10；升階機率改 95/90/85/80/75/70/60/50/40（Lv1→10 平均約 520 魔力）。
+//= 2026-12-14 重置附魔材料改官方「獼猴桃果實」6417 x7（台服 OSC0005 規格）；停用購買果實選單；新增「喵楊桃(6909)→獼猴桃(6417) 1:1 兌換」選單給已買果實的玩家。
+//============================================================
+
+// 附魔種類 kind + 等級 lv -> 卡片道具編號
+function	script	F_TC_Card	{
+	.@k = getarg(0);
+	.@l = getarg(1);
+	switch (.@k) {
+	case 0:	return 4700 + .@l - 1;
+	case 1:	return 4740 + .@l - 1;
+	case 2:	return 4710 + .@l - 1;
+	case 3:	return 4750 + .@l - 1;
+	case 10:	return 29672 + .@l - 1;
+	case 11:	return 29675 + .@l - 1;
+	case 12:	return 29681 + .@l - 1;
+	case 13:	return 29684 + .@l - 1;
+	case 14:	return 29678 + .@l - 1;
+	case 15:	return 29687 + .@l - 1;
+	case 20:
+		setarray .@a[0], 4818, 4817, 4816, 4843;
+		return .@a[.@l - 1];
+	case 21:	return 4832 + .@l - 1;
+	case 22:
+		setarray .@a[0], 4869, 4872, 4873, 4881;
+		return .@a[.@l - 1];
+	case 23:
+		setarray .@a[0], 4815, 4814, 4813, 4812;
+		return .@a[.@l - 1];
+	case 24:
+	case 25:
+	case 26:
+	case 27:
+	case 28:
+	case 29:
+		return 29061 + (.@k - 24) * 10 + .@l - 1;
+	}
+	return 0;
+}
+
+// 附魔種類 kind + 等級 lv -> 顯示名稱
+function	script	F_TC_Name	{
+	.@k = getarg(0);
+	.@l = getarg(1);
+	switch (.@k) {
+	case 0:	return "STR +" + .@l;
+	case 1:	return "VIT +" + .@l;
+	case 2:	return "INT +" + .@l;
+	case 3:	return "LUK +" + .@l;
+	case 10:	return "超時空附魔寶石(力量)Lv." + .@l;
+	case 11:	return "超時空附魔寶石(敏捷)Lv." + .@l;
+	case 12:	return "超時空附魔寶石(智力)Lv." + .@l;
+	case 13:	return "超時空附魔寶石(靈巧)Lv." + .@l;
+	case 14:	return "超時空附魔寶石(體質)Lv." + .@l;
+	case 15:	return "超時空附魔寶石(幸運)Lv." + .@l;
+	case 20:	return "尖銳Lv." + .@l;
+	case 21:	return "名弓Lv." + .@l;
+	case 22:	return "攻擊後延遲Lv." + .@l;
+	case 23:	return "魔力Lv." + .@l;
+	case 24:	return "霸氣Lv." + .@l;
+	case 25:	return "魔精Lv." + .@l;
+	case 26:	return "銳氣Lv." + .@l;
+	case 27:	return "精弓Lv." + .@l;
+	case 28:	return "金剛Lv." + .@l;
+	case 29:	return "博愛Lv." + .@l;
+	}
+	return "未知附魔";
+}
+
+// 隨機抽附魔：mode 1=第四洞 2=第三洞一般 3=第三洞高級 4=第二洞；回傳 kind*100+lv
+function	script	F_TC_Roll	{
+	.@mode = getarg(0);
+	.@kind = 0;
+	.@lv = 1;
+	switch (.@mode) {
+	case 1:
+		.@kind = rand(4);
+		.@lv = rand(1, 4);
+		break;
+	case 2:
+		.@r = rand(10);
+		if (.@r < 4) {
+			.@kind = .@r;
+			.@lv = rand(1, 4);
+		} else {
+			.@kind = 10 + (.@r - 4);
+			.@lv = rand(1, 3);
+		}
+		break;
+	case 3:
+		.@kind = 10 + rand(6);
+		.@lv = rand(1, 3);
+		break;
+	case 4:
+		.@r = rand(10);
+		.@kind = 20 + .@r;
+		.@lv = (.@r < 4 ? rand(1, 4) : 1);
+		break;
+	}
+	return .@kind * 100 + .@lv;
+}
+
+prontera,133,131,4	script	超時空頭冠兌換員#tc01	4_M_SAGE_C,{
+	.@n$ = "[超時空頭冠兌換員]";
+	mes .@n$;
+	mes "這裡可以用 ^0000FF封印超時空頭冠^000000 兌換各職業的 ^0000FF時間之環^000000（超時空頭冠）。";
+	mes "也可以把封印超時空頭冠分解成附魔材料。";
+	.@sel = select("兌換時間之環（封印超時空頭冠 x5）:分解封印超時空頭冠:用線上積分購買封印超時空頭冠:價目與說明:離開");
+	if (.@sel == 5)
+		close;
+	if (.@sel == 3) {
+		// 每帳號每週（週一重置）限購 2 個，250 線上積分／個
+		.@wk = ((gettimetick(2) + 28800) / 86400 + 3) / 7;
+		if (#TC_SHOP_WK != .@wk) {
+			#TC_SHOP_WK = .@wk;
+			#TC_SHOP_CNT = 0;
+		}
+		.@left = 2 - #TC_SHOP_CNT;
+		mes .@n$;
+		mes "封印超時空頭冠：^0000FF250 線上積分^000000／個，每帳號每週（週一重置）限購 2 個。";
+		mes "本週還可購買：^0000FF" + .@left + "^000000 個　目前線上積分：^0000FF" + #ONLINE_POINT + "^000000 點";
+		if (.@left <= 0)
+			close;
+		.@q = select("購買 1 個:購買 2 個:取消");
+		if (.@q == 3)
+			close;
+		if (.@q > .@left) {
+			mes .@n$;
+			mes "本週可購買的數量不夠。";
+			close;
+		}
+		.@cost = 250 * .@q;
+		if (#ONLINE_POINT < .@cost) {
+			mes .@n$;
+			mes "線上積分不足，需要 " + .@cost + " 點（目前 " + #ONLINE_POINT + " 點）。";
+			close;
+		}
+		if (!checkweight(25864, .@q)) {
+			mes .@n$;
+			mes "負重或背包空間不足，請整理後再來。";
+			close;
+		}
+		#ONLINE_POINT -= .@cost;
+		#TC_SHOP_CNT += .@q;
+		getitem 25864, .@q;
+		logmes "tc_seal_shop n=" + .@q + " cost=" + .@cost;
+		dispbottom "[線上積分] 已扣除 " + .@cost + " 點，目前 " + #ONLINE_POINT + " 點。";
+		mes .@n$;
+		mes "購買完成！獲得 ^0000FF封印超時空頭冠^000000 x" + .@q + "。";
+		close;
+	}
+	if (.@sel == 4) {
+		mes .@n$;
+		mes "^0000FF【兌換】^000000 5 個封印超時空頭冠 = 1 頂指定職業的時間之環。";
+		mes "^0000FF【分解】^000000 1 個封印超時空頭冠 = 隨機一種：";
+		mes "超時空魔力碎片 x10~30／超時空寶石原石 x2~5／超時空魔力 x4~10。";
+		next;
+		mes .@n$;
+		mes "^0000FF【封印超時空頭冠取得】^000000";
+		mes "①克雷斯特漢姆挑戰（時光寶箱）低機率掉落，汙染等級越高機率越高，連續沒掉會有保底。每帳號每日最多 2 個。";
+		mes "②用 250 線上積分購買，每帳號每週限 2 個。";
+		next;
+		mes .@n$;
+		mes "時間之環只能裝備對應職業，戴在頭上後可到旁邊的 ^0000FF附魔機器人^000000 附魔。";
+		close;
+	}
+	if (.@sel == 1) {
+		setarray .@id[0], 19474, 19475, 19476, 19477, 19478, 19479, 19480, 19481, 19482, 19483, 19484, 19485, 19486, 19487, 19488, 19489, 19490, 19491, 19492;
+		setarray .@nm$[0], "盧恩騎士", "皇家禁衛軍", "機械工匠", "基因學者", "十字斬首者", "魅影追蹤者", "大主教", "修羅", "咒術士", "妖術師", "遊俠", "宮廷樂師／冷艷舞者", "拳皇", "獵靈士", "反叛者", "月影忍者", "日影忍者", "超級初心者", "喵族";
+		.@m$ = "";
+		for (.@i = 0; .@i < getarraysize(.@id); .@i++)
+			.@m$ += .@nm$[.@i] + ":";
+		.@m$ += "取消";
+		mes .@n$;
+		mes "請選擇要兌換的職業（消耗 ^FF00005^000000 個封印超時空頭冠）。";
+		mes "目前持有封印超時空頭冠：" + countitem(25864) + " 個";
+		.@s = select(.@m$) - 1;
+		if (.@s >= getarraysize(.@id))
+			close;
+		mes .@n$;
+		mes "要用 5 個封印超時空頭冠兌換 ^0000FF時間之環(" + .@nm$[.@s] + ")^000000 嗎？";
+		if (select("確定兌換:取消") == 2)
+			close;
+		if (countitem(25864) < 5) {
+			mes .@n$;
+			mes "封印超時空頭冠不足 5 個。";
+			close;
+		}
+		if (!checkweight(.@id[.@s], 1)) {
+			mes .@n$;
+			mes "負重或背包空間不足，請整理後再來。";
+			close;
+		}
+		delitem 25864, 5;
+		getitem .@id[.@s], 1;
+		logmes "tc_exchange item=" + .@id[.@s];
+		mes .@n$;
+		mes "兌換完成！獲得 ^0000FF時間之環(" + .@nm$[.@s] + ")^000000。";
+		close;
+	}
+	// 分解
+	mes .@n$;
+	mes "每個封印超時空頭冠會隨機分解成以下其中一種：";
+	mes "超時空魔力碎片 x10~30／超時空寶石原石 x2~5／超時空魔力 x4~10";
+	mes "目前持有封印超時空頭冠：" + countitem(25864) + " 個";
+	.@c = select("分解 1 個:分解 5 個:分解 10 個:取消");
+	if (.@c == 4)
+		close;
+	.@cnt = (.@c == 1 ? 1 : (.@c == 2 ? 5 : 10));
+	if (countitem(25864) < .@cnt) {
+		mes .@n$;
+		mes "封印超時空頭冠不足 " + .@cnt + " 個。";
+		close;
+	}
+	.@f = 0;
+	.@g = 0;
+	.@sp = 0;
+	for (.@i = 0; .@i < .@cnt; .@i++) {
+		switch (rand(3)) {
+		case 0:
+			.@f += rand(10, 30);
+			break;
+		case 1:
+			.@g += rand(2, 5);
+			break;
+		default:
+			.@sp += rand(4, 10);
+			break;
+		}
+	}
+	if (!checkweight(25867, max(.@f, 1), 25865, max(.@g, 1), 25866, max(.@sp, 1))) {
+		mes .@n$;
+		mes "負重或背包空間不足，請整理後再來。";
+		close;
+	}
+	delitem 25864, .@cnt;
+	if (.@f > 0)
+		getitem 25867, .@f;
+	if (.@g > 0)
+		getitem 25865, .@g;
+	if (.@sp > 0)
+		getitem 25866, .@sp;
+	logmes "tc_decompose n=" + .@cnt + " frag=" + .@f + " gem=" + .@g + " spell=" + .@sp;
+	mes .@n$;
+	mes "分解完成（" + .@cnt + " 個）：";
+	if (.@f > 0)
+		mes "超時空魔力碎片 x" + .@f;
+	if (.@g > 0)
+		mes "超時空寶石原石 x" + .@g;
+	if (.@sp > 0)
+		mes "超時空魔力 x" + .@sp;
+	close;
+OnInit:
+	waitingroom "超時空頭冠兌換", 0;
+	end;
+}
+
+prontera,138,131,4	script	超時空頭冠附魔機器人#tc02	2_SLOT_MACHINE,{
+	.@n$ = "[附魔機器人]";
+	mes .@n$;
+	mes "叮叮叮~歡迎光臨！";
+	mes "我可以替戴在頭上的 ^0000FF時間之環（超時空頭冠）^000000 附魔、升階第二洞特殊附魔，或重置附魔。";
+	.@sel = select("附魔（第四洞→第三洞→第二洞）:第二洞特殊附魔升階:重置附魔:喵楊桃換獼猴桃:價目與說明:離開");
+	if (.@sel == 6)
+		close;
+	// 2026-12-14 停用「購買喵楊桃果實」（官方沒有此選單；6417 可當 coin_exchange 貨幣，不可改賣）。下方原程式碼保留為註解。
+	//if (.@sel == 4) {
+	//	mes .@n$;
+	//	mes "喵楊桃果實是「重置附魔（方式二）」用的材料，不能交易。";
+	//	mes "價格：1 個 = 超時空魔力 x3 + " + F_InsertComma(100000) + " Zeny";
+	//	mes "目前持有：超時空魔力 " + countitem(25866) + "、喵楊桃果實 " + countitem(6909);
+	//	.@q = select("購買 1 個:購買 7 個（重置一次的份量）:取消");
+	//	if (.@q == 3)
+	//		close;
+	//	.@cnt = (.@q == 1 ? 1 : 7);
+	//	if (countitem(25866) < 3 * .@cnt || Zeny < 100000 * .@cnt) {
+	//		mes .@n$;
+	//		mes "材料不足！需要超時空魔力 x" + (3 * .@cnt) + " 與 " + F_InsertComma(100000 * .@cnt) + " Zeny。";
+	//		close;
+	//	}
+	//	if (!checkweight(6909, .@cnt)) {
+	//		mes .@n$;
+	//		mes "負重或背包空間不足，請整理後再來。";
+	//		close;
+	//	}
+	//	delitem 25866, 3 * .@cnt;
+	//	Zeny -= 100000 * .@cnt;
+	//	getitem 6909, .@cnt;
+	//	logmes "tc_fruit_shop n=" + .@cnt;
+	//	mes .@n$;
+	//	mes "購買完成！獲得喵楊桃果實 x" + .@cnt + "。";
+	//	close;
+	//}
+	if (.@sel == 4) {
+		mes .@n$;
+		mes "重置附魔的材料已改為官方的「獼猴桃果實」x7。";
+		mes "舊的「喵楊桃果實」可在這裡 1:1 免費兌換成獼猴桃果實。";
+		.@have = countitem(6909);
+		mes "目前持有：喵楊桃果實 " + .@have + "、獼猴桃果實 " + countitem(6417);
+		if (.@have < 1) {
+			mes "你沒有喵楊桃果實，不需要兌換。";
+			close;
+		}
+		.@q = select("兌換 1 個:兌換 7 個（重置一次的份量）:全部兌換（" + .@have + " 個）:取消");
+		if (.@q == 4)
+			close;
+		.@cnt = (.@q == 1 ? 1 : (.@q == 2 ? 7 : .@have));
+		if (countitem(6909) < .@cnt) {
+			mes .@n$;
+			mes "喵楊桃果實不足，需要 " + .@cnt + " 個（目前 " + countitem(6909) + "）。";
+			close;
+		}
+		if (!checkweight(6417, .@cnt)) {
+			mes .@n$;
+			mes "負重或背包空間不足，請整理後再來。";
+			close;
+		}
+		delitem 6909, .@cnt;
+		getitem 6417, .@cnt;
+		logmes "tc_fruit_swap 6909->6417 n=" + .@cnt;
+		mes .@n$;
+		mes "兌換完成！喵楊桃果實 x" + .@cnt + " → 獼猴桃果實 x" + .@cnt + "。";
+		close;
+	}
+	if (.@sel == 5) {
+		mes .@n$;
+		mes "^0000FF【附魔順序】^000000 第四洞 → 第三洞 → 第二洞（已附魔的洞不能再附，只能重置）";
+		mes "第四洞：超時空魔力碎片 x10（力量／體質／智力／幸運 +1~4，隨機）";
+		mes "第三洞：一般＝超時空魔力碎片 x20（素質 +1~4 或 超時空附魔寶石 Lv1~3）";
+		mes "　　　　高級＝超時空寶石原石 x2（只會出超時空附魔寶石 Lv1~3）";
+		mes "第二洞：超時空魔力 x2（尖銳／名弓／攻擊後延遲／魔力 Lv1~4，或 霸氣／魔精／銳氣／精弓／金剛／博愛 Lv1）";
+		next;
+		mes .@n$;
+		mes "^0000FF【第二洞特殊附魔升階】^000000 霸氣、魔精、銳氣、精弓、金剛、博愛可用超時空魔力升到 Lv10：";
+		mes "1→2：4 個　2→3：6 個　3→4：8 個　4→5：10 個　5→6：12 個";
+		mes "6→7：16 個　7→8：20 個　8→9：28 個　9→10：40 個";
+		mes "平均成本（含失敗降階）：Lv1 一路升到 Lv10 約 ^0000FF520^000000 個超時空魔力；Lv5 升到 Lv10 約 485 個；Lv9 升到 Lv10 約 270 個。";
+		mes "^FF0000升階可能失敗，失敗時附魔降 1 階（Lv1 失敗維持不變），材料仍會消耗。^000000";
+		next;
+		mes .@n$;
+		mes "^0000FF【重置附魔】^000000 清除第二~第四洞全部附魔（精煉與第一洞卡片保留）：";
+		mes "方式一：" + F_InsertComma(500000) + " Zeny，機率 70%，^FF0000失敗時時間之環會消失^000000。";
+		mes "方式二：獼猴桃果實 x7，機率 100%。";
+		mes "獼猴桃果實請至綿綿島代幣兌幣機 CX-1 取得；已持有喵楊桃果實者可用選單「喵楊桃換獼猴桃」1:1 兌換。";
+		close;
+	}
+	// ---- 檢查頭冠 ----
+	.@eq = getequipid(EQI_HEAD_TOP);
+	if (.@eq < 19474 || .@eq > 19492) {
+		mes .@n$;
+		mes "嗶嗶！偵測不到時間之環。";
+		mes "請把 ^0000FF時間之環（超時空頭冠）^000000 戴在頭上再來。";
+		close;
+	}
+	.@idx = getequipidx(EQI_HEAD_TOP);
+	if (.@idx < 0) {
+		mes .@n$;
+		mes "嗶嗶！讀取裝備失敗，請重新穿戴後再試。";
+		close;
+	}
+	.@c1 = getequipcardid(EQI_HEAD_TOP, 1);
+	.@c2 = getequipcardid(EQI_HEAD_TOP, 2);
+	.@c3 = getequipcardid(EQI_HEAD_TOP, 3);
+	if (.@sel == 1)
+		callsub L_Enchant, .@idx, .@eq, .@c1, .@c2, .@c3;
+	if (.@sel == 2)
+		callsub L_Upgrade, .@idx, .@eq, .@c1, .@c2, .@c3;
+	callsub L_Reset, .@idx, .@eq, .@c1, .@c2, .@c3;
+	end;
+
+L_Enchant:
+	.@idx = getarg(0);
+	.@eq = getarg(1);
+	.@c1 = getarg(2);
+	.@c2 = getarg(3);
+	.@c3 = getarg(4);
+	.@n$ = "[附魔機器人]";
+	if (.@c3 == 0)
+		.@slot = 3;
+	else if (.@c2 == 0)
+		.@slot = 2;
+	else if (.@c1 == 0)
+		.@slot = 1;
+	else {
+		mes .@n$;
+		mes "這頂時間之環第二~第四洞都已經附魔了。";
+		mes "第二洞若是霸氣、魔精、銳氣、精弓、金剛、博愛，可選「第二洞特殊附魔升階」；想重來請選「重置附魔」。";
+		close;
+	}
+	.@mode = 0;
+	.@nid = 0;
+	.@nn = 0;
+	.@nm$ = "";
+	.@sn$ = "";
+	if (.@slot == 3) {
+		.@sn$ = "第四洞";
+		.@mode = 1;
+		.@nid = 25867;
+		.@nn = 10;
+		.@nm$ = "超時空魔力碎片";
+	} else if (.@slot == 2) {
+		.@sn$ = "第三洞";
+		mes .@n$;
+		mes "要附魔 ^0000FF第三洞^000000，請選擇方式：";
+		mes "一般附魔：超時空魔力碎片 x20（素質 +1~4 或 超時空附魔寶石）";
+		mes "高級附魔：超時空寶石原石 x2（只會出超時空附魔寶石）";
+		.@t = select("一般附魔:高級附魔:取消");
+		if (.@t == 3)
+			close;
+		if (.@t == 1) {
+			.@mode = 2;
+			.@nid = 25867;
+			.@nn = 20;
+			.@nm$ = "超時空魔力碎片";
+		} else {
+			.@mode = 3;
+			.@nid = 25865;
+			.@nn = 2;
+			.@nm$ = "超時空寶石原石";
+		}
+	} else {
+		.@sn$ = "第二洞";
+		.@mode = 4;
+		.@nid = 25866;
+		.@nn = 2;
+		.@nm$ = "超時空魔力";
+	}
+	mes .@n$;
+	mes "要對 ^0000FF" + .@sn$ + "^000000 附魔嗎？";
+	mes "費用：" + .@nm$ + " x" + .@nn + "（目前持有 " + countitem(.@nid) + "）";
+	mes "^FF0000附魔結果為隨機，已附魔的洞不能再附，只能重置。^000000";
+	if (.@slot == 1)
+		mes "^777777出現霸氣、魔精、銳氣、精弓、金剛、博愛時，可再升階到 Lv10。^000000";
+	if (select("確定附魔:取消") == 2)
+		close;
+	if (getequipidx(EQI_HEAD_TOP) != .@idx || getequipid(EQI_HEAD_TOP) != .@eq
+		|| getequipcardid(EQI_HEAD_TOP, 1) != .@c1 || getequipcardid(EQI_HEAD_TOP, 2) != .@c2
+		|| getequipcardid(EQI_HEAD_TOP, 3) != .@c3) {
+		mes .@n$;
+		mes "嗶嗶！裝備有變動，請重新操作。";
+		close;
+	}
+	if (countitem(.@nid) < .@nn) {
+		mes .@n$;
+		mes "材料不足喔！需要 " + .@nm$ + " x" + .@nn + "（目前 " + countitem(.@nid) + "）。";
+		close;
+	}
+	.@r = callfunc("F_TC_Roll", .@mode);
+	.@kind = .@r / 100;
+	.@lv = .@r % 100;
+	.@card = callfunc("F_TC_Card", .@kind, .@lv);
+	if (.@card < 1 || setinventoryinfo(.@idx, 6 + .@slot, .@card, 4) != 1) {
+		mes .@n$;
+		mes "嗶嗶！附魔失敗，沒有收取任何材料。";
+		mes "請截圖告訴管理員。";
+		logmes "tc_enchant FAIL item=" + .@eq + " idx=" + .@idx + " slot=" + .@slot + " card=" + .@card;
+		close;
+	}
+	delitem .@nid, .@nn;
+	logmes "tc_enchant OK item=" + .@eq + " slot=" + .@slot + " mode=" + .@mode + " card=" + .@card + " cost=" + .@nid + "x" + .@nn;
+	specialeffect2 EF_REFINEOK;
+	mes .@n$;
+	mes "叮叮叮！" + .@sn$ + " 附魔完成！";
+	mes "獲得：^0000FF" + callfunc("F_TC_Name", .@kind, .@lv) + "^000000";
+	close;
+
+L_Upgrade:
+	.@idx = getarg(0);
+	.@eq = getarg(1);
+	.@c1 = getarg(2);
+	.@c2 = getarg(3);
+	.@c3 = getarg(4);
+	.@n$ = "[附魔機器人]";
+	.@series = -1;
+	.@lv = 0;
+	for (.@i = 0; .@i < 6; .@i++) {
+		.@b = 29061 + .@i * 10;
+		if (.@c1 >= .@b && .@c1 <= .@b + 9) {
+			.@series = .@i;
+			.@lv = .@c1 - .@b + 1;
+			break;
+		}
+	}
+	if (.@series < 0) {
+		mes .@n$;
+		mes "第二洞沒有霸氣、魔精、銳氣、精弓、金剛、博愛，不能升階。";
+		mes "請先在第二洞附魔出這些特殊附魔。";
+		close;
+	}
+	if (.@lv >= 10) {
+		mes .@n$;
+		mes "已經是最高的 Lv10 了。";
+		close;
+	}
+	setarray .@sname$[0], "霸氣", "魔精", "銳氣", "精弓", "金剛", "博愛";
+	setarray .@up[0], 4, 6, 8, 10, 12, 16, 20, 28, 40;
+	setarray .@rt[0], 95, 90, 85, 80, 75, 70, 60, 50, 40;
+	.@need = .@up[.@lv - 1];
+	.@rate = .@rt[.@lv - 1];
+	mes .@n$;
+	mes "要把 ^0000FF" + .@sname$[.@series] + " Lv" + .@lv + "^000000 升到 ^0000FF" + .@sname$[.@series] + " Lv" + (.@lv + 1) + "^000000 嗎？";
+	mes "費用：超時空魔力 x" + .@need + "（目前持有 " + countitem(25866) + "）";
+	mes "^FF0000升階可能失敗，失敗時附魔降 1 階（Lv1 失敗維持不變），材料仍會消耗。^000000";
+	if (select("確定升階:取消") == 2)
+		close;
+	if (getequipidx(EQI_HEAD_TOP) != .@idx || getequipid(EQI_HEAD_TOP) != .@eq
+		|| getequipcardid(EQI_HEAD_TOP, 1) != .@c1 || getequipcardid(EQI_HEAD_TOP, 2) != .@c2
+		|| getequipcardid(EQI_HEAD_TOP, 3) != .@c3) {
+		mes .@n$;
+		mes "嗶嗶！裝備有變動，請重新操作。";
+		close;
+	}
+	if (countitem(25866) < .@need) {
+		mes .@n$;
+		mes "材料不足喔！需要超時空魔力 x" + .@need + "（目前 " + countitem(25866) + "）。";
+		close;
+	}
+	.@ok = (rand(100) < .@rate);
+	.@new = .@c1;
+	if (.@ok)
+		.@new = .@c1 + 1;
+	else if (.@lv > 1)
+		.@new = .@c1 - 1;
+	if (.@new != .@c1) {
+		if (setinventoryinfo(.@idx, 7, .@new, 4) != 1) {
+			mes .@n$;
+			mes "嗶嗶！升階失敗，沒有收取任何材料。";
+			mes "請截圖告訴管理員。";
+			logmes "tc_upgrade FAIL item=" + .@eq + " idx=" + .@idx + " old=" + .@c1 + " new=" + .@new;
+			close;
+		}
+	}
+	delitem 25866, .@need;
+	logmes "tc_upgrade ok=" + .@ok + " item=" + .@eq + " old=" + .@c1 + " new=" + .@new + " cost=" + .@need;
+	mes .@n$;
+	if (.@ok) {
+		specialeffect2 EF_REFINEOK;
+		mes "叮叮叮！升階順利！";
+		mes "目前：^0000FF" + .@sname$[.@series] + " Lv" + (.@lv + 1) + "^000000";
+	} else {
+		specialeffect2 EF_REFINEFAIL;
+		if (.@lv > 1) {
+			mes "嗶……升階失敗，附魔降了 1 階。";
+			mes "目前：^0000FF" + .@sname$[.@series] + " Lv" + (.@lv - 1) + "^000000";
+		} else {
+			mes "嗶……升階失敗，附魔維持 Lv1。";
+		}
+	}
+	close;
+
+L_Reset:
+	.@idx = getarg(0);
+	.@eq = getarg(1);
+	.@c1 = getarg(2);
+	.@c2 = getarg(3);
+	.@c3 = getarg(4);
+	.@n$ = "[附魔機器人]";
+	if (.@c1 == 0 && .@c2 == 0 && .@c3 == 0) {
+		mes .@n$;
+		mes "這頂時間之環還沒有附魔，不需要重置。";
+		close;
+	}
+	mes .@n$;
+	mes "重置會 ^FF0000清除第二~第四洞全部附魔^000000，精煉與第一洞卡片保留。";
+	mes "方式一：" + F_InsertComma(500000) + " Zeny，機率 70%，^FF0000失敗時時間之環會消失^000000。";
+	mes "方式二：獼猴桃果實 x7，機率 100%（持有舊喵楊桃果實者，請先用選單「喵楊桃換獼猴桃」1:1 兌換）。";
+	.@t = select("方式一：支付 Zeny:方式二：支付獼猴桃果實:取消");
+	if (.@t == 3)
+		close;
+	if (.@t == 1) {
+		mes .@n$;
+		mes "^FF0000失敗時時間之環會消失（不會退還）。^000000";
+		mes "確定要用方式一嗎？";
+		if (select("我了解風險，繼續:取消") == 2)
+			close;
+	}
+	if (getequipidx(EQI_HEAD_TOP) != .@idx || getequipid(EQI_HEAD_TOP) != .@eq
+		|| getequipcardid(EQI_HEAD_TOP, 1) != .@c1 || getequipcardid(EQI_HEAD_TOP, 2) != .@c2
+		|| getequipcardid(EQI_HEAD_TOP, 3) != .@c3) {
+		mes .@n$;
+		mes "嗶嗶！裝備有變動，請重新操作。";
+		close;
+	}
+	if (.@t == 1 && Zeny < 500000) {
+		mes .@n$;
+		mes "Zeny 不足，需要 " + F_InsertComma(500000) + " Zeny。";
+		close;
+	}
+	if (.@t == 2 && countitem(6417) < 7) {
+		mes .@n$;
+		mes "獼猴桃果實不足，需要 7 個（目前 " + countitem(6417) + "）。";
+		mes "持有舊的喵楊桃果實者，請先用選單「喵楊桃換獼猴桃」1:1 兌換。";
+		close;
+	}
+	.@ok = 1;
+	if (.@t == 1)
+		.@ok = (rand(100) < 70);
+	if (.@ok) {
+		setinventoryinfo(.@idx, 7, 0, 3);
+		setinventoryinfo(.@idx, 8, 0, 3);
+		if (setinventoryinfo(.@idx, 9, 0, 0) != 1) {
+			mes .@n$;
+			mes "嗶嗶！重置失敗，沒有收取任何費用。";
+			mes "請截圖告訴管理員。";
+			logmes "tc_reset FAIL item=" + .@eq + " idx=" + .@idx + " old=" + .@c1 + "/" + .@c2 + "/" + .@c3;
+			close;
+		}
+	}
+	if (.@t == 1)
+		Zeny -= 500000;
+	else
+		delitem 6417, 7;
+	if (!.@ok) {
+		delequip EQI_HEAD_TOP;
+		logmes "tc_reset LOST item=" + .@eq + " old=" + .@c1 + "/" + .@c2 + "/" + .@c3 + " method=" + .@t;
+		specialeffect2 EF_REFINEFAIL;
+		mes .@n$;
+		mes "嗶……重置失敗，時間之環消失了。";
+		close;
+	}
+	logmes "tc_reset OK item=" + .@eq + " old=" + .@c1 + "/" + .@c2 + "/" + .@c3 + " method=" + .@t;
+	specialeffect2 EF_REFINEOK;
+	mes .@n$;
+	mes "叮叮叮！重置完成，第二~第四洞可以重新附魔了。";
+	close;
+
+OnInit:
+	waitingroom "超時空頭冠附魔", 0;
+	end;
+}

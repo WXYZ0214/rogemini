@@ -1,0 +1,477 @@
+//============================================================
+//= 《裂界紀元》第 1 章：裂界初現
+//= 地圖對應（暫用官方圖，不新建 ash_village）：
+//=   moc_fild07 = 夢羅克郊外（裂界縫隙／初遇賽蓮娜）
+//=   moc_ruins  = 灰燼村（村長／避難基地／雜貨）
+//= 角色變數：
+//=   Rift_Ch1   主線進度 0~5
+//=   Rift_Side1 支線進度 0~4
+//=   Rift_InvKills 個人擊殺本次入侵怪數（臨時可歸零）
+//= 地圖／全域：
+//=   $Rift_Inv_Active  1=入侵進行中
+//=   $Rift_Inv_Left    剩餘怪物數
+//=   $Rift_Ash_Hurt    懲罰結束時間戳（gettimetick(2)）
+//= 稱號：1010 裂界見證者
+//= 獎勵道具：39020 灰燼斗篷
+//============================================================
+
+//----- 主線：裂界縫隙（夢羅克郊外）-----
+moc_fild07,210,120,4	script	裂界縫隙#rift1	844,{
+	if (Rift_Ch1 >= 5) {
+		mes "[裂界縫隙]";
+		mes "縫隙幾乎癒合，只剩淡紫色的餘光。";
+		mes "你已見證過這一切。";
+		close;
+	}
+	if (Rift_Ch1 >= 2) {
+		mes "[裂界縫隙]";
+		mes "空氣中仍殘留虛淵的氣息......";
+		mes "賽蓮娜在灰燼村等你。";
+		next;
+		if (select("傳送到灰燼村（moc_ruins）:離開") == 1)
+			warp "moc_ruins",155,140;
+		close;
+	}
+	if (Rift_Ch1 == 1) {
+		mes "[裂界縫隙]";
+		mes "滲透體還在附近遊蕩！";
+		mes "先清掉 ^FF0000裂界滲透體^000000，再與賽蓮娜對話。";
+		close;
+	}
+
+	mes "[裂界縫隙]";
+	callfunc "story_rift_hook";
+	mes "天空撕開一道紫色裂口......";
+	mes "異界的氣息湧出，怪物自縫隙中墜落！";
+	next;
+	mes "[系統]";
+	mes "擊敗附近出現的 ^FF0000裂界滲透體^000000（約 4 隻），";
+	mes "然後與受傷的少女 ^0000FF賽蓮娜^000000 對話。";
+	close2;
+	Rift_Ch1 = 1;
+	donpcevent "裂界紀元_Ch1控制::OnPlayerRiftStart";
+	end;
+}
+
+//----- 賽蓮娜（郊外初遇）-----
+moc_fild07,215,118,3	script	賽蓮娜#rift_field	727,{
+	if (Rift_Ch1 < 1) {
+		mes "[？？？]";
+		mes "（她昏迷著，身旁的紫色縫隙仍在顫動......）";
+		mes "先調查那道 ^FF0000裂界縫隙^000000 吧。";
+		close;
+	}
+	if (Rift_Ch1 == 1) {
+		if (mobcount("moc_fild07","裂界紀元_Ch1控制::OnFieldMobDead") > 0) {
+			mes "[？？？]";
+			mes "咳......那些怪物......請先......解決它們......";
+			close;
+		}
+		mes "[賽蓮娜]";
+		mes "謝、謝謝你......我是艾爾帕蘭的賽蓮娜。";
+		mes "王都被虛淵教派攻陷，父王遭暗殺......";
+		mes "我是唯一逃出來的王族。";
+		next;
+		mes "[賽蓮娜]";
+		mes "求你......護送我到邊境的 ^0000FF灰燼村^000000。";
+		mes "那裡還有願意收留難民的人。";
+		next;
+		Rift_Ch1 = 2;
+		mes "[系統]";
+		mes "可選擇立刻前往灰燼村，或稍後再與裂縫／賽蓮娜對話傳送。";
+		next;
+		if (select("立刻前往灰燼村:稍後再去") == 1)
+			warp "moc_ruins",155,140;
+		close;
+	}
+	if (Rift_Ch1 >= 2 && Rift_Ch1 < 5) {
+		mes "[賽蓮娜]";
+		mes "灰燼村在遺跡一帶......我在那裡等你。";
+		next;
+		if (select("傳送到灰燼村:離開") == 1)
+			warp "moc_ruins",155,140;
+		close;
+	}
+	mes "[賽蓮娜]";
+	mes "有你在，我才能活到現在......謝謝你，見證者。";
+	close;
+}
+
+//----- 灰燼村：賽蓮娜（據點夥伴，不跟隨）-----
+moc_ruins,158,142,3	script	賽蓮娜#rift_town	727,{
+	if (Rift_Ch1 < 2) {
+		mes "[賽蓮娜]";
+		mes "（她看起來還沒從郊外抵達這裡。）";
+		close;
+	}
+	if (Rift_Ch1 == 2) {
+		mes "[賽蓮娜]";
+		mes "我們到了......請先去見 ^0000FF灰燼村村長^000000。";
+		mes "他就在附近。";
+		close;
+	}
+	if (Rift_Ch1 == 3) {
+		mes "[賽蓮娜]";
+		mes "村長說縫隙餘波還沒停......";
+		mes "請幫村子清掉滲透體。";
+		close;
+	}
+	if (Rift_Ch1 == 4) {
+		mes "[賽蓮娜]";
+		mes "你做到了......去向村長回報吧。";
+		close;
+	}
+	mes "[賽蓮娜]";
+	mes "王國還沒滅亡--只要還有人記得。";
+	if (Rift_Ch1 < 5) {
+		close;
+	}
+	next;
+	if (Rift_Ch2 < 1) {
+		mes "[賽蓮娜]";
+		mes "聽難民說，前騎士團副團長 ^0000FF凱恩^000000";
+		mes "隱居在北方的 ^0000FF斷劍峽谷^000000（克雷斯特漢姆入口一帶）。";
+		mes "我想請你去找他......我們需要能打仗的人。";
+		next;
+		if (select("前往斷劍峽谷（第2章）:稍後再說") == 1) {
+			Rift_Ch2 = 1;
+			warp "glast_01",368,304;
+		}
+		close;
+	}
+	if (Rift_Ch2 == 4 && Rift_Ch3 < 5) {
+		mes "[賽蓮娜]";
+		mes "請先回斷劍峽谷向凱恩結算第 2 章，再繼續後續。";
+		next;
+		if (select("傳送到斷劍峽谷:離開") == 1)
+			warp "glast_01",368,304;
+		close;
+	}
+	if (Rift_Ch2 < 5 && Rift_Ch3 < 5) {
+		mes "[賽蓮娜]";
+		mes "凱恩還在斷劍峽谷。需要我送你過去嗎？";
+		next;
+		if (select("傳送到斷劍峽谷:離開") == 1)
+			warp "glast_01",368,304;
+		close;
+	}
+	if (Rift_Ch3 < 1) {
+		mes "[賽蓮娜]";
+		mes "時之沙漏在黑棘修道院......凱恩會帶路。";
+		next;
+		.@s = select("前往斷劍峽谷:前往黑棘修道院外（聖卡畢托利納）:離開");
+		if (.@s == 1) warp "glast_01",368,304;
+		else if (.@s == 2) warp "prt_monk",245,136;
+		close;
+	}
+	if (Rift_Ch3 >= 1 && Rift_Ch3 < 5) {
+		mes "[賽蓮娜]";
+		mes "修道院裡很危險。我會在入口等你。";
+		next;
+		if (select("前往黑棘修道院外:離開") == 1)
+			warp "prt_monk",245,136;
+		close;
+	}
+	if (Rift_Ch3 >= 5 && Rift_Ch4 < 5) {
+		mes "[賽蓮娜]";
+		mes "凱恩他......我們先往南走。藍灣鎮或許還有船。";
+		next;
+		.@s = select("前往南方商路:前往藍灣鎮:離開");
+		if (.@s == 1) warp "cmd_fild01",330,165;
+		else if (.@s == 2) warp "alberta",192,157;
+		close;
+	}
+	if (Rift_Ch4 >= 5 && Rift_Ch5 < 5) {
+		mes "[賽蓮娜]";
+		mes "東渡的船......去找銀鷗船長。";
+		next;
+		if (select("前往藍灣鎮碼頭:離開") == 1)
+			warp "alberta",192,157;
+		close;
+	}
+	if (Rift_Ch5 >= 5) {
+		mes "[賽蓮娜]";
+		mes "蒼穹域的事，就拜託你與白無垢了。";
+		mes "我在落櫻島港口等消息。";
+		next;
+		if (select("前往落櫻島:離開") == 1)
+			warp "amatsu",198,84;
+		close;
+	}
+	close;
+}
+
+//----- 灰燼村村長（主線樞紐）-----
+moc_ruins,152,145,5	script	灰燼村村長#rift	709,{
+	if (Rift_Ch1 < 2) {
+		mes "[灰燼村村長]";
+		mes "最近郊外常有奇怪的裂縫......";
+		mes "年輕人，若在夢羅克外的荒野見到紫色裂口，千萬小心。";
+		mes "（請先至 ^0000FFmoc_fild07^000000 調查裂界縫隙）";
+		close;
+	}
+	if (Rift_Ch1 == 2) {
+		mes "[灰燼村村長]";
+		mes "賽蓮娜殿下？！快進來！";
+		mes "灰燼村雖破，仍願庇護流亡者。";
+		next;
+		mes "[灰燼村村長]";
+		mes "但裂界餘波不停......";
+		mes "請幫我們消滅 ^FF00005 隻裂界滲透體^000000。";
+		mes "它們會出現在本村與郊外，或等定時「裂界餘波」事件。";
+		next;
+		Rift_Ch1 = 3;
+		Rift_InvKills = 0;
+		mes "[系統]";
+		mes "擊殺 ^FF0000裂界滲透體^000000（名稱需吻合）累計 5 隻後回來。";
+		close;
+	}
+	if (Rift_Ch1 == 3) {
+		if (Rift_InvKills < 5) {
+			mes "[灰燼村村長]";
+			mes "目前清除進度：^0000FF" + Rift_InvKills + " / 5^000000";
+			mes "滲透體可在定時入侵時擊殺，";
+			mes "也可請我立刻在村外佈署一小波試煉。";
+			next;
+			if (select("佈署試煉滲透體（3隻）:稍後再說") == 1) {
+				donpcevent "裂界紀元_Ch1控制::OnSpawnTrial";
+				mes "[灰燼村村長]";
+				mes "我已在村外放了試煉用的滲透體，小心應付！";
+			}
+			close;
+		}
+		mes "[灰燼村村長]";
+		mes "了不起......你確實看見了裂界的真相。";
+		next;
+		Rift_Ch1 = 4;
+		mes "[灰燼村村長]";
+		mes "再與我對話一次，領取章節獎勵。";
+		close;
+	}
+	if (Rift_Ch1 == 4) {
+		if (countitem(39020) > 0) {
+			mes "[灰燼村村長]";
+			mes "獎勵你已領過。若稱號不見了，我可以再幫你戴上。";
+			next;
+			setchartitle 1010;
+			Rift_Ch1 = 5;
+			mes "稱號已設為「裂界見證者」。第 1 章完成！";
+			close;
+		}
+		mes "[灰燼村村長]";
+		mes "我以灰燼村之名，授予你--";
+		mes "稱號「^0000FF裂界見證者^000000」，";
+		mes "以及這件「^0000FF灰燼斗篷^000000」。";
+		next;
+		setchartitle 1010;
+		getitem 39020,1;
+		Rift_Ch1 = 5;
+		announce "[裂界紀元] " + strcharinfo(0) + " 完成第 1 章「裂界初現」，成為裂界見證者！", 0, "0x99CCFF", FW_NORMAL, 12;
+		mes "第 1 章結束。請再與我對話，前往斷劍峽谷（第 2 章）。";
+		close;
+	}
+	// Rift_Ch1 >= 5
+	mes "[灰燼村村長]";
+	mes "見證者，灰燼村隨時歡迎你。";
+	if (gettimetick(2) < $Rift_Ash_Hurt) {
+		next;
+		mes "......不過上次沒擋下入侵，村民還在養傷。";
+		mes "雜貨價格暫時上漲。";
+	}
+	next;
+	if (select("重設稱號為裂界見證者:離開") == 1)
+		setchartitle 1010;
+	close;
+}
+
+//----- 受傷的難民（支線）-----
+moc_ruins,148,138,6	script	受傷的難民#rift	849,{
+	if (Rift_Side1 >= 4) {
+		mes "[受傷的難民]";
+		mes "謝謝你......我跟家人重逢了。";
+		close;
+	}
+	if (Rift_Side1 == 0) {
+		mes "[受傷的難民]";
+		mes "求你......有紅色藥水嗎？我傷得很重......";
+		mes "之後......還想找我失散的弟弟。";
+		next;
+		if (select("接取支線：送藥與尋人:現在沒空") == 2) close;
+		Rift_Side1 = 1;
+		mes "請帶 ^0000FF紅色藥水 x5^000000 給我。";
+		close;
+	}
+	if (Rift_Side1 == 1) {
+		if (countitem(501) < 5) {
+			mes "[受傷的難民]";
+			mes "還需要紅色藥水 x5......（目前有 " + countitem(501) + " 個）";
+			close;
+		}
+		delitem 501,5;
+		Rift_Side1 = 2;
+		mes "[受傷的難民]";
+		mes "好多了......我弟弟可能在村東邊晃盪。";
+		mes "他叫「阿土」，戴著破斗笠。";
+		close;
+	}
+	if (Rift_Side1 == 2) {
+		mes "[受傷的難民]";
+		mes "找到阿土了嗎？他應該在村東。";
+		close;
+	}
+	if (Rift_Side1 == 3) {
+		mes "[受傷的難民]";
+		mes "真的是他！謝謝你！這點心意請收下。";
+		getitem 501,10;
+		getitem 705,1;
+		getexp 500,200;
+		Rift_Side1 = 4;
+		close;
+	}
+	close;
+}
+
+moc_ruins,170,130,3	script	難民阿土#rift	98,{
+	if (Rift_Side1 < 2) {
+		mes "[阿土]";
+		mes "......你是誰？我在找哥哥。";
+		close;
+	}
+	if (Rift_Side1 == 2) {
+		mes "[阿土]";
+		mes "哥哥還活著？！我馬上去找他！";
+		Rift_Side1 = 3;
+		mes "（請回去與受傷的難民對話。）";
+		close;
+	}
+	if (Rift_Side1 >= 3) {
+		mes "[阿土]";
+		mes "我們會一起活下去的。";
+		close;
+	}
+	close;
+}
+
+//----- 灰燼雜貨商（入侵失敗漲價）-----
+moc_ruins,160,148,3	script	灰燼雜貨商#rift	83,{
+	.@mul = 1;
+	if (gettimetick(2) < $Rift_Ash_Hurt)
+		.@mul = 2;
+	mes "[灰燼雜貨商]";
+	if (.@mul > 1)
+		mes "最近被裂界弄傷不少人......東西只好 ^FF0000漲價^000000。";
+	else
+		mes "需要補給嗎？價錢公道。";
+	next;
+	switch(select("紅色藥水 (50z x" + .@mul + "):紅色藥水10瓶:離開")) {
+	case 1:
+		.@price = 50 * .@mul;
+		if (Zeny < .@price) { mes "Zeny 不足。"; close; }
+		Zeny -= .@price;
+		getitem 501,1;
+		break;
+	case 2:
+		.@price = 500 * .@mul;
+		if (Zeny < .@price) { mes "Zeny 不足。"; close; }
+		Zeny -= .@price;
+		getitem 501,10;
+		break;
+	}
+	mes "歡迎再來。";
+	close;
+}
+
+//----- 控制器：刷怪／入侵／擊殺統計 -----
+-	script	裂界紀元_Ch1控制	-1,{
+OnInit:
+	bindatcmd "riftch1", strnpcinfo(0) + "::OnGMStatus", 60, 60;
+	end;
+
+OnGMStatus:
+	dispbottom "[裂界紀元Ch1] Rift_Ch1=" + Rift_Ch1 + " Side=" + Rift_Side1 + " Kills=" + Rift_InvKills;
+	dispbottom "[裂界紀元Ch1] InvActive=" + $Rift_Inv_Active + " Left=" + $Rift_Inv_Left + " HurtUntil=" + $Rift_Ash_Hurt;
+	end;
+
+// 個人初次裂縫：在玩家附近刷 4 隻
+OnPlayerRiftStart:
+	mapannounce "moc_fild07", "[裂界紀元] 裂界縫隙開啟！裂界滲透體出現了！", bc_map, "0xCC66FF";
+	killmonster "moc_fild07", "裂界紀元_Ch1控制::OnFieldMobDead";
+	monster "moc_fild07",208,118,"裂界滲透體",31001,1,"裂界紀元_Ch1控制::OnFieldMobDead";
+	monster "moc_fild07",212,122,"裂界滲透體",31001,1,"裂界紀元_Ch1控制::OnFieldMobDead";
+	monster "moc_fild07",206,124,"裂界滲透體",31001,1,"裂界紀元_Ch1控制::OnFieldMobDead";
+	monster "moc_fild07",214,116,"裂界滲透體",31001,1,"裂界紀元_Ch1控制::OnFieldMobDead";
+	end;
+
+OnFieldMobDead:
+	end;
+
+// 村長試煉：村外 3 隻
+OnSpawnTrial:
+	monster "moc_ruins",140,120,"裂界滲透體",31001,1,"裂界紀元_Ch1控制::OnQuestPenDead";
+	monster "moc_ruins",145,118,"裂界滲透體",31001,1,"裂界紀元_Ch1控制::OnQuestPenDead";
+	monster "moc_ruins",138,115,"裂界滲透體",31001,1,"裂界紀元_Ch1控制::OnQuestPenDead";
+	mapannounce "moc_ruins", "[裂界紀元] 村長佈署了試煉用裂界滲透體（村南）。", bc_map, "0xCC66FF";
+	end;
+
+// 每 2 小時整點：裂界餘波（00,02,04...）
+OnMinute00:
+	if (gettime(3) % 2 != 0) end;
+	donpcevent strnpcinfo(0) + "::OnInvasionStart";
+	end;
+
+OnInvasionStart:
+	if ($Rift_Inv_Active) end;
+	$Rift_Inv_Active = 1;
+	$Rift_Inv_Left = 0;
+	killmonster "moc_fild07", "裂界紀元_Ch1控制::OnInvDead";
+	killmonster "moc_ruins", "裂界紀元_Ch1控制::OnInvDead";
+	// 郊外 3 + 村莊 2
+	monster "moc_fild07",200,130,"裂界滲透體",31001,1,"裂界紀元_Ch1控制::OnInvDead";
+	monster "moc_fild07",220,140,"裂界滲透體",31001,1,"裂界紀元_Ch1控制::OnInvDead";
+	monster "moc_fild07",190,110,"裂界滲透體",31001,1,"裂界紀元_Ch1控制::OnInvDead";
+	monster "moc_ruins",130,120,"裂界滲透體",31001,1,"裂界紀元_Ch1控制::OnInvDead";
+	monster "moc_ruins",170,150,"裂界滲透體",31001,1,"裂界紀元_Ch1控制::OnInvDead";
+	$Rift_Inv_Left = 5;
+	announce "[裂界紀元] 裂界餘波！灰燼村（moc_ruins）與郊外（moc_fild07）出現滲透體，請於 10 分鐘內清剿！", 0, "0xCC66FF", FW_NORMAL, 12;
+	initnpctimer;
+	end;
+
+OnTimer600000:
+	stopnpctimer;
+	if (!$Rift_Inv_Active) end;
+	if ($Rift_Inv_Left > 0) {
+		$Rift_Ash_Hurt = gettimetick(2) + 3600;
+		announce "[裂界紀元] 裂界餘波清剿失敗......灰燼村雜貨漲價 1 小時，村民受傷。", 0, "0xFF6666", FW_NORMAL, 12;
+		killmonster "moc_fild07", "裂界紀元_Ch1控制::OnInvDead";
+		killmonster "moc_ruins", "裂界紀元_Ch1控制::OnInvDead";
+	} else {
+		announce "[裂界紀元] 裂界餘波已平息！灰燼村暫時安全。", 0, "0x66FF99", FW_NORMAL, 12;
+	}
+	$Rift_Inv_Active = 0;
+	$Rift_Inv_Left = 0;
+	end;
+
+OnQuestPenDead:
+	if (playerattached() && Rift_Ch1 == 3) {
+		Rift_InvKills += 1;
+		if (Rift_InvKills > 5) Rift_InvKills = 5;
+		dispbottom "[裂界紀元] 滲透體清除進度 " + Rift_InvKills + " / 5";
+	}
+	end;
+
+OnInvDead:
+	if (playerattached() && Rift_Ch1 == 3) {
+		Rift_InvKills += 1;
+		if (Rift_InvKills > 5) Rift_InvKills = 5;
+		dispbottom "[裂界紀元] 滲透體清除進度 " + Rift_InvKills + " / 5";
+	}
+	if ($Rift_Inv_Left > 0)
+		$Rift_Inv_Left -= 1;
+	if ($Rift_Inv_Left <= 0 && $Rift_Inv_Active) {
+		$Rift_Inv_Left = 0;
+		stopnpctimer;
+		$Rift_Inv_Active = 0;
+		announce "[裂界紀元] 所有裂界滲透體已被消滅！餘波平息。", 0, "0x66FF99", FW_NORMAL, 12;
+	}
+	end;
+}

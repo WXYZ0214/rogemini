@@ -1,0 +1,5020 @@
+# This file is a part of rAthena.
+#   Copyright(C) 2021 rAthena Development Team
+#   https://rathena.org - https://github.com/rathena
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <http://www.gnu.org/licenses/>.
+#
+###########################################################################
+# 技能資料庫
+###########################################################################
+#
+# 技能設定
+#
+###########################################################################
+# - Id                        唯一技能 ID。
+#   Name                      技能 Aegis 名稱。
+#   Description               技能描述。
+#   MaxLevel                  最大技能等級。
+#   Type                      技能類型。 （預設值: None）
+#   TargetType                技能目標類型。 （預設值: Passive）
+#   DamageFlags:              技能傷害屬性。
+#   Flags:                    技能資訊標記。
+#   Range:                    技能範圍。 （預設值: 0）
+#     - Level                 技能等級。
+#       Size                  特定技能等級的範圍。
+#   Hit                       技能命中類型。 （預設值: Normal）
+#   HitCount:                 技能命中次數。 （預設值: 0）
+#     - Level                 技能等級。
+#       Count                 特定技能等級的命中次數。
+#   Element:                  技能屬性。 （預設值: Neutral）
+#     - Level                 技能等級。
+#       Element               特定技能等級的屬性。
+#   SplashArea:               技能濺射影響範圍。 （預設值: 0）
+#     - Level                 技能等級。
+#       Area                  特定技能等級的濺射範圍。
+#   ActiveInstance:           地面上可同時存在的最大技能實例數量。 （預設值: 0）
+#     - Level                 技能等級。
+#       Max                   特定技能等級的活躍實例數。
+#   Knockback:                技能擊退的格數。 （預設值: 0）
+#     - Level                 技能等級。
+#       Amount                特定技能等級的擊退格數。
+#   GiveAp:                   技能施放成功時給予的 AP。 （預設值: 0）
+#     - Level                 技能等級。
+#       Amount                特定技能等級獲得的 AP。
+#   CopyFlags:                決定技能是否可被複製。 （可選）
+#     Skill:                  可複製的技能類型。
+#     RemoveRequirement:      移除需求類型。 （可選）
+#   NoNearNPC:                決定技能是否可在 NPC 附近使用。 （可選）
+#     AdditionalRange         距離 NPC 多少格內可施放技能。 （可選）
+#     Type:                   NPC 類型。
+#   CastCancel                被攻擊時是否取消施放。 （預設值: false）
+#   CastDefenseReduction      技能施放期間的防禦減少率。 （預設值: 0）
+#   CastTime:                 技能施放時間（毫秒）。 （預設值: 0）
+#     - Level                 技能等級。
+#       Time                  特定技能等級的施放時間（毫秒）。
+#   AfterCastActDelay:        施放後角色無法使用技能的時間（毫秒）。 （預設值: 0）
+#     - Level                 技能等級。
+#       Time                  特定技能等級的施放後動作延遲（毫秒）。
+#   AfterCastWalkDelay:       施放後角色無法移動的時間（毫秒）。 （預設值: 0）
+#     - Level                 技能等級。
+#       Time                  特定技能等級的施放後移動延遲（毫秒）。
+#   Duration1:                技能持續時間（毫秒）。 （預設值: 0）
+#     - Level                 技能等級。
+#       Time                  特定技能等級的技能持續時間（毫秒）。
+#   Duration2:                技能持續時間（毫秒）。 （預設值: 0）
+#     - Level                 技能等級。
+#       Time                  特定技能等級的技能持續時間（毫秒）。
+#   Cooldown:                 角色可再次使用相同技能前的冷卻時間（毫秒）。 （預設值: 0）
+#     - Level                 技能等級。
+#       Time                  特定技能等級的冷卻時間（毫秒）。
+#   FixedCastTime:            技能施放期間的固定施法時間（毫秒）。 （預設值: 0）
+#     - Level                 技能等級。
+#       Time                  特定技能等級的施放後動作延遲（毫秒）。
+#   CastTimeFlags:            技能施放時間的效果。 （可選）
+#   CastDelayFlags:           技能延遲的效果。 （可選）
+#   Requires:                 施放技能的需求列表。 （可選）
+#     HpCost:                 施放所需的 HP。 （預設值: 0）
+#       - Level               技能等級。
+#         Amount              特定技能等級所需的 HP。
+#     SpCost:                 施放所需的 SP。 （預設值: 0）
+#       - Level               技能等級。
+#         Amount              特定技能等級所需的 SP。
+#     ApCost:                 施放所需的 AP。 （預設值: 0）
+#       - Level               技能等級。
+#         Amount              特定技能等級所需的 AP。
+#     HpRateCost:             施放所需的 HP 比率。正值使用當前 HP, 負值使用最大 HP。 （預設值: 0）
+#       - Level               技能等級。
+#         Amount              特定技能等級所需的 HP 比率。
+#     SpRateCost:             施放所需的 SP 比率。正值使用當前 SP, 負值使用最大 SP。 （預設值: 0）
+#       - Level               技能等級。
+#         Amount              特定技能等級所需的 SP 比率。
+#     ApRateCost:             施放所需的 AP 比率。正值使用當前 AP, 負值使用最大 AP。 （預設值: 0）
+#       - Level               技能等級。
+#         Amount              特定技能等級所需的 AP 比率。
+#     MaxHpTrigger:           施放技能所需的最高 HP 量。 （預設值: 0）
+#       - Level               技能等級。
+#         Amount              特定技能等級的最高 HP 觸發量。
+#     ZenyCost:               施放所需的 Zeny。 （預設值: 0）
+#       - Level               技能等級。
+#         Amount              特定技能等級所需的 Zeny。
+#     Weapon:                 施放所需的武器。 （預設值: All）
+#     Ammo:                   施放所需的彈藥。 （預設值: None）
+#     AmmoAmount:             施放所需的彈藥數量。 （預設值: 0）
+#       - Level               技能等級。
+#         Amount              特定技能等級所需的彈藥數量。
+#     State                   施放所需的特殊狀態。 （預設值: None）
+#     Status:                 施放所需的狀態變化。 （預設值: nullptr）
+#     SpiritSphereCost:       施放所需的彈珠數量。 （預設值: 0）
+#       - Level               技能等級。
+#         Amount              特定技能等級所需的彈珠數量。
+#     ItemCost:               施放所需的道具。 （預設值: 0）
+#       - Item                道具名稱。
+#         Amount              道具數量。
+#         Level               技能等級。若提供, 則技能道具檢查變為依等級而定。 （預設值: 套用至所有等級）
+#     Equipment:              施放所需裝備的道具。 （預設值: nullptr）
+#   Unit:                     技能單元值。 （可選）
+#     Id                      技能單元 ID。
+#     AlternateId:            替代技能單元 ID。 （預設值: 0）
+#     Layout:                 技能單元佈局。 （預設值: 0）
+#       - Level               技能等級。
+#         Size                特定技能等級的單元佈局。
+#     Range:                  技能單元範圍。 （預設值: 0）
+#       - Level               技能等級。
+#         Size                特定技能等級的單元範圍。
+#     Interval                技能單元間隔（毫秒）。 （預設值: 0）
+#     Target                  技能單元目標類型。 （預設值: All）
+#     Flag:                   技能單元標記。 （預設值: None）
+#   Status                    與技能相關聯的狀態變化。 （可選）
+###########################################################################
+
+Header:
+  Type: SKILL_DB
+  Version: 3
+
+
+
+
+Body:
+  - Id: 1
+    Name: NV_BASIC
+    Description: 基本技能
+    MaxLevel: 9
+  - Id: 2
+    Name: SM_SWORD
+    Description: 單手劍使用熟練度
+    MaxLevel: 10
+  - Id: 3
+    Name: SM_TWOHAND
+    Description: 雙手劍使用熟練度
+    MaxLevel: 10
+  - Id: 4
+    Name: SM_RECOVERY
+    Description: 快速回覆
+    MaxLevel: 10
+  - Id: 5
+    Name: SM_BASH
+    Description: 狂擊
+    MaxLevel: 10
+  - Id: 6
+    Name: SM_PROVOKE
+    Description: 挑釁
+    MaxLevel: 10
+  - Id: 7
+    Name: SM_MAGNUM
+    Description: 怒爆
+    MaxLevel: 10
+  - Id: 8
+    Name: SM_ENDURE
+    Description: 霸體
+    MaxLevel: 10
+  - Id: 9
+    Name: MG_SRECOVERY
+    Description: 禪心
+    MaxLevel: 10
+  - Id: 10
+    Name: MG_SIGHT
+    Description: 火狩
+    MaxLevel: 1
+  - Id: 11
+    Name: MG_NAPALMBEAT
+    Description: 心靈爆破
+    MaxLevel: 10
+  - Id: 12
+    Name: MG_SAFETYWALL
+    Description: 暗之障壁
+    MaxLevel: 10
+  - Id: 13
+    Name: MG_SOULSTRIKE
+    Description: 聖靈召喚
+    MaxLevel: 10
+  - Id: 14
+    Name: MG_COLDBOLT
+    Description: 冰箭術
+    MaxLevel: 10
+  - Id: 15
+    Name: MG_FROSTDIVER
+    Description: 冰凍術
+    MaxLevel: 10
+  - Id: 16
+    Name: MG_STONECURSE
+    Description: 石化術
+    MaxLevel: 10
+  - Id: 17
+    Name: MG_FIREBALL
+    Description: 火球術
+    MaxLevel: 10
+  - Id: 18
+    Name: MG_FIREWALL
+    Description: 火焰之壁
+    MaxLevel: 10
+  - Id: 19
+    Name: MG_FIREBOLT
+    Description: 火箭術
+    MaxLevel: 10
+  - Id: 20
+    Name: MG_LIGHTNINGBOLT
+    Description: 雷擊術
+    MaxLevel: 10
+  - Id: 21
+    Name: MG_THUNDERSTORM
+    Description: 雷爆術
+    MaxLevel: 10
+  - Id: 22
+    Name: AL_DP
+    Description: 天使之護
+    MaxLevel: 10
+  - Id: 23
+    Name: AL_DEMONBANE
+    Description: 天使之擊
+    MaxLevel: 10
+  - Id: 24
+    Name: AL_RUWACH
+    Description: 光獵
+    MaxLevel: 1
+  - Id: 25
+    Name: AL_PNEUMA
+    Description: 光之障壁
+    MaxLevel: 1
+  - Id: 26
+    Name: AL_TELEPORT
+    Description: 瞬間移動
+    MaxLevel: 2
+  - Id: 27
+    Name: AL_WARP
+    Description: 傳送之陣
+    MaxLevel: 4
+  - Id: 28
+    Name: AL_HEAL
+    Description: 治癒術
+    MaxLevel: 10
+  - Id: 29
+    Name: AL_INCAGI
+    Description: 加速術
+    MaxLevel: 10
+  - Id: 30
+    Name: AL_DECAGI
+    Description: 緩速術
+    MaxLevel: 10
+  - Id: 31
+    Name: AL_HOLYWATER
+    Description: 天使之淚
+    MaxLevel: 1
+  - Id: 32
+    Name: AL_CRUCIS
+    Description: 天使之光
+    MaxLevel: 10
+  - Id: 33
+    Name: AL_ANGELUS
+    Description: 天使之障壁
+    MaxLevel: 10
+  - Id: 34
+    Name: AL_BLESSING
+    Description: 天使之賜福
+    MaxLevel: 10
+  - Id: 35
+    Name: AL_CURE
+    Description: 治療術
+    MaxLevel: 1
+  - Id: 36
+    Name: MC_INCCARRY
+    Description: 負重量上升
+    MaxLevel: 10
+  - Id: 37
+    Name: MC_DISCOUNT
+    Description: 低價買進
+    MaxLevel: 10
+  - Id: 38
+    Name: MC_OVERCHARGE
+    Description: 高價賣出
+    MaxLevel: 10
+  - Id: 39
+    Name: MC_PUSHCART
+    Description: 手推車使用
+    MaxLevel: 10
+  - Id: 40
+    Name: MC_IDENTIFY
+    Description: 物品鑑定
+    MaxLevel: 1
+  - Id: 41
+    Name: MC_VENDING
+    Description: 露天商店
+    MaxLevel: 10
+  - Id: 42
+    Name: MC_MAMMONITE
+    Description: 金錢攻擊
+    MaxLevel: 10
+  - Id: 43
+    Name: AC_OWL
+    Description: 鶚梟之眼
+    MaxLevel: 10
+  - Id: 44
+    Name: AC_VULTURE
+    Description: 蒼鷹之眼
+    MaxLevel: 10
+  # 本服平衡：弓箭手／獵人／神射手二連矢（見 技能修改.md／職業修改.md）
+  - Id: 46
+    Name: AC_DOUBLE
+    Description: 二連矢
+    MaxLevel: 10
+    Cooldown: 500
+  - Id: 47
+    Name: AC_SHOWER
+    Description: 箭雨
+    MaxLevel: 10
+    Cooldown: 300
+  # 本服平衡：二刀連擊觸發時可爆擊（含裝備 bDoubleRate；見 技能修改.md／職業修改.md）
+  - Id: 48
+    Name: TF_DOUBLE
+    Description: 二刀連擊
+    MaxLevel: 10
+    DamageFlags:
+      Critical: true
+  - Id: 49
+    Name: TF_MISS
+    Description: 殘影
+    MaxLevel: 10
+  - Id: 50
+    Name: TF_STEAL
+    Description: 偷竊
+    MaxLevel: 10
+  - Id: 51
+    Name: TF_HIDING
+    Description: 隱匿
+    MaxLevel: 10
+  - Id: 52
+    Name: TF_POISON
+    Description: 施毒
+    MaxLevel: 10
+  - Id: 53
+    Name: TF_DETOXIFY
+    Description: 解毒
+    MaxLevel: 1
+  - Id: 54
+    Name: ALL_RESURRECTION
+    Description: 復活術
+    MaxLevel: 4
+  - Id: 55
+    Name: KN_SPEARMASTERY
+    Description: 長矛使用熟練度
+    MaxLevel: 10
+  - Id: 56
+    Name: KN_PIERCE
+    Description: 連刺攻擊
+    MaxLevel: 10
+  - Id: 57
+    Name: KN_BRANDISHSPEAR
+    Description: 騎乘攻擊
+    MaxLevel: 10
+  - Id: 58
+    Name: KN_SPEARSTAB
+    Description: 長矛刺擊
+    MaxLevel: 10
+  - Id: 59
+    Name: KN_SPEARBOOMERANG
+    Description: 投擲長矛攻擊
+    MaxLevel: 5
+  - Id: 60
+    Name: KN_TWOHANDQUICKEN
+    Description: 雙手劍攻擊速度增加
+    MaxLevel: 10
+  - Id: 61
+    Name: KN_AUTOCOUNTER
+    Description: 反擊
+    MaxLevel: 5
+  - Id: 62
+    Name: KN_BOWLINGBASH
+    Description: 怪物互擊
+    MaxLevel: 10
+  - Id: 64
+    Name: KN_CAVALIERMASTERY
+    Description: 騎兵修練
+    MaxLevel: 5
+  - Id: 65
+    Name: PR_MACEMASTERY
+    Description: 權杖使用熟練度
+    MaxLevel: 10
+  - Id: 66
+    Name: PR_IMPOSITIO
+    Description: 神威祈福
+    MaxLevel: 5
+  - Id: 67
+    Name: PR_SUFFRAGIUM
+    Description: 天使之怒
+    MaxLevel: 3
+  - Id: 68
+    Name: PR_ASPERSIO
+    Description: 撒水祈福
+    MaxLevel: 5
+  - Id: 70
+    Name: PR_SANCTUARY
+    Description: 聖之祈福
+    MaxLevel: 10
+  - Id: 71
+    Name: PR_SLOWPOISON
+    Description: 緩毒術
+    MaxLevel: 4
+  - Id: 72
+    Name: PR_STRECOVERY
+    Description: 痊癒術
+    MaxLevel: 1
+  - Id: 73
+    Name: PR_KYRIE
+    Description: 霸邪之陣
+    MaxLevel: 10
+  - Id: 74
+    Name: PR_MAGNIFICAT
+    Description: 聖母之頌歌
+    MaxLevel: 5
+  - Id: 75
+    Name: PR_GLORIA
+    Description: 幸運之頌歌
+    MaxLevel: 5
+  - Id: 76
+    Name: PR_LEXDIVINA
+    Description: 沉默之術
+    MaxLevel: 10
+  - Id: 77
+    Name: PR_TURNUNDEAD
+    Description: 轉生術
+    MaxLevel: 10
+  - Id: 78
+    Name: PR_LEXAETERNA
+    Description: 天使之怒
+    MaxLevel: 1
+  - Id: 79
+    Name: PR_MAGNUS
+    Description: 十字驅魔攻擊
+    MaxLevel: 10
+  - Id: 80
+    Name: WZ_FIREPILLAR
+    Description: 火柱攻擊
+    MaxLevel: 10
+  - Id: 83
+    Name: WZ_METEOR
+    Description: 隕石術
+    MaxLevel: 10
+  - Id: 84
+    Name: WZ_JUPITEL
+    Description: 雷鳴術
+    MaxLevel: 10
+  - Id: 85
+    Name: WZ_VERMILION
+    Description: 怒雷強擊
+    MaxLevel: 10
+  - Id: 86
+    Name: WZ_WATERBALL
+    Description: 水球術
+    MaxLevel: 5
+  - Id: 87
+    Name: WZ_ICEWALL
+    Description: 冰刃之牆
+    MaxLevel: 10
+  - Id: 88
+    Name: WZ_FROSTNOVA
+    Description: 霜凍之術
+    MaxLevel: 10
+  - Id: 89
+    Name: WZ_STORMGUST
+    Description: 暴風雪
+    MaxLevel: 10
+  - Id: 90
+    Name: WZ_EARTHSPIKE
+    Description: 地震術
+    MaxLevel: 5
+  - Id: 91
+    Name: WZ_HEAVENDRIVE
+    Description: 崩裂術
+    MaxLevel: 5
+  - Id: 92
+    Name: WZ_QUAGMIRE
+    Description: 泥沼地
+    MaxLevel: 5
+  - Id: 94
+    Name: BS_IRON
+    Description: 鐵製造
+    MaxLevel: 5
+  - Id: 95
+    Name: BS_STEEL
+    Description: 鋼製造
+    MaxLevel: 5
+  - Id: 97
+    Name: BS_ORIDEOCON
+    Description: 神之金屬研究
+    MaxLevel: 5
+  - Id: 107
+    Name: BS_WEAPONRESEARCH
+    Description: 武器研究
+    MaxLevel: 10
+  - Id: 108
+    Name: BS_REPAIRWEAPON
+    Description: 武器修理
+    MaxLevel: 1
+  - Id: 109
+    Name: BS_SKINTEMPER
+    Description: 強化火屬性
+    MaxLevel: 5
+  - Id: 110
+    Name: BS_HAMMERFALL
+    Description: 大地之擊
+    MaxLevel: 5
+  - Id: 111
+    Name: BS_ADRENALINE
+    Description: 速度激發
+    MaxLevel: 5
+  - Id: 112
+    Name: BS_WEAPONPERFECT
+    Description: 無視體型攻擊
+    MaxLevel: 5
+  - Id: 114
+    Name: BS_MAXIMIZE
+    Description: 武器值最大化
+    MaxLevel: 5
+  - Id: 115
+    Name: HT_SKIDTRAP
+    Description: 滑動陷阱
+    MaxLevel: 5
+  - Id: 116
+    Name: HT_LANDMINE
+    Description: 地雷陷阱
+    MaxLevel: 5
+  - Id: 117
+    Name: HT_ANKLESNARE
+    Description: 定位陷阱
+    MaxLevel: 5
+  - Id: 119
+    Name: HT_SANDMAN
+    Description: 睡魔陷阱
+    MaxLevel: 5
+  - Id: 120
+    Name: HT_FLASHER
+    Description: 強光陷阱
+    MaxLevel: 5
+  - Id: 121
+    Name: HT_FREEZINGTRAP
+    Description: 霜凍陷阱
+    MaxLevel: 5
+  - Id: 122
+    Name: HT_BLASTMINE
+    Description: 定時爆炸陷阱
+    MaxLevel: 5
+  - Id: 123
+    Name: HT_CLAYMORETRAP
+    Description: 爆散陷阱
+    MaxLevel: 5
+  - Id: 124
+    Name: HT_REMOVETRAP
+    Description: 陷阱移除
+    MaxLevel: 1
+  - Id: 125
+    Name: HT_TALKIEBOX
+    Description: 陷阱探查
+    MaxLevel: 1
+  - Id: 126
+    Name: HT_BEASTBANE
+    Description: 動物殺手
+    MaxLevel: 10
+  - Id: 128
+    Name: HT_STEELCROW
+    Description: 鋼製喙
+    MaxLevel: 10
+  - Id: 129
+    Name: HT_BLITZBEAT
+    Description: 閃電衝擊
+    MaxLevel: 5
+  - Id: 130
+    Name: HT_DETECTING
+    Description: 獵鷹尋敵
+    MaxLevel: 4
+  - Id: 131
+    Name: HT_SPRINGTRAP
+    Description: 爆破陷阱
+    MaxLevel: 5
+  - Id: 134
+    Name: AS_KATAR
+    Description: 拳刃修練
+    MaxLevel: 10
+  - Id: 135
+    Name: AS_CLOAKING
+    Description: 偽裝
+    MaxLevel: 10
+  # 本服平衡：十字刺客音速衝擊（見 技能修改.md／職業修改.md）
+  - Id: 136
+    Name: AS_SONICBLOW
+    Description: 音速投擲
+    MaxLevel: 10
+    Cooldown: 1500
+    AfterCastWalkDelay: 1500
+  - Id: 137
+    Name: AS_GRIMTOOTH
+    Description: 無影之牙
+    MaxLevel: 5
+  - Id: 138
+    Name: AS_ENCHANTPOISON
+    Description: 塗毒
+    MaxLevel: 10
+  - Id: 139
+    Name: AS_POISONREACT
+    Description: 毒性反彈
+    MaxLevel: 10
+  - Id: 140
+    Name: AS_VENOMDUST
+    Description: 病毒散撥
+    MaxLevel: 10
+  - Id: 141
+    Name: AS_SPLASHER
+    Description: 毒性感染
+    MaxLevel: 10
+  - Id: 143
+    Name: NV_TRICKDEAD
+    Description: 裝死
+    MaxLevel: 1
+  - Id: 144
+    Name: SM_MOVINGRECOVERY
+    Description: 移動時恢復HP
+    MaxLevel: 1
+  - Id: 145
+    Name: SM_FATALBLOW
+    Description: 攻擊弱點
+    MaxLevel: 1
+  - Id: 146
+    Name: SM_AUTOBERSERK
+    Description: 自我挑釁
+    MaxLevel: 1
+  - Id: 147
+    Name: AC_MAKINGARROW
+    Description: 製作箭
+    MaxLevel: 1
+  - Id: 149
+    Name: TF_SPRINKLESAND
+    Description: 噴砂
+    MaxLevel: 1
+  - Id: 150
+    Name: TF_BACKSLIDING
+    Description: 後退迴避
+    MaxLevel: 1
+  - Id: 153
+    Name: MC_CARTREVOLUTION
+    Description: 手推車攻擊
+    MaxLevel: 1
+  - Id: 154
+    Name: MC_CHANGECART
+    Description: 改裝手推車
+    MaxLevel: 1
+  - Id: 156
+    Name: AL_HOLYLIGHT
+    Description: 神聖之光
+    MaxLevel: 1
+  - Id: 157
+    Name: MG_ENERGYCOAT
+    Description: 能量外套
+    MaxLevel: 1
+  - Id: 205
+    Name: NPC_DEFENDER
+    Description: 防禦
+    MaxLevel: 1
+  - Id: 212
+    Name: RG_BACKSTAP
+    Description: 背刺
+    MaxLevel: 10
+  - Id: 213
+    Name: RG_TUNNELDRIVE
+    Description: 潛行
+    MaxLevel: 5
+  - Id: 215
+    Name: RG_STRIPWEAPON
+    Description: 卸除武器
+    MaxLevel: 5
+  - Id: 216
+    Name: RG_STRIPSHIELD
+    Description: 卸除盾牌
+    MaxLevel: 5
+  - Id: 217
+    Name: RG_STRIPARMOR
+    Description: 卸除盔甲
+    MaxLevel: 5
+  - Id: 218
+    Name: RG_STRIPHELM
+    Description: 卸除頭盔
+    MaxLevel: 5
+  - Id: 219
+    Name: RG_INTIMIDATE
+    Description: 奪取
+    MaxLevel: 5
+  - Id: 225
+    Name: RG_PLAGIARISM
+    Description: 威脅
+    MaxLevel: 10
+  - Id: 226
+    Name: AM_AXEMASTERY
+    Description: 斧頭使用熟練度
+    MaxLevel: 10
+  - Id: 227
+    Name: AM_LEARNINGPOTION
+    Description: 藥水研究
+    MaxLevel: 10
+  - Id: 230
+    Name: AM_ACIDTERROR
+    Description: 強酸攻擊
+    MaxLevel: 5
+  - Id: 232
+    Name: AM_CANNIBALIZE
+    Description: 召喚食人花
+    MaxLevel: 5
+  - Id: 238
+    Name: AM_BIOETHICS
+    Description: 生命倫理
+    MaxLevel: 1
+  - Id: 243
+    Name: AM_CALLHOMUN
+    Description: 召喚人工生命
+    MaxLevel: 1
+  - Id: 248
+    Name: CR_TRUST
+    Description: 信任
+    MaxLevel: 10
+  - Id: 251
+    Name: CR_SHIELDBOOMERANG
+    Description: 盾迴旋
+    MaxLevel: 5
+  - Id: 253
+    Name: CR_HOLYCROSS
+    Description: 聖十字攻擊
+    MaxLevel: 10
+  - Id: 254
+    Name: CR_GRANDCROSS
+    Description: 十字審判
+    MaxLevel: 10
+  - Id: 255
+    Name: CR_DEVOTION
+    Description: 犧牲
+    MaxLevel: 5
+  - Id: 258
+    Name: CR_SPEARQUICKEN
+    Description: 長矛攻擊速度增加
+    MaxLevel: 10
+  - Id: 260
+    Name: MO_SPIRITSRECOVERY
+    Description: 調息
+    MaxLevel: 5
+  - Id: 261
+    Name: MO_CALLSPIRITS
+    Description: 聚氣
+    MaxLevel: 5
+  - Id: 262
+    Name: MO_ABSORBSPIRITS
+    Description: 吸氣
+    MaxLevel: 1
+  - Id: 264
+    Name: MO_BODYRELOCATION
+    Description: 刺刃
+    MaxLevel: 1
+  - Id: 265
+    Name: MO_DODGE
+    Description: 閃避
+    MaxLevel: 10
+  - Id: 269
+    Name: MO_BLADESTOP
+    Description: 撥雲見日
+    MaxLevel: 5
+  - Id: 270
+    Name: MO_EXPLOSIONSPIRITS
+    Description: 爆氣
+    MaxLevel: 5
+  # 本服平衡：神官十字驅魔術（客戶端 SkillName＝十字驅魔攻擊；見 技能修改.md／職業修改.md）
+  # CastTime 15000→10000（約縮 33%）；後搖／SP／藍寶石／傷害不動；暗屬目標擴大見 skill.cpp UNT_MAGNUS（待批次編譯）
+  - Id: 79
+    Name: PR_MAGNUS
+    Description: 十字驅魔攻擊
+    MaxLevel: 10
+    CastTime: 10000
+  # 本服平衡：智者／超魔導士 速讀術（客戶端 SkillName＝速讀術＝PF_MEMORIZE；非 SA_FREECAST 自由施法）
+  # Pre-Re CastTime 5000 且 IgnoreDex／IgnoreStatus＝等同固定詠唱；縮至 3000（明顯縮短）；SP／次數效果不動
+  - Id: 403
+    Name: PF_MEMORIZE
+    Description: 速讀術
+    MaxLevel: 1
+    CastTime: 3000
+  # 本服平衡：超魔導士三大法術（見 技能修改.md／職業修改.md）
+  # Pre-Re 無 FixedCastTime；縮短 CastTime（詠唱）＋AfterCastActDelay（後搖）＋獨立 Cooldown 防同招連發
+  - Id: 83
+    Name: WZ_METEOR
+    Description: 隕石術
+    MaxLevel: 10
+    CastTime: 7500
+    AfterCastActDelay:
+      - Level: 1
+        Time: 1000
+      - Level: 2
+        Time: 1500
+      - Level: 3
+        Time: 1500
+      - Level: 4
+        Time: 2000
+      - Level: 5
+        Time: 2000
+      - Level: 6
+        Time: 2500
+      - Level: 7
+        Time: 2500
+      - Level: 8
+        Time: 3000
+      - Level: 9
+        Time: 3000
+      - Level: 10
+        Time: 3500
+    Cooldown: 6000
+  - Id: 85
+    Name: WZ_VERMILION
+    Description: 怒雷強擊
+    MaxLevel: 10
+    CastTime:
+      - Level: 1
+        Time: 7500
+      - Level: 2
+        Time: 7250
+      - Level: 3
+        Time: 7000
+      - Level: 4
+        Time: 6750
+      - Level: 5
+        Time: 6500
+      - Level: 6
+        Time: 6250
+      - Level: 7
+        Time: 6000
+      - Level: 8
+        Time: 5750
+      - Level: 9
+        Time: 5500
+      - Level: 10
+        Time: 5250
+    AfterCastActDelay: 2500
+    Cooldown: 6000
+  - Id: 89
+    Name: WZ_STORMGUST
+    Description: 暴風雪
+    MaxLevel: 10
+    CastTime:
+      - Level: 1
+        Time: 3000
+      - Level: 2
+        Time: 3500
+      - Level: 3
+        Time: 4000
+      - Level: 4
+        Time: 4500
+      - Level: 5
+        Time: 5000
+      - Level: 6
+        Time: 5500
+      - Level: 7
+        Time: 6000
+      - Level: 8
+        Time: 6500
+      - Level: 9
+        Time: 7000
+      - Level: 10
+        Time: 7500
+    AfterCastActDelay: 2500
+    Cooldown: 6000
+  - Id: 275
+    Name: SA_CASTCANCEL
+    Description: 詠唱取消
+    MaxLevel: 5
+  - Id: 276
+    Name: SA_MAGICROD
+    Description: 魔法棒
+    MaxLevel: 5
+  - Id: 277
+    Name: SA_SPELLBREAKER
+    Description: 施法中斷
+    MaxLevel: 5
+  - Id: 278
+    Name: SA_FREECAST
+    Description: 自由施法
+    MaxLevel: 10
+  - Id: 279
+    Name: SA_AUTOSPELL
+    Description: 自動施法
+    MaxLevel: 10
+  - Id: 280
+    Name: SA_FLAMELAUNCHER
+    Description: 火屬性附加
+    MaxLevel: 5
+  - Id: 281
+    Name: SA_FROSTWEAPON
+    Description: 水屬性附加
+    MaxLevel: 5
+  - Id: 282
+    Name: SA_LIGHTNINGLOADER
+    Description: 風屬性附加
+    MaxLevel: 5
+  - Id: 283
+    Name: SA_SEISMICWEAPON
+    Description: 地屬性附加
+    MaxLevel: 5
+  - Id: 284
+    Name: SA_DRAGONOLOGY
+    Description: 龍學
+    MaxLevel: 5
+  - Id: 285
+    Name: SA_VOLCANO
+    Description: 火山
+    MaxLevel: 5
+  - Id: 286
+    Name: SA_DELUGE
+    Description: 洪水
+    MaxLevel: 5
+  - Id: 287
+    Name: SA_VIOLENTGALE
+    Description: 狂風
+    MaxLevel: 5
+  - Id: 288
+    Name: SA_LANDPROTECTOR
+    Description: 大地保護
+    MaxLevel: 5
+  - Id: 305
+    Name: BD_ENCORE
+    Description: 安可
+    MaxLevel: 1
+  - Id: 306
+    Name: BD_LULLABY
+    Description: 搖籃曲
+    MaxLevel: 1
+  - Id: 315
+    Name: BA_MUSICALLESSON
+    Description: 音樂課
+    MaxLevel: 10
+  - Id: 316
+    Name: BA_MUSICALSTRIKE
+    Description: 音樂攻擊
+    MaxLevel: 5
+  - Id: 317
+    Name: BA_DISSONANCE
+    Description: 不和諧音
+    MaxLevel: 5
+  - Id: 318
+    Name: BA_FROSTJOKER
+    Description: 冷笑話
+    MaxLevel: 5
+  - Id: 323
+    Name: DC_DANCINGLESSON
+    Description: 舞蹈課
+    MaxLevel: 10
+  - Id: 356
+    Name: LK_PARRYING
+    Description: 雙手劍持擋
+    MaxLevel: 10
+  - Id: 357
+    Name: LK_CONCENTRATION
+    Description: 集中攻擊
+    MaxLevel: 5
+  - Id: 358
+    Name: LK_TENSIONRELAX
+    Description: 放鬆
+    MaxLevel: 1
+  - Id: 359
+    Name: LK_BERSERK
+    Description: 狂怒之槍
+    MaxLevel: 1
+  - Id: 360
+    Name: LK_FURY
+    Description: 爆氣
+    MaxLevel: 1
+  - Id: 361
+    Name: HP_ASSUMPTIO
+    Description: 聖母之祈福
+    MaxLevel: 5
+  - Id: 363
+    Name: HP_MEDITATIO
+    Description: 冥想
+    MaxLevel: 10
+  - Id: 364
+    Name: HW_SOULDRAIN
+    Description: 靈魂消耗
+    MaxLevel: 10
+  - Id: 372
+    Name: CH_CHAINCRUSH
+    Description: 伏虎拳
+    MaxLevel: 10
+  - Id: 376
+    Name: ASC_KATAR
+    Description: 拳刃修練
+    MaxLevel: 5
+  - Id: 380
+    Name: SN_SIGHT
+    Description: 獵鷹之眼
+    MaxLevel: 10
+  - Id: 381
+    Name: SN_FALCONASSAULT
+    Description: 獵鷹突擊
+    MaxLevel: 5
+  - Id: 387
+    Name: WS_CARTBOOST
+    Description: 手推車加速
+    MaxLevel: 1
+  # 本服平衡：詩人／舞孃 奧義箭亂舞（見 技能修改.md）
+  - Id: 394
+    Name: CG_ARROWVULCAN
+    Description: 奧義箭亂舞
+    MaxLevel: 10
+    AfterCastActDelay:
+      - Level: 1
+        Time: 1400
+      - Level: 2
+        Time: 1400
+      - Level: 3
+        Time: 1400
+      - Level: 4
+        Time: 1400
+      - Level: 5
+        Time: 1400
+      - Level: 6
+        Time: 1500
+      - Level: 7
+        Time: 1500
+      - Level: 8
+        Time: 1500
+      - Level: 9
+        Time: 1500
+      - Level: 10
+        Time: 1500
+  - Id: 396
+    Name: CG_MARIONETTE
+    Description: 操偶術
+    MaxLevel: 1
+  # 本服平衡：騎士領主螺旋擊刺（見 技能修改.md／職業修改.md）
+  # CastTime／AfterCastActDelay 約砍半；體型公式見 battle.cpp（待編譯）
+  - Id: 397
+    Name: LK_SPIRALPIERCE
+    Description: 螺旋刺擊
+    MaxLevel: 5
+    CastTime:
+      - Level: 1
+        Time: 150
+      - Level: 2
+        Time: 250
+      - Level: 3
+        Time: 350
+      - Level: 4
+        Time: 450
+      - Level: 5
+        Time: 500
+    AfterCastActDelay:
+      - Level: 1
+        Time: 600
+      - Level: 2
+        Time: 700
+      - Level: 3
+        Time: 800
+      - Level: 4
+        Time: 900
+      - Level: 5
+        Time: 1000
+  - Id: 402
+    Name: PF_MINDBREAKER
+    Description: 念力連擊
+    MaxLevel: 5
+  - Id: 406
+    Name: ASC_METEORASSAULT
+    Description: 心靈斬
+    MaxLevel: 10
+  - Id: 411
+    Name: TK_RUN
+    Description: 衝刺
+    MaxLevel: 10
+  - Id: 419
+    Name: TK_COUNTER
+    Description: 反擊
+    MaxLevel: 7
+  - Id: 421
+    Name: TK_JUMPKICK
+    Description: 跳踢
+    MaxLevel: 7
+  - Id: 423
+    Name: TK_SPTIME
+    Description: 太拳HP恢復
+    MaxLevel: 10
+  - Id: 424
+    Name: TK_POWER
+    Description: 太拳SP恢復
+    MaxLevel: 5
+  - Id: 462
+    Name: SL_KAIZEL
+    Description: 凱吉爾
+    MaxLevel: 7
+  - Id: 463
+    Name: SL_KAAHI
+    Description: 凱希
+    MaxLevel: 7
+  - Id: 465
+    Name: SL_KAITE
+    Description: 凱伊特
+    MaxLevel: 7
+  - Id: 466
+    Name: SL_KAINA
+    Description: 凱那
+    MaxLevel: 7
+  - Id: 467
+    Name: SL_STIN
+    Description: 史汀
+    MaxLevel: 7
+  - Id: 468
+    Name: SL_STUN
+    Description: 史敦
+    MaxLevel: 7
+  - Id: 469
+    Name: SL_SMA
+    Description: 史瑪
+    MaxLevel: 10
+  - Id: 472
+    Name: SL_SKA
+    Description: 史卡
+    MaxLevel: 3
+  - Id: 475
+    Name: ST_PRESERVE
+    Description: 保留
+    MaxLevel: 1
+  # 本服平衡：聖殿十字軍連續盾擊（PA_SHIELDCHAIN＝客戶端「連續盾擊」）
+  # Pre-Re 本就吃防禦（無 IgnoreDefense）；補 Element:Weapon 讓武器屬性／附魔生效
+  # 破甲錐支援見 battle.cpp is_attack_piercing（待編譯）
+  - Id: 480
+    Name: PA_SHIELDCHAIN
+    Description: 連續盾擊
+    MaxLevel: 5
+    Element: Weapon
+  - Id: 489
+    Name: CG_TAROTCARD
+    Description: 塔羅牌
+    MaxLevel: 5
+  # 本服平衡：創造者強酸火煙瓶投擲（見 技能修改.md）
+  - Id: 490
+    Name: CR_ACIDDEMONSTRATION
+    Description: 強酸火煙瓶投擲
+    MaxLevel: 10
+    AfterCastActDelay: 1000
+    Cooldown: 1500
+    Requires:
+      SpCost: 45
+  - Id: 491
+    Name: CR_CULTIVATION
+    Description: 建造系統
+    MaxLevel: 2
+  - Id: 493
+    Name: TK_MISSION
+    Description: 太拳任務
+    MaxLevel: 1
+  - Id: 502
+    Name: GS_TRIPLEACTION
+    Description: 三連射
+    MaxLevel: 1
+  - Id: 505
+    Name: GS_ADJUSTMENT
+    Description: 調整
+    MaxLevel: 1
+  - Id: 506
+    Name: GS_INCREASING
+    Description: 命中率遞增
+    MaxLevel: 1
+  - Id: 507
+    Name: GS_MAGICALBULLET
+    Description: 魔術彈
+    MaxLevel: 1
+  - Id: 508
+    Name: GS_CRACKER
+    Description: 轟然巨響
+    MaxLevel: 1
+  - Id: 509
+    Name: GS_SINGLEACTION
+    Description: 單槍射擊
+    MaxLevel: 10
+  - Id: 510
+    Name: GS_SNAKEEYE
+    Description: 蛇眼
+    MaxLevel: 10
+  # 本服平衡：連鎖衝擊觸發時可爆擊（見 技能修改.md／職業修改.md）
+  - Id: 511
+    Name: GS_CHAINACTION
+    Description: 連鎖衝擊
+    MaxLevel: 10
+    DamageFlags:
+      Critical: true
+  - Id: 512
+    Name: GS_TRACKING
+    Description: 追蹤
+    MaxLevel: 10
+  - Id: 513
+    Name: GS_DISARM
+    Description: 武器卸除
+    MaxLevel: 5
+  - Id: 514
+    Name: GS_PIERCINGSHOT
+    Description: 穿透射擊
+    MaxLevel: 5
+  # 本服平衡：神槍手連發系（見 技能修改.md／職業修改.md）
+  - Id: 515
+    Name: GS_RAPIDSHOWER
+    Description: 五連擊
+    MaxLevel: 10
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 16
+        - Level: 2
+          Amount: 18
+        - Level: 3
+          Amount: 20
+        - Level: 4
+          Amount: 21
+        - Level: 5
+          Amount: 23
+        - Level: 6
+          Amount: 24
+        - Level: 7
+          Amount: 26
+        - Level: 8
+          Amount: 27
+        - Level: 9
+          Amount: 29
+        - Level: 10
+          Amount: 30
+  - Id: 516
+    Name: GS_DESPERADO
+    Description: 亡命之徒
+    MaxLevel: 10
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 24
+        - Level: 2
+          Amount: 26
+        - Level: 3
+          Amount: 27
+        - Level: 4
+          Amount: 29
+        - Level: 5
+          Amount: 30
+        - Level: 6
+          Amount: 32
+        - Level: 7
+          Amount: 33
+        - Level: 8
+          Amount: 35
+        - Level: 9
+          Amount: 36
+        - Level: 10
+          Amount: 38
+  - Id: 517
+    Name: GS_GATLINGFEVER
+    Description: 格林狂熱
+    MaxLevel: 10
+  - Id: 519
+    Name: GS_FULLBUSTER
+    Description: 全面破壞
+    MaxLevel: 10
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 15
+        - Level: 2
+          Amount: 19
+        - Level: 3
+          Amount: 23
+        - Level: 4
+          Amount: 26
+        - Level: 5
+          Amount: 30
+        - Level: 6
+          Amount: 34
+        - Level: 7
+          Amount: 38
+        - Level: 8
+          Amount: 41
+        - Level: 9
+          Amount: 45
+        - Level: 10
+          Amount: 49
+  - Id: 520
+    Name: GS_SPREADATTACK
+    Description: 火力全開
+    MaxLevel: 10
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 11
+        - Level: 2
+          Amount: 15
+        - Level: 3
+          Amount: 19
+        - Level: 4
+          Amount: 23
+        - Level: 5
+          Amount: 26
+        - Level: 6
+          Amount: 30
+        - Level: 7
+          Amount: 34
+        - Level: 8
+          Amount: 38
+        - Level: 9
+          Amount: 41
+        - Level: 10
+          Amount: 45
+  - Id: 521
+    Name: GS_GROUNDDRIFT
+    Description: 地面漂移
+    MaxLevel: 10
+  # 本服平衡：忍者投擲系
+  - Id: 523
+    Name: NJ_SYURIKEN
+    Description: 投擲飛鏢
+    MaxLevel: 10
+  - Id: 524
+    Name: NJ_KUNAI
+    Description: 投擲飛刀
+    MaxLevel: 5
+    AfterCastActDelay: 400
+  - Id: 525
+    Name: NJ_HUUMA
+    Description: 風魔
+    MaxLevel: 5
+  - Id: 526
+    Name: NJ_ZENYNAGE
+    Description: 投擲金錢
+    MaxLevel: 10
+    AfterCastActDelay: 2000
+  - Id: 529
+    Name: NJ_SHADOWJUMP
+    Description: 影跳
+    MaxLevel: 5
+  - Id: 530
+    Name: NJ_KIRIKAGE
+    Description: 霧切
+    MaxLevel: 5
+  - Id: 538
+    Name: NJ_SUITON
+    Description: 冰柱
+    MaxLevel: 10
+  - Id: 540
+    Name: NJ_HUUJIN
+    Description: 風刃
+    MaxLevel: 10
+  - Id: 542
+    Name: NJ_KAMAITACHI
+    Description: 鐮鼬
+    MaxLevel: 5
+  # 本服平衡：忍者一閃擊（客戶端 SkillName＝一閃擊；見 職業修改.md）
+  - Id: 544
+    Name: NJ_ISSEN
+    Description: Final Strike
+    MaxLevel: 10
+    Cooldown: 3000
+  - Id: 730
+    Name: NPC_SR_CURSEDCIRCLE
+    Description: 詛咒之陣
+    MaxLevel: 1
+  - Id: 736
+    Name: NPC_PSYCHIC_WAVE
+    Description: 念力波
+    MaxLevel: 1
+  - Id: 739
+    Name: NPC_CLOUD_KILL
+    Description: 雲殺
+    MaxLevel: 5
+    # Pre-Re 缺 Status → 毒雲每 500ms 以 SC_NONE(-1) 洗版；對齊 R
+    Status: Poison
+  - Id: 740
+    Name: NPC_IGNITIONBREAK
+    Description: 燃燒斬
+    MaxLevel: 5
+  - Id: 741
+    Name: NPC_PHANTOMTHRUST
+    Description: 幻影突刺
+    MaxLevel: 5
+  - Id: 742
+    Name: NPC_POISON_BUSTER
+    Description: 毒爆破
+    MaxLevel: 2
+  - Id: 743
+    Name: NPC_HALLUCINATIONWALK
+    Description: 幻覺步
+    MaxLevel: 5
+  - Id: 744
+    Name: NPC_ELECTRICWALK
+    Description: 電之步
+    MaxLevel: 5
+  - Id: 745
+    Name: NPC_FIREWALK
+    Description: 火之步
+    MaxLevel: 5
+  - Id: 1001
+    Name: KN_CHARGEATK
+    Description: 衝鋒攻擊
+    MaxLevel: 1
+  - Id: 1002
+    Name: CR_SHRINK
+    Description: 縮小
+    MaxLevel: 1
+  - Id: 1003
+    Name: AS_SONICACCEL
+    Description: 音速加速
+    MaxLevel: 1
+  - Id: 1004
+    Name: AS_VENOMKNIFE
+    Description: 毒刀
+    MaxLevel: 1
+  - Id: 1005
+    Name: RG_CLOSECONFINE
+    Description: 緊密限制
+    MaxLevel: 1
+  - Id: 1006
+    Name: WZ_SIGHTBLASTER
+    Description: 火狩衝擊
+    MaxLevel: 1
+  - Id: 1007
+    Name: SA_CREATECON
+    Description: 製造濃縮
+    MaxLevel: 1
+  - Id: 1008
+    Name: SA_ELEMENTWATER
+    Description: 元素水
+    MaxLevel: 1
+  - Id: 1009
+    Name: HT_PHANTASMIC
+    Description: 幻影箭
+    MaxLevel: 1
+  - Id: 1012
+    Name: BS_UNFAIRLYTRICK
+    Description: 不正當手段
+    MaxLevel: 1
+  - Id: 1013
+    Name: BS_GREED
+    Description: 貪婪
+    MaxLevel: 1
+  - Id: 1014
+    Name: PR_REDEMPTIO
+    Description: 贖罪復活
+    MaxLevel: 1
+  - Id: 1015
+    Name: MO_KITRANSLATION
+    Description: 氣轉
+    MaxLevel: 1
+  - Id: 1016
+    Name: MO_BALKYOUNG
+    Description: 連環全身掌
+    MaxLevel: 1
+  - Id: 1017
+    Name: SA_ELEMENTGROUND
+    Description: 地屬性
+    MaxLevel: 1
+  - Id: 1018
+    Name: SA_ELEMENTFIRE
+    Description: 火屬性
+    MaxLevel: 1
+  - Id: 1019
+    Name: SA_ELEMENTWIND
+    Description: 風屬性
+    MaxLevel: 1
+  - Id: 2001
+    Name: RK_ENCHANTBLADE
+    Description: 魔力劍
+    MaxLevel: 10
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Enchantblade
+  - Id: 2002
+    Name: RK_SONICWAVE
+    Description: 音波斬
+    MaxLevel: 10
+  - Id: 2003
+    Name: RK_DEATHBOUND
+    Description: 死亡反彈
+    MaxLevel: 10
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Deathbound
+  - Id: 2004
+    Name: RK_HUNDREDSPEAR
+    Description: 百矛穿刺
+    MaxLevel: 10
+  - Id: 2005
+    Name: RK_WINDCUTTER
+    Description: 風之斬
+    MaxLevel: 5
+  - Id: 2006
+    Name: RK_IGNITIONBREAK
+    Description: 燃燒斬
+    MaxLevel: 5
+  - Id: 2007
+    Name: RK_DRAGONTRAINING
+    Description: 龍訓
+    MaxLevel: 5
+  - Id: 2008
+    Name: RK_DRAGONBREATH
+    Description: 龍息
+    MaxLevel: 10
+  - Id: 2009
+    Name: RK_DRAGONHOWLING
+    Description: 龍嚎
+    MaxLevel: 5
+  - Id: 2010
+    Name: RK_RUNEMASTERY
+    Description: 盧恩石精通
+    MaxLevel: 10
+  - Id: 2012
+    Name: RK_CRUSHSTRIKE
+    Description: 粉碎
+    MaxLevel: 1
+  - Id: 2013
+    Name: RK_REFRESH
+    Description: 恢復
+    MaxLevel: 1
+  - Id: 2014
+    Name: RK_GIANTGROWTH
+    Description: 巨人
+    MaxLevel: 1
+  - Id: 2015
+    Name: RK_STONEHARDSKIN
+    Description: 石膚
+    MaxLevel: 1
+  - Id: 2016
+    Name: RK_VITALITYACTIVATION
+    Description: 活力
+    MaxLevel: 1
+  - Id: 2017
+    Name: RK_STORMBLAST
+    Description: 風暴
+    MaxLevel: 1
+  - Id: 2018
+    Name: RK_FIGHTINGSPIRIT
+    Description: 鬥志
+    MaxLevel: 1
+  - Id: 2019
+    Name: RK_ABUNDANCE
+    Description: 豐收
+    MaxLevel: 1
+  - Id: 2020
+    Name: RK_PHANTOMTHRUST
+    Description: 幻影突刺
+    MaxLevel: 5
+  - Id: 2201
+    Name: WL_WHITEIMPRISON
+    Description: 白色監獄
+    MaxLevel: 5
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Whiteimprison
+  - Id: 2202
+    Name: WL_SOULEXPANSION
+    Description: 靈魂擴張
+    MaxLevel: 5
+  - Id: 2204
+    Name: WL_JACKFROST
+    Description: 傑克霜
+    MaxLevel: 5
+  - Id: 2205
+    Name: WL_MARSHOFABYSS
+    Description: 深淵沼地
+    MaxLevel: 5
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Marshofabyss
+  - Id: 2206
+    Name: WL_RECOGNIZEDSPELL
+    Description: 識別咒文
+    MaxLevel: 5
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Recognizedspell
+  - Id: 2207
+    Name: WL_SIENNAEXECRATE
+    Description: 褐色詛咒
+    MaxLevel: 5
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: StoneWait
+  - Id: 2208
+    Name: WL_RADIUS
+    Description: 半徑
+    MaxLevel: 3
+  - Id: 2209
+    Name: WL_STASIS
+    Description: 靜止
+    MaxLevel: 5
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Stasis
+  - Id: 2210
+    Name: WL_DRAINLIFE
+    Description: 生命汲取
+    MaxLevel: 5
+  - Id: 2211
+    Name: WL_CRIMSONROCK
+    Description: 緋紅岩石
+    MaxLevel: 5
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Stun
+  - Id: 2212
+    Name: WL_HELLINFERNO
+    Description: 地獄火
+    MaxLevel: 5
+  - Id: 2213
+    Name: WL_COMET
+    Description: 彗星
+    MaxLevel: 5
+  - Id: 2214
+    Name: WL_CHAINLIGHTNING
+    Description: 連鎖電擊
+    MaxLevel: 5
+  - Id: 2216
+    Name: WL_EARTHSTRAIN
+    Description: 地牛翻身
+    MaxLevel: 5
+  - Id: 2217
+    Name: WL_TETRAVORTEX
+    Description: 四元素漩渦
+    MaxLevel: 10
+  - Id: 2231
+    Name: WL_READING_SB
+    Description: 閱讀魔法書
+    MaxLevel: 1
+  - Id: 2021
+    Name: GC_VENOMIMPRESS
+    Description: 毒印
+    MaxLevel: 5
+  - Id: 2022
+    Name: GC_CROSSIMPACT
+    Description: 十字衝擊
+    MaxLevel: 5
+  - Id: 2023
+    Name: GC_DARKILLUSION
+    Description: 黑暗幻影
+    MaxLevel: 5
+  - Id: 2024
+    Name: GC_RESEARCHNEWPOISON
+    Description: 新毒研究
+    MaxLevel: 10
+  - Id: 2025
+    Name: GC_CREATENEWPOISON
+    Description: 製造新毒
+    MaxLevel: 1
+  - Id: 2026
+    Name: GC_ANTIDOTE
+    Description: 新毒解毒
+    MaxLevel: 1
+  - Id: 2027
+    Name: GC_POISONINGWEAPON
+    Description: 塗毒武器
+    MaxLevel: 5
+  - Id: 2028
+    Name: GC_WEAPONBLOCKING
+    Description: 武器格擋
+    MaxLevel: 5
+  - Id: 2029
+    Name: GC_COUNTERSLASH
+    Description: 反擊斬
+    MaxLevel: 10
+  - Id: 2030
+    Name: GC_WEAPONCRUSH
+    Description: 武器破壞
+    MaxLevel: 5
+  - Id: 2031
+    Name: GC_VENOMPRESSURE
+    Description: 毒壓
+    MaxLevel: 5
+  - Id: 2032
+    Name: GC_POISONSMOKE
+    Description: 毒煙
+    MaxLevel: 5
+  - Id: 2033
+    Name: GC_CLOAKINGEXCEED
+    Description: 超偽裝
+    MaxLevel: 5
+  - Id: 2034
+    Name: GC_PHANTOMMENACE
+    Description: 幻影威脅
+    MaxLevel: 1
+  - Id: 2035
+    Name: GC_HALLUCINATIONWALK
+    Description: 幻覺步
+    MaxLevel: 5
+  - Id: 2036
+    Name: GC_ROLLINGCUTTER
+    Description: 迴旋切割
+    MaxLevel: 5
+  - Id: 2037
+    Name: GC_CROSSRIPPERSLASHER
+    Description: 十字斬
+    MaxLevel: 5
+  - Id: 2038
+    Name: AB_JUDEX
+    Description: 朱迪斯
+    MaxLevel: 10
+  - Id: 2039
+    Name: AB_ANCILLA
+    Description: 聖餅
+    MaxLevel: 1
+  - Id: 2040
+    Name: AB_ADORAMUS
+    Description: 朝拜
+    MaxLevel: 10
+  - Id: 2043
+    Name: AB_CHEAL
+    Description: 團體治癒
+    MaxLevel: 3
+  - Id: 2044
+    Name: AB_EPICLESIS
+    Description: 祈禱
+    MaxLevel: 5
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Epiclesis
+  - Id: 2045
+    Name: AB_PRAEFATIO
+    Description: 護衛
+    MaxLevel: 10
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Kyrie
+  - Id: 2046
+    Name: AB_ORATIO
+    Description: 禱告
+    MaxLevel: 10
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Oratio
+  - Id: 2047
+    Name: AB_LAUDAAGNUS
+    Description: 贊美
+    MaxLevel: 4
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Laudaagnus
+  - Id: 2048
+    Name: AB_LAUDARAMUS
+    Description: 歡呼
+    MaxLevel: 4
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Laudaramus
+  - Id: 2049
+    Name: AB_EUCHARISTICA
+    Description: 聖餐
+    MaxLevel: 10
+  - Id: 2050
+    Name: AB_RENOVATIO
+    Description: 更新
+    MaxLevel: 4
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Renovatio
+  - Id: 2051
+    Name: AB_HIGHNESSHEAL
+    Description: 高等治癒
+    MaxLevel: 5
+  - Id: 2052
+    Name: AB_CLEARANCE
+    Description: 清除
+    MaxLevel: 5
+  - Id: 2053
+    Name: AB_EXPIATIO
+    Description: 贖罪
+    MaxLevel: 5
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Expiatio
+  - Id: 2054
+    Name: AB_DUPLELIGHT
+    Description: 雙光
+    MaxLevel: 10
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Duplelight
+  - Id: 2057
+    Name: AB_SILENTIUM
+    Description: 沉默
+    MaxLevel: 5
+  - Id: 2233
+    Name: RA_ARROWSTORM
+    Description: 箭雨風暴
+    MaxLevel: 10
+  - Id: 2234
+    Name: RA_FEARBREEZE
+    Description: 風之呼吸
+    MaxLevel: 5
+  - Id: 2235
+    Name: RA_RANGERMAIN
+    Description: 遊俠
+    MaxLevel: 10
+  - Id: 2236
+    Name: RA_AIMEDBOLT
+    Description: 瞄準射擊
+    MaxLevel: 10
+  - Id: 2237
+    Name: RA_DETONATOR
+    Description: 引爆
+    MaxLevel: 1
+  - Id: 2238
+    Name: RA_ELECTRICSHOCKER
+    Description: 電擊
+    MaxLevel: 5
+  - Id: 2239
+    Name: RA_CLUSTERBOMB
+    Description: 集束炸彈
+    MaxLevel: 5
+  - Id: 2240
+    Name: RA_WUGMASTERY
+    Description: 狼
+    MaxLevel: 1
+  - Id: 2241
+    Name: RA_WUGRIDER
+    Description: 騎狼
+    MaxLevel: 3
+  - Id: 2242
+    Name: RA_WUGDASH
+    Description: 衝刺
+    MaxLevel: 1
+  - Id: 2243
+    Name: RA_WUGSTRIKE
+    Description: 突擊
+    MaxLevel: 5
+  - Id: 2244
+    Name: RA_WUGBITE
+    Description: 咬擊
+    MaxLevel: 5
+  - Id: 2245
+    Name: RA_TOOTHOFWUG
+    Description: 狼牙
+    MaxLevel: 10
+  - Id: 2246
+    Name: RA_SENSITIVEKEEN
+    Description: 敏銳
+    MaxLevel: 5
+  - Id: 2247
+    Name: RA_CAMOUFLAGE
+    Description: 偽裝
+    MaxLevel: 5
+  - Id: 2248
+    Name: RA_RESEARCHTRAP
+    Description: 陷阱研究
+    MaxLevel: 10
+  - Id: 2255
+    Name: NC_MADOLICENCE
+    Description: 魔道許可證
+    MaxLevel: 5
+  - Id: 2256
+    Name: NC_BOOSTKNUCKLE
+    Description: 加速拳
+    MaxLevel: 5
+  - Id: 2257
+    Name: NC_PILEBUNKER
+    Description: 樁
+    MaxLevel: 3
+  - Id: 2258
+    Name: NC_VULCANARM
+    Description: 火神臂
+    MaxLevel: 3
+  - Id: 2259
+    Name: NC_FLAMELAUNCHER
+    Description: 火焰發射
+    MaxLevel: 3
+  - Id: 2260
+    Name: NC_COLDSLOWER
+    Description: 冰冷
+    MaxLevel: 3
+  - Id: 2261
+    Name: NC_ARMSCANNON
+    Description: 武器砲
+    MaxLevel: 5
+  - Id: 2262
+    Name: NC_ACCELERATION
+    Description: 加速
+    MaxLevel: 3
+  - Id: 2263
+    Name: NC_HOVERING
+    Description: 懸浮
+    MaxLevel: 1
+  - Id: 2267
+    Name: NC_SELFDESTRUCTION
+    Description: 自爆
+    MaxLevel: 3
+  - Id: 2268
+    Name: NC_SHAPESHIFT
+    Description: 變形
+    MaxLevel: 4
+  - Id: 2269
+    Name: NC_EMERGENCYCOOL
+    Description: 緊急冷卻
+    MaxLevel: 1
+  - Id: 2270
+    Name: NC_INFRAREDSCAN
+    Description: 紅外線掃描
+    MaxLevel: 1
+  - Id: 2271
+    Name: NC_ANALYZE
+    Description: 分析
+    MaxLevel: 3
+  - Id: 2272
+    Name: NC_MAGNETICFIELD
+    Description: 磁場
+    MaxLevel: 3
+  - Id: 2273
+    Name: NC_NEUTRALBARRIER
+    Description: 中性屏障
+    MaxLevel: 3
+  - Id: 2274
+    Name: NC_STEALTHFIELD
+    Description: 隱形場
+    MaxLevel: 3
+  - Id: 2275
+    Name: NC_REPAIR
+    Description: 修理
+    MaxLevel: 5
+  - Id: 2276
+    Name: NC_TRAININGAXE
+    Description: 斧修練
+    MaxLevel: 10
+  - Id: 2278
+    Name: NC_AXEBOOMERANG
+    Description: 斧回旋
+    MaxLevel: 5
+  - Id: 2279
+    Name: NC_POWERSWING
+    Description: 大迴轉
+    MaxLevel: 10
+  - Id: 2280
+    Name: NC_AXETORNADO
+    Description: 斷頭台
+    MaxLevel: 5
+  - Id: 2285
+    Name: SC_REPRODUCE
+    Description: 重現
+    MaxLevel: 10
+  - Id: 2286
+    Name: SC_AUTOSHADOWSPELL
+    Description: 自動影魔法
+    MaxLevel: 10
+  - Id: 2287
+    Name: SC_SHADOWFORM
+    Description: 影子形態
+    MaxLevel: 5
+  - Id: 2288
+    Name: SC_TRIANGLESHOT
+    Description: 三角射擊
+    MaxLevel: 10
+  - Id: 2289
+    Name: SC_BODYPAINT
+    Description: 身體塗鴉
+    MaxLevel: 5
+  - Id: 2290
+    Name: SC_INVISIBILITY
+    Description: 隱形
+    MaxLevel: 5
+  - Id: 2291
+    Name: SC_DEADLYINFECT
+    Description: 致命感染
+    MaxLevel: 5
+  - Id: 2298
+    Name: SC_STRIPACCESSARY
+    Description: 卸除飾品
+    MaxLevel: 5
+  - Id: 2300
+    Name: SC_DIMENSIONDOOR
+    Description: 次元門
+    MaxLevel: 3
+  - Id: 2301
+    Name: SC_CHAOSPANIC
+    Description: 混亂恐慌
+    MaxLevel: 3
+  - Id: 2302
+    Name: SC_MAELSTROM
+    Description: 大漩渦
+    MaxLevel: 3
+  - Id: 2303
+    Name: SC_BLOODYLUST
+    Description: 嗜血
+    MaxLevel: 3
+  - Id: 2304
+    Name: SC_FEINTBOMB
+    Description: 假動作炸彈
+    MaxLevel: 10
+  - Id: 2307
+    Name: LG_CANNONSPEAR
+    Description: 砲矛
+    MaxLevel: 5
+  - Id: 2308
+    Name: LG_BANISHINGPOINT
+    Description: 放逐
+    MaxLevel: 10
+  - Id: 2309
+    Name: LG_TRAMPLE
+    Description: 踐踏
+    MaxLevel: 3
+  - Id: 2310
+    Name: LG_SHIELDPRESS
+    Description: 盾壓
+    MaxLevel: 10
+  - Id: 2311
+    Name: LG_REFLECTDAMAGE
+    Description: 反彈劍
+    MaxLevel: 5
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Reflectdamage
+  - Id: 2312
+    Name: LG_PINPOINTATTACK
+    Description: 精準攻擊
+    MaxLevel: 5
+  - Id: 2313
+    Name: LG_FORCEOFVANGUARD
+    Description: 先鋒部隊
+    MaxLevel: 5
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Forceofvanguard
+  - Id: 2314
+    Name: LG_RAGEBURST
+    Description: 怒爆
+    MaxLevel: 1
+  - Id: 2315
+    Name: LG_SHIELDSPELL
+    Description: 盾咒
+    MaxLevel: 3
+  - Id: 2316
+    Name: LG_EXEEDBREAK
+    Description: 超越
+    MaxLevel: 5
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Exeedbreak
+  - Id: 2317
+    Name: LG_OVERBRAND
+    Description: 超越之劍
+    MaxLevel: 5
+  - Id: 2318
+    Name: LG_PRESTIGE
+    Description: 聲望
+    MaxLevel: 5
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Prestige
+  - Id: 2319
+    Name: LG_BANDING
+    Description: 結合
+    MaxLevel: 5
+  - Id: 2320
+    Name: LG_MOONSLASHER
+    Description: 月光斬
+    MaxLevel: 5
+  - Id: 2321
+    Name: LG_RAYOFGENESIS
+    Description: 創世之光
+    MaxLevel: 10
+  - Id: 2322
+    Name: LG_PIETY
+    Description: 虔誠
+    MaxLevel: 5
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Benedictio
+  - Id: 2323
+    Name: LG_EARTHDRIVE
+    Description: 地之驅動
+    MaxLevel: 5
+  - Id: 2324
+    Name: LG_HESPERUSLIT
+    Description: 維斯帕
+    MaxLevel: 5
+  - Id: 2325
+    Name: LG_INSPIRATION
+    Description: 鼓舞
+    MaxLevel: 5
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Inspiration
+  - Id: 2326
+    Name: SR_DRAGONCOMBO
+    Description: 龍連擊
+    MaxLevel: 10
+  - Id: 2327
+    Name: SR_SKYNETBLOW
+    Description: 天羅地網
+    MaxLevel: 5
+  - Id: 2328
+    Name: SR_EARTHSHAKER
+    Description: 地震
+    MaxLevel: 5
+  - Id: 2329
+    Name: SR_FALLENEMPIRE
+    Description: 降龍
+    MaxLevel: 10
+  - Id: 2330
+    Name: SR_TIGERCANNON
+    Description: 虎砲
+    MaxLevel: 10
+  - Id: 2331
+    Name: SR_HELLGATE
+    Description: 地獄門
+    MaxLevel: 10
+  - Id: 2332
+    Name: SR_RAMPAGEBLASTER
+    Description: 爆氣
+    MaxLevel: 5
+  - Id: 2333
+    Name: SR_CRESCENTELBOW
+    Description: 月牙肘
+    MaxLevel: 5
+  - Id: 2334
+    Name: SR_CURSEDCIRCLE
+    Description: 詛咒之陣
+    MaxLevel: 5
+  - Id: 2335
+    Name: SR_LIGHTNINGWALK
+    Description: 閃電步
+    MaxLevel: 5
+  - Id: 2336
+    Name: SR_KNUCKLEARROW
+    Description: 指甲箭
+    MaxLevel: 10
+  - Id: 2337
+    Name: SR_WINDMILL
+    Description: 風車
+    MaxLevel: 1
+  - Id: 2338
+    Name: SR_RAISINGDRAGON
+    Description: 升龍
+    MaxLevel: 10
+  - Id: 2339
+    Name: SR_GENTLETOUCH
+    Description: 溫柔觸
+    MaxLevel: 5
+  - Id: 2340
+    Name: SR_ASSIMILATEPOWER
+    Description: 吸收
+    MaxLevel: 1
+  - Id: 2341
+    Name: SR_POWERVELOCITY
+    Description: 力量
+    MaxLevel: 1
+  - Id: 2343
+    Name: SR_GATEOFHELL
+    Description: 地獄之門
+    MaxLevel: 10
+  - Id: 2517
+    Name: SR_HOWLINGOFLION
+    Description: 獅吼
+    MaxLevel: 5
+  - Id: 2350
+    Name: WA_SWING_DANCE
+    Description: 搖擺舞
+    MaxLevel: 5
+  - Id: 2351
+    Name: WA_SYMPHONY_OF_LOVER
+    Description: 戀之交響曲
+    MaxLevel: 5
+  - Id: 2352
+    Name: WA_MOONLIT_SERENADE
+    Description: 月光小夜曲
+    MaxLevel: 5
+  - Id: 2382
+    Name: MI_ECHOSONG
+    Description: 回音之歌
+    MaxLevel: 5
+  - Id: 2383
+    Name: MI_HARMONIZE
+    Description: 和諧
+    MaxLevel: 5
+  - Id: 2413
+    Name: WM_METALICSOUND
+    Description: 金屬之聲
+    MaxLevel: 10
+  - Id: 2414
+    Name: WM_REVERBERATION
+    Description: 迴響
+    MaxLevel: 5
+  - Id: 2417
+    Name: WM_DOMINION_IMPULSE
+    Description: 支配衝動
+    MaxLevel: 1
+  - Id: 2418
+    Name: WM_SEVERE_RAINSTORM
+    Description: 豪雨
+    MaxLevel: 5
+  - Id: 2420
+    Name: WM_VOICEOFSIREN
+    Description: 海妖之歌
+    MaxLevel: 5
+  - Id: 2425
+    Name: WM_GLOOMYDAY
+    Description: 陰鬱之日
+    MaxLevel: 5
+  - Id: 2426
+    Name: WM_GREAT_ECHO
+    Description: 大迴響
+    MaxLevel: 5
+  - Id: 2427
+    Name: WM_SONG_OF_MANA
+    Description: 魔力之歌
+    MaxLevel: 5
+  - Id: 2429
+    Name: WM_SOUND_OF_DESTRUCTION
+    Description: 破壞之聲
+    MaxLevel: 5
+  - Id: 2430
+    Name: WM_SATURDAY_NIGHT_FEVER
+    Description: 星期六狂熱
+    MaxLevel: 5
+  - Id: 2431
+    Name: WM_LERADS_DEW
+    Description: 雷拉德之露
+    MaxLevel: 5
+  - Id: 2432
+    Name: WM_MELODYOFSINK
+    Description: 沉沒旋律
+    MaxLevel: 5
+  - Id: 2434
+    Name: WM_UNLIMITED_HUMMING_VOICE
+    Description: 無限哼唱
+    MaxLevel: 5
+  - Id: 2443
+    Name: SO_FIREWALK
+    Description: 火之步
+    MaxLevel: 5
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Propertywalk
+  - Id: 2444
+    Name: SO_ELECTRICWALK
+    Description: 電之步
+    MaxLevel: 5
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Propertywalk
+  - Id: 2445
+    Name: SO_SPELLFIST
+    Description: 魔法拳
+    MaxLevel: 10
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Spellfist
+  - Id: 2446
+    Name: SO_EARTHGRAVE
+    Description: 地之墓
+    MaxLevel: 5
+  - Id: 2447
+    Name: SO_DIAMONDDUST
+    Description: 鑽石塵
+    MaxLevel: 5
+  - Id: 2448
+    Name: SO_POISON_BUSTER
+    Description: 毒爆破
+    MaxLevel: 5
+  - Id: 2449
+    Name: SO_PSYCHIC_WAVE
+    Description: 念力波
+    MaxLevel: 5
+  - Id: 2450
+    Name: SO_CLOUD_KILL
+    Description: 雲殺
+    MaxLevel: 5
+    # Pre-Re 缺 Status（R 為 Cloud_Poison，本服無此 SC）→ 同毒雲洗版；改用 Poison
+    Status: Poison
+  - Id: 2451
+    Name: SO_STRIKING
+    Description: 打擊
+    MaxLevel: 5
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Striking
+  - Id: 2452
+    Name: SO_WARMER
+    Description: 溫暖
+    MaxLevel: 5
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Warmer
+  - Id: 2453
+    Name: SO_VACUUM_EXTREME
+    Description: 真空
+    MaxLevel: 5
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Vacuum_Extreme
+  - Id: 2454
+    Name: SO_VARETYR_SPEAR
+    Description: 雷神之矛
+    MaxLevel: 10
+  - Id: 2455
+    Name: SO_ARRULLO
+    Description: 搖籃
+    MaxLevel: 5
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Deepsleep
+  - Id: 2461
+    Name: SO_EL_ACTION
+    Description: 元素行動
+    MaxLevel: 1
+  - Id: 2465
+    Name: SO_FIRE_INSIGNIA
+    Description: 火之紋章
+    MaxLevel: 3
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Fire_Insignia
+  - Id: 2466
+    Name: SO_WATER_INSIGNIA
+    Description: 水之紋章
+    MaxLevel: 3
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Water_Insignia
+  - Id: 2467
+    Name: SO_WIND_INSIGNIA
+    Description: 風之紋章
+    MaxLevel: 3
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Wind_Insignia
+  - Id: 2468
+    Name: SO_EARTH_INSIGNIA
+    Description: 地之紋章
+    MaxLevel: 3
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Earth_Insignia
+  - Id: 2474
+    Name: GN_TRAINING_SWORD
+    Description: 劍修練
+    MaxLevel: 5
+  - Id: 2475
+    Name: GN_REMODELING_CART
+    Description: 改裝手推車
+    MaxLevel: 5
+  - Id: 2476
+    Name: GN_CART_TORNADO
+    Description: 手推車龍捲
+    MaxLevel: 10
+  - Id: 2477
+    Name: GN_CARTCANNON
+    Description: 箭矢砲擊
+    MaxLevel: 5
+  - Id: 2478
+    Name: GN_CARTBOOST
+    Description: 手推車加速
+    MaxLevel: 5
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Gn_Cartboost
+  - Id: 2480
+    Name: GN_BLOOD_SUCKER
+    Description: 吸血
+    MaxLevel: 5
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Bloodsucker
+  - Id: 2481
+    Name: GN_SPORE_EXPLOSION
+    Description: 孢子爆炸
+    MaxLevel: 10
+  - Id: 2483
+    Name: GN_CRAZYWEED
+    Description: 瘋狂雜草
+    MaxLevel: 10
+  - Id: 2485
+    Name: GN_DEMONIC_FIRE
+    Description: 惡魔之火
+    MaxLevel: 5
+  - Id: 2486
+    Name: GN_FIRE_EXPANSION
+    Description: 火焰擴張
+    MaxLevel: 5
+  - Id: 2490
+    Name: GN_HELLS_PLANT
+    Description: 地獄植物
+    MaxLevel: 5
+  - Id: 2493
+    Name: GN_SLINGITEM
+    Description: 投擲
+    MaxLevel: 1
+  - Id: 2494
+    Name: GN_CHANGEMATERIAL
+    Description: 變更材料
+    MaxLevel: 1
+  - Id: 2495
+    Name: GN_MIX_COOKING
+    Description: 混合烹飪
+    MaxLevel: 2
+  - Id: 2497
+    Name: GN_S_PHARMACY
+    Description: 特殊藥學
+    MaxLevel: 10
+  - Id: 2533
+    Name: ALL_ODINS_RECALL
+    Description: 奧丁召回
+    MaxLevel: 1
+  - Id: 2534
+    Name: RETURN_TO_ELDICASTES
+    Description: 返回艾爾帕蘭
+    MaxLevel: 1
+  - Id: 2537
+    Name: ALL_ODINS_POWER
+    Description: 奧丁之力
+    MaxLevel: 2
+  - Id: 2552
+    Name: RL_RICHS_COIN
+    Description: 富翁之幣
+    MaxLevel: 1
+  - Id: 2553
+    Name: RL_MASS_SPIRAL
+    Description: 螺旋射擊
+    MaxLevel: 5
+  - Id: 2554
+    Name: RL_BANISHING_BUSTER
+    Description: 放逐粉碎
+    MaxLevel: 5
+  - Id: 2556
+    Name: RL_FLICKER
+    Description: 彈片四射
+    MaxLevel: 1
+  - Id: 2561
+    Name: RL_FIREDANCE
+    Description: 火舞
+    MaxLevel: 5
+  - Id: 2564
+    Name: RL_FALLEN_ANGEL
+    Description: 墮落天使
+    MaxLevel: 5
+  - Id: 2567
+    Name: RL_FIRE_RAIN
+    Description: 火雨
+    MaxLevel: 5
+  - Id: 2568
+    Name: RL_HEAT_BARREL
+    Description: 熱能槍管
+    MaxLevel: 5
+  - Id: 2570
+    Name: RL_SLUGSHOT
+    Description: 鉛彈射擊
+    MaxLevel: 5
+  - Id: 2571
+    Name: RL_HAMMER_OF_GOD
+    Description: 神之鎚
+    MaxLevel: 5
+  - Id: 3001
+    Name: KO_YAMIKUMO
+    Description: 影狼
+    MaxLevel: 1
+  - Id: 3002
+    Name: KO_RIGHT
+    Description: 右手修練
+    MaxLevel: 5
+  - Id: 3003
+    Name: KO_LEFT
+    Description: 左手修練
+    MaxLevel: 5
+  - Id: 3010
+    Name: KO_MAKIBISHI
+    Description: 撒菱
+    MaxLevel: 5
+  - Id: 5003
+    Name: GN_ILLUSIONDOPING
+    Description: 幻覺興奮劑
+    MaxLevel: 5
+  - Id: 5005
+    Name: RK_LUXANIMA
+    Description: 盧恩之靈
+    MaxLevel: 1
+  - Id: 5006
+    Name: NC_MAGMA_ERUPTION
+    Description: 熔岩噴發
+    MaxLevel: 5
+  - Id: 5007
+    Name: WM_FRIGG_SONG
+    Description: 弗麗格之歌
+    MaxLevel: 5
+  - Id: 5008
+    Name: SO_ELEMENTAL_SHIELD
+    Description: 元素盾
+    MaxLevel: 5
+  - Id: 5009
+    Name: SR_FLASHCOMBO
+    Description: 閃光連擊
+    MaxLevel: 5
+  - Id: 5011
+    Name: AB_OFFERTORIUM
+    Description: 獻禮
+    MaxLevel: 5
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Offertorium
+  - Id: 5013
+    Name: LG_KINGS_GRACE
+    Description: 王之恩典
+    MaxLevel: 5
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Kings_Grace
+  - Id: 5014
+    Name: ALL_FULL_THROTTLE
+    Description: 全力衝刺
+    MaxLevel: 5
+  - Id: 5072
+    Name: AB_VITUPERATUM
+    Description: 詛咒
+    MaxLevel: 1
+  - Id: 5076
+    Name: NV_HELPANGEL
+    Description: 天使之助
+    MaxLevel: 1
+  - Id: 5077
+    Name: NV_TRANSCENDENCE
+    Description: 超越
+    MaxLevel: 1
+  - Id: 8009
+    Name: HFLI_MOON
+    Description: 月光
+    MaxLevel: 5
+  - Id: 8201
+    Name: MS_BASH
+    Description: 狂擊
+    MaxLevel: 10
+  - Id: 8206
+    Name: MS_BERSERK
+    Description: 狂怒之槍
+    MaxLevel: 1
+  - Id: 8211
+    Name: MA_SANDMAN
+    Description: 睡魔陷阱
+    MaxLevel: 5
+  - Id: 8216
+    Name: ML_PIERCE
+    Description: 連刺攻擊
+    MaxLevel: 10
+  - Id: 8221
+    Name: ML_DEVOTION
+    Description: 犧牲
+    MaxLevel: 5
+  - Id: 8222
+    Name: MER_MAGNIFICAT
+    Description: 聖母之頌歌
+    MaxLevel: 5
+  - Id: 8224
+    Name: MER_SIGHT
+    Description: 火狩
+    MaxLevel: 1
+  - Id: 8232
+    Name: MER_PROVOKE
+    Description: 挑釁
+    MaxLevel: 10
+  - Id: 8233
+    Name: MER_AUTOBERSERK
+    Description: 狂暴化
+    MaxLevel: 1
+  - Id: 8238
+    Name: MER_KYRIE
+    Description: 霸邪之陣
+    MaxLevel: 10
+  - Id: 8239
+    Name: MER_BLESSING
+    Description: 天使之賜福
+    MaxLevel: 10
+  - Id: 10001
+    Name: GD_KAFRACONTRACT
+    Description: 卡普拉契約
+    MaxLevel: 1
+  - Id: 10002
+    Name: GD_GUARDRESEARCH
+    Description: 守護研究
+    MaxLevel: 1
+  - Id: 10011
+    Name: GD_REGENERATION
+    Description: 恢復
+    MaxLevel: 3
+  # FreeRO 自創：嗜血六件套「衝擊之暈」（裝備給技；近戰必暈；CD 10s；暈眩 0.5～7s 忽略 VIT；顯示送本技 ID，勿送 SM_BASH）
+  - Id: 9500
+    Name: FR_IMPACT_STUN
+    Description: 衝擊之暈
+    MaxLevel: 1
+    Type: Weapon
+    TargetType: Attack
+    Range: -1
+    Hit: Single
+    HitCount: 1
+    Element: Weapon
+    CastTime: 0
+    AfterCastActDelay: 500
+    Cooldown: 10000
+    Duration2: 7000
+    Requires:
+      SpCost: 80
+      Weapon:
+        Fist: true
+        Dagger: true
+        1hSword: true
+        2hSword: true
+        1hSpear: true
+        2hSpear: true
+        1hAxe: true
+        2hAxe: true
+        Mace: true
+        2hMace: true
+        Staff: true
+        Knuckle: true
+        Musical: true
+        Whip: true
+        Book: true
+        Katar: true
+        Revolver: true
+        Rifle: true
+        Gatling: true
+        Shotgun: true
+        Grenade: true
+        Huuma: true
+  # FreeRO 自創：巫毒（神官）六件套「群體回復術」（裝備給技；7×7 治癒術 Lv10；CD 3s；SP 50；特效對齊光獵 AL_RUWACH）
+  - Id: 9501
+    Name: FR_MASS_RECOVERY
+    Description: 群體回復術
+    MaxLevel: 1
+    Type: Magic
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+      Splash: true
+    Hit: Single
+    HitCount: 1
+    SplashArea: 3
+    CastCancel: true
+    CastTime: 0
+    AfterCastActDelay: 0
+    Cooldown: 3000
+    Requires:
+      SpCost: 50
+  # FreeRO 自創：游隼六件「三重矢」（顯示送本技 ID；2026-10-01 主人指定：每段 220% ATK × HitCount 3 ＝ 合計 660%，不再掛二連矢 Lv10 公式；SP15／CD0.5s）
+  - Id: 9502
+    Name: FR_TRIPLE_ARROW
+    Description: 三重矢
+    MaxLevel: 1
+    Type: Weapon
+    TargetType: Attack
+    Flags:
+      AlterRangeVulture: true
+    Range: -9
+    Hit: Multi_Hit
+    HitCount: 3
+    Element: Weapon
+    Duration1: 100
+    CastTime: 0
+    AfterCastActDelay: 0
+    Cooldown: 500
+    Requires:
+      SpCost: 15
+      Weapon:
+        Bow: true
+      Ammo:
+        Arrow: true
+      AmmoAmount: 1
+  # FreeRO 自創：鬥志六件「燃燒鬥志」（自身 buff 300s；普攻 15%×1.5；SP40／CD60s）
+  - Id: 9503
+    Name: FR_BURNING_SPIRIT
+    Description: 燃燒鬥志
+    MaxLevel: 1
+    Type: Weapon
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Hit: Single
+    HitCount: 1
+    CastTime: 0
+    AfterCastActDelay: 500
+    Cooldown: 60000
+    Duration1: 300000
+    Requires:
+      SpCost: 40
+    Status: Fr_Burning_Spirit
+  # FreeRO 自創：兄弟會六件「兄弟來了」（可主動＋攻擊 5% AutoSpell；捨命×3；頭頂顯示）
+  - Id: 9504
+    Name: FR_BROTHERHOOD_CALL
+    Description: 兄弟來了
+    MaxLevel: 1
+    Type: Weapon
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Hit: Single
+    HitCount: 1
+    CastTime: 0
+    AfterCastActDelay: 0
+    Cooldown: 15000
+    Requires:
+      SpCost: 0
+  # FreeRO 自創：雷雲風暴（法師系魔法書永久學會；自身 buff 60s；每 3 秒落雷 MATK 1500% 風屬、總 INT 每 20 點 +1% 機率雙倍；對玩家 -30% 見 skill_damage_db.txt；每次落雷另扣 10 SP）
+  # IsQuest：與 ALL_INCCARRY 相同，非職業樹技；永久顯示／不佔技能點。客戶端勿掛 1／2 轉樹→自動進「其他」；SkillInfoList 對齊裝備給技（勿 Type=Quest）
+  - Id: 9505
+    Name: FR_THUNDER_CLOUD_STORM
+    Description: 雷雲風暴
+    MaxLevel: 5
+    Type: Magic
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Flags:
+      IsQuest: true
+    Hit: Single
+    HitCount: 1
+    Element: Wind
+    CopyFlags:
+      Skill:
+        Plagiarism: true
+        Reproduce: true
+    CastTime: 0
+    AfterCastActDelay: 500
+    Duration1: 60000
+    Requires:
+      SpCost: 60
+    Status: Fr_Thunder_Cloud_Storm
+  # FreeRO 自創：玻璃大砲（法師系魔法書永久學會；toggle；魔法傷害×1.5；每秒扣 MaxSP5%；SP＜MaxSP30% 結束；無固定時限）
+  - Id: 9506
+    Name: FR_GLASS_CANNON
+    Description: 玻璃大砲
+    MaxLevel: 5
+    Type: Magic
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Flags:
+      IsQuest: true
+      Toggleable: true
+    Hit: Single
+    HitCount: 1
+    CastTime: 0
+    AfterCastActDelay: 500
+    Duration1: 1000
+    Requires:
+      SpCost: 0
+    Status: Fr_Glass_Cannon
+  # FreeRO 自創：劍氣波（十字軍技能書永久學會；Toggle 開關；普攻變遠程6格；命中附帶心靈震波特效；50% ATK + 50% MATK 跟隨武器屬性；每次攻擊扣10HP+1SP）
+  - Id: 9507
+    Name: FR_SWORD_WAVE
+    Description: 劍氣波
+    MaxLevel: 5
+    Type: Weapon
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Flags:
+      IsQuest: true
+      Toggleable: true
+    Hit: Single
+    HitCount: 1
+    Element: Weapon
+    Range: 0
+    Requires:
+      SpCost: 0
+    Status: Fr_Sword_Wave
+
+  # FreeRO batch 2: 9529-9539
+  - Id: 9529
+    Name: FR_DRAGON_BREATH
+    Flags: { IsQuest: true }
+    Description: 龍之吐息
+    MaxLevel: 5
+    Type: Weapon
+    TargetType: Attack
+    Range: 9
+    Hit: Single
+    HitCount: 1
+    SplashArea: 1
+    Element: Fire
+    CopyFlags:
+      Skill:
+        Plagiarism: true
+        Reproduce: true
+    CastTime: 1000
+    AfterCastActDelay: 500
+    Cooldown: 5000
+    Requires: { SpCost: 40 }
+  - Id: 9530
+    Name: FR_ACHILLES
+    Description: 阿基里斯
+    MaxLevel: 5
+    Type: None
+    TargetType: Passive
+    Flags: { IsQuest: true }
+  - Id: 9531
+    Name: FR_HOLY_HAMMER
+    Flags: { IsQuest: true }
+    Description: 神聖之錘
+    MaxLevel: 5
+    Type: Magic
+    TargetType: Attack
+    Range: 2
+    Hit: Single
+    HitCount: 1
+    SplashArea: 1
+    Element: Holy
+    CopyFlags:
+      Skill:
+        Plagiarism: true
+        Reproduce: true
+    CastTime: 1000
+    AfterCastActDelay: 500
+    Cooldown: 4000
+    Requires: { SpCost: 30 }
+  # FreeRO 9532 炎爆術：單體 MATK 650%；2026-10-01 主人指定——INT 每 10 點 +1% 機率（INT 120＝12%）
+  #   觸發傷害再 +150%（650%→800%）。CastTime 3000 為變動詠唱（無 FixedCastTime／IgnoreDex），可隨 DEX 縮短。
+  - Id: 9532
+    Name: FR_PYROBLAST
+    Flags: { IsQuest: true }
+    Description: 炎爆術
+    MaxLevel: 5
+    Type: Magic
+    TargetType: Attack
+    Range: 9
+    Hit: Single
+    HitCount: 1
+    Element: Fire
+    CopyFlags:
+      Skill:
+        Plagiarism: true
+        Reproduce: true
+    CastTime: 3000
+    AfterCastActDelay: 500
+    Cooldown: 5000
+    Requires: { SpCost: 55 }
+  - Id: 9533
+    Name: FR_ARCANE_BARRIER
+    Description: 秘法屏障
+    MaxLevel: 5
+    Type: Magic
+    TargetType: Self
+    Flags: { IsQuest: true }
+    CastTime: 0
+    AfterCastActDelay: 500
+    Cooldown: 25000
+    Duration1: 10000
+    Requires: { SpCost: 60 }
+    Status: Fr_Arcane_Barrier
+  - Id: 9534
+    Name: FR_ELEMENTAL_ORB
+    Flags: { IsQuest: true }
+    Description: 元素共鳴彈
+    MaxLevel: 5
+    Type: Magic
+    TargetType: Attack
+    Range: 9
+    Hit: Single
+    HitCount: 1
+    Element: Weapon
+    CopyFlags:
+      Skill:
+        Plagiarism: true
+        Reproduce: true
+    CastTime: 1500
+    AfterCastActDelay: 500
+    Cooldown: 2000
+    Requires: { SpCost: 30 }
+  - Id: 9535
+    Name: FR_ELEMENTAL_AMP
+    Description: 元素增幅
+    MaxLevel: 5
+    Type: None
+    TargetType: Passive
+    Flags: { IsQuest: true }
+  - Id: 9536
+    Name: FR_AIMED_SHOT
+    Flags: { IsQuest: true }
+    Description: 瞄準射擊
+    MaxLevel: 5
+    Type: Weapon
+    TargetType: Attack
+    Hit: Single
+    HitCount: 1
+    Range: -9
+    Element: Weapon
+    CopyFlags:
+      Skill:
+        Plagiarism: true
+        Reproduce: true
+    CastTime: 1500
+    AfterCastActDelay: 500
+    Cooldown: 4000
+    Duration1: 10000
+    Requires:
+      SpCost: 30
+      Weapon:
+        Bow: true
+      Ammo:
+        Arrow: true
+      AmmoAmount: 1
+    Status: Fr_Hunters_Mark
+  - Id: 9537
+    Name: FR_BEAST_MASTERY
+    Description: 獸王之心
+    MaxLevel: 5
+    Type: None
+    TargetType: Passive
+    Flags: { IsQuest: true }
+  - Id: 9538
+    Name: FR_GREAT_ECHO
+    Flags:
+      IsQuest: true
+      AllowWhenPerforming: true
+    Description: 迴響震波
+    MaxLevel: 5
+    Type: Weapon
+    TargetType: Attack
+    Range: 9
+    Hit: Single
+    HitCount: 1
+    SplashArea: 2
+    Element: Weapon
+    CopyFlags:
+      Skill:
+        Plagiarism: true
+        Reproduce: true
+    CastTime: 1000
+    AfterCastActDelay: 500
+    Cooldown: 3000
+    Requires:
+      SpCost: 28
+      Weapon:
+        Musical: true
+  - Id: 9539
+    Name: FR_BATTLE_VOICE
+    Description: 戰鬥之聲
+    MaxLevel: 5
+    Type: None
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Flags: { IsQuest: true }
+    CastTime: 0
+    AfterCastActDelay: 500
+    Cooldown: 90000
+    Duration1: 60000
+    Requires: { SpCost: 60 }
+    Status: Fr_Battle_Voice
+
+  # FreeRO batch 1: 9519-9528 (企劃第一批)
+  - Id: 9519
+    Name: FR_WHIRLWIND_SLASH
+    Flags: { IsQuest: true }
+    Description: 旋風斬
+    MaxLevel: 5
+    Type: Weapon
+    TargetType: Self
+    DamageFlags: { NoDamage: false, Critical: true }
+    Hit: Multi_Hit
+    HitCount: 8
+    SplashArea: 2
+    Element: Weapon
+    CopyFlags:
+      Skill:
+        Plagiarism: true
+        Reproduce: true
+    CastTime: 0
+    AfterCastActDelay: 500
+    Cooldown: 3000
+    Requires: { SpCost: 20 }
+  - Id: 9520
+    Name: FR_IRON_WILL
+    Description: 不屈意志
+    MaxLevel: 5
+    Type: None
+    TargetType: Passive
+    Flags: { IsQuest: true }
+  - Id: 9521
+    Name: FR_PIERCING_ARROW
+    Flags: { IsQuest: true }
+    Description: 穿雲箭
+    MaxLevel: 5
+    Type: Weapon
+    TargetType: Attack
+    Range: 9
+    Hit: Single
+    HitCount: 1
+    Element: Weapon
+    CopyFlags:
+      Skill:
+        Plagiarism: true
+        Reproduce: true
+    CastTime: 500
+    AfterCastActDelay: 500
+    Cooldown: 2000
+    Requires:
+      SpCost: 18
+      Weapon:
+        Bow: true
+        Musical: true
+        Whip: true
+      Ammo:
+        Arrow: true
+      AmmoAmount: 1
+  - Id: 9522
+    Name: FR_HAWK_EYE
+    Description: 鷹眼
+    MaxLevel: 5
+    Type: None
+    TargetType: Passive
+    Flags: { IsQuest: true }
+  # FreeRO 9523 恢復祈禱：2026-10-01 主人指定改為「不需指定目標」——按下直接補自己；
+  #   有組隊時，同畫面（battle_config.area_size，預設 ±14 格）內隊友一併獲得 HoT。
+  #   未設 SplashArea → 範圍由 skill.cpp 退回 AREA_SIZE；若要縮小範圍，於此加 SplashArea: N（N 格＝(2N+1) 見方）。
+  - Id: 9523
+    Name: FR_RENEW
+    Description: 恢復祈禱
+    MaxLevel: 5
+    Type: Magic
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Flags: { IsQuest: true }
+    CastTime: 0
+    AfterCastActDelay: 500
+    Cooldown: 2000
+    Duration1: 12000
+    Requires: { SpCost: 25 }
+    Status: Fr_Renew
+  - Id: 9524
+    Name: FR_DEVOTED_FAITH
+    Description: 虔誠之心
+    MaxLevel: 5
+    Type: None
+    TargetType: Passive
+    Flags: { IsQuest: true }
+  - Id: 9525
+    Name: FR_COIN_BLAST
+    Flags: { IsQuest: true }
+    Description: 金幣爆彈
+    MaxLevel: 5
+    Type: Weapon
+    TargetType: Attack
+    DamageFlags:
+      IgnoreFlee: true
+    Range: 9
+    Hit: Single
+    HitCount: 1
+    SplashArea: 1
+    Element: Neutral
+    CopyFlags:
+      Skill:
+        Plagiarism: true
+        Reproduce: true
+    CastTime: 0
+    AfterCastActDelay: 500
+    Cooldown: 1500
+    Requires:
+      SpCost: 15
+      ZenyCost: 300
+  - Id: 9526
+    Name: FR_TRADER_ROAD
+    Description: 行商之道
+    MaxLevel: 5
+    Type: None
+    TargetType: Passive
+    Flags: { IsQuest: true }
+  - Id: 9527
+    Name: FR_SHADOW_STEP
+    Flags:
+      IsQuest: true
+      AllowWhenHidden: true
+    Description: 影襲
+    MaxLevel: 5
+    Type: Weapon
+    TargetType: Attack
+    Range: 7
+    Hit: Single
+    HitCount: 1
+    Element: Weapon
+    CopyFlags:
+      Skill:
+        Plagiarism: true
+        Reproduce: true
+    CastTime: 0
+    AfterCastActDelay: 500
+    Cooldown: 8000
+    Requires: { SpCost: 20 }
+  - Id: 9528
+    Name: FR_LIGHTNING_REFLEX
+    Description: 閃電反射
+    MaxLevel: 5
+    Type: None
+    TargetType: Passive
+    Flags: { IsQuest: true }
+
+  # =============================================================
+  # FreeRO 自創：11 招「通用被動技能」（全職業可學；技能書 39192～39202 永久學會）
+  # 純被動：Type: None／TargetType: Passive；Flags.IsQuest 對齊 ALL_INCCARRY
+  #   → 非職業樹技、不佔技能點；客戶端「已學會且不在職業樹」自動進技能窗「其他」分頁。
+  # 加成寫在 src/map/status.cpp：status_get_hpbonus／status_get_spbonus／
+  #   status_calc_weight／status_calc_pc_sub（各招獨立判定、可疊加，等級固定 1、永久有效）。
+  # =============================================================
+  # 9508 負重增加（技能書 39192）：最大負重常駐 +4000（遊戲顯示；程式內部 40000，status_calc_weight）
+  - Id: 9508
+    Name: FR_PASSIVE_WEIGHT
+    Description: 負重增加
+    MaxLevel: 1
+    Type: None
+    TargetType: Passive
+    Flags:
+      IsQuest: true
+  # 9509 敏捷提升（技能書 39193）：AGI +5
+  - Id: 9509
+    Name: FR_PASSIVE_AGI
+    Description: 敏捷提升
+    MaxLevel: 1
+    Type: None
+    TargetType: Passive
+    Flags:
+      IsQuest: true
+  # 9510 力量提升（技能書 39194）：STR +5
+  - Id: 9510
+    Name: FR_PASSIVE_STR
+    Description: 力量提升
+    MaxLevel: 1
+    Type: None
+    TargetType: Passive
+    Flags:
+      IsQuest: true
+  # 9511 智慧提升（技能書 39195）：INT +5
+  - Id: 9511
+    Name: FR_PASSIVE_INT
+    Description: 智慧提升
+    MaxLevel: 1
+    Type: None
+    TargetType: Passive
+    Flags:
+      IsQuest: true
+  # 9512 幸運之星（技能書 39196）：LUK +5
+  - Id: 9512
+    Name: FR_PASSIVE_LUK
+    Description: 幸運之星
+    MaxLevel: 1
+    Type: None
+    TargetType: Passive
+    Flags:
+      IsQuest: true
+  # 9513 命中提升（技能書 39197）：DEX +5、HIT +10
+  - Id: 9513
+    Name: FR_PASSIVE_HIT_DEX
+    Description: 命中提升
+    MaxLevel: 1
+    Type: None
+    TargetType: Passive
+    Flags:
+      IsQuest: true
+  # 9514 鋼鐵防護（技能書 39198）：VIT +5、DEX +5
+  - Id: 9514
+    Name: FR_PASSIVE_VIT_DEX
+    Description: 鋼鐵防護
+    MaxLevel: 1
+    Type: None
+    TargetType: Passive
+    Flags:
+      IsQuest: true
+  # 9515 生命提升（技能書 39199）：MaxHP +200（status_get_hpbonus）
+  - Id: 9515
+    Name: FR_PASSIVE_HP_1
+    Description: 生命提升
+    MaxLevel: 1
+    Type: None
+    TargetType: Passive
+    Flags:
+      IsQuest: true
+  # 9516 高級生命提升（技能書 39200）：MaxHP +600（與生命提升疊加 +800）
+  - Id: 9516
+    Name: FR_PASSIVE_HP_2
+    Description: 高級生命提升
+    MaxLevel: 1
+    Type: None
+    TargetType: Passive
+    Flags:
+      IsQuest: true
+  # 9517 魔力提升（技能書 39201）：MaxSP +100（status_get_spbonus）
+  - Id: 9517
+    Name: FR_PASSIVE_SP_1
+    Description: 魔力提升
+    MaxLevel: 1
+    Type: None
+    TargetType: Passive
+    Flags:
+      IsQuest: true
+  # 9518 高級魔力提升（技能書 39202）：MaxSP +300（與魔力提升疊加 +400）
+  - Id: 9518
+    Name: FR_PASSIVE_SP_2
+    Description: 高級魔力提升
+    MaxLevel: 1
+    Type: None
+    TargetType: Passive
+    Flags:
+      IsQuest: true
+
+  # =============================================================
+  # FreeRO 第三、四批自創技能（9540～9565）：職業線 2＋2 制收尾 26 招
+  # 學習書 39224～39249（SKILL_PERM_GRANTED 永久）；被動招照 9508～9518 範式
+  # =============================================================
+  - Id: 9540
+    Name: FR_WINDMILL_WHIP
+    Flags:
+      IsQuest: true
+      AllowWhenPerforming: true
+    Description: 旋鞭亂舞
+    MaxLevel: 5
+    Type: Weapon
+    TargetType: Self
+    Hit: Multi_Hit
+    HitCount: 2
+    SplashArea: 2
+    Element: Weapon
+    CopyFlags:
+      Skill:
+        Plagiarism: true
+        Reproduce: true
+    CastTime: 0
+    AfterCastActDelay: 500
+    Cooldown: 3000
+    Requires:
+      SpCost: 28
+      Weapon:
+        Whip: true
+  - Id: 9541
+    Name: FR_CURING_WALTZ
+    Description: 療癒華爾滋
+    MaxLevel: 5
+    Type: Magic
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Flags: { IsQuest: true }
+    Hit: Single
+    SplashArea: 3
+    CastTime: 0
+    AfterCastActDelay: 500
+    Cooldown: 12000
+    Requires: { SpCost: 40 }
+  - Id: 9542
+    Name: FR_HOLY_NOVA
+    Flags: { IsQuest: true }
+    Description: 神聖新星
+    MaxLevel: 5
+    Type: Magic
+    TargetType: Self
+    Hit: Single
+    HitCount: 1
+    SplashArea: 2
+    Element: Holy
+    CopyFlags:
+      Skill:
+        Plagiarism: true
+        Reproduce: true
+    CastTime: 1000
+    AfterCastActDelay: 500
+    Cooldown: 5000
+    Requires: { SpCost: 50 }
+  - Id: 9543
+    Name: FR_GUARDIAN_SPIRIT
+    Description: 守護之靈
+    MaxLevel: 5
+    Type: Magic
+    TargetType: Support
+    DamageFlags:
+      NoDamage: true
+    Flags: { IsQuest: true }
+    Range: 9
+    Hit: Single
+    CastTime: 1000
+    CastTimeFlags:
+      IgnoreDex: true
+    AfterCastActDelay: 500
+    Cooldown: 120000
+    Duration1: 10000
+    Requires: { SpCost: 60 }
+    Status: Fr_Guardian_Spirit
+  - Id: 9544
+    Name: FR_WAVE_OF_LIGHT
+    Flags: { IsQuest: true }
+    Description: 光明波
+    MaxLevel: 5
+    Type: Weapon
+    TargetType: Attack
+    Range: 2
+    Hit: Single
+    HitCount: 1
+    SplashArea: 1
+    Element: Holy
+    CopyFlags:
+      Skill:
+        Plagiarism: true
+        Reproduce: true
+    CastTime: 0
+    AfterCastActDelay: 500
+    Cooldown: 2000
+    Requires:
+      SpCost: 25
+      SpiritSphereCost: 1
+  - Id: 9545
+    Name: FR_CHI_FLOW
+    Description: 凝氣
+    MaxLevel: 5
+    Type: None
+    TargetType: Passive
+    Flags: { IsQuest: true }
+  - Id: 9546
+    Name: FR_HAMMER_CRUSH
+    Flags: { IsQuest: true }
+    Description: 重錘震地
+    MaxLevel: 5
+    Type: Weapon
+    TargetType: Self
+    Hit: Single
+    HitCount: 1
+    SplashArea: 2
+    Element: Weapon
+    CopyFlags:
+      Skill:
+        Plagiarism: true
+        Reproduce: true
+    CastTime: 0
+    AfterCastActDelay: 500
+    Cooldown: 4000
+    Requires:
+      SpCost: 30
+      Weapon:
+        1hAxe: true
+        2hAxe: true
+        Mace: true
+        2hMace: true
+  - Id: 9547
+    Name: FR_TEMPERED_SOUL
+    Description: 淬鍊之魂
+    MaxLevel: 5
+    Type: None
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Flags: { IsQuest: true }
+    CastTime: 0
+    AfterCastActDelay: 500
+    Cooldown: 60000
+    Duration1: 60000
+    Requires: { SpCost: 45 }
+    Status: Fr_Tempered_Soul
+  - Id: 9548
+    Name: FR_HOMUN_RESONANCE
+    Description: 生命體共鳴
+    MaxLevel: 5
+    Type: None
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Flags: { IsQuest: true }
+    CastTime: 0
+    AfterCastActDelay: 500
+    Cooldown: 60000
+    Duration1: 30000
+    Requires: { SpCost: 40 }
+    Status: Fr_Homun_Resonance
+  - Id: 9549
+    Name: FR_POTION_MASTERY
+    Description: 藥劑精通
+    MaxLevel: 5
+    Type: None
+    TargetType: Passive
+    Flags: { IsQuest: true }
+  - Id: 9550
+    Name: FR_ASSASSINATE
+    Flags:
+      IsQuest: true
+      AllowWhenHidden: true
+    Description: 暗殺
+    MaxLevel: 5
+    Type: Weapon
+    TargetType: Attack
+    Range: 1
+    Hit: Single
+    HitCount: 1
+    Element: Weapon
+    CopyFlags:
+      Skill:
+        Plagiarism: true
+        Reproduce: true
+    CastTime: 0
+    AfterCastActDelay: 500
+    Cooldown: 10000
+    Requires: { SpCost: 35 }
+  - Id: 9551
+    Name: FR_DEADLY_POISON
+    Description: 致命毒素
+    MaxLevel: 5
+    Type: None
+    TargetType: Passive
+    Flags: { IsQuest: true }
+  - Id: 9552
+    Name: FR_FAN_OF_KNIVES
+    Flags: { IsQuest: true }
+    Description: 刀扇
+    MaxLevel: 5
+    Type: Weapon
+    TargetType: Self
+    Hit: Single
+    HitCount: 1
+    SplashArea: 2
+    Element: Weapon
+    CopyFlags:
+      Skill:
+        Plagiarism: true
+        Reproduce: true
+    CastTime: 0
+    AfterCastActDelay: 500
+    Cooldown: 3000
+    Requires: { SpCost: 22 }
+  - Id: 9553
+    Name: FR_SMOKE_BOMB
+    Description: 煙霧彈
+    MaxLevel: 5
+    Type: None
+    TargetType: Ground
+    DamageFlags:
+      NoDamage: true
+    Flags: { IsQuest: true }
+    Range: 9
+    CastTime: 0
+    AfterCastActDelay: 500
+    Cooldown: 30000
+    Duration1: 10000
+    Requires: { SpCost: 35 }
+    # 地面 5×5 煙霧 10 秒；外觀借火焰擴散・煙霧粉的煙霧單位；同地點不可重疊
+    Unit:
+      Id: Fire_Expansion_Smoke_Powder
+      Layout: 2
+      Interval: -1
+      Flag:
+        NoReiteration: true
+        RangedSingleUnit: true
+    Status: Fr_Smoke_Bomb
+  - Id: 9554
+    Name: FR_HURRICANE_KICK
+    Flags: { IsQuest: true }
+    Description: 旋風飛踢
+    MaxLevel: 5
+    Type: Weapon
+    TargetType: Attack
+    Hit: Single
+    HitCount: 1
+    Element: Weapon
+    Range: 5
+    CopyFlags:
+      Skill:
+        Plagiarism: true
+        Reproduce: true
+    CastTime: 0
+    AfterCastActDelay: 500
+    Cooldown: 5000
+    Requires: { SpCost: 20 }
+  - Id: 9555
+    Name: FR_MARTIAL_SPIRIT
+    Description: 武者之心
+    MaxLevel: 5
+    Type: None
+    TargetType: Passive
+    Flags: { IsQuest: true }
+  - Id: 9556
+    Name: FR_CELESTIAL_BURST
+    Flags: { IsQuest: true }
+    Description: 日月星爆
+    MaxLevel: 5
+    Type: Weapon
+    TargetType: Attack
+    Range: 1
+    Hit: Single
+    HitCount: 1
+    Element: Weapon
+    CopyFlags:
+      Skill:
+        Plagiarism: true
+        Reproduce: true
+    CastTime: 0
+    AfterCastActDelay: 500
+    Cooldown: 3000
+    Requires: { SpCost: 30 }
+  - Id: 9557
+    Name: FR_LUNAR_STANCE
+    Description: 月之姿態
+    MaxLevel: 5
+    Type: None
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Flags:
+      IsQuest: true
+      Toggleable: true
+    Hit: Single
+    HitCount: 1
+    CastTime: 0
+    AfterCastActDelay: 500
+    Cooldown: 3000
+    Duration1: 5000
+    Requires: { SpCost: 20 }
+    Status: Fr_Lunar_Stance
+  - Id: 9558
+    Name: FR_SOUL_EXPLOSION
+    Flags: { IsQuest: true }
+    Description: 靈魂爆破
+    MaxLevel: 5
+    Type: Magic
+    TargetType: Attack
+    Range: 9
+    Hit: Single
+    HitCount: 1
+    Element: Ghost
+    CopyFlags:
+      Skill:
+        Plagiarism: true
+        Reproduce: true
+    CastTime: 1500
+    AfterCastActDelay: 500
+    Cooldown: 3000
+    Requires: { SpCost: 35 }
+  - Id: 9559
+    Name: FR_SOUL_SIPHON
+    Description: 靈魂汲取
+    MaxLevel: 5
+    Type: None
+    TargetType: Passive
+    Flags: { IsQuest: true }
+  - Id: 9560
+    Name: FR_SNAIL_THROW
+    Flags: { IsQuest: true }
+    Description: 嫩寶殼投擲
+    MaxLevel: 5
+    Type: Weapon
+    TargetType: Attack
+    Hit: Single
+    HitCount: 1
+    Element: Neutral
+    Range: 9
+    CopyFlags:
+      Skill:
+        Plagiarism: true
+        Reproduce: true
+    CastTime: 0
+    AfterCastActDelay: 500
+    Cooldown: 1000
+    Requires: { SpCost: 10 }
+  - Id: 9561
+    Name: FR_NOVICE_GUARD
+    Description: 初心守護
+    MaxLevel: 5
+    Type: None
+    TargetType: Passive
+    Flags: { IsQuest: true }
+  - Id: 9562
+    Name: FR_SLUG_SHOT
+    Flags: { IsQuest: true }
+    Description: 穿甲彈
+    MaxLevel: 5
+    Type: Weapon
+    TargetType: Attack
+    Hit: Single
+    HitCount: 1
+    Element: Weapon
+    Range: 9
+    CopyFlags:
+      Skill:
+        Plagiarism: true
+        Reproduce: true
+    CastTime: 500
+    AfterCastActDelay: 500
+    Cooldown: 3000
+    Requires:
+      SpCost: 28
+      Weapon:
+        Revolver: true
+        Rifle: true
+        Gatling: true
+        Shotgun: true
+        Grenade: true
+      Ammo:
+        Bullet: true
+        Shell: true
+        Grenade: true
+      AmmoAmount: 1
+  - Id: 9563
+    Name: FR_LUCKY_COIN
+    Description: 幸運硬幣
+    MaxLevel: 5
+    Type: None
+    TargetType: Passive
+    Flags: { IsQuest: true }
+  - Id: 9564
+    Name: FR_SHURIKEN_STORM
+    Flags: { IsQuest: true }
+    Description: 手裏劍亂舞
+    MaxLevel: 5
+    Type: Weapon
+    TargetType: Attack
+    Hit: Multi_Hit
+    HitCount: 3
+    Element: Weapon
+    Range: 9
+    CopyFlags:
+      Skill:
+        Plagiarism: true
+        Reproduce: true
+    CastTime: 0
+    AfterCastActDelay: 500
+    Cooldown: 2000
+    Requires:
+      SpCost: 25
+      Ammo:
+        Shuriken: true
+      AmmoAmount: 3
+  - Id: 9565
+    Name: FR_THROWING_MASTERY
+    Description: 暗器精通
+    MaxLevel: 5
+    Type: None
+    TargetType: Passive
+    Flags: { IsQuest: true }
+  # 隨機附魔關鍵附魔專用（2026-10-12）：只由裝備附魔自動施放，不可學習；SP 0、無詠唱／延遲／冷卻
+  # 9566 弒神之箭：弓普攻 10% 觸發；單體 ATK 800%，屬性跟箭矢，計算一般防禦（不另耗箭）
+  - Id: 9566
+    Name: FR_GODSLAYER_ARROW
+    Description: 弒神之箭
+    MaxLevel: 1
+    Type: Weapon
+    TargetType: Attack
+    Flags:
+      AlterRangeVulture: true
+    Range: -9
+    Hit: Single
+    HitCount: 1
+    Element: Weapon
+    CastTime: 0
+    AfterCastActDelay: 0
+    Requires:
+      Weapon:
+        Bow: true
+  # 9567 雷霆萬鈞：法杖，使用攻擊技能時 10% 觸發；單體風屬性 5 段，每段 MATK 210%，無視 MDEF
+  - Id: 9567
+    Name: FR_THUNDER_WRATH
+    Description: 雷霆萬鈞
+    MaxLevel: 1
+    Type: Magic
+    TargetType: Attack
+    DamageFlags:
+      IgnoreDefense: true
+    Range: 9
+    Hit: Multi_Hit
+    HitCount: 5
+    Element: Wind
+    CastTime: 0
+    AfterCastActDelay: 0
+  # 9568 慧心：書／鈍器／拳套，普攻或使用攻擊技能時 10% 觸發；單體無屬性 3 段，
+  #   每段 MATK 300% ＋ ATK 300%（物理部分計 DEF、魔法部分計 MDEF）
+  - Id: 9568
+    Name: FR_WISDOM_STRIKE
+    Description: 慧心
+    MaxLevel: 1
+    Type: Magic
+    TargetType: Attack
+    Range: 9
+    Hit: Multi_Hit
+    HitCount: 3
+    Element: Neutral
+    CastTime: 0
+    AfterCastActDelay: 0
+  # 9569 召喚術：賢者／神官（含轉生）；選單選魔物，數量 2＋INT/20（上限 8，再依階級上限）
+  #   持續 30 分鐘；每級解鎖一種魔物（Lv10 BOSS）；ATK＝主人 MATK；移速跟主人；只打主人目標；城鎮／PvP／攻城不可用
+  - Id: 9569
+    Name: FR_SUMMON_ART
+    Description: 召喚術
+    MaxLevel: 10
+    Type: Magic
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Flags:
+      IsQuest: true
+    Hit: Single
+    HitCount: 1
+    CastTime: 1000
+    AfterCastActDelay: 500
+    Cooldown: 60000
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 50
+        - Level: 2
+          Amount: 60
+        - Level: 3
+          Amount: 70
+        - Level: 4
+          Amount: 80
+        - Level: 5
+          Amount: 90
+        - Level: 6
+          Amount: 100
+        - Level: 7
+          Amount: 110
+        - Level: 8
+          Amount: 120
+        - Level: 9
+          Amount: 130
+        - Level: 10
+          Amount: 140
+  # 9570 雙重破壞：刺客／十字刺客純被動；普攻 33%×2，對玩家再×0.8（最終×1.6）；BOSS／MVP 正常×2
+  - Id: 9570
+    Name: FR_DOUBLE_BREAK
+    Description: 雙重破壞
+    MaxLevel: 1
+    Type: None
+    TargetType: Passive
+    Flags: { IsQuest: true }
+  # 9571 重斧擊：商人系純被動；普攻 10% 雙倍包（×2＋特效795＋暈眩1秒＋脫武）；打玩家×2不打折；暈／脫武走官方 BossResist
+  - Id: 9571
+    Name: FR_HEAVY_AXE
+    Description: 重斧擊
+    MaxLevel: 1
+    Type: None
+    TargetType: Passive
+    Flags: { IsQuest: true }
+  - Id: 2479
+    Name: GN_THORNS_TRAP
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Thornstrap
+  - Id: 2492
+    Name: GN_MANDRAGORA
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Mandragora
+  - Id: 5012
+    Name: WL_TELEKINESIS_INTENSE
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Telekinesis_Intense
+  - Id: 2041
+    Name: AB_CLEMENTIA
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Blessing
+  - Id: 2042
+    Name: AB_CANTO
+    # Pre-Re 缺 Status（三轉技能格；照 RE 補）
+    Status: Increaseagi
+  - Id: 2284
+    Name: SC_FATALMENACE
+    # Pre-Re DB 的 Lv1 濺射 11（23×23）為錯誤，照 RE 修正
+    SplashArea:
+      - Level: 1
+        Area: 1
+      - Level: 2
+        Area: 1
+      - Level: 3
+        Area: 1
+      - Level: 4
+        Area: 1
+      - Level: 5
+        Area: 1
+      - Level: 6
+        Area: 2
+      - Level: 7
+        Area: 2
+      - Level: 8
+        Area: 2
+      - Level: 9
+        Area: 2
+      - Level: 10
+        Area: 2
+  # BEGIN 拳皇/獵靈士技能完整定義（2026-10-17 測服）
+  - Id: 2574
+    Name: SJ_LIGHTOFMOON
+    Description: 月光
+    MaxLevel: 5
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Hit: Single
+    HitCount: 1
+    CastCancel: true
+    Duration1:
+      - Level: 1
+        Time: 20000
+      - Level: 2
+        Time: 30000
+      - Level: 3
+        Time: 40000
+      - Level: 4
+        Time: 50000
+      - Level: 5
+        Time: 60000
+    Requires:
+      SpCost: 40
+      State: Moonstance
+    Status: LightOfMoon
+  - Id: 2575
+    Name: SJ_LUNARSTANCE
+    Description: 月亮姿態
+    MaxLevel: 3
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Flags:
+      Toggleable: true
+    Hit: Single
+    HitCount: 1
+    CastCancel: true
+    Requires:
+      SpCost: 10
+    Status: LunarStance
+  - Id: 2576
+    Name: SJ_FULLMOONKICK
+    Description: 滿月踢
+    MaxLevel: 10
+    Type: Weapon
+    TargetType: Self
+    DamageFlags:
+      Splash: true
+    Hit: Single
+    HitCount: 1
+    Element: Weapon
+    SplashArea: 3
+    CastCancel: true
+    Duration1: 18000
+    Cooldown: 1000
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 30
+        - Level: 2
+          Amount: 35
+        - Level: 3
+          Amount: 40
+        - Level: 4
+          Amount: 45
+        - Level: 5
+          Amount: 50
+        - Level: 6
+          Amount: 55
+        - Level: 7
+          Amount: 60
+        - Level: 8
+          Amount: 65
+        - Level: 9
+          Amount: 70
+        - Level: 10
+          Amount: 75
+      State: Moonstance
+    Status: Blind
+  - Id: 2577
+    Name: SJ_LIGHTOFSTAR
+    Description: 星光
+    MaxLevel: 5
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Hit: Single
+    HitCount: 1
+    CastCancel: true
+    Duration1:
+      - Level: 1
+        Time: 20000
+      - Level: 2
+        Time: 30000
+      - Level: 3
+        Time: 40000
+      - Level: 4
+        Time: 50000
+      - Level: 5
+        Time: 60000
+    Requires:
+      SpCost: 40
+      State: Starstance
+    Status: LightOfStar
+  - Id: 2578
+    Name: SJ_STARSTANCE
+    Description: 星星姿態
+    MaxLevel: 3
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Flags:
+      Toggleable: true
+    Hit: Single
+    HitCount: 1
+    CastCancel: true
+    Requires:
+      SpCost: 10
+    Status: StarStance
+  - Id: 2579
+    Name: SJ_NEWMOONKICK
+    Description: 新月踢
+    MaxLevel: 7
+    Type: Weapon
+    TargetType: Self
+    DamageFlags:
+      Splash: true
+    Hit: Single
+    HitCount: 1
+    Element: Weapon
+    SplashArea: 3
+    CastCancel: true
+    CastTime: 1000
+    Duration1: 15000
+    Cooldown: 1000
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 20
+        - Level: 2
+          Amount: 25
+        - Level: 3
+          Amount: 30
+        - Level: 4
+          Amount: 35
+        - Level: 5
+          Amount: 40
+        - Level: 6
+          Amount: 45
+        - Level: 7
+          Amount: 50
+      State: Moonstance
+    Status: NewMoon
+  - Id: 2580
+    Name: SJ_FLASHKICK
+    Description: 閃光踢
+    MaxLevel: 7
+    Type: Weapon
+    TargetType: Attack
+    Range: 1
+    Hit: Single
+    HitCount: 1
+    Element: Weapon
+    CastCancel: true
+    Duration1:
+      - Level: 1
+        Time: 4000
+      - Level: 2
+        Time: 5000
+      - Level: 3
+        Time: 6000
+      - Level: 4
+        Time: 7000
+      - Level: 5
+        Time: 8000
+      - Level: 6
+        Time: 9000
+      - Level: 7
+        Time: 10000
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 45
+        - Level: 2
+          Amount: 40
+        - Level: 3
+          Amount: 35
+        - Level: 4
+          Amount: 30
+        - Level: 5
+          Amount: 25
+        - Level: 6
+          Amount: 20
+        - Level: 7
+          Amount: 15
+      State: Starstance
+    Status: FlashKick
+  - Id: 2581
+    Name: SJ_STAREMPEROR
+    Description: 星帝
+    MaxLevel: 5
+    Type: Weapon
+    TargetType: Self
+    DamageFlags:
+      Splash: true
+    Hit: Single
+    HitCount: 1
+    Element: Weapon
+    SplashArea: 3
+    CastCancel: true
+    AfterCastActDelay: 1000
+    Duration1: 5000
+    Cooldown: 10000
+    FixedCastTime: 1000
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 70
+        - Level: 2
+          Amount: 75
+        - Level: 3
+          Amount: 80
+        - Level: 4
+          Amount: 85
+        - Level: 5
+          Amount: 90
+      State: Universestance
+    Status: Silence
+  - Id: 2582
+    Name: SJ_NOVAEXPLOSING
+    Description: Nova Explosion
+    MaxLevel: 5
+    Type: Misc
+    TargetType: Attack
+    DamageFlags:
+      IgnoreElement: true
+      IgnoreFlee: true
+      IgnoreDefCard: true
+    Range: 3
+    Hit: Single
+    HitCount: 1
+    CastCancel: true
+    CastTime: 5000
+    AfterCastActDelay: 1000
+    Duration1: 2000
+    Cooldown: 20000
+    FixedCastTime: 1000
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 60
+        - Level: 2
+          Amount: 65
+        - Level: 3
+          Amount: 70
+        - Level: 4
+          Amount: 75
+        - Level: 5
+          Amount: 80
+      State: Universestance
+    Status: NovaExplosing
+  - Id: 2583
+    Name: SJ_UNIVERSESTANCE
+    Description: 宇宙姿態
+    MaxLevel: 3
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Flags:
+      Toggleable: true
+    Hit: Single
+    HitCount: 1
+    CastCancel: true
+    Requires:
+      SpCost: 10
+    Status: UniverseStance
+  - Id: 2584
+    Name: SJ_FALLINGSTAR
+    Description: 流星
+    MaxLevel: 10
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Hit: Single
+    HitCount: 1
+    CastCancel: true
+    CastTime: 1000
+    Duration1:
+      - Level: 1
+        Time: 120000
+      - Level: 2
+        Time: 140000
+      - Level: 3
+        Time: 160000
+      - Level: 4
+        Time: 180000
+      - Level: 5
+        Time: 200000
+      - Level: 6
+        Time: 220000
+      - Level: 7
+        Time: 240000
+      - Level: 8
+        Time: 260000
+      - Level: 9
+        Time: 280000
+      - Level: 10
+        Time: 300000
+    FixedCastTime: 2000
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 40
+        - Level: 2
+          Amount: 45
+        - Level: 3
+          Amount: 50
+        - Level: 4
+          Amount: 55
+        - Level: 5
+          Amount: 60
+        - Level: 6
+          Amount: 65
+        - Level: 7
+          Amount: 70
+        - Level: 8
+          Amount: 75
+        - Level: 9
+          Amount: 80
+        - Level: 10
+          Amount: 85
+      State: Starstance
+    Status: FallingStar
+  - Id: 2585
+    Name: SJ_GRAVITYCONTROL
+    Description: 重力控制
+    MaxLevel: 1
+    TargetType: Attack
+    DamageFlags:
+      NoDamage: true
+    Range: 9
+    Hit: Single
+    HitCount: 1
+    CastCancel: true
+    CastTime: 2000
+    AfterCastActDelay: 500
+    Duration1: 5000
+    Cooldown: 20000
+    Requires:
+      SpCost: 80
+      State: Universestance
+    Status: GravityControl
+  - Id: 2586
+    Name: SJ_BOOKOFDIMENSION
+    Description: 次元之書
+    MaxLevel: 5
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Hit: Single
+    HitCount: 1
+    CastCancel: true
+    Duration1: 60000
+    Duration2: 30000
+    Cooldown:
+      - Level: 1
+        Time: 150000
+      - Level: 2
+        Time: 120000
+      - Level: 3
+        Time: 90000
+      - Level: 4
+        Time: 60000
+      - Level: 5
+        Time: 30000
+    Requires:
+      SpCost: 40
+      State: Universestance
+    Status: Dimension
+  - Id: 2587
+    Name: SJ_BOOKOFCREATINGSTAR
+    Description: 創星之書
+    MaxLevel: 5
+    Type: Weapon
+    TargetType: Ground
+    Range: 7
+    Hit: Single
+    HitCount: 1
+    Element: Weapon
+    CastCancel: true
+    CastTime: 2000
+    AfterCastActDelay: 500
+    Duration1:
+      - Level: 1
+        Time: 6000
+      - Level: 2
+        Time: 7000
+      - Level: 3
+        Time: 8000
+      - Level: 4
+        Time: 9000
+      - Level: 5
+        Time: 10000
+    Cooldown: 15000
+    FixedCastTime: 1000
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 50
+        - Level: 2
+          Amount: 55
+        - Level: 3
+          Amount: 60
+        - Level: 4
+          Amount: 65
+        - Level: 5
+          Amount: 70
+      State: Universestance
+    Unit:
+      Id: Creatingstar
+      Layout: 2
+      Interval: -1
+      Target: Enemy
+      Flag:
+        NoOverlap: true
+        PathCheck: true
+        NoKnockback: true
+    Status: CreatingStar
+  - Id: 2588
+    Name: SJ_DOCUMENT
+    Description: Document of Sun Moon and Star
+    MaxLevel: 3
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Hit: Single
+    HitCount: 1
+    CastCancel: true
+    Cooldown: 60000
+    Requires:
+      SpCost: 60
+  - Id: 2589
+    Name: SJ_PURIFY
+    Description: Purification of Sun Moon and Star
+    MaxLevel: 1
+  - Id: 2590
+    Name: SJ_LIGHTOFSUN
+    Description: 太陽光
+    MaxLevel: 5
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Hit: Single
+    HitCount: 1
+    CastCancel: true
+    Duration1:
+      - Level: 1
+        Time: 20000
+      - Level: 2
+        Time: 30000
+      - Level: 3
+        Time: 40000
+      - Level: 4
+        Time: 50000
+      - Level: 5
+        Time: 60000
+    Requires:
+      SpCost: 40
+      State: Sunstance
+    Status: LightOfSun
+  - Id: 2591
+    Name: SJ_SUNSTANCE
+    Description: 太陽姿態
+    MaxLevel: 3
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Flags:
+      Toggleable: true
+    Hit: Single
+    HitCount: 1
+    CastCancel: true
+    Requires:
+      SpCost: 10
+    Status: SunStance
+  - Id: 2592
+    Name: SJ_SOLARBURST
+    Description: 太陽爆發
+    MaxLevel: 10
+    Type: Weapon
+    TargetType: Self
+    DamageFlags:
+      Splash: true
+    Hit: Multi_Hit
+    HitCount: -3
+    Element: Weapon
+    SplashArea: 3
+    CastCancel: true
+    AfterCastActDelay: 500
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 34
+        - Level: 2
+          Amount: 37
+        - Level: 3
+          Amount: 40
+        - Level: 4
+          Amount: 43
+        - Level: 5
+          Amount: 46
+        - Level: 6
+          Amount: 49
+        - Level: 7
+          Amount: 52
+        - Level: 8
+          Amount: 55
+        - Level: 9
+          Amount: 58
+        - Level: 10
+          Amount: 61
+      State: Sunstance
+  - Id: 2593
+    Name: SJ_PROMINENCEKICK
+    Description: 炎踢
+    MaxLevel: 7
+    Type: Weapon
+    TargetType: Attack
+    DamageFlags:
+      Splash: true
+    Range: 1
+    Hit: Single
+    HitCount: 1
+    Element: Weapon
+    SplashArea: 1
+    CastCancel: true
+    AfterCastActDelay: 1000
+    CastDelayFlags:
+      IgnoreStatus: true
+    Requires:
+      SpCost: 20
+      State: Sunstance
+  - Id: 2594
+    Name: SJ_FALLINGSTAR_ATK
+    Description: Falling Star Attack
+    MaxLevel: 10
+    Type: Weapon
+    TargetType: Self
+    DamageFlags:
+      Splash: true
+    Flags:
+      IsChorus: true
+    Hit: Multi_Hit
+    HitCount: -3
+    Element: Weapon
+    SplashArea: 2
+    CastCancel: true
+    Requires:
+      SpCost: 1
+      State: Starstance
+  - Id: 2595
+    Name: SJ_FALLINGSTAR_ATK2
+    Description: Falling Star Attack 2
+    MaxLevel: 10
+    Type: Weapon
+    TargetType: Attack
+    DamageFlags:
+      Splash: true
+    Flags:
+      IsChorus: true
+    Range: 1
+    Hit: Multi_Hit
+    HitCount: -3
+    Element: Weapon
+    SplashArea: 2
+    CastCancel: true
+    Requires:
+      SpCost: 1
+      State: Starstance
+  - Id: 2596
+    Name: SP_SOULGOLEM
+    Description: Golem's Soul
+    MaxLevel: 5
+    Type: Magic
+    TargetType: Support
+    DamageFlags:
+      NoDamage: true
+    Range: 9
+    Hit: Single
+    HitCount: 1
+    CastCancel: true
+    AfterCastActDelay: 500
+    Duration1:
+      - Level: 1
+        Time: 60000
+      - Level: 2
+        Time: 120000
+      - Level: 3
+        Time: 180000
+      - Level: 4
+        Time: 240000
+      - Level: 5
+        Time: 300000
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 250
+        - Level: 2
+          Amount: 200
+        - Level: 3
+          Amount: 150
+        - Level: 4
+          Amount: 100
+        - Level: 5
+          Amount: 50
+      SpiritSphereCost: 1
+    Status: SoulGolem
+  - Id: 2597
+    Name: SP_SOULSHADOW
+    Description: Shadow's Soul
+    MaxLevel: 5
+    Type: Magic
+    TargetType: Support
+    DamageFlags:
+      NoDamage: true
+    Range: 9
+    Hit: Single
+    HitCount: 1
+    CastCancel: true
+    AfterCastActDelay: 500
+    Duration1:
+      - Level: 1
+        Time: 60000
+      - Level: 2
+        Time: 120000
+      - Level: 3
+        Time: 180000
+      - Level: 4
+        Time: 240000
+      - Level: 5
+        Time: 300000
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 250
+        - Level: 2
+          Amount: 200
+        - Level: 3
+          Amount: 150
+        - Level: 4
+          Amount: 100
+        - Level: 5
+          Amount: 50
+      SpiritSphereCost: 1
+    Status: SoulShadow
+  - Id: 2598
+    Name: SP_SOULFALCON
+    Description: Falcon's Soul
+    MaxLevel: 5
+    Type: Magic
+    TargetType: Support
+    DamageFlags:
+      NoDamage: true
+    Range: 9
+    Hit: Single
+    HitCount: 1
+    CastCancel: true
+    AfterCastActDelay: 500
+    Duration1:
+      - Level: 1
+        Time: 60000
+      - Level: 2
+        Time: 120000
+      - Level: 3
+        Time: 180000
+      - Level: 4
+        Time: 240000
+      - Level: 5
+        Time: 300000
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 250
+        - Level: 2
+          Amount: 200
+        - Level: 3
+          Amount: 150
+        - Level: 4
+          Amount: 100
+        - Level: 5
+          Amount: 50
+      SpiritSphereCost: 1
+    Status: SoulFalcon
+  - Id: 2599
+    Name: SP_SOULFAIRY
+    Description: Fairy's Soul
+    MaxLevel: 5
+    Type: Magic
+    TargetType: Support
+    DamageFlags:
+      NoDamage: true
+    Range: 9
+    Hit: Single
+    HitCount: 1
+    CastCancel: true
+    AfterCastActDelay: 500
+    Duration1:
+      - Level: 1
+        Time: 60000
+      - Level: 2
+        Time: 120000
+      - Level: 3
+        Time: 180000
+      - Level: 4
+        Time: 240000
+      - Level: 5
+        Time: 300000
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 250
+        - Level: 2
+          Amount: 200
+        - Level: 3
+          Amount: 150
+        - Level: 4
+          Amount: 100
+        - Level: 5
+          Amount: 50
+      SpiritSphereCost: 1
+    Status: SoulFairy
+  - Id: 2600
+    Name: SP_CURSEEXPLOSION
+    Description: Curse Explosion
+    MaxLevel: 10
+    Type: Magic
+    TargetType: Attack
+    DamageFlags:
+      Splash: true
+    Range: 9
+    Hit: Multi_Hit
+    HitCount: -7
+    Element: Dark
+    SplashArea: 3
+    CastCancel: true
+    CastTime: 3000
+    AfterCastActDelay: 500
+    Cooldown: 1000
+    FixedCastTime: 1000
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 50
+        - Level: 2
+          Amount: 55
+        - Level: 3
+          Amount: 60
+        - Level: 4
+          Amount: 65
+        - Level: 5
+          Amount: 70
+        - Level: 6
+          Amount: 75
+        - Level: 7
+          Amount: 80
+        - Level: 8
+          Amount: 85
+        - Level: 9
+          Amount: 90
+        - Level: 10
+          Amount: 95
+  - Id: 2601
+    Name: SP_SOULCURSE
+    Description: Soul Curse
+    MaxLevel: 5
+    Type: Magic
+    TargetType: Attack
+    DamageFlags:
+      NoDamage: true
+      Splash: true
+    Range: 9
+    Hit: Single
+    HitCount: 1
+    SplashArea: 3
+    CastCancel: true
+    CastTime: 1000
+    AfterCastActDelay: 500
+    Duration1: 20000
+    Cooldown: 5000
+    FixedCastTime: 1000
+    Requires:
+      SpCost: 70
+      SpiritSphereCost: 3
+    Status: SoulCurse
+  - Id: 2602
+    Name: SP_SPA
+    Description: Espa
+    MaxLevel: 10
+    Type: Magic
+    TargetType: Attack
+    Range: 9
+    Hit: Single
+    HitCount: 1
+    Element: Endowed
+    CastCancel: true
+    CastTime: 500
+    Duration1: 5000
+    FixedCastTime: 1000
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 52
+        - Level: 2
+          Amount: 56
+        - Level: 3
+          Amount: 60
+        - Level: 4
+          Amount: 64
+        - Level: 5
+          Amount: 68
+        - Level: 6
+          Amount: 72
+        - Level: 7
+          Amount: 76
+        - Level: 8
+          Amount: 80
+        - Level: 9
+          Amount: 84
+        - Level: 10
+          Amount: 88
+      SpiritSphereCost:
+        - Level: 1
+          Amount: 1
+        - Level: 2
+          Amount: 1
+        - Level: 3
+          Amount: 1
+        - Level: 4
+          Amount: 1
+        - Level: 5
+          Amount: 1
+        - Level: 6
+          Amount: 1
+        - Level: 7
+          Amount: 1
+        - Level: 8
+          Amount: 1
+        - Level: 9
+          Amount: 1
+        - Level: 10
+          Amount: 0
+  - Id: 2603
+    Name: SP_SHA
+    Description: Esha
+    MaxLevel: 5
+    Type: Magic
+    TargetType: Attack
+    DamageFlags:
+      Splash: true
+    Range: 9
+    Hit: Single
+    HitCount: 1
+    Element: Endowed
+    SplashArea:
+      - Level: 1
+        Area: 1
+      - Level: 2
+        Area: 1
+      - Level: 3
+        Area: 2
+      - Level: 4
+        Area: 2
+      - Level: 5
+        Area: 2
+    CastCancel: true
+    CastTime: 500
+    AfterCastActDelay: 500
+    Duration1:
+      - Level: 1
+        Time: 3000
+      - Level: 2
+        Time: 4000
+      - Level: 3
+        Time: 5000
+      - Level: 4
+        Time: 6000
+      - Level: 5
+        Time: 7000
+    Duration2: 5000
+    Cooldown: 3000
+    FixedCastTime: 1000
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 18
+        - Level: 2
+          Amount: 20
+        - Level: 3
+          Amount: 22
+        - Level: 4
+          Amount: 24
+        - Level: 5
+          Amount: 26
+      SpiritSphereCost: 1
+    Status: Sp_Sha
+  - Id: 2604
+    Name: SP_SWHOO
+    Description: Eswhoo
+    MaxLevel: 10
+    Type: Magic
+    TargetType: Attack
+    DamageFlags:
+      Splash: true
+    Range: 9
+    Hit: Multi_Hit
+    HitCount: -5
+    Element: Endowed
+    SplashArea:
+      - Level: 1
+        Area: 1
+      - Level: 2
+        Area: 1
+      - Level: 3
+        Area: 1
+      - Level: 4
+        Area: 2
+      - Level: 5
+        Area: 2
+      - Level: 6
+        Area: 2
+      - Level: 7
+        Area: 3
+      - Level: 8
+        Area: 3
+      - Level: 9
+        Area: 3
+      - Level: 10
+        Area: 4
+    CastCancel: true
+    CastTime: 500
+    AfterCastActDelay: 500
+    Duration1: 5000
+    Cooldown: 2000
+    FixedCastTime: 1000
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 66
+        - Level: 2
+          Amount: 70
+        - Level: 3
+          Amount: 74
+        - Level: 4
+          Amount: 78
+        - Level: 5
+          Amount: 82
+        - Level: 6
+          Amount: 86
+        - Level: 7
+          Amount: 90
+        - Level: 8
+          Amount: 94
+        - Level: 9
+          Amount: 98
+        - Level: 10
+          Amount: 102
+      SpiritSphereCost:
+        - Level: 1
+          Amount: 2
+        - Level: 2
+          Amount: 2
+        - Level: 3
+          Amount: 2
+        - Level: 4
+          Amount: 2
+        - Level: 5
+          Amount: 2
+        - Level: 6
+          Amount: 2
+        - Level: 7
+          Amount: 2
+        - Level: 8
+          Amount: 2
+        - Level: 9
+          Amount: 2
+        - Level: 10
+          Amount: 1
+  - Id: 2605
+    Name: SP_SOULUNITY
+    Description: Soul Unity
+    MaxLevel: 7
+    Type: Magic
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+      Splash: true
+    Range: 11
+    Hit: Single
+    HitCount: 1
+    SplashArea:
+      - Level: 1
+        Area: 1
+      - Level: 2
+        Area: 1
+      - Level: 3
+        Area: 2
+      - Level: 4
+        Area: 2
+      - Level: 5
+        Area: 3
+      - Level: 6
+        Area: 3
+      - Level: 7
+        Area: 4
+    CastCancel: true
+    AfterCastActDelay: 1000
+    Duration1:
+      - Level: 1
+        Time: 30000
+      - Level: 2
+        Time: 60000
+      - Level: 3
+        Time: 90000
+      - Level: 4
+        Time: 120000
+      - Level: 5
+        Time: 150000
+      - Level: 6
+        Time: 180000
+      - Level: 7
+        Time: 210000
+    Cooldown:
+      - Level: 2
+        Time: 30000
+      - Level: 3
+        Time: 60000
+      - Level: 4
+        Time: 90000
+      - Level: 5
+        Time: 120000
+      - Level: 6
+        Time: 150000
+      - Level: 7
+        Time: 180000
+    FixedCastTime: 4000
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 44
+        - Level: 2
+          Amount: 46
+        - Level: 3
+          Amount: 48
+        - Level: 4
+          Amount: 50
+        - Level: 5
+          Amount: 52
+        - Level: 6
+          Amount: 54
+        - Level: 7
+          Amount: 56
+      SpiritSphereCost: 10
+    Status: SoulUnity
+  - Id: 2606
+    Name: SP_SOULDIVISION
+    Description: Soul Division
+    MaxLevel: 5
+    Type: Magic
+    TargetType: Attack
+    DamageFlags:
+      NoDamage: true
+    Range: 9
+    Hit: Single
+    HitCount: 1
+    CastCancel: true
+    CastTime: 500
+    AfterCastActDelay: 500
+    Duration1: 5000
+    Cooldown: 3000
+    FixedCastTime: 1500
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 36
+        - Level: 2
+          Amount: 40
+        - Level: 3
+          Amount: 44
+        - Level: 4
+          Amount: 48
+        - Level: 5
+          Amount: 52
+      SpiritSphereCost: 1
+    Status: SoulDivision
+  - Id: 2607
+    Name: SP_SOULREAPER
+    Description: Soul Reaper
+    MaxLevel: 5
+    Type: Magic
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Hit: Single
+    HitCount: 1
+    CastCancel: true
+    CastTime: 3000
+    Duration1:
+      - Level: 1
+        Time: 90000
+      - Level: 2
+        Time: 120000
+      - Level: 3
+        Time: 150000
+      - Level: 4
+        Time: 180000
+      - Level: 5
+        Time: 210000
+    Cooldown:
+      - Level: 1
+        Time: 90000
+      - Level: 2
+        Time: 120000
+      - Level: 3
+        Time: 150000
+      - Level: 4
+        Time: 180000
+      - Level: 5
+        Time: 210000
+    FixedCastTime: 1000
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 42
+        - Level: 2
+          Amount: 44
+        - Level: 3
+          Amount: 46
+        - Level: 4
+          Amount: 48
+        - Level: 5
+          Amount: 50
+      SpiritSphereCost: 2
+    Status: SoulReaper
+  - Id: 2608
+    Name: SP_SOULREVOLVE
+    Description: Soul Revolution
+    MaxLevel: 3
+    Type: Magic
+    TargetType: Support
+    DamageFlags:
+      NoDamage: true
+    Flags:
+      PartyOnly: true
+    Range: 9
+    Hit: Single
+    HitCount: 1
+    CastCancel: true
+    AfterCastActDelay: 500
+    Cooldown: 3000
+    FixedCastTime: 1000
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 50
+        - Level: 2
+          Amount: 100
+        - Level: 3
+          Amount: 150
+  - Id: 2609
+    Name: SP_SOULCOLLECT
+    Description: 心神破壞
+    MaxLevel: 5
+    Type: Magic
+    TargetType: Self
+    DamageFlags:
+      NoDamage: true
+    Flags:
+      Toggleable: true
+    Hit: Single
+    HitCount: 1
+    CastCancel: true
+    Duration1:
+      - Level: 1
+        Time: 60000
+      - Level: 2
+        Time: 50000
+      - Level: 3
+        Time: 40000
+      - Level: 4
+        Time: 30000
+      - Level: 5
+        Time: 20000
+    Duration2: 600000
+    Requires:
+      SpCost: 100
+    Status: SoulCollect
+  - Id: 2610
+    Name: SP_SOULEXPLOSION
+    Description: Soul Explosion
+    MaxLevel: 5
+    Type: Misc
+    TargetType: Attack
+    DamageFlags:
+      IgnoreElement: true
+      IgnoreFlee: true
+      IgnoreDefCard: true
+    Range: 7
+    Hit: Single
+    HitCount: 1
+    CastCancel: true
+    CastTime: 2000
+    AfterCastActDelay: 500
+    Cooldown: 60000
+    FixedCastTime: 1000
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 30
+        - Level: 2
+          Amount: 60
+        - Level: 3
+          Amount: 90
+        - Level: 4
+          Amount: 120
+        - Level: 5
+          Amount: 150
+      SpiritSphereCost: 10
+  - Id: 2611
+    Name: SP_SOULENERGY
+    Description: Soul Energy Research
+    MaxLevel: 5
+  - Id: 2612
+    Name: SP_KAUTE
+    Description: Kaute
+    MaxLevel: 5
+    Type: Magic
+    TargetType: Support
+    DamageFlags:
+      NoDamage: true
+    Range: 7
+    Hit: Single
+    HitCount: 1
+    CastCancel: true
+    AfterCastActDelay: 1000
+    Cooldown: 5000
+    Requires:
+      SpCost:
+        - Level: 1
+          Amount: 24
+        - Level: 2
+          Amount: 30
+        - Level: 3
+          Amount: 36
+        - Level: 4
+          Amount: 42
+        - Level: 5
+          Amount: 48
+      SpiritSphereCost: 5

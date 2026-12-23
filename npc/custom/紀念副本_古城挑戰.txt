@@ -1,0 +1,458 @@
+//===== FreeRO 紀念副本（官方挑戰模式規格）===================
+//= 舊古拉特海姆（挑戰模式）— instance_db Id 49 (1@gl_he)
+//= 流程：奧斯卡(150,35)選汙染等級 -> 西側(96,80)生 75 隻殺 50 隻
+//=       -> 東側(205,80)生 75 隻殺 50 隻 -> 回中央通道(150,70)
+//=       -> 王1「污染的腐化之根」出現於(150,118) -> 擊敗後走到(149,160)見奧斯卡
+//=       -> 對話進入王房(150,175) -> 隨機 1 隻王：闇答萊屍幻影(20573)／希梅爾茲幻影(20572)
+//=       -> 時光寶箱(157,242)依汙染階段 1~10 領官方公告戰利品
+//============================================================
+
+function	script	F_GH49_Scale	{
+	.@g = getarg(0);
+	.@lv = getarg(1, 1);
+	.@is_boss = getarg(2, 0);
+	.@keep = (.@is_boss == 2);	// 2=幻影王：HP／攻擊照王級倍率，但等級／防禦／魔防保留 mob_db 值
+	if (.@keep)
+		.@is_boss = 1;
+	if (.@g <= 0 || !unitexists(.@g))
+		return;
+	getunitdata .@g, .@d;
+	.@hp_mul = (.@is_boss ? (600 + .@lv * 300) : (200 + .@lv * 80));
+	.@atk_mul = (.@is_boss ? (180 + .@lv * 25) : (130 + .@lv * 18));
+	.@hp = .@d[UMOB_MAXHP] / 10 * .@hp_mul / 10;
+	if (.@hp < 1) .@hp = 1;
+	setunitdata .@g, UMOB_MAXHP, .@hp;
+	setunitdata .@g, UMOB_HP, .@hp;
+	setunitdata .@g, UMOB_ATKMIN, max(1, .@d[UMOB_ATKMIN] * .@atk_mul / 100);
+	setunitdata .@g, UMOB_ATKMAX, max(1, .@d[UMOB_ATKMAX] * .@atk_mul / 100);
+	if (!.@keep) {
+		setunitdata .@g, UMOB_DEF, min(480, .@d[UMOB_DEF] + (.@is_boss ? 180 : 90) + .@lv * 15);
+		setunitdata .@g, UMOB_MDEF, min(180, .@d[UMOB_MDEF] + (.@is_boss ? 70 : 35) + .@lv * 6);
+		setunitdata .@g, UMOB_LEVEL, (.@is_boss ? (175 + .@lv * 2) : (165 + .@lv * 2));
+	}
+	setunitdata .@g, UMOB_MODE, .@d[UMOB_MODE] | MD_CANMOVE | MD_AGGRESSIVE | MD_CANATTACK;
+	return;
+}
+
+1@gl_he,1,1,0	script	#mem49_ctrl	-1,{
+	end;
+OnInstanceInit:
+	'mem49_step = 0;
+	'mem49_lv = 1;
+	'mem49_clear = 0;
+	'mem49_boss_gid = 0;
+	'mem49_w1_need = 0;
+	'mem49_w1_kill = 0;
+	'mem49_w2_need = 0;
+	'mem49_w2_kill = 0;
+	'mem49_w1_goal = 0;
+	'mem49_w2_goal = 0;
+	disablenpc instance_npcname("奧斯卡#mem49_mid");
+	'mem49_boss_type = 0;
+	'mem49_boss_name$ = "";
+	disablenpc instance_npcname("時光寶箱#mem49_box");
+	disablenpc instance_npcname("奧斯卡#mem49_oscar_end");
+	enablenpc instance_npcname("奧斯卡#mem49_start");
+	end;
+
+OnStartLv:
+	if ('mem49_step != 0)
+		end;
+	'mem49_step = 1;
+	.@map$ = instance_mapname("1@gl_he");
+	.@lbl$ = instance_npcname(strnpcinfo(0)) + "::OnWave1Dead";
+	instance_announce 0, "【克雷斯特漢姆挑戰 Lv." + 'mem49_lv + "】傳送至西側區域！請清除西側的污染騎士團。", bc_map, 0x99CCFF;
+	instance_warpall .@map$, 96, 80, instance_id();
+	sleep 3000;	// landing delay before spawning 75 mobs
+	setarray .@w1[0], 2468, 2469, 2470;
+	// spawn points (120): walkable cells (all 8 neighbours walkable) connected to landing (96,80), within 55 cells (path<=85) of it; west side only (x<150); 75 spawn, 50 kills to clear
+	setarray .@p1[0], 126090, 97087, 106049, 133042, 109108, 137095, 138116, 99049, 124115, 88071, 129082, 109054, 126133, 117108, 81072, 132096, 128066, 118081, 88089, 118122;
+	setarray .@p1[20], 109135, 102068, 99120, 84078, 119065, 125105, 109101, 108071, 105116, 102091, 90050, 139107, 130102, 127049, 131124, 134059, 109089, 96098, 105084, 125075;
+	setarray .@p1[40], 111119, 100037, 80095, 83110, 116076, 92122, 120093, 132088, 137071, 110081, 96058, 123055, 128038, 132048, 125060, 101105, 97064, 116114, 81066, 124120;
+	setarray .@p1[60], 117132, 114089, 94109, 124126, 89078, 130110, 89084, 90099, 124043, 136064, 105122, 104127, 113124, 119102, 132074, 84101, 89110, 82089, 84084, 79058;
+	setarray .@p1[80], 101110, 110076, 103078, 75100, 96072, 138090, 129055, 94117, 116071, 103044, 79080, 98126, 131117, 93045, 125096, 125110, 124085, 96093, 136101, 102057;
+	setarray .@p1[100], 136053, 137048, 111114, 134082, 84057, 106096, 109130, 114056, 102062, 123032, 141100, 99131, 123070, 119086, 85052, 123038, 131130, 88094, 118127, 124080;
+	'mem49_w1_need = 0;
+	'mem49_w1_kill = 0;
+	for (.@t = 0; .@t < 120 && 'mem49_w1_need < 75; .@t++) {
+		.@mid = .@w1[rand(3)];
+		$@mobid[0] = 0;
+		.@j = .@t + rand(120 - .@t);
+		.@pt = .@p1[.@j];
+		.@p1[.@j] = .@p1[.@t];
+		.@p1[.@t] = .@pt;
+		monster .@map$, .@pt / 1000, .@pt % 1000, "--ja--", .@mid, 1, .@lbl$;
+		if ($@mobid[0] > 0) {
+			'mem49_w1_need++;
+			callfunc "F_GH49_Scale", $@mobid[0], 'mem49_lv, 0;
+		}
+	}
+	if ('mem49_w1_need < 1) {
+		instance_announce 0, "【克雷斯特漢姆挑戰】西側刷怪失敗，請離開副本後回報管理員。", bc_map, 0xFF0000;
+		'mem49_step = 0;
+		end;
+	}
+	'mem49_w1_goal = min(50, 'mem49_w1_need);
+	instance_announce 0, "【克雷斯特漢姆挑戰 Lv." + 'mem49_lv + "】西側出現 " + 'mem49_w1_need + " 隻污染騎士團，只要擊倒其中 " + 'mem49_w1_goal + " 隻即可開啟東側傳送（其餘會自動消散）。", bc_map, 0x99CCFF;
+	end;
+
+OnWave1Dead:
+	if ('mem49_step != 1)
+		end;
+	'mem49_w1_kill++;
+	.@map$ = instance_mapname("1@gl_he");
+	.@lbl$ = instance_npcname(strnpcinfo(0)) + "::OnWave1Dead";
+	if ('mem49_w1_kill < 'mem49_w1_goal) {
+		if ('mem49_w1_kill % 10 == 0)
+			instance_announce 0, "【克雷斯特漢姆挑戰】西側還需擊殺 " + ('mem49_w1_goal - 'mem49_w1_kill) + " 隻污染騎士團。", bc_map, 0x99CCFF;
+		end;
+	}
+	'mem49_step = 2;	// set first: leftover mobs no longer count
+	if (mobcount(.@map$, .@lbl$) > 0)
+		killmonster .@map$, .@lbl$;	// strip-event kill, no OnWave1Dead
+	.@lbl2$ = instance_npcname(strnpcinfo(0)) + "::OnWave2Dead";
+	instance_announce 0, "【克雷斯特漢姆挑戰 Lv." + 'mem49_lv + "】西側已淨化！全員傳送至東側區域，請清除東側污染騎士團。", bc_map, 0x99CCFF;
+	sleep 1500;
+	instance_warpall .@map$, 205, 80, instance_id();
+	sleep 3000;	// landing delay before spawning 75 mobs
+	setarray .@w2[0], 2468, 2469, 2470;
+	// spawn points (120): walkable cells (all 8 neighbours walkable) connected to landing (205,80), within 55 cells (path<=85) of it; east side only (x>150); 75 spawn, 50 kills to clear
+	setarray .@p2[0], 163111, 167040, 190030, 190098, 176080, 220094, 215033, 195084, 186107, 245081, 213071, 173113, 188060, 176067, 212050, 168057, 252091, 224108, 237057, 246120;
+	setarray .@p2[20], 228050, 169118, 197106, 166123, 185077, 182032, 233029, 232068, 225056, 172124, 212106, 236084, 178103, 168063, 203025, 185096, 197060, 222070, 233092, 247069;
+	setarray .@p2[40], 202088, 170048, 220062, 209029, 200030, 252101, 204071, 166070, 192115, 241099, 175052, 215092, 202058, 197069, 179133, 159118, 242068, 207061, 185089, 242061;
+	setarray .@p2[60], 184069, 252079, 236118, 246108, 178112, 189065, 163045, 179085, 170082, 175061, 183101, 179074, 191070, 217040, 175097, 186119, 208035, 239108, 179121, 195027;
+	setarray .@p2[80], 211043, 234073, 172040, 162052, 192105, 195046, 180091, 228082, 241123, 255066, 165103, 163078, 174033, 177040, 228091, 181059, 187083, 184037, 168110, 170129;
+	setarray .@p2[100], 165093, 222028, 217081, 200048, 197120, 161084, 171104, 200035, 183045, 171069, 169075, 227035, 228042, 216025, 240078, 258091, 212079, 236062, 225062, 158093;
+	'mem49_w2_need = 0;
+	'mem49_w2_kill = 0;
+	for (.@t = 0; .@t < 120 && 'mem49_w2_need < 75; .@t++) {
+		.@mid = .@w2[rand(3)];
+		$@mobid[0] = 0;
+		.@j = .@t + rand(120 - .@t);
+		.@pt = .@p2[.@j];
+		.@p2[.@j] = .@p2[.@t];
+		.@p2[.@t] = .@pt;
+		monster .@map$, .@pt / 1000, .@pt % 1000, "--ja--", .@mid, 1, .@lbl2$;
+		if ($@mobid[0] > 0) {
+			'mem49_w2_need++;
+			callfunc "F_GH49_Scale", $@mobid[0], 'mem49_lv, 0;
+		}
+	}
+	if ('mem49_w2_need < 1) {
+		instance_announce 0, "【克雷斯特漢姆挑戰】東側刷怪失敗，請離開副本後回報管理員。", bc_map, 0xFF0000;
+		'mem49_step = 1;
+		end;
+	}
+	'mem49_w2_goal = min(50, 'mem49_w2_need);
+	instance_announce 0, "【克雷斯特漢姆挑戰 Lv." + 'mem49_lv + "】東側出現 " + 'mem49_w2_need + " 隻污染騎士團，只要擊倒其中 " + 'mem49_w2_goal + " 隻即可返回中庭（其餘會自動消散）。", bc_map, 0x99CCFF;
+	end;
+
+OnWave2Dead:
+	if ('mem49_step != 2)
+		end;
+	'mem49_w2_kill++;
+	.@map$ = instance_mapname("1@gl_he");
+	.@lbl2$ = instance_npcname(strnpcinfo(0)) + "::OnWave2Dead";
+	if ('mem49_w2_kill < 'mem49_w2_goal) {
+		if ('mem49_w2_kill % 10 == 0)
+			instance_announce 0, "【克雷斯特漢姆挑戰】東側還需擊殺 " + ('mem49_w2_goal - 'mem49_w2_kill) + " 隻污染騎士團。", bc_map, 0x99CCFF;
+		end;
+	}
+	'mem49_step = 3;	// set first: leftover mobs no longer count
+	if (mobcount(.@map$, .@lbl2$) > 0)
+		killmonster .@map$, .@lbl2$;	// strip-event kill, no OnWave2Dead
+	instance_announce 0, "兩側皆已淨化！全員返回中央通道 (150,70)，通道深處傳來不祥的氣息……", bc_map, 0xFFCC66;
+	sleep 1500;
+	instance_warpall .@map$, 150, 70, instance_id();
+	sleep 2500;	// landing delay
+	instance_announce 0, "「污染的腐化之根」出現在通道前方 (150,118)！請擊倒它！", bc_map, 0xFF9966;
+	$@mobid[0] = 0;
+	monster .@map$, 150, 118, "污染的腐化之根", 2475, 1, instance_npcname(strnpcinfo(0)) + "::OnMidBossDead";
+	if ($@mobid[0] > 0)
+		callfunc "F_GH49_Scale", $@mobid[0], 'mem49_lv, 1;
+	else {
+		instance_announce 0, "【克雷斯特漢姆挑戰】腐化靈魂生成失敗，已自動跳過中場首領。", bc_map, 0xFF0000;
+		donpcevent instance_npcname(strnpcinfo(0)) + "::OnMidBossDead";
+	}
+	end;
+
+OnMidBossDead:
+	if ('mem49_step != 3)
+		end;
+	'mem49_step = 4;
+	enablenpc instance_npcname("奧斯卡#mem49_mid");
+	instance_announce 0, "污染的腐化之根已被擊倒！請往上走到 (149,160) 與「奧斯卡」對話進入王房！", bc_map, 0x66FF99;
+	end;
+
+OnStartFinal:
+	if ('mem49_step != 4)
+		end;
+	'mem49_step = 5;
+	.@map$ = instance_mapname("1@gl_he");
+	// 王房二選一（官方機率）：0=闇答萊屍幻影(20573) 92.5%、1=希梅爾茲幻影(20572) 7.5%
+	'mem49_boss_type = (rand(1000) < 75);	// 7.5% 希梅爾茲幻影、92.5% 闇答萊屍幻影
+	if ('mem49_boss_type) {
+		.@bid = 20572;
+		.@bn$ = "希梅爾茲幻影";
+	} else {
+		.@bid = 20573;
+		.@bn$ = "闇答萊屍幻影";
+	}
+	.@mode = 2;
+	if (getmonsterinfo(.@bid, MOB_LV) < 1) {
+		// 保底：mob_db 尚未載入幻影王時改用原安達雷斯，避免玩家卡關
+		.@bid = 2476;
+		.@bn$ = "安達雷斯";
+		.@mode = 1;
+		'mem49_boss_type = 2;
+	}
+	'mem49_boss_name$ = .@bn$;
+	instance_announce 0, "奧斯卡開啟了王房的大門！全員傳送至王房，迎戰「" + .@bn$ + "」！", bc_map, 0xFF6666;
+	instance_warpall .@map$, 150, 175, instance_id();
+	sleep 2000;	// landing delay
+	$@mobid[0] = 0;
+	monster .@map$, 157, 240, .@bn$, .@bid, 1, instance_npcname(strnpcinfo(0)) + "::OnBossDead";
+	if ($@mobid[0] > 0) {
+		'mem49_boss_gid = $@mobid[0];
+		callfunc "F_GH49_Scale", 'mem49_boss_gid, 'mem49_lv, .@mode;
+		// FreeRO 2026-12-22：套裝材料依汙染分級（Lv.1/3→T4、Lv.5/7→T5、Lv.10→T6），王補到該世代強度下限
+		setd "$@GH49_LV_" + instance_id(), 'mem49_lv;
+		callfunc "F_FR_BossScale", 'mem49_boss_gid, ('mem49_lv >= 10 ? 6 : ('mem49_lv >= 5 ? 5 : 4));
+		donpcevent instance_npcname("#mem49_boss_ai") + "::OnStart";
+	} else {
+		instance_announce 0, "【克雷斯特漢姆挑戰】王房首領生成失敗，請再與奧斯卡對話重試。", bc_map, 0xFF0000;
+		'mem49_step = 4;
+		enablenpc instance_npcname("奧斯卡#mem49_mid");
+	}
+	end;
+
+OnBossDead:
+	if ('mem49_clear)
+		end;
+	'mem49_clear = 1;
+	'mem49_step = 6;
+	// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+	.@iid = instance_id();
+	if (!playerattached()) {
+		.@n = getmapunits(BL_PC, instance_mapname("1@gl_he"), .@pc);
+		if (.@n > 0) attachrid(.@pc[0]);
+	}
+	if (playerattached() && !getd("$@SUDONE_" + .@iid)) {
+		setd "$@SUDONE_" + .@iid, 1;
+		if ('mem49_lv >= 10) callfunc "F_InstanceReward", 6, 34, 46, "GLHE", 1;
+		else if ('mem49_lv >= 5) callfunc "F_InstanceReward", 5, 55, 80, "GLHE", 1;
+		else callfunc "F_InstanceReward", 4, 20, 60, "GLHE", 1;
+	}
+	'mem49_boss_gid = 0;
+	donpcevent instance_npcname("#mem49_boss_ai") + "::OnStop";
+	enablenpc instance_npcname("時光寶箱#mem49_box");
+	enablenpc instance_npcname("奧斯卡#mem49_oscar_end");
+	instance_announce 0, "「" + 'mem49_boss_name$ + "」已被擊敗！請在王房與「時光寶箱」領取挑戰獎勵。", bc_map, 0xFFD700;
+	end;
+}
+
+1@gl_he,1,1,0	script	#mem49_boss_ai	-1,{
+	end;
+OnStart:
+	// 2026-12-14 placeholder 10s thunderstorm/meteor timer disabled (boss mechanics: mob_skill_db + #mem49_bossmech)
+	end;
+OnTimer10000:
+	if ('mem49_clear || 'mem49_boss_gid <= 0 || !unitexists('mem49_boss_gid)) {
+		stopnpctimer;
+		end;
+	}
+	getunitdata 'mem49_boss_gid, .@d;
+	unittalk 'mem49_boss_gid, "沉睡於時空縫隙的詛咒啊……化為灰燼吧！";
+	if (rand(2))
+		unitskillusepos 'mem49_boss_gid, "MG_THUNDERSTORM", 10, .@d[UMOB_X], .@d[UMOB_Y], -50;
+	else
+		unitskillusepos 'mem49_boss_gid, "WZ_METEOR", 5, .@d[UMOB_X], .@d[UMOB_Y], -50;
+	initnpctimer;
+	end;
+OnStop:
+	stopnpctimer;
+	end;
+}
+
+1@gl_he,150,35,4	script	奧斯卡#mem49_start	4_M_SAGE_C,{
+	if ('mem49_step != 0) {
+		mes "[奧斯卡]";
+		mes "挑戰已經開始（目前汙染等級：^0000FFLv." + 'mem49_lv + "^000000）。";
+		close;
+	}
+	mes "[奧斯卡]";
+	mes "這裡是被扭曲的克雷斯特漢姆挑戰空間。";
+	mes "請由隊長選擇本次要挑戰的^0000FF汙染等級^000000（選完後將立即傳送至西側怪物區）。";
+	mes "套裝材料：汙染 Lv.1/3→T4、Lv.5/7→T5、Lv.10→T6 星辰結晶。";
+	if (!is_party_leader()) {
+		next;
+		mes "[奧斯卡]";
+		mes "請等待隊長選擇挑戰等級。";
+		close;
+	}
+	next;
+	switch (select("汙染 Lv.1（入門）:汙染 Lv.3（標準）:汙染 Lv.5（進階）:汙染 Lv.7（高難）:汙染 Lv.10（極限）:取消")) {
+	case 1: 'mem49_lv = 1; break;
+	case 2: 'mem49_lv = 3; break;
+	case 3: 'mem49_lv = 5; break;
+	case 4: 'mem49_lv = 7; break;
+	case 5: 'mem49_lv = 10; break;
+	default: close;
+	}
+	disablenpc instance_npcname("奧斯卡#mem49_start");
+	close2;
+	donpcevent instance_npcname("#mem49_ctrl") + "::OnStartLv";
+	end;
+}
+
+1@gl_he,149,160,4	script	奧斯卡#mem49_mid	4_M_SAGE_C,{
+	if ('mem49_step == 4) {
+		mes "[奧斯卡]";
+		mes "腐化之根已被清除，通往王房的道路打開了。";
+		mes "王房裡的主宰者，是^FF0000闇答萊屍幻影^000000，還是^FF0000希梅爾茲幻影^000000，只有進去才知道。";
+		mes "準備好進入王房了嗎？";
+		.@ok = 0;
+		if (is_party_leader())
+			.@ok = 1;
+		else {
+			// 隊長若已斷線／不在副本內，讓任一隊員代為開啟，避免卡關
+			.@pid = getcharid(1);
+			if (.@pid <= 0)
+				.@ok = 1;
+			else {
+				.@laid = getpartyleader(.@pid, 1);
+				.@n = getmapunits(BL_PC, instance_mapname("1@gl_he"), .@gid);
+				.@in = 0;
+				for (.@i = 0; .@i < .@n; .@i++) {
+					if (.@gid[.@i] == .@laid)
+						.@in = 1;
+				}
+				if (!.@in)
+					.@ok = 1;
+			}
+		}
+		if (!.@ok) {
+			next;
+			mes "[奧斯卡]";
+			mes "請由隊長帶領大家進入王房。";
+			close;
+		}
+		next;
+		if (select("進入王房:再準備一下") == 1) {
+			if ('mem49_step != 4)
+				close;
+			disablenpc instance_npcname("奧斯卡#mem49_mid");
+			close2;
+			donpcevent instance_npcname("#mem49_ctrl") + "::OnStartFinal";
+			end;
+		}
+		close;
+	}
+	mes "[奧斯卡]";
+	mes "王房的大門已經開啟，請全員進入！";
+	close;
+}
+
+1@gl_he,157,242,4	script	時光寶箱#mem49_box	4_TREASURE_BOX,{
+	if (!'mem49_clear) {
+		mes "[時光寶箱]";
+		mes "尚未擊敗暴君施密特。";
+		close;
+	}
+	if (getd("'mem49_loot_" + getcharid(0))) {
+		mes "[時光寶箱]";
+		mes "本場已領取過挑戰獎勵。";
+		close;
+	}
+	if (('mem49_lv >= 10 && checkweight(25867, 30, 25866, 28, 25865, 7, 25864, 10) == 0) || ('mem49_lv < 10 && checkweight(25867, 30, 25866, 28, 25865, 7) == 0)) {
+		mes "[時光寶箱]";
+		mes "背包負重或空格不足，請整理後再領取。";
+		close;
+	}
+	setd "'mem49_loot_" + getcharid(0), 1;
+	.@lv = 'mem49_lv;
+	if (.@lv < 1) .@lv = 1;
+	if (.@lv > 10) .@lv = 10;
+	.@i = .@lv - 1;
+	// 官方公告戰利品表（汙染階段 1~10；每項 min~max 隨機；寶石原石 3 階起、超時空魔力 5 階起）
+	// 封印超時空頭冠(25864)：只有階段 10 才出（5~10 個），每帳號每日最多 2 次（#TC_SEAL_DAY／#TC_SEAL_CNT）；階段 1~9 不出
+	setarray .@fmin[0], 1, 1, 1, 1, 2, 2, 3, 3, 4, 4;
+	setarray .@fmax[0], 15, 20, 25, 30, 30, 30, 30, 30, 30, 30;
+	setarray .@omin[0], 0, 0, 1, 1, 1, 1, 2, 2, 2, 2;
+	setarray .@omax[0], 0, 0, 3, 4, 4, 5, 5, 6, 6, 7;
+	setarray .@pmin[0], 0, 0, 0, 0, 1, 3, 5, 8, 11, 14;
+	setarray .@pmax[0], 0, 0, 0, 0, 3, 7, 11, 16, 22, 28;
+	.@frag = rand(.@fmin[.@i], .@fmax[.@i]);
+	.@seal = 0;
+	.@sealcap = 0;
+	if (.@lv == 10) {
+		.@day = (gettimetick(2) + 28800) / 86400;
+		if (#TC_SEAL_DAY != .@day) {
+			#TC_SEAL_DAY = .@day;
+			#TC_SEAL_CNT = 0;
+		}
+		if (#TC_SEAL_CNT < 2) {
+			.@seal = rand(5, 10);
+			#TC_SEAL_CNT++;
+		} else
+			.@sealcap = 1;
+	}
+	.@ore = (.@omax[.@i] > 0 ? rand(.@omin[.@i], .@omax[.@i]) : 0);
+	.@spell = (.@pmax[.@i] > 0 ? rand(.@pmin[.@i], .@pmax[.@i]) : 0);
+	getexp (4000000 + .@lv * 500000), (2500000 + .@lv * 300000);
+	Zeny += (400000 + .@lv * 50000);
+	getitem 25867, .@frag;
+	if (.@seal > 0)
+		getitem 25864, .@seal;
+	if (.@ore > 0)
+		getitem 25865, .@ore;
+	if (.@spell > 0)
+		getitem 25866, .@spell;
+	if (rand(100) < (5 + .@lv * 2)) {
+		setarray .@eq[0], 15388, 15389, 32228, 32229, 32230, 32231, 32232, 32233;
+		getitem .@eq[rand(getarraysize(.@eq))], 1;
+	}
+	if (.@lv >= 7 && rand(1000) < (.@lv * 3))
+		getitem 27329, 1;
+	mes "[時光寶箱]";
+	mes "挑戰完成（汙染 ^0000FFLv." + .@lv + "^000000）！";
+	mes "獲得：超時空魔力碎片 x" + .@frag + (.@seal > 0 ? "、封印超時空頭冠 x" + .@seal : "");
+	if (.@sealcap) {
+		mes "今日封印超時空頭冠領取次數已達上限（每帳號每日 2 次）。";
+		dispbottom "今日封印超時空頭冠領取次數已達上限。";
+	}
+	if (.@ore > 0 || .@spell > 0)
+		mes "額外獲得：" + (.@ore > 0 ? "超時空寶石原石 x" + .@ore : "") + (.@ore > 0 && .@spell > 0 ? "、" : "") + (.@spell > 0 ? "超時空魔力 x" + .@spell : "");
+	close2;
+	warp "prontera", 114, 59;
+	end;
+}
+
+1@gl_he,160,242,4	script	奧斯卡#mem49_oscar_end	4_M_SAGE_C,{
+	mes "[奧斯卡]";
+	mes "時空的波動暫時平息了，要返回普隆德拉嗎？";
+	next;
+	if (select("返回普隆德拉:留在此處") == 1) {
+		close2;
+		warp "prontera", 114, 59;
+		end;
+	}
+	close;
+}
+
+1@gl_he,150,25,4	script	古城挑戰傳送員#mem49	4_F_KAFRA2,{
+	mes "[卡普拉]";
+	mes "要離開克雷斯特漢姆挑戰模式、返回普隆德拉嗎？";
+	next;
+	if (select("返回普隆德拉:取消") == 1) {
+		close2;
+		warp "prontera", 114, 59;
+		end;
+	}
+	close;
+}
+
+1@gl_he	mapflag	nosave	SavePoint
+1@gl_he	mapflag	nomemo
+1@gl_he	mapflag	noteleport
+1@gl_he	mapflag	nobranch

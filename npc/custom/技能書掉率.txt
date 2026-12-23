@@ -1,0 +1,13 @@
+//===== 自由仙境 =============================================
+//= 技能書掉率控制
+//= 技能書 39189～39249 由 mob_db 掉落時（item_properties 標記 ExecuteMobDropExpress），
+//= 在此實時事件中 50% 取消掉落 → 實際掉率＝mob_db 表列掉率 ÷ 2。
+//= 事件同步執行，禁止 sleep／對話；只在技能書確定要掉落時才觸發。
+//= 2026-10-03 新增（主人：技能書掉率再難一倍）
+//============================================================
+-	script	skillbook_droprate	-1,{
+OnMobDropItemExpress:
+	if ($@mobdrop_itemid >= 39189 && $@mobdrop_itemid <= 39249 && rand(2))
+		$@mobdrop_bypass = 1;
+	end;
+}

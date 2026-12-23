@@ -1,0 +1,636 @@
+//===== rAthena	script	=======================================
+//= Instance: The Maze of Oz.
+//===== Description: =========================================
+//- [Walkthrough conversion]
+//- Part of the episode 18.1 main quest.
+//===== Changelogs: ==========================================
+//= 1.0 First version. [Capuche]
+//============================================================
+
+// Main Quest: Step 28.
+ra_fild10,179,176,5	script	Merchant#ep18_gorge	4_EP18_MERCHANT,{ 
+	.@md_name$ = "The Maze of Oz";
+
+	if (ep18_1_main == 29) {
+		mes "[偽裝的米莉安]";
+		mes "從現在起 <FONT SIZE = 14><B>^e5555e" + .@md_name$ + "^000000</FONT></B>";
+		mes "^e5555e請先做好準備，再來跟我對話^000000";
+		cutin "ep18_merchant.png",2;
+		changequest 11717,11719;
+		ep18_1_main = 30;
+		close3;
+	}
+	if (ep18_1_main == 30) {
+		mes "[偽裝的米莉安]";
+		mes "那麼我開始開啟 ^e5555e" + .@md_name$ + "^000000";
+		next;
+		if (getcharid(1) == 0 || is_party_leader() == false) {
+			mes "[偽裝的米莉安]";
+			mes "進入前最好先^ff0000組成隊伍^000000……";
+			close;
+		}
+		switch( select( "開啟大門", "進入", "停止" ) ) {
+		case 1:
+			if (instance_create(.@md_name$) < 0) {
+				mes "隊伍：" + getpartyname(getcharid(1)) + "";
+				mes "隊長：" + strcharinfo(0) + "";
+				mes "^0000ff" + .@md_name$ + " ^000000- 建立失敗（未知錯誤）";
+				close;
+			}
+			mes "[偽裝的米莉安]";
+			mes "進去之前最好先稍等一下。";
+			close;
+		case 2:
+			switch( instance_enter(.@md_name$) ) {
+			case IE_OTHER:
+				mes "[偽裝的米莉安]";
+				mes "^ff0000發生未知錯誤。^000000";
+				close;
+			case IE_NOINSTANCE:
+				mes "[偽裝的米莉安]";
+				mes "^ff0000你的隊長尚未建立副本。^000000";
+				close;
+			case IE_NOMEMBER:
+				mes "[偽裝的米莉安]";
+				mes "^ff0000只有隊伍成員才能進入紀念副本。^000000";
+				close;
+			case IE_OK:
+				mapannounce "ra_fild10", "隊伍[" + getpartyname( getcharid(1) ) + "]的成員 " + strcharinfo(0) + " 進入了「奧茲迷宮」。",bc_map,"0x00ff99",FW_NORMAL ,12;
+				end;
+			}
+		case 3:
+			end;
+		}
+	}
+	cutin "ep18_merchant.png",2;
+	mes "[小販]";
+	mes "剛才明明有人在附近，卻突然消失了。到底去哪了？";
+	close3; 
+
+OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(11717) == 1" );
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(11719) == 1" );
+	end;
+}
+
+// Step 1
+1@oz,284,164,3	script	Rope#outoz	4_ROPEPILE,{
+	mes "我想可以用繩子爬上去。";
+	next;
+	switch( select( "用繩子爬上去（返回普隆德拉）", "用繩子爬上去（返回拉赫原野）", "不使用" ) ) {
+	case 1:
+		warp "prontera",55,50;
+		end;
+	case 2:
+		warp "ra_fild10",180,174;
+		end;
+	default:
+		end;
+	}
+}
+
+1@oz,282,175,3	script	Miriam#ozmd1	4_EP18_MIRIAM,{
+	if ('event_oz != 0)
+		end;
+	'event_oz = 1;
+	.@miriam1$ = instance_npcname("Miriam#ozmd1");
+	.@maggi1$ = instance_npcname("Magi#ozmd1");
+	.@mark1$ = instance_npcname("Mark#ozmd1");
+	.@tamarin1$ = instance_npcname("Tamarin#ozmd1");
+	.@miriam2$ = instance_npcname("Miriam#ozmd2");
+
+	setpcblock PCBLOCK_NPC, true;
+	npctalk "米莉安：這裡就是奧茲迷宮的入口。", .@miriam1$;
+	cutin "ep18_miriam_03.png",2;
+	sleep2 2000;
+	npctalk "米莉安：各位請小心行動。", .@miriam1$;
+	sleep2 2000;
+	npctalk "瑪琪：又熱又多灰……", .@maggi1$;
+	cutin "4job_maggi_02.PNG",2;
+	enablenpc .@maggi1$;
+	enablenpc .@mark1$;
+	enablenpc .@tamarin1$;
+	sleep2 2000;
+	npctalk "馬克：你還好嗎？", .@mark1$;
+	cutin "ep18_mark_01.png",2;
+	sleep2 2000;
+	npctalk "米莉安：正下方有熔岩流動，灰燼不斷飛散。", .@miriam1$;
+	cutin "ep18_miriam_03.png",2;
+	sleep2 2000;
+	npctalk "米莉安：小心熔岩灰裡可能帶著餘火。", .@miriam1$;
+	sleep2 2000;
+	npctalk "米莉安：吸錯一口氣，可能會灼傷肺部。", .@miriam1$;
+	sleep2 2000;
+	npctalk "米莉安：這附近好像沒有魔物，還是慢慢前進、再確認一次狀況比較好。", .@miriam1$;
+	sleep2 2000;
+	npctalk "米莉安：請先沿著北邊的路前進。", .@miriam1$;
+	sleep2 2000;
+	cutin "",255;
+	setpcblock PCBLOCK_NPC, false;
+
+	disablenpc .@maggi1$;
+	disablenpc .@mark1$;
+	disablenpc .@tamarin1$;
+	disablenpc .@miriam1$;
+	enablenpc .@miriam2$;
+	end;
+}
+
+1@oz,279,175,5	duplicate(dummy_npc)	Magi#ozmd1	4_4JOB_MAGGI
+1@oz,280,175,3	duplicate(dummy_npc)	Mark#ozmd1	4_EP18_MARK
+1@oz,279,177,3	duplicate(dummy_npc)	Tamarin#ozmd1	4_EP18_TAMARIN
+
+
+// Step 2
+1@oz,271,272,3	script	Miriam#ozmd2	4_EP18_MIRIAM,{
+	if ('event_oz != 1)
+		end;
+	'event_oz = 2;
+	.@miriam2$ = instance_npcname("Miriam#ozmd2");
+	'miriam3$ = instance_npcname("Miriam#ozmd3");
+	setpcblock PCBLOCK_NPC, true;
+	npctalk "米莉安：過了眼前這座橋，才是真正的迷宮。", .@miriam2$;
+	sleep2 2000;
+	npctalk "米莉安：過橋一定要非常小心，過了之後再談。", .@miriam2$;
+	sleep2 2000;
+	setpcblock PCBLOCK_NPC, false;
+	disablenpc .@miriam2$;
+	enablenpc 'miriam3$;
+	end;
+
+OnInstanceInit:
+	'miriam3_id = 0;
+	'event_oz = 0;
+
+	'map_name$ = instance_mapname("1@oz");
+	disablenpc instance_npcname("Miriam#ozmd2");
+	disablenpc instance_npcname("Miriam#ozmd3");
+	disablenpc instance_npcname("Miriam#ozmd4");
+	disablenpc instance_npcname("Maram#ozmd5");
+	disablenpc instance_npcname("Miriam#ozmd5");
+	disablenpc instance_npcname("Maram#ozmd7");
+	disablenpc instance_npcname("#oz_way");
+	disablenpc instance_npcname("Maram#ozmd6");
+	disablenpc instance_npcname("Magi#ozmd1");
+	disablenpc instance_npcname("Mark#ozmd1");
+	disablenpc instance_npcname("Tamarin#ozmd1");
+	disablenpc instance_npcname("Magi#ozmd3");
+	disablenpc instance_npcname("Mark#ozmd3");
+	disablenpc instance_npcname("Tamarin#ozmd3");
+	disablenpc instance_npcname("Maram#ozmd4");
+	disablenpc instance_npcname("Magi#ozmd5");
+	disablenpc instance_npcname("Mark#ozmd5");
+	disablenpc instance_npcname("Tamarin#ozmd5");
+	disablenpc instance_npcname("Maram#ozmd8");
+	disablenpc instance_npcname("Magi#ozmd6");
+	disablenpc instance_npcname("Mark#ozmd6");
+	disablenpc instance_npcname("Tamarin#ozmd6");
+	disablenpc instance_npcname("Miriam#ozmd7");
+	disablenpc instance_npcname("Imril#ozmd7");
+	end;
+}
+
+
+// Step 3
+1@oz,241,272,3	script	Miriam#ozmd3	EP18_NPC_MIRIAM,{
+	if ('event_oz != 2)
+		end;
+	'event_oz = 3;
+	'miriam3$ = instance_npcname("Miriam#ozmd3");
+	.@maggi3$ = instance_npcname("Magi#ozmd3");
+	.@mark3$ = instance_npcname("Mark#ozmd3");
+	.@tamarin3$ = instance_npcname("Tamarin#ozmd3");
+
+	setpcblock PCBLOCK_NPC, true;
+	npctalk "米莉安：這座橋很危險，最好把行李分開、輪流通過。", 'miriam3$;
+	sleep2 2000;
+	npctalk "米莉安：那我先過，請慢慢跟上。最好別往腳下看。", 'miriam3$;
+	sleep2 2000;
+	npctalk "塔馬林：哇，底下完全看不見。", .@tamarin3$;
+	enablenpc .@maggi3$;
+	enablenpc .@mark3$;
+	enablenpc .@tamarin3$;
+	sleep2 2000;
+	npctalk "瑪琪：這些支柱看起來很舊……", .@maggi3$;
+	sleep2 2000;
+	npctalk "馬克：大家小心", .@mark3$;
+	sleep2 2000;
+	setpcblock PCBLOCK_NPC, false;
+	disablenpc .@maggi3$;
+	disablenpc .@mark3$;
+	disablenpc .@tamarin3$;
+	'miriam3_id = getnpcid(0);
+
+	unitwalk 'miriam3_id,231,272, 'miriam3$ + "::OnEvent1"; // several events are required to palliate to our too short value of MAX_WALKPATH (32) used to calculate the pathing
+	end;
+OnEvent1:
+	unitwalk 'miriam3_id,211,272, 'miriam3$ + "::OnEvent2";
+	end;
+OnEvent2:
+	unitwalk 'miriam3_id,191,272, 'miriam3$ + "::OnEvent3";
+	end;
+OnEvent3:
+	unitwalk 'miriam3_id,171,272, 'miriam3$ + "::OnEvent4";
+	end;
+OnEvent4:
+	unitwalk 'miriam3_id,157,272, 'miriam3$ + "::OnEvent5";
+	end;
+OnEvent5:
+	disablenpc 'miriam3$;
+	enablenpc instance_npcname("Miriam#ozmd4");
+	enablenpc instance_npcname("Ash Toad#ozmd1");
+	end;
+}
+
+1@oz,245,272,3	duplicate(dummy_npc)	Magi#ozmd3	4_4JOB_MAGGI
+1@oz,244,273,3	duplicate(dummy_npc)	Mark#ozmd3	4_EP18_MARK
+1@oz,244,270,3	duplicate(dummy_npc)	Tamarin#ozmd3	4_EP18_TAMARIN
+
+
+// Step 4 + 5
+1@oz,157,272,3	script	Miriam#ozmd4	4_EP18_MIRIAM,{
+	if ('event_oz != 3)
+		end;
+	'event_oz = 4;
+
+	.@miriam4$ = instance_npcname("Miriam#ozmd4");
+	.@tamarin4$ = instance_npcname("Tamarin#ozmd4");
+	.@ashtoad2$ = instance_npcname("Ash Toad#ozmd2");
+	.@maggi4$ = instance_npcname("Magi#ozmd4");
+	.@mark4$ = instance_npcname("Mark#ozmd4");
+	.@ashtoad3$ = instance_npcname("Ash Toad#ozmd3");
+
+	setpcblock PCBLOCK_NPC, true;
+	mapannounce 'map_name$, "米莉安：啊！！魔物！！！", bc_map, 0x00B7EE,FW_NORMAL,16;
+	sleep2 1500;
+	mapannounce 'map_name$, "米莉安：這無禮的傢伙交給我。", bc_map, 0x00B7EE,FW_NORMAL,16;
+	sleep2 1500;
+	mapannounce 'map_name$, "塔馬林：後面出現了！！！", bc_map, 0x00B7EE,FW_NORMAL,16;
+	sleep2 2000;
+	enablenpc .@tamarin4$;
+	sleep2 500;
+	enablenpc .@ashtoad2$;
+	mapannounce 'map_name$, "瑪琪：糟了！！！", bc_map, 0x00B7EE,FW_NORMAL,16;
+	sleep2 500;
+	enablenpc .@maggi4$;
+	enablenpc .@mark4$;
+	mapannounce 'map_name$, "馬克：請支援前方！！！", bc_map, 0x00B7EE,FW_NORMAL,16;
+	sleep2 1000;
+	'mob_count_oz = 0;
+	monster 'map_name$,145,274,"Ash Toad",21295,1, .@miriam4$ + "::OnMobDead"; // EP18_ASH_TOAD
+	enablenpc .@ashtoad3$;
+	monster 'map_name$,143,278,"Ash Toad",21295,1, .@miriam4$ + "::OnMobDead"; // EP18_ASH_TOAD
+	setpcblock PCBLOCK_NPC, false;
+	end;
+
+// Note: on official the event seems to start right after killing the 2 mobs. The character can't move.
+// There is no OnTouch area, a character outside the npc range can't see the dialog. Intended ?
+OnMobDead:
+	'mob_count_oz++;
+	if ('mob_count_oz < 2)
+		end;
+	if ('event_oz != 4)
+		end;
+	'event_oz = 5;
+
+	.@tamarin4$ = instance_npcname("Tamarin#ozmd4");
+	.@ashtoad2$ = instance_npcname("Ash Toad#ozmd2");
+	.@maggi4$ = instance_npcname("Magi#ozmd4");
+	.@mark4$ = instance_npcname("Mark#ozmd4");
+	.@ashtoad3$ = instance_npcname("Ash Toad#ozmd3");
+	.@maram4$ = instance_npcname("Maram#ozmd4");
+	.@ashtoad1$ = instance_npcname("Ash Toad#ozmd1");
+	.@tamarin4$ = instance_npcname("Tamarin#ozmd4");
+	.@miriam4$ = instance_npcname("Miriam#ozmd4");
+
+	setpcblock PCBLOCK_NPC, true;
+	npctalk "塔馬林：我成功了！！！", .@tamarin4$;
+	disablenpc .@ashtoad2$;
+	sleep2 2000;
+	npctalk "瑪琪：我也是！！", .@maggi4$;
+	disablenpc .@ashtoad3$;
+	sleep2 2000;
+	npctalk "米莉安：嗯，雖然不是什麼強大魔物，但若是普通商人大概就危險了。", .@miriam4$;
+	disablenpc .@ashtoad1$;
+	sleep2 2000;
+	npctalk "瑪拉姆：" + strcharinfo(0) + "，你還好嗎？", .@maram4$;
+	enablenpc .@maram4$;
+	sleep2 2000;
+	npctalk "米莉安：你遲到了！瑪拉姆！！！", .@miriam4$;
+	sleep2 2000;
+	npctalk "瑪拉姆：路上遇到魔物，所以晚了一點。", .@maram4$;
+	sleep2 2000;
+	npctalk "米莉安：我們剛才走的那條路明明沒有魔物。", .@miriam4$;
+	sleep2 2000;
+	npctalk "瑪拉姆：是嗎？魔物到底是從哪冒出來的……", .@maram4$;
+	sleep2 2000;
+	npctalk "瑪拉姆：這些魔物讓貨運越來越難，真是大事。", .@maram4$;
+	sleep2 2000;
+	npctalk "塔馬林：那如果走地面呢？", .@tamarin4$;
+	sleep2 2000;
+	npctalk "塔馬林：聽說以前有座橋可以過峽谷？", .@tamarin4$;
+	sleep2 2000;
+	npctalk "塔馬林：因為還留著遺跡……", .@tamarin4$;
+	sleep2 2000;
+	npctalk "瑪拉姆：據說上頭的橋，是在原住民為躲避強硬派攻擊而想過橋時被摧毀的。", .@maram4$;
+	sleep2 2000;
+	npctalk "瑪拉姆：橋對面因為火山灰已經不宜居住，大概是想把他們困死。", .@maram4$;
+	sleep2 2000;
+	npctalk "瑪拉姆：要再搭一座橋並不難……", .@maram4$;
+	sleep2 2000;
+	npctalk "瑪拉姆：但既然在躲藏，就不能用搭橋來暴露自己在這裡。", .@maram4$;
+	sleep2 2000;
+	npctalk "瑪拉姆：現在雖然危險又不方便，也只能走奧茲迷宮。", .@maram4$;
+	sleep2 2000;
+	npctalk "瑪拉姆：維持這樣，或許才一直沒被發現。", .@maram4$;
+	sleep2 2000;
+	npctalk "米莉安：要是沒有奧茲迷宮……", .@miriam4$;
+	sleep2 2000;
+	npctalk "米莉安：情況一定比現在困難得多。", .@miriam4$;
+	sleep2 2000;
+	npctalk "瑪拉姆：沒錯", .@maram4$;
+	sleep2 2000;
+	npctalk "瑪拉姆：那麼，要不要再走一趟可愛的奧茲迷宮？", .@maram4$;
+	sleep2 2000;
+	npctalk "米莉安：你什麼意思", .@miriam4$;
+	sleep2 2000;
+	npctalk "米莉安：" + strcharinfo(0) + "，從這裡一直往下走，直到遇到岔路。", .@miriam4$;
+	sleep2 2000;
+	npctalk "米莉安：要是魔物別出現就好了……", .@miriam4$;
+	sleep2 1000;
+	disablenpc .@maram4$;
+	setpcblock PCBLOCK_NPC, false;
+
+	disablenpc .@maggi4$;
+	disablenpc .@mark4$;
+	disablenpc .@tamarin4$;
+	disablenpc .@miriam4$;
+	enablenpc instance_npcname("Maram#ozmd5");
+	end;
+}
+
+1@oz,156,272,5	duplicate(dummy_disabled_npc)	Ash Toad#ozmd1	EP18_ASH_TOAD
+1@oz,164,272,3	duplicate(dummy_disabled_npc)	Ash Toad#ozmd2	EP18_ASH_TOAD
+1@oz,153,275,5	duplicate(dummy_disabled_npc)	Ash Toad#ozmd3	EP18_ASH_TOAD
+1@oz,155,275,3	duplicate(dummy_disabled_npc)	Magi#ozmd4	4_4JOB_MAGGI
+1@oz,156,274,3	duplicate(dummy_disabled_npc)	Mark#ozmd4	4_EP18_MARK
+1@oz,161,272,5	duplicate(dummy_disabled_npc)	Tamarin#ozmd4	4_EP18_TAMARIN
+
+1@oz,162,275,3	duplicate(dummy_npc)	Maram#ozmd4	4_EP18_MARAM
+
+
+// Step 6
+1@oz,98,172,3	script	Maram#ozmd5	EP18_NPC_MARAM,{
+	if ('event_oz != 5)
+		end;
+	'event_oz = 6;
+	.@miriam$ = instance_npcname("Miriam#ozmd5");
+	.@maram$ = instance_npcname("Maram#ozmd5");
+
+	enablenpc .@miriam$;
+	enablenpc instance_npcname("Magi#ozmd5");
+	enablenpc instance_npcname("Mark#ozmd5");
+	enablenpc instance_npcname("Tamarin#ozmd5");
+	npctalk "瑪拉姆：以前不是這樣的，也許是托爾火山的影響，下方地面開始融化，魔物才變多。";
+	setpcblock PCBLOCK_NPC, true;
+	sleep2 2000;
+	npctalk "瑪拉姆：尤其在熔岩地面很多的地方，想躲避魔物時，常有人被熔岩重傷、甚至一去不回……";
+	sleep2 2000;
+	npctalk "瑪拉姆：奧茲迷宮還能維持多久……";
+	sleep2 3000;
+	mapannounce 'map_name$, "??? : ugh!!!!!!!!!!!!!!!!!!!", bc_map, 0x00B7EE,FW_NORMAL,16;
+	sleep2 2000;
+	npctalk "瑪拉姆：這聲音？！？！？！？！？";
+	sleep2 2000;
+	npctalk "米莉安：伊姆利爾！！！！", .@miriam$;
+	sleep2 2000;
+	setpcblock PCBLOCK_NPC, false;
+	npctalk "瑪拉姆：你的朋友好像有危險！我先走，請小心跟上！";
+	disablenpc instance_npcname("Magi#ozmd5");
+	disablenpc instance_npcname("Mark#ozmd5");
+	disablenpc instance_npcname("Tamarin#ozmd5");
+	unitwalk getnpcid(0),68,165, .@maram$ + "::OnMove";
+	donpcevent .@miriam$ + "::OnMove";
+	end;
+OnMove:
+	disablenpc instance_npcname("Maram#ozmd5");
+	enablenpc instance_npcname("Maram#ozmd7");
+	enablenpc instance_npcname("Imril#ozmd6");
+	end;
+}
+
+1@oz,97,167,3	script	Miriam#ozmd5	EP18_NPC_MIRIAM,{
+	end;
+OnMove:
+	npcwalkto 67,164;
+	end;
+}
+
+1@oz,92,170,3	duplicate(dummy_npc)	Magi#ozmd5	4_4JOB_MAGGI
+1@oz,91,169,3	duplicate(dummy_npc)	Mark#ozmd5	4_EP18_MARK
+1@oz,89,170,5	duplicate(dummy_npc)	Tamarin#ozmd5	4_EP18_TAMARIN
+
+
+
+// Step 7
+1@oz,68,165,3	script	Maram#ozmd7	4_EP18_MARAM,{
+	if ('event_oz != 6)
+		end;
+	'event_oz = 7;
+	npctalk "瑪拉姆：你還好嗎，伊姆利爾？";
+	donpcevent instance_npcname("Imril#ozmd6") + "::OnStart";
+	disablenpc instance_npcname("Maram#ozmd7");
+	end;
+}
+
+
+// Step 8
+1@oz,61,163,5	script	Imril#ozmd6	4_EP18_IMRIL,{
+	end;
+
+OnStart:
+	'mob_count_oz = 0;
+	.@npc_name$ = instance_npcname("Imril#ozmd6");
+	monster 'map_name$,64,164,"Ash Toad",21295,1, .@npc_name$ + "::OnMobDead"; // EP18_ASH_TOAD
+	monster 'map_name$,62,161,"rake hand",21296,1, .@npc_name$ + "::OnMobDead"; // EP18_RAKEHAND
+	end;
+
+OnMobDead:
+	'mob_count_oz++;
+	if ('mob_count_oz < 2)
+		end;
+	if ('event_oz != 7)
+		end;
+	'event_oz = 8;
+
+	.@maram8$ = instance_npcname("Maram#ozmd8");
+	.@imril6$ = instance_npcname("Imril#ozmd6");
+	.@miriam5$ = instance_npcname("Miriam#ozmd5");
+	.@maggi6$ = instance_npcname("Magi#ozmd6");
+	.@mark6$ = instance_npcname("Mark#ozmd6");
+	.@tamarin6$ = instance_npcname("Tamarin#ozmd6");
+
+	setpcblock PCBLOCK_NPC, true;
+	enablenpc .@maram8$;
+	npctalk "伊姆利爾：謝謝！我們差點沒命！", .@imril6$;
+	sleep2 2000;
+	npctalk "伊姆利爾：氣氛不太對勁，別往樓下走。", .@imril6$;
+	sleep2 2000;
+	npctalk "米莉安：魔物好像比上次更常出現。", .@miriam5$;
+	sleep2 2000;
+	npctalk "伊姆利爾：不過那些人是？", .@imril6$;
+	enablenpc .@maggi6$;
+	enablenpc .@mark6$;
+	enablenpc .@tamarin6$;
+	sleep2 2000;
+	npctalk "瑪拉姆：他們是偶爾會幫忙母親工作的冒險者。", .@maram8$;
+	sleep2 2000;
+	npctalk "瑪拉姆：值得信任，別那麼戒備。", .@maram8$;
+	sleep2 2000;
+	npctalk "伊姆利爾：因為你太容易相信人了。", .@imril6$;
+	sleep2 2000;
+	npctalk "米莉安：是啊。", .@miriam5$;
+	sleep2 2000;
+	npctalk "瑪拉姆：總之，在更多魔物出現前先逃吧。", .@maram8$;
+	sleep2 2000;
+	npctalk "瑪拉姆：快到了。", .@maram8$;
+	sleep2 2000;
+	npctalk "瑪拉姆：雖然很難看清，但沿著這條往上的路走就行！", .@maram8$;
+	sleep2 2000;
+	npctalk "塔馬林：我覺得是這條路！", .@tamarin6$;
+	disablenpc .@maggi6$;
+	disablenpc .@mark6$;
+	disablenpc .@tamarin6$;
+	disablenpc .@maram8$;
+	enablenpc instance_npcname("#oz_way");
+	setpcblock PCBLOCK_NPC, false;
+	end;
+}
+
+1@oz,68,165,3	duplicate(dummy_npc)	Maram#ozmd8	4_EP18_MARAM
+1@oz,61,168,3	duplicate(dummy_npc)	Magi#ozmd6	4_4JOB_MAGGI
+1@oz,65,167,3	duplicate(dummy_npc)	Mark#ozmd6	4_EP18_MARK
+1@oz,59,171,3	duplicate(dummy_npc)	Tamarin#ozmd6	4_EP18_TAMARIN
+
+
+
+// Step 9
+1@oz,58,256,5	script	#oz_way	1_SHADOW_NPC,3,3,{
+	end;
+OnTouch:
+	if ('event_oz != 8)
+		end;
+	'event_oz = 9;
+	enablenpc instance_npcname("Maram#ozmd6");
+	end;
+}
+
+// Step 10 (maybe not required ?)
+1@oz,44,255,5	script	Maram#ozmd6	4_EP18_MARAM,{
+	if ('event_oz != 9)
+		end;
+	'event_oz = 10;
+	npctalk "瑪拉姆：這邊！！！";
+	initnpctimer;
+	end;
+OnTimer2000:
+	disablenpc instance_npcname("Maram#ozmd6");
+	enablenpc instance_npcname("Maram#ozmd9");
+	enablenpc instance_npcname("Rope#outoz2");
+	end;
+}
+
+// Step 11
+// (Step 29 on the main quest).
+1@oz,21,189,5	script	Maram#ozmd9	4_EP18_MARAM,{
+	if ('event_oz != 10)
+		end;
+	'event_oz = 11;
+
+	.@maram9$ = instance_npcname("Maram#ozmd9");
+	.@miriam7$ = instance_npcname("Miriam#ozmd7");
+	.@imril7$ = instance_npcname("Imril#ozmd7");
+
+	setpcblock PCBLOCK_NPC, true;
+	npctalk "瑪拉姆：爬上前面的繩子就能出去。", .@maram9$;
+	enablenpc .@miriam7$;
+	enablenpc .@imril7$;
+	sleep2 2000;
+	npctalk "伊姆利爾：我去拿藏在這裡的東西，你們先上去。", .@imril7$;
+	sleep2 2000;
+	npctalk "米莉安：大家都累了。我們上去吧。", .@miriam7$;
+	if (ep18_1_main == 30) {
+		changequest 11719,11720;
+		ep18_1_main = 31;
+	}
+	disablenpc .@miriam7$;
+	disablenpc .@imril7$;
+	setpcblock PCBLOCK_NPC, false;
+	end;
+
+OnInstanceInit:
+	disablenpc instance_npcname("Maram#ozmd9");
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(11719) == 1" );
+	end;
+}
+
+1@oz,22,187,5	duplicate(dummy_npc)	Miriam#ozmd7	4_EP18_MIRIAM
+1@oz,16,185,3	duplicate(dummy_npc)	Imril#ozmd7	4_EP18_IMRIL
+
+
+// Step 12
+1@oz,28,190,3	script(DISABLED)	Rope#outoz2	4_ROPEPILE,{
+	if ('event_oz < 11)
+		end;
+	mes "我想可以用繩子爬上去。";
+	next;
+	switch( select( "用繩子爬上去（返回普隆德拉）", "用繩子爬上去（返回灰狼原野）", "不使用" ) ) {
+	case 1:
+		close2;
+		warp "prontera",55,50;
+		end;
+	case 2:
+		close2;
+		warp "gw_fild01",275,337;
+		end;
+	default:
+		end;
+	}
+	end;
+
+OnInstanceInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(11720) == 1" );
+	end;
+}
+
+
+// Spawn monsters
+1@oz,22,207,5	script	#oz01	1_SHADOW_NPC,4,4,{
+	end;
+OnTouch_:
+	getmapxy .@map$,.@x,.@y, BL_NPC;
+	monster 'map_name$,.@x-1,.@y,"Ash Toad",21295,1;	// EP18_ASH_TOAD
+	monster 'map_name$,.@x+1,.@y,"Rake Hand",21296,1;	// EP18_RAKEHAND
+	disablenpc instance_npcname( strnpcinfo(0) );
+	end;
+}
+
+1@oz,30,237,5	duplicate(#oz01)	#oz02	1_SHADOW_NPC,4,4
+1@oz,44,264,5	duplicate(#oz01)	#oz03	1_SHADOW_NPC,4,4
+1@oz,62,247,5	duplicate(#oz01)	#oz04	1_SHADOW_NPC,4,4
+1@oz,72,222,5	duplicate(#oz01)	#oz05	1_SHADOW_NPC,4,4
+1@oz,79,203,5	duplicate(#oz01)	#oz06	1_SHADOW_NPC,4,4
+1@oz,124,261,5	duplicate(#oz01)	#oz07	1_SHADOW_NPC,4,4
+1@oz,139,279,5	duplicate(#oz01)	#oz08	1_SHADOW_NPC,4,4
+
+//============================================================
+// 普隆德拉快速入口：奧茲迷宮（EP18）
+//============================================================
+prontera,54,46,4	script	奧茲迷宮	4_EP18_MERCHANT,{
+	mes "[系統]";
+	mes "此副本入口已暫時關閉。";
+	close;
+OnInit:
+	disablenpc strnpcinfo(0);
+	end;
+}

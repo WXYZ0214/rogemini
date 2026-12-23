@@ -1,0 +1,119 @@
+//===== 自由仙境 Custom =======================================
+//= 三轉＋R版公式投票（帳號一票、Lv85+）
+//= 位置：prontera 155,181
+//= 截止：2026-12-08 23:59（含當日，以伺服器 gettimestr 日期 Ymd 判定）
+//= 票數：$FR_VOTE_3R_YES／$FR_VOTE_3R_NO／$FR_VOTE_3R_ABS（全服常駐，重啟保留）
+//= 已投：#FR_VOTE_3R（1=贊成 2=反對 3=棄權）
+//= 注意：點擊本體必須在 OnInit 之前；OnInit 的 end 會讓點擊直接結束（無法對話）
+//============================================================
+
+prontera,155,181,4	script	三轉投票員	4_M_SAGE_A,{
+L_Talk:
+	callsub S_OpenCheck;
+	if (.@closed) {
+		mes "[三轉投票]";
+		mes "投票已結束（截止 2026/12/08 23:59）。";
+		mes "以下為最終票數（仍可查看，無法再投）：";
+		next;
+		callsub S_ShowTally;
+		close;
+	}
+	mes "[三轉投票]";
+	mes "議題：是否開放「三轉＋R版公式」？";
+	mes "說明：三轉職業與 Renewal 數值公式屬大型調整，將影響現有平衡。";
+	mes "請您以帳號名義投一票（同帳的所有角色共用）。";
+	mes "條件：Base 等級 85 以上。";
+	mes "截止：^FF00002026/12/08 23:59^000000（含當日）。";
+	next;
+	callsub S_ShowTally;
+	next;
+	if (BaseLevel < 85) {
+		mes "[三轉投票]";
+		mes "您目前為 Lv" + BaseLevel + "，需達 Lv85 以上才能投票。";
+		close;
+	}
+	if (#FR_VOTE_3R > 0) {
+		mes "[三轉投票]";
+		mes "您的帳號已投過票，不可重複投票。";
+		if (#FR_VOTE_3R == 1)
+			mes "您的選擇：^0000FF贊成^000000（開放三轉＋R公式）。";
+		else if (#FR_VOTE_3R == 2)
+			mes "您的選擇：^0000FF反對^000000（維持現狀不開）。";
+		else if (#FR_VOTE_3R == 3)
+			mes "您的選擇：^0000FF棄權^000000。";
+		next;
+		callsub S_ShowTally;
+		close;
+	}
+	mes "[三轉投票]";
+	mes "請選擇您的意見：";
+	next;
+	switch (select("贊成（開放三轉＋R公式）:反對（維持現狀）:棄權:再看一次說明:離開")) {
+	case 1:
+		#FR_VOTE_3R = 1;
+		$FR_VOTE_3R_YES++;
+		mes "[三轉投票]";
+		mes "已記錄：^0000FF贊成^000000。感謝參與！";
+		next;
+		callsub S_ShowTally;
+		close;
+	case 2:
+		#FR_VOTE_3R = 2;
+		$FR_VOTE_3R_NO++;
+		mes "[三轉投票]";
+		mes "已記錄：^0000FF反對^000000。感謝參與！";
+		next;
+		callsub S_ShowTally;
+		close;
+	case 3:
+		#FR_VOTE_3R = 3;
+		$FR_VOTE_3R_ABS++;
+		mes "[三轉投票]";
+		mes "已記錄：^0000FF棄權^000000。感謝參與！";
+		next;
+		callsub S_ShowTally;
+		close;
+	case 4:
+		close2;
+		goto L_Talk;
+	default:
+		close;
+	}
+
+OnInit:
+	waitingroom "三轉＋R公式投票", 0;
+	end;
+
+S_OpenCheck:
+	.@ymd = atoi(gettimestr("%Y%m%d", 21));
+	.@closed = (.@ymd > 20261208);
+	return;
+
+S_ShowTally:
+	.@yes = $FR_VOTE_3R_YES;
+	.@no = $FR_VOTE_3R_NO;
+	.@abs = $FR_VOTE_3R_ABS;
+	.@total = .@yes + .@no + .@abs;
+	.@max = .@yes;
+	.@lead = 1;
+	if (.@no > .@max) { .@max = .@no; .@lead = 2; }
+	if (.@abs > .@max) { .@max = .@abs; .@lead = 3; }
+	mes "[三轉投票　目前票數]";
+	if (.@lead == 1 && .@yes > 0)
+		mes "贊成：^FF0000" + .@yes + "^000000 票 ^FF0000◆ 目前領先^000000";
+	else
+		mes "贊成：" + .@yes + " 票";
+	if (.@lead == 2 && .@no > 0)
+		mes "反對：^FF0000" + .@no + "^000000 票 ^FF0000◆ 目前領先^000000";
+	else
+		mes "反對：" + .@no + " 票";
+	if (.@lead == 3 && .@abs > 0)
+		mes "棄權：^FF0000" + .@abs + "^000000 票 ^FF0000◆ 目前領先^000000";
+	else
+		mes "棄權：" + .@abs + " 票";
+	mes "總計：" + .@total + " 票";
+	if (.@total > 0) {
+		mes "占比：贊成 " + (.@yes * 100 / .@total) + "%，反對 " + (.@no * 100 / .@total) + "%，棄權 " + (.@abs * 100 / .@total) + "%";
+	}
+	return;
+}

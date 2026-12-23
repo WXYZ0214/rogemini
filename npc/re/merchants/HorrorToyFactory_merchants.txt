@@ -1,0 +1,516 @@
+//===== rAthena Script =======================================
+//= Horror Toy Factory merchants
+//===== Description: =========================================
+//= [Official Conversion]
+//= Horror Toy Factory enchants / exchange in xmas
+//===== Changelogs: ==========================================
+//= 1.0 First version. Uses official script structure and text
+//=     from iRO. [Capuche]
+//============================================================
+
+xmas,240,291,3	script	Billy The Golden Hands#1	4_F_05,{
+	if (0) {
+OnInit:
+		if (compare(strnpcinfo(0), "#craft") || compare(strnpcinfo(0), "#bio5"))
+			waitingroom strnpcinfo(1), 0;
+		end;
+	}
+	disable_items;
+	if (checkweight(1201,1) == 0) {
+		mes "你身上的道具種類太多了。請減少一些種類後再試一次。";
+		close;
+	}
+	if ((MaxWeight - Weight) < 10000) {
+		mes "你負重過重，無法再繼續。請減輕重量後再試一次。";
+		close;
+	}
+	mes "[黃金之手 比利]";
+	mes "呼呼。你帶硬幣來了嗎？只要你有硬幣，除了我的靈魂之外什麼我都賣。";
+	next;
+
+	setarray .@xm_item[0],
+		22534, 100,		// Closedmind_Box
+		18848, 500,		// Lush_Rose
+		19687, 1000,	// C_Lush_Rose
+		19686, 500,		// C_SantaHairband
+		19701, 500,		// C_Red_Bonnet
+		13442, 1000,	// Old_Parasol
+		11563, 7,		// Hot_Tee
+		11564, 5,		// Sweet_Canape
+		523,   1,		// Holy_Water
+		12020, 1;		// Water_Of_Darkness
+	setarray .@xm_name$[0],
+		"心門緊閉箱",
+		"新鮮玫瑰",
+		"(服飾)新鮮玫瑰",
+		"(服飾)聖誕玩偶髮箍",
+		"(服飾)紅色無邊軟帽",
+		"老舊陽傘",
+		"溫暖紅茶",
+		"甜蜜餅乾",
+		"聖水",
+		"暗水";
+
+	.@s = ( select( "取消", "心門緊閉箱（100 枚硬幣）", "新鮮玫瑰（500 枚硬幣）", "(服飾)新鮮玫瑰（1000 枚硬幣）", "(服飾)聖誕玩偶髮箍（500 枚硬幣）", "(服飾)紅色無邊軟帽（500 枚硬幣）", "老舊陽傘（1000 枚硬幣）", "溫暖紅茶（7 枚硬幣）", "甜蜜餅乾（5 枚硬幣）", "聖水（1 枚硬幣）", "暗水（1 枚硬幣）" ) -2 ) * 2;
+	if (.@s == -2) {
+		mes "[黃金之手 比利]";
+		mes "喀哈哈，你是在顧忌什麼嗎？好吧，那就算了。改變主意的話隨時再來。";
+		close;
+	}
+	if (countitem(7642) >= .@xm_item[.@s+1]) {
+		mes "[黃金之手 比利]";
+		mes "你需要 ^0000ff" + .@xm_item[.@s+1] + "^000000 枚沾血硬幣才能買 ^0000ff" + .@xm_name$[.@s/2] + "^000000。要買嗎？";
+		next;
+		if (select( "取消", "購買" ) == 1) {
+			mes "[黃金之手 比利]";
+			mes "喀哈哈，你真是個反覆無常的朋友。真的決定要買的話再來吧。";
+			close;
+		}
+		if (countitem(7642) >= .@xm_item[.@s+1]) {
+			delitem 7642,.@xm_item[.@s+1];// Bloody_Coin
+			getitem .@xm_item[.@s], 1;
+			mes "[黃金之手 比利]";
+			mes "你已經付過錢了。期待再見到你！";
+			close;
+		}
+	}
+	mes "[黃金之手 比利]";
+	mes "你需要 ^0000ff" + .@xm_item[.@s+1] + "^000000 枚沾血硬幣才能買 ^0000ff" + .@xm_name$[.@s/2] + "^000000。你的數量不夠。";
+	close;
+}
+
+
+xmas,240,297,3	script	Vagrant Cain#1	4_M_06,{
+	disable_items;
+	if (checkweight(1201,1) == 0) {
+		mes "你身上的道具種類太多了。請減少一些種類後再試一次。";
+		close;
+	}
+	if ((MaxWeight - Weight) < 10000) {
+		mes "你負重過重，無法再繼續。請減輕重量後再試一次。";
+		close;
+	}
+	mes "[流浪者 該隱]";
+	mes "喔，我敢說你會來這裡，是因為你不喜歡普通的東西。跟我說吧。只要你準備好合理的費用和適當的材料，我什麼都做得出來。";
+	next;
+	.@s = select( "沒有我想要的。", "我想要席琳的蝴蝶結。", "我在找榮耀十架。", "我想得到邪靈手套。" );
+	switch(.@s) {
+	case 1:
+		mes "[流浪者 該隱]";
+		mes "是是，每個人一開始都像你這麼說。回頭見。";
+		close;
+	case 2:
+		.@string$[0] = "呵呵～我的朋友，你找的是相當獨特的頭飾呢。你的眼光真好。";
+		.@string$[1] = "我需要 ^0000ff1000 ^000000枚沾血硬幣和^0000ff精煉 +9 以上的新鮮玫瑰^000000，才能給你^0000ff席琳的蝴蝶結^000000。材料帶夠了嗎？";
+		.@string$[2] = "你得準備 ^0000ff1000 ^000000枚沾血硬幣和^0000ff精煉 +9 以上的新鮮玫瑰^000000，才能換^0000ff席琳的蝴蝶結^000000。別忘了！";
+		.@string$[3] = "你真的要交換嗎？^ff0000道具的精煉等級、效果和卡片都會消失，而且無法退還^000000。請好好考慮！";
+		break;
+	case 3:
+		.@string$[0] = "呵呵～我的朋友，你找的是相當珍貴的武器呢。你的眼光真好。";
+		.@string$[1] = "我需要 ^0000ff2000 ^000000枚沾血硬幣和^0000ff聖錘 十字星（插槽）^000000，才能給你^0000ff榮耀十架^000000。材料帶夠了嗎？";
+		.@string$[2] = "你得準備 ^0000ff 2000 ^000000枚沾血硬幣和^0000ff 聖錘 十字星（插槽）^000000，才能換^0000ff榮耀十架^000000。別忘了！";
+		.@string$[3] = "你真的要交換嗎？^ff0000道具的精煉等級、效果和卡片都會消失，而且無法退還^000000。請好好考慮！";
+		break;
+	case 4:
+		.@string$[0] = "呵呵～我的朋友，你找的是相當稀有的飾品呢。你的眼光真好。";
+		.@string$[1] = "我需要 ^0000ff1000 ^000000枚沾血硬幣，以及^0000ff受傷的心、宅心仁厚、紅色手提燈^000000各一個，才能給你^0000ff邪靈手套^000000。材料帶夠了嗎？";
+		.@string$[2] = "你得準備 ^0000ff1000 ^000000枚沾血硬幣，以及^0000ff受傷的心、宅心仁厚、紅色手提燈^000000各一個，才能換^0000ff邪靈手套^000000。別忘了！";
+		.@string$[3] = "你真的要交換嗎？^ff0000道具的效果和卡片都會消失，而且無法退還^000000。另外，如果你有同樣的東西，我也不知道會選到哪一個。好好考慮吧。";
+		break;
+	}
+	mes "[流浪者 該隱]";
+	mes .@string$[0];
+	next;
+	mes "[流浪者 該隱]";
+	mes .@string$[1];
+	next;
+	if (select( "我現在沒有", "我馬上就換" ) == 1) {
+		mes "[流浪者 該隱]";
+		mes "準備好再來。讓我提醒你需要的材料。";
+		next;
+		mes "[流浪者 該隱]";
+		mes .@string$[2];
+		close;
+	}
+	mes "[流浪者 該隱]";
+	mes .@string$[3];
+	next;
+	if (select( "我下次再試", "馬上交換" ) == 1) {
+		mes "[流浪者 該隱]";
+		mes "好，你心意已決。希望下次還能見面，呼呼。";
+		close;
+	}
+	switch(.@s) {
+	case 2:
+		mes "[流浪者 該隱]";
+		if (getequipid(EQI_HEAD_TOP) != 18848)// Lush_Rose
+			mes "你戴的帽子不是新鮮玫瑰。把我說的那個正確材料帶來，咕咕咕。";
+		else if (getequiprefinerycnt(EQI_HEAD_TOP) < 9)
+			mes "你戴的帽子沒有精煉到 +9 以上。這樣不能交換。";
+		else if (countitem(7642) < 1000)
+			mes "嗯，你的沾血硬幣不夠。你必須剛好湊齊 1000 枚。少的話……就沒辦法了。";
+		else {
+			delitem 7642,1000;// Bloody_Coin
+			delequip EQI_HEAD_TOP;
+			getitem 18849,1;// Celines_Ribbon
+			mes "交易完成了。看看它吧。";// custom
+		}
+		close;
+	case 3:
+		mes "[流浪者 該隱]";
+		if (getequipid(EQI_HAND_R) != 1540)// Grand_Cross_
+			mes "你右手上的東西不是聖錘 十字星（插槽）。把我說的那個正確東西帶來，咕咕。";
+		else if (countitem(7642) < 2000)
+			mes "嗯，你的沾血硬幣不夠。你必須剛好湊齊 2000 枚。少的話……就沒辦法了。";
+		else {
+			delitem 7642,2000;// Bloody_Coin
+			delequip EQI_HAND_R;
+			getitem 16029,1;// Noble_Cross
+			mes "交易完成了。看看它吧。";// custom
+		}
+		close;
+	case 4:
+		mes "[流浪者 該隱]";
+		if (countitem(7642) > 999 && countitem(2977) > 0 && countitem(2978) > 0 && countitem(2976) > 0) {
+			delitem 7642,1000;// Bloody_Coin
+			delitem 2977,1;// Hurt_Mind
+			delitem 2978,1;// KindHeart
+			delitem 2976,1;// Red_Lantern
+			getitem 2980,1;// Evilspirit_Gloves
+			mes "交易完成了。看看它吧。";// custom
+		}
+		else {
+			mes "你的材料不夠。";
+			next;
+			mes "[流浪者 該隱]";
+			mes "要換^0000ff邪靈手套^000000，你需要準備 ^0000ff1000 ^000000枚沾血硬幣，以及^0000ff受傷的心、宅心仁厚、紅色手提燈^000000各一個。";
+		}
+		close;
+	}
+}
+
+xmas,240,294,3	script	Black Beard Joe#pa0829	4_M_05,{
+	disable_items;
+	if (checkweight(1201,1) == 0) {
+		mes "你身上的道具種類太多了。請減少一些種類後再試一次。";
+		close;
+	}
+	if ((MaxWeight - Weight) < 10000) {
+		mes "你負重過重，無法再繼續。請減輕重量後再試一次。";
+		close;
+	}
+	mes "[黑鬍子 喬]";
+	mes "呼呼，人類的貪婪是永無止境的。你想讓我做什麼？";
+	next;
+	switch( select( "你能為我做什麼？", "附魔玩具工廠的飾品", "附魔玩具工廠的武器", "附魔玩具工廠的頭飾", "附魔玩具工廠的鞋子" ) ) {
+	case 1:
+		mes "[黑鬍子 喬]";
+		mes "我要做什麼？很簡單。你只要帶沾血硬幣來，我就收下並幫你的飾品附魔。";
+		next;
+		mes "[黑鬍子 喬]";
+		mes "每次嘗試我要收 15 枚沾血硬幣。每 15 枚硬幣可以附魔一個插槽。當然，最多 3 個。";
+		next;
+		mes "[黑鬍子 喬]";
+		mes "嗯，隨著強化等級提高，損毀機率當然也會變高。我建議你試第一次或第二次就停下來，嘻嘻。";
+		close;
+	case 2:
+		.@eq_num = EQI_ACC_R;
+		break;
+	case 3:
+		.@eq_num = EQI_HAND_R;
+		break;
+	case 4:
+		.@eq_num = EQI_HEAD_TOP;
+		break;
+	case 5:
+		.@eq_num = EQI_SHOES;
+		break;
+	}
+	.@item_id = getequipid(.@eq_num);
+	.@refine = getequiprefinerycnt(.@eq_num);
+	setarray .@card[0],
+		getequipcardid(.@eq_num,0),
+		getequipcardid(.@eq_num,1),
+		getequipcardid(.@eq_num,2),
+		getequipcardid(.@eq_num,3);
+
+	switch(.@item_id) {
+	case 2976:	// Red_Lantern
+	case 2977:	// Hurt_Mind
+	case 2978:	// KindHeart
+	case 2980:	// Evilspirit_Gloves
+		.@sc_type = 1;// acc
+		break;
+	case 2486:	// Shadow_Walk_
+	case 18848:	// Lush_Rose
+	case 18849:	// Celines_Ribbon
+		.@sc_type = 2;// armor
+		break;
+	case 13442:	// Old_Parasol
+		.@sc_type = 3;// weapon
+		break;
+	case 16029:	// Noble_Cross
+		mes "[黑鬍子 喬]";// custom
+		mes "喔，你裝備了^0000ff榮耀十架^000000！這東西得找別人附魔。";
+		next;
+		mes "[黑鬍子 喬]";
+		mes "我試了好幾次，但都沒成功。";
+		next;
+		mes "[黑鬍子 喬]";
+		mes "如果你想附魔這把武器，去綿綿島找^0000ff麻優麻優^000000！他應該辦得到。";
+		close;
+	default:
+		break;
+	}
+	switch(.@eq_num) {
+	case EQI_ACC_R:
+		mes "[黑鬍子 喬]";
+		mes "你可以從 2 種裡面選一種，每次嘗試的費用是 15 枚沾血硬幣。我會在附魔前先收。";
+		next;
+		.@enchant_type = select( "放棄", "STR／AGI／DEX 其中一種隨機能力", "INT／VIT／DEX 其中一種隨機能力" ) - 1;// enchant_type [1-2]
+		mes "[黑鬍子 喬]";
+		if (.@enchant_type == 0) {
+			mes "好吧，等你願意的時候再來，咕咕。";
+			close;
+		}
+		if (.@sc_type < 1) {
+			mes "這件裝備不是玩具工廠的。我只處理玩具工廠的道具。";
+			close;
+		}
+		if (.@card[3] == 0) {
+			.@slot_num = 3;
+			mes "好，來試第一次附魔。通常不會壞掉。成功率大約 95%？";
+			.@string$ = "你這反覆無常的傢伙，還真是忽冷忽熱！";
+		}
+		else if (.@card[2] == 0) {
+			.@slot_num = 2;
+			mes "喔～第二次附魔。現在變危險了。成功率大約 70%。要繼續嗎？失敗的話整個飾品都會炸掉。";// custom
+			.@string$ = "你這反覆無常的傢伙，還真是忽冷忽熱！";
+		}
+		else if (.@card[1] == 0) {
+			.@slot_num = 1;
+			mes "這是最後一次附魔。還要繼續嗎？這次^ff0000成功率低於 50%^000000。當然，成功就太好了……嗯，我會照你的決定做，但請記住這一點。";// custom
+			.@string$ = "明智！第三次附魔太貪心了。";// custom translation
+		}
+		else {
+			mes "喔～這已經達到極限了。無法再附魔更高，就滿足地好好使用它吧。";// custom
+			close;
+		}
+		break;
+	case EQI_HAND_R:
+		mes "[黑鬍子 喬]";
+		if (.@sc_type < 1) {
+			mes "這件裝備不是玩具工廠的。我只處理玩具工廠的道具。";
+			close;
+		}
+		.@enchant_type = 3;
+		.@slot_num = 3;
+		mes "武器我只附魔一次。不會失敗，所以你就把它當作額外效果吧，嘻嘻。";
+		.@string$ = "你這反覆無常的傢伙，還真是忽冷忽熱！";
+		break;
+	case EQI_HEAD_TOP:
+	case EQI_SHOES:
+		mes "[黑鬍子 喬]";
+		if (.@sc_type < 1) {
+			mes "這件裝備不是玩具工廠的。我只處理玩具工廠的道具。";
+			close;
+		}
+		if (.@card[3] == 0) {
+			.@slot_num = 3;
+			.@enchant_type = 4;
+			mes "好。開始第一次附魔。我會加上一種特殊的戰鬥效果。當然，不用害怕，因為不會失敗，咕咕。";
+		}
+		else if (.@card[2] == 0) {
+			.@slot_num = 2;
+			.@enchant_type = 5;
+			mes "第二次附魔。我會強化先前的一種狀態。這次也不會失敗，所以別擔心，咕咕咕";// custom
+		}
+		else {
+			mes "喔～這已經達到極限了。無法再附魔更高，就滿足地好好使用它吧。";// custom
+			close;
+		}
+		.@string$ = "你這反覆無常的傢伙，還真是忽冷忽熱！";
+		break;
+	default:
+		mes "[黑鬍子 喬]";
+		mes "這個我不附魔！";// custom
+		close;
+	}
+	next;
+	if (select( "我晚點再來", "請動手吧" ) == 1) {
+		mes "[黑鬍子 喬]";
+		mes .@string$;
+		close;
+	}
+	mes "[黑鬍子 喬]";
+	if (.@slot_num == 3)
+		setarray .@range[0],550,1050;
+	else if (.@slot_num == 2)
+		setarray .@range[0],450,1125;
+	else if (.@slot_num == 1)
+		setarray .@range[0],1,1161;
+	else {
+		mes "出了點問題，請再來一次！";// custom
+		close;
+	}
+	.@enchant = 9;
+	switch(.@enchant_type) {
+	case 1:
+		.@r = rand(.@range[0],.@range[1]);
+			 if (.@r < 601)  .@enchant = 0;
+		else if (.@r < 701)  .@enchant = 4700;	// Strength1
+		else if (.@r < 801)  .@enchant = 4730;	// Agility1
+		else if (.@r < 901)  .@enchant = 4720;	// Dexterity1
+		else if (.@r < 951)  .@enchant = 4701;	// Strength2
+		else if (.@r < 1001) .@enchant = 4731;	// Agility2
+		else if (.@r < 1051) .@enchant = 4721;	// Dexterity2
+		else if (.@r < 1076) .@enchant = 4702;	// Strength3
+		else if (.@r < 1101) .@enchant = 4732;	// Agility3
+		else if (.@r < 1126) .@enchant = 4722;	// Dexterity3
+		else if (.@r < 1138) .@enchant = 4703;	// Strength4
+		else if (.@r < 1150) .@enchant = 4733;	// Agility4
+		else if (.@r < 1162) .@enchant = 4723;	// Dexterity4
+		else .@enchant = 9;
+		break;
+	case 2:
+		.@r = rand(.@range[0],.@range[1]);
+			 if (.@r < 601)  .@enchant = 0;
+		else if (.@r < 701)  .@enchant = 4710;	// Inteligence1
+		else if (.@r < 801)  .@enchant = 4740;	// Vitality1
+		else if (.@r < 901)  .@enchant = 4720;	// Dexterity1
+		else if (.@r < 951)  .@enchant = 4711;	// Inteligence2
+		else if (.@r < 1001) .@enchant = 4741;	// Vitality2
+		else if (.@r < 1051) .@enchant = 4721;	// Dexterity2
+		else if (.@r < 1076) .@enchant = 4712;	// Inteligence3
+		else if (.@r < 1101) .@enchant = 4742;	// Vitality3
+		else if (.@r < 1126) .@enchant = 4722;	// Dexterity3
+		else if (.@r < 1138) .@enchant = 4713;	// Inteligence4
+		else if (.@r < 1150) .@enchant = 4743;	// Vitality4
+		else if (.@r < 1162) .@enchant = 4723;	// Dexterity4
+		else .@enchant = 9;
+		break;
+	case 3:
+		.@r = rand(1,2555);
+			 if (.@r < 301)  .@enchant = 4820;	// Fighting_Spirit5
+		else if (.@r < 501)  .@enchant = 4821;	// Fighting_Spirit6
+		else if (.@r < 601)  .@enchant = 4822;	// Fighting_Spirit7
+		else if (.@r < 651)  .@enchant = 4823;	// Fighting_Spirit8
+		else if (.@r < 676)  .@enchant = 4824;	// Fighting_Spirit9
+		else if (.@r < 686)  .@enchant = 4825;	// Fighting_Spirit10
+		else if (.@r < 986)  .@enchant = 4816;	// Sharp3
+		else if (.@r < 1086) .@enchant = 4843;	// Sharp4
+		else if (.@r < 1096) .@enchant = 4844;	// Sharp5
+		else if (.@r < 1396) .@enchant = 4760;	// Matk1
+		else if (.@r < 1496) .@enchant = 4761;	// Matk2
+		else if (.@r < 1506) .@enchant = 4806;	// Matk3
+		else if (.@r < 1806) .@enchant = 4872;	// Attack_Delay_2
+		else if (.@r < 2006) .@enchant = 4873;	// Attack_Delay_3
+		else if (.@r < 2106) .@enchant = 4881;	// Attack_Delay_4
+		else if (.@r < 2116) .@enchant = 4807;	// Atk_Speed1
+		else if (.@r < 2416) .@enchant = 4827;	// Spell6
+		else if (.@r < 2516) .@enchant = 4828;	// Spell7
+		else if (.@r < 2546) .@enchant = 4829;	// Spell8
+		else if (.@r < 2556) .@enchant = 4830;	// Spell9
+		else .@enchant = 9;
+		break;
+	case 4:
+		.@r = rand(1,1950);
+			 if (.@r < 301)  .@enchant = 4810;	// Fighting_Spirit2
+		else if (.@r < 401)  .@enchant = 4809;	// Fighting_Spirit3
+		else if (.@r < 451)  .@enchant = 4808;	// Fighting_Spirit4
+		else if (.@r < 471)  .@enchant = 4820;	// Fighting_Spirit5
+		else if (.@r < 771)  .@enchant = 4818;	// Sharp1
+		else if (.@r < 871)  .@enchant = 4817;	// Sharp2
+		else if (.@r < 891)  .@enchant = 4816;	// Sharp3
+		else if (.@r < 991)  .@enchant = 4760;	// Matk1
+		else if (.@r < 1011) .@enchant = 4761;	// Matk2
+		else if (.@r < 1311) .@enchant = 4869;	// Attack_Delay_1
+		else if (.@r < 1411) .@enchant = 4872;	// Attack_Delay_2
+		else if (.@r < 1461) .@enchant = 4873;	// Attack_Delay_3
+		else if (.@r < 1481) .@enchant = 4881;	// Attack_Delay_4
+		else if (.@r < 1781) .@enchant = 4813;	// Spell3
+		else if (.@r < 1881) .@enchant = 4812;	// Spell4
+		else if (.@r < 1931) .@enchant = 4826;	// Spell5
+		else if (.@r < 1951) .@enchant = 4827;	// Spell6
+		else .@enchant = 9;
+		break;
+	case 5:
+		.@r = rand(1,1970);
+			 if (.@r < 301)  .@enchant = 4700;	// Strength1
+		else if (.@r < 401)  .@enchant = 4701;	// Strength2
+		else if (.@r < 451)  .@enchant = 4702;	// Strength3
+		else if (.@r < 471)  .@enchant = 4730;	// Agility1
+		else if (.@r < 771)  .@enchant = 4731;	// Agility2
+		else if (.@r < 871)  .@enchant = 4732;	// Agility3
+		else if (.@r < 891)  .@enchant = 4710;	// Inteligence1
+		else if (.@r < 991)  .@enchant = 4711;	// Inteligence2
+		else if (.@r < 1011) .@enchant = 4712;	// Inteligence3
+		else if (.@r < 1311) .@enchant = 4720;	// Dexterity1
+		else if (.@r < 1411) .@enchant = 4721;	// Dexterity2
+		else if (.@r < 1461) .@enchant = 4722;	// Dexterity3
+		else if (.@r < 1481) .@enchant = 4740;	// Vitality1
+		else if (.@r < 1781) .@enchant = 4741;	// Vitality2
+		else if (.@r < 1881) .@enchant = 4742;	// Vitality3
+		else if (.@r < 1931) .@enchant = 4750;	// Luck1
+		else if (.@r < 1951) .@enchant = 4751;	// Luck2
+		else if (.@r < 1971) .@enchant = 4752;	// Luck3
+		else .@enchant = 9;
+		break;
+	default:
+		break;
+	}
+	if (.@enchant == 9) {
+		mes "出了點問題，請再來一次！";// custom
+		close;
+	}
+	if (.@card[3] == 0 && .@sc_type < 4)
+		.@index_slot = 3;
+	else if (.@card[2] == 0 && .@sc_type < 3)
+		.@index_slot = 2;
+	else if (.@card[1] == 0 && .@sc_type < 2)
+		.@index_slot = 1;
+	else {
+		mes "我不知道這是什麼，但我想這不是我能處理的東西。";// custom
+		close;
+	}
+	if (countitem(7642) > 14) {// Bloody_Coin
+		delitem 7642,15;// Bloody_Coin
+
+		// anti-hack
+		if (callfunc("F_IsEquipIDHack", .@eq_num, .@item_id) || callfunc("F_IsEquipCardHack", .@eq_num, .@card[0], .@card[1], .@card[2], .@card[3]) || callfunc("F_IsEquipRefineHack", .@eq_num, .@refine))
+			close;
+
+		if (.@enchant == 0) {
+			delequip .@eq_num;
+			mes "哎喲！真可憐，附魔失敗，你的裝備壞掉了，天啊！";
+			close2;
+			specialeffect2 EF_LORD;
+			end;
+		}
+		.@card[ .@index_slot ] = .@enchant;
+		// 2026-12-13 enchant_keep3: edit card slots in place (old delequip+getitem2 wiped random options/bound/grade/unique id)
+		.@ek_ix = getequipidx(.@eq_num);
+		if (.@ek_ix < 0 || getequipid(.@eq_num) != .@item_id) {
+			mes "裝備已變更，請聯絡 GM。";
+			close;
+		}
+		unequipidx .@ek_ix;
+		.@ek_fail = 0;
+		setarray .@ek_c[0], .@card[0], .@card[1], .@card[2], .@card[3];
+		for (.@ek_k = 0; .@ek_k < 4; ++.@ek_k) {
+			if (getinventoryinfo(.@ek_ix, 6 + .@ek_k) != .@ek_c[.@ek_k]) {
+				if (setinventoryinfo(.@ek_ix, 6 + .@ek_k, .@ek_c[.@ek_k], 4) != 1) {
+					.@ek_fail = 1;
+					logmes "enchant_keep3 FAIL idx=" + .@ek_ix + " slot=" + .@ek_k + " card=" + .@ek_c[.@ek_k];
+				}
+			}
+		}
+		if (.@ek_fail)
+			mes "部分卡槽寫入失敗，請聯絡 GM（已記錄）。";
+		mes "嗯……成功了。看看它吧。";
+		specialeffect2 EF_REPAIRWEAPON;
+		close;
+	}
+	mes "嗯……對了，你的沾血硬幣要補足。你連費用都付不出來。";
+	close;
+}

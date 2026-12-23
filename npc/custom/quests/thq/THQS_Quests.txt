@@ -1,0 +1,1052 @@
+//===== rAthena Script =======================================
+//= 尋寶者任務
+//===== 作者： ==================================================
+//= Fredzilla
+//===== 目前版本： =====================================
+//= 1.6
+//===== 相容於： =====================================
+//= rAthena 專案
+//===== 描述： =========================================
+//= 尋寶者任務的起點
+//===== 額外註解： =================================
+//= Event_THQS - 用於檢查你是否已經註冊
+//= #Treasure_Token - 用於追蹤代幣數量
+//= 1.0 - 直接從 Aegis NPC 檔案轉換
+//= 1.2 一些錯誤修復和錯字 [Lupus]
+//= 1.3 移除重複項 [Silent]
+//= 1.4 進一步移除重複項。[L0ne_W0lf]
+//= 1.5 修復與 cities/lutie.txt 中 'Little Girl' 的名稱衝突 [Ai4rei]
+//= 1.6 變更 "Caral" 座標，因為 moc_fild04 已不存在。[Euphy]
+//============================================================
+
+///////任務列表 1///////
+//1-1
+mjolnir_09,187,189,6	script	Old Man	107,{
+	if (one_qset==1) goto N_QuestStart;
+	mes "[Old Man]";
+	mes "哎！一個老人就不能安靜地散步了嗎？！";
+	close;
+N_QuestStart:
+	mes "[Old Man]";
+	mes "咦？那是什麼？！";
+	mes " ";
+	mes "我老婆要我回家？！好吧好吧...我回去了，我回去了。謝謝你幫我傳話。";
+	mes " ";
+	mes "來，拿著這個尋寶代幣。";
+	set one_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+1;
+	close;
+}
+//1-2;
+pay_arche,86,129,6	script	Archer	732,{
+	if (one_qset == 2) goto N_QuestStart;
+	mes "[Kieth]";
+	mes "抱歉沒空說話，我是個大忙人，我在等我的包裹。";
+	close;
+N_QuestStart:
+	mes "[Kieth]";
+	if (countitem(1072) < 1) {
+		mes "你不是應該送一個箱子給我嗎？在哪裡？";
+		close;
+	}
+	mes "啊，你一定是尋寶者公會的人。你有帶我的弓嗎？？";
+	mes " ";
+	mes "啊，好的，謝謝你。拿著這個尋寶代幣。";
+	delitem 1072,1;
+	set one_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+1;
+	close;
+}
+//1-3
+prt_fild06,37,192,6	script	Farmer	125,{
+	if (one_qset == 3 && countitem(909) > 19 && countitem(955) > 19 && countitem(914) > 19 && countitem(705) > 19) goto N_QuestComp;
+	if (one_qset==3) goto N_QuestStart;
+	mes "[Billy-Bob]";
+	mes "啊啊啊！...那些該死的蟲子把一切都吃光了，這地方看起來根本不像我的農場了！！";
+	close;
+N_QuestComp:
+	mes "[Billy-Bob]";
+	mes "哦哦，謝謝你，這對我來說是個好的開始。";
+	mes "那些蟲子終於可以滾了...";
+	mes " ";
+	mes "來，拿著這 2 個尋寶代幣。";
+	delitem 909,20;
+	delitem 955,20;
+	delitem 914,20;
+	delitem 705,20;
+	set one_qset,0;
+	set #Treasure_Token,#Treasure_Token+2;
+	set On_Quest,0;
+	close;
+N_QuestStart:
+	mes "[Billy-Bob]";
+	mes "那些該死的蟲子到處都是！！！";
+	mes "你一定是公會派來的！好的，帶給我 20 個蟲皮、20 個果?、20 個柔毛和 20 個幸運草。";
+	close;
+}
+//1-4
+prontera,264,353,6	script	Old Lady#thq	103,{
+	if (one_qset == 4 && countitem(934) > 14) goto N_QuestComp;
+	if (one_qset == 4) goto N_QuestStart;
+	mes "[Old Lady]";
+	mes "這是我丈夫的墳墓...我只是來看看他。";
+	close;
+N_QuestComp:
+	mes "[Old Lady]";
+	mes "你帶來了？！";
+	next;
+	mes "[Old Lady]";
+	mes "太感謝你了，拿著這 3 個尋寶代幣。";
+	delitem 934,15;
+	set #Treasure_Token,#Treasure_Token+3;
+	set one_qset,0;
+	set On_Quest,0;
+	close;
+N_QuestStart:
+	mes "[Old Lady]";
+	mes "所以你就是來幫助我的人？";
+	mes " ";
+	mes "好吧，這是我要你做的事，我旁邊的這個墳墓是我丈夫的墳墓，我答應過他要埋一些紀念品在他身邊，問題是我沒有紀念品...";
+	next;
+	mes "[Old Lady]";
+	mes "請帶給我 15 個紀念品。";
+	close;
+}
+///////任務列表 2///////
+//2-1;
+morocc,59,109,6	script	Erika	700,{
+	if (two_qset == 1 && countitem(1072) > 0) goto N_QuestComp;
+	if (two_qset == 1) goto N_QuestStart;
+	mes "[Erika]";
+	mes "你好，我的名字叫 Erika。";
+	close;
+N_QuestComp:
+	mes "[Erika]";
+	mes "那是什麼？你有一封信給我！！";
+	mes "哦哦哦我最喜歡情書了 :D。讓我打開看看。";
+	next;
+	mes "[Letter]";
+	mes "親愛的 Erika";
+	mes " ";
+	mes "很抱歉通知你，你已被驅逐，請在 3-5 天內搬出。";
+	mes " ";
+	mes "-管理處";
+	next;
+	mes "[Erika]";
+	mes "哦...嗯...好吧，那個混蛋以為他可以把我趕出去!!!!!他等著瞧吧！";
+	mes " ";
+	mes "不管怎樣，謝謝你送這封信來，拿著這個尋寶代幣。";
+	delitem 1072,1;
+	set two_qset,0;
+	set #Treasure_Token,#Treasure_Token+1;
+	set On_Quest,0;
+	close;
+N_QuestStart:
+	mes "[Erika]";
+	mes "所以你就是帶信給我的人？";
+	mes " ";
+	mes "好吧，信在哪裡？";
+	close;
+}
+//2-2;
+in_moc_16,15,30,6	script	Jeramiah	730,{
+	if (two_qset == 2 && countitem(1998) > 0) goto N_QuestComp;
+	if (two_qset == 2) goto N_QuestStart;
+	mes "[Jeramiah]";
+	mes "要等別人的時候真是太無聊了...";
+	close;
+N_QuestComp:
+	mes "[Jeramiah]";
+	mes "啊，你好，你一定是尋寶者公會的人。";
+	mes "你有帶我的 Jur 嗎？啊，很好很好。謝謝。";
+	mes "來，拿著這個尋寶者代幣。";
+	delitem 1998,1;
+	set two_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+1;
+	close;
+N_QuestStart:
+	mes "[Jeramiah]";
+	mes "所以你就是應該帶 Jur 來的人？";
+	mes "那我的 Jur 呢？";
+	close;
+}
+//2-3;
+prt_fild07,316,263,6	script	Marsh Man	84,{
+	if (two_qset == 3 && countitem(518) > 19) goto N_QuestComp;
+	if (two_qset == 3) goto N_QuestStart;
+	mes "[Lenith]";
+	mes "你好，抱歉我沒什麼時間說話，我在等人。";
+	close;
+N_QuestComp:
+	mes "[Lenith]";
+	mes "哦你好，哦你帶來了我的蜂蜜，我的蜜蜂和我都感謝你。";
+	mes " ";
+	mes "來，拿著這 2 個尋寶者代幣。";
+	delitem 518,20;
+	set #Treasure_Token,#Treasure_Token+2;
+	set two_qset,0;
+	set On_Quest,0;
+	close;
+N_QuestStart:
+	mes "[Lenith]";
+	mes "你好，我的名字叫 Lenith，我有一個任務要給你。";
+	mes "最近一群笨熊把我所有蜂巢上的蜂蜜都偷走了...笨熊。";
+	mes " ";
+	mes "我需要你幫我找一些蜂蜜讓這些蜜蜂能度過冬天。我需要大約 20 個蜂蜜。";
+	close;
+}
+//2-4;
+payon,161,72,6	script	Molly	714,{
+	if (two_qset == 4 && countitem(7005) > 0) goto N_QuestComp;
+	if (two_qset == 4) goto N_QuestStart;
+	mes "[Molly]";
+	mes "抱歉沒空說話，我在等人。";
+	close;
+N_QuestComp:
+	mes "[Molly]";
+	mes "哇你做到了！！！";
+	mes " ";
+	mes "我就知道你看起來很強，但我不知道你是怎麼殺掉那個怪物的。";
+	mes "太感謝了，拿著這 3 個公會代幣作為獎勵。";
+	delitem 7005,1;
+	set two_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+3;
+	close;
+N_QuestStart:
+	mes "[Molly]";
+	mes "哇，你一定是尋寶者公會派來的勇士！";
+	mes "好吧，事情是這樣的，我不知道是怎麼開始的，但有一個奇怪的骷髏浪人在東邊2格的樹林裡跑來跑去。";
+	next;
+	mes "[Molly]";
+	mes "我們以前試過殺他，但結果不太...嗯...那是個壞主意。我要你做的是去那裡，把他的頭骨帶回來作為你殺了他的證明。";
+	mes " ";
+	mes "祝好運";
+	close;
+}
+///////任務列表 3///////
+//3-1;
+moc_fild04,208,322,6	script	Clark	65,{
+	if (three_qset == 1 && countitem(1040) > 29) goto N_QuestComp;
+	if (three_qset == 1) goto N_QuestStart;
+	mes "[Clark]";
+	mes "很想聊天，但我在等人。";
+	close;
+N_QuestComp:
+	mes "[Clark]";
+	mes "好吧，這是個開始。";
+	mes " ";
+	mes "我希望這個洞有一天會消失，未來我可能還有另一個任務給你。";
+	mes "來，拿著這 2 個尋寶代幣。";
+	delitem 1040,30;
+	set #Treasure_Token,#Treasure_Token+2;
+	set three_qset,0;
+	set On_Quest,0;
+	close;
+N_QuestStart:
+	mes "[Clark]";
+	mes "你好啊。";
+	mes "你一定是尋寶者公會的人。";
+	mes " ";
+	mes "好吧，這是我的問題，你看到地上那個洞了嗎？那東西幾年前突然冒出來的，裡面滿是醜陋的螞蟻和叫做吉亞斯的怪物。";
+	next;
+	mes "[Clark]";
+	mes "我要你做的是去殺一些吉亞斯。帶給我 30 個牠們的小鬍鬚。";
+	close;
+}
+//3-2;
+yuno_fild01,186,162,6	script	Flank	73,{
+	if (three_qset == 2 && countitem(1082) > 0) goto N_QuestComp;
+	if (three_qset == 2) goto N_QuestStart;
+	mes "[Flank]";
+	mes "抱歉我在等包裹，不想說話。";
+	close;
+N_QuestComp:
+	mes "[Flank]";
+	mes "完美，來得正好，現在我得去種這顆炸彈....呃我是說把這個包裹送給我媽當生日禮物。";
+	next;
+	mes "[Flank]";
+	mes "謝了";
+	mes "拿著這個尋寶代幣";
+	delitem 1082,1;
+	set three_qset,0;
+	set #Treasure_Token,#Treasure_Token+1;
+	set On_Quest,0;
+	close;
+N_QuestStart:
+	mes "[Flank]";
+	mes "所以你有我的包裹？";
+	mes "那在哪裡？";
+	close;
+}
+//3-3 使用 callfunc 連到 7-3
+prt_sewb1,120,245,6	script	Sewer Management Knight	705,{
+	if (three_qset == 3 && countitem(955) > 149) goto N_QuestComp;
+	if (three_qset == 3) goto N_QuestStart;
+	if (seven_qset == 3) goto N_QuestStart2;
+	mes "[Sewer Management]";
+	mes "我的生活不會更糟了，每天在這個充滿蟲子的下水道工作...";
+	close;
+N_QuestComp:
+	mes "[Sewer Management]";
+	mes "嗯，看來這對你來說毫不費力。";
+	mes "謝謝，拿著這 4 個尋寶代幣。";
+	delitem 955,150;
+	set #Treasure_Token,#Treasure_Token+4;
+	set three_qset,0;
+	set On_Quest,0;
+	close;
+N_QuestStart:
+	mes "[Sewer Management]";
+	mes "有一陣子了，我們一直有怪物，主要是蟲子侵占了下水道...";
+	mes " ";
+	mes "我要你做的是幫忙清理一些，每一點都有幫助。";
+	mes "帶給我 150 個蟲皮。";
+	close;
+N_QuestStart2:
+	callfunc "seven_qset-3";
+	close;
+}
+//3-4
+mjolnir_02,87,357,6	script	Man#01	51,{
+	if (three_qset == 4 && countitem(1041) > 49) goto N_QuestComp;
+	if (three_qset == 4) goto N_QuestStart;
+	mes "[Rudolfo]";
+	mes "危險，煤礦場現在是敵對區域。";
+	close;
+N_QuestComp:
+	mes "[Rudolfo]";
+	mes "很高興看到你活著回來了。";
+	mes "我本來有些懷疑，但還是謝謝你的幫忙。";
+	mes " ";
+	mes "來，拿著這 4 個尋寶代幣。";
+	delitem 1041,50;
+	set three_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+4;
+	close;
+N_QuestStart:
+	mes "[Rudolfo]";
+	mes "你好，你一定是尋寶者公會的人。";
+	mes " ";
+	mes "他們一定已經告訴你這個煤礦場下層發生的事了，我知道這很令人不安，我們仍在試圖弄清楚為什麼以及如何有 2 隻邪惡的德魯伊跑到下面去。";
+	mes " ";
+	mes "嗯，我要你做的是帶給我 50 個燈籠作為你清理了一些不死者的證明，你在下面找到的其他戰利品可以自己保留，除了我要你帶給我的東西。";
+	close;
+}
+///////任務列表 4///////
+//4-1;
+pay_arche,45,138,6	script	Flora	724,{
+	if (four_qset == 1 && countitem(957) > 49) goto N_QuestComp;
+	if (four_qset == 1) goto N_QuestStart;
+	mes "[Flora]";
+	mes "你好，在洞穴裡要小心，我們收到報告說有不死魔物在裡面跑來跑去。";
+	close;
+N_QuestComp:
+	mes "[Flora]";
+	mes "歡迎回來，做得好，你做到了。(不知道那個烈焰惡棍是不是還活著)";
+	mes "希望這能減少一些魔物，來，拿著這 2 個代幣。";
+	delitem 957,50;
+	set #Treasure_Token,#Treasure_Token+2;
+	set four_qset,0;
+	set On_Quest,0;
+	killmonster "pay_dun00","Flora::OnMobDead";
+	close;
+N_QuestStart:
+	mes "[Flora]";
+	mes "你好啊。";
+	mes " ";
+	mes "嗯，這是我需要你做的，帶給我 50 個腐指甲 - 前陣子斐揚洞穴還是個安全的地方...但現在情況已經失控，殭屍侵占了第一層...";
+	mes " ";
+	mes "還有一些新出現的怪物，我們叫牠們烈焰惡棍...如果你還不夠強的話要小心，因為牠們非常強。";
+	next;
+	mes "[Flora]";
+	mes "祝好運";
+	mes "記住我需要 50 個指甲";
+	monster "pay_dun00",0,0,"Flaming Bastard",1072,1,"Flora::OnMobDead";
+	monster "pay_dun00",0,0,"Flaming Bastard",1072,1,"Flora::OnMobDead";
+	close;
+OnMobDead:
+	end;
+}
+//4-2;
+yuno,45,138,6	script	Zed	735,{
+	if (four_qset == 2 && countitem(1999) > 0) goto N_QuestComp;
+	if (four_qset == 2) goto N_QuestStart;
+	mes "[Zed]";
+	mes "滾開，你這廢物。";
+	close;
+N_QuestComp:
+	mes "[Zed]";
+	mes "老天，你花了夠久的時間了你這混蛋！";
+	mes "你知道我的時間有多寶貴嗎!!!!";
+	mes "你太慢了，我永遠不會推薦工作給你，把法杖給我然後滾出我的視線！";
+	next;
+	mes "[Zed]";
+	mes "好吧，你可以拿走這個破尋寶代幣。";
+	delitem 1999,1;
+	set On_Quest,0;
+	set four_qset,0;
+	set #Treasure_Token,#Treasure_Token+1;
+	close;
+N_QuestStart:
+	mes "[Zed]";
+	mes "我的法杖呢？";
+	close;
+}
+//4-3;
+prontera,176,204,6	script	Dassy	95,{
+	if (four_qset == 3 && countitem(711) > 19) goto N_QuestComp;
+	if (four_qset == 3) goto N_QuestStart;
+	mes "[Dassy]";
+	mes "你好！";
+	close;
+N_QuestComp:
+	mes "[Dassy]";
+	mes "太好了！我的寵物不會餓死了！";
+	mes "太感謝你了！";
+	mes "拿著這個尋寶代幣。";
+	delitem 711,20;
+	set On_Quest,0;
+	set four_qset,0;
+	set #Treasure_Token,#Treasure_Token+1;
+	close;
+N_QuestStart:
+	mes "[Dassy]";
+	mes "你好！！";
+	mes "你是來幫我的嗎？是的，是的。";
+	mes " ";
+	mes "好吧，我不想多說，但我需要你幫我找 20 個嫩芽";
+	mes "謝謝你！";
+	close;
+}
+//4-4;
+prt_gld,157,99,6	script	Czhore	752,{
+	if (four_qset == 4 && countitem(714) > 0) goto N_QuestComp;
+	if (four_qset == 4) goto N_QuestStart;
+	mes "[Czhore]";
+	mes "你好朋友";
+	mes "你是來看看這些公會大廳的嗎？";
+	close;
+N_QuestComp:
+	mes "[Czhore]";
+	mes "謝天謝地！";
+	mes " ";
+	mes "太高興看到一個黃金鎮石了！謝謝你 "+strcharinfo(0)+"。";
+	next;
+	mes "[Czhore]";
+	mes "來，拿著這 2 個尋寶代幣。";
+	mes "還有一些我的舊寶藏...";
+	delitem 714,1;
+	monster "prt_gld",155,99,"Old Man's Treasure",1324,1;
+	set four_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+2;
+	close;
+N_QuestStart:
+	mes "[Czhore]";
+	mes "你好朋友";
+	mes "我知道這聽起來很蠢，但從小我就夢想擁有一個黃金鎮石...";
+	mes "就如你所見我已經老了，但一直沒能找到一個，現在我從尋寶者公會退休了，再也沒有冒險的機會了...";
+	mes " ";
+	mes "如果你能幫我弄一個，我會獎勵你。";
+	close;
+}
+///////任務列表 5///////
+//5-1;
+prt_maze01,18,184,6	script	Lithin#01	752,{
+	if (five_qset == 1 && countitem(1028) > 14) goto N_QuestComp;
+	if (five_qset == 1) goto N_QuestStart;
+	mes "[Lithin]";
+	mes "你好。";
+	mes "歡迎來到迷宮森林。";
+	close;
+N_QuestComp:
+	mes "[Lithin]";
+	mes "太感謝你了，但牠們還會再來的...";
+	next;
+	mes "拿著這 2 個尋寶代幣";
+	delitem 1028,15;
+	set five_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+2;
+	close;
+N_QuestStart:
+	mes "[Lithin]";
+	mes "你好。";
+	mes "歡迎來到迷宮森林，我有一個任務要給你。";
+	mes " ";
+	mes "聽說過一種叫大腳熊的魔物嗎？牠看起來像野豬，但會發出很吵的聲音。";
+	mes "我要你做的是帶給我 15 個大腳熊的鬃毛。";
+	close;
+}
+//5-2 使用 callfunc 連到 6-2;
+moc_ruins,75,167,6	script	Lithin#02	87,{
+	if (five_qset == 2 && countitem(932) > 29) goto N_QuestComp;
+	if (five_qset == 2) goto N_QuestStart;
+	if (six_qset == 2) goto N_QuestStart2;
+	mes "[Strange Man]";
+	mes "...";
+	close;
+N_QuestComp:
+	mes "[Strange Man]";
+	mes "對你我深感感激。";
+	next;
+	mes "帶走這 2 個尋寶代幣。";
+	delitem 932,30;
+	set #Treasure_Token,#Treasure_Token+2;
+	set five_qset,0;
+	set On_Quest,0;
+	close;
+N_QuestStart:
+	mes "[Strange Man]";
+	mes "你必須為我做事。穿越金字塔。";
+	mes "到達二樓後，誅殺邪惡骷髏。";
+	mes "你必須帶回牠們的骨頭。";
+	mes "我要的是 30 個。";
+	close;
+N_QuestStart2:
+	callfunc "six_qset2";
+}
+//5-3;
+geffen,57,130,6	script	Blond Girl	724,{
+	if (five_qset == 3 && countitem(744) > 0) goto N_QuestComp;
+	if (five_qset == 3) goto N_QuestStart;
+	mes "[Blond Girl]";
+	mes "不知道我的花怎麼了";
+	close;
+N_QuestComp:
+	mes "[Blond Girl]";
+	mes "哦，這是我的花嗎！可惜我不想要了...";
+	mes " ";
+	mes "你想要的話可以留著。";
+	next;
+	mes "[Blond Girl]";
+	mes "來，拿著這個尋寶代幣作為獎勵。";
+	set five_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+1;
+	close;
+N_QuestStart:
+	mes "[Blond Girl]";
+	mes "你好，你帶花給我了嗎！？！";
+	close;
+}
+//5-4;
+gef_tower,49,27,6	script	Wizard#01	735,{
+	if (five_qset == 4 && countitem(1059) > 49) goto N_QuestComp;
+	if (five_qset == 4) goto N_QuestStart;
+	mes "[Wizard]";
+	mes "你好，你有看到我的呢喃朋友嗎？";
+	close;
+N_QuestComp:
+	mes "[Wizard]";
+	mes "謝謝你幫忙，我做了最壞的打算。";
+	next;
+	mes "[Wizard]";
+	mes "來，拿著這 4 個尋寶代幣。";
+	delitem 1059,50;
+	set five_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+4;
+	close;
+N_QuestStart:
+	mes "[Wizard]";
+	mes "你好，我把你叫來這裡的原因是，很久以前我交了一個朋友，恰好是一個呢喃。";
+	mes "他告訴我他總是被下面的其他幽靈欺負，我已經有一陣子沒看到他了。";
+	mes "想到最壞的情況，我要報仇！";
+	mes " ";
+	mes "帶給我 50 個布料！";
+	close;
+}
+///////任務列表 6///////
+//6-1;
+moc_prydb1,47,132,6	script	Thief	48,{
+	if (six_qset == 1 && countitem(1083) > 0) goto N_QuestComp;
+	if (six_qset == 1) goto N_QuestStart;
+	mes "[Thief]";
+	mes "歡迎來到盜賊公會。";
+	close;
+N_QuestComp:
+	mes "[Thief]";
+	mes "謝謝你的送遞。";
+	next;
+	mes "[Thief]";
+	mes "來，拿著這個尋寶代幣作為獎勵。";
+	delitem 1083,1;
+	set six_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+1;
+	close;
+N_QuestStart:
+	mes "[Thief]";
+	mes "我的包裹呢？";
+	close;
+}
+//6-2
+function	script	six_qset2	{
+	if (six_qset == 2 && countitem(930) > 29) goto N_QuestComp2;
+	mes "[Strange Man]";
+	mes "我又有一個任務給你。";
+	mes "你必須更深入金字塔。";
+	mes "與木乃伊戰鬥是你的未來。";
+	mes " ";
+	mes "你必須帶回牠們的繃帶。";
+	mes "我要的是 30 個腐爛繃帶。";
+	close;
+N_QuestComp2:
+	mes "[Strange Man]";
+	mes "對你我深感感激。";
+	next;
+	mes "[Strange Man]";
+	mes "帶走這 3 個代幣。";
+	delitem 930,30;
+	set #Treasure_Token,#Treasure_Token+3;
+	set On_Quest,0;
+	set six_qset,0;
+	close;
+}
+//6-3;
+xmas,144,136,6	script	Chirach	48,{
+	if (six_qset == 3 && countitem(1083) > 0) goto N_QuestComp;
+	if (six_qset == 3) goto N_QuestStart;
+	mes "[Chirach]";
+	mes "歡迎。";
+	close;
+N_QuestComp:
+	mes "[Chirach]";
+	mes "謝謝你的送遞。";
+	next;
+	mes "[Chirach]";
+	mes "來，拿著這個尋寶代幣作為獎勵。";
+	delitem 1083,1;
+	set six_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+1;
+	close;
+N_QuestStart:
+	mes "[Chirach]";
+	mes "我的包裹呢？";
+	close;
+}
+//6-4;
+gef_tower,52,87,6	script	Wizard#02	735,{
+	if (six_qset == 4 && countitem(944) > 19) goto N_QuestComp;
+	if (six_qset == 4) goto N_QuestStart;
+	mes "[Zuuzuu]";
+	mes "你好，歡迎來到蓋芬塔。";
+	close;
+N_QuestComp:
+	mes "[Wizard]";
+	mes "謝謝你幫忙。";
+	next;
+	mes "來，拿著這 4 個尋寶代幣。";
+	delitem 944,20;
+	set six_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+4;
+	next;
+	mes "[Zuuzuu]";
+	mes "天啊！！！";
+	mes "那些邪惡魔物之一跟著你上來了，殺了牠，快殺了牠！！！";
+	next;
+	monster "gef_tower",42,89,"Evil Nightmare",1061,1;
+	close;
+N_QuestStart:
+	mes "[Zuuzuu]";
+	mes "你好，我叫你來的原因是塔下方出現了問題。";
+	mes "那裡的幽靈似乎一天比一天多。我要你做的是下去找到那些我們稱為夢魘的魔物。";
+	mes " ";
+	mes "你必須殺了牠們並帶給我 20 個牠們的馬蹄鐵。";
+	close;
+}
+///////任務列表 7///////
+//7-1 使用 callfunc 連到 8-1;
+prontera,123,208,6	script	Little Girl#thq	717,{
+	if (seven_qset == 1 && countitem(531) > 4) goto N_QuestComp;
+	if (seven_qset == 1) goto N_QuestStart;
+	if (eight_qset == 1) goto N_QuestStart2;
+	mes "[Girl]";
+	mes "你好 "+strcharinfo(0)+" 先生。";
+	close;
+N_QuestComp:
+	mes "[Girl]";
+	mes "太感謝你了！";
+	next;
+	mes "[Girl]";
+	mes "拿著這 1 個尋寶代幣。";
+	delitem 531,5;
+	set seven_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+1;
+	close;
+N_QuestStart:
+	mes "[Girl]";
+	mes "嗨先生。你能幫我買一些蘋果汁嗎？";
+	mes "我要 5 個。";
+	close;
+N_QuestStart2:
+	callfunc "eight_qset1";
+}
+//7-2;
+alberta,101,84,6	script	Charles	48,{
+	if (seven_qset == 2 && countitem(1082) > 0) goto N_QuestComp;
+	if (seven_qset == 2) goto N_QuestStart;
+	mes "[Charles]";
+	mes "你好 "+strcharinfo(0)+" 歡迎來到艾爾帕蘭。";
+	close;
+N_QuestComp:
+	mes "[Charles]";
+	mes "謝謝你的送遞。";
+	next;
+	mes "[Charles]";
+	mes "來，拿著這個尋寶代幣作為獎勵。";
+	delitem 1082,1;
+	set seven_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+1;
+	close;
+N_QuestStart:
+	mes "[Charles]";
+	mes "所以我的包裹在哪？";
+	close;
+}
+//7-3
+function	script	seven_qset-3	{
+	if (seven_qset == 3 && countitem(969) > 0) goto N_QuestComp2;
+	mes "[Sewer Management]";
+	mes "嗯，有報告說一隻黃金盜蟲在下水道底部跑來跑去";
+	mes " ";
+	mes "從牠身上帶給我 1 個金條。";
+	close;
+N_QuestComp2:
+	mes "[Sewer Management]";
+	mes "謝謝你幫忙。";
+	next;
+	mes "[Sewer Management]";
+	mes "來，拿著這 4 個尋寶代幣。";
+	delitem 969,1;
+	set seven_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+4;
+	close;
+}
+//7-4;
+alb2trea,94,102,6	script	Scarlet	725,{
+	if (seven_qset == 4 && countitem(1127) > 0) goto N_QuestComp;
+	if (seven_qset == 4) goto N_QuestStart;
+	mes "[Scarlet]";
+	mes "抱歉，很忙。";
+	close;
+N_QuestComp:
+	mes "[Scarlet]";
+	mes "謝謝你幫忙，我做了最壞的打算。";
+	next;
+	mes "[Scarlet]";
+	mes "來，拿著這 4 個尋寶代幣。";
+	delitem 1127,1;
+	set seven_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+4;
+	close;
+N_QuestStart:
+	mes "[Scarlet]";
+	mes "很好你來了。好的，有報告說一位名叫德雷克的老船長在這艘船上。殺了他！";
+	mes " ";
+	mes "把他的軍刀帶回來作為證明！";
+	close;
+}
+///////任務列表 8///////
+//8-1
+function	script	eight_qset1	{
+	if (eight_qset == 1 && countitem(532) > 4) goto N_QuestComp2;
+	mes "[Girl]";
+	mes "嗨先生。你能幫我買一些香蕉汁嗎？";
+	mes "我要 5 個。";
+	close;
+N_QuestComp2:
+	mes "[Girl]";
+	mes "太感謝你了！";
+	next;
+	mes "[Girl]";
+	mes "拿著這 1 個尋寶代幣。";
+	delitem 532,5;
+	set eight_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+1;
+	close;
+}
+//8-2;
+morocc,165,55,6	script	Klye	48,{
+	if (eight_qset == 2 && countitem(1081) > 0) goto N_QuestComp;
+	if (eight_qset == 2) goto N_QuestStart;
+	mes "[Klye]";
+	mes "你好 "+strcharinfo(0)+"。";
+	close;
+N_QuestComp:
+	mes "[Klye]";
+	mes "謝謝你的送遞。";
+	next;
+	mes "[Klye]";
+	mes "來，拿著這個尋寶代幣作為獎勵。";
+	delitem 1081,1;
+	set eight_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+1;
+	close;
+N_QuestStart:
+	mes "[Kyle]";
+	mes "所以我的包裹在哪";
+	close;
+
+}
+//8-3;
+prt_maze02,103,86,6	script	Zack	751,{
+	if (eight_qset == 3 && countitem(923) > 0) goto N_QuestComp;
+	if (eight_qset == 3) goto N_QuestStart;
+	mes "[Zack]";
+	mes "你好，你有看到我的呢喃朋友嗎？";
+	close;
+N_QuestComp:
+	mes "[Zack]";
+	mes "謝謝你幫忙，我做了最壞的打算。";
+	next;
+	mes "[Zack]";
+	mes "來，拿著這 5 個尋寶代幣。";
+	delitem 923,1;
+	set eight_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+5;
+	close;
+N_QuestStart:
+	mes "[Zack]";
+	mes "你好，我把你叫來這裡的原因是因為一個叫做巴風特的奇怪魔物。";
+	mes "人們說巴風特守護著通往冥界的大門，但我不相信，殺了巴風特！";
+	mes " ";
+	mes "把他的邪惡之角帶給我！";
+	close;
+}
+//8-4;
+payon,136,129,6	script	Flower	703,{
+	if (eight_qset == 4 && countitem(746) > 9) goto N_QuestComp;
+	if (eight_qset == 4) goto N_QuestStart;
+	mes "[Flower]";
+	mes "抱歉我在等人。你晚點再來吧。";
+	close;
+N_QuestComp:
+	mes "[Flower]";
+	mes "謝謝你幫忙，我做了最壞的打算。";
+	next;
+	mes "[Flower]";
+	mes "來，拿著這 2 個尋寶代幣。";
+	delitem 746,10;
+	set eight_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+2;
+	close;
+N_QuestStart:
+	mes "[Flower]";
+	mes "救命，救命，我弄丟了珠子！！我哥哥 Bush 會殺了我的，請幫幫忙";
+	mes " ";
+	mes "帶給我 10 個玻璃珠！";
+	close;
+}
+///////任務列表 9///////
+//9-1;
+geffen_in,168,124,6	script	Mage	48,{
+	if (nine_qset == 1 && countitem(1082) > 0) goto N_QuestComp;
+	if (nine_qset == 1) goto N_QuestStart;
+	mes "[Mage]";
+	mes "你好 "+strcharinfo(0)+" 歡迎來到魔法師公會。";
+	close;
+N_QuestComp:
+	mes "[Mage]";
+	mes "謝謝你的送遞。抱歉有異味，這是一箱蟾蜍舌頭";
+	next;
+	mes "[Mage]";
+	mes "來，拿著這個尋寶代幣作為獎勵。";
+	delitem 1082,1;
+	set nine_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+1;
+	close;
+N_QuestStart:
+	mes "[Mage]";
+	mes "你好 "+strcharinfo(0)+"，我的蟾蜍舌頭箱子在哪？。";
+	close;
+}
+//9-2;
+pay_arche,98,74,6	script	School Girl	703,{
+	if (nine_qset == 2 && countitem(1020) > 19) goto N_QuestComp;
+	if (nine_qset == 2) goto N_QuestStart;
+	mes "[School Girl]";
+	mes "抱歉我在等人，你晚點再來吧";
+	close;
+N_QuestComp:
+	mes "[School Girl]";
+	mes "謝謝你幫忙。";
+	next;
+	mes "[School Girl]";
+	mes "來，拿著這 4 個尋寶代幣。";
+	delitem 1020,20;
+	set nine_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+4;
+	close;
+N_QuestStart:
+	mes "[School Girl]";
+	mes "救命，嗯，我們對斐揚的了解是，前陣子有一場怪火燒毀了舊學校。";
+	next;
+	mes "[School Girl]";
+	mes "奇怪的是，裡面的孩子們似乎並非死於火災。他們已經占領了斐揚洞穴的整個三樓。";
+	mes " ";
+	mes "帶給我 20 個黑髮！";
+	close;
+}
+//9-3
+payon_in02,19,33,6	script	Jack	740,{
+	if (nine_qset == 3 && countitem(1022) > 0) goto N_QuestComp;
+	if (nine_qset == 3) goto N_QuestStart;
+	if (nine_qset == 4) goto N_QuestStart2;
+	mes "[Jack]";
+	mes "抱歉我在等人，你晚點再來吧";
+	close;
+N_QuestComp:
+	mes "[Jack]";
+	mes "謝謝你幫忙。";
+	next;
+	mes "[Jack]";
+	mes "來，拿著這 4 個尋寶代幣。";
+	delitem 1022,1;
+	set nine_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+4;
+	close;
+N_QuestStart:
+	mes "[Jack]";
+	mes "嗯，我對此了解不多，這與斐揚洞穴最深處有關。我們了解不多因為似乎沒人能活著回來。我們懷疑是一個我們稱為月光花的魔物";
+	mes " ";
+	mes "帶回 1 個九尾狐尾巴給我！";
+	close;
+N_QuestStart2:
+//9-4
+	if (nine_qset == 4 && countitem(901) > 39) goto N_QuestComp2;
+	mes "[Jack]";
+	mes "你好，我們需要你去調查斐揚洞穴三樓的一些東西。";
+	mes " ";
+	mes "帶回 40 個髮帶給我。";
+	close;
+N_QuestComp2:
+	mes "[Jack]";
+	mes "謝謝你幫忙。";
+	next;
+	mes "[Jack]";
+	mes "來，拿著這 3 個尋寶代幣。";
+	delitem 901,40;
+	set nine_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+3;
+	close;
+}
+///////任務列表 10///////
+//10-1
+morocc,193,51,6	script	Kreg	48,{
+	if (ten_qset == 1 && countitem(1082) > 0) goto N_QuestComp;
+	if (ten_qset == 1) goto N_QuestStart;
+	mes "[Kreg]";
+	mes "你好 "+strcharinfo(0)+" 歡迎來到夢羅克。";
+	close;
+N_QuestComp:
+	mes "[Kreg]";
+	mes "謝謝你的送遞。";
+	next;
+	mes "[Kreg]";
+	mes "來，拿著這個尋寶代幣作為獎勵。";
+	delitem 1082,1;
+	set ten_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+1;
+	close;
+N_QuestStart:
+	mes "[Kreg]";
+	mes "所以我的包裹在哪";
+	close;
+}
+//10-2;
+pay_fild10,145,252,6	script	Man#02	122,{
+	if (ten_qset == 2 && countitem(1029) > 0) goto N_QuestComp;
+	if (ten_qset == 2) goto N_QuestStart;
+	mes "[Man]";
+	mes "抱歉我在等人，你晚點再來吧";
+	close;
+N_QuestComp:
+	mes "[Man]";
+	mes "謝謝你幫忙。";
+	next;
+	mes "[Man]";
+	mes "來，拿著這 4 個尋寶代幣。";
+	delitem 1029,1;
+	set ten_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+4;
+	close;
+N_QuestStart:
+	mes "[Man]";
+	mes "虎王發瘋了！他必須被阻止，殺了他！";
+	mes " ";
+	mes "帶回 1 張虎皮給我！";
+	close;
+}
+//10-3;
+cmd_fild08,328,349,4	script	Caral	119,{
+	if (ten_qset == 3 && countitem(1015) > 0) goto N_QuestComp;
+	if (ten_qset == 3) goto N_QuestStart;
+	mes "[Caral]";
+	mes "抱歉我在等人，你晚點再來吧。";
+	close;
+N_QuestComp:
+	mes "[Caral]";
+	mes "謝謝你幫忙。";
+	next;
+	mes "[Caral]";
+	mes "來，拿著這 4 個尋寶代幣。";
+	delitem 1015,1;
+	set ten_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+4;
+	close;
+N_QuestStart:
+	mes "[Caral]";
+	mes "弗雷奧尼這個粉紅毛球正在欺負新手！他必須被阻止，殺了他！";
+	mes " ";
+	mes "帶回 1 條舌頭給我！";
+	close;
+}
+//10-4
+moc_fild15,250,251,6	script	Jeni	727,{
+	if (ten_qset == 4 && countitem(1096) > 0) goto N_QuestComp;
+	if (ten_qset == 4) goto N_QuestStart;
+	mes "[Jeni]";
+	mes "抱歉我在等人，你晚點再來吧";
+	close;
+N_QuestComp:
+	mes "[Jeni]";
+	mes "謝謝你幫忙。";
+	next;
+	mes "[Jeni]";
+	mes "來，拿著這 3 個尋寶代幣。";
+	delitem 1096,1;
+	set ten_qset,0;
+	set On_Quest,0;
+	set #Treasure_Token,#Treasure_Token+3;
+	close;
+N_QuestStart:
+	mes "[Jeni]";
+	mes "這個半裸的怪物需要一支軍隊才能打倒，現在這是你的工作了，祝好運。";
+	mes " ";
+	mes "帶回 1 個圓殼給我！";
+	close;
+}

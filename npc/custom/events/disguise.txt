@@ -1,0 +1,247 @@
+//===== rAthena 腳本 =========================================
+//= 變裝活動
+//===== 作者: =================================================
+//= GmOcean
+//===== 目前版本: =============================================
+//= 5.1
+//===== 相容於: ===============================================
+//= rAthena 專案
+//===== 說明: =================================================
+//= 正確猜出怪物名稱來獲得獎品。
+//= 
+//= 注意：需要安裝 PCRE 函式庫。
+//===== 額外說明: =============================================
+//= 5.0 最後由 GmOcean 更新。
+//= 5.1 清理和標準化，大部分。[Euphy]
+//============================================================
+
+prontera,164,163,4	script	變裝猜謎#disguise	795,{
+OnTalk:
+
+	// 目前設定為每兩小時運行一次。
+	// 要更改時間，請編輯下方的 OnClock 標籤。
+
+	set .@GMLevel,60;	// 存取 NPC 所需的 GM 等級。
+	set .@n$,"[^0000FF變裝 NPC^000000]";
+
+	if (getgmlevel()>=.@GMLevel) {
+		mes .@n$;
+		mes "選擇一個選項。";
+		next;
+		switch(select("開啟/關閉活動:活動設定")) {
+		case 1:
+			mes .@n$;
+			if (.EventON) {
+				mes "活動目前: [^0000FF開啟^000000]";
+				mes "你想關閉它嗎？";
+			} else {
+				mes "活動目前: [^FF0000關閉^000000]";
+				mes "你想開啟它嗎？";
+			}
+			if(select("是:否")==2) close;
+			if (.EventON) {
+				set .EventON,0; set .Timer,0;
+				setnpctimer 0; stopnpctimer;
+				announce "GM 決定關閉變裝活動。因此不會再發放獎品。",bc_map | bc_blue;
+				deletepset 1;
+				setnpcdisplay "變裝猜謎#disguise",795;
+				close;
+			}
+			set .EventON,1; set .Timer,1; setnpctimer 0; initnpctimer;
+			set .ResetCounter,.ResetCounter+1;
+			announce "變裝猜謎將在 3 分鐘後開始。請至普隆德拉 prontera 164,163 找變裝猜謎參加。獎勵：打卡轉蛋×1＋遊戲積分+3。",bc_all | bc_blue;
+			close;
+		case 2:
+			mes .@n$;
+			mes "選擇要修改的設定。";
+			next;
+			switch(select("怪物顯示:回合數:獎品設定")) {
+			case 1:
+				setarray .@r$[0],"變裝為所有怪物。","只變裝為 MVP。";
+				mes .@n$;
+				mes "選擇變裝規則。";
+				next;
+				set .Rule, select(implode(.@r$,":"));
+				mes .@n$;
+				mes "變裝規則已設定:";
+				mes "  > ^0055FF"+.@r$[.Rule-1]+"^000000";
+				close;
+			case 2:
+				mes .@n$;
+				mes "輸入你希望活動持續的回合數。";
+				mes "目前數量: [^0000FF"+.Rounds+"^000000]";
+				next;
+				input .@Rounds;
+				set .Rounds,.@Rounds;
+				mes .@n$;
+				mes "回合數已更改為 "+.Rounds+"。";
+				close;
+			case 3:
+				mes .@n$;
+				mes "輸入每回合給予的獎品物品 ID。";
+				mes "目前物品: [^0000FF"+getitemname(.Prize)+"^000000] (ID #"+.Prize+")";
+				next;
+				input .@Prize;
+				mes .@n$;
+				if (getitemname(.@Prize)=="" || getitemname(.@Prize)=="null") {
+					mes "該物品不存在。請再試一次。";
+					close;
+				}
+				set .Prize,.@Prize;
+				mes "輸入要給予的數量。";
+				next;
+				input .@amount;
+				mes .@n$;
+				if (.@amount<=0 || .@amount>=10000) {
+					mes "該數量無效。使用預設數量 1。";
+					set .@amount,1;
+					next;
+					mes .@n$;
+				}
+				set .PrizeAmt,.@amount;
+				mes "獎品已成功更改。";
+				mes "獎品: "+.PrizeAmt+"x [^0000FF"+getitemname(.Prize)+"^000000]";
+				close;
+			}
+		}
+	}
+	if (.EventON) end;
+	mes .@n$;
+	mes "歡迎。";
+	mes "我能為你做什麼？";
+	if(select("資訊:沒事，只是路過。")==2) close;
+	next;
+	mes .@n$;
+	mes "這個活動很簡單。";
+	mes "活動開始時，我會";
+	mes "變裝成一個隨機";
+	mes "怪物。你必須大聲";
+	mes "喊出那個怪物的名字。";
+	next;
+	mes "如果你答對了，你會獲得";
+	mes "獎品。如果不對，繼續嘗試！";
+	mes "這就是這個活動的全部內容。";
+	close;
+
+OnInit:
+	set .EventON,0;
+	set .Wait,0;
+	set .Winner,0;
+	set .ResetCounter,0;
+	set .Rounds,10;
+	set .Prize,39252;
+	set .PrizeAmt,1;
+	set .Rule,1;
+	setarray .MVP[0],1038,1039,1046,1059,1086,1087,1112,1115,1147,1150,1157,1159,1190,1251,1252,1272,1312,1373,
+	                  1389,1399,1418,1492,1502,1511,1583,1623,1630,1646,1647,1648,1649,1650,1651,1658,1685,1688,
+				   1708,1719,1734,1751,1768,1779,1785,1802,1832,1871,1874,1885,1917,1980,2022,2068,2087,2131,
+				   2156,2165;
+	set .BlackList$, "1003,1006,1017,1021,1022,1027,1043,1075,1136,1137,1168," + 
+	    "1171,1172,1173,1181,1187,1210,1217,1218,1222,1223,1224,1225,1226,1227,1228," + 
+	    "1233,1284,1407,1411,1414,1495,1501,1900,1996,2000,2001,2002,2003,2004," + 
+	    "2005,2006,2007,2011,2012,2025,2028,2029,2030,2031,2032,2033,2034,2035," + 
+	    "2036,2037,2038,2039,2040,2041,2042,2043,2044,2045,2046,2047,2048,2049," + 
+	    "2050,2051,2052,2053,2054,2055,2056,2057,2058,2059,2060,2061,2062,2063," + 
+	    "2064,2065,2066,2067,2075,2076,2077,2078,2079,2080,2081,2083,2084,2085," + 
+	    "2086,2087,2088,2089,2090,2091,2092,2093,2094,2095,2096,2097,2098,2099," + 
+	    "2100,2101,2012,2103,2104,2105,2106,2107,2108,2109,2110,2111,2112,2113," + 
+	    "2114,2115,2116,2117,2118,2119,2120,2121,2123,2124,2125,1496,";
+	waitingroom "變裝猜謎", 0;
+	end;
+OnClock0300:
+OnClock1100:
+	set .ResetCounter,.ResetCounter+1;
+	set .EventON,1;
+	set .Timer,1;
+	set .Wait,1;
+	announce "變裝猜謎將在 3 分鐘後開始。請至普隆德拉 prontera 164,163 找變裝猜謎參加。獎勵：打卡轉蛋×1＋遊戲積分+3。",bc_all | bc_blue;
+	setnpctimer 0;
+	initnpctimer;
+	end;
+OnTimer10000:
+	if (.Timer || .Change) end;
+	set .Wait,0;
+	goto iDisguise;
+	end;
+OnTimer30000:
+	if (.Timer) end;
+	set .Change,0;
+	setnpcdisplay "變裝猜謎#disguise",795;
+	npctalk "變裝活動：你猜得太慢了。請等待 10 秒，我會再次變裝。";
+	specialeffect EF_DETECT2;
+	set $MonsterName$,"";
+	deletepset 1;
+	stopnpctimer;
+	setnpctimer 0;
+	initnpctimer;
+	end;
+OnTimer60000:
+	if (.Timer!=1) end;
+	announce "變裝猜謎將在 2 分鐘後開始。請至普隆德拉 prontera 164,163 找變裝猜謎參加。",bc_all | bc_blue;
+	end;
+OnTimer120000:
+	if (.Timer!=1) end;
+	announce "變裝猜謎將在 1 分鐘後開始。請至普隆德拉 prontera 164,163 找變裝猜謎參加。",bc_all | bc_blue;
+	end;
+OnTimer180000:
+	if (.Timer!=1) end;
+	announce "變裝猜謎已開始！請至普隆德拉 prontera 164,163 找變裝猜謎參加。獎勵：打卡轉蛋×1＋遊戲積分+3。",bc_all | bc_blue;
+	set .Timer,0; stopnpctimer;
+	setnpctimer 0; initnpctimer;
+iDisguise:
+	if (.Rule==1) {
+		set .Winner,0;
+		set .Monster,1000+rand(1,995);
+		if (compare(","+.BlackList$+"," , ","+.Monster+",")) goto iDisguise;
+		if (.Monster==.LastMonster) goto iDisguise;
+		set .LastMonster,.Monster;
+		set $MonsterName$,getmonsterinfo(.Monster,0);
+	}
+	if (.Rule==2) {
+		set .Winner,0;
+		set .Monster,rand(49);
+		set $MonsterName$,getmonsterinfo(.MVP[.Monster],0);
+	}
+	deletepset 1;
+	// 答案比對用 PCRE：怪名逐位元組跳脫（Big5 尾碼 [ \ ] ^ { | } 與半形符號），空白改成可有可無。
+	set .@re$,"";
+	for (set .@i,0; .@i<getstrlen($MonsterName$); set .@i,.@i+1) {
+		set .@c$,charat($MonsterName$,.@i);
+		if (.@c$ == " ") set .@re$,.@re$+"\\s*";
+		else if (compare(".\\^$[]|(){}*+?",.@c$)) set .@re$,.@re$+"\\"+.@c$;
+		else set .@re$,.@re$+.@c$;
+	}
+	set .@re$,replacestr(.@re$,"●","(?:●)?");
+	defpattern 1,"([^:]+):.\\s*"+.@re$+".*", "iCorrect";
+	activatepset 1;
+	if (.Rule==1) setnpcdisplay "變裝猜謎#disguise",.Monster;
+	if (.Rule==2) setnpcdisplay "變裝猜謎#disguise",.MVP[.Monster];
+	set .Change,1;
+	setnpctimer 0;
+	end;
+iCorrect:
+	if (.Winner) {
+		dispbottom "已經有人贏得這回合了。";
+		end;
+	}
+	set .Winner,1;
+	set .RoundCount,.RoundCount+1;
+	deletepset 1;
+	activatepset 1;
+	getitem .Prize,.PrizeAmt;
+	set .@gp, 3;
+	set #GAME_POINT, #GAME_POINT + .@gp;
+	dispbottom "變裝猜謎：遊戲積分 +" + .@gp + "（目前 " + #GAME_POINT + "）", 0xFFCC00;
+	announce strcharinfo(0)+" 答對了！我變裝成: "+$MonsterName$+"",bc_map | bc_blue;
+	if (.RoundCount>=.Rounds) {
+		setnpcdisplay "變裝猜謎#disguise",795;
+		set .RoundCount,0; set .Change,0; set .EventON,0;
+		setnpctimer 0; stopnpctimer;
+		npctalk "變裝活動：感謝大家的參與。這是變裝活動的最後一回合。歡迎下次再來玩。";
+		end;
+	}
+	setnpcdisplay "變裝猜謎#disguise",795;
+	set .Change,0;
+	setnpctimer 0;
+	end;
+}

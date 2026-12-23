@@ -1,0 +1,79 @@
+//=============================================================================
+// 自由仙境 T6 終局農怪與首領挑戰區：霸肋門德生物圈深層（bl_depth1 / bl_depth2）
+// 編碼：Big5 / CP950 + CRLF
+// 門檻：四轉且 Base Lv.200 以上；首領挑戰 24 小時冷卻（86400 秒）
+// 獎勵：擊敗深層主宰呼叫 F_InstanceReward(6, 34, 46) → T6 星辰結晶(39956)
+//=============================================================================
+
+bl_depth1,0,0,0,0	monster	深層巡邏者	20624,18,60000,15000
+bl_depth1,0,0,0,0	monster	深層毒孢子	20625,18,60000,15000
+bl_depth1,0,0,0,0	monster	深層守護機	20626,12,90000,20000
+bl_depth2,0,0,0,0	monster	深層異變體	20627,18,60000,15000
+bl_depth2,0,0,0,0	monster	深層重裝機	20631,15,90000,20000
+
+prontera,138,131,4	script	深層引導員#bldepth	4_M_ALCHE_B,{
+	.@cd_left = #BLDEPTH_CD_TIME - gettimetick(2);
+	mes "[深層引導員]";
+	mes "此處通往 ^0066CCT6 終局高難區「霸肋門德生物圈深層」^000000。";
+	mes "入場門檻：四轉且 ^FF6600Base Lv.200^000000 以上。";
+	mes "深層主宰冷卻：^0066CC24 小時^000000（獎勵：39956 星辰結晶 34～46 個）。";
+	if (.@cd_left > 0) {
+		.@hh = .@cd_left / 3600;
+		.@mm = (.@cd_left % 3600) / 60;
+		mes "剩餘冷卻：^FF0000" + .@hh + " 小時 " + .@mm + " 分鐘^000000";
+	} else {
+		mes "首領挑戰：^009900可召喚^000000";
+	}
+	next;
+	switch (select("前往生物圈深層 1F（bl_depth1）", "前往生物圈深層 2F（bl_depth2）", "召喚深層主宰領取 T6 獎勵（24h CD）", "離開")) {
+	case 1:
+		if (BaseLevel < 200 || !(eaclass() & EAJL_FOURTH)) {
+			mes "[深層引導員]"; mes "^FF0000需要四轉且 Base Lv.200 以上。^000000"; close;
+		}
+		warp "bl_depth1", 0, 0;
+		end;
+	case 2:
+		if (BaseLevel < 200 || !(eaclass() & EAJL_FOURTH)) {
+			mes "[深層引導員]"; mes "^FF0000需要四轉且 Base Lv.200 以上。^000000"; close;
+		}
+		warp "bl_depth2", 0, 0;
+		end;
+	case 3:
+		if (BaseLevel < 200 || !(eaclass() & EAJL_FOURTH)) {
+			mes "[深層引導員]"; mes "^FF0000需要四轉且 Base Lv.200 以上。^000000"; close;
+		}
+		if (.@cd_left > 0) {
+			mes "[深層引導員]"; mes "^FF0000冷卻尚未結束！^000000請稍後再來。"; close;
+		}
+		if ($BLDEPTH_BOSS_ALIVE > 0) {
+			mes "[深層引導員]"; mes "目前深層 2F 已有「深層主宰」存在，請先前往討伐！"; close;
+		}
+		#BLDEPTH_CD_TIME = gettimetick(2) + 86400;
+		$BLDEPTH_BOSS_ALIVE = 1;
+		monster "bl_depth2", 0, 0, "深層主宰", 1832, 1, "#bldepth_boss_ev::OnBossDead";
+		.@gid = $@mobid[0];
+		if (.@gid > 0 && unitexists(.@gid)) {
+			getunitdata .@gid, .@d;
+			.@hp = min(2000000000, max(.@d[UMOB_MAXHP] * 3, 50000000));
+			setunitdata .@gid, UMOB_MAXHP, .@hp;
+			setunitdata .@gid, UMOB_HP, .@hp;
+		}
+		warp "bl_depth2", 0, 0;
+		mapannounce "bl_depth2", "[生物圈深層] 深層主宰已被召喚！擊敗即可獲得 T6 星辰結晶獎勵！", bc_map, "0xFF3333";
+		end;
+	default:
+		close;
+	}
+}
+
+-	script	#bldepth_boss_ev	-1,{
+	end;
+OnInit:
+	$BLDEPTH_BOSS_ALIVE = 0;
+	end;
+OnBossDead:
+	$BLDEPTH_BOSS_ALIVE = 0;
+	mapannounce "bl_depth2", "[生物圈深層] 恭喜擊敗深層主宰！正在發放 T6 星辰結晶獎勵……", bc_map, "0x33FF66";
+	callfunc "F_InstanceReward", 6, 34, 46;
+	end;
+}

@@ -1,0 +1,2218 @@
+//===== rAthena Script =======================================
+//= Dewata Quest NPCs
+//===== By: ==================================================
+//= Gennosuke Kouga, Muad_Dib
+//===== Current Version: =====================================
+//= 1.2
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= [Official Conversion]
+//= Quest NPCs related to Dewata:
+//== "Dewata Legend"
+//== "Help Out the Old Man"
+//== "Traditional Weapon"
+//===== Additional Comments: =================================
+//= 1.0 First version.
+//= 1.1 Standardized. [Euphy]
+//= 1.2 Updated to match the official script. [Lemongrass/Euphy]
+//============================================================
+
+// Dewata Legend Quest :: dewata_legend
+//============================================================
+dew_fild01,57,274,0	script	#hideout_legend	111,6,6,{
+OnTouch:
+	if (BaseLevel > 59 && dew_legend < 1) {
+		mes "- 你聽見裡面隱約傳來對話聲。 -";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "我又一次失敗了，";
+		mes "沒能做出 ^8B4513賈提王冠^000000……";
+		mes "我以為這次一定能成功。";
+		mes "為什麼就是不行？";
+		next;
+		mes "[賢者 卡錫亞帕]";
+		mes "^006400賈提王冠^000000 自遠古時代起就被認為擁有奇蹟般的力量。";
+		mes "但據說只有獲得部族榮譽的人";
+		mes "才能使用它。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "^0000FF卡錫亞帕^000000！！";
+		mes "你是說即使我是部族的領袖，也還沒獲得那份榮譽嗎？";
+		next;
+		mes "[賢者 卡錫亞帕]";
+		mes "冷靜點，^0000FF帕伊庫酋長^000000……";
+		mes "以你這般偉大又強大的酋長資格，理應綽綽有餘。";
+		next;
+		mes "[賢者 卡錫亞帕]";
+		mes "若是年輕時，我輕易就能想通問題，可這老骨頭現在實在搞不清缺了什麼。";
+		next;
+		mes "對話聲漸漸遠去，你再也聽不見了。";
+		set dew_legend,1;
+		close;
+	}
+	end;
+}
+
+dew_in01,15,33,0	script	#hidein_legend	111,5,5,{
+OnTouch:
+	if (dew_legend == 3) {
+		mes "正當你準備離開時，卡錫亞帕與帕伊庫酋長又開始交談……";
+		next;
+		mes "[賢者 卡錫亞帕]";
+		mes "我不確定缺了什麼，但那位旅人也許能在製作 ^006400賈提王冠^000000 上幫上大忙。";
+		mes "這一點我很確定。";
+		mes "理由是……";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "什麼理由？";
+		next;
+		mes "[賢者 卡錫亞帕]";
+		mes "這根 ^8B4513天堂鳥羽毛^000000 是王冠最初製成時，第一任部族領袖所持有的。";
+		mes "它一直被當成部族的傳家寶保存著。";
+		next;
+		mes "[賢者 卡錫亞帕]";
+		mes "但當那位旅人靠近時，羽毛開始發光，我總覺得這絕非巧合。";
+		mes "這個人會是協助我們製作王冠的關鍵。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "真的會那樣嗎？";
+		mes "若真如此，我會傾盡一切";
+		mes "來支持對方……";
+		set dew_legend,4;
+		close;
+	}
+	end;
+}
+
+dew_in01,22,48,3	script	Sage Kasyapa#dew	541,{
+	if (dew_legend == 0) {
+		mes "[賢者 卡錫亞帕]";
+		mes "啊，是外地來的陌生人。";
+		mes "你迷路了嗎？";
+		mes "希望你一路上沒遇到太多危險。";
+		close;
+	} else if (dew_legend == 1) {
+		mes "[賢者 卡錫亞帕]";
+		mes "從你誠懇的表情看來，";
+		mes "你似乎有話想說，";
+		mes "不妨告訴我吧。";
+		next;
+		if(select("我無意中聽到關於王冠的事？:只是在找禮品店。") == 2) {
+			mes "[部落酋長 帕伊庫]";
+			mes "真的？";
+			mes "看起來你的眼神";
+			mes "像是有話想說。";
+			close;
+		}
+		mes "[賢者 卡錫亞帕]";
+		mes "喔，你聽說王冠的事了？";
+		mes "啊，這老頭嘴巴不牢，";
+		mes "我們本該再謹慎一點……";
+		next;
+		select("有什麼我能幫忙的嗎？");
+		mes "[賢者 卡錫亞帕]";
+		mes "從你眼裡看得出";
+		mes "你是可信之人……但是……";
+		next;
+		mes "忽然有短暫的光芒閃過，^0000FF卡錫亞帕^000000 似乎大吃一驚。";
+		specialeffect2 EF_PNEUMA;
+		next;
+		mes "[賢者 卡錫亞帕]";
+		mes "啊，那根羽毛……！";
+		mes "別跟我說了，去跟我們的部族領袖 ^0000FF帕伊庫^000000 談談吧。";
+		set dew_legend,2;
+		close;
+	} else if (dew_legend == 2) {
+		mes "[賢者 卡錫亞帕]";
+		mes "別跟我說了，去跟我們的部族領袖 ^0000FF帕伊庫酋長^000000 談談吧。";
+		close;
+	} else if (dew_legend == 3) {
+		mes "[賢者 卡錫亞帕]";
+		mes "若那是 ^0000FF帕伊庫^000000 酋長的意思";
+		mes "我就沒什麼好說的了。";
+		mes "嗯……";
+		mes "可是……這個……";
+		next;
+		mes "[賢者 卡錫亞帕]";
+		mes "算了，祝你旅途愉快。";
+		close;
+	} else if (dew_legend == 4) {
+		mes "[賢者 卡錫亞帕]";
+		mes "我一直在等你，旅人。";
+		mes "我們的部族領袖有件事";
+		mes "想拜託你。";
+		mes "請去跟 ^0000FF帕伊庫^000000 酋長談談。";
+		close;
+	} else if (dew_legend == 5) {
+		mes "[賢者 卡錫亞帕]";
+		mes "聽說你能幫忙製作";
+		mes "給我們部族領袖的王冠。";
+		mes "你一定會";
+		mes "幫我們大忙……";
+		mes "我相信自己的眼睛！";
+		mes "還有那閃爍的光芒……";
+		next;
+		mes "[賢者 卡錫亞帕]";
+		mes "賈提族的象徵";
+		mes "也是著名的神秘生物。";
+		mes "找到 15 根 ^006400天堂鳥羽毛^000000";
+		mes "並帶給 ^0000FF帕伊庫^000000 酋長。";
+		close;
+	} else if (dew_legend == 6) {
+		mes "[賢者 卡錫亞帕]";
+		mes "有了你帶來的羽毛，製作 ^006400賈提王冠^000000 順利多了。";
+		mes "去見 ^0000FF帕伊庫^000000 酋長吧。";
+		close;
+	} else if (dew_legend == 7) {
+		mes "[賢者 卡錫亞帕]";
+		mes "有樣東西";
+		mes "我想送給你";
+		mes "作為幫忙的謝禮。";
+		mes "請收下，這對我們是一種榮耀。";
+		next;
+		if (checkweight(6406,1) == 0) {
+			if (Weight + getiteminfo(6406, ITEMINFO_WEIGHT) > MaxWeight) {
+				mes "[賢者 卡錫亞帕]";
+				mes "你身上負重超過上限了。";
+				mes "若不減輕負重，我就無法把獎勵交給你。";
+				close;
+			} else {
+				mes "[賢者 卡錫亞帕]";
+				mes "你背包裡的東西太多了。";
+				mes "等你減輕負重再回來，我會把獎勵給你。";
+				close;
+			}
+		}
+		set dew_legend,8;
+		getitem 6406,1; //Cendrawasih_SF
+		completequest 9157;
+		erasequest 9157;
+		mes "[賢者 卡錫亞帕]";
+		mes "我請你接下這重要任務，是因為這根羽毛。";
+		mes "代代相傳，王冠傳說的源頭就是這根羽毛……";
+		specialeffect2 EF_PNEUMA;
+		next;
+		mes "[賢者 卡錫亞帕]";
+		mes "你一來，我就看見這根羽毛開始發光。";
+		mes "我知道你是會";
+		mes "盡力幫助我們的人。";
+		mes "我代表族人";
+		mes "向你致謝。";
+		next;
+		mes "[賢者 卡錫亞帕]";
+		mes "而且，你收到的羽毛本身不僅珍貴，也是我們部族的認可。";
+		next;
+		mes "[賢者 卡錫亞帕]";
+		mes "就像 ^8B4513喀拉喀托^000000 火山那樣，當你踏入危險地帶時，若出示這根羽毛，就能得到部族的協助。";
+		mes "總之，真的非常感謝你。";
+		close;
+	} else {
+		mes "[賢者 卡錫亞帕]";
+		mes "而且，你收到的羽毛本身不僅珍貴，也是我們部族的認可。";
+		next;
+		mes "[賢者 卡錫亞帕]";
+		mes "就像 ^8B4513喀拉喀托^000000 火山那樣，當你踏入危險地帶時，若出示這根羽毛，就能得到部族的協助。";
+		mes "總之，真的非常感謝你。";
+		close;
+	}
+}
+
+dew_in01,15,49,4	script	Tribal Chief Paiko#dew	540,{
+	if (dew_legend < 2) {
+		mes "[部落酋長 帕伊庫]";
+		mes "我是這個部族的領袖";
+		mes "^0000FF帕伊庫^000000";
+		close;
+	} else if (dew_legend == 2) {
+		mes "[部落酋長 帕伊庫]";
+		mes "看得出你是旅人，";
+		mes "來自別的地方。";
+		mes "你來這裡做什麼？";
+		next;
+		if(select("我無意中聽到了那段話:我沒什麼好說的。") == 2) {
+			mes "[部落酋長 帕伊庫]";
+			mes "你待在這裡是浪費時間。";
+			mes "村子附近還有很多其他景點。";
+			close;
+		}
+		mes "[部落酋長 帕伊庫]";
+		mes "你什麼意思？";
+		mes "你聽說王冠的事了？";
+		mes "你一定是聽錯了。";
+		mes "關於那種事";
+		mes "我對你沒什麼好說的。";
+		next;
+		select("卡錫亞帕有提到王冠……");
+		mes "[部落酋長 帕伊庫]";
+		mes "看來 ^0000FF卡錫亞帕^000000 跟你說了些誇大的話，感謝你關心我們的事。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "這不是你這種外地人能理解的，趕緊離開這裡吧。";
+		set dew_legend,3;
+		close;
+	} else if (dew_legend == 3) {
+		mes "[部落酋長 帕伊庫]";
+		mes "村子附近還有很多其他景點。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "若是關於王冠，希望你別再追問。";
+		mes "請離開。";
+		close;
+	} else if (dew_legend == 4) {
+		mes "[部落酋長 帕伊庫]";
+		mes "我一直在等你，旅人";
+		mes "照賢者 ^0000FF卡錫亞帕^000000 所說";
+		mes "你願意幫忙為我們部族製作王冠。";
+		select("什麼王冠？");
+		mes "[部落酋長 帕伊庫]";
+		mes "部族領袖有義務製作並守護 ^006400賈提王冠^000000，以維護部族的尊嚴與榮譽。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "可是，自從我成為部族領袖以來，製作一直不順利。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "依賢者 ^0000FF卡錫亞帕^000000 所說，你能幫忙製作 ^006400賈提王冠^000000。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "你覺得自己能幫忙嗎？";
+		mes "你的努力不會白費。";
+		next;
+		if(select("好，我會幫忙:抱歉，我現在沒辦法幫忙。") == 2) {
+			mes "[部落酋長 帕伊庫]";
+			mes "真令人遺憾。";
+			mes "若你改變";
+			mes "心意，請";
+			mes "再來一趟。";
+			mes "我會等著。";
+			close;
+		}
+		mes "[部落酋長 帕伊庫]";
+		mes "非常感謝你，陌生人";
+		mes "若卡錫亞帕信任你，我就知道你能幫忙製作";
+		mes "^006400賈提王冠^000000";
+		mes "你能做的";
+		mes "其實很簡單。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "賈提族的象徵也是著名的神秘生物。";
+		mes "找到 15 根 ^006400天堂鳥羽毛^000000 帶給我。";
+		mes "我們相信你，陌生人。";
+		set dew_legend,5;
+		setquest 9155;
+		close;
+	} else if (dew_legend == 5) {
+		if (countitem(6405) < 15) {
+			mes "[部落酋長 帕伊庫]";
+			mes "看來你還沒找到製作 ^006400賈提王冠^000000 的材料。";
+			next;
+			mes "[部落酋長 帕伊庫]";
+			mes "賈提族的象徵也是著名的神秘生物。";
+			mes "找到 15 根 ^006400天堂鳥羽毛^000000 帶給我。";
+			close;
+		}
+		set dew_legend,6;
+		delitem 6405,15; //Cendrawasih_F
+		changequest 9155,9156;
+		mes "[部落酋長 帕伊庫]";
+		mes "喔！你都找到了。看！你找到的羽毛正在閃閃發光，對吧？";
+		mes "好，讓我開始製作 ^006400賈提王冠^000000，我覺得自己準備好了。";
+		next;
+		mes "忽然響起巨大聲響，你與 ^0000FF帕伊庫^000000 被溫暖明亮、如千隻螢火蟲般閃爍的能量包圍。";
+		specialeffect2 EF_BASH3D2;
+		close;
+	} else if (dew_legend == 6) {
+		mes "[部落酋長 帕伊庫]";
+		mes "有你的幫忙，^006400賈提王冠^000000 進展得很順利。";
+		mes "完成還需要一點時間，請稍候。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "^006400賈提王冠^000000 完成後，有件禮物想送給你。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "啊，你也該去見見賢者 ^0000FF卡錫亞帕^000000，他很想送你點東西。";
+		set dew_legend,7;
+		changequest 9156,9157;
+		close;
+	} else if (dew_legend == 7) {
+		mes "[部落酋長 帕伊庫]";
+		mes "啊，你該去跟賢者 ^0000FF卡錫亞帕^000000 談談，他很想送你點東西。";
+		close;
+	} else if (dew_legend == 8) {
+		mes "[部落酋長 帕伊庫]";
+		mes "有你支持，我就不擔心製作 ^006400賈提王冠^000000 了。";
+		mes "真的非常感謝。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "像今天這麼愉快的日子該好好慶祝，你不覺得嗎？";
+		mes "所以我準備了部族的特色美食——^006400沙嗲^000000";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "可是這 ^006400沙嗲^000000 太好吃了，只我們兩人分享太可惜，想跟村裡的人一起分享。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "你覺得如何？";
+		mes "為了分享";
+		mes "^006400賈提王冠^000000 正在順利製作的好消息，並把美味的 ^006400沙嗲^000000 分給朋友們，我需要你的幫忙。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "願意幫忙跑一趟短短的外送嗎？";
+		next;
+		if(select("當然，我可以幫忙:抱歉，我太忙了。") == 2) {
+			mes "[部落酋長 帕伊庫]";
+			mes "我還以為你一定會幫忙……";
+			mes "有點失望。";
+			mes "若你改變心意";
+			mes "再來跟我說。";
+			close;
+		}
+		mes "[部落酋長 帕伊庫]";
+		mes "喔！我就知道你會幫忙。";
+		mes "分享給別人之前，我首先想到的是部族的戰士們。";
+		mes "請把沙嗲分享給村裡的戰士們。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "我先給你 2 份 ^006400沙嗲^000000。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "你可能會被 ^006400沙嗲^000000 的香味吸引而想吃上一份，但若吃太多就無法把 ^006400沙嗲^000000";
+		mes "分享給村裡的朋友們了。";
+		set dew_legend,9;
+		getitem 11533,2; //Satay
+		setquest 9158;
+		close;
+	} else if (dew_legend == 9) {
+		callsub L_Delivery,0;
+		mes "[部落酋長 帕伊庫]";
+		mes "我想到先把食物送到村裡，跟戰士們分享沙嗲。";
+		close;
+	} else if (dew_legend == 10) {
+		mes "[部落酋長 帕伊庫]";
+		mes "啊，下一個我想把 ^006400沙嗲^000000 送到的人，是住在河對岸的 ^0000FF部落管理人^000000。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "為此我再給你 2 份 ^006400沙嗲^000000。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "若被 ^006400沙嗲^000000 的香味吸引，你可以吃一份，但吃多了就無法把 ^006400沙嗲^000000 分給朋友們了。";
+		set dew_legend,11;
+		getitem 11533,2; //Satay
+		changequest 9159,9160;
+		close;
+	} else if (dew_legend == 11) {
+		callsub L_Delivery,0;
+		mes "[部落酋長 帕伊庫]";
+		mes "第二位要送交 ^006400沙嗲^000000 的人住在河對岸。";
+		next;
+		mes "就是 ^0000FF部落管理人^000000。";
+		mes "請在涼掉之前送到。";
+		close;
+	} else if (dew_legend == 12) {
+		mes "[部落酋長 帕伊庫]";
+		mes "喔，你已經送到了？";
+		mes "第三位要送交 ^006400沙嗲^000000 的人是 ^0000FF喀拉喀托火山守門人^000000。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "這趟外送我再給你 2 份 ^006400沙嗲^000000。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "就像之前一樣，別被香味誘惑，儘量別把 ^006400沙嗲^000000 吃掉。";
+		set dew_legend,13;
+		getitem 11533,2; //Satay
+		changequest 9161,9162;
+		close;
+	} else if (dew_legend == 13) {
+		callsub L_Delivery,1;
+		mes "[部落酋長 帕伊庫]";
+		mes "第三位要送交 ^006400沙嗲^000000 的人是 ^0000FF喀拉喀托火山守門人^000000。";
+		mes "請在涼掉之前送到。";
+		close;
+	} else if (dew_legend == 14) {
+		mes "[部落酋長 帕伊庫]";
+		mes "喔，你已經送到了";
+		mes "最後一位要送交 ^006400沙嗲^000000 的人是在 ^8B4513德瓦他島^000000 的 ^0000FF婆羅浮屠寺廟管理人^000000。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "我再給你 2 份 ^006400沙嗲^000000";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "就像之前一樣，別被香味誘惑，儘量別把 ^006400沙嗲^000000 吃掉。";
+		set dew_legend,15;
+		getitem 11533,2; //Satay
+		changequest 9163,9164;
+		close;
+	} else if (dew_legend == 15) {
+		callsub L_Delivery,1;
+		mes "[部落酋長 帕伊庫]";
+		mes "最後一位要送交 ^006400沙嗲^000000 的人是";
+		mes "^0000FF婆羅浮屠寺廟管理人^000000，人在";
+		mes "^8B4513德瓦他島^000000。";
+		mes "請在涼掉之前送到。";
+		close;
+	} else if (dew_legend == 16) {
+		mes "[部落酋長 帕伊庫]";
+		mes "喔，你已經送到了。";
+		mes "你做得很好。";
+		mes "大家一起分享、享受這快樂時刻真好。謝謝你。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "在你送完 ^006400沙嗲^000000 回來的路上，";
+		mes "賈提王冠已經做好了。它的氣質與光彩，簡直是無瑕的王冠。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "而且你帶來的材料綽綽有餘，做成 ^006400賈提王冠^000000 之後，還能再做一頂相似的給你留下。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "雖與原版不完全相同，但有它自己的特色。這是感謝你所做一切的回報。";
+		next;
+		if (checkweight(18520,1) == 0) {
+			mes "[部落酋長 帕伊庫]";
+			mes "你負重太重，無法領取獎勵。";
+			mes "請減輕負重後再回來。";
+			close;
+		}
+		mes "[部落酋長 帕伊庫]";
+		mes "用我們部族秘製醃料做成的 ^006400沙嗲^000000，嚐嚐吧。";
+		mes "是特別為你用心做的，但別忘了也要跟朋友分享。";
+		set dew_legend,17;
+		getitem 18520,1; //Jaty_C
+		getitem 11533,5; //Satay
+		completequest 9165;
+		erasequest 9165;
+		next;
+	}
+	mes "[部落酋長 帕伊庫]";
+	mes "你做得很好。";
+	mes "無論未來你做什麼，都祝你一生充滿幸運與喜悅。";
+	mes "以 ^8B4513賈提族^000000 酋長之名，祝你好運！！";
+	close;
+L_Delivery:
+	mes "[部落酋長 帕伊庫]";
+	if (getarg(0) == 0) {
+		mes "看來你還沒送完 ^006400沙嗲^000000。";
+		mes "有遇到什麼問題嗎？";
+	} else {
+		mes "你還沒把 ^006400沙嗲^000000 送完嗎？";
+		mes "出什麼事了嗎？";
+	}
+	next;
+	switch(select("我全吃光了。:要送給誰？:沒什麼。")) {
+	case 1:
+		mes "[部落酋長 帕伊庫]";
+		mes "嗯……所以你忍不住了，是吧？";
+		mes "別太自責。要抵抗 ^006400沙嗲^000000 那令人上癮的香味本來就很難。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "部族糧食短缺，沒辦法再多給 ^006400沙嗲^000000，但聽說德瓦他島的餐廳老闆也在做自己的 ^006400沙嗲^000000 販售。";
+		next;
+		mes "[部落酋長 帕伊庫]";
+		mes "味道比不上我們部族的食譜，但這是緊急任務，就去找來送吧。";
+		close;
+	case 2:
+		return;
+	case 3:
+		mes "[部落酋長 帕伊庫]";
+		mes "好！現在立刻送去！";
+		close;
+	}
+}
+
+dew_fild01,78,288,6	script	Jaty Tribe Warrior#dew	541,{
+	mes "[賈提族戰士]";
+	mes "我們崇尚力量與勇氣。";
+	mes "我們是 ^FF0000賈提^000000 族。";
+	if (dew_legend != 9 || !countitem(11533))
+		close;
+	next;
+	mes "[賈提族戰士]";
+	mes "以我受過訓練的眼睛看來，";
+	mes "你似乎有話要說。";
+	mes "說吧，說明你的來意。";
+	next;
+	select("^0000FF部落酋長 帕伊庫^000000");
+	mes "[賈提族戰士]";
+	mes "我聽說過你";
+	mes "幫忙的事……";
+	mes "作為部族的代表";
+	mes "向你表達感謝。";
+	next;
+	mes "[賈提族戰士]";
+	mes "也謝謝你送來的 ^006400沙嗲^000000";
+	mes "我已經在流口水了，謝謝。";
+	mes "有件事想跟你分享，關於我們部族。";
+	delitem 11533,1; //Satay
+	set dew_legend,10;
+	changequest 9158,9159;
+	next;
+	mes "[賈提族戰士]";
+	mes "不像古代部族戰士浴血奮戰的時代，如今世界較為和平，但我們的領地卻大幅縮小了。";
+	next;
+	mes "[賈提族戰士]";
+	mes "即便如此，我們仍會延續戰士傳統，守護那些先人犧牲換來的榮耀。";
+	next;
+	mes "[賈提族戰士]";
+	mes "希望你旅途中也能保有堅毅與驕傲。";
+	close;
+}
+
+dew_fild01,185,300,6	script	Tribe Manager#dew	541,{
+	mes "[部落管理人]";
+	mes "守護我們的文化與傳統非常重要。";
+	if (dew_legend != 11 || !countitem(11533)) {
+		if (dew_legend < 11)
+			mes "雖然有點無聊……";
+		close;
+	}
+	next;
+	mes "[部落管理人]";
+	mes "看起來你有話";
+	mes "想說，對吧？";
+	next;
+	select("^0000FF部落酋長 帕伊庫^000000");
+	mes "[部落管理人]";
+	mes "我不知道原來有人";
+	mes "付出了那麼大的努力，";
+	mes "而且你還扮演了關鍵角色……";
+	mes "你是^8B4513賈提族^000000的英雄。";
+	next;
+	mes "[部落管理人]";
+	mes "哇～這香氣四溢的";
+	mes "美味手工 ^006400沙嗲^000000！！";
+	mes "謝謝這頓美餐。";
+	mes "請代我向";
+	mes "部族領袖問好。";
+	delitem 11533,1; //Satay
+	set dew_legend,12;
+	changequest 9160,9161;
+	next;
+	mes "[部落管理人]";
+	mes "很少有往來的是";
+	mes "^8B4513德瓦他島^000000 與 ^8B4513賈提族^000000。";
+	mes "從前我們的羈絆";
+	mes "更為緊密。";
+	next;
+	mes "[部落管理人]";
+	mes "但隨著新文化與外地人湧入";
+	mes "^8B4513德瓦他島^000000 成了觀光勝地，我們也漸漸失去聯繫。";
+	next;
+	mes "[部落管理人]";
+	mes "觀光區不斷擴張，卻沒影響到我們這裡，是因為我管理的這座小廟。";
+	next;
+	mes "[部落管理人]";
+	mes "我不能讓傳統就這樣輕易消逝。";
+	mes "希望守護傳統與文化能讓人們明白這些對我們有多重要。";
+	next;
+	mes "[部落管理人]";
+	mes "從今以後，希望 ^8B4513德瓦他島^000000 與 ^8B4513賈提族^000000 的人能更常往來、互動。";
+	close;
+}
+
+//Original name: Gatekeeper of Krakatau Volcano
+dewata,235,56,4	script	Gatekeeper of Krakatau#1	534,{
+	mes "[喀拉喀托火山守門人]";
+	mes "^8B4513喀拉喀托火山^000000 是";
+	mes "非常危險的區域";
+	mes "我不能讓任何人進去。";
+	next;
+	if (dew_legend == 13 && countitem(11533))
+		set .@menu$, ":^0000FFTribal Chief Paiko^000000";
+	switch(select("讓我通過:我不想進去"+.@menu$)) {
+	case 1:
+		if (dew_legend < 8) {
+			mes "[喀拉喀托火山守門人]";
+			mes "^8B4513喀拉喀托火山^000000 是";
+			mes "非常危險的區域";
+			mes "所以除非你具備資格，";
+			mes "否則我不能讓你進去。";
+			close;
+		}
+		mes "[喀拉喀托火山守門人]";
+		mes "你是被部族領袖認定為部族之友、並獲得 ^006400華麗天堂鳥羽毛^000000 的旅人。";
+		next;
+		mes "[喀拉喀托火山守門人]";
+		mes "好吧，我讓你通過，但 ^8B4513喀拉喀托火山^000000 很危險，請小心。";
+		close2;
+		warp "dew_dun01",289,160;
+		end;
+	case 2:
+		mes "[喀拉喀托火山守門人]";
+		mes "你選得很明智。";
+		mes "^8B4513喀拉喀托火山^000000 是";
+		mes "極度危險的地方。";
+		close;
+	case 3:
+		mes "[喀拉喀托火山守門人]";
+		mes "喔！我都不知道有這回事！";
+		mes "這真是我最近聽過";
+		mes "最好的消息。";
+		next;
+		mes "[喀拉喀托火山守門人]";
+		mes "嗯，這美妙的香味是什麼？";
+		mes "當然，是我們的 ^006400沙嗲^000000！";
+		mes "我正好有點餓，";
+		mes "這下能填飽肚子了。";
+		delitem 11533,1; //Satay
+		set dew_legend,14;
+		changequest 9162,9163;
+		next;
+		mes "[喀拉喀托火山守門人]";
+		mes "既然你都特地來到這裡，";
+		mes "我就跟你分享一個有趣的故事。";
+		next;
+		mes "[喀拉喀托火山守門人]";
+		mes "近年來這傳統已失傳，但十多年前，要成為 ^8B4513賈提族^000000 戰士，必須攀登喀拉喀托火山證明耐力。";
+		next;
+		mes "[喀拉喀托火山守門人]";
+		mes "那些戰士在登上 ^8B4513喀拉喀托火山^000000 前，眼神既焦慮又堅定。";
+		next;
+		mes "[喀拉喀托火山守門人]";
+		mes "我仍忘不了那眼神；冒險者，我從你身上也感覺到一點相似的情緒。";
+		next;
+		mes "[喀拉喀托火山守門人]";
+		mes "願你長壽且興盛。";
+		mes "保重身體、平安無事，旅人，好讓你能活著講述自己的冒險。";
+		close;
+	}
+}
+
+//Original name: Gatekeeper of Krakatau Volcano
+dew_dun01,292,164,4	script	Gatekeeper of Krakatau#2	541,{
+	mes "[喀拉喀托火山守門人]";
+	mes "想回去";
+	mes "德瓦他嗎？";
+	next;
+	switch(select("是:否")) {
+	case 1:
+		close2;
+		warp "dewata",232,53;
+		end;
+	case 2:
+		mes "[喀拉喀托火山守門人]";
+		mes "^8B4513喀拉喀托火山^000000 是";
+		mes "危險的地方。";
+		mes "你現在該回去了。";
+		close;
+	}
+}
+
+dewata,78,192,6	script	Borobudur Temple Manager	536,{
+	mes "[婆羅浮屠寺廟管理人]";
+	mes "今天天氣真好。";
+	if (dew_legend != 15 || !countitem(11533))
+		close;
+	next;
+	mes "[婆羅浮屠寺廟管理人]";
+	mes "對了，你有";
+	mes "話想跟我說嗎……？";
+	next;
+	select("^0000FF部落酋長 帕伊庫^000000");
+	mes "[婆羅浮屠寺廟管理人]";
+	mes "我從不知道發生過這種事。";
+	mes "若你事先告訴我，我至少能幫上一點忙。";
+	mes "不過幸好有你幫忙，事情進展順利。";
+	next;
+	mes "[婆羅浮屠寺廟管理人]";
+	mes "啊，這是從前部族邀請我時嚐過的 ^006400沙嗲^00000。";
+	next;
+	mes "[婆羅浮屠寺廟管理人]";
+	mes "很好~~跟我記得的味道一樣。";
+	mes "為了表示感謝，我跟你說一個你可能會感興趣的故事";
+	delitem 11533,1; //Satay
+	set dew_legend,16;
+	changequest 9164,9165;
+	next;
+	mes "[婆羅浮屠寺廟管理人]";
+	mes "傳說有一種名叫 ^FF0000迦樓羅^000000 的奇異飛鳥。";
+	mes "牠有人類的軀幹、手臂與腿，卻有老鷹的頭與喙。";
+	next;
+	mes "[婆羅浮屠寺廟管理人]";
+	mes "故事描述這隻鳥協助眾神消滅邪惡的惡魔與蛇。";
+	next;
+	mes "[婆羅浮屠寺廟管理人]";
+	mes "這傳說代代相傳。";
+	mes "很有趣吧？";
+	next;
+	mes "[婆羅浮屠寺廟管理人]";
+	mes "我確信在 ^8B4513賈提族^000000 村子裡還有許多傳奇故事。";
+	mes "等見到酋長時，我一定能聽到很多這樣的故事。";
+	next;
+	mes "[婆羅浮屠寺廟管理人]";
+	mes "不確定何時會再相遇，但希望有朝一日能再見到你。";
+	mes "祝你旅途愉快，年輕的旅人。";
+	close;
+}
+
+// Help Out the Old Man :: dewata_drink
+//============================================================
+dewata,109,262,4	script	Memo#dew_drink	534,{
+	if (checkweight(1201,1) == 0 || MaxWeight - Weight < 5000) {
+		if (dew_drink) {
+			mes "[梅莫]";
+			mes "你怎麼帶這麼多東西？背不痛嗎？";
+			close;
+		} else {
+			mes "[梅莫]";
+			mes "年輕人背重物是流行嗎？";
+			close;
+		}
+	}
+	set .@playtime, checkquest(5044,PLAYTIME);
+	if (.@playtime == 0) {
+		mes "[梅莫]";
+		mes "明天還會再幫我嗎？";
+		mes "波比的背還在痛。";
+		mes "背痛不是一天就能好的。";
+		close;
+	} else if (.@playtime == 1) {
+		erasequest 5044;
+	} else if (.@playtime == 2) {
+		completequest 5044;
+		erasequest 5044;
+	}
+	if (BaseLevel < 60) {
+		mes "[梅莫]";
+		mes "德瓦他平常總是很熱鬧，今天卻很安靜。";
+		close;
+	}
+	if (dew_drink == 0) {
+		if (rand(3)) {
+			mes "[梅莫]";
+			mes "天哪！賈提族那邊還沒消息。";
+			emotion ET_PROFUSELY_SWEAT;
+			next;
+			mes "[梅莫]";
+			mes "十年來他們從未失約，我不知道原因。到底怎麼了？";
+			next;
+			mes "[梅莫]";
+			mes "再這樣下去，所有液體都要壞掉了。";
+			emotion ET_CRY;
+			close;
+		}
+		mes "[梅莫]";
+		mes "我該怎麼辦？賈提族那邊還是沒消息。";
+		emotion ET_PROFUSELY_SWEAT;
+		next;
+		mes "[梅莫]";
+		mes "糟了～所有液體都要壞掉了……";
+		next;
+		select("怎麼樣了？");
+		mes "[梅莫]";
+		mes "你是誰？";
+		emotion ET_QUESTION;
+		next;
+		mes "[梅莫]";
+		mes "你是冒險者吧？";
+		mes "從我身邊這些罐子看得出來，我靠釀造 ^0000FF傳統酒^000000 維生。";
+		next;
+		mes "[梅莫]";
+		mes "大家都知道這點，所以 ^0000FF德瓦他島^000000 吸引了許多觀光客。";
+		next;
+		mes "[梅莫]";
+		mes "尤其這傳統酒已傳了四代！但 ^FF0000阿拉克^000000 的供應短缺。";
+		mes "阿拉克需要用棕櫚果實製成的 ^0000FF棕櫚油^000000。";
+		next;
+		mes "[梅莫]";
+		mes "可惜最近我們沒從賈提族村子拿到 ^0000FF棕櫚油^000000。";
+		mes "若送得太晚，原料可能就沒用了。";
+		next;
+		select("聽起來問題很大。");
+		mes "[梅莫]";
+		mes "比你想的更嚴重。銷售靠信用，若今天做不出來，信用、原料、喝不到阿拉克的觀光客都會沒了，損失很大。";
+		next;
+		mes "[梅莫]";
+		mes "... ...";
+		emotion ET_THINK;
+		next;
+		emotion ET_SURPRISE;
+		mes "[梅莫]";
+		mes "啊，對了！你現在忙嗎？";
+		next;
+		if(select("抱歉，我很忙。:不，我不忙。") == 1) {
+			mes "[梅莫]";
+			mes "嗯，那我也沒辦法了。";
+			mes "別人有難你卻漠不關心。這世界到底怎麼了？";
+			emotion ET_HNG;
+			close;
+		}
+		mes "[梅莫]";
+		mes "那就好。";
+		mes "既然你在這裡閒逛……";
+		next;
+		mes "[梅莫]";
+		mes "介意幫我一個忙嗎～？其實我得去賈提族一趟，但這還沒釀好的 ^FF0000阿拉克^000000 不讓我離開。";
+		next;
+		mes "[梅莫]";
+		mes "你願意去賈提村問問 ^0000FF雷洛^000000 發生了什麼事嗎？";
+		next;
+		mes "[梅莫]";
+		mes "這傢伙十年來從未失約，所以一定有很充分的理由沒來。";
+		set dew_drink,1;
+		setquest 5035;
+		next;
+		mes "[梅莫]";
+		mes "去找最厲害的榨油師傅。";
+		mes "他的名字就是 ^0000FF雷洛^000000。";
+		close;
+	} else if (dew_drink < 5) {
+		mes "[梅莫]";
+		mes "那麼，雷洛怎麼說？";
+		next;
+		mes "[梅莫]";
+		mes "... ... ... ...";
+		emotion ET_THINK;
+		next;
+		mes "[梅莫]";
+		mes "你還沒弄清楚發生了什麼？";
+		next;
+		mes "[梅莫]";
+		mes "去找最厲害的榨油師傅。他叫 ^0000FF雷洛^000000。";
+		close;
+	} else if (dew_drink == 5) {
+		mes "[梅莫]";
+		mes "那麼，雷洛怎麼說？";
+		next;
+		select("棕櫚樹……變成了。");
+		mes "- 你向梅莫先生說明了情況 -";
+		next;
+		mes "[梅莫]";
+		mes "雷洛說抱歉？";
+		mes "嗯，沒關係。";
+		next;
+		mes "[梅莫]";
+		mes "那一定是 ^0000FF波比^000000。若他受傷了，就難怪沒消息。雷洛其實很關心他……";
+		next;
+		mes "[梅莫]";
+		mes "他可能很麻煩，但請再去一趟賈提村。雷洛必須把油完成。";
+		next;
+		mes "[梅莫]";
+		mes "若還沒好，就在那裡等，然後帶 ^FF000030 瓶油^000000 給我。";
+		set dew_drink,6;
+		changequest 5040,5041;
+		close;
+	} else if (dew_drink == 6) {
+		mes "[梅莫]";
+		mes "他可能很麻煩，但請再去一趟賈提村。雷洛必須把油完成。";
+		next;
+		mes "[梅莫]";
+		mes "若還沒好，就在那裡等，然後帶 ^FF000030 瓶油^000000 給我。";
+		close;
+	} else if (dew_drink == 7) {
+		if (countitem(6401) < 30) {
+			mes "[梅莫]";
+			mes "喔，我不是叫你帶 30 瓶油嗎？你忘了？";
+			next;
+			mes "[梅莫]";
+			mes "回雷洛那裡再拿，若是你弄錯了，他會再給你。";
+			close;
+		}
+		mes "[梅莫]";
+		mes "你把油帶來了。做得好，謝謝你。";
+		next;
+		mes "[梅莫]";
+		mes "抱歉，我有急事要處理。能稍等一下，等我忙完再跟我說話嗎？";
+		delitem 6401,30; //Palm_O
+		changequest 5042,5043;
+		set dew_drink,8;
+		close;
+	} else if (dew_drink == 8) {
+		if (checkquest(5043,PLAYTIME) == 0) {
+			mes "[梅莫]";
+			mes "... ... ...";
+			emotion ET_PROFUSELY_SWEAT;
+			next;
+			mes "- 梅莫正在釀造阿拉克。 -";
+			close;
+		} else if (checkquest(5043,PLAYTIME) == -1) {
+			mes "- 任務發生錯誤。 -";
+			close;
+		}
+		mes "[梅莫]";
+		mes "讓你等太久了嗎？";
+		next;
+		mes "[梅莫]";
+		mes "我家已釀了四代阿拉克。";
+		next;
+		mes "[梅莫]";
+		mes "祖父那時生意不好，過得很辛苦。";
+		next;
+		mes "[梅莫]";
+		mes "德瓦他島的人在炎熱天氣不太喝酒。";
+		next;
+		mes "[梅莫]";
+		mes "我年輕時，德瓦他發展成觀光勝地，那時 ^FF00FF旅遊套餐^000000 阿拉克才開始賣得好。";
+		next;
+		mes "[梅莫]";
+		mes "好酒需要新鮮的油。十年來我都能準時釀好並送達。";
+		next;
+		mes "[梅莫]";
+		mes "因為今天的油沒準時到，我想這下會很麻煩。";
+		next;
+		mes "[梅莫]";
+		mes "你幫我把酒正確釀好了。";
+		next;
+		mes "[梅莫]";
+		mes "這句諺語 ^0000FF'Mengatakan mudah, mengerjakan susah.'^000000 意思是說起來容易、做起來難。";
+		next;
+		mes "[梅莫]";
+		mes "換句話說，說要幫助別人很容易，真正去做卻很難。";
+		next;
+		emotion ET_THANKS;
+		mes "[梅莫]";
+		mes "你真的做得很好。我喜歡你，因為你跟現在的年輕人不同。";
+		changequest 5043,5044;
+		set dew_drink,10;
+		getexp 50000,10000;
+		getitem 617,1; //Old_Violet_Box
+		next;
+		mes "[梅莫]";
+		mes "你願意偶爾幫我做點事嗎？";
+		mes "我會付給你報酬。";
+		close;
+	} else if (dew_drink == 10) {
+		for(set .@i,0; .@i<7; set .@i,.@i+1)
+			if (checkquest(5045+.@i) > -1)
+				set .@j, .@j | (1<<.@i);
+		if (.@j == 0) {
+			mes "[梅莫]";
+			mes strcharinfo(0)+"，什麼風把你吹來了？";
+			next;
+			switch(select("只是來打聲招呼。:我來幫你。")) {
+			case 1:
+				mes "[梅莫]";
+				mes "看來你很忙。";
+				mes "可以的話，幫我向雷洛拿油好嗎？我會很感激……";
+				close;
+			case 2:
+				mes "[梅莫]";
+				mes "謝謝。我知道你很忙，幫我可能很麻煩。";
+				next;
+				mes "[梅莫]";
+				mes "你能幫雷洛一把，再把棕櫚油帶回來嗎……？";
+				setquest 5045;
+				close;
+			}
+		} else if ((.@j & 1) || (.@j & 2) || (.@j & 8) || (.@j & 32)) {
+			mes "[梅莫]";
+			mes "你能幫雷洛一把，再把棕櫚油帶回來嗎……？";
+			close;
+		} else if ((.@j & 4) || (.@j & 16) || (.@j & 64)) {
+
+			// .@i[]: <required amount>,<quest ID>,<reward amount>
+			if (.@j & 4)
+				setarray .@i[0],10,5047,1;
+			else if (.@j & 16)
+				setarray .@i[0],15,5049,2;
+			else
+				setarray .@i[0],20,5051,3;
+
+			if (countitem(6401) < .@i[0]) {
+				mes "[梅莫]";
+				mes "你帶的油還不夠。";
+				next;
+				mes "... ... ... ...";
+				next;
+				mes "[梅莫]";
+				mes "波比欠我一些東西，他會給你一些。";
+				close;
+			}
+			mes "[梅莫]";
+			mes "喔，你把油帶來了，做得好。";
+			next;
+			mes "[梅莫]";
+			mes "你送油一定很辛苦，來，喝這杯。";
+			delitem 6401,.@i[0]; //Palm_O
+			erasequest .@i[1];
+			setquest 5044;
+			getitem 11534,.@i[2]; //Coco_Juice
+			next;
+			switch(rand(4)) {
+			case 0:
+				mes "[梅莫]";
+				mes "阿拉克對觀光客很有名，有人一個人就買了很多瓶。";
+				next;
+				mes "[梅莫]";
+				mes "擔心他會自己喝光？喝太多總會變成毒藥。";
+				break;
+			case 1:
+				mes "[梅莫]";
+				mes "太陽總從東方升起。出了名的懶人卻一大早就醒了。";
+				next;
+				mes "[梅莫]";
+				mes "他醒悟了嗎？他人不錯，就是懶。";
+				break;
+			case 2:
+				mes "[梅莫]";
+				mes "先下手為強，成功已半。";
+				next;
+				mes "[梅莫]";
+				mes "我覺得你注定會成就大事。";
+				break;
+			case 3:
+				mes "[梅莫]";
+				mes "有人說冷熱無常，看來嘴上說容易，實際卻不然。";
+				next;
+				mes "[梅莫]";
+				mes "我相信你會信守承諾。";
+				break;
+			}
+			next;
+			mes "[梅莫]";
+			mes "這次希望你能幫我。";
+			next;
+			mes "[梅莫]";
+			mes "波比的背還在痛，要再過幾天才能恢復。";
+			close;
+		}
+	} else { // Should never happen.
+		mes "[梅莫]";
+		mes "德瓦他島平常總是很熱鬧，今天卻很安靜。";
+		close;
+	}
+}
+
+dew_fild01,114,275,4	script	Lero#dew_drink	536,{
+	if (checkweight(1201,1) == 0 || MaxWeight - Weight < 5000) {
+		mes "[雷洛]";
+		mes "你帶的東西太多了……";
+		close;
+	}
+	if (dew_drink == 1) {
+		mes "[雷洛]";
+		mes "糟了！訂單這麼多，原料卻快用光了。";
+		mes "還沒來？怎麼回事，波比？他去哪了？";
+		emotion ET_FRET;
+		next;
+		select("請問，你是雷洛嗎？");
+		mes "[雷洛]";
+		mes "等波比回來，我要好好揍他一頓，讓他忘不了！";
+		emotion ET_ANGER;
+		next;
+		mes "- 雷洛似乎在對某人生氣，無視了你 -";
+		next;
+		mes "[雷洛]";
+		mes "喔。你是誰？";
+		emotion ET_QUESTION;
+		next;
+		select("梅莫派我來的。");
+		mes "[雷洛]";
+		mes "啊，對！因為採果的工人還沒來，我把梅莫忘了。抱歉。";
+		next;
+		mes "[雷洛]";
+		mes "要榨新鮮棕櫚油，我需要新鮮的棕櫚果實。這樣才能從新鮮果實榨出更多新鮮的油。";
+		next;
+		mes "[雷洛]";
+		mes "跟你說喔，梅莫先生很挑剔，絕對不會用任何不新鮮的油。";
+		next;
+		mes "[雷洛]";
+		mes "為了榨新鮮油，他總是派人去棕櫚林，可是……天亮時派出去的人到現在都還沒回來。";
+		next;
+		mes "[雷洛]";
+		mes "一開始我以為他偷懶，讓我很不安。";
+		mes "你能去棕櫚林找找工人嗎？";
+		next;
+		select("好，我會去找。");
+		mes "[雷洛]";
+		mes "非常感謝。";
+		mes "去找波比。";
+		next;
+		mes "[雷洛]";
+		mes "波比可能在 ^0000FF棕櫚林^000000。林子南邊的收成最好。";
+		set dew_drink,2;
+		changequest 5035,5036;
+		close;
+	} else if (dew_drink == 2) {
+		mes "[雷洛]";
+		mes "你找到波比了嗎？";
+		emotion ET_QUESTION;
+		next;
+		mes "[雷洛]";
+		mes "... ... ...";
+		next;
+		mes "[雷洛]";
+		mes "喔，你還沒去過 ^0000FF棕櫚林^000000 東邊。我很擔心。";
+		close;
+	} else if (dew_drink == 3) {
+		mes "[雷洛]";
+		mes "你回來了……還有……波比……";
+		mes "波比怎麼樣了？";
+		emotion ET_QUESTION;
+		next;
+		select("波比……");
+		mes "[雷洛]";
+		mes "啊！我都不知道。我總是跟波比說 ^0000FF'Kemarau setahun rusak sehari.'^000000";
+		next;
+		mes "[雷洛]";
+		mes "他沒有任何安全裝備就爬樹，可能摔下來受傷了。";
+		next;
+		mes "[雷洛]";
+		mes "嗯……抱歉，我現在沒辦法交出棕櫚油。";
+		next;
+		mes "[雷洛]";
+		mes "請幫我轉告梅莫先生，因為缺少原料，不可能拿到油了？";
+		mes "沒有原料，再厲害的工匠也做不出東西。";
+		next;
+		select("那我去採原料如何？");
+		mes "[雷洛]";
+		mes "啊，那倒是個好辦法，但對新手來說採果會很辛苦。";
+		next;
+		mes "[雷洛]";
+		mes "嗯！！！";
+		mes "我有個好主意。";
+		next;
+		mes "[雷洛]";
+		mes "你可以去你在林子裡遇見波比的地方，問他採果最好的方法。他應該能教你技巧。";
+		set dew_drink,4;
+		changequest 5037,5038;
+		next;
+		mes "[雷洛]";
+		mes "雖然他懶又有點粗心，卻是最優秀的工人。";
+		close;
+	} else if (dew_drink == 4) {
+		if (checkquest(5038) > -1) {
+			mes "[雷洛]";
+			mes "你可以去你在林子裡遇見波比的地方，問他採果最好的方法。他應該能教你技巧。";
+			next;
+			mes "[雷洛]";
+			mes "雖然他懶又有點粗心，卻是最優秀的工人。";
+			close;
+		} else if (checkquest(5039) > -1) {
+			if (countitem(6402) < 60) {
+				mes "[雷洛]";
+				mes "你已經採到果實了嗎？";
+				next;
+				mes "[雷洛]";
+				mes "一、二……";
+				next;
+				mes "[雷洛]";
+				mes "這不是我向波比訂的數量。";
+				next;
+				mes "[雷洛]";
+				mes "再拖下去就麻煩了，趕快把 60 個帶過來。";
+				close;
+			}
+			mes "[雷洛]";
+			mes "一、二、三、四……";
+			next;
+			mes "[雷洛]";
+			mes "正好 60 個果實。我現在就開始榨油。";
+			next;
+			emotion ET_SORRY;
+			mes "[雷洛]";
+			mes "還要花點時間，先回去跟梅莫先生說明情況，也跟他說聲抱歉耽誤了。";
+			delitem 6402,60; //Oil_Palm_F
+			set dew_drink,5;
+			changequest 5039,5040;
+			close;
+		}
+	} else if (dew_drink == 5) {
+		mes "[雷洛]";
+		mes "還要花點時間，先回去跟梅莫先生說明情況，也跟他說聲抱歉耽誤了。";
+		close;
+	} else if (dew_drink == 6) {
+		if (checkweight(1201,1) == 0 || MaxWeight - Weight < 15000) {
+			mes "[雷洛]";
+			mes "你現在負重太高，無法繼續。";
+			close;
+		}
+		mes "[雷洛]";
+		mes "來得正好。棕櫚油剛榨好。";
+		next;
+		mes "[雷洛]";
+		mes "比你想的還重，搬運時小心點。";
+		next;
+		emotion ET_SORRY;
+		mes "[雷洛]";
+		mes "喔，跟梅莫先生說聲抱歉交貨晚了，並說明不是我的錯。";
+		changequest 5041,5042;
+		set dew_drink,7;
+		getitem 6401,30; //Palm_O
+		close;
+	} else if (dew_drink == 7) {
+		if (checkquest(5042) > -1 && countitem(6401) > 29) {
+			mes "[雷洛]";
+			mes "比你想的還重，搬運時小心點。";
+			next;
+			emotion ET_SORRY;
+			mes "[雷洛]";
+			mes "喔，跟梅莫先生說聲抱歉交貨晚了，並說明不是我的錯。";
+			close;
+		} else {
+			set .@num, 30 - countitem(6401);
+			if (checkweight(6401,.@num) == 0) {
+				mes "[雷洛]";
+				mes "你現在負重太高，無法繼續。";
+				close;
+			}
+			mes "[雷洛]";
+			mes "我明明記得給你 30 瓶棕櫚油了，難道你全弄丟了？";
+			next;
+			select("抱歉，是我的錯……");
+			emotion ET_FRET;
+			mes "[雷洛]";
+			mes "這是短缺中好不容易拿到的棕櫚油。請小心，真的很難弄到……";
+			getitem 6401,.@num; //Palm_O
+			close;
+		}
+	} else if (dew_drink == 8) {
+		mes "[雷洛]";
+		mes "梅莫先生怎麼說？";
+		emotion ET_QUESTION;
+		next;
+		mes "["+strcharinfo(0)+"]";
+		emotion ET_BLABLA, playerattached();
+		mes "... ... ... ...";
+		next;
+		mes "[雷洛]";
+		mes "啊……我明白了……";
+		emotion ET_OK;
+		close;
+	} else if (dew_drink == 10) {
+		for(set .@i,0; .@i<7; set .@i,.@i+1)
+			if (checkquest(5045+.@i) > -1)
+				set .@j, .@j | (1<<.@i);
+		if (.@j == 0) {
+			mes "[雷洛]";
+			mes "怎麼了？我沒收到梅莫先生要派人過來的通知。";
+			close;
+		} else if (.@j & 1) {
+			mes "[雷洛]";
+			mes "嘿，我一直在等你。沒想到波比受傷會讓我這麼難熬。";
+			next;
+			set .@quest,rand(3);
+			mes "[雷洛]";
+			mes "開口求人真不好意思，能不能幫我帶 ^0000FF"+(20+(.@quest*10))+"個棕櫚果實^000000 過來？";
+			changequest 5045,5046+(.@quest*2);
+			next;
+			mes "[雷洛]";
+			mes "你把棕櫚果實帶來後，梅莫先生會用油跟你交換。";
+			close;
+		} else if ((.@j & 2) || (.@j & 8) || (.@j & 32)) {
+			
+			// .@i[]: <required amount>,<quest ID>,<reward amount>,<free weight>
+			if (.@j & 2)
+				setarray .@i[0],20,5046,10,5000;
+			else if (.@j & 8)
+				setarray .@i[0],30,5048,15,7500;
+			else
+				setarray .@i[0],40,5050,20,10000;
+
+			if (countitem(6402) < .@i[0]) {
+				mes "[雷洛]";
+				mes "你把"+.@i[0]+"個棕櫚果實帶來後，梅莫先生會用油跟你交換。";
+				close;
+			}
+			if (checkweight(1201,1) == 0 || MaxWeight - Weight < .@i[3]) {
+				mes "[雷洛]";
+				mes "你現在負重太高，無法繼續。";
+				close;
+			}
+			mes "[雷洛]";
+			mes "一、二、三、四……";
+			next;
+			mes "[雷洛]";
+			mes "正好"+.@i[0]+"個棕櫚果實。現在就幫你換成油。";
+			changequest .@i[1], .@i[1]+1;
+			delitem 6402,.@i[0]; //Oil_Palm_F
+			getitem 6401,.@i[2]; //Palm_O
+			next;
+			mes "[雷洛]";
+			mes "就像我之前說的，比你想的還重，搬運時小心點。";
+			close;
+		} else if ((.@j & 4) || (.@j & 16) || (.@j & 64)) {
+			mes "[雷洛]";
+			mes "就像我之前說的，比你想的還重，搬運時小心點。";
+			close;
+		}
+	}
+	mes "[雷洛]";
+	mes "波比怎麼了……？為什麼還沒回來……？";
+	next;
+	mes "- 他似乎在等某個人 -";
+	close;
+}
+
+dew_fild01,259,48,4	script	Poby#dew_drink	538,{
+	if (checkweight(1201,1) == 0 || MaxWeight - Weight < 500) {
+		if (dew_drink > 0) {
+			mes "[波比]";
+			mes "你怎麼帶這麼多東西？";
+			close;
+		} else {
+			mes "[波比]";
+			mes "負重這麼高，之後會後悔的。";
+			close;
+		}
+	}
+	if (dew_drink == 2) {
+		mes "[波比]";
+		mes "啊～腰好痛……";
+		emotion ET_PROFUSELY_SWEAT;
+		next;
+		select("你是波比嗎？");
+		mes "[波比]";
+		mes "你是誰？";
+		next;
+		mes "[波比]";
+		mes "我不認識你，但";
+		mes "你是我的粉絲嗎？";
+		mes "我是波比，賈提族最厲害的採果獵人。";
+		next;
+		mes "[波比]";
+		mes "你是來要簽名的？";
+		emotion ET_QUESTION;
+		next;
+		select("是雷洛叫我來的。");
+		mes "[波比]";
+		mes "啊！是雷洛先生叫你來的。我爬樹時傷到腰，動不了。";
+		next;
+		mes "[波比]";
+		mes "!#@$*&%!@$&!$%!$#*&!@#$";
+		emotion ET_CRY;
+		next;
+		mes "[波比]";
+		mes "而且我到現在都還沒交過女朋友……";
+		next;
+		mes "[波比]";
+		mes "!#@$*&%!@$&!$%!$#*&!@#$";
+		emotion ET_CRY;
+		next;
+		mes "[波比]";
+		mes "啊！抱歉。跟雷洛先生說，等我找到辦法移動，就會回去。";
+		changequest 5036,5037;
+		set dew_drink,3;
+		next;
+		mes "[波比]";
+		mes "腰太痛了，我完全動不了……";
+		close;
+	} else if (dew_drink == 3) {
+		mes "[波比]";
+		mes "啊！抱歉。跟雷洛先生說，等我找到辦法移動，就會回去。";
+		next;
+		mes "[波比]";
+		mes "腰太痛了，我完全動不了……";
+		emotion ET_PROFUSELY_SWEAT;
+		close;
+	} else if (dew_drink == 4) {
+		if (checkquest(5039) > -1) {
+			if (countitem(6402) > 59) { // Oil_Palm_F
+				mes "[波比]";
+				mes "果實都採齊了。帶去給雷洛先生吧。";
+				close;
+			} else {
+				mes "[波比]";
+				mes "像你這種新手，最簡單就是搖樹或踢樹。";
+				next;
+				mes "[波比]";
+				mes "可能有危險，記得一定要戴 ^0000FF安全帽^000000。";
+				next;
+				mes "[波比]";
+				mes "採集 ^FF000060 ^0000FF棕櫚果實^000000 帶去給雷洛先生。";
+				close;
+			}
+		}
+		mes "[波比]";
+		mes "啊～腰好痛……";
+		emotion ET_PROFUSELY_SWEAT;
+		next;
+		mes "[波比]";
+		mes "喔！！你是——讓我猜猜……";
+		next;
+		mes "[波比]";
+		mes "... ... ... ...";
+		emotion ET_THINK;
+		next;
+		mes "[波比]";
+		mes "……你回來了！打算代替我去採 ^0000FF棕櫚果實^000000，對吧？";
+		next;
+		mes "[波比]";
+		mes "新手要想像我一樣採果很難。不，根本不可能。";
+		next;
+		mes "[波比]";
+		mes "大師通常會爬樹採果，但你是新手……";
+		next;
+		mes "[波比]";
+		mes "新手最簡單就是搖樹或踢樹。可能有危險，記得戴 ^0000FF安全帽^000000。";
+		changequest 5038,5039;
+		next;
+		mes "[波比]";
+		mes "好！採集 ^FF000060^0000FF ^0000FF棕櫚果實^000000 帶去給雷洛先生。";
+		emotion ET_SURPRISE;
+		close;
+	} else if (dew_drink == 10) {
+		mes "[波比]";
+		mes "喔！"+strcharinfo(0)+"，又見面了。怎麼了？";
+
+		if (checkquest(5047) > -1)
+			set .@count,10;
+		else if (checkquest(5049) > -1)
+			set .@count,15;
+		else if (checkquest(5051) > -1)
+			set .@count,20;
+		if (.@count) {
+			if (countitem(6401) >= .@count) {
+				// Custom translation
+				mes "[波比]";
+				mes "幹得好！運送時小心喔～";
+				close;
+			}
+			set .@new_count, .@count-countitem(6401);
+			mes "- 你說明了情況。 -";
+			next;
+			mes "[波比]";
+			mes "對了……我欠梅莫的祖父人情。等等，我在這附近藏了一些油。";
+			next;
+			if (checkweight(6401,.@new_count) == 0) {
+				mes "[波比]";
+				mes "我還有一些，但你身上東西好像太多了。";
+				close;
+			}
+			mes "- 翻找……翻找…… -";
+			next;
+			mes "[波比]";
+			mes "啊！這裡還有一瓶。別再弄丟了。而且對雷洛先生保密。";
+			getitem 6401,.@new_count; //Palm_O
+			next;
+			mes "[波比]";
+			mes "拜託～"+strcharinfo(0)+".";
+			close;
+		}
+		next;
+		switch(select("你怎麼來了？:我想知道怎麼採果。")) {
+		case 1:
+			mes "[波比]";
+			mes "我在散步，想說這樣腰會比較不痛。";
+			close;
+		case 2:
+			mes "[波比]";
+			mes "新手最簡單就是搖樹或踢樹。";
+			next;
+			mes "[波比]";
+			mes "可能有危險，記得一定要戴 ^0000FF安全帽^000000。";
+			close;
+		}
+	}
+	mes "[波比]";
+	mes "啊～這要命的腰快痛死了。";
+	emotion ET_CRY;
+	close;
+}
+
+-	script	::DewataPalm	-1,{
+	if (checkweight(1201,1) == 0 || MaxWeight - Weight < 5000) {
+		mes "你負重太高了。";
+		close;
+	}
+
+	if (checkquest(5039) > -1) set .@count,60;
+	else if (checkquest(5046) > -1) set .@count,20;
+	else if (checkquest(5048) > -1) set .@count,30;
+	else if (checkquest(5050) > -1) set .@count,40;
+	if (.@count == 0) {
+		mes "有一棵棕櫚樹";
+		mes "迎著涼爽的風。";
+		close;
+	} else if (countitem(6402) >= .@count) {
+		mes "棕櫚樹拒絕了";
+		mes "你貪婪的雙手。";
+		close;
+	}
+
+	if (isequipped(5009)) { // Safety_Helmet
+		mes "有一棵棕櫚樹，枝上掛著果實與花朵。";
+		mes "試著採果時，務必戴上安全帽。";
+	} else {
+		mes "有一棵棕櫚樹。";
+		mes "你可以踢它或搖它。";
+		mes "你想怎麼做？";
+	}
+	next;
+	switch(select("搖樹:踢樹")) {
+	case 1:
+		specialeffect EF_HITLINE2;
+		set .@message$, "As you shake the palm tree...";
+		mes "你搖了搖棕櫚樹。";
+		break;
+	case 2:
+		specialeffect EF_BASH;
+		set .@message$, "As you give the palm tree a quick kick to its proverbial shin...";
+		mes "你使盡全力迅速踢了一下棕櫚樹。";
+		break;
+	}
+	next;
+	mes "... ... ...";
+	next;
+	mes .@message$;
+	switch(rand(1,20)) {
+	case 1:
+	case 2:
+	case 3:
+		mes "掉出一顆 ^FF0000石頭^000000。";
+		getitem 7049,1; //Stone
+		break;
+	case 6:
+	case 7:
+		mes "掉出一片 ^FF0000巨大葉子^000000。";
+		getitem 7198,1; //Great_Leaf
+		break;
+	case 8:
+	case 9:
+		mes "掉出一片 ^FF0000昆蟲外殼^000000。";
+		getitem 955,1; //Worm_Peelings
+		break;
+	case 4:
+	case 5:
+	case 11:
+	case 12:
+	case 13:
+		mes "掉出一顆 ^0000FF棕櫚果實^000000。";
+		getitem 6402,1; //Oil_Palm_F
+		break;
+	case 14:
+	case 16:
+	case 20:
+		specialeffect2 EF_BASH;
+		if (isequipped(5009)) { //Safety_Helmet
+			mes "有東西砸到頭上，但因為你戴著安全帽，安然無恙。";
+			emotion ET_BEST, playerattached();
+			break;
+		} else {
+			mes "有東西狠狠砸在你頭頂正中，$#*@！這機率真是萬中無一。";
+			percentheal -30,0;
+			close2;
+			donpcevent strnpcinfo(0)+"::OnDisable";
+			warp "dew_fild01",371,211;
+			end;
+		}
+	case 10:
+	case 17:
+		if (countitem(6402) <= .@count-5) {
+			mes "大量 ^0000FF棕櫚果實^000000 從樹上砸下來。";
+			getitem 6402,1; //Oil_Palm_F
+			getitem 6402,1; //Oil_Palm_F
+			getitem 6402,1; //Oil_Palm_F
+			getitem 6402,1; //Oil_Palm_F
+			getitem 6402,1; //Oil_Palm_F
+		} else {
+			mes "掉出一顆 ^0000FF棕櫚果實^000000。";
+			getitem 6402,1; //Oil_Palm_F
+		}
+		break;
+	default:
+		mes "但什麼都沒發生。";
+		break;
+	}
+	close2;
+	donpcevent strnpcinfo(0)+"::OnDisable";
+	end;
+OnEnable:
+	enablenpc();
+	stopnpctimer;
+	end;
+OnDisable:
+	disablenpc();
+	initnpctimer;
+	end;
+OnTimer60000:
+OnTimer180000:
+OnTimer120000:
+OnTimer240000:
+	if(rand(2))
+		donpcevent strnpcinfo(0)+"::OnEnable";
+	end;
+OnTimer300000:
+	donpcevent strnpcinfo(0)+"::OnEnable";
+	end;
+}
+dew_fild01,247,62,0	duplicate(DewataPalm)	Palm Tree#drink01	844
+dew_fild01,276,73,0	duplicate(DewataPalm)	Palm Tree#drink02	844
+dew_fild01,278,63,0	duplicate(DewataPalm)	Palm Tree#drink03	844
+dew_fild01,301,88,0	duplicate(DewataPalm)	Palm Tree#drink04	844
+dew_fild01,314,72,0	duplicate(DewataPalm)	Palm Tree#drink05	844
+dew_fild01,320,68,0	duplicate(DewataPalm)	Palm Tree#drink06	844
+dew_fild01,334,107,0	duplicate(DewataPalm)	Palm Tree#drink07	844
+dew_fild01,345,88,0	duplicate(DewataPalm)	Palm Tree#drink08	844
+dew_fild01,344,71,0	duplicate(DewataPalm)	Palm Tree#drink09	844
+dew_fild01,358,93,0	duplicate(DewataPalm)	Palm Tree#drink10	844
+dew_fild01,338,121,0	duplicate(DewataPalm)	Palm Tree#drink11	844
+dew_fild01,358,136,0	duplicate(DewataPalm)	Palm Tree#drink12	844
+dew_fild01,326,147,0	duplicate(DewataPalm)	Palm Tree#drink13	844
+dew_fild01,307,146,0	duplicate(DewataPalm)	Palm Tree#drink14	844
+dew_fild01,325,159,0	duplicate(DewataPalm)	Palm Tree#drink15	844
+dew_fild01,339,163,0	duplicate(DewataPalm)	Palm Tree#drink16	844
+dew_fild01,346,193,0	duplicate(DewataPalm)	Palm Tree#drink17	844
+dew_fild01,355,193,0	duplicate(DewataPalm)	Palm Tree#drink18	844
+dew_fild01,363,219,0	duplicate(DewataPalm)	Palm Tree#drink19	844
+dew_fild01,341,261,0	duplicate(DewataPalm)	Palm Tree#drink20	844
+dew_fild01,289,302,0	duplicate(DewataPalm)	Palm Tree#drink21	844
+dew_fild01,70,196,0	duplicate(DewataPalm)	Palm Tree#drink22	844
+dew_fild01,97,145,0	duplicate(DewataPalm)	Palm Tree#drink23	844
+dew_fild01,119,42,0	duplicate(DewataPalm)	Palm Tree#drink24	844
+dew_fild01,188,72,0	duplicate(DewataPalm)	Palm Tree#drink25	844
+dew_fild01,238,80,0	duplicate(DewataPalm)	Palm Tree#drink26	844
+dew_fild01,252,97,0	duplicate(DewataPalm)	Palm Tree#drink27	844
+dew_fild01,256,98,0	duplicate(DewataPalm)	Palm Tree#drink28	844
+dew_fild01,279,93,0	duplicate(DewataPalm)	Palm Tree#drink29	844
+dew_fild01,299,107,0	duplicate(DewataPalm)	Palm Tree#drink30	844
+dew_fild01,355,113,0	duplicate(DewataPalm)	Palm Tree#drink31	844
+dew_fild01,278,136,0	duplicate(DewataPalm)	Palm Tree#drink32	844
+dew_fild01,258,128,0	duplicate(DewataPalm)	Palm Tree#drink33	844
+dew_fild01,240,125,0	duplicate(DewataPalm)	Palm Tree#drink34	844
+dew_fild01,225,117,0	duplicate(DewataPalm)	Palm Tree#drink35	844
+dew_fild01,219,121,0	duplicate(DewataPalm)	Palm Tree#drink36	844
+dew_fild01,226,99,0	duplicate(DewataPalm)	Palm Tree#drink37	844
+dew_fild01,209,137,0	duplicate(DewataPalm)	Palm Tree#drink38	844
+dew_fild01,206,156,0	duplicate(DewataPalm)	Palm Tree#drink39	844
+dew_fild01,209,201,0	duplicate(DewataPalm)	Palm Tree#drink40	844
+
+// Traditional Weapon Quest :: dewata_weapon
+//============================================================
+dew_fild01,127,240,4	script	Gatti#weapon	813,{
+	if (checkweight(1201,1) == 0 || MaxWeight - Weight < 10000) {
+		mes "- 且慢！！ -";
+		mes "- 你身上物品太多，沒有足夠背包空間領取獎勵。 -";
+		mes "- 請先空出背包空間，再回來挑戰。 -";
+		close;
+	}
+	if (BaseLevel < 60) {
+		mes "[加蒂]";
+		mes "這裡到底是哪裡？這裡的人都在躲我。";
+		close;
+	}
+	if (dew_weapon == 0) {
+		mes "[加蒂]";
+		mes "嘿，年輕的"+((Sex == SEX_MALE)?"先生":"小姐")+"～你是本地人嗎？";
+		next;
+		select("不，我不是。");
+		mes "[加蒂]";
+		mes "我想請教你";
+		mes "一個問題。";
+		mes "這裡是什麼地方？";
+		next;
+		mes "- 他似乎在問島的名字。 -";
+		next;
+		input .@island_name$;
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "這裡叫"+ .@island_name$ +"。怎麼了？";
+		next;
+		if (.@island_name$ == "Dewata Island") {
+			mes "[加蒂]";
+			mes "這裡是德瓦他島？你確定這是德瓦他島？";
+			next;
+			mes "[加蒂]";
+			mes "哈哈哈哈哈哈……！！！";
+			next;
+			mes "- 老人聽完島名後像瘋了一樣大笑。你決定稍後再問。 -";
+			set dew_weapon,1;
+			close;
+		} else {
+			mes "[加蒂]";
+			mes "是這樣嗎……"+ .@island_name$ +"? "+ .@island_name$ +"... "+ .@island_name$ +"... "+ .@island_name$ +"...";
+			next;
+			mes "- 老人深深嘆了一口氣，繼續說道。 -";
+			next;
+			mes "[加蒂]";
+			mes "可惡……我的計畫全毀了。我砸光所有財產想來到這裡，卻失敗了。船也毀了，我什麼都做不了。";
+			next;
+			mes "- 老人哭了起來。 -";
+			mes "- 你覺得尷尬，趕緊離開。 -";
+			close;
+		}
+	} else if (dew_weapon == 1) {
+		select("那個……先生……");
+		mes "[加蒂]";
+		mes "咳……咳……";
+		next;
+		mes "[加蒂]";
+		mes "喔……抱歉～抱歉。終於抵達德瓦他島，我太開心了。";
+		next;
+		mes "[加蒂]";
+		mes "這故事不短。喔！得先自我介紹。我是鐵匠大師加蒂，也是一名冒險者。";
+		next;
+		mes "[加蒂]";
+		mes "我找到一份神秘武器的設計圖，但不記得是什麼時候拿到的。";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "武器設計圖？";
+		next;
+		mes "[加蒂]";
+		mes "對！我為了找武器材料走遍各地，可是……";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "可是？";
+		next;
+		mes "[加蒂]";
+		mes "最後一種材料怎麼找都找不到。";
+		next;
+		mes "[加蒂]";
+		mes "我幾乎要放棄了，設計圖上卻有一行小字寫著，能在德瓦他島找到。";
+		next;
+		mes "[加蒂]";
+		mes "不明白為什麼把這麼重要的事寫成小字。總之看完後，我砸光財產來找這座島。";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "喔……原來如此？";
+		next;
+		mes "[加蒂]";
+		mes "這座島很奇怪。我一週前就到了，這裡的人卻一直躲著我。";
+		next;
+		mes "[加蒂]";
+		mes "上週過得好辛苦，幸好你告訴我這裡就是德瓦他島，救了我。";
+		mes "謝謝你告訴我，也謝謝你剛好經過。";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "呃……不客氣。";
+		next;
+		mes "[加蒂]";
+		mes "嗯……船毀了是個小麻煩，但那是另一回事了。";
+		next;
+		mes "[加蒂]";
+		mes "既然確認這裡是德瓦他島，我該去找這把偉大武器的材料了。";
+		next;
+		mes "[加蒂]";
+		mes "... ... ... ... ...";
+		next;
+		if (dew_legend < 9) {
+			mes "[加蒂]";
+			mes "啊！我在找的材料是科摩多龍皮。";
+			next;
+			mes "["+strcharinfo(0)+"]";
+			mes "科摩多龍皮？";
+			next;
+			mes "[加蒂]";
+			mes "對。設計圖上寫著，只有受到德瓦他原住民認可的少數人，才有資格對抗科摩多龍。";
+			next;
+			mes "[加蒂]";
+			mes "要對抗科摩多龍，必須先獲得原住民認可。我想取得認可會很難。";
+			next;
+			mes "["+strcharinfo(0)+"]";
+			mes "當然，一定會……";
+			next;
+			mes "[加蒂]";
+			mes "拜託你一件事。若你先獲得認可，請別忘了來找我。";
+			close2;
+			setquest 5052;
+			set dew_weapon,2;
+			end;
+		}
+		mes "[加蒂]";
+		if(Sex == SEX_FEMALE)
+			mes "小姐，你身上有股強大的氣息。";
+		else
+			mes "你身上有股強大的氣息。";
+		mes "你在這座島上看過叫做科摩多龍的魔物嗎？";
+		next;
+		select("有，我看過。");
+		mes "[加蒂]";
+		mes "喔！真的？";
+		mes "能遇見你真走運。一切進展太順利了。";
+		next;
+		mes "[加蒂]";
+		mes "可以請你幫我嗎？";
+		next;
+		mes "[加蒂]";
+		mes "我在找的武器材料是 ^0000FF科摩多龍皮^000000。幫我帶 100 張來，我就幫你做一把華麗武器。";
+		setquest 5053;
+		set dew_weapon,3;
+		next;
+		mes "[加蒂]";
+		mes "聽說科摩多龍非常強大。請小心。";
+		close;
+	} else if (dew_weapon == 2) {
+		if (dew_legend < 9) {
+			mes "[加蒂]";
+			mes "你獲得原住民的認可了嗎？";
+			next;
+			mes "[加蒂]";
+			mes "... .... ...";
+			next;
+			mes "[加蒂]";
+			mes "看來還沒。我到處打聽，還是找不到取得認可的方法。不知道什麼時候才能完成這把武器。";
+			next;
+			mes "[加蒂]";
+			mes "若你比我先獲得認可，請千萬別忘了來找我。";
+			close;
+		}
+		mes "[加蒂]";
+		mes "那麼，你獲得原住民的認可了嗎？";
+		next;
+		mes "[加蒂]";
+		mes "... .... ...";
+		next;
+		mes "[加蒂]";
+		mes "喔，終於。";
+		if (Sex == SEX_FEMALE)
+			mes "小姐，你身上也有股強大的氣息。";
+		else
+			mes "你身上也有股強大的氣息。";
+		mes "你終於獲得原住民的認可了嗎？";
+		next;
+		select("是。");
+		mes "[加蒂]";
+		mes "喔！正如我所料！";
+		mes "能遇見你真走運。一切進展太順利了。";
+		next;
+		mes "[加蒂]";
+		mes "我知道沒資格求你，但這樣的相遇就是命運……";
+		next;
+		mes "- 加蒂喃喃自語。 -";
+		next;
+		mes "[加蒂]";
+		mes "我渴望已久的武器材料就是 ^0000FF科摩多龍皮^000000。請幫我帶 100 張來。";
+		next;
+		mes "[加蒂]";
+		mes "我好想照著武器設計圖把武器做出來。";
+		changequest 5052,5053;
+		set dew_weapon,3;
+		next;
+		mes "[加蒂]";
+		mes "拜託，趁我的熱情還沒消退之前。";
+		next;
+		mes "[加蒂]";
+		mes "喔！還有，科摩多龍是非常強大的魔物，請小心。";
+		close;
+	} else if (dew_weapon == 3) {
+		if (countitem(6403) > 99) {
+			mes "[加蒂]";
+			mes "看你走路的樣子，大概已經帶了 100 張科摩多龍皮。交給我吧。";
+			delitem 6403,100;
+			erasequest 5053;
+			set dew_weapon,4;
+			next;
+			mes "- 加蒂從你手上接過科摩多龍皮。 -";
+			close;
+		} else if (countitem(6403)) {
+			mes "[加蒂]";
+			mes "原來這就是科摩多龍皮。但還不夠。";
+			next;
+			mes "[加蒂]";
+			mes "我知道是在麻煩你，但我需要 100 張。";
+			close;
+		} else {
+			mes "[加蒂]";
+			mes "科摩多龍非常強大，請小心。回去時別忘了帶 100 張科摩多龍皮給我。";
+			close;
+		}
+	} else if (dew_weapon == 4) {
+		mes "[加蒂]";
+		mes "喔～看看這個。好有韌性……又好柔軟。";
+		next;
+		mes "[加蒂]";
+		mes "科摩多龍皮是最棒的材料。";
+		next;
+		mes "[加蒂]";
+		mes "對了，該怎麼加工呢？";
+		next;
+		mes "[加蒂]";
+		mes "嗯……像這樣？";
+		next;
+		mes "[加蒂]";
+		mes "還是像那樣？對！就是這樣！";
+		next;
+		mes "- 鐵匠大師加蒂正興致勃勃地加工你帶來的皮，準備做武器。 -";
+		mes "- 你應該再等一會兒。 -";
+		set dew_weapon,5;
+		close;
+	} else if (dew_weapon == 5) {
+		mes "["+strcharinfo(0)+"]";
+		mes "那個……加蒂？";
+		next;
+		mes "[加蒂]";
+		mes "喔！抱歉抱歉！這張皮太有趣了。";
+		next;
+		mes "[加蒂]";
+		mes "我用你帶來的皮做了一個印尼短劍之劍柄。";
+		next;
+		mes "[加蒂]";
+		mes ".... .... .... ....";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "印尼短劍之劍柄？";
+		next;
+		mes "[加蒂]";
+		mes "你不知道劍柄是什麼？就是武器握把的那個部分。";
+		next;
+		mes "- 加蒂秀出一個看起來像武器握把的東西。 -";
+		next;
+		mes "[加蒂]";
+		mes "我試著照設計圖做，但還需要更多材料。";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "真的？";
+		next;
+		mes "[加蒂]";
+		mes "... ... ... ...";
+		next;
+		mes "[加蒂]";
+		mes "是的……坦白說，我試了很多次，毀了不少材料。";
+		next;
+		mes "[加蒂]";
+		mes "我知道要求很多，能不能再幫我帶 100 張科摩多龍皮、20 個鋼鐵，以及 10 個神之金屬？";
+		next;
+		mes "[加蒂]";
+		mes "我會幫你做出有史以來最棒的武器。";
+		setquest 5054;
+		set dew_weapon,6;
+		getitem 6404,1; //Caress_H
+		next;
+		mes "[加蒂]";
+		mes "喔！差點忘了。別忘了把我剛做好的印尼短劍之劍柄一起帶來。";
+		next;
+		mes "[加蒂]";
+		mes "武器一定要有握把。";
+		close;
+	} else if (dew_weapon == 6) {
+		disable_items;
+		mes "[加蒂]";
+		mes "材料都帶齊了？";
+		mes "你也很好奇完成的武器長什麼樣吧？哈哈。";
+		next;
+		mes "[加蒂]";
+		mes ".... .... ....";
+		next;
+		if (countitem(6403) < 100 || countitem(999) < 20 || countitem(984) < 10 || countitem(6404) < 1) {
+			mes "[加蒂]";
+			mes "嗯……這些還不夠。若我的船沒壞，我自己就能做，可是……";
+			next;
+			mes "- 加蒂自言自語。 -";
+			next;
+			mes "[加蒂]";
+			mes "我需要 100 張科摩多龍皮、20 個鋼鐵，以及 10 個神之金屬。";
+			next;
+			mes "[加蒂]";
+			mes "都帶來的話，我就做出有史以來最棒的武器。";
+			close;
+		}
+		mes "[加蒂]";
+		mes "太好了！材料夠了。稍等一下。";
+		next;
+		specialeffect2 EF_REPAIRWEAPON;
+		next;
+		emotion ET_PROFUSELY_SWEAT;
+		next;
+		mes "[加蒂]";
+		mes "武器做好了。照設計圖，這把叫印尼短劍。";
+		next;
+		mes "[加蒂]";
+		mes "每次看這張設計圖，都會發現新東西。";
+		next;
+		mes "[加蒂]";
+		mes "現在我學會做這把武器了，需要時隨時來找我。";
+		erasequest 5054;
+		set dew_weapon,7;
+		delitem 6403,100; //Comodo_L
+		delitem 999,20; //Steel
+		delitem 984,10; //Oridecon
+		delitem 6404,1; //Caress_H
+		getitem 13067,1; //Caress
+		close;
+	} else if (dew_weapon >= 7) {
+		mes "[加蒂]";
+		mes "你是"+strcharinfo(0)+",";
+		mes "那麼，我幫你做的印尼短劍怎麼樣？";
+		switch(select("很棒！:我還想再要一把印尼短劍。:可以把它強化嗎？")) {
+		case 1:
+			mes "[加蒂]";
+			mes "對對，當然很棒。";
+			mes "那是我做的武器，當然不錯。";
+			close;
+		case 2:
+			disable_items;
+			if (countitem(6404)) {
+				if (countitem(6403) < 70 || countitem(984) < 10 || countitem(999) < 20 || countitem(6404) < 1) {
+					mes "[加蒂]";
+					mes "你只有印尼短劍之劍柄。還需要帶 10 個神之金屬、20 個鋼鐵，以及 70 張科摩多龍皮。";
+					next;
+					mes "[加蒂]";
+					mes "帶來的話，我就再做一把全新的印尼短劍。";
+					close;
+				}
+				mes "[加蒂]";
+				mes "材料都齊了。稍等一下。";
+				next;
+				specialeffect2 EF_REPAIRWEAPON;
+				next;
+				emotion ET_PROFUSELY_SWEAT;
+				next;
+				mes "[加蒂]";
+				mes "印尼短劍做好了！隨時來找我。";
+				delitem 6403,70; //Comodo_L
+				delitem 999,20; //Steel
+				delitem 984,10; //Oridecon
+				delitem 6404,1; //Caress_H
+				getitem 13067,1; //Caress
+				close;
+			} else {
+				if (countitem(6403) < 50 || countitem(7201) < 1) {
+					mes "[加蒂]";
+					mes "想再做一把印尼短劍？那我需要一個印尼短劍之劍柄。50 張科摩多龍皮和 1 個木塊，這是做劍柄需要的材料。";
+					close;
+				}
+				mes "[加蒂]";
+				mes "劍柄的材料帶來了。我馬上做。";
+				next;
+				mes "[加蒂]";
+				mes "放這裡，再這樣加工……";
+				next;
+				mes "[加蒂]";
+				mes "好了。帶 10 個神之金屬、20 個鋼鐵和 70 張科摩多龍皮來，我就能做印尼短劍。";
+				delitem 6403,50; //Comodo_L
+				delitem 7201,1; //Log
+				getitem 6404,1; //Caress_H
+				close;
+			}
+		case 3:
+			mes "[加蒂]";
+			mes "所以你想強化武器？過程中偶爾會壞掉，但不會常常發生。";
+			if(select("請強化武器。:下次再說。") == 2) {
+				mes "[加蒂]";
+				mes "想強化印尼短劍時，只要帶印尼短劍和 100,000 Zeny 來找我。";
+				close;
+			}
+			mes "[加蒂]";
+			mes "若要強化，強化印尼短劍前我得先跟你說幾項注意事項。";
+			next;
+			mes "[加蒂]";
+			mes "^FF0000第一！^009977 強化印尼短劍需要 1 把印尼短劍和 100,000 Zeny。你也知道，我的船壞了，現在手頭沒錢。^000000";
+			next;
+			mes "[加蒂]";
+			mes "^FF0000第二！^009977 若背包裡有精煉過或插卡的印尼短劍，而你並不想強化那把，強化過程可能會毀掉它，或改變其精煉度。";
+			next;
+			mes "[加蒂]";
+			mes "若不希望發生這種事，強化前請先把精煉過的印尼短劍放到別處。^000000";
+			next;
+			mes "[加蒂]";
+			mes "^FF0000第三！^009977 強化有時會失敗。不是每次失敗都會毀掉武器。但你要知道，失敗時偶爾還是會毀掉武器。^000000";
+			next;
+			if(select("請強化武器。:下次再說。") == 2) {
+				mes "[加蒂]";
+				mes "想強化印尼短劍時，只要帶印尼短劍和 100,000 Zeny 來找我。";
+				close;
+			}
+			break;
+		}
+
+		if (countitem(13067) < 1 || Zeny < 100000) {
+			mes "[加蒂]";
+			mes "材料不齊。材料不齊就無法強化。若要強化，請帶 100,000 Zeny 和 1 把印尼短劍。";
+			close;
+		}
+		specialeffect2 EF_REPAIRWEAPON;
+		progressbar "0xFFFF00",3;
+		set Zeny, Zeny - 100000;
+
+		// Socket 3
+		set .@i, rand(4300);
+		     if (.@i < 150)  set .@s3,4700; // STR + 1
+		else if (.@i < 300)  set .@s3,4730; // AGI + 1
+		else if (.@i < 450)  set .@s3,4740; // VIT + 1
+		else if (.@i < 600)  set .@s3,4710; // INT + 1
+		else if (.@i < 750)  set .@s3,4720; // DEX + 1
+		else if (.@i < 900)  set .@s3,4750; // LUK + 1
+		else if (.@i < 1050) set .@s3,4761; // MATK + 2%
+		else if (.@i < 1200) set .@s3,4764; // CRIT + 5
+		else if (.@i < 1350) set .@s3,4786; // MDEF + 2
+		else if (.@i < 1500) set .@s3,4791; // DEF + 3
+		else if (.@i < 1650) set .@s3,4795; // HP + 100
+		else if (.@i < 1750) set .@s3,4800; // SP + 50
+		else if (.@i < 1850) set .@s3,4797; // HP + 300
+		else if (.@i < 1950) set .@s3,4793; // DEF + 9
+		else if (.@i < 2050) set .@s3,4788; // MDEF + 6
+		else if (.@i < 2150) set .@s3,4752; // LUK + 3
+		else if (.@i < 2250) set .@s3,4722; // DEX + 3
+		else if (.@i < 2350) set .@s3,4712; // INT + 3
+		else if (.@i < 2450) set .@s3,4742; // VIT + 3
+		else if (.@i < 2550) set .@s3,4732; // AGI + 3
+		else if (.@i < 2650) set .@s3,4702; // STR + 3
+		else if (.@i < 2700) set .@s3,4703; // STR + 4
+		else if (.@i < 2750) set .@s3,4733; // AGI + 4
+		else if (.@i < 2800) set .@s3,4743; // VIT + 4
+		else if (.@i < 2850) set .@s3,4713; // INT + 4
+		else if (.@i < 2900) set .@s3,4723; // DEX + 4
+		else if (.@i < 2950) set .@s3,4753; // LUK + 4
+		else if (.@i < 3000) set .@s3,4789; // MDEF + 8
+		else if (.@i < 3001) set .@s3,4704; // STR + 5
+		else if (.@i < 3002) set .@s3,4734; // AGI + 5
+		else if (.@i < 3003) set .@s3,4744; // VIT + 5
+		else if (.@i < 3004) set .@s3,4714; // INT + 5
+		else if (.@i < 3005) set .@s3,4724; // DEX + 5
+		else if (.@i < 3006) set .@s3,4754; // LUK + 5
+		else if (.@i < 3007) set .@s3,4806; // MATK + 3%
+		else if (.@i < 3008) set .@s3,4765; // CRIT + 7
+		else if (.@i < 3009) set .@s3,4766; // ATK + 2%
+		else if (.@i < 3010) set .@s3,4801; // SP + 100
+		else if (.@i < 3140) set .@s3,4796; // HP + 200
+		else if (.@i < 3270) set .@s3,4792; // DEF + 6
+		else if (.@i < 3400) set .@s3,4787; // MDEF + 4
+		else if (.@i < 3530) set .@s3,4751; // LUK + 2
+		else if (.@i < 3660) set .@s3,4721; // DEX + 2
+		else if (.@i < 3790) set .@s3,4711; // INT + 1
+		else if (.@i < 3920) set .@s3,4741; // VIT + 2
+		else if (.@i < 4050) set .@s3,4731; // AGI + 2
+		else if (.@i < 4180) set .@s3,4701; // STR + 2
+		else set .@s3,0;
+
+		// Socket 4
+		set .@j, rand(4100);
+		     if (.@j < 130)  set .@s4,4700; // STR + 1
+		else if (.@j < 260)  set .@s4,4730; // AGI + 1
+		else if (.@j < 390)  set .@s4,4740; // VIT + 1
+		else if (.@j < 520)  set .@s4,4710; // INT + 1
+		else if (.@j < 650)  set .@s4,4720; // DEX + 1
+		else if (.@j < 780)  set .@s4,4750; // LUK + 1
+		else if (.@j < 910)  set .@s4,4760; // MATK + 1%
+		else if (.@j < 1040) set .@s4,4764; // CRIT + 5
+		else if (.@j < 1170) set .@s4,4766; // ATK + 2%
+		else if (.@j < 1300) set .@s4,4786; // MDEF + 2
+		else if (.@j < 1430) set .@s4,4791; // DEF + 3
+		else if (.@j < 1560) set .@s4,4795; // HP + 100
+		else if (.@j < 1690) set .@s4,4800; // SP + 50
+		else if (.@j < 1790) set .@s4,4796; // HP + 200
+		else if (.@j < 1890) set .@s4,4792; // DEF + 6
+		else if (.@j < 1990) set .@s4,4787; // MDEF + 4
+		else if (.@j < 2090) set .@s4,4767; // ATK + 3%
+		else if (.@j < 2190) set .@s4,4765; // CRIT + 7
+		else if (.@j < 2290) set .@s4,4751; // LUK + 2
+		else if (.@j < 2390) set .@s4,4721; // DEX + 2
+		else if (.@j < 2490) set .@s4,4711; // INT + 2
+		else if (.@j < 2590) set .@s4,4741; // VIT + 2
+		else if (.@j < 2690) set .@s4,4731; // AGI + 2
+		else if (.@j < 2790) set .@s4,4701; // STR + 2
+		else if (.@j < 2860) set .@s4,4702; // STR + 3
+		else if (.@j < 2930) set .@s4,4732; // AGI + 3
+		else if (.@j < 3000) set .@s4,4742; // VIT + 3
+		else if (.@j < 3140) set .@s4,4712; // INT + 3
+		else if (.@j < 3210) set .@s4,4722; // DEX + 3
+		else if (.@j < 3280) set .@s4,4788; // MDEF + 8
+		else if (.@j < 3350) set .@s4,4793; // DEF + 9
+		else if (.@j < 3420) set .@s4,4797; // HP + 300
+		else if (.@j < 3490) set .@s4,4801; // SP + 100
+		else if (.@j < 3540) set .@s4,4798; // HP + 400
+		else if (.@j < 3590) set .@s4,4789; // MDEF + 8
+		else if (.@j < 3640) set .@s4,4753; // LUK + 4
+		else if (.@j < 3690) set .@s4,4723; // DEX + 4
+		else if (.@j < 3740) set .@s4,4713; // INT + 4
+		else if (.@j < 3790) set .@s4,4743; // VIT + 4
+		else if (.@j < 3840) set .@s4,4733; // AGI + 4
+		else if (.@j < 3890) set .@s4,4703; // STR + 4
+		else if (.@j < 3900) set .@s4,4704; // STR + 5
+		else if (.@j < 3910) set .@s4,4734; // AGI + 5
+		else if (.@j < 3920) set .@s4,4744; // VIT + 5
+		else if (.@j < 3930) set .@s4,4714; // INT + 5
+		else if (.@j < 3940) set .@s4,4724; // DEX + 5
+		else if (.@j < 3950) set .@s4,4754; // LUK + 5
+		else set .@s4,0;
+
+		delitem 13067,1; //Caress
+		if (.@s3 == 0 && .@s4 == 0) {
+			mes "[加蒂]";
+			mes "哎呀~~ 差一點就成功……但失敗了。抱歉抱歉……";
+			emotion ET_HUK;
+			close;
+		}
+		getitem2 13067,1,1,0,0,0,0,.@s3,.@s4;
+		mes "[加蒂]";
+		mes "印尼短劍強化成功。下次見。";
+		close;
+	}
+}

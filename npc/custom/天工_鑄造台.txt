@@ -1,0 +1,358 @@
+//===== 自由仙境 天工系統：天工鑄造台（第 3～5 格，R版三轉） ===========
+//= 檔案：npc/custom/天工_鑄造台.txt（Big5／CP950＋CRLF）；函式在 天工_核心.txt
+//= 5 格規劃：第 1 格煉器(420..429)、第 2 格陣法(400..409)、第 3～5 格鑄造(440..449)
+//= 鑄造數值：
+//=   MaxHP%/MaxSP% (440..441): 1,2,3,4,5,6,6,7,7,8（全身同類上限 24%）
+//=   STR..LUK      (442..447): 1,2,3,4,5,6,7,8,9,10（全身同類上限 30）
+//=   ATK%/MATK%    (448..449): 1,1,2,2,3,3,4,4,4,5（全身同類上限 15%）
+//==============================================================
+prontera,181,198,4	script	天工鑄造台#tg	4_M_JOB_BLACKSMITH,{
+	mes "[天工鑄造台]";
+	mes "我能在身上裝備的^0000FF第 3～5 格詞條^000000進行天工鑄造！";
+	mes "天工等級 ^0000FF" + TG_LV + "^000000（最高可鑄第 ^0000FF" + .cap[TG_LV] + "^000000 級）｜祝福值：" + TG_BLESS + " / 10";
+	if (@tg_pill_bless > 0) mes "^00AA00[狀態] 天工祝福丹：下次成功率 +" + @tg_pill_bless + "%^000000";
+	if (@tg_talisman) mes "^FF9900[狀態] 天工防退護符：下次 7～10 級失敗不退級^000000";
+	next;
+	switch (select("使用鑄造石鍛造裝備（第3~5格）:合成天工鑄造石（N個材料合成）:鑄造規則說明:離開")) {
+	case 2:
+		goto L_CraftStone;
+	case 3:
+		mes "[天工鑄造台]";
+		mes "‧ 一件裝備共有 5 格：第 1 格煉器、第 2 格陣法、^0000FF第 3～5 格鑄造^000000。";
+		mes "‧ MaxHP/SP% 滿級 +8%（全身上限 24%）；";
+		mes "‧ STR～LUK 滿級 +10（全身上限 30）；";
+		mes "‧ ATK%/MATK% 滿級 +5%（全身上限 15%）。";
+		next;
+		mes "[天工鑄造台]";
+		mes "1～3 級用凡階鑄造石、4～6 級靈階鑄造石、7～9 級珍階鑄造石、10 級絕階鑄造石。";
+		mes "1～4 級必成；5～6 級失敗不變；7～10 級失敗退 1 級（最低 6 級）。";
+		mes "可用煉丹師製作的「天工祝福丹」(+10%成功率) 與符文師製作的「天工防退護符」(防倒退)。";
+		close;
+	case 4:
+		close;
+	}
+	.@menu$ = "";
+	for (.@i = 0; .@i < 10; .@i++) {
+		.@idx = getequipidx(.eqi[.@i]);
+		.@sidx[.@i] = .@idx;
+		.@dup = 0;
+		for (.@j = 0; .@j < .@i; .@j++) {
+			if (.@idx >= 0 && .@sidx[.@j] == .@idx)
+				.@dup = 1;
+		}
+		if (.@idx < 0)
+			.@menu$ += .eqn$[.@i] + "：（未裝備）:";
+		else if (.@dup)
+			.@menu$ += .eqn$[.@i] + "：（與上方同一件）:";
+		else
+			.@menu$ += .eqn$[.@i] + "（可鑄第3~5格）:";
+	}
+	.@menu$ += "離開";
+	mes "[天工鑄造台]";
+	mes "要鑄造哪一件裝備？";
+	next;
+	.@s = select(.@menu$) - 1;
+	if (.@s < 0 || .@s >= 10)
+		close;
+	.@eqi = .eqi[.@s];
+	.@idx = .@sidx[.@s];
+	mes "[天工鑄造台]";
+	if (.@idx < 0) {
+		mes "這個部位沒有裝備。";
+		close;
+	}
+	mes "部位：" + .eqn$[.@s] + "，請選擇要操作的詞條格位：";
+	.@slot_menu$ = "";
+	for (.@k = 2; .@k <= 4; .@k++) {
+		.@id_k = getinventoryinfo(.@idx, 12 + .@k);
+		.@val_k = getinventoryinfo(.@idx, 17 + .@k);
+		.@par_k = getinventoryinfo(.@idx, 22 + .@k);
+		.@slot_menu$ += "第" + (.@k + 1) + "格：" + callfunc("F_TG_OptDesc", .@id_k, .@val_k, .@par_k) + ":";
+	}
+	.@slot_menu$ += "離開";
+	next;
+	.@sk = select(.@slot_menu$);
+	if (.@sk == 4) close;
+	.@slot = .@sk + 1; // 2=第3格, 3=第4格, 4=第5格
+	.@f_id = 12 + .@slot;
+	.@f_val = 17 + .@slot;
+	.@f_par = 22 + .@slot;
+
+	.@uid = getinventoryinfo(.@idx, 11);
+	.@oid = getinventoryinfo(.@idx, .@f_id);
+	.@ov = getinventoryinfo(.@idx, .@f_val);
+	.@lvraw = getinventoryinfo(.@idx, .@f_par);
+	.@desc$ = callfunc("F_TG_OptDesc", .@oid, .@ov, .@lvraw);
+
+	mes "[天工鑄造台]";
+	mes "部位：" + .eqn$[.@s] + " 第 " + (.@slot + 1) + " 格";
+	mes "目前：" + .@desc$;
+	if (.@oid != 0 && (.@oid < 440 || .@oid > 449)) {
+		mes "這一格已經有非鑄造詞條，要先清除才能鑄造。";
+		next;
+		if (select("付費清除（100,000 Zeny）:離開") == 2)
+			close;
+		goto L_Clear;
+	}
+	next;
+	if (.@oid == 0) {
+		mes "[天工鑄造台]";
+		mes "要鑄造哪一種能力？";
+		next;
+		.@a = select("MaxHP%:MaxSP%:STR:AGI:VIT:INT:DEX:LUK:ATK%:MATK%:離開") - 1;
+		if (.@a < 0 || .@a >= 10)
+			close;
+		.@lv = 0;
+	} else {
+		.@a = .@oid - 440;
+		.@lv = .@lvraw;
+		if (.@lv < 1 || .@lv > 10) .@lv = 1;
+		if (.@lv >= 10) {
+			mes "[天工鑄造台]";
+			mes "這一格已經鑄造到滿級（10 級）。";
+			mes "若想換屬性，可付費清除後重鑄。";
+			next;
+			if (select("付費清除（100,000 Zeny）:離開") == 2)
+				close;
+			goto L_Clear;
+		}
+		if (select("繼續鑄造升下一級:清除這一格重鑄（100,000 Zeny）:離開") == 2)
+			goto L_Clear;
+		if (@menu == 3) close;
+	}
+	.@nl = .@lv + 1;
+	if (.@nl > .cap[TG_LV]) {
+		mes "[天工鑄造台]";
+		mes "目前天工等級 " + TG_LV + " 級，最高只能鑄到第 " + .cap[TG_LV] + " 級。";
+		close;
+	}
+	.@nv = callsub(S_Val, .@a, .@nl);
+	.@cur = (.@lv > 0) ? .@ov : 0;
+	// 檢查全身上限
+	.@tot = 0;
+	for (.@i = 0; .@i < 10; .@i++) {
+		.@p = getequipidx(.eqi[.@i]);
+		if (.@p < 0) continue;
+		.@dup = 0;
+		for (.@j = 0; .@j < .@i; .@j++) {
+			if (getequipidx(.eqi[.@j]) == .@p) .@dup = 1;
+		}
+		if (.@dup) continue;
+		for (.@kk = 2; .@kk <= 4; .@kk++) {
+			if (.@p == .@idx && .@kk == .@slot) continue;
+			if (getinventoryinfo(.@p, 12 + .@kk) == 440 + .@a)
+				.@tot += getinventoryinfo(.@p, 17 + .@kk);
+		}
+	}
+	.@gcap = (.@a <= 1) ? 24 : ((.@a >= 8) ? 15 : 30);
+	if (.@tot + .@nv > .@gcap) {
+		mes "[天工鑄造台]";
+		mes "身上其他格位已有「" + $@TG_AN$[.@a] + "」合計 +" + .@tot + $@TG_ANU$[.@a] + "，";
+		mes "全身同一種鑄造詞條合計上限為 " + .@gcap + $@TG_ANU$[.@a] + "，無法超過。";
+		close;
+	}
+	.@tier = (.@nl <= 3) ? 1 : ((.@nl <= 6) ? 2 : ((.@nl <= 9) ? 3 : 4));
+	.@mat = 39920 + .@tier; // 39921 凡階鑄造石 .. 39924 絕階鑄造石
+	.@mq = 1;
+	.@z = .mz[.@tier];
+	.@rate = .rt[.@nl];
+	.@bless = (TG_BLESS_LV == .@nl) ? TG_BLESS : 0;
+	if (@tg_pill_bless > 0 && .@rate < 100) {
+		.@rate += @tg_pill_bless;
+		if (.@rate > 100) .@rate = 100;
+	}
+	setarray .@sn$[1], "凡階鑄造石", "靈階鑄造石", "珍階鑄造石", "絕階鑄造石";
+	mes "[天工鑄造台]";
+	mes "目標：" + .eqn$[.@s] + " 第 " + (.@slot + 1) + " 格「鑄造：" + $@TG_AN$[.@a] + "」";
+	mes "等級：" + .@lv + " -> ^0000FF" + .@nl + "^000000（+" + .@cur + $@TG_ANU$[.@a] + " -> +" + .@nv + $@TG_ANU$[.@a] + "）";
+	mes "本級祝福值：" + .@bless + " / 10（只對同一等級的失敗累積，滿 10 必成）";
+	if (.@bless >= 10 && .rt[.@nl] < 100)
+		mes "機率：^00AA00100%（祝福值已滿，必成）^000000";
+	else
+		mes "機率：" + .@rate + "%" + (@tg_pill_bless > 0 && .@rate < 100 ? "（含祝福丹+" + @tg_pill_bless + "%）" : "");
+	mes "媒介：^0000FF" + .@sn$[.@tier] + "^000000 x1（持有 " + countitem(.@mat) + "）";
+	mes "費用：" + callfunc("F_InsertComma", .@z) + " Zeny";
+	next;
+	if (select("鑄造:取消") == 2)
+		close;
+	if (countitem(.@mat) < .@mq || Zeny < .@z) {
+		mes "[天工鑄造台]";
+		mes "材料或 Zeny 不足。";
+		close;
+	}
+	mes "[天工鑄造台]";
+	mes "鑄造中……";
+	close2;
+	if (getequipidx(.@eqi) != .@idx || getinventoryinfo(.@idx, 11) != .@uid || getinventoryinfo(.@idx, .@f_id) != .@oid || getinventoryinfo(.@idx, .@f_par) != .@lvraw) {
+		dispbottom "【天工】裝備狀態已改變，鑄造取消。", 0xFF6666;
+		end;
+	}
+	if (countitem(.@mat) < .@mq || Zeny < .@z) {
+		dispbottom "【天工】材料或 Zeny 不足，鑄造取消。", 0xFF6666;
+		end;
+	}
+	delitem .@mat, .@mq;
+	Zeny -= .@z;
+	.@used_pill = 0;
+	if (@tg_pill_bless && .rt[.@nl] < 100) {
+		@tg_pill_bless = 0;
+		.@used_pill = 1;
+	}
+	if (.@bless >= 10 && .rt[.@nl] < 100) {
+		.@ok = 1;
+		TG_BLESS = 0;
+	} else {
+		.@ok = (rand(100) < .@rate);
+		if (.@ok && .rt[.@nl] < 100)
+			TG_BLESS = 0;
+	}
+	if (.@ok) {
+		.@new = .@nl;
+	} else {
+		TG_BLESS = .@bless + 1;
+		TG_BLESS_LV = .@nl;
+		.@new = .@lv;
+		if (.@nl >= 7) {
+			if (@tg_talisman) {
+				@tg_talisman = 0;
+				dispbottom "【天工防退護符】已發動保護，等級未倒退！", 0xFFCC00;
+			} else {
+				.@new = .@lv - 1;
+				if (.@new < 6) .@new = 6;
+			}
+		}
+	}
+	if (.@new != .@lv) {
+		.@newv = callsub(S_Val, .@a, .@new);
+		if (.@oid == 0)
+			setinventoryinfo(.@idx, .@f_id, 440 + .@a, 3);
+		setinventoryinfo(.@idx, .@f_val, .@newv, 3);
+		setinventoryinfo(.@idx, .@f_par, .@new);
+	}
+	if (.@ok) {
+		dispbottom "【天工】鑄造完成！" + .eqn$[.@s] + "第" + (.@slot + 1) + "格「鑄造：" + $@TG_AN$[.@a] + " +" + callsub(S_Val, .@a, .@new) + $@TG_ANU$[.@a] + "」第 " + .@new + " 級。", 0x00FF00;
+		if (.@new >= 10)
+			announce "【天工】" + strcharinfo(0) + " 在天工鑄造台把「鑄造：" + $@TG_AN$[.@a] + "」鑄到滿級！", bc_all, 0xFFCC00;
+	} else if (.@new < .@lv) {
+		dispbottom "【天工】鑄造失敗，退回第 " + .@new + " 級。祝福值 " + TG_BLESS + " / 10", 0xFF6666;
+	} else {
+		dispbottom "【天工】鑄造失敗，等級不變。祝福值 " + TG_BLESS + " / 10", 0xFF6666;
+	}
+	end;
+
+S_Val:
+	.@aa = getarg(0);
+	.@ll = getarg(1);
+	if (.@aa <= 1) return .vhp[.@ll];
+	if (.@aa >= 8) return .vatk[.@ll];
+	return .@ll; // STR..LUK Lv1..10 = +1..+10
+
+L_Clear:
+	mes "[天工鑄造台]";
+	mes "要清除" + .eqn$[.@s] + "第 " + (.@slot + 1) + " 格：^0000FF" + .@desc$ + "^000000";
+	mes "費用 100,000 Zeny，清除後^FF0000無法復原^000000。";
+	next;
+	if (select("確定清除:取消") == 2) close;
+	mes "[天工鑄造台]";
+	mes "^FF0000再確認一次：真的要清除嗎？^000000";
+	next;
+	if (select("取消:我確定，清除") == 1) close;
+	if (Zeny < 100000) {
+		mes "[天工鑄造台]";
+		mes "Zeny 不足。";
+		close;
+	}
+	mes "[天工鑄造台]";
+	mes "清除中……";
+	close2;
+	if (getequipidx(.@eqi) != .@idx || getinventoryinfo(.@idx, 11) != .@uid || getinventoryinfo(.@idx, .@f_id) != .@oid || Zeny < 100000) {
+		dispbottom "【天工】裝備狀態或 Zeny 已改變，清除取消。", 0xFF6666;
+		end;
+	}
+	Zeny -= 100000;
+	setinventoryinfo(.@idx, .@f_id, 0);
+	dispbottom "【天工】已清除" + .eqn$[.@s] + "第 " + (.@slot + 1) + " 格詞條。", 0x00FF00;
+	end;
+
+OnInit:
+	waitingroom "天工鑄造台", 0;
+	setarray .eqi[0], EQI_HEAD_TOP, EQI_HEAD_MID, EQI_HEAD_LOW, EQI_ARMOR, EQI_HAND_R, EQI_HAND_L, EQI_GARMENT, EQI_SHOES, EQI_ACC_L, EQI_ACC_R;
+	setarray .eqn$[0], "頭上", "頭中", "頭下", "鎧甲", "右手", "左手", "披肩", "鞋子", "左飾品", "右飾品";
+	setarray .cap[0], 3, 3, 4, 4, 5, 5, 6, 7, 8, 9, 10;
+	setarray .vhp[1], 1, 2, 3, 4, 5, 6, 6, 7, 7, 8;
+	setarray .vatk[1], 1, 1, 2, 2, 3, 3, 4, 4, 4, 5;
+	setarray .rt[1], 100, 100, 100, 100, 70, 70, 50, 35, 20, 10;
+	// 材料：0 MaxHP%, 1 MaxSP%, 2 STR, 3 AGI, 4 VIT, 5 INT, 6 DEX, 7 LUK, 8 ATK%, 9 MATK%
+	setarray .mbase[0], 39700, 39760, 39700, 39780, 39700, 39760, 39780, 39760, 39700, 39760;
+	setarray .mk[0], 0, 0, 1, 0, 2, 1, 1, 2, 3, 3;
+	setarray .toff[1], 0, 5, 11, 16;
+	setarray .mq[1], 3, 3, 2, 2;
+	setarray .mz[1], 5000, 20000, 50000, 100000;
+	end;
+
+L_CraftStone:
+	mes "[天工鑄造台 - 合成鑄造石]";
+	mes "使用多種不同領域的材料，可合成^0000FF天工鑄造石^000000（可交易）：";
+	next;
+	.@t = select("凡階鑄造石（1~3級用）:靈階鑄造石（4~6級用）:珍階鑄造石（7~9級用）:絕階鑄造石（10級用）:取消");
+	if (.@t == 5) close;
+	.@sid = 39920 + .@t;
+	setarray .@sn$[1], "凡階鑄造石", "靈階鑄造石", "珍階鑄造石", "絕階鑄造石";
+	if (.@t == 1) {
+		.@m1 = 39700; .@q1 = 3; // 青崗岩
+		.@m2 = 39780; .@q2 = 2; // 粗松原木
+		.@m3 = 39760; .@q3 = 2; // 止血青草
+		.@z = 5000;
+	} else if (.@t == 2) {
+		.@m1 = 39705; .@q1 = 3; // 玄鐵礦石
+		.@m2 = 39785; .@q2 = 2; // 鐵力木
+		.@m3 = 39765; .@q3 = 2; // 凝血花
+		.@z = 20000;
+	} else if (.@t == 3) {
+		.@m1 = 39711; .@q1 = 3; // 紫雷晶石
+		.@m2 = 39731; .@q2 = 2; // 千年靈鹿皮
+		.@m3 = 39831; .@q3 = 1; // 上古銘文拓片
+		.@z = 60000;
+	} else {
+		.@m1 = 39716; .@q1 = 2; // 虛空結晶
+		.@m2 = 39796; .@q2 = 1; // 遠古琥珀
+		.@m3 = 39776; .@q3 = 1; // 千年人參王
+		.@z = 150000;
+	}
+	mes "[天工鑄造台 - 合成鑄造石]";
+	mes "目標：^0000FF" + .@sn$[.@t] + "^000000 x1";
+	mes "材料1：" + $@TG_NM$[.@m1 - 39700] + " x" + .@q1 + "（持有 " + countitem(.@m1) + "）";
+	mes "材料2：" + $@TG_NM$[.@m2 - 39700] + " x" + .@q2 + "（持有 " + countitem(.@m2) + "）";
+	mes "材料3：" + $@TG_NM$[.@m3 - 39700] + " x" + .@q3 + "（持有 " + countitem(.@m3) + "）";
+	if (.@t > 1) {
+		.@prev = .@sid - 1;
+		mes "材料4：" + .@sn$[.@t - 1] + " x1（持有 " + countitem(.@prev) + "）";
+	}
+	mes "單顆費用：" + callfunc("F_InsertComma", .@z) + " Zeny";
+	mes "請輸入要批量合成的數量（1～50）：";
+	next;
+	input .@qty, 1, 50;
+	.@need1 = .@q1 * .@qty;
+	.@need2 = .@q2 * .@qty;
+	.@need3 = .@q3 * .@qty;
+	.@needz = .@z * .@qty;
+	if (countitem(.@m1) < .@need1 || countitem(.@m2) < .@need2 || countitem(.@m3) < .@need3 || (.@t > 1 && countitem(.@sid - 1) < .@qty) || Zeny < .@needz) {
+		mes "[天工鑄造台]";
+		mes "材料或 Zeny 不足（合成 " + .@qty + " 顆需 " + callfunc("F_InsertComma", .@needz) + " Zeny）。";
+		close;
+	}
+	if (!checkweight(.@sid, .@qty)) {
+		mes "[天工鑄造台]";
+		mes "背包空間或負重不足。";
+		close;
+	}
+	delitem .@m1, .@need1;
+	delitem .@m2, .@need2;
+	delitem .@m3, .@need3;
+	if (.@t > 1) delitem .@sid - 1, .@qty;
+	Zeny -= .@needz;
+	getitem .@sid, .@qty;
+	mes "[天工鑄造台]";
+	mes "^00AA00合成成功！^000000獲得「" + .@sn$[.@t] + "」x" + .@qty + "。";
+	close;
+}

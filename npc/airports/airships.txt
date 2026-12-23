@@ -1,0 +1,1480 @@
+//===== rAthena 腳本 =======================================
+//= 飛行船系統腳本
+//===== 作者： ==================================================
+//= rAthena 開發團隊
+//===== 目前版本： ============================================
+//= 1.0
+//===== 相容於： ==============================================
+//= rAthena 專案
+//===== 說明： ================================================
+//= 官方伺服器使用的飛行船系統。
+//===== 額外備註： ============================================
+//= 1.0 首個版本。
+//============================================================
+
+//============================================================
+//= 國內飛行船航線
+//= ... -> 朱諾 -> 艾恩布魯克 -> 萊特海爾珍 -> 艾恩布魯克
+//= -> 朱諾 -> 休格爾 -> ...
+//============================================================
+
+airplane,243,73,0	script	#AirshipWarp-1	45,1,1,{
+	end;
+
+OnInit:
+OnHide:
+	specialeffect EF_BASH;
+	disablenpc();
+	end;
+
+OnUnhide:
+	enablenpc();
+	specialeffect EF_SUMMONSLAVE;
+	end;
+
+OnTouch_:
+	switch ($@airplanelocation) {
+	case 0: warp "yuno",92,260; end;
+	case 1: warp "einbroch",92,278; end;
+	case 2: warp "lighthalzen",302,75; end;
+	case 3: warp "hugel",181,146; end;
+	}
+}
+
+airplane,243,29,0	duplicate(#AirshipWarp-1)	#AirshipWarp-2	45,1,1
+
+airplane,1,1,0	script	Domestic_Airship	-1,{
+	end;
+OnInit:
+	initnpctimer;
+	end;
+OnTimer20000:
+	mapannounce "airplane","我們正前往艾恩布魯克。",bc_map,"0x00ff00";
+	end;
+OnTimer50000:
+	mapannounce "airplane","我們即將抵達艾恩布魯克。",bc_map,"0x00ff00";
+	end;
+OnTimer60000:
+	set $@airplanelocation,1;
+	donpcevent "#AirshipWarp-1::OnUnhide";
+	donpcevent "#AirshipWarp-2::OnUnhide";
+	mapannounce "airplane","歡迎來到艾恩布魯克。祝您旅途平安。",bc_map,"0x00ff00";
+	end;
+OnTimer70000:
+	mapannounce "airplane","我們目前在艾恩布魯克。飛行船即將起飛。",bc_map,"0x00ff00";
+	end;
+OnTimer80000:
+	donpcevent "#AirshipWarp-1::OnHide";
+	donpcevent "#AirshipWarp-2::OnHide";
+	mapannounce "airplane","飛行船現在起飛。下一站是萊特海爾珍。",bc_map,"0x70dbdb";
+	end;
+OnTimer100000:
+	mapannounce "airplane","我們正前往萊特海爾珍。",bc_map,"0x70dbdb";
+	end;
+OnTimer130000:
+	mapannounce "airplane","我們即將抵達萊特海爾珍。",bc_map,"0x70dbdb";
+	end;
+OnTimer140000:
+	set $@airplanelocation,2;
+	donpcevent "#AirshipWarp-1::OnUnhide";
+	donpcevent "#AirshipWarp-2::OnUnhide";
+	mapannounce "airplane","歡迎來到萊特海爾珍。祝您旅途平安。",bc_map,"0x70dbdb";
+	end;
+OnTimer150000:
+	mapannounce "airplane","我們目前在萊特海爾珍。飛行船即將離開。",bc_map,"0x70dbdb";
+	end;
+OnTimer160000:
+	donpcevent "#AirshipWarp-1::OnHide";
+	donpcevent "#AirshipWarp-2::OnHide";
+	mapannounce "airplane","飛行船正在離開地面。下一站是艾恩布魯克。",bc_map,"0x00ff00";
+	end;
+OnTimer180000:
+	mapannounce "airplane","我們正前往艾恩布魯克。",bc_map,"0x00ff00";
+	end;
+OnTimer210000:
+	mapannounce "airplane","我們即將抵達艾恩布魯克。",bc_map,"0x00FF00";
+	end;
+OnTimer220000:
+	set $@airplanelocation,1;
+	donpcevent "#AirshipWarp-1::OnUnhide";
+	donpcevent "#AirshipWarp-2::OnUnhide";
+	mapannounce "airplane","歡迎來到艾恩布魯克。祝您旅途平安。",bc_map,"0x00ff00";
+	end;
+OnTimer230000:
+	mapannounce "airplane","我們目前在艾恩布魯克。飛行船即將起飛。",bc_map,"0x00ff00";
+	end;
+OnTimer240000:
+	donpcevent "#AirshipWarp-1::OnHide";
+	donpcevent "#AirshipWarp-2::OnHide";
+	mapannounce "airplane","飛行船現在起飛。下一站是朱諾。",bc_map,"0xff8200";
+	end;
+OnTimer260000:
+	mapannounce "airplane","我們正前往朱諾。",bc_map,"0xff8200";
+	end;
+OnTimer290000:
+	mapannounce "airplane","我們即將抵達朱諾。",bc_map,"0xff8200";
+	end;
+OnTimer300000:
+	set $@airplanelocation,0;
+	donpcevent "#AirshipWarp-1::OnUnhide";
+	donpcevent "#AirshipWarp-2::OnUnhide";
+	mapannounce "airplane","歡迎來到朱諾。祝您旅途平安。",bc_map,"0xff8200";
+	end;
+OnTimer310000:
+	mapannounce "airplane","我們目前在朱諾。飛行船即將離開。",bc_map,"0xff8200";
+	end;
+OnTimer320000:
+	donpcevent "#AirshipWarp-1::OnHide";
+	donpcevent "#AirshipWarp-2::OnHide";
+	mapannounce "airplane","飛行船正在離開地面。下一站是休格爾。",bc_map,"0xca4bf3";
+	end;
+OnTimer340000:
+	mapannounce "airplane","我們正前往休格爾。",bc_map,"0xca4bf3";
+	end;
+OnTimer370000:
+	mapannounce "airplane","我們即將抵達休格爾。",bc_map,"0xca4bf3";
+	end;
+OnTimer380000:
+	set $@airplanelocation,3;
+	donpcevent "#AirshipWarp-1::OnUnhide";
+	donpcevent "#AirshipWarp-2::OnUnhide";
+	mapannounce "airplane","歡迎來到休格爾。祝您旅途平安。",bc_map,"0xca4bf3";
+	end;
+OnTimer390000:
+	mapannounce "airplane","我們目前在休格爾。飛行船即將離開。",bc_map,"0xca4bf3";
+	end;
+OnTimer400000:
+	donpcevent "#AirshipWarp-1::OnHide";
+	donpcevent "#AirshipWarp-2::OnHide";
+	mapannounce "airplane","飛行船正在離開地面。下一站是朱諾。",bc_map,"0xff8200";
+	end;
+OnTimer420000:
+	mapannounce "airplane","我們正前往朱諾。",bc_map,"0xff8200";
+	end;
+OnTimer450000:
+	mapannounce "airplane","我們即將抵達朱諾。",bc_map,"0xff8200";
+	end;
+OnTimer460000:
+	set $@airplanelocation,0;
+	donpcevent "#AirshipWarp-1::OnUnhide";
+	donpcevent "#AirshipWarp-2::OnUnhide";
+	mapannounce "airplane","歡迎來到朱諾。祝您旅途平安。",bc_map,"0xff8200";
+	end;
+OnTimer470000:
+	mapannounce "airplane","我們目前在朱諾。飛行船即將離開。",bc_map,"0xff8200";
+	end;
+OnTimer480000:
+	donpcevent "#AirshipWarp-1::OnHide";
+	donpcevent "#AirshipWarp-2::OnHide";
+	mapannounce "airplane","飛行船正在離開地面。下一站是艾恩布魯克。",bc_map,"0x00ff00";
+	stopnpctimer;
+	initnpctimer;
+}
+
+airplane,240,64,5	script	Exit#airplane1a::ExitAirplane	857,{
+	end;
+}
+airplane,247,64,5	duplicate(ExitAirplane)	Exit#airplane1b	857
+airplane,240,40,1	duplicate(ExitAirplane)	Exit#airplane2a	857
+airplane,247,40,1	duplicate(ExitAirplane)	Exit#airplane2b	857
+
+airplane,100,69,3	script	Airship Crew#ein-1	852,{
+	mes "[飛行船船員]";
+	mes "如果我們已經抵達";
+	mes "您的目的地，而";
+	mes "您想要離開";
+	mes "飛行船，請使用";
+	mes "前方的樓梯。感謝";
+	mes "您的搭乘。";
+	close;
+}
+
+airplane,64,94,1	script	Umbala Kid#ein_p	787,{
+	emotion ET_PROFUSELY_SWEAT;
+	mes "[小孩]";
+	if (event_umbala >= 3) {
+		mes "哇，媽媽！";
+		mes "看、看這個！";
+		mes "我們在飛！我們、我們……";
+		mes "我們在天上耶！";
+	}
+	else {
+		mes "Makumalagu!";
+		mes "Saampa joojimbo";
+		mes "kaku na jedi Solo.";
+		mes "Bwahahahahahahaah!";
+	}
+	close;
+}
+
+airplane,66,93,3	script	Umbala Lady#ein_p	783,{
+	emotion ET_THINK;
+	mes "kaku na jedi Solo.";
+	if (event_umbala >= 3) {
+		mes "噓……";
+		mes "親愛的，規矩點~";
+		mes "不要在這種";
+		mes "公眾場合表現得";
+		mes "這麼興奮！";
+	}
+	else {
+		mes "Chooktu!";
+		mes "Sacraup matii!";
+		mes "看你的表情我就知道你懂我在說什麼了";
+		mes "huntiki manjoo!";
+	}
+	close;
+}
+
+airplane,71,91,7	script	Umbala Man#ein_p	789,{
+	if (event_umbala >= 3) {
+		mes "[Chrmlim]";
+		mes "嗨~";
+		mes "從你的表情看來，";
+		mes "我看得出你聽得懂";
+		mes "我說的話。";
+		mes "^333333*呼……！*^000000";
+		next;
+		emotion ET_HNG;
+		mes "[Chrmlim]";
+		mes "我一直以來都在協助";
+		mes "飛行船企業，讓飛行船船員";
+		mes "在烏姆巴拉接受訓練，透過";
+		mes "高空彈跳來克服他們可能有的";
+		mes "懼高症。很酷吧？";
+		next;
+		mes "[Chrmlim]";
+		mes "不過……";
+		mes "有些人無法";
+		mes "克服他們的";
+		mes "懼高症。甚至有幾個人";
+		mes "最後，嗯，^333333到了尼芙菲姆^000000。";
+	}
+	else {
+		mes "[Chrmlim]";
+		mes "巴就嘎";
+		mes "鈕克嗒飛艇。";
+		next;
+		mes "[Chrmlim]";
+		mes "...";
+		mes "......";
+		next;
+		emotion ET_HNG;
+		mes "[Chrmlim]";
+		mes "沙巴木歐巴佳馬";
+		mes "飛艇庫拉哈鉤鉤納";
+		mes "薩魯。達麻，庫庫納努";
+		mes "魚庫塔。嗄，法樹庫那熱庫！";
+	}
+	close;
+}
+
+airplane,250,58,2	script	Airship Staff#airplane	67,{
+	// 休格爾任務新增
+	if (hg_ma1 == 3) {
+		mes "[飛行船服務人員]";
+		mes "歡迎";
+		mes "搭乘飛行船。";
+		mes "請問需要什麼協助？";
+		next;
+		select("你們有一位名叫提利的乘客嗎？");
+		mes "[飛行船服務人員]";
+		mes "很抱歉，我想我們沒有那位名字的乘客。";
+		close;
+	}
+	// 休格爾任務結束
+	mes "[飛行船服務人員]";
+	mes "歡迎";
+	mes "搭乘飛行船。";
+	mes "請問需要什麼協助？";
+	next;
+	switch (select("飛行船使用方式:船長室:設施:取消")) {
+	case 1:
+		mes "[飛行船服務人員]";
+		mes "當您聽到廣播";
+		mes "宣布我們已經";
+		mes "抵達您的目的地時，";
+		mes "請使用位於飛行船";
+		mes "北端和南端的";
+		mes "出口離開。";
+		next;
+		mes "[飛行船服務人員]";
+		mes "如果您不小心";
+		mes "錯過了站，別擔心。";
+		mes "飛行船會持續";
+		mes "航行，您會有";
+		mes "另一個機會抵達";
+		mes "您的目的地。";
+		close;
+	case 2:
+		mes "[飛行船服務人員]";
+		mes "船長室";
+		mes "位於飛行船的";
+		mes "前方。在那裡，您";
+		mes "可以見到飛行船的";
+		mes "船長和飛行員。";
+		close;
+	case 3:
+		mes "[飛行船服務人員]";
+		mes "飛行船提供";
+		mes "各種小遊戲供";
+		mes "所有乘客";
+		mes "娛樂。我們誠摯邀請";
+		mes "您來試試運氣和技巧，";
+		mes "體驗飛行船上的小遊戲~";
+		close;
+	case 4:
+		mes "[飛行船服務人員]";
+		mes "嗯，希望您";
+		mes "搭乘我們的";
+		mes "飛行船愉快。感謝";
+		mes "您，祝您有美好的一天。";
+		close;
+	}
+}
+
+airplane,80,71,2	script	Zerta#01airplane	834,{
+	mes "[澤塔]";
+	mes "噢，您好冒險者。";
+	mes "我目前正在進行";
+	mes "一趟神聖之旅，為";
+	mes "米德加爾特大陸";
+	mes "祈禱。";
+	close;
+}
+
+airplane,65,63,4	script	Maelin#01airplane	714,{
+	mes "[梅林]";
+	mes "嗯，這艘飛行船";
+	mes "是開往魯提的，對吧？我";
+	mes "等了好久，";
+	mes "卻一直沒聽到";
+	mes "關於魯提的廣播。";
+	close;
+}
+
+airplane,72,34,6	script	Aanos#01airplane	702,{
+	mes "[亞諾斯]";
+	mes "噢哇~";
+	mes "從上面看下來";
+	mes "天空看起來";
+	mes "好不一樣、好漂亮！";
+	close;
+}
+
+airplane,221,158,2	script	Pilot#airplane	852,{
+	// 休格爾任務新增
+	if (hg_ma1 == 3) {
+		mes "[飛行員]";
+		mes "真希望我能去喝杯冰涼的啤酒。";
+		mes "喝酒是我人生的目標！喝酒給我能量！";
+		mes "沒有酒我就什麼都不是！";
+		next;
+		mes "[飛行員]";
+		mes "但是！酒後駕駛是不好的。";
+		mes "但是！這讓我越來越想喝更多更多！";
+		emotion ET_CRY;
+		next;
+		select("你認識一位名叫提利的乘客嗎？");
+		mes "[飛行員]";
+		mes "這套制服";
+		mes "真的很帥氣，但";
+		mes "在飛行船上穿";
+		mes "實在太厚了。";
+		next;
+		mes "[飛行員]";
+		mes "...";
+		mes "......";
+		mes "其實沒什麼人";
+		mes "會進來這個房間。";
+		mes "而且船長是一頭馴鹿。我大可以只穿內褲。";
+		next;
+		emotion ET_HUK;
+		mes "[飛行員]";
+		mes "哇！？是誰！";
+		next;
+		mes "- ...他根本沒在聽你說話。-";
+		close;
+	}
+	// 休格爾任務結束
+	switch (rand(1,4)) {
+	case 1:
+		mes "[飛行員]";
+		mes "已經好久";
+		mes "沒有享受一杯";
+		mes "冰涼的酒精飲料了。但";
+		mes "工作要求我必須保持";
+		mes "頭腦清醒！";
+		next;
+		mes "[飛行員]";
+		mes "喝酒要適量！";
+		mes "不過，我已經不記得";
+		mes "上次真正放假";
+		mes "或甚至休息一天是什麼時候了。是啊，來點";
+		mes "酒、來點零食、看個電視";
+		mes "好好放鬆一下才對。";
+		emotion ET_CRY;
+		close;
+	case 2:
+		mes "[飛行員]";
+		mes "老兄，今天";
+		mes "天氣真好。";
+		mes "明亮開闊的天空";
+		mes "能見度很好，";
+		mes "飛行安全又輕鬆。";
+		close;
+	case 3:
+		mes "[飛行員]";
+		mes "你知道嗎，我們的船長是個";
+		mes "很令人尊敬的人。他和";
+		mes "他哥哥在航空業界其實";
+		mes "很有名。誰知道馴鹿";
+		mes "能當這麼好的船長呢？";
+		next;
+		mes "[飛行員]";
+		mes "就你我之間";
+		mes "悄悄說，我必須告訴";
+		mes "你，聖誕老人讓馴鹿";
+		mes "和精靈為他工作，";
+		mes "這招真有一套。";
+		mes "這個人一定是個天才！";
+		close;
+	default:
+		mes "[飛行員]";
+		mes "你知道嗎，這整套";
+		mes "在空中駕駛的事，";
+		mes "其實還挺新的，你知道嗎？";
+		mes "是啊，他們匆忙地";
+		mes "搞起了這個飛行船營運。";
+		next;
+		emotion ET_HUK;
+		mes "[飛行員]";
+		mes "不過，他們真的很認真，";
+		mes "真的考慮得很周全。我是說，";
+		mes "他們在飛行船";
+		mes "還在發明階段時";
+		mes "就讓我們開始訓練了。";
+		mes "這不是太瘋狂了嗎？！";
+		close;
+	}
+}
+
+airplane,50,66,5	script	Apple Merchant#airplane	86,{
+	mes "[Fruitz]";
+	mes "歡迎光臨Fruitz";
+	mes "商店，您可以在這裡";
+	mes "購買蘋果或將其";
+	mes "研磨製成蘋果汁。";
+	next;
+	switch (select("購買蘋果。:製作蘋果汁。:你為什麼在這裡？:取消。")) {
+	case 1:
+		mes "[Fruitz]";
+		mes "請輸入您想要";
+		mes "購買的蘋果數量。";
+		mes "每個蘋果 15 zeny，";
+		mes "一次最多可購買";
+		mes "500 個。請輸入";
+		mes " '0' 來取消訂單。";
+		next;
+		while (1) {
+			input .@input;
+			set .@pay, .@input * 15;
+			if (.@input == 0) {
+				mes "[Fruitz]";
+				mes "感謝您光臨";
+				mes "我的商店。再見！";
+				mes "隨時歡迎您";
+				mes "想來顆蘋果";
+				mes "解饞時再來~";
+				close;
+			}
+			else if (.@input < 1 || .@input > 500) {
+				mes "[Fruitz]";
+				mes "您輸入的數字";
+				mes "超過了最大值";
+				mes "500。請重新輸入";
+				mes "您想要購買的";
+				mes "蘋果數量。";
+				next;
+			}
+			else {
+				mes "[Fruitz]";
+				mes "總共 ^FF0000" + .@input + "^000000 個蘋果";
+				mes "需要 ^FF0000" + .@pay + "^000000 zeny。";
+				mes "您是否要繼續？";
+				next;
+				if (select("是:否") == 2) {
+					mes "[Fruitz]";
+					mes "感謝您光臨";
+					mes "我的商店。再見！";
+					mes "隨時歡迎您";
+					mes "想來顆蘋果";
+					mes "解饞時再來~";
+					close;
+				}
+				break;
+			}
+		}
+		if (Zeny < .@pay) {
+			mes "[Fruitz]";
+			mes "很抱歉，您的";
+			mes "金錢不足以";
+			mes "購買這麼多蘋果。";
+			mes "請檢查您的 zeny 或";
+			mes "購買少一點蘋果。";
+			close;
+		}
+		else if (checkweight(512,.@input) == 0) {
+			mes "[Fruitz]";
+			mes "嗯，我想您的";
+			mes "背包空間不夠";
+			mes "攜帶這麼多";
+			mes "蘋果。何不騰出一些背包空間呢？";
+			close;
+		}
+		else {
+			set Zeny, Zeny - .@pay;
+			getitem 512,.@input; //Apple
+			mes "[Fruitz]";
+			mes "感謝您光臨";
+			mes "我的商店。希望您";
+			mes "享受這些蘋果的風味~！";
+			close;
+		}
+	case 2:
+		mes "[Fruitz]";
+		mes "好的，我需要";
+		mes "^FF00003 個蘋果和 1 個空瓶^000000";
+		mes "來為您製作 1 瓶蘋果汁。";
+		mes "您是否要繼續？";
+		next;
+		switch (select("是:否")) {
+		case 1:
+			if (countitem(512) < 3 || countitem(713) < 1) {
+				mes "[Fruitz]";
+				mes "很抱歉，您的";
+				mes "材料不足以";
+				mes "製作一瓶蘋果汁。";
+				mes "請記住，我需要 3 個蘋果";
+				mes "和 1 個空瓶才能製作。";
+				close;
+			}
+			else {
+				mes "[Fruitz]";
+				mes "謝謝您，";
+				mes "請稍待";
+				mes "一下。";
+				next;
+				mes "^3355FF*磨磨磨*";
+				mes "*磨磨磨*";
+				mes "*鏗……！*^000000";
+				next;
+				delitem 512,3; //Apple
+				delitem 713,1; //Empty_Bottle
+				getitem 531,1; //Apple_Juice
+				mes "[Fruitz]";
+				mes "好了~";
+				mes "希望您喜歡！";
+				mes "歡迎隨時";
+				mes "來購買蘋果";
+				mes "和蘋果汁，";
+				mes "冒險者~";
+				close;
+			}
+		case 2:
+			mes "[Fruitz]";
+			mes "感謝您光臨";
+			mes "我的商店。再見！";
+			mes "隨時歡迎您";
+			mes "想來顆蘋果";
+			mes "解饞時再來~";
+			close;
+		}
+	case 3:
+		mes "[Fruitz]";
+		mes "我以前是個流浪";
+		mes "的旅人，有一天，";
+		mes "我在睡覺時有東西";
+		mes "砸到了我的頭，把我";
+		mes "從睡夢中驚醒。";
+		next;
+		mes "[Fruitz]";
+		mes "原來我睡在";
+		mes "一棵蘋果樹下，";
+		mes "一顆蘋果掉了下來";
+		mes "砸到了我的頭。";
+		mes "我當時餓得要命，";
+		mes "正準備吃那顆蘋果……";
+		next;
+		mes "[Fruitz]";
+		mes "但突然，Kain，我以前";
+		mes "在礦坑時的老朋友，";
+		mes "請我到飛行船上幫忙。";
+		mes "於是我去了，就在那裡我";
+		mes "看到一些人在玩骰子遊戲。";
+		next;
+		mes "[Fruitz]";
+		mes "我當時又無聊又好奇，";
+		mes "結果就拿那顆";
+		mes "蘋果去玩骰子";
+		mes "遊戲。但不知為何，";
+		mes "我那時運氣超好。";
+		mes "一顆蘋果變成兩顆…… ";
+		next;
+		mes "[Fruitz]";
+		mes "兩顆變成四顆，";
+		mes "不知不覺間，我";
+		mes "就壟斷了蘋果市場！";
+		mes "我贏了太多蘋果，乾脆";
+		mes "在飛行船上開了自己的";
+		mes "生意。很奇妙吧？";
+		next;
+		mes "[Fruitz]";
+		mes "所以蘋果對";
+		mes "您有好處。";
+		mes "它們對我來說";
+		mes "確實非常好。";
+		mes "哈哈哈哈~！";
+		close;
+	case 4:
+		mes "[Fruitz]";
+		mes "感謝您";
+		mes "光臨我的商店。";
+		mes "再見~";
+		close;
+	}
+}
+
+//============================================================
+//= 國際飛行船航線
+//= ... -> 伊斯魯德 -> 朱諾 -> 拉赫 -> ...
+//============================================================
+
+airplane_01,243,73,0	script	#AirshipWarp-3	45,1,1,{
+	end;
+
+OnTouch_:
+	switch ($@airplanelocation2) {
+	case 0: warp "ra_fild12",292,204; end;
+	case 1:
+		if(checkre(0))
+			warp "izlude",200,73;
+		else
+			warp "izlude",200,56;
+		end;
+	case 2: warp "yuno",12,261; end;
+	}
+
+OnInit:
+OnHide:
+	specialeffect EF_BASH;
+	disablenpc();
+	end;
+
+OnUnhide:
+	enablenpc();
+	specialeffect EF_SUMMONSLAVE;
+	end;
+}
+
+airplane_01,243,29,0	duplicate(#AirshipWarp-3)	#AirshipWarp-4	45,1,1
+
+airplane_01,1,1,0	script	International_Airship	-1,{
+	end;
+OnInit:
+OnEnable:
+	initnpctimer;
+	end;
+OnTimer25000:
+	mapannounce "airplane_01","我們正前往伊斯魯德。",bc_map,"0x00ff00";
+	end;
+OnTimer50000:
+	mapannounce "airplane_01","我們即將抵達伊斯魯德。",bc_map,"0x00ff00";
+	end;
+OnTimer60000:
+	set $@airplanelocation2,1;
+	donpcevent "#AirshipWarp-3::OnUnhide";
+	donpcevent "#AirshipWarp-4::OnUnhide";
+	mapannounce "airplane_01","歡迎來到伊斯魯德。祝您旅途平安。",bc_map,"0x00ff00";
+	end;
+OnTimer70000:
+	mapannounce "airplane_01","我們目前在伊斯魯德。飛行船即將起飛。",bc_map,"0x00ff00";
+	end;
+OnTimer80000:
+	donpcevent "#AirshipWarp-3::OnHide";
+	donpcevent "#AirshipWarp-4::OnHide";
+	mapannounce "airplane_01","飛行船現在起飛。下一站是朱諾。",bc_map,"0x70dbdb";
+	end;
+OnTimer105000:
+	mapannounce "airplane_01","我們正前往朱諾。",bc_map,"0x70dbdb";
+	end;
+OnTimer130000:
+	mapannounce "airplane_01","我們即將抵達朱諾。",bc_map,"0x70dbdb";
+	end;
+OnTimer140000:
+	set $@airplanelocation2,2;
+	donpcevent "#AirshipWarp-3::OnUnhide";
+	donpcevent "#AirshipWarp-4::OnUnhide";
+	mapannounce "airplane_01","歡迎來到朱諾。祝您旅途平安。",bc_map,"0x70dbdb";
+	end;
+OnTimer150000:
+	mapannounce "airplane_01","我們目前在朱諾。飛行船即將離開。",bc_map,"0x70dbdb";
+	end;
+OnTimer160000:
+	donpcevent "#AirshipWarp-3::OnHide";
+	donpcevent "#AirshipWarp-4::OnHide";
+	mapannounce "airplane_01","飛行船正在離開地面。下一站是拉赫。",bc_map,"0xFF8200";
+	end;
+OnTimer185000:
+	mapannounce "airplane_01","我們正前往拉赫。",bc_map,"0xFF8200";
+	end;
+OnTimer210000:
+	mapannounce "airplane_01","我們即將抵達拉赫。",bc_map,"0xFF8200";
+	end;
+OnTimer220000:
+	set $@airplanelocation2,0;
+	donpcevent "#AirshipWarp-3::OnUnhide";
+	donpcevent "#AirshipWarp-4::OnUnhide";
+	mapannounce "airplane_01","歡迎來到拉赫。祝您旅途平安。",bc_map,"0xFF8200";
+	end;
+OnTimer230000:
+	mapannounce "airplane_01","我們目前在拉赫。飛行船即將起飛。",bc_map,"0xFF8200";
+	end;
+OnTimer240000:
+	donpcevent "#AirshipWarp-3::OnHide";
+	donpcevent "#AirshipWarp-4::OnHide";
+	mapannounce "airplane_01","飛行船現在起飛。下一站是伊斯魯德。",bc_map,"0x00ff00";
+	stopnpctimer;
+	set .moninv, .moninv + 1;
+	if (.moninv == 7) {
+		if (rand(1,3) == 3) {
+			donpcevent "Airship#airplane02::OnEnable";
+			end;
+		}
+		set .moninv, 0;
+	}
+	initnpctimer;
+	end;
+}
+
+airplane_01,240,64,5	script	Exit#airplane_011a::ExitAirplane01	857,{
+	end;
+}
+airplane_01,247,64,5	duplicate(ExitAirplane01)	Exit#airplane_011b	857
+airplane_01,240,40,1	duplicate(ExitAirplane01)	Exit#airplane_012a	857
+airplane_01,247,40,1	duplicate(ExitAirplane01)	Exit#airplane_012b	857
+
+airplane_01,250,58,2	script	飛空艇 工作人員#ap01	67,{
+	mes "[飛行船服務人員]";
+	mes "歡迎";
+	mes "搭乘飛行船。";
+	mes "請問需要什麼協助？";
+	next;
+	switch (select("飛行船使用方式:船長室:設施:取消")) {
+	case 1:
+		mes "[飛行船服務人員]";
+		mes "當您聽到廣播";
+		mes "宣布我們已經";
+		mes "抵達您的目的地時，";
+		mes "請使用位於飛行船";
+		mes "北端和南端的";
+		mes "出口離開。";
+		next;
+		mes "[飛行船服務人員]";
+		mes "如果您不小心";
+		mes "錯過了站，別擔心。";
+		mes "飛行船會持續";
+		mes "航行，您會有";
+		mes "另一個機會抵達";
+		mes "您的目的地。";
+		close;
+	case 2:
+		mes "[飛行船服務人員]";
+		mes "船長室";
+		mes "位於飛行船的";
+		mes "前方。在那裡，您";
+		mes "可以見到飛行船的";
+		mes "船長和飛行員。";
+		close;
+	case 3:
+		mes "[飛行船服務人員]";
+		mes "飛行船提供";
+		mes "各種小遊戲供";
+		mes "所有乘客";
+		mes "娛樂。我們誠摯邀請";
+		mes "您來試試運氣和技巧，";
+		mes "體驗飛行船上的小遊戲~";
+		close;
+	case 4:
+		mes "[飛行船服務人員]";
+		mes "嗯，希望您";
+		mes "搭乘我們的";
+		mes "飛行船愉快。感謝";
+		mes "您，祝您有美好的一天。";
+		close;
+	}
+}
+
+airplane_01,50,66,5	script	Apple Merchant#air01	86,{
+	if (checkweight(1201,1) == 0) {
+		mes "- 等一下！！-";
+		mes "- 您目前攜帶了 -";
+		mes "- 太多物品了。-";
+		mes "- 請先去 -";
+		mes "- 減輕一些重量再來。-";
+		close;
+	}
+	mes "[Meltz]";
+	mes "歡迎光臨Meltz";
+	mes "商店，您可以在這裡";
+	mes "購買蘋果或將其";
+	mes "研磨製成蘋果汁。";
+	next;
+	switch (select("購買蘋果。:製作蘋果汁。:取消。")) {
+	case 1:
+		mes "[Meltz]";
+		mes "請輸入您想要";
+		mes "購買的蘋果數量。";
+		mes "每個蘋果 15 zeny，";
+		mes "一次最多可購買";
+		mes "500 個。請輸入";
+		mes "'0' 來取消訂單。";
+		next;
+		while (1) {
+			input .@input;
+			set .@pay, .@input * 15;
+			if (.@input == 0) {
+				mes "[Meltz]";
+				mes "感謝您光臨";
+				mes "我的商店。再見！";
+				mes "隨時歡迎您";
+				mes "想來顆蘋果";
+				mes "解饞時再來~";
+				close;
+			}
+			else if (.@input < 1 || .@input > 500) {
+				mes "[Meltz]";
+				mes "您輸入的數字";
+				mes "超過了最大值";
+				mes "500。請重新輸入";
+				mes "您想要購買的";
+				mes "蘋果數量。";
+				next;
+			}
+			else {
+				mes "[Meltz]";
+				mes "總共 ^FF0000" + .@input + "^000000 個蘋果";
+				mes "需要 ^FF0000" + .@pay + "^000000 zeny。";
+				mes "您是否要繼續？";
+				next;
+				if (select("是:否") == 2) {
+					mes "[Meltz]";
+					mes "感謝您光臨";
+					mes "我的商店。再見！";
+					mes "隨時歡迎您";
+					mes "想來顆蘋果";
+					mes "解饞時再來~";
+					close;
+				}
+				break;
+			}
+		}
+		if (Zeny < .@pay) {
+			mes "[Meltz]";
+			mes "很抱歉，您的錢不夠。";
+			mes "請檢查您的資金或";
+			mes "購買少一點蘋果。";
+			close;
+		}
+		else if (checkweight(512,.@input) == 0) {
+			mes "[Meltz]";
+			mes "嗯，我想您的";
+			mes "背包空間不夠";
+			mes "攜帶這麼多蘋果。您";
+			mes "可能需要騰出一些";
+			mes "背包空間。";
+			close;
+		}
+		else {
+			set Zeny, Zeny - .@pay;
+			getitem 512,.@input; //Apple
+			mes "[Meltz]";
+			mes "感謝您光臨";
+			mes "我的商店。希望您";
+			mes "享受這些蘋果的風味~！";
+			close;
+		}
+	case 2:
+		mes "[Meltz]";
+		mes "好的，我需要";
+		mes "^FF00003 個蘋果和 1 個空瓶^000000";
+		mes "來為您製作 1 瓶蘋果汁。";
+		mes "您是否要繼續？";
+		next;
+		switch (select("是:否")) {
+		case 1:
+			if (countitem(512) < 3 || countitem(713) < 1) {
+				mes "[Meltz]";
+				mes "很抱歉，您的";
+				mes "材料不足以";
+				mes "製作一瓶蘋果汁。";
+				mes "請記住，我需要 3 個蘋果";
+				mes "和 1 個空瓶才能製作。";
+				close;
+			}
+			else {
+				mes "[Meltz]";
+				mes "謝謝您，請稍待。";
+				next;
+				mes "^3355FF*磨磨* *磨磨*";
+				mes "*磨磨* *磨磨*";
+				mes "*鏗……！*^000000";
+				next;
+				delitem 512,3; //Apple
+				delitem 713,1; //Empty_Bottle
+				getitem 531,1; //Apple_Juice
+				mes "[Meltz]";
+				mes "好了~";
+				mes "歡迎再次光臨。";
+				close;
+			}
+		case 2:
+			mes "[Meltz]";
+			mes "感謝您光臨";
+			mes "我的商店。再見！";
+			mes "隨時歡迎您";
+			mes "想來顆蘋果";
+			mes "解饞時再來~";
+			close;
+		}
+	case 3:
+		mes "[Meltz]";
+		mes "感謝您光臨";
+		mes "我的商店。再見！";
+		mes "隨時歡迎您";
+		mes "想來顆蘋果";
+		mes "解饞時再來~";
+		close;
+	}
+}
+
+airplane_01,221,158,2	script	Pilot#airplane_01	852,{
+	switch (rand(1,4)) {
+	case 1:
+		mes "[飛行員]";
+		mes "經度，東經 131 度。";
+		mes "緯度，北緯 37 度。";
+		mes "我們航向正確，船長。";
+		close;
+	case 2:
+		mes "[飛行員]";
+		mes "看起來今天是個";
+		mes "多雲的日子。天空";
+		mes "不晴朗時總是";
+		mes "很難導航。看來我們";
+		mes "需要加強雷達了。";
+		close;
+	case 3:
+		mes "[飛行員]";
+		mes "船長是個好人，";
+		mes "我想不出有誰比";
+		mes "他更適合指揮";
+		mes "這艘船。不過，他還滿";
+		mes "嚴格的，是個不折不扣的嚴厲長官。";
+		next;
+		mes "[^ff0000塔洛克^000000]";
+		mes "^ff0000喂……！^000000";
+		mes "^ff0000少廢話^000000";
+		mes "^ff0000專心駕駛！^000000";
+		next;
+		mes "[飛行員]";
+		mes "是、是馬上！";
+		mes "（你看看我說的吧？）";
+		close;
+	default:
+		mes "[飛行員]";
+		mes "這套制服";
+		mes "真的很帥氣，但";
+		mes "在飛行船上穿";
+		mes "實在太厚了。";
+		next;
+		mes "[飛行員]";
+		mes "...";
+		mes "......";
+		mes "其實沒什麼人";
+		mes "會進來這個房間。";
+		mes "而且船長是一頭馴鹿。";
+		mes "我大可以只穿內褲。";
+		next;
+		emotion ET_HUK;
+		mes "[飛行員]";
+		mes "噢……！您好！";
+		mes "旅、旅途愉快嗎？！";
+		close;
+	}
+}
+
+airplane_01,83,61,2	script	Dianne#01airplane_01	72,2,2,{
+	mes "[黛安]";
+	mes "真是太奇怪了！";
+	mes "我去拜訪";
+	mes "飛行船船長，";
+	mes "結果只看到一隻";
+	mes "奇怪的馴鹿。噢！";
+	mes "您覺得是不是……";
+	close;
+
+OnTouch_:
+	emotion ET_CRY;
+	end;
+}
+
+airplane_01,69,63,2	script	Mendel#01airplane_01	55,{
+	mes "[孟德爾]";
+	mes "果然如我所料，";
+	mes "機上餐點頂多";
+	mes "只有三星級水準。";
+	mes "*哼* 我真的應該";
+	mes "帶我的廚師來，這樣";
+	mes "我才能享受一頓真正的美食。";
+	close;
+}
+
+airplane_01,71,31,2	script	Swordsman Shimizu#air_01	106,{
+	mes "[劍士清水]";
+	mes "終於，經過五年";
+	mes "的等待……";
+	mes "我可以復仇了！";
+	next;
+	mes "[劍士清水]";
+	mes "我只要……";
+	mes "確保不要再錯過";
+	mes "我的站。但很快，";
+	mes "很快，復仇將是我的！";
+	close;
+}
+
+//============================================================
+//= 打字挑戰
+//============================================================
+airplane_01,32,61,4	script	Nils#ein	49,1,1,{
+	mes "[尼爾斯]";
+	mes "歡迎來到";
+	mes "^ff0000RO 打字挑戰^000000。";
+	mes "您是否想來";
+	mes "玩個快速打字遊戲？";
+	next;
+	switch (select("遊玩 ^ff0000RO 打字挑戰^000000:說明:查看最高紀錄:取消")) {
+	case 1:
+		mes "[尼爾斯]";
+		mes "好的，我們有";
+		mes "一位新的挑戰者！";
+		mes "請盡快輸入以下";
+		mes "文字，且不能";
+		mes "犯任何錯誤！開始吧~！";
+		setarray .@line1_1$[0],	"^3cbcbccallipygian salacius lascivious^000000",
+					"^3cbcbcBy the power of^000000",
+					"^0000ffthkelfkskeldmsiejdlslehfndkelsheidl^000000",
+					"^3cbcbcburrdingdingdingdilidingdingdingphoohudaamb^000000",
+					"^3cbcbcCoboman no chikara-yumei na^000000",
+					"^3cbcbcI'm the king of All Weirdos! Now^000000",
+					"^3cbcbcYou give me no choice. I guess it's^000000";
+		setarray .@line1_2$[0],	"^3cbcbclicentious prurient concupiscent^000000",
+					"^3cbcbcp-po-poi-po-poi-poin-poing^000000",
+					"^3cbcbcskemd^000000",
+					"^3cbcbcandoorabambarambambambambamburanbamding^000000",
+					"^3cbcbcchikara-daiookii na chikara da ze!^000000",
+					"^3cbcbcyou know of my true power. Obey~!^000000",
+					"^3cbcbctime for me to reveal my secret...^000000";
+		setarray .@line1_3$[0],	"",
+					"^3cbcbcGOD-POING. I NEVER LOSE!^000000",
+					"",
+					"",
+					"^3cbcbcCOBO ON^000000",
+					"",
+					"";
+		setarray .@word1$[0],	"callipygian salacius lascivious licentious prurient concupiscent",
+					"By the power of p-po-poi-po-poi-poin-poing GOD-POING. I NEVER LOSE!",
+					"thkelfkskeldmsiejdlslehfndkelsheidlskemd",
+					"burrdingdingdingdilidingdingdingphoohudaambandoorabambarambambambambamburanbamding",
+					"Coboman no chikara-yumei na chikara-daiookii na chikara da ze! COBO ON",
+					"I'm the king of All Weirdos! Now you know of my true power. Obey~!",
+					"You give me no choice. I guess it's time for me to reveal my secret...";
+		setarray .@line2_1$[0],	"^3cbcbcuNflAPPaBLe LoVaBLe SeCreTs AnD^000000",
+					"^ff1493LiGhTsPeEd RiGhT SPEed LeFT TURn^000000",
+					"^ff1493hfjdkeldjsieldjshfjdjeiskdlefvbd^000000",
+					"^ff1493burapaphuralanderamduanbatuhiwooi^000000",
+					"^ff1493belief love luck grimace sweat rush^000000",
+					"^800080opeN, Open!op3n.openOpen0p3nOpEn0pen^000000",
+					"^3cbcbcfReeDoM ecstAcy JoUrnaliSm ArMplt^000000";
+		setarray .@line2_2$[0],	"^3cbcbcboWLIiNg aGaINST tHe KarMA of YoUtH^000000",
+					"^ff1493RiGhT BuRn OrIGInAL GaNgSteR SmACk^000000",
+					"",
+					"^ff1493kabamturubamdingding^000000",
+					"^ff1493folktale rodimus optimus bumblebee^000000",
+					"^800080`open'0Pen open? open!111OPENSESAME^000000",
+					"^3cbcbcDisCoverY hEaDaChE MoonbeAmS jUsTiCE^000000";
+		setarray .@word2$[0],	"uNflAPPaBLe LoVaBLe SeCreTs AnD boWLIiNg aGaINST tHe KarMA of YoUtH",
+					"LiGhTsPeEd RiGhT SPEed LeFT TURn RiGhT BuRn OrIGInAL GaNgSteR SmACk",
+					"hfjdkeldjsieldjshfjdjeiskdlefvbd",
+					"burapaphuralanderamduanbatuhiwooikabamturubamdingding",
+					"belief love luck grimace sweat rush folktale rodimus optimus bumblebee",
+					"opeN, Open!op3n.openOpen0p3nOpEn0pen`open'0Pen open? open!111OPENSESAME",
+					"fReeDoM ecstAcy JoUrnaliSm ArMplt DisCoverY hEaDaChE MoonbeAmS jUsTiCE";
+		setarray .@letters[0],	1300,
+					1250,
+					1180,
+					1380,
+					1740,
+					1440,
+					1450;
+		set .@wordtest, rand(7);
+		next;
+		mes "[尼爾斯]";
+		mes .@line1_1$[.@wordtest];
+		mes .@line1_2$[.@wordtest];
+		mes .@line1_3$[.@wordtest];
+		set .@start_time, gettimetick(1);
+		next;
+		input .@save1$;
+		set .@end_time, gettimetick(1);
+		set .@total_time, .@end_time - .@start_time;
+		mes "[尼爾斯]";
+		mes .@line2_1$[.@wordtest];
+		mes .@line2_2$[.@wordtest];
+		set .@start_time, gettimetick(1);
+		next;
+		input .@save2$;
+		set .@end_time, gettimetick(1);
+		set .@total_time, .@total_time + (.@start_time - .@end_time);
+		set .@tasoo, (.@letters[.@wordtest] / .@total_time) * 6;
+		if ((.@save1$ == .@word1$[.@wordtest]) && (.@save2$ == .@word2$[.@wordtest])) {
+			mes "[尼爾斯]";
+			mes "您的紀錄是 ^ff0000" + .@total_time + " 秒^000000，";
+			mes "總字數為 " + .@tasoo + "。";
+			next;
+			if (.@tasoo >= 1300) {
+				mes "[尼爾斯]";
+				mes "嗯，這個紀錄除非";
+				mes "您複製貼上整個";
+				mes "句子，否則人類不可能";
+				mes "做到。下次請";
+				mes "公平遊戲。";
+				close;
+			}
+			if (.@tasoo >= $050320_ein_typing) {
+				mes "[尼爾斯]";
+				mes "之前的最高紀錄";
+				mes "是由 ^0000ff" + $050320_minus1_typing$ + "^000000 創下的，";
+				mes "總字數為 ^0000ff" + $050320_ein_typing + "^000000 個字。";
+				mes "不過，^ff0000" + strcharinfo(0) + "^000000，";
+				mes "您這次創下了";
+				mes "新的最高紀錄。恭喜！";
+				set $050320_minus1_typing$, strcharinfo(0);
+				set $050320_ein_typing, .@tasoo;
+				close;
+			}
+			else {
+				mes "[尼爾斯]";
+				mes "^0000ff" + $050320_minus1_typing$ + "^000000";
+				mes "是目前";
+				mes "紀錄保持人，";
+				mes "總字數為 ^0000ff" + $050320_ein_typing + "^000000";
+				mes "個字。下次試著";
+				mes "打破那個紀錄吧~";
+				close;
+			}
+		}
+		else {
+			mes "[尼爾斯]";
+			mes "噢……";
+			mes "很抱歉，";
+			mes "您輸入的";
+			mes "文字不正確……";
+			close;
+		}
+	case 2:
+		mes "[尼爾斯]";
+		mes "^ff0000RO 打字挑戰^000000";
+		mes "是一個讓您盡快輸入";
+		mes "指定文字的遊戲。";
+		mes "最高紀錄保持人的名字";
+		mes "會被記錄下來。如果您";
+		mes "想要出名，機會來了！";
+		next;
+		mes "[尼爾斯]";
+		mes "我只想讓";
+		mes "您知道，您要在";
+		mes "給您的單行輸入框中";
+		mes "輸入所有看到的文字。";
+		mes "所以不要按";
+		mes "Enter 鍵，直接點擊「確定」。";
+		close;
+	case 3:
+		mes "[尼爾斯]";
+		mes "^0000ff" + $050320_minus1_typing$ + "^000000";
+		mes "是目前";
+		mes "紀錄保持人，";
+		mes "總字數為 ^0000ff" + $050320_ein_typing + "^000000";
+		mes "個字。下次試著";
+		mes "打破那個紀錄吧~";
+		close;
+	case 4:
+		mes "[尼爾斯]";
+		mes "歡迎隨時來挑戰";
+		mes "^ff0000RO 打字挑戰^000000。";
+		mes "我會在這裡~";
+		close;
+	}
+}
+
+//============================================================
+//= 蘋果賭博
+//============================================================
+airplane_01,33,68,4	script	Clarice	74,{
+	mes "[克拉莉絲]";
+	mes "嗨，我是克拉莉絲~";
+	mes "您是否想要";
+	mes "用蘋果來";
+	mes "玩一場友好的骰子遊戲？";
+	next;
+	callfunc "applegamble","Clarice";
+	end;
+}
+
+function	script	applegamble	{
+	.@npc_name$ = getarg(0);
+	switch (select("玩骰子遊戲:了解骰子遊戲規則:取消")) {
+	case 3:
+		mes "["+ .@npc_name$ +"]";
+		mes "隨時歡迎您";
+		mes "想玩骰子遊戲時";
+		mes "來找我。只要您";
+		mes "突然有賭博的";
+		mes "衝動，就來找我吧，好嗎？";
+		close;
+	case 2:
+		mes "["+ .@npc_name$ +"]";
+		mes "骰子遊戲的規則";
+		mes "很簡單。首先，您";
+		mes "用蘋果下注。";
+		mes "一次最多可下注";
+		mes "50 個蘋果。為了保持";
+		mes "合法，我只接受蘋果。";
+		next;
+		mes "["+ .@npc_name$ +"]";
+		mes "不過嘿，如果那些 zeny";
+		mes "在您口袋裡燒得難受，";
+		mes "去Fruitz那裡";
+		mes "買多少蘋果都可以，";
+		mes "玩家~";
+		next;
+		mes "["+ .@npc_name$ +"]";
+		mes "現在，由我先";
+		mes "擲兩顆六面骰子。";
+		mes "輪到您時，您";
+		mes "擲兩顆六面骰子。之後，";
+		mes "我們雙方都可以選擇";
+		mes "再擲第三顆骰子。";
+		next;
+		mes "["+ .@npc_name$ +"]";
+		mes "接下來是重要的";
+		mes "部分。如果您的總點數";
+		mes "超過 12，您就爆掉了，";
+		mes "也就是您輸了。否則，";
+		mes "總點數較高的人";
+		mes "就是贏家。明白了嗎？";
+		next;
+		mes "["+ .@npc_name$ +"]";
+		mes "現在，您將是第一個";
+		mes "決定是否要";
+		mes "擲第三顆骰子的人。然後，";
+		mes "根據您的結果，我會";
+		mes "擲我的第三顆骰子……或者也許不擲。";
+		next;
+		mes "["+ .@npc_name$ +"]";
+		mes "當您贏了，您會";
+		mes "收到兩倍於";
+		mes "您下注數量的蘋果。";
+		mes "但如果我們平手，您";
+		mes "會拿回您下注的";
+		mes "蘋果。很公平吧？";
+		close;
+	case 1:
+		break;
+	}
+	mes "["+ .@npc_name$ +"]";
+	mes "噢，您要和我";
+	mes "玩嗎？太好了！您要";
+	mes "下注多少蘋果？";
+	mes "請記住，最多可下注";
+	mes "50 個蘋果。如果您想";
+	mes "取消，請輸入 '0'。";
+	next;
+	while(1) {
+		input .@amount;
+		if (.@amount == 0) {
+			mes "["+ .@npc_name$ +"]";
+			mes "改變心意了嗎？";
+			mes "我了解。那麼，";
+			mes "希望我們以後能一起玩。";
+			close;
+		}
+		else if (.@amount < 1 || .@amount > 50) {
+			mes "["+ .@npc_name$ +"]";
+			mes "您不能下注超過";
+			mes "50 個蘋果。請記住，我們";
+			mes "需要保持";
+			mes "合理的賭注。請輸入";
+			mes "不超過 50 的數值。";
+			next;
+			continue;
+		}
+		mes "["+ .@npc_name$ +"]";
+		mes "所以您要";
+		mes "下注 ^FF0000"+.@amount+"^000000 個蘋果。";
+		mes "對嗎？";
+		next;
+		if (select("是:否") == 2) {
+			mes "["+ .@npc_name$ +"]";
+			mes "嗯，弄錯了嗎？";
+			mes "好的，請輸入";
+			mes "您想要在此賭注中";
+			mes "下注的蘋果數量。";
+			next;
+			continue;
+		}
+		if (countitem(512) <.@amount) {
+			mes "很抱歉，您";
+			mes "似乎沒有";
+			mes "足夠的蘋果來";
+			mes "下注……如果沒有蘋果";
+			mes "就沒辦法賭博，您知道的。";
+			next;
+			continue;
+		}
+		delitem 512,.@amount;
+		mes "["+ .@npc_name$ +"]";
+		mes "好！";
+		mes "現在我們可以開始";
+		mes "遊戲了！我先擲~";
+		break;
+	}
+	mes "^3355FF*滾動翻騰*^000000";
+	next;
+	set .@giveapple, .@amount*2;
+	set .@table1, rand(1,6);
+	set .@table2, rand(1,6);
+	set .@tablesub, .@table1 + .@table2;
+	set .@tabletotal, .@tablesub;
+	mes "["+ .@npc_name$ +"]";
+	mes "我擲出了 ^0000FF" + .@table1 + "^000000 和 ^0000FF" + .@table2 + "^000000。";
+	mes "總共 ^0000FF" + .@tablesub + "^000000 點。";
+	mes "^FF0000" + strcharinfo(0) + "^000000，現在換您了。";
+	next;
+	select("擲骰子。");
+	mes "^3355FF*滾動翻騰*^000000";
+	set .@player1, rand(1,6);
+	set .@player2, rand(1,6);
+	set .@playersub, .@player1 + .@player2;
+	if (.@playersub > 9 && .@amount > 39) {
+		set .@player1, rand(1,6);
+		set .@player2, rand(1,6);
+		set .@playersub, .@player1 + .@player2;
+	}
+	set .@playertotal, .@playersub;
+	next;
+	mes "["+ .@npc_name$ +"]";
+	mes "^FF0000" + strcharinfo(0) + "^000000，您擲出了 ^FF0000" + .@player1 + "^000000 和 ^FF0000" + .@player2 + "^000000。總共 ^FF0000" + .@playersub + "^000000 點。";
+	next;
+	mes "["+ .@npc_name$ +"]";
+	if(.@playersub == .@tablesub) {
+		mes "目前我的總點數是 ^0000FF" + .@tablesub + "^000000，而 ^FF0000" + strcharinfo(0) + "^000000，您的總點數是 ^FF0000" + .@playersub + "^000000。我們平手。您是否要再擲一次骰子？";
+	} else if (.@playersub > .@tablesub) {
+		mes "目前我的總點數是 ^0000FF" + .@tablesub + "^000000，而 ^FF0000" + strcharinfo(0) + "^000000，您的總點數是 ^FF0000" + .@playersub + "^000000。^FF0000" + strcharinfo(0) + "^000000，您目前領先這場遊戲。您是否要再擲一次骰子？";
+	} else if(.@tablesub > .@playersub) {
+		mes "目前我的總點數是 ^0000FF" + .@tablesub + "^000000，而 ^FF0000" + strcharinfo(0) + "^000000，您的總點數是 ^FF0000" + .@playersub + "^000000。我目前領先這場遊戲。您是否要再擲一次骰子？";
+	}
+	next;
+	switch (select("擲骰子。:取消。")) {
+	case 1:
+		mes "^3355FF*滾動翻騰*^000000";
+		set .@player3, rand(1,6);
+		set .@playertotal, .@playertotal + .@player3;
+		next;
+		mes "["+ .@npc_name$ +"]";
+		if (.@playertotal > 12) {
+			mes "^FF0000" + strcharinfo(0) + "^000000，您擲出了 ^FF0000" + .@player3 + "^000000，總點數現在是 ^FF0000" + .@playertotal + "^000000。您輸了這場遊戲。很抱歉，請再試一次。";
+			close;
+		}
+		else if (.@playertotal < .@tablesub) {
+			mes "^FF0000" + strcharinfo(0) + "^000000，您擲出了 ^FF0000" + .@player3 + "^000000，總點數現在是 ^FF0000" + .@playertotal + "^000000。即使您再擲了一次骰子，您的總點數仍然比我的小。您輸了這場遊戲。很抱歉，請再試一次。";
+			close;
+		}
+		else if (.@playertotal == .@tablesub) {
+			if (.@tablesub > 8) {
+				mes "^FF0000" + strcharinfo(0) + "^000000，您擲出了 ^FF0000" + .@player3 + "^000000，總點數現在是 ^FF0000" + .@playertotal + "^000000。我不想冒任何風險，讓我們以平手結束這場遊戲。下次再一起玩吧~";
+				close2;
+				getitem 512,.@amount; //Apple
+				end;
+			}
+			mes "好的。";
+			mes "讓我再擲一次骰子。";
+		}
+		else {
+			mes "^FF0000" + strcharinfo(0) + "^000000，您擲出了 ^FF0000" + .@player3 + "^000000，總點數現在是 ^FF0000" + .@playertotal + "^000000。現在換我了。";
+		}
+		break;
+	case 2:
+		mes "["+ .@npc_name$ +"]";
+		if (.@playersub > .@tablesub) {
+			mes "我明白了，您不想冒輸掉遊戲的風險。好吧，讓我再擲一次骰子。";
+		}
+		else if (.@playersub == .@tablesub) {
+			if (.@tablesub > 8) {
+				mes "我明白了，您不想冒輸掉這場遊戲的風險。我也不想，讓我們以平手結束這場遊戲。下次再一起玩吧~";
+				close2;
+				getitem 512,.@amount; //Apple
+				end;
+			}
+			mes "好的。";
+			mes "讓我再擲一次骰子。";
+		}
+		else {
+			mes "試試也無妨。";
+			mes "嗯，這次我贏了。";
+			mes "很抱歉，下次";
+			mes "再一起玩吧。";
+			close;
+		}
+		break;
+	}
+	next;
+	mes "^3355FF*滾動翻騰*^000000";
+	set .@table3, rand(1,6);
+	set .@tabletotal, .@tabletotal + .@table3;
+	next;
+	mes "["+ .@npc_name$ +"]";
+	if (.@tabletotal > 12) {
+		mes "我擲出了 ^0000FF" + .@table3 + "^000000，總點數現在是 ^0000FF" + .@tabletotal + "^000000。我的總點數超過 12 所以我輸了這場遊戲。讓我把蘋果給您。恭喜，這是一場精彩的遊戲。";
+		close2;
+		getitem 512,.@giveapple; //Apple
+		end;
+	}
+	else if (.@playertotal > .@tabletotal) {
+		mes "我擲出了 ^0000FF" + .@table3 + "^000000，總點數現在是 ^0000FF" + .@tabletotal + "^000000。以總點數 ^FF0000" + .@playertotal + "^000000 您贏了這場遊戲，^FF0000" + strcharinfo(0) + "^000000。讓我把蘋果給您。這是一場精彩的遊戲，希望我們下次還能一起玩。";
+		close2;
+		getitem 512,.@giveapple; //Apple
+		end;
+	}
+	else if (.@playertotal == .@tabletotal) {
+		mes "我擲出了 ^0000FF" + .@table3 + "^000000，總點數現在是 ^0000FF" + .@tabletotal + "^000000。以總點數 ^FF0000" + .@playertotal + "^000000 這場遊戲平手了，^FF0000" + strcharinfo(0) + "^000000。讓我把您的蘋果還給您。這是一場精彩的遊戲，希望我們下次還能一起玩。";
+		close2;
+		getitem 512,.@amount; //Apple
+		end;
+	}
+	else if (.@playertotal < .@tabletotal) {
+		mes "我擲出了 ^0000FF" + .@table3 + "^000000，總點數現在是 ^0000FF" + .@tabletotal + "^000000。以總點數 ^FF0000" + .@playertotal + "^000000 您輸了這場遊戲，^FF0000" + strcharinfo(0) + "^000000。很抱歉，請再試一次。";
+		close;
+	}
+}

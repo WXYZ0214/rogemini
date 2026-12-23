@@ -1,0 +1,58 @@
+//============================================================
+//= RODEX 全補齊：12/9 前原有真 MVP 卡片（含跨帳交易＆漏算）
+//=   1) 2000655 (cid 2000840 沈萬三): 4302x2,4131x1,4359x1,4236x1,4367x1 + 4276x1,4357x1,4361x1,4441x1,4561x1
+//=   2) 2000316 (cid 2000531 捨命奪君子): 4305x1
+//=   3) 2000008 (cid 2001022 宸寶): 4144x1,4330x1,4425x1
+//=   4) 2000502 (cid 2000815 配藥水): 4128x1
+//= Flag: $RX_RESTORE_ALL_PREMVP_1216
+//============================================================
+
+-	script	RxRestoreAllPreMvp1216	-1,{
+OnInit:
+	if ($RX_RESTORE_ALL_PREMVP_1216) {
+		debugmes "RxRestoreAllPreMvp1216: already done, skip";
+		end;
+	}
+	.sender$ = "系統補償";
+	.title$ = "12/9前原有MVP卡片補還";
+	.body$ = "經重新核對 12/9 前原有卡片及交易流向，特此透過信箱補還您原本持有的正統 MVP 卡片，請於信箱領取。自由仙境營運團隊 敬上";
+
+	// 1a) 2000655 cid 2000840 (part 1/2)
+	deletearray .@i1[0], 10;
+	deletearray .@a1[0], 10;
+	setarray .@i1[0], 4302, 4131, 4359, 4236, 4367;
+	setarray .@a1[0], 2, 1, 1, 1, 1;
+	mail 2000840, .sender$, .title$, .body$, 0, .@i1, .@a1;
+
+	// 1b) 2000655 cid 2000840 (part 2/2)
+	deletearray .@i2[0], 10;
+	deletearray .@a2[0], 10;
+	setarray .@i2[0], 4276, 4357, 4361, 4441, 4561;
+	setarray .@a2[0], 1, 1, 1, 1, 1;
+	mail 2000840, .sender$, .title$, .body$, 0, .@i2, .@a2;
+
+	// 2) 2000316 cid 2000531 (4305 x1)
+	deletearray .@i3[0], 10;
+	deletearray .@a3[0], 10;
+	setarray .@i3[0], 4305;
+	setarray .@a3[0], 1;
+	mail 2000531, .sender$, .title$, .body$, 0, .@i3, .@a3;
+
+	// 3) 2000008 cid 2001022 (4144 x1, 4330 x1, 4425 x1)
+	deletearray .@i4[0], 10;
+	deletearray .@a4[0], 10;
+	setarray .@i4[0], 4144, 4330, 4425;
+	setarray .@a4[0], 1, 1, 1;
+	mail 2001022, .sender$, .title$, .body$, 0, .@i4, .@a4;
+
+	// 4) 2000502 cid 2000815 (4128 x1)
+	deletearray .@i5[0], 10;
+	deletearray .@a5[0], 10;
+	setarray .@i5[0], 4128;
+	setarray .@a5[0], 1;
+	mail 2000815, .sender$, .title$, .body$, 0, .@i5, .@a5;
+
+	$RX_RESTORE_ALL_PREMVP_1216 = 1;
+	debugmes "RxRestoreAllPreMvp1216: DONE 5 mails, 17 cards, flag=1";
+	end;
+}

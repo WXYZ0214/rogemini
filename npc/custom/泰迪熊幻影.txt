@@ -1,0 +1,1061 @@
+//===== 自由仙境 Script ======================================
+//= 泰迪熊幻影（Illusion of Teddy Bear）任務＋幻影石交換
+//===== 來源 =================================================
+//= rAthena master npc/re/quests/quests_illusion_dungeons.txt
+//=   （Illusion of Teddy Bear 段）
+//= rAthena master npc/re/merchants/enchan_illusion_dungeons.txt
+//=   （Bear Wanting Illusion Stone#ITB，callshop barter_ill_teddy）
+//===== 說明 =================================================
+//= 任務變數 ill_teddy；quest 11556～11571。
+//= 附魔 NPC 已在 npc/re/merchants/enchan_illusion_dungeons.txt。
+//= 移植修正：
+//=  - #ITBSuspicious place 的 OnTouch 對話內 sleep2 改為 mes+next。
+//=  - 原檔 npctalk 指向不存在的 "????????#IBT_inB01" 改為 "??????#IBT_inB01"。
+//=  - getmonsterinfo／getitemname 英文名改為中文字串。
+//=  - 瓷娃娃工匠交任務原本無對話直接 end，補上感謝對話與 close。
+//============================================================
+
+//============================================================
+//= 泰迪熊幻影
+//============================================================
+
+ein_d02_i,161,189,3	script	出口#IBTin	4_ENERGY_BLUE,{
+	warp "ein_dun01",189,80;
+	end;
+}
+
+einbroch,149,242,5	script	咳嗽的青年#ITB	4_M_NFMAN,3,3,{
+	if (BaseLevel < 150) {
+		mes "[咳嗽的青年]";
+		mes "時間都過了這麼久……";
+		mes "怎麼還沒回來……";
+		mes "咳咳！！";
+		next;
+		mes "^ff0000※ 本任務需要等級 150 以上才能開始。^000000";
+		close;
+	}
+	if (ill_teddy == 0) {
+		mes "[咳嗽的青年]";
+		mes "時間都過了這麼久……";
+		mes "怎麼還沒回來……";
+		mes "咳咳！！";
+		next;
+		mes "[咳嗽的青年]";
+		mes "咳……咳……咳……";
+		mes "哈哈哈……出了什麼事嗎？";
+		mes "要是我不親自去看看……";
+		mes "咳咳";
+		mes "咳……真是……";
+		next;
+		mes "－撲通－";
+		next;
+		if (select( "扶他一把", "不理他" ) == 2) {
+			mes "[咳嗽的青年]";
+			mes "……咳……";
+			mes "咳咳……咳";
+			close;
+		}
+		mes "[咳嗽的青年]";
+		mes "……咳……";
+		mes "謝謝你。";
+		mes "咳咳……咳";
+		next;
+		select( "你最好休息一下" );
+		mes "[咳嗽的青年]";
+		mes "咳……";
+		mes "話是沒錯，但是……咳……我那個去礦坑工作的朋友到現在還沒回來……咳。";
+		next;
+		mes "[咳嗽的青年]";
+		mes "幾天前，工作一結束……他就出門了……說很快就會回來……";
+		mes "結果他到現在……咳……還沒回來。";
+		next;
+		mes "[咳嗽的青年]";
+		mes "咳……咳咳……咳";
+		mes "我已經跟守衛說過了，可是……咳……咳……他們根本不當一回事……";
+		next;
+		mes "[咳嗽的青年]";
+		mes "^ff0000史蒂芬^000000不是那種人……咳咳";
+		mes "他到現在都沒跟我聯絡，一定是出了什麼事。";
+		next;
+		mes "[咳嗽的青年]";
+		mes "他好像是要去^ff0000艾音貝赫礦坑的 1 樓^000000。";
+		mes "你去那邊找找看，說不定能找到什麼線索……就算只是一點點也好？";
+		ill_teddy = 1;
+		setquest 11556;
+		close;
+	}
+	if (ill_teddy == 1) {
+		mes "[咳嗽的青年]";
+		mes "幾天前，工作一結束……他就出門了……說很快就會回來……";
+		mes "結果他到現在……咳……還沒回來。";
+		next;
+		mes "[咳嗽的青年]";
+		mes "咳……咳咳……咳";
+		mes "我已經跟守衛說過了，可是……咳……咳……他們根本不當一回事……";
+		next;
+		mes "[咳嗽的青年]";
+		mes "^ff0000史蒂芬^000000不是那種人……咳咳";
+		mes "他到現在都沒跟我聯絡，一定是出了什麼事。";
+		next;
+		mes "[咳嗽的青年]";
+		mes "他好像是要去^ff0000艾音貝赫礦坑的 1 樓^000000。";
+		mes "你去那邊找找看，說不定能找到什麼線索……就算只是一點點也好？";
+		close;
+	}
+	if (ill_teddy < 5) {
+		mes "[咳嗽的青年]";
+		mes "啊！咳咳！";
+		mes "你回來了！";
+		mes "史蒂芬他……咳";
+		mes "你找到他了嗎？";
+		close;
+	}
+	if (ill_teddy == 5) {
+		mes "[艾西德]";
+		mes "啊！咳咳！";
+		mes "你回來了！";
+		mes "史蒂芬他……咳";
+		mes "你找到他了嗎？";
+		next;
+		select( "把錢交給他" );
+		mes "[艾西德]";
+		mes "……";
+		mes "果然……咳咳……到底發生什麼事了？";
+		next;
+		mes "[艾西德]";
+		mes "要是什麼事都沒有，他不可能就這樣把錢託人送回來。";
+		next;
+		mes "[艾西德]";
+		mes "我……咳……我得親自去一趟……咳……咳……";
+		mes "我可能幫不上什麼忙，但是……咳";
+		mes "我最要好的朋友……咳……可能有危險，我沒辦法乾等著！……咳";
+		next;
+		mes "[艾西德]";
+		mes "咳咳……冒險家……咳……帶我一起去吧！";
+		mes "拜託你了！";
+		ill_teddy = 6;
+		erasequest 11560;
+		setquest 11561;
+		close;
+	}
+	if (ill_teddy == 6) {
+		mes "[艾西德]";
+		mes "我……咳……我得親自去一趟……咳……咳……";
+		mes "我可能幫不上什麼忙，但是……咳";
+		mes "我最要好的朋友……咳……可能有危險，我沒辦法乾等著！……咳";
+		next;
+		mes "[艾西德]";
+		mes "咳咳……冒險家……咳……帶我一起去吧！";
+		mes "拜託你了！";
+		close;
+	}
+	mes "[艾西德]";
+	mes "這陣子大多待在礦坑裡，咳嗽好像好多了。";
+	mes "身體都變健康了！";
+	mes "這裡的空氣比礦坑還糟……咳";
+	close;
+
+OnTouch:
+	if (BaseLevel >= 150 && ill_teddy == 0)
+		npctalk "咳嗽的青年：咳咳！！", "", bc_self;
+	end;
+
+OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "BaseLevel >= 150 && ill_teddy == 0" );
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(11560) == 1" );
+	end;
+}
+
+ein_dun01,198,79,3	script	泰迪熊#ITB10	4_NASARIAN,{
+	if (ill_teddy == 1) {
+		mes "[排隊的泰迪熊]";
+		mes "給我排隊！";
+		next;
+		select( "你們為什麼站在這裡？" );
+		mes "[排隊的泰迪熊]";
+		mes "什麼？";
+		mes "你以為我會把這麼高級的情報，告訴一個第一次見面的陌生人嗎？";
+		next;
+		mes "[排隊的泰迪熊]";
+		mes "這麼好奇的話，就排到我後面等著輪到你吧！";
+		next;
+		mes "[排隊的泰迪熊]";
+		mes "情報可不是白白就能拿到的。";
+		mes "花了多少時間跟心力……";
+		next;
+		mes "[???????????]";
+		mes "啊啊啊啊啊啊啊啊！！！！";
+		mes "放開我！！！！";
+		mes "你們這些毛茸茸的混蛋！！！！";
+		next;
+		mes "－隊伍最前面傳來一名男子的慘叫聲。到隊伍前面看看狀況吧。－";
+		ill_teddy = 2;
+		erasequest 11556;
+		setquest 11557;
+		close;
+	}
+	if (ill_teddy == 2) {
+		mes "[排隊的泰迪熊]";
+		mes "你有沒有聽到什麼奇怪的聲音？";
+		next;
+		mes "－隊伍最前面傳來一名男子的慘叫聲。到隊伍前面看看狀況吧。－";
+		close;
+	}
+	mes "[排隊的泰迪熊]";
+	mes "給我排隊！";
+	close;
+
+OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(11556) == 1" );
+	end;
+}
+
+ein_dun01,189,84,7	script	熊#3	4_NASARIAN,{
+	mes "[排隊的泰迪熊]";
+	mes "喂！！！不准插隊！！！";
+	close;
+}
+
+ein_dun01,189,82,7	duplicate(dummy_npc)	熊#4	4_NASARIAN
+ein_dun01,190,80,7	duplicate(dummy_npc)	熊#5	4_NASARIAN
+ein_dun01,191,80,5	duplicate(dummy_npc)	熊#6	4_NASARIAN
+
+ein_dun01,195,80,5	script	居民#8	4_M_EINMAN2,{
+	mes "[居民]";
+	mes "有一天大家突然開始在這裡排隊，所以我也跟著排了。";
+	mes "前面到底有什麼？";
+	mes "誰知道呢？我只是好奇才站在這裡的……";
+	close;
+}
+
+ein_dun01,196,80,1	script	熊#9	4_NASARIAN,{
+	mes "[排隊的泰迪熊]";
+	mes "大家都排了好幾天的隊，等著輪到自己。";
+	close;
+}
+
+ein_dun01,189,85,7	script	泰迪熊#IBT1	4_NASARIAN,{
+	if (ill_teddy < 2) {
+		mes "[排隊的泰迪熊]";
+		mes "哎呀，馬上就輪到我進去了。";
+		close;
+	}
+	if (ill_teddy == 2) {
+		mes "[排隊的泰迪熊]";
+		mes "發、發生什麼事了？";
+		mes "排在我前面的那個男人一進去，我就聽到一聲慘叫。";
+		next;
+		select( "問那個男人的事" );
+		mes "[排隊的泰迪熊]";
+		mes "什麼？";
+		mes "我根本來不及看清楚啊！";
+		next;
+		mes "[排隊的泰迪熊]";
+		mes "哼……嘿嘿……";
+		mes "我排了好幾天的隊，突然覺得一點興趣都沒有了……";
+		next;
+		mes "[排隊的泰迪熊]";
+		mes "你真的那麼好奇的話，我的位置讓給你。你何不進去看看？";
+		next;
+		mes "[排隊的泰迪熊]";
+		mes "我、我才不是害怕呢！";
+		mes "我只是……覺得裡面的東西變得很無聊而已。";
+		mes "因為我已經沒興趣了嘛？！";
+		ill_teddy = 3;
+		erasequest 11557;
+		setquest 11558;
+		close;
+	}
+	if (ill_teddy == 3) {
+		mes "[排隊的泰迪熊]";
+		mes "哼……嘿嘿……";
+		mes "我排了好幾天的隊，突然覺得一點興趣都沒有了……";
+		next;
+		mes "[排隊的泰迪熊]";
+		mes "你真的那麼好奇的話，我的位置讓給你。你何不進去看看？";
+		next;
+		mes "[排隊的泰迪熊]";
+		mes "我、我才不是害怕呢！";
+		mes "我只是……覺得裡面的東西變得很無聊而已。";
+		mes "因為我已經沒興趣了嘛？！";
+		close;
+	}
+	mes "[排隊的泰迪熊]";
+	mes "什麼？";
+	mes "前面那傢伙早就跑掉了！";
+	mes "別搞錯了！";
+	close;
+
+OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(11557) == 1" );
+	end;
+}
+
+ein_dun01,189,87,3	script	某處的入口#IBTin	4_ENERGY_BLUE,{
+	if (ill_teddy < 3) {
+		mes "－現在還進不去－";
+		close;
+	}
+	warp "ein_d02_i",168,197;
+	end;
+}
+
+
+ein_d02_i,170,193,5	script	史蒂芬#IBT	4W_M_02,3,3,{
+	if (checkweight(1201,3) == 0) {
+		mes "－請稍等！！";
+		mes "－你身上的物品太多了。－";
+		mes "－無法領取獎勵。－";
+		mes "－請減輕負重後－";
+		mes "－再試一次。－";
+		close;
+	}
+	if (ill_teddy < 3)
+		end;
+	if (ill_teddy == 3) {
+		mes "[史蒂芬]";
+		mes "可以放開我了吧？！";
+		mes "放開我！";
+		mes "真是糟透了！！！！";
+		npctalk "史蒂芬：可以放開我了吧？！", "", bc_self;
+		cloakoffnpcself( "白色泰迪熊#IBT" );
+		cloakoffnpcself( "泰迪熊#IBT" );
+		next;
+		mes "[泰迪熊]";
+		mes "糟糕！";
+		mes "被、被發現了！";
+		mes "快逃啊！！！！";
+		npctalk "白色泰迪熊：被、被發現了！", "白色泰迪熊#IBT", bc_self;
+		npctalk "泰迪熊：快逃啊！！！！", "泰迪熊#IBT", bc_self;
+		ill_teddy = 4;
+		erasequest 11558;
+		setquest 11559;
+		close2;
+		cloakonnpcself( "白色泰迪熊#IBT" );
+		cloakonnpcself( "泰迪熊#IBT" );
+		end;
+	}
+	if (ill_teddy == 4) {
+		mes "[史蒂芬]";
+		mes "什麼……";
+		mes "那是……";
+		next;
+		mes "[史蒂芬]";
+		mes "喂！";
+		mes "你！";
+		mes "你也看到了吧？";
+		mes "那隻泰迪熊剛剛……";
+		next;
+		select( "告訴他咳嗽青年的事" );
+		mes "[史蒂芬]";
+		mes "嗯？艾音布羅克那個咳嗽的青年拜託你來找我？";
+		mes "是艾西德啊……";
+		next;
+		mes "[史蒂芬]";
+		mes "我跟他說過馬上就回去，可是那傳言到底是怎麼回事？這裡排了一大堆人跟怪物。";
+		next;
+		mes "[史蒂芬]";
+		mes "那艾西德還好嗎？";
+		mes "他咳得那麼嚴重，連覺都睡不好。";
+		next;
+		mes "[史蒂芬]";
+		mes "我得回去送他去醫院才行，可是……";
+		mes "如果我沒看錯的話，那個是……";
+		next;
+		mes "[史蒂芬]";
+		mes "唉……事情變得一團亂……";
+		next;
+		mes "[史蒂芬]";
+		mes "喂。";
+		mes "幫我個忙。";
+		mes "他今天得去醫院，錢一定不夠。";
+		next;
+		mes "[史蒂芬]";
+		mes "我想我得在這裡處理一些事。";
+		mes "你先回去告訴他我沒事。";
+		mes "順便把這筆錢交給他。";
+		next;
+		mes "[史蒂芬]";
+		mes "拜託你了。";
+		mes "等我回去……雖然我沒什麼東西，但一定會回報你的。";
+		npctalk "史蒂芬：拜託你了。", "", bc_self;
+		ill_teddy = 5;
+		erasequest 11559;
+		setquest 11560;
+		close;
+	}
+	if (ill_teddy == 5) {
+		mes "[史蒂芬]";
+		mes "喂。";
+		mes "幫我個忙。";
+		mes "他今天得去醫院，錢一定不夠。";
+		next;
+		mes "[史蒂芬]";
+		mes "我想我得在這裡處理一些事。";
+		mes "你先回去告訴他我沒事。";
+		mes "順便把這筆錢交給他。";
+		next;
+		mes "[史蒂芬]";
+		mes "拜託你了。";
+		mes "等我回去……雖然我沒什麼東西，但一定會回報你的。";
+		npctalk "史蒂芬：拜託你了。", "", bc_self;
+		close;
+	}
+	if (ill_teddy == 6) {
+		mes "[史蒂芬]";
+		mes "喔，你來啦？";
+		mes "他去醫院了嗎？";
+		next;
+		mes "[艾西德]";
+		mes "史蒂芬！";
+		mes "幹嘛讓人這麼擔心……";
+		cloakoffnpcself( "艾西德#IBT_inN01" );
+		next;
+		mes "[史蒂芬]";
+		mes "不是……你怎麼跑來了？";
+		mes "快去醫院啊！";
+		next;
+		mes "[艾西德]";
+		mes "我現在哪有心情去什麼醫院？！";
+		next;
+		mes "[史蒂芬]";
+		mes "唉……";
+		mes "好啦……好啦！";
+		mes "先安靜一點！";
+		mes "你有沒有聽到北邊傳來奇怪的聲音？";
+		npctalk "史蒂芬：唉……真囉唆……", "", bc_self;
+		ill_teddy = 7;
+		erasequest 11561;
+		setquest 11562;
+		close2;
+		cloakonnpcself( "艾西德#IBT_inN01" );
+		end;
+	}
+	if (ill_teddy == 7) {
+		mes "[史蒂芬]";
+		mes "唉……";
+		mes "好啦！";
+		mes "先安靜一點！";
+		mes "你有沒有聽到北邊傳來奇怪的聲音？";
+		npctalk "史蒂芬：唉……真囉唆……", "", bc_self;
+		close;
+	}
+	if (ill_teddy == 8) {
+		if (checkquest(11563,HUNTING) != 2 || checkquest(11564,HUNTING) != 2) {
+			mes "[史蒂芬]";
+			mes "那些傢伙太多了。";
+			mes "這樣太危險了。";
+			mes "先把牠們清乾淨再說吧。";
+			close;
+		}
+		mes "[史蒂芬]";
+		mes "哇……";
+		mes "是你把牠們趕跑的嗎？";
+		next;
+		mes "[艾西德]";
+		mes "那些不就是泰迪熊嗎？";
+		mes "還說要侵略……牠們自稱是羅斯里安，對吧？";
+		cloakoffnpcself( "艾西德#IBT_inN01" );
+		next;
+		mes "[史蒂芬]";
+		mes "這到底是怎麼回事……";
+		mes "我快瘋了……";
+		next;
+		select( "詢問泰迪熊的事" );
+		mes "[艾西德]";
+		mes "史蒂芬說家裡想吃點鹹的東西，所以接了這份工作把它們帶來的。";
+		next;
+		mes "[艾西德]";
+		mes "跟工作內容比起來報酬好得不得了，交貨地點又是礦坑，本來就有點可疑……";
+		next;
+		mes "[艾西德]";
+		mes "聽說那個笨蛋還興奮得很。";
+		next;
+		mes "[史蒂芬]";
+		mes "你說誰是笨蛋！";
+		mes "託你的福，我才得付醫藥費，還得聽你咳嗽……";
+		mes "喔……這麼說來，你好像都不咳了？";
+		npctalk "史蒂芬：你說誰是笨蛋！", "", bc_self;
+		next;
+		mes "[艾西德]";
+		mes "咦……是這樣嗎？";
+		mes "這麼一說，感覺呼吸變順暢了！";
+		next;
+		mes "[史蒂芬]";
+		mes "不管去了醫院幾次都沒好轉……";
+		mes "搞不好只是空氣太差！";
+		npctalk "史蒂芬：比礦坑還糟的空氣……", "", bc_self;
+		next;
+		mes "[艾西德]";
+		mes "不對，現在那不是重點……";
+		mes "我們做的娃娃活過來還會動耶！";
+		mes "牠們甚至還想綁架你！";
+		next;
+		mes "[史蒂芬]";
+		mes "綁架……這麼說來，我回來的路上，還救了一個被兇惡泰迪熊追著跑的男人。";
+		next;
+		mes "[史蒂芬]";
+		mes "……被抓來這裡的不只我一個，對吧？";
+		mes "看來我得留在這裡觀察狀況了。";
+		mes "艾西德！你先回村子去吧。";
+		next;
+		mes "[史蒂芬]";
+		mes "也謝謝你幫了我。";
+		mes "我給不了你太多東西，這是我剛剛找到的稀有礦石，送給你。";
+		mes "說不定哪天會派上用場！";
+		ill_teddy = 9;
+		erasequest 11563;
+		erasequest 11564;
+		getitem 25271,5; // IllusionStone
+		getexp 3500000,2500000;
+		close2;
+		cloakonnpcself( "艾西德#IBT_inN01" );
+		end;
+	}
+
+	// daily
+	switch( checkquest(11566,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes "[史蒂芬]";
+		mes "先休息一下吧。";
+		mes "太勉強的話，只會把身體搞壞。";
+		close;
+	case 2:
+		erasequest 11566;
+		break;
+	}
+	switch( checkquest(11565,HUNTING) ) {
+	case -1:
+		mes "[史蒂芬]";
+		mes "唉……";
+		mes "這些傢伙到底是從哪裡一直冒出來的？";
+		next;
+		mes "[史蒂芬]";
+		mes "像我們這種不擅長戰鬥的人偶師，要從這裡脫身可不容易。";
+		next;
+		mes "[史蒂芬]";
+		mes "我現在也在想辦法處理，但光靠我一個人實在不夠。";
+		mes "你現在不忙的話，幫我打倒^ff0000勤勞的礦工^000000、^ff0000靈魂碎片^000000和^ff0000不祥的黑曜石^000000吧。";
+		mes "各打倒 10 隻的話，我應該就能稍微喘口氣了。";
+		next;
+		if (select( "接受", "放棄" ) == 2) {
+			mes "[史蒂芬]";
+			mes "好吧……";
+			close;
+		}
+		mes "[史蒂芬]";
+		mes "那就麻煩你幫我打倒";
+		mes "^ff0000勤勞的礦工^000000、^ff0000靈魂碎片^000000和^ff0000不祥的黑曜石^000000各 10 隻！";
+		setquest 11565;
+		close;
+	case 0:
+	case 1:
+		mes "[史蒂芬]";
+		mes "狀況如何？";
+		mes "^ff0000勤勞的礦工^000000、^ff0000靈魂碎片^000000和^ff0000不祥的黑曜石^000000處理得怎麼樣了？";
+		close;
+	case 2:
+		mes "[史蒂芬]";
+		mes "哇……";
+		mes "做得好！";
+		mes "現在是不是覺得安全一點了？";
+		erasequest 11565;
+		setquest 11566;
+		getitem 25271,1; // IllusionStone
+		getexp 1000000,900000;
+		close;
+	}
+	end;
+
+OnTouch:
+	if (ill_teddy == 3) {
+		mes "[史蒂芬]";
+		mes "可以放開我了吧？！";
+		mes "放開我！";
+		mes "真是糟透了！！！！";
+		npctalk "史蒂芬：可以放開我了吧？！", "", bc_self;
+		cloakoffnpcself( "白色泰迪熊#IBT" );
+		cloakoffnpcself( "泰迪熊#IBT" );
+		next;
+		mes "[泰迪熊]";
+		mes "糟糕！";
+		mes "被、被發現了！";
+		mes "快逃啊！！！！";
+		npctalk "白色泰迪熊：被、被發現了！", "白色泰迪熊#IBT", bc_self;
+		npctalk "泰迪熊：快逃啊！！！！", "泰迪熊#IBT", bc_self;
+		ill_teddy = 4;
+		erasequest 11558;
+		setquest 11559;
+		close2;
+		cloakonnpcself( "白色泰迪熊#IBT" );
+		cloakonnpcself( "泰迪熊#IBT" );
+		end;
+	}
+	end;
+
+OnInit:
+	// main quest
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(11558) == 1" );
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(11559) == 1" );
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(11561) == 1" );
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "checkquest(11563,HUNTING) == 2 && checkquest(11564,HUNTING) == 2" );
+
+	// daily
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "ill_teddy == 9 && checkquest(11565,HUNTING) == -1 && checkquest(11566,PLAYTIME) == -1" );
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "checkquest(11565,HUNTING) == 2" );
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "checkquest(11566,PLAYTIME) == 2" );
+	end;
+}
+
+ein_d02_i,135,229,1	duplicate(dummy_cloaked_npc)	艾西德#IBT_inN	4_M_NFMAN
+ein_d02_i,169,193,5	duplicate(dummy_cloaked_npc)	白色泰迪熊#IBT	4_TEDDY_BEAR_W
+ein_d02_i,171,193,3	duplicate(dummy_cloaked_npc)	泰迪熊#IBT	4_NASARIAN
+ein_d02_i,172,192,1	duplicate(dummy_cloaked_npc)	艾西德#IBT_inN01	4_M_NFMAN
+
+ein_d02_i,132,233,0	script	#ITBSuspicious place	HIDDEN_WARP_NPC,3,3,{
+	end;
+OnTouch:
+	if (ill_teddy == 7) {
+		mes "[??????]";
+		mes "嗯哈哈哈哈哈哈哈哈哈！！！！";
+		mes "聽好了，各位！";
+		mes "我們再次崛起的日子終於到來了！";
+		cloakoffnpcself( "??????#IBT_inB01" );
+		cloakoffnpcself( "??????#IBT_inB02_1" );
+		cloakoffnpcself( "??????#IBT_inB03" );
+		cloakoffnpcself( "??????#IBT_inB04" );
+		cloakoffnpcself( "??????#IBT_inB05" );
+		cloakoffnpcself( "??????#IBT_inB06" );
+		cloakoffnpcself( "??????#IBT_inB07" );
+		cloakoffnpcself( "??????#IBT_inB08" );
+		cloakoffnpcself( "??????#IBT_inB09" );
+		cloakoffnpcself( "??????#IBT_inB10" );
+		cloakoffnpcself( "??????#IBT_inB11" );
+		cloakoffnpcself( "??????#IBT_inB12" );
+		cloakoffnpcself( "??????#IBT_inB13" );
+		cloakoffnpcself( "??????#IBT_inB15" );
+		cloakoffnpcself( "??????#IBT_inB16" );
+		cloakoffnpcself( "??????#IBT_inB17" );
+		cloakoffnpcself( "??????#IBT_inB18" );
+		cloakoffnpcself( "??????#IBT_inB19" );
+		cloakoffnpcself( "??????#IBT_inB20" );
+		cloakoffnpcself( "??????#IBT_inB21" );
+		cloakoffnpcself( "??????#IBT_inB22" );
+		npctalk "??????：嗯哈哈哈哈哈哈哈哈哈哈！！！！", "??????#IBT_inB01", bc_self;
+		next;
+		mes "[??????]";
+		mes "忘掉那段被困在陰暗潮濕地底的恥辱過去吧。";
+		npctalk "??????：忘掉那段被困在陰暗潮濕地底的恥辱過去吧。", "??????#IBT_inB01", bc_self;
+		next;
+		mes "[??????]";
+		mes "這片土地！！！";
+		npctalk "??????：這片土地！！！", "??????#IBT_inB01", bc_self;
+		next;
+		mes "[??????]";
+		mes "這個世界！！！！";
+		npctalk "??????：這個世界！！！！", "??????#IBT_inB01", bc_self;
+		next;
+		mes "[??????]";
+		mes "直到它們全都臣服在我們羅斯里安的腳下為止！！！！";
+		npctalk "??????：直到它們全都臣服在我們羅斯里安的腳下為止！！！！", "??????#IBT_inB01", bc_self;
+		next;
+		mes "[??????]";
+		mes "我們絕不會停止侵略！";
+		npctalk "??????：我們絕不會停止侵略！", "??????#IBT_inB01", bc_self;
+		next;
+		mes "[羅斯里安]";
+		mes "好！新的身體送到了！";
+		mes "把我們神聖的核心，植入這副只有空殼的身體裡吧！";
+		next;
+		mes "[??????]";
+		mes "德里維斯！快拿過來！！！";
+		next;
+		mes "[德里維斯]";
+		mes "是！！！陛下，在這裡！！！";
+		next;
+		mes "[羅斯里安皇帝]";
+		mes "哈哈……看哪！";
+		mes "這光明又美麗的身姿……";
+		next;
+		mes "[羅斯里安皇帝]";
+		mes "各位！！！";
+		mes "歡迎！";
+		mes "勇敢的新生戰士們！！！！";
+		cloakonnpcself( "??????#IBT_inB02_1" );
+		cloakoffnpcself( "??????#IBT_inB02_2" );
+		npctalk "??????：……喔……啊哈……", "??????#IBT_inB01", bc_self;
+		next;
+		mes "[羅斯里安]";
+		mes "哇啊啊啊啊啊！！！！";
+		mes "皇帝萬歲！！！！";
+		next;
+		mes "[羅斯里安]";
+		mes "萬歲！！！萬歲！！！";
+		next;
+		mes "[羅斯里安]";
+		mes "快看那邊英姿煥發的戰士們！！！";
+		mes "太帥了！！！！";
+		next;
+		mes "[羅斯里安皇帝]";
+		mes "全世界都將拜倒在羅斯里安強大的力量之下！！！！！";
+		next;
+		mes "[羅斯里安]";
+		mes "哇啊啊啊啊啊！！！！";
+		mes "皇帝萬歲！！！！";
+		mes "萬歲！！！萬歲！！！";
+		cloakoffnpcself( "史蒂芬#IBT_inN" );
+		cloakoffnpcself( "艾西德#IBT_inN" );
+		next;
+		mes "[史蒂芬]";
+		mes "等等，那是什麼？";
+		mes "那不是我們做的娃娃嗎？";
+		next;
+		mes "[艾西德]";
+		mes "好像是耶？";
+		next;
+		mes "[史蒂芬]";
+		mes "何止是長得像，根本就是我們做的那隻！";
+		next;
+		mes "[史蒂芬]";
+		mes "就是你縫錯、搞得一團亂的那隻吧？？沒錯！";
+		next;
+		mes "[艾西德]";
+		mes "什麼一團亂……";
+		mes "那隻也有牠自己的可愛之處吧？";
+		next;
+		mes "[史蒂芬]";
+		mes "……可愛的角……";
+		next;
+		mes "[羅斯里安皇帝]";
+		mes "嗯……";
+		mes "哎呀……";
+		next;
+		mes "[羅斯里安皇帝]";
+		mes "看來有老鼠溜進神聖的集會了。";
+		next;
+		mes "[羅斯里安皇帝]";
+		mes "羅斯里安的戰士們！！！！";
+		mes "懲罰入侵者！！！";
+		next;
+		mes "[羅斯里安]";
+		mes "以我們之名！";
+		mes "遵命！";
+		next;
+		mes "[羅斯里安]";
+		mes "哇啊啊啊啊啊！！！";
+		mes "懲罰他們！";
+		mes "有入侵者！！！";
+		next;
+		mes "[史蒂芬]";
+		mes "糟糕！";
+		mes "我們好像被發現了？！";
+		next;
+		mes "[史蒂芬]";
+		mes "喂！";
+		mes "敵人太多了，我們分頭逃吧！";
+		next;
+		mes "[史蒂芬]";
+		mes "追上來的傢伙就看著辦解決掉。";
+		mes "待會兒出口附近見！";
+		ill_teddy = 8;
+		erasequest 11562;
+		setquest 11563;
+		setquest 11564;
+		close2;
+		cloakonnpcself( "史蒂芬#IBT_inN" );
+		cloakonnpcself( "艾西德#IBT_inN" );
+		cloakonnpcself( "??????#IBT_inB01" );
+		cloakonnpcself( "??????#IBT_inB02_2" );
+		cloakonnpcself( "??????#IBT_inB03" );
+		cloakonnpcself( "??????#IBT_inB04" );
+		cloakonnpcself( "??????#IBT_inB05" );
+		cloakonnpcself( "??????#IBT_inB06" );
+		cloakonnpcself( "??????#IBT_inB07" );
+		cloakonnpcself( "??????#IBT_inB08" );
+		cloakonnpcself( "??????#IBT_inB09" );
+		cloakonnpcself( "??????#IBT_inB10" );
+		cloakonnpcself( "??????#IBT_inB11" );
+		cloakonnpcself( "??????#IBT_inB12" );
+		cloakonnpcself( "??????#IBT_inB13" );
+		cloakonnpcself( "??????#IBT_inB15" );
+		cloakonnpcself( "??????#IBT_inB16" );
+		cloakonnpcself( "??????#IBT_inB17" );
+		cloakonnpcself( "??????#IBT_inB18" );
+		cloakonnpcself( "??????#IBT_inB19" );
+		cloakonnpcself( "??????#IBT_inB20" );
+		cloakonnpcself( "??????#IBT_inB21" );
+		cloakonnpcself( "??????#IBT_inB22" );
+		end;
+	}
+	end;
+
+OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(11562) == 1" );
+	end;
+}
+
+ein_d02_i,142,244,3	duplicate(dummy_cloaked_npc)	??????#IBT_inB01	4_NASARIAN_EM
+ein_d02_i,141,244,5	duplicate(dummy_cloaked_npc)	??????#IBT_inB02_1	4_TEDDY_BEAR_B_L
+ein_d02_i,141,244,5	duplicate(dummy_cloaked_npc)	??????#IBT_inB02_2	4_TEDDY_BEAR_B
+ein_d02_i,140,244,7	duplicate(dummy_cloaked_npc)	??????#IBT_inB03	4_TEDDY_BEAR_W
+ein_d02_i,141,240,5	duplicate(dummy_cloaked_npc)	??????#IBT_inB04	4_NASARIAN
+ein_d02_i,139,240,5	duplicate(dummy_cloaked_npc)	??????#IBT_inB05	4_TEDDY_BEAR_W
+ein_d02_i,140,238,5	duplicate(dummy_cloaked_npc)	??????#IBT_inB06	4_NASARIAN
+ein_d02_i,136,240,5	duplicate(dummy_cloaked_npc)	??????#IBT_inB07	4_TEDDY_BEAR_W
+ein_d02_i,133,240,7	duplicate(dummy_cloaked_npc)	??????#IBT_inB08	4_TEDDY_BEAR_B
+ein_d02_i,142,237,7	duplicate(dummy_cloaked_npc)	??????#IBT_inB09	4_NASARIAN
+ein_d02_i,140,236,7	duplicate(dummy_cloaked_npc)	??????#IBT_inB10	4_TEDDY_BEAR_W
+ein_d02_i,142,243,1	duplicate(dummy_cloaked_npc)	??????#IBT_inB11	4_NASARIAN
+ein_d02_i,144,242,3	duplicate(dummy_cloaked_npc)	??????#IBT_inB12	4_NASARIAN
+ein_d02_i,144,240,1	duplicate(dummy_cloaked_npc)	??????#IBT_inB13	4_NASARIAN
+ein_d02_i,141,246,5	duplicate(dummy_cloaked_npc)	??????#IBT_inB14	4_TEDDY_BEAR_W
+ein_d02_i,141,237,7	duplicate(dummy_cloaked_npc)	??????#IBT_inB15	4_NASARIAN
+ein_d02_i,141,242,7	duplicate(dummy_cloaked_npc)	??????#IBT_inB16	4_TEDDY_BEAR_B
+ein_d02_i,137,240,7	duplicate(dummy_cloaked_npc)	??????#IBT_inB17	4_NASARIAN
+ein_d02_i,136,238,7	duplicate(dummy_cloaked_npc)	??????#IBT_inB18	4_NASARIAN
+ein_d02_i,138,238,7	duplicate(dummy_cloaked_npc)	??????#IBT_inB19	4_NASARIAN
+ein_d02_i,141,241,7	duplicate(dummy_cloaked_npc)	??????#IBT_inB20	4_TEDDY_BEAR_B
+ein_d02_i,145,241,1	duplicate(dummy_cloaked_npc)	??????#IBT_inB21	4_NASARIAN
+ein_d02_i,140,243,5	duplicate(dummy_cloaked_npc)	??????#IBT_inB22	4_NASARIAN
+ein_d02_i,133,233,7	duplicate(dummy_cloaked_npc)	史蒂芬#IBT_inN	4W_M_02
+
+ein_d02_i,168,206,5	script	憂鬱的泰迪熊#ITB	4_TEDDY_BEAR_B_L,{
+	if (checkweight(1201,3) == 0) {
+		mes "－請稍等！！";
+		mes "－你身上的物品太多了。－";
+		mes "－無法領取獎勵。－";
+		mes "－請減輕負重後－";
+		mes "－再試一次。－";
+		close;
+	}
+	if (ill_teddy < 9) {
+		mes "[憂鬱的泰迪熊]";
+		mes "啊……";
+		mes "這是夢還是現實……";
+		mes "我是死了……還是活著……";
+		next;
+		mes "[憂鬱的泰迪熊]";
+		mes "我們……不該回來的……";
+		mes "我得回去才行……";
+		close;
+	}
+	switch( checkquest(11569,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes "[憂鬱的泰迪熊]";
+		mes "唉……別那樣催我嘛……";
+		close;
+	case 2:
+		erasequest 11569;
+		break;
+	}
+	switch( checkquest(11567,HUNTING) ) {
+	case -1:
+		mes "[憂鬱的泰迪熊]";
+		mes "啊……";
+		mes "這是夢還是現實……";
+		mes "我是死了……還是活著……";
+		next;
+		mes "[憂鬱的泰迪熊]";
+		mes "我們……不該回來的……";
+		mes "我得回去才行……";
+		next;
+		mes "[憂鬱的泰迪熊]";
+		mes "喂……別光站著，幫幫我……";
+		mes "幫幫我……幫幫羅斯里安……";
+		next;
+		mes "[憂鬱的泰迪熊]";
+		mes "^ff0000紅色泰迪熊、黃色泰迪熊、綠色泰迪熊、藍色泰迪熊和白色泰迪熊各打倒 10 隻^000000，讓牠們回到深處……好好安息……";
+		next;
+		if (select( "接受", "放棄" ) == 2) {
+			mes "[憂鬱的泰迪熊]";
+			mes "……啊……";
+			close;
+		}
+		mes "[憂鬱的泰迪熊]";
+		mes "我想結束這場……地獄般的惡夢……";
+		mes "拜託了……";
+		setquest 11567;
+		setquest 11568;
+		close;
+	case 0:
+	case 1:
+		mes "[憂鬱的泰迪熊]";
+		mes "啊……安息的日子什麼時候才會來……";
+		mes "……託付的事還沒好嗎……";
+		close;
+	case 2:
+		switch( checkquest(11568,HUNTING) ) {
+		case -1:
+			end;
+		case 0:
+		case 1:
+			mes "[憂鬱的泰迪熊]";
+			mes "啊……安息的日子什麼時候才會來……";
+			mes "……託付的事還沒好嗎……";
+			close;
+		case 2:
+			mes "[憂鬱的泰迪熊]";
+			mes "為什麼……還是揮之不去……";
+			mes "這可怕的惡夢……";
+			erasequest 11567;
+			erasequest 11568;
+			setquest 11569;
+			getitem 25271,1; // IllusionStone
+			getexp 1300000,1000000;
+			close;
+		}
+		end;
+	}
+	end;
+
+OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "ill_teddy == 9 && checkquest(11569,PLAYTIME) == -1 && checkquest(11567,HUNTING) == -1 && checkquest(11568,HUNTING) == -1" );
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "checkquest(11569,PLAYTIME) == 2" );
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "checkquest(11567,HUNTING) == 2 && checkquest(11568,HUNTING) == 2" );
+	end;
+}
+
+
+ein_d02_i,191,192,3	script	瓷娃娃工匠#ITB	4_F_HUWOMAN,{
+	if (checkweight(1201,3) == 0) {
+		mes "－請稍等！！";
+		mes "－你身上的物品太多了。－";
+		mes "－無法領取獎勵。－";
+		mes "－請減輕負重後－";
+		mes "－再試一次。－";
+		close;
+	}
+	if (ill_teddy < 9) {
+		mes "[瓷娃娃工匠]";
+		mes "呀啊啊啊啊啊！！！！！";
+		mes "嚇、嚇到你了吧！";
+		close;
+	}
+	switch( checkquest(11571,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes "[瓷娃娃工匠]";
+		mes "冒險家，歡迎回來。";
+		mes "託你的福，我才能繼續在礦坑深處做研究。";
+		mes "請在黎明時再來吧。";
+		close;
+	case 2:
+		erasequest 11571;
+		break;
+	}
+	switch( checkquest(11570,HUNTING) ) {
+	case -1:
+		mes "[瓷娃娃工匠]";
+		mes "呀啊啊啊啊啊！！！！！";
+		mes "嚇、嚇到你了吧！";
+		next;
+		mes "[瓷娃娃工匠]";
+		mes "你有沒有在附近看到一隻巨大的^ff0000閃耀的泰迪熊^000000？";
+		mes "我好不容易才逃到入口，可是每次想離開牠就會出現，害我在這裡躲了好幾天。";
+		next;
+		if (select( "幫忙", "放棄" ) == 2) {
+			mes "[瓷娃娃工匠]";
+			mes "嗚嗚！";
+			mes "完蛋了！！！";
+			mes "我要永遠被困在這裡了！";
+			close;
+		}
+		mes "[瓷娃娃工匠]";
+		mes "得救了！！！";
+		mes "你看到了嗎？";
+		mes "就是那隻巨大的^ff0000閃耀的泰迪熊^000000。";
+		mes "你一定要打倒牠！";
+		setquest 11570;
+		close;
+	case 0:
+	case 1:
+		mes "[瓷娃娃工匠]";
+		mes "狀況如何？";
+		mes "你打倒^ff0000閃耀的泰迪熊^000000了嗎？";
+		close;
+	case 2:
+		mes "[瓷娃娃工匠]";
+		mes "你真的打倒牠了！";
+		mes "太感謝你了，這是一點小小的謝禮。";
+		erasequest 11570;
+		setquest 11571;
+		getitem 25271,1; // IllusionStone
+		getexp 1500000,1100000;
+		close;
+	}
+	end;
+
+OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "ill_teddy == 9 && checkquest(11571,PLAYTIME) == -1 && checkquest(11570,HUNTING) == -1" );
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "checkquest(11571,PLAYTIME) == 2" );
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "checkquest(11570,HUNTING) == 2" );
+	end;
+}
+
+ein_d02_i,169,244,1	script	白熊#ITBz01	4_TEDDY_BEAR_W,3,3,{
+	end;
+OnTouch:
+	npctalk "白色泰迪熊：啊……親愛的夏綠蒂……怎麼會在這種地方……", "", bc_self;
+	end;
+}
+
+ein_d02_i,169,244,1	script	病懨懨的泰迪熊#ITBz02	4_TEDDY_BEAR_B_L,{
+	npctalk "泰迪熊：你到底對我做了什麼……", "", bc_self;
+	end;
+}
+
+//============================================================
+//= 幻影石交換（Bear Wanting Illusion Stone）
+//============================================================
+
+ein_d02_i,177,158,3	script	想要幻影石的熊#ITB	4_NASARIAN,{
+	mes "[想要幻影石的熊]";
+	mes "只要給我^ff0000幻影石^000000，我就幫你做好事！";
+	next;
+	switch( select( "為什麼在這裡", "好事情 [幻影裝備]", "離開" ) ) {
+	case 1:
+		mes "[想要幻影石的熊]";
+		mes "我也不知道為什麼……！";
+		mes "其他泰迪熊都在排隊，所以我也跟著排了！";
+		mes "哇啊啊啊啊！！！！";
+		mes "我都不知道它在這裡！";
+		next;
+		mes "[想要幻影石的熊]";
+		mes "有幻影石的泰迪熊！";
+		mes "很強！";
+		mes "我一顆幻影石都沒有！";
+		mes "比較弱……想變強……";
+		next;
+		mes "[想要幻影石的熊]";
+		mes "幻影石是什麼？";
+		mes "我不知道，但是我想要！";
+		close;
+	case 2:
+		mes "[想要幻影石的熊]";
+		mes "可以把你手上的東西變得更好！";
+		next;
+		mes "[想要幻影石的熊]";
+		mes "想要變好的話，就帶^ff0000精鍊 +9 以上的裝備來。原本的會全部消失……哈哈？^000000";
+		next;
+		mes "[想要幻影石的熊]";
+		mes "^ff0000幻影石^000000！！！幻影石是最重要的，但是……也需要其他材料。";
+		mes "想要好東西，就得拿別的好東西來換。";
+		next;
+		close2;
+		callshop( "barter_ill_teddy" );
+		end;
+	case 3:
+		mes "[想要幻影石的熊]";
+		mes "好吧……";
+		close;
+	}
+	end;
+}

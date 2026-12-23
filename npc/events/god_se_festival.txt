@@ -1,0 +1,773 @@
+//===== rAthena Script ======================================= 
+//= Valkyrie's Gift NPCs
+//===== By: ================================================== 
+//= L0ne_W0lf
+//===== Current Version: ===================================== 
+//= 1.1
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Post-God Item SE Creation Summoning Event 
+//= Second Sister is a custom translation.
+//===== Additional Comments: ================================= 
+//= 1.0 First version. [L0ne_W0lf]
+//= 1.1 Added GM management function. [Euphy]
+//============================================================ 
+
+// Original name: "慶典管理員#god_se_fes00"
+yuno,1,1,0	script	慶典管理員#gq_fes0	891,{
+	callfunc "F_GM_NPC";
+	mes "[慶典管理員]";
+	mes "我是神器SE任務的慶典NPC管理員。";
+	mes "請輸入密碼。";
+	next;
+	if (callfunc("F_GM_NPC","07godsefes",1) == 0) {
+		mes "[慶典管理員]";
+		mes "密碼錯誤。";
+		close;
+	}
+	mes "[慶典管理員]";
+	mes "你想做什麼？";
+	next;
+	switch(select("關閉慶典NPC:啟用慶典NPC")) {
+	case 1:
+		mes "[慶典管理員]";
+		mes "結束慶典並關閉NPC。";
+		donpcevent "莉米米拉維#gq_fes01::Onover";
+		donpcevent "莉米米拉維#gq_fes01::Onover";
+		close;
+	case 2:
+		mes "[慶典管理員]";
+		mes "重置慶典並啟用NPC。";
+		donpcevent "莉米米拉維#gq_fes01::Onover";
+		donpcevent "莉米米拉維#gq_fes01::OnEnable";
+		close;
+	}
+}
+
+yuno,118,192,5	script	莉米米拉維#gq_fes01	891,{
+	if (countitem(7840) > 0) {
+		mes "[莉米米拉維]";
+		mes "這就是那朵花。";
+		mes "這只是形式，但讓我確認你的資格。";
+		next;
+		if (is_guild_leader() == true) {
+			mes "[莉米米拉維]";
+			mes "確認你的資格為公會會長。";
+			next;
+			mes "[莉米米拉維]";
+			mes "不知道你是否了解這朵花的用途... 讓我為你解釋。";
+			next;
+			mes "[莉米米拉維]";
+			mes "這是女武神的願望少女賜予的神聖之花，可以由特定的召喚者召喚特定怪物。";
+			next;
+			mes "[莉米米拉維]";
+			mes "這個世界只有兩位召喚者...";
+			mes "我和我的姊妹Rhehe...";
+			next;
+			mes "[莉米米拉維]";
+			mes "我們完全不同，但我們可以...";
+			next;
+			mes "[莉米米拉維]";
+			mes "...................................";
+			next;
+			mes "[莉米米拉維]";
+			mes "總之，";
+			mes "你想召喚怪物嗎？";
+			next;
+			switch(select("不要召喚:請召喚")) {
+			case 1:
+				mes "[莉米米拉維]";
+				mes "我不喜歡被別人打斷..";
+				next;
+				mes "[莉米米拉維]";
+				mes "但這只是工作。";
+				close;
+			case 2:
+				break;
+			}
+			mes "[莉米米拉維]";
+			mes "我來解釋如何召喚怪物。";
+			mes "這朵花可以在朱諾召喚'女武神的祝福'和'女武神的禮物'怪物一小時。";
+			next;
+			mes "[莉米米拉維]";
+			mes "會發佈公告說明召喚了哪種怪物。";
+			mes "這個慶典是願望少女為全世界冒險者準備的。";
+			next;
+			mes "[莉米米拉維]";
+			mes "那麼，你準備好召喚怪物了嗎？";
+			next;
+			switch(select("不，我還沒準備好。:是的！我準備好了。")) {
+			case 1:
+				mes "[莉米米拉維]";
+				mes "如果還沒準備好，為什麼來找我？";
+				next;
+				mes "[莉米米拉維]";
+				mes "我會等你準備好。";
+				mes "畢竟這只是工作。";
+				close;
+			case 2:
+				break;
+			}
+			mes "[莉米米拉維]";
+			mes "現在我們準備好了。";
+			next;
+			if ($@gqse_festival == 0) {
+				mes "[莉米米拉維]";
+				mes "好的，我們開始召喚怪物吧。";
+				delitem 7840,1; //Valkyrie's_Gift
+				next;
+				mes "[莉米米拉維]";
+				mes "祝你有個愉快的時光。";
+				donpcevent "莉米米拉維#gq_fes01::OnStart";
+				
+				announce "["+ strcharinfo(0) +"] 是 ["+ GetGuildName( getcharid(2) ) +"] 的成員，正在'朱諾'召喚'女武神的禮物'。",bc_all,"0x70dbdb";
+				close;
+			}
+			else {
+				mes "[莉米米拉維]";
+				mes "似乎其他地方已經有女武神的祝福召喚儀式正在進行。";
+				next;
+				mes "[莉米米拉維]";
+				mes "請稍後再試。";
+				close;
+			}
+		}
+		else {
+			mes "[莉米米拉維]";
+			mes "看來你還不夠資格。";
+			next;
+			mes "[莉米米拉維]";
+			mes "不知道你是怎麼得到那朵花的，但如果你沒有能力領導他人.. 就無法繼續。";
+			next;
+			mes "[莉米米拉維]";
+			mes "太嚴格了？";
+			mes "嗯，能怎麼辦呢，這也是工作的一部分。";
+			close;
+		}
+	}
+	else {
+		mes "[莉米米拉維]";
+		mes "你沒有任何憑證嗎？";
+		close;
+	}
+
+OnInit:
+	enablenpc "莉米米拉維#gq_fes01";
+	end;
+
+OnEnable:
+	enablenpc "莉米米拉維#gq_fes01";
+	end;
+
+OnDisable:
+	disablenpc "莉米米拉維#gq_fes01";
+	end;
+
+OnStart:
+	initnpctimer;
+	set $@gqse_festival,1;
+	end;
+
+Oncall:
+	if (mobcount("yuno","莉米米拉維#gq_fes01::OnMyMobDead") < 31) {
+		monster "yuno",0,0,"Valkyrie's Blessing",1083,100,"莉米米拉維#gq_fes01::OnMyMobDead";
+		monster "yuno",0,0,"Valkyrie's Gift",1951,25,"莉米米拉維#gq_fes01::OnMyMobDead";
+		monster "yuno",0,0,"Valkyrie's Gift",1952,25,"莉米米拉維#gq_fes01::OnMyMobDead";
+		monster "yuno",0,0,"Valkyrie's Gift",1953,25,"莉米米拉維#gq_fes01::OnMyMobDead";
+		monster "yuno",0,0,"Valkyrie's Gift",1954,25,"莉米米拉維#gq_fes01::OnMyMobDead";
+		monster "yuno",0,0,"Valkyrie's Prank",1002,10,"莉米米拉維#gq_fes01::OnMyMobDead";
+	}
+	else if (mobcount("yuno","莉米米拉維#gq_fes01::OnMyMobDead") > 149) {
+		monster "yuno",0,0,"Valkyrie's Blessing",1083,1,"莉米米拉維#gq_fes01::OnMyMobDead";
+		monster "yuno",0,0,"Valkyrie's Gift",1951,1,"莉米米拉維#gq_fes01::OnMyMobDead";
+		monster "yuno",0,0,"Valkyrie's Gift",1952,1,"莉米米拉維#gq_fes01::OnMyMobDead";
+		monster "yuno",0,0,"Valkyrie's Gift",1953,1,"莉米米拉維#gq_fes01::OnMyMobDead";
+		monster "yuno",0,0,"Valkyrie's Gift",1954,1,"莉米米拉維#gq_fes01::OnMyMobDead";
+	}
+	else {
+		monster "yuno",0,0,"Valkyrie's Blessing",1083,50,"莉米米拉維#gq_fes01::OnMyMobDead";
+		monster "yuno",0,0,"Valkyrie's Gift",1951,10,"莉米米拉維#gq_fes01::OnMyMobDead";
+		monster "yuno",0,0,"Valkyrie's Gift",1952,10,"莉米米拉維#gq_fes01::OnMyMobDead";
+		monster "yuno",0,0,"Valkyrie's Gift",1953,10,"莉米米拉維#gq_fes01::OnMyMobDead";
+		monster "yuno",0,0,"Valkyrie's Gift",1954,10,"莉米米拉維#gq_fes01::OnMyMobDead";
+		monster "yuno",0,0,"Valkyrie's Prank",1002,5,"莉米米拉維#gq_fes01::OnMyMobDead";
+	}
+	end;
+
+Onover:
+	killmonster "yuno","莉米米拉維#gq_fes01::OnMyMobDead";
+	set $@gqse_festival,0;
+	stopnpctimer;
+	end;
+
+OnMyMobDead:
+	end;
+
+OnTimer10000:
+	announce "召喚儀式將在5分鐘後於朱諾開始。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer13000:
+	announce "請來朱諾參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer120000:
+	announce "召喚儀式將在3分鐘後於朱諾開始。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer123000:
+	announce "請來朱諾參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer240000:
+	announce "召喚儀式將在1分鐘後於朱諾開始。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer243000:
+	announce "請來朱諾參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer300000:
+	announce "第一個'女武神的禮物'已由願望少女在朱諾召喚。",bc_all,"0x70dbdb";
+	donpcevent "莉米米拉維#gq_fes01::Oncall";
+	end;
+
+OnTimer303000:
+	announce "召喚儀式將以五分鐘為間隔進行12次，持續約一小時。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer308000:
+	announce "請來朱諾參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer600000:
+	announce "第二個'女武神的禮物'已由願望少女在朱諾召喚。",bc_all,"0x70dbdb";
+	donpcevent "莉米米拉維#gq_fes01::oncall";
+	end;
+
+OnTimer603000:
+	announce "召喚儀式將以五分鐘為間隔進行12次，持續約一小時。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer608000:
+	announce "請來朱諾參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer900000:
+	announce "第三個'女武神的禮物'已由願望少女在朱諾召喚。",bc_all,"0x70dbdb";
+	donpcevent "莉米米拉維#gq_fes01::Oncall";
+	end;
+
+OnTimer903000:
+	announce "召喚儀式將以五分鐘為間隔進行12次，持續約一小時。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer908000:
+	announce "請來朱諾參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer1200000:
+	announce "第四個'女武神的禮物'已由願望少女在朱諾召喚。",bc_all,"0x70dbdb";
+	donpcevent "莉米米拉維#gq_fes01::Oncall";
+	end;
+
+OnTimer1203000:
+	announce "召喚儀式將以五分鐘為間隔進行12次，持續約一小時。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer1208000:
+	announce "請來朱諾參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer1500000:
+	announce "第五個'女武神的禮物'已由願望少女在朱諾召喚。",bc_all,"0x70dbdb";
+	donpcevent "莉米米拉維#gq_fes01::Oncall";
+	end;
+
+OnTimer1503000:
+	announce "召喚儀式將以五分鐘為間隔進行12次，持續約一小時。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer1508000:
+	announce "請來朱諾參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer1800000:
+	announce "第六個'女武神的禮物'已由願望少女在朱諾召喚。",bc_all,"0x70dbdb";
+	donpcevent "莉米米拉維#gq_fes01::Oncall";
+	end;
+
+OnTimer1803000:
+	announce "召喚儀式將以五分鐘為間隔進行12次，持續約一小時。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer1808000:
+	announce "請來朱諾參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer2100000:
+	announce "第七個'女武神的禮物'已由願望少女在朱諾召喚。",bc_all,"0x70dbdb";
+	donpcevent "莉米米拉維#gq_fes01::Oncall";
+	end;
+
+OnTimer2103000:
+	announce "召喚儀式將以五分鐘為間隔進行12次，持續約一小時。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer2108000:
+	announce "請來朱諾參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer2400000:
+	announce "第八個'女武神的禮物'已由願望少女在朱諾召喚。",bc_all,"0x70dbdb";
+	donpcevent "莉米米拉維#gq_fes01::Oncall";
+	end;
+
+OnTimer2403000:
+	announce "召喚儀式將以五分鐘為間隔進行12次，持續約一小時。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer2408000:
+	announce "請來朱諾參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer2700000:
+	announce "第九個'女武神的禮物'已由願望少女在朱諾召喚。",bc_all,"0x70dbdb";
+	donpcevent "莉米米拉維#gq_fes01::Oncall";
+	end;
+
+OnTimer2703000:
+	announce "召喚儀式將以五分鐘為間隔進行12次，持續約一小時。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer2708000:
+	announce "請來朱諾參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer3000000:
+	announce "第十個'女武神的禮物'已由願望少女在朱諾召喚。",bc_all,"0x70dbdb";
+	donpcevent "莉米米拉維#gq_fes01::Oncall";
+	end;
+
+OnTimer3003000:
+	announce "召喚儀式將以五分鐘為間隔進行12次，持續約一小時。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer3008000:
+	announce "請來朱諾參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer3300000:
+	announce "第十一個'女武神的禮物'已由願望少女在朱諾召喚。",bc_all,"0x70dbdb";
+	donpcevent "莉米米拉維#gq_fes01::Oncall";
+	end;
+
+OnTimer3303000:
+	announce "召喚儀式將以五分鐘為間隔進行12次，持續約一小時。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer3308000:
+	announce "請來朱諾參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer3600000:
+	announce "第十二個'女武神的禮物'已由願望少女在朱諾召喚。",bc_all,"0x70dbdb";
+	donpcevent "莉米米拉維#gq_fes01::Oncall";
+	end;
+
+OnTimer3603000:
+	announce "最後的儀式將進行5分鐘。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer3608000:
+	announce "請來朱諾參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer3900000:
+	announce "整個儀式現在結束了，相信大家都玩得很開心。",bc_all,"0x70dbdb";
+	donpcevent "莉米米拉維#gq_fes01::Onover";
+	end;
+}
+
+
+// Original name: "慶典管理員#god_se_fes02"
+rachel,1,1,0	script	慶典管理員#gq_fes2	891,{
+	callfunc "F_GM_NPC";
+	mes "[慶典管理員]";
+	mes "我是神器SE任務的慶典NPC管理員。";
+	mes "請輸入密碼。";
+	next;
+	if (callfunc("F_GM_NPC","07godsefes",1) == 0) {
+		mes "[慶典管理員]";
+		mes "密碼錯誤。";
+		close;
+	}
+	mes "[慶典管理員]";
+	mes "你想做什麼？";
+	next;
+	switch(select("關閉慶典NPC:啟用慶典NPC")) {
+	case 1:
+		mes "[慶典管理員]";
+		mes "結束慶典並關閉NPC。";
+		donpcevent "蕾嘿嘿拉維#gq_fes03::Onover";
+		donpcevent "蕾嘿嘿拉維#gq_fes03::Ondisable";
+		close;
+	case 2:
+		mes "[慶典管理員]";
+		mes "重置慶典並啟用NPC。";
+		donpcevent "蕾嘿嘿拉維#gq_fes03::Onover";
+		donpcevent "蕾嘿嘿拉維#gq_fes03::OnEnable";
+		close;
+	}
+}
+
+rachel,132,117,3	script	蕾嘿嘿拉維#gq_fes03	891,{
+	if (countitem(7840) > 0) {
+		mes "[蕾嘿嘿拉維]";
+		mes "一朵花!!";
+		mes "我們開始吧？";
+		next;
+		if (is_guild_leader() == true) {
+			mes "[蕾嘿嘿拉維]";
+			mes "哎呀，這麼年輕就是公會會長？你的會員一定很羨慕。";
+			next;
+			mes "[蕾米米拉維]";
+			mes "不確定你是否了解那朵花的用途，讓我簡短說明。";
+			next;
+			mes "[蕾米米拉維]";
+			mes "那朵花是女武神願望少女親自賜予的禮物。";
+			mes "可以在特殊區域由召喚者用來召喚特殊怪物。";
+			next;
+			mes "[蕾嘿嘿拉維]";
+			mes "世界上只有兩位能使用那朵花的召喚者。";
+			mes "一個是我，另一個是我的雙胞胎姊妹Reumimi。";
+			next;
+			mes "[蕾嘿嘿拉維]";
+			mes "雙胞胎姊妹，但我們不太像，小指頭在你面前 ...";
+			next;
+			mes "[蕾嘿嘿拉維]";
+			mes "..................................";
+			mes ".....哎呀！我不應該告訴任何人的...";
+			next;
+			mes "[蕾嘿嘿拉維]";
+			mes "... 呵呵呵，總之繼續吧。";
+			mes "所以你想不想召喚！？";
+			next;
+			switch(select("不要召喚:召喚")) {
+			case 1:
+				mes "[蕾嘿嘿拉維]";
+				mes "...*哭泣*。";
+				next;
+				mes "[蕾嘿嘿拉維]";
+				mes "如果跟我沒事，請不要開始對話。";
+				mes "如果是我姊姊，她一定會讓你出糗。";
+				close;
+			case 2:
+				break;
+			}
+			mes "[蕾嘿嘿拉維]";
+			mes "好吧，我來簡單說明召喚儀式。";
+			mes "在朱諾，用那朵花進行召喚儀式可以召喚女武神的祝福和女武神的禮物。";
+			mes "召喚儀式的效果將持續約一小時。";
+			next;
+			mes "[蕾嘿嘿拉維]";
+			mes "召喚儀式期間會持續廣播。";
+			mes "這是女武神願望少女的好意，為了讓各地冒險者齊聚參加慶典。";
+			next;
+			mes "[蕾嘿嘿拉維]";
+			mes "你準備好開始召喚儀式了嗎~？";
+			next;
+			switch(select("不，還沒。:是的！我準備好了！")) {
+			case 1:
+				mes "[蕾嘿嘿拉維]";
+				mes "你還沒準備好，為什麼來找我？";
+				next;
+				mes "[蕾嘿嘿拉維]";
+				mes "好吧，如果你有別的事要忙，我會等的。";
+				mes "畢竟那也是我工作的一部分。";
+				close;
+			case 2:
+				break;
+			}
+			mes "[蕾嘿嘿拉維]";
+			mes "好的，我來查看適合開始召喚儀式的時間。";
+			next;
+			if ($@gqse_festival == 0) {
+				mes "[蕾嘿嘿拉維]";
+				mes "好！現在似乎是個好時機，開始吧！";
+				delitem 7840,1; //Valkyrie_Gift
+				next;
+				mes "[蕾嘿嘿拉維]";
+				mes "希望你玩得開心！";
+				donpcevent "蕾嘿嘿拉維#gq_fes03::OnStart";
+				announce "["+ strcharinfo(0) +"] 是 ["+ GetGuildName( getcharid(2) ) +"] 的成員，正在'拉赫'召喚'女武神的禮物'。",bc_all,"0x70dbdb";
+				close;
+			}
+			else {
+				mes "[蕾嘿嘿拉維]";
+				mes "*哭泣*";
+				mes "現在似乎不是好時機。";
+				next;
+				mes "[蕾嘿嘿拉維]";
+				mes "請稍後再試。";
+				close;
+			}
+		}
+		else {
+			mes "[蕾嘿嘿拉維]";
+			mes "...看來你的地位還不夠資格跟我說話？";
+			next;
+			mes "[蕾嘿嘿拉維]";
+			mes "不知道你是怎麼得到那朵花的，但如果你沒有能力領導他人.. 就無法繼續。";
+			next;
+			mes "[蕾嘿嘿拉維]";
+			mes "太嚴格了？";
+			mes "嗯，能怎麼辦呢，這也是工作的一部分。";
+			close;
+		}
+	}
+	else {
+		mes "[蕾嘿嘿拉維]";
+		mes "你沒有什麼能證明自己的東西嗎？";
+		close;
+	}
+
+OnInit:
+	enablenpc "蕾嘿嘿拉維#gq_fes03";
+	end;
+
+OnEnable:
+	enablenpc "蕾嘿嘿拉維#gq_fes03";
+	end;
+
+OnDisable:
+	disablenpc "蕾嘿嘿拉維#gq_fes03";
+	end;
+
+OnStart:
+	initnpctimer;
+	set $@gqse_festival,1;
+	end;
+
+Oncall:
+	if (mobcount("rachel","蕾嘿嘿拉維#gq_fes03::OnMyMobDead") < 31) {
+		monster "rachel",0,0,"Valkyrie's Blessing",1083,100,"蕾嘿嘿拉維#gq_fes03::OnMyMobDead";
+		monster "rachel",0,0,"Valkyrie's Gift",1951,25,"蕾嘿嘿拉維#gq_fes03::OnMyMobDead";
+		monster "rachel",0,0,"Valkyrie's Gift",1952,25,"蕾嘿嘿拉維#gq_fes03::OnMyMobDead";
+		monster "rachel",0,0,"Valkyrie's Gift",1953,25,"蕾嘿嘿拉維#gq_fes03::OnMyMobDead";
+		monster "rachel",0,0,"Valkyrie's Gift",1954,25,"蕾嘿嘿拉維#gq_fes03::OnMyMobDead";
+		monster "rachel",0,0,"Valkyrie's Prank",1002,10,"蕾嘿嘿拉維#gq_fes03::OnMyMobDead";
+	}
+	else if (mobcount("rachel","蕾嘿嘿拉維#gq_fes03::OnMyMobDead") > 149) {
+		monster "rachel",0,0,"Valkyrie's Blessing",1083,1,"蕾嘿嘿拉維#gq_fes03::OnMyMobDead";
+		monster "rachel",0,0,"Valkyrie's Gift",1951,1,"蕾嘿嘿拉維#gq_fes03::OnMyMobDead";
+		monster "rachel",0,0,"Valkyrie's Gift",1952,1,"蕾嘿嘿拉維#gq_fes03::OnMyMobDead";
+		monster "rachel",0,0,"Valkyrie's Gift",1953,1,"蕾嘿嘿拉維#gq_fes03::OnMyMobDead";
+		monster "rachel",0,0,"Valkyrie's Gift",1954,1,"蕾嘿嘿拉維#gq_fes03::OnMyMobDead";
+	}
+	else {
+		monster "rachel",0,0,"Valkyrie's Blessing",1083,50,"蕾嘿嘿拉維#gq_fes03::OnMyMobDead";
+		monster "rachel",0,0,"Valkyrie's Gift",1951,10,"蕾嘿嘿拉維#gq_fes03::OnMyMobDead";
+		monster "rachel",0,0,"Valkyrie's Gift",1952,10,"蕾嘿嘿拉維#gq_fes03::OnMyMobDead";
+		monster "rachel",0,0,"Valkyrie's Gift",1953,10,"蕾嘿嘿拉維#gq_fes03::OnMyMobDead";
+		monster "rachel",0,0,"Valkyrie's Gift",1954,10,"蕾嘿嘿拉維#gq_fes03::OnMyMobDead";
+		monster "rachel",0,0,"Valkyrie's Prank",1002,5,"蕾嘿嘿拉維#gq_fes03::OnMyMobDead";
+	}
+	end;
+
+Onover:
+	killmonster "rachel","蕾嘿嘿拉維#gq_fes03::OnMyMobDead";
+	set $@gqse_festival,0;
+	stopnpctimer;
+	end;
+
+OnMyMobDead:
+	end;
+
+OnTimer10000:
+	announce "召喚儀式將在5分鐘後於拉赫開始。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer13000:
+	announce "請來拉赫參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer120000:
+	announce "女武神的禮物召喚將在約3分鐘後於拉赫開始。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer123000:
+	announce "請來拉赫參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer240000:
+	announce "召喚儀式將在1分鐘後於拉赫開始。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer243000:
+	announce "請來拉赫參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer300000:
+	announce "第一個'女武神的禮物'已由願望少女在拉赫召喚。",bc_all,"0x70dbdb";
+	donpcevent "蕾嘿嘿拉維#gq_fes03::Oncall";
+	end;
+
+OnTimer303000:
+	announce "召喚儀式將以五分鐘為間隔進行12次，持續約一小時。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer308000:
+	announce "請來拉赫參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer600000:
+	announce "第二個'女武神的禮物'已由願望少女在拉赫召喚。",bc_all,"0x70dbdb";
+	donpcevent "蕾嘿嘿拉維#gq_fes03::Oncall";
+	end;
+
+OnTimer603000:
+	announce "召喚儀式將以五分鐘為間隔進行12次，持續約一小時。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer608000:
+	announce "請來拉赫參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer900000:
+	announce "第三個'女武神的禮物'已由願望少女在拉赫召喚。",bc_all,"0x70dbdb";
+	donpcevent "蕾嘿嘿拉維#gq_fes03::Oncall";
+	end;
+
+OnTimer903000:
+	announce "召喚儀式將以五分鐘為間隔進行12次，持續約一小時。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer908000:
+	announce "請來拉赫參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer1200000:
+	announce "第四個'女武神的禮物'已由願望少女在拉赫召喚。",bc_all,"0x70dbdb";
+	donpcevent "蕾嘿嘿拉維#gq_fes03::Oncall";
+	end;
+
+OnTimer1203000:
+	announce "召喚儀式將以五分鐘為間隔進行12次，持續約一小時。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer1208000:
+	announce "請來拉赫參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer1500000:
+	announce "第五個'女武神的禮物'已由願望少女在拉赫召喚。",bc_all,"0x70dbdb";
+	donpcevent "蕾嘿嘿拉維#gq_fes03::Oncall";
+	end;
+
+OnTimer1503000:
+	announce "召喚儀式將以五分鐘為間隔進行12次，持續約一小時。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer1508000:
+	announce "請來拉赫參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer1800000:
+	announce "第六個'女武神的禮物'已由願望少女在拉赫召喚。",bc_all,"0x70dbdb";
+	donpcevent "蕾嘿嘿拉維#gq_fes03::Oncall";
+	end;
+
+OnTimer1803000:
+	announce "召喚儀式將以五分鐘為間隔進行12次，持續約一小時。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer1808000:
+	announce "請來拉赫參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer2100000:
+	announce "第七個'女武神的禮物'已由願望少女在拉赫召喚。",bc_all,"0x70dbdb";
+	donpcevent "蕾嘿嘿拉維#gq_fes03::Oncall";
+	end;
+
+OnTimer2103000:
+	announce "召喚儀式將以五分鐘為間隔進行12次，持續約一小時。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer2108000:
+	announce "請來拉赫參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer2400000:
+	announce "第八個'女武神的禮物'已由願望少女在拉赫召喚。",bc_all,"0x70dbdb";
+	donpcevent "蕾嘿嘿拉維#gq_fes03::Oncall";
+	end;
+
+OnTimer2403000:
+	announce "召喚儀式將以五分鐘為間隔進行12次，持續約一小時。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer2408000:
+	announce "請來拉赫參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer2700000:
+	announce "第九個'女武神的禮物'已由願望少女在拉赫召喚。",bc_all,"0x70dbdb";
+	donpcevent "蕾嘿嘿拉維#gq_fes03::Oncall";
+	end;
+
+OnTimer2703000:
+	announce "召喚儀式將以五分鐘為間隔進行12次，持續約一小時。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer2708000:
+	announce "請來拉赫參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer3000000:
+	announce "第十個'女武神的禮物'已由願望少女在拉赫召喚。",bc_all,"0x70dbdb";
+	donpcevent "蕾嘿嘿拉維#gq_fes03::Oncall";
+	end;
+
+OnTimer3003000:
+	announce "召喚儀式將以五分鐘為間隔進行12次，持續約一小時。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer3008000:
+	announce "請來拉赫參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer3300000:
+	announce "第十一個'女武神的禮物'已由願望少女在拉赫召喚。",bc_all,"0x70dbdb";
+	donpcevent "蕾嘿嘿拉維#gq_fes03::Oncall";
+	end;
+
+OnTimer3303000:
+	announce "召喚儀式將以五分鐘為間隔進行12次，持續約一小時。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer3308000:
+	announce "請來拉赫參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer3600000:
+	announce "第十二個'女武神的禮物'已由願望少女在拉赫召喚。",bc_all,"0x70dbdb";
+	donpcevent "蕾嘿嘿拉維#gq_fes03::Oncall";
+	end;
+
+OnTimer3603000:
+	announce "最後的儀式將進行5分鐘。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer3608000:
+	announce "請來拉赫參加召喚儀式。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer3900000:
+	announce "整個儀式現在結束了，相信大家都玩得很開心。",bc_all,"0x70dbdb";
+	donpcevent "蕾嘿嘿拉維#gq_fes03::Onover";
+	end;
+}

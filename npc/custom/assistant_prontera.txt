@@ -1,0 +1,1098 @@
+//===== rAthena 腳本 =========================================
+//= 自由仙境輔助人員
+//===== 作者: =================================================
+//= adi
+//===== 目前版本: =============================================
+//= 1.0
+//===== 相容於: ===============================================
+//= rAthena 專案 (pre-re)
+//===== 說明: =================================================
+//= 提供補血、加狀態、重置素質/技能、轉職、職業租賃服務。
+//= 補血免費；天賜+加速免費，其他 buff 收費 3,000 Zeny；
+//= 重置需技能重置棒 + Zeny；一般轉職免費；三轉證×3；四轉全面關閉。
+//= 租賃價格對齊官方：獵鷹 2,500、騎士大嘴鳥 2,500、
+//= 十字軍大嘴鳥 3,500、手推車 800（卡普拉）。
+//===== 額外說明: =============================================
+//= 1.0 初版腳本。
+//= 1.1 新增獵鷹／大嘴鳥／手推車租賃（官方價格與技能條件）。
+//= 1.2 租賃選單新增「解除夥伴」（獵鷹／大嘴鳥／手推車），供網頁版備援。
+//= 1.3 「解除夥伴」支援收回寵物蛋（需 map-server 含 returnpet 指令）。
+//= 1.4 轉生後禁止混轉：依 lastJob 鎖定轉生一轉／進階二轉，並於對話告知。
+//= 1.5 轉職選單接入三轉（callfunc F_JobChange3rd；證 39502×3）。
+//= 1.6 轉職選單接入四轉（callfunc F_JobChange4th；證 39503×5）。
+//============================================================
+
+prontera,148,173,4	script	自由仙境輔助人員	122,5,5,{
+	// --- 點擊 NPC：主選單 ---
+	mes "[自由仙境輔助人員]";
+	mes "歡迎光臨！我可以提供以下服務：";
+	mes "請選擇你需要的功能。";
+	next;
+	switch(select("補血:加狀態:重置素質/技能:轉職:補領職業裝備:租賃:離開")) {
+	case 1:
+		callsub L_Heal;
+	case 2:
+		callsub L_Buff;
+	case 3:
+		callsub L_Reset;
+	case 4:
+		callsub L_JobChangeEntry;
+	case 5:
+		callsub L_ClaimGear;
+	case 6:
+		callsub L_Rent;
+	case 7:
+		mes "[自由仙境輔助人員]";
+		mes "有需要時隨時再來。";
+		close;
+	}
+	end;
+
+OnTouch:
+	if (strcharinfo(0) != "測試")
+		end;
+	npctalk "[自由仙境輔助人員] : 尊敬的測試大人您好，祝您有愉快的一天", "", BC_SELF;
+	end;
+
+
+	// === 補血（免費） ===
+L_Heal:
+	mes "[自由仙境輔助人員]";
+	mes "馬上幫你恢復體力！";
+	specialeffect2 EF_HEAL2;
+	percentheal 100,100;
+	mes "HP 和 SP 已經完全恢復。";
+	close;
+
+	// === 加狀態 ===
+L_Buff:
+	.@vip = callfunc("get_vip_level");
+	.@free = (.@vip >= 3);  // 普通玩家與 VIP 免費
+	mes "[自由仙境輔助人員]";
+	mes "可以施放以下狀態：";
+	mes "^0055FF天使之賜福^000000（STR/INT/DEX+10）- 免費";
+	mes "^0055FF加速術^000000（AGI+10）- 免費";
+	if (.@free) {
+		mes "^0055FF天使之障壁^000000（傷害吸收）- VIP 免費";
+		mes "^0055FF聖母之祈福^000000（SP 恢復提升）- VIP 免費";
+		mes "^0055FF天使之擊^000000（ATK 提升）- VIP 免費";
+		next;
+		.@sel = select("免費全套（天賜+加速）:天使之障壁 (免費):聖母之祈福 (免費):天使之擊 (免費):全部施放 (免費):離開");
+	} else {
+		mes "^0055FF天使之障壁^000000（傷害吸收）- 3,000 Zeny";
+		mes "^0055FF聖母之祈福^000000（SP 恢復提升）- 3,000 Zeny";
+		mes "^0055FF天使之擊^000000（ATK 提升）- 3,000 Zeny";
+		next;
+		.@sel = select("免費全套（天賜+加速）:天使之障壁 (3,000Z):聖母之祈福 (3,000Z):天使之擊 (3,000Z):全部施放 (6,000Z):離開");
+	}
+	switch(.@sel) {
+	case 1:
+		specialeffect2 EF_BLESSING;
+		sc_start SC_BLESSING,1800000,10;
+		specialeffect2 EF_INCAGILITY;
+		sc_start SC_INCREASEAGI,1800000,10;
+		mes "[自由仙境輔助人員]";
+		mes "已施放 天使之賜福 和 加速術！";
+		close;
+	case 2:
+		if (!.@free && Zeny < 3000) {
+			mes "[自由仙境輔助人員]";
+			mes "Zeny 不足。";
+			close;
+		}
+		if (!.@free) Zeny -= 3000;
+		specialeffect2 EF_BLESSING;
+		sc_start SC_BLESSING,1800000,10;
+		specialeffect2 EF_INCAGILITY;
+		sc_start SC_INCREASEAGI,1800000,10;
+		sc_start SC_KYRIE,1800000,10;
+		mes "[自由仙境輔助人員]";
+		mes "已施放 天使之賜福、加速術、天使之障壁！";
+		close;
+	case 3:
+		if (!.@free && Zeny < 3000) {
+			mes "[自由仙境輔助人員]";
+			mes "Zeny 不足。";
+			close;
+		}
+		if (!.@free) Zeny -= 3000;
+		specialeffect2 EF_BLESSING;
+		sc_start SC_BLESSING,1800000,10;
+		specialeffect2 EF_INCAGILITY;
+		sc_start SC_INCREASEAGI,1800000,10;
+		sc_start SC_MAGNIFICAT,1800000,10;
+		mes "[自由仙境輔助人員]";
+		mes "已施放 天使之賜福、加速術、聖母之祈福！";
+		close;
+	case 4:
+		if (!.@free && Zeny < 3000) {
+			mes "[自由仙境輔助人員]";
+			mes "Zeny 不足。";
+			close;
+		}
+		if (!.@free) Zeny -= 3000;
+		specialeffect2 EF_BLESSING;
+		sc_start SC_BLESSING,1800000,10;
+		specialeffect2 EF_INCAGILITY;
+		sc_start SC_INCREASEAGI,1800000,10;
+		sc_start SC_IMPOSITIO,1800000,5;
+		mes "[自由仙境輔助人員]";
+		mes "已施放 天使之賜福、加速術、天使之擊！";
+		close;
+	case 5:
+		if (!.@free && Zeny < 6000) {
+			mes "[自由仙境輔助人員]";
+			mes "Zeny 不足，全部施放需要 6,000 Zeny。";
+			close;
+		}
+		if (!.@free) Zeny -= 6000;
+		specialeffect2 EF_BLESSING;
+		sc_start SC_BLESSING,1800000,10;
+		specialeffect2 EF_INCAGILITY;
+		sc_start SC_INCREASEAGI,1800000,10;
+		sc_start SC_KYRIE,1800000,10;
+		sc_start SC_MAGNIFICAT,1800000,10;
+		sc_start SC_IMPOSITIO,1800000,5;
+		mes "[自由仙境輔助人員]";
+		mes "已施放 天使之賜福、加速術、天使之障壁、聖母之祈福、天使之擊！";
+		close;
+	case 6:
+		mes "[自由仙境輔助人員]";
+		mes "有需要時隨時再來。";
+		close;
+	}
+
+	// === 重置素質/技能 ===
+L_Reset:
+	mes "[自由仙境輔助人員]";
+	mes "重置可用 ^0055FF技能重置棒^000000，";
+	mes "或不消耗道具、改付 ^FF00008,000,000 Zeny^000000／次。";
+	mes "請選擇重置方式：";
+	next;
+	switch(select("使用技能重置棒:付費 8,000,000 Zeny:離開")) {
+	case 1:
+		mes "[自由仙境輔助人員]";
+		mes "請選擇要重置的項目：";
+		next;
+		switch(select("重置素質 (5,000Z + 技能重置棒):重置技能 (5,000Z + 技能重置棒):兩者都重置 (8,000Z + 技能重置棒):離開")) {
+		case 1:
+			if (countitem(12213) < 1) {
+				mes "[自由仙境輔助人員]";
+				mes "你沒有技能重置棒。";
+				close;
+			}
+			if (Zeny < 5000) {
+				mes "[自由仙境輔助人員]";
+				mes "Zeny 不足。";
+				close;
+			}
+			delitem 12213,1;
+			Zeny -= 5000;
+			resetstatus;
+			mes "[自由仙境輔助人員]";
+			mes "素質已重置！";
+			close;
+		case 2:
+			if (countitem(12213) < 1) {
+				mes "[自由仙境輔助人員]";
+				mes "你沒有技能重置棒。";
+				close;
+			}
+			if (Zeny < 5000) {
+				mes "[自由仙境輔助人員]";
+				mes "Zeny 不足。";
+				close;
+			}
+			delitem 12213,1;
+			Zeny -= 5000;
+			resetskill;
+			mes "[自由仙境輔助人員]";
+			mes "技能已重置！";
+			close;
+		case 3:
+			if (countitem(12213) < 1) {
+				mes "[自由仙境輔助人員]";
+				mes "你沒有技能重置棒。";
+				close;
+			}
+			if (Zeny < 8000) {
+				mes "[自由仙境輔助人員]";
+				mes "Zeny 不足。";
+				close;
+			}
+			delitem 12213,1;
+			Zeny -= 8000;
+			resetstatus;
+			resetskill;
+			mes "[自由仙境輔助人員]";
+			mes "素質和技能都已重置！";
+			close;
+		case 4:
+			mes "[自由仙境輔助人員]";
+			mes "有需要時隨時再來。";
+			close;
+		}
+	case 2:
+		mes "[自由仙境輔助人員]";
+		mes "付費重置不需技能重置棒，";
+		mes "屬性或技能各收 ^FF00008,000,000 Zeny^000000。";
+		mes "請選擇要重置的項目：";
+		next;
+		switch(select("重置素質 (8,000,000Z):重置技能 (8,000,000Z):離開")) {
+		case 1:
+			if (Zeny < 8000000) {
+				mes "[自由仙境輔助人員]";
+				mes "Zeny 不足，需要 8,000,000 Zeny。";
+				close;
+			}
+			Zeny -= 8000000;
+			resetstatus;
+			mes "[自由仙境輔助人員]";
+			mes "素質已重置！（已扣除 8,000,000 Zeny）";
+			close;
+		case 2:
+			if (Zeny < 8000000) {
+				mes "[自由仙境輔助人員]";
+				mes "Zeny 不足，需要 8,000,000 Zeny。";
+				close;
+			}
+			Zeny -= 8000000;
+			resetskill;
+			mes "[自由仙境輔助人員]";
+			mes "技能已重置！（已扣除 8,000,000 Zeny）";
+			close;
+		case 3:
+			mes "[自由仙境輔助人員]";
+			mes "有需要時隨時再來。";
+			close;
+		}
+	case 3:
+		mes "[自由仙境輔助人員]";
+		mes "有需要時隨時再來。";
+		close;
+	}
+
+	// === 轉職 ===
+
+L_JobChangeEntry:
+	mes "[自由仙境輔助人員]";
+	mes "請選擇轉職類型：";
+	mes "三轉需 ^0000FF三轉轉職之證^000000 ×3；四轉需 ^0000FF四轉轉職之證^000000 ×5。";
+	next;
+	switch(select("一般轉職（一轉／二轉／轉生）:三轉轉職:四轉轉職:取消")) {
+	case 1:
+		callsub L_JobChange;
+	case 2:
+		callfunc "F_JobChange3rd";
+		end;
+	case 3:
+		callfunc "F_JobChange4th";
+		end;
+	case 4:
+		mes "[自由仙境輔助人員]";
+		mes "有需要時隨時再來。";
+		close;
+	}
+	end;
+
+L_JobChange:
+	.@eac = eaclass();
+	.@first_eac = .@eac & EAJ_BASEMASK;
+	.@second_eac = .@eac & EAJ_UPPERMASK;
+
+	// 轉職前自動解除獵鷹／手推車／坐騎等，不必玩家手動卸下
+	callfunc "F_JobChangeUnequip";
+	// 檢查技能點數
+	if (SkillPoint) {
+		mes "[自由仙境輔助人員]";
+		mes "請先用完所有技能點數再轉職。";
+		close;
+	}
+
+	mes "[自由仙境輔助人員]";
+	mes "你目前的職業是 ^0055FF" + jobname(Class) + "^000000。";
+	mes " ";
+	mes "^FF0000本服禁止混轉^000000：";
+	mes "轉生前選定的職業線／二轉分支，";
+	mes "轉生後只能走對應進階（例：騎士→騎士領主），";
+	mes "不可改轉其他系或其他二轉分支。";
+	next;
+	mes "[自由仙境輔助人員]";
+
+	// 判斷可轉職的選項
+	.@opt_cnt = 0;
+
+	// 重生（一般二轉 → Novice High；僅有轉生職業樹者）
+	if ((.@eac & EAJL_2) && !(.@eac & (EAJL_UPPER|EAJL_THIRD)) && !(.@eac & EAJL_BABY)) {
+		if (roclass(.@eac | EAJL_UPPER) > 0) {
+			if (BaseLevel < 99 || JobLevel < 50) {
+				mes "重生需要 Base 等級 99、Job 等級 50。";
+				mes "你目前 Base " + BaseLevel + " / Job " + JobLevel + "。";
+				close;
+			}
+			setarray .@job_opt[.@opt_cnt], Job_Novice_High;
+			.@opt_cnt++;
+		} else if (Class == Job_Star_Gladiator || Class == Job_Star_Gladiator2) {
+			if (JobLevel < 40) {
+				mes "轉職為拳皇需要 Job 等級 40。";
+				mes "你目前 Job " + JobLevel + "。";
+				close;
+			}
+			setarray .@job_opt[.@opt_cnt], Job_Star_Emperor;
+			.@opt_cnt++;
+		} else if (Class == Job_Soul_Linker) {
+			if (JobLevel < 40) {
+				mes "轉職為獵靈士需要 Job 等級 40。";
+				mes "你目前 Job " + JobLevel + "。";
+				close;
+			}
+			setarray .@job_opt[.@opt_cnt], Job_Soul_Reaper;
+			.@opt_cnt++;
+		} else if (Class == Job_Super_Novice) {
+			if (JobLevel < 40) {
+				mes "進階為擴充超級初心者需要 Job 等級 40。";
+				mes "你目前 Job " + JobLevel + "。";
+				close;
+			}
+			setarray .@job_opt[.@opt_cnt], Job_Super_Novice_E;
+			.@opt_cnt++;
+		}
+	}
+
+	// 初心者 → 一轉
+	if (.@first_eac == EAJ_NOVICE && .@second_eac != EAJ_SUPER_NOVICE) {
+		if (Class == Job_Novice) {
+			if (JobLevel < 10) {
+				mes "轉職需要 Job 等級 10。";
+				mes "你目前 Job " + JobLevel + "。";
+				close;
+			}
+			setarray .@job_opt[.@opt_cnt], Job_Swordman, Job_Mage, Job_Archer, Job_Acolyte, Job_Merchant, Job_Thief, Job_Super_Novice, Job_Taekwon, Job_Gunslinger, Job_Ninja;
+			.@opt_cnt = .@opt_cnt + 10;
+		} else if (Class == Job_Novice_High) {
+			if (JobLevel < 10) {
+				mes "轉職需要 Job 等級 10。";
+				mes "你目前 Job " + JobLevel + "。";
+				close;
+			}
+			// 轉生後只能選轉生前職業線對應的轉生一轉（禁止混轉）
+			if (!lastJob) {
+				mes "找不到你轉生前的職業紀錄（lastJob），無法轉職。";
+				mes "請聯絡 GM 協助確認，以免發生混轉。";
+				close;
+			}
+			.@locked_1st = roclass((eaclass(lastJob) & EAJ_BASEMASK) | EAJL_UPPER);
+			if (.@locked_1st < 1) {
+				mes "無法對應轉生前職業 ^0055FF" + jobname(lastJob) + "^000000 的轉生一轉。";
+				mes "請聯絡 GM。";
+				close;
+			}
+			mes "依轉生前職業 ^0055FF" + jobname(lastJob) + "^000000，";
+			mes "你只能轉職為 ^0055FF" + jobname(.@locked_1st) + "^000000（不可混轉）。";
+			setarray .@job_opt[.@opt_cnt], .@locked_1st;
+			.@opt_cnt++;
+		}
+	}
+
+	// 一轉 → 二轉（含轉生一轉 → 轉生二轉）
+	if ((.@eac & EAJL_2_1) == 0 && (.@eac & EAJL_2_2) == 0) {
+		if ((.@eac & EAJL_2) == 0) {
+			// 檢查是否為一轉職業
+			.@is_first = 0;
+			switch(.@first_eac) {
+				case EAJ_SWORDMAN: case EAJ_MAGE: case EAJ_ARCHER:
+				case EAJ_ACOLYTE: case EAJ_MERCHANT: case EAJ_THIEF:
+				case EAJ_TAEKWON: case EAJ_GUNSLINGER: case EAJ_NINJA:
+					.@is_first = 1;
+				case EAJ_SUPER_NOVICE:
+					break;
+			}
+			// 轉生一轉也算
+			if (.@eac & EAJL_UPPER) {
+				switch(.@first_eac) {
+					case EAJ_SWORDMAN: case EAJ_MAGE: case EAJ_ARCHER:
+					case EAJ_ACOLYTE: case EAJ_MERCHANT: case EAJ_THIEF:
+						.@is_first = 1;
+					default: break;
+				}
+			}
+			if (.@is_first) {
+				if (JobLevel < 40) {
+					mes "轉職為二轉需要 Job 等級 40。";
+					mes "你目前 Job " + JobLevel + "。";
+					close;
+				}
+				// 轉生一轉：只能轉回轉生前同分支進階二轉（例：騎士→騎士領主）
+				if (.@eac & EAJL_UPPER) {
+					if (!lastJob) {
+						mes "找不到你轉生前的職業紀錄（lastJob），無法轉職。";
+						mes "請聯絡 GM 協助確認，以免發生混轉。";
+						close;
+					}
+					if ((eaclass(lastJob) & EAJ_BASEMASK) != (.@eac & EAJ_BASEMASK)) {
+						mes "你目前的轉生一轉與轉生前職業線不符，無法繼續轉職。";
+						mes "轉生前：^0055FF" + jobname(lastJob) + "^000000";
+						mes "目前：^0055FF" + jobname(Class) + "^000000";
+						mes "請聯絡 GM（禁止混轉）。";
+						close;
+					}
+					.@locked_2nd = lastJob + Job_Novice_High;
+					if (.@locked_2nd < 1) {
+						mes "無法對應轉生前職業的進階二轉，請聯絡 GM。";
+						close;
+					}
+					mes "依轉生前職業 ^0055FF" + jobname(lastJob) + "^000000，";
+					mes "你只能轉職為 ^0055FF" + jobname(.@locked_2nd) + "^000000（不可混轉）。";
+					setarray .@job_opt[.@opt_cnt], .@locked_2nd;
+					.@opt_cnt++;
+				} else {
+					// 一般一轉：可選 2-1／2-2（選定後轉生再鎖定）
+					.@class1 = roclass(.@eac | EAJL_2_1);
+					.@class2 = roclass(.@eac | EAJL_2_2);
+					if (.@class1 > 0) { setarray .@job_opt[.@opt_cnt], .@class1; .@opt_cnt++; }
+					if (.@class2 > 0) { setarray .@job_opt[.@opt_cnt], .@class2; .@opt_cnt++; }
+				}
+			}
+		}
+	}
+
+	// pre-re 無影狼/朧、叛亂者等 re 版擴展二轉
+
+	if (.@opt_cnt == 0) {
+		mes "你目前沒有可以轉職的選項。";
+		close;
+	}
+
+	// 顯示職業選單
+	mes "[自由仙境輔助人員]";
+	mes "請選擇要轉職的職業：";
+	mes "^777777（提醒：轉生後不可混轉）^000000";
+	next;
+	.@menu$ = "";
+	for (.@i = 0; .@i < .@opt_cnt; .@i++) {
+		if (.@job_opt[.@i] == Job_Novice_High)
+			.@jobname$ = "^0055FF重生^000000";
+		else
+			.@jobname$ = jobname(.@job_opt[.@i]);
+		.@menu$ = .@menu$ + " ~ " + .@jobname$ + ":";
+	}
+	.@menu$ = .@menu$ + " ~ ^777777取消^000000";
+	.@selected = select(.@menu$) - 1;
+	if (.@selected < 0 || .@selected >= .@opt_cnt)
+		close;
+	.@target_class = .@job_opt[.@selected];
+
+	next;
+	mes "[自由仙境輔助人員]";
+	mes "確定要轉職為 ^0055FF" + jobname(.@target_class) + "^000000 嗎？";
+	if (.@target_class == Job_Novice_High) {
+		mes "重生後將^FF0000鎖定目前職業線^000000，";
+		mes "之後只能轉對應進階，^FF0000不可混轉^000000。";
+	} else if (Class == Job_Novice_High || (.@eac & EAJL_UPPER)) {
+		mes "^777777本服禁止混轉，請確認此為你轉生前對應路線。^000000";
+	}
+	next;
+	if (select("是的，轉職:取消") == 2) {
+		mes "[自由仙境輔助人員]";
+		mes "有需要時隨時再來。";
+		close;
+	}
+
+	// 執行轉職
+	.@previous_class = Class;
+	if (.@target_class == Job_Novice_High)
+		lastJob = Class;
+	callfunc "F_JobChangeUnequip";
+	jobchange .@target_class;
+	if (.@target_class == Job_Novice_High)
+		resetlvl(1);
+	specialeffect2 EF_ANGEL2;
+	specialeffect2 EF_ELECTRIC;
+	// 轉職贈送：緊急治療（全職）＋裝死（初心者）；其餘任務技能請用技能學習石
+	callfunc "F_GetPlatinumSkills";
+
+	// 發放職業基本裝備
+	callsub L_GiveJobGear, .@target_class;
+
+	mes "[自由仙境輔助人員]";
+	mes "轉職完成！你現在是 ^0055FF" + jobname(.@target_class) + "^000000 了！";
+	mes "已發放基本裝備到你的背包，請記得裝備！";
+	close;
+
+	// === 補領職業裝備 ===
+L_ClaimGear:
+		mes "[自由仙境輔助人員]";
+		mes "我可以幫你補領目前職業的基本裝備。";
+		mes "你目前的職業是 ^0055FF" + jobname(Class) + "^000000。";
+		next;
+		// 檢查是否已領過此職業的裝備（用永久變數，每個職業獨立記錄）
+		if (getd("gear_claimed_" + Class)) {
+			mes "[自由仙境輔助人員]";
+			mes "你已經領過這個職業的基本裝備了。";
+			mes "每個職業只能領取一次。";
+			close;
+		}
+		if (select("確認補領:取消") == 2) {
+			mes "[自由仙境輔助人員]";
+			mes "有需要時隨時再來。";
+			close;
+		}
+		callsub L_GiveJobGear, Class;
+		setd "gear_claimed_" + Class, 1;
+		mes "[自由仙境輔助人員]";
+		mes "已將基本裝備發放到你的背包！";
+		mes "每個職業只能領取一次，請珍惜使用。";
+		close;
+
+	// === 租賃（二轉官方價＋三轉坐騎／狼笛對齊 renters／狼笛補給） ===
+L_Rent:
+	mes "[自由仙境輔助人員]";
+	mes "可以租借職業專用夥伴：";
+	mes "^0055FF獵鷹^000000 - 2,500 Zeny（獵人系，需馴鷹術）";
+	mes "^0055FF坐騎^000000 - 大嘴鳥（騎士／十字軍收費）／龍（符文騎士）／獅鷲（皇家護衛）";
+	mes "^0055FF手推車^000000 - 800 Zeny（商人系，需手推車技能）";
+	mes "^0055FF魔導機甲^000000 - 免費（機工匠，需魔導機甲執照）";
+	mes "^0055FF魔導機甲服務^000000 - 購買緊急魔導機甲／升級冷卻裝置（機工匠）";
+	mes "^0055FF狼笛^000000 - 免費（已學馴狼術；與狼笛補給相同）";
+	mes "^777777解除夥伴：寵物／獵鷹／坐騎／機甲／手推車^000000";
+	next;
+	switch(select("租獵鷹 (2,500Z):租坐騎（大嘴鳥／龍／獅鷲）:租手推車 (800Z):租魔導機甲:魔導機甲服務:領狼笛:解除夥伴:離開")) {
+	case 1:
+		callsub S_RentFalcon;
+	case 2:
+		callsub S_RentPeco;
+	case 3:
+		callsub S_RentCart;
+	case 4:
+		callsub S_RentMado;
+	case 5:
+		callsub S_MadoService;
+	case 6:
+		callsub S_RentWugFlute;
+	case 7:
+		callsub S_DismissMount;
+	case 8:
+		mes "[自由仙境輔助人員]";
+		mes "有需要時隨時再來。";
+		close;
+	}
+	end;
+
+S_DismissMount:
+	// 寵物：裝備欄若無「卸下」按鈕（尤其網頁版）時由此收回蛋
+	if (getpetinfo(PETINFO_ID)) {
+		.@petname$ = getpetinfo(PETINFO_NAME);
+		if (returnpet()) {
+			mes "[自由仙境輔助人員]";
+			mes "已幫你把寵物 ^0055FF" + .@petname$ + "^000000 收回蛋裡。";
+			close;
+		}
+		mes "[自由仙境輔助人員]";
+		mes "寵物收回失敗，請確認寵物蛋仍在背包中後再試。";
+		close;
+	}
+	if (checkfalcon()) {
+		setfalcon 0;
+		mes "[自由仙境輔助人員]";
+		mes "已幫你解除獵鷹。";
+		close;
+	}
+	if (checkdragon()) {
+		setdragon 0;
+		mes "[自由仙境輔助人員]";
+		mes "已幫你解除龍坐騎。";
+		close;
+	}
+	if (checkriding()) {
+		setriding 0;
+		mes "[自由仙境輔助人員]";
+		mes "已幫你解除大嘴鳥／獅鷲。";
+		close;
+	}
+	if (checkmadogear()) {
+		setmadogear 0;
+		mes "[自由仙境輔助人員]";
+		mes "已幫你解除魔導機甲。";
+		close;
+	}
+	if (checkcart()) {
+		setcart 0;
+		mes "[自由仙境輔助人員]";
+		mes "已幫你收起手推車。";
+		close;
+	}
+	mes "[自由仙境輔助人員]";
+	mes "你目前沒有可解除的寵物、獵鷹、坐騎、機甲或手推車。";
+	close;
+
+S_RentFalcon:
+	.@price = 2500;
+	if (BaseJob != Job_Hunter) {
+		mes "[自由仙境輔助人員]";
+		mes "獵鷹只租給獵人與神射手。";
+		close;
+	}
+	if (checkwug()) {
+		mes "[自由仙境輔助人員]";
+		mes "請先解散狼再租獵鷹。";
+		close;
+	}
+	if (getskilllv("HT_FALCON") == 0) {
+		mes "[自由仙境輔助人員]";
+		mes "請先學會「馴鷹術」，才能租獵鷹。";
+		close;
+	}
+	if (checkfalcon()) {
+		mes "[自由仙境輔助人員]";
+		mes "你已經帶著獵鷹了。";
+		close;
+	}
+	if (Zeny < .@price) {
+		mes "[自由仙境輔助人員]";
+		mes "Zeny 不足，需要 " + .@price + " Zeny。";
+		close;
+	}
+	Zeny -= .@price;
+	setfalcon;
+	specialeffect2 EF_TEIHIT3;
+	mes "[自由仙境輔助人員]";
+	mes "獵鷹已經交給你了，祝狩獵順利！";
+	close;
+
+S_RentPeco:
+	// 符文騎士 → 龍（對齊 re/merchants/renters.txt setdragon）
+	if ((eaclass()&EAJ_THIRDMASK) == EAJ_RUNE_KNIGHT) {
+		if (getskilllv("KN_RIDING") == 0) {
+			mes "[自由仙境輔助人員]";
+			mes "請先學會「騎乘」，才能租龍。";
+			close;
+		}
+		if (checkdragon()) {
+			mes "[自由仙境輔助人員]";
+			mes "你已經騎著龍了。";
+			close;
+		}
+		if (ismounting()) {
+			mes "[自由仙境輔助人員]";
+			mes "請先卸下現金坐騎。";
+			close;
+		}
+		setdragon;
+		specialeffect2 EF_TEIHIT3;
+		mes "[自由仙境輔助人員]";
+		mes "龍已經牽過來了（免費）。";
+		close;
+	}
+	// 皇家護衛 → 獅鷲（setriding）
+	if ((eaclass()&EAJ_THIRDMASK) == EAJ_ROYAL_GUARD) {
+		if (getskilllv("KN_RIDING") == 0) {
+			mes "[自由仙境輔助人員]";
+			mes "請先學會「騎乘」，才能租獅鷲。";
+			close;
+		}
+		if (checkriding()) {
+			mes "[自由仙境輔助人員]";
+			mes "你已經騎著獅鷲了。";
+			close;
+		}
+		if (ismounting()) {
+			mes "[自由仙境輔助人員]";
+			mes "請先卸下現金坐騎。";
+			close;
+		}
+		setriding;
+		specialeffect2 EF_TEIHIT3;
+		mes "[自由仙境輔助人員]";
+		mes "獅鷲已經牽過來了（免費）。";
+		close;
+	}
+	if (BaseJob == Job_Knight && Class < Job_Rune_Knight)
+		.@price = 2500;
+	else if (BaseJob == Job_Crusader && Class < Job_Rune_Knight)
+		.@price = 3500;
+	else {
+		mes "[自由仙境輔助人員]";
+		mes "大嘴鳥只租給騎士、騎士領主、十字軍與聖殿十字軍；";
+		mes "符文騎士請租龍、皇家護衛請租獅鷲。";
+		close;
+	}
+	if (getskilllv("KN_RIDING") == 0) {
+		mes "[自由仙境輔助人員]";
+		mes "請先學會「騎乘」，才能租大嘴鳥。";
+		close;
+	}
+	if (checkriding()) {
+		mes "[自由仙境輔助人員]";
+		mes "你已經騎著大嘴鳥了。";
+		close;
+	}
+	if (ismounting()) {
+		mes "[自由仙境輔助人員]";
+		mes "請先卸下現金坐騎。";
+		close;
+	}
+	if (Zeny < .@price) {
+		mes "[自由仙境輔助人員]";
+		mes "Zeny 不足，需要 " + .@price + " Zeny。";
+		close;
+	}
+	Zeny -= .@price;
+	setriding;
+	specialeffect2 EF_TEIHIT3;
+	mes "[自由仙境輔助人員]";
+	mes "大嘴鳥已經牽過來了（" + .@price + " Zeny）。";
+	close;
+
+S_RentCart:
+	.@price = 800;
+	.@can_cart = 0;
+	if (BaseClass == Job_Merchant)
+		.@can_cart = 1;
+	else if (Class == Job_Super_Novice || Class == Job_Super_Novice_E || Class == Job_Super_Baby || Class == Job_Super_Baby_E)
+		.@can_cart = 1;
+	else if (BaseJob == Job_SuperNovice)
+		.@can_cart = 1;
+	else if ((eaclass() & EAJ_UPPERMASK) == EAJ_SUPER_NOVICE)
+		.@can_cart = 1;
+	if (!.@can_cart) {
+		mes "[自由仙境輔助人員]";
+		mes "手推車只租給商人、鐵匠、神工匠、鍊金術士、創造者與超級初心者。";
+		close;
+	}
+	if (getskilllv("MC_PUSHCART") == 0) {
+		mes "[自由仙境輔助人員]";
+		mes "請先學會「手推車」技能。";
+		close;
+	}
+	if (checkcart()) {
+		mes "[自由仙境輔助人員]";
+		mes "你已經有一輛手推車了。";
+		close;
+	}
+	if (ismounting()) {
+		mes "[自由仙境輔助人員]";
+		mes "請先卸下現金坐騎。";
+		close;
+	}
+	if (Zeny < .@price) {
+		mes "[自由仙境輔助人員]";
+		mes "Zeny 不足，需要 " + .@price + " Zeny。";
+		close;
+	}
+	Zeny -= .@price;
+	setcart;
+	specialeffect2 EF_TEIHIT3;
+	mes "[自由仙境輔助人員]";
+	mes "手推車已經租給你了。";
+	close;
+
+S_RentMado:
+	if ((eaclass()&EAJ_THIRDMASK) != EAJ_MECHANIC) {
+		mes "[自由仙境輔助人員]";
+		mes "魔導機甲只租給機工匠。";
+		close;
+	}
+	if (checkmadogear()) {
+		mes "[自由仙境輔助人員]";
+		mes "你已經駕駛魔導機甲了。";
+		close;
+	}
+	if (getskilllv("NC_MADOLICENCE") == 0) {
+		mes "[自由仙境輔助人員]";
+		mes "請先學會「魔導機甲執照」，才能租機甲。";
+		close;
+	}
+	if (ismounting()) {
+		mes "[自由仙境輔助人員]";
+		mes "請先卸下現金坐騎。";
+		close;
+	}
+	setmadogear;
+	specialeffect2 EF_TEIHIT3;
+	mes "[自由仙境輔助人員]";
+	mes "魔導機甲已就緒，請小心駕駛！";
+	close;
+
+S_MadoService:
+	if ((eaclass()&EAJ_THIRDMASK) != EAJ_MECHANIC) {
+		mes "[自由仙境輔助人員]";
+		mes "魔導機甲服務只提供給機工匠。";
+		close;
+	}
+	mes "[自由仙境輔助人員]";
+	mes "請選擇服務項目：";
+	next;
+	switch(select("購買緊急魔導機甲 (1,000,000Z):升級冷卻裝置:取消")) {
+	case 1:
+		mes "[自由仙境輔助人員]";
+		mes "緊急魔導機甲在緊急狀況時非常實用，售價是 1,000,000 Zeny。";
+		next;
+		if (select("購買:取消") == 2) {
+			mes "[自由仙境輔助人員]";
+			mes "這樣啊。如果改變主意的話，";
+			mes "歡迎隨時來找我。";
+			close;
+		}
+		if (countitem(23277) > 0) {
+			mes "[自由仙境輔助人員]";
+			mes "很抱歉，你已經有一個緊急魔導機甲了。";
+			close;
+		}
+		if (Zeny < 1000000) {
+			mes "[自由仙境輔助人員]";
+			mes "很抱歉，你的 Zeny 不夠購買緊急魔導機甲。";
+			close;
+		}
+		if (checkweight(23277,1) == 0) {
+			mes "[自由仙境輔助人員]";
+			mes "你的負重或背包空間不足，請先整理後再來。";
+			close;
+		}
+		Zeny -= 1000000;
+		getitem 23277,1; // Mado_Box
+		mes "[自由仙境輔助人員]";
+		mes "拿去吧！";
+		close;
+	case 2:
+		mes "[自由仙境輔助人員]";
+		mes "你想升級哪個裝置？";
+		next;
+		if (select("冷卻裝置:高品質冷卻器") == 1) {
+			mes "[自由仙境輔助人員]";
+			mes "把冷卻裝置升級成高品質冷卻器需要 1 個冷卻裝置和 2,000,000 Zeny。";
+			next;
+			.@itemid = 2804;
+			.@cost = 2000000;
+		} else {
+			mes "[自由仙境輔助人員]";
+			mes "把高品質冷卻器升級成特殊冷卻器需要 1 個高品質冷卻器和 4,000,000 Zeny。";
+			next;
+			.@itemid = 2809;
+			.@cost = 4000000;
+		}
+		if (select("升級:取消") == 2) {
+			mes "[自由仙境輔助人員]";
+			mes "這樣啊。如果改變主意的話，";
+			mes "歡迎隨時來找我。";
+			close;
+		}
+		if (!countitem(.@itemid)) {
+			mes "[自由仙境輔助人員]";
+			mes "很抱歉，你沒有" + getitemname(.@itemid) + ".";
+			close;
+		}
+		if (Zeny < .@cost) {
+			mes "[自由仙境輔助人員]";
+			mes "很抱歉，你的 Zeny 不夠升級裝置。";
+			close;
+		}
+		Zeny -= .@cost;
+		delitem .@itemid,1;
+		getitem (.@itemid == 2804 ? 2809 : 2810),1; // High_Quality_Cooler,Special_Cooler
+		mes "[自由仙境輔助人員]";
+		mes "拿去吧！這是屬於你自己的" + getitemname(.@itemid) + ".";
+		close;
+	case 3:
+		close;
+	}
+	end;
+
+S_RentWugFlute:
+	if (getskilllv("RA_WUGMASTERY") < 1) {
+		mes "[自由仙境輔助人員]";
+		mes "只有學會「馴狼術」的人，才能領取狼笛。";
+		close;
+	}
+	if (countitem(6124)) {
+		mes "[自由仙境輔助人員]";
+		mes "你已經有狼笛了。用馴狼術就能呼喚夥伴。";
+		mes "記得：有獵鷹時不能同時帶狼。";
+		close;
+	}
+	getitem 6124,1; // Wolfs_Flute
+	specialeffect2 EF_TEIHIT3;
+	mes "[自由仙境輔助人員]";
+	mes "狼笛發給你了（免費）。";
+	mes "有獵鷹時要先收鷹，才能召喚狼。";
+	close;
+
+	// === 職業基本裝備發放 ===
+L_GiveJobGear:
+	.@jc = getarg(0);
+	deletearray .@gear;
+	.@gc = 0;
+
+	// 依職業設定基本裝備 (武器, 防具, 盾牌, 披肩, 鞋子)
+	// 使用低等級裝備，確保剛轉職就能穿上
+	switch(.@jc) {
+		// 一轉職業
+		case Job_Swordman:
+			setarray .@gear[0], 1104, 2305, 2103, 2503, 2403;  // 圓月刀, 冒險衣, 圓盾, 披肩, 長靴
+			.@gc = 5;
+			break;
+		case Job_Mage:
+			setarray .@gear[0], 1603, 2305, 2503, 2403;  // 手杖, 冒險衣, 披肩, 長靴
+			.@gc = 4;
+			break;
+		case Job_Archer:
+			setarray .@gear[0], 1703, 2305, 2503, 2403;  // 弓, 冒險衣, 披肩, 長靴
+			.@gc = 4;
+			break;
+		case Job_Acolyte:
+			setarray .@gear[0], 1503, 2305, 2103, 2503, 2403;  // 木錘, 冒險衣, 圓盾, 披肩, 長靴
+			.@gc = 5;
+			break;
+		case Job_Merchant:
+			setarray .@gear[0], 1203, 2305, 2103, 2503, 2403;  // 短劍, 冒險衣, 圓盾, 披肩, 長靴
+			.@gc = 5;
+			break;
+		case Job_Thief:
+			setarray .@gear[0], 1204, 2305, 2103, 2503, 2403;  // 卡特短劍, 冒險衣, 圓盾, 披肩, 長靴
+			.@gc = 5;
+			break;
+		// 二轉-劍士系
+		case Job_Knight:
+		case Job_Crusader:
+			setarray .@gear[0], 1104, 2305, 2103, 2503, 2403;  // 圓月刀, 冒險衣, 圓盾, 披肩, 長靴
+			.@gc = 5;
+			break;
+		// 二轉-法師系
+		case Job_Wizard:
+		case Job_Sage:
+			setarray .@gear[0], 1603, 2305, 2503, 2403;  // 手杖, 冒險衣, 披肩, 長靴
+			.@gc = 4;
+			break;
+		// 二轉-弓手系
+		case Job_Hunter:
+			setarray .@gear[0], 1703, 2305, 2503, 2403;  // 弓, 冒險衣, 披肩, 長靴
+			.@gc = 4;
+			break;
+		case Job_Bard:
+			setarray .@gear[0], 1901, 2305, 2103, 2503, 2403;  // 小提琴, 冒險衣, 圓盾, 披肩, 長靴
+			.@gc = 5;
+			break;
+		case Job_Dancer:
+			setarray .@gear[0], 1950, 2305, 2103, 2503, 2403;  // 鞭子, 冒險衣, 圓盾, 披肩, 長靴
+			.@gc = 5;
+			break;
+		// 二轉-服事系
+		case Job_Priest:
+			setarray .@gear[0], 1503, 2305, 2103, 2503, 2403;  // 木錘, 冒險衣, 圓盾, 披肩, 長靴
+			.@gc = 5;
+			break;
+		case Job_Monk:
+			setarray .@gear[0], 1801, 2305, 2103, 2503, 2403;  // 拳套, 冒險衣, 圓盾, 披肩, 長靴
+			.@gc = 5;
+			break;
+		// 二轉-商人系
+		case Job_Blacksmith:
+		case Job_Alchemist:
+			setarray .@gear[0], 1203, 2305, 2103, 2503, 2403;  // 短劍, 冒險衣, 圓盾, 披肩, 長靴
+			.@gc = 5;
+			break;
+		// 二轉-盜賊系
+		case Job_Assassin:
+			setarray .@gear[0], 1264, 2305, 2103, 2503, 2403;  // 拳刃, 冒險衣, 圓盾, 披肩, 長靴
+			.@gc = 5;
+			break;
+		case Job_Rogue:
+			setarray .@gear[0], 1204, 2305, 2103, 2503, 2403;  // 卡特短劍, 冒險衣, 圓盾, 披肩, 長靴
+			.@gc = 5;
+			break;
+		// 擴充一轉
+		case Job_Super_Novice:
+			setarray .@gear[0], 1203, 2305, 2503, 2403;  // 短劍, 冒險衣, 披肩, 長靴
+			.@gc = 4;
+			break;
+		case Job_Taekwon:
+			setarray .@gear[0], 2305, 2101, 2503, 2403;  // 冒險衣, 木盾, 披肩, 長靴
+			.@gc = 4;
+			break;
+		case Job_Gunslinger:
+			setarray .@gear[0], 13100, 2305, 2503, 2403;  // 六輪發手槍(pre-re), 冒險衣, 披肩, 長靴
+			.@gc = 4;
+			break;
+		case Job_Ninja:
+			setarray .@gear[0], 1203, 2305, 2503, 2403;  // 短劍, 冒險衣, 披肩, 長靴
+			.@gc = 4;
+			break;
+		// 擴充二轉與進階擴充
+		case Job_Star_Gladiator:
+		case Job_Star_Emperor:
+			setarray .@gear[0], 1550, 2305, 2503, 2403;  // 書, 冒險衣, 披肩, 長靴
+			.@gc = 4;
+			break;
+		case Job_Soul_Linker:
+		case Job_Soul_Reaper:
+			setarray .@gear[0], 1603, 2305, 2503, 2403;  // 手杖, 冒險衣, 披肩, 長靴
+			.@gc = 4;
+			break;
+		case Job_Kagerou:
+		case Job_Oboro:
+			setarray .@gear[0], 1203, 13300, 2305, 2503, 2403;  // 短劍, 風魔手裏劍, 冒險衣, 披肩, 長靴
+			.@gc = 5;
+			break;
+		case Job_Rebellion:
+			setarray .@gear[0], 13100, 13155, 2305, 2503, 2403;  // 六輪手槍, 卡特琳機關槍, 冒險衣, 披肩, 長靴
+			.@gc = 5;
+			break;
+		case Job_Super_Novice_E:
+			setarray .@gear[0], 1203, 2305, 2503, 2403;  // 短劍, 冒險衣, 披肩, 長靴
+			.@gc = 4;
+			break;
+		// 轉生一轉（同對應一轉套裝）
+		case Job_Swordman_High:
+			setarray .@gear[0], 1104, 2305, 2103, 2503, 2403;
+			.@gc = 5;
+			break;
+		case Job_Mage_High:
+			setarray .@gear[0], 1603, 2305, 2503, 2403;
+			.@gc = 4;
+			break;
+		case Job_Archer_High:
+			setarray .@gear[0], 1703, 2305, 2503, 2403;
+			.@gc = 4;
+			break;
+		case Job_Acolyte_High:
+			setarray .@gear[0], 1503, 2305, 2103, 2503, 2403;
+			.@gc = 5;
+			break;
+		case Job_Merchant_High:
+			setarray .@gear[0], 1203, 2305, 2103, 2503, 2403;
+			.@gc = 5;
+			break;
+		case Job_Thief_High:
+			setarray .@gear[0], 1204, 2305, 2103, 2503, 2403;
+			.@gc = 5;
+			break;
+		// 重生一轉
+		case Job_Novice_High:
+			setarray .@gear[0], 1201, 2301;  // 短劍, 棉襯衫
+			.@gc = 2;
+			break;
+		default:
+			return;
+	}
+
+	// 發放裝備
+	for (.@i = 0; .@i < .@gc; .@i++) {
+		getitem .@gear[.@i], 1;
+	}
+	// 彈藥在裝備發完後再給（避免負重滿時子彈／箭矢掉地上或靜默失敗）
+	switch (.@jc) {
+		case Job_Archer:
+		case Job_Hunter:
+		case Job_Archer_High:
+			callfunc "F_GiveJobAmmo", 1750, 3000;
+			break;
+		case Job_Gunslinger:
+		case Job_Rebellion:
+			callfunc "F_GiveJobAmmo", 13200, 3000;
+			break;
+	}
+	return;
+
+OnInit:
+	waitingroom "補血/Buff/轉職/租賃", 0;
+	end;
+}

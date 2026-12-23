@@ -1,0 +1,1217 @@
+//===== rAthena Script =======================================
+//= Dynamic NPC: HelpMeShorty.
+//===== Description: =========================================
+//- [Walkthrough conversion]
+//= Short quest to allow the player to summon, via an item, a dynamic NPC that gives basic game information.
+//= After level 30, the player can get a costume in exchange for the item.
+//===== Changelogs: ==========================================
+//= 1.0 First version. [Capuche]
+//============================================================
+
+// Starter
+izlude,173,210,3	script	Black Shadow#fgtg01	4_CENERE,5,5,{
+	if (isbegin_quest(14688) == 0 && BaseLevel < 31) {
+		mes "[黑色影子]";
+		mes "帶走我！既然對上眼了，你就得對我負責！";
+		next;
+		mes "[黑色影子]";
+		mes "如果你帶走我，^0000cd我也會幫忙^000000。我會用很多方式幫你！教你^0000cd好多東西^000000！！";
+		next;
+		mes "[宅宅須知]";
+		mes "^EE0000若選擇與宅宅同行，道具^0000cd<Help Me宅宅>^EE0000會自動放入你的背包。";
+		next;
+		mes "[宅宅須知]";
+		mes "在^EE0000背包裡使用 <Help Me宅宅>，就能召喚宅宅，聽它給你^0000cd幫助與建議^EE0000。";
+		next;
+		mes "[宅宅須知]";
+		mes "^EE0000到達 31 等或以上時，可接到把你帶到宅宅身邊的任務。完成任務的同時會送走宅宅並獲得獎勵。";
+		next;
+		mes "[宅宅須知]";
+		mes "^EE0000在到達 31 等之前，可隨時透過^0000cd<分手吧>^EE0000選單送走宅宅，但之後再也無法與宅宅結盟。";
+		next;
+		if (select( "好吧，一起走吧。", "我不想一起走。" ) == 2) {
+			mes "[黑色影子]";
+			mes "你真的能不靠我的幫忙嗎？大概走不到十步就會想起我。人生不就是互相幫忙嗎？這樣不行啦。";
+			close;
+		}
+		mes "[黑色影子]";
+		mes "呼——太好了。我們現在是朋友了嗎？";
+		next;
+		mes "[黑色影子]";
+		mes "對了，你那眼神是怎麼回事……？怕我嗎？我只是想引人注目才這樣，等一下……";
+		next;
+		cloakonnpcself();
+		cloakoffnpcself("Mysterious Creature#fgtg01" );
+		mes "[黑色影子]";
+		mes "這樣夠了嗎？";
+		next;
+		mes "[宅宅]";
+		mes "我叫宅宅！！";
+		next;
+		mes "[宅宅]";
+		mes "你叫什麼名字？";
+		next;
+		select( "我叫" + strcharinfo(0) + "." );
+		mes "[宅宅]";
+		mes "很好唸的名字。你有袋子嗎？就是繫在腰上那個。大小剛好能塞下我。";
+		next;
+		select( "你想鑽進袋子裡？" );
+		mes "[宅宅]";
+		mes "我塞得進你的袋子。有什麼好驚訝的？不會很久。我很快就會離開。";
+		next;
+		mes "[宅宅]";
+		mes "按^0000cdALT+E^000000看背包，點消耗品分頁，我就在那裡。";
+		next;
+		mes "[宅宅]";
+		mes "想叫我的時候，連按兩下^0000cd<Help Me宅宅>^000000，我就會從袋子裡出來幫你。怎麼樣？很棒吧？";
+		next;
+		mes "[宅宅]";
+		mes "要是不喜歡我待在袋子裡，就把我帶到^0000cd莎蒂^000000那裡。那是我的目的地，到時候我會離開^0000cd你的袋子^000000。";
+		next;
+		select( "那個人在哪？" );
+		mes "[宅宅]";
+		mes "以後再告訴你。我現在想休息。";
+		next;
+		mes "[宅宅]";
+		mes "往後請多指教！";
+		setquest 14688;
+		completequest 14688;
+		getitem 23278,1;	// HelpmeShorty
+		cloakonnpcself("Mysterious Creature#fgtg01" );
+		close;
+	}
+	end;
+
+OnTouch:
+	if (isbegin_quest(14688) == 0 && BaseLevel < 31)
+		npctalk "救我！快抱緊我！救我！", "", bc_self;
+	end;
+
+OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(14688) == 0 && BaseLevel < 31" );
+	cloakonnpc();
+	end;
+}
+
+//izlude,173,210,3	script	Mysterious Creature#fgtg01	4_GALAPAGO,5,5,{	// unknown OnTouch effect
+izlude,173,210,3	duplicate(dummy_cloaked_npc)	Mysterious Creature#fgtg01	4_GALAPAGO
+
+izlude,161,199,0	script	#fgtg01	HIDDEN_WARP_NPC,3,5,{
+	end;
+OnTouch:
+	if (isbegin_quest(14688) == 0 && BaseLevel < 31)
+		cloakoffnpcself( "Black Shadow#fgtg01" );
+	end;
+}
+izlude,194,209,0	duplicate(#fgtg01)	#fgtg02	HIDDEN_WARP_NPC,3,5
+izlude,173,210,0	duplicate(#fgtg01)	#fgtg03	HIDDEN_WARP_NPC,3,5
+
+
+// Exchange npc. Step 1 of 2
+payon_in01,193,23,3	script	Chanmo#fgtg01	1_F_ORIENT_01,{
+	if (isbegin_quest(14693) == 1) {
+		cloakoffnpcself( "Shorty#fgtg004" );
+		mes "[宅宅]";
+		mes "莎蒂！莎蒂～我來了～你有等我嗎？等很久了嗎？";
+		next;
+		mes "[旅店裡]";
+		mes "......";
+		next;
+		mes "[宅宅]";
+		mes "莎蒂，莎蒂？莎蒂？你跑去哪了莎蒂？";
+		next;
+		mes "[燦莫]";
+		mes "你在說誰？";
+		next;
+		mes "[宅宅]";
+		mes "我是來找莎蒂的……來了，可是沒有莎蒂。";
+		next;
+		mes "[燦莫]";
+		mes "莎蒂？啊，你說住在房間裡那位女士。我派她出去跑腿了。";
+		next;
+		mes "[宅宅]";
+		mes "跑腿？為什麼？";
+		next;
+		mes "[燦莫]";
+		mes "我太無聊了。叫她去拿些涼粉和橡實。";
+		next;
+		mes "[宅宅]";
+		mes "喂！你從哪冒出來的？我們是來看莎蒂的，你怎麼把莎蒂支開了～";
+		next;
+		mes "[燦莫]";
+		mes "又不是我強迫誰來的，我還拽著祖格的頭滾了一圈。所以才把他支出去。";
+		next;
+		mes "[宅宅]";
+		mes "那我可以在這裡等嗎？";
+		next;
+		mes "[燦莫]";
+		mes "急的話也可以幫忙。你可以去找";
+		mes "普隆德拉西南偏南的 <NAVI>[可可的巢穴]<INFO>prt_fild10,318,191,0,101,0</INFO></NAVI>。從可可那裡能拿到一堆橡實。";
+		next;
+		mes "[宅宅]";
+		mes "嗯……好吧。主人，我們也走吧。去可可的巢穴。";
+		next;
+		select("你來了？");
+		mes "[宅宅]";
+		mes "好想莎蒂。去見莎蒂吧。";
+		next;
+		select("那好吧。");
+		mes "[宅宅]";
+		mes "那麼，出發！！！";
+		cloakonnpcself("Shorty#fgtg004");
+		completequest 14693;
+		setquest 14694;
+		close;
+	}
+	mes "[燦莫]";
+	mes "今天得採些橡實和涼粉。";
+	close;
+}
+
+payon_in01,190,24,5	duplicate(dummy_cloaked_npc)	Shorty#fgtg004	4_GALAPAGO
+
+
+// Exchange npc. Step 2 of 2
+prt_fild10,318,191,0	script	#salt01	HIDDEN_WARP_NPC,3,5,{
+	end;
+OnTouch:
+	if (isbegin_quest(14694) == 1)
+		cloakoffnpcself( "Salty#fgtg01" );
+	end;
+}
+prt_fild10,262,39,0	duplicate(#salt01)	#salt02	HIDDEN_WARP_NPC,3,5
+prt_fild10,332,128,0	duplicate(#salt01)	#salt03	HIDDEN_WARP_NPC,3,5
+prt_fild10,222,293,0	duplicate(#salt01)	#salt04	HIDDEN_WARP_NPC,3,5
+// 5?
+prt_fild10,26,196,0	duplicate(#salt01)	#salt06	HIDDEN_WARP_NPC,3,5
+prt_fild10,311,167,0	duplicate(#salt01)	#salt07	HIDDEN_WARP_NPC,3,5
+prt_fild10,298,212,0	duplicate(#salt01)	#salt08	HIDDEN_WARP_NPC,3,5
+
+
+prt_fild10,318,191,3	script	Salty#fgtg01	4_F_ALCHE_A,{
+	if (isbegin_quest(14694) == 1) {
+		mes "[莎蒂]";
+		mes "哇！橡實！木～木～，橡實凍！橡實要做什麼？當然是做成橡實凍吃掉～";
+		next;
+		cloakoffnpcself( "Shorty#fgtg005" );
+		mes "[宅宅]";
+		mes "你看起來好興奮啊，莎蒂。沒有我也過得很開心嗎？";
+		next;
+		mes "[莎蒂]";
+		mes "咦？呃呃呃??? 宅宅!!!!!!!!!!";
+		next;
+		mes "[宅宅]";
+		mes "沒有我你也玩得很開心嗎？沒有我你也玩得很開心……";
+		next;
+		mes "[莎蒂]";
+		mes "宅宅，你怎麼會在這？有一天我收到信說你要離開了！！！";
+		next;
+		mes "[宅宅]";
+		mes "狀況有點複雜。這件事就由我這邊的主人來說明吧。";
+		next;
+		mes "[莎蒂]";
+		mes "什麼？你綁架了我們的宅宅??";
+		next;
+		select( "不，不是那樣……" );
+		mes "[莎蒂]";
+		mes "哦，是嗎？可是宅宅！這裡到底怎麼回事？";
+		next;
+		mes "[宅宅]";
+		mes "我去了斐揚，煮飯的奶奶說你來這裡了，所以我也跟來了。";
+		next;
+		mes "[莎蒂]";
+		mes "好！我也快要走了，不過先在普隆德拉停一下再去斐揚。先收拾行李，然後去大陸旅行吧！";
+		next;
+		mes "[宅宅]";
+		mes "嗯！主人，我們一起冒險的時光好開心！";
+		next;
+		mes "[莎蒂]";
+		mes "得跟你道謝。看來你一直把宅宅裝在那個小袋子裡。";
+		next;
+		mes "[宅宅]";
+		mes "主人，真的非常感謝你。";
+		next;
+		select( "你們要走了嗎？" );
+		mes "[宅宅]";
+		mes "我們的緣分不會就此結束。記得你遇見過我。莎蒂，還有別的嗎？什麼紀念之類的。";
+		next;
+		mes "[莎蒂]";
+		mes "呃嗯，確實有那樣的東西。";
+		next;
+		mes "[宅宅]";
+		mes "就這樣？企鵝？企鵝？你喜歡企鵝勝過喜歡我嗎？";
+		next;
+		mes "[莎蒂]";
+		mes "不、不是……本來是在帕羅斯買來紀念你的，現在想想你又不是企鵝，就一直留著。很可愛吧？";
+		next;
+		mes "[宅宅]";
+		mes "可愛。";
+		next;
+		mes "[莎蒂]";
+		mes "這個給你。謝謝你照顧宅宅！宅宅，我們走吧！";
+		next;
+		specialeffect EF_TELEPORTATION2;
+		cloakonnpcself();
+		mes "[宅宅]";
+		mes "主人，即使過了很久，也不要忘記我，要成為在大陸上闖出名號的偉大冒險者！";
+		specialeffect EF_TELEPORTATION2, AREA, "Shorty#fgtg005";
+		cloakonnpcself( "Shorty#fgtg005" );
+		erasequest 14694;
+		if (isbegin_quest(14695) > 0)
+			erasequest 14695;
+		delitem 23278,1;	// HelpmeShorty
+		getitem 20267,1;	// C_Penguin_Cap
+		getexp 4000,1000;
+		close;
+	}
+	end;
+
+OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(14694) == 1" );
+	cloakonnpc();
+	end;
+}
+
+prt_fild10,315,189,7	duplicate(dummy_cloaked_npc)	Shorty#fgtg005	4_GALAPAGO
+
+
+// Base for the dynamic npc
+izlude,1,1,0	script	Shorty#fgtg01	4_GALAPAGO,{
+	if (isbegin_quest(14689) == 0) {
+		mes "[宅宅]";
+		mes "幹得好。以後若需要我幫忙，可以像這樣叫我。";
+		next;
+		select( "你能怎麼幫我？" );
+		mes "[宅宅]";
+		mes "剛到這裡時你什麼都不懂吧？我會把知道的都教你。^0000cd儘管問我！^000000";
+		next;
+		mes "[宅宅]";
+		mes "而且我會提供各種實用的^0000cd服務^000000，幫你打獵。";
+		next;
+		mes "[宅宅]";
+		mes "我能做的只有提升^0000cd敏捷^000000讓你跑得快，以及^0000cd天使之賜福^000000提升力量、靈巧與智力，但一定會有幫助的，對吧？";
+		next;
+		mes "[宅宅]";
+		mes "對了！如果叫出我卻一分鐘都不說話，我就會回袋子裡。";
+		next;
+		mes "[宅宅]";
+		mes "事情辦完就隨便放著我吧。我會到處看看再進袋子。我很會跟著走的。";
+		next;
+		select( "你什麼時候才去找那個叫莎蒂的人？" );
+		mes "[宅宅]";
+		mes "現在還不行，主人。加拉帕戈的宅宅懂得感恩。等你能脫下新手服、自己踏上冒險時，宅宅就會離開。";
+		next;
+		mes "[宅宅]";
+		mes "那時就算你拉著我哭，我也會走。在那之前，你得先升到大約^0000cd31 等^000000。在那之前，一起加油吧。";
+		setquest 14689;
+		completequest 14689;
+		next;
+	}
+	.@state = isbegin_quest(14693);
+	.@state = ((.@state == 2 && isbegin_quest(14694) == 1) ? 1 : .@state);
+
+	switch( .@state ) {
+	case 0:
+		if (BaseLevel < 31)
+			break;
+		mes "[宅宅]";
+		mes "你成長得真好。所以現在我想去見莎蒂。她會擔心我的。";
+		next;
+		select( "你現在才想到？" );
+		mes "[宅宅]";
+		mes "莎蒂上一封信說是從^0000cd斐揚的旅店^000000寄來的。";
+		next;
+		mes "[宅宅]";
+		mes "我們走吧";
+		mes "去找斐揚的 <NAVI>[旅店]<INFO>payon_in01,193,23,0,101,0</INFO></NAVI>。";
+		setquest 14693;
+		close;
+	case 1:
+		break;
+	case 2:
+		mes "[宅宅]";
+		mes "你是誰？誰在跟我說話？我不喜歡陌生人跟我說話或碰我。";
+		close;
+	}
+	if (BaseLevel < 31) {
+		switch( rand(4) ) {
+		case 0:
+			mes "[宅宅]";
+			mes "打開道具視窗會看到^0000cd四個分頁^000000。看到了嗎？";
+			next;
+			mes "[宅宅]";
+			mes "把不常用、或不該賣給 NPC 的道具拖進^0000cd<個人分頁>，再按下方的交易鎖定按鈕^000000，就不會不小心賣掉。";
+			break;
+		case 1:
+			mes "[宅宅]";
+			mes "主人，按過^0000cdF12 鍵^000000嗎？會浮出小小的白色格子。";
+			next;
+			mes "[宅宅]";
+			mes "把技能圖示或道具拖到那裡。放開後，只要按^0000cd快捷鍵^000000就能快速使用技能和圖示。超方便。";
+			break;
+		case 2:
+			mes "[宅宅]";
+			mes "他說學院拿到的帽子或衣服如果不需要，可以在^0000cd各職業轉職所的自動販賣機^000000換成有用的東西。";
+			next;
+			mes "[宅宅]";
+			mes "莎蒂也很會用。可以的話我想要蛤蜊。";
+			break;
+		case 3:
+			mes "[宅宅]";
+			mes "出發前先確認打獵過的地方。可能還留著魔物卡片。";
+			next;
+			mes "[宅宅]";
+			mes "這是莎蒂教我的寶貴秘訣～你有魔物卡片嗎？";
+			break;
+		}
+		setarray .@menu$[0], "給我力量！", "我該去哪？", "沒有什麼好東西嗎？", "技能和狀態怎麼點？", "告訴我怎麼操作。" ;
+	}
+	else {
+		switch( rand(4) ) {
+		case 0:
+			mes "[宅宅]";
+			mes "主人，你知道除了我們熟悉的米德加爾特大陸，還能搭船去新奇神秘的地方嗎？主要是艾……艾……快板？";
+			next;
+			mes "[宅宅]";
+			mes "^0000cd啊！從艾爾貝塔搭船就能去^000000！以後一起去吧！主人！新的冒險！";
+			break;
+		case 1:
+			mes "[宅宅]";
+			mes "聽說就算像你這樣的年輕冒險者，也能去的地城還不少。";
+			next;
+			select( "我怎麼這麼笨！" );
+			mes "[宅宅]";
+			mes "主人你在說什麼？總之，地下水道、斐揚洞窟、螞蟻地獄，還有沉船。不想成為地城霸主嗎，主人？";
+			next;
+			select( "如果你為我而戰。" );
+			mes "[宅宅]";
+			mes "主人，你只有一條命，要好好愛惜身體。";
+			break;
+		case 2:
+			mes "[宅宅]";
+			mes "主人準備好了嗎？我好想去！";
+			next;
+			select( "什麼？去哪？" );
+			mes "[宅宅]";
+			mes "你不知道哦伊索、波伊索、賽索、^0000cd帕羅市集^000000嗎？沒有我主人該怎麼辦，真的？";
+			next;
+			mes "[宅宅]";
+			mes "帕羅市集會限量、限時販售市集或攤位難得一見的道具。做生意超棒的地方。";
+			next;
+			select( "要怎麼去？" );
+			mes "[宅宅]";
+			mes "跟^0000cd伊甸園走廊^000000的帕羅市集風行者說話，他就會送你過去。";
+			break;
+		case 3:
+			mes "[宅宅]";
+			mes "主人，有時想跟街上攤販買東西，會想知道現在有沒有在賣、是誰在賣。";
+			next;
+			select( "沒錯。攤位多到看不完。" );
+			mes "[宅宅]";
+			mes "這種時候可以用^0000cd購買目錄^000000。聽說現在^0000cd伊甸園的自動販賣機或艾爾貝塔的商人^000000有在賣。";
+			next;
+			mes "[宅宅]";
+			mes "今天我也想去逛街。";
+			break;
+		}
+		setarray .@menu$[5], "有什麼好東西嗎？";
+	}
+	next;
+	mes "[宅宅]";
+	mes "還需要我幫忙嗎？";
+	next;
+	switch( select( .@menu$[0], .@menu$[1], .@menu$[2], .@menu$[3], .@menu$[4], .@menu$[5 ], "資訊導覽", "好奇你在說什麼。", "現在分手。" ) ) {
+	case 1:
+		switch( checkquest(14695,PLAYTIME) ) {
+		case -1:
+			mes "[宅宅]";
+			mes "主人，我把先前答應的幫忙給你。加速術與天使之賜福。";
+			next;
+			mes "[宅宅]";
+			mes "不過這是我偷學來的，用一次靈魂就累了，沒辦法無限給。雖然大約半小時就能恢復。";
+			next;
+			mes "[宅宅]";
+			mes "想知道何時能再領，用 ALT+U 打開任務視窗，看下方顯示的時間。";
+			next;
+			mes "[宅宅]";
+			mes "上吧！主人！！";
+			npcskill "AL_INCAGI",10,99,60;
+			npcskill "AL_BLESSING",10,99,60;
+			setquest 14695;
+			close;
+		case 0:
+		case 1:
+			mes "[宅宅]";
+			mes "主人，還沒滿 30 分鐘。我還在掙扎。等你起來再給你更多力量，請再等等。";
+			close;
+		case 2:
+			mes "[宅宅]";
+			mes "上吧！主人！！";
+			npcskill "AL_INCAGI",10,99,60;
+			npcskill "AL_BLESSING",10,99,60;
+			erasequest 14695;
+			setquest 14695;
+			close;
+		}
+		end;
+	case 2:
+		mes "[宅宅]";
+		mes "主人想學什麼？";
+		next;
+		switch( select( "新手冒險者之路！", "我想幫助身邊的人。", "我不喜歡被安排好的路。", "沒有想去的地方。" ) ) {
+		case 1:
+			mes "[宅宅]";
+			mes "我在依斯魯得入口附近好像看過一位^0000cd<沉思的弓箭手>^000000老師，他似乎心事重重。要不要去問問怎麼了？走吧走吧～";
+			close;
+		case 2:
+			mes "[宅宅]";
+			mes "要不要去外圍的^0000cd普隆德拉西門^000000見保羅和安妮？我路過時聽到他們需要幫忙。";
+			next;
+			mes "[宅宅]";
+			mes "或者聽聽^0000cd斐揚^000000那位焦慮的中年人怎麼說？";
+			close;
+		case 3:
+			mes "[宅宅]";
+			mes "按^0000cdCtrl+`^000000會打開地圖。";
+			next;
+			mes "[宅宅]";
+			mes "左上角有選擇地區的框，看到了嗎？";
+			next;
+			mes "[宅宅]";
+			mes "選好要看的地區後，勾右上角的^0000cd魔物分頁^000000，或按^0000cdTab 鍵^000000，就會顯示該區分布最多的魔物名稱與等級。";
+			next;
+			mes "[宅宅]";
+			mes "最好去符合主人等級的地方冒險。若與魔物^0000cd等級差太多^000000，就拿不到 100% 經驗。等級差也要算進去，對吧？";
+			next;
+			mes "[宅宅]";
+			mes "點想去的城鎮會出現導航選單。按下方的^0000cd<引導至目標>按鈕^000000後關閉地圖，就會開始引導。";
+			close;
+		case 4:
+			mes "[宅宅]";
+			mes "主人無聊嗎？那可以跟旁邊的人聊天。";
+			next;
+			mes "[宅宅]";
+			mes "除此之外，試試^0000cd伊甸園的任務^000000也不錯。要去伊甸園嗎？聽說去了會給武器。";
+			next;
+			mes "[宅宅]";
+			mes "想去哪？在聊天窗輸入^0000cd/place^000000，再跟按^0000cdCtrl+` 鍵^000000出現的地圖對照目前位置。";
+			next;
+			switch( select( "普隆德拉", "吉芬", "斐揚", "夢羅克", "艾爾貝塔", "完成" ) ) {
+			case 1:
+				mes "[宅宅]";
+				mes "點 <NAVI>[普隆德拉]<INFO>prontera,124,76,0,101,0</INFO></NAVI> 就能找到。";
+				break;
+			case 2:
+				mes "[宅宅]";
+				mes "點 <NAVI>[吉芬]<INFO>geffen,132,66,0,101,0</INFO></NAVI> 就能找到。";
+				break;
+			case 3:
+				mes "[宅宅]";
+				mes "點 <NAVI>[斐揚]<INFO>payon,177,111,0,101,0</INFO></NAVI> 就能找到。";
+				break;
+			case 4:
+				mes "[宅宅]";
+				mes "點 <NAVI>[夢羅克：伊甸園空間旅行者]<INFO>morocc,161,97,0,101,0</INFO></NAVI> 就能找到。";
+				next;
+				mes "[宅宅]";
+				mes "夢羅克就是伊甸園所在，到處走走也可以吧？";
+				next;
+				mes "[宅宅]";
+				mes "前往 <NAVI>[夢羅克伊甸園]<INFO>morocc,206,285,0,101,0</INFO></NAVI>。";
+				break;
+			case 5:
+				mes "[宅宅]";
+				mes "點 <NAVI>[艾爾貝塔]<INFO>alberta,124,67,0,101,0</INFO></NAVI> 就能找到。";
+				break;
+			case 6:
+				mes "[宅宅]";
+				mes "好了嗎？那我先到處看看再回袋子裡。";
+				close;
+			}
+			next;
+			mes "[宅宅]";
+			mes "先去找萊姆·伊布諾登記，再看旁邊的公告欄。";
+			next;
+			mes "[宅宅]";
+			mes "到城鎮和原野走走，找需要幫助的人。需要幫助的人頭上會有 <!> 記號，比較好找。";
+			close;
+		}
+		end;
+	case 3:
+		mes "[宅宅]";
+		mes "你還沒加入伊甸園俱樂部？";
+		next;
+		mes "[宅宅]";
+		mes "要去^0000cd伊甸園^000000嗎？聽說去伊甸園會給武器。";
+		next;
+		mes "[宅宅]";
+		mes "想去哪？在聊天窗輸入 /place，再跟按^0000cdCtrl+` 鍵^^000000出現的地圖對照目前位置。最近的是哪裡？";
+		next;
+		switch( select( "普隆德拉", "吉芬", "斐揚", "夢羅克", "艾爾貝塔", "完成" ) ) {
+		case 1:
+			mes "[宅宅]";
+			mes "點 <NAVI>[普隆德拉]<INFO>prontera,124,76,0,101,0</INFO></NAVI> 就能找到。";
+			break;
+		case 2:
+			mes "[宅宅]";
+			mes "點 <NAVI>[吉芬]<INFO>geffen,132,66,0,101,0</INFO></NAVI> 就能找到。";
+			break;
+		case 3:
+			mes "[宅宅]";
+			mes "點 <NAVI>[斐揚]<INFO>payon,177,111,0,101,0</INFO></NAVI> 就能找到。";
+			break;
+		case 4:
+			mes "[宅宅]";
+			mes "點 <NAVI>[夢羅克：伊甸園空間旅行者]<INFO>morocc,161,97,0,101,0</INFO></NAVI> 就能找到。";
+			next;
+			mes "[宅宅]";
+			mes "夢羅克就是伊甸園所在，到處走走也可以吧？";
+			next;
+			mes "[宅宅]";
+			mes "前往 <NAVI>[夢羅克伊甸園]<INFO>morocc,206,285,0,101,0</INFO></NAVI>。";
+			break;
+		case 5:
+			mes "[宅宅]";
+			mes "點 <NAVI>[艾爾貝塔]<INFO>alberta,124,67,0,101,0</INFO></NAVI> 就能找到。";
+			break;
+		case 6:
+			mes "[宅宅]";
+			mes "好了嗎？那我先到處看看再回袋子裡。";
+			close;
+		}
+		next;
+		mes "[宅宅]";
+		mes "^0000cd先去找萊姆·伊布諾登記^000000，再跟兩旁的波雅娜·烏爾和伊甸園物流人員談談。";
+		next;
+		mes "[宅宅]";
+		mes "做了一些任務和訓練後，他們給了我裝備。";
+		close;
+	case 4:
+		mes "[宅宅]";
+		mes "關於狀態與技能，你想知道什麼？";
+		next;
+		switch( select( "我想了解技能。", "我想了解狀態。", "我沒興趣了。" ) ) {
+		case 1:
+			mes "[宅宅]";
+			mes "按^0000cdAlt+S 鍵^000000打開技能清單視窗。";
+			next;
+			mes "[宅宅]";
+			mes "若勾選右上角的^0000cd<檢視技能說明>^000000，滑鼠移到技能圖示上就能看說明。";
+			next;
+			mes "[宅宅]";
+			mes "可消耗職業等級提升時取得的^0000cd<技能點數>^000000來學習技能。視窗左下角可查看目前擁有的技能點數。";
+			next;
+			mes "[宅宅]";
+			mes "主人目前有" + SkillPoint + "點技能點數" + (SkillPoint > 1 ? "s" : "") + ".";
+			next;
+			mes "[宅宅]";
+			mes "主人知道技能樹嗎？把滑鼠移到想學的技能上，會顯示要先學的技能與等級。";
+			next;
+			mes "[宅宅]";
+			mes "那就是技能樹。不過學習技能時消耗的技能點數有限，沒辦法學完全部技能。";
+			next;
+			mes "[宅宅]";
+			mes "主人轉職到更高階職業前，可用的技能點數總共 49 點。這種狀況叫做停滯期。";
+			next;
+			mes "[宅宅]";
+			mes "^0000cd職業等級 40 就可以轉職成二轉^000000，但建議升到 50 等再轉。";
+			next;
+			mes "[宅宅]";
+			mes "因為能簡化轉職流程。還有比這更大的理由嗎？";
+			next;
+			mes "[宅宅]";
+			mes "若覺得技能加錯了也不用太擔心。";
+			next;
+			mes "[宅宅]";
+			mes "在主人轉職到更高階職業前，隨時都能重置。";
+			next;
+			mes "[宅宅]";
+			mes "前往 <NAVI>[依斯魯得：催眠術師]<INFO>izlude,127,175,0,101,0</INFO></NAVI> 接受引導。";
+			close;
+		case 2:
+			mes "[宅宅]";
+			mes "讓我看看，主人……";
+			next;
+			mes "[宅宅]";
+			mes "聽說跆拳的話，主要加 Str、Agi、Dex。想知道更多，";
+			mes "請造訪 <NAVI>[斐揚：雅里]<INFO>payon,245,295,0,101,0</INFO></NAVI>。";
+			next;
+			mes "[宅宅]";
+			mes "若覺得狀態加錯了也不用太擔心。";
+			next;
+			mes "[宅宅]";
+			mes "在主人轉職到更高階職業前，隨時都能重置。";
+			mes "前往 <NAVI>[依斯魯得：催眠術師]<INFO>izlude,127,175,0,101,0</INFO></NAVI> 接受引導。";
+			close;
+		case 3:
+			mes "[宅宅]";
+			mes "有問題隨時叫我。我先到處看看再回袋子裡。";
+			close;
+		}
+		end;
+	case 5:
+		switch( select( "基本操作", "快捷鍵導覽", "取消" ) ) {
+		case 1:
+			while(1) {
+				mes "[宅宅]";
+				mes "你想知道什麼？";
+				next;
+				switch( select( "移動與攻擊", "與 NPC 對話", "查看任務", "查看狀態與技能", "卸下裝備", "交易" ) ) {
+				case 1:
+					mes "[宅宅]";
+					mes "^0000cd<移動>^000000 - 用滑鼠^0000cd點想去的地方^000000。";
+					mes "^0000cd<攻擊>^000000 - 用滑鼠^0000cd點要攻擊的目標^000000。";
+					next;
+					mes "[宅宅]";
+					mes "怎麼樣？很簡單吧？按住滑鼠右鍵旋轉，也能移動視角。";
+					break;
+				case 2:
+					mes "[宅宅]";
+					mes "<對話> - 用滑鼠^0000cd點要聊天的目標^000000。";
+					next;
+					mes "[宅宅]";
+					mes "有時得靠近一點才能跟人說話。";
+					break;
+				case 3:
+					mes "[宅宅]";
+					mes "點左上角主選單裡的^0000cd任務圖示。";
+					mes "快捷鍵：^0000cdAlt+U^000000";
+					next;
+					mes "[宅宅]";
+					mes "主人接到任務時，畫面右側會簡短顯示任務資訊，可以查看。";
+					next;
+					mes "[宅宅]";
+					mes "任務清單裡不想看的任務，把滑鼠移到標題上按右鍵，就能送到暫存分頁。";
+					break;
+				case 4:
+					mes "[宅宅]";
+					mes "<查看狀態> - 點左上角主選單裡的^0000cd狀態圖示^000000。";
+					mes "快捷鍵：^0000cdAlt+A^000000";
+					next;
+					mes "[宅宅]";
+					mes "<查看技能> - 點左上角主選單裡的^0000cd技能圖示^000000。";
+					mes "快捷鍵：^0000cdAlt+S^000000";
+					next;
+					mes "[宅宅]";
+					mes "別忘了！技能要雙擊想用的圖示啟用，再按一下滑鼠左鍵施放！";
+					break;
+				case 5:
+					mes "[宅宅]";
+					mes "<穿脫裝備> - 點左上角主選單裡的^0000cd裝備圖示^000000。";
+					mes "快捷鍵：^0000cdAlt+Q^000000";
+					next;
+					mes "[宅宅]";
+					mes "通常在背包或裝備視窗裡，滑鼠左鍵雙擊就能穿上或卸下。";
+					next;
+					mes "[宅宅]";
+					mes "箭矢和子彈只能從背包拖到裝備視窗裡的角色上才能裝備。";
+					next;
+					mes "[宅宅]";
+					mes "若主人成為商人，可以拉推車，各城鎮的卡普拉職員都能租借。";
+					break;
+				case 6:
+					mes "[宅宅]";
+					mes "<商店交易> - 點商人 NPC^0000cd進行交易^000000。";
+					mes "<玩家交易> - 對想交易的玩家按右鍵，選^0000cd交易^000000。";
+					next;
+					mes "[宅宅]";
+					mes "<買賣攤位> - 用滑鼠點攤位視窗。";
+					break;
+				}
+				next;
+			}
+			end;
+		case 2:
+			while(1) {
+				mes "[宅宅]";
+				mes "你想知道什麼？";
+				next;
+				switch( select( "每日小提示", "指令清單", "技能與道具快捷視窗", "快捷鍵清單與登錄", "指令清單", "表情清單" ) ) {
+				case 1:
+					mes "[宅宅]";
+					mes "在聊天窗輸入^0000cd/tip^000000。";
+					next;
+					mes "[宅宅]";
+					mes "裡面有好多生活資訊。我一無聊就會翻這些。";
+					break;
+				case 2:
+					mes "[宅宅]";
+					mes "在聊天窗輸入^0000cd/h^000000。";
+					next;
+					mes "[宅宅]";
+					mes "可以看到初心者冒險者需要的資訊。";
+					break;
+				case 3:
+					mes "[宅宅]";
+					mes "按^0000cdF12 鍵^000000，把消耗品、技能、裝備拖到快捷視窗登錄。";
+					next;
+					mes "[宅宅]";
+					mes "你知道有效戰鬥少不了快速用道具和換裝嗎？";
+					break;
+				case 4:
+					mes "[宅宅]";
+					mes "按^0000cdAlt+M 鍵^000000登錄常用快捷指令～";
+					next;
+					mes "[宅宅]";
+					mes "我常用這功能登錄常打的指令。";
+					break;
+				case 5:
+					mes "[宅宅]";
+					mes "按^0000cdAlt+Y 鍵^000000查看指令清單並開關 ON/OFF。";
+					next;
+					mes "[宅宅]";
+					mes "可以依主人的選擇查看並開關各種選項。";
+					break;
+				case 6:
+					mes "[宅宅]";
+					mes "按^0000cdAlt+L 鍵^000000查看並使用表情與快捷指令清單。";
+					next;
+					mes "[宅宅]";
+					mes "主人，你知道對話不只靠文字嗎？適當使用表情會讓對話更豐富。";
+					break;
+				}
+				next;
+			}
+			end;
+		case 3:
+			mes "[宅宅]";
+			mes "好。需要再叫我。";
+			close;
+		}
+		end;
+	case 6:
+		mes "[宅宅]";
+		mes "主人不想轉生嗎？莎蒂說她為了成功正努力修行。";
+		next;
+		mes "[宅宅]";
+		mes "傳統做法是^0000cd在瓦爾哈拉重生並變回初心者^000000。但不是普通初心者，而是進階初心者。";
+		next;
+		mes "[宅宅]";
+		mes "換句話說，就是進化。走過這條路的人說，再次擔任過去的職業有很多好處。";
+		next;
+		mes "[宅宅]";
+		mes "狀態更多，最重要的是若有二轉職業，可以把^0000cd職業等級升到 70^000000。能用的技能也更多。";
+		next;
+		mes "[宅宅]";
+		mes "若想轉生，去找一位名叫";
+		mes "<NAVI>[梅瑟斯·希芙]<INFO>yuno_in02,88,164,0,101,0</INFO></NAVI> ^0000cd在朱諾賢者學院^000000，他會引導你。";
+		next;
+		mes "[宅宅]";
+		mes "若對轉生沒興趣，直接轉職也行。不過他說為了未來，還是轉生比較好。";
+		next;
+		mes "[宅宅]";
+		mes "若對轉職或轉生都不感興趣……";
+		next;
+		mes "[宅宅]";
+		mes "大陸一年到頭都有慶典。主人有空時去參加如何？";
+		next;
+		mes "[宅宅]";
+		mes "那麼……";
+		next;
+		mes "[宅宅]";
+		mes "聽說王宮會舉辦王室主辦的冬季狩獵大賽！我也想參加狩獵大賽！想參加！打魔物！！！去普隆德拉吧！！！！";
+		next;
+		mes "[宅宅]";
+		mes "我一定會帶你去，好嗎？";
+		close;
+	case 7:
+		mes "[宅宅]";
+		mes "主人，我只講基礎，而且真的只是基礎。";
+		next;
+		mes "[宅宅]";
+		mes "想知道更多";
+		mes "試試";
+		mes "<URL>[盧恩-米德加茲圖書館]<INFO>http://ro.gnjoy.com/guide/runemidgarts/,1024,768</INFO></URL>";
+		next;
+		mes "[宅宅]";
+		mes "你想知道哪些資訊？";
+		next;
+		switch( select("地點資訊", "任務資訊", "狩獵場資訊", "系統資訊", "取消" ) ) {
+		case 1:
+			while(1) {
+				mes "[宅宅]";
+				mes "你對哪裡好奇？";
+				next;
+				switch( select( "米德加爾特大陸", "遠星大陸", "綿綿島", "地方區域", "異世界", "我沒興趣" ) ) {
+				case 1:
+					mes "[宅宅]";
+					mes "^0000cd米德加爾特大陸^000000據說受亞魯納菲爾特、修發茲發德與盧恩-米德加茲三國影響最大。各大陸都有可隨時搭乘的飛空艇。";
+					next;
+					mes "[宅宅]";
+					mes "^0000cd盧恩-米德加茲^000000。由七大王族統治、魔法力量盛行的王國。";
+					next;
+					mes "[宅宅]";
+					mes "首都是普隆德拉，衛星都市依斯魯得，魔法師聚集的吉芬，東邊的斐揚，可前往各地的艾爾貝塔，有鐘塔的艾爾帕蘭，以及夢羅克。";
+					next;
+					mes "[宅宅]";
+					mes "我們就是在盧恩-米德加茲王國的依斯魯得相遇的。還記得嗎？還有和莎蒂在一起的斐揚，以及我離開的帕羅斯。都在盧恩-米德加茲。";
+					next;
+					mes "[宅宅]";
+					mes "^0000cd亞魯納菲爾特^000000。這是崇拜女神的教會國家。所以有教宗。當然一般見不到人，但有可能嗎？或許至少能見一次。";
+					next;
+					mes "[宅宅]";
+					mes "亞魯納菲爾特有神殿首都拉赫，以及峽谷城鎮菲音斯。";
+					next;
+					mes "[宅宅]";
+					mes "^0000cd修發茲發德^000000共和國。顧名思義有總統。首都朱諾浮在空中，值得一訪。一定很壯觀。";
+					next;
+					mes "[宅宅]";
+					mes "還有雷根貝勒總部所在的里希塔樂鎮、礦業城鎮艾音布洛克、艾音貝赫礦山，以及農村惠民特。";
+					next;
+					mes "[宅宅]";
+					mes "還有溫巴拉這類烏坦村落，或死者之地尼芙菲姆。我一直想去看看！";
+					break;
+				case 2:
+					mes "[宅宅]";
+					mes "很多人以為這片大地上只有米德加爾特大陸，直到有一天，^0000cd貓^000000形態的人們出現了。沒人知道他們從哪來。";
+					next;
+					mes "[宅宅]";
+					mes "這些被稱為喵族的人，來自遠跨大海的^0000cd遠星大陸^000000。聽說那條路最近才剛開通。";
+					next;
+					mes "[宅宅]";
+					mes "遠星大陸最有名的是港口城市^0000cd拉札尼亞^000000。我也想去。";
+					next;
+					mes "[宅宅]";
+					mes "要去那裡，從綿綿島或依斯魯得搭船。還記得我們在哪裡下船嗎？";
+					break;
+				case 3:
+					mes "[宅宅]";
+					mes "你看過被稱為喵族、以貓形態來往的人們。他們雖不是與這片米德加爾特大陸的第一次接觸，但如今已在各地扎根立足。";
+					next;
+					mes "[宅宅]";
+					mes "原來他們在名為遠星大陸的遠方航行時遇上暴風雨，落到了叫綿綿島的地方。字面意思就是船從天上掉下來。";
+					next;
+					mes "[宅宅]";
+					mes "喵族很有魔法天賦，去^0000cd綿綿島^000000一定很有趣。";
+					next;
+					mes "[宅宅]";
+					mes "^0000cd可從依斯魯得搭船^000000。若有特殊方式取得的綿綿島貓食罐頭，也能用來前往那裡。";
+					break;
+				case 4:
+					mes "[宅宅]";
+					mes "想感受異國氣氛，就該去那個^0000cd地方區域^000000。^0000cd去艾爾貝塔碼頭^000000，就能遇見把人送往各地區的水手。";
+					next;
+					mes "[宅宅]";
+					mes "天津、崑崙、莫斯科比亞、巴西、阿瑜陀耶、德瓦他、馬來亞港、岩石嶺等等。未知的世界正等著你。";
+					next;
+					mes "[宅宅]";
+					mes "光聽這些名字心不就怦怦跳嗎？主人，待會見。";
+					break;
+				case 5:
+					mes "[宅宅]";
+					mes "呃，我知道，這邊。穿過夢羅克東部，或跟伊甸園的特務貓森說話，他們會送你過去。";
+					next;
+					mes "[宅宅]";
+					mes "能遇見從未見過的人。";
+					next;
+					mes "[宅宅]";
+					mes "從三國遠征軍基地，可以去史波浪壯麗、艾克拉吉、瑪努克或艾爾迪卡斯特斯。";
+					break;
+				case 6:
+					mes "[宅宅]";
+					mes "好了嗎？那我先到處看看再回袋子裡。";
+					close;
+				}
+				next;
+			}
+			end;
+		case 2:
+			while(1) {
+				mes "[宅宅]";
+				mes "你想了解哪種任務？";
+				next;
+				switch( select( "一般任務", "每月活動", "伊甸園", "我沒興趣" ) ) {
+				case 1:
+					mes "[宅宅]";
+					mes "^0000cd要不要去^000000外圍普隆德拉西門見保羅和安妮？我路過時聽到他們需要幫忙。";
+					next;
+					mes "[宅宅]";
+					mes "或者聽聽來自^0000cd斐揚^000000那位焦慮的中年人怎麼說？";
+					next;
+					mes "[宅宅]";
+					mes "想知道更多任務資訊";
+					mes "也可以看";
+					mes "<URL>[盧恩-米德加茲圖書館]<INFO>http://ro.gnjoy.com/guide/runemidgarts/questlist.asp,1024,768</INFO></URL>";
+					next;
+					mes "[宅宅]";
+					mes "你會了解這個世界的流向，以及正在發生哪些重大事件。";
+					close;
+				case 2:
+					mes "[宅宅]";
+					mes "大陸一年到頭都有慶典。主人有空時去參加如何？";
+					next;
+					mes "[宅宅]";
+					mes "那麼……";
+					next;
+					mes "[宅宅]";
+					mes "聽說王宮會舉辦王室主辦的冬季狩獵大賽！想參加狩獵大賽！想參加！打魔物！！！去普隆德拉吧！！！！";
+					next;
+					mes "[宅宅]";
+					mes "我一定會帶你去，好嗎？";
+					break;
+				case 3:
+					mes "[宅宅]";
+					mes "^0000cd去過伊甸園了嗎^000000？";
+					next;
+					mes "[宅宅]";
+					mes "有很多任務在等主人。而且還提供初心者裝備。";
+					next;
+					mes "[宅宅]";
+					mes "當然不是免費，得完成伊甸園的簡單任務。此外也有出租影子裝備。";
+					next;
+					mes "[宅宅]";
+					mes "有問題就去伊甸園事務所。";
+					break;
+				case 4:
+					mes "[宅宅]";
+					mes "好了嗎？那我先到處看看再回袋子裡。";
+					close;
+				}
+				next;
+			}
+			end;
+		case 3:
+			while(1) {
+				mes "[宅宅]";
+				mes "想知道哪裡……";
+				next;
+				switch( select( "原野狩獵導覽", "地城導覽", "其他地城導覽", "夠了" ) ) {
+				case 1:
+					mes "[宅宅]";
+					mes "按^0000cdCtrl+` 鍵^000000打開地圖。";
+					next;
+					mes "[宅宅]";
+					mes "左上角有選擇地區的框，看到了嗎？選好要看的地區後，勾右上角的^0000cd魔物分頁^000000，或按^0000cdTab 鍵^000000，就會顯示該區分布最多的魔物名稱與等級。";
+					next;
+					mes "[宅宅]";
+					mes "最好去符合主人等級的地方冒險。^0000cd若與魔物等級差太多，就拿不到 100% 經驗^000000。等級差也要算進去，對吧？";
+					next;
+					mes "[宅宅]";
+					mes "點想去的城鎮會出現導航選單。按下方的^0000cd<引導至目標>按鈕^000000後關閉地圖，就會開始引導。";
+					break;
+				case 2:
+					mes "[宅宅]";
+					mes "按^0000cdCtrl+` 鍵^000000打開地圖。";
+					next;
+					mes "[宅宅]";
+					mes "^0000cd左上角有選擇地區的框^000000嗎？選好要查看的地區後，地圖上會用紅框標出並寫著^0000cd主要地城名稱^000000。" ;
+					next;
+					mes "[宅宅]";
+					mes "接著勾右上角的^0000cd魔物分頁，或按 Tab 鍵^000000，就會顯示地城等級。";
+					next;
+					mes "[宅宅]";
+					mes "有時有些地城只能透過特殊任務進入，所以也要收集情報，好嗎？";
+					next;
+					mes "[宅宅]";
+					mes "要不要先試試地下水道？劍士公會一直在招募，聽說很適合初心者冒險者累積經驗。";
+					break;
+				case 3:
+					mes "[宅宅]";
+					mes "有很多紀念地城、惡夢地城、幻影地城……等等。";
+					next;
+					mes "[宅宅]";
+					mes "^0000cd紀念地城^000000";
+					mes "除了一般地城，還有特殊地城。通常說是這個世界未知力量創造的特殊場所。";
+					next;
+					mes "[宅宅]";
+					mes "多半是經驗豐富的冒險者去，不過聽說也有幾個稍微訓練就能到的低等地方。獸人村或拉赫……";
+					next;
+					mes "[宅宅]";
+					mes "聽說位於村莊和一般原野，也有很多叫次元裂縫的地方。";
+					next;
+					mes "[宅宅]";
+					mes "^0000cd惡夢地城^000000";
+					mes "據說是比普通地城難得多的挑戰。連魔物都不像我們認識的那些。找到地城時，若有可疑的人說要送你去更難的地方，就試試看吧。" ;
+					next;
+					mes "[宅宅]";
+					mes "^0000cd幻影地城^000000";
+					mes "沒人知道這些地城究竟是什麼。我猜像夢或幻想之類的。這裡會出特殊的石頭，大家說都是為了那石頭而戰。聽說石頭能換成強力武器。";
+					break;
+				case 4:
+					mes "[宅宅]";
+					mes "好了嗎？那我先到處看看再回袋子裡。";
+					close;
+				}
+				next;
+			}
+			end;
+		case 4:
+			while(1) {
+				mes "[宅宅]";
+				mes "那麼，你想知道哪些基本資訊？";
+				mes "基礎請參考 <URL>[指南]<INFO>http://ro.gnjoy.com/guide/systeminfo/,1024,768</INFO></URL>。";
+				next;
+				switch( select( "隊伍", "公會與氏族", "精煉", "附魔", "家庭", "聊天" ) ) {
+				case 1:
+					mes "[宅宅]";
+					mes "有時會想跟朋友一起，在地城戰鬥、一起冒險，或只是坐著聊天。";
+					next;
+					mes "[宅宅]";
+					mes "那種時候就組隊一起做吧。";
+					next;
+					mes "[宅宅]";
+					mes "隊伍視窗可用^0000cdAlt+Z 鍵^000000輕鬆打開。平均分配打獵經驗時，^0000cd隊員之間的等級差^000000需等於或小於 15。";
+					next;
+					mes "[宅宅]";
+					mes "點下方聊天窗左側的圓圈可指定聊天對象，也能只傳訊息給隊員，很實用。";
+					break;
+				case 2:
+					mes "[宅宅]";
+					mes "有時會想歸屬某處、感受與人的羈絆。那時只要加入^0000cd公會或氏族^000000就行。";
+					next;
+					mes "[宅宅]";
+					mes "公會最大的特色是爭奪據點的戰鬥。也叫做攻城戰。";
+					next;
+					mes "[宅宅]";
+					mes "可受邀加入已成立的公會，或到事務所購買華麗金屬來創建公會。";
+					next;
+					mes "[宅宅]";
+					mes "除了歸屬感，公會還能享受公會專屬技能與專用倉庫等各種好處。";
+					next;
+					mes "[宅宅]";
+					mes "詳情";
+					mes "請參考 <URL>[公會指南]<INFO>http://ro.gnjoy.com/guide/systeminfo/systemGuild1.asp,1024,768</INFO></URL>";
+					next;
+					mes "[宅宅]";
+					mes "若加入公會太有負擔，^0000cd氏族^000000也不錯。或許難像公會那樣親密，但氏族也有各種好處。";
+					next;
+					mes "[宅宅]";
+					mes "^0000cd普隆德拉中央噴水池左下方那棟建築^000000就是氏族總部，去看看吧。";
+					break;
+				case 3:
+					mes "[宅宅]";
+					mes "想讓身上的裝備更強嗎？那就去各城鎮找^0000cd精煉師^000000。";
+					next;
+					mes "[宅宅]";
+					mes "精煉需要特殊道具和 Zeny。依裝備種類與等級而異。";
+					next;
+					mes "[宅宅]";
+					mes "要注意的是精煉有安全精煉等級，超過一定等級繼續精煉，裝備有機率損壞。得看運氣。";
+					next;
+					mes "[宅宅]";
+					mes "噢，除了各城鎮的精煉師，聽說^0000cd<道具商城>^000000有更高成功率的精煉。";
+					next;
+					mes "[宅宅]";
+					mes "好奇的話，去各城鎮的^0000cd<現金消費指南>^000000。他們會帶你過去。";
+					break;
+				case 4:
+					mes "[宅宅]";
+					mes "想讓裝備更強或賦予特殊能力，何不試試^0000cd附魔^000000？";
+					next;
+					mes "[宅宅]";
+					mes "主要是^0000cd<綿綿島>、<道具商城>^000000，或各大城鎮可見的^0000cd<賽亞貝勒>與<雷亞貝勒>^000000在做這件事。";
+					next;
+					mes "[宅宅]";
+					mes "從特定地城或特定區域取得的裝備，只能在該區域^0000cd附魔^000000。";
+					next;
+					mes "[宅宅]";
+					mes "不過不是所有裝備都能附魔，要仔細確認條件。";
+					break;
+				case 5:
+					mes "[宅宅]";
+					mes "確定要跟另一個人共度餘生嗎？那就可以組成^0000cd家庭^000000。";
+					next;
+					mes "[宅宅]";
+					mes "^0000cd可以跟喜歡的人結婚^000000，也可以收養^0000cd孩子^000000。你被另一對夫婦收養也可以。";
+					next;
+					mes "[宅宅]";
+					mes "聽說可以獲得家庭專用的特殊結婚技能。";
+					next;
+					mes "[宅宅]";
+					mes "有興趣結婚的話，去普隆德拉大教堂或拉札尼亞婚禮殿堂。結婚前需要一些用品。普隆德拉大教堂只能人類結婚。";
+					next;
+					mes "[宅宅]";
+					mes "收養要求已婚夫婦等級 70 以上，被收養的孩子須為初心者或一轉。";
+					next;
+					mes "[宅宅]";
+					mes "普隆德拉區公所的家庭課說可以購買婚禮用品或處理家庭相關事務，需要就去看看。";
+					next;
+					mes "[宅宅]";
+					mes "可參考";
+					mes "<URL>[家庭]<INFO>http://ro.gnjoy.com/guide/systeminfo/systemLovers1.asp,1024,768</INFO></URL> 了解更多。";
+					break;
+				case 6:
+					mes "[宅宅]";
+					mes "看得到下方的訊息視窗嗎？在那裡輸入訊息就能跟其他人聊天，也能送其他類型的訊息。";
+					next;
+					mes "[宅宅]";
+					mes "若想跟少數既非隊員也非公會成員的人聊天，可以開聊天室。";
+					next;
+					mes "[宅宅]";
+					mes "用^0000cdAlt+C 鍵^000000就能輕鬆打開聊天室。還能設定人數上限和密碼。";
+					break;
+				}
+				next;
+			}
+			end;
+		case 5:
+			mes "[宅宅]";
+			mes "好了嗎？那我先到處看看再回袋子裡。";
+			close;
+		}
+		end;
+	case 8:
+		mes "[宅宅]";
+		mes "哇！！！我是宅宅！我主人叫什麼名字？";
+		next;
+		select( "主人？" );
+		mes "[宅宅]";
+		mes "第一個遇見的人就該叫主人。";
+		next;
+		select( "你是在說老師嗎？" );
+		mes "[宅宅]";
+		mes "對。就是那樣。我是加拉帕戈宅宅，很會聊天。";
+		next;
+		select("你怎麼會在這裡？" );
+		mes "[宅宅]";
+		mes "莎蒂！莎蒂是我的朋友。我是來見莎蒂的。所以你一定要把我帶到莎蒂那裡。";
+		next;
+		mes "[宅宅]";
+		mes "那麼，出發吧！";
+		close;
+	case 9:
+		mes "[宅宅]";
+		mes "什麼……？主人……？什麼？分手？在這裡？現在？你是認真的嗎？";
+		next;
+		mes "[宅宅]";
+		mes "有什麼不喜歡的嗎？我在袋子裡不夠安靜嗎？噢，原來你不喜歡那個，嗯……那我也沒辦法。";
+		next;
+		mes "[宅宅]";
+		mes "那你就不帶我去^0000cd莎蒂^000000那裡了嗎？莎蒂會感謝你帶我過去。莎蒂懂得感恩，我也會道謝。";
+		next;
+		if (select( "我們各走各的吧。", "那就走到那時再說。" ) == 2) {
+			mes "[宅宅]";
+			mes "好。主人說得好。就算卡在袋子裡，我也會很快出來。";
+			next;
+			mes "[宅宅]";
+			mes "再互相幫一點忙吧。好嗎？";
+			close;
+		}
+		mes "[宅宅]";
+		mes "好吧。主人的心像石頭一樣冷。那就沒辦法了。我想我們的緣分到此為止。";
+		next;
+		mes "[宅宅]";
+		mes "不知道對你來說如何，但我很享受我們一起的時光。";
+		next;
+		mes "[宅宅]";
+		mes "保重，祝你一切順利。希望主人不要忘記加拉帕戈曾在你身邊。";
+		next;
+		mes "[宅宅]";
+		mes "那麼，主人，再見。再見！";
+		switch( isbegin_quest(14693) ) {
+		case 0:
+			setquest 14693;
+			completequest 14693;
+			break;
+		case 1:
+			completequest 14693;
+			break;
+		case 2:
+			break;
+		}
+		if (isbegin_quest(14694) > 0)
+			erasequest 14694;
+		delitem 23278,1;	// HelpmeShorty
+		close;
+	}
+}

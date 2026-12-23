@@ -1,0 +1,217 @@
+//===== rAthena 腳本 =========================================
+//= 自由仙境拆卡專家
+//===== 作者: =================================================
+//= adi
+//===== 目前版本: =============================================
+//= 1.0
+//===== 相容於: ===============================================
+//= rAthena 專案
+//===== 說明: =================================================
+//= 從已裝備的物品上移除卡片，可設定收費與失敗機率。
+//===== 額外說明: =============================================
+//= 1.0 初版腳本，改寫自 card_remover.txt。
+//============================================================
+
+amatsu,109,155,4	script	自由仙境拆卡專家	78,5,5,{
+
+	// --- 點擊 NPC：拆卡對話 ---
+	set .zenycost,200000;    // 拆卡服務的基本費用（以 Zeny 計）
+	set .percardcost,25000;  // 拆卡服務每張卡片的費用（以 Zeny 計）
+	set .faildestroy,1;      // 拆卡是否有可能失敗並摧毀物品？(1=是, 0=否)
+	set .SAFE_ID,39483;      // Card_Remove_Safe
+	set .@use_safe,0;
+
+	disable_items;
+	mes "[自由仙境拆卡專家]";
+	mes "歡迎光臨！我可以幫你從裝備上移除鑲嵌的卡片。";
+	mes "需要我的服務嗎？";
+	next;
+	switch(select("是的，請幫我拆卡。:你收費多少？:不用了，謝謝。")) {
+	case 1:
+		mes "[自由仙境拆卡專家]";
+		mes "好的，你要我檢查哪一件物品呢？";
+		next;
+
+		set .@menu$, "";
+		setarray .@indices[1], EQI_HEAD_TOP, EQI_ARMOR, EQI_HAND_L, EQI_HAND_R, EQI_GARMENT, EQI_SHOES, EQI_ACC_L, EQI_ACC_R, EQI_HEAD_MID, EQI_HEAD_LOW;
+		for( set .@i,1; .@i <= 10; set .@i,.@i+1 ) {
+			if( getequipisequiped(.@indices[.@i]) && getequipexpiretick(.@indices[.@i]) == 0 )
+				set .@menu$, .@menu$ + F_getpositionname(.@indices[.@i]) + "-[" + getequipname(.@indices[.@i]) + "]";
+			set .@menu$, .@menu$ + ":";
+		}
+		set .@part, .@indices[ select(.@menu$) ];
+		if(!getequipisequiped(.@part)) {
+			mes "[自由仙境拆卡專家]";
+			mes "你那個位置沒有裝備任何可以拆卡的物品。";
+			close;
+		}
+		if(getequipexpiretick(.@part) != 0) {
+			mes "[自由仙境拆卡專家]";
+			mes "^FF0000時效（租賃）裝備無法拆卡。^000000";
+			close;
+		}
+		if(getequipcardcnt(.@part) == 0) {
+			mes "[自由仙境拆卡專家]";
+			mes "這件物品上沒有鑲嵌任何卡片，無法提供服務。";
+			close;
+		}
+		set .@cardcount,getequipcardcnt(.@part);
+
+		if (!checkweight(1202,(.@cardcount+1))) {
+			mes "[自由仙境拆卡專家]";
+			mes "等一下！你帶了太多東西，";
+			mes "無法提供服務。";
+			mes "請把多餘的物品放進卡普拉倉庫後再來。";
+			close;
+		}
+		mes "[自由仙境拆卡專家]";
+		mes "這件物品上鑲嵌了 " + .@cardcount + " 張卡片。";
+		mes "需要 " + callfunc("F_InsertComma",.zenycost+(.@cardcount * .percardcost)) + " Zeny、一個^0000FF星星的角^000000，以及一顆^0000FF黃色魔力礦石^000000。";
+		next;
+		if(select("好的，動手吧。:算了。") == 2) {
+			mes "[自由仙境拆卡專家]";
+			mes "好的，有需要時隨時再來。";
+			close;
+		}
+		if((zeny < (.zenycost+(.@cardcount * .percardcost))) || (countitem(1000) < 1) || (countitem(715) < 1)) {
+			mes "[自由仙境拆卡專家]";
+			mes "你的 Zeny 或材料不足。";
+			mes "需要一個星星的角和一顆黃色魔力礦石，準備好再來吧。";
+			close;
+		}
+		mes "[自由仙境拆卡專家]";
+		mes "請選擇是否使用 ^0000FF拆卡防爆符^000000：";
+		mes "消耗 1 張可保證本次拆卡成功（不爆裝、不爆卡；Zeny 與材料照扣）。";
+		if (countitem(.SAFE_ID) > 0)
+			mes "偵測到背包有拆卡防爆符，可選「保證成功」。";
+		else {
+			mes "^777777目前背包沒有拆卡防爆符（若在倉庫請先取出）。^000000";
+			mes "商城可購買（25 P 點）；選「保證成功」須持有該道具。";
+		}
+		next;
+	L_SafeSelect:
+		switch(select("使用拆卡防爆符（保證成功）:不使用（接受失敗風險）:我改變主意了。")) {
+		case 1:
+			if (countitem(.SAFE_ID) < 1) {
+				mes "[自由仙境拆卡專家]";
+				mes "背包沒有拆卡防爆符，無法使用保證成功。";
+				mes "請至商城購買，或從倉庫取出後再試。";
+			next;
+				goto L_SafeSelect;
+			}
+			set .@use_safe,1;
+			break;
+		case 2:
+			set .@use_safe,0;
+			break;
+		case 3:
+			mes "[自由仙境拆卡專家]";
+			mes "好的，有需要時隨時再來。";
+			close;
+		}
+		if (!.@use_safe) {
+			mes "[自由仙境拆卡專家]";
+			mes "開始前要提醒你--拆卡有失敗風險。";
+			mes "失敗時可能摧毀卡片、物品，或兩者皆毀，不予退款。";
+			mes "對你而言哪個更重要：物品，還是卡片？";
+			next;
+			switch(select("我改變主意了。:物品。:卡片。")) {
+			case 1:
+				mes "[自由仙境拆卡專家]";
+				mes "好的，有需要時隨時再來。";
+				close;
+			case 2:
+				set .@failtype,1;
+				break;
+			case 3:
+				set .@failtype,2;
+			}
+		}
+		if(!getequipisequiped(.@part) || getequipexpiretick(.@part) != 0 || getequipcardcnt(.@part) != .@cardcount) {
+			mes "[自由仙境拆卡專家]";
+			mes "裝備已變更或為時效（租賃）裝備，無法拆卡，";
+			mes "本次未收取任何費用。";
+			close;
+		}
+		mes "[自由仙境拆卡專家]";
+		mes "很好，開始吧。";
+		set Zeny, Zeny - (.zenycost+(.@cardcount * .percardcost));
+		delitem 1000,1; //星星的角
+		delitem 715,1; //黃色魔力礦石
+		if (.@use_safe) {
+			delitem .SAFE_ID,1;
+			next;
+			successremovecards .@part;
+			mes "[自由仙境拆卡專家]";
+			mes "已使用拆卡防爆符，拆卡成功！";
+			mes "這是你的卡片和物品，再見。";
+			close;
+		}
+
+		set .@failchance,rand(100);
+		if (.faildestroy==1) {
+			if(.@failchance < 2) {
+				next;
+				failedremovecards .@part,0;
+				mes "[自由仙境拆卡專家]";
+				mes "很遺憾，過程徹底失敗了。";
+				mes "物品和卡片都被摧毀了。";
+				close;
+			}
+
+			if(.@failchance < 8) {
+				if (.@failtype == 1) {
+					next;
+					failedremovecards .@part,1;
+					mes "[自由仙境拆卡專家]";
+					mes "成功移除了卡片，但卡片在過程中被摧毀了。";
+					mes "不過物品完好無損。";
+					close;
+				}
+
+				if (.@failtype == 2) {
+					next;
+					failedremovecards .@part,2;
+					mes "[自由仙境拆卡專家]";
+					mes "不幸地，成功移除了卡片，但物品本身在過程中被摧毀了。";
+					close;
+				}
+			}
+		}
+
+		if(.@failchance < 10) {
+			next;
+			failedremovecards .@part,3;
+			mes "[自由仙境拆卡專家]";
+			mes "未能移除卡片。";
+			mes "不過幸運的是，物品和卡片都還完好無損。";
+			close;
+		}
+		next;
+		successremovecards .@part;
+		mes "[自由仙境拆卡專家]";
+		mes "過程成功了！";
+		mes "這是你的卡片和物品，再見。";
+		close;
+	case 2:
+		mes "[自由仙境拆卡專家]";
+		mes "我收取固定費用 "+callfunc("F_InsertComma",.zenycost)+" Zeny，再加上每拆一張卡 "+callfunc("F_InsertComma",.percardcost)+" Zeny。";
+		mes "此外還需要一個星星的角和一顆黃色魔力礦石。";
+		mes "確認拆卡後會先出現「拆卡防爆符」選項（有無符都會顯示）；有符可選保證成功。";
+		close;
+	case 3:
+		mes "[自由仙境拆卡專家]";
+		mes "好的，有需要時隨時再來。";
+		close;
+	}
+
+OnTouch:
+	if (strcharinfo(0) != "測試")
+		end;
+	npctalk "[自由仙境拆卡專家] : 尊敬的測試大人您好，祝您有愉快的一天", "", BC_SELF;
+	end;
+
+OnInit:
+	waitingroom "卡片拆除", 0;
+	end;
+}

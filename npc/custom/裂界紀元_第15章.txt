@@ -1,0 +1,207 @@
+//============================================================
+//= 《裂界紀元》第 15 章：心之鈴
+//=   1@mir = 心之迴廊    dali02 = 時空夾縫出口
+//=   Rift_Ch15 0~5   Rift_Ch15Kills   Rift_Ch15Talk（位元：1勇氣 2羈絆 4抉擇）
+//= 稱號 1024 心之守門人
+//= 39073 心之鈴（劇情）    39054 迴廊懷錶
+//= 完成條件：三段對話檢查點（Talk==7）或清 4 隻夢魘
+//============================================================
+
+dali02,89,71,4	script	星野鈴#rift_ch15a	714,{
+	if (Rift_Ch14 < 5) {
+		mes "[星野鈴]";
+		mes "特別生證件呢？先完成第 14 章再來。";
+		close;
+	}
+	if (Rift_Ch15 < 1) Rift_Ch15 = 1;
+	if (Rift_Ch15 == 1) {
+		mes "[星野鈴]";
+		mes "失蹤同學被困在心之迴廊。絮語說......那是心之神柱的領域。";
+		mes "我幫你開校門。進去後記得：別被恐懼綁住。";
+		next;
+		Rift_Ch15 = 2;
+		Rift_Ch15Kills = 0;
+		Rift_Ch15Talk = 0;
+		warp "1@mir",100,20;
+		close;
+	}
+	if (Rift_Ch15 < 5) {
+		mes "[星野鈴]";
+		mes "迴廊還開著。要再進去嗎？";
+		next;
+		if (select("進入心之迴廊:離開") == 1)
+			warp "1@mir",100,20;
+		close;
+	}
+	mes "[星野鈴]";
+	mes "時空夾縫的門，我替你留著。下一站找時空觀測者。";
+	next;
+	.@s = select("前往時空觀測者:進入心之迴廊:重設稱號心之守門人:離開");
+	if (.@s == 1) {
+		warp "dali02",95,75;
+		end;
+	}
+	if (.@s == 2) {
+		warp "1@mir",100,20;
+		end;
+	}
+	if (.@s == 3)
+		setchartitle 1024;
+	close;
+}
+
+1@mir,100,25,4	script	絮語#rift_ch15b	740,{
+	if (Rift_Ch15 < 2) {
+		mes "[絮語]";
+		mes "......迴廊尚未為你開啟。";
+		close;
+	}
+	if (Rift_Ch15 == 2) {
+		mes "[絮語]";
+		mes "我是心之神柱殘留意識的代言人。";
+		mes "完成 ^0000FF三段心象檢查點^000000，或清除 ^FF00004 隻虛淵夢魘^000000。";
+		next;
+		mes "[絮語]";
+		mes "勇氣、羈絆、抉擇--三座碑在迴廊深處。";
+		Rift_Ch15 = 3;
+		close2;
+		donpcevent "裂界紀元_Ch15控制::OnDream";
+		end;
+	}
+	if (Rift_Ch15 == 3) {
+		.@talk = 0;
+		if (Rift_Ch15Talk & 1) .@talk += 1;
+		if (Rift_Ch15Talk & 2) .@talk += 1;
+		if (Rift_Ch15Talk & 4) .@talk += 1;
+		if (.@talk < 3 && Rift_Ch15Kills < 4) {
+			mes "[絮語]";
+			mes "檢查點 " + .@talk + " / 3；夢魘 " + Rift_Ch15Kills + " / 4。";
+			mes "任一條件達成就回來。";
+			next;
+			if (select("再佈署夢魘:離開") == 1)
+				donpcevent "裂界紀元_Ch15控制::OnDream";
+			close;
+		}
+		mes "[絮語]";
+		mes "心門已開。收下心之鈴--第四件六柱遺物。";
+		mes "要阻止鏽蝕平行線重生，必須回到第一次裂界當下。";
+		next;
+		getitem 39073,1;
+		getitem 39054,1;
+		setchartitle 1024;
+		Rift_Ch15 = 5;
+		announce "[裂界紀元] " + strcharinfo(0) + " 完成第 15 章「心之鈴」。", 0, "0x99CCFF", FW_NORMAL, 12;
+		mes "稱號「心之守門人」、裝備「迴廊懷錶」、劇情道具「心之鈴」。";
+		close2;
+		warp "dali02",89,71;
+		end;
+	}
+	mes "[絮語]";
+	mes "心已安。去時空夾縫找觀測者（dali02 95,75）。";
+	next;
+	if (select("前往時空觀測者:離開") == 1) {
+		warp "dali02",95,75;
+		end;
+	}
+	close;
+}
+
+1@mir,84,56,3	script	心象碑·勇氣#rift15c	111,{
+	if (Rift_Ch15 != 3) {
+		mes "[心象碑]";
+		mes "......沉默。";
+		close;
+	}
+	if (Rift_Ch15Talk & 1) {
+		mes "[心象碑·勇氣]";
+		mes "你已踏過恐懼。";
+		close;
+	}
+	mes "[心象碑·勇氣]";
+	mes "敢不敢承認自己也曾想逃？";
+	next;
+	if (select("承認，但仍前進:沉默") == 2) close;
+	Rift_Ch15Talk |= 1;
+	.@talk = 0;
+	if (Rift_Ch15Talk & 1) .@talk += 1;
+	if (Rift_Ch15Talk & 2) .@talk += 1;
+	if (Rift_Ch15Talk & 4) .@talk += 1;
+	dispbottom "[裂界紀元] 心象檢查點 " + .@talk + " / 3";
+	mes "勇氣認可你。";
+	close;
+}
+
+1@mir,117,54,3	script	心象碑·羈絆#rift15d	111,{
+	if (Rift_Ch15 != 3) {
+		mes "[心象碑]";
+		mes "......沉默。";
+		close;
+	}
+	if (Rift_Ch15Talk & 2) {
+		mes "[心象碑·羈絆]";
+		mes "同伴的聲音還在。";
+		close;
+	}
+	mes "[心象碑·羈絆]";
+	mes "若只能救一人--你會伸出手嗎？";
+	next;
+	if (select("會，哪怕手被割傷:轉身離開") == 2) close;
+	Rift_Ch15Talk |= 2;
+	.@talk = 0;
+	if (Rift_Ch15Talk & 1) .@talk += 1;
+	if (Rift_Ch15Talk & 2) .@talk += 1;
+	if (Rift_Ch15Talk & 4) .@talk += 1;
+	dispbottom "[裂界紀元] 心象檢查點 " + .@talk + " / 3";
+	mes "羈絆認可你。";
+	close;
+}
+
+1@mir,100,80,3	script	心象碑·抉擇#rift15e	111,{
+	if (Rift_Ch15 != 3) {
+		mes "[心象碑]";
+		mes "......沉默。";
+		close;
+	}
+	if (Rift_Ch15Talk & 4) {
+		mes "[心象碑·抉擇]";
+		mes "路已選定。";
+		close;
+	}
+	mes "[心象碑·抉擇]";
+	mes "封印未來，或改寫過去--你準備好承擔後果了嗎？";
+	next;
+	if (select("準備好了:還不到時候") == 2) close;
+	Rift_Ch15Talk |= 4;
+	.@talk = 0;
+	if (Rift_Ch15Talk & 1) .@talk += 1;
+	if (Rift_Ch15Talk & 2) .@talk += 1;
+	if (Rift_Ch15Talk & 4) .@talk += 1;
+	dispbottom "[裂界紀元] 心象檢查點 " + .@talk + " / 3";
+	mes "抉擇認可你。快回絮語身邊。";
+	close;
+}
+
+-	script	裂界紀元_Ch15控制	-1,{
+OnInit:
+	bindatcmd "riftch15", strnpcinfo(0) + "::OnGM", 60, 60;
+	end;
+OnGM:
+	dispbottom "[Ch15] Rift_Ch15=" + Rift_Ch15 + " Kills=" + Rift_Ch15Kills + " Talk=" + Rift_Ch15Talk;
+	end;
+
+OnDream:
+	killmonster "1@mir", "裂界紀元_Ch15控制::OnDDead";
+	monster "1@mir",90,40,"虛淵夢魘",31004,1,"裂界紀元_Ch15控制::OnDDead";
+	monster "1@mir",110,40,"虛淵夢魘",31004,1,"裂界紀元_Ch15控制::OnDDead";
+	monster "1@mir",90,60,"虛淵夢魘",31004,1,"裂界紀元_Ch15控制::OnDDead";
+	monster "1@mir",110,60,"虛淵夢魘",31004,1,"裂界紀元_Ch15控制::OnDDead";
+	mapannounce "1@mir", "[裂界紀元] 虛淵夢魘湧現！", bc_map, "0xCC66FF";
+	end;
+OnDDead:
+	if (playerattached() && Rift_Ch15 == 3) {
+		Rift_Ch15Kills += 1;
+		if (Rift_Ch15Kills > 4) Rift_Ch15Kills = 4;
+		dispbottom "[裂界紀元] 夢魘 " + Rift_Ch15Kills + " / 4";
+	}
+	end;
+}

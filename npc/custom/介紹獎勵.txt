@@ -1,0 +1,1188 @@
+//===== 介紹獎勵／引薦禮 =========================================
+//= 企劃：介紹獎勵_企劃.md；定案版企劃頁 2026-11-16
+//= SQL：sql-files/referral_system.sql、sql-files/referral_v2.sql（新制必跑）
+//= 2026-11-16 新制 rule_ver=2（只對新綁定生效）：
+//=   分階段獎勵（0綁定／1一轉40／2二轉70+線上15h／3轉生80或擴充90+創角14天+線上40h+確認7天）
+//=   里程碑 1/3/5/10/20 人；每月不設上限；間推取消；獎勵到 NPC 領、帳號綁定（VIP 直接啟用不給卡）
+//=   防小號：新帳號7天內才可綁、推薦人滿14天且有轉生80/擴充90、loginlog 30天 IP 比對
+//=           （推薦人／推薦人上線／同推薦人其他下線）、同網段標記待審、綁後同IP自動解約
+//=   儲值回饋：只一層 5%、需已達第3階段（舊制需舊達標）、綁定後90天內、每月上限300P
+//= 舊綁定 rule_ver=1：只保留舊制「直推達標獎」一次（舊條件），不參加新制；間推停止；儲值回饋改新規則
+//= 儲值：callfunc "referral_cash_kickback", <點數>{, <payer_aid>};
+//============================================================
+
+-	script	referral_config	-1,{
+OnInit:
+	// 舊制週達標獎上限（只剩直推；新制無上限）
+	.weekly_milestone_cap = 20;
+	// ===== 新制 rule_ver=2（2026-11-16 定案）=====
+	.new_acct_days = 7;		// 新人：第一個角色建立幾天內才能綁
+	.ref_min_days = 14;		// 推薦人：帳號至少幾天
+	.valid_days = 14;		// 第3階段：新人創角至少幾天
+	.online_s2 = 15 * 3600;	// 第2階段：累積有效線上秒數
+	.online_s3 = 40 * 3600;	// 第3階段：累積有效線上秒數
+	.delay_days = 7;		// 第3階段確認期（天）
+	.login_days_req = 4;	// 確認期內至少登入幾天（從達標起算）
+	.ip_days = 30;			// loginlog 比對天數
+	.kick_pct = 5;			// 儲值回饋 %
+	.kick_cap = 300;		// 儲值回饋每月上限（P）
+	.kick_days = 90;		// 綁定後幾天內儲值才有回饋
+	end;
+}
+
+//----- 取帳號 last_ip ------------------------------------------------
+function	script	referral_aid_ip	{
+	.@aid = getarg(0);
+	@referral_tmp_ip$ = "";
+	query_sql("SELECT `last_ip` FROM `login` WHERE `account_id` = " + .@aid + " LIMIT 1", @referral_tmp_ip$);
+	return 1;
+}
+
+//----- IP 歷史（保留 7 天）--------------------------------------------
+// 2026-10-10: loopback (ROWEB/local proxy) IP is unknown, never stored or compared
+function	script	referral_ip_known	{
+	.@ip$ = getarg(0);
+	if (.@ip$ == "" || .@ip$ == "127.0.0.1" || .@ip$ == "::1" || .@ip$ == "::ffff:127.0.0.1" || .@ip$ == "0.0.0.0")
+		return 0;
+	return 1;
+}
+
+function	script	referral_ip_history_cleanup	{
+	query_sql("DELETE FROM `referral_ip_history` WHERE `seen_at` < DATE_SUB(NOW(), INTERVAL 7 DAY)");
+	return 1;
+}
+
+function	script	referral_ip_history_record	{
+	.@aid = getarg(0);
+	.@ip$ = getarg(1);
+	if (.@aid <= 0 || !callfunc("referral_ip_known", .@ip$))
+		return 0;
+	query_sql("INSERT INTO `referral_ip_history` (`account_id`,`ip`,`seen_at`) VALUES (" + .@aid + ",'" + escape_sql(.@ip$) + "',NOW()) ON DUPLICATE KEY UPDATE `seen_at` = NOW()");
+	return 1;
+}
+
+function	script	referral_ip_history_overlap	{
+	.@ref = getarg(0);
+	.@ip$ = getarg(1);
+	if (.@ref <= 0 || !callfunc("referral_ip_known", .@ip$))
+		return 0;
+	.@hit = 0;
+	query_sql("SELECT 1 FROM `referral_ip_history` WHERE `account_id` = " + .@ref + " AND `ip` = '" + escape_sql(.@ip$) + "' AND `seen_at` >= DATE_SUB(NOW(), INTERVAL 7 DAY) LIMIT 1", .@hit);
+	return (.@hit > 0);
+}
+
+//----- IP 是否與介紹人當前／曾用相符 ---------------------------------
+// getarg: referrer_aid, ip$ [, bind_referrer_ip$]
+function	script	referral_ip_history_pair_overlap	{
+	.@a = getarg(0);
+	.@b = getarg(1);
+	if (.@a <= 0 || .@b <= 0 || .@a == .@b)
+		return 0;
+	.@hit = 0;
+	query_sql("SELECT 1 FROM `referral_ip_history` a INNER JOIN `referral_ip_history` b ON a.`ip` = b.`ip` WHERE a.`account_id` = " + .@a + " AND b.`account_id` = " + .@b + " AND a.`ip` NOT IN ('','127.0.0.1','::1','::ffff:127.0.0.1','0.0.0.0') AND a.`seen_at` >= DATE_SUB(NOW(), INTERVAL 7 DAY) AND b.`seen_at` >= DATE_SUB(NOW(), INTERVAL 7 DAY) LIMIT 1", .@hit);
+	return (.@hit > 0);
+}
+
+function	script	referral_ip_matches_referrer	{
+	.@ref = getarg(0);
+	.@ip$ = getarg(1);
+	.@bind_rip$ = getarg(2, "");
+	if (.@ref <= 0 || !callfunc("referral_ip_known", .@ip$))
+		return 0;
+	if (callfunc("referral_ip_history_overlap", .@ref, .@ip$))
+		return 1;
+	if (.@bind_rip$ != "" && .@ip$ == .@bind_rip$)
+		return 1;
+	callfunc "referral_aid_ip", .@ref;
+	if (@referral_tmp_ip$ != "" && .@ip$ == @referral_tmp_ip$)
+		return 1;
+	if (isloggedin(.@ref)) {
+		.@o$ = getcharip(.@ref);
+		if (.@o$ != "" && .@ip$ == .@o$)
+			return 1;
+	}
+	return 0;
+}
+
+//----- 解約並提示雙方 (valid=0) ------------------------
+// getarg: invitee_aid, referrer_aid
+function	script	referral_do_unbind	{
+	.@inv = getarg(0);
+	.@ref = getarg(1);
+	if (.@inv <= 0 || .@ref <= 0)
+		return 0;
+	.@was = 0;
+	query_sql("SELECT `valid` FROM `referral_bind` WHERE `invitee_aid` = " + .@inv + " AND `referrer_aid` = " + .@ref + " LIMIT 1", .@was);
+	if (.@was != 1)
+		return 0;
+	query_sql("UPDATE `referral_bind` SET `valid` = 0 WHERE `invitee_aid` = " + .@inv + " AND `referrer_aid` = " + .@ref + " AND `valid` = 1");
+	// 新制：未領的階段獎一併作廢（已領不收回）
+	query_sql("UPDATE `referral_reward` SET `void` = 1, `claimed_at` = NOW() WHERE `invitee_aid` = " + .@inv + " AND `kind` = 1 AND `claimed_at` IS NULL");
+
+	.@me = getcharid(3);
+	if (isloggedin(.@inv) && attachrid(.@inv)) {
+		dispbottom "[引薦禮] 因與介紹人同 IP 上線，引薦綁定已自動解除。未領獎勵不可再領；已領不追回。";
+		if (.@me && .@me != .@inv)
+			attachrid .@me;
+	}
+	if (isloggedin(.@ref) && attachrid(.@ref)) {
+		dispbottom "[引薦禮] 下線與您同 IP 上線，引薦綁定已自動解除。未領獎勵不可再領；已領不追回。";
+		if (.@me && .@me != .@ref)
+			attachrid .@me;
+	}
+	return 1;
+}
+
+//----- 登入：記 IP、清過期、同 IP 自動解約 --------------------------------
+function	script	referral_login_ip_guard	{
+	.@aid = getcharid(3);
+	if (.@aid <= 0)
+		return 0;
+	.@ip$ = getcharip();
+	if (.@ip$ == "") {
+		callfunc "referral_aid_ip", .@aid;
+		.@ip$ = @referral_tmp_ip$;
+	}
+	if (!callfunc("referral_ip_known", .@ip$))
+		.@ip$ = "";
+	if (.@ip$ != "")
+		callfunc "referral_ip_history_record", .@aid, .@ip$;
+	callfunc "referral_ip_history_cleanup";
+	if (.@ip$ == "")
+		return 0;
+
+	// invitee side
+	.@ref = 0;
+	.@valid = 0;
+	.@rip$ = "";
+	query_sql("SELECT `referrer_aid`,`valid`,`referrer_ip` FROM `referral_bind` WHERE `invitee_aid` = " + .@aid + " LIMIT 1", .@ref, .@valid, .@rip$);
+	if (.@ref > 0 && .@valid == 1) {
+		if (callfunc("referral_ip_matches_referrer", .@ref, .@ip$, .@rip$) || callfunc("referral_ip_history_pair_overlap", .@aid, .@ref))
+			callfunc "referral_do_unbind", .@aid, .@ref;
+	}
+
+	// referrer side: scan valid downlines
+	.@n = query_sql("SELECT `invitee_aid` FROM `referral_bind` WHERE `referrer_aid` = " + .@aid + " AND `valid` = 1 LIMIT 50", .@invs);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@inv = .@invs[.@i];
+		.@inv_ip$ = "";
+		if (isloggedin(.@inv))
+			.@inv_ip$ = getcharip(.@inv);
+		if (.@inv_ip$ == "") {
+			callfunc "referral_aid_ip", .@inv;
+			.@inv_ip$ = @referral_tmp_ip$;
+		}
+		if (!callfunc("referral_ip_known", .@inv_ip$))
+			.@inv_ip$ = "";
+		.@hit = 0;
+		if (.@inv_ip$ != "" && .@inv_ip$ == .@ip$)
+			.@hit = 1;
+		else if (callfunc("referral_ip_history_overlap", .@inv, .@ip$))
+			.@hit = 1;
+		else if (.@inv_ip$ != "" && callfunc("referral_ip_history_overlap", .@aid, .@inv_ip$))
+			.@hit = 1;
+		else if (callfunc("referral_ip_history_pair_overlap", .@aid, .@inv))
+			.@hit = 1;
+		if (.@hit)
+			callfunc "referral_do_unbind", .@inv, .@aid;
+	}
+	return 1;
+}
+
+function	script	referral_aid_mail_cid	{
+	.@aid = getarg(0);
+	.@cid = 0;
+	query_sql("SELECT `char_id` FROM `char` WHERE `account_id` = " + .@aid + " ORDER BY `last_login` DESC LIMIT 1", .@cid);
+	if (.@cid <= 0)
+		query_sql("SELECT `char_id` FROM `char` WHERE `account_id` = " + .@aid + " ORDER BY `char_id` ASC LIMIT 1", .@cid);
+	return .@cid;
+}
+
+//----- 解析角色名／ID → aid,cid,name ---------------------------------
+// 回傳：成功 1；失敗 0。結果在 @ref_res_aid / @ref_res_cid / @ref_res_name$
+function	script	referral_resolve_char	{
+	.@key$ = getarg(0);
+	deletearray @ref_res_aid, 1;
+	deletearray @ref_res_cid, 1;
+	@ref_res_name$ = "";
+	@ref_res_aid = 0;
+	@ref_res_cid = 0;
+	if (.@key$ == "")
+		return 0;
+	.@maybe = atoi(.@key$);
+	if (.@maybe > 0 && .@key$ == "" + .@maybe) {
+		.@n = query_sql("SELECT `char_id`,`account_id`,`name` FROM `char` WHERE `char_id` = " + .@maybe + " LIMIT 1", .@cids, .@aids, .@names$);
+	} else {
+		.@n = query_sql("SELECT `char_id`,`account_id`,`name` FROM `char` WHERE `name` = '" + escape_sql(.@key$) + "' LIMIT 1", .@cids, .@aids, .@names$);
+	}
+	if (.@n <= 0)
+		return 0;
+	@ref_res_cid = .@cids[0];
+	@ref_res_aid = .@aids[0];
+	@ref_res_name$ = .@names$[0];
+	return 1;
+}
+
+//----- 創角天數 ------------------------------------------------------
+function	script	referral_account_days	{
+	.@aid = getarg(0);
+	.@create$ = "";
+	query_sql("SELECT DATE_FORMAT(MIN(`time`), '%Y-%m-%d %H:%i:%s') FROM `charlog` WHERE `account_id` = " + .@aid, .@create$);
+	if (.@create$ == "")
+		return 0;
+	.@days = 0;
+	query_sql("SELECT DATEDIFF(NOW(), '" + escape_sql(.@create$) + "')", .@days);
+	return .@days;
+}
+
+//----- 帳號轉生角最高 Base 等級（轉生 class 4001～4022；無則 0）--------
+function	script	referral_account_trans_level	{
+	.@aid = getarg(0);
+	.@lv = 0;
+	query_sql("SELECT IFNULL(MAX(`base_level`),0) FROM `char` WHERE `account_id` = " + .@aid + " AND `class` BETWEEN 4001 AND 4022", .@lv);
+	return .@lv;
+}
+
+//----- 帳號擴充／寶寶職業最高 Base 等級（不能轉生：23～25、4023～4049；無則 0）
+function	script	referral_account_ext_level	{
+	.@aid = getarg(0);
+	.@lv = 0;
+	query_sql("SELECT IFNULL(MAX(`base_level`),0) FROM `char` WHERE `account_id` = " + .@aid + " AND (`class` IN (23,24,25) OR `class` BETWEEN 4023 AND 4049)", .@lv);
+	return .@lv;
+}
+
+//----- 帳號是否達等級門檻：轉生 Base>=80，或擴充／寶寶職業 Base>=90 --------
+function	script	referral_account_trans	{
+	.@aid = getarg(0);
+	.@ok = 0;
+	query_sql("SELECT 1 FROM `char` WHERE `account_id` = " + .@aid + " AND ((`class` BETWEEN 4001 AND 4022 AND `base_level` >= 80) OR ((`class` IN (23,24,25) OR `class` BETWEEN 4023 AND 4049) AND `base_level` >= 90)) LIMIT 1", .@ok);
+	return (.@ok > 0);
+}
+
+//----- 簽到次數（離線查 acc_reg_num；在線可讀 #AttendanceCounter）----
+function	script	referral_account_attend	{
+	.@aid = getarg(0);
+	.@v = 0;
+	if (isloggedin(.@aid)) {
+		.@me = getcharid(3);
+		if (attachrid(.@aid)) {
+			.@v = #AttendanceCounter;
+			.@peak = #ReferralAttendPeak;
+			if (.@v > .@peak) {
+				set #ReferralAttendPeak, .@v;
+				.@peak = .@v;
+			}
+			if (.@me) attachrid .@me;
+			return (.@peak > 0) ? .@peak : .@v;
+		}
+	}
+	query_sql("SELECT `value` FROM `acc_reg_num` WHERE `account_id` = " + .@aid + " AND `key` = '#AttendanceCounter' AND `index` = 0 LIMIT 1", .@v);
+	.@peak = 0;
+	query_sql("SELECT `value` FROM `acc_reg_num` WHERE `account_id` = " + .@aid + " AND `key` = '#ReferralAttendPeak' AND `index` = 0 LIMIT 1", .@peak);
+	if (.@v > .@peak) {
+		query_sql("INSERT INTO `acc_reg_num` (`account_id`,`key`,`index`,`value`) VALUES (" + .@aid + ",'#ReferralAttendPeak',0," + .@v + ") ON DUPLICATE KEY UPDATE `value` = " + .@v);
+		return .@v;
+	}
+	return (.@peak > 0) ? .@peak : .@v;
+}
+
+//----- 連續上線最高天數（在線讀 #ReferralStreakPeak；離線查 acc_reg_num）----
+function	script	referral_account_streak	{
+	.@aid = getarg(0);
+	.@peak = 0;
+	if (.@aid == getcharid(3))
+		return #ReferralStreakPeak;
+	if (isloggedin(.@aid)) {
+		.@me = getcharid(3);
+		if (attachrid(.@aid)) {
+			.@peak = #ReferralStreakPeak;
+			if (.@me) attachrid .@me;
+			return .@peak;
+		}
+	}
+	query_sql("SELECT `value` FROM `acc_reg_num` WHERE `account_id` = " + .@aid + " AND `key` = '#ReferralStreakPeak' AND `index` = 0 LIMIT 1", .@peak);
+	return .@peak;
+}
+
+//----- 是否達標（回傳 1/0）-------------------------------------------
+function	script	referral_is_qualified	{
+	.@aid = getarg(0);
+	if (callfunc("referral_account_days", .@aid) < 3)
+		return 0;
+	if (!callfunc("referral_account_trans", .@aid))
+		return 0;
+	if (callfunc("referral_account_streak", .@aid) < 3 && callfunc("referral_account_attend", .@aid) < 3)
+		return 0;
+	return 1;
+}
+
+//----- 本週已發達標獎次數 ---------------------------------------------
+function	script	referral_week_milestone_count	{
+	.@aid = getarg(0);
+	.@n = 0;
+	query_sql("SELECT COUNT(*) FROM `referral_milestone` WHERE `referrer_aid` = " + .@aid + " AND YEARWEEK(`paid_at`, 1) = YEARWEEK(NOW(), 1)", .@n);
+	return .@n;
+}
+
+//----- 給帳號加現金點（在線變數／離線 SQL）----------------------------
+function	script	referral_add_cash	{
+	.@aid = getarg(0);
+	.@amt = getarg(1);
+	if (.@amt <= 0)
+		return 0;
+	.@me = getcharid(3);
+	if (isloggedin(.@aid) && attachrid(.@aid)) {
+		set #CASHPOINTS, #CASHPOINTS + .@amt;
+		dispbottom "[引薦禮] 獲得介紹儲值回饋 " + .@amt + " 點。";
+		if (.@me && .@me != .@aid)
+			attachrid .@me;
+		return 1;
+	}
+	query_sql("INSERT INTO `acc_reg_num` (`account_id`,`key`,`index`,`value`) VALUES (" + .@aid + ",'#CASHPOINTS',0," + .@amt + ") ON DUPLICATE KEY UPDATE `value` = `value` + " + .@amt);
+	return 1;
+}
+
+//----- 寄達標獎郵件 ---------------------------------------------------
+// getarg: referrer_aid, invitee_aid, layer(1|2)
+function	script	referral_pay_milestone	{
+	.@ref = getarg(0);
+	.@inv = getarg(1);
+	.@layer = getarg(2);
+	if (.@ref <= 0 || .@inv <= 0 || (.@layer != 1 && .@layer != 2))
+		return 0;
+
+	// 已發過
+	.@dup = 0;
+	query_sql("SELECT 1 FROM `referral_milestone` WHERE `invitee_aid` = " + .@inv + " AND `layer` = " + .@layer + " LIMIT 1", .@dup);
+	if (.@dup > 0)
+		return 0;
+
+	// 關係須有效
+	.@valid = 0;
+	.@chk_ref = 0;
+	query_sql("SELECT `referrer_aid`,`valid` FROM `referral_bind` WHERE `invitee_aid` = " + .@inv + " LIMIT 1", .@chk_ref, .@valid);
+	if (.@layer == 1) {
+		if (.@chk_ref != .@ref || .@valid != 1)
+			return 0;
+	} else {
+		// 層2：invitee 的介紹人的介紹人 == ref
+		.@mid = .@chk_ref;
+		if (.@valid != 1 || .@mid <= 0)
+			return 0;
+		.@top = 0;
+		.@v2 = 0;
+		query_sql("SELECT `referrer_aid`,`valid` FROM `referral_bind` WHERE `invitee_aid` = " + .@mid + " LIMIT 1", .@top, .@v2);
+		if (.@top != .@ref || .@v2 != 1)
+			return 0;
+	}
+
+	.@cap = getvariableofnpc(.weekly_milestone_cap, "referral_config");
+	if (.@cap < 1) .@cap = 20;
+	if (callfunc("referral_week_milestone_count", .@ref) >= .@cap)
+		return -1;
+
+	if (.@layer == 1) {
+		// 2026-11-09 docx：達標獎B→A（暫定＝直推層1）
+		.@title$ = "引薦禮-直推達標";
+		.@body$ = "您介紹的冒險者已達標。附件：具有魔力的收集冊x1、老舊收集冊x1、服飾抽獎券x3、超黏掉寶糖x3。";
+		setarray .@ids[0], 12246, 616, 39080, 12412;
+		setarray .@amts[0], 1, 1, 3, 3;
+	} else {
+		// 2026-11-09 docx：達標獎C→A（暫定＝間推層2）
+		.@title$ = "引薦禮-間推達標";
+		.@body$ = "您的下線所介紹的冒險者已達標。附件：具有魔力的收集冊x1、老舊收集冊x2、服飾抽獎券x3、超黏掉寶糖x3。";
+		setarray .@ids[0], 12246, 616, 39080, 12412;
+		setarray .@amts[0], 1, 2, 3, 3;
+	}
+
+	.@cid = callfunc("referral_aid_mail_cid", .@ref);
+	if (.@cid <= 0)
+		return 0;
+
+	mail .@cid, "引薦禮", .@title$, .@body$, 0, .@ids, .@amts;
+
+	query_sql("INSERT INTO `referral_milestone` (`referrer_aid`,`invitee_aid`,`layer`,`reward_item1`,`reward_amt1`,`reward_item2`,`reward_amt2`,`mail_cid`) VALUES (" +
+		.@ref + "," + .@inv + "," + .@layer + "," + .@i1 + "," + .@a1 + "," + .@i2 + "," + .@a2 + "," + .@cid + ")");
+
+	if (isloggedin(.@ref)) {
+		.@me = getcharid(3);
+		if (attachrid(.@ref)) {
+			dispbottom "[引薦禮] 達標獎勵已寄至信箱（層" + .@layer + "）。";
+			if (.@me && .@me != .@ref)
+				attachrid .@me;
+		}
+	}
+	return 1;
+}
+
+//----- 檢查某被介紹人達標並向上發獎（舊制 rule_ver=1：只發直推一次，間推已取消）--
+function	script	referral_try_milestone_for	{
+	.@inv = getarg(0);
+	.@ref = 0;
+	.@valid = 0;
+	.@ver = 0;
+	query_sql("SELECT `referrer_aid`,`valid`,`rule_ver` FROM `referral_bind` WHERE `invitee_aid` = " + .@inv + " LIMIT 1", .@ref, .@valid, .@ver);
+	if (.@ref <= 0 || .@valid != 1 || .@ver != 1)
+		return 0;
+	if (!callfunc("referral_is_qualified", .@inv))
+		return 0;
+	callfunc "referral_pay_milestone", .@ref, .@inv, 1;
+	return 1;
+}
+
+//===== 新制（rule_ver=2）===========================================
+//----- 帳號 userid ---------------------------------------------------
+function	script	referral_v2_userid	{
+	.@aid = getarg(0);
+	.@u$ = "";
+	query_sql("SELECT `userid` FROM `login` WHERE `account_id` = " + .@aid + " LIMIT 1", .@u$);
+	return .@u$;
+}
+
+//----- loginlog 30 天內兩帳號是否用過同一 IP（getarg(2)=1 改比對前三段網段）--
+function	script	referral_v2_ip_overlap	{
+	.@a = getarg(0);
+	.@b = getarg(1);
+	.@net = getarg(2, 0);
+	if (.@a <= 0 || .@b <= 0 || .@a == .@b)
+		return 0;
+	.@ua$ = escape_sql(callfunc("referral_v2_userid", .@a));
+	.@ub$ = escape_sql(callfunc("referral_v2_userid", .@b));
+	if (.@ua$ == "" || .@ub$ == "")
+		return 0;
+	.@d = getvariableofnpc(.ip_days, "referral_config");
+	if (.@d < 1) .@d = 30;
+	.@ka$ = (.@net) ? "SUBSTRING_INDEX(x.`ip`,'.',3)" : "x.`ip`";
+	.@kb$ = (.@net) ? "SUBSTRING_INDEX(y.`ip`,'.',3)" : "y.`ip`";
+	.@hit = 0;
+	query_sql("SELECT 1 FROM `loginlog` x INNER JOIN `loginlog` y ON " + .@ka$ + " = " + .@kb$ +
+		" WHERE x.`user` = '" + .@ua$ + "' AND y.`user` = '" + .@ub$ + "' AND x.`rcode` = 100 AND y.`rcode` = 100" +
+		" AND x.`time` >= DATE_SUB(NOW(), INTERVAL " + .@d + " DAY) AND y.`time` >= DATE_SUB(NOW(), INTERVAL " + .@d + " DAY)" +
+		" AND x.`ip` NOT IN ('','127.0.0.1','0.0.0.0') LIMIT 1", .@hit);
+	if (.@hit > 0)
+		return 1;
+	// 備援：login.last_ip
+	.@ia$ = "";
+	.@ib$ = "";
+	query_sql("SELECT `last_ip` FROM `login` WHERE `account_id` = " + .@a + " LIMIT 1", .@ia$);
+	query_sql("SELECT `last_ip` FROM `login` WHERE `account_id` = " + .@b + " LIMIT 1", .@ib$);
+	if (!callfunc("referral_ip_known", .@ia$) || !callfunc("referral_ip_known", .@ib$))
+		return 0;
+	if (.@net) {
+		.@pa = query_sql("SELECT SUBSTRING_INDEX('" + escape_sql(.@ia$) + "','.',3), SUBSTRING_INDEX('" + escape_sql(.@ib$) + "','.',3)", .@na$, .@nb$);
+		return (.@na$ == .@nb$);
+	}
+	return (.@ia$ == .@ib$);
+}
+
+//----- 被介紹人是否與「同一介紹人的其他下線」共用過 IP --------------------
+function	script	referral_v2_sibling_overlap	{
+	.@inv = getarg(0);
+	.@ref = getarg(1);
+	.@n = query_sql("SELECT `invitee_aid` FROM `referral_bind` WHERE `referrer_aid` = " + .@ref + " AND `valid` = 1 AND `invitee_aid` <> " + .@inv + " LIMIT 100", .@sib);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (callfunc("referral_v2_ip_overlap", .@inv, .@sib[.@i]))
+			return 1;
+	}
+	return 0;
+}
+
+//----- 累積有效線上秒數（排除掛機／擺攤）------------------------------
+function	script	referral_v2_online_sec	{
+	.@aid = getarg(0);
+	if (.@aid == getcharid(3))
+		return #ReferralOnlineSec;
+	.@v = 0;
+	query_sql("SELECT `value` FROM `acc_reg_num` WHERE `account_id` = " + .@aid + " AND `key` = '#ReferralOnlineSec' AND `index` = 0 LIMIT 1", .@v);
+	return .@v;
+}
+
+//----- 新制目前達到的階段（0～3）---------------------------------------
+function	script	referral_v2_stage	{
+	.@aid = getarg(0);
+	.@on = callfunc("referral_v2_online_sec", .@aid);
+	.@s1 = 0;
+	query_sql("SELECT 1 FROM `char` WHERE `account_id` = " + .@aid + " AND `class` NOT IN (0,4001,4023) AND `base_level` >= 40 LIMIT 1", .@s1);
+	if (.@s1 <= 0)
+		return 0;
+	.@s2 = 0;
+	query_sql("SELECT 1 FROM `char` WHERE `account_id` = " + .@aid + " AND `base_level` >= 70 AND (`class` BETWEEN 7 AND 21 OR `class` BETWEEN 4008 AND 4022 OR `class` BETWEEN 4030 AND 4049 OR `class` IN (23,24,25)) LIMIT 1", .@s2);
+	if (.@s2 <= 0 || .@on < getvariableofnpc(.online_s2, "referral_config"))
+		return 1;
+	if (!callfunc("referral_account_trans", .@aid))
+		return 2;
+	if (callfunc("referral_account_days", .@aid) < getvariableofnpc(.valid_days, "referral_config"))
+		return 2;
+	if (.@on < getvariableofnpc(.online_s3, "referral_config"))
+		return 2;
+	return 3;
+}
+
+//----- 依階段建立待領獎勵（只對 rule_ver=2 的有效綁定）---------------------
+function	script	referral_v2_process	{
+	.@inv = getarg(0);
+	.@ref = 0;
+	.@valid = 0;
+	.@ver = 0;
+	query_sql("SELECT `referrer_aid`,`valid`,`rule_ver` FROM `referral_bind` WHERE `invitee_aid` = " + .@inv + " LIMIT 1", .@ref, .@valid, .@ver);
+	if (.@ref <= 0 || .@valid != 1 || .@ver != 2)
+		return 0;
+	.@st = callfunc("referral_v2_stage", .@inv);
+	.@delay = getvariableofnpc(.delay_days, "referral_config");
+	for (.@s = 0; .@s <= .@st; .@s++) {
+		.@after$ = (.@s == 3) ? "DATE_ADD(NOW(), INTERVAL " + .@delay + " DAY)" : "NOW()";
+		query_sql("INSERT IGNORE INTO `referral_reward` (`account_id`,`invitee_aid`,`kind`,`stage`,`role`,`claim_after`) VALUES (" + .@inv + "," + .@inv + ",1," + .@s + ",0," + .@after$ + ")");
+		if (.@s >= 2)
+			query_sql("INSERT IGNORE INTO `referral_reward` (`account_id`,`invitee_aid`,`kind`,`stage`,`role`,`claim_after`) VALUES (" + .@ref + "," + .@inv + ",1," + .@s + ",1," + .@after$ + ")");
+	}
+	if (.@st >= 3 && .@inv == getcharid(3))
+		#ReferralTrack = 0;
+	return .@st;
+}
+
+//----- 第 3 階段確認期是否通過（確認期滿＋期間登入天數）-------------------
+function	script	referral_v2_stage3_ok	{
+	.@inv = getarg(0);
+	.@rid = getarg(1);
+	.@ready = 0;
+	.@since$ = "";
+	query_sql("SELECT (`claim_after` <= NOW()), DATE_FORMAT(DATE_SUB(`claim_after`, INTERVAL " + getvariableofnpc(.delay_days, "referral_config") + " DAY), '%Y-%m-%d %H:%i:%s') FROM `referral_reward` WHERE `id` = " + .@rid + " LIMIT 1", .@ready, .@since$);
+	if (.@ready != 1)
+		return 0;
+	.@u$ = escape_sql(callfunc("referral_v2_userid", .@inv));
+	.@days = 0;
+	query_sql("SELECT COUNT(DISTINCT DATE(`time`)) FROM `loginlog` WHERE `user` = '" + .@u$ + "' AND `rcode` = 100 AND `time` >= '" + escape_sql(.@since$) + "'", .@days);
+	return (.@days >= getvariableofnpc(.login_days_req, "referral_config"));
+}
+
+//----- 直接給 VIP 天數（不經道具，避免綁定卡被退成可交易卡）----------------
+// 回傳：1=已啟用；0=VIP 還在有效期內（獎勵保留，到期再領）；-1=永久 VIP（改發替代品）
+function	script	referral_v2_grant_vip	{
+	.@days = getarg(0);
+	.@card_lv = 5;
+	.@aid = getcharid(3);
+	.@now = gettimetick(2);
+	.@ret = query_sql("SELECT `vip_level`, `vip_base_level`, IFNULL(`vip_expire`,0) FROM `pandas_vip_level` WHERE `account_id` = " + .@aid, .@lv, .@base, .@exp);
+	.@cur = (.@ret > 0) ? .@lv[0] : 1;
+	.@base_lv = (.@ret > 0) ? .@base[0] : .@cur;
+	.@expire = (.@ret > 0) ? .@exp[0] : 0;
+	if (.@base_lv < 1) .@base_lv = 1;
+	if (.@cur < 1) .@cur = 1;
+	if (.@expire > .@now)
+		return 0;
+	if (.@base_lv >= 4)
+		return -1;
+	.@base_lv = (.@expire > 0 && .@expire <= .@now) ? .@base[0] : .@cur;
+	if (.@base_lv < 1) .@base_lv = 1;
+	if (.@base_lv >= .@card_lv)
+		return -1;
+	.@new_expire = .@now + (.@days * 86400);
+	query_sql("INSERT INTO `pandas_vip_level` (`account_id`, `vip_level`, `vip_base_level`, `vip_expire`) VALUES (" + .@aid + ", " + .@card_lv + ", " + .@base_lv + ", " + .@new_expire + ") ON DUPLICATE KEY UPDATE `vip_level` = " + .@card_lv + ", `vip_base_level` = " + .@base_lv + ", `vip_expire` = " + .@new_expire);
+	@vip_level = .@card_lv;
+	refresh_pandas_vip;
+	dispbottom "[引薦禮] 已啟用 VIP（" + .@days + " 天），到期後回到一般玩家。";
+	return 1;
+}
+
+//----- 獎勵內容表 -----------------------------------------------------
+// getarg: kind(1=階段 2=里程碑), stage, role(0=新人 1=推薦人)
+// 結果：@rv_ids[] / @rv_amts[] / @rv_n / @rv_vip（天）/ @rv_text$
+function	script	referral_v2_reward_def	{
+	.@k = getarg(0);
+	.@s = getarg(1);
+	.@r = getarg(2);
+	deletearray @rv_ids;
+	deletearray @rv_amts;
+	@rv_n = 0;
+	@rv_vip = 0;
+	@rv_text$ = "";
+	if (.@k == 1) {
+		if (.@s == 0 && .@r == 0) {
+			setarray @rv_ids[0], 39080, 39308;
+			setarray @rv_amts[0], 2, 1;
+			@rv_n = 2;
+			@rv_text$ = "服飾抽獎券x2、戰鬥卷軸Ix1";
+		} else if (.@s == 1 && .@r == 0) {
+			setarray @rv_ids[0], 25793, 12208;
+			setarray @rv_amts[0], 1, 5;
+			@rv_n = 2;
+			@rv_text$ = "背包擴充券x1、經驗值倍增書x5";
+		} else if (.@s == 2 && .@r == 0) {
+			setarray @rv_ids[0], 39483, 39309;
+			setarray @rv_amts[0], 1, 1;
+			@rv_n = 2;
+			@rv_text$ = "拆卡防爆符x1、戰鬥卷軸IIx1";
+		} else if (.@s == 2 && .@r == 1) {
+			setarray @rv_ids[0], 39080;
+			setarray @rv_amts[0], 5;
+			@rv_n = 1;
+			@rv_text$ = "服飾抽獎券x5";
+		} else if (.@s == 3 && .@r == 0) {
+			@rv_vip = 7;
+			@rv_text$ = "VIP 7 天";
+		} else if (.@s == 3 && .@r == 1) {
+			setarray @rv_ids[0], 39022;
+			setarray @rv_amts[0], 10;
+			@rv_n = 1;
+			@rv_vip = 7;
+			@rv_text$ = "VIP 7 天、技能學習石x10";
+		}
+	} else if (.@k == 2) {
+		if (.@s == 1) {
+			@rv_text$ = "稱號「引薦新星」";
+		} else if (.@s == 3) {
+			@rv_vip = 15;
+			@rv_text$ = "VIP 15 天";
+		} else if (.@s == 5) {
+			setarray @rv_ids[0], 39313;
+			setarray @rv_amts[0], 1;
+			@rv_n = 1;
+			@rv_text$ = "打洞石x1、全服公告";
+		} else if (.@s == 10) {
+			setarray @rv_ids[0], 39440;
+			setarray @rv_amts[0], 2;
+			@rv_n = 1;
+			@rv_vip = 30;
+			@rv_text$ = "VIP 30 天、保護石x2、稱號「自由仙境大使」";
+		} else if (.@s == 20) {
+			setarray @rv_ids[0], 39448;
+			setarray @rv_amts[0], 1;
+			@rv_n = 1;
+			@rv_text$ = "界源之心x1、名人堂刻名";
+		}
+	}
+	return;
+}
+
+//----- 里程碑：依已領的第 3 階段推薦人獎勵數量補建 ---------------------------
+function	script	referral_v2_milestones	{
+	.@aid = getarg(0);
+	.@c = 0;
+	query_sql("SELECT COUNT(*) FROM `referral_reward` WHERE `account_id` = " + .@aid + " AND `kind` = 1 AND `stage` = 3 AND `role` = 1 AND `claimed_at` IS NOT NULL AND `void` = 0", .@c);
+	setarray .@th[0], 1, 3, 5, 10, 20;
+	for (.@i = 0; .@i < getarraysize(.@th); .@i++) {
+		if (.@c >= .@th[.@i])
+			query_sql("INSERT IGNORE INTO `referral_reward` (`account_id`,`invitee_aid`,`kind`,`stage`,`role`,`claim_after`) VALUES (" + .@aid + ",0,2," + .@th[.@i] + ",1,NOW())");
+	}
+	return .@c;
+}
+
+//----- 領獎（帳號綁定道具；VIP 直接啟用）-------------------------------
+function	script	referral_v2_claim_all	{
+	.@aid = getcharid(3);
+	.@got = 0;
+	.@wait = 0;
+	for (.@pass = 0; .@pass < 2; .@pass++) {
+		.@wait = 0;
+		callfunc "referral_v2_milestones", .@aid;
+		.@n = query_sql("SELECT `id`,`invitee_aid`,`kind`,`stage`,`role` FROM `referral_reward` WHERE `account_id` = " + .@aid + " AND `claimed_at` IS NULL ORDER BY `id` ASC LIMIT 30", .@rid, .@rinv, .@rk, .@rs, .@rr);
+		for (.@i = 0; .@i < .@n; .@i++) {
+			// 階段獎：關係必須仍有效
+			if (.@rk[.@i] == 1) {
+				.@v = 0;
+				query_sql("SELECT `valid` FROM `referral_bind` WHERE `invitee_aid` = " + .@rinv[.@i] + " AND `rule_ver` = 2 LIMIT 1", .@v);
+				if (.@v != 1) {
+					query_sql("UPDATE `referral_reward` SET `void` = 1, `claimed_at` = NOW() WHERE `id` = " + .@rid[.@i] + " AND `claimed_at` IS NULL");
+					continue;
+				}
+				if (.@rs[.@i] == 3 && !callfunc("referral_v2_stage3_ok", .@rinv[.@i], .@rid[.@i])) {
+					.@wait++;
+					continue;
+				}
+			}
+			callfunc "referral_v2_reward_def", .@rk[.@i], .@rs[.@i], .@rr[.@i];
+			if (@rv_n > 0 && !checkweight2(@rv_ids, @rv_amts)) {
+				dispbottom "[引薦禮] 背包空間或負重不足，請整理後再來領。";
+				return .@got;
+			}
+			// VIP：先試啟用；VIP 還有效就整筆保留
+			.@vipres = 1;
+			if (@rv_vip > 0) {
+				.@vipres = callfunc("referral_v2_grant_vip", @rv_vip);
+				if (.@vipres == 0) {
+					dispbottom "[引薦禮] 你的 VIP 還在有效期內，「" + @rv_text$ + "」先保留，VIP 到期後再來領。";
+					.@wait++;
+					continue;
+				}
+			}
+			query_sql("UPDATE `referral_reward` SET `claimed_at` = NOW(), `claim_cid` = " + getcharid(0) + " WHERE `id` = " + .@rid[.@i] + " AND `claimed_at` IS NULL");
+			for (.@j = 0; .@j < @rv_n; .@j++)
+				getitembound @rv_ids[.@j], @rv_amts[.@j], 1;
+			if (.@vipres == -1) {
+				// 永久 VIP：VIP 天數改發替代品（每 7 天 = 拆卡防爆符x2＋服飾抽獎券x10）
+				.@mul = (@rv_vip + 6) / 7;
+				getitembound 39483, 2 * .@mul, 1;
+				getitembound 39080, 10 * .@mul, 1;
+				dispbottom "[引薦禮] 你是永久 VIP，VIP 天數改發 拆卡防爆符x" + (2 * .@mul) + "、服飾抽獎券x" + (10 * .@mul) + "。";
+			}
+			if (.@rk[.@i] == 2) {
+				if (.@rs[.@i] == 1 && #ReferralTitle$ == "")
+					#ReferralTitle$ = "引薦新星";
+				if (.@rs[.@i] == 10)
+					#ReferralTitle$ = "自由仙境大使";
+				if (.@rs[.@i] == 5)
+					announce "【引薦禮】恭喜 " + strcharinfo(0) + " 累積引薦 5 位有效玩家！", bc_all;
+				if (.@rs[.@i] == 20) {
+					query_sql("INSERT IGNORE INTO `referral_fame` (`account_id`,`name`) VALUES (" + .@aid + ",'" + escape_sql(strcharinfo(0)) + "')");
+					announce "【引薦禮】恭喜 " + strcharinfo(0) + " 累積引薦 20 位有效玩家，刻名名人堂！", bc_all;
+				}
+			}
+			dispbottom "[引薦禮] 已領取：" + @rv_text$ + "（帳號綁定，不可交易）";
+			.@got++;
+		}
+	}
+	if (.@wait > 0)
+		dispbottom "[引薦禮] 還有 " + .@wait + " 筆獎勵在確認期或暫時保留中，之後再來領。";
+	return .@got;
+}
+
+//----- 儲值回饋（新規則：只算一層 5%、需已達有效推薦、綁定後 90 天內、每月上限 300P）--
+// 以「當前腳本關聯帳號」為儲值者；getarg(0)=本次入帳點數；getarg(1)=儲值者AID（可省略）
+function	script	referral_cash_kickback	{
+	.@base = getarg(0);
+	if (.@base <= 0)
+		return 0;
+	.@payer = getarg(1, 0);
+	if (.@payer <= 0)
+		.@payer = getcharid(3);
+	if (.@payer <= 0)
+		return 0;
+	.@ref = 0;
+	.@valid = 0;
+	.@ver = 0;
+	.@age = 9999;
+	query_sql("SELECT `referrer_aid`,`valid`,`rule_ver`,DATEDIFF(NOW(),`bound_at`) FROM `referral_bind` WHERE `invitee_aid` = " + .@payer + " LIMIT 1", .@ref, .@valid, .@ver, .@age);
+	if (.@ref <= 0 || .@valid != 1)
+		return 0;
+	if (.@age > getvariableofnpc(.kick_days, "referral_config"))
+		return 0;
+	if (.@ver == 2) {
+		.@q = 0;
+		query_sql("SELECT 1 FROM `referral_reward` WHERE `account_id` = " + .@payer + " AND `kind` = 1 AND `stage` = 3 AND `role` = 0 LIMIT 1", .@q);
+		if (.@q <= 0)
+			return 0;
+	} else if (!callfunc("referral_is_qualified", .@payer)) {
+		return 0;
+	}
+	.@kb = .@base * getvariableofnpc(.kick_pct, "referral_config") / 100;
+	.@used = 0;
+	query_sql("SELECT IFNULL(SUM(`kickback`),0) FROM `referral_cash_log` WHERE `referrer_aid` = " + .@ref + " AND `created_at` >= DATE_FORMAT(NOW(),'%Y-%m-01')", .@used);
+	.@left = getvariableofnpc(.kick_cap, "referral_config") - .@used;
+	if (.@kb > .@left)
+		.@kb = .@left;
+	if (.@kb <= 0)
+		return 0;
+	callfunc "referral_add_cash", .@ref, .@kb;
+	query_sql("INSERT INTO `referral_cash_log` (`payer_aid`,`referrer_aid`,`layer`,`base_points`,`kickback`) VALUES (" +
+		.@payer + "," + .@ref + ",1," + .@base + "," + .@kb + ")");
+	return 1;
+}
+
+//----- 綁定核心（新綁定一律 rule_ver=2）-----------------------------------
+// getarg(0)=介紹人關鍵字(名或CID)；回傳碼見 NPC
+function	script	referral_do_bind	{
+	.@key$ = getarg(0);
+	.@my_aid = getcharid(3);
+	.@my_cid = getcharid(0);
+
+	.@exists = 0;
+	query_sql("SELECT 1 FROM `referral_bind` WHERE `invitee_aid` = " + .@my_aid + " LIMIT 1", .@exists);
+	if (.@exists > 0)
+		return 1; // 已綁過
+	if (!callfunc("referral_resolve_char", .@key$))
+		return 2; // 找不到
+	.@ref_aid = @ref_res_aid;
+	.@ref_cid = @ref_res_cid;
+	if (.@ref_aid == .@my_aid)
+		return 3; // 自綁
+	.@rev = 0;
+	query_sql("SELECT 1 FROM `referral_bind` WHERE `invitee_aid` = " + .@ref_aid + " AND `referrer_aid` = " + .@my_aid + " LIMIT 1", .@rev);
+	if (.@rev > 0)
+		return 4; // 互綁
+
+	// 新人：帳號第一個角色建立 N 天內
+	.@first = 0;
+	query_sql("SELECT IFNULL(TIMESTAMPDIFF(HOUR, MIN(`time`), NOW()), 99999) FROM `charlog` WHERE `account_id` = " + .@my_aid, .@first);
+	if (.@first > getvariableofnpc(.new_acct_days, "referral_config") * 24)
+		return 7;
+	// 推薦人：帳號滿 N 天且有轉生 80／擴充 90 角色
+	if (callfunc("referral_account_days", .@ref_aid) < getvariableofnpc(.ref_min_days, "referral_config") || !callfunc("referral_account_trans", .@ref_aid))
+		return 8;
+
+	.@my_ip$ = getcharip();
+	if (.@my_ip$ == "") {
+		callfunc "referral_aid_ip", .@my_aid;
+		.@my_ip$ = @referral_tmp_ip$;
+	}
+	callfunc "referral_aid_ip", .@ref_aid;
+	.@ref_ip$ = @referral_tmp_ip$;
+	if (!callfunc("referral_ip_known", .@my_ip$))
+		.@my_ip$ = "";
+	if (!callfunc("referral_ip_known", .@ref_ip$))
+		.@ref_ip$ = "";
+	if (.@my_ip$ != "" && .@ref_ip$ != "" && .@my_ip$ == .@ref_ip$)
+		return 5;
+	if (callfunc("referral_ip_history_pair_overlap", .@my_aid, .@ref_aid))
+		return 5;
+	if (callfunc("referral_v2_ip_overlap", .@my_aid, .@ref_aid))
+		return 5; // loginlog 30 天
+	// 推薦人的上線
+	.@up = 0;
+	query_sql("SELECT `referrer_aid` FROM `referral_bind` WHERE `invitee_aid` = " + .@ref_aid + " AND `valid` = 1 LIMIT 1", .@up);
+	if (.@up > 0 && (.@up == .@my_aid || callfunc("referral_v2_ip_overlap", .@my_aid, .@up)))
+		return 10;
+	// 同一推薦人的其他下線
+	if (callfunc("referral_v2_sibling_overlap", .@my_aid, .@ref_aid))
+		return 9;
+
+	.@my_mac$ = "";
+	.@ref_mac$ = "";
+	.@tmp$ = getcharmac();
+	if (.@tmp$ != "" && .@tmp$ != "00-00-00-00-00-00")
+		.@my_mac$ = .@tmp$;
+	.@tmp2$ = getcharmac(.@ref_aid);
+	if (.@tmp2$ != "" && .@tmp2$ != "00-00-00-00-00-00")
+		.@ref_mac$ = .@tmp2$;
+	if (.@my_mac$ != "" && .@ref_mac$ != "" && .@my_mac$ == .@ref_mac$)
+		return 6;
+
+	// 同網段（前三段）：不擋，標記待審
+	.@flag = callfunc("referral_v2_ip_overlap", .@my_aid, .@ref_aid, 1);
+
+	callfunc "referral_ip_history_record", .@my_aid, .@my_ip$;
+	callfunc "referral_ip_history_record", .@ref_aid, .@ref_ip$;
+	query_sql("INSERT INTO `referral_bind` (`invitee_aid`,`referrer_aid`,`invitee_cid`,`referrer_cid`,`bind_ip`,`referrer_ip`,`bind_mac`,`referrer_mac`,`valid`,`rule_ver`,`flag_review`) VALUES (" +
+		.@my_aid + "," + .@ref_aid + "," + .@my_cid + "," + .@ref_cid + ",'" + escape_sql(.@my_ip$) + "','" + escape_sql(.@ref_ip$) + "','" +
+		escape_sql(.@my_mac$) + "','" + escape_sql(.@ref_mac$) + "',1,2," + .@flag + ")");
+	#ReferralTrack = 1;
+	addtimer 600000, "referral_login::OnReferralTick";
+	callfunc "referral_v2_process", .@my_aid;
+	return 0;
+}
+
+//----- 新制進度 --------------------------------------------------------
+function	script	referral_v2_progress_mes	{
+	.@aid = getcharid(3);
+	.@ref = 0;
+	.@valid = 0;
+	.@ver = 0;
+	query_sql("SELECT `referrer_aid`,`valid`,`rule_ver` FROM `referral_bind` WHERE `invitee_aid` = " + .@aid + " LIMIT 1", .@ref, .@valid, .@ver);
+	if (.@ref > 0 && .@ver == 1) {
+		callfunc "referral_progress_mes";
+		return;
+	}
+	if (.@ref > 0) {
+		.@st = callfunc("referral_v2_process", .@aid);
+		.@on = callfunc("referral_v2_online_sec", .@aid);
+		mes "—— 你的進度（新制）——";
+		mes "關係：" + ((.@valid) ? "^00AA00有效^000000" : "^FF0000已解約^000000");
+		mes "目前階段：^0000FF" + .@st + "^000000 / 3";
+		mes "累積有效線上：" + (.@on / 3600) + " 小時";
+		mes "創角天數：" + callfunc("referral_account_days", .@aid) + " 天";
+		mes " ";
+	}
+	mes "—— 你介紹的下線 ——";
+	.@n = query_sql("SELECT `invitee_aid`,`valid`,`rule_ver` FROM `referral_bind` WHERE `referrer_aid` = " + .@aid + " ORDER BY `bound_at` DESC LIMIT 15", .@aids, .@vals, .@vers);
+	if (.@n <= 0)
+		mes "^777777尚無下線^000000";
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@nm$ = "";
+		query_sql("SELECT `name` FROM `char` WHERE `account_id` = " + .@aids[.@i] + " ORDER BY `last_login` DESC LIMIT 1", .@nm$);
+		if (.@vers[.@i] == 2) {
+			.@s = -1;
+			query_sql("SELECT IFNULL(MAX(`stage`),-1) FROM `referral_reward` WHERE `invitee_aid` = " + .@aids[.@i] + " AND `kind` = 1 AND `role` = 0", .@s);
+			mes (.@i + 1) + ". " + .@nm$ + " [" + ((.@vals[.@i]) ? "有效" : "已解約") + "] 階段 " + ((.@s < 0) ? 0 : .@s) + "/3";
+		} else {
+			mes (.@i + 1) + ". " + .@nm$ + " [" + ((.@vals[.@i]) ? "有效" : "已解約") + "] 舊制";
+		}
+	}
+	.@c = 0;
+	query_sql("SELECT COUNT(*) FROM `referral_reward` WHERE `account_id` = " + .@aid + " AND `kind` = 1 AND `stage` = 3 AND `role` = 1 AND `claimed_at` IS NOT NULL AND `void` = 0", .@c);
+	.@p = 0;
+	query_sql("SELECT COUNT(*) FROM `referral_reward` WHERE `account_id` = " + .@aid + " AND `claimed_at` IS NULL", .@p);
+	mes " ";
+	mes "累積有效推薦：^0000FF" + .@c + "^000000 人";
+	if (#ReferralTitle$ != "")
+		mes "稱號：^0055FF" + #ReferralTitle$ + "^000000";
+	mes "待領獎勵：" + .@p + " 筆";
+	return;
+}
+
+//----- 進度字串輔助（給 mes 用，回傳天數等已在外查）--------------------
+function	script	referral_progress_mes	{
+	.@aid = getcharid(3);
+	.@days = callfunc("referral_account_days", .@aid);
+	.@tlv = callfunc("referral_account_trans_level", .@aid);
+	.@elv = callfunc("referral_account_ext_level", .@aid);
+	.@trans = callfunc("referral_account_trans", .@aid);
+	.@att = callfunc("referral_account_attend", .@aid);
+	.@stkpk = callfunc("referral_account_streak", .@aid);
+	.@today = (gettimetick(2) + 28800) / 86400;
+	.@stk = (#ReferralLastDay >= .@today - 1) ? #ReferralStreak : 0;
+	.@ok = callfunc("referral_is_qualified", .@aid);
+
+	mes "—— 你的達標進度 ——";
+	mes "創角天數：" + .@days + " / 3" + ((.@days >= 3) ? " ^00AA00(OK)^000000" : " ^FF0000(未滿)^000000");
+	mes "轉生80級／擴充90級：" + ((.@trans) ? "^00AA00是^000000" : ("^FF0000否^000000（轉生最高 " + .@tlv + " / 80；擴充最高 " + .@elv + " / 90）"));
+	mes "連續上線：" + .@stk + " / 3 天" + ((.@stkpk >= 3 || .@att >= 3) ? " ^00AA00(OK)^000000" : " ^FF0000(未滿)^000000");
+	if (.@stk < 3 && .@stkpk >= 3)
+		mes "^777777（最高連續 " + .@stkpk + " 天，已達標）^000000";
+	else if (.@stkpk < 3 && .@att >= 3)
+		mes "^777777（舊簽到已滿 " + .@att + " 次，視同達標）^000000";
+	mes "綜合：" + ((.@ok) ? "^00AA00已達標^000000" : "^FF8800尚未達標^000000");
+
+	.@ref = 0;
+	.@valid = 0;
+	.@bip$ = "";
+	query_sql("SELECT `referrer_aid`,`valid`,`bind_ip` FROM `referral_bind` WHERE `invitee_aid` = " + .@aid + " LIMIT 1", .@ref, .@valid, .@bip$);
+	mes " ";
+	if (.@ref <= 0) {
+		mes "介紹人：^777777尚未綁定^000000";
+	} else {
+		.@rn$ = "";
+		query_sql("SELECT `name` FROM `char` WHERE `account_id` = " + .@ref + " ORDER BY `last_login` DESC LIMIT 1", .@rn$);
+		mes "介紹人帳號：" + .@ref + ((.@rn$ != "") ? "（例：" + .@rn$ + "）" : "");
+		mes "關係：" + ((.@valid) ? "^00AA00有效^000000" : "^FF0000無效^000000");
+	}
+
+	mes " ";
+	mes "—— 你介紹成功的下線（直推）——";
+	.@n = query_sql("SELECT `invitee_aid`,`valid` FROM `referral_bind` WHERE `referrer_aid` = " + .@aid + " ORDER BY `bound_at` DESC LIMIT 15", .@aids, .@vals);
+	if (.@n <= 0) {
+		mes "^777777尚無下線^000000";
+	} else {
+		for (.@i = 0; .@i < .@n; .@i++) {
+			.@nm$ = "";
+			query_sql("SELECT `name` FROM `char` WHERE `account_id` = " + .@aids[.@i] + " ORDER BY `last_login` DESC LIMIT 1", .@nm$);
+			.@q = callfunc("referral_is_qualified", .@aids[.@i]);
+			.@paid = 0;
+			query_sql("SELECT 1 FROM `referral_milestone` WHERE `invitee_aid` = " + .@aids[.@i] + " AND `layer` = 1 LIMIT 1", .@paid);
+			mes (.@i + 1) + ". " + ((.@nm$ != "") ? .@nm$ : ("AID" + .@aids[.@i])) +
+				" [" + ((.@vals[.@i]) ? "有效" : "無效") + "]" +
+				((.@q) ? " 達標" : " 未達標") +
+				((.@paid) ? " 已發獎" : "");
+		}
+	}
+	.@week = callfunc("referral_week_milestone_count", .@aid);
+	.@cap = getvariableofnpc(.weekly_milestone_cap, "referral_config");
+	mes " ";
+	mes "本週已領達標獎次數：" + .@week + " / " + .@cap;
+	mes "^777777（每週一僅重算本項上限；綁定下線不會清空。）^000000";
+	return;
+}
+
+//===== 登入自動檢查 ==================================================
+-	script	referral_login	-1,{
+OnPCLoginEvent:
+	// 連續上線天數（帳號級；台北日界 UTC+8）
+	.@today = (gettimetick(2) + 28800) / 86400;
+	if (#ReferralLastDay != .@today) {
+		if (#ReferralLastDay == .@today - 1)
+			#ReferralStreak += 1;
+		else
+			#ReferralStreak = 1;
+		#ReferralLastDay = .@today;
+	}
+	if (#ReferralStreak > #ReferralStreakPeak)
+		#ReferralStreakPeak = #ReferralStreak;
+	callfunc "referral_login_ip_guard";
+	.@aid = getcharid(3);
+	// 新制：與介紹人 30 天內同 IP → 自動解約
+	.@ref = 0;
+	.@valid = 0;
+	.@ver = 0;
+	query_sql("SELECT `referrer_aid`,`valid`,`rule_ver` FROM `referral_bind` WHERE `invitee_aid` = " + .@aid + " LIMIT 1", .@ref, .@valid, .@ver);
+	if (.@ref > 0 && .@valid == 1 && .@ver == 2) {
+		if (callfunc("referral_v2_ip_overlap", .@aid, .@ref)) {
+			callfunc "referral_do_unbind", .@aid, .@ref;
+			query_sql("UPDATE `referral_bind` SET `unbind_reason` = 'auto_loginlog_ip' WHERE `invitee_aid` = " + .@aid);
+		} else {
+			callfunc "referral_v2_process", .@aid;
+		}
+	}
+	callfunc "referral_try_milestone_for", .@aid;
+	if (#ReferralTrack)
+		addtimer 600000, "referral_login::OnReferralTick";
+	.@p = 0;
+	query_sql("SELECT COUNT(*) FROM `referral_reward` WHERE `account_id` = " + .@aid + " AND `claimed_at` IS NULL AND `claim_after` <= NOW()", .@p);
+	if (.@p > 0)
+		dispbottom "[引薦禮] 你有 " + .@p + " 筆引薦獎勵可以領，請到普隆德拉「引薦禮大使」領取。";
+	end;
+
+OnReferralTick:
+	if (!#ReferralTrack)
+		end;
+	if (checkidle() < 300 && !checkvending())
+		#ReferralOnlineSec += 600;
+	addtimer 600000, "referral_login::OnReferralTick";
+	end;
+}
+
+//===== 玩家 NPC ======================================================
+-	script	引薦禮大使	-1,{
+OnTalk:
+
+	callfunc "F_Welfare_Referral";
+	end;
+
+
+OnInit:
+	// waitingroom "介紹獎勵／引薦禮", 0;
+	end;
+}
+
+function	script	F_Welfare_Referral	{
+	mes "[引薦禮大使]";
+	mes "歡迎。這裡是 ^0000FF介紹獎勵／引薦禮^000000。";
+	mes "把朋友介紹進自由仙境，";
+	mes "你和朋友都能拿到獎勵。";
+	next;
+	switch (select("規則說明", "綁定介紹人", "查看我的進度／下線", "領取獎勵", "本月引薦榜", "名人堂", "離開")) {
+	case 1:
+		mes "[引薦禮大使]";
+		mes "^0000FF【怎麼綁定】^000000";
+		mes "- 新帳號（第一個角色建立 7 天內）";
+		mes "  到我這裡輸入介紹人的角色名或角色ID。";
+		mes "- 介紹人帳號要滿 14 天，";
+		mes "  且有轉生80級（不能轉生的職業90級）角色。";
+		mes "- 帳號對帳號，綁了不能改。";
+		next;
+		mes "[引薦禮大使]";
+		mes "^0000FF【分階段獎勵】^000000";
+		mes "0 綁定：新人 服飾抽獎券x2、戰鬥卷軸Ix1";
+		mes "1 一轉Base40：新人 背包擴充券x1、經驗值倍增書x5";
+		mes "2 二轉Base70＋線上15小時：";
+		mes "  新人 拆卡防爆符x1、戰鬥卷軸IIx1";
+		mes "  介紹人 服飾抽獎券x5";
+		mes "3 轉生80（不能轉生90）＋創角14天";
+		mes "  ＋線上40小時，再確認 7 天：";
+		mes "  新人 VIP 7天；介紹人 VIP 7天、技能學習石x10";
+		next;
+		mes "[引薦禮大使]";
+		mes "^0000FF【累積有效推薦】^000000";
+		mes "1 人：稱號「引薦新星」";
+		mes "3 人：VIP 15天";
+		mes "5 人：打洞石x1、全服公告";
+		mes "10 人：VIP 30天、保護石x2、稱號「自由仙境大使」";
+		mes "20 人：界源之心x1、名人堂刻名";
+		mes "^777777線上時數不算掛機和擺攤。^000000";
+		next;
+		mes "[引薦禮大使]";
+		mes "^0000FF【儲值回饋】^000000";
+		mes "朋友成為有效推薦後，綁定 90 天內儲值，";
+		mes "介紹人拿 5% P點，每月最多 300P。";
+		mes "^0000FF【防小號】^000000";
+		mes "- 跟介紹人、介紹人的上線、";
+		mes "  同介紹人的其他下線用過同 IP，都不能綁。";
+		mes "- 綁定後跟介紹人同 IP 上線會自動解約。";
+		mes "- 所有獎勵帳號綁定，不能交易。";
+		mes "- 查到作弊會解約，嚴重者封鎖帳號。";
+		close;
+	case 2:
+		.@ex = 0;
+		query_sql("SELECT 1 FROM `referral_bind` WHERE `invitee_aid` = " + getcharid(3) + " LIMIT 1", .@ex);
+		if (.@ex > 0) {
+			mes "[引薦禮大使]";
+			mes "你已經綁過介紹人，^FF0000不能再改^000000。";
+			close;
+		}
+		mes "[引薦禮大使]";
+		mes "請輸入介紹人的 ^0000FF角色名^000000 或 ^0000FF角色ID^000000。";
+		next;
+		input .@key$;
+		if (.@key$ == "") {
+			mes "[引薦禮大使]";
+			mes "已取消。";
+			close;
+		}
+		mes "[引薦禮大使]";
+		mes "你要綁定的對象是：";
+		mes "^0000FF" + .@key$ + "^000000";
+		mes "確定？綁了就不能改。";
+		next;
+		if (select("確定綁定", "取消") == 2) {
+			mes "[引薦禮大使]";
+			mes "已取消。";
+			close;
+		}
+		.@rc = callfunc("referral_do_bind", .@key$);
+		mes "[引薦禮大使]";
+		if (.@rc == 0) {
+			mes "^00AA00綁定成功！^000000";
+			mes "第 0 階段的新人獎勵已經可以領，";
+			mes "請選「領取獎勵」。";
+		} else if (.@rc == 1) {
+			mes "你已經綁過了。";
+		} else if (.@rc == 2) {
+			mes "找不到這個角色名／ID。";
+		} else if (.@rc == 3) {
+			mes "不能綁自己的帳號。";
+		} else if (.@rc == 4) {
+			mes "對方已經把你設成介紹人，不能互綁。";
+		} else if (.@rc == 5) {
+			mes "^FF0000綁定失敗：跟介紹人用過同一個 IP。^000000";
+		} else if (.@rc == 6) {
+			mes "^FF0000綁定失敗：偵測到相同裝置特徵。^000000";
+		} else if (.@rc == 7) {
+			mes "^FF0000綁定失敗：只有新帳號（第一個角色建立 7 天內）可以綁定。^000000";
+		} else if (.@rc == 8) {
+			mes "^FF0000綁定失敗：介紹人帳號要滿 14 天，";
+			mes "且有轉生80級（不能轉生90級）的角色。^000000";
+		} else if (.@rc == 9) {
+			mes "^FF0000綁定失敗：跟這位介紹人的其他下線用過同一個 IP。^000000";
+		} else if (.@rc == 10) {
+			mes "^FF0000綁定失敗：跟介紹人的上線用過同一個 IP。^000000";
+		} else {
+			mes "綁定失敗（代碼 " + .@rc + "）。";
+		}
+		close;
+	case 3:
+		mes "[引薦禮大使]";
+		callfunc "referral_v2_progress_mes";
+		close;
+	case 4:
+		mes "[引薦禮大使]";
+		mes "正在檢查你的獎勵…";
+		close2;
+		// 舊制綁定：直推達標獎照舊寄信（只發一次）
+		callfunc "referral_try_milestone_for", getcharid(3);
+		.@n = query_sql("SELECT `invitee_aid` FROM `referral_bind` WHERE `referrer_aid` = " + getcharid(3) + " AND `valid` = 1 AND `rule_ver` = 1 LIMIT 30", .@olds);
+		for (.@i = 0; .@i < .@n; .@i++)
+			callfunc "referral_try_milestone_for", .@olds[.@i];
+		// 新制：更新自己和下線的階段，再領獎
+		callfunc "referral_v2_process", getcharid(3);
+		.@n = query_sql("SELECT `invitee_aid` FROM `referral_bind` WHERE `referrer_aid` = " + getcharid(3) + " AND `valid` = 1 AND `rule_ver` = 2 LIMIT 50", .@news);
+		for (.@i = 0; .@i < .@n; .@i++)
+			callfunc "referral_v2_process", .@news[.@i];
+		.@got = callfunc("referral_v2_claim_all");
+		if (.@got == 0)
+			dispbottom "[引薦禮] 目前沒有可以領的新制獎勵。";
+		end;
+	case 5:
+		mes "[引薦禮大使]";
+		mes "—— 本月引薦榜（有效推薦）——";
+		.@n = query_sql("SELECT `account_id`, COUNT(*) AS c FROM `referral_reward` WHERE `kind` = 1 AND `stage` = 3 AND `role` = 1 AND `void` = 0 AND `claimed_at` >= DATE_FORMAT(NOW(),'%Y-%m-01') GROUP BY `account_id` ORDER BY c DESC LIMIT 10", .@ra, .@rc2);
+		if (.@n <= 0)
+			mes "^777777本月還沒有人上榜。^000000";
+		for (.@i = 0; .@i < .@n; .@i++) {
+			.@nm$ = "";
+			query_sql("SELECT `name` FROM `char` WHERE `account_id` = " + .@ra[.@i] + " ORDER BY `last_login` DESC LIMIT 1", .@nm$);
+			mes (.@i + 1) + ". " + .@nm$ + "  " + .@rc2[.@i] + " 人";
+		}
+		close;
+	case 6:
+		mes "[引薦禮大使]";
+		mes "—— 名人堂（累積 20 位有效推薦）——";
+		.@n = query_sql("SELECT `name`, DATE_FORMAT(`reached_at`,'%Y-%m-%d') FROM `referral_fame` ORDER BY `reached_at` ASC LIMIT 30", .@fn$, .@fd$);
+		if (.@n <= 0)
+			mes "^777777還沒有人刻名，等你來當第一位。^000000";
+		for (.@i = 0; .@i < .@n; .@i++)
+			mes (.@i + 1) + ". " + .@fn$[.@i] + "（" + .@fd$[.@i] + "）";
+		close;
+	case 7:
+		mes "[引薦禮大使]";
+		mes "之後想查進度隨時來找我。";
+		close;
+	}
+	end;
+}

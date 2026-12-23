@@ -1,0 +1,3787 @@
+//===== 熊貓模擬器 (PandasWS/Pandas) 腳本 ====================
+//= 自動練功系統 (VIP Auto Farming System)
+//===== 說明 ==================================================
+//= 提供 VIP 玩家自動練功功能的 NPC 腳本
+//= 玩家可透過此 NPC 設定自動練功的各項參數並啟動/停止
+//===== 依賴 ==================================================
+//= 需要 Pandas_AutoFarming_System 巨集定義
+//= 需要 pandas_vip_level 資料表
+//============================================================
+
+// 取得帳號 會員狀態 (無資料 = 普通玩家)
+function	script	get_vip_level	{
+	.@aid = getcharid(3);
+	.@now = gettimetick(2);
+	// 快取：永久 VIP（expire=0）或尚未到期則不打 SQL；升級／刷卡請先 @vip_cached=0
+	if (@vip_cached && (@vip_expire_ts == 0 || @vip_expire_ts > .@now))
+		return @vip_level;
+	.@ret = query_sql("SELECT `vip_level`, `vip_base_level`, IFNULL(`vip_expire`,0) FROM `pandas_vip_level` WHERE `account_id` = " + .@aid, .@level, .@base, .@expire);
+	if (.@ret <= 0) {
+		@vip_level = 3;
+		@vip_expire_ts = 0;
+		@vip_cached = 1;
+		return 3;
+	}
+	if (.@expire[0] > 0 && .@expire[0] <= .@now) {
+		.@restore = .@base[0];
+		if (.@restore < 1) .@restore = 1;
+		query_sql("UPDATE `pandas_vip_level` SET `vip_level` = " + .@restore + ", `vip_expire` = NULL WHERE `account_id` = " + .@aid);
+		@vip_level = (.@restore >= 4) ? 5 : 3;
+		@vip_expire_ts = 0;
+		@vip_cached = 1;
+		refresh_pandas_vip;
+		return @vip_level;
+	}
+	@vip_level = ((.@level[0] >= 4 && .@expire[0] > .@now) || .@base[0] >= 4) ? 5 : 3;
+	@vip_expire_ts = .@expire[0];
+	@vip_cached = 1;
+	return @vip_level;
+}
+
+// 取得帳號終生 會員狀態 (回傳普通玩家或 VIP 狀態)
+function	script	get_vip_base_level	{
+	.@aid = getcharid(3);
+	.@ret = query_sql("SELECT `vip_base_level` FROM `pandas_vip_level` WHERE `account_id` = " + .@aid, .@base);
+	if (.@ret <= 0) return 3;
+	return (.@base[0] >= 4) ? 5 : 3;
+}
+
+// 取得技能中文名稱 (查不到則回傳英文名稱)
+function	script	get_skill_name_zh	{
+	.@sid = getarg(0);
+	switch (.@sid) {
+	case 9500: return "衝擊之暈";
+	case 9501: return "群體回復術";
+	case 9502: return "三重矢";
+	case 9503: return "燃燒鬥志";
+	case 9504: return "兄弟來了";
+	case 9505: return "雷雲風暴";
+	case 9506: return "玻璃大砲";
+	case 9507: return "劍氣波";
+	case 9508: return "負重增加";
+	case 9509: return "敏捷提升";
+	case 9510: return "力量提升";
+	case 9511: return "智慧提升";
+	case 9512: return "幸運之星";
+	case 9513: return "命中提升";
+	case 9514: return "鋼鐵防護";
+	case 9515: return "生命提升";
+	case 9516: return "高級生命提升";
+	case 9517: return "魔力提升";
+	case 9518: return "高級魔力提升";
+	case 9519: return "旋風斬";
+	case 9520: return "不屈意志";
+	case 9521: return "穿雲箭";
+	case 9522: return "鷹眼";
+	case 9523: return "恢復祈禱";
+	case 9524: return "虔誠之心";
+	case 9525: return "金幣爆彈";
+	case 9526: return "行商之道";
+	case 9527: return "影襲";
+	case 9528: return "閃電反射";
+	case 9529: return "龍之吐息";
+	case 9530: return "阿基里斯";
+	case 9531: return "神聖之錘";
+	case 9532: return "炎爆術";
+	case 9533: return "秘法屏障";
+	case 9534: return "元素共鳴彈";
+	case 9535: return "元素增幅";
+	case 9536: return "瞄準射擊";
+	case 9537: return "獸王之心";
+	case 9538: return "迴響震波";
+	case 9539: return "戰鬥之聲";
+	case 9540: return "旋鞭亂舞";
+	case 9541: return "療癒華爾滋";
+	case 9542: return "神聖新星";
+	case 9543: return "守護之靈";
+	case 9544: return "光明波";
+	case 9545: return "凝氣";
+	case 9546: return "重錘震地";
+	case 9547: return "淬鍊之魂";
+	case 9548: return "生命體共鳴";
+	case 9549: return "藥劑精通";
+	case 9550: return "暗殺";
+	case 9551: return "致命毒素";
+	case 9552: return "刀扇";
+	case 9553: return "煙霧彈";
+	case 9554: return "旋風飛踢";
+	case 9555: return "武者之心";
+	case 9556: return "日月星爆";
+	case 9557: return "月之姿態";
+	case 9558: return "靈魂爆破";
+	case 9559: return "靈魂汲取";
+	case 9560: return "嫩寶殼投擲";
+	case 9561: return "初心守護";
+	case 9562: return "穿甲彈";
+	case 9563: return "幸運硬幣";
+	case 9564: return "手裏劍亂舞";
+	case 9565: return "暗器精通";
+	case 9566: return "弒神之箭";
+	case 9567: return "雷霆萬鈞";
+	case 9568: return "慧心";
+	case 9569: return "召喚術";
+	case 9570: return "雙重破壞";
+	case 9571: return "重斧擊";
+	}
+	.@ret = query_sql("SELECT `name_zh` FROM `skill_name_zh` WHERE `skill_id` = " + .@sid, .@name$);
+	if (.@ret <= 0) return getskillinfo(SKI_DESCRIPTION, .@sid);
+	return .@name$[0];
+}
+
+function	script	autofarm_time_text	{
+	.@sec = getarg(0);
+	if (.@sec < 0) return "不限制";
+	.@h = .@sec / 3600;
+	.@m = (.@sec % 3600) / 60;
+	return .@h + "小時" + .@m + "分";
+}
+
+// 將 battle.conf 百分比轉成顯示文字（100=1倍；掛機用 mode=1 顯示 %）
+function	script	battle_rate_text	{
+	.@v = getarg(0);
+	if (getarg(1, 0))
+		return .@v + "%";
+	if (.@v <= 0)
+		return "0";
+	if (.@v % 100 == 0)
+		return (.@v / 100) + "倍";
+	return .@v + "%";
+}
+
+// 掛機 VIP 倍率（getbattleflag 讀 autofarm_exp_rate_vipN；0 時用 conf 預設）
+function	script	autofarm_vip_rate_pct	{
+	.@lv = getarg(0);
+	if (.@lv < 1 || .@lv > 5)
+		return 0;
+	.@v = getbattleflag("autofarm_exp_rate_vip" + .@lv);
+	if (.@v > 0)
+		return .@v;
+	setarray .@def[1], 70, 80, 90, 100, 120;
+	return .@def[.@lv];
+}
+
+// 一行顯示：普∕BOSS∕MVP 掉落倍率
+function	script	rate_line_boss_mvp	{
+	.@label$ = getarg(0);
+	.@flag$ = getarg(1);
+	mes .@label$ + "：" + callfunc("battle_rate_text", getbattleflag(.@flag$))
+		+ " / BOSS " + callfunc("battle_rate_text", getbattleflag(.@flag$ + "_boss"))
+		+ " / MVP " + callfunc("battle_rate_text", getbattleflag(.@flag$ + "_mvp"));
+	return;
+}
+
+// 隨身管家：顯示當前伺服器經驗∕掉落倍率（讀 conf battle 設定）
+function	script	server_rates_mes	{
+	.@vip = getarg(0);
+	mes "^0055FF【伺服器倍率】^000000";
+	mes "基底經驗：" + callfunc("battle_rate_text", getbattleflag("base_exp_rate"));
+	mes "職業經驗：" + callfunc("battle_rate_text", getbattleflag("job_exp_rate"));
+	mes "MVP 經驗：" + callfunc("battle_rate_text", getbattleflag("mvp_exp_rate"));
+	mes "任務經驗：" + callfunc("battle_rate_text", getbattleflag("quest_exp_rate"));
+	next;
+	mes "^0055FF【掉落倍率】^000000";
+	mes "^777777（普∕BOSS∕MVP）^000000";
+	callfunc "rate_line_boss_mvp", "一般道具", "item_rate_common";
+	callfunc "rate_line_boss_mvp", "治癒類", "item_rate_heal";
+	callfunc "rate_line_boss_mvp", "可用類", "item_rate_use";
+	callfunc "rate_line_boss_mvp", "裝備類", "item_rate_equip";
+	callfunc "rate_line_boss_mvp", "卡片類", "item_rate_card";
+	mes "MVP 獎勵：" + callfunc("battle_rate_text", getbattleflag("item_rate_mvp"));
+	next;
+	mes "^777777--- 掛機倍率（僅開掛機時）---^000000";
+	mes "普通玩家：" + callfunc("autofarm_vip_rate_pct", 3) + "%";
+	mes "VIP：" + callfunc("autofarm_vip_rate_pct", 5) + "%";
+	mes "^777777手動打怪不受掛機倍率影響^000000";
+	return;
+}
+
+// 主選單入口 (由道具腳本呼叫)
+function	script	vip_autofarm_menu	{
+	.@vip = callfunc("get_vip_level");
+	if (.@vip < 1) {
+		mes "[VIP 自動練功系統]";
+		mes "普通玩家可使用基本功能；VIP 享有完整功能";
+		close;
+	}
+	.@gid = getgroupid();
+	.@can_create = (.@gid == 99 || .@gid == 80);
+	.@is_admin = (.@gid == 99);
+	.@is_staff = (.@gid == 50);
+	while (true) {
+		mes "[自由仙境隨身管家]";
+		mes "線上玩家：" + getusers(1) + " 人";
+		mes "角色ID: " + getcharid(0);
+		mes "會員狀態：" + (.@vip >= 4 ? "VIP" : "普通玩家");
+		mes "VIP剩餘：" + callfunc("F_Vip_Remain_Days");
+		.@remain = autofarm_remaintime(getcharid(0));
+		mes "掛機剩餘（帳號共用）: " + callfunc("autofarm_time_text", .@remain);
+		mes "^777777任務看板五選一，簡單+1h∕費時+2h（上限12h，同帳號共用）^000000";
+		next;
+		// 魔物搜尋：2026-10-01 起所有人（VIP0）可用
+		.@mobsearch$ = "魔物搜尋";
+		if (.@is_admin) {
+			.@sel = select(
+				(autofarm_active ? "關閉掛機" : "開啟掛機"),
+				(autoassist_active ? "關閉自動輔助" : "開啟自動輔助"),
+				"自動輔助技能",
+				"自動補品",
+				"自動輔助道具",
+				"攻擊技能設定",
+				"遠程倉庫",
+				"查看此地圖魔物資訊",
+				"自動拾取設定",
+				(autofarm_loot_storage ? "捨取入倉庫：開(VIP)" : "捨取入倉庫：關(VIP)"),
+				"無怪自動傳送",
+				"緊急逃跑設定（普通玩家可用）",
+				"遇指定怪逃離（普通玩家可用）",
+				"只打指定怪（VIP）",
+				"不打指定怪(VIP)",
+				"購買箭矢∕子彈",
+				"稱號簿",
+				"冒險手冊",
+				"天賦",
+				"伺服器資訊",
+				.@mobsearch$,
+				"前往護王戰場",
+				"--- GM 功能 ---",
+				"設定角色會員狀態",
+				"創建道具",
+				"增加金幣",
+				"重載NPC",
+				"重載道具資料庫",
+				"維護倒數",
+				"離開"
+			);
+		} else if (.@can_create) {
+			.@sel = select(
+				(autofarm_active ? "關閉掛機" : "開啟掛機"),
+				(autoassist_active ? "關閉自動輔助" : "開啟自動輔助"),
+				"自動輔助技能",
+				"自動補品",
+				"自動輔助道具",
+				"攻擊技能設定",
+				"遠程倉庫",
+				"查看此地圖魔物資訊",
+				"自動拾取設定",
+				(autofarm_loot_storage ? "捨取入倉庫：開(VIP)" : "捨取入倉庫：關(VIP)"),
+				"無怪自動傳送",
+				"緊急逃跑設定（普通玩家可用）",
+				"遇指定怪逃離（普通玩家可用）",
+				"只打指定怪（VIP）",
+				"不打指定怪(VIP)",
+				"購買箭矢∕子彈",
+				"稱號簿",
+				"冒險手冊",
+				"天賦",
+				"伺服器資訊",
+				.@mobsearch$,
+				"前往護王戰場",
+				"--- GM 功能 ---",
+				"創建道具",
+				"離開"
+			);
+		} else if (.@is_staff) {
+			.@sel = select(
+				(autofarm_active ? "關閉掛機" : "開啟掛機"),
+				(autoassist_active ? "關閉自動輔助" : "開啟自動輔助"),
+				"自動輔助技能",
+				"自動補品",
+				"自動輔助道具",
+				"攻擊技能設定",
+				"遠程倉庫",
+				"查看此地圖魔物資訊",
+				"自動拾取設定",
+				(autofarm_loot_storage ? "捨取入倉庫：開(VIP)" : "捨取入倉庫：關(VIP)"),
+				"無怪自動傳送",
+				"緊急逃跑設定（普通玩家可用）",
+				"遇指定怪逃離（普通玩家可用）",
+				"只打指定怪（VIP）",
+				"不打指定怪(VIP)",
+				"購買箭矢∕子彈",
+				"稱號簿",
+				"冒險手冊",
+				"天賦",
+				"伺服器資訊",
+				.@mobsearch$,
+				"前往護王戰場",
+				"--- GM 功能 ---",
+				"權限說明",
+				"離開"
+			);
+		} else {
+			.@sel = select(
+				(autofarm_active ? "關閉掛機" : "開啟掛機"),
+				(autoassist_active ? "關閉自動輔助" : "開啟自動輔助"),
+				"自動輔助技能",
+				"自動補品",
+				"自動輔助道具",
+				"攻擊技能設定",
+				"遠程倉庫",
+				"查看此地圖魔物資訊",
+				"自動拾取設定",
+				(autofarm_loot_storage ? "捨取入倉庫：開(VIP)" : "捨取入倉庫：關(VIP)"),
+				"無怪自動傳送",
+				"緊急逃跑設定（普通玩家可用）",
+				"遇指定怪逃離（普通玩家可用）",
+				"只打指定怪（VIP）",
+				"不打指定怪(VIP)",
+				"購買箭矢∕子彈",
+				"稱號簿",
+				"冒險手冊",
+				"天賦",
+				"伺服器資訊",
+				.@mobsearch$,
+				"前往護王戰場",
+				"離開"
+			);
+		}
+		switch (.@sel) {
+			case 1: callfunc "autofarm_toggle"; break;
+			case 2: callfunc "autoassist_toggle"; break;
+			case 3: callfunc "autofarm_support_menu"; break;
+			case 4: callfunc "autofarm_consumable_menu"; break;
+			case 5: callfunc "autofarm_assist_item_menu"; break;
+			case 6: callfunc "autofarm_atk_skill_menu"; break;
+			case 7: callfunc "autofarm_storage", .@vip; break;
+			case 8: callfunc "autofarm_map_info"; break;
+			case 9: callfunc "autofarm_autoloot_menu"; break;
+			case 10: callfunc "autofarm_loot_storage_menu", .@vip; break;
+			case 11: callfunc "autofarm_teleport_menu", .@vip; break;
+			case 12: callfunc "autofarm_escape_menu", .@vip; break;
+			case 13: callfunc "autofarm_flee_menu", .@vip; break;
+			case 14: callfunc "autofarm_only_menu", .@vip; break;
+			case 15: callfunc "autofarm_skip_menu", .@vip; break;
+			case 16: callfunc "autofarm_buy_arrow"; break;
+			case 17: callfunc "title_book_menu"; break;
+			case 18: callfunc "adv_book_menu"; break;
+			case 19: if (callfunc("F_TalentWebLink")) close; break;
+			case 20: callfunc "server_rates_mes", .@vip; break;
+			case 21: callfunc "autofarm_mobsearch_menu", .@vip; break;
+			case 22:
+				callfunc "F_ArcCh3_FieldWarpMenu";
+				break;
+			default: break;
+		}
+		if (.@is_admin) {
+			switch (.@sel) {
+				case 23: break; // --- GM 功能 --- 分隔線
+				case 24: callfunc "gm_set_char_vip"; end;
+				case 25: callfunc "gm_create_item"; break;
+				case 26: callfunc "gm_add_zeny"; break;
+				case 27: callfunc "gm_reload_npc"; break;
+				case 28: callfunc "gm_reload_itemdb"; break;
+				case 29: callfunc "gm_maintenance_countdown"; break;
+				case 30: close;
+			}
+		} else if (.@can_create) {
+			switch (.@sel) {
+				case 23: break; // --- GM 功能 --- 分隔線
+				case 24: callfunc "gm_create_item"; break;
+				case 25: close;
+			}
+		} else if (.@is_staff) {
+			switch (.@sel) {
+				case 23: break; // --- GM 功能 --- 分隔線
+				case 24: callfunc "gm_staff_perm_info"; break;
+				case 25: close;
+			}
+		} else {
+			if (.@sel == 23) close;
+		}
+	}
+	return;
+}
+
+// 稱號顯示名稱（裝備欄∕稱號簿共用）
+function	script	F_GetTitleName	{
+	.@id = getarg(0);
+	switch (.@id) {
+		case 0: return "無";
+		case 1: return "新手冒險者";
+		case 2: return "公會領袖";
+		case 3: return "MVP 獵人";
+		case 4: return "精鍊大師";
+		case 5: return "百萬富翁";
+		case 6: return "PVP 王者";
+		case 7: return "探險家";
+		case 8: return "商城常客";
+		case 9: return "幸運兒";
+		case 10: return "傳說中的勇者";
+		case 1005: return "新手探險家";
+		case 1006: return "資深探險家";
+		case 1007: return "菁英冒險家";
+		case 1010: return "裂界見證者";
+		case 1011: return "亡國騎士之友";
+		case 1012: return "時之守護者";
+		case 1013: return "流亡者";
+		case 1014: return "東渡者";
+		case 1015: return "太虛知情人";
+		case 1016: return "真相追尋者";
+		case 1017: return "生之玉簡守護者";
+		case 1018: return "江湖行者";
+		case 1019: return "跨界者";
+		case 1020: return "末日見證者";
+		case 1021: return "創世者之敵";
+		case 1022: return "識之繼承者";
+		case 1023: return "星學園特別生";
+		case 1024: return "心之守門人";
+		case 1025: return "時代旅人";
+		case 1026: return "源庭訪客";
+		case 1027: return "斬影者";
+		case 1028: return "裂痕修復者";
+		case 1029: return "現世回歸者";
+		case 1030: return "源之繼承者";
+		case 1031: return "六柱盟主";
+		case 1032: return "踏淵者";
+		case 1033: return "羈絆裁定者";
+		case 1034: return "裂界紀元終結者";
+	}
+	return "稱號#" + .@id;
+}
+
+// 隨身管家：稱號簿（列出已擁有並可切換∕取消）
+function	script	title_book_menu	{
+	.@cur = getchartitle();
+	mes "[稱號簿]";
+	mes "目前顯示：^0055FF" + callfunc("F_GetTitleName", .@cur) + "^000000";
+	mes "可在此切換已擁有的稱號；裝備欄亦可切換。";
+	next;
+	.@n = query_sql("SELECT `title_id` FROM `char_title` WHERE `char_id` = " + getcharid(0) + " ORDER BY `title_id`", .@tids);
+	if (.@n <= 0) {
+		mes "[稱號簿]";
+		mes "您尚未擁有任何稱號。";
+		close;
+	}
+	.@menu$ = "取消顯示稱號:";
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@mark$ = (.@tids[.@i] == .@cur) ? " [裝備中]" : "";
+		.@menu$ = .@menu$ + callfunc("F_GetTitleName", .@tids[.@i]) + .@mark$ + ":";
+	}
+	.@menu$ = .@menu$ + "返回";
+	.@sel = select(.@menu$);
+	if (.@sel == 1) {
+		setchartitle 0;
+		mes "[稱號簿]";
+		mes "已取消頭上稱號顯示（擁有清單仍保留）。";
+		close;
+	}
+	if (.@sel == .@n + 2) {
+		return;
+	}
+	.@tid = .@tids[.@sel - 2];
+	setchartitle .@tid;
+	mes "[稱號簿]";
+	mes "已切換為「^0055FF" + callfunc("F_GetTitleName", .@tid) + "^000000」。";
+	close;
+}
+
+// GM 功能：依角色ID或角色名稱調整帳號 會員狀態
+function	script	gm_set_char_vip	{
+	if (getgroupid() != 99) {
+		mes "[GM 調整VIP]";
+		mes "只有管理員可以使用這個功能。";
+		close;
+	}
+	mes "[GM 調整VIP]";
+	mes "請輸入對方的 ^0055FF角色ID^000000 或 ^0055FF角色名稱^000000：";
+	mes "^777777例：150001 或 測試^000000";
+	next;
+	input .@key$;
+	if (.@key$ == "") {
+		mes "輸入不可空白。";
+		close;
+	}
+	.@cid = 0;
+	.@aid = 0;
+	.@name$ = "";
+	// 純數字 → 先當角色ID查；找不到再當名稱查
+	.@maybe_cid = atoi(.@key$);
+	if (.@maybe_cid > 0 && .@key$ == .@maybe_cid + "") {
+		.@n = query_sql("SELECT `char_id`, `account_id`, `name` FROM `char` WHERE `char_id` = " + .@maybe_cid, .@cids, .@aids, .@names$);
+		if (.@n > 0) {
+			.@cid = .@cids[0];
+			.@aid = .@aids[0];
+			.@name$ = .@names$[0];
+		}
+	}
+	if (.@cid <= 0) {
+		.@n = query_sql("SELECT `char_id`, `account_id`, `name` FROM `char` WHERE `name` = '" + escape_sql(.@key$) + "'", .@cids, .@aids, .@names$);
+		if (.@n <= 0) {
+			mes "[GM 調整VIP]";
+			mes "找不到角色 ^FF0000" + .@key$ + "^000000。";
+			mes "（可輸入角色ID或完整角色名稱）";
+			close;
+		}
+		if (.@n == 1) {
+			.@cid = .@cids[0];
+			.@aid = .@aids[0];
+			.@name$ = .@names$[0];
+		} else {
+			mes "[GM 調整VIP]";
+			mes "找到 ^0055FF" + .@n + "^000000 筆同名，請選擇：";
+			next;
+			.@menu$ = "";
+			for (.@i = 0; .@i < .@n; .@i++)
+				.@menu$ = .@menu$ + (.@i ? ":" : "") + .@names$[.@i] + " (ID:" + .@cids[.@i] + ")";
+			.@menu$ = .@menu$ + ":取消";
+			.@pick = select(.@menu$);
+			if (.@pick > .@n) {
+				mes "已取消。";
+				close;
+			}
+			.@cid = .@cids[.@pick - 1];
+			.@aid = .@aids[.@pick - 1];
+			.@name$ = .@names$[.@pick - 1];
+		}
+	}
+	.@vret = query_sql("SELECT `vip_level` FROM `pandas_vip_level` WHERE `account_id` = " + .@aid, .@cur);
+	.@cur_vip = (.@vret > 0) ? .@cur[0] : 1;
+	mes "[GM 調整VIP]";
+	mes "角色：^0055FF" + .@name$ + "^000000";
+	mes "角色ID：" + .@cid;
+	mes "帳號ID：" + .@aid;
+	mes "目前狀態：" + ((.@cur_vip >= 4) ? "VIP" : "普通玩家");
+	mes "確定要調整此角色所屬帳號的VIP嗎？";
+	next;
+	if (select("確定繼續:取消") == 2) {
+		mes "已取消。";
+		close;
+	}
+	mes "[GM 調整VIP]";
+	mes "請選擇要設定的帳號狀態：";
+	next;
+	.@lv_sel = select("普通玩家:VIP:取消");
+	if (.@lv_sel == 3) {
+		mes "已取消。";
+		close;
+	}
+	.@new_vip = (.@lv_sel == 2) ? 5 : 3;
+	query_sql("INSERT INTO `pandas_vip_level` (`account_id`, `vip_level`, `vip_base_level`, `vip_expire`) VALUES (" + .@aid + ", " + .@new_vip + ", " + .@new_vip + ", NULL) ON DUPLICATE KEY UPDATE `vip_level` = " + .@new_vip + ", `vip_base_level` = " + .@new_vip + ", `vip_expire` = NULL");
+	.@gm_vip_log$ = "cid=" + .@cid + " name=" + .@name$ + " aid=" + .@aid + " vip" + .@cur_vip + "to" + .@new_vip;
+	query_sql("INSERT INTO `gm_tool_log` (`account_id`,`char_id`,`char_name`,`item_id`,`action`,`detail`,`ip`,`created_at`) VALUES (" + getcharid(3) + "," + getcharid(0) + ",'" + escape_sql(strcharinfo(0)) + "',31000,'set_vip','" + escape_sql(.@gm_vip_log$) + "','" + escape_sql(getcharip()) + "'," + gettimetick(2) + ")");
+
+	// 自己帳號：直接改暫存，勿 attachrid（會弄亂道具腳本 RID → close 失敗∕hideonnpc 警告）
+	if (.@aid == getcharid(3)) {
+		@vip_level = .@new_vip;
+		refresh_pandas_vip;
+	}
+
+	mes "[GM 調整VIP]";
+	mes "已將 ^0055FF" + .@name$ + "^000000 所屬帳號";
+	mes "狀態：" + ((.@cur_vip >= 4) ? "VIP" : "普通玩家") + " → ^0055FF" + ((.@new_vip >= 4) ? "VIP" : "普通玩家") + "^000000";
+	mes "（線上角色已即時套用數值∕狀態）";
+	close2;
+	// 對話關閉後再通知線上玩家，避免 attachrid 破壞隨身管家對話
+	if (.@aid != getcharid(3) && isloggedin(.@aid, .@cid)) {
+		if (attachrid(.@aid)) {
+			@vip_level = .@new_vip;
+			refresh_pandas_vip;
+			dispbottom "[系統] 你的帳號 狀態已調整為 " + ((.@new_vip >= 4) ? "VIP" : "普通玩家") + "，加成已即時生效。";
+			detachrid;
+		}
+	} else if (.@aid == getcharid(3)) {
+		dispbottom "[系統] 帳號 狀態已調整為 " + ((.@new_vip >= 4) ? "VIP" : "普通玩家") + "，加成已即時生效。";
+	} else {
+		message .@name$, "[系統] 你的帳號 狀態已調整為 " + ((.@new_vip >= 4) ? "VIP" : "普通玩家") + "（上線後即時生效）。";
+	}
+	end;
+}
+
+// GM 功能：StaffGM 權限說明（無產物）
+function	script	gm_staff_perm_info	{
+	if (getgroupid() != 50) {
+		mes "[GM 權限說明]";
+		mes "你沒有權限使用這個功能。";
+		close;
+	}
+	mes "[GM 權限說明]";
+	mes "群組：StaffGM（Id 50）";
+	mes "可用：執法類 @指令（隱形／踢人／傳送／監禁等）";
+	mes "管家 GM 專區不提供：創建道具、增加金幣、調整 VIP、重載、維護倒數";
+	mes "產物請由高級 GM（群組 80）使用管家「創建道具」（會寫紀錄）";
+	close;
+	return;
+}
+
+// GM 功能：創建道具
+function	script	gm_create_item	{
+	.@gid = getgroupid();
+	if (.@gid != 99 && .@gid != 80) {
+		mes "[GM 創建道具]";
+		mes "你沒有權限使用這個功能。";
+		close;
+	}
+	mes "[GM 創建道具]";
+	mes "請輸入道具ID:";
+	next;
+	input .@item_id;
+	if (.@item_id <= 0) {
+		mes "無效的道具ID";
+		close;
+	}
+	// 擋伺服器沒有、或客戶端無名稱/圖示的道具（避免創出來讓客戶端當掉）20261119
+	if (getitemname(.@item_id) == "null") {
+		mes "[GM 創建道具]";
+		mes "道具ID " + .@item_id + " 伺服器沒有這個道具，已擋下。";
+		close;
+	}
+	.@cib = getvariableofnpc(.bad[.@item_id], "CreateItemBlock");
+	if (.@cib) {
+		mes "[GM 創建道具]";
+		mes "道具ID " + .@item_id + " 已擋下：";
+		if (.@cib == 1) mes "客戶端沒有這個道具，創出來會讓遊戲當掉。";
+		else if (.@cib == 2) mes "客戶端沒有這個道具的名稱，創出來會讓遊戲當掉。";
+		else mes "客戶端沒有這個道具的圖示，創出來可能讓遊戲當掉。";
+		close;
+	}
+	mes "[GM 創建道具]";
+	mes "道具ID: " + .@item_id;
+	mes "請輸入數量:";
+	next;
+	input .@amount;
+	if (.@amount <= 0) .@amount = 1;
+	if (.@amount > 30000) .@amount = 30000;
+	getitem .@item_id, .@amount;
+	.@target$ = strcharinfo(0);
+	.@detail$ = "amount=" + .@amount + ";target=" + .@target$ + ";target_cid=" + getcharid(0) + ";target_aid=" + getcharid(3);
+	query_sql("INSERT INTO `gm_tool_log` (`account_id`,`char_id`,`char_name`,`item_id`,`action`,`detail`,`ip`,`created_at`) VALUES (" + getcharid(3) + "," + getcharid(0) + ",'" + escape_sql(strcharinfo(0)) + "'," + .@item_id + ",'create_item','" + escape_sql(.@detail$) + "','" + escape_sql(getcharip()) + "'," + gettimetick(2) + ")");
+	mes "[GM 創建道具]";
+	mes "已創建 " + .@amount + " 個道具(ID:" + .@item_id + ")";
+	close;
+	return;
+}
+
+// GM 功能：增加金幣
+function	script	gm_add_zeny	{
+	if (getgroupid() != 99) {
+		mes "[GM 增加金幣]";
+		mes "只有管理員可以使用這個功能。";
+		close;
+	}
+	mes "[GM 增加金幣]";
+	mes "目前金幣: " + Zeny;
+	mes "請輸入要增加的金幣數量:";
+	next;
+	input .@zeny;
+	if (.@zeny <= 0) {
+		mes "無效的金幣數量";
+		close;
+	}
+	Zeny += .@zeny;
+	.@detail$ = "amount=" + .@zeny + ";target=" + strcharinfo(0) + ";target_cid=" + getcharid(0) + ";target_aid=" + getcharid(3) + ";zeny_after=" + Zeny;
+	query_sql("INSERT INTO `gm_tool_log` (`account_id`,`char_id`,`char_name`,`item_id`,`action`,`detail`,`ip`,`created_at`) VALUES (" + getcharid(3) + "," + getcharid(0) + ",'" + escape_sql(strcharinfo(0)) + "',0,'add_zeny','" + escape_sql(.@detail$) + "','" + escape_sql(getcharip()) + "'," + gettimetick(2) + ")");
+	mes "[GM 增加金幣]";
+	mes "已增加 " + .@zeny + " Zeny";
+	mes "目前金幣: " + Zeny;
+	close;
+	return;
+}
+
+// GM 功能：重載NPC
+function	script	gm_reload_npc	{
+	if (getgroupid() != 99) {
+		mes "[GM 重載NPC]";
+		mes "只有管理員可以使用這個功能。";
+		close;
+	}
+	mes "[GM 重載NPC]";
+	mes "請選擇要重載的NPC檔案:";
+	next;
+	.@sel = select(
+		"隨身管家腳本",
+		"商店總管腳本",
+		"重載全部NPC",
+		"返回"
+	);
+	switch (.@sel) {
+		case 1:
+			atcommand "@reloadnpcfile npc/custom/vip_autofarm.txt";
+			mes "已重載 vip_autofarm.txt";
+			break;
+		case 2:
+			atcommand "@reloadnpcfile npc/custom/shop_master.txt";
+			mes "已重載 shop_master.txt";
+			break;
+		case 3:
+			// 先提示再執行，重載全部會中斷當前對話
+			dispbottom "正在重載全部NPC，對話將關閉...";
+			close2;
+			atcommand "@reloadscript";
+			dispbottom "全部NPC重載完成";
+			end;
+		case 4:
+			return;
+	}
+	close;
+	return;
+}
+
+// GM 功能：重載道具資料庫
+function	script	gm_reload_itemdb	{
+	if (getgroupid() != 99) {
+		mes "[GM 重載道具資料庫]";
+		mes "只有管理員可以使用這個功能。";
+		close;
+	}
+	mes "[GM 重載道具資料庫]";
+	mes "正在重載道具資料庫...";
+	atcommand "@reloaditemdb";
+	mes "道具資料庫重載完成";
+	close;
+	return;
+}
+
+// 維護公告：清空已儲存的說明段落（每段一則，不做 substr 切割）
+function	script	maint_clear_lines	{
+	$maint_line_cnt = 0;
+	$maint_line1$ = "";
+	$maint_line2$ = "";
+	$maint_line3$ = "";
+	$maint_line4$ = "";
+	$maint_line5$ = "";
+	$maint_line6$ = "";
+	$maint_line7$ = "";
+	$maint_line8$ = "";
+	$maint_content$ = "";
+	$maint_content2$ = "";
+	return;
+}
+
+// 維護公告：合併各段說明（僅供 GM 確認∕日誌用）
+function	script	maint_get_content	{
+	.@s$ = "";
+	for (.@i = 1; .@i <= $maint_line_cnt; .@i++) {
+		.@ln$ = getd("$maint_line" + .@i + "$");
+		if (.@ln$ == "" || getstrlen(.@ln$) <= 0)
+			continue;
+		if (.@s$ != "")
+			.@s$ = .@s$ + " ";
+		.@s$ = .@s$ + .@ln$;
+	}
+	return .@s$;
+}
+
+// 維護∕系統廣播（第三參數 flag=0，第四參數色碼字串；勿把 0xFF8800 當 flag）
+function	script	maint_broadcast	{
+	.@text$ = getarg(0);
+	.@color = getarg(1, 0xFF8800);
+	.@color$ = "0x" + sprintf("%06X", .@color);
+	announce .@text$, 0, .@color$, FW_NORMAL, 12;
+	return;
+}
+
+// 維護公告：時間說明 + 維護內容（合併為一則；多段時 sleep 再發，避免連包亂碼）
+function	script	maint_announce_with_content	{
+	.@timepart$ = getarg(0);
+	.@color = getarg(1, 0xFF8800);
+	.@msg$ = .@timepart$;
+	if ($maint_line_cnt > 0) {
+		.@ln1$ = $maint_line1$;
+		if (.@ln1$ != "" && getstrlen(.@ln1$) > 0)
+			.@msg$ = .@msg$ + " 維護內容：" + .@ln1$;
+	}
+	callfunc "maint_broadcast", "【系統公告】" + .@msg$, .@color;
+	for (.@i = 2; .@i <= $maint_line_cnt; .@i++) {
+		.@ln$ = getd("$maint_line" + .@i + "$");
+		if (.@ln$ == "" || getstrlen(.@ln$) <= 0)
+			continue;
+		sleep 800;
+		callfunc "maint_broadcast", "【系統公告】" + .@ln$, .@color;
+	}
+	return;
+}
+
+// 維護排程：清除狀態並停止計時器（GM 取消用）
+function	script	maint_cancel_schedule	{
+	$maint_active = 0;
+	$maint_shutdown_done = 0;
+	$maint_shutdown_tick = 0;
+	$maint_last_announced_min = -1;
+	$maint_last_announced_sec = -1;
+	callfunc "maint_clear_lines";
+	stopnpctimer "維護倒數控制器";
+	return;
+}
+
+// GM 功能：維護倒數（定時公告 → 30 秒倒數 → 踢人 → 關閉 map-server）
+function	script	gm_maintenance_countdown	{
+	if (getgroupid() != 99) {
+		mes "[GM 維護倒數]";
+		mes "只有管理員可以使用這個功能。";
+		close;
+	}
+	if ($maint_active) {
+		mes "[GM 維護倒數]";
+		mes "目前已有維護排程進行中。";
+		.@left = $maint_shutdown_tick - gettimetick(2);
+		mes "開始時間：^0055FF" + $maint_sched_hour + ":" + sprintf("%02d", $maint_sched_min) + "^000000";
+		mes "預計維護：^0055FF" + $maint_duration_min + "^000000 分鐘";
+		if (.@left > 0) {
+			.@h = .@left / 3600;
+			.@m = (.@left % 3600) / 60;
+			.@s = .@left % 60;
+			mes "剩餘倒數：^FF8800" + .@h + " 時 " + .@m + " 分 " + .@s + " 秒^000000";
+		} else {
+			mes "^FF0000排程時間已過，計時器應即將關服。^000000";
+			mes "若未自動關服，請取消後重新排定。";
+		}
+		.@content$ = callfunc("maint_get_content");
+		if (.@content$ != "")
+			mes "維護內容：" + .@content$;
+		next;
+		switch (select("取消維護排程:關閉")) {
+		case 1:
+			mes "[GM 維護倒數]";
+			mes "確定要取消本次維護排程嗎？";
+			next;
+			if (select("確定取消:返回") == 2) {
+				mes "未變更。";
+				close;
+			}
+			.@was_time$ = $maint_sched_hour + ":" + sprintf("%02d", $maint_sched_min);
+			callfunc "maint_cancel_schedule";
+			query_sql("INSERT INTO `gm_tool_log` (`account_id`,`char_id`,`char_name`,`item_id`,`action`,`detail`,`ip`,`created_at`) VALUES (" + getcharid(3) + "," + getcharid(0) + ",'" + escape_sql(strcharinfo(0)) + "',31000,'maint_cancel','" + escape_sql("was " + .@was_time$) + "','" + escape_sql(getcharip()) + "'," + gettimetick(2) + ")");
+			announce "【系統公告】原定維護排程已取消。", 0, "0xFF8800", FW_NORMAL, 12;
+			mes "已取消維護排程，可重新排定。";
+			close;
+		case 2:
+			close;
+		}
+	}
+	mes "[GM 維護倒數]";
+	mes "請輸入維護開始時間（24 小時制）";
+	mes "格式：^0055FF12:30^000000 或 ^0055FF1230^000000";
+	mes "^777777若該時間已過，將排定為下一個同名時刻。^000000";
+	next;
+	if (select("輸入時間:取消排定") == 2) {
+		mes "已取消。";
+		close;
+	}
+	mes "請輸入時間（例：12:30 或 1230）";
+	next;
+	input .@time$;
+	.@len = getstrlen(.@time$);
+	.@colon = strpos(.@time$, ":");
+	if (.@colon >= 0) {
+		.@hour = atoi(substr(.@time$, 0, .@colon - 1));
+		.@min = atoi(substr(.@time$, .@colon + 1, .@len - 1));
+	} else if (.@len == 4) {
+		.@hour = atoi(substr(.@time$, 0, 1));
+		.@min = atoi(substr(.@time$, 2, 3));
+	} else if (.@len == 3) {
+		.@hour = atoi(substr(.@time$, 0, 0));
+		.@min = atoi(substr(.@time$, 1, 2));
+	} else {
+		mes "[GM 維護倒數]";
+		mes "時間格式錯誤，請使用 12:30 或 1230。";
+		close;
+	}
+	if (.@hour < 0 || .@hour > 23 || .@min < 0 || .@min > 59) {
+		mes "[GM 維護倒數]";
+		mes "時間無效（時：0-23，分：0-59）。";
+		close;
+	}
+	mes "[GM 維護倒數]";
+	mes "維護開始時間：^0055FF" + .@hour + ":" + sprintf("%02d", .@min) + "^000000";
+	mes "請輸入預計維護時間（分鐘）";
+	mes "^777777例：30 表示維護約 30 分鐘^000000";
+	next;
+	if (select("輸入分鐘數:取消排定") == 2) {
+		mes "已取消。";
+		close;
+	}
+	mes "請輸入分鐘數（1～600）";
+	next;
+	input .@dur, 1, 600;
+	if (.@dur <= 0) {
+		mes "已取消。";
+		close;
+	}
+	.@target = .@hour * 3600 + .@min * 60;
+	.@now = gettimetick(1);
+	.@diff = .@target - .@now;
+	if (.@diff <= 0)
+		.@diff = .@diff + 86400;
+	if (.@diff < 60) {
+		mes "[GM 維護倒數]";
+		mes "距離維護時間太近，請至少預留 1 分鐘。";
+		close;
+	}
+	mes "[GM 維護倒數]";
+	mes "請設定維護內容說明（玩家會看到）";
+	mes "^777777可分段輸入，每段獨立廣播一則。^000000";
+	next;
+	callfunc "maint_clear_lines";
+	switch (select("輸入維護內容:不填寫內容:取消排定")) {
+	case 1:
+		mes "[GM 維護倒數]";
+		mes "請輸入第一段說明";
+		next;
+		input .@c1$;
+		$maint_line_cnt = 1;
+		$maint_line1$ = .@c1$;
+		while ($maint_line_cnt < 8) {
+			mes "[GM 維護倒數]";
+			mes "還要新增說明嗎？";
+			next;
+			if (select("再輸入一段:結束輸入") == 2)
+				break;
+			mes "請輸入下一段說明";
+			next;
+			input .@c2$;
+			.@n = $maint_line_cnt + 1;
+			setd "$maint_line" + .@n + "$", .@c2$;
+			$maint_line_cnt = .@n;
+		}
+		break;
+	case 2:
+		break;
+	case 3:
+		mes "已取消。";
+		close;
+	}
+	.@content$ = callfunc("maint_get_content");
+	mes "[GM 維護倒數]";
+	mes "維護開始：^0055FF" + .@hour + ":" + sprintf("%02d", .@min) + "^000000";
+	mes "預計維護：^0055FF" + .@dur + "^000000 分鐘";
+	if (.@content$ != "")
+		mes "維護內容：" + .@content$;
+	mes "確定要排定嗎？";
+	next;
+	if (select("確定排定:取消") == 2) {
+		mes "已取消。";
+		close;
+	}
+	$maint_shutdown_tick = gettimetick(2) + .@diff;
+	$maint_duration_min = .@dur;
+	$maint_sched_hour = .@hour;
+	$maint_sched_min = .@min;
+	$maint_active = 1;
+	$maint_shutdown_done = 0;
+	$maint_last_announced_min = -1;
+	$maint_last_announced_sec = -1;
+	.@sched_time$ = .@hour + ":" + sprintf("%02d", .@min);
+	donpcevent "維護倒數控制器::OnStart";
+	.@min_left = (.@diff + 59) / 60;
+	if (.@diff > 1800)
+		.@mark = (.@min_left / 10) * 10;
+	else if (.@diff > 300)
+		.@mark = (.@min_left / 5) * 5;
+	else if (.@diff > 30)
+		.@mark = .@min_left;
+	else
+		.@mark = 0;
+	if (.@mark > 0) {
+		callfunc "maint_announce_with_content", "伺服器將於 " + .@mark + " 分鐘後（" + .@sched_time$ + "）進行維護，預計維護 " + .@dur + " 分鐘。", 0xFF8800;
+		$maint_last_announced_min = .@mark;
+	}
+	query_sql("INSERT INTO `gm_tool_log` (`account_id`,`char_id`,`char_name`,`item_id`,`action`,`detail`,`ip`,`created_at`) VALUES (" + getcharid(3) + "," + getcharid(0) + ",'" + escape_sql(strcharinfo(0)) + "',31000,'maint_schedule','" + escape_sql(.@hour + ":" + sprintf("%02d", .@min) + " dur=" + .@dur + " sec=" + .@diff + " content=" + .@content$) + "','" + escape_sql(getcharip()) + "'," + gettimetick(2) + ")");
+	mes "[GM 維護倒數]";
+	mes "已排定維護倒數。";
+	mes "公告節奏：每 10 分鐘 → 最後 30 分每 5 分鐘 → 最後 5 分每 1 分鐘 → 最後 30 秒倒數。";
+	mes "屆時將踢出玩家並關閉 map-server。";
+	mes "^FF0000維護排定後請勿 @reloadscript（會中斷計時；重載後 OnInit 會嘗試恢復）。^000000";
+	close;
+	return;
+}
+
+// 掛機啟動/停止
+function	script	autofarm_toggle	{
+	if (autofarm_active) {
+		.@ret = autofarm_stop(getcharid(0));
+		autofarm_active = 0;
+		@vip_farm_merc_purge = 0;
+		mes "自動練功已關閉";
+		close;
+		return;
+	}
+		if (autofarm_hp_pct <= 0 && autofarm_sp_pct <= 0) {
+			mes "您尚未設定自動補品！";
+			mes "掛機時若沒有自動補血，可能會導致角色死亡。";
+			mes "死亡後會立刻關閉自動練功並停止扣時數，復活後需手動再開。";
+			next;
+			.@confirm = select("繼續開啟掛機", "先去設定自動補品");
+			if (.@confirm == 2) {
+				callfunc "autofarm_consumable_menu";
+				return;
+			}
+			next;
+		}
+		mes "請選擇目標優先級:";
+		.@sel = select("主動攻擊優先", "距離優先", "無視主動怪", "全部攻擊");
+		autofarm_target_mode = .@sel - 1;
+		atcommand "@autofarm mset tm=" + autofarm_target_mode; // 2026-10-26 autostore2：同步懸浮窗
+		mes "";
+		mes "注意：掛機將鎖定於當前地圖";
+		mes "死亡會立刻關閉自動練功；回城或使用蝴蝶翅膀也會停止";
+		next;
+	close2;
+	// close2 型會再 start
+	.@vip = callfunc("get_vip_level");
+	.@need_reload = 0;
+	.@flee_n = 0;
+	.@only_n = 0;
+	.@skip_n = 0;
+	if (autofarm_flee_on) {
+		.@flee_n = callfunc("autofarm_moblist_normalize", "autofarm_flee_mob$", "autofarm_flee_on");
+		.@need_reload = 1;
+	}
+	if (.@vip >= 4 && autofarm_only_on) {
+		.@only_n = callfunc("autofarm_moblist_normalize", "autofarm_only_mob$", "autofarm_only_on");
+		.@need_reload = 1;
+	}
+	if (.@vip >= 4 && autofarm_skip_on) {
+		.@skip_n = callfunc("autofarm_moblist_normalize", "autofarm_skip_mob$", "autofarm_skip_on");
+		.@need_reload = 1;
+	}
+	// 2026-11-18：已設攻擊 6 招時清掉舊 F 鍵快捷（熱鍵等級常是 1，會蓋掉 6 招設的等級）
+	.@has_atk = 0;
+	for (.@i = 0; .@i < 6; .@i++) {
+		if (getd("autofarm_atk_skill_id[" + .@i + "]") > 0)
+			.@has_atk = 1;
+	}
+	if (!.@has_atk && autofarm_atk_skill > 0)
+		.@has_atk = 1;
+	if (.@has_atk && autofarm_atk_key != 0)
+		autofarm_atk_key = 0;
+	.@ret = autofarm_start(getcharid(0));
+	if (.@ret) {
+		autofarm_active = 1;
+		@vip_farm_merc_purge = 1;
+		if (.@need_reload)
+			autofarm_reload(getcharid(0));
+		dispbottom "[自動練功] 自動練功已開啟";
+		dispbottom "[自動練功] 剩餘（帳號共用）: " + callfunc("autofarm_time_text", autofarm_remaintime(getcharid(0)));
+		if (autofarm_flee_on) {
+			if (autofarm_flee_on && .@flee_n > 0)
+				dispbottom "[遇怪優先逃跑] 已套用 " + .@flee_n + " 種";
+			else
+				dispbottom "[遇怪優先逃跑] 未生效（名單無效已關閉）";
+		}
+		if (.@vip >= 4 && autofarm_only_on) {
+			if (autofarm_only_on && .@only_n > 0)
+			dispbottom "[只打指定怪] 已套用 " + .@only_n + " 種怪物白名單";
+			else
+				dispbottom "只打指定怪：^FF0000未生效^000000（名單無效已關閉）";		}
+		if (.@vip >= 4 && autofarm_skip_on) {
+			if (autofarm_skip_on && .@skip_n > 0)
+				dispbottom "[跳過指定怪] 已套用 " + .@skip_n + " 種怪物黑名單";
+			else
+				dispbottom "[跳過指定怪] 未生效（名單無效已關閉）";
+		}
+	} else {
+		autofarm_active = 0;
+		dispbottom "[自動練功] 自動練功啟動失敗";
+		dispbottom "[自動練功] 請檢查 VIP、地圖是否允許掛機，或掛機時數是否已用完。";	}
+	end;
+}
+
+// 自動輔助啟動/停止 (不掛機也能用補品/輔助技能)
+function	script	autoassist_toggle	{
+	if (autoassist_active) {
+		.@ret = autoassist_stop(getcharid(0));
+		autoassist_active = 0;
+		mes "自動輔助已關閉";
+	} else {
+		if (autofarm_active) {
+			mes "目前已在掛機中，自動補品/輔助已包含在掛機功能內。";
+			mes "無需另外開啟自動輔助。";
+			next;
+			return;
+		}
+		if (autofarm_hp_pct <= 0 && autofarm_sp_pct <= 0) {
+			mes "您尚未設定自動補品！";
+			mes "請先設定自動補品再開啟自動輔助。";
+			next;
+			callfunc "autofarm_consumable_menu";
+			return;
+		}
+		.@ret = autoassist_start(getcharid(0));
+		if (.@ret) {
+			autoassist_active = 1;
+			mes "自動輔助已開啟";
+			mes "將自動使用補品和輔助技能";
+			mes "(不包含自動戰鬥)";
+		} else {
+			autoassist_active = 0;
+			mes "自動輔助啟動失敗";
+			mes "請檢查 VIP 狀態";
+		}
+	}
+	next;
+	return;
+}
+
+// 自動補品設定 - 自動偵測背包中的恢復道具
+function	script	autofarm_is_heal_potion	{
+	.@id = getarg(0);
+	// 無限 HP/SP 恢復（不含無限集中∕覺醒∕波色克）
+	setarray .@inf[0], 39001, 39002, 39003, 39009, 39012, 39486;
+	if (inarray(.@inf[0], .@id) != -1)
+		return 1;
+	// 明確排除常見 buff（應改用自動輔助道具）
+	setarray .@buff[0], 645, 656, 657, 12020, 39006, 39007, 39008, 12202, 12203, 12204, 12205, 12206, 12207, 12241, 12242, 12243, 14509, 14510, 14511, 39489, 39490, 39491, 39492, 39493, 39494;
+	if (inarray(.@buff[0], .@id) != -1)
+		return 0;
+	// 料理∕食品常見區段（Type 常為 Healing 但帶 SC）
+	if (.@id == 536 || .@id == 549 || .@id == 554)
+		return 0;
+	if (.@id >= 12041 && .@id <= 12100)
+		return 0;
+	if (.@id >= 12202 && .@id <= 12231)
+		return 0;
+	if (.@id >= 12274 && .@id <= 12275)
+		return 0;
+	if (.@id == 12428 || .@id == 12436)
+		return 0;
+	if (.@id >= 12717 && .@id <= 12724)
+		return 0;
+	if (.@id >= 14551 && .@id <= 14580)
+		return 0;
+	.@itype = getiteminfo(.@id, ITEMINFO_TYPE);
+	if (.@itype == IT_HEALING)
+		return 1;
+	return 0;
+}
+
+function	script	autofarm_is_assist_item_candidate	{
+	.@id = getarg(0);
+	if (callfunc("autofarm_is_heal_potion", .@id))
+		return 0;
+	setarray .@known[0], 645, 656, 657, 12016, 12020, 39006, 39007, 39008, 12202, 12203, 12204, 12205, 12206, 12207, 12241, 12242, 12243, 14509, 14510, 14511, 39489, 39490, 39491, 39492, 39493, 39494;
+	if (inarray(.@known[0], .@id) != -1)
+		return 1;
+	if (.@id == 536 || .@id == 549 || .@id == 554)
+		return 1;
+	if (.@id >= 12041 && .@id <= 12100)
+		return 1;
+	if (.@id >= 12202 && .@id <= 12231)
+		return 1;
+	if (.@id >= 12274 && .@id <= 12275)
+		return 1;
+	if (.@id == 12428 || .@id == 12436)
+		return 1;
+	if (.@id >= 12717 && .@id <= 12724)
+		return 1;
+	if (.@id >= 14551 && .@id <= 14580)
+		return 1;
+	.@itype = getiteminfo(.@id, ITEMINFO_TYPE);
+	// Usable∕Delayconsume∕部分 Healing 料理：交給 C++ 對 SC；不明則可選但可能不支援
+	if (.@itype == IT_USABLE || .@itype == IT_DELAYCONSUME || .@itype == IT_HEALING)
+		return 1;
+	return 0;
+}
+
+function	script	autofarm_consumable_menu	{
+	// 僅 HP/SP 恢復；無限集中∕覺醒等請用「自動輔助道具」
+	setarray .@infiniteHeal[0], 39001, 39002, 39003, 39009, 39012, 39486;
+	while (true) {
+		mes "[自動補品設定]";
+		mes "僅限補血∕補魔力道具（HP/SP）。";
+		mes "料理、覺醒、集中藥水請到「自動輔助道具」。";
+		mes "HP 補品：" + (autofarm_hp_item ? getitemname(autofarm_hp_item) : "未設定") + " (低於 " + autofarm_hp_pct + "%)";
+		mes "SP 補品：" + (autofarm_sp_item ? getitemname(autofarm_sp_item) : "未設定") + " (低於 " + autofarm_sp_pct + "%)";
+		next;
+		.@sel = select("HP 補品設定", "SP 補品設定", "清除設定", "返回主選單");
+
+		if (.@sel == 1 || .@sel == 2) {
+			.@is_hp = (.@sel == 1);
+			// 同 autofarm_assist_item_menu：背包掃描 goto 數會超過 check_gotocount,
+			// 背包滿時會靜默終止腳本讓對話卡住,必須 freeloop 包住。
+			.@heal_count = 0;
+			freeloop(1);
+			getinventorylist(getcharid(0), INV_ID | INV_AMOUNT);
+			for (.@i = 0; .@i < @inventorylist_count; .@i++) {
+				.@iid = @inventorylist_id[.@i];
+				if (!callfunc("autofarm_is_heal_potion", .@iid))
+					continue;
+				.@dup = 0;
+				for (.@j = 0; .@j < .@heal_count; .@j++) {
+					if (.@heal_ids[.@j] == .@iid) { .@dup = 1; break; }
+				}
+				if (!.@dup) {
+					.@heal_ids[.@heal_count] = .@iid;
+					.@heal_count++;
+				}
+			}
+			freeloop(0);
+			if (.@heal_count == 0) {
+				mes "背包中沒有可用的補血∕補魔力道具。";
+				mes "（料理∕覺醒請改設「自動輔助道具」）";
+				next;
+				continue;
+			}
+			mes "請選擇" + (.@is_hp ? "HP" : "SP") + " 補品：";
+			.@menu$ = "";
+			for (.@i = 0; .@i < .@heal_count; .@i++)
+				.@menu$ = .@menu$ + getitemname(.@heal_ids[.@i]) + " (x" + countitem(.@heal_ids[.@i]) + "):";
+			.@menu$ = .@menu$ + "返回";
+			next;
+			.@sel2 = select(.@menu$);
+			if (.@sel2 > .@heal_count) continue;
+			.@item = .@heal_ids[.@sel2 - 1];
+			mes "已選擇：" + getitemname(.@item);
+			mes "請輸入觸發百分比 (1~99)";
+			input .@pct;
+			if (.@pct < 1) .@pct = 1;
+			if (.@pct > 99) .@pct = 99;
+			if (.@is_hp) {
+				autofarm_hp_item = .@item;
+				autofarm_hp_pct = .@pct;
+				mes "HP 補品已設定";
+			} else {
+				autofarm_sp_item = .@item;
+				autofarm_sp_pct = .@pct;
+				mes "SP 補品已設定";
+			}
+			atcommand "@autofarm mset hi=" + autofarm_hp_item + " hp=" + autofarm_hp_pct + " si=" + autofarm_sp_item + " sp=" + autofarm_sp_pct; // 2026-10-26 autostore2：同步懸浮窗
+			next;
+		} else if (.@sel == 3) {
+			autofarm_hp_item = 0;
+			autofarm_hp_pct = 0;
+			autofarm_sp_item = 0;
+			autofarm_sp_pct = 0;
+			atcommand "@autofarm mset hi=0 hp=0 si=0 sp=0"; // 2026-10-26 autostore2：同步懸浮窗
+			mes "已清除自動補品設定";
+			next;
+		} else {
+			return;
+		}
+
+		if (autofarm_active || autoassist_active) autofarm_reload(getcharid(0));
+		close;
+	}
+	return;
+}
+
+function	script	autofarm_assist_item_menu	{
+	while (true) {
+		mes "[自動輔助道具]";
+		mes "可設定料理、集中、覺醒藥等。";
+		mes "^777777消耗品外的增益道具才會使用,不吃經驗。^000000";
+		for (.@i = 0; .@i < 10; .@i++) {
+			.@id = getd("autofarm_assist_item[" + .@i + "]");
+			mes "槽位" + (.@i + 1) + ": " + (.@id ? ("#" + .@id) : "未設定");
+		}
+		next;
+		.@sel = select("設定槽位1", "設定槽位2", "設定槽位3", "設定槽位4", "設定槽位5", "設定槽位6", "設定槽位7", "設定槽位8", "設定槽位9", "設定槽位10", "清除全部", "主選單");
+		if (.@sel == 12)
+			return;
+		if (.@sel == 11) {
+			for (.@i = 0; .@i < 10; .@i++)
+				setd "autofarm_assist_item[" + .@i + "]", 0;
+			mes "已清除全部自動輔助道具。";
+			next;
+			if (autofarm_active || autoassist_active) autofarm_reload(getcharid(0));
+			continue;
+		}
+
+		.@slot = .@sel - 1;
+		// 背包掃描必須 freeloop：每件道具都 callfunc 判斷,再加去重巢狀迴圈,
+		// goto 次數會衝破 check_gotocount(2048) 而丟出 "infinity loop !",
+		// 腳本被靜默終止 -> 對話框留在畫面上,沒有下一步也沒有選單。
+		// 迴圈次數由背包格數決定,不會真的無限,故 freeloop 安全。
+		deletearray .@ids[0], 128;
+		.@cnt = 0;
+		freeloop(1);
+		getinventorylist(getcharid(0), INV_ID | INV_AMOUNT);
+		for (.@i = 0; .@i < @inventorylist_count; .@i++) {
+			if (.@cnt >= 20)
+				break;
+			.@iid = @inventorylist_id[.@i];
+			if (!callfunc("autofarm_is_assist_item_candidate", .@iid))
+				continue;
+			.@dup = 0;
+			for (.@j = 0; .@j < .@cnt; .@j++) {
+				if (.@ids[.@j] == .@iid) { .@dup = 1; break; }
+			}
+			if (!.@dup) {
+				.@ids[.@cnt] = .@iid;
+				.@cnt++;
+			}
+		}
+		freeloop(0);
+
+		mes "[自動輔助道具]";
+		mes "槽位" + (.@slot + 1) + " 設定";
+		mes "請選道具或手動輸入ID";
+		mes "^777777紅藍藥請到自動補品選單設定。^000000";
+		if (.@cnt == 0)
+			mes "背包目前沒有可用的輔助道具";
+		else
+			mes "背包可用 " + .@cnt + " 種,下一步用編號選";
+		next;
+
+		.@menu$ = "清除本槽:";
+		for (.@i = 0; .@i < .@cnt; .@i++)
+			.@menu$ = .@menu$ + (.@i + 1) + ".#" + .@ids[.@i] + ":";
+		.@menu$ = .@menu$ + "手動輸入ID:取消";
+		.@sel2 = select(.@menu$);
+
+		if (.@sel2 == 1) {
+			setd "autofarm_assist_item[" + .@slot + "]", 0;
+			mes "槽位" + (.@slot + 1) + " 已清除";
+		} else if (.@sel2 == .@cnt + 2) {
+			mes "請輸入道具ID,0=取消";
+			next;
+			input .@item;
+			if (.@item <= 0) {
+				continue;
+			}
+			if (callfunc("autofarm_is_heal_potion", .@item)) {
+				mes "這是紅藍藥,請用自動補品設定。";
+				next;
+				continue;
+			}
+			if (getitemname(.@item) == "null" || getitemname(.@item) == "") {
+				mes "無效的道具ID。";
+				next;
+				continue;
+			}
+			setd "autofarm_assist_item[" + .@slot + "]", .@item;
+			mes "已設定: #" + .@item;
+		} else if (.@sel2 == .@cnt + 3) {
+			continue;
+		} else if (.@sel2 >= 2 && .@sel2 <= .@cnt + 1) {
+			.@item = .@ids[.@sel2 - 2];
+			setd "autofarm_assist_item[" + .@slot + "]", .@item;
+			mes "已設定: #" + .@item;
+		} else {
+			continue;
+		}
+		next;
+		if (autofarm_active || autoassist_active) autofarm_reload(getcharid(0));
+		continue;
+	}
+	return;
+}
+
+function	script	autofarm_support_menu	{
+	.@page = 0;
+	while (true) {
+		// 掃描已學技能，篩選出輔助/自我技能
+		// freeloop：技能數 x 槽位巢狀迴圈的 goto 數可能超過 check_gotocount
+		getskilllist;
+		.@sup_count = 0;
+		freeloop(1);
+		for (.@i = 0; .@i < @skilllist_count; .@i++) {
+			.@sid = @skilllist_id[.@i];
+			.@inf = getskillinfo(SKI_TARGETTYPE, .@sid);
+			if (.@inf == INF_SUPPORT_SKILL || (.@inf == INF_SELF_SKILL && !callfunc("autofarm_atk_extra_skill", .@sid))) {
+				// 檢查是否已在槽位中
+				.@enabled = 0;
+				for (.@j = 0; .@j < 10; .@j++) {
+					if (getd("autofarm_support_skill_id[" + .@j + "]") == .@sid) {
+						.@enabled = 1;
+						break;
+					}
+				}
+				.@sup_id[.@sup_count] = .@sid;
+				.@sup_lv[.@sup_count] = @skilllist_lv[.@i];
+				.@sup_en[.@sup_count] = .@enabled;
+				.@sup_count++;
+			}
+		}
+		freeloop(0);
+
+		if (.@sup_count == 0) {
+			mes "[自動輔助技能]";
+			mes "沒有偵測到可用的輔助技能";
+			mes "請先學習輔助或自我技能";
+			next;
+			return;
+		}
+
+		// 確保頁碼不越界
+		.@max_page = (.@sup_count - 1) / 10;
+		if (.@page > .@max_page) .@page = .@max_page;
+
+		mes "[自動輔助技能]";
+		mes "已偵測到 " + .@sup_count + " 個輔助技能";
+		mes "請選擇要啟用/停用的技能：";
+		next;
+
+		// 建立選單 (每頁最多 10 個)
+		.@has_next = 0;
+		.@has_prev = 0;
+		.@menu$ = "";
+		.@page_start = .@page * 10;
+		.@page_end = .@page_start + 10;
+		if (.@page_end > .@sup_count) .@page_end = .@sup_count;
+
+		if (.@page > 0) {
+			.@menu$ = .@menu$ + "上一頁:";
+			.@has_prev = 1;
+		}
+
+		for (.@i = .@page_start; .@i < .@page_end; .@i++) {
+			.@sname$ = callfunc("get_skill_name_zh", .@sup_id[.@i]);
+			.@status$ = .@sup_en[.@i] ? "已啟用" : "已停用";
+			.@menu$ = .@menu$ + .@sname$ + " Lv." + .@sup_lv[.@i] + " [" + .@status$ + "]:";
+		}
+		if (.@page_end < .@sup_count) {
+			.@menu$ = .@menu$ + "下一頁:";
+			.@has_next = 1;
+		}
+		.@menu$ = .@menu$ + "返回主選單";
+
+		.@sel = select(.@menu$);
+		.@item_count = .@page_end - .@page_start;
+		.@back_idx = .@has_prev + .@item_count + .@has_next + 1;
+		if (.@sel == .@back_idx) return;
+		if (.@has_prev && .@sel == 1) {
+			.@page--;
+			continue;
+		}
+		if (.@has_next && .@sel == .@has_prev + .@item_count + 1) {
+			.@page++;
+			continue;
+		}
+
+		.@idx = .@page_start + .@sel - 1 - .@has_prev;
+		.@sid = .@sup_id[.@idx];
+		.@slv = .@sup_lv[.@idx];
+
+		if (.@sup_en[.@idx]) {
+			// 停用：從槽位中移除
+			for (.@j = 0; .@j < 10; .@j++) {
+				if (getd("autofarm_support_skill_id[" + .@j + "]") == .@sid) {
+					setd "autofarm_support_skill_id[" + .@j + "]", 0;
+					setd "autofarm_support_skill_lv[" + .@j + "]", 0;
+					setd "autofarm_support_sp_pct[" + .@j + "]", 0;
+					break;
+				}
+			}
+			mes "已停用：" + callfunc("get_skill_name_zh", .@sid);
+		} else {
+			// 啟用：找到空槽位存入
+			.@found_slot = -1;
+			for (.@j = 0; .@j < 10; .@j++) {
+				if (getd("autofarm_support_skill_id[" + .@j + "]") == 0) {
+					.@found_slot = .@j;
+					break;
+				}
+			}
+			if (.@found_slot < 0) {
+				mes "輔助技能槽位已滿（最多 10 個）";
+				mes "請先停用其他技能";
+			} else {
+				setd "autofarm_support_skill_id[" + .@found_slot + "]", .@sid;
+				setd "autofarm_support_skill_lv[" + .@found_slot + "]", .@slv;
+				setd "autofarm_support_sp_pct[" + .@found_slot + "]", 0;
+				mes "已啟用：" + callfunc("get_skill_name_zh", .@sid) + " Lv." + .@slv;
+				mes "施放等級已自動設為已學等級";
+				next;
+				mes "請輸入 SP 高於此% 才施放 (0~99，0=不檢查)";
+				input .@sp_pct;
+				if (.@sp_pct < 0) .@sp_pct = 0;
+				if (.@sp_pct > 99) .@sp_pct = 99;
+				setd "autofarm_support_sp_pct[" + .@found_slot + "]", .@sp_pct;
+				if (.@sid == SA_AUTOSPELL) {
+					next;
+					mes "[自動唸咒指定法術]";
+					mes "請選擇掛機自動補放時要觸發的屬性箭：";
+					switch (select("火箭術:冰箭術:雷擊術")) {
+					case 1: autofarm_autospell_skill = MG_FIREBOLT; break;
+					case 2: autofarm_autospell_skill = MG_COLDBOLT; break;
+					case 3: autofarm_autospell_skill = MG_LIGHTNINGBOLT; break;
+					}
+					mes "已設定自動唸咒指定：" + callfunc("get_skill_name_zh", autofarm_autospell_skill);
+				}
+			}
+		}
+		next;
+		if (autofarm_active) {
+			autofarm_reload(getcharid(0));
+		}
+		close;
+	}
+	return;
+}
+
+// 輔助技能槽位編輯
+function	script	autofarm_support_slot_edit	{
+	.@slot = getarg(0);
+	mes "[輔助技能槽位 " + (.@slot + 1) + "]";
+	.@cur_id = getd("autofarm_support_skill_id[" + .@slot + "]");
+	if (.@cur_id > 0) {
+		.@cur_lv = getd("autofarm_support_skill_lv[" + .@slot + "]");
+		.@cur_pct = getd("autofarm_support_sp_pct[" + .@slot + "]");
+		mes "目前：" + callfunc("get_skill_name_zh", .@cur_id) + " Lv." + .@cur_lv + " (SP%: " + .@cur_pct + ")";
+	} else {
+		mes "目前：空槽位";
+	}
+	next;
+	.@sel = select("設定技能", "清除槽位", "返回");
+	if (.@sel == 1) {
+		mes "請輸入技能 ID";
+		input .@skill_id;
+		if (.@skill_id <= 0) { mes "無效的技能 ID"; close; }
+		.@real_lv = getskilllv(.@skill_id);
+		if (.@real_lv <= 0) { mes "您尚未學習此技能"; close; }
+		mes "已學等級：" + .@real_lv;
+		mes "請輸入施放等級 (1~" + .@real_lv + ")";
+		input .@skill_lv;
+		if (.@skill_lv < 1) .@skill_lv = 1;
+		if (.@skill_lv > .@real_lv) .@skill_lv = .@real_lv;
+		mes "請輸入 SP 高於此% 才施放 (0~99，0=不檢查)";
+		input .@sp_pct;
+		if (.@sp_pct < 0) .@sp_pct = 0;
+		if (.@sp_pct > 99) .@sp_pct = 99;
+		setd "autofarm_support_skill_id[" + .@slot + "]", .@skill_id;
+		setd "autofarm_support_skill_lv[" + .@slot + "]", .@skill_lv;
+		setd "autofarm_support_sp_pct[" + .@slot + "]", .@sp_pct;
+		mes "輔助技能已設定";
+	} else if (.@sel == 2) {
+		setd "autofarm_support_skill_id[" + .@slot + "]", 0;
+		setd "autofarm_support_skill_lv[" + .@slot + "]", 0;
+		setd "autofarm_support_sp_pct[" + .@slot + "]", 0;
+		mes "已清除槽位";
+	} else {
+		return;
+	}
+	next;
+	if (autofarm_active) {
+		autofarm_reload(getcharid(0));
+	}
+	close;
+}
+
+// 攻擊技能：最多 6 招。連段技在窗口內立刻接上，不受該格暫停擋住。
+function	script	autofarm_atk_extra_skill	{
+	.@id = getarg(0);
+	// 2026-10-19 jobskills：與 map-server pc_autofarm_skill_category 同步（懸浮窗用同一套分類）
+	// 增益／架式：只放自動輔助（反擊架式 61、毒性反彈 139、秘法屏障 9533）
+	if (.@id == 61 || .@id == 139 || .@id == 9533)
+		return 0;
+	.@k$ = "," + .@id + ",";
+	// 地面傷害技：火焰之壁、雷爆、箭雨、十字驅魔、隕石、怒雷、暴風雪、崩裂、病毒散撥、火焰瓶投擲、重力場、地面漂移、
+	// 火雨、創星之書、苦無爆裂、無茶投、風魔飛鏢之飛舞、術式全開（影狼／朧）
+	if (compare(",18,21,47,79,83,85,89,91,140,229,484,521,2567,2587,3006,3008,3009,3020,", .@k$))
+		return 1;
+	// 自身範圍傷害技：怒爆、火狩、霜凍之術、突襲、十字審判、心靈斬、亡命之徒、榻榻米返、火炎陣、冰閃落、雷擊碎、
+	// 火狩衝擊、敏銳、快速拔槍、火舞、來回射擊、滿月踢、新月踢、星帝、太陽爆發、八方苦無
+	if (compare(",7,81,88,214,254,406,516,527,535,539,541,1006,2246,2559,2561,2565,2576,2579,2581,2592,3007,", .@k$))
+		return 1;
+	// 自身目標的範圍/特例技能，原邏輯只抓單體目標，這些會選不到（拿掉 8 霸體＝增益）
+	if (.@id == 152 || .@id == 271 || .@id == 272 || .@id == 273 || .@id == 371 || .@id == 372)
+		return 1;
+	if (.@id == 413 || .@id == 415 || .@id == 417 || .@id == 419 || .@id == 421)
+		return 1;
+	if (.@id == 499 || .@id == 2326 || .@id == 2329 || .@id == 2330 || .@id == 2343)
+		return 1;
+	// 自創自身範圍攻擊技：9519 旋風斬、9540 旋鞭亂舞、9542 神聖新星、9546 重錘震地、9552 刀扇
+	if (.@id == 9519 || .@id == 9540 || .@id == 9542 || .@id == 9546 || .@id == 9552)
+		return 1;
+	// 自創增益技（skill_db NoDamage）：群體回復術、燃燒鬥志、兄弟來了、玻璃大砲、恢復祈禱、療癒華爾滋 → 只放自動輔助
+	if (compare(",9501,9503,9504,9506,9523,9541,", .@k$))
+		return 0;
+	// 其它自創攻擊技（若目標非單體）
+	if (.@id >= 9500 && .@id <= 9575) {
+		.@st = getskillinfo(SKI_SKILLTYPE, .@id);
+		.@inf = getskillinfo(SKI_TARGETTYPE, .@id);
+		if (.@inf != INF_PASSIVE_SKILL && .@inf != INF_SUPPORT_SKILL && .@st != 0)
+			return 1;
+	}
+	return 0;
+}
+
+function	script	autofarm_pick_atk_skill	{
+	.@slot = getarg(0, 0);
+	.@cur = 0;
+	if (.@slot >= 0 && .@slot < 6)
+		.@cur = getd("autofarm_atk_skill_id[" + .@slot + "]");
+
+	getskilllist;
+	.@atk_count = 0;
+	freeloop(1);
+	for (.@i = 0; .@i < @skilllist_count; .@i++) {
+		.@sid = @skilllist_id[.@i];
+		.@inf = getskillinfo(SKI_TARGETTYPE, .@sid);
+		if (.@inf != INF_ATTACK_SKILL && !callfunc("autofarm_atk_extra_skill", .@sid))
+			continue;
+		.@in_support = 0;
+		for (.@j = 0; .@j < 10; .@j++) {
+			if (getd("autofarm_support_skill_id[" + .@j + "]") == .@sid) {
+				.@in_support = 1;
+				break;
+			}
+		}
+		if (.@in_support)
+			continue;
+		.@dup = 0;
+		for (.@k = 0; .@k < .@atk_count; .@k++) {
+			if (.@atk_id[.@k] == .@sid) {
+				.@dup = 1;
+				break;
+			}
+		}
+		if (.@dup)
+			continue;
+		.@atk_id[.@atk_count] = .@sid;
+		.@atk_lv[.@atk_count] = @skilllist_lv[.@i];
+		.@atk_count++;
+	}
+	freeloop(0);
+
+	if (.@atk_count == 0) {
+		mes "[攻擊技能設定]";
+		mes "沒有偵測到可用的攻擊技能";
+		mes "請先學習攻擊技能";
+		next;
+		return 0;
+	}
+
+	.@page = 0;
+	while (true) {
+		.@max_page = (.@atk_count - 1) / 10;
+		if (.@page > .@max_page)
+			.@page = .@max_page;
+
+		mes "[攻擊技能設定]";
+		mes "已偵測到 " + .@atk_count + " 個攻擊技能";
+		mes "請選擇要使用的技能：";
+		next;
+
+		.@menu$ = "";
+		.@has_prev = 0;
+		.@has_next = 0;
+		.@page_start = .@page * 10;
+		.@page_end = .@page_start + 10;
+		if (.@page_end > .@atk_count)
+			.@page_end = .@atk_count;
+
+		if (.@page > 0) {
+			.@menu$ = .@menu$ + "上一頁:";
+			.@has_prev = 1;
+		}
+
+		for (.@i = .@page_start; .@i < .@page_end; .@i++) {
+			.@sname$ = callfunc("get_skill_name_zh", .@atk_id[.@i]);
+			.@mark$ = (.@cur == .@atk_id[.@i]) ? " ★" : "";
+			.@menu$ = .@menu$ + .@sname$ + " Lv." + .@atk_lv[.@i] + .@mark$ + ":";
+		}
+		if (.@page_end < .@atk_count) {
+			.@menu$ = .@menu$ + "下一頁:";
+			.@has_next = 1;
+		}
+		.@menu$ = .@menu$ + "返回";
+
+		.@sel2 = select(.@menu$);
+		if (.@sel2 == 255)
+			return 0;
+
+		.@offset = 0;
+		if (.@has_prev) {
+			if (.@sel2 == 1) {
+				.@page--;
+				continue;
+			}
+			.@offset = 1;
+		}
+		if (.@sel2 > .@offset + (.@page_end - .@page_start)) {
+			if (.@has_next && .@sel2 == .@offset + (.@page_end - .@page_start) + 1) {
+				.@page++;
+				continue;
+			}
+			return 0;
+		}
+
+		.@idx = .@page_start + (.@sel2 - .@offset - 1);
+		return .@atk_id[.@idx];
+	}
+	return 0;
+}
+
+function	script	autofarm_atk_sync_slot0	{
+	autofarm_atk_skill = getd("autofarm_atk_skill_id[0]");
+	autofarm_atk_skill_lv = getd("autofarm_atk_skill_lv[0]");
+	autofarm_atk_sp_pct = getd("autofarm_atk_skill_sp[0]");
+	// 2026-11-18：設了攻擊 6 招就關掉舊 F 鍵快捷，避免熱鍵 1 級蓋掉設定等級
+	.@any = 0;
+	for (.@i = 0; .@i < 6; .@i++) {
+		if (getd("autofarm_atk_skill_id[" + .@i + "]") > 0)
+			.@any = 1;
+	}
+	if (.@any)
+		autofarm_atk_key = 0;
+	return;
+}
+
+function	script	autofarm_atk_skill_menu	{
+	.@max = 6;
+	.@any = 0;
+	for (.@i = 0; .@i < .@max; .@i++) {
+		if (getd("autofarm_atk_skill_id[" + .@i + "]") > 0)
+			.@any = 1;
+	}
+	if (!.@any && autofarm_atk_skill > 0) {
+		setd "autofarm_atk_skill_id[0]", autofarm_atk_skill;
+		setd "autofarm_atk_skill_lv[0]", autofarm_atk_skill_lv;
+		setd "autofarm_atk_skill_delay[0]", 0;
+	}
+	if (autofarm_atk_sp_inited == 0) {
+		if (autofarm_atk_sp_pct > 0) {
+			.@old_sp = autofarm_atk_sp_pct;
+			if (.@old_sp > 100)
+				.@old_sp = 100;
+			for (.@i = 0; .@i < .@max; .@i++) {
+				if (getd("autofarm_atk_skill_id[" + .@i + "]") > 0 && getd("autofarm_atk_skill_sp[" + .@i + "]") == 0)
+					setd "autofarm_atk_skill_sp[" + .@i + "]", .@old_sp;
+			}
+		}
+		autofarm_atk_sp_inited = 1;
+	}
+
+	while (true) {
+		mes "[攻擊技能設定]";
+		mes "最多 6 招，由上往下。上面還能放就不放下面。";
+		mes "每招可設 SP：達到該% 才放，0 代表不檢查。";
+		mes "門檻高的放上面。SP 不到該招門檻就跳過，改放下面。";
+		mes "連段技在窗口內仍會先接，不受 SP 與暫停影響。";
+		for (.@i = 0; .@i < .@max; .@i++) {
+			.@sid = getd("autofarm_atk_skill_id[" + .@i + "]");
+			if (.@sid > 0) {
+				.@sp = getd("autofarm_atk_skill_sp[" + .@i + "]");
+				.@sp$ = (.@sp > 0) ? ("SP " + .@sp + "%") : "不限 SP";
+				mes (.@i + 1) + ". " + callfunc("get_skill_name_zh", .@sid) + " Lv." + getd("autofarm_atk_skill_lv[" + .@i + "]") + "  暫停 " + getd("autofarm_atk_skill_delay[" + .@i + "]") + " 秒  " + .@sp$;
+			} else
+				mes (.@i + 1) + ". （空）";
+		}
+		next;
+
+		.@menu$ = "";
+		for (.@i = 0; .@i < .@max; .@i++)
+			.@menu$ = .@menu$ + "設定第" + (.@i + 1) + "招:";
+		.@menu$ = .@menu$ + "全部清除:返回";
+		.@sel = select(.@menu$);
+		if (.@sel == 255 || .@sel == .@max + 2)
+			return;
+
+		if (.@sel == .@max + 1) {
+			for (.@i = 0; .@i < .@max; .@i++) {
+				setd "autofarm_atk_skill_id[" + .@i + "]", 0;
+				setd "autofarm_atk_skill_lv[" + .@i + "]", 0;
+				setd "autofarm_atk_skill_delay[" + .@i + "]", 0;
+				setd "autofarm_atk_skill_sp[" + .@i + "]", 0;
+			}
+			callfunc "autofarm_atk_sync_slot0";
+			autofarm_atk_sp_inited = 1;
+			mes "[攻擊技能設定]";
+			mes "已改為普攻";
+			next;
+			if (autofarm_active)
+				autofarm_reload(getcharid(0));
+			continue;
+		}
+
+		.@slot = .@sel - 1;
+		mes "[攻擊技能設定]";
+		.@cur = getd("autofarm_atk_skill_id[" + .@slot + "]");
+		if (.@cur > 0) {
+			.@sp = getd("autofarm_atk_skill_sp[" + .@slot + "]");
+			.@sp$ = (.@sp > 0) ? ("SP " + .@sp + "%") : "不限 SP";
+			mes "目前：" + callfunc("get_skill_name_zh", .@cur) + " Lv." + getd("autofarm_atk_skill_lv[" + .@slot + "]") + "  暫停 " + getd("autofarm_atk_skill_delay[" + .@slot + "]") + " 秒  " + .@sp$;
+		} else
+			mes "目前：（空）";
+		next;
+		.@act = select("選擇技能", "清除此招", "返回");
+		if (.@act == 255 || .@act == 3)
+			continue;
+		if (.@act == 2) {
+			setd "autofarm_atk_skill_id[" + .@slot + "]", 0;
+			setd "autofarm_atk_skill_lv[" + .@slot + "]", 0;
+			setd "autofarm_atk_skill_delay[" + .@slot + "]", 0;
+			setd "autofarm_atk_skill_sp[" + .@slot + "]", 0;
+			callfunc "autofarm_atk_sync_slot0";
+			mes "[攻擊技能設定]";
+			mes "此招已清除";
+			next;
+			if (autofarm_active)
+				autofarm_reload(getcharid(0));
+			continue;
+		}
+
+		.@skill_id = callfunc("autofarm_pick_atk_skill", .@slot);
+		if (.@skill_id <= 0)
+			continue;
+		.@real_lv = getskilllv(.@skill_id);
+		if (.@real_lv < 1)
+			.@real_lv = 1;
+		mes "[攻擊技能設定]";
+		mes "技能：" + callfunc("get_skill_name_zh", .@skill_id);
+		mes "已學等級：" + .@real_lv;
+		mes "請輸入施放等級 (1~" + .@real_lv + ")";
+		input .@skill_lv, 1, .@real_lv;
+		if (.@skill_lv < 1)
+			.@skill_lv = 1;
+		if (.@skill_lv > .@real_lv)
+			.@skill_lv = .@real_lv;
+		mes "再次使用前暫停幾秒 (0~60)";
+		mes "0 代表不另外暫停";
+		input .@delay;
+		if (.@delay < 0)
+			.@delay = 0;
+		if (.@delay > 60)
+			.@delay = 60;
+		mes "SP 達到幾% 才放這一招 (0~100)";
+		mes "0 代表不檢查。100 代表滿 SP 才放。";
+		mes "門檻高的招請放在上面。";
+		input .@sp;
+		if (.@sp < 0)
+			.@sp = 0;
+		if (.@sp > 100)
+			.@sp = 100;
+		setd "autofarm_atk_skill_id[" + .@slot + "]", .@skill_id;
+		setd "autofarm_atk_skill_lv[" + .@slot + "]", .@skill_lv;
+		setd "autofarm_atk_skill_delay[" + .@slot + "]", .@delay;
+		setd "autofarm_atk_skill_sp[" + .@slot + "]", .@sp;
+		autofarm_atk_sp_inited = 1;
+		callfunc "autofarm_atk_sync_slot0";
+		mes "攻擊技能已設定：" + callfunc("get_skill_name_zh", .@skill_id) + " Lv." + .@skill_lv;
+		mes "暫停 " + .@delay + " 秒";
+		if (.@sp > 0)
+			mes "SP 達到 " + .@sp + "% 才放";
+		else
+			mes "不限 SP";
+		next;
+		if (autofarm_active)
+			autofarm_reload(getcharid(0));
+	}
+	return;
+}
+
+// 遠程倉庫
+function	script	autofarm_storage	{
+	.@vip = getarg(0);
+	mes "[遠程倉庫]";
+	mes "會員狀態：" + (.@vip >= 4 ? "VIP" : "普通玩家");
+	if (.@vip < 4) {
+		mes "遠程倉庫僅限 VIP 使用，請先取得 VIP 資格。";
+		close;
+	}
+	mes "您可以使用遠程倉庫功能";
+	mes "另有 Stor1／Stor2／Stor3 個人倉庫（各 600 格）。";
+	next;
+	.@sel = select("一般倉庫:Stor1 倉庫:Stor2 倉庫:Stor3 倉庫:取消");
+	if (.@sel == 5)
+		close;
+	close2;
+	if (.@sel == 1)
+		openstorage;
+	else
+		openstorage2 .@sel - 1, STOR_MODE_GET|STOR_MODE_PUT;
+	end;
+}
+
+//===== 魔物搜尋（查生成點並傳送）================================
+//= 所有人（VIP0）可用（原定 2026-10-01 起 VIP+，已取消）
+//= 使用 Pandas getmobspawns（讀記憶體 spawn 快取，非每次 SQL）
+//============================================================
+function	script	autofarm_mobsearch_map_ok	{
+	.@m$ = getarg(0);
+	if (.@m$ == "")
+		return 0;
+	// 副本∕動態實例圖（1@tower 等）
+	if (compare(.@m$, "@"))
+		return 0;
+	// 官方 nowarpto 但傳送師可直達的圖（瑪奴克∕斯普拉迪∕尼德霍格∕生體 3F∕公會地城）
+	if (.@m$ == "manuk" || .@m$ == "man_fild01" || .@m$ == "man_fild02" || .@m$ == "man_fild03" || .@m$ == "splendide" || .@m$ == "spl_fild01" || .@m$ == "spl_fild02" || .@m$ == "spl_fild03" || .@m$ == "lhz_dun03" || .@m$ == "nyd_dun01" || .@m$ == "nyd_dun02" || .@m$ == "arug_dun01" || .@m$ == "schg_dun01")
+		return 1;
+	if (getmapflag(.@m$, mf_nowarpto))
+		return 0;
+	// TE 公會密穴 2 樓：客戶端缺圖（Warper 已關閉）
+	if (compare(.@m$, "gld_dun") && compare(.@m$, "_2"))
+		return 0;
+	// 戰場∕競技∕試煉∕任務特殊區
+	if (compare(.@m$, "bat_"))
+		return 0;
+	if (compare(.@m$, "force_"))
+		return 0;
+	if (compare(.@m$, "ordeal_"))
+		return 0;
+	if (compare(.@m$, "poring_w"))
+		return 0;
+	if (compare(.@m$, "06guild_"))
+		return 0;
+	if (compare(.@m$, "sec_"))
+		return 0;
+	if (compare(.@m$, "new_"))
+		return 0;
+	if (compare(.@m$, "job_"))
+		return 0;
+	if (compare(.@m$, "que_"))
+		return 0;
+	if (.@m$ == "turbo_room" || .@m$ == "auction_01" || .@m$ == "e_tower")
+		return 0;
+	return 1;
+}
+function	script	autofarm_mobsearch_maplabel	{
+	.@map$ = getarg(0);
+	.@label$ = .@map$;
+	.@i = 0;
+	while (.@i < 700) {
+		.@k$ = getvariableofnpc(.mobmap$[.@i], "Warper");
+		if (.@k$ == "")
+			break;
+		if (.@k$ == .@map$) {
+			.@v$ = getvariableofnpc(.mobmap$[.@i + 1], "Warper");
+			explode .@parts$, .@v$, "-";
+			if (.@parts$[0] != "")
+				.@label$ = .@parts$[0];
+			break;
+		}
+		.@i += 2;
+	}
+	return .@label$;
+}
+
+// 解析怪物：ID∕AegisName∕中文名（精確優先，否則最多列出 15 筆相似）
+// 注意：名稱掃怪迴圈必須 freeloop，否則超過 check_gotocount(2048) 會 infinity loop 靜默結束
+function	script	autofarm_mobsearch_resolve	{
+	.@in$ = getarg(0);
+	deletearray @mobsearch_id[0], 128;
+	deletearray @mobsearch_name$[0], 128;
+	@mobsearch_n = 0;
+	if (.@in$ == "" || .@in$ == "0")
+		return 0;
+
+	.@id = atoi(.@in$);
+	if (.@id > 0) {
+		.@nm$ = getmonsterinfo(.@id, MOB_NAME);
+		if (.@nm$ != "null" && .@nm$ != "") {
+			@mobsearch_id[0] = .@id;
+			@mobsearch_name$[0] = .@nm$;
+			@mobsearch_n = 1;
+			return 1;
+		}
+		// 純數字但無效 ID：直接失敗（勿再掃名稱）
+		return 0;
+	}
+
+	// AegisName（如 PORING）
+	.@aid = getmonsterinfo(.@in$, MOB_ID);
+	if (.@aid > 0) {
+		@mobsearch_id[0] = .@aid;
+		@mobsearch_name$[0] = getmonsterinfo(.@aid, MOB_NAME);
+		@mobsearch_n = 1;
+		return 1;
+	}
+
+	// 一次掃完：精確符合優先，否則子字串（最多 15）
+	.@exact = 0;
+	freeloop(1);
+	for (.@i = 1001; .@i <= 3999; .@i++) {
+		.@nm$ = getmonsterinfo(.@i, MOB_NAME);
+		if (.@nm$ == "null" || .@nm$ == "")
+			continue;
+		if (.@nm$ == .@in$) {
+			@mobsearch_id[0] = .@i;
+			@mobsearch_name$[0] = .@nm$;
+			@mobsearch_n = 1;
+			.@exact = 1;
+			break;
+		}
+		if (@mobsearch_n < 15 && compare(.@nm$, .@in$)) {
+			@mobsearch_id[@mobsearch_n] = .@i;
+			@mobsearch_name$[@mobsearch_n] = .@nm$;
+			@mobsearch_n++;
+		}
+	}
+	freeloop(0);
+	if (.@exact)
+		return 1;
+	return @mobsearch_n;
+}
+
+function	script	autofarm_mobsearch_menu	{
+	.@vip = getarg(0);
+	mes "[魔物搜尋]";
+	mes "請輸入怪物名稱或編號。";
+	mes "^777777輸入 0 取消∕關閉。^000000";
+	mes "例：波利、PORING、1002";
+	mes "^777777若中文找不到，請改試編號或英文代碼。^000000";
+	next;
+	input .@key$;
+	if (.@key$ == "" || .@key$ == "0") {
+		mes "[魔物搜尋]";
+		mes "已取消。";
+		close;
+	}
+
+	.@n = callfunc("autofarm_mobsearch_resolve", .@key$);
+	if (.@n <= 0) {
+		mes "[魔物搜尋]";
+		mes "^FF0000找不到符合的魔物^000000";
+		mes "輸入：「" + .@key$ + "」";
+		mes "請改試：編號（如 1002）、AegisName（如 PORING）";
+		mes "或完整中文名（如 波利）。";
+		close;
+	}
+
+	.@pick = 1;
+	if (.@n > 1) {
+		mes "[魔物搜尋]";
+		mes "找到 " + .@n + " 筆相似魔物，請選擇：";
+		next;
+		.@menu$ = "";
+		for (.@i = 0; .@i < .@n; .@i++)
+			.@menu$ = .@menu$ + @mobsearch_name$[.@i] + " (" + @mobsearch_id[.@i] + "):";
+		.@menu$ = .@menu$ + "取消";
+		.@pick = select(.@menu$);
+		if (.@pick > .@n) {
+			mes "[魔物搜尋]";
+			mes "已取消。";
+			close;
+		}
+	}
+	.@mid = @mobsearch_id[.@pick - 1];
+	.@mname$ = @mobsearch_name$[.@pick - 1];
+
+	.@ret = getmobspawns(.@mid);
+	if (.@ret <= 0) {
+		mes "[魔物搜尋]";
+		mes .@mname$ + " (ID:" + .@mid + ")";
+		mes "^FF0000資料庫中沒有常駐生成點。^000000";
+		mes "^777777（可能為任務∕活動召喚怪）^000000";
+		close;
+	}
+
+	// 依地圖去重，保留第一個可傳送的 spawn（freeloop：多地圖 + maplabel 易超 gotocount）
+	.@unique = 0;
+	freeloop(1);
+	for (.@i = 0; .@i < .@ret; .@i++) {
+		.@map$ = @spawn_mapname$[.@i];
+		if (.@map$ == "")
+			continue;
+		if (!callfunc("autofarm_mobsearch_map_ok", .@map$))
+			continue;
+		.@dup = 0;
+		for (.@j = 0; .@j < .@unique; .@j++) {
+			if (.@umap$[.@j] == .@map$) {
+				.@dup = 1;
+				break;
+			}
+		}
+		if (.@dup)
+			continue;
+		if (.@unique >= 40)
+			break;
+		.@umap$[.@unique] = .@map$;
+		.@ux[.@unique] = @spawn_x[.@i];
+		.@uy[.@unique] = @spawn_y[.@i];
+		.@unum[.@unique] = @spawn_num[.@i];
+		.@ulabel$[.@unique] = callfunc("autofarm_mobsearch_maplabel", .@map$);
+		.@unique++;
+	}
+	freeloop(0);
+
+		if (.@unique <= 0) {
+		mes "[魔物搜尋]";
+		mes .@mname$ + " (ID:" + .@mid + ")";
+		mes "^FF0000此魔物位於副本，無法傳送。^000000";
+		mes "^777777（或為禁傳∕缺圖∕特殊區域）^000000";
+		close;
+	}
+
+	.@page = 0;
+	while (true) {
+		.@start = .@page * 10;
+		.@end = .@start + 10;
+		if (.@end > .@unique)
+			.@end = .@unique;
+		mes "[魔物搜尋]";
+		mes .@mname$ + " (ID:" + .@mid + ")";
+		mes "共 " + .@unique + " 張地圖（第 " + (.@page + 1) + " 頁）";
+		mes "請選擇要傳送的地圖：";
+		next;
+		.@menu$ = "";
+		for (.@i = .@start; .@i < .@end; .@i++) {
+			.@xy$ = "";
+			if (.@ux[.@i] > 0 || .@uy[.@i] > 0)
+				.@xy$ = " (" + .@ux[.@i] + "," + .@uy[.@i] + ")";
+			.@menu$ = .@menu$ + .@ulabel$[.@i] + .@xy$ + " x" + .@unum[.@i] + ":";
+		}
+		if (.@end < .@unique)
+			.@menu$ = .@menu$ + "下一頁:";
+		if (.@page > 0)
+			.@menu$ = .@menu$ + "上一頁:";
+		.@menu$ = .@menu$ + "取消";
+		.@sel = select(.@menu$);
+		.@page_count = .@end - .@start;
+		if (.@sel <= .@page_count) {
+			.@idx = .@start + .@sel - 1;
+			.@tmap$ = .@umap$[.@idx];
+			.@tx = .@ux[.@idx];
+			.@ty = .@uy[.@idx];
+			mes "[魔物搜尋]";
+			mes "傳送至 " + .@ulabel$[.@idx] + " [" + .@tmap$ + "]";
+			if (.@tx > 0 || .@ty > 0)
+				mes "座標：" + .@tx + ", " + .@ty;
+			// 2026-10-25 記錄上次魔物搜尋（傳送師第二格用）
+			lastmobwarp$ = .@tmap$;
+			lastmobwarp_name$ = .@ulabel$[.@idx];
+			lastmobwarp_mob$ = .@mname$;
+			close2;
+			warp .@tmap$, .@tx, .@ty;
+			end;
+		}
+		.@extra = .@sel - .@page_count;
+		if (.@end < .@unique && .@extra == 1) {
+			.@page++;
+			continue;
+		}
+		if (.@page > 0 && ((.@end < .@unique && .@extra == 2) || (.@end >= .@unique && .@extra == 1))) {
+			.@page--;
+			continue;
+		}
+		mes "[魔物搜尋]";
+		mes "已取消。";
+		close;
+	}
+	return;
+}
+
+// 地圖魔物資訊 - 去重顯示此地圖出現的怪物種類
+function	script	autofarm_map_info	{
+	.@map$ = strcharinfo(3);
+	.@ret = getmapspawns(.@map$);
+	if (.@ret <= 0) {
+		mes "此地圖沒有魔物資訊或無法取得";
+		close;
+	}
+	// 去重：依 mob_id 合併，累加數量
+	.@unique_count = 0;
+	for (.@i = 0; .@i < .@ret; .@i++) {
+		.@mid = @spawn_mobid[.@i];
+		.@found = 0;
+		for (.@j = 0; .@j < .@unique_count; .@j++) {
+			if (.@uniq_id[.@j] == .@mid) {
+				.@uniq_num[.@j] += @spawn_num[.@i];
+				.@found = 1;
+				break;
+			}
+		}
+		if (!.@found) {
+			.@uniq_id[.@unique_count] = .@mid;
+			.@uniq_name$[.@unique_count] = @spawn_name$[.@i];
+			.@uniq_num[.@unique_count] = @spawn_num[.@i];
+			.@uniq_lv[.@unique_count] = @spawn_level[.@i];
+			.@uniq_boss[.@unique_count] = @spawn_isboss[.@i];
+			.@unique_count++;
+		}
+	}
+	mes "[地圖魔物資訊 - " + .@map$ + "]";
+	mes "此地圖共有 " + .@unique_count + " 種怪物";
+	mes "(共 " + .@ret + " 個 spawn 點)";
+	next;
+	// 分頁顯示
+	.@page = 0;
+	while (true) {
+		.@start = .@page * 10;
+		.@end = .@start + 10;
+		if (.@end > .@unique_count) .@end = .@unique_count;
+		mes "[地圖魔物資訊 - " + .@map$ + "]";
+		mes "第 " + (.@page + 1) + " 頁 (共 " + ((.@unique_count + 9) / 10) + " 頁)";
+		for (.@i = .@start; .@i < .@end; .@i++) {
+			.@boss$ = .@uniq_boss[.@i] ? " [BOSS]" : "";
+			mes .@uniq_name$[.@i] + " Lv." + .@uniq_lv[.@i] + .@boss$ + " x" + .@uniq_num[.@i];
+		}
+		next;
+		.@is_last = (.@end >= .@unique_count);
+		.@view_drops = 0;
+		if (.@is_last) {
+			.@sel = select("查看掉落物", "關閉");
+			if (.@sel == 2) break;
+			.@view_drops = 1;
+		} else {
+			.@sel = select("下一頁", "查看掉落物", "關閉");
+			if (.@sel == 3) break;
+			if (.@sel == 2) .@view_drops = 1;
+			else .@page++;
+		}
+		if (.@view_drops) {
+			// 建立怪物選擇選單
+			.@menu$ = "";
+			for (.@i = .@start; .@i < .@end; .@i++) {
+				.@boss$ = .@uniq_boss[.@i] ? " [BOSS]" : "";
+				.@menu$ = .@menu$ + .@uniq_name$[.@i] + " Lv." + .@uniq_lv[.@i] + .@boss$ + ":";
+			}
+			.@menu$ = .@menu$ + "返回";
+			.@pick = select(.@menu$);
+			.@page_count = .@end - .@start;
+			if (.@pick <= .@page_count) {
+				.@target_idx = .@start + .@pick - 1;
+				.@mid = .@uniq_id[.@target_idx];
+				getmobdrops(.@mid);
+				mes "[掉落物 - " + .@uniq_name$[.@target_idx] + "]";
+				if ($@MobDrop_count <= 0) {
+					mes "此怪物沒有掉落物資訊";
+				} else {
+					mes "共 " + $@MobDrop_count + " 種掉落物";
+					mes "------------------------";
+					for (.@i = 0; .@i < $@MobDrop_count; .@i++) {
+						.@itemname$ = getitemname($@MobDrop_item[.@i]);
+						if (.@itemname$ == "null" || .@itemname$ == "") .@itemname$ = "未知物品(" + $@MobDrop_item[.@i] + ")";
+						.@rate = $@MobDrop_rate[.@i];
+						.@int_p = .@rate / 100;
+						.@dec_p = .@rate % 100;
+						.@dec_str$ = (.@dec_p < 10) ? "0" + .@dec_p : "" + .@dec_p;
+						mes .@itemname$ + " - " + .@int_p + "." + .@dec_str$ + "%";
+					}
+				}
+				next;
+			}
+		}
+	}
+	close;
+}
+
+// 登入事件
+-	script	自動練功登入初始化	-1,{
+OnPCLoginEvent:
+	autofarm_active = 0;
+	@vip_farm_merc_purge = 0;
+	autoassist_active = 0;
+	// VIP farm merc: login never resumes farm; purge residue after merc async load
+	@vip_merc_login_purge = 1;
+	addtimer 8000, strnpcinfo(0) + "::OnVipMercLoginPurge";
+	.@vip = callfunc("get_vip_level");
+	@vip_level = .@vip;
+	refresh_pandas_vip; // 清 C++ 快取並重算常駐加成（含限時到期降級）
+	// 非 VIP 不可用無怪傳送：強制關閉
+	if (.@vip < 1 && autofarm_teleport_sec > 0)
+		autofarm_teleport_sec = 0;
+	// autofarm teleport min 3 sec
+	if (autofarm_teleport_sec > 0 && autofarm_teleport_sec < 3)
+		autofarm_teleport_sec = 3;
+	// 緊急逃跑預設：HP 20%／被 3 隻圍攻（0＝關該條件；僅首次初始化；觸發需 VIP+）
+	if (!autofarm_escape_inited) {
+		autofarm_escape_hp_pct = 20;
+		autofarm_escape_mob_cnt = 3;
+		autofarm_escape_inited = 1;
+	}
+	// VIP 不足時關閉魔物過濾開關（名單保留，升等後可再開）
+	if (.@vip < 4 && autofarm_only_on)
+		autofarm_only_on = 0;
+	if (.@vip < 4 && autofarm_skip_on)
+		autofarm_skip_on = 0;
+	// VIP/5 自動狀態改為僅掛機中給予（見 F_VipRefreshBuffs∕pc_refresh_pandas_vip_buffs）
+	deltimer strnpcinfo(0) + "::OnVipBuffTick"; // 20261021 avoid duplicate timers
+	addtimer 240000, strnpcinfo(0) + "::OnVipBuffTick";
+	if (.@vip >= 1 && countitem(31000) == 0) {
+		if (checkweight(31000, 1)) {
+			getitem 31000, 1;
+			#autofarm_item_pending = 0;
+		} else {
+			dispbottom "背包已滿，無法領取 VIP 自動練功指南";
+			dispbottom "請清出背包空間後重新登入";
+			#autofarm_item_pending = 1;
+		}
+	}
+	if (#autofarm_item_pending == 1 && countitem(31000) == 0) {
+		if (checkweight(31000, 1)) {
+			getitem 31000, 1;
+			#autofarm_item_pending = 0;
+			dispbottom "已補發 VIP 自動練功指南";
+		}
+	}
+	// 四層自動拾取已由伺服器 C++ pc_autoloot_load_sql 於登入時靜默還原（含類型 11/12 與黑白名單），此處僅顯示一行摘要
+	.@cid = getcharid(0);
+	.@al_rate = 0; .@al_type = 0;
+	query_sql("SELECT `autoloot_rate`, `autoloottype` FROM `autoloot_config` WHERE `char_id` = " + .@cid, .@al_rate, .@al_type);
+	.@wl_cnt = 0; .@bl_cnt = 0;
+	query_sql("SELECT COUNT(*) FROM `autoloot_items` WHERE `char_id` = " + .@cid + " AND `slot` < 200", .@wl_cnt);
+	query_sql("SELECT COUNT(*) FROM `autoloot_items` WHERE `char_id` = " + .@cid + " AND `slot` >= 200", .@bl_cnt);
+	if (autofarm_loot_mode == 4) {
+		dispbottom "[自動拾取] 目前為關閉狀態（白名單 " + .@wl_cnt + "／黑名單 " + .@bl_cnt + " 已保留）";
+	} else {
+		dispbottom "[自動拾取] 已還原設定（掉率:" + .@al_rate + "% 白名單:" + .@wl_cnt + " 黑名單:" + .@bl_cnt + " 必撿卡:" + autofarm_loot_fc + " 必撿影子:" + autofarm_loot_fs + "）";
+	}
+	end;
+
+OnPCEnterMapExpress:
+	// After warp, merc may be off-map when C++ autofarm_stop runs (unit_remove_map no-op).
+	// Delay purge until LoadEndAck re-adds merc, then dismiss VIP-farm classes if not farming.
+	if (autofarm_active) end;
+	if (!@vip_farm_merc_purge) end;
+	addtimer 500, strnpcinfo(0) + "::OnVipMercMapPurge";
+	end;
+
+OnVipMercMapPurge:
+	@vip_farm_merc_purge = 0;
+	if (autofarm_active) end;
+	.@c = getmercinfo(1);
+	if (.@c == 1965 || .@c == 2060 || .@c == 6026 || .@c == 2058 || .@c == 1967)
+		mercenary_delete getcharid(0),2;
+	end;
+OnPCMerCallExpress:
+	// Relog reload of VIP-farm merc classes while not farming -> dismiss
+	if (!@vip_merc_login_purge) end;
+	if (autofarm_active) end;
+	.@c = @mer_classid;
+	if (.@c == 1965 || .@c == 2060 || .@c == 6026 || .@c == 2058 || .@c == 1967) {
+		if (getmercinfo(1))
+			mercenary_delete getcharid(0),2;
+	}
+	end;
+
+OnVipMercLoginPurge:
+	@vip_merc_login_purge = 0;
+	if (autofarm_active) end;
+	.@c = getmercinfo(1);
+	if (.@c == 1965 || .@c == 2060 || .@c == 6026 || .@c == 2058 || .@c == 1967)
+		mercenary_delete getcharid(0),2;
+	end;
+
+OnVipBuffTick:
+	@vip_level = callfunc("get_vip_level");
+	if (autofarm_active)
+		callfunc "F_VipRefreshBuffs";
+	deltimer strnpcinfo(0) + "::OnVipBuffTick"; // 20261021 avoid duplicate timers
+	addtimer 240000, strnpcinfo(0) + "::OnVipBuffTick";
+	end;
+}
+
+// 套用當前 SQL VIP：同步 @vip_level、清 C++ 快取、重算數值（限時卡∕禮包∕任務升級共用）
+function	script	F_VipApplyNow	{
+	@vip_cached = 0;
+	.@vip = callfunc("get_vip_level");
+	@vip_level = .@vip;
+	refresh_pandas_vip;
+	return .@vip;
+}
+
+// VIP/5 自動狀態（天賜∕加速∕聖母∕天擊）- 僅自動練功掛機中
+function	script	F_VipRefreshBuffs	{
+	if (!autofarm_active) return;
+	.@vip = @vip_level;
+	if (.@vip < 1) .@vip = callfunc("get_vip_level");
+	if (.@vip < 4) return;
+	sc_start SC_BLESSING, 300000, 10;
+	sc_start SC_INCREASEAGI, 300000, 10;
+	if (.@vip >= 4) {
+		sc_start SC_MAGNIFICAT, 300000, 5;
+		sc_start SC_ANGELUS, 300000, 10;
+	}
+	return;
+}
+
+function	script	F_VipClearBuffs	{
+	.@vip = @vip_level;
+	if (.@vip < 1) .@vip = callfunc("get_vip_level");
+	if (.@vip < 4) return;
+	sc_end SC_BLESSING;
+	sc_end SC_INCREASEAGI;
+	sc_end SC_MAGNIFICAT;
+	sc_end SC_ANGELUS;
+	return;
+}
+
+// 自動拾取設定選單 (四轉四層系統：白名單 > 黑名單 > 必撿卡片/影子 > 類型/掉率/附魔)
+function	script	autofarm_autoloot_menu	{
+	while (true) {
+		.@fc_s$ = autofarm_loot_fc ? "^00AA00開^000000" : "^777777關^000000";
+		.@fs_s$ = autofarm_loot_fs ? "^00AA00開^000000" : "^777777關^000000";
+		.@kn_s$ = autofarm_loot_kn ? "^00AA00開^000000" : "^777777關^000000";
+		mes "[四轉自動拾取設定]";
+		mes "優先序：^0055FF白名單(必撿)^000000 > ^FF0000黑名單(必不撿)^000000 > 卡片/影子 > 類型/詞條";
+		mes "必撿卡片[" + .@fc_s$ + "] 必撿影子裝[" + .@fs_s$ + "] 保留無詞條裝[" + .@kn_s$ + "]";
+		next;
+		.@sel = select(
+			"一鍵預設方案 (四轉農裝/副本刷材/全撿/關閉)",
+			"第1層：強制必撿 (卡片/影子/白名單40格/掉率)",
+			"第2層：強制黑名單 (最多30格，必不撿)",
+			"第3層：道具類型勾選 (含影子裝/碎片)",
+			"第4層：裝備附魔詞條過濾 (含保留無詞條固定裝)",
+			"返回"
+		);
+		switch (.@sel) {
+			case 1:
+				.@ps = select(
+					"四轉農裝推薦 (必撿卡+影子+保留無詞條)",
+					"副本刷材 (藥水/消耗+碎片/雜物/卡/影子)",
+					"全部拾取 (100% 不看詞條)",
+					"關閉拾取 (保留黑白名單)",
+					"返回"
+				);
+				if (.@ps >= 1 && .@ps <= 4) {
+					atcommand "@autofarm loot preset " + (.@ps - 1);
+					mes "[四轉自動拾取設定]";
+					mes "已套用預設方案（已保留白名單與黑名單）。";
+					next;
+				}
+				break;
+			case 2:
+				.@s1 = select(
+					"切換必撿卡片 (" + (autofarm_loot_fc ? "目前開" : "目前關") + ")",
+					"切換必撿影子裝 (" + (autofarm_loot_fs ? "目前開" : "目前關") + ")",
+					"新增白名單道具 ID (最多40格)",
+					"移除白名單道具 ID",
+					"清空白名單清單",
+					"查看白名單清單",
+					"設定稀有掉率門檻 (0~100%)",
+					"返回"
+				);
+				if (.@s1 == 1) {
+					atcommand "@autofarm mset fc=" + (autofarm_loot_fc ? 0 : 1);
+				} else if (.@s1 == 2) {
+					atcommand "@autofarm mset fs=" + (autofarm_loot_fs ? 0 : 1);
+				} else if (.@s1 == 3) {
+					mes "[第1層白名單]";
+					mes "請輸入要必撿的道具編號 (ID)：";
+					next;
+					input .@iid;
+					if (.@iid > 0) atcommand "@autofarm loot id +" + .@iid;
+				} else if (.@s1 == 4) {
+					mes "[第1層白名單]";
+					mes "請輸入要移除的道具編號 (ID)：";
+					next;
+					input .@iid;
+					if (.@iid > 0) atcommand "@autofarm loot id -" + .@iid;
+				} else if (.@s1 == 5) {
+					atcommand "@autofarm loot id reset";
+				} else if (.@s1 == 6) {
+					atcommand "@alootid";
+				} else if (.@s1 == 7) {
+					mes "[稀有掉率門檻]";
+					mes "請輸入 0~100（例：10 代表 <=10% 自動撿，0 代表關閉）：";
+					next;
+					input .@rate;
+					if (.@rate >= 0 && .@rate <= 100) atcommand "@autofarm loot rate " + .@rate;
+				}
+				break;
+			case 3:
+				.@s2 = select("新增黑名單道具 ID (最多30格):移除黑名單道具 ID:清空黑名單:查看黑名單:返回");
+				if (.@s2 == 1) {
+					mes "[第2層黑名單]";
+					mes "請輸入絕對不撿的道具編號 (ID)：";
+					next;
+					input .@iid;
+					if (.@iid > 0) atcommand "@autofarm loot bl +" + .@iid;
+				} else if (.@s2 == 2) {
+					mes "[第2層黑名單]";
+					mes "請輸入要移出黑名單的道具編號 (ID)：";
+					next;
+					input .@iid;
+					if (.@iid > 0) atcommand "@autofarm loot bl -" + .@iid;
+				} else if (.@s2 == 3) {
+					atcommand "@autofarm loot bl reset";
+				} else if (.@s2 == 4) {
+					.@cnt = query_sql("SELECT `item_id` FROM `autoloot_items` WHERE `char_id` = " + getcharid(0) + " AND `slot` >= 200", .@bl_arr);
+					mes "[第2層黑名單] 共 " + .@cnt + " / 30 筆：";
+					for (.@i = 0; .@i < .@cnt; .@i++) mes "ID: " + .@bl_arr[.@i] + " (" + getitemname(.@bl_arr[.@i]) + ")";
+					next;
+				}
+				break;
+			case 4:
+				.@sub = select("新增類型:移除類型:清空所有類型:查看目前類型:返回");
+				if (.@sub == 1 || .@sub == 2) {
+					.@op$ = (.@sub == 1) ? "+" : "-";
+					.@sub2 = select("恢復品(0)","消耗品/碎片箱(2)","雜物(3)","防具(4)","武器(5)","卡片(6)","彈藥(10)","延遲消耗(11)","影子裝備(12)","返回");
+					if (.@sub2 == 10) break;
+					.@tid = 0;
+					if (.@sub2 == 1) .@tid = 0;
+					else if (.@sub2 == 2) .@tid = 2;
+					else if (.@sub2 == 3) .@tid = 3;
+					else if (.@sub2 == 4) .@tid = 4;
+					else if (.@sub2 == 5) .@tid = 5;
+					else if (.@sub2 == 6) .@tid = 6;
+					else if (.@sub2 == 7) .@tid = 10;
+					else if (.@sub2 == 8) .@tid = 11;
+					else if (.@sub2 == 9) .@tid = 12;
+					atcommand "@autofarm loot type " + .@op$ + .@tid;
+				} else if (.@sub == 3) {
+					atcommand "@autofarm loot type reset";
+				} else if (.@sub == 4) {
+					atcommand "@autoloottype";
+				}
+				break;
+			case 5:
+				callfunc "autofarm_opt_filter_menu";
+				break;
+			case 6:
+				return;
+		}
+	}
+	return;
+}
+
+// 裝備附魔過濾設定選單
+function	script	autofarm_opt_filter_menu	{
+	while (true) {
+		mes "[裝備附魔過濾設定]";
+		mes "可針對各部位自訂詞條門檻（含四轉詞條與影子裝）；未設門檻依常規拾取。";
+		mes "^0055FF保留無隨機詞條固定裝備(R版/副本裝)^000000：" + (autofarm_loot_kn ? "^00AA00開啟^000000" : "^FF0000關閉^000000");
+		mes "--------------------------------";
+		.@m = select(
+			"【武器】附魔過濾 (" + ((autofarm_opt_p0_k & 32768) ? ("^0000FF最少" + (autofarm_opt_p0_m > 0 ? autofarm_opt_p0_m : 1) + "條任意詞條^000000") : (autofarm_opt_p0_m > 0 ? ("^0000FF最少" + autofarm_opt_p0_m + "條^000000") : "^777777不限^000000")) + ")",
+			"【鎧甲】附魔過濾 (" + ((autofarm_opt_p1_k & 32768) ? ("^0000FF最少" + (autofarm_opt_p1_m > 0 ? autofarm_opt_p1_m : 1) + "條任意詞條^000000") : (autofarm_opt_p1_m > 0 ? ("^0000FF最少" + autofarm_opt_p1_m + "條^000000") : "^777777不限^000000")) + ")",
+			"【盾牌】附魔過濾 (" + ((autofarm_opt_p2_k & 32768) ? ("^0000FF最少" + (autofarm_opt_p2_m > 0 ? autofarm_opt_p2_m : 1) + "條任意詞條^000000") : (autofarm_opt_p2_m > 0 ? ("^0000FF最少" + autofarm_opt_p2_m + "條^000000") : "^777777不限^000000")) + ")",
+			"【鞋子】附魔過濾 (" + ((autofarm_opt_p3_k & 32768) ? ("^0000FF最少" + (autofarm_opt_p3_m > 0 ? autofarm_opt_p3_m : 1) + "條任意詞條^000000") : (autofarm_opt_p3_m > 0 ? ("^0000FF最少" + autofarm_opt_p3_m + "條^000000") : "^777777不限^000000")) + ")",
+			"【披肩】附魔過濾 (" + ((autofarm_opt_p4_k & 32768) ? ("^0000FF最少" + (autofarm_opt_p4_m > 0 ? autofarm_opt_p4_m : 1) + "條任意詞條^000000") : (autofarm_opt_p4_m > 0 ? ("^0000FF最少" + autofarm_opt_p4_m + "條^000000") : "^777777不限^000000")) + ")",
+			"【頭部】附魔過濾 (" + ((autofarm_opt_p5_k & 32768) ? ("^0000FF最少" + (autofarm_opt_p5_m > 0 ? autofarm_opt_p5_m : 1) + "條任意詞條^000000") : (autofarm_opt_p5_m > 0 ? ("^0000FF最少" + autofarm_opt_p5_m + "條^000000") : "^777777不限^000000")) + ")",
+			"【飾品】附魔過濾 (" + ((autofarm_opt_p6_k & 32768) ? ("^0000FF最少" + (autofarm_opt_p6_m > 0 ? autofarm_opt_p6_m : 1) + "條任意詞條^000000") : (autofarm_opt_p6_m > 0 ? ("^0000FF最少" + autofarm_opt_p6_m + "條^000000") : "^777777不限^000000")) + ")",
+			"切換保留無詞條固定裝 (" + (autofarm_loot_kn ? "目前開" : "目前關") + ")",
+			"一鍵清空所有部位過濾",
+			"返回上一層"
+		);
+		if (.@m == 8) {
+			atcommand "@autofarm mset kn=" + (autofarm_loot_kn ? 0 : 1);
+			next;
+			continue;
+		}
+		if (.@m == 9) .@m = 8;
+		else if (.@m == 10) .@m = 9;
+		if (.@m >= 1 && .@m <= 7) {
+			.@p = .@m - 1;
+			callsub L_EditPart, .@p;
+		} else if (.@m == 8) {
+			for (.@i = 0; .@i < 7; .@i++) {
+				setd "autofarm_opt_p" + .@i + "_m", 0;
+				setd "autofarm_opt_p" + .@i + "_k", 0;
+				setd "autofarm_opt_p" + .@i + "_v", 0;
+			}
+			autofarm_opt_min = 0;
+			autofarm_opt_mask = 0;
+			autofarm_opt_val_atk = 0;
+			atcommand "@autofarm mset om=0 ok=0 oa=0 op0_m=0 op0_k=0 op0_v=0 op1_m=0 op1_k=0 op1_v=0 op2_m=0 op2_k=0 op2_v=0"; atcommand "@autofarm mset op3_m=0 op3_k=0 op3_v=0 op4_m=0 op4_k=0 op4_v=0 op5_m=0 op5_k=0 op5_v=0 op6_m=0 op6_k=0 op6_v=0"; // 2026-10-26 autostore2：同步懸浮窗
+			autofarm_reload(getcharid(0));
+			mes "[裝備附魔過濾設定]";
+			mes "已清空所有部位附魔過濾，恢復拾取所有裝備。";
+			next;
+		} else {
+			return;
+		}
+	}
+	return;
+
+L_EditPart:
+	.@p = getarg(0);
+	.@pnames$[0] = "【武器】";
+	.@pnames$[1] = "【鎧甲】";
+	.@pnames$[2] = "【盾牌】";
+	.@pnames$[3] = "【鞋子】";
+	.@pnames$[4] = "【披肩】";
+	.@pnames$[5] = "【頭部】";
+	.@pnames$[6] = "【飾品】";
+
+	while (true) {
+		mes "[" + .@pnames$[.@p] + " 附魔過濾設定]";
+		mes "--------------------------------";
+		.@min = getd("autofarm_opt_p" + .@p + "_m");
+		.@mask0 = getd("autofarm_opt_p" + .@p + "_k");
+		if (.@p == 0 && (.@mask0 & 32768))
+			mes "- 最少詞條數：^0000FF至少 " + (.@min > 0 ? .@min : 1) + " 條 (任意詞條，武器上每一行都算)^000000";
+		else if (.@min == 0)
+			mes "- 最少詞條數 (只算符合分類的詞條)：^777777不限 (依常規拾取)^000000";
+		else
+			mes "- 最少詞條數：^0000FF至少 " + .@min + " 條符合分類的詞條^000000";
+
+		.@mask = getd("autofarm_opt_p" + .@p + "_k");
+		.@val = getd("autofarm_opt_p" + .@p + "_v");
+
+		mes "- 詞條分類白名單：";
+		if (.@mask == 0) {
+			mes "  ^777777未勾選 (只計入內建分類的詞條)^000000";
+		} else {
+			.@list$ = "";
+			if (.@p == 0) {
+				if (.@mask & 1)   .@list$ = .@list$ + "物攻 ";
+				if (.@mask & 2)   .@list$ = .@list$ + "魔攻 ";
+				if (.@mask & 4)   .@list$ = .@list$ + "遠傷 ";
+				if (.@mask & 8)   .@list$ = .@list$ + "暴擊 ";
+				if (.@mask & 16)  .@list$ = .@list$ + "攻速 ";
+				if (.@mask & 32)  .@list$ = .@list$ + "減詠 ";
+				if (.@mask & 64)  .@list$ = .@list$ + "Boss破防 ";
+				if (.@mask & 128) .@list$ = .@list$ + "屬性/技能 ";
+				if (.@mask & 256)   .@list$ = .@list$ + "力量STR ";
+				if (.@mask & 512)   .@list$ = .@list$ + "敏捷AGI ";
+				if (.@mask & 1024)  .@list$ = .@list$ + "智力INT ";
+				if (.@mask & 2048)  .@list$ = .@list$ + "靈巧DEX ";
+				if (.@mask & 4096)  .@list$ = .@list$ + "幸運LUK ";
+				if (.@mask & 8192)  .@list$ = .@list$ + "命中HIT ";
+				if (.@mask & 16384) .@list$ = .@list$ + "HP/SP ";
+				if (.@mask & 32768) .@list$ = .@list$ + "^FF0000任意詞條(每行都算)^008800 ";
+			} else if (.@p == 1) {
+				if (.@mask & 1)   .@list$ = .@list$ + "屬性甲 ";
+				if (.@mask & 2)   .@list$ = .@list$ + "近戰減傷 ";
+				if (.@mask & 4)   .@list$ = .@list$ + "MaxHP/SP ";
+				if (.@mask & 8)   .@list$ = .@list$ + "屬性耐性 ";
+				if (.@mask & 16)  .@list$ = .@list$ + "種族抗性 ";
+				if (.@mask & 32)  .@list$ = .@list$ + "VIT/INT ";
+			} else if (.@p == 2) {
+				if (.@mask & 1)   .@list$ = .@list$ + "魔法減免 ";
+				if (.@mask & 2)   .@list$ = .@list$ + "近戰反彈 ";
+				if (.@mask & 4)   .@list$ = .@list$ + "種族抗性 ";
+				if (.@mask & 8)   .@list$ = .@list$ + "MaxHP% ";
+				if (.@mask & 16)  .@list$ = .@list$ + "DEF/MDEF ";
+				if (.@mask & 32)  .@list$ = .@list$ + "VIT ";
+			} else if (.@p == 3) {
+				if (.@mask & 1)   .@list$ = .@list$ + "移動速度 ";
+				if (.@mask & 2)   .@list$ = .@list$ + "MaxHP% ";
+				if (.@mask & 4)   .@list$ = .@list$ + "MaxSP% ";
+				if (.@mask & 8)   .@list$ = .@list$ + "HP恢復 ";
+				if (.@mask & 16)  .@list$ = .@list$ + "SP恢復 ";
+				if (.@mask & 32)  .@list$ = .@list$ + "AGI/VIT ";
+			} else if (.@p == 4) {
+				if (.@mask & 1)   .@list$ = .@list$ + "屬性耐性 ";
+				if (.@mask & 2)   .@list$ = .@list$ + "種族抗性 ";
+				if (.@mask & 4)   .@list$ = .@list$ + "迴避FLEE ";
+				if (.@mask & 8)   .@list$ = .@list$ + "AGI/VIT/DEX ";
+			} else if (.@p == 5) {
+				if (.@mask & 1)   .@list$ = .@list$ + "後延遲縮短 ";
+				if (.@mask & 2)   .@list$ = .@list$ + "MaxHP% ";
+				if (.@mask & 4)   .@list$ = .@list$ + "MDEF ";
+				if (.@mask & 8)   .@list$ = .@list$ + "SP恢復 ";
+				if (.@mask & 16)  .@list$ = .@list$ + "STR/INT/DEX ";
+			} else if (.@p == 6) {
+				if (.@mask & 1)   .@list$ = .@list$ + "擊殺經驗加成 ";
+				if (.@mask & 2)   .@list$ = .@list$ + "變動詠唱縮短 ";
+				if (.@mask & 4)   .@list$ = .@list$ + "攻速ASPD ";
+				if (.@mask & 8)   .@list$ = .@list$ + "暴擊率CRI ";
+				if (.@mask & 16)  .@list$ = .@list$ + "MaxHP% ";
+				if (.@mask & 32)  .@list$ = .@list$ + "六維素質 ";
+			}
+			mes "  ^008800" + .@list$ + "^000000";
+		}
+
+		mes "- 核心數值門檻：";
+		if (.@val <= 0) {
+			mes "  ^777777無限制^000000";
+		} else {
+			if (.@p == 0) mes "  ^FF0000攻擊/增傷 >= " + .@val + "^000000";
+			else if (.@p == 3) mes "  ^FF0000移速 >= " + .@val + "%^000000";
+			else if (.@p == 6) mes "  ^FF0000經驗加成 >= " + .@val + "%^000000";
+			else mes "  ^FF0000數值 >= " + .@val + "^000000";
+		}
+		mes "--------------------------------";
+		next;
+		.@sub = select(
+			"設定最少詞條數 (符合分類的詞條)",
+			"設定詞條分類白名單 (含任意詞條)",
+			"設定數值門檻",
+			"清空此部位設定 (不限條件)",
+			"返回部位選單"
+		);
+		switch (.@sub) {
+			case 1:
+				mes "[最少詞條數]";
+				mes "請選擇至少要有幾條「符合分類的詞條」：";
+				if (.@p == 0) mes "^777777(武器若開啟「任意詞條都算」，則為武器上所有詞條的行數)^000000";
+				next;
+				.@c = select("0 條 (不限條件)", "至少 1 條符合分類的詞條", "至少 2 條符合分類的詞條", "至少 3 條符合分類的詞條", "至少 4 條符合分類的詞條", "至少 5 條符合分類的詞條", "取消");
+				if (.@c >= 1 && .@c <= 6) {
+					setd "autofarm_opt_p" + .@p + "_m", .@c - 1;
+					atcommand "@autofarm mset op" + .@p + "_m=" + (.@c - 1);
+					autofarm_reload(getcharid(0));
+					mes "[最少詞條數]";
+					if (.@c == 1) mes "已設定為：不限條數";
+					else mes "已設定為：至少 " + (.@c - 1) + " 條符合分類的詞條";
+					next;
+				}
+				break;
+			case 2:
+				callsub L_EditMask, .@p;
+				break;
+			case 3:
+				mes "[數值門檻設定]";
+				if (.@p == 0) mes "請輸入攻擊/增傷數值門檻 (0~500，輸入0為不限)：";
+				else if (.@p == 3) mes "請輸入移動速度門檻百分比 (例如30=移速+30%才留，輸入0不限)：";
+				else if (.@p == 6) mes "請輸入經驗加成門檻百分比 (例如3=經驗+3%才留，輸入0不限)：";
+				else mes "請輸入數值門檻 (0~500，輸入0為不限)：";
+				next;
+				input .@inp_val;
+				if (.@inp_val < 0) .@inp_val = 0;
+				if (.@inp_val > 500) .@inp_val = 500;
+				setd "autofarm_opt_p" + .@p + "_v", .@inp_val;
+				autofarm_reload(getcharid(0));
+				mes "[數值門檻設定]";
+				mes "已更新數值門檻為：" + .@inp_val;
+				next;
+				break;
+			case 4:
+				setd "autofarm_opt_p" + .@p + "_m", 0;
+				setd "autofarm_opt_p" + .@p + "_k", 0;
+				atcommand "@autofarm mset op" + .@p + "_k=0";
+				setd "autofarm_opt_p" + .@p + "_v", 0;
+				autofarm_reload(getcharid(0));
+				mes "[" + .@pnames$[.@p] + " 附魔過濾設定]";
+				mes "已清空該部位過濾，該部位裝備將正常拾取。";
+				next;
+				break;
+			case 5:
+				return;
+		}
+	}
+	return;
+
+L_EditMask:
+	.@p = getarg(0);
+	while (true) {
+		.@mask = getd("autofarm_opt_p" + .@p + "_k");
+		mes "[詞條分類白名單設定]";
+		mes "點擊分類名稱可切換【已選/未選】(已選的分類才會計入條數)：";
+		next;
+		if (.@p == 0) {
+			.@m0$ = (.@mask & 1) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m1$ = (.@mask & 2) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m2$ = (.@mask & 4) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m3$ = (.@mask & 8) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m4$ = (.@mask & 16) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m5$ = (.@mask & 32) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m6$ = (.@mask & 64) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m7$ = (.@mask & 128) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@st = 0;
+			for (.@b = 8; .@b <= 14; .@b++) {
+				if (.@mask & (1 << .@b)) .@st++;
+			}
+			.@ma$ = (.@mask & 32768) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@s = select(
+				.@m0$ + " 物理攻擊 (ATK/ATK%)",
+				.@m1$ + " 魔法攻擊 (MATK/MATK%)",
+				.@m2$ + " 遠距離物理傷害%",
+				.@m3$ + " 暴擊率 / 暴擊傷害%",
+				.@m4$ + " 攻擊速度 (ASPD/二刀)",
+				.@m5$ + " 變動詠唱 / 雙倍施法",
+				.@m6$ + " Boss破防 / 種族增傷%",
+				.@m7$ + " 武器屬性賦予 / 自帶技能",
+				"素質類詞條 (力/敏/智/靈/幸/命中/HP/SP) 已選 " + .@st + " 項 -> 進入設定",
+				.@ma$ + " ^FF0000任意詞條都算^000000 (武器上每一行詞條都計入條數)",
+				"清空此部位白名單 (不限屬性)",
+				"完成返回"
+			);
+			if (.@s >= 1 && .@s <= 8) {
+				setd "autofarm_opt_p" + .@p + "_k", .@mask ^ (1 << (.@s - 1));
+				atcommand "@autofarm mset op0_k=" + getd("autofarm_opt_p0_k");
+				autofarm_reload(getcharid(0));
+			} else if (.@s == 9) {
+				callsub L_EditMaskStat, .@p;
+			} else if (.@s == 10) {
+				setd "autofarm_opt_p" + .@p + "_k", .@mask ^ 32768;
+				atcommand "@autofarm mset op0_k=" + getd("autofarm_opt_p0_k");
+				autofarm_reload(getcharid(0));
+			} else if (.@s == 11) {
+				setd "autofarm_opt_p" + .@p + "_k", 0;
+								atcommand "@autofarm mset op" + .@p + "_k=0";
+				autofarm_reload(getcharid(0));
+			} else break;
+		} else if (.@p == 1) {
+			.@m0 = (.@mask & 1) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m1 = (.@mask & 2) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m2 = (.@mask & 4) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m3 = (.@mask & 8) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m4 = (.@mask & 16) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m5 = (.@mask & 32) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@s = select(
+				.@m0 + " 自帶屬性甲 (水/火/風/地/聖/暗/毒)",
+				.@m1 + " 近戰物理傷害減輕 (1~5%)",
+				.@m2 + " 最大生命/魔力 (MaxHP%/SP%)",
+				.@m3 + " 屬性耐性 (暗/火/地/聖/水/風)",
+				.@m4 + " 種族抗性 (傷害減輕)",
+				.@m5 + " 體質 / 智力 (VIT/INT)",
+				"清空此部位白名單 (不限屬性)",
+				"完成返回"
+			);
+			if (.@s >= 1 && .@s <= 6) {
+				setd "autofarm_opt_p" + .@p + "_k", .@mask ^ (1 << (.@s - 1));
+				atcommand "@autofarm mset op" + .@p + "_k=" + getd("autofarm_opt_p" + .@p + "_k");
+				autofarm_reload(getcharid(0));
+			} else if (.@s == 7) {
+				setd "autofarm_opt_p" + .@p + "_k", 0;
+				atcommand "@autofarm mset op" + .@p + "_k=0";
+				autofarm_reload(getcharid(0));
+			} else break;
+		} else if (.@p == 2) {
+			.@m0 = (.@mask & 1) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m1 = (.@mask & 2) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m2 = (.@mask & 4) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m3 = (.@mask & 8) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m4 = (.@mask & 16) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m5 = (.@mask & 32) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@s = select(
+				.@m0 + " 魔法傷害減輕 (1~5%)",
+				.@m1 + " 近戰物理反彈 (1~5%)",
+				.@m2 + " 種族抗性 (傷害減輕)",
+				.@m3 + " 最大生命 (MaxHP%)",
+				.@m4 + " 物理/魔法防禦 (DEF/MDEF)",
+				.@m5 + " 體質 (VIT)",
+				"清空此部位白名單 (不限屬性)",
+				"完成返回"
+			);
+			if (.@s >= 1 && .@s <= 6) {
+				setd "autofarm_opt_p" + .@p + "_k", .@mask ^ (1 << (.@s - 1));
+				atcommand "@autofarm mset op" + .@p + "_k=" + getd("autofarm_opt_p" + .@p + "_k");
+				autofarm_reload(getcharid(0));
+			} else if (.@s == 7) {
+				setd "autofarm_opt_p" + .@p + "_k", 0;
+				atcommand "@autofarm mset op" + .@p + "_k=0";
+				autofarm_reload(getcharid(0));
+			} else break;
+		} else if (.@p == 3) {
+			.@m0 = (.@mask & 1) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m1 = (.@mask & 2) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m2 = (.@mask & 4) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m3 = (.@mask & 8) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m4 = (.@mask & 16) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m5 = (.@mask & 32) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@s = select(
+				.@m0 + " 移動速度增加 (10~60%)",
+				.@m1 + " 最大生命 (MaxHP%)",
+				.@m2 + " 最大魔力 (MaxSP%)",
+				.@m3 + " HP自然恢復率",
+				.@m4 + " SP自然恢復率",
+				.@m5 + " 敏捷 / 體質 (AGI/VIT)",
+				"清空此部位白名單 (不限屬性)",
+				"完成返回"
+			);
+			if (.@s >= 1 && .@s <= 6) {
+				setd "autofarm_opt_p" + .@p + "_k", .@mask ^ (1 << (.@s - 1));
+				atcommand "@autofarm mset op" + .@p + "_k=" + getd("autofarm_opt_p" + .@p + "_k");
+				autofarm_reload(getcharid(0));
+			} else if (.@s == 7) {
+				setd "autofarm_opt_p" + .@p + "_k", 0;
+				atcommand "@autofarm mset op" + .@p + "_k=0";
+				autofarm_reload(getcharid(0));
+			} else break;
+		} else if (.@p == 4) {
+			.@m0 = (.@mask & 1) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m1 = (.@mask & 2) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m2 = (.@mask & 4) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m3 = (.@mask & 8) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@s = select(
+				.@m0 + " 屬性耐性 (水/火/風/地等)",
+				.@m1 + " 種族抗性 (傷害減輕)",
+				.@m2 + " 迴避率 (FLEE)",
+				.@m3 + " 敏捷/體質/靈巧 (AGI/VIT/DEX)",
+				"清空此部位白名單 (不限屬性)",
+				"完成返回"
+			);
+			if (.@s >= 1 && .@s <= 4) {
+				setd "autofarm_opt_p" + .@p + "_k", .@mask ^ (1 << (.@s - 1));
+				atcommand "@autofarm mset op" + .@p + "_k=" + getd("autofarm_opt_p" + .@p + "_k");
+				autofarm_reload(getcharid(0));
+			} else if (.@s == 5) {
+				setd "autofarm_opt_p" + .@p + "_k", 0;
+				atcommand "@autofarm mset op" + .@p + "_k=0";
+				autofarm_reload(getcharid(0));
+			} else break;
+		} else if (.@p == 5) {
+			.@m0 = (.@mask & 1) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m1 = (.@mask & 2) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m2 = (.@mask & 4) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m3 = (.@mask & 8) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m4 = (.@mask & 16) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@s = select(
+				.@m0 + " 技能後延遲縮短 (1~5%)",
+				.@m1 + " 最大生命 (MaxHP%)",
+				.@m2 + " 魔法防禦 (MDEF)",
+				.@m3 + " SP自然恢復率",
+				.@m4 + " 力量/智力/靈巧 (STR/INT/DEX)",
+				"清空此部位白名單 (不限屬性)",
+				"完成返回"
+			);
+			if (.@s >= 1 && .@s <= 5) {
+				setd "autofarm_opt_p" + .@p + "_k", .@mask ^ (1 << (.@s - 1));
+				atcommand "@autofarm mset op" + .@p + "_k=" + getd("autofarm_opt_p" + .@p + "_k");
+				autofarm_reload(getcharid(0));
+			} else if (.@s == 6) {
+				setd "autofarm_opt_p" + .@p + "_k", 0;
+				atcommand "@autofarm mset op" + .@p + "_k=0";
+				autofarm_reload(getcharid(0));
+			} else break;
+		} else if (.@p == 6) {
+			.@m0 = (.@mask & 1) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m1 = (.@mask & 2) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m2 = (.@mask & 4) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m3 = (.@mask & 8) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m4 = (.@mask & 16) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@m5 = (.@mask & 32) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+			.@s = select(
+				.@m0 + " 魔物擊殺經驗加成 (1~5%)",
+				.@m1 + " 變動詠唱縮短 (1~5%)",
+				.@m2 + " 攻擊速度 (ASPD)",
+				.@m3 + " 暴擊率 (CRI)",
+				.@m4 + " 最大生命 (MaxHP%)",
+				.@m5 + " 全六圍素質 (STR~LUK)",
+				"清空此部位白名單 (不限屬性)",
+				"完成返回"
+			);
+			if (.@s >= 1 && .@s <= 6) {
+				setd "autofarm_opt_p" + .@p + "_k", .@mask ^ (1 << (.@s - 1));
+				atcommand "@autofarm mset op" + .@p + "_k=" + getd("autofarm_opt_p" + .@p + "_k");
+				autofarm_reload(getcharid(0));
+			} else if (.@s == 7) {
+				setd "autofarm_opt_p" + .@p + "_k", 0;
+				atcommand "@autofarm mset op" + .@p + "_k=0";
+				autofarm_reload(getcharid(0));
+			} else break;
+		}
+	}
+	return;
+
+L_EditMaskStat:
+	.@p = getarg(0);
+	while (true) {
+		.@mask = getd("autofarm_opt_p" + .@p + "_k");
+		mes "[素質類詞條]";
+		mes "勾選要計入條數的素質類詞條：";
+		mes "^777777只在「符合分類」計算時有效；若已開「任意詞條都算」，所有詞條都算。^000000";
+		next;
+		.@t0$ = (.@mask & 256) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+		.@t1$ = (.@mask & 512) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+		.@t2$ = (.@mask & 1024) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+		.@t3$ = (.@mask & 2048) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+		.@t4$ = (.@mask & 4096) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+		.@t5$ = (.@mask & 8192) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+		.@t6$ = (.@mask & 16384) ? "^00AA00[已選]^000000" : "^777777[未選]^000000";
+		.@s = select(
+			.@t0$ + " 力量 STR",
+			.@t1$ + " 敏捷 AGI",
+			.@t2$ + " 智力 INT",
+			.@t3$ + " 靈巧 DEX",
+			.@t4$ + " 幸運 LUK",
+			.@t5$ + " 命中 HIT",
+			.@t6$ + " HP / SP (MaxHP/SP 及 %)",
+			"返回"
+		);
+		if (.@s >= 1 && .@s <= 7) {
+			setd "autofarm_opt_p" + .@p + "_k", .@mask ^ (1 << (.@s + 7));
+			atcommand "@autofarm mset op0_k=" + getd("autofarm_opt_p0_k");
+			autofarm_reload(getcharid(0));
+		} else break;
+	}
+	return;
+}
+
+
+// VIP：掛機自動拾取改入個人倉庫（開關；預設關）
+function	script	autofarm_loot_storage_menu	{
+	.@vip = getarg(0);
+	mes "[VIP 自動練功系統]";
+	mes "捨取入倉庫設定（VIP）";
+	mes "依你在「自動拾取設定」的篩選：";
+	mes "掉率百分比／指定類型／指定道具。";
+	mes "通過篩選、^0055FF原本會進背包^000000的道具，";
+	mes "掛機中改放入^0055FF個人倉庫^000000。";
+	mes "未通過篩選、本來掉地上的，維持掉地上。";
+	mes "^777777不是整包怪掉落都進倉。預設關閉。";
+	mes "倉庫滿／不可存 → 仍進背包或掉地上，約30秒提示一次。^000000";
+	mes "";
+	if (.@vip < 4) {
+		mes "^FF0000需要 VIP 才能使用此功能。^000000";
+		if (autofarm_loot_storage) {
+			atcommand "@autofarm set ls 0"; // 2026-10-26 autostore：走同一入口並推送給懸浮窗
+			mes "已自動關閉先前設定。";
+			if (autofarm_active) autofarm_reload(getcharid(0));
+		}
+		close;
+	}
+	if (autofarm_loot_storage) {
+		mes "目前：^0055FF開啟^000000";
+	} else {
+		mes "目前：^FF0000關閉^000000";
+	}
+	next;
+	mes "手動打怪拾取也直入倉庫：" + (autofarm_loot_lsm ? "^0055FF開啟^000000" : "^FF0000關閉^000000");
+	.@sel = select(
+		(autofarm_loot_storage ? "關閉掛機捨取入倉庫" : "開啟掛機捨取入倉庫"),
+		(autofarm_loot_lsm ? "關閉手動打怪直入倉庫" : "開啟手動打怪直入倉庫"),
+		"返回"
+	);
+	if (.@sel == 3)
+		return;
+	if (.@sel == 2) {
+		atcommand "@autofarm mset lsm=" + (autofarm_loot_lsm ? 0 : 1);
+		mes "[VIP 自動練功系統]";
+		mes "已更新手動打怪直入倉庫設定。";
+		close;
+	}
+	if (autofarm_loot_storage) {
+		atcommand "@autofarm set ls 0"; // 2026-10-26 autostore
+		mes "[VIP 自動練功系統]";
+		mes "已關閉：通過篩選的道具仍進背包（原自動拾取）。";
+	} else {
+		atcommand "@autofarm set ls 1"; // 2026-10-26 autostore
+		mes "[VIP 自動練功系統]";
+		mes "已開啟：掛機中，通過「自動拾取」篩選的道具優先入個人倉庫。";
+		mes "請先設好自動拾取（掉率／類型／道具），並確認倉庫有空位。";
+	}
+	if (autofarm_active) autofarm_reload(getcharid(0));
+	close;
+}
+
+// 無怪自動傳送設定 (普通玩家+，玩家可開關)
+function	script	autofarm_teleport_menu	{
+	.@vip = getarg(0);
+	mes "[VIP 自動練功系統]";
+	mes "無怪自動傳送設定";
+	mes "當範圍內沒有怪物時，等待指定秒數後自動使用無限蒼蠅翅膀傳送到隨機位置。";
+	mes "需要背包內有「無限蒼蠅翅膀」(ID:39004)。";
+	mes "^777777（全 VIP 可用，可自行開關）^000000";
+	mes "";
+	if (.@vip < 1) {
+		mes "^FF0000需要 VIP 才能使用此功能。^000000";
+		if (autofarm_teleport_sec > 0) {
+			autofarm_teleport_sec = 0;
+			atcommand "@autofarm mset fl=0"; // 2026-10-26 autostore2：同步懸浮窗
+			mes "已自動關閉先前設定。";
+		}
+		close;
+	}
+	if (autofarm_teleport_sec > 0) {
+		mes "目前設定：^0055FF" + autofarm_teleport_sec + " 秒^000000";
+	} else {
+		mes "目前設定：^FF0000關閉^000000";
+	}
+	next;
+	.@sel = select(
+		"設定秒數（開啟）",
+		"關閉功能",
+		"返回"
+	);
+	switch (.@sel) {
+		case 1:
+			mes "[VIP 自動練功系統]";
+			mes "請輸入無怪多少秒後自動傳送（3~300秒）：";
+			input .@sec, 3, 300;
+			autofarm_teleport_sec = .@sec;
+			atcommand "@autofarm mset fl=" + autofarm_teleport_sec; // 2026-10-26 autostore2：同步懸浮窗
+			mes "";
+			mes "已設定為 ^0055FF" + .@sec + " 秒^000000 無怪自動傳送。";
+			close;
+		case 2:
+			autofarm_teleport_sec = 0;
+			atcommand "@autofarm mset fl=0"; // 2026-10-26 autostore2：同步懸浮窗
+			mes "[VIP 自動練功系統]";
+			mes "已關閉無怪自動傳送功能。";
+			close;
+		case 3:
+			return;
+	}
+	return;
+}
+
+//===== 購買箭矢∕子彈 =============================================
+//= 手動購買箭矢∕子彈 + 設定掛機自動補箭∕子彈
+//===== 箭矢∕子彈清單 (商店常見) ================================
+//= 1750 箭矢   1z
+//= 1751 銀箭矢 3z (聖屬性)
+//= 1752 火箭矢 3z (火屬性)
+//= 1770 鐵箭矢 2z
+//= 13200 子彈     1z
+//= 13201 銀色子彈 15z (聖屬性)
+//= 13202 紅色子彈 30z (出血)
+//============================================================
+
+//===== 普通玩家可逃離指定怪；VIP 可使用只打／不打指定怪 =================
+//= 名單：autofarm_flee_mob$[]∕autofarm_only_mob$[]∕autofarm_skip_mob$[]
+//= 開關：autofarm_flee_on∕autofarm_only_on∕autofarm_skip_on（各最多 20 筆）
+//============================================================
+// 緊急逃跑設定（普通玩家可用：HP低於X%／被X隻怪物圍攻；與飛翅共用 3 秒 CD)
+function	script	autofarm_escape_menu	{
+	.@vip = getarg(0);
+	mes "[VIP 自動練功系統]";
+	mes "緊急逃跑設定（普通玩家可用）";
+	mes "掛機中可自動使用蒼蠅翅膀瞬移脫困。";
+	mes "兩條件可分別設定，設 0 即關閉該條件；任一達標就飛。";
+	mes "1. HP 低於 X% 時飛";
+	mes "2. 被 X 隻怪物圍攻或鎖定時飛";
+	mes "^777777優先無限蒼蠅翅膀 39004，否則普通 601。^000000";
+	mes "^777777飛成功後 3 秒內不再自動飛。^000000";
+	mes "";
+	if (.@vip < 3) {
+		mes "^FF0000普通玩家即可使用緊急逃跑。^000000";
+		mes "^777777會員狀態：" + (.@vip >= 4 ? "VIP" : "普通玩家") + "^000000";
+		close;
+	}
+	if (!autofarm_escape_inited) {
+		autofarm_escape_hp_pct = 20;
+		autofarm_escape_mob_cnt = 3;
+		autofarm_escape_inited = 1;
+		atcommand "@autofarm mset eh=20 em=3"; // 2026-10-26 autostore2：同步懸浮窗
+	}
+	if (autofarm_escape_hp_pct > 0)
+		mes "HP 低於：^0055FF" + autofarm_escape_hp_pct + "%^000000 時飛";
+	else
+		mes "HP 低於 X%：^FF0000關閉^000000";
+	if (autofarm_escape_mob_cnt > 0)
+		mes "被圍攻隻數：^0055FF>=" + autofarm_escape_mob_cnt + "隻^000000 時飛";
+	else
+		mes "被 X 隻圍攻：^FF0000關閉^000000";
+	next;
+	.@sel = select(
+		"設定 HP 低於 X%",
+		"設定被 X 隻圍攻",
+		"恢復預設 HP20 與 3隻",
+		"兩項都關閉",
+		"離開此頁"
+	);
+	switch (.@sel) {
+		case 1:
+			mes "[VIP 自動練功系統]";
+			mes "請輸入 HP 低於多少% 時自動飛翅";
+			mes "^777777範圍 0~99；0＝關閉依血量逃跑^000000";
+			input .@v, 0, 99;
+			autofarm_escape_hp_pct = .@v;
+			autofarm_escape_inited = 1;
+			atcommand "@autofarm mset eh=" + autofarm_escape_hp_pct; // 2026-10-26 autostore2：同步懸浮窗
+			mes "";
+			if (.@v > 0)
+				mes "已設定：HP 低於 ^0055FF" + .@v + "%^000000 時飛。";
+			else
+				mes "已關閉：HP 低於 X% 逃跑。";
+			if (autofarm_active)
+				autofarm_reload(getcharid(0));
+			close;
+		case 2:
+			mes "[VIP 自動練功系統]";
+			mes "請輸入被幾隻怪物圍攻或鎖定時自動飛翅";
+			mes "^777777範圍 0~20；0＝關閉依圍攻逃跑^000000";
+			input .@v, 0, 20;
+			autofarm_escape_mob_cnt = .@v;
+			autofarm_escape_inited = 1;
+			atcommand "@autofarm mset em=" + autofarm_escape_mob_cnt; // 2026-10-26 autostore2：同步懸浮窗
+			mes "";
+			if (.@v > 0)
+				mes "已設定：被 ^0055FF>=" + .@v + "隻^000000 圍攻時飛。";
+			else
+				mes "已關閉：被 X 隻圍攻逃跑。";
+			if (autofarm_active)
+				autofarm_reload(getcharid(0));
+			close;
+		case 3:
+			autofarm_escape_hp_pct = 20;
+			autofarm_escape_mob_cnt = 3;
+			autofarm_escape_inited = 1;
+			atcommand "@autofarm mset eh=20 em=3"; // 2026-10-26 autostore2：同步懸浮窗
+			mes "[VIP 自動練功系統]";
+			mes "已恢復預設：HP 低於 ^0055FF20%^000000／被 ^0055FF>=3隻^000000 圍攻。";
+			if (autofarm_active)
+				autofarm_reload(getcharid(0));
+			close;
+		case 4:
+			autofarm_escape_hp_pct = 0;
+			autofarm_escape_mob_cnt = 0;
+			autofarm_escape_inited = 1;
+			atcommand "@autofarm mset eh=0 em=0"; // 2026-10-26 autostore2：同步懸浮窗
+			mes "[VIP 自動練功系統]";
+			mes "已關閉緊急逃跑兩項條件。";
+			if (autofarm_active)
+				autofarm_reload(getcharid(0));
+			close;
+		case 5:
+			return;
+	}
+	return;
+}
+
+function	script	autofarm_moblist_count	{
+	.@arr$ = getarg(0);
+	.@n = 0;
+	for (.@i = 0; .@i < 20; .@i++) {
+		if (getd(.@arr$ + "[" + .@i + "]") != "")
+			.@n++;
+	}
+	return .@n;
+}
+
+
+// 將輸入解析成怪物 ID 字串（供過濾名單儲存；C++ 只可靠吃數字 ID）
+// 回傳：1=成功（@mobfilter_id$ / @mobfilter_name$）；0=失敗；>1=多筆候選（用 @mobsearch_*）
+function	script	autofarm_moblist_resolve_one	{
+	.@in$ = getarg(0);
+	@mobfilter_id$ = "";
+	@mobfilter_name$ = "";
+	if (.@in$ == "" || .@in$ == "0")
+		return 0;
+	.@n = callfunc("autofarm_mobsearch_resolve", .@in$);
+	if (.@n <= 0)
+		return 0;
+	if (.@n == 1) {
+		@mobfilter_id$ = "" + @mobsearch_id[0];
+		@mobfilter_name$ = @mobsearch_name$[0];
+		return 1;
+	}
+	return .@n;
+}
+
+// 把名單內名稱∕無效項正規化成數字 ID；回傳有效筆數
+function	script	autofarm_moblist_normalize	{
+	.@arr$ = getarg(0);
+	.@on_var$ = getarg(1, "");
+	deletearray .@keep$[0], 20;
+	.@kn = 0;
+	.@changed = 0;
+	for (.@i = 0; .@i < 20; .@i++) {
+		.@s$ = getd(.@arr$ + "[" + .@i + "]");
+		if (.@s$ == "" || .@s$ == "0") {
+			if (.@s$ == "0")
+				.@changed = 1;
+			continue;
+		}
+		.@id = atoi(.@s$);
+		.@ok$ = "";
+		if (.@id > 0 && .@s$ == ("" + .@id)) {
+			.@nm$ = getmonsterinfo(.@id, MOB_NAME);
+			if (.@nm$ != "null" && .@nm$ != "")
+				.@ok$ = "" + .@id;
+		}
+		if (.@ok$ == "") {
+			.@r = callfunc("autofarm_moblist_resolve_one", .@s$);
+			if (.@r == 1)
+				.@ok$ = @mobfilter_id$;
+		}
+		if (.@ok$ == "") {
+			.@changed = 1;
+			continue;
+		}
+		.@dup = 0;
+		for (.@j = 0; .@j < .@kn; .@j++) {
+			if (.@keep$[.@j] == .@ok$) {
+				.@dup = 1;
+				break;
+			}
+		}
+		if (.@dup) {
+			.@changed = 1;
+			continue;
+		}
+		if (.@ok$ != .@s$)
+			.@changed = 1;
+		.@keep$[.@kn] = .@ok$;
+		.@kn++;
+	}
+	if (.@changed) {
+		callfunc "autofarm_moblist_clear", .@arr$;
+		for (.@i = 0; .@i < .@kn; .@i++)
+			setd .@arr$ + "[" + .@i + "]", .@keep$[.@i];
+	}
+	if (.@kn <= 0 && .@on_var$ != "" && getd(.@on_var$))
+		setd .@on_var$, 0;
+	return .@kn;
+}
+
+function	script	autofarm_moblist_add	{
+	.@arr$ = getarg(0);
+	.@val$ = getarg(1);
+	if (.@val$ == "" || .@val$ == "0")
+		return 0;
+	for (.@i = 0; .@i < 20; .@i++) {
+		if (getd(.@arr$ + "[" + .@i + "]") == .@val$)
+			return -1;
+	}
+	for (.@i = 0; .@i < 20; .@i++) {
+		if (getd(.@arr$ + "[" + .@i + "]") == "") {
+			setd .@arr$ + "[" + .@i + "]", .@val$;
+			return 1;
+		}
+	}
+	return -2;
+}
+
+function	script	autofarm_moblist_del	{
+	.@arr$ = getarg(0);
+	.@val$ = getarg(1);
+	.@removed = 0;
+	for (.@i = 0; .@i < 20; .@i++) {
+		if (getd(.@arr$ + "[" + .@i + "]") == .@val$) {
+			setd .@arr$ + "[" + .@i + "]", "";
+			.@removed = 1;
+		}
+	}
+	.@w = 0;
+	for (.@i = 0; .@i < 20; .@i++) {
+		.@s$ = getd(.@arr$ + "[" + .@i + "]");
+		if (.@s$ != "") {
+			if (.@w != .@i)
+				setd .@arr$ + "[" + .@w + "]", .@s$;
+			.@w++;
+		}
+	}
+	for (.@i = .@w; .@i < 20; .@i++)
+		setd .@arr$ + "[" + .@i + "]", "";
+	return .@removed;
+}
+
+function	script	autofarm_moblist_clear	{
+	.@arr$ = getarg(0);
+	for (.@i = 0; .@i < 20; .@i++)
+		setd .@arr$ + "[" + .@i + "]", "";
+	return;
+}
+
+function	script	autofarm_moblist_show	{
+	.@arr$ = getarg(0);
+	.@n = 0;
+	for (.@i = 0; .@i < 20; .@i++) {
+		.@s$ = getd(.@arr$ + "[" + .@i + "]");
+		if (.@s$ == "")
+			continue;
+		.@n++;
+		.@mid = atoi(.@s$);
+		if (.@mid > 0) {
+			.@name$ = getmonsterinfo(.@mid, MOB_NAME);
+			if (.@name$ == "null" || .@name$ == "")
+				mes .@n + ". ID " + .@mid + "（未知）";
+			else
+				mes .@n + ". " + .@name$ + " (ID:" + .@mid + ")";
+		} else {
+			mes .@n + ". " + .@s$;
+		}
+	}
+	if (.@n == 0)
+		mes "^777777（清單空白）^000000";
+	return;
+}
+
+function	script	autofarm_moblist_pick_map	{
+	.@arr$ = getarg(0);
+	.@map$ = strcharinfo(3);
+	.@ret = getmapspawns(.@map$);
+	if (.@ret <= 0) {
+		mes "此地圖沒有魔物資訊。";
+		return 0;
+	}
+	.@unique_count = 0;
+	for (.@i = 0; .@i < .@ret; .@i++) {
+		.@mid = @spawn_mobid[.@i];
+		.@found = 0;
+		for (.@j = 0; .@j < .@unique_count; .@j++) {
+			if (.@uniq_id[.@j] == .@mid) {
+				.@found = 1;
+				break;
+			}
+		}
+		if (!.@found && .@unique_count < 40) {
+			.@uniq_id[.@unique_count] = .@mid;
+			.@uniq_name$[.@unique_count] = @spawn_name$[.@i];
+			.@unique_count++;
+		}
+	}
+	.@menu$ = "";
+	for (.@i = 0; .@i < .@unique_count; .@i++)
+		.@menu$ = .@menu$ + .@uniq_name$[.@i] + " (" + .@uniq_id[.@i] + "):";
+	.@menu$ = .@menu$ + "取消";
+	.@pick = select(.@menu$);
+	if (.@pick > .@unique_count)
+		return 0;
+	.@id$ = "" + .@uniq_id[.@pick - 1];
+	.@r = callfunc("autofarm_moblist_add", .@arr$, .@id$);
+	if (.@r == 1) {
+		mes "已新增：" + .@uniq_name$[.@pick - 1] + " (ID:" + .@id$ + ")";
+		return 1;
+	}
+	if (.@r == -1) {
+		mes "清單中已有此怪物。";
+		return 0;
+	}
+	mes "清單已滿（最多 20 筆）。";
+	return 0;
+}
+
+function	script	autofarm_mobfilter_menu	{
+	.@title$ = getarg(0);
+	.@arr$ = getarg(1);
+	.@on_var$ = getarg(2);
+	.@min_vip = getarg(3);
+	.@vip = getarg(4);
+	.@help$ = getarg(5);
+
+	mes "[VIP 自動練功系統]";
+	mes .@title$;
+	mes .@help$;
+	mes "^777777（" + (.@min_vip > 0 ? ("VIP" + .@min_vip + " 以上可用") : "普通玩家可用") + "；名稱會自動轉成 ID 儲存，最多 20 筆）^000000";
+	if (.@vip < .@min_vip) {
+		mes "^FF0000需要 VIP 權限，無法使用。^000000";
+		if (getd(.@on_var$)) {
+			setd .@on_var$, 0;
+			mes "已自動關閉開關。";
+		}
+		close;
+	}
+	// 舊資料可能存中文名∕0：先正規化成數字 ID，否則 C++ 白名單會靜默失效
+	.@cnt = callfunc("autofarm_moblist_normalize", .@arr$, .@on_var$);
+	if (autofarm_active)
+		autofarm_reload(getcharid(0));
+	while (true) {
+		.@on = getd(.@on_var$);
+		.@cnt = callfunc("autofarm_moblist_count", .@arr$);
+		mes "[VIP 自動練功系統]";
+		mes .@title$;
+		mes "開關：" + (.@on ? "^0055FF開啟^000000" : "^FF0000關閉^000000");
+		mes "名單：" + .@cnt + " / 20";
+		mes "^777777（清單以怪物 ID 儲存，掛機時才生效）^000000";
+		next;
+		.@sel = select(
+			(.@on ? "關閉功能" : "開啟功能"),
+			"新增（輸入名稱或ID）",
+			"從本地圖魔物新增",
+			"移除一筆",
+			"查看清單",
+			"清空清單",
+			"返回"
+		);
+		switch (.@sel) {
+			case 1:
+				.@cnt = callfunc("autofarm_moblist_normalize", .@arr$, .@on_var$);
+				if (!.@on && .@cnt <= 0) {
+					mes "請先新增至少一筆有效怪物再開啟。";
+					next;
+					break;
+				}
+				setd .@on_var$, .@on ? 0 : 1;
+				if (autofarm_active)
+					autofarm_reload(getcharid(0));
+				if (.@on)
+					mes "已關閉。";
+				else {
+					mes "已開啟（" + .@cnt + " 筆）。";
+					mes "^777777若正在掛機，名單已立即重載；否則下次開啟掛機時生效。^000000";
+				}
+				next;
+				break;
+			case 2:
+				mes "請輸入怪物中文名、AegisName 或 ID：";
+				mes "（例：波利、PORING、1002；輸入 0 取消）";
+				next;
+				input .@in$;
+				if (.@in$ == "" || .@in$ == "0") {
+					mes "已取消。";
+					next;
+					break;
+				}
+				.@rn = callfunc("autofarm_moblist_resolve_one", .@in$);
+				if (.@rn <= 0) {
+					mes "找不到怪物「" + .@in$ + "」。";
+					mes "請改試編號、英文代碼，或用「從本地圖魔物新增」。";
+					next;
+					break;
+				}
+				if (.@rn > 1) {
+					.@menu$ = "";
+					for (.@i = 0; .@i < .@rn; .@i++)
+						.@menu$ = .@menu$ + @mobsearch_name$[.@i] + " (" + @mobsearch_id[.@i] + "):";
+					.@menu$ = .@menu$ + "取消";
+					.@pick = select(.@menu$);
+					if (.@pick > .@rn) {
+						mes "已取消。";
+						next;
+						break;
+					}
+					@mobfilter_id$ = "" + @mobsearch_id[.@pick - 1];
+					@mobfilter_name$ = @mobsearch_name$[.@pick - 1];
+				}
+				.@r = callfunc("autofarm_moblist_add", .@arr$, @mobfilter_id$);
+				if (.@r == 1) {
+					mes "已新增：" + @mobfilter_name$ + " (ID:" + @mobfilter_id$ + ")";
+					if (autofarm_active)
+						autofarm_reload(getcharid(0));
+				} else if (.@r == -1)
+					mes "清單中已有此怪物。";
+				else
+					mes "清單已滿（最多 20 筆）。";
+				next;
+				break;
+			case 3:
+				.@r = callfunc("autofarm_moblist_pick_map", .@arr$);
+				if (.@r && autofarm_active)
+					autofarm_reload(getcharid(0));
+				next;
+				break;
+			case 4:
+				.@menu$ = "";
+				.@map_n = 0;
+				for (.@i = 0; .@i < 20; .@i++) {
+					.@s$ = getd(.@arr$ + "[" + .@i + "]");
+					if (.@s$ == "")
+						continue;
+					.@map_val$[.@map_n] = .@s$;
+					.@menu$ = .@menu$ + .@s$ + ":";
+					.@map_n++;
+				}
+				if (.@map_n == 0) {
+					mes "清單空白。";
+					next;
+					break;
+				}
+				.@menu$ = .@menu$ + "取消";
+				.@pick = select(.@menu$);
+				if (.@pick > .@map_n)
+					break;
+				callfunc "autofarm_moblist_del", .@arr$, .@map_val$[.@pick - 1];
+				if (callfunc("autofarm_moblist_count", .@arr$) <= 0)
+					setd .@on_var$, 0;
+				if (autofarm_active)
+					autofarm_reload(getcharid(0));
+				mes "已移除：" + .@map_val$[.@pick - 1];
+				next;
+				break;
+			case 5:
+				callfunc "autofarm_moblist_show", .@arr$;
+				next;
+				break;
+			case 6:
+				callfunc "autofarm_moblist_clear", .@arr$;
+				setd .@on_var$, 0;
+				if (autofarm_active)
+					autofarm_reload(getcharid(0));
+				mes "已清空清單並關閉功能。";
+				next;
+				break;
+			case 7:
+				return;
+		}
+	}
+	return;
+}
+
+function	script	autofarm_flee_menu	{
+	callfunc "autofarm_mobfilter_menu",
+		"遇指定怪逃離（普通玩家可用）",
+		"autofarm_flee_mob$",
+		"autofarm_flee_on",
+		0,
+		getarg(0),
+		"掛機時若搜尋範圍內出現名單中的怪物，自動使用蒼蠅翅膀逃離。優先無限蒼蠅翅膀(39004)，否則普通蒼蠅翅膀(601)。";
+	return;
+}
+
+function	script	autofarm_only_menu	{
+	callfunc "autofarm_mobfilter_menu",
+		"只打指定怪（VIP）",
+		"autofarm_only_mob$",
+		"autofarm_only_on",
+		4,
+		getarg(0),
+		"掛機時只攻擊名單中的怪物（白名單）。請用名稱∕ID 新增（會存成 ID），再開啟功能；可與 VIP 黑名單同時使用。";
+	return;
+}
+
+function	script	autofarm_skip_menu	{
+	callfunc "autofarm_mobfilter_menu",
+		"不打指定怪（VIP）",
+		"autofarm_skip_mob$",
+		"autofarm_skip_on",
+		5,
+		getarg(0),
+		"掛機時跳過名單中的怪物（黑名單），不會鎖定攻擊。";
+	return;
+}
+
+function	script	autofarm_buy_arrow	{
+	while (true) {
+		mes "[VIP 自動練功系統]";
+		mes "箭矢∕子彈購買服務";
+		mes "^0055FF目前Zeny: " + Zeny + "^000000";
+		if (autofarm_autoarrow_id > 0) {
+			mes "自動補彈藥: ^0055FF已啟用^000000";
+			mes "彈藥種類: " + getitemname(autofarm_autoarrow_id);
+			mes "補貨數量: " + autofarm_autoarrow_qty + " 支";
+		} else {
+			mes "自動補彈藥: ^FF0000未啟用^000000";
+		}
+		next;
+		.@sel = select(
+			"購買箭矢∕子彈",
+			(autofarm_autoarrow_id > 0 ? "關閉自動補彈藥" : "設定自動補彈藥"),
+			"返回"
+		);
+		switch (.@sel) {
+			case 1:
+				callfunc "autofarm_buy_arrow_direct";
+				break;
+			case 2:
+				if (autofarm_autoarrow_id > 0) {
+					autofarm_autoarrow_id = 0;
+					autofarm_autoarrow_qty = 0;
+					atcommand "@autofarm mset aw=0"; // 2026-10-26 autostore2：同步懸浮窗
+					mes "[VIP 自動練功系統]";
+					mes "已關閉自動補彈藥功能。";
+					close;
+				} else {
+					callfunc "autofarm_set_autoarrow";
+				}
+				break;
+			case 3:
+				return;
+		}
+	}
+	return;
+}
+
+// 手動購買箭矢∕子彈
+function	script	autofarm_buy_arrow_direct	{
+	mes "[VIP 自動練功系統]";
+	mes "請選擇要購買的箭矢∕子彈∕飛刀∕飛鏢：";
+	mes "(價格為單支價格)";
+	next;
+	.@sel = select(
+		"箭矢 (1z/支)",
+		"銀箭矢 (3z/支) - 聖屬性",
+		"火箭矢 (3z/支) - 火屬性",
+		"鐵箭矢 (2z/支)",
+		"子彈 (1z/發)",
+		"銀色子彈 (15z/發) - 聖屬性",
+		"紅色子彈 (30z/發) - 出血",
+		"垂冰飛刀 (10z/支) - 水屬性 忍者用",
+		"黑土飛刀 (10z/支) - 地屬性 忍者用",
+		"強風飛刀 (10z/支) - 風屬性 忍者用",
+		"火焰飛刀 (10z/支) - 火屬性 忍者用",
+		"巨毒飛刀 (10z/支) - 毒屬性 忍者用",
+		"飛鏢 (4z/支) - 忍者用",
+		"雨雲飛鏢 (10z/支) - 忍者用",
+		"閃光飛鏢 (20z/支) - 忍者用",
+		"銳葉飛鏢 (40z/支) - 忍者用",
+		"刺針飛鏢 (100z/支) - 忍者用",
+		"返回"
+	);
+	switch (.@sel) {
+		case 1: .@itemid = 1750; .@price = 1; break;
+		case 2: .@itemid = 1751; .@price = 3; break;
+		case 3: .@itemid = 1752; .@price = 3; break;
+		case 4: .@itemid = 1770; .@price = 2; break;
+		case 5: .@itemid = 13200; .@price = 1; break;
+		case 6: .@itemid = 13201; .@price = 15; break;
+		case 7: .@itemid = 13202; .@price = 30; break;
+		case 8: .@itemid = 13255; .@price = 10; break;
+		case 9: .@itemid = 13256; .@price = 10; break;
+		case 10: .@itemid = 13257; .@price = 10; break;
+		case 11: .@itemid = 13258; .@price = 10; break;
+		case 12: .@itemid = 13259; .@price = 10; break;
+		case 13: .@itemid = 13250; .@price = 4; break;
+		case 14: .@itemid = 13251; .@price = 10; break;
+		case 15: .@itemid = 13252; .@price = 20; break;
+		case 16: .@itemid = 13253; .@price = 40; break;
+		case 17: .@itemid = 13254; .@price = 100; break;
+		case 18: return;
+	}
+	mes "[VIP 自動練功系統]";
+	mes "已選擇: ^0055FF" + getitemname(.@itemid) + "^000000";
+	mes "價格: " + .@price + "z/支";
+	mes "目前Zeny: " + Zeny;
+	mes "請輸入要購買的數量 (1~5000)：";
+	next;
+	input .@qty, 1, 5000;
+	.@total_cost = .@qty * .@price;
+	if (Zeny < .@total_cost) {
+		mes "[VIP 自動練功系統]";
+		mes "Zeny 不足！";
+		mes "需要: " + .@total_cost + "z";
+		mes "目前: " + Zeny + "z";
+		close;
+	}
+	if (checkweight(.@itemid, .@qty) == 0) {
+		mes "[VIP 自動練功系統]";
+		mes "背包空間或負重不足！";
+		close;
+	}
+	.@before = countitem(.@itemid);
+	getitem .@itemid, .@qty;
+	.@got = countitem(.@itemid) - .@before;
+	if (.@got <= 0) {
+		mes "[VIP 自動練功系統]";
+		mes "購買失敗！請減輕負重或清空背包。";
+		close;
+	}
+	.@actual_cost = .@got * .@price;
+	if (Zeny < .@actual_cost) {
+		mes "[VIP 自動練功系統]";
+		mes "Zeny 不足！";
+		close;
+	}
+	Zeny = Zeny - .@actual_cost;
+	mes "[VIP 自動練功系統]";
+	mes "已購買 ^0055FF" + .@got + " 支 " + getitemname(.@itemid) + "^000000";
+	mes "花費: " + .@actual_cost + "z";
+	mes "剩餘Zeny: " + Zeny;
+	close;
+}
+
+// 設定自動補彈藥
+function	script	autofarm_set_autoarrow	{
+	mes "[VIP 自動練功系統]";
+	mes "自動補彈藥功能：";
+	mes "掛機時箭矢∕子彈低於設定數量時，";
+	mes "自動花費 Zeny 購買補充。";
+	mes "請選擇自動補充的箭矢∕子彈∕飛刀∕飛鏢：";
+	next;
+	.@sel = select(
+		"箭矢 (1z/支)",
+		"銀箭矢 (3z/支) - 聖屬性",
+		"火箭矢 (3z/支) - 火屬性",
+		"鐵箭矢 (2z/支)",
+		"子彈 (1z/發)",
+		"銀色子彈 (15z/發) - 聖屬性",
+		"紅色子彈 (30z/發) - 出血",
+		"垂冰飛刀 (10z/支) - 水屬性 忍者用",
+		"黑土飛刀 (10z/支) - 地屬性 忍者用",
+		"強風飛刀 (10z/支) - 風屬性 忍者用",
+		"火焰飛刀 (10z/支) - 火屬性 忍者用",
+		"巨毒飛刀 (10z/支) - 毒屬性 忍者用",
+		"飛鏢 (4z/支) - 忍者用",
+		"雨雲飛鏢 (10z/支) - 忍者用",
+		"閃光飛鏢 (20z/支) - 忍者用",
+		"銳葉飛鏢 (40z/支) - 忍者用",
+		"刺針飛鏢 (100z/支) - 忍者用",
+		"返回"
+	);
+	switch (.@sel) {
+		case 1: .@itemid = 1750; .@price = 1; break;
+		case 2: .@itemid = 1751; .@price = 3; break;
+		case 3: .@itemid = 1752; .@price = 3; break;
+		case 4: .@itemid = 1770; .@price = 2; break;
+		case 5: .@itemid = 13200; .@price = 1; break;
+		case 6: .@itemid = 13201; .@price = 15; break;
+		case 7: .@itemid = 13202; .@price = 30; break;
+		case 8: .@itemid = 13255; .@price = 10; break;
+		case 9: .@itemid = 13256; .@price = 10; break;
+		case 10: .@itemid = 13257; .@price = 10; break;
+		case 11: .@itemid = 13258; .@price = 10; break;
+		case 12: .@itemid = 13259; .@price = 10; break;
+		case 13: .@itemid = 13250; .@price = 4; break;
+		case 14: .@itemid = 13251; .@price = 10; break;
+		case 15: .@itemid = 13252; .@price = 20; break;
+		case 16: .@itemid = 13253; .@price = 40; break;
+		case 17: .@itemid = 13254; .@price = 100; break;
+		case 18: return;
+	}
+	mes "[VIP 自動練功系統]";
+	mes "已選擇: ^0055FF" + getitemname(.@itemid) + "^000000";
+	mes "價格: " + .@price + "z/支";
+	mes "請輸入彈藥低於多少時自動補充 (10~500)：";
+	next;
+	input .@threshold, 10, 500;
+	mes "[VIP 自動練功系統]";
+	mes "請輸入每次自動補充的數量 (100~5000)：";
+	next;
+	input .@qty, 100, 5000;
+	autofarm_autoarrow_id = .@itemid;
+	autofarm_autoarrow_qty = .@qty;
+	autofarm_autoarrow_threshold = .@threshold;
+	atcommand "@autofarm mset aw=" + autofarm_autoarrow_id + " at=" + autofarm_autoarrow_threshold + " aq=" + autofarm_autoarrow_qty; // 2026-10-26 autostore2：同步懸浮窗
+	mes "[VIP 自動練功系統]";
+	mes "自動補彈藥已設定！";
+	mes "彈藥種類: ^0055FF" + getitemname(.@itemid) + "^000000";
+	mes "低於 " + .@threshold + " 支時自動補充 " + .@qty + " 支";
+	mes "每次花費: " + (.@qty * .@price) + "z";
+	close;
+}
+
+
+function	script	F_Vip_Remain_Days	{
+	.@aid = getcharid(3);
+	.@expire = 0;
+	query_sql("SELECT IFNULL(vip_expire,0) FROM pandas_vip_level WHERE account_id = "+.@aid, .@expire);
+	if (.@expire <= 0) {
+		return "非限時 VIP／無到期日";
+	}
+	.@now = gettimetick(2);
+	if (.@expire <= .@now) {
+		return "已過期";
+	}
+	.@sec = .@expire - .@now;
+	.@d = .@sec / 86400;
+	.@h = (.@sec % 86400) / 3600;
+	return ""+.@d+" 天 "+.@h+" 小時";
+}

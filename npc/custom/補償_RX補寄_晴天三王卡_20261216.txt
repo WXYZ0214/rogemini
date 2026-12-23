@@ -1,0 +1,30 @@
+//============================================================================
+//= RODEX：晴天 (aid 2000066 / cid 2000075) 三張王卡歸還
+//= 4123 虎王卡片、4359 闇●十字刺客 艾勒梅斯卡片（十字王）、4430 伊夫利特卡片（火王）各 x1
+//= Flag: $RX_ST_3KINGS_1216；oneoff 用完 unload
+//= 禁止 INSERT mail；腳本 mail only
+//============================================================================
+
+-	script	RxSt3Kings1216	-1,{
+OnInit:
+	if ($RX_ST_3KINGS_1216) {
+		debugmes "RxSt3Kings1216: already done, skip";
+		end;
+	}
+	.sender$ = "系統補償";
+	.title$ = "卡片歸還通知";
+	.body$ = "特此寄還：虎王卡片、闇●十字刺客卡片、伊夫利特卡片 各 x1。請從信箱領取附件。自由仙境營運團隊 敬上";
+	deletearray .@items[0], 10;
+	deletearray .@qtys[0], 10;
+	setarray .@items[0], 4123, 4359, 4430;
+	setarray .@qtys[0], 1, 1, 1;
+	mail 2000075, .sender$, .title$, .body$, 0, .@items, .@qtys;
+	if (attachrid(2000066)) {
+		if (getcharid(0) == 2000075)
+			dispbottom "【系統】三張卡片已寄到信箱，請打開信箱領取。";
+		detachrid;
+	}
+	$RX_ST_3KINGS_1216 = 1;
+	debugmes "RxSt3Kings1216: DONE mail cid=2000075 4123x1 4359x1 4430x1";
+	end;
+}

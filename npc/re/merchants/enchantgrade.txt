@@ -1,0 +1,131 @@
+//===== rAthena Script ======================================= 
+//= Enchant Grade
+//===== Changelogs: ==========================================
+//= 1.0 First Version. [JohnnyPlayy]
+//= 1.1 Fixed small issues. [Lemongrass]
+//= 1.2 Added translation. [Asheraf]
+//= 1.3 Added paramarket NPC and warps. [Balfear]
+//= 1.4 Translated paramarket NPC. [Lemongrass]
+//============================================================
+
+grademk,34,184,4	script	Sratos#sratos	4_JP_GARM_H,{
+	mes "[史特拉托斯]";
+	mes "您好，親愛的客人，今天就讓我們期待奇蹟吧。";
+	mes "有什麼我能幫忙的嗎？";
+	next;
+	switch( select( "提升裝備的階級。", "交換艾特爾道具", "什麼是階級強化？" ) ){
+		case 1:
+			mes "[史特拉托斯]";
+			mes "客人，您想提升裝備的階級。";
+			mes "要移動寶石的魔力並不容易。";
+			next;
+			mes "[史特拉托斯]";
+			mes "魔力可能會當場爆炸。";
+			mes "這樣一來，承接魔力的武器也會跟著爆炸！";
+			next;
+			switch( select( "我還是要做！", "我考慮一下。" ) ){
+				case 1:
+					mes "[史特拉托斯]";
+					mes "祝勇敢的客人們好運！";
+					close2;
+					enchantgradeui();
+					end;
+				case 2:
+					mes "[史特拉托斯]";
+					mes "只要您有挑戰的勇氣，歡迎隨時再來。";
+					close;
+			}
+		case 2:
+			mes "[史特拉托斯]";
+			mes "這些是用來提升階級的寶石。";
+			mes "艾特爾粉塵是製作寶石的基底，只要付給我一點手續費，我就會把它換成艾特爾寶石。";
+			close2;
+			callshop "EnchantGradeExchange";
+			end;
+
+		case 3:
+			mes "[史特拉托斯]";
+			mes "偶爾會發現蘊含大量純淨魔力、但不穩定的寶石。";
+			mes "我們稱這些為以太寶石，對吧？";
+			next;
+			mes "[史特拉托斯]";
+			mes "你可以把以太寶石的魔力轉移到其他武器上，但當然會有一些風險。";
+			mes "它很脆弱，一個不小心，碰！就會爆炸。";
+			next;
+			mes "[史特拉托斯]";
+			mes "總之，只要使用這顆以太寶石，你就能強化自己正在使用的武器。";
+			mes "性能會變得更好。我們稱之為階級強化。";
+			next;
+			mes "[史特拉托斯]";
+			mes "你也是，如果自己喜愛的武器能更上一層樓，應該會很開心吧？";
+			mes "我們就是協助這件事的人。雖然有點風險就是了。啊哈哈哈。";
+			close;
+	}
+
+OnInit:
+	setunittitle(getnpcid(0), "<Grade Enhancer>");
+	end;
+}
+
+paramk,34,184,4	script	Suribell#suribell	4_F_FRUIT,{
+	mes "[蘇瑞貝爾]";
+	mes "願好運永遠與你同在！";
+	mes "歡迎來到帕羅市集的階級強化中心～";
+	next;
+	switch( select( "提升裝備的階級。", "交換艾特爾道具", "什麼是階級強化？" )) {
+		case 1:
+			mes "[蘇瑞貝爾]";
+			mes "想不想解放你最愛裝備的潛力？";
+			mes "在處理魔力的過程中也可能會發生爆炸。";
+			next;
+			mes "[蘇瑞貝爾]";
+			mes "就算如此，如果你還是想提升階級……！";
+			mes "我蘇瑞貝爾會盡全力！";
+			next;
+			switch( select( "我還是要做！", "我考慮一下。" ) ){
+				case 1:
+					mes "[蘇瑞貝爾]";
+					mes "讓我們手牽手、堅定信心！咬緊牙關試試看！";
+					close2;
+					enchantgradeui();
+					end;
+				case 2:
+					mes "[蘇瑞貝爾]";
+					mes "好！來喝一杯冷水吧！";
+					close;
+			}
+		case 2:
+			mes "[蘇瑞貝爾]";
+			mes "提升階級需要以太寶石！";
+			mes "只要把艾特爾粉塵和寶石結合起來就行了！冒險者用的艾特爾寶石就完成了！";
+			mes "你想把寶石和艾特爾粉塵結合起來嗎？";
+			close2;
+			callshop "EnchantGradeExchange";
+			end;
+		case 3:
+			mes "[蘇瑞貝爾]";
+			mes "偶爾會發現蘊含大量純淨魔力、但不穩定的寶石。";
+			mes "我決定把這種寶石叫做以太寶石。";
+			mes "誰？我就是蘇瑞貝爾！";
+			next;
+			mes "[蘇瑞貝爾]";
+			mes "以太寶石的魔力有時會喚醒裝備隱藏的潛力。";
+			mes "因為會提升一個位階，所以我們稱之為階級強化！";
+			next;
+			mes "[蘇瑞貝爾]";
+			mes "冒險者身上或許也有連自己都不知道的潛力。";
+			mes "弄不好的話有損毀的風險，但還是懷著信心試試看吧！";
+			close;
+	}
+
+OnInit:
+	setunittitle(getnpcid(0), "<Grade Enhancer>");
+	end;
+}
+
+// = Portals
+//============================================================
+prontera,50,293,0	warp	Grademk_Int	1,1,grademk,13,172
+grademk,9,172,0	warp	Grademk_Out	1,1,prontera,50,290
+paramk,8,171,0	warp	grade_in	1,1,paramk,141,64
+paramk,145,64,0	warp	grade_out	1,1,paramk,11,171

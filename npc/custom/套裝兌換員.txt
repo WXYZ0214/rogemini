@@ -1,0 +1,123 @@
+/* ===============================
+ * 職業套裝兌換員
+ * 39118 套裝碎片 / 39471 職業套裝碎片(綁定) 皆可（先扣綁定）
+ * 200 個 → 指定影子套裝 1 件（13 套共 78 件）
+ * 50 個 → 39253 隨機套裝箱
+ *
+ * 2026/10/02 - 新增（原 callshop suit_fragment_barter）
+ * 2026/11/10 - 綁定碎片 39471 可兌換；改腳本扣料（barter 只認 39118）
+ * -----------------------------*/
+
+prontera,249,211,4	script	職業套裝兌換員	4_M_JOB_KNIGHT1,{
+	.@have = countitem(.frag) + countitem(.fragb);
+	mes "[職業套裝兌換員]";
+	mes "交給我 "+mesitemlink(.frag)+" 或 "+mesitemlink(.fragb)+" 可兌換職業套裝。";
+	mes "^0055FF200 個^000000：指定 1 件套裝零件";
+	mes "^0055FF50 個^000000：換 1 個 "+mesitemlink(.box);
+	mes "箱子打開必定獲得套裝零件 1 件，";
+	mes "目前 78 件機率相同。";
+	mes "目前持有碎片：^FF0000"+.@have+"^000000 個（含綁定）";
+	next;
+	switch(select("^0000E3 - 開始兌換^000000:套裝一覽:離開")) {
+	case 1:
+		break;
+	case 2:
+		mes "[職業套裝兌換員]";
+		mes "目前可兌換的職業套裝（每套 6 件）：";
+		mes "^0055FF金錢味覺^000000：斧／戒指／鎧甲／披肩／靴子／耳環";
+		mes "^0055FF嗜血^000000：槍／戒指／鎧甲／披肩／靴子／耳環";
+		mes "^0055FF巫毒^000000：書／戒指／鎧甲／披肩／靴子／耳環";
+		mes "^0055FF游隼^000000：弓／戒指／鎧甲／披肩／靴子／耳環";
+		mes "^0055FF鬥志^000000：刃／戒指／鎧甲／披肩／靴子／耳環";
+		mes "^0055FF兄弟會^000000：刃／戒指／鎧甲／披肩／靴子／耳環";
+		mes "^0055FF上古禁咒^000000：刃／戒指／鎧甲／披肩／靴子／耳環";
+		mes "^0055FF聖盾鎮壓^000000：武器／鎧甲／盾／鞋／耳環／戒指";
+		mes "^0055FF鬥氣破山^000000：武器／鎧甲／盾／鞋／耳環／戒指";
+		mes "^0055FF生化共鳴^000000：武器／鎧甲／盾／鞋／耳環／戒指";
+		mes "^0055FF元素狂湧^000000：武器／鎧甲／盾／鞋／耳環／戒指";
+		mes "^0055FF毒牙瞬殺^000000：武器／鎧甲／盾／鞋／耳環／戒指";
+		mes "^0055FF血獅狂刃^000000：武器／鎧甲／盾／鞋／耳環／戒指";
+		close;
+	case 3:
+		close;
+	}
+
+	switch(select("指定套裝零件（200）:隨機套裝箱（50）:取消")) {
+	case 1:
+		break;
+	case 2:
+		.@cost = 50;
+		.@reward = .box;
+		goto L_DoExchange;
+	case 3:
+		close;
+	}
+
+	.@s = select("金錢味覺:嗜血:巫毒:游隼:鬥志:兄弟會:上古禁咒:聖盾鎮壓:鬥氣破山:生化共鳴:元素狂湧:毒牙瞬殺:血獅狂刃:取消");
+	if (.@s == 14) close;
+	switch(.@s) {
+	case 1: copyarray .@ids[0], .set0[0], 6; break;
+	case 2: copyarray .@ids[0], .set1[0], 6; break;
+	case 3: copyarray .@ids[0], .set2[0], 6; break;
+	case 4: copyarray .@ids[0], .set3[0], 6; break;
+	case 5: copyarray .@ids[0], .set4[0], 6; break;
+	case 6: copyarray .@ids[0], .set5[0], 6; break;
+	case 7: copyarray .@ids[0], .set6[0], 6; break;
+	case 8: copyarray .@ids[0], .set7[0], 6; break;
+	case 9: copyarray .@ids[0], .set8[0], 6; break;
+	case 10: copyarray .@ids[0], .set9[0], 6; break;
+	case 11: copyarray .@ids[0], .set10[0], 6; break;
+	case 12: copyarray .@ids[0], .set11[0], 6; break;
+	case 13: copyarray .@ids[0], .set12[0], 6; break;
+	}
+	if (.@s <= 7)
+		.@p = select("武器:戒指:鎧甲:披肩:靴子:耳環:取消");
+	else
+		.@p = select("武器:鎧甲:盾:鞋:耳環:戒指:取消");
+	if (.@p == 7) close;
+	.@cost = 200;
+	.@reward = .@ids[.@p-1];
+	goto L_DoExchange;
+
+L_DoExchange:
+	.@have = countitem(.frag) + countitem(.fragb);
+	if (.@have < .@cost) {
+		mes "[職業套裝兌換員]";
+		mes "碎片不足（需要 "+.@cost+"，目前 "+.@have+"）。";
+		close;
+	}
+	if (!checkweight(.@reward,1)) {
+		mes "[職業套裝兌換員]";
+		mes "負重或背包空間不足，請整理後再來。";
+		close;
+	}
+	.@bnd = countitem(.fragb);
+	if (.@bnd > .@cost) .@bnd = .@cost;
+	if (.@bnd > 0) delitem .fragb, .@bnd;
+	if (.@cost - .@bnd > 0) delitem .frag, .@cost - .@bnd;
+	getitem .@reward, 1;
+	mes "[職業套裝兌換員]";
+	mes "兌換成功！獲得 "+mesitemlink(.@reward)+" ×1。";
+	mes "（已優先扣除綁定碎片）";
+	close;
+
+OnInit:
+	.frag = 39118;
+	.fragb = 39471;
+	.box = 39253;
+	setarray .set0[0], 39100,39101,39102,39103,39104,39134;
+	setarray .set1[0], 39105,39106,39107,39108,39109,39135;
+	setarray .set2[0], 39111,39112,39113,39114,39115,39136;
+	setarray .set3[0], 39137,39138,39139,39140,39141,39142;
+	setarray .set4[0], 39149,39150,39151,39152,39153,39154;
+	setarray .set5[0], 39155,39156,39157,39158,39159,39160;
+	setarray .set6[0], 39161,39162,39163,39164,39165,39166;
+	setarray .set7[0], 39404,39405,39406,39407,39408,39409;
+	setarray .set8[0], 39410,39411,39412,39413,39414,39415;
+	setarray .set9[0], 39416,39417,39418,39419,39420,39421;
+	setarray .set10[0], 39422,39423,39424,39425,39426,39427;
+	setarray .set11[0], 39428,39429,39430,39431,39432,39433;
+	setarray .set12[0], 39434,39435,39436,39437,39438,39439;
+	waitingroom "套裝碎片換職業套裝",0;
+	end;
+}

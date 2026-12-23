@@ -1,0 +1,537 @@
+//===== rAthena Script ======================================= 
+//= Eclage Instance Script
+//===== By: ================================================== 
+//= Dastgir
+//===== Current Version: ===================================== 
+//= 1.1
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Eclage Interior Instance
+//===== Additional Comments: ================================= 
+//= 1.0 Converted from the official Aegis script. [Dastgir]
+//= 1.1 Converted from Hercules script to rAthena script & Small bug fix. [Skorm]
+//============================================================ 
+
+ecl_hub01,132,12,3	script	Chief of Staff#tl02	435,{
+	.@party_id = getcharid(1);
+	.@md_name$ = "Eclage Interior";
+
+	if (.@party_id == 0 || is_party_leader() == false){
+		mes "-！警告！-";
+		mes "目前的任務將在紀念副本中進行。";
+		mes "只有隊伍隊長能進入。請先組成隊伍。";
+		close;
+	}
+	if (ep14_2_mylord == 29) {
+		mes "[謝尼梅]";
+		mes "這個地方是為了寶珠而設置的燈光室。";
+		mes "如果你親近市長，在這裡可要小心謹慎。";
+		next;
+		switch (select("進入。:算了。")) {
+		case 1:
+			if (instance_create(.@md_name$) < 0) {
+				mes "[謝尼梅]";
+				mes "不久前市長派遣了一些士兵過來。";
+				mes "希望你別成為他們在找的搗亂份子，好嗎？";
+				close;
+			}
+			ecl_interior_time = gettimetick(2) + 20 * 60;
+			mes "[謝尼梅]";
+			mes "內部戒備森嚴，你可得做好心理準備。";
+			mes "在這裡稍等一下。";
+			close;
+		case 2:
+			mes "[謝尼梅]";
+			mes "這可不是件容易的差事。";
+			close;
+		}
+	}
+	mes "[高階拉芬族]";
+	mes "嗯？這個房間？";
+	mes "沒什麼，別在意。";
+	close;
+}
+
+ecl_hub01,130,15,0	script	緊閉著，打不開。	844,{
+	if (ep14_2_mylord == 29) {
+		mes "這扇門連接著廣場的天花板。";
+		mes "這裡也是一個以燈光讓寶珠顯得更美的地方。";
+		next;
+		if (select("進入。:算了。") == 1) {
+			.@party_id = getcharid(1);
+			.@md_name$ = "Eclage Interior";
+			if (.@party_id == 0 || is_party_leader() == false) {
+				mes "-！警告！-";
+				mes "目前的任務將在紀念副本中進行。";
+				mes "只有隊伍隊長能進入。請先組成隊伍。";
+				close;
+			}
+			if (gettimetick(2) >= ecl_interior_time){
+				mes "[謝尼梅]";
+				mes "裡面的士兵看起來相當緊繃。";
+				mes "要帶你這樣的外人進來，實在不太容易。";
+				close;
+			}
+			switch (instance_enter(.@md_name$)) {
+			case IE_OTHER:
+				mes "發生未知錯誤。";
+				close;
+			case IE_NOINSTANCE:
+				mes "緊閉著，打不開。";
+				close;
+			case IE_OK:
+				mapannounce "ecl_hub01","" + getpartyname(.@party_id) + "隊伍的隊長 " + strcharinfo(0) + " 正在進入艾克拉珠內部。",bc_map,"0x00ff99";
+				end;
+			default:
+			}
+		} else
+			close;
+	}
+	mes "這扇門連接著廣場的天花板。";
+	mes "這裡也是一個以燈光讓寶珠顯得更美的地方。";
+	mes "緊閉著，打不開。";
+	close;
+}
+
+1@ecl,58,69,3	script	Shenime#ecl01	435,{
+	mes "[謝尼梅]";
+	mes "哦，這裡發生什麼事了？";
+	mes "他們把市長增派的部隊也消滅了？";
+	next;
+	select("什麼……？:我把怪物打跑了！");
+	mes "[謝尼梅]";
+	mes "無所謂。";
+	mes "你的任務到此為止。";
+	mes "現在你成了背叛者。";
+	mes "那就永別了！";
+	specialeffect EF_BEGINSPELL3;
+	next;
+	mes "[" + strcharinfo(0) + "]";
+	mes "不……會吧！！！";
+	specialeffect2 EF_LORD;
+	percentheal -99,0;
+	soundeffect "wander_man_move.wav",1;
+	sc_start SC_BLIND,60000,0;
+	close2;
+	warp instance_mapname("1@ecl"),146,95;
+	end;
+
+OnInstanceInit:
+	hideonnpc instance_npcname(strnpcinfo(0));
+	end;
+
+OnEnable:
+	hideoffnpc instance_npcname(strnpcinfo(0));
+	end;
+}
+
+1@ecl,51,64,1	script	可疑的生物#1	2375,{
+	end;
+}
+1@ecl,43,67,3	duplicate(可疑的生物#1)	可疑的生物#2	2375,0,0
+1@ecl,55,80,3	duplicate(可疑的生物#1)	可疑的生物#3	2375,0,0
+1@ecl,60,75,3	duplicate(可疑的生物#1)	可疑的生物#4	2375,0,0
+
+1@ecl,42,80,5	script	可疑的生物#5	2376,{
+	end;
+OnInstanceInit:
+	hideonnpc instance_npcname(strnpcinfo(0));
+	end;
+}
+1@ecl,48,86,3	duplicate(可疑的生物#5)	可疑的生物#6	2376,0,0
+1@ecl,58,82,3	duplicate(可疑的生物#5)	可疑的生物#7	2376,0,0
+1@ecl,56,88,3	duplicate(可疑的生物#5)	可疑的生物#8	2376,0,0
+
+1@ecl,53,83,0	script	#sndmaster	HIDDEN_WARP_NPC,10,10,{
+	end;
+
+OnInstanceInit:
+	'mob_summoned = 0;
+	disablenpc();
+	end;
+
+OnEnable:
+	sleep 1000;
+    mapannounce instance_mapname("1@ecl"),"Warning: Abnormal occurrence in the lighting room. Abnormal occurrence in the lighting room.",bc_map,"0xffff00"; //FW_NORMAL 12 0 0
+	sleep 2000;
+    mapannounce instance_mapname("1@ecl"),"可疑的生物: Kerrrrr....krwahhhh!!",bc_map,"0xffff00"; //FW_NORMAL 12 0 0
+	hideoffnpc instance_npcname("可疑的生物#5");
+	hideoffnpc instance_npcname("可疑的生物#6");
+	hideoffnpc instance_npcname("可疑的生物#7");
+	hideoffnpc instance_npcname("可疑的生物#8");
+	sleep 3000;
+	hideonnpc instance_npcname("#sndmaster");
+	end;
+
+OnMyMobDead:
+	if (mobcount(instance_mapname("1@ecl"),instance_npcname("#sndmaster")+"::OnMyMobDead") == 0) {
+		donpcevent instance_npcname("Shenime#ecl01")+"::OnEnable";
+		mapannounce instance_mapname("1@ecl"),"謝尼梅 : 很好，我趕得正是時候。",bc_map,"0xffff00"; //FW_NORMAL 12 0 0
+	}
+	end;
+
+OnTouch:
+	if ('mob_summoned > 1) end;
+    mes "擊退寶珠附近的入侵者之後，又出現了另一群長相怪異的生物。";
+    next;
+    mes "我們也無法與牠們溝通，其中一隻四處張望、發現同伴全被消滅後，似乎暴怒了起來。";
+    next;
+    mes "[" + strcharinfo(0) + "]";
+    mes "牠們看起來就像是魔羅克的化身。";
+    mes "是魔王的部下盯上了寶珠嗎？";
+    mes "還是只是巧合？";
+    next;
+    mes "[魔王的部下]";
+    mes "嘎啊啊……嘎啦啊啊！！";
+    mes "嘰哇啊！";
+    next;
+    mes "這一戰避不開了！";
+    mes "牠們會殺了我的！";
+	close2;
+	hideonnpc instance_npcname("可疑的生物#5");
+	hideonnpc instance_npcname("可疑的生物#6");
+	hideonnpc instance_npcname("可疑的生物#7");
+	hideonnpc instance_npcname("可疑的生物#8");
+	disablenpc instance_npcname("可疑的生物#5");
+	disablenpc instance_npcname("可疑的生物#6");
+	disablenpc instance_npcname("可疑的生物#7");
+	disablenpc instance_npcname("可疑的生物#8");
+	.@eclmap$ = instance_mapname("1@ecl");
+	.@sndmaster$ = instance_npcname("#sndmaster");
+	monster .@eclmap$,42,80,"魔王的部下",2376,1,.@sndmaster$+"::OnMyMobDead";
+	monster .@eclmap$,48,86,"魔王的部下",2376,1,.@sndmaster$+"::OnMyMobDead";
+	monster .@eclmap$,59,82,"魔王的部下",2376,1,.@sndmaster$+"::OnMyMobDead";
+	monster .@eclmap$,56,88,"魔王的部下",2376,1,.@sndmaster$+"::OnMyMobDead";
+	monster .@eclmap$,39,72,"魔王的部下",2376,1,.@sndmaster$+"::OnMyMobDead";
+	monster .@eclmap$,42,69,"魔王的部下",2376,1,.@sndmaster$+"::OnMyMobDead";
+	monster .@eclmap$,47,64,"魔王的部下",2376,1,.@sndmaster$+"::OnMyMobDead";
+	monster .@eclmap$,50,60,"魔王的部下",2376,1,.@sndmaster$+"::OnMyMobDead";
+	'mob_summoned = 2;
+    end;
+}
+
+1@ecl,57,65,0	script	#event	139,5,5,{
+	end;
+OnTouch:
+	if ('mob_summoned > 0) end;
+	.@eclmap$ = instance_mapname("1@ecl");
+	.@eventname$ = instance_npcname("#event");
+	mes "一間空蕩蕩的房間，裡面什麼都沒有。";
+	mes "房間中央的圓形裝置正透出光芒。";
+	next;
+	mes "[可疑的生物]";
+	mes "嘻嘻嘿嘿嘿……";
+	next;
+	mes "一群無法辨識的生物正氣勢洶洶地逼近。";
+	mes "牠們似乎很吃驚，雖然畢弗羅斯特的意志仍然生效，但很難溝通。";
+	next;
+	mes "[可疑的生物]";
+	mes "嘎啊啊……嘎……嘎亞亞！！";
+	next;
+	mes "牠們看起來隨時都要開始攻擊了。";
+	mes "我們不得不與牠們戰鬥！";
+	close2;
+	hideonnpc instance_npcname("可疑的生物#1");
+	hideonnpc instance_npcname("可疑的生物#2");
+	hideonnpc instance_npcname("可疑的生物#3");
+	hideonnpc instance_npcname("可疑的生物#4");
+	disablenpc instance_npcname("可疑的生物#1");
+	disablenpc instance_npcname("可疑的生物#2");
+	disablenpc instance_npcname("可疑的生物#3");
+	disablenpc instance_npcname("可疑的生物#4");
+	monster .@eclmap$,51,64,"可疑的生物",2375,1,.@eventname$+"::OnMyMobDead";
+	monster .@eclmap$,43,67,"可疑的生物",2375,1,.@eventname$+"::OnMyMobDead";
+	monster .@eclmap$,55,80,"可疑的生物",2375,1,.@eventname$+"::OnMyMobDead";
+	monster .@eclmap$,60,75,"可疑的生物",2375,1,.@eventname$+"::OnMyMobDead";
+	'mob_summoned = 1;
+	end;
+
+OnMyMobDead:
+	if (mobcount(instance_mapname("1@ecl"),instance_npcname("#event")+"::OnMyMobDead") == 0) {
+		enablenpc instance_npcname("#sndmaster");
+		donpcevent instance_npcname("#sndmaster")+"::OnEnable";
+	}
+	end;
+}
+
+1@ecl,148,97,3	script	Avant#	618,{
+	mes "[阿凡特]";
+	mes "嘿，看看這是誰！";
+	mes "你是我兒子的朋友，對吧？";
+	mes "是什麼樣的奇妙機緣，讓我們在這裡相逢啊！";
+	cutin "avant01",1;
+	next;
+	mes "[阿凡特]";
+	mes "你發生了什麼事嗎？";
+	mes "那裡有一種微妙的魔法迴響。";
+	mes "緊接著，你就被拋到了這裡。";
+	next;
+	if (select("這都是因為你！:謝尼梅說……") == 1) {
+		mes "[阿凡特]";
+		mes "你說的我一句都聽不懂。";
+		mes "你不能把話說清楚點嗎？你不知道「五個 W 一個 H」的法則嗎？";
+		next;
+	}
+	mes "[阿凡特]";
+	mes "喔……原來是這麼回事。";
+	mes "你是說謝尼梅盯上了寶珠？";
+	next;
+	mes "[阿凡特]";
+	mes "嘻嘻嘻……哈哈哈 啊哈哈哈";
+	mes "哎呀……他連我也算計了？";
+	mes "偏偏是我，堂堂阿凡特？！哈哈哈！";
+	cutin "avant02",1;
+	next;
+	select("你是什麼意思？");
+	mes "[阿凡特]";
+	mes "我本來自己也在研究寶珠的力量。";
+	mes "但謝尼梅不斷地催促我。";
+	cutin "avant01",1;
+	next;
+	mes "[阿凡特]";
+	mes "我從欣賞寶珠之美開始，接著開始好奇寶珠裡究竟積蓄著什麼樣的力量……";
+	mes "既然大家都受惠於它，我便開始質疑寶珠之力的原理。";
+	next;
+	mes "[阿凡特]";
+	mes "所有拉芬族都把寶珠當成像空氣和水一樣自然的東西，但他是第一個讓我改變看法、去調查其來源的人。";
+	mes "對……謝尼梅。他故意勾起我的好奇心。";
+	next;
+	mes "[阿凡特]";
+	mes "刺激一個從未懷疑過空氣和水的人，讓他自覺並不斷追查下去！";
+	mes "哎呀……還真是有趣呢！";
+	cutin "avant02",1;
+	next;
+	mes "[阿凡特]";
+	mes "哈……哈哈哈……";
+	mes "……我剛意識到自己被他利用，就已經氣得不得了，更糟的是，我還對自己的族人做了那麼可怕的事。";
+	mes "我現在火氣可大了。";
+	next;
+	select("你還有良心嗎？");
+	mes "[阿凡特]";
+	mes "你到底把我當成什麼樣的人啊，說真的！";
+	mes "是因為我那兩個兒子嗎？";
+	mes "那好吧，我就不怪你太多了。";
+	cutin "avant01",1;
+	next;
+	mes "[阿凡特]";
+	mes "……哼。";
+	mes "真沒意思。";
+	mes "沒勁了。我對你已經失去興趣。";
+	next;
+	mes "[阿凡特]";
+	mes "……";
+	mes "好像有訪客來了。";
+	next;
+	cutin "minuel01",4;
+	mes "[米努爾]";
+	mes "" + strcharinfo(0) + "大人，";
+	mes "雖然你因為涉嫌造成近日燈光室的事件而被拘留，";
+	mes "但已有人證可以證明你的清白。";
+	next;
+	mes "[米努爾]";
+	mes "雖然我不清楚詳細情況，";
+	mes "但我也相信你是無辜的。";
+	mes "這傷勢看起來相當嚴重，我送你去治療室吧。";
+	next;
+	mes "[米努爾]";
+	mes "我覺得沒什麼大礙。";
+	mes "……希望如此。";
+	mes "走吧。我帶你去。";
+	close2;
+	cutin "",255;
+	warp instance_mapname("1@ecl"),146,29;
+	end;
+}
+	
+1@ecl,148,29,3	script	Loki#ecl01	512,{
+	mes "[洛基]";
+	mes "看起來我旁邊這傢伙要說的話比我多得多。";
+	mes "你不如先跟他解釋吧？";
+	close;
+}	
+	
+1@ecl,147,30,3	script	Nydhog#ecl01	510,{
+	mes "[守護者尼德霍格]";
+	mes "我想你該先跟希希談談。";
+	close;
+}
+	
+1@ecl,144,27,5	script	Hisie#ecl01	623,{
+	cutin "hisie01",0;
+	mes "[希希]";
+	mes "你能確切告訴我發生了什麼事嗎？";
+	next;
+	select("我跟怪物戰鬥了。");
+	cutin "hisie03",0;
+	mes "[希希]";
+	mes "怪物？魔羅克的部下？";
+	mes "你們想殺的是我們的士兵，是拉芬族！！";
+	mes "那裡到底發生了什麼事？";
+	npcskill "AL_HEAL",9,99,80;
+	next;
+	cutin "",255;
+	mes "[洛基]";
+	mes "都是因為這個。";
+	mes "" + strcharinfo(0) + "就在那個身體裡 -";
+	mes "謝尼梅的力量就是這麼強大。";
+	next;
+	mes "洛基的掌心上躺著一小片細瘦乾癟的芒刺。";
+	next;
+	cutin "hisie03",0;
+	mes "[希希]";
+	mes "參謀長謝尼梅？";
+	mes "這件事為什麼會跟他有關？";
+	npcskill "AL_HEAL",9,99,80;
+	next;
+	cutin "",255;
+	mes "[洛基]";
+	mes "謝尼梅是魔羅克的部下之一。";
+	mes "他的力量能直接操控他人，或透過自己身體的一部分間接影響他人的精神。";
+	next;
+	select("現在想起來……");
+	mes "[" + strcharinfo(0) + "]";
+	mes "來這裡之前，謝尼梅向我伸手，我握住他的手時感到一絲刺痛。";
+	mes "我以為只是自己的錯覺就沒理會……搞不好那時候他就……";
+	next;
+	mes "[尼德霍格]";
+	mes "你說得大概沒錯。";
+	mes "他們慣用卑鄙的手段。";
+	mes "這根棘刺八成蒙蔽了你的判斷。";
+	next;
+	cutin "hisie03",0;
+	mes "[希希]";
+	mes "你是說他把所有人都騙了？";
+	mes "參謀長是長年與我們同在的拉芬族！他不可能是……";
+	npcskill "AL_HEAL",9,99,80;
+	next;
+	cutin "",255;
+	mes "[洛基]";
+	mes "他可能已經被控制了好一陣子。";
+	mes "總之，這傢伙是無辜的。";
+	mes "我可以證明。";
+	next;
+	mes "[尼德霍格]";
+	mes "我也以世界樹守護者的名義起誓。";
+	mes "" + strcharinfo(0) + "- 絕不會做出那種事。";
+	next;
+	cutin "hisie02",0;
+	mes "[希希]";
+	mes "哈……";
+	mes "但事情已經失控了。";
+	mes "我沒料到會這樣。";
+	next;
+	select("寶珠怎麼了？");
+	mes "[希希]";
+	mes "內核被偷走了。";
+	mes "沒有人知道寶珠的內核已經不見，";
+	mes "所以卡爾才沒能趕到這裡。";
+	npcskill "AL_HEAL",9,99,80;
+	next;
+	mes "[希希]";
+	mes "而且，還有好幾名士兵因為你而受傷。";
+	mes "幸好沒有人死亡，但大部分傷勢嚴重。";
+	mes "現在的狀況不太樂觀。";
+	next;
+	cutin "",255;
+	mes "[洛基]";
+	mes "那麼總得有人為此負責。";
+	mes "十有八九，" + strcharinfo(0) + "就是你。";
+	next;
+	cutin "hisie02",0;
+	mes "[希希]";
+	mes "……這兩位已經洗清了與寶珠相關的所有嫌疑，";
+	mes "但你和卡爾都無法逃避責任。";
+	mes "你必須去抓謝尼梅。";
+	npcskill "AL_HEAL",9,99,80;
+	next;
+	cutin "hisie01",0;
+	mes "[希希]";
+	mes "你似乎休息夠了。我們出發吧。";
+	mes "卡爾正在等你。";
+	mes "你們兩個打算怎麼做？";
+	next;
+	cutin "",255;
+	mes "[洛基]";
+	mes "不用管我們。";
+	mes "我們的目標是魔王魔羅克。";
+	mes "我們在這裡找到了證據，已經夠了。";
+	next;
+	cutin "hisie01",0;
+	mes "[希希]";
+	mes "謝謝你們的幫忙。";
+	mes "我們現在就動身。";
+	mes "走吧。" + strcharinfo(0) + ".";
+	if (ep14_2_mylord == 29) {
+		ep14_2_mylord = 30;
+		if (isbegin_quest(7450) == 1) changequest 7450,7451;
+	}
+	next;
+	cutin "",255;
+	switch( select( "離開並返回普隆德拉", "離開並返回艾克拉珠（ecl_in03）", "留在副本內" ) ) {
+	case 1:
+		warp "prontera",200,43;
+		end;
+	case 2:
+		warp "ecl_in03",57,76;
+		end;
+	default:
+		close;
+	}
+}
+//============================================================
+// 普隆德拉快速入口：艾克拉珠內部
+//============================================================
+//prontera,200,45,4	script	艾克拉珠內部	4_M_FAIRYSOLDIER,{
+//	.@md_name$ = "Eclage Interior";
+//	.@disp$ = "艾克拉珠內部";
+//	mes "[希希]";
+//	mes "這裡是^0000FF" + .@disp$ + "^000000快速入口。";
+//	mes "需求等級：不限等級｜冷卻：無冷卻限制";
+//	mes "EP14.2 妖精王城內部副本";
+//	if (getcharid(1) < 1) {
+//		mes "^FF0000請先組成隊伍（1 人亦可）再前來挑戰。^000000";
+//		close;
+//	}
+//	.@reenter = callfunc("F_REInstCanReenter", .@md_name$);
+//	next;
+//	.@menu$ = (is_party_leader() ? "開啟副本" : "") + ":進入副本:取消";
+//	switch( select(.@menu$) ) {
+//	case 1:
+//		if (instance_create(.@md_name$) < 0) {
+//			mes "[希希]";
+//			mes "^FF0000副本建立失敗，請確認隊伍尚未開啟其他副本。^000000";
+//			close;
+//		}
+//		mes "[希希]";
+//		mes "副本已開啟！請選擇「進入副本」出發。";
+//		close;
+//	case 2:
+//		switch( instance_enter(.@md_name$) ) {
+//		case IE_NOMEMBER:
+//			mes "[希希]";
+//			mes "^FF0000請先組成隊伍。^000000";
+//			close;
+//		case IE_NOINSTANCE:
+//			mes "[希希]";
+//			mes "^FF0000隊伍尚未開啟此副本，請由隊長先開啟。^000000";
+//			close;
+//		case IE_OTHER:
+//			mes "[希希]";
+//			mes "^FF0000發生未知錯誤，請稍後再試。^000000";
+//			close;
+//		case IE_OK:
+//			if (!.@reenter) {
+//				callfunc "F_REInstMarkEntered", .@md_name$;
+//			}
+//			callfunc "F_REInstPullParty", .@md_name$, "prontera", 0, 0, 0, 0, 0;
+//			end;
+//		}
+//	default:
+//		close;
+//	}
+//OnInit:
+//	waitingroom "艾克拉珠內部",0;
+//	end;
+//}

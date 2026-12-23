@@ -1,0 +1,128 @@
+//===== rAthena 腳本 =========================================
+//= 戰場：水晶
+//===== 說明: =================================================
+//= 一個簡單的戰場腳本：
+//= 摧毀對手的水晶即可贏得比賽。
+//===== 更新日誌: =============================================
+//= 1.0 初版，編輯而成。[Euphy] [AnnieRuru]
+//= 1.1 使用最新的戰場腳本指令 [AnnieRuru]
+//= 1.2 修復玩家可在 250ms 時間內被多次擊殺的問題 [AnnieRuru]
+//============================================================
+
+-	script	bg_emp#control	-1,{
+OnInit:
+	.minplayer2start = 1;      // 開始所需最少玩家數（例如 3vs3 則設為 3）
+	.eventlasting    = 20*60;  // 自動重置前的活動持續時間（20 分鐘 * 秒）
+	setarray .rewarditem[0],   // 獲勝隊伍的獎勵：<物品>,<數量>,...
+		501, 10;
+	end;
+OnStart:
+	if ( getwaitingroomstate( 0, .rednpcname$ ) < .minplayer2start || getwaitingroomstate( 0, .bluenpcname$ ) < .minplayer2start )
+		end;
+
+	// 建立戰場與隊伍
+	.red = waitingroom2bg( "-", 0,0, strnpcinfo(0)+"::OnRedQuit", strnpcinfo(0)+"::OnRedDead", .rednpcname$ );
+	.blue = waitingroom2bg( "-", 0,0, strnpcinfo(0)+"::OnBlueQuit", strnpcinfo(0)+"::OnBlueDead", .bluenpcname$ );
+	delwaitingroom .rednpcname$;
+	delwaitingroom .bluenpcname$;
+	setwall "bat_a01", 164,347, 6, 4, 0, "bg_emp_town_red";
+	setwall "bat_a01", 154,51, 6, 4, 0, "bg_emp_town_blue";
+	bg_warp .red, "bat_a01", 171,346;
+	bg_warp .blue, "bat_a01", 162,50;
+
+	// 比賽開始前的延遲
+	sleep 6000;
+	mapannounce "bat_a01", "規則很簡單。最先摧毀對手水晶的隊伍獲勝！", bc_map;
+	sleep 3000;
+	for ( .@i = 5; .@i > 0; --.@i ) {
+		mapannounce "bat_a01", "["+ .@i +"]", bc_map;
+		sleep 1000;
+	}
+	mapannounce "bat_a01", "開始！", bc_map;
+
+	// 召喚水晶
+	bg_monster .red,"bat_a01",171,346, "--ja--",1915, strnpcinfo(3)+"::OnRedDown";
+	bg_monster .blue,"bat_a01",162,50, "--ja--",1914, strnpcinfo(3)+"::OnBlueDown";
+	delwall "bg_emp_town_red";
+	delwall "bg_emp_town_blue";
+
+	// 比賽持續時間
+	sleep .eventlasting * 1000;
+
+	// 結束比賽，銷毀戰場，重置 NPC
+	killmonster "bat_a01", strnpcinfo(3)+"::OnRedDown";
+	killmonster "bat_a01", strnpcinfo(3)+"::OnBlueDown";
+	if ( .winside ) {
+		mapannounce "bat_a01", "- "+( (.winside == .red)? "紅" : "藍" )+" 隊獲勝！ -", bc_map;
+		bg_get_data .winside, 1;
+		for ( .@i = 0; .@i < $@arenamemberscount; ++.@i )
+			getitem .rewarditem[0], .rewarditem[1], $@arenamembers[.@i];
+	} else
+		mapannounce "bat_a01", "- 比賽平手！ -", bc_map;
+	sleep 5000;
+	bg_warp .red, "prontera", 155,182;
+	bg_warp .blue, "prontera", 158,182;
+	bg_destroy .red;
+	bg_destroy .blue;
+	.winside = 0;
+	donpcevent .rednpcname$ +"::OnStart";
+	donpcevent .bluenpcname$ +"::OnStart";
+	end;
+
+// 水晶被摧毀
+OnRedDown:  callsub L_EmpDown, "紅", .blue;
+OnBlueDown: callsub L_EmpDown, "藍", .red;
+L_EmpDown:
+	mapannounce "bat_a01", strcharinfo(0) +" 摧毀了 "+ getarg(0) +" 隊的水晶。", bc_map;
+	.winside = getarg(1);
+	awake strnpcinfo(0);
+	end;
+
+// 「死亡」事件
+OnRedDead:  callsub L_Dead, 157,347;
+OnBlueDead: callsub L_Dead, 142,51;
+L_Dead:
+	warp "bat_a01", getarg(0), getarg(1);
+	percentheal 100,100;
+	end;
+
+// 「退出」事件
+OnRedQuit:  callsub L_Quit, .red, "紅";
+OnBlueQuit: callsub L_Quit, .blue, "藍";
+L_Quit:
+	percentheal 100, 100;
+	if ( !bg_get_data( getarg(0), 0 ) )
+		mapannounce "bat_a01", "所有 "+ getarg(1) +" 隊成員已退出！", bc_map, "0xFF3333";
+	end;
+}
+
+prontera,155,182,5	script	Red Team#bg_emp	733,{
+	end;
+OnInit:
+	sleep 1;
+	set getvariableofnpc( .rednpcname$, "bg_emp#control" ), strnpcinfo(0);
+OnStart:
+	waitingroom "紅隊", getvariableofnpc( .minplayer2start, "bg_emp#control" ) +1, "bg_emp#control::OnStart", getvariableofnpc( .minplayer2start, "bg_emp#control" );
+	end;
+}
+
+prontera,158,182,5	script	Blue Team#bg_emp	734,{
+	end;
+OnInit:
+	sleep 1;
+	set getvariableofnpc( .bluenpcname$, "bg_emp#control" ), strnpcinfo(0);
+OnStart:
+	waitingroom "藍隊", getvariableofnpc( .minplayer2start, "bg_emp#control" ) +1, "bg_emp#control::OnStart", getvariableofnpc( .minplayer2start, "bg_emp#control" );
+	end;
+}
+
+bat_a01	mapflag	battleground
+bat_a01	mapflag	nosave	SavePoint
+bat_a01	mapflag	nowarp
+bat_a01	mapflag	nowarpto
+bat_a01	mapflag	noteleport
+bat_a01	mapflag	nomemo
+bat_a01	mapflag	nopenalty
+bat_a01	mapflag	nobranch
+bat_a01	mapflag	noicewall
+bat_a01	mapflag	hidemobhpbar

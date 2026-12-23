@@ -1,0 +1,323 @@
+//===== 自由仙境 裝備打洞師 ==========================================
+//= 10月份改動（2026-10）：
+//=   商城強化武器 1洞→2洞→3洞、頭中（僅中段）0洞→1洞
+//= 打洞版為獨立道具 ID（db/import/item_db.yml 39320~39398），
+//=   打洞完成後給 +0 新道具，原本的卡片／附魔會消失
+//= 2026-10-09 主人決定：2→3 洞 2000 萬 Zeny；頭中失敗裝備消失
+//= 打洞石 39313：MVP 1%（套裝Boss掉落.txt）、現金商城 Hot 100P
+//= 數值都在 OnInit 設定區，可直接改後 @reloadscript
+//= 2026-10-22（10.21 需求）保護石 .prot（強化武器打洞專用，只限 1→2、2→3 洞）：
+//=   1→2 洞：1 顆＝失敗不降精鍊、裝備保留、附魔消失；3 顆＝附魔也保留
+//=   2→3 洞：3 顆＝失敗不降精鍊、裝備保留、附魔消失；5 顆＝附魔也保留
+//=   保護石每次打洞都會消耗（成功也扣）；沒用保護石照原本失敗規則
+//= 2026-10-27（10.25 武器升階）：換發新武器（成功打洞、保護石保精鍊重發）時，呼叫 武器升階.txt 的
+//=   F_FRW_Snap／F_FRW_Xfer，把「階級＋保底次數」從舊 unique id 搬到新武器；頭中沒有資料時什麼都不做
+//= 2026-11-21：Xfer 失敗明示；失敗刪裝呼叫 F_FRW_Clear 清 orphan
+//====================================================================
+amatsu,121,150,4	script	裝備打洞師	4_M_03,{
+	disable_items;
+	mes .n$;
+	mes "我可以替 ^0000FF商城強化武器^000000 與 ^0000FF頭中^000000 增加洞數。";
+	mes "需要 ^FF0000" + callfunc("F_ItemCn_All",.stone) + "^000000（MVP 掉落／現金商城）。";
+	mes "請先把要打洞的裝備 ^FF0000穿在身上^000000。";
+	next;
+	.@mode = select("商城強化武器 1洞→2洞:商城強化武器 2洞→3洞:頭中 0洞→1洞:打洞說明:離開");
+	if (.@mode == 5)
+		close;
+	if (.@mode == 4) {
+		mes .n$;
+		for (.@m = 1; .@m <= 3; .@m++) {
+			mes "^0000FF" + .title$[.@m] + "^000000";
+			.@t$ = "．" + callfunc("F_ItemCn_All",.stone) + " ×" + .cost_st[.@m];
+			if (.cost_z[.@m])
+				.@t$ = .@t$ + "、" + callfunc("F_InsertComma", .cost_z[.@m]) + " Zeny";
+			if (.need_ref[.@m])
+				.@t$ = .@t$ + "、精鍊 +" + .need_ref[.@m] + " 以上";
+			mes .@t$;
+			if (.fail_del[.@m])
+				mes "．機率 " + .rate[.@m] + "%，^FF0000失敗時裝備會消失^000000";
+			else if (.fail_ref[.@m] >= 0)
+				mes "．機率 " + .rate[.@m] + "%，失敗精鍊降為 +" + .fail_ref[.@m];
+			else
+				mes "．機率 " + .rate[.@m] + "%，失敗只扣材料";
+		}
+		mes "打洞完成後為 +0，原卡片／附魔消失。";
+		close;
+	}
+
+	if (.@mode <= 2) {
+		.@part = EQI_HAND_R;
+		.@eid = getequipid(.@part);
+		if (.@mode == 1)
+			.@k = inarray(.w1, .@eid);
+		else
+			.@k = inarray(.w2, .@eid);
+		if (.@eid <= 0 || .@k < 0) {
+			mes .n$;
+			mes "請先把要打洞的 ^0000FF商城強化武器（" + .@mode + " 洞）^000000 裝備在武器欄。";
+			close;
+		}
+		if (.@mode == 1)
+			.@newid = .w2[.@k];
+		else
+			.@newid = .w3[.@k];
+	} else {
+		.@part = EQI_HEAD_MID;
+		.@eid = getequipid(.@part);
+		.@k = inarray(.m0, .@eid);
+		if (.@eid <= 0 || .@k < 0) {
+			mes .n$;
+			mes "請先把要打洞的 ^0000FF0 洞頭中^000000 裝備在頭中。";
+			mes "（只限中段專用的頭飾；上中、中下這類多格頭飾不行）";
+			close;
+		}
+		.@newid = .m1[.@k];
+	}
+
+	.@ref = getequiprefinerycnt(.@part);
+	.@idx = getequipidx(.@part);
+	.@uid$ = getequipuniqueid(.@part);
+	.@fail_del = .fail_del[.@mode];
+	.@need_ref = .need_ref[.@mode];
+	.@cost_st = .cost_st[.@mode];
+	.@cost_z = .cost_z[.@mode];
+	.@rate = .rate[.@mode];
+	.@fail_ref = .fail_ref[.@mode];
+	.@cards = 0;
+	for (.@i = 0; .@i < 4; .@i++) {
+		if (getequipcardid(.@part, .@i) > 0)
+			.@cards++;
+	}
+
+	mes .n$;
+	mes "目標：^0000FF" + callfunc("F_ItemCn_All",.@eid) + "^000000（" + getitemslots(.@eid) + " 洞，+" + .@ref + "）";
+	mes "打洞後：" + getitemslots(.@newid) + " 洞，+0";
+	if (.@need_ref)
+		mes "需求精鍊：+" + .@need_ref + " 以上";
+	mes "材料：" + callfunc("F_ItemCn_All",.stone) + " ×" + .@cost_st + "（持有 " + countitem(.stone) + "）";
+	if (.@cost_z)
+		mes "費用：" + callfunc("F_InsertComma", .@cost_z) + " Zeny";
+	mes "機率：^FF0000" + .@rate + "%^000000";
+	if (.@fail_del)
+		mes "失敗：材料消失，^FF0000裝備也會消失！^000000";
+	else if (.@fail_ref >= 0)
+		mes "失敗：材料消失，精鍊降為 ^FF0000+" + .@fail_ref + "^000000";
+	else
+		mes "失敗：材料消失，裝備不變";
+	if (.@cards)
+		mes "^FF0000注意：打洞完成後原本的卡片／附魔會消失！^000000";
+
+	if (getequipexpiretick(.@part) > 0) {
+		mes "^FF0000租借裝備不能打洞。^000000";
+		close;
+	}
+	if (.@ref < .@need_ref) {
+		mes "^FF0000精鍊值不足。^000000";
+		close;
+	}
+	if (countitem(.stone) < .@cost_st) {
+		mes "^FF0000" + callfunc("F_ItemCn_All",.stone) + "不足。^000000";
+		close;
+	}
+	if (Zeny < .@cost_z) {
+		mes "^FF0000Zeny 不足。^000000";
+		close;
+	}
+	next;
+	if (select("確定打洞:取消") == 2)
+		close;
+	if (.@fail_del) {
+		mes .n$;
+		mes "^FF0000最後確認：^000000";
+		mes "機率只有 ^FF0000" + .@rate + "%^000000，";
+		mes "^FF0000失敗時裝備會消失^000000，材料也不退還。";
+		mes "對象：^0000FF" + callfunc("F_ItemCn_All",.@eid) + "^000000";
+		next;
+		if (select("我了解失敗時裝備會消失，確定打洞:取消") == 2)
+			close;
+	}
+
+	// 2026-10-22：保護石選擇（只限商城強化武器 1→2、2→3）
+	.@prot_use = 0;
+	.@prot_lv = 0;
+	if (.@mode <= 2) {
+		.@p1 = .prot_n1[.@mode];
+		.@p2 = .prot_n2[.@mode];
+		mes .n$;
+		mes "要使用 ^0000FF" + callfunc("F_ItemCn_All",.prot) + "^000000 嗎？（持有 " + countitem(.prot) + "）";
+		mes "．" + .@p1 + " 顆：失敗不降精鍊、裝備保留，^FF0000附魔消失^000000";
+		mes "．" + .@p2 + " 顆：失敗不降精鍊、裝備保留、附魔也保留";
+		mes "^777777保護石不論成功失敗都會消耗。^000000";
+		next;
+		.@ps = select("不使用保護石:使用 " + .@p1 + " 顆（保精鍊）:使用 " + .@p2 + " 顆（保精鍊＋附魔）:取消");
+		if (.@ps == 4)
+			close;
+		if (.@ps == 2) {
+			.@prot_use = .@p1;
+			.@prot_lv = 1;
+		} else if (.@ps == 3) {
+			.@prot_use = .@p2;
+			.@prot_lv = 2;
+		}
+		if (countitem(.prot) < .@prot_use) {
+			mes .n$;
+			mes "^FF0000" + callfunc("F_ItemCn_All",.prot) + "不足（需要 " + .@prot_use + " 顆）。^000000";
+			close;
+		}
+	}
+
+	// 執行前再確認一次（避免對話中換裝／被動到）
+	if (getequipid(.@part) != .@eid || getequipidx(.@part) != .@idx || getequiprefinerycnt(.@part) != .@ref || getequipuniqueid(.@part) != .@uid$) {
+		mes .n$;
+		mes "裝備有變動，請重新操作。";
+		close;
+	}
+	if (countitem(.stone) < .@cost_st || Zeny < .@cost_z || countitem(.prot) < .@prot_use) {
+		mes .n$;
+		mes "材料或 Zeny 不足。";
+		close;
+	}
+	if (!checkweight(.@newid, 1)) {
+		mes .n$;
+		mes "背包空間或負重不足。";
+		close;
+	}
+	.@bound = 0;
+	getinventorylist getcharid(0), INV_IDX|INV_BOUND;
+	for (.@i = 0; .@i < @inventorylist_count; .@i++) {
+		if (@inventorylist_idx[.@i] == .@idx) {
+			.@bound = @inventorylist_bound[.@i];
+			break;
+		}
+	}
+
+	delitem .stone, .@cost_st;
+	if (.@prot_use > 0)
+		delitem .prot, .@prot_use;
+	if (.@cost_z)
+		Zeny -= .@cost_z;
+
+	mes .n$;
+	if (rand(100) < .@rate) {
+		// 2026-11-07: prot_lv>=1 success keeps random option (lv1+lv2; fail lv1 still strips)
+		if (.@prot_lv >= 1) {
+			for (.@oi = 0; .@oi < 5; .@oi++) {
+				.@opt_id[.@oi] = getequiprandomoption(.@part, .@oi, ROA_ID);
+				.@opt_val[.@oi] = getequiprandomoption(.@part, .@oi, ROA_VALUE);
+				.@opt_par[.@oi] = getequiprandomoption(.@part, .@oi, ROA_PARAM);
+			}
+		}
+		.@has_frw = (.@uid$ != "" && .@uid$ != "0" && getd("$FRW_" + .@uid$) > 0);
+		callfunc "F_FRW_Snap", .@newid;	// 記下換發前背包內同 ID 的 unique id（武器升階資料搬家用）
+		if (!delequip(.@part)) {
+			mes "發生錯誤，請截圖回報 GM。";
+			close;
+		}
+		if (.@prot_lv >= 1) {
+			if (.@bound)
+				getitembound3 .@newid, 1, 1, 0, 0, 0, 0, 0, 0, .@bound, .@opt_id, .@opt_val, .@opt_par;
+			else
+				getitem3 .@newid, 1, 1, 0, 0, 0, 0, 0, 0, .@opt_id, .@opt_val, .@opt_par;
+		} else {
+			if (.@bound)
+				getitembound2 .@newid, 1, 1, 0, 0, 0, 0, 0, 0, .@bound;
+			else
+				getitem2 .@newid, 1, 1, 0, 0, 0, 0, 0, 0;
+		}
+		if (.@has_frw && !callfunc("F_FRW_Xfer", .@uid$, .@newid)) {	// 僅原本有升階階級時才轉移與提示
+			mes "^FF0000警告：升階階級資料轉移失敗，請立刻截圖回報 GM（舊資料已保留）。^000000";
+		}
+		specialeffect2 EF_REFINEOK;
+		mes "^0000FF打洞完成！^000000";
+		mes "獲得 " + callfunc("F_ItemCn_All",.@newid) + "（" + getitemslots(.@newid) + " 洞）。";
+		if (.announce)
+			announce "[裝備打洞師] 恭喜 " + strcharinfo(0) + " 的 " + callfunc("F_ItemCn_All",.@newid) + " 打洞完成，變為 " + getitemslots(.@newid) + " 洞！", bc_all, "0x00FFFF";
+		close;
+	}
+	specialeffect2 EF_REFINEFAIL;
+	if (.@fail_del) {
+		// 只刪剛才驗證過的那一件（同部位、同背包序號、同 unique id）；delequip 會寫道具 log
+		if (getequipid(.@part) == .@eid && getequipidx(.@part) == .@idx && getequipuniqueid(.@part) == .@uid$) {
+			callfunc "F_FRW_Clear", .@uid$;	// 11.21：刪裝前清升階，避免 orphan
+			delequip .@part;
+		}
+		mes "^FF0000打洞失敗……" + callfunc("F_ItemCn_All",.@eid) + " 消失了。^000000";
+		close;
+	}
+	if (.@prot_lv == 2) {
+		mes "^FF0000打洞失敗……^000000";
+		mes callfunc("F_ItemCn_All",.prot) + " 保護成功：精鍊、附魔都保留。";
+		close;
+	}
+	if (.@prot_lv == 1) {
+		// 保精鍊、保裝備，附魔（random option）消失：同一件換成「同精鍊、同卡片、同綁定、無附魔」
+		if (getequipid(.@part) == .@eid && getequipidx(.@part) == .@idx && getequipuniqueid(.@part) == .@uid$) {
+			for (.@i = 0; .@i < 4; .@i++)
+				.@cd[.@i] = getequipcardid(.@part, .@i);
+			.@has_frw = (.@uid$ != "" && .@uid$ != "0" && getd("$FRW_" + .@uid$) > 0);
+			callfunc "F_FRW_Snap", .@eid;
+			if (delequip(.@part)) {
+				if (.@bound)
+					getitembound2 .@eid, 1, 1, .@ref, 0, .@cd[0], .@cd[1], .@cd[2], .@cd[3], .@bound;
+				else
+					getitem2 .@eid, 1, 1, .@ref, 0, .@cd[0], .@cd[1], .@cd[2], .@cd[3];
+				if (.@has_frw && !callfunc("F_FRW_Xfer", .@uid$, .@eid))
+					mes "^FF0000警告：升階階級資料轉移失敗，請立刻截圖回報 GM。^000000";
+			}
+		}
+		mes "^FF0000打洞失敗……^000000";
+		mes callfunc("F_ItemCn_All",.prot) + " 保護：精鍊 +" + .@ref + " 保留，^FF0000附魔已消失^000000。";
+		mes "裝備已放回背包，請重新穿上。";
+		close;
+	}
+	if (.@fail_ref >= 0 && .@ref > .@fail_ref)
+		downrefitem .@part, .@ref - .@fail_ref;
+	mes "^FF0000打洞失敗……^000000";
+	if (.@fail_ref >= 0)
+		mes "裝備精鍊降為 +" + getequiprefinerycnt(.@part) + "。";
+	close;
+
+OnInit:
+	.n$ = "[裝備打洞師]";
+	.stone = 39313;
+	// 2026-10-22 保護石（39440）：索引 1＝1→2 洞、2＝2→3 洞；n1＝保精鍊（附魔消失）、n2＝保精鍊＋附魔
+	.prot = 39440;
+	setarray .prot_n1[1], 1, 3;
+	setarray .prot_n2[1], 3, 5;
+	.announce = 1;
+	// 索引 1：武器 1洞→2洞／2：武器 2洞→3洞／3：頭中 0洞→1洞
+	setarray .title$[1], "商城強化武器 1洞→2洞", "商城強化武器 2洞→3洞", "頭中 0洞→1洞";
+	setarray .need_ref[1], 9, 9, 0;
+	setarray .cost_st[1], 1, 2, 1;
+	setarray .cost_z[1], 10000000, 20000000, 10000000;
+	setarray .rate[1], 30, 10, 1;
+	// 失敗後精鍊降到幾；-1 = 不降
+	setarray .fail_ref[1], 6, 4, -1;
+	// 失敗時裝備消失（1＝是）
+	setarray .fail_del[1], 0, 0, 1;
+	// .w1 原 1洞商城強化武器 → .w2 打洞版 2洞 → .w3 打洞版 3洞（同索引對應）
+	// .m0 原 0洞頭中 → .m1 打洞版 1洞
+	setarray .w1[0],1292,1394,1491,1585,2015,13071,13115,16019,18112,21000;
+	setarray .w2[0],39320,39321,39322,39323,39324,39325,39326,39327,39328,39329;
+	setarray .w3[0],39330,39331,39332,39333,39334,39335,39336,39337,39338,39339;
+	// 2026-10-28 強化武器 v2（1洞→2洞→3洞，同索引對應）
+	setarray .w1[10],39451,39452,39453,39454,39455,39456;
+	setarray .w2[10],39457,39458,39459,39460,39461,39462;
+	setarray .w3[10],39463,39464,39465,39466,39467,39468;
+	// 2026-12-06 強化單手劍（1洞→2洞→3洞）
+	setarray .w1[16],39642;
+	setarray .w2[16],39660;
+	setarray .w3[16],39661;
+	setarray .m0[0],2201,2203,2205,2212,2239,2242,2243,2260,2263,2276,2286,2291;
+	setarray .m0[12],2295,2296,2686,5006,5014,5040,5043,5068,5074,5085,5101,5102;
+	setarray .m0[24],5104,5135,5154,5175,5221,5244,5245,5248,5249,5250,5251,5288;
+	setarray .m0[36],5315,5325,5326,5328,5329,5358,5389,5397,5401,5402,5421,5516;
+	setarray .m0[48],5517,5592,5664,5786,5788,5793,5794,5800,5804,18503,18620;
+	setarray .m1[0],39340,39341,39342,39343,39344,39345,39346,39347,39348,39349,39350,39351;
+	setarray .m1[12],39352,39353,39354,39355,39356,39357,39358,39359,39360,39361,39362,39363;
+	setarray .m1[24],39364,39365,39366,39367,39368,39369,39370,39371,39372,39373,39374,39375;
+	setarray .m1[36],39376,39377,39378,39379,39380,39381,39382,39383,39384,39385,39386,39387;
+	setarray .m1[48],39388,39389,39390,39391,39392,39393,39394,39395,39396,39397,39398;
+	waitingroom "裝備打洞", 0;
+	end;
+}

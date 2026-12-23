@@ -1,0 +1,35 @@
+//============================================================
+//= 清旗：G7/G9/G11 空池誤結案重開選2（僅這三組）
+//= AID 2000316 / 2000502 / 2000597；mapreg G7/G9/G11
+//= Flag: $RX_CLR_G7911_1216；不動 G1/2/4/5/6/8/10
+//============================================================
+
+-	script	RxClrG7911_1216	-1,{
+OnInit:
+	if ($RX_CLR_G7911_1216) {
+		debugmes "RxClrG7911_1216: already done, skip";
+		end;
+	}
+	$FR_RX_HOLD2_G7 = 0;
+	$FR_RX_HOLD2_G9 = 0;
+	$FR_RX_HOLD2_G11 = 0;
+	if (attachrid(2000316)) {
+		#FR_RX_HOLD2 = 0;
+		#FR_RX_HOLD2_CLR = 0;
+		detachrid;
+	}
+	if (attachrid(2000502)) {
+		#FR_RX_HOLD2 = 0;
+		#FR_RX_HOLD2_CLR = 0;
+		detachrid;
+	}
+	if (attachrid(2000597)) {
+		#FR_RX_HOLD2 = 0;
+		#FR_RX_HOLD2_CLR = 0;
+		detachrid;
+	}
+	query_sql("DELETE FROM `acc_reg_num` WHERE `account_id` IN (2000316,2000502,2000597) AND `key` IN ('#FR_RX_HOLD2','#FR_RX_HOLD2_CLR')");
+	$RX_CLR_G7911_1216 = 1;
+	debugmes "RxClrG7911_1216: DONE cleared G7/G9/G11 flags";
+	end;
+}

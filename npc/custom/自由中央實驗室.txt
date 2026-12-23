@@ -1,0 +1,372 @@
+//===== 自由仙境 Script =======================================
+//= 中央實驗室（instance_db Id 11「中央實驗室」，地圖 1@lab；入口 prontera 102,53 文明探索員）
+//= 2026-10-06 由主人提供之腳本上架（測服）；依賴 自由副本共用函式.txt（須先載入）
+//= 流程：見習研究員 → 傳送點 1～3 → 高級研究員給密碼 → 8 個開關輸入二進制 → 保全系統檢驗（3 次機會，用完銷毀副本）
+//=       → 密碼正確開啟傳送點 4／5 → 首位玩家經 #labwarp5 進入最終區域，立即出現第 1 隻首領（90,88，自 .@labmon2a 隨機）
+//=       → 每隻倒下 10 秒後出現下一隻，共 3 隻 → 第 3 隻倒下 10 秒後，當下在 1@lab 的每名角色（含死亡）各領一次：
+//=         套裝碎片 39118 ×1～5＋副本積分 #DUNGEON_POINT 10～20（負重不足寄郵件），復活後傳回儲存點，接著銷毀副本
+//= 2026-10-06 簡化（主人指示）：移除劇情對話 #lab_talk1～4、四名研究員、特效 NPC、副本寶箱、出口 #lab_talk5
+//= 冷卻編號 8（角色變數 FreeInsCD_8，與 尼德霍格 11／終結塔 28 不衝突）
+//= 2026-10-08：密碼固定為 5 的倍數（5～255，共 51 種，對照 10.07 計畫書開關表）；入口移至 prontera 102,53
+//============================================================
+
+1@lab	mapflag	monster_noteleport
+1@lab	mapflag	noteleport
+1@lab	mapflag	nosave	SavePoint
+1@lab	mapflag	nomemo
+1@lab	mapflag	nobranch
+1@lab	mapflag	partylock
+1@lab	mapflag	noexp
+
+prontera,52,58,4	script	文明探索員#central_lab	4_LGTSCIENCE,{
+	// 副本名稱
+	.@ins_name$ = "中央實驗室";
+	// 最小挑戰等級
+	.@ins_MinLv = 99;
+	// 最大挑戰等級
+	.@ins_MaxLv = 275;
+	// 最小組隊人數
+	.@ins_Minplayer = 1;
+	// 最大組隊人數
+	.@ins_Maxplayer = 12;
+	// 挑戰時間
+	.@ins_time = 3600;
+	// 冷卻時間
+	.@ins_cooldown = 0;
+	// 冷卻編號
+	.@ins_collnum = 8;
+	// 消耗金錢
+	.@ins_zeny = 100000;
+	// 展示資訊
+	F_instanceinfo(strnpcinfo(1),.@ins_name$,.@ins_MinLv,.@ins_MaxLv,.@ins_Minplayer,.@ins_Maxplayer,.@ins_time,.@ins_cooldown,.@ins_collnum,.@ins_zeny);
+	// 創建選單
+	switch(F_instancemenu(strnpcinfo(1),.@ins_name$)){
+		case 1:
+			// 創建副本 & 紀錄隊員訊息
+			F_instancecreat(strnpcinfo(1),.@ins_name$,.@ins_MinLv,.@ins_MaxLv,.@ins_Maxplayer);
+			end;
+		case 2:
+			// 進入副本 & 比對隊員訊息
+			F_instancenter(strnpcinfo(1),.@ins_name$,.@ins_MinLv,.@ins_MaxLv,.@ins_collnum,.@ins_cooldown,.@ins_zeny);
+			end;
+		case 3:
+			// 銷毀副本
+			F_instancedestroy;
+			end;
+		default:
+			break;
+		}
+	end;
+OnInit:
+	waitingroom "[T2] 中央實驗室 副本",0;
+	end;
+}
+
+1@lab,0,0,0	script	中央實驗室控制#lab	111,{
+	//防止有人觸發NPC
+	end;
+OnInstanceInit:
+	if ('labpassword < 1) {	// 密碼每場只抽一次（OnInstanceInit 已抽）
+		set 'labpassword,rand(1,51)*5;
+		set 'labtry,3;
+	}
+	set 'lab_pass_ok,0;
+	set 'lab_checking,0;
+	set 'lab_boss_stage,0;
+	set 'lab_reward_count,0;
+	disablenpc instance_npcname("#labwarp1");
+	disablenpc instance_npcname("#labwarp2");
+	disablenpc instance_npcname("#labwarp3");
+	disablenpc instance_npcname("保全系統#01");
+	disablenpc instance_npcname("開關1#1");
+	disablenpc instance_npcname("開關2#2");
+	disablenpc instance_npcname("開關3#3");
+	disablenpc instance_npcname("開關4#4");
+	disablenpc instance_npcname("開關5#5");
+	disablenpc instance_npcname("開關6#6");
+	disablenpc instance_npcname("開關7#7");
+	disablenpc instance_npcname("開關8#8");
+	disablenpc instance_npcname("#labwarp4");
+	disablenpc instance_npcname("#labwarp5");
+	end;
+
+// 首領連戰：'lab_boss_stage 0=未開始 1～3=第 N 隻 4=三隻已清除待結算 5=已結算
+OnBossStart:
+	if ('lab_boss_stage) end;
+	'lab_boss_stage = 1;
+	callsub L_SpawnBoss;
+	end;
+OnBossDead:
+	if ('lab_boss_stage < 1 || 'lab_boss_stage > 3) end;
+	if ('lab_boss_stage < 3) {
+		'lab_boss_stage++;
+		mapannounce instance_mapname("1@lab"), "MA-4885：生命體已清除，第 " + 'lab_boss_stage + " 隻將於 10 秒後出現！",bc_map,"0xFFFF00";
+	} else {
+		'lab_boss_stage = 4;
+		// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+		.@su_iid = instance_id();
+		if (!playerattached()) {
+			.@su_n = getmapunits(BL_PC, instance_mapname("1@lab"), .@su_pc);
+			if (.@su_n > 0) attachrid(.@su_pc[0]);
+		}
+		if (playerattached() && !getd("$@SUDONE_" + .@su_iid)) {
+			setd "$@SUDONE_" + .@su_iid, 1;
+			callfunc "F_InstanceReward", 2, 7, 45, "LAB", 2;
+		}
+		mapannounce instance_mapname("1@lab"), "MA-4885：三隻生命體全數清除！10 秒後發放通關獎勵並傳送離開實驗室。",bc_map,"0x00FF00";
+	}
+	initnpctimer;
+	end;
+OnTimer10000:
+	stopnpctimer;
+	.@iid = instance_id();
+	if (.@iid <= 0) end;
+	if ('lab_boss_stage == 5)
+		goto L_LabAbort;	// 2026-11-21 結算後 10 秒副本還在＝結算中途中斷
+	if ('lab_boss_stage == 2 || 'lab_boss_stage == 3) {
+		callsub L_SpawnBoss;
+		end;
+	}
+	if ('lab_boss_stage != 4) end;
+	'lab_boss_stage = 5;
+	initnpctimer;	// 2026-11-21 保險：結算中途中斷時 下一次 OnTimer10000 強制復活、送出、關閉副本
+	.@map$ = instance_mapname("1@lab");
+	.@n = getmapunits(BL_PC, .@map$, .@aids);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (!attachrid(.@aids[.@i])) continue;
+		.@cid = getcharid(0);
+		.@got = 0;
+		for (.@j = 0; .@j < 'lab_reward_count; .@j++) {
+			if ('lab_reward_char[.@j] == .@cid) {
+				.@got = 1;
+				break;
+			}
+		}
+		if (!.@got) {
+			'lab_reward_char['lab_reward_count] = .@cid;
+			'lab_reward_count++;
+			.@frag = rand(1,5);
+			.@pt = rand(10,20);
+			#DUNGEON_POINT += .@pt;
+			// 2026-10-23 通關天賦點 +1（寫 talent_points；在線角色當場讀回）
+			callfunc "F_TalentGrantPoints", 1, .@cid, 1;
+			callfunc "F_TalentLoad";
+			if (checkweight(39118,.@frag)) {
+				getitem 39118,.@frag;
+				.@where$ = "已放入背包";
+			} else {
+				setarray .@mi[0], 39118;
+				setarray .@ma[0], .@frag;
+				mail .@cid, "中央實驗室", "中央實驗室通關獎勵", "背包空間或負重不足，通關獎勵套裝碎片 x" + .@frag + " 改以郵件寄送。", 0, .@mi, .@ma;
+				.@where$ = "負重不足，已寄到郵件";
+			}
+			dispbottom "【中央實驗室】通關獎勵：套裝碎片 × " + .@frag + "（" + .@where$ + "）、副本積分 +" + .@pt + "（目前 " + #DUNGEON_POINT + "）、天賦點 +1（目前 " + TALENT_SP + " 點）。", 0x66FF66;
+		}
+		recovery 0, .@cid, 4;
+		warp "SavePoint",0,0;
+		detachrid;
+	}
+	setd "$@FreeInsMem_" + .@iid + "$", "";
+	setd "$@FreeInsKey_" + .@iid + "$", "";
+	instance_destroy .@iid;
+	end;
+// 2026-11-21 結算保險：正常結算會先 instance_destroy（這個計時器隨副本 NPC 消失）；走到這裡＝結算中途中斷
+L_LabAbort:
+	.@map$ = instance_mapname("1@lab");
+	debugmes "[LAB] settle watchdog: iid=" + .@iid + " force close";
+	.@n = getmapunits(BL_PC, .@map$, .@aids);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@cid = convertpcinfo(.@aids[.@i], CPC_CHAR);
+		dispbottom "【中央實驗室】結算異常，已送你回儲存點；獎勵如有缺漏請找 GM 補發。", 0xFF6666, .@cid;
+		recovery 0, .@cid, 4;
+		warp "SavePoint", 0, 0, .@cid;
+	}
+	setd "$@FreeInsMem_" + .@iid + "$", "";
+	setd "$@FreeInsKey_" + .@iid + "$", "";
+	instance_destroy .@iid;
+	end;
+L_SpawnBoss:
+	setarray .@labmon2a[1],	1088,1089,1093,1090,1087,1190,1147,1086,1115,1038,
+		1159,1389,1046,1096,1059,1150,1688,1157,1039,1980,
+		1120,1112,1251,2068,1092,2156,1373,1272,1630,1779,
+		1252,1708,1623,1785,1312,1418,1734,1719,1768,2087,
+		1751,2253,2255,1832,1874;
+	.@mid = .@labmon2a[rand(1,45)];
+	mapannounce instance_mapname("1@lab"), "MA-4885：警報！第 " + 'lab_boss_stage + " / 3 隻生命體「" + getmonsterinfo(.@mid,MOB_NAME) + "」出現了！",bc_map,"0xFFFF00";
+	monster instance_mapname("1@lab"),90,88,"--ja--",.@mid,1,instance_npcname("中央實驗室控制#lab")+"::OnBossDead";
+	return;
+}
+
+1@lab,104,34,6	script	見習研究員#lab_a1	865,{
+	//除隊長外無法交談
+	if(getcharid(0) != getpartyleader(getcharid(1), 2)){end;}
+	if('state==1){end;}
+	mes "["+strnpcinfo(1)+"]";
+	mes "你是要來當實驗室的研究助手的嗎?";
+	if(select("沒錯:不是") == 2 ){next;mes "["+strnpcinfo(1)+"]";mes "非相關人員請盡速離開實驗場所。";close;}
+	next;
+	mes "["+strnpcinfo(1)+"]";
+	mes "我確認一下出入密碼，需要五秒左右的時間。";
+	close2;
+	set 'state,1;
+	sleep 5000;
+	npctalk "出入密碼一致，馬上替你開門。";
+	npctalk "可以進去囉!請注意，一旦進入就不能出來囉!";
+	enablenpc instance_npcname("#labwarp1");
+	enablenpc instance_npcname("#labwarp2");
+	enablenpc instance_npcname("#labwarp3");
+	end;
+OnInstanceInit:
+	set 'state,0;
+	end;
+}
+
+1@lab,102,27,0	script	#labwarp1	45,1,2,{
+	end;
+OnInstanceInit:
+	donpcevent instance_npcname(strnpcinfo(0))+"::OnDisable";
+	end;
+OnDisable:
+	disablenpc instance_npcname(strnpcinfo(0));
+	end;
+OnEnable:
+	enablenpc instance_npcname(strnpcinfo(0));
+	end;
+OnTouch:
+	set .@map1$, instance_mapname("1@lab");
+	switch(atoi(replacestr(strnpcinfo(2),"labwarp",""))) {
+		case 1: warp .@map1$,98,27; break;
+		case 2: warp .@map1$,77,27; break;
+		case 3: warp .@map1$,55,28; break;
+		case 4: warp .@map1$,29,41; break;
+		case 5:
+			warp .@map1$,52,82;
+			donpcevent instance_npcname("中央實驗室控制#lab")+"::OnBossStart";
+			break;
+	}
+	end;
+}
+
+1@lab,80,27,0	duplicate(#labwarp1)	#labwarp2	45,1,2
+1@lab,58,28,0	duplicate(#labwarp1)	#labwarp3	45,1,2
+1@lab,29,38,0	duplicate(#labwarp1)	#labwarp4	45,1,2
+1@lab,47,83,0	duplicate(#labwarp1)	#labwarp5	45,1,2
+
+1@lab,45,32,6	script	高級研究員#lab_a1	865,{
+	//除隊長外無法交談
+	if(getcharid(0) != getpartyleader(getcharid(1), 2)){end;}
+	if('lab_pass_ok) end;
+	if ('labpassword < 1) {	// 密碼每場只抽一次（OnInstanceInit 已抽）
+		set 'labpassword,rand(1,51)*5;
+		set 'labtry,3;
+	}
+	mes "["+strnpcinfo(1)+"]";
+	mes "你會來到這裡，就表示你應該是來參加粒子加速實驗的吧!";
+	next;
+	mes "["+strnpcinfo(1)+"]";
+	mes "今天的進出密碼是"+'labpassword;
+	mes "請使用二進制轉換而成的八位數字密碼開啟我身後的開關。";
+	next;
+	mes "["+strnpcinfo(1)+"]";
+	mes "打開開關後請點擊出入口旁邊的保全系統檢驗。";
+	close2;
+	if ( 'state2 == 1 ) end;
+	set 'state2 ,1;
+	enablenpc instance_npcname("保全系統#01");
+	enablenpc instance_npcname("開關1#1");
+	enablenpc instance_npcname("開關2#2");
+	enablenpc instance_npcname("開關3#3");
+	enablenpc instance_npcname("開關4#4");
+	enablenpc instance_npcname("開關5#5");
+	enablenpc instance_npcname("開關6#6");
+	enablenpc instance_npcname("開關7#7");
+	enablenpc instance_npcname("開關8#8");
+	donpcevent instance_npcname("保全系統#01")+"::OnTimer3000";
+	end;
+OnInstanceInit:
+	set 'state2,0;
+	end;
+}
+
+1@lab,34,37,0	script	保全系統#01	111,{
+	//除隊長外無法交談
+	if(getcharid(0) != getpartyleader(getcharid(1), 2)){end;}
+	if('lab_pass_ok || 'lab_checking) end;
+	set 'lab_checking,1;
+	set 'playerpassword,'labpassword1*128+'labpassword2*64+'labpassword3*32+'labpassword4*16+'labpassword5*8+'labpassword6*4+'labpassword7*2+'labpassword8;
+	npctalk "今日的出入密碼為"+'labpassword+"，目前輸入的二進制密碼是"+'playerpassword+"。";
+	sleep 3000;
+	set 'lab_checking,0;
+	if('playerpassword == 'labpassword){
+		npctalk "出入密碼正確，開門中。";
+		enablenpc instance_npcname("#labwarp4");
+		enablenpc instance_npcname("#labwarp5");
+		disablenpc instance_npcname("開關1#1");
+		disablenpc instance_npcname("開關2#2");
+		disablenpc instance_npcname("開關3#3");
+		disablenpc instance_npcname("開關4#4");
+		disablenpc instance_npcname("開關5#5");
+		disablenpc instance_npcname("開關6#6");
+		disablenpc instance_npcname("開關7#7");
+		disablenpc instance_npcname("開關8#8");
+		disablenpc instance_npcname("保全系統#01");
+		set 'lab_pass_ok,1;
+		stopnpctimer;
+		mapannounce instance_mapname("1@lab"), "出入密碼正確！通往實驗室深處的傳送點已開啟，進入最終區域後首領會立即出現。",bc_map,"0x00FF00";
+	}else{
+		set 'labtry,'labtry-1;
+		if('labtry<=0 && instance_id()>0){
+			npctalk "密碼錯誤次數過多，實驗室進入管制中......";
+			sleep 3000;
+			instance_destroy();
+			end;
+		}
+		else
+			{npctalk "輸入密碼錯誤，剩下"+'labtry+"次嘗試的機會。";}
+	}
+	set 'state,0;
+	set 'state2,0;
+	end;
+OnTimer3000:
+	initnpctimer;
+	specialeffect 339;
+	donpcevent instance_npcname("開關1#1")+"::OnShowState";
+	donpcevent instance_npcname("開關2#2")+"::OnShowState";
+	donpcevent instance_npcname("開關3#3")+"::OnShowState";
+	donpcevent instance_npcname("開關4#4")+"::OnShowState";
+	donpcevent instance_npcname("開關5#5")+"::OnShowState";
+	donpcevent instance_npcname("開關6#6")+"::OnShowState";
+	donpcevent instance_npcname("開關7#7")+"::OnShowState";
+	donpcevent instance_npcname("開關8#8")+"::OnShowState";
+	end;
+}
+
+1@lab,37,37,0	script	開關1#1	111,{
+	mes "[開關 "+strnpcinfo(2)+"]";
+	mes "目前此開關是"+(getd("'labpassword"+strnpcinfo(2)) ==1 ? "ON":"OFF");
+	mes "的狀態，你打算怎麼做?";
+	next;
+	switch(select("ON:OFF")){
+		case 1:set getd("'labpassword"+strnpcinfo(2)),1;break;
+		case 2:set getd("'labpassword"+strnpcinfo(2)),0;break;
+	}
+	mes "[開關 "+strnpcinfo(2)+"]";
+	mes "開關狀態已改變";
+	close;
+	end;
+OnShowState:
+	if(getd("'labpassword"+strnpcinfo(2)) == 1 ){
+		set .@effect,rand(210,211);
+	}else{
+		set .@effect,rand(204,209);
+	}
+	specialeffect .@effect;
+	end;
+}
+1@lab,39,37,0	duplicate(開關1#1)	開關2#2	111
+1@lab,41,37,0	duplicate(開關1#1)	開關3#3	111
+1@lab,43,37,0	duplicate(開關1#1)	開關4#4	111
+1@lab,46,37,0	duplicate(開關1#1)	開關5#5	111
+1@lab,48,37,0	duplicate(開關1#1)	開關6#6	111
+1@lab,50,37,0	duplicate(開關1#1)	開關7#7	111
+1@lab,52,37,0	duplicate(開關1#1)	開關8#8	111

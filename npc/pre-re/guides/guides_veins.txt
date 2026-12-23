@@ -1,0 +1,129 @@
+//===== rAthena Script =======================================
+//= Veins Guide
+//===== By: ==================================================
+//= L0ne_W0lf
+//===== Current Version: =====================================
+//= 1.2
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= [Official Conversion]
+//= Veins City guide
+//===== Additional Comments: =================================
+//= 1.0 First version. [L0ne_W0lf]
+//= 1.1 Added second Veins guide NPC. [L0ne_W0lf]
+//= 1.2 Fixed a few small typos. [L0ne_W0lf]
+//============================================================
+
+veins,210,345,5	script	維恩斯導覽員#1::ve_guide	934,{
+	mes "[維恩斯導覽員]";
+	mes "沙漠之城維恩斯歡迎尋求躲避沙暴的冒險者。";
+	mes "如果您是第一次使用導覽服務，何不先看看......";
+	set .@loop1,1;
+	while(.@loop1) {
+		next;
+		switch(select("村莊導覽:移除小地圖標記:公告:取消")) {
+		case 1:
+			mes "[維恩斯導覽員]";
+			mes "只要是在維恩斯的建築物，我都能告訴您位置。";
+			mes "那麼您想去哪裡呢？";
+			if (.@compass_check == 0) {
+				mes "您要我";
+				mes "標記地點";
+				mes "到您的小地圖上嗎？";
+				next;
+				if (select("是:否") == 1) set .@compass_check,1;
+			}
+			set .@loop2,1;
+			while(.@loop2) {
+				if (.@wait_button_chk == 0) set .@wait_button_chk,1;
+				else next;
+
+				switch(select("神殿:旅館:武器店:道具店:飛艇:酒館:地質研究所:取消")) {
+				case 1:
+					mes "[維恩斯導覽員]";
+					mes "我們的神殿位於北方，";
+					mes "總是擠滿了弗蕾亞女神的虔誠信徒。";
+					if (.@compass_check == 1) viewpoint 1,196,258,1,0xFF0000;
+					break;
+				case 2:
+					mes "[維恩斯導覽員]";
+					mes "您可以在旅館中消除旅途的疲勞。";
+					mes "我左邊那棟建築就是旅館。";
+					if (.@compass_check == 1) viewpoint 1,128,266,2,0xFF00FF;
+					break;
+				case 3:
+					mes "[維恩斯導覽員]";
+					mes "是的，您應該自己保護自己免受危險。";
+					mes "以實惠的價格購買高品質的武器。";
+					mes "維恩斯武器店位於西方。";
+					if (.@compass_check == 1) viewpoint 1,150,175,3,0x99FFFF;
+					break;
+				case 4:
+					mes "[維恩斯導覽員]";
+					mes "您為冒險準備了足夠的必需品了嗎？";
+					mes "如果沒有，我建議您看看維恩斯中心的道具店能提供什麼。";
+					if (.@compass_check == 1) viewpoint 1,230,161,4,0x0000FF;
+					break;
+				case 5:
+					mes "[維恩斯導覽員]";
+					mes "請注意維恩斯只運營貨運飛艇。";
+					if (.@compass_check == 1) viewpoint 1,273,285,5,0x00FF00;
+					break;
+				case 6:
+					mes "[維恩斯導覽員]";
+					mes "如果您想和";
+					mes "城裡的人交朋友，我建議";
+					mes "您去西邊的";
+					mes "酒館喝一杯。";
+					if (.@compass_check == 1) viewpoint 1,150,217,6,0x00FF00;
+					break;
+				case 7:
+					mes "[維恩斯導覽員]";
+					mes "您對地質研究有興趣嗎？";
+					mes "那您最好去看看";
+					mes "地質研究所，";
+					mes "在武器店的二樓。";
+					if (.@compass_check == 1) viewpoint 1,150,175,7,0x00FF00;
+					break;
+				case 8:
+					mes "[維恩斯導覽員]";
+					mes "如果您想清除小地圖上所有的標記，";
+					mes "只要再問我，選擇'移除小地圖標記'選單。";
+					set .@loop2,0;
+					break;
+				}
+			}
+			break;
+
+		case 2:
+			viewpoint 2,196,258,1,0xFF0000;
+			viewpoint 2,128,266,2,0xFF00FF;
+			viewpoint 2,150,175,3,0x99FFFF;
+			viewpoint 2,230,161,4,0x0000FF;
+			viewpoint 2,273,285,5,0x00FF00;
+			viewpoint 2,150,217,6,0x00FF00;
+			viewpoint 2,150,175,7,0x00FF00;
+			mes "[維恩斯導覽員]";
+			mes "好了，標記都清除了。如果您還有更多地點要問，請告訴我。";
+			mes "祝您在維恩斯玩得愉快。";
+			break;
+		case 3:
+			mes "[維恩斯導覽員]";
+			mes "使用''村莊導覽''選單時，";
+			mes "建築物位置會標記在螢幕右上角的小地圖上。";
+			mes "如果看不到小地圖，請使用快捷鍵''ctrl+tab''或按基本資訊視窗中的''地圖''按鈕，好嗎？";
+			mes "如果看不到整個村莊地圖，也可以用''-''按鈕縮小地圖。";
+			break;
+		case 4:
+			mes "[維恩斯導覽員]";
+			mes "祝您在維恩斯玩得愉快。";
+			close2;
+			set .@loop1,0;
+			break;
+		}
+	}
+	close;
+}
+
+veins,189,101,5	duplicate(ve_guide)	維恩斯導覽員#2	934

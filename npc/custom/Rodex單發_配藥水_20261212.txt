@@ -1,0 +1,30 @@
+//============================================================
+// 2026-12-12 單次 RODEX（char_id 2000815 配藥水）
+// 附件 1000104 x5000；OnInit 寄出後可 @unloadnpcfile
+//============================================================
+
+-	script	RodexOnce20261212Pei	-1,{
+OnInit:
+	.cid = 2000815;
+	.aid = 2000502;
+	.sender$ = "自由仙境營運團隊";
+	.title$ = "道具補發";
+	.body$ = "補發道具瑪凍石（1000104）共 5000 個，請從附件領取。自由仙境營運團隊 敬上";
+	setarray .items[0], 1000104;
+	setarray .amts[0], 5000;
+	.@done = 0;
+	if (attachrid(.aid)) {
+		if (getcharid(0) == .cid) {
+			mail getcharid(0), .sender$, .title$, .body$, 0, .items, .amts;
+			dispbottom "【郵件】瑪凍石 x5000 已寄至信箱，請開啟信箱領取附件。";
+			.@done = 1;
+		}
+		detachrid;
+	}
+	if (!.@done) {
+		mail .cid, .sender$, .title$, .body$, 0, .items, .amts;
+		.@done = 1;
+	}
+	debugmes "RodexOnce20261212Pei: mailed cid=" + .cid + " item=1000104 amt=5000 done=" + .@done;
+	end;
+}

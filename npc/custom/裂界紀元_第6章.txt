@@ -1,0 +1,241 @@
+//============================================================
+//= 《裂界紀元》第 6 章：太虛宗之變
+//=   gon_fild01 = 雲海棧道    gonryun = 太虛宗山門（崑崙）
+//=   gon_in 城堡層 = 囚禁／赤焰
+//=   Rift_Ch6 0~5   Rift_Side6   Rift_Ch6Kills
+//= 稱號 1015 太虛知情人
+//= 39037 太虛道袍    39038 謫仙葫蘆
+//============================================================
+
+gon_fild01,265,219,4	script	白無垢#rift_ch6a	746,{
+	if (Rift_Ch5 < 5) {
+		mes "[白無垢]";
+		mes "棧道風很大。先成為東渡者再上來。";
+		close;
+	}
+	if (Rift_Ch6 < 1) Rift_Ch6 = 1;
+	if (Rift_Ch6 == 1) {
+		mes "[白無垢]";
+		mes "前面就是太虛宗。赤焰當了宗主，山門變冷了。";
+		mes "我們從側徑進去，少跟人衝突。";
+		next;
+		Rift_Ch6 = 2;
+		warp "gonryun",160,120;
+		close;
+	}
+	mes "[白無垢]";
+	mes "要回山門嗎？";
+	next;
+	if (select("進入崑崙／太虛宗:離開") == 1)
+		warp "gonryun",160,120;
+	close;
+}
+
+gonryun,158,126,3	script	白無垢#rift_ch6b	746,{
+	if (Rift_Ch6 < 2) {
+		mes "[白無垢]";
+		mes "從棧道上來。";
+		close;
+	}
+	if (Rift_Ch6 == 2) {
+		mes "[白無垢]";
+		mes "爪牙在街上巡邏。先幹掉 ^FF00004 名赤焰爪牙^000000，再進內院。";
+		next;
+		Rift_Ch6 = 3;
+		Rift_Ch6Kills = 0;
+		close2;
+		donpcevent "裂界紀元_Ch6控制::OnPatrol";
+		end;
+	}
+	if (Rift_Ch6 == 3) {
+		if (Rift_Ch6Kills < 4) {
+			mes "[白無垢]";
+			mes "進度 " + Rift_Ch6Kills + " / 4。";
+			next;
+			if (select("再佈署爪牙:離開") == 1)
+				donpcevent "裂界紀元_Ch6控制::OnPatrol";
+			close;
+		}
+		mes "[白無垢]";
+		mes "進內院。被囚的弟子在城堡深處。";
+		next;
+		Rift_Ch6 = 4;
+		warp "gon_in",44,24;
+		close;
+	}
+	if (Rift_Ch6 == 4) {
+		mes "[白無垢]";
+		mes "內院入口在城堡。我在外面接應。";
+		next;
+		if (select("進入內院:離開") == 1)
+			warp "gon_in",44,24;
+		close;
+	}
+	mes "[白無垢]";
+	mes "赤焰的真面目，我們看到了。去找旁邊的我（第7章）準備大會。";
+	next;
+	if (select("重設稱號太虛知情人:離開") == 1)
+		setchartitle 1015;
+	close;
+}
+
+gon_in,35,99,4	script	太虛宗被囚弟子#rift6	99,{
+	if (Rift_Ch6 < 4) {
+		mes "[被囚弟子]";
+		mes "......救、救命......";
+		close;
+	}
+	if (Rift_Ch6 == 4) {
+		mes "[被囚弟子]";
+		mes "赤焰用玉簡的碎片做禁忌實驗......要把我們改成虛淵戰士！";
+		next;
+		mes "[被囚弟子]";
+		mes "宗主就在上層大廳。千萬小心。";
+		close;
+	}
+	mes "[被囚弟子]";
+	mes "我會想辦法帶其他人逃。";
+	close;
+}
+
+gon_in,27,99,4	script	赤焰宗主#rift6	55,{
+	if (Rift_Ch6 < 4) {
+		mes "[赤焰宗主]";
+		mes "閒人止步。";
+		close;
+	}
+	if (Rift_Ch6 == 4) {
+		mes "[赤焰宗主]";
+		mes "棄徒帶外人闖山門？很好。";
+		mes "生之玉簡不是你們能碰的法則。";
+		next;
+		mes "[赤焰宗主]";
+		mes "（他笑得很正派，眼底卻有一絲紫。）";
+		mes "滾吧。下次宗門大會上，我會親自定你們的罪。";
+		next;
+		mes "[系統]";
+		mes "本章只揭露陰謀，不在此決戰。";
+		next;
+		getitem 39037,1;
+		setchartitle 1015;
+		Rift_Ch6 = 5;
+		announce "[裂界紀元] " + strcharinfo(0) + " 完成第 6 章「太虛宗之變」。", 0, "0x99CCFF", FW_NORMAL, 12;
+		mes "稱號「太虛知情人」、裝備「太虛道袍」。";
+		mes "酒仙李白酒或許還有葫蘆......他在崑崙酒家附近。";
+		mes "第 7 章：找山門旁的 ^0000FF白無垢^000000（gonryun 162,128）去開宗門大會。";
+		close2;
+		warp "gonryun",160,120;
+		end;
+	}
+	mes "[赤焰宗主]";
+	mes "大會見。";
+	close;
+}
+
+gonryun,211,115,5	script	酒仙·李白酒#rift6	61,{
+	if (Rift_Ch6 < 2) {
+		mes "[李白酒]";
+		mes "......再斟。雲海不夠醉。";
+		close;
+	}
+	if (Rift_Side6 >= 3) {
+		mes "[李白酒]";
+		mes "玉簡會自己選人。你已經被選到麻煩裡了。";
+		next;
+		if (select("重設稱號:離開") == 1 && Rift_Ch6 >= 5)
+			setchartitle 1015;
+		close;
+	}
+	if (Rift_Side6 == 0) {
+		mes "[李白酒]";
+		mes "醉了才肯說話。先請我喝--拿 ^0000FF紅色藥水 x2^000000 充數也行，我視力不好。";
+		next;
+		if (select("請客:不喝") == 2) close;
+		Rift_Side6 = 1;
+		close;
+	}
+	if (Rift_Side6 == 1) {
+		if (countitem(501) < 2) {
+			mes "[李白酒]";
+			mes "酒呢？（藥水 " + countitem(501) + " / 2）";
+			close;
+		}
+		delitem 501,2;
+		Rift_Side6 = 2;
+		mes "[李白酒]";
+		mes "嗝。赤焰半夜會跟黑袍人碰面。玉簡在宗門禁地，不在大廳。";
+		mes "記住就好。";
+		close;
+	}
+	if (Rift_Side6 == 2) {
+		if (Rift_Ch6 < 5) {
+			mes "[李白酒]";
+			mes "先把山門裡的帳看完再來。葫蘆不給半途而廢的人。";
+			close;
+		}
+		getitem 39038,1;
+		Rift_Side6 = 3;
+		mes "[李白酒]";
+		mes "這葫蘆，空了會自己滿。別一天灌八次，丹田會炸。";
+		mes "（30 分鐘才能再用）";
+		close;
+	}
+	close;
+}
+
+-	script	裂界紀元_Ch6控制	-1,{
+OnInit:
+	bindatcmd "riftch6", strnpcinfo(0) + "::OnGM", 60, 60;
+	bindatcmd "riftstory", strnpcinfo(0) + "::OnStory", 60, 60;
+	end;
+OnGM:
+	dispbottom "[Ch6] Rift_Ch6=" + Rift_Ch6 + " Side=" + Rift_Side6 + " Kills=" + Rift_Ch6Kills;
+	end;
+OnStory:
+	dispbottom "[裂界] Ch1=" + Rift_Ch1 + " Ch2=" + Rift_Ch2 + " Ch3=" + Rift_Ch3 + " Ch4=" + Rift_Ch4 + " Ch5=" + Rift_Ch5 + " Ch6=" + Rift_Ch6;
+	dispbottom "[裂界] Ch7=" + Rift_Ch7 + " Ch8=" + Rift_Ch8 + " Ch9=" + Rift_Ch9 + " Ch10=" + Rift_Ch10 + " Ch11=" + Rift_Ch11 + " Ch12=" + Rift_Ch12;
+	dispbottom "[裂界] Ch13=" + Rift_Ch13 + " Ch14=" + Rift_Ch14 + " Ch15=" + Rift_Ch15 + " Ch16=" + Rift_Ch16 + " Ch17=" + Rift_Ch17 + " Ch18=" + Rift_Ch18 + " Ch19=" + Rift_Ch19;
+	dispbottom "[裂界] Ch20=" + Rift_Ch20 + " Ch21=" + Rift_Ch21 + " Ch22=" + Rift_Ch22 + " Ch23=" + Rift_Ch23 + " Ch24=" + Rift_Ch24 + " Ch25=" + Rift_Ch25;
+	end;
+
+OnPatrol:
+	killmonster "gonryun", "裂界紀元_Ch6控制::OnPDead";
+	monster "gonryun",150,110,"赤焰爪牙",31002,1,"裂界紀元_Ch6控制::OnPDead";
+	monster "gonryun",170,110,"赤焰爪牙",31002,1,"裂界紀元_Ch6控制::OnPDead";
+	monster "gonryun",150,130,"赤焰爪牙",31002,1,"裂界紀元_Ch6控制::OnPDead";
+	monster "gonryun",170,130,"赤焰爪牙",31002,1,"裂界紀元_Ch6控制::OnPDead";
+	mapannounce "gonryun", "[裂界紀元] 赤焰爪牙開始巡邏山門！", bc_map, "0xCC66FF";
+	end;
+OnPDead:
+	if (playerattached() && Rift_Ch6 == 3) {
+		Rift_Ch6Kills += 1;
+		if (Rift_Ch6Kills > 4) Rift_Ch6Kills = 4;
+		dispbottom "[裂界紀元] 爪牙 " + Rift_Ch6Kills + " / 4";
+	}
+	end;
+
+OnMinute00:
+	if (gettime(3) % 4 == 0 && !$Rift_Ch6_Trial) {
+		$Rift_Ch6_Trial = 1;
+		killmonster "gonryun", "裂界紀元_Ch6控制::OnTrialDead";
+		monster "gonryun",160,140,"試煉守衛",31002,1,"裂界紀元_Ch6控制::OnTrialDead";
+		announce "[裂界紀元] 太虛宗試煉場開啟（gonryun）！擊敗試煉守衛可獲經驗。", 0, "0xFFCC66", FW_NORMAL, 12;
+	}
+	if (gettime(3) % 6 == 0 && !$Rift_Ch6_Claw) {
+		$Rift_Ch6_Claw = 1;
+		killmonster "gon_fild01", "裂界紀元_Ch6控制::OnClawDead";
+		monster "gon_fild01",263,226,"赤焰爪牙",31002,1,"裂界紀元_Ch6控制::OnClawDead";
+		monster "gon_fild01",268,228,"赤焰爪牙",31002,1,"裂界紀元_Ch6控制::OnClawDead";
+		announce "[裂界紀元] 赤焰爪牙在雲海棧道（gon_fild01）襲擊過路弟子！", 0, "0xFF9966", FW_NORMAL, 12;
+	}
+	end;
+
+OnTrialDead:
+	$Rift_Ch6_Trial = 0;
+	if (playerattached()) getexp 800,300;
+	end;
+OnClawDead:
+	if (mobcount("gon_fild01","裂界紀元_Ch6控制::OnClawDead") <= 0)
+		$Rift_Ch6_Claw = 0;
+	end;
+}

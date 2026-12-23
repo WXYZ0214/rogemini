@@ -1,0 +1,63 @@
+//===== 經驗值書兌換商 =========================================
+//= 每 10 本經驗值倍增書(12208) → 幻想的靈藥(12259)×1
+//= 每 10 本職業經驗值倍增書(14592) → 幻想的靈藥(12259)×1
+//= 可一次換多組（輸入組數）
+//= 座標：prontera 160,200（服飾抽獎員旁）
+//============================================================
+
+prontera,263,198,4	script	經驗值書兌換商	4_F_KAFRA1,{
+	mes "[經驗值書兌換商]";
+	mes "我可以幫你把經驗書換成 ^0055FF幻想的靈藥^000000。";
+	mes "規則：每 ^FF000010^000000 本同種經驗書 → 靈藥 ×1。";
+	mes " ";
+	mes "經驗值倍增書：" + countitem(12208) + " 本";
+	mes "職業經驗值倍增書：" + countitem(14592) + " 本";
+	next;
+	switch(select("兌換經驗值倍增書:兌換職業經驗值倍增書:離開")) {
+	case 1:
+		callsub S_Exch,12208,"經驗值倍增書";
+		end;
+	case 2:
+		callsub S_Exch,14592,"職業經驗值倍增書";
+		end;
+	}
+	close;
+
+S_Exch:
+	.@item = getarg(0);
+	.@name$ = getarg(1);
+	.@have = countitem(.@item);
+	.@max = .@have / 10;
+	if (.@max < 1) {
+		mes "[經驗值書兌換商]";
+		mes "你的「" + .@name$ + "」不足 10 本，無法兌換。";
+		close;
+	}
+	mes "[經驗值書兌換商]";
+	mes "目前可兌換最多 ^0055FF" + .@max + "^000000 組。";
+	mes "請輸入要兌換的組數（1～" + .@max + "）：";
+	next;
+	input .@n,1,.@max;
+	close2;
+	if (.@n < 1 || .@n > .@max) {
+		dispbottom "[經驗值書兌換商] 組數無效，已取消。";
+		end;
+	}
+	.@need = .@n * 10;
+	if (countitem(.@item) < .@need) {
+		dispbottom "[經驗值書兌換商] 經驗書數量不足，已取消。";
+		end;
+	}
+	if (checkweight(12259, .@n) == 0) {
+		dispbottom "[經驗值書兌換商] 負重或背包空格不足，已取消。";
+		end;
+	}
+	delitem .@item, .@need;
+	getitem 12259, .@n;
+	dispbottom "[經驗值書兌換商] 消耗 " + .@name$ + " ×" + .@need + "，獲得幻想的靈藥 ×" + .@n + "。";
+	end;
+
+OnInit:
+	waitingroom "經驗書換靈藥",0;
+	end;
+}

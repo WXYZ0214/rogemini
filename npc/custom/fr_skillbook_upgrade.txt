@@ -1,0 +1,46 @@
+//===== FreeRO 自創技能書升級（Lv1～5）=====
+// 適用：自創一／二轉技能 9505～9507、9519～9565（技能書 39189～39191、39203～39249 與綁定版 39258～39307）
+// 呼叫：if (!callfunc("F_FR_SkillBook","<技能名>","<中文名>",<一般書ID>,<綁定書ID>,<本次使用的書ID>)) end;
+// 回傳：1＝已學會或已升級（呼叫端接著播特效）；0＝沒有變更（本次使用的書已退還）
+// 規則：未學會 → 1 本學會 Lv1；升到 Lv n（2～5）需 n×2 本（Lv2 4 本、Lv3 6 本、Lv4 8 本、Lv5 10 本）
+//       一般／綁定可混用、一次扣足（含本次使用的 1 本，先扣綁定再扣一般）；不足不升級
+// 注意：道具使用時系統已先扣掉 1 本，所以不升級時一律退還 1 本
+//============================================================
+function	script	F_FR_SkillBook	{
+	.@sk$ = getarg(0);
+	.@name$ = getarg(1);
+	.@normal = getarg(2);
+	.@bound = getarg(3);
+	.@used = getarg(4);
+	.@lv = getskilllv(.@sk$);
+	.@max = getarg(5,5);
+	if (.@lv >= .@max) {
+		getitem .@used,1;
+		dispbottom "「" + .@name$ + "」已達最高等級 Lv" + .@max + "，已退還技能書。";
+		return 0;
+	}
+	if (.@lv <= 0) {
+		skill .@sk$,1,SKILL_PERM_GRANT;
+		dispbottom "學會了「" + .@name$ + "」Lv1！";
+		return 1;
+	}
+	.@next = .@lv + 1;
+	.@need = .@next * 2;
+	.@have = countitem(.@normal) + ((.@bound != .@normal) ? countitem(.@bound) : 0) + 1;
+	if (.@have < .@need) {
+		getitem .@used,1;
+		dispbottom "「" + .@name$ + "」升到 Lv" + .@next + " 需要 " + .@need + " 本技能書（一般／綁定可混用），目前只有 " + .@have + " 本，已退還。";
+		return 0;
+	}
+	.@left = .@need - 1;
+	.@cut = min(countitem(.@bound), .@left);
+	if (.@cut > 0) {
+		delitem .@bound,.@cut;
+		.@left -= .@cut;
+	}
+	if (.@left > 0)
+		delitem .@normal,.@left;
+	skill .@sk$,.@next,SKILL_PERM_GRANT;
+	dispbottom "「" + .@name$ + "」升級到 Lv" + .@next + "！（共消耗 " + .@need + " 本技能書）";
+	return 1;
+}

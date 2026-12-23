@@ -1,0 +1,487 @@
+# This file is a part of rAthena.
+#   Copyright(C) 2022 rAthena Development Team
+#   https://rathena.org - https://github.com/rathena
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <http://www.gnu.org/licenses/>.
+#
+###########################################################################
+# Item Cash Database — 販售商城道具.xlsx（2026-08-29）
+# 售價單位：#CASHPOINTS（P 點）；@reloaditemdb 可重載
+# 2026-08-31：全品售價 ÷2（floor）；原價 1P 下架
+# 2026-09-10：限時 VIP4/5 卡 7/14/30 天上架 Hot＋New
+# 2026-09-15：Buy_Market_Permit2(12548) 上架 3P（Hot／New／Consumables）
+# 2026-09-18：自由轉蛋A/B/C、背包擴充券、健身房會員券、星芒碎片上架
+###########################################################################
+# 2026-09-23：全品售價 ×2；自由轉蛋 A/B/C＝15P；上架商城點數券 1/10/100/1000＝2/20/200/2000P
+# 2026-10-29：點數券改 1:1.1（P 點整數；1 點券無 1.1 故維持 2P）＝2/11/110/1100P
+# 2026-10-02：擴聲器 Megaphone_(12221) 上架 1P（Hot／Consumables）
+# 2026-09-24：限時 VIP4/5 卡改回 ×2 前原價（不受全品×2 牽連）：V4 150/280/500、V5 500/980/1450
+# 2026-10-09：10月份改動－分頁重整（New／Hot／Limited）、Hot 上架打洞石 FR_Socket_Stone 100P；Other／Consumables／Permanent 不變
+# 2026-10-11：上架波士尼亞入場券 TCG_Card(7227) 10P、戰鬥卷軸I Job3_Look_Scroll(39308)／戰鬥卷軸II Job4_Look_Scroll(39309)（New＋Consumables；現價見分頁）
+# 2026-10-11：上架自創技能書（非綁定）39189～39249 等，原綁定版改上架非綁定 共 50 本，每本 200P（Other）
+# 2026-11-01：上架 39310 召喚術／39315 雙重破壞／39317 重斧擊一般版，每本 600P（Other）；世界王 31058 各 0.5%
+# 2026-10-17：下架自由轉蛋 A/B/C；上架自由轉蛋 D/E/F 各 15P（New＋Consumables）
+# 2026-10-22（10.21 需求）：自由轉蛋 A/B/C 重新上架（內容同 D/E/F）＋新增 G/H/I，各 15P（New＋Consumables）；保護石 150P（Hot）；全裝備化學保護卷軸 5P（Consumables）
+# 2026-10-27（10.26 需求）：星芒碎片 Star_Fragment(39117) 售價 4P → 2P（Limited／Consumables 兩處）
+# 2026-11-07：全品售價由 2026-09-23 的 ×2 改為基準價 ×1.1（例 100→110）；限時 VIP 卡與點數券售價不變
+# 2026-11-07（主人指定價）：自由轉蛋 10P、服飾抽獎券 5P、點數券 1 下架／其餘維持 11/110/1100；精鍊等見各品項；鐵匠的神乎其技下架
+# 2026-11-07：雙十一神器轉蛋 39472 上架 666P（New＋Hot）
+# 2026-11-07：雙十一王卡轉蛋 39478 上架 1111P（New＋Hot）
+# 2026-10-27（10.25 需求）：Permanent 上架裂界材料 FR_Rift_Fragment(39445) 10P／FR_Rift_Crystal(39446) 30P／FR_Rift_Core(39447) 65P／FR_Rift_Heart(39448) 120P
+# 2026-11-16：上架拆卡防爆符 Card_Remove_Safe(39483) 25P（Consumables）
+# 2026-11-18：上架天地樹果實箱子 Yggdrasilberry_Box50(39484) 10P（×50）／天地樹芽箱子 Yggdrasil_Seed_Box100(39485) 10P（×100）（New＋Consumables）
+# 2026-11-18：上架無限瑪絲黛拉果實 Infinite_Mastela_Fruit(39486) 800P（New＋Consumables＋Permanent；無CD）
+# 2026-11-18：上架天賦之書 Talent_Point_Book(39488) 15P（New＋Consumables；使用得 1 點天賦點；綁定不可交易）
+# 2026-11-20：上架九轉還魂丹(中/大) 1P／5P、大還丹(中/大) 1P／5P（New＋Consumables；輔助每秒回復）
+# 2026-11-22：Consumables 最前上架 Bloody_Dead_Branch(12103) 15P、Convex_Mirror BOSS雷達(12214) 5P
+# 2026-12-03：上架改名卡 Char_Rename_Card(39504) 99P（New＋Consumables）
+# 2026-12-22：下架下列三箱（主人）
+# 2026-12-04：Permanent 上架高級伊甸園套裝箱／影子箱 199P、大滿貫 320P（皆 15 日租期；不賣普通）
+# 2026-12-03 更正：Blacksmith_Blessing(6635) 10P；Blacksmith_Blessing_Box10(39251) 90P；HD_Carnium/Bradium(6225/6226) 各 20P；HD×10箱(39640/39641) 各 190P（New／Hot／Consumables 見分頁）
+
+Header:
+  Type: ITEM_CASH_DB
+  Version: 1
+
+Body:
+  # 2026-10（10月份改動）分頁重整：新品＝限時 VIP／轉蛋／抽獎券／點數券；人氣＝精鍊道具＋打洞石；限量＝簡易採購／星芒／背包擴充／健身房
+  - Tab: New
+    Items:
+      # 限時 VIP 卡（維持 ×2 前原價）＋各類轉蛋＋服飾抽獎券＋商城點數券
+      - Item: VIP5_Temp_7D
+        Price: 350
+      - Item: VIP5_Temp_14D
+        Price: 600
+      - Item: VIP5_Temp_30D
+        Price: 1000
+      # 2026-12-17：賭徒組套只留兩款 39P（39694 主獎 5918、39695 主獎 19306；FREE_GACHA 標記外）
+      - Item: Gambler_Gacha
+        Price: 39
+      - Item: Gambler_Gacha_Heart
+        Price: 39
+      # 2026-12-17 下架：39696 賭徒之帽、39697 服飾（非 5918＋19306 組套）
+      # - Item: Gambler_Gacha_Hat
+        # Price: 39
+      # - Item: Gambler_Gacha_Costume
+        # Price: 39
+      - Item: Enchant_Resetter
+        Price: 29
+      - Item: Costume_Lottery_Ticket
+        Price: 5
+      # - Item: Double11_Artifact_Gacha
+        # Price: 666
+      # - Item: Double11_KingCard_Gacha
+        # Price: 1111
+      # 2026-11-07：商城點數券(1點)下架
+      - Item: Cash_Point_Ticket_10
+        Price: 11
+      - Item: Cash_Point_Ticket_100
+        Price: 110
+      - Item: Cash_Point_Ticket_1000
+        Price: 1100
+      # 2026-10-11：波士尼亞入場券／戰鬥卷軸 I／II（39308／39309）
+      - Item: TCG_Card
+        Price: 6
+      - Item: Job3_Look_Scroll
+        Price: 5
+      - Item: Job4_Look_Scroll
+        Price: 10
+      # 2026-11-18：天地樹果實／芽箱子
+      - Item: Yggdrasilberry_Box50
+        Price: 10
+      - Item: Yggdrasil_Seed_Box100
+        Price: 10
+      # 2026-11-18：無限瑪絲黛拉果實
+      - Item: Infinite_Mastela_Fruit
+        Price: 800
+      # 2026-11-18：天賦之書（+1 天賦點）
+      - Item: Talent_Point_Book
+        Price: 15
+      # 2026-11-20：九轉還魂丹／大還丹（中＝1P、大＝5P）
+      - Item: FR_Nine_Revival_M
+        Price: 1
+      - Item: FR_Nine_Revival_L
+        Price: 5
+      - Item: FR_Great_Restore_M
+        Price: 1
+      - Item: FR_Great_Restore_L
+        Price: 5
+      # 2026-12-03：改名卡 99P
+      - Item: Char_Rename_Card
+        Price: 99
+      # 2026-12-03 更正：鐵匠祝福×10箱 90P；高密度×10箱各 190P
+      - Item: Blacksmith_Blessing_Box10
+        Price: 90
+      - Item: HD_Carnium_Box10
+        Price: 190
+      - Item: HD_Bradium_Box10
+        Price: 190
+  - Tab: Hot
+    Items:
+      # 精鍊道具＋打洞石（FR_Socket_Stone 39313，100P）
+      - Item: Blacksmith_Blessing
+        Price: 10
+      - Item: Blacksmith_Blessing_Box10
+        Price: 90
+      - Item: HD_Oridecon
+        Price: 5
+      - Item: HD_Elunium
+        Price: 5
+      - Item: HD_Carnium
+        Price: 20
+      - Item: HD_Bradium
+        Price: 20
+      - Item: HD_Carnium_Box10
+        Price: 190
+      - Item: HD_Bradium_Box10
+        Price: 190
+      - Item: Enriched_Elunium
+        Price: 3
+      - Item: Enriched_Oridecon
+        Price: 3
+      - Item: Enriched_Elunium_Box
+        Price: 15
+      - Item: Enriched_Oridecon_Box
+        Price: 15
+      - Item: FR_Socket_Stone
+        Price: 55
+      # 2026-10-22：保護石（強化武器打洞保護）
+      - Item: FR_Protect_Stone
+        Price: 83
+      # 2026-11-07：鐵匠的神乎其技下架
+      # - Item: Double11_Artifact_Gacha
+        # Price: 666
+      # - Item: Double11_KingCard_Gacha
+        # Price: 1111
+  - Tab: Limited
+    Items:
+      # 簡易採購許可證2／星芒碎片／背包擴充券／健身房會員券
+      - Item: Buy_Market_Permit2
+        Price: 2
+      - Item: Star_Fragment
+        Price: 1
+      - Item: Inventory_Ex
+        Price: 10
+      - Item: Max_Weight_Up_Scroll
+        Price: 10
+  - Tab: Other
+    Items:
+      - Item: Neuralizer
+        Price: 54
+      # 2026-10-11：自創技能書（非綁定）39189～39249 等，原綁定版改上架非綁定，每本 200P
+      - Item: Thunder_Cloud_Storm_Book
+        Price: 110
+      - Item: Glass_Cannon_Book
+        Price: 110
+      - Item: Swordsman_Whirlwind_Slash_Book
+        Price: 110
+      - Item: Swordsman_Iron_Will_Book
+        Price: 110
+      - Item: Archer_Piercing_Arrow_Book
+        Price: 110
+      - Item: Archer_Hawk_Eye_Book
+        Price: 110
+      - Item: Acolyte_Renew_Book
+        Price: 110
+      - Item: Acolyte_Devoted_Faith_Book
+        Price: 110
+      - Item: Merchant_Coin_Blast_Book
+        Price: 110
+      - Item: Merchant_Trader_Road_Book
+        Price: 110
+      - Item: Thief_Shadow_Step_Book
+        Price: 110
+      - Item: Thief_Lightning_Reflex_Book
+        Price: 110
+      - Item: Taekwon_Hurricane_Kick_Book
+        Price: 110
+      - Item: Taekwon_Martial_Spirit_Book
+        Price: 110
+      - Item: SuperNovice_Snail_Throw_Book
+        Price: 110
+      - Item: SuperNovice_Novice_Guard_Book
+        Price: 110
+      - Item: Gunslinger_Slug_Shot_Book
+        Price: 110
+      - Item: Gunslinger_Lucky_Coin_Book
+        Price: 110
+      - Item: Ninja_Shuriken_Storm_Book
+        Price: 110
+      - Item: Ninja_Throwing_Mastery_Book
+        Price: 110
+      - Item: Knight_Dragon_Breath_Book
+        Price: 110
+      - Item: Knight_Achilles_Book
+        Price: 110
+      - Item: Sword_Wave_Book
+        Price: 110
+      - Item: Crusader_Holy_Hammer_Book
+        Price: 110
+      - Item: Wizard_Pyroblast_Book
+        Price: 110
+      - Item: Wizard_Arcane_Barrier_Book
+        Price: 110
+      - Item: Sage_Elemental_Orb_Book
+        Price: 110
+      - Item: Sage_Elemental_Amp_Book
+        Price: 110
+      - Item: Hunter_Aimed_Shot_Book
+        Price: 110
+      - Item: Hunter_Beast_Mastery_Book
+        Price: 110
+      - Item: Bard_Battle_Voice_Book
+        Price: 110
+      - Item: Bard_Great_Echo_Book
+        Price: 110
+      - Item: Dancer_Windmill_Whip_Book
+        Price: 110
+      - Item: Dancer_Curing_Waltz_Book
+        Price: 110
+      - Item: Priest_Holy_Nova_Book
+        Price: 110
+      - Item: Priest_Guardian_Spirit_Book
+        Price: 110
+      - Item: Monk_Wave_Of_Light_Book
+        Price: 110
+      - Item: Monk_Chi_Flow_Book
+        Price: 110
+      - Item: Blacksmith_Hammer_Crush_Book
+        Price: 110
+      - Item: Blacksmith_Tempered_Soul_Book
+        Price: 110
+      - Item: Alchemist_Homun_Resonance_Book
+        Price: 110
+      - Item: Alchemist_Potion_Mastery_Book
+        Price: 110
+      - Item: Assassin_Assassinate_Book
+        Price: 110
+      - Item: Assassin_Deadly_Poison_Book
+        Price: 110
+      - Item: Rogue_Fan_Of_Knives_Book
+        Price: 110
+      - Item: Rogue_Smoke_Bomb_Book
+        Price: 110
+      - Item: StarGladiator_Celestial_Burst_Book
+        Price: 110
+      - Item: StarGladiator_Lunar_Stance_Book
+        Price: 110
+      - Item: SoulLinker_Soul_Explosion_Book
+        Price: 110
+      - Item: SoulLinker_Soul_Siphon_Book
+        Price: 110
+      # 2026-11-01：召喚術／雙重破壞／重斧擊一般版，每本 600P（可交易；世界王 0.5%）
+      - Item: FR_Summon_Art_Book
+        Price: 330
+      - Item: Assassin_Double_Break_Book
+        Price: 330
+      - Item: Merchant_Heavy_Axe_Book
+        Price: 330
+  - Tab: Consumables
+    Items:
+      # 2026-11-22：消耗品最前（主人指定順序）
+      - Item: Bloody_Dead_Branch
+        Price: 15
+      - Item: Convex_Mirror
+        Price: 5
+      # 2026-12-03：改名卡 99P
+      - Item: Char_Rename_Card
+        Price: 99
+      - Item: Yggdrasilberry
+        Price: 1
+      - Item: Elemental_Fire
+        Price: 2
+      - Item: Elemental_Water
+        Price: 2
+      - Item: Elemental_Earth
+        Price: 2
+      - Item: Elemental_Wind
+        Price: 2
+      - Item: Durian
+        Price: 1
+      - Item: Abrasive
+        Price: 2
+      - Item: Token_Of_Siegfried
+        Price: 3
+      - Item: Buy_Market_Permit2
+        Price: 2
+      - Item: Bubble_Gum
+        Price: 2
+      - Item: Megaphone_
+        Price: 1
+      # 2026-10-22：全裝備化學保護卷軸（使用時消耗護貝藥 x4）
+      - Item: FR_Full_CP_Scroll
+        Price: 5
+      # 2026-12-17：賭徒組套只留兩款 39P（39694 主獎 5918、39695 主獎 19306；FREE_GACHA 標記外）
+      - Item: Gambler_Gacha
+        Price: 39
+      - Item: Gambler_Gacha_Heart
+        Price: 39
+      # 2026-12-17 下架：39696 賭徒之帽、39697 服飾（非 5918＋19306 組套）
+      # - Item: Gambler_Gacha_Hat
+        # Price: 39
+      # - Item: Gambler_Gacha_Costume
+        # Price: 39
+      - Item: Enchant_Resetter
+        Price: 29
+      # 2026-12-15：托爾的雷神之力 GodArt_Megingjord_Enchant_Mat(39475) 29P
+      - Item: GodArt_Megingjord_Enchant_Mat
+        Price: 29
+      - Item: Inventory_Ex
+        Price: 10
+      - Item: Max_Weight_Up_Scroll
+        Price: 10
+      - Item: Star_Fragment
+        Price: 1
+      # 2026-11-07：商城點數券(1點)下架
+      - Item: Cash_Point_Ticket_10
+        Price: 11
+      - Item: Cash_Point_Ticket_100
+        Price: 110
+      - Item: Cash_Point_Ticket_1000
+        Price: 1100
+      - Item: Enriched_Elunium
+        Price: 3
+      - Item: Enriched_Oridecon
+        Price: 3
+      - Item: HD_Elunium
+        Price: 5
+      - Item: Blacksmith_Blessing
+        Price: 10
+      - Item: Blacksmith_Blessing_Box10
+        Price: 90
+      - Item: HD_Carnium
+        Price: 20
+      - Item: HD_Bradium
+        Price: 20
+      - Item: HD_Carnium_Box10
+        Price: 190
+      - Item: HD_Bradium_Box10
+        Price: 190
+      - Item: Enriched_Elunium_Box
+        Price: 15
+      - Item: Enriched_Oridecon_Box
+        Price: 15
+      - Item: TCG_Card
+        Price: 6
+      - Item: Job3_Look_Scroll
+        Price: 5
+      - Item: Job4_Look_Scroll
+        Price: 10
+      # 2026-11-16：拆卡防爆符 Card_Remove_Safe(39483) 25P
+      - Item: Card_Remove_Safe
+        Price: 25
+      # 2026-11-18：天地樹果實／芽箱子
+      - Item: Yggdrasilberry_Box50
+        Price: 10
+      - Item: Yggdrasil_Seed_Box100
+        Price: 10
+      # 2026-11-18：無限瑪絲黛拉果實
+      - Item: Infinite_Mastela_Fruit
+        Price: 800
+      # 2026-11-18：天賦之書（+1 天賦點）
+      - Item: Talent_Point_Book
+        Price: 15
+      # 2026-11-20：九轉還魂丹／大還丹（中＝1P、大＝5P）
+      - Item: FR_Nine_Revival_M
+        Price: 1
+      - Item: FR_Nine_Revival_L
+        Price: 5
+      - Item: FR_Great_Restore_M
+        Price: 1
+      - Item: FR_Great_Restore_L
+        Price: 5
+  - Tab: Permanent
+    Items:
+      # 2026-11-18：無限瑪絲黛拉果實 800P（無CD）
+      - Item: Infinite_Mastela_Fruit
+        Price: 800
+      # 強化系列裝備（原 99P → 49P）
+      - Item: Upg_Katar
+        Price: 54
+      - Item: Upg_Two_Handed_Axe
+        Price: 54
+      - Item: Upg_Lance
+        Price: 54
+      - Item: Upg_Book
+        Price: 54
+      - Item: Upg_Staff
+        Price: 54
+      - Item: Upg_Guard
+        Price: 54
+      - Item: Upg_Buckler
+        Price: 54
+      - Item: Upg_Shield
+        Price: 54
+      - Item: Upg_Shoes
+        Price: 54
+      - Item: Upg_Boots
+        Price: 54
+      - Item: Upg_Greave
+        Price: 54
+      - Item: Upg_Hood
+        Price: 54
+      - Item: Upg_Muffler
+        Price: 54
+      - Item: Upg_Manteau
+        Price: 54
+      - Item: Upg_Clip
+        Price: 54
+      - Item: Upg_Dagger
+        Price: 54
+      - Item: Upg_Revolver
+        Price: 54
+      - Item: Upg_Adv_Suit
+        Price: 54
+      - Item: Upg_Coat
+        Price: 54
+      - Item: Upg_Saint_Robe
+        Price: 54
+      - Item: Upg_Tights
+        Price: 54
+      - Item: Upg_Thief_Cloth
+        Price: 54
+      - Item: Upg_Mail
+        Price: 54
+      - Item: Upg_Formal_Dress
+        Price: 54
+      - Item: Upg_Mace
+        Price: 54
+      - Item: Upg_Bow
+        Price: 54
+      - Item: Upg_Twohand_Sword
+        Price: 54
+      # 2026-10-28：強化武器 v2（單手矛／單手斧／忍刀x2／拳套／電路板）
+      - Item: Upg_One_Hand_Spear
+        Price: 54
+      - Item: Upg_One_Hand_Axe
+        Price: 54
+      - Item: Upg_Ninja_Blade_Atk
+        Price: 54
+      - Item: Upg_Ninja_Blade_Matk
+        Price: 54
+      - Item: Upg_Knuckle_V2
+        Price: 54
+      - Item: Upg_Circuit_Board
+        Price: 54
+      # 2026-12-04：強化單手劍 39642
+      - Item: Upg_One_Hand_Sword
+        Price: 54
+      - Item: FR_Rift_Fragment
+        Price: 6
+      - Item: FR_Rift_Crystal
+        Price: 17
+      - Item: FR_Rift_Core
+        Price: 36
+      - Item: FR_Rift_Heart
+        Price: 66

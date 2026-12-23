@@ -1,0 +1,308 @@
+//===== rAthena 腳本 =========================================
+//= 自由仙境精煉專家（精煉券服務）
+//===== 作者: =================================================
+//= adi
+//===== 目前版本: =============================================
+//= 2.0
+//===== 相容於: ===============================================
+//= rAthena 專案 (pre-re)
+//===== 說明: =================================================
+//= 僅接受精煉券，將裝備安全精煉至券面等級（無損毀）。
+//= 武器：6231 +6 / 6230 +7 / 6229 +8 / 6228 +9 / 6584 +12
+//= 防具：6235 +6 / 6234 +7 / 6233 +8 / 6232 +9 / 6994 +10 / 6585 +12
+//= 非一般艾爾／奧里精煉；無券時不提供服務。
+//===== 額外說明: =============================================
+//= 2.0 改為精煉券專用（改寫自 ticket_refiner 邏輯）。
+//= 2.1 新增「精煉券合成」：2 張同等級券 40% 機率合成高一級（+6→+9），失敗 2 張全消失。
+//= 2.2 影子裝（6 個影子部位）可用精煉券精煉，上限 +10；影子武器用武器券，其餘影子部位用防具券。
+//============================================================
+
+// 2026-12-13 item names in zh-TW (client iteminfo); do NOT touch item_db Name
+function	script	F_RefinerCnName	{
+	switch (getarg(0)) {
+		case 6228: return "武器精煉能力+9券";
+		case 6229: return "武器精煉能力+8券";
+		case 6230: return "武器精煉能力+7券";
+		case 6231: return "武器精煉能力+6券";
+		case 6232: return "防具精煉能力+9券";
+		case 6233: return "防具精煉能力+8券";
+		case 6234: return "防具精煉能力+7券";
+		case 6235: return "防具精煉能力+6券";
+		case 6584: return "武器精煉能力+12券";
+		case 6585: return "防具精煉能力+12券";
+		case 6994: return "防具精煉能力+10券";
+	}
+	return getitemname(getarg(0));
+}
+
+amatsu,121,160,4	script	精煉專家	813,{
+	disable_items;
+
+	.@bWeaponUp = (countitem(6231) || countitem(6230) || countitem(6229) || countitem(6228) || countitem(6584));
+	.@bArmorUp = (countitem(6235) || countitem(6234) || countitem(6233) || countitem(6232) || countitem(6994) || countitem(6585));
+
+	if (!.@bWeaponUp && !.@bArmorUp) {
+		mes "[精煉專家]";
+		mes "你好，找我有事嗎？";
+		mes "我曾是精煉方面的專家，";
+		mes "現在只為持有 ^006400精煉券^000000 的冒險者服務。";
+		mes "沒有券的話，請先去取得精煉券再來。";
+		close;
+	}
+
+	mes "[精煉專家]";
+	mes "歡迎！我可以依你持有的 ^006400精煉券^000000，";
+	mes "把裝備安全精煉到券面標示的等級。";
+	mes "^006400不會損毀裝備^000000，請放心。";
+	next;
+	.@act = select("改天再來:使用精煉券精煉:精煉券合成");
+	if (.@act == 1) {
+		mes "[精煉專家]";
+		mes "好的，有需要再來找我。";
+		close;
+	}
+	if (.@act == 3)
+		goto L_Combine;
+
+	mes "[精煉專家]";
+	mes "請選擇要精煉的裝備部位。";
+	next;
+
+	setarray .@indices[1], EQI_HEAD_TOP, EQI_ARMOR, EQI_HAND_L, EQI_HAND_R, EQI_GARMENT, EQI_SHOES, EQI_ACC_L, EQI_ACC_R, EQI_HEAD_MID, EQI_HEAD_LOW, EQI_SHADOW_ARMOR, EQI_SHADOW_WEAPON, EQI_SHADOW_SHIELD, EQI_SHADOW_SHOES, EQI_SHADOW_ACC_R, EQI_SHADOW_ACC_L;
+	setarray .@sn$[0], "影子鎧甲", "影子武器", "影子盾牌", "影子鞋子", "影子右飾品", "影子左飾品";
+	.@menu$ = "";
+	.@equipped = 0;
+	for (.@i = 1; .@i < getarraysize(.@indices); .@i++) {
+		if (getequipisequiped(.@indices[.@i])) {
+			if (.@indices[.@i] >= EQI_SHADOW_ARMOR)
+				.@pn$ = .@sn$[.@indices[.@i] - EQI_SHADOW_ARMOR];
+			else
+				.@pn$ = F_getpositionname(.@indices[.@i]);
+			.@menu$ = .@menu$ + .@pn$ + "-[" + getequipname(.@indices[.@i]) + "]";
+			.@equipped = 1;
+		}
+		.@menu$ = .@menu$ + ":";
+	}
+	if (!.@equipped) {
+		mes "[精煉專家]";
+		mes "你身上沒有穿戴可精煉的裝備。";
+		close;
+	}
+	.@part = .@indices[select(.@menu$)];
+
+	if (!getequipisequiped(.@part)) {
+		mes "[精煉專家]";
+		mes "請先穿戴要精煉的裝備。";
+		close;
+	}
+	if (!getequipisenableref(.@part)) {
+		emotion ET_OTL;
+		mes "[精煉專家]";
+		mes "這件裝備無法精煉。";
+		close;
+	}
+
+	// 影子裝：getequipweaponlv 對影子武器回傳 0（會被當防具），故以部位判斷；影子裝上限 +10
+	.@shadow = (.@part >= EQI_SHADOW_ARMOR && .@part <= EQI_SHADOW_ACC_L);
+	.@wlv = 0;
+	if (.@shadow) {
+		if (getequiprefinerycnt(.@part) >= 10) {
+			emotion ET_SWEAT;
+			mes "[精煉專家]";
+			mes "影子裝備最高只能精煉到 ^8B4513+10^000000，";
+			mes "這件已經達到上限了。";
+			close;
+		}
+		if (.@part == EQI_SHADOW_WEAPON)
+			.@wlv = 1;
+	} else
+		.@wlv = getequipweaponlv(.@part);
+	switch (.@wlv) {
+	default:
+	case 0:
+		setarray .@tickets[0], 6235, 6234, 6233, 6232, 6994, 6585;
+		setarray .@levels[0], 6, 7, 8, 9, 10, 12;
+		set .@type$, "防具";
+		set .@check, .@bArmorUp;
+		break;
+	case 1:
+	case 2:
+	case 3:
+	case 4:
+	case 5:
+		setarray .@tickets[0], 6231, 6230, 6229, 6228, 6584;
+		setarray .@levels[0], 6, 7, 8, 9, 12;
+		set .@type$, "武器";
+		set .@check, .@bWeaponUp;
+		break;
+	}
+
+	if (!.@check) {
+		emotion ET_QUESTION;
+		mes "[精煉專家]";
+		mes "要精煉這件 ^006400" + .@type$ + "^000000，";
+		mes "請攜帶對應的 ^006400" + .@type$ + "精煉券^000000 再來。";
+		close;
+	}
+
+	mes "[精煉專家]";
+	mes "請選擇要使用的 ^006400" + .@type$ + "精煉券^000000。";
+	next;
+
+	.@menu$ = "";
+	.@avail = 0;
+	for (.@i = 0; .@i < getarraysize(.@tickets); .@i++) {
+		if (.@shadow && .@levels[.@i] > 10) // 影子裝上限 +10，不提供 +12 券
+			continue;
+		if (countitem(.@tickets[.@i])) {
+			.@avail_ticket[.@avail] = .@tickets[.@i];
+			.@avail_lv[.@avail] = .@levels[.@i];
+			.@menu$ = .@menu$ + callfunc("F_RefinerCnName",.@tickets[.@i]) + ":";
+			.@avail++;
+		}
+	}
+	if (!.@avail) {
+		emotion ET_QUESTION;
+		mes "[精煉專家]";
+		mes "背包裡沒有對應的精煉券。";
+		mes "請確認是否放在倉庫了。";
+		close;
+	}
+
+	.@pick = select(.@menu$) - 1;
+	.@ticket_lv = .@avail_lv[.@pick];
+	.@ticket_id = .@avail_ticket[.@pick];
+
+	if (getequiprefinerycnt(.@part) >= .@ticket_lv) {
+		emotion ET_SWEAT;
+		mes "[精煉專家]";
+		mes "這件裝備已經達到或超過";
+		mes "這張券能精煉的 ^8B4513+" + .@ticket_lv + "^000000 等級。";
+		mes "請換一件精煉較低的裝備，或使用更高級的券。";
+		close;
+	}
+
+	mes "[精煉專家]";
+	mes "將 ^006400" + getequipname(.@part) + "^000000";
+	mes "以 ^006400" + callfunc("F_RefinerCnName",.@ticket_id) + "^000000";
+	mes "安全精煉至 ^8B4513+" + .@ticket_lv + "^000000。";
+	mes "確定要繼續嗎？";
+	next;
+	if (select("取消:確定") == 1) {
+		mes "[精煉專家]";
+		mes "好的，想好了再來。";
+		close;
+	}
+
+	if (!countitem(.@ticket_id)) {
+		mes "[精煉專家]";
+		mes "精煉券不在背包裡，請再確認。";
+		close;
+	}
+
+	mes "[精煉專家]";
+	mes "交給我吧......";
+	mes "看我的獨門手法......";
+	mes "......砰！";
+	specialeffect EF_SUI_EXPLOSION;
+	delitem .@ticket_id, 1;
+	for (.@i = getequiprefinerycnt(.@part); .@i < .@ticket_lv; .@i++)
+		successrefitem .@part;
+
+	emotion ET_BEST;
+	mes "[精煉專家]";
+	mes "完成了！";
+	mes "^0000FF" + strcharinfo(0) + "^000000，";
+	mes "你的 " + .@type$ + " 更加耀眼了。";
+	mes "恭喜！";
+	close;
+
+// ---- 精煉券合成：2 張同等級 -> 40% 高一級（+6~+9）；失敗 2 張全消失 ----
+L_Combine:
+	mes "[精煉專家]";
+	mes "我可以把 ^006400兩張同等級^000000 的精煉券，";
+	mes "合成為 ^006400高一級^000000 的精煉券（最高到 +9）。";
+	mes "^FF0000合成機率只有 40%^000000，";
+	mes "^FF0000失敗時 2 張券會全部消失^000000，";
+	mes "沒有保底、不會退還、也不能復原。";
+	mes "武器券與防具券不能混用。";
+	next;
+	.@t = select("改天再來:合成武器精煉券:合成防具精煉券");
+	if (.@t == 1) {
+		mes "[精煉專家]";
+		mes "好的，想好了再來。";
+		close;
+	}
+	if (.@t == 2) {
+		setarray .@tk[0], 6231, 6230, 6229, 6228;
+		.@type$ = "武器";
+	} else {
+		setarray .@tk[0], 6235, 6234, 6233, 6232;
+		.@type$ = "防具";
+	}
+	mes "[精煉專家]";
+	mes "請選擇要合成的 ^006400" + .@type$ + "精煉券^000000。";
+	mes "每次需要 2 張同等級的券。";
+	next;
+	.@menu$ = "";
+	for (.@i = 0; .@i < 3; .@i++)
+		.@menu$ = .@menu$ + callfunc("F_RefinerCnName",.@tk[.@i]) + " x2 (持有 " + countitem(.@tk[.@i]) + " 張):";
+	.@menu$ = .@menu$ + "取消";
+	.@pick = select(.@menu$) - 1;
+	if (.@pick >= 3) {
+		mes "[精煉專家]";
+		mes "好的，想好了再來。";
+		close;
+	}
+	.@from = .@tk[.@pick];
+	.@to = .@tk[.@pick + 1];
+	if (countitem(.@from) < 2) {
+		emotion ET_QUESTION;
+		mes "[精煉專家]";
+		mes "你的 ^006400" + callfunc("F_RefinerCnName",.@from) + "^000000 不足 2 張（目前 " + countitem(.@from) + " 張）。";
+		mes "請確認券是否放在倉庫。";
+		close;
+	}
+	mes "[精煉專家]";
+	mes "消耗：^006400" + callfunc("F_RefinerCnName",.@from) + "^000000 x 2（持有 " + countitem(.@from) + " 張）";
+	mes "合成後：獲得 ^006400" + callfunc("F_RefinerCnName",.@to) + "^000000 x 1";
+	mes "^FF0000失敗：2 張券全部消失，不會退還^000000";
+	mes "合成機率：^FF000040%^000000，此動作不可逆。";
+	mes "確定要合成嗎？";
+	next;
+	if (select("取消:確定合成") == 1) {
+		mes "[精煉專家]";
+		mes "好的，想好了再來。";
+		close;
+	}
+	if (countitem(.@from) < 2) {
+		emotion ET_QUESTION;
+		mes "[精煉專家]";
+		mes "券的數量不足 2 張，請再確認。";
+		close;
+	}
+	if (!checkweight(.@to, 1)) {
+		mes "[精煉專家]";
+		mes "你的負重或背包空間不足，請先整理後再來。";
+		close;
+	}
+	delitem .@from, 2;
+	if (rand(100) < 40) {
+		getitem .@to, 1;
+		emotion ET_BEST;
+		mes "[精煉專家]";
+		mes "合成順利！";
+		mes "你獲得了 ^006400" + callfunc("F_RefinerCnName",.@to) + "^000000 x 1。";
+		close;
+	}
+	emotion ET_SWEAT;
+	mes "[精煉專家]";
+	mes "唉呀，這次沒有合成出來......";
+	mes "2 張 ^006400" + callfunc("F_RefinerCnName",.@from) + "^000000 已經消失了。";
+	mes "想再試的話，歡迎再來。";
+	close;
+
+OnInit:
+	waitingroom "精煉專家", 0;
+	end;
+}

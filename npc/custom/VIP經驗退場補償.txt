@@ -1,0 +1,55 @@
+//============================================================
+// VIP 經驗退場補償（一次性 OnInit 寄信；寄完 unload）
+// 對象：#PROMO_REPORT_DATE；排除 GM 員工 AID
+// 附件：39095 VIP卡(7天)×1；旗標 #VIP_EXP_RETIRE_MAIL
+//============================================================
+
+-	script	VipExpRetireComp	-1,{
+OnInit:
+	.sender$ = "自由仙境營運團隊";
+	.title$ = "VIP經驗退場補償";
+	.body$ = "舊推文∕推廣的 VIP 經驗已停用。感謝推廣參與，特補償 VIP卡(7天)×1，請從附件領取。每帳號限一次。";
+	setarray .items[0], 39095;
+	setarray .amts[0], 1;
+	setarray .skip_aid[0], <REDACTED_ID>, <REDACTED_ID>, <REDACTED_ID>, <REDACTED_ID>, <REDACTED_ID>, <REDACTED_ID>, <REDACTED_ID>;
+	freeloop(1);
+	.@n = query_sql("SELECT `account_id` FROM `acc_reg_num` WHERE `key` = '#PROMO_REPORT_DATE' AND `index` = 0", .@aids);
+	.@sent = 0;
+	.@skip = 0;
+	.@fail = 0;
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@aid = .@aids[.@i];
+		.@is_skip = 0;
+		for (.@j = 0; .@j < getarraysize(.skip_aid); .@j++) {
+			if (.@aid == .skip_aid[.@j])
+				.@is_skip = 1;
+		}
+		if (.@is_skip) {
+			.@skip++;
+			continue;
+		}
+		.@done = 0;
+		query_sql("SELECT `value` FROM `acc_reg_num` WHERE `account_id` = " + .@aid + " AND `key` = '#VIP_EXP_RETIRE_MAIL' AND `index` = 0 LIMIT 1", .@done);
+		if (.@done) {
+			.@skip++;
+			continue;
+		}
+		.@cn = query_sql("SELECT `char_id` FROM `char` WHERE `account_id` = " + .@aid + " AND `delete_date` = 0 ORDER BY `online` DESC, `char_id` ASC LIMIT 1", .@cids);
+		if (.@cn < 1) {
+			.@fail++;
+			continue;
+		}
+		.@cid = .@cids[0];
+		mail .@cid, .sender$, .title$, .body$, 0, .items, .amts;
+		query_sql("INSERT INTO `acc_reg_num` (`account_id`,`key`,`index`,`value`) VALUES (" + .@aid + ",'#VIP_EXP_RETIRE_MAIL',0,1) ON DUPLICATE KEY UPDATE `value` = 1");
+		.@sent++;
+		if (attachrid(.@aid)) {
+			#VIP_EXP_RETIRE_MAIL = 1;
+			dispbottom "[VIP經驗退場補償] VIP卡(7天)×1 已寄到信箱，請開啟信箱領取。";
+			detachrid;
+		}
+	}
+	freeloop(0);
+	debugmes "VipExpRetireComp: candidates=" + .@n + " mailed=" + .@sent + " skipped=" + .@skip + " fail=" + .@fail;
+	end;
+}

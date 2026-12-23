@@ -1,0 +1,362 @@
+//===== 炸彈波利生存戰 =======================================
+//= 入口：prontera 231,57 ｜ 場地：que_moon 100,25
+//= 魔物 1904（自爆傷害＝HP）；預設最低 5 人開打
+//============================================================
+
+-	script	Bga_OnInit	-1,{
+OnInit:
+	setarray $@boogmo[1], 8, 10, 12, 14, 16, 18, 20, 22, 22, 22, 24, 24, 30, 35, 40;
+	setarray $@gooen1214[1], 39080, 12883, 607, 7227;
+	setarray $@gooen[1], 1, 3, 5, 1;
+	setarray $@gooenpro[1], 40, 30, 20, 10;
+	set $@EWbgapeo, 5;
+	set $@EWbgagp, 1;
+	set $@EWgmbga, 90;
+	if (!$@BombMatchId)
+		set $@BombMatchId, gettimetick(2);
+	end;
+}
+
+prontera,231,57,5	script	炸彈波利管理員	958,{
+	set .@MaxWindows, 2;
+	.@LastIp$ = getcharip();
+	query_sql("SELECT account_id FROM `login` WHERE last_ip = '" + escape_sql(.@LastIp$) + "'", .@AccountId);
+	set .@j, 0;
+	set .@aidtemp, getcharid(3);
+	for (set .@i, 0; .@i < getarraysize(.@AccountId); set .@i, .@i + 1) {
+		if (attachrid(.@AccountId[.@i])) {
+			if (strcharinfo(3) == "que_moon" && !checkvending())
+				set .@j, .@j + 1;
+			detachrid;
+		}
+	}
+	attachrid .@aidtemp;
+	if (.@j >= .@MaxWindows) {
+		dispbottom "相同 IP 在活動地圖不可超過 " + .@MaxWindows + " 個角色";
+		end;
+	}
+
+	if (getgmlevel() >= $@EWgmbga && $@booStart == 1) {
+		mes "[炸彈波利管理員]";
+		mes "GM 管理選單";
+		next;
+		switch (select("跳過 GM 選單", "^FF0000馬上啟動炸彈^000000", "進入活動場地", "關閉")) {
+		case 1: goto Menu_1;
+		case 2:
+			setnpctimer 290000, "SYSbooTimmerCher";
+			announce "炸彈波利：GM 強制啟動，10 秒後開始", 0, "0xFF0000", FW_NORMAL, 12;
+			next;
+			goto Menu_1;
+		case 3:
+			warp "que_moon", 100, 25;
+			end;
+		case 4:
+			close;
+		}
+	}
+
+	if (getgmlevel() >= $@EWgmbga && $@booStart != 1) {
+		mes "[炸彈波利管理員]";
+		mes "GM 管理選單";
+		next;
+		switch (select("跳過 GM 選單", "開啟炸彈", "進入活動場地", "關閉")) {
+		case 1: goto Menu_1;
+		case 2:
+			mes "[炸彈波利管理員]";
+			mes "炸彈波利已開啟";
+			callfunc "SYSbooggw";
+			sleep2 1000;
+			next;
+			goto Menu_1;
+		case 3:
+			warp "que_moon", 100, 25;
+			end;
+		case 4:
+			close;
+		}
+	}
+
+Menu_1:
+	if ($@booStart != 1) {
+		mes "[炸彈波利管理員]";
+		mes "目前不在報名時間，或遊戲進行中";
+		mes "固定場次：";
+		mes "^0000FF03:00／10:00／19:40／22:40^000000";
+		mes "另可由 GM 手動開啟";
+		close;
+	}
+
+	mes "[炸彈波利管理員]";
+	mes "準備閃躲炸彈波利了嗎？";
+	mes "自爆傷害等於魔物 HP，請小心！";
+	next;
+	if (select("快帶我過去", "太難了，下次再來") == 2) {
+		mes "[炸彈波利管理員]";
+		mes "報名期間隨時歡迎再來";
+		close;
+	}
+	warp "que_moon", 100, 25;
+	end;
+
+// 2026-12-11：每日 13:30 午休場 + 二四六日 21:30 晚間場（避開一三五假城戰/守城）
+OnClock1330:
+	callfunc "SYSbooggw";
+	end;
+
+OnClock2130:
+	.@wd = gettime(DT_DAYOFWEEK);
+	if (.@wd != 1 && .@wd != 3 && .@wd != 5)
+		callfunc "SYSbooggw";
+	end;
+
+OnClock1400:
+OnClock2200:
+	if (getmapusers("que_moon") < 1 && ($@bga < getarraysize($@boogmo) || ($@bga == getarraysize($@boogmo) && $@bgge != 0)))
+		killmonsterall "que_moon";
+	end;
+
+OnPCDieEvent:
+	getmapxy(@bggmapname$, @bggmapx, @bggmapy, BL_PC);
+	if (@bggmapname$ == "que_moon") {
+		warp "SavePoint", 0, 0;
+		end;
+	}
+	end;
+
+OnInit:
+	waitingroom "炸彈波利 13:30 / 21:30", 0;
+	end;
+}
+
+function	script	SYSbooggw	{
+	set $@BombMatchId, gettimetick(2);
+	disablenpc "BombPoringAward#moon";
+	initnpctimer "SYSbooTimmerCher";
+	return;
+}
+
+que_moon,100,41,1	script	SYSbooTimmerCher	-1,{
+OnTimer1000:
+	set $@booStart, 1;
+	announce "炸彈波利：開始倒數 5 分鐘，請至普隆德拉 prontera 231,57 找炸彈波利管理員報名入場。獎勵：道館轉蛋＋天賦點＋遊戲積分5～10", 0, "0xFF6600", FW_NORMAL, 12;
+	end;
+
+OnTimer120000:
+	announce "炸彈波利：還有 3 分鐘，請至普隆德拉 prontera 231,57 找炸彈波利管理員報名", 0, "0xFF6600", FW_NORMAL, 12;
+	end;
+
+OnTimer240000:
+	announce "炸彈波利：還有 1 分鐘，請至普隆德拉 prontera 231,57 找炸彈波利管理員報名", 0, "0xFF6600", FW_NORMAL, 12;
+	end;
+
+OnTimer300000:
+	if (getmapusers("que_moon") < $@EWbgapeo)
+		goto No_pp;
+	announce "炸彈波利：參加 " + getmapusers("que_moon") + " 人，現在開始！獎勵：道館轉蛋＋天賦點＋遊戲積分5～10", 0, "0xFF0000", FW_NORMAL, 12;
+	end;
+
+OnTimer301000:
+	mapannounce "que_moon", "開始前先說明規則", bc_map, "0xFF6600";
+	end;
+
+OnTimer303000:
+	mapannounce "que_moon", "共 " + (getarraysize($@boogmo) - 1) + " 關，每關炸彈波利會增加", bc_map, "0xFF6600";
+	end;
+
+OnTimer305000:
+	mapannounce "que_moon", "存活到最後或僅剩 " + $@EWbgagp + " 人以下即結束", bc_map, "0xFF6600";
+	end;
+
+OnTimer307000:
+	mapannounce "que_moon", "遊戲開始！", bc_map, "0xFF0000";
+	set $@booStart, 0;
+	set $@bga, 1;
+	// 2026-10-23 參與獎名單：開場時在場的玩家（活動結束各天賦點 +1，同 IP 最多 2 人）
+	deletearray $@BombPartAid;
+	deletearray $@BombPartCid;
+	.@pn = getmapunits(BL_PC, "que_moon", .@paids);
+	.@pc = 0;
+	for (.@pi = 0; .@pi < .@pn; .@pi++) {
+		if (attachrid(.@paids[.@pi])) {
+			$@BombPartAid[.@pc] = getcharid(3);
+			$@BombPartCid[.@pc] = getcharid(0);
+			.@pc++;
+			detachrid;
+		}
+	}
+	initnpctimer "SYSbooStartTime";
+	goto SYS_EndbooTime;
+
+No_pp:
+	announce "炸彈波利：人數少於 " + $@EWbgapeo + " 人，活動取消", 0, "0xFF0000", FW_NORMAL, 12;
+	areawarp "que_moon", 0, 0, 300, 300, "prontera", 154, 180;
+	set $@booStart, 0;
+
+SYS_EndbooTime:
+	stopnpctimer;
+	setnpctimer 0, "SYSbooTimmerCher";
+	end;
+}
+
+que_moon,100,50,0	script	SYSbooStartTime	-1,{
+OnTimer1000:
+	set $@bgge, 0;
+	areamonster "que_moon", 90, 12, 109, 41, "炸彈波利", 1904, $@boogmo[$@bga], "starterbga::OnMobDead";
+	mapannounce "que_moon", "魔物放出！挑戰開始！", bc_map, "0xFF0000";
+	set $@bgge, $@boogmo[$@bga];
+	end;
+
+OnTimer2000:
+	setnpctimer 0, "SYSbooStartTime";
+	stopnpctimer;
+	end;
+
+OnTimer7000:
+	areamonster "que_moon", 90, 12, 109, 41, "炸彈波利", 1904, $@boogmo[$@bga], "starterbga::OnMobDead";
+	set $@bgge, $@boogmo[$@bga];
+	if ($@bga == getarraysize($@boogmo) - 1)
+		mapannounce "que_moon", "最後一批魔物已放出，加油！！", bc_map, "0xFF0000";
+	else
+		mapannounce "que_moon", "魔物放出！挑戰開始！", bc_map, "0xFF0000";
+	end;
+
+OnTimer8000:
+	setnpctimer 0, "SYSbooStartTime";
+	stopnpctimer;
+	end;
+}
+
+que_moon,100,50,0	script	starterbga	-1,{
+OnMobDead:
+	set $@bgge, $@bgge - 1;
+	if (getmapusers("que_moon") < 1) {
+		announce "炸彈波利：地圖上已無玩家，本場無人勝利", 0, "0xFF0000", FW_NORMAL, 12;
+		killmonsterall "que_moon";
+		callfunc "F_BombPoringTalent";
+		end;
+	}
+	if (getmapusers("que_moon") < ($@EWbgagp + 1) || ($@bga == getarraysize($@boogmo) - 1 && $@bgge == 0)) {
+		killmonsterall "que_moon";
+		announce "炸彈波利：遊戲結束，請獲勝玩家領取獎品", 0, "0x00FF00", FW_NORMAL, 12;
+		callfunc "F_BombPoringTalent";
+		enablenpc "BombPoringAward#moon";
+		end;
+	}
+	if ($@bga < getarraysize($@boogmo) - 1 && $@bgge == 0) {
+		mapannounce "que_moon", "第 " + $@bga + " 關挑戰成功", bc_map, "0x00FF00";
+		set $@bga, $@bga + 1;
+		setnpctimer 3000, "SYSbooStartTime";
+		initnpctimer "SYSbooStartTime";
+		end;
+	}
+	end;
+}
+
+que_moon,100,25,4	script	BombPoringAward#moon	793,{
+	mes "[炸彈波利頒獎人員]";
+	mes "厲害！閃過了這麼多炸彈波利！";
+	mes "來抽個獎吧～";
+	next;
+	if (select("領取!!", "我想想") == 2) {
+		mes "[炸彈波利頒獎人員]";
+		mes "慢慢考慮吧";
+		close;
+	}
+	if (BombPoringGotPrize == $@BombMatchId) {
+		mes "[炸彈波利頒獎人員]";
+		mes "本場已領過獎了";
+		close;
+	}
+	set BombPoringGotPrize, $@BombMatchId;
+	set .@n, rand(1, 3);
+	.@gp = 4 + ($@bga / 2);
+	if (.@gp < 5)
+		.@gp = 5;
+	if (.@gp > 10)
+		.@gp = 10;
+	#GAME_POINT += .@gp;
+	dispbottom "炸彈波利：遊戲積分 +" + .@gp + "（目前 " + #GAME_POINT + "）", 0xFFCC00;
+	if (checkweight(39084, .@n)) {
+		getitem 39084, .@n;
+	} else {
+		setarray .@mi[0], 39084;
+		setarray .@ma[0], .@n;
+		mail getcharid(0), "遊戲區", "遊戲轉蛋獎勵", "炸彈波利生存獎勵：遊戲轉蛋 x" + .@n + "。背包空間或負重不足，改以郵件寄送。", 0, .@mi, .@ma;
+		dispbottom "背包空間或負重不足，遊戲轉蛋 x" + .@n + " 已寄到 RODEX 信箱。";
+	}
+	announce "炸彈波利：恭喜 " + strcharinfo(0) + " 獲得 [" + getitemname(39084) + " x" + .@n + "]", 0, "0x00FF00", FW_NORMAL, 12;
+	warp "SavePoint", 0, 0;
+	close;
+
+OnInit:
+	disablenpc strnpcinfo(0);
+	end;
+}
+
+que_moon	mapflag	nomemo
+que_moon	mapflag	noteleport
+que_moon	mapflag	noreturn
+que_moon	mapflag	monster_noteleport
+que_moon	mapflag	nosave	SavePoint
+que_moon	mapflag	nobranch
+que_moon	mapflag	noexppenalty
+que_moon	mapflag	nozenypenalty
+que_moon	mapflag	notrade
+que_moon	mapflag	nowarp
+que_moon	mapflag	noicewall
+que_moon	mapflag	noskill
+que_moon	mapflag	nobaseexp
+que_moon	mapflag	nojobexp
+que_moon	mapflag	noloot
+que_moon	mapflag	nodrop
+que_moon	mapflag	novending
+que_moon	mapflag	nochat
+
+// 2026-10-23 參與獎：開場時在場的玩家各天賦點 +1；同 IP（login.last_ip）最多 2 個帳號
+// 127.0.0.1∕::1∕空白視為未知，不限制
+function	script	F_BombPoringTalent	{
+	.@n = getarraysize($@BombPartAid);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@aid[.@i] = $@BombPartAid[.@i];
+		.@cid[.@i] = $@BombPartCid[.@i];
+	}
+	deletearray $@BombPartAid;
+	deletearray $@BombPartCid;
+	if (!.@n)
+		return;
+	.@orig = playerattached();
+	.@fl = freeloop();
+	freeloop(1);
+	.@given = 0;
+	for (.@i = 0; .@i < .@n; .@i++) {
+		deletearray .@ipr$;
+		query_sql("SELECT `last_ip` FROM `login` WHERE `account_id`=" + .@aid[.@i] + " LIMIT 1", .@ipr$);
+		.@ip$ = .@ipr$[0];
+		.@ok = 1;
+		if (.@ip$ != "" && .@ip$ != "127.0.0.1" && .@ip$ != "::1" && .@ip$ != "::ffff:127.0.0.1" && .@ip$ != "0.0.0.0") {
+			.@k = inarray(.@ips$, .@ip$);
+			if (.@k < 0) {
+				.@k = getarraysize(.@ips$);
+				.@ips$[.@k] = .@ip$;
+			}
+			if (.@ipc[.@k] >= 2)
+				.@ok = 0;
+			else
+				.@ipc[.@k]++;
+		}
+		if (!.@ok)
+			continue;
+		callfunc "F_TalentGrantPoints", 1, .@cid[.@i], 1;
+		.@given++;
+		if (attachrid(.@aid[.@i])) {
+			callfunc "F_TalentLoad";
+			dispbottom "【炸彈波利】參與獎：天賦點 +1（目前 " + TALENT_SP + " 點）。", 0x66FF66;
+			detachrid;
+		}
+	}
+	freeloop(.@fl);
+	if (.@orig)
+		attachrid .@orig;
+	announce "【炸彈波利】參與獎：天賦點 +1，共 " + .@given + " 名（同 IP 最多 2 人）。", 0, "0x66FF66", FW_NORMAL, 12;
+	return;
+}

@@ -1,0 +1,48 @@
+//===== rAthena Script =======================================
+//= Sample: 任務 Test
+//===== By: ==================================================
+//= Akkarin
+//===== Last Updated: ========================================
+//= 20121227
+//===== Description: ========================================= 
+//= Demonstrates 任務 commands.
+//============================================================
+
+// Before installing an NPC 喜歡 the 一 below, you 會
+// 需要 to add the 任務 to /db/quest_db.txt - e.g:
+// 70000,0,1002,3,0,0,0,0,"3 Splats 請!"
+
+prontera,90,95,1	script	Jelly	123,{
+	如果(checkquest(70000) == -1) {	// 任務 還沒 started.
+		mes "[Jelly]";
+		mes "嘿 there! Would you 幫助 me?";
+		next;
+		switch(select("I'd rather 不:怎麼了?")){
+		case 1:
+			mes "[Jelly]";
+			mes "I didn't 想要 your 幫助 anyway!";
+			關閉;
+		case 2:
+			mes "[Jelly]";
+			mes "Those Porings are weirding me out.";
+			mes "Would you 殺死 3 for me?";
+			setquest 70000;	// Adds the 任務 to your 任務 Window.
+			關閉;
+		}
+	} 其他 如果(checkquest(70000,HUNTING) == 2) {	// All 魔物 killed.
+		mes "[Jelly]";
+		mes "厲害！ 謝謝你!";
+		getexp 10000,0;
+		dispbottom "You 有 been rewarded with 10,000 Base Exp.";
+		completequest 70000;	// Sets 任務 狀態 to "complete".
+		關閉;
+	} 其他 如果(checkquest(70000) == 1) {	// 任務 is active.
+		mes "[Jelly]";
+		mes "Keep going, almost there!";
+		關閉;
+	} 其他 如果(checkquest(70000) == 2) {	// 任務 finished.
+		mes "[Jelly]";
+		mes "謝謝 再次 for doing that for me!";
+		關閉;
+	}
+}

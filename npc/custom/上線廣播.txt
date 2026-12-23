@@ -1,0 +1,41 @@
+//============================================================
+// 上線廣播 NPC
+// 功能: GM上線廣播、公會會長上線廣播
+// 注意: 本檔須 Big5（CP950）；與客戶端 langtype 4 一致
+// 重要: 勿將 Big5 字面量與 strcharinfo(0) 拼成同一字串再 announce
+//       （混碼會讓 isValidUtf8 失敗，clif 不轉碼 → 缺字／尾端殘渣）
+//       正確做法：純 Big5 一句 + 角色名另發一則（8/29～8/30 修法）
+//============================================================
+
+-	script	上線廣播	-1,{
+OnPCLoginEvent:
+	.@name$ = strcharinfo(0);
+
+	// GM 上線廣播（名字分開 announce，避免編碼拼接）
+	if (getgmlevel() > 0) {
+		callfunc "maint_broadcast", "尊貴的GM上線了，有問題可以私訊她，ID是", 0xFFD700;
+		callfunc "maint_broadcast", .@name$, 0xFFD700;
+		end;
+	}
+
+	// 公會會長上線廣播（同上）
+	.@gid = getcharid(2);
+	.@cid = getcharid(0);
+
+	if (.@gid > 0 && .@cid == getguildmasterid(.@gid)) {
+		setarray .@castles$[0],
+			"aldeg_cas01","aldeg_cas02","aldeg_cas03","aldeg_cas04","aldeg_cas05",
+			"gefg_cas01","gefg_cas02","gefg_cas03","gefg_cas04","gefg_cas05",
+			"payg_cas01","payg_cas02","payg_cas03","payg_cas04","payg_cas05",
+			"prtg_cas01","prtg_cas02","prtg_cas03","prtg_cas04","prtg_cas05";
+
+		for (.@i = 0; .@i < getarraysize(.@castles$); .@i++) {
+			if (getcastledata(.@castles$[.@i], CD_GUILD_ID) == .@gid) {
+				callfunc "maint_broadcast", "我們的會長上線了：", 0x00FF00;
+				callfunc "maint_broadcast", .@name$, 0x00FF00;
+				end;
+			}
+		}
+	}
+	end;
+}

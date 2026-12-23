@@ -1,0 +1,202 @@
+//===== rAthena Script ======================================= 
+//= Dye Maker
+//===== By: ================================================== 
+//= rAthena Dev Team
+//===== Current Version: ===================================== 
+//= 1.4
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Quests to create the eight colored Dyestuffs.
+//===== Additional Comments: ================================= 
+//= 1.0 Fully working [kobra_k88]
+//= 1.1 Spell Checked [Nexon] 
+//= 1.2 Rescripted to Aegis 10.3 standard. [L0ne_W0lf]
+//= 1.2b Fixed typos in variable names [ultramage]
+//= 1.3 Made the checks more dynamic [ultramage]
+//= 1.3b Fixed incorrect checking loop structure [ultramage]
+//= 1.4 Added a checkweight. [L0ne_W0lf]
+//============================================================ 
+
+morocc_in,146,99,3	script	Java Dullihan	58,{
+	if ((MaxWeight-Weight) < 200 || checkweight(1201,1) == 0) {
+		mes "- 等一下！ -";
+		mes "- 你現在身上的道具 -";
+		mes "- 實在太多了。 -";
+		mes "- 請把部分道具寄放到卡普拉倉庫 -";
+		mes "- 之後再回來一趟。 -";
+		close;
+	}
+	mes "[染料師 賈瓦．杜利漢]";
+	mes "哇……";
+	mes "天氣真好。這種日子最適合做染料了。";
+	next;
+	switch(select("聊天:製作染料:取消")) {
+	case 1:
+		mes "[染料師 賈瓦．杜利漢]";
+		mes "呃，其實我也沒什麼好說的。不過如果你想聽我的人生故事，我可以說給你聽。有點長也有點無聊，你要聽嗎？";
+		next;
+		if (select("要聽:不聽") == 1) {
+			mes "[染料師 賈瓦．杜利漢]";
+			mes "從我有記憶以來，父親就一直在做染料。他花了無數時間調製各種顏色，就連母親過世時也沒有停下來。";
+			next;
+			mes "[染料師 賈瓦．杜利漢]";
+			mes "我人生中有一段時期很叛逆，離家出走了。我不想被家業綁住，想去試試別的事情。";
+			next;
+			mes "[染料師 賈瓦．杜利漢]";
+			mes "總之呢……";
+			mes "最後我還是回到家裡繼承家業，做染料已經 15 年了。看來這真的流在我的血液裡。";
+			next;
+			mes "[染料師 賈瓦．杜利漢]";
+			mes "這幾年我才慢慢明白父親的心情，明白他為什麼把一切都奉獻給染料……";
+			next;
+			mes "[染料師 賈瓦．杜利漢]";
+			mes "在那些枯燥又辛苦的工作中，他大概感受到了顏色的魔力，把許多夢想傳遞給了別人。";
+			next;
+			mes "[染料師 賈瓦．杜利漢]";
+			mes "想必就是為了那些夢想，他才這麼努力為客人調製染料吧……";
+			next;
+			mes "[染料師 賈瓦．杜利漢]";
+			mes "呵……我為什麼知道？因為我現在就是這種感覺。從幾年前開始，我就能聽見顏色在說話了……";
+			next;
+			mes "[染料師 賈瓦．杜利漢]";
+			mes "你看著吧。總有一天，我會做出父親一直想做、卻沒能做出來的那個顏色。";
+			close;
+		}
+		mes "[染料師 賈瓦．杜利漢]";
+		mes "啊哈哈哈哈……";
+		mes "唉，大概也沒人想聽一個小小染料師的故事吧，哈哈哈……";
+		close;
+
+	case 2:
+		mes "[染料師 賈瓦．杜利漢]";
+		mes "太好了！只要你想要，我就做給你，保證做出你要的顏色。那麼你想做哪種顏色的染料呢？費用會依顏色不同。";
+		next;
+		mes "[染料師 賈瓦．杜利漢]";
+		mes "你問為什麼？因為有些顏色很好做，有些卻要花更多工夫。請別覺得費用太貴。";
+		next;
+		mes "[染料師 賈瓦．杜利漢]";
+		mes "染料的顏色是特別的，是我用盡心血調出來的。";
+		next;
+		switch(select("紅色染料:黃色染料:藍色染料:綠色染料:赤色染料:紫色染料:白色染料:黑色染料:取消")) {
+		case 1: callsub S_MakeDye,1,1; break;
+		case 2: callsub S_MakeDye,2,1; break;
+		case 3: callsub S_MakeDye,3,2; break;
+		case 4: callsub S_MakeDye,4,3; break;
+		case 5: callsub S_MakeDye,5,4; break;
+		case 6: callsub S_MakeDye,6,4; break;
+		case 7: callsub S_MakeDye,7,4; break;
+		case 8: callsub S_MakeDye,8,4; break;
+		case 9:
+			mes "[染料師 賈瓦．杜利漢]";
+			mes "咦——！！這是怎樣？你現在才改變主意！？真令人失望……";
+			close;
+		}
+
+	case 3:
+		mes "[染料師 賈瓦．杜利漢]";
+		mes "我不是在自誇，不過我做染料的手藝可是有兩下子。你需要染料的話就來找我，我會用合理的價格幫你做。";
+		close;
+	}
+
+S_MakeDye:
+	mes "[染料師 賈瓦．杜利漢]";
+	switch(getarg(0)) {
+	case 1:
+		mes "嗯……做紅色染料需要 30 個紅色藥草、1 個中和劑和 1 個空瓶，手工費只要 3000 Zeny。";
+		setarray .@item[0], 507, 973, 713;
+		setarray .@count[0], 30,   1,   1;
+		set .@cost,3000;
+		set .@dyestuff,975;
+		break;
+	case 2:
+		mes "嗯……做黃色染料需要 30 個黃色藥草、1 個中和劑和 1 個空瓶，手工費只要 3000 Zeny。";
+		setarray .@item[0], 508, 973, 713;
+		setarray .@count[0], 30,   1,   1;
+		set .@cost,3000;
+		set .@dyestuff,976;
+		break;
+	case 3:
+		mes "嗯……做藍色染料需要 20 個藍色藥草、1 個中和劑和 1 個空瓶。藍色藥草很難處理，所以手工費是 3500 Zeny。";
+		setarray .@item[0], 510, 973, 713;
+		setarray .@count[0], 20,   1,   1;
+		set .@cost,3500;
+		set .@dyestuff,978;
+		break;
+	case 4:
+		mes "嗯……做綠色染料需要 5 個藍色藥草、20 個綠色藥草、20 個黃色藥草、1 個中和劑、1 個混合劑和 1 個空瓶。材料別搞混了。手工費只要 5000 Zeny。";
+		setarray .@item[0], 510, 511, 508, 974, 973, 713;
+		setarray .@count[0],  5,  20,  20,   1,   1,   1;
+		set .@cost,5000;
+		set .@dyestuff,979;
+		break;
+	case 5:
+		mes "嗯……做赤色染料需要 20 個紅色藥草、20 個黃色藥草、1 個中和劑、1 個混合劑和 1 個空瓶，手工費是 5000 Zeny。";
+		setarray .@item[0], 507, 508, 974, 973, 713;
+		setarray .@count[0], 20,  20,   1,   1,   1;
+		set .@cost,5000;
+		set .@dyestuff,980;
+		break;
+	case 6:
+		mes "嗯……做紫色染料需要 10 個藍色藥草、30 個紅色藥草、1 個中和劑、1 個混合劑和 1 個空瓶，手工費是 5000 Zeny。";
+		setarray .@item[0], 510, 507, 974, 973, 713;
+		setarray .@count[0], 10,  30,   1,   1,   1;
+		set .@cost,5000;
+		set .@dyestuff,981;
+		break;
+	case 7:
+		mes "嗯……做白色染料需要 30 個白色藥草、1 個中和劑和 1 個空瓶，手工費是 3000 Zeny。";
+		setarray .@item[0], 509, 973, 713;
+		setarray .@count[0], 30,   1,   1; 
+		set .@cost,3000;
+		set .@dyestuff,982;
+		break;
+	case 8:
+		mes "嗯……需要紅色、黃色、綠色藥草各 30 個，藍色藥草 5 個，1 個中和劑、1 個混合劑和 1 個空瓶。這比其他顏色更花時間和工夫，所以要 7000 Zeny。";
+		setarray .@item[0], 507, 508, 511, 510, 974, 973, 713;
+		setarray .@count[0], 30,  30,  30,   5,   1,   1,   1;
+		set .@cost,7000;
+		set .@dyestuff,983;
+		break;
+	}
+	next;
+	mes "[染料師 賈瓦．杜利漢]";
+	switch(getarg(1)) {
+	case 1: mes "Ah! I think you would have everything ready. Would you like to start the process?"; break;
+	case 2: mes "Okay! I believe you would have everything ready. Would you like to start the process?"; break;
+	case 3: mes "Okay! I believe you would have everything ready. Shall we begin the process?"; break;
+	case 4: mes "Okay! I believe you would have everything prepared. Would you like to start the process?"; break;
+	}
+	next;
+	if (select("製作染料:取消") == 1) {
+		set .@size, getarraysize(.@item);
+		// check requirements
+		for( set .@i,0 ; .@i < .@size ; set .@i,.@i+1 )
+			if( countitem(.@item[.@i]) < .@count[.@i] )
+				break;
+		if( .@i < .@size || Zeny < .@cost ) {
+			mes "[染料師 賈瓦．杜利漢]";
+			mes "唔……材料不夠……";
+			mes "用這些材料做不出你要的顏色。要不要再去多收集一些材料……？";
+			close;
+		}
+		// delete items
+		for (set .@i, 0; .@i < .@size ; set .@i, .@i+1)
+			delitem .@item[.@i], .@count[.@i];
+		set Zeny, Zeny-.@cost;
+		// get dyestuff
+		getitem .@dyestuff,1;
+		
+		mes "[染料師 賈瓦．杜利漢]";
+		mes "嗯……做得相當不錯，顏色很飽滿。當然，我還會繼續努力，做出更迷人的顏色……";
+		next;
+		mes "[染料師 賈瓦．杜利漢]";
+		mes "那麼，需要染料的時候隨時再來吧。";
+		close;
+	}
+	mes "[染料師 賈瓦．杜利漢]";
+	mes "咦——！！這是怎樣？";
+	mes "你現在才改變主意！？真令人失望……";
+	return;
+}

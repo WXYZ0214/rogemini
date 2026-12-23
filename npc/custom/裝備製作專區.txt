@@ -1,0 +1,459 @@
+//===== 自由仙境 Script =======================================
+//= 普隆德拉裝備製作專區（R 版套裝兌換／附魔／打洞／影子精煉）
+//===== 位置 ==================================================
+//= prontera 兩排交錯：後排 y=124、前排 y=118，同一排每 4 格（x=96～148）
+//= 2026-12-05: 灰狼套裝製作與自動裝甲兌換改用對話選單兌換（避開 0x0B79 擴充以物易物封包閃退）
+//============================================================
+
+// (144,124) EP18 灰狼套裝製作／附魔／武器淨化（免 EP18 主線、純對話兌換不閃退）
+prontera,133,126,4	script	灰狼套裝製作#craft	4_EP18_GW_WOMAN01,{
+	disable_items;
+	mes "[灰狼工匠艾美特]";
+	mes "這裡提供 ^0000FFEP18 灰狼套裝^000000 兌換、防具附魔與武器淨化改造（免前置主線）。";
+	mes "需要材料：<ITEM>[紫水晶碎片]<INFO>1000405</INFO></ITEM>（目前持有：^0000FF" + countitem(1000405) + "^000000 個）。";
+	next;
+	switch( select(
+		"兌換灰狼防具與飾品（每件 350 碎片）",
+		"灰狼防具附魔（鎧甲／披肩／鞋子／飾品）",
+		"兌換灰狼精煉箱（+7箱 1050 / +9箱 2250）",
+		"大主教別墅武器淨化（一般）",
+		"大主教別墅武器淨化（進階）",
+		"取消"
+	) ) {
+	case 1:
+		setarray .@gw_id[0], 450177, 450178, 480091, 480090, 470087, 470088, 490106, 490107, 490108;
+		setarray .@gw_nm$[0], "灰狼之服（鎧甲）", "灰狼長袍（鎧甲）", "灰狼披肩", "灰狼圍巾", "灰狼戰靴", "灰狼長靴", "灰狼墜飾（飾品）", "灰狼戒指（飾品）", "灰狼耳環（飾品）";
+		mes "[灰狼工匠艾美特]";
+		mes "請選擇要兌換的灰狼裝備（每件需 350 個紫水晶碎片）：";
+		next;
+		.@m$ = "";
+		for (.@i = 0; .@i < getarraysize(.@gw_id); .@i++)
+			.@m$ += .@gw_nm$[.@i] + "（350 碎片）:";
+		.@m$ += "取消";
+		.@s = select(.@m$) - 1;
+		if (.@s >= getarraysize(.@gw_id)) close;
+		.@target = .@gw_id[.@s];
+		if (checkweight(.@target, 1) == 0) {
+			mes "[灰狼工匠艾美特]";
+			mes "^FF0000背包負重或空間不足，請整理後再試。^000000";
+			close;
+		}
+		if (countitem(1000405) < 350) {
+			mes "[灰狼工匠艾美特]";
+			mes "^FF0000紫水晶碎片不足（需要 350 個，目前 " + countitem(1000405) + " 個）。^000000";
+			close;
+		}
+		delitem 1000405, 350;
+		getitem .@target, 1;
+		mes "[灰狼工匠艾美特]";
+		mes "兌換完成！已獲得 ^0000FF" + .@gw_nm$[.@s] + "^000000。";
+		close;
+	case 2:
+		mes "[灰狼工匠艾美特]";
+		mes "請選擇要附魔的灰狼防具部位：";
+		next;
+		switch( select( "鎧甲", "披肩", "鞋子", "右側飾品", "左側飾品", "取消" ) ) {
+		case 1: close2; item_enchant(1); end;
+		case 2: close2; item_enchant(2); end;
+		case 3: close2; item_enchant(3); end;
+		case 4: close2; item_enchant(4); end;
+		case 5: close2; item_enchant(5); end;
+		default: close;
+		}
+	case 3:
+		mes "[灰狼工匠艾美特]";
+		mes "請選擇要兌換的灰狼專用精煉箱：";
+		next;
+		.@s = select( "灰狼裝備 +7 精煉箱（1050 碎片）", "灰狼裝備 +9 精煉箱（2250 碎片）", "取消" );
+		if (.@s == 3) close;
+		.@tid = (.@s == 1 ? 100626 : 100627);
+		.@cost = (.@s == 1 ? 1050 : 2250);
+		if (checkweight(.@tid, 1) == 0) {
+			mes "[灰狼工匠艾美特]";
+			mes "^FF0000背包負重或空間不足。^000000";
+			close;
+		}
+		if (countitem(1000405) < .@cost) {
+			mes "[灰狼工匠艾美特]";
+			mes "^FF0000紫水晶碎片不足（需要 " + .@cost + " 個，目前 " + countitem(1000405) + " 個）。^000000";
+			close;
+		}
+		delitem 1000405, .@cost;
+		getitem .@tid, 1;
+		mes "[灰狼工匠艾美特]";
+		mes "兌換完成！";
+		close;
+	case 4:
+		close2;
+		item_reform("Consecrate_Weapon_1");
+		end;
+	case 5:
+		close2;
+		item_reform("Consecrate_Weapon_2");
+		end;
+	default:
+		close;
+	}
+OnInit:
+	waitingroom "灰狼套裝製作", 0;
+	end;
+}
+
+// (142,118) EP17.2 自動裝甲兌換（純對話選單兌換，避開 0x0B79 閃退）
+prontera,103,126,4	script	自動裝甲兌換#craft	4_EP17_CLEANER_W,{
+	disable_items;
+	cutin "ep172_omega",2;
+	mes "[延青]";
+	mes "我們接受以 <ITEM>[巴米爾餐券]<INFO>1000103</INFO></ITEM>（目前持有：^0000FF" + countitem(1000103) + "^000000 張）將幻象裝備升級為全自動裝備。";
+	mes "- 防具：^0000CD+9 以上幻象裝備 ×1 ＋ 900 餐券^000000";
+	mes "- 飾品：^0000CD幻象飾品 ×1 ＋ 1500 餐券^000000";
+	next;
+	switch( select( "兌換全自動防具（需 +9 幻象＋900 餐券）", "兌換全自動飾品（需幻象飾品＋1500 餐券）", "取消" ) ) {
+	case 1:
+		setarray .@req_id[0], 15376, 15377, 20933, 20934, 22196, 22197;
+		setarray .@out_id[0], 450127, 450128, 480020, 480021, 470022, 470023;
+		setarray .@out_nm$[0], "全自動機甲A型（需+9幻象機甲A型）", "全自動機甲B型（需+9幻象機甲B型）", "全自動推進翼A型（需+9幻象推進翼A型）", "全自動推進翼B型（需+9幻象推進翼B型）", "全自動戰靴A型（需+9幻象戰靴A型）", "全自動戰靴B型（需+9幻象戰靴B型）";
+		.@need_ref = 9;
+		.@ticket = 900;
+		break;
+	case 2:
+		setarray .@req_id[0], 32207, 32208, 32209, 32210, 35132;
+		setarray .@out_id[0], 490024, 490025, 490026, 490027, 490169;
+		setarray .@out_nm$[0], "全自動助推器R（需幻象助推器R）", "全自動助推器L（需幻象助推器L）", "全自動戰鬥晶片R（需幻象戰鬥晶片R）", "全自動戰鬥晶片L（需幻象戰鬥晶片L）", "全自動戰戒（需幻象戰戒）";
+		.@need_ref = 0;
+		.@ticket = 1500;
+		break;
+	default:
+		close3;
+	}
+	mes "[延青]";
+	mes "請選擇要升級的全自動裝備（請先將素材裝備脫下放於背包中）：";
+	next;
+	.@m$ = "";
+	for (.@i = 0; .@i < getarraysize(.@out_id); .@i++)
+		.@m$ += .@out_nm$[.@i] + ":";
+	.@m$ += "取消";
+	.@s = select(.@m$) - 1;
+	if (.@s >= getarraysize(.@out_id)) close3;
+	.@rid = .@req_id[.@s];
+	.@oid = .@out_id[.@s];
+	if (checkweight(.@oid, 1) == 0) {
+		mes "[延青]";
+		mes "^FF0000背包負重或空間不足，請整理後再試。^000000";
+		close3;
+	}
+	if (countitem(1000103) < .@ticket) {
+		mes "[延青]";
+		mes "^FF0000巴米爾餐券不足（需要 " + .@ticket + " 張，目前 " + countitem(1000103) + " 張）。^000000";
+		close3;
+	}
+	getinventorylist;
+	.@found_idx = -1;
+	for (.@i = 0; .@i < @inventorylist_count; .@i++) {
+		if (@inventorylist_id[.@i] == .@rid && @inventorylist_equip[.@i] == 0 && @inventorylist_refine[.@i] >= .@need_ref) {
+			.@found_idx = @inventorylist_idx[.@i];
+			break;
+		}
+	}
+	if (.@found_idx < 0) {
+		mes "[延青]";
+		if (.@need_ref > 0)
+			mes "^FF0000背包內找不到未裝備且精煉度 +" + .@need_ref + " 以上的對應幻象裝備。^000000";
+		else
+			mes "^FF0000背包內找不到未裝備的對應幻象飾品。^000000";
+		close3;
+	}
+	mes "[延青]";
+	mes "確認消耗背包內的素材裝備與 ^0000FF" + .@ticket + " 張巴米爾餐券^000000，升級為 ^0000FF" + getitemname(.@oid) + "^000000 嗎？";
+	mes "^FF0000（注意：原本的精煉值、卡片與附魔不會繼承）^000000";
+	next;
+	if (select("確定升級", "取消") != 1) close3;
+	if (countitem(1000103) < .@ticket) {
+		mes "[延青]";
+		mes "^FF0000巴米爾餐券不足。^000000";
+		close3;
+	}
+	// 二次確認索引（防 TOCTOU）
+	getinventorylist;
+	.@found_idx = -1;
+	for (.@i = 0; .@i < @inventorylist_count; .@i++) {
+		if (@inventorylist_id[.@i] == .@rid && @inventorylist_equip[.@i] == 0 && @inventorylist_refine[.@i] >= .@need_ref) {
+			.@found_idx = @inventorylist_idx[.@i];
+			break;
+		}
+	}
+	if (.@found_idx < 0) {
+		mes "[延青]";
+		mes "^FF0000素材裝備已變更，取消兌換。^000000";
+		close3;
+	}
+	delitemidx .@found_idx, 1;
+	delitem 1000103, .@ticket;
+	getitem .@oid, 1;
+	mes "[延青]";
+	mes "升級完成！已獲得 ^0000FF" + getitemname(.@oid) + "^000000！";
+	close3;
+OnInit:
+	waitingroom "自動裝甲兌換", 0;
+	end;
+}
+
+// (140,124) ~ (134,118) EP17.2 自動模組／霸密爾特 & EP17.1 恩典／幻想附魔
+prontera,118,126,4	duplicate(Spiera#ep172_soapstone)	思皮愛拉#craft	MD_ASSISTANT
+prontera,98,126,4	duplicate(Yecheon#ep172module_trader)	自動模組商#craft	4_EP17_CLEANER_W
+prontera,113,126,4	duplicate(Lisa#ep172_merchant)	霸密爾特商#craft	4_EP17_CLEANER_W
+prontera,108,126,4	duplicate(Grace Operator#ext162)	恩典套裝商#craft	4_M_REPAIR
+prontera,128,126,4	duplicate(RS26#illusion_enchant)	幻象附魔機#craft	4_SYS_MSG
+
+// （避開 134,125 不給糖就搗蛋、132,125 波斯尼亞職員）
+
+// (132,124) ~ (114,118) 時光靴／無限空間／英雄勳章／幽靈皇宮／玩具工廠／教皇夢境／影子精煉
+prontera,98,121,4	duplicate(Hugin's Butler#pa0829)	時光靴製作#craft	1_F_04
+prontera,108,121,4	duplicate(Hugin's Magician#pa0829)	時光靴附魔#craft	1_F_01
+prontera,103,121,4	duplicate(Hugin's Craftsman#pa0829)	時光靴打洞#craft	4_F_JOB_BLACKSMITH
+prontera,138,116,4	duplicate(Artifact Appraiser#pa0829_01)	無限裝備商#craft	1_F_02
+prontera,143,116,4	duplicate(Artifact Enhancer#pa0829_01)	無限附魔師#craft	4_F_JOB_BLACKSMITH
+prontera,133,116,4	duplicate(Hero Token Exchanger#1)	英雄勳章商#craft	4_F_SHADOWCHASER
+prontera,128,116,4	duplicate(Dimension Traveler)	幽靈裝備商#craft	4_F_SHABBY
+prontera,138,121,4	duplicate(Billy The Golden Hands#1)	玩具裝備商#craft	4_F_05
+prontera,123,116,4	duplicate(Temple Item Manager#0hmoon)	教皇夢境商#craft	4_M_TRAINEE
+//prontera,114,118,4	duplicate(ShadowBlacksmith)	影子精煉師#craft	4_M_DWARF
+
+// (112,124) ~ (106,118) 戰死墓 12 點鐘方向四大兌換／製作／附魔 NPC（原址 lhz_dun_n 保留）
+prontera,133,121,4	duplicate(Victimized Soul's Mind#1)	戰死武器分解#bio5	4_M_DEATH2
+prontera,128,121,4	duplicate(Silent Mind#JCv2)	戰死靈魂兌換#bio5	4_CENERE
+prontera,113,121,4	duplicate(Sorrowful Soul's Mind#1)	戰死頭盔製作#bio5	4_M_DEATH
+prontera,118,121,4	duplicate(Wandering Mind#JCv2)	戰死頭盔附魔#bio5	4_CENERE
+
+// (104,124) ~ (96,124) 綿綿島武器附魔／幻影地下城附魔／莫拉裝備與遺物附魔（原址保留）
+prontera,113,116,4	duplicate(Mayomayo#mal)	綿綿島武器附魔#craft	555
+prontera,118,116,4	duplicate(Illusion Enchanter#0)	幻影地下城附魔#craft	4_GEFFEN_09
+prontera,103,116,4	duplicate(Artifact Researcher#new)	莫拉裝備附魔師#craft	521
+prontera,108,116,4	duplicate(Master of Relics#pa0829)	莫拉遺物附魔師#craft	495
+prontera,98,116,4	duplicate(Guardian of Power#pa082)	莫拉守護者兌換#craft	515
+
+// (146,118) EP17.1 幻象裝備／OS 武器／改造模組兌換（免 EP17.1 主線）
+prontera,123,126,4	script	幻象裝備商#craft	4_EP17_ELYUMINA,{
+	disable_items;
+	cutin "ep171_elyumina01",0;
+	mes "[艾琉米娜]";
+	mes "這裡提供 ^0000FFEP17.1 幻象裝備、OS 武器與改造模組^000000 直接兌換（免前置主線）。";
+	mes "- 科雷核心(<ITEM>[科雷核心]<INFO>25723</INFO></ITEM>)：^0000FF" + countitem(25723) + "^000000 個";
+	mes "- 神秘零件(<ITEM>[神秘零件]<INFO>25669</INFO></ITEM>)：^0000FF" + countitem(25669) + "^000000 個";
+	mes "- 損壞的武器(<ITEM>[損壞的武器]<INFO>25668</INFO></ITEM>)：^0000FF" + countitem(25668) + "^000000 個";
+	next;
+	cutin "",255;
+	switch( select(
+		"兌換幻象防具與飾品（每件 50 科雷核心）",
+		"兌換 OS 武器（1 損壞武器＋50 神秘零件）",
+		"兌換武器改造裝置（5 科雷核心或 100 萬 Zeny）",
+		"兌換幻象防具改造模組（30 神秘零件＋5 科雷核心）",
+		"兌換秘密之翼的庇護（80 科雷核心）",
+		"取消"
+	) ) {
+	case 1:
+		setarray .@il_id[0], 15376, 15377, 20933, 20934, 22196, 22197, 32207, 32208, 32209, 32210, 35132;
+		setarray .@il_nm$[0], "幻象機甲A型", "幻象機甲B型", "幻象推進翼A型", "幻象推進翼B型", "幻象戰靴A型", "幻象戰靴B型", "幻象助推器R", "幻象助推器L", "幻象戰鬥晶片R", "幻象戰鬥晶片L", "幻象戰戒";
+		mes "[艾琉米娜]";
+		mes "請選擇要兌換的幻象裝備（每件需 50 個科雷核心）：";
+		next;
+		.@m$ = "";
+		for (.@i = 0; .@i < getarraysize(.@il_id); .@i++)
+			.@m$ += .@il_nm$[.@i] + "（50 核心）:";
+		.@m$ += "取消";
+		.@s = select(.@m$) - 1;
+		if (.@s >= getarraysize(.@il_id)) close3;
+		.@tid = .@il_id[.@s];
+		if (checkweight(.@tid, 1) == 0) {
+			mes "[艾琉米娜]";
+			mes "^FF0000背包負重或空間不足，請整理後再試。^000000";
+			close3;
+		}
+		if (countitem(25723) < 50) {
+			mes "[艾琉米娜]";
+			mes "^FF0000科雷核心不足（需要 50 個，目前 " + countitem(25723) + " 個）。^000000";
+			close3;
+		}
+		delitem 25723, 50;
+		getitem .@tid, 1;
+		mes "[艾琉米娜]";
+		mes "兌換完成！已獲得 ^0000FF" + .@il_nm$[.@s] + "^000000。";
+		close3;
+	case 2:
+		mes "[艾琉米娜]";
+		mes "兌換隨機 OS 武器需要 ^0000FF1 個損壞的武器＋50 個神秘零件^000000，確認兌換嗎？";
+		next;
+		if (select("確定兌換 OS 武器", "取消") != 1) close3;
+		if (checkweight(28136, 2) == 0) {
+			mes "[艾琉米娜]";
+			mes "^FF0000背包負重或空間不足，請整理後再試。^000000";
+			close3;
+		}
+		if (countitem(25668) < 1 || countitem(25669) < 50) {
+			mes "[艾琉米娜]";
+			mes "^FF0000材料不足（需 1 個損壞的武器＋50 個神秘零件）。^000000";
+			close3;
+		}
+		delitem 25668, 1;
+		delitem 25669, 50;
+		getgroupitem(IG_EP17_1_SPC01);
+		mes "[艾琉米娜]";
+		mes "拿去吧，這可是頂級的 OS 武器！";
+		close3;
+	case 3:
+		mes "[艾琉米娜]";
+		mes "請選擇要申請的武器改造裝置類型（需 5 個科雷核心或 100 萬 Zeny）：";
+		next;
+		.@t = select("武器改造裝置（物理）", "武器改造裝置（魔法）", "取消");
+		if (.@t == 3) close3;
+		.@grp = (.@t == 1 ? IG_EP17_1_SPC02 : IG_EP17_1_SPC03);
+		mes "[艾琉米娜]";
+		mes "請選擇支付方式：";
+		next;
+		.@pay = select("5 個科雷核心", "100 萬 Zeny", "取消");
+		if (.@pay == 3) close3;
+		if (checkweight(1201, 3) == 0) {
+			mes "[艾琉米娜]";
+			mes "^FF0000背包負重或空間不足。^000000";
+			close3;
+		}
+		if (.@pay == 1) {
+			if (countitem(25723) < 5) {
+				mes "[艾琉米娜]";
+				mes "^FF0000科雷核心不足（需 5 個）。^000000";
+				close3;
+			}
+			delitem 25723, 5;
+		} else {
+			if (Zeny < 1000000) {
+				mes "[艾琉米娜]";
+				mes "^FF0000Zeny 不足（需 100 萬）。^000000";
+				close3;
+			}
+			Zeny -= 1000000;
+		}
+		getgroupitem(.@grp);
+		mes "[艾琉米娜]";
+		mes "已發放武器改造裝置！";
+		close3;
+	case 4:
+		mes "[艾琉米娜]";
+		mes "兌換隨機幻象防具改造模組需要 ^0000FF30 個神秘零件＋5 個科雷核心^000000，確認兌換嗎？";
+		next;
+		if (select("確定兌換改造模組", "取消") != 1) close3;
+		if (checkweight(1201, 3) == 0) {
+			mes "[艾琉米娜]";
+			mes "^FF0000背包負重或空間不足。^000000";
+			close3;
+		}
+		if (countitem(25669) < 30 || countitem(25723) < 5) {
+			mes "[艾琉米娜]";
+			mes "^FF0000材料不足（需 30 個神秘零件＋5 個科雷核心）。^000000";
+			close3;
+		}
+		delitem 25669, 30;
+		delitem 25723, 5;
+		getgroupitem(IG_EP17_1_SPC04);
+		mes "[艾琉米娜]";
+		mes "已發放幻象防具改造模組！可前往旁邊的幻象附魔機進行附魔。";
+		close3;
+	case 5:
+		mes "[艾琉米娜]";
+		mes "兌換 <ITEM>[秘密之翼的庇護]<INFO>460007</INFO></ITEM> 需要 ^0000FF80 個科雷核心^000000，確認兌換嗎？";
+		next;
+		if (select("確定兌換秘密之翼的庇護", "取消") != 1) close3;
+		if (checkweight(460007, 1) == 0) {
+			mes "[艾琉米娜]";
+			mes "^FF0000背包負重或空間不足，請整理後再試。^000000";
+			close3;
+		}
+		if (countitem(25723) < 80) {
+			mes "[艾琉米娜]";
+			mes "^FF0000科雷核心不足（需 80 個，目前 " + countitem(25723) + " 個）。^000000";
+			close3;
+		}
+		delitem 25723, 80;
+		getitem 460007, 1;
+		mes "[艾琉米娜]";
+		mes "兌換完成！已獲得 ^0000FF秘密之翼的庇護^000000！";
+		close3;
+	default:
+		close3;
+	}
+OnInit:
+	waitingroom "幻象裝備商", 0;
+	end;
+}
+
+// (148,124) 超時空冰魔靈力／阿斯特莉亞戰靴秘笈兌換
+prontera,138,126,4	script	超時空裝備兌換#craft	4_F_NYDHOG,{
+	disable_items;
+	mes "[時空工匠席琳]";
+	mes "這裡提供 ^0000FF超時空冰魔靈力^000000 與 ^0000FF阿斯特莉亞戰靴秘笈^000000 製作兌換。";
+	mes "- 時光結晶(<ITEM>[時光結晶]<INFO>6607</INFO></ITEM>)：^0000FF" + countitem(6607) + "^000000 個";
+	mes "- 凝結魔力(<ITEM>[凝結魔力]<INFO>6608</INFO></ITEM>)：^0000FF" + countitem(6608) + "^000000 個";
+	mes "- 鍺金屬(<ITEM>[鍺金屬]<INFO>25731</INFO></ITEM>)：^0000FF" + countitem(25731) + "^000000 個";
+	mes "- 女王羽翼碎片(<ITEM>[女王羽翼碎片]<INFO>6326</INFO></ITEM>)：^0000FF" + countitem(6326) + "^000000 個";
+	next;
+	switch( select(
+		"兌換 超時空冰魔靈力（50 時光結晶＋100 凝結魔力）",
+		"兌換 阿斯特莉亞戰靴秘笈（30 鍺金屬＋30 女王羽翼碎片＋500萬Z）",
+		"取消"
+	) ) {
+	case 1:
+		mes "[時空工匠席琳]";
+		mes "兌換 <ITEM>[超時空冰魔靈力]<INFO>490148</INFO></ITEM> 需要：";
+		mes "- ^0000FF時光結晶 x50^000000（持有：" + countitem(6607) + "）";
+		mes "- ^0000FF凝結魔力 x100^000000（持有：" + countitem(6608) + "）";
+		next;
+		if (select("確定兌換 超時空冰魔靈力", "取消") != 1) close;
+		if (checkweight(490148, 1) == 0) {
+			mes "[時空工匠席琳]";
+			mes "^FF0000背包負重或空間不足，請整理後再試。^000000";
+			close;
+		}
+		if (countitem(6607) < 50 || countitem(6608) < 100) {
+			mes "[時空工匠席琳]";
+			mes "^FF0000材料不足（需 50 個時光結晶＋100 個凝結魔力）。^000000";
+			close;
+		}
+		delitem 6607, 50;
+		delitem 6608, 100;
+		getitem 490148, 1;
+		mes "[時空工匠席琳]";
+		mes "兌換完成！已獲得 ^0000FF超時空冰魔靈力^000000！";
+		close;
+	case 2:
+		mes "[時空工匠席琳]";
+		mes "兌換 <ITEM>[阿斯特莉亞戰靴秘笈]<INFO>100249</INFO></ITEM> 需要：";
+		mes "- ^0000FF鍺金屬 x30^000000（持有：" + countitem(25731) + "）";
+		mes "- ^0000FF女王羽翼碎片 x30^000000（持有：" + countitem(6326) + "）";
+		mes "- ^0000FF5,000,000 Zeny^000000";
+		mes "^666666（提醒：點擊使用秘笈合成阿斯特莉亞戰靴時，需額外消耗女王羽翼碎片 x150＋鍺金屬 x20）^000000";
+		next;
+		if (select("確定兌換 阿斯特莉亞戰靴秘笈", "取消") != 1) close;
+		if (checkweight(100249, 1) == 0) {
+			mes "[時空工匠席琳]";
+			mes "^FF0000背包負重或空間不足，請整理後再試。^000000";
+			close;
+		}
+		if (countitem(25731) < 30 || countitem(6326) < 30 || Zeny < 5000000) {
+			mes "[時空工匠席琳]";
+			mes "^FF0000材料或 Zeny 不足（需 30 鍺金屬＋30 女王羽翼碎片＋500萬 Zeny）。^000000";
+			close;
+		}
+		delitem 25731, 30;
+		delitem 6326, 30;
+		Zeny -= 5000000;
+		getitem 100249, 1;
+		mes "[時空工匠席琳]";
+		mes "兌換完成！已獲得 ^0000FF阿斯特莉亞戰靴秘笈^000000！";
+		close;
+	default:
+		close;
+	}
+
+OnInit:
+	waitingroom "超時空／秘笈兌換", 0;
+	end;
+}

@@ -1,0 +1,149 @@
+//===== rAthena 腳本 =========================================
+//= 拆卡 NPC
+//===== 作者: =================================================
+//= TyrNemesis^
+//===== 目前版本: =============================================
+//= 1.2a
+//===== 相容於: ===============================================
+//= rAthena 專案
+//===== 說明: =================================================
+//= 從已裝備的物品上移除卡片。
+//===== 額外說明: =============================================
+//= 1.0 初版。 [TyrNemesis^]
+//= 1.2 優化並修復 getequipname 選單。 [Kisuka]
+//= 1.2a 新增 'disable_items' 指令。 [Euphy]
+//============================================================
+
+prt_in,28,73,4	script	Wise Old Woman#eAcustom	78,{
+
+	set .zenycost,200000;    // 拆卡服務的基本費用（以 Zeny 計）
+	set .percardcost,25000;  // 拆卡服務每張卡片的費用（以 Zeny 計）
+	set .faildestroy,1;      // 拆卡是否有可能失敗並摧毀物品？(1=是, 0=否)
+
+	disable_items;
+	mes "[智慧老婦人]";
+	mes "日安，年輕人。我有能力移除你鑲嵌在裝備上的卡片。這個主意讓你心動了嗎？";
+	next;
+	switch(select("是的，心動了。:你收費多少？:不用了，謝謝。")) {
+	case 1:
+		mes "[智慧老婦人]";
+		mes "很好。你要我檢查哪一件物品呢？";
+		next;
+
+		setarray .@indices[1], EQI_HEAD_TOP, EQI_ARMOR, EQI_HAND_L, EQI_HAND_R, EQI_GARMENT, EQI_SHOES, EQI_ACC_L, EQI_ACC_R, EQI_HEAD_MID, EQI_HEAD_LOW;
+		for( set .@i,1; .@i <= 10; set .@i,.@i+1 ) {
+			if( getequipisequiped(.@indices[.@i]) )
+				set .@menu$, .@menu$ + F_getpositionname(.@indices[.@i]) + "-[" + getequipname(.@indices[.@i]) + "]";
+			set .@menu$, .@menu$ + ":";
+		}
+		set .@part, .@indices[ select(.@menu$) ];
+		if(!getequipisequiped(.@part)) {
+			mes "[智慧老婦人]";
+			mes "年輕人…你那個位置沒有裝備任何可以拆卡的物品。";
+			close;
+		}
+		if(getequipcardcnt(.@part) == 0) {
+			mes "[智慧老婦人]";
+			mes "年輕人…這件物品上沒有鑲嵌任何卡片。恐怕我無能為力。";
+			close;
+		}
+		set .@cardcount,getequipcardcnt(.@part);
+
+		if (!checkweight(1202,(.@cardcount+1))) {
+			mes "^3355FF等一下！";
+			mes "我無法為你提供";
+			mes "任何服務，因為";
+			mes "你帶了太多";
+			mes "東西。把多餘的物品放進";
+			mes "卡普拉倉庫後再來吧～";
+			close;
+		}
+		mes "[智慧老婦人]";
+		mes "這件物品上鑲嵌了 " + .@cardcount + " 張卡片。要施展我的法術，我需要 " + (.zenycost+(.@cardcount * .percardcost)) + " Zeny、一個^0000FF星星碎片^000000，以及一顆^0000FF黃色寶石^000000。";
+		next;
+		if(select("好的，動手吧。:算了。") == 2) {
+			mes "[智慧老婦人]";
+			mes "很好。若你需要我的服務，隨時再來。";
+			close;
+		}
+		if((zeny < (.zenycost+(.@cardcount * .percardcost))) || (countitem(1000) < 1) || (countitem(715) < 1)) {
+			mes "[智慧老婦人]";
+			mes "孩子，你沒有齊全我施展法術所需的物品。等齊全了再來吧。";
+			close;
+		}
+		mes "[智慧老婦人]";
+		mes "開始之前，我必須警告你——我可能會失敗。若失敗，我可能會摧毀卡片、物品，或兩者皆毀。我不予退款。話雖如此，對你而言哪個更重要：卡片，還是物品？";
+		next;
+		switch(select("我改變主意了。:物品。:卡片。")) {
+		case 1:
+			mes "[智慧老婦人]";
+			mes "很好。若你需要我的服務，隨時再來。";
+			close;
+		case 2:
+			set .@failtype,1;
+			break;
+		case 3:
+			set .@failtype,2;
+		}
+		mes "[智慧老婦人]";
+		mes "很好。我將開始了。";
+		set Zeny, Zeny - (.zenycost+(.@cardcount * .percardcost));
+		delitem 1000,1; //星星碎片
+		delitem 715,1; //黃色寶石
+
+		// 將以下 3 行的常數替換為 refine_db.txt 中定義的失敗機率值
+		// 第一個值 = 完全失敗機率（物品與卡片皆被摧毀）
+		// 第二個值 = 部分失敗機率（其中之一被摧毀，由玩家決定保留哪一個）
+		// 第三個值 = 無害失敗機率（只損失你的投資）
+
+		set .@failchance,rand(100);
+		if (.faildestroy==1) {
+			if(.@failchance < 2) {
+				next;
+				failedremovecards .@part,0;
+				mes "[智慧老婦人]";
+				mes "過程徹底失敗了。恐怕物品和卡片都被摧毀了。";
+				close;
+			}
+
+			if(.@failchance < 8) {
+				if (.@failtype == 1) {
+					next;
+					failedremovecards .@part,1;
+					mes "[智慧老婦人]";
+					mes "雖然我成功從物品上移除了卡片，但卡片在過程中被摧毀了。不過物品沒事。";
+					close;
+				}
+
+				if (.@failtype == 2) {
+					next;
+					failedremovecards .@part,2;
+					mes "[智慧老婦人]";
+					mes "太不幸了。我成功移除了卡片，但物品本身在過程中被摧毀了。";
+					close;
+				}
+			}
+		}
+
+		if(.@failchance < 10) {
+			next;
+			failedremovecards .@part,3;
+			mes "[智慧老婦人]";
+			mes "我未能移除卡片。不過幸運的是，物品和卡片都還完好無損。";
+			close;
+		}
+		next;
+		successremovecards .@part;
+		mes "[智慧老婦人]";
+		mes "過程成功了。這是你的卡片和物品。再見。";
+		close;
+	case 2:
+		mes "[智慧老婦人]";
+		mes "我收取固定費用 "+callfunc("F_InsertComma",.zenycost)+" Zeny，再加上每拆一張卡 "+callfunc("F_InsertComma",.percardcost)+" Zeny。此外，我還需要一個星星碎片和一顆黃色寶石來施展法術。";
+		close;
+	case 3:
+		mes "[智慧老婦人]";
+		mes "很好。若你需要我的服務，隨時再來。";
+		close;
+	}
+}

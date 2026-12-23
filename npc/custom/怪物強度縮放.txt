@@ -1,0 +1,54 @@
+//===== 自由仙境 Script ======================================
+//= 怪物強度縮放：T4～T6 副本最終王強度下限（2026-12-22）
+//===== 說明 =================================================
+//= 呼叫：callfunc "F_FR_BossScale", <GID>, <世代 4~6>;
+//= 出怪（monster）後立刻呼叫，GID 用 $@mobid[0]。
+//= 只往上補：低於該世代下限的欄位才拉到下限，原本較強的保留。
+//= HP 用「有效血量＝MaxHP×100÷DB承傷倍率」比較（DamageTaken 10 的王只需 1/10 MaxHP）。
+//= ATK 以 mob_db Attack 為準（引擎 ATKMIN＝80%、ATKMAX＝120%）。
+//= 下限（依據見 backup\怪物強度稽核_20261222.md「修正結果」）：
+//=   T4：Lv170／有效HP 7,000萬／ATK 3,500／DEF 250／MDEF 110／RES 0／MRES 0
+//=   T5：Lv185／有效HP 7,473萬／ATK 3,816／DEF 384／MDEF 113／RES 0／MRES 0
+//=   T6：Lv192／有效HP 1.5億／ATK 8,244／DEF 385／MDEF 316／RES 125／MRES 250
+//= 不改 mob_db：同一個官方怪 Id 也會出現在野外／其他副本。
+//============================================================
+function	script	F_FR_BossScale	{
+	.@g = getarg(0);
+	.@t = getarg(1);
+	if (.@g <= 0 || !unitexists(.@g))
+		return;
+	switch (.@t) {
+	case 4: setarray .@f[0], 170, 70000000, 3500, 250, 110, 0, 0; break;
+	case 5: setarray .@f[0], 185, 74730000, 3816, 384, 113, 0, 0; break;
+	case 6: setarray .@f[0], 192, 150000000, 8244, 385, 316, 125, 250; break;
+	default: return;
+	}
+	getunitdata .@g, .@d;
+	if (.@d[UMOB_LEVEL] < .@f[0])
+		setunitdata .@g, UMOB_LEVEL, .@f[0];
+	.@dt = .@d[UMOB_DAMAGETAKEN_DB];
+	if (.@dt < 1)
+		.@dt = 100;
+	if (.@dt > 1000)
+		.@dt = 1000;
+	.@need = .@f[1] / 100 * .@dt;
+	if (.@need > 2000000000)
+		.@need = 2000000000;
+	if (.@d[UMOB_MAXHP] < .@need) {
+		setunitdata .@g, UMOB_MAXHP, .@need;
+		setunitdata .@g, UMOB_HP, .@need;
+	}
+	if (.@d[UMOB_ATKMIN] < .@f[2] * 80 / 100)
+		setunitdata .@g, UMOB_ATKMIN, .@f[2] * 80 / 100;
+	if (.@d[UMOB_ATKMAX] < .@f[2] * 120 / 100)
+		setunitdata .@g, UMOB_ATKMAX, .@f[2] * 120 / 100;
+	if (.@d[UMOB_DEF] < .@f[3])
+		setunitdata .@g, UMOB_DEF, .@f[3];
+	if (.@d[UMOB_MDEF] < .@f[4])
+		setunitdata .@g, UMOB_MDEF, .@f[4];
+	if (.@d[UMOB_RES] < .@f[5])
+		setunitdata .@g, UMOB_RES, .@f[5];
+	if (.@d[UMOB_MRES] < .@f[6])
+		setunitdata .@g, UMOB_MRES, .@f[6];
+	return;
+}

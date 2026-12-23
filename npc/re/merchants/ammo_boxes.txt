@@ -1,0 +1,342 @@
+//===== rAthena Script =======================================
+//= Magazine Dealers
+//===== Description: =========================================
+//= Turns bullets into magazines/packs.
+//===== Changelogs: ==========================================
+//= 1.0 First version. [SinSloth]
+//= 1.1 Optimized version - Reduced to only one function [SinSloth]
+//= 1.2 Optimized^2, corrected npc's name [ultramage]
+//= 1.2a Optimized. Please, ommit extra NPC names [Lupus]
+//= 1.3 Updated to match AEGIS script. [Kisuka]
+//= 1.4 Updated to match AEGIS script again. [Masao]
+//= 1.5 Moved Izlude duplicate to pre-re/re paths. [Euphy]
+//= 2.0 Clean-up. [Capuche]
+//= 2.1 Fixes Issue #1482, where Rebellion jobs cannot use this npc. [Limestone]
+//= 2.2 Updated to new bullets. [Aleos]
+//============================================================
+
+que_ng,187,149,3	script	Magazine Dealer Kenny::mdk	4_M_01,{
+	mes "[肯尼]";
+	mes "彈藥桶可以讓你更輕鬆地攜帶子彈。";
+	mes "來看看喔～";
+	next;
+	switch(select("各種彈藥桶:子彈交換:舊式子彈交換:根源破壞彈交換:取消")) {
+	case 1:
+		switch(select("彈藥桶:紅色彈藥桶:銀色彈藥桶:鐵甲彈彈藥桶:烈火彈彈藥桶:冰封彈彈藥桶:電擊彈彈藥桶:魔石彈彈藥桶:凈化彈彈藥桶:火焰彈藥桶:雷擊彈藥桶:冰凍彈藥桶:毒物彈藥桶:暗盲彈藥桶:取消")) {
+			case 1: callsub S_Casing,13200,12149;
+			case 2: callsub S_Casing,13222,22737;
+			case 3: callsub S_Casing,13221,22738;
+			case 4: callsub S_Casing,13215,22744;
+			case 5: callsub S_Casing,13216,22745;
+			case 6: callsub S_Casing,13217,22746;
+			case 7: callsub S_Casing,13218,22747;
+			case 8: callsub S_Casing,13219,22748;
+			case 9: callsub S_Casing,13220,22749;
+			case 10: callsub S_Casing,13228,23123;
+			case 11: callsub S_Casing,13229,23124;
+			case 12: callsub S_Casing,13230,23125;
+			case 13: callsub S_Casing,13231,23126;
+			case 14: callsub S_Casing,13232,23127;
+			case 15: callsub S_Close;
+		}
+	case 2:
+		switch(select("火焰子彈:雷擊子彈:冰凍子彈:毒物子彈:暗盲子彈:取消")) {
+		case 1: callsub S_Sphere_Exchange,13223,13228;
+		case 2: callsub S_Sphere_Exchange,13224,13229;
+		case 3: callsub S_Sphere_Exchange,13227,13230;
+		case 4: callsub S_Sphere_Exchange,13225,13231;
+		case 5: callsub S_Sphere_Exchange,13226,13232;
+		case 6: callsub S_Close;
+		}
+	case 3:
+		switch(select("舊式火焰子彈:舊式雷擊子彈:舊式冰凍子彈:舊式毒物子彈:舊式暗盲子彈:取消")) {
+		case 1: callsub S_Old_Sphere_Exchange,13203,13228;
+		case 2: callsub S_Old_Sphere_Exchange,13204,13229;
+		case 3: callsub S_Old_Sphere_Exchange,13207,13230;
+		case 4: callsub S_Old_Sphere_Exchange,13205,13231;
+		case 5: callsub S_Old_Sphere_Exchange,13206,13232;
+		case 6: callsub S_Close;
+		}
+	case 4:
+		switch(select("根源破壞彈L:根源破壞彈M:根源破壞彈H:根源破壞彈SH:根源破壞彈XH:取消")) {
+		case 1: callsub S_Slug_Exchange,13210,24;
+		case 2: callsub S_Slug_Exchange,13211,12;
+		case 3: callsub S_Slug_Exchange,13212,8;
+		case 4: callsub S_Slug_Exchange,13213,6;
+		case 5: callsub S_Slug_Exchange,13214,5;
+		case 6: callsub S_Close;
+		}
+	case 5:
+		callsub S_Close;
+	}
+
+S_Casing:
+	.@bullet_id = getarg(0);
+	.@pack_id = getarg(1);
+	.@bullet_str$ = callfunc("F_Ammo_ItemCn",.@bullet_id);
+	.@pack_str$ = callfunc("F_Ammo_ItemCn",.@pack_id);
+	.@bullet_count = countitem(.@bullet_id);
+	.@pack_count = .@bullet_count / 500;
+
+	if (.@bullet_count < 500 || getequipid(EQI_AMMO) != -1 || BaseClass != Job_Gunslinger) {
+		mes "[肯尼]";
+		mes "喂～你需要有剛好數量的道具才能交換。再去多拿一些吧。";
+		mes "你必須有 500 個以上的 ^FF0000" + .@bullet_str$ + "^000000，好嗎？另外，如果要交換的話，請確定不要^FF0000裝備^000000它們。";
+		close;
+	}
+
+	mes "[肯尼]";
+	mes "你選了 ^FF0000" + .@pack_str$ + "^000000.";
+	mes "你需要 500 個 ^3131FF" + .@bullet_str$ + "^000000 才能製作 1 個 ^3131FF" + .@bullet_str$ + "^000000，而且要花費 ^3131FF500^000000 Zeny。";
+	mes "你要交換幾個？";
+	next;
+	switch(select("全部交換:只做 1 個:取消")) {
+		case 1:
+			mes "[肯尼]";
+			mes "子彈數量：^3131FF" + .@bullet_count;
+			mes "可合成的彈藥桶：^3131FF" + .@pack_count;
+			mes "需要的 Zeny：^3131FF" + .@pack_count * 500;
+			next;
+			mes "要交換嗎？";
+			next;
+			switch(select("交換:取消")) {
+				case 1:
+					if (Zeny < .@pack_count * 500) {
+						mes "[肯尼]";
+						mes "喂～你需要有剛好數量的 Zeny 才能交換。再去多賺一些吧。";
+						mes "你必須有 ^FF0000" + .@pack_count * 500 + "^000000，好嗎？";
+						close;
+					}
+					mes "[肯尼]";
+					mes "完成了。";
+					mes "當背包負重超過 70% 時，彈藥桶就沒有用了。請注意。";
+					Zeny -= .@pack_count * 500;
+					delitem .@bullet_id, .@pack_count * 500;
+					getitem .@pack_id, .@pack_count;
+					close;
+				case 2:
+					close;
+			}
+		case 2:
+			if (Zeny < 500) {
+				mes "[肯尼]";
+				mes "喂～你需要有剛好數量的 Zeny 才能交換。再去多賺一些吧。";
+				mes "你必須有 ^FF0000500^000000，好嗎？";
+				close;
+			}
+			mes "[肯尼]";
+			mes "完成了。";
+			mes "當背包負重超過 70% 時，彈藥桶就沒有用了。請注意。";
+			Zeny -= 500;
+			delitem .@bullet_id, 500;
+			getitem .@pack_id, 1;
+			close;
+		case 3:
+			callsub S_Close;
+	}
+
+S_Sphere_Exchange:
+	.@old_id = getarg(0);
+	.@new_id = getarg(1);
+	.@old_str$ = callfunc("F_Ammo_ItemCn",.@old_id);
+	.@new_str$ = callfunc("F_Ammo_ItemCn",.@new_id);
+	.@old_count = countitem(.@old_id);
+	.@new_count = .@old_count / 10;
+
+	if (.@old_count < 10 || getequipid(EQI_AMMO) != -1 || BaseClass != Job_Gunslinger) {
+		mes "[肯尼]";
+		mes "喂～你需要有剛好數量的道具才能交換。再去多拿一些吧。";
+		mes "你必須有 10 個以上的 ^FF0000" + .@old_str$ + "^000000，好嗎？另外，如果要交換的話，請確定不要^FF0000裝備^000000它們。";
+		close;
+	}
+
+	mes "[肯尼]";
+	mes "你選了 ^FF0000" + .@old_str$ + "^000000.";
+	mes "你需要 10 個 ^3131FF" + .@old_str$ + "^000000 才能製作 1 個 ^3131FF" + .@new_str$ + "^000000。";
+	mes "你要交換幾個？";
+	next;
+	switch(select("全部交換:只做 1 個:取消")) {
+		case 1:
+			mes "[肯尼]";
+			mes .@old_str$ + "數量：^3131FF" + .@old_count;
+			mes .@new_str$ + "數量：^3131FF" + .@new_count;
+			next;
+			mes "要交換嗎？";
+			next;
+			switch(select("交換:取消")) {
+				case 1:
+					mes "[肯尼]";
+					mes "完成了。";
+					delitem .@old_id, .@new_count * 10;
+					getitem .@new_id, .@new_count;
+					close;
+				case 2:
+					close;
+			}
+		case 2:
+			mes "[肯尼]";
+			mes "完成了。";
+			delitem .@old_id, 10;
+			getitem .@new_id, 1;
+			close;
+		case 3:
+			callsub S_Close;
+	}
+
+S_Old_Sphere_Exchange:
+	.@old_id = getarg(0);
+	.@new_id = getarg(1);
+	.@old_str$ = callfunc("F_Ammo_ItemCn",.@old_id);
+	.@new_str$ = callfunc("F_Ammo_ItemCn",.@new_id);
+	.@old_count = countitem(.@old_id);
+
+	if (.@old_count < 1 || getequipid(EQI_AMMO) != -1 || BaseClass != Job_Gunslinger) {
+		mes "[肯尼]";
+		mes "喂～你需要有剛好數量的道具才能交換。再去多拿一些吧。";
+		mes "你必須有 1 個以上的 ^FF0000" + .@old_str$ + "^000000，好嗎？另外，如果要交換的話，請確定不要^FF0000裝備^000000它們。";
+		close;
+	}
+
+	mes "[肯尼]";
+	mes "你選了 ^FF0000" + .@old_str$ + "^000000.";
+	mes "你需要 1 個 ^3131FF" + .@old_str$ + "^000000 才能製作 1 個 ^3131FF" + .@new_str$ + "^000000。";
+	mes "你要交換幾個？";
+	next;
+	switch(select("全部交換:只做 1 個:取消")) {
+		case 1:
+			mes "[肯尼]";
+			mes .@old_str$ + "數量：^3131FF" + .@old_count;
+			mes .@new_str$ + "數量：^3131FF" + .@old_count;
+			next;
+			mes "要交換嗎？";
+			next;
+			switch(select("交換:取消")) {
+				case 1:
+					mes "[肯尼]";
+					mes "完成了。";
+					delitem .@old_id, .@old_count;
+					getitem .@new_id, .@old_count;
+					close;
+				case 2:
+					close;
+			}
+		case 2:
+			mes "[肯尼]";
+			mes "完成了。";
+			delitem .@old_id, 1;
+			getitem .@new_id, 1;
+			close;
+		case 3:
+			callsub S_Close;
+	}
+
+S_Slug_Exchange:
+	.@slug_id = getarg(0);
+	.@req_count = getarg(1);
+	.@slug_str$ = callfunc("F_Ammo_ItemCn",.@slug_id);
+	.@new_slug_str$ = callfunc("F_Ammo_ItemCn",25187);
+	.@count = countitem(.@slug_id);
+	.@new_count = .@count / .@req_count;
+
+	if (.@count < .@req_count || getequipid(EQI_AMMO) != -1 || BaseClass != Job_Gunslinger) {
+		mes "[肯尼]";
+		mes "喂～你需要有剛好數量的道具才能交換。再去多拿一些吧。";
+		mes "你必須有" + .@req_count + "個以上的 ^FF0000" + .@slug_str$ + "^000000，好嗎？另外，如果要交換的話，請確定不要^FF0000裝備^000000它們。";
+		close;
+	}
+
+	mes "[肯尼]";
+	mes "你選了 ^FF0000" + .@slug_str$ + "^000000.";
+	mes "你需要" + .@req_count + " ^3131FF" + .@slug_str$ + "^000000 才能製作 1 個 ^3131FF" + .@new_slug_str$ + "^000000。";
+	mes "你要交換幾個？";
+	next;
+	switch(select("全部交換:只做 1 個:取消")) {
+		case 1:
+			mes "[肯尼]";
+			mes .@slug_str$ + "數量：^3131FF" + .@count;
+			mes .@new_slug_str$ + "數量：^3131FF" + .@new_count;
+			next;
+			mes "要交換嗎？";
+			next;
+			switch(select("交換:取消")) {
+				case 1:
+					mes "[肯尼]";
+					mes "完成了。";
+					delitem .@slug_id, .@new_count * .@req_count;
+					getitem 25187, .@new_count;
+					close;
+				case 2:
+					close;
+			}
+		case 2:
+			mes "[肯尼]";
+			mes "完成了。";
+			delitem .@slug_id, .@req_count;
+			getitem 25187, 1;
+			close;
+		case 3:
+			callsub S_Close;
+	}
+
+S_Close:
+	mes "[肯尼]";
+	mes "好的。";
+	mes "如果有需要什麼的話，";
+	mes "歡迎再來。";
+	close;
+}
+
+alberta,118,157,3	duplicate(mdk)	Magazine Dealer Kenny#al	4_M_01
+izlude_in,74,104,5	duplicate(mdk)	Magazine Dealer Kenny#iz	4_M_01
+
+// ---- 道具名稱繁體化對照（本服修改）：道具ID→客戶端中文名，查不到退回 getitemname ----
+function	script	F_Ammo_ItemCn	{
+	.@id = getarg(0);
+	switch (.@id) {
+	case 12149: return "彈藥桶";
+	case 13200: return "子彈";
+	case 13203: return "火焰子彈";
+	case 13204: return "雷擊子彈";
+	case 13205: return "毒物子彈";
+	case 13206: return "暗盲子彈";
+	case 13207: return "冰凍子彈";
+	case 13210: return "根源破壞彈L";
+	case 13211: return "根源破壞彈M";
+	case 13212: return "根源破壞彈H";
+	case 13213: return "根源破壞彈SH";
+	case 13214: return "根源破壞彈XH";
+	case 13215: return "鐵甲彈";
+	case 13216: return "烈火彈";
+	case 13217: return "冰封彈";
+	case 13218: return "電擊彈";
+	case 13219: return "魔石彈";
+	case 13220: return "淨化彈";
+	case 13221: return "銀色子彈";
+	case 13222: return "紅色子彈";
+	case 13223: return "火焰子彈";
+	case 13224: return "雷擊子彈";
+	case 13225: return "毒物子彈";
+	case 13226: return "暗盲子彈";
+	case 13227: return "冰凍子彈";
+	case 13228: return "火焰槍彈";
+	case 13229: return "雷擊槍彈";
+	case 13230: return "冰凍槍彈";
+	case 13231: return "毒物槍彈";
+	case 13232: return "暗盲槍彈";
+	case 22737: return "紅色彈藥桶";
+	case 22738: return "銀色彈藥桶";
+	case 22744: return "鐵甲彈彈藥桶";
+	case 22745: return "烈火彈彈藥桶";
+	case 22746: return "冰封彈彈藥桶";
+	case 22747: return "電擊彈彈藥桶";
+	case 22748: return "魔石彈彈藥桶";
+	case 22749: return "淨化彈彈藥桶";
+	case 23123: return "火焰彈藥桶";
+	case 23124: return "雷擊彈藥桶";
+	case 23125: return "冰凍彈藥桶";
+	case 23126: return "毒物彈藥桶";
+	case 23127: return "暗盲彈藥桶";
+	case 25187: return "根源破壞彈";
+	}
+	return getitemname(.@id);
+}

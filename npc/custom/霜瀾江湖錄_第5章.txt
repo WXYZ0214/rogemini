@@ -1,0 +1,67 @@
+//============================================================
+//= 《霜瀾江湖錄》第 5 章：無弦論約｜ayothaya｜39619
+//============================================================
+
+ayothaya,152,168,4	script	顧晚潮#jh5	746,{
+	if (JH_Ch4 < 5) { mes "[顧晚潮]"; mes "無弦盟只招待持真印為質者。"; close; }
+	if (JH_Ch5 < 1) JH_Ch5 = 1;
+	if (JH_Ch5 >= 5) { mes "[顧晚潮]"; mes "約已立。督軍府在催人。"; close; }
+	if (JH_Ch5 == 1) {
+		if (!countitem(39612)) { mes "[顧晚潮]"; mes "真印呢？"; close; }
+		mes "[顧晚潮]"; mes "以真印為質，開「論約」三章——原創約法，非任何舊賽事。"; next;
+		mes "[顧晚潮]"; mes "你今日身分？"; next;
+		.@s = select("調人（無弦）:青瀾證人:鐵砂擔保");
+		if (.@s == 1) #JH_SECT = 3;
+		else if (.@s == 2) #JH_SECT = 1;
+		else #JH_SECT = 2;
+		JH_Ch5 = 2; mes "[顧晚潮]"; mes "身分鎖定。答三問。"; close;
+	}
+	if (JH_Ch5 == 2) {
+		mes "[顧晚潮]"; mes "問一：印歸誰保管最穩？"; next;
+		select("門派輪值:商盟保險庫:當場封存由無弦監管");
+		mes "[顧晚潮]"; mes "問二：衝突時先停刀還是先追責？"; next;
+		select("先停刀:先追責:兩邊同時");
+		mes "[顧晚潮]"; mes "問三：朝廷要全印時？"; next;
+		.@q = select("談判延期:依法暫扣配合:拒絕上繳");
+		if (.@q == 1) { if (#JH_COURT == 0) #JH_COURT = 3; }
+		else if (.@q == 2) #JH_COURT = 1;
+		else #JH_COURT = 2;
+		JH_Ch5 = 3; next;
+		mes "[賈衡]"; mes "約文要能被朝廷承認，否則漕運停。"; next;
+		mes "[冷硯]"; mes "我旁聽。密旨……尚未宣讀。"; close;
+	}
+	if (JH_Ch5 == 3) {
+		mes "[顧晚潮]"; mes "可選比武鎮場，或直接簽。"; next;
+		if (select("比武清場:直接簽約") == 1) {
+			JH_Ch5 = 31; close2; donpcevent "霜瀾江湖錄_Ch5控制::OnSpawn"; end;
+		}
+		JH_Ch5 = 4; mes "[顧晚潮]"; mes "約成。來領信物。"; close;
+	}
+	if (JH_Ch5 == 31) {
+		if (mobcount("ayothaya","霜瀾江湖錄_Ch5控制::OnDead") > 0) {
+			mes "[顧晚潮]"; mes "場上還有挑戰者。"; close;
+		}
+		JH_Ch5 = 4; mes "[顧晚潮]"; mes "比武過了。簽吧。"; close;
+	}
+	if (JH_Ch5 == 4) {
+		if (!callfunc("F_JH_CheckWeight",39619,1)) close;
+		getitem 39619,1; getexp 120000,60000;
+		JH_Ch5 = 5; if (JH_Ch6 < 1) JH_Ch6 = 1;
+		callfunc "F_JH_AnnounceClear",5,"無弦論約";
+		mes "[顧晚潮]"; mes "門派傾向已鎖。下一章：邊鎮督軍府（cmd_fild01）。"; close;
+	}
+	close;
+}
+
+ayothaya,158,165,3	script	賈衡#jh5	85,{
+	if (JH_Ch5 < 2) { mes "[賈衡]"; mes "商盟要合法印璽。"; close; }
+	mes "[賈衡]"; mes "船隊停一天，邊鎮就缺糧。"; close;
+}
+
+-	script	霜瀾江湖錄_Ch5控制	-1,{
+OnSpawn:
+	monster "ayothaya",160,180,"論約挑戰者",1275,3,"霜瀾江湖錄_Ch5控制::OnDead";
+	end;
+OnDead:
+	end;
+}

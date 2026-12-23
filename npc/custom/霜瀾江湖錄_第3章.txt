@@ -1,0 +1,70 @@
+//============================================================
+//= 《霜瀾江湖錄》第 3 章：雲篆測砂｜ama_fild01｜稱號1071｜39615
+//============================================================
+
+ama_fild01,174,96,4	script	裴星疏#jh3	732,{
+	if (JH_Ch2 < 5) { mes "[裴星疏]"; mes "未持殘譜者，觀門不開。"; close; }
+	if (JH_Ch3 < 1) JH_Ch3 = 1;
+	if (JH_Ch3 >= 5) { mes "[裴星疏]"; mes "測砂之禮已授。江上駁船不穩，小心。"; close; }
+	if (JH_Ch3 == 1) {
+		if (!countitem(39611)) { mes "[裴星疏]"; mes "把殘譜帶來。"; close; }
+		mes "[裴星疏]"; mes "星砂儀可辨鍍星贗品。跟我做三步解譜。"; next;
+		mes "[裴星疏]"; mes "儀針偏左代表？"; next;
+		if (select("真印共鳴:鍍層干擾:潮汐誤差") != 2) { mes "[裴星疏]"; mes "再讀殘頁。"; close; }
+		mes "[裴星疏]"; mes "砂盤起霧？"; next;
+		if (select("立刻吹散:靜待三息看落點:加水") != 2) { mes "[裴星疏]"; mes "急性子看不見真紋。"; close; }
+		mes "[裴星疏]"; mes "落點成「缺角圓」？"; next;
+		if (select("全真:半真半假:全假") != 2) { mes "[裴星疏]"; mes "缺角＝被調包過的半成品規律。"; close; }
+		mes "[裴星疏]"; mes "你已掌握贗品規律。"; JH_Ch3 = 2; close;
+	}
+	if (JH_Ch3 == 2) {
+		mes "[裴星疏]"; mes "鐵砂幫眾要硬闖送驗。觀規禁兵器入殿。你？"; next;
+		.@s = select("談規勸退:擋在殿前（戰鬥）");
+		if (.@s == 1) {
+			mes "[裴星疏]"; mes "賀鐵舟在外聽勸，收刀。";
+			if (#JH_SECT == 0) #JH_SECT = 4;
+			JH_Ch3 = 3;
+		} else {
+			mes "[裴星疏]"; mes "殿前亂兵已現，先擊退。";
+			JH_Ch3 = 21; close2;
+			donpcevent "霜瀾江湖錄_Ch3控制::OnSpawn"; end;
+		}
+		close;
+	}
+	if (JH_Ch3 == 21) {
+		if (mobcount("ama_fild01","霜瀾江湖錄_Ch3控制::OnDead") > 0) {
+			mes "[裴星疏]"; mes "幫眾還在！"; close;
+		}
+		mes "[裴星疏]"; mes "門規保住了。"; JH_Ch3 = 3; close;
+	}
+	if (JH_Ch3 == 3) {
+		mes "[暗衛]"; mes "（低聲）督軍要知道「誰送了印」。你報誰？"; next;
+		.@c = select("據實：商路牙人託運:推說不知:暗示冷硯線索");
+		if (.@c == 1) { if (#JH_COURT == 0) #JH_COURT = 1; }
+		else if (.@c == 3) { #JH_COURT = 2; }
+		else { if (#JH_COURT == 0) #JH_COURT = 3; }
+		mes "[裴星疏]"; mes "暗衛走了。來領測砂學徒之禮。";
+		JH_Ch3 = 4; close;
+	}
+	if (JH_Ch3 == 4) {
+		if (!callfunc("F_JH_CheckWeight",39615,1)) close;
+		getitem 39615,1; getexp 80000,40000; setchartitle 1071;
+		JH_Ch3 = 5; if (JH_Ch4 < 1) JH_Ch4 = 1; #JH_SEAL_N += 0;
+		callfunc "F_JH_AnnounceClear",3,"雲篆測砂";
+		mes "[裴星疏]"; mes "稱號「測砂學徒」。下一章去伊茲呂德海底洞窟碼頭線。"; close;
+	}
+	close;
+}
+
+ama_fild01,178,95,5	script	賀鐵舟#jh3	753,{
+	if (JH_Ch3 < 2) { mes "[賀鐵舟]"; mes "觀主架子大。"; close; }
+	mes "[賀鐵舟]"; mes "我們只是急，不是要砸觀。"; close;
+}
+
+-	script	霜瀾江湖錄_Ch3控制	-1,{
+OnSpawn:
+	monster "ama_fild01",168,100,"硬闖幫眾",1275,4,"霜瀾江湖錄_Ch3控制::OnDead";
+	end;
+OnDead:
+	end;
+}

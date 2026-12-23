@@ -1,0 +1,95 @@
+//===== rAthena Script =======================================
+//= 尋寶者任務
+//===== 作者： ==================================================
+//= Fredzilla
+//===== 目前版本： =====================================
+//= 1.0
+//===== 相容於： =====================================
+//= rAthena 專案
+//===== 描述： =========================================
+//= 尋寶者任務的起點
+//===== 額外註解： =================================
+//= Event_THQS - 用於檢查你是否已經註冊
+//= #Treasure_Token - 用於追蹤代幣數量
+//============================================================
+
+//入口旗標
+yuno,48,101,6	script	Notice	722,{
+	mes "^FF0000[ 尋寶者公會總部 ]^000000";
+	mes " ";
+	mes "歡迎來到尋寶者公會總部。";
+	mes "請隨意進入參觀";
+	mes "如果您有意願，也歡迎成為會員。";
+	mes " ";
+	mes "關於會員申請，請與 Keegan 交談";
+	mes "上樓後沿著走廊走即可找到。";
+	close;
+}
+//存檔女孩
+yuno_in01,32,178,3	script	Ahlma	94,{
+	mes "[Ahlma]";
+	if (Event_THQS == 0) goto N_Member;
+	mes "歡迎來到尋寶者公會。";
+	mes "有什麼我可以幫忙的嗎？";
+	next;
+	menu "儲存",-,"離開",N_Quit;
+	mes "[Ahlma]";
+	mes "好的，已儲存。謝謝你～下次見～";
+	savepoint "yuno_in01",34,176;
+	close;
+N_Quit:
+	mes "[Ahlma]";
+	mes "嗯，如果你覺得自己很安全的話，那也好。";
+	close;
+N_Member:
+	mes "抱歉，僅限會員進入。";
+	close;
+}
+//退休的微笑面具女孩
+yuno_in01,33,162,3	script	Smile Helper	92,{
+	mes "[Smile Gal]";
+	mes "天啊...我真是受夠了";
+	mes "用 Mr. Smile 面具換那些垃圾。";
+	mes " ";
+	mes "你再跟我要一個，我就讓你少十磅！";
+	close;
+}
+//無用的女性刺客
+yuno_in01,22,162,6	script	Female Assasin	725,{
+	mes "[Sharlet]";
+	if (Event_THQS > 0) goto N_Member;
+	mes "嗯，抱歉，如果你連會員都不是的話，我才不想浪費時間跟你說話！";
+	close;
+N_Member:
+	set @TEMP,rand(1,2);
+	if (@TEMP == 1) goto N_Chat1;
+	if (@TEMP == 2) goto N_Chat2;
+	mes "你怎麼看到這段話的？？？";
+	mes "除非你正在看程式碼 :)";
+	close;
+N_Chat1:
+	mes "啊，歡迎你，尋寶者同伴 "+strcharinfo(0)+"。";
+	mes "你有沒有聽說那個獨自前往格拉斯特海姆的勇敢男子？！他一定是瘋了。";
+	close;
+N_Chat2:
+	mes ""+strcharinfo(0)+" 你沒有其他更重要的事可以做嗎？比如接個任務。";
+	close;
+}
+//另一個無用的成員
+yuno_in01,25,162,6	script	Female Wizard	123,{
+	mes "[Sasha]";
+	if (Event_THQS > 0) goto N_Member;
+	mes "嗯，抱歉，如果你連會員都不是的話，我才不想浪費時間跟你說話！";
+	close;
+N_Member:
+	set @TEMP,rand(2);
+	if (@TEMP == 1) goto N_Chat;
+	mes "啊，歡迎你，尋寶者同伴 "+strcharinfo(0)+"。";
+	mes "你有沒有聽說那個在樹林裡跑來跑去的羊男？";
+	mes " ";
+	mes "據說他的名字叫巴風特，他在普隆德拉外面的迷宮森林裡已經跑來跑去好一段時間了。";
+	close;
+N_Chat:
+	mes ""+strcharinfo(0)+" 你沒有其他更重要的事可以做嗎？比如接個任務。";
+	close;
+}

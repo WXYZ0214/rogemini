@@ -1,0 +1,67 @@
+//===== rAthena Script =======================================
+//= Eden Group Quests - Service NPCs
+//===== By: ==================================================
+//= L0ne_W0lf
+//===== Current Version: =====================================
+//= 1.3
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= Paradise Group storage access.
+//===== Additional Comments: =================================
+//= 1.0 First Version.
+//= 1.1 Replaced 2nd NPC with duplicate function. [Masao]
+//= 1.2 Added support to Para_Team_Mark_ in Eden Group. [Ragno]
+//= 1.3 Added use of F_HasEdenGroupMark function. [Ragno]
+//============================================================
+
+// Goods Cabinets :: pare_service
+//============================================================
+-	script	Goods Cabinet#00::pggc	-1,{
+	mes "這是物品置物櫃。";
+	mes "紙上寫著一段說明。";
+	next;
+	mes "＋ 置物櫃專供 ＋";
+	mes "＋ 伊甸園成員使用 ＋";
+	mes "若要使用這個";
+	mes "置物櫃，請確認";
+	mes "以下事項：";
+	next;
+	mes "1.你是";
+	mes "伊甸園成員嗎？";
+	mes "2.你是否已學會";
+	mes "足夠的基本技能？";
+	mes "3.置物櫃費用為";
+	mes "  ^4d4dff500 zeny^000000!";
+	next;
+	if (callfunc("F_HasEdenGroupMark")) {
+		mes "使用置物櫃需要投入 Zeny。";
+		mes "費用：500 Zeny";
+		mes "要使用嗎？";
+		next;
+		switch(select("使用置物櫃。:取消。")) {
+			case 1:
+				if (Zeny > 499) {
+					if(!callfunc("F_CanOpenStorage")){
+						mes "這個置物櫃我用不了。";
+						mes "也許我還沒有資格使用置物櫃。";
+						close;
+					}
+					set Zeny, Zeny - 500;
+					close2;
+					openstorage;
+					end;
+				}
+				mes "我的 Zeny 不夠。";
+				mes "使用置物櫃至少需要 500 Zeny。";
+				close;
+			case 2:
+				mes "下次再用吧。";
+				close;
+		}
+	}
+	mes "需要伊甸園徽章才能使用這個置物櫃。";
+	close;
+}
+moc_para01,173,120,0	duplicate(pggc)	Goods Cabinet#01	111
+moc_para01,170,120,0	duplicate(pggc)	Goods Cabinet#02	111

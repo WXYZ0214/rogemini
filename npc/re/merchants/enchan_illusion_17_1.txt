@@ -1,0 +1,638 @@
+//===== rAthena Script =======================================
+//= Episode 17.1 - Illusion Enchants
+//===== Description: =========================================
+//= [Walkthrough Conversion]
+//= Illusion related merchants and enchanters
+//===== Changelog: ===========================================
+//= 1.0 Initial release [crazyarashi]
+//= 1.1 Optimizations and cleanup [Everade]
+//= 1.2 iRO conversion for 2 NPCs [Capuche, Everade]
+//============================================================
+
+sp_cor,152,158,4	script	Butterfly Merchant#sp_cor	4_M_ORIENT01,{
+	mes "[蝴蝶商人]";
+	mes "嘿，很高興認識你。";
+	mes "我在賣" + callfunc("F_ItemCn_All",100903) + "，要買嗎？";	// Teleport_Ep17_01
+	close2;
+	callshop "shop_sp_cor";
+	end;
+}
+
+sp_cor,136,156,3	script	Grace Operator#ext162	4_M_REPAIR,{
+	if (0) {
+OnInit:
+		if (compare(strnpcinfo(0), "#craft") || compare(strnpcinfo(0), "#bio5"))
+			waitingroom strnpcinfo(1), 0;
+		end;
+	}
+	mes "[葛蕾絲操作員]";
+	mes "您好。";
+	mes "我們有可兌換的^4d4dff葛蕾絲^000000裝備，代價為" + mesitemlink( 25723 ) + ".";
+	mes "我會依你的職業引導你兌換道具。";
+	close2;
+	switch( eaclass() & EAJ_THIRDMASK ) {
+	case EAJ_RUNE_KNIGHT:
+		.@str$ = "JOB_RUNE_KNIGHT";
+		break;
+	case EAJ_WARLOCK:
+		.@str$ = "JOB_WARLOCK";
+		break;
+	case EAJ_RANGER:
+		.@str$ = "JOB_RANGER";
+		break;
+	case EAJ_ARCH_BISHOP:
+		.@str$ = "JOB_ARCH_BISHOP";
+		break;
+	case EAJ_MECHANIC:
+		.@str$ = "JOB_MECHANIC";
+		break;
+	case EAJ_GUILLOTINE_CROSS:
+		.@str$ = "JOB_GUILLOTINE_CROSS";
+		break;
+	case EAJ_ROYAL_GUARD:
+		.@str$ = "JOB_ROYAL_GUARD";
+		break;
+	case EAJ_SORCERER:
+		.@str$ = "JOB_SORCERER";
+		break;
+	case EAJ_MINSTRELWANDERER:
+		.@str$ = "JOB_MINSTREL";
+		break;
+	case EAJ_SURA:
+		.@str$ = "JOB_SURA";
+		break;
+	case EAJ_GENETIC:
+		.@str$ = "JOB_GENETIC";
+		break;
+	case EAJ_SHADOW_CHASER:
+		.@str$ = "JOB_SHADOW_CHASER";
+		break;
+	default:
+		switch( Class ) {
+		case JOB_SUPER_NOVICE_E:
+		case JOB_SUPER_BABY_E:
+		case JOB_HYPER_NOVICE:
+			.@str$ = "JOB_SUPER_NOVICE_E";
+			break;
+		case JOB_KAGEROU:
+		case JOB_OBORO:
+		case JOB_BABY_KAGEROU:
+		case JOB_BABY_OBORO:
+		case JOB_SHINKIRO:
+		case JOB_SHIRANUI:
+			.@str$ = "JOB_KAGEROU";
+			break;
+		case JOB_REBELLION:
+		case JOB_BABY_REBELLION:
+		case JOB_NIGHT_WATCH:
+			.@str$ = "JOB_REBELLION";
+			break;
+		case JOB_SUMMONER:
+		case JOB_BABY_SUMMONER:
+		case JOB_SPIRIT_HANDLER:
+			.@str$ = "JOB_SUMMONER";
+			break;
+		case JOB_STAR_EMPEROR:
+		case JOB_BABY_STAR_EMPEROR:
+		case JOB_STAR_EMPEROR2:
+		case JOB_BABY_STAR_EMPEROR2:
+		case JOB_SKY_EMPEROR:
+		case JOB_SKY_EMPEROR2:
+			.@str$ = "JOB_STAR_EMPEROR";
+			break;
+		case JOB_SOUL_REAPER:
+		case JOB_BABY_SOUL_REAPER:
+		case JOB_SOUL_ASCETIC:
+			.@str$ = "JOB_SOUL_REAPER";
+			break;
+		default:
+			end;
+		}
+		break;
+	}
+	callshop "shop_ext171_" + .@str$;
+	end;
+}
+
+// Enchanting Supply Exchange NPC - Official iRO Conversion
+sp_cor,108,130,5	script	Rebellion#rm171_7	4_F_REBELLION3,{
+	if (isbegin_quest(17019) == 0) {
+		mes "[反抗軍]";
+		mes "反抗軍目前暫用這棟建築。";
+		mes "附近另外幾棟也是。";
+		next;
+		mes "[反抗軍]";
+		mes "我們很久沒這麼忙了。";
+		mes "雖然不喜歡跟總統和公司合作，但有事可忙還是挺好的。";
+		close;
+	}
+	if (isbegin_quest(16353) < 2) {
+		mes "[反抗軍]";
+		mes "所以，你收到訊息了。隊長們正在裡面開會。一定是艾蕾娜沃爾科娃隊長叫你來的。";
+		mes "……我正打算叫她，結果她已經來了。";
+		cloakoffnpcself( "Elena Volkova#rm171_0" );
+		npctalk "艾蕾娜沃爾科娃：啊，冒險者，我正找你。", "Elena Volkova#rm171_0", bc_self;
+		if (isbegin_quest(16352) == 0)
+			setquest 16352;
+		close;
+	}
+	if (isbegin_quest(16360) < 2) {
+		mes "[反抗軍]";
+		mes "反抗軍目前暫用這棟建築。";
+		mes "附近另外幾棟也是。";
+		next;
+		mes "[反抗軍]";
+		mes "我們很久沒這麼忙了。";
+		mes "雖然不喜歡跟總統和公司合作，但有事可忙還是挺好的。";
+		close2;
+		if (isbegin_quest(16352) == 1)
+			erasequest 16352;
+		end;
+	}
+	mes "[反抗軍]";
+	mes "你有帶損壞的武器嗎？想看看那個科學罪犯嗎？他在裡面。要我叫他出來嗎？";
+	mes "還是你有事找我？我可以兌換武器改造裝置和防具改造模組。";
+	cloakoffnpcself( "Elyumina#rm171_4" );
+	npctalk "反抗軍：喂，罪犯。有人要你了。", "Rebellion#rm171_7", bc_self;
+	npctalk "艾琉米娜：好啦好啦！我來了！沒有我你們就只能拿豆子袋打仗，真可悲。", "Elyumina#rm171_4", bc_self;
+	next;
+	switch (select("見艾琉米娜。", "申請武器改造裝置。", "申請防具改造模組。")) {
+	case 1:
+		mes "[反抗軍]";
+		mes "好，好好聊吧。";
+		mes "花了很久才說服他，但他終於同意幫我們改武器和防具了。而且他還挺拿手的。他整天都在忙。";
+		close;
+	case 2:
+		npctalk "艾琉米娜：什麼？如果只是要我像雕像一樣站在這裡，幹嘛還叫我出來？你們這群混蛋！", "Elyumina#rm171_4", bc_self;
+		if (checkweight(1201,3) == 0) {
+			mes "[反抗軍]";
+			mes "你要武器改造裝置嗎？需要 5 個" + mesitemlink( 25723 ) + "或 100 萬 Zeny。";
+			mes "背包滿了。請先清出空間。";
+			close;
+		}
+		mes "[反抗軍]";
+		mes "你要武器改造裝置嗎？需要 5 個" + mesitemlink( 25723 ) + "或 100 萬 Zeny。";
+		mes "若要武器，可以去找艾琉米娜談。";
+		next;
+		if (select("申請武器改造裝置（物理）。", "申請武器改造裝置（魔法）。") == 1) {
+			// .@item_id = 23773;	// EP17_1_SPC02
+			.@group = IG_EP17_1_SPC02;
+			setarray .@ids[0],23776,23777,23778;
+		} else {
+			// .@item_id = 23774;	// EP17_1_SPC03
+			.@group = IG_EP17_1_SPC03;	// EP17_1_SPC03
+			setarray .@ids[0],23779,23780,23781;
+		}
+		mes "[反抗軍]";
+		mes "我可以隨機給你一個" + mesitemlink( .@ids[0] ) + ",";
+		mes mesitemlink( .@ids[1] ) + ",";
+		mes "也沒有" + mesitemlink( .@ids[2] ) + ".";
+		mes "你有哪一樣？5 個科雷核心，還是 100 萬 Zeny？";
+		next;
+		disable_items;
+		switch (select("5 個科雷核心", "100 萬 Zeny")) {
+		case 1:
+			if (checkweight(1201,3) == 0) {
+				mes "[反抗軍]";
+				mes "似乎有問題。請確認背包是否有足夠空間，以及兌換材料是否齊全。";
+				close;
+			}
+			if (countitem(25723) < 5) {
+				mes "[反抗軍]";
+				mes "你的科雷核心不足。請再檢查背包。";
+				close;
+			}
+			delitem 25723,5;	// EP17_1_EVT39
+			break;
+		case 2:
+			if (checkweight(1201,3) == 0) {
+				mes "[反抗軍]";
+				mes "似乎有問題。請確認背包是否有足夠空間，以及兌換材料是否齊全。";
+				close;
+			}
+			if (Zeny < 1000000) {
+				mes "[反抗軍]";
+				mes "你的 Zeny 不足。請再檢查錢包。";
+				close;
+			}
+			Zeny -= 1000000;
+		}
+		// consumeitem .@item_id;
+		getgroupitem(.@group);
+		mes "[反抗軍]";
+		mes "我把剩下最好的給你了。";
+		mes "若要精煉，旁邊的 <NAVI>[鐵皮罐]<INFO>sp_cor,106,136,0,101,0</INFO></NAVI> 可以好好幫你。";
+		close;
+	case 3:
+		npctalk "艾琉米娜：什麼？如果只是要我像雕像一樣站在這裡，幹嘛還叫我出來？你們這群蠻橫的傢伙！", "Elyumina#rm171_4", bc_self;
+		mes "[反抗軍]";
+		mes "你要防具改造模組嗎？需要 30 個" + mesitemlink( 25669 ) + "和 5 個" + mesitemlink( 25723 ) + ".";
+		if (checkweight(1201,3) == 0) {
+			mes "背包滿了。請先清出空間。";
+			close;
+		}
+		mes "種類是隨機決定的。";
+		next;
+		if (select("申請防具改造模組。", "取消。") == 2) {
+			mes "[反抗軍]";
+			mes "若要防具改造模組，隨時來找我談。";
+			close;
+		}
+		disable_items;
+		if (countitem(25669) < 30 || countitem(25723) < 5) {
+			mes "[反抗軍]";
+			mes "每個模組需要 30 個神秘零件和 5 個科雷核心。你沒有湊齊。請確認。";
+			close;
+		}
+		if (checkweight(1201,3) == 0) {
+			mes "[反抗軍]";
+			mes "似乎有問題。請確認背包是否有足夠空間，以及兌換材料是否齊全。";
+			close;
+		}
+		mes "[反抗軍]";
+		mes "我給了你一個防具改造模組。";
+		mes "若要精煉，旁邊的 <NAVI>[鐵皮罐]<INFO>sp_cor,106,136,0,101,0</INFO></NAVI> 可以好好幫你。";
+		delitem 25669,30;	// EP17_1_EVT02
+		delitem 25723,5;	// EP17_1_EVT39
+		// consumeitem 23775;	// EP17_1_SPC04
+		getgroupitem(IG_EP17_1_SPC04);
+		close;
+	}
+	end;
+
+OnInit:
+	questinfo (QTYPE_QUEST, QMARK_YELLOW, " isbegin_quest(17019) == 1 && isbegin_quest(16352) == 0 ");
+	end;
+}
+
+// Equipment Exchange NPC - Official iRO Conversion
+sp_cor,111,130,3	script	Elyumina#rm171_4	4_EP17_ELYUMINA,{
+	if (isbegin_quest(16360) < 2) {
+		cutin "ep171_elyumina02",0;
+		mes "[艾琉米娜]";
+		mes "啊啊！我正專心研究，你們幹嘛一直叫我？我很忙好嗎？無聊的話就去多帶點損壞的武器回來！";
+		close2;
+		cloakonnpcself( "Elyumina#rm171_3" );
+		cutin "",255;
+		end;
+	}
+	if (checkweight(28136,2) == 0) {
+		cutin "ep171_elyumina03",0;
+		mes "[艾琉米娜]";
+		mes "你不是來拿武器或防具的嗎？背包滿了。我沒時間等你翻背包。稍後再來。";
+		next;
+		mes "- 你的背包滿了。請先清出空間，再來跟我說話。 -";
+		close3;
+	}
+	cutin "ep171_elyumina01",0;
+	mes "[艾琉米娜]";
+	mes "什麼事重要到要打斷我的研究？最好真的很重要。";
+	next;
+	cutin "",255;
+	switch (select("申請 OS 武器。", "申請幻影防具。")) {
+	case 1:
+		cutin "ep171_elyumina01",0;
+		mes "[艾琉米娜]";
+		mes "OS 武器？帶 1 個" + mesitemlink( 25668 ) + "和 50 個" + mesitemlink( 25669 ) + ".";
+		mes "我會從我有的裡面，給你我想給的那種。憑什麼讓你挑？";
+		next;
+		cutin "",255;
+		if (select("兌換 OS 武器。", "查看可用清單。") == 2) {
+			cutin "ep171_elyumina03",0;
+			mes "[艾琉米娜]";
+			mes "嘖嘖。我說過我做的都很好。你真的一定要選嗎？好吧，那就聽清楚。";
+			next;
+			mes "[艾琉米娜]";
+			mes "劍：" + mesitemlink( 13493 );
+			mes "雙手劍：" + mesitemlink( 21047 );
+			mes "杖：" + mesitemlink( 26151 );
+			mes "書：" + mesitemlink( 28629 );
+			mes "斧：" + mesitemlink( 28136 );
+			mes "鈍器：" + mesitemlink( 16088 );
+			mes "弓：" + mesitemlink( 18178 );
+			mes "弩：" + mesitemlink( 18179 );
+			mes "拳刃：" + mesitemlink( 28038 );
+			mes "拳套：" + mesitemlink( 1862 );
+			mes "狙擊槍：" + mesitemlink( 28253 );
+			mes "匕首：" + mesitemlink( 28755 );
+			mes "弓：" + mesitemlink( 18180 );
+			mes "長槍：" + mesitemlink( 32019 );
+			mes "鈍器：" + mesitemlink( 16089 );
+			close3;
+		}
+		disable_items;
+		if (countitem(25668) < 1 || countitem(25669) < 50) {
+			cutin "ep171_elyumina03",0;
+			mes "[艾琉米娜]";
+			mes "我說過了，帶 1 把損壞的武器和 50 個神秘零件來。別人說話要聽。";
+			close3;
+		}
+		if (checkweight(28136,2) == 0) {
+			cutin "ep171_elyumina03",0;
+			mes "[艾琉米娜]";
+			mes "……什麼？有問題。";
+			mes "當然不是我這邊的問題。是你那邊。檢查背包是不是滿了，或材料是否齊全。";
+			close3;
+		}
+		cutin "ep171_elyumina04",0;
+		mes "[艾琉米娜]";
+		mes "好了。若還要，就再帶損壞的武器和神秘零件來。";
+		mes "我被關在這裡修玩具，都是因為你們。這點事你處理得了吧？";
+		delitem 25668,1;	// EP17_1_EVT01
+		delitem 25669,50;	// EP17_1_EVT02
+		// consumeitem 23772;	// EP17_1_SPC01
+		getgroupitem(IG_EP17_1_SPC01);
+		close3;
+	case 2:
+		cutin "ep171_elyumina04",0;
+		mes "[艾琉米娜]";
+		mes "若要幻影防具，帶 50 個" + mesitemlink( 25723 ) + "來。我就給你一件。";
+		mes "讓我看看……喔，我什麼時候做了這麼多種類？好吧，今天大方。你想要什麼？";
+		next;
+		cutin "",255;
+		switch (select("幻影鎧甲", "幻影引擎翼", "幻影腿部", "幻影推進器", "幻影戰鬥晶片")) {
+		case 1:
+			setarray .@item[0],15376,15377;
+			break;
+		case 2:
+			setarray .@item[0],20933,20934;
+			break;
+		case 3:
+			setarray .@item[0],22196,22197;
+			break;
+		case 4:
+			setarray .@item[0],32207,32208;
+			break;
+		case 5:
+			setarray .@item[0],32209,32210;
+			break;
+		}
+		cutin "ep171_elyumina01",0;
+		mes "[艾琉米娜]";
+		mes mesitemlink( .@item[0] );
+		mes mesitemlink( .@item[1] );
+		mes "哪一個？";
+		next;
+		cutin "",255;
+		.@id = .@item[ select( callfunc("F_ItemCn_All",.@item[0]), callfunc("F_ItemCn_All",.@item[1]) ) -1 ];
+		cutin "ep171_elyumina04",0;
+		mes "[艾琉米娜]";
+		mes "好，" + callfunc("F_ItemCn_All",.@id) + "，對吧？真的要用 50 個科雷核心換嗎？";
+		next;
+		cutin "",255;
+		if (select( "交換。", "不要交換。" ) == 2) {
+			cutin "ep171_elyumina03",0;
+			mes "[艾琉米娜]";
+			mes "喂，你在開玩笑嗎？喂，我可是想對你好一點的！";
+			close3;
+		}
+		disable_items;
+		if (countitem(25723) < 50) {
+			cutin "ep171_elyumina02",0;
+			mes "[艾琉米娜]";
+			mes "喂，你在開玩笑嗎？你科雷核心根本不夠！喂，我可是想對你好一點的！";
+			enable_items;
+			close3;
+		}
+		cutin "ep171_elyumina04",0;
+		mes "[艾琉米娜]";
+		mes "拿去，這是" + callfunc("F_ItemCn_All",.@id) + "。我敢說這大概是你有過最好的防具。你真該感激我。";
+		delitem 25723,50;	// EP17_1_EVT390
+		getitem .@id,1;
+		enable_items;
+		close3;
+	}
+	end;
+
+OnInit:
+	cloakonnpc();
+	end;
+}
+
+// Illusion Enchanter - Walkthrough Conversion
+sp_cor,106,136,3	script	RS26#illusion_enchant	4_SYS_MSG,{
+	if(!checkweight(1201,1) || (MaxWeight - Weight) < 1000){
+		mes "你身上的道具太多，無法繼續對話。";
+		mes "請整理一下道具後再試一次。";
+		close;
+	}
+	disable_items;
+	mes "[RS26]";
+	mes strcharinfo(0)+".";
+	mes "歡迎，歡迎！";
+	next;
+	switch (select("探索裝置。:為幻影鎧甲附魔。:為幻影引擎翼附魔。:為幻影腿部附魔。:為幻影飾品[右]附魔:為幻影飾品[左]附魔")) {
+	case 1:
+		mes "^0000FF# 我是最新的全像技術，完善到能展現自然反應與手勢。 #^000000";
+		next;
+		mes "[RS26]";
+		mes "我的技術只能在未來都市找到。我是 RS26，雷格仙林機器人。";
+		npctalk "反抗軍：喔，那機器沒有模組就沒用。","Rebellion#171_cor_merchant",bc_self;
+		next;
+		mes "[RS26]";
+		mes "如果你帶來附有強化模組的幻影裝備，我會依你的希望強化它們。";
+		next;
+		mes "[RS26]";
+		mes "這些模組搭配標準裝備使用，不會損毀道具。不過可強化次數會依裝備而異。";
+		next;
+		mes "[RS26]";
+		mes "需要幫忙時再來找我喔～";
+		close;
+	case 2:
+		.@part = EQI_ARMOR;
+		.@index = 0;
+		setarray .@id,15376,15377;
+		break;
+	case 3:
+		.@part = EQI_GARMENT;
+		.@index = 1;
+		setarray .@id,20933,20934;
+		break;
+	case 4:
+		.@part = EQI_SHOES;
+		.@index = 3;
+		setarray .@id,22196,22197;
+		break;
+	case 5:
+		.@part = EQI_ACC_R;
+		.@index = 2;
+		setarray .@id,32207,32209;
+		break;
+	case 6:
+		.@part = EQI_ACC_L;
+		.@index = 2;
+		setarray .@id,32208,32210;
+		break;
+	}
+	switch (select("取消。:普通級。:稀有級。:獨特級。:傳說級。")) {
+	case 1:
+		mes "[RS26]";
+		mes "我到此為止。";
+		close;
+		
+	case 2:
+		.@min = 25670;
+		.@max = 25677;
+		break;
+		
+	case 3:
+		.@min = 25678;
+		.@max = 25692;
+		break;
+		
+	case 4:
+		.@min = 25693;
+		.@max = 25699;
+		break;
+		
+	case 5:
+		.@min = 25700;
+		.@max = 25705;
+		break;
+	}
+	.@menu$ = "取消。:";
+	for(.@i = .@min; .@i < (.@max + 1); .@i++){
+		.@module_id[getarraysize(.@module_id)] = .@i;
+		.@item_name$ = callfunc("F_ItemCn_All",.@i);
+		.@item_name$ = replacestr(.@item_name$,"Modification Module (","");
+		.@item_name$ = replacestr(.@item_name$,")","");
+		.@menu$ += (!countitem(.@i) ? "^AAAAAA":"") + .@item_name$ + (!countitem(.@i) ? "^000000:":":");
+	}
+	.@s = select(.@menu$);
+	switch( .@s ) {
+	case 1:
+		mes "[RS26]";
+		mes "我到此為止。";
+		close;
+		
+	default:
+		function module_check;
+		.@s -= 2;
+		.@equip_id = getequipid(.@part);
+		.@refine = getequiprefinerycnt(.@part);
+		for (.@i = 0; .@i < 4; .@i++)
+			.@card[.@i] = getequipcardid(.@part,.@i);
+		copyarray .@check[0],.@card[0],4;
+		if (!.@equip_id || .@id[0] != .@equip_id && .@id[1] != .@equip_id) {
+			mes "[RS26]";
+			mes "需要檢查裝備。那個東西不是這台裝置能處理的。";
+			close;
+		}
+		.@var$ = module_check(.@module_id[.@s],.@part,.@index);
+		explode(.@s$,.@var$,",");
+		switch (atoi(.@s$[0])) {
+			case 1:
+				mes "[RS26]";
+				mes "需要檢查模組。這台裝置偵測不到它。";
+				close;
+			case 2:
+				mes "[RS26]";
+				mes "看來你想強化的裝備已達上限。";
+				close;
+			case 3:
+				mes "[RS26]";
+				mes "必須持有符合效果的模組，才能進行強化。";
+				close;
+			case 4:
+				mes "[RS26]";
+				mes "此模組最多可附魔" + .@s$[1] + " " + (atoi(.@s$[1]) > 1 ? "次":"次") +"。看來模組閾值已達上限。";
+				close;
+			case 5:
+				.@item_name$ = callfunc("F_ItemCn_All",.@module_id[.@s]);
+				.@item_name$ = replacestr(.@item_name$,"Modification Module (","");
+				.@item_name$ = replacestr(.@item_name$,")","");
+				mes "[RS26]";
+				mes "^0000FF你選擇了" + callfunc("F_ItemCn_All",.@equip_id) + " " + .@item_name$ + "^000000";
+				mes "------------------";
+				mes "所選模組最多可在裝備上附魔^0000FF" + .@s$[2] + " " +  (atoi(.@s$[2]) > 1 ? "次":"次") +  "^000000。此裝備目前已用此模組附魔^0000FF" + .@s$[1] + ".";
+				mes "要繼續嗎？";
+				next;
+				if (select("我再考慮一下……:繼續吧。") == 1) {
+					mes "[RS26]";
+					mes "那麼，需要幫忙時再來找我喔～";
+					close;
+				}
+				for (.@i = 1; .@i < 4; .@i++) {
+					if (.@card[.@i] == 0) {
+						.@augment_slot = .@i;
+						break;
+					}
+				}
+				.@card[.@augment_slot] = atoi(.@s$[3]);
+				delitem .@module_id[.@s],1;
+				if (callfunc("F_IsEquipIDHack", .@part, .@equip_id) || callfunc("F_IsEquipRefineHack", .@part, .@refine) || callfunc("F_IsEquipCardHack", .@part, .@check[0], .@check[1], .@check[2], .@check[3]))
+					end;
+				specialeffect2 EF_REPAIRWEAPON;
+				// 2026-12-13 enchant_keep2: edit card slots in place (old delequip+getitem2 wiped random options/bound/grade/unique id)
+				.@ek_ix = getequipidx(.@part);
+				if (.@ek_ix < 0 || getequipid(.@part) != .@equip_id) {
+					mes "裝備已變更，請聯絡 GM。";
+					close;
+				}
+				unequipidx .@ek_ix;
+				setarray .@ek_c[0], .@card[0], .@card[1], .@card[2], .@card[3];
+				for (.@ek_k = 0; .@ek_k < 4; ++.@ek_k) {
+					if (getinventoryinfo(.@ek_ix, 6 + .@ek_k) != .@ek_c[.@ek_k]) {
+						if (setinventoryinfo(.@ek_ix, 6 + .@ek_k, .@ek_c[.@ek_k], 4) != 1)
+							logmes "enchant_keep2 FAIL idx=" + .@ek_ix + " slot=" + .@ek_k + " card=" + .@ek_c[.@ek_k];
+					}
+				}
+				mes "[RS26]";
+				mes "正在嘗試強化插槽 ^990000" + .@augment_slot + "^000000。";
+				close;
+		}
+	}
+	
+OnInit:
+	if (compare(strnpcinfo(0), "#craft") || compare(strnpcinfo(0), "#bio5"))
+		waitingroom strnpcinfo(1), 0;
+	setarray .module$,
+	"25670:29527:3,25671:29528:3,25687:29534:2,25688:29535:2,25689:29536:2,25693:29540:1",
+	"25670:29527:3,25671:29528:3,25690:29537:2,25691:29538:2,25692:29539:2,25695:29542:1",
+	"25672:4742:3,25673:4752:3,25674:4702:3,25675:4732:3,25676:4712:3,25677:4722:3,25678:29529:2,25679:29532:2,25680:4826:1,25681:4881:1,25682:4866:1,25683:4836:1,25696:29543:1,25697:29544:1,25698:29545:1,25699:29546:1",
+	"25670:29527:3,25671:29528:3,25684:29531:2,25685:29530:2,25686:29533:2,25694:29541:1",
+	"25700:29547,25701:29548,25702:29549,25703:29550,25704:29551,25705:29552";
+	end;
+	
+	function	module_check	{
+		if(!countitem(getarg(0)))
+			return "1";
+		for (.@i = 0; .@i < 4; .@i++)
+			.@card[.@i] = getequipcardid(getarg(1),.@i);
+		if(.@card[3]) return "2";
+		explode(.@T$,.module$[getarg(2)],",");
+		if(getarg(0) >= 25700 && getarg(0) <= 25705){
+			explode(.@TT$,.module$[4],",");
+			for (.@i = 0; .@i < getarraysize(.@TT$); .@i++) {
+				explode(.@module$,.@TT$[.@i],":");
+				if(getarg(0) == atoi(.@module$[0]))
+					.@enchant_id = atoi(.@module$[1]);
+				.@module = atoi(.@module$[0]);
+				.@enchant = atoi(.@module$[1]);
+				for (.@j = 1; .@j < 4; .@j++) {
+					if (.@card[.@j] == .@enchant)
+						return "4,1";
+				}
+			}
+			.@max = 1;
+		} else {
+			for (.@i = 0; .@i < getarraysize(.@T$); .@i++) {
+				explode(.@module$,.@T$[.@i],":");
+				if(getarg(0) == atoi(.@module$[0])){
+					.@enchant_id = atoi(.@module$[1]);
+					.@max = atoi(.@module$[2]);
+					break;
+				}
+			}
+		}
+		if(!.@enchant_id)
+			return "3";
+		for (.@j = 1; .@j < 4; .@j++) {
+			if (.@card[.@j] == .@enchant_id)
+				.@count++;
+		}
+		if (.@count == .@max)
+			return "4," + .@max;
+		return "5," + .@count + "," + .@max + "," + .@enchant_id;
+	}
+}

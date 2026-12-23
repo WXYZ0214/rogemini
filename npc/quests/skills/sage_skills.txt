@@ -1,0 +1,498 @@
+//===== rAthena Script ======================================= 
+//= Sage Skills Quests
+//===== By: ================================================== 
+//= Lupus, Reddozen
+//===== Current Version: ===================================== 
+//= 1.5
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Quests for skills: Create Converter, Elemental Change
+//===== Additional Comments: ================================= 
+//= 1.4 Rescripted to Aegis 10.3 standards. [5511]
+//= 1.5 Optimized. [Euphy]
+//============================================================
+
+yuno_in03,176,24,3	script	Mischna	755,{
+	if(BaseJob != Job_Sage) {
+		mes "[米秀娜]";
+		mes "日安，我是米秀娜，是這所";
+		mes "修巴依采勒比魔法學院的";
+		mes "指導老師之一。";
+		mes "請問你是不是賢者";
+		mes "或是智者呢？喔……你不是嗎？";
+		next;
+		mes "[米秀娜]";
+		mes "喔，那太可惜了。";
+		mes "很抱歉。但如果你";
+		mes "認識，或是旅途上遇到";
+		mes "任何賢者或智者，";
+		mes "請介紹他們來找我，如果他們還沒聽說過我提供的課程。";
+		next;
+		mes "[米秀娜]";
+		mes "抱歉打擾你，";
+		mes "也謝謝你";
+		mes "撥空聽我說話。祝";
+		mes "你旅途愉快，冒險者。";
+		close;
+	}
+	if(SAG_SK == 100) {
+		set .@Element, getskilllv("SA_ELEMENTFIRE") + getskilllv("SA_ELEMENTGROUND") + getskilllv("SA_ELEMENTWIND") + getskilllv("SA_ELEMENTWATER");
+		set .@Convert, getskilllv("SA_CREATECON");
+		if(.@Element && .@Convert) {
+			mes "[米秀娜]";
+			mes "如果你認識";
+			mes "還沒學過巴曼特爵士";
+			mes "捲軸上技能的";
+			mes "賢者或智者朋友，";
+			mes "請把他們介紹給我。";
+			next;
+			mes "[米秀娜]";
+			mes "我相信這些";
+			mes "元素相關的";
+			mes "技能，在戰鬥中";
+			mes "一定非常實用。";
+			mes "長遠來看，知識真的";
+			mes "就是力量……";
+			close;
+		}
+		mes "[米秀娜]";
+		mes "啊，你一定是不小心";
+		mes "忘了我教過你的";
+		mes "技能吧。也許是";
+		mes "弄丟了我給你的那卷";
+		mes "技能捲軸了？別";
+		mes "擔心，我會幫你想起來。";
+		next;
+		if(.@Element == 0) {
+			mes "[米秀娜]";
+			mes "你可以選擇";
+			mes "想學哪一種 ^FF0000屬性";
+			mes "變化^000000技能，就算是之前沒學過的";
+			mes "也沒關係，只要符合";
+			mes "該技能的要求即可。";
+			next;
+			mes "[米秀娜]";
+			mes "請記住，一旦";
+			mes "學會屬性變化";
+			mes "技能，就無法";
+			mes "更改了。那麼，你想";
+			mes "學哪一種技能呢？";
+			next;
+			setarray .@ReqSkill[0],280,283,282,281;
+			setarray .@ReqSkill$[0],"火屬性附加","地屬性附加","風屬性附加","水屬性附加";
+			setarray .@Skill[0],1018,1017,1019,1008;
+			setarray .@Skill$[0],"火","地","風","水";
+			while(1) {
+				set .@i, select("火屬性變化:地屬性變化:風屬性變化:水屬性變化")-1;
+				if(getskilllv(.@ReqSkill[.@i]) == 0) {
+					mes "[米秀娜]";
+					mes "很抱歉，你還沒有";
+					mes "學會 ^FF0000"+.@ReqSkill$[.@i]+"^000000 這個技能";
+					mes "這是學習 ^FF0000"+.@Skill$[.@i]+"屬性變化";
+					mes "技能^000000所需的。你需要先學會";
+					mes "必須先學會"+.@ReqSkill$[.@i]+"，或選擇其他";
+					mes "屬性變化技能。";
+					next;
+				}
+				else {
+					mes "[米秀娜]";
+					mes "很好，我這就";
+					mes "教你 ^FF0000"+.@Skill$[.@i];
+					mes "屬性變化^000000 技能";
+					mes "以及 ^FF0000元素轉換器";
+					mes "製作技能^000000。請保持";
+					mes "不動，我要開始詠唱了。";
+					next;
+					mes "[米秀娜]";
+					mes "%$#@!#$% 呀噗～～";
+					specialeffect2 EF_RUWACH;
+					next;
+					mes "[米秀娜]";
+					mes "呀噗！";
+					specialeffect2 EF_BRANDISHSPEAR;
+					next;
+					mes "^3355FF你成功";
+					mes "學會了"+.@Skill$[.@i]+"屬性變化";
+					mes "技能，以及元素";
+					mes "轉換器製作技能。^000000";
+					skill .@Skill[.@i],1,SKILL_PERM;
+					if(.@Convert == 0)
+						skill "SA_CREATECON",1,SKILL_PERM;
+					next;
+					break;
+				}
+			}
+		}
+		else if(.@Convert == 0) {
+			mes "[米秀娜]";
+			mes "好，我這就";
+			mes "詠唱一個";
+			mes "幫你回想起來的";
+			mes "法術。";
+			mes "別亂動，盡量";
+			mes "保持靜止……";
+			next;
+			mes "[米秀娜]";
+			mes "%$#@!#$% 呀噗～～";
+			specialeffect2 EF_RUWACH;
+			next;
+			mes "[米秀娜]";
+			mes "呀噗！";
+			specialeffect2 EF_BRANDISHSPEAR;
+			next;
+			mes "^3355FF你成功回想起了";
+			mes "元素轉換器";
+			mes "製作技能，現在";
+			mes "可以再次使用了。^000000";
+			skill "SA_CREATECON",1,SKILL_PERM;
+			next;
+		}
+		mes "[米秀娜]";
+		mes "啊，你果然如我";
+		mes "所想的一樣，很快就";
+		mes "學會了這些技能。那麼，";
+		mes "希望你將這些才能";
+		mes "用在正確的地方。";
+		mes "那麼就先告辭了，"+strcharinfo(0)+"。";
+		close;
+	}
+	else if(SAG_SK == 0) {
+		mes "[米秀娜]";
+		mes "日安，我是米秀娜，是這所";
+		mes "修巴依采勒比魔法學院的";
+		mes "指導老師之一。";
+		mes "有什麼能為你效勞的嗎？";
+		next;
+		select("我想求取新的知識。");
+		mes "[米秀娜]";
+		mes "啊，你就是 "+strcharinfo(0)+"。";
+		mes "我一直期待見到";
+		mes "你。為了追求真理與";
+		mes "知識，要不要看看";
+		mes "近來終於恢復完整的";
+		mes "巴曼特爵士的捲軸？";
+		next;
+		mes "[米秀娜]";
+		mes "巴曼特爵士的捲軸記載著";
+		mes "四大元素，也就是火、水、地、風的知識。";
+		mes "這些捲軸的知識可以應用在";
+		mes "賢者的";
+		mes "兩個新技能上。";
+		next;
+		mes "[米秀娜]";
+		mes "第一個叫做 ^FF0000屬性";
+		mes "變化^000000，它可以";
+		mes "依照自己學會的屬性變化技能，";
+		mes "改變指定魔物的屬性。";
+		mes "也就是你學過的那種屬性變化技能。";
+		next;
+		mes "[米秀娜]";
+		mes "第二個叫做";
+		mes "元素轉換器製作，";
+		mes "它可以製作";
+		mes "使用屬性變化技能時所需的轉換道具。";
+		next;
+		mes "[米秀娜]";
+		mes "雖然這兩個技能的知識";
+		mes "已經失落多年，";
+		mes "但我們終於";
+		mes "找回大部分了。";
+		mes "那麼，你準備好";
+		mes "學習這些技能了嗎？";
+		next;
+		if(select("晚點再說。:是的，我準備好了。") == 1) {
+			mes "[米秀娜]";
+			mes "啊，你現在一定很忙。";
+			mes "沒關係，等你";
+			mes "準備好想學的時候";
+			mes "再回來吧。那麼，";
+			mes "再會了，祝你有美好的一天～";
+			close;
+		}
+		mes "[米秀娜]";
+		mes "很好。首先，你";
+		mes "必須先學會元素";
+		mes "轉換器製作技能，這是";
+		mes "學習屬性變化技能的";
+		mes "屬性變化技能。";
+		next;
+		mes "[米秀娜]";
+		mes "請準備以下";
+		mes "材料，我們才能";
+		mes "製作一個基本的元素";
+		mes "轉換器，好讓你";
+		mes "學習技能。讓我看看，";
+		mes "你需要帶來……";
+		next;
+		mes "[米秀娜]";
+		mes "^ff00007 硬角^000000，";
+		mes "^ff000012 彩色昆蟲外殼^000000，";
+		mes "^ff000010 蝸牛殼^000000，";
+		mes "^ff00004 大卷軸^000000 和";
+		mes "^ff000010 蠍子尾巴^000000。^000000";
+		next;
+		mes "[米秀娜]";
+		mes "好的，我會在這裡";
+		mes "等你回來。";
+		mes "記住，我們需要";
+		mes "這些材料來製作";
+		mes "轉換器，這樣你就能照我的示範學習技能……";
+		set SAG_SK,1;
+		close;
+	}
+	else if(SAG_SK == 1) {
+		if (countitem(904) < 10 || countitem(947) < 7 || countitem(1013) < 12 || countitem(946) < 10 || countitem(7433) < 4) {
+			mes "[米秀娜]";
+			mes "嗯，你還沒收集齊";
+			mes "製作元素轉換器";
+			mes "所需的材料。";
+			mes "讓我提醒你";
+			mes "該帶什麼，";
+			mes "下次別忘了……";
+			next;
+			mes "[米秀娜]";
+			mes "^ff00007 硬角^000000，";
+			mes "^ff000012 彩色昆蟲外殼^000000，";
+			mes "^ff000010 蝸牛殼^000000，";
+			mes "^ff00004 大卷軸^000000 和";
+			mes "^ff000010 蠍子尾巴^000000。^000000";
+			next;
+			mes "[米秀娜]";
+			mes "別忘了，我們需要";
+			mes "這些道具來製作";
+			mes "轉換器，這樣你才能";
+			mes "看著我的示範，";
+			mes "學會元素轉換器";
+			mes "製作技能。";
+			close;
+		}
+		else {
+			mes "[米秀娜]";
+			mes "很好，你把東西都帶來了。";
+			mes "現在，讓我說明這個技能。";
+			mes "賢者學會的技能";
+			mes "決定你能製作哪種屬性的轉換器。";
+			next;
+			mes "[米秀娜]";
+			mes "^FF0000火屬性附加^000000 技能可以";
+			mes "製作火屬性的";
+			mes "轉換器。^FF0000地屬性附加^000000";
+			mes "技能可以製作";
+			mes "地屬性的轉換器。";
+			next;
+			mes "[米秀娜]";
+			mes "^FF0000風屬性附加^000000 可以製作";
+			mes "風屬性的";
+			mes "轉換器，而 ^FF0000水屬性附加^000000";
+			mes "可以製作水屬性的";
+			mes "轉換器。這樣";
+			mes "說明你就都聽懂了吧？";
+			next;
+			mes "[米秀娜]";
+			mes "而你的元素轉換器";
+			mes "製作成功率取決於";
+			mes "火屬性附加、地屬性附加、風屬性附加、";
+			mes "水屬性附加等技能的等級，";
+			mes "以及你的能力。";
+			next;
+			mes "[米秀娜]";
+			mes "現在，請收下這份";
+			mes "巴曼特爵士的捲軸，";
+			mes "在你使用元素轉換器製作技能";
+			mes "製作轉換器時，";
+			mes "請把它當作";
+			mes "參考。";
+			next;
+			mes "^3355FF你學會了";
+			mes "元素轉換器";
+			mes "製作技能！";
+			mes "這都多虧了你複習巴曼特爵士的捲軸。^000000";
+			specialeffect2 EF_ABSORBSPIRITS;
+			delitem 904,10; // Scorpion_Tail
+			delitem 947,7; // Horn
+			delitem 1013,12; // Rainbow_Shell
+			delitem 946,10; // Snail's_Shell
+			delitem 7433,4; // Blank_Scroll
+			set SAG_SK,2;
+			skill "SA_CREATECON",1,SKILL_PERM;
+			next;
+			mes "[米秀娜]";
+			mes "哇，"+strcharinfo(0)+"！";
+			mes "你學會那個技能";
+			mes "的速度真快！難怪";
+			mes "大家都說你是";
+			mes "數一數二的賢者！";
+			next;
+			mes "[米秀娜]";
+			mes "現在你準備好要";
+			mes "學另一個技能了，";
+			mes "也就是屬性變化。好的，";
+			mes "我還需要準備一些東西，";
+			mes "所以我們之後";
+			mes "再見面談，好嗎？";
+			close;
+		}
+	}
+	else if(SAG_SK == 2) {
+		if(getskilllv("SA_CREATECON") == 0) {
+			skill "SA_CREATECON",1,SKILL_PERM;
+			mes "- 我在與米秀娜交談時，想起了 ^ff0000元素轉換器製作技能^000000！ -";
+			next;
+		}
+		mes "[米秀娜]";
+		mes "你可以選擇";
+		mes "想學哪一種 ^FF0000屬性";
+		mes "變化^000000技能，就算是之前沒學過的";
+		mes "也沒關係，只要符合";
+		mes "該技能的要求即可。";
+		next;
+		mes "[米秀娜]";
+		mes "請記住，一旦";
+		mes "學會屬性變化";
+		mes "技能，就無法";
+		mes "更改了。那麼，你想";
+		mes "學哪一種技能呢？";
+		next;
+		setarray .@ReqSkill[0],280,283,282,281;
+		setarray .@ReqSkill$[0],"火屬性附加","地屬性附加","風屬性附加","水屬性附加";
+		setarray .@ReqItem$[0],"火靈礦石","地靈礦石","風靈礦石","水靈礦石";
+		setarray .@Skill$[0],"火","地","風","水";
+		while(1) {
+			set .@i, select("火屬性變化:地屬性變化:風屬性變化:水屬性變化")-1;
+			if(getskilllv(.@ReqSkill[.@i]) == 0) {
+				mes "[米秀娜]";
+				mes "很抱歉，你還沒有";
+				mes "學會 ^FF0000"+.@ReqSkill$[.@i]+"^000000 這個技能";
+				mes "這是學習"+.@Skill$[.@i]+"屬性變化技能所必需的。請先學會屬性附加";
+				mes .@ReqSkill$[.@i]+"，或選擇其他屬性變化技能讓我教你。";
+				next;
+			}
+			else {
+				mes "[米秀娜]";
+				mes "那麼，請";
+				mes "準備以下道具，";
+				mes "以便學習";
+				mes .@Skill$[.@i]+"屬性變化技能。";
+				next;
+				mes "[米秀娜]";
+				mes "^FF000020 "+.@ReqItem$[.@i]+"^000000，";
+				mes "^FF00001 斐揚水溶液試管^000000 和";
+				mes "^FF00001 夢羅克水溶液試管^000000。請";
+				mes "準備好所有材料後，";
+				mes "再回來找我。";
+				set SAG_SK, 10 * (.@i+1); //10,20,30,40
+				close;
+			}
+		}
+	}
+	else if(SAG_SK == 10 || SAG_SK == 20 || SAG_SK == 30 || SAG_SK == 40) {
+		if(getskilllv("SA_CREATECON") == 0) {
+			skill "SA_CREATECON",1,SKILL_PERM;
+			mes "- 我在與米秀娜交談時，想起了 ^ff0000元素轉換器製作技能^000000！ -";
+			next;
+		}
+		set .@i, (SAG_SK/10) - 1;
+		setarray .@ReqItem[0],990,993,992,991;
+		setarray .@ReqItem$[0],"火靈礦石","地靈礦石","風靈礦石","水靈礦石";
+		setarray .@Skill[0],1018,1017,1019,1008;
+		setarray .@Skill$[0],"火","地","風","水";
+		if (countitem(.@ReqItem[.@i]) < 20 || countitem(1089) < 1 || countitem(1088) < 1) {
+			mes "[米秀娜]";
+			mes "你是不是收集材料";
+			mes "遇到困難了？";
+			mes "以防萬一，讓我";
+			mes "提醒你需要帶";
+			mes "什麼來學習"+.@Skill$[.@i];
+			mes "屬性變化技能。";
+			next;
+			mes "[米秀娜]";
+			mes "^ff000020 "+.@ReqItem$[.@i]+"^000000，";
+			mes "^ff00001 斐揚水溶液試管^000000 和";
+			mes "^ff00001 夢羅克水溶液試管^000000。請";
+			mes "別忘了，把材料";
+			mes "準備好，下次";
+			mes "見到我的時候帶來，好嗎？";
+			close;
+		}
+		mes "[米秀娜]";
+		mes "啊，你回來了。我現在";
+		mes "終於可以教你";
+		mes .@Skill$[.@i]+"屬性變化技能。";
+		mes "這個技能有機會";
+		mes "永久將指定魔物的";
+		mes "屬性變成 "+.@Skill$[.@i]+"。";
+		next;
+		mes "[米秀娜]";
+		mes "記住，你必須";
+		mes "使用元素轉換器才能";
+		mes "施放這個技能，而且它跟元素轉換器";
+		mes "製作技能一樣擁有成功率。";
+		mes "所以請注意這一點。";
+		next;
+		mes "[米秀娜]";
+		mes "那麼，"+strcharinfo(0)+"，";
+		mes "我這就詠唱一個";
+		mes "讓你記住";
+		mes ""+.@Skill$[.@i]+"屬性變化";
+		mes "技能。試著保持不動……";
+		next;
+		mes "^3355FF米秀娜開始詠唱";
+		mes "奇怪的咒文，";
+		mes "柔和的藍光";
+		mes "圍繞著他的身體，";
+		mes "漸漸變得明亮而強烈。^000000";
+		specialeffect2 EF_RUWACH;
+		next;
+		mes "[米秀娜]";
+		mes "@#$%^~ 呀噗！";
+		specialeffect2 EF_BRANDISHSPEAR;
+		delitem .@ReqItem[.@i],20;
+		delitem 1089,1; // Payon Potion
+		delitem 1088,1; // Morocc Potion
+		set SAG_SK,100;
+		skill .@Skill[.@i],1,0;
+		next;
+		mes "[米秀娜]";
+		mes strcharinfo(0)+"……";
+		mes "我很高興，你已經";
+		mes "成功記住了";
+		mes .@Skill$[.@i]+"屬性變化技能。";
+		mes "希望它在戰鬥中";
+		mes "能幫上你的忙。那麼，再會了～";
+		close;
+	}
+	else {
+		mes "[米秀娜]";
+		mes "如果你認識";
+		mes "還沒學過巴曼特爵士";
+		mes "捲軸上技能的";
+		mes "賢者或智者朋友，";
+		mes "請把他們介紹給我。";
+		next;
+		mes "[米秀娜]";
+		mes "我相信這些";
+		mes "元素相關的";
+		mes "技能，在戰鬥中";
+		mes "一定非常實用。";
+		mes "長遠來看，知識真的";
+		mes "就是力量……";
+		close;
+	}
+}
+
+//============================================================ 
+// Old changelog
+//===== Additional Comments: ================================= 
+//= 1.0 for fully working skills only [Lupus]
+//= 1.1 Added more new skill quests for more classes [Lupus]
+//= Somehow eA engine doesn't let you keep learn't skill V_V'
+//= 1.2 Added to correct locations, correct NPC's, fixed
+//= some of the items required and made them into real
+//= quests. [Reddozen] 
+//= 1.3 Fixed bugs and minor typos. Optimized [Lupus]
+//= 1.3a fixed an item ID typo, thx 2Spiritual Kid
+//= 1.3b Splitted into different files [DracoRPG]
+//= 1.3c Fixed some typos [IVBela]
+//============================================================

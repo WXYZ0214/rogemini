@@ -1,0 +1,1339 @@
+//===== rAthena Script =======================================
+//= Lost Farm in Time
+//===== Description: =========================================
+//= [Walkthrough Conversion]
+//= Episode 17.2 Lost Farm in Time
+//===== Changelog: ===========================================
+//= 1.0 Initial release [crazyarashi]
+//= 1.1 Optimizations and cleanup [Everade]
+//= 1.2 Cleanup [Capuche]
+//============================================================
+
+prontera,58,50,3	script	失落時光農場入口#greeen	4_EP17_BASIC_B,{
+	if (checkweight(1000103,30) == 0) {
+		mes "- 因為身上道具太多，無法繼續任務。 -";
+		close;
+	}
+	if (BaseLevel < 150) {
+		mes "[露伊娜]";
+		mes "此副本限 150 級以上進入。";
+		close;
+	}
+	if (isbegin_quest(8586) < 2) {
+		if (isbegin_quest(8586) == 0)
+			setquest 8586;
+		completequest 8586;
+	}
+	if (isbegin_quest(8589) == 1) {
+		mes "[露伊娜]";
+		mes "辛苦你完成了失落時光農場的收成！這是你的初次通關獎勵。";
+		completequest 8589;
+		getitem 1000103,30;	// Barmund's Meal Ticket
+		getexp 3094009,0;
+		next;
+	}
+	.@md_name$ = "失落時光農場";
+	.@reenter = 0;
+	if (callfunc("F_REInstCanReenter", .@md_name$)) .@reenter = 1; else if (checkquest(8587,PLAYTIME) >= 0) erasequest 8587; // FreeRO daily-count: no cooldown
+	switch( checkquest(8587,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		if (callfunc("F_REInstCanReenter", .@md_name$)) {
+			.@reenter = 1;
+			break;
+		}
+		mes "[露伊娜]";
+		mes "今天需要的收成都完成了，你仍在冷卻時間中，請稍後再來。";
+		close;
+	case 2:
+		erasequest 8587;
+		break;
+	}
+	.@party_id = getcharid(1);
+	if (.@party_id < 1) {
+		mes "^FF0000請先組成隊伍才能進入失落時光農場。^000000";
+		close;
+	}
+
+	if (!.@reenter) {
+		setarray .@item[0],1000093,1000094,1000095,1000096,1000097,1000098;
+		for ( .@i = 0; .@i < 6; ++.@i ) {
+			if (countitem(.@item[.@i]) > 0) {
+				.@count = 1;
+				delitem .@item[.@i], countitem(.@item[.@i]);
+			}
+		}
+		if (.@count > 0) {
+			mes "[露伊娜]";
+			mes "已幫你清理先前遺留的火龍果尾巴。下次離開前記得交給絲綢換餐券喔！";
+			next;
+		}
+	}
+	mes "[露伊娜]";
+	if (.@reenter)
+		mes "你先前進入的「失落時光農場」仍在進行中，要重新返回嗎？";
+	else
+		mes "你好，" + strcharinfo(0) + "。要進入「失落時光農場」嗎？";
+	switch( select( (!.@reenter && is_party_leader() ? "建立" + .@md_name$ : ""), (.@reenter ? "重新返回副本" : "進入副本"), "取消" ) ) {
+	case 1:
+		if (instance_create(.@md_name$) < 0) {
+			dispbottom "副本「" + .@md_name$ + "」建立失敗（可能已有進行中的副本）。";
+			close;
+		}
+		mes "[露伊娜]";
+		mes "農場已準備完成，請直接點「進入副本」（隊長進場將自動拉入同地圖隊員）。";
+		close;
+	case 2:
+		.@src_map$ = strcharinfo(3);
+		if (instance_enter(.@md_name$) != IE_OK) {
+			mes "^FF0000尚未建立紀念副本。^000000";
+			close;
+		}
+		if (!.@reenter) {
+			setquest 8587;
+			callfunc "F_REInstMarkEntered", .@md_name$;
+			if (isbegin_quest(8588) > 0)
+				erasequest 8588;
+			setquest 8588;
+		}
+		mapannounce "prontera", "" + strcharinfo(0) + "（隊伍：" + getpartyname(.@party_id) + "）正在進入 " + .@md_name$ + "。", bc_map, "0x00FF99";
+		callfunc "F_REInstPullParty", .@md_name$, .@src_map$, 150, 8587, 0, 0, 1;
+		end;
+	case 3:
+		end;
+	}
+	end;
+
+OnInit:
+	waitingroom "[T5] 失落時光農場",0;
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "checkquest(8587,PLAYTIME) == -1" );
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "checkquest(8587,PLAYTIME) == 2" );
+	end;
+}
+
+
+1@lost,1,1,0	script	#lost_farm_control	-1,{
+	end;
+OnInstanceInit:
+	'lost_farm = 0;
+	deletearray 'banghae;
+	'map_lost$ = instance_mapname("1@lost");
+	end;
+}
+
+1@lost,161,40,0	script	#startline	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch:
+	if (!is_party_leader())
+		end;
+	disablenpc();
+	// FreeRO: 跳過開場對話，進場 1 秒後直接刷第一波火龍果開打
+	'lost_farm = 1;
+	enablenpc instance_npcname("木箱#01");
+	donpcevent instance_npcname("木箱#01") + "::OnStart";
+	end;
+}
+
+1@lost,163,47,3	script(DISABLED)	木箱#01	4_WOODBOX,{
+	if (!is_party_leader()) {
+		mes "[絲綢]";
+		mes "我要和訪客的隊長談談！";
+		mes "請把隊長帶來！";
+		close;
+	}
+	if ('lost_farm == 0) {
+		mes "[絲綢]";
+		mes "歡迎來到飼育場！我是負責收集的絲綢！";
+		npctalk "絲綢：歡迎來到飼育場！我是負責收集的絲綢！";
+		next;
+		mes "[絲綢]";
+		mes "呀……救命！";
+		npctalk "絲綢：呀……救命！";
+		close2;
+		if ('lost_farm == 0) {
+			'lost_farm = 1;
+			donpcevent instance_npcname("木箱#01") + "::OnStart";
+		}
+		end;
+	}
+	npctalk "絲綢：讓帕泰亞冷靜下來！";
+	end;
+
+OnStart:
+	sleep 1000;
+	.@event$ = instance_npcname("木箱#01") + "::OnMobDead";
+	monster 'map_lost$,155,43,"King Eyes",20660,1, .@event$;
+	monster 'map_lost$,154,50,"Happy",20664,1, .@event$;
+	monster 'map_lost$,158,49,"Toto",20661,1, .@event$;
+	monster 'map_lost$,162,48,"Lightning",20662,1, .@event$;
+	monster 'map_lost$,168,49,"Cutie",20660,1, .@event$;
+	monster 'map_lost$,170,45,"Woody",20663,1, .@event$;
+	monster 'map_lost$,165,42,"Rusk",20664,1, .@event$;
+	end;
+OnMobDead:
+	if (mobcount('map_lost$, instance_npcname("木箱#01") + "::OnMobDead") == 0) {
+		'lost_farm = 2;
+		disablenpc();
+		enablenpc instance_npcname("絲綢#01");
+		sleep 1000;
+		npctalk "絲綢：！！", instance_npcname("絲綢#01");
+	}
+	end;
+}
+
+
+1@lost,163,47,3	script(DISABLED)	絲綢#01	4_EP17_BASKET,{
+	if (!is_party_leader()) {
+		mes "[絲綢]";
+		mes "我要和訪客的隊長談談！";
+		mes "請把隊長帶來！";
+		close;
+	}
+	if ('lost_farm != 2)
+		end;
+	mes "[絲綢]";
+	mes "謝謝你救了我！露伊娜說帕泰亞是很溫和的生物！";
+	npctalk "絲綢：謝謝你救了我！露伊娜說帕泰亞是很溫和的生物！";
+	next;
+	mes "[絲綢]";
+	mes "你也看見了！好可怕！";
+	npctalk "絲綢：你也看見了！好可怕！";
+	next;
+	mes "[絲綢]";
+	mes "每隻餵食、擁抱五分鐘？牠們一直露出牙齒，我要怎麼摸牠們？";
+	npctalk "絲綢：每隻餵食、擁抱五分鐘？牠們一直露出牙齒，我要怎麼摸牠們？";
+	next;
+	mes "[絲綢]";
+	mes "五分鐘內還有什麼事要做！";
+	npctalk "絲綢：五分鐘內還有什麼事要做！";
+	next;
+	mes "[絲綢]";
+	mes "...";
+	npctalk "絲綢：……";
+	next;
+	mes "[絲綢]";
+	mes "親愛的訪客……";
+	npctalk "絲綢：親愛的訪客……";
+	next;
+	mes "[絲綢]";
+	mes "我明白露伊娜為什麼要找更多工人了，她一個人根本來不及收成。";
+	npctalk "絲綢：我明白露伊娜為什麼要找更多工人了，她一個人根本來不及收成。";
+	next;
+	mes "[絲綢]";
+	mes "不過，比起摸牠五分鐘，像你剛才那樣抱著牠玩會更快。";
+	npctalk "絲綢：不過，比起摸牠五分鐘，像你剛才那樣抱著牠玩會更快。";
+	next;
+	mes "[絲綢]";
+	mes "……可是我抓不住牠。";
+	npctalk "絲綢：……可是我抓不住牠。";
+	next;
+	mes "[絲綢]";
+	mes "我們繼續去下一個棲息區，就在附近。準備好了嗎？出發！";
+	npctalk "絲綢：我們繼續去下一個棲息區，就在附近。準備好了嗎？出發！";
+	close2;
+	if ('lost_farm == 2) {
+		'lost_farm = 3;
+		disablenpc();
+		enablenpc instance_npcname("絲綢#02");
+		instance_warpall 'map_lost$,218,149,instance_id();
+	}
+	end;
+}
+
+
+1@lost,214,146,3	script(DISABLED)	絲綢#02	4_EP17_BASKET,{
+	if (!is_party_leader()) {
+		mes "[絲綢]";
+		mes "我要和訪客的隊長談談！";
+		mes "請把隊長帶來！";
+		close;
+	}
+	if ('lost_farm == 3) {
+		mes "[絲綢]";
+		mes "這個設施……如你所見，是適合飼養我們鱗片朋友的地方。";
+		npctalk "絲綢：這個設施……如你所見，是適合飼養我們鱗片朋友的地方。";
+		next;
+		mes "[絲綢]";
+		mes "無論植物或動物，這裡的溫度與濕度都保持穩定。";
+		npctalk "絲綢：無論植物或動物，這裡的溫度與濕度都保持穩定。";
+		next;
+		mes "[絲綢]";
+		mes "我聽說這裡對人類不太舒服，呼吸還順利嗎？";
+		npctalk "絲綢：我聽說這裡對人類不太舒服，呼吸還順利嗎？";
+		next;
+		mes "[絲綢]";
+		mes "我也要在這裡灑些食物。快點做完吧，我先躲起來……";
+		npctalk "絲綢：我也要在這裡灑些食物。快點做完吧……我先躲起來。";
+		next;
+		mes "[絲綢]";
+		mes "嘿……大家，吃飯時間到了～";
+		npctalk "絲綢：嘿……大家，吃飯時間到了～";
+		close2;
+		if ('lost_farm == 3) {
+			'lost_farm = 4;
+			npctalk "絲綢：我已經灑好食物了，牠們很快就會出現！";
+			disablenpc();
+			donpcevent instance_npcname("木箱#02") + "::OnStart";
+		}
+		end;
+	}
+	if ('lost_farm == 4) {
+		mes "[絲綢]";
+		mes "哈、哈……我剛才嚇壞了……";
+		npctalk "絲綢：哈、哈……我剛才嚇壞了……";
+		next;
+		mes "[" + strcharinfo(0) + "]";
+		mes "你確定你現在不是在玩嗎？";
+		unittalk getcharid(3), "" + strcharinfo(0) + "：你確定你現在不是在玩嗎？";
+		next;
+		mes "[絲綢]";
+		mes "我想牠們喜歡這樣。我之前說過，只有心情好的時候才會長出尾巴。";
+		npctalk "絲綢：我想牠們喜歡這樣。我之前說過，只有心情好的時候才會長出尾巴。";
+		next;
+		mes "[絲綢]";
+		mes "話說，我們要不要去下一個地點……？工作還沒完成呢……";
+		npctalk "絲綢：話說，我們要不要去下一個地點……？工作還沒完成呢……";
+		next;
+		mes "[絲綢]";
+		mes "下一個是有岩石和沙子的遊樂區。收成時得先把沙子抖掉……";
+		npctalk "絲綢：下一個是有岩石和沙子的遊樂區。收成時得先把沙子抖掉……";
+		close2;
+		if ('lost_farm == 4) {
+			'lost_farm = 5;
+			disablenpc();
+			enablenpc instance_npcname("絲綢#03");
+			instance_warpall 'map_lost$,86,101,instance_id();
+		}
+		end;
+	}
+	end;
+}
+
+1@lost,214,146,3	script(DISABLED)	木箱#02	4_WOODBOX,{
+	npctalk "絲綢：救命！我要被帕泰亞吃掉了！";
+	end;
+OnStart:
+	enablenpc();
+	sleep 1000;
+	.@event$ = instance_npcname("木箱#02") + "::OnMobDead";
+	monster 'map_lost$,210,148,"Lucy",20662,1, .@event$;
+	monster 'map_lost$,208,153,"Elizabeth",20660,1, .@event$;
+	monster 'map_lost$,215,151,"Dorothy",20664,1, .@event$;
+	monster 'map_lost$,216,151,"Clara",20661,1, .@event$;
+	monster 'map_lost$,211,143,"Coco",20662,1, .@event$;
+	monster 'map_lost$,211,144,"Cloud",20663,1, .@event$;
+	monster 'map_lost$,216,151,"Harmony",20660,1, .@event$;
+	sleep 3000;
+	npctalk "絲綢：嘿～救命啊～～～～";
+	sleep 3000;
+	npctalk "絲綢：救救自動人偶～～～～～";
+	end;
+OnMobDead:
+	.@count = mobcount('map_lost$, instance_npcname("木箱#02") + "::OnMobDead");
+	if (.@count == 0) {
+		'lost_farm = 4;
+		disablenpc();
+		enablenpc instance_npcname("絲綢#02");
+		npctalk "絲綢：……結束了嗎？", instance_npcname("絲綢#02");
+		end;
+	}
+	npctalk "絲綢：還剩下 " + .@count + " 隻！";
+	end;
+}
+
+
+1@lost,91,92,3	script(DISABLED)	絲綢#03	4_EP17_BASKET,{
+	if (!is_party_leader()) {
+		mes "[絲綢]";
+		mes "我要和訪客的隊長談談！";
+		mes "請把隊長帶來！";
+		close;
+	}
+	if ('lost_farm == 5) {
+		mes "[絲綢]";
+		mes "別在意我現在的位置……";
+		npctalk "絲綢：別在意我現在的位置……";
+		next;
+		mes "[絲綢]";
+		mes "就算牠們想來玩，也至少別找我玩。";
+		npctalk "絲綢：就算牠們想來玩，也至少別找我玩。";
+		next;
+		mes "[絲綢]";
+		mes "不過我覺得牠們應該和你玩才對！沒錯！";
+		npctalk "絲綢：不過我覺得牠們應該和你玩才對！沒錯！";
+		next;
+		mes "[絲綢]";
+		mes "總之，下一次收成也拜託你了！嘿，大家～開飯囉～～";
+		npctalk "絲綢：總之，下一次收成也拜託你了！嘿，大家～開飯囉～～";
+		close2;
+		if ('lost_farm == 5) {
+			'lost_farm = 6;
+			npctalk "絲綢：我已經灑好食物了，牠們很快就會出現！";
+			disablenpc();
+			donpcevent instance_npcname("木箱#03") + "::OnStart";
+		}
+		end;
+	}
+	if ('lost_farm == 7) {
+		mes "[絲綢]";
+		mes "嗚……";
+		npctalk "絲綢：嗚……";
+		next;
+		mes "[絲綢]";
+		mes "你和我……全身都是沙子……";
+		npctalk "絲綢：你和我……全身都是沙子……";
+		next;
+		mes "[絲綢]";
+		mes "我有防水防塵功能，核心沒有問題。";
+		npctalk "絲綢：我有防水防塵功能，核心沒有問題。";
+		next;
+		mes "[絲綢]";
+		mes "我是在生氣嗎？對訪客？不……";
+		npctalk "絲綢：我是在生氣嗎？對訪客？不……";
+		next;
+		mes "[絲綢]";
+		mes "自動人偶……我可以生氣嗎？……嗯……";
+		npctalk "絲綢：自動人偶……我可以生氣嗎？……嗯……";
+		next;
+		mes "[絲綢]";
+		mes "……現在還不行，但我覺得自己好像可以……嗯……";
+		npctalk "絲綢：……現在還不行，但我覺得自己好像可以……嗯……";
+		next;
+		mes "[絲綢]";
+		mes "下一站是有綠洲般水池的遊樂區，我們走吧……";
+		npctalk "絲綢：下一站是有綠洲般水池的遊樂區，我們走吧……";
+		close2;
+		if ('lost_farm == 7) {
+			'lost_farm = 8;
+			disablenpc();
+			enablenpc instance_npcname("絲綢#04");
+			instance_warpall 'map_lost$,226,256,instance_id();
+		}
+		end;
+	}
+	end;
+}
+
+1@lost,91,92,3	script(DISABLED)	木箱#03	4_WOODBOX,{
+	npctalk "絲綢：呀啊！";
+	end;
+OnStart:
+	enablenpc();
+	sleep 1000;
+	.@event$ = instance_npcname("木箱#03") + "::OnMobDead";
+	monster 'map_lost$,81,103,"Lotti",20661,1, .@event$;
+	monster 'map_lost$,81,99,"Sally",20660,1, .@event$;
+	monster 'map_lost$,82,95,"Glory",20662,1, .@event$;
+	monster 'map_lost$,91,108,"Connie",20664,1, .@event$;
+	monster 'map_lost$,92,105,"Boris",20661,1, .@event$;
+	monster 'map_lost$,92,99,"Rony",20664,1, .@event$;
+	monster 'map_lost$,89,94,"Mikey",20663,1, .@event$;
+	sleep 3000;
+	npctalk "絲綢：哦，不要過來～～～";
+	sleep 3000;
+	npctalk "絲綢：不要找我，不要找我～～～";
+	end;
+OnMobDead:
+	.@count = mobcount('map_lost$, instance_npcname("木箱#03") + "::OnMobDead");
+	if (.@count == 0) {
+		'lost_farm = 7;
+		disablenpc();
+		enablenpc instance_npcname("絲綢#03");
+		end;
+	}
+	npctalk "絲綢：還剩下 " + .@count + " 隻！";
+	end;
+}
+
+
+
+
+
+
+1@lost,232,257,3	script(DISABLED)	絲綢#04	4_EP17_BASKET,{
+	if (!is_party_leader()) {
+		mes "[絲綢]";
+		mes "我要和訪客的隊長談談！";
+		mes "請把隊長帶來！";
+		close;
+	}
+	if ('lost_farm == 8) {
+		mes "[絲綢]";
+		mes "再說一次，別在意我現在的位置……";
+		npctalk "絲綢：再說一次，別在意我現在的位置……";
+		next;
+		mes "[絲綢]";
+		mes "你覺得如何？第一次做就表現得很好呢。";
+		npctalk "絲綢：你覺得如何？第一次做就表現得很好呢。";
+		next;
+		mes "[絲綢]";
+		mes "果然，你很有天分！我沒看錯！";
+		npctalk "絲綢：果然，你很有天分！我沒看錯！";
+		next;
+		mes "[絲綢]";
+		mes "你覺得自動人偶會奉承別人嗎？我只是說實話。";
+		npctalk "絲綢：你覺得自動人偶會奉承別人嗎？我只是說實話。";
+		next;
+		mes "[絲綢]";
+		mes "看看你的天分，再把食物灑出去吧！大家～～開飯囉～～～";
+		npctalk "絲綢：看看你的天分，再把食物灑出去吧！大家～～開飯囉～～～";
+		close2;
+		if ('lost_farm == 8) {
+			'lost_farm = 9;
+			disablenpc();
+			donpcevent instance_npcname("木箱#04") + "::OnStart";
+		}
+		end;
+	}
+	if ('lost_farm == 10) {
+		mes "[絲綢]";
+		mes "...";
+		npctalk "絲綢：……";
+		next;
+		mes "[" + strcharinfo(0) + "]";
+		mes "你還好嗎？";
+		unittalk getcharid(3), "" + strcharinfo(0) + "：你還好嗎？";
+		next;
+		mes "[絲綢]";
+		mes "我覺得習慣訪客和習慣這種工作，是兩回事。";
+		npctalk "絲綢：我覺得習慣訪客和習慣這種工作，是兩回事。";
+		next;
+		mes "[絲綢]";
+		mes "我們前往下一個地點吧！";
+		npctalk "絲綢：我們前往下一個地點吧！";
+		next;
+		mes "[" + strcharinfo(0) + "]";
+		mes "還有別的嗎？";
+		unittalk getcharid(3), "" + strcharinfo(0) + "：還有別的嗎？";
+		next;
+		mes "[絲綢]";
+		mes "從外面看似乎只是小溫室，其實是幻象。看看天花板……很高吧？";
+		npctalk "絲綢：從外面看似乎只是小溫室，其實是幻象。看看天花板……很高吧？";
+		next;
+		mes "[絲綢]";
+		mes "我總是帶訪客來這裡，是有原因的。";
+		npctalk "絲綢：我總是帶訪客來這裡，是有原因的。";
+		next;
+		mes "[絲綢]";
+		mes "下一站在入口附近，不過根據露伊娜的情報，那裡是容易打瞌睡的區域。牠是不是快醒了？";
+		npctalk "絲綢：下一站在入口附近，不過根據露伊娜的情報，那裡是容易打瞌睡的區域。牠是不是快醒了？";
+		close2;
+		if ('lost_farm == 10) {
+			'lost_farm = 11;
+			disablenpc();
+			enablenpc instance_npcname("絲綢#05");
+			instance_warpall 'map_lost$,242,117,instance_id();
+		}
+		end;
+	}
+	end;
+}
+
+1@lost,232,257,3	script(DISABLED)	木箱#04	4_WOODBOX,{
+	npctalk "絲綢：不要過來！不要過來！";
+	end;
+OnStart:
+	enablenpc();
+	npctalk "絲綢：嘿，大家～別找我～";
+	sleep 1000;
+	.@event$ = instance_npcname("木箱#04") + "::OnMobDead";
+	monster 'map_lost$,227,261,"Rudolf",20664,1, .@event$;
+	monster 'map_lost$,223,262,"Daisy",20663,1, .@event$;
+	monster 'map_lost$,217,260,"Adonis",20660,1, .@event$;
+	monster 'map_lost$,216,252,"Bingo",20662,1, .@event$;
+	monster 'map_lost$,223,253,"Molly",20663,1, .@event$;
+	monster 'map_lost$,228,247,"Sammy",20661,1, .@event$;
+	monster 'map_lost$,234,253,"Joy",20662,1, .@event$;
+	sleep 3000;
+	npctalk "絲綢：不要過來！不要過來～～～";
+	sleep 3000;
+	npctalk "絲綢：別往這邊來～～～～！";
+	end;
+OnMobDead:
+	.@count = mobcount('map_lost$, instance_npcname("木箱#04") + "::OnMobDead");
+	if (.@count == 0) {
+		'lost_farm = 10;
+		disablenpc();
+		enablenpc instance_npcname("絲綢#04");
+		npctalk "絲綢：……哎呀……", instance_npcname("絲綢#04");
+		end;
+	}
+	npctalk "絲綢：還剩下 " + .@count + " 隻！";
+	end;
+}
+
+
+1@lost,247,119,3	script(DISABLED)	絲綢#05	4_EP17_BASKET,{
+	if (!is_party_leader()) {
+		mes "[絲綢]";
+		mes "我要和訪客的隊長談談！";
+		mes "請把隊長帶來！";
+		close;
+	}
+	if ('lost_farm == 11) {
+		mes "[絲綢]";
+		mes "深呼吸……深呼吸……";
+		npctalk "絲綢：深呼吸……深呼吸……";
+		next;
+		mes "[絲綢]";
+		mes "什麼？自動人偶也會深呼吸？如果控制不了心情，誰不想喘口氣呢？";
+		npctalk "絲綢：什麼？自動人偶也會深呼吸？如果控制不了心情，誰不想喘口氣呢？";
+		next;
+		mes "[絲綢]";
+		mes "不是用肺……話說回來，帕泰亞是怎麼發出聲音的？";
+		npctalk "絲綢：不是用肺……話說回來，帕泰亞是怎麼發出聲音的？";
+		next;
+		mes "[絲綢]";
+		mes "……我不想害怕。";
+		npctalk "絲綢：……我不想害怕。";
+		next;
+		mes "[絲綢]";
+		mes "那我們繼續前進……這裡的帕泰亞都很愛睡，反應可能有點不同。好了，大家……過來吧……";
+		npctalk "絲綢：那我們繼續前進……這裡的帕泰亞都很愛睡，反應可能有點不同。好了，大家……過來吧……";
+		close2;
+		if ('lost_farm == 11) {
+			'lost_farm = 12;
+			disablenpc();
+			donpcevent instance_npcname("木箱#05") + "::OnStart";
+		}
+		end;
+	}
+	if ('lost_farm == 13) {
+		mes "[絲綢]";
+		mes "呼……";
+		npctalk "絲綢：呼……";
+		next;
+		mes "[" + strcharinfo(0) + "]";
+		mes "你還好嗎？";
+		unittalk getcharid(3), "" + strcharinfo(0) + "：你還好嗎？";
+		next;
+		mes "[絲綢]";
+		mes "「貓咪」會咬人嗎？";
+		next;
+		mes "[" + strcharinfo(0) + "]";
+		mes "我想會吧。";
+		unittalk getcharid(3), "" + strcharinfo(0) + "：我想會吧。";
+		next;
+		mes "[絲綢]";
+		mes "難道可愛就一定要咬人嗎？";
+		npctalk "絲綢：難道可愛就一定要咬人嗎？";
+		next;
+		mes "[絲綢]";
+		mes "果然……快樂總是要付出代價。";
+		npctalk "絲綢：果然……快樂總是要付出代價。";
+		next;
+		mes "[絲綢]";
+		mes "為了享受牠的可愛，我願意獻出雙手雙腳……！";
+		npctalk "絲綢：為了享受牠的可愛，我願意獻出雙手雙腳……！";
+		next;
+		mes "[絲綢]";
+		mes "我又見到訪客了。我很佩服你。哦，當然，我從一開始就覺得你很了不起。";
+		npctalk "絲綢：我又見到訪客了。我很佩服你。哦，當然，我從一開始就覺得你很了不起。";
+		next;
+		mes "[絲綢]";
+		mes "自動人偶也會開玩笑嗎？哦，你真會說笑。我一直都很認真。";
+		npctalk "絲綢：自動人偶也會開玩笑嗎？哦，你真會說笑。我一直都很認真。";
+		next;
+		mes "[絲綢]";
+		mes "還有收成要做嗎？這也怪我，不好意思。我們去下一區吧。";
+		npctalk "絲綢：還有收成要做嗎？這也怪我，不好意思。我們去下一區吧。";
+		close2;
+		if ('lost_farm == 13) {
+			'lost_farm = 14;
+			disablenpc();
+			enablenpc instance_npcname("絲綢#06");
+			instance_warpall 'map_lost$,116,165,instance_id();
+		}
+		end;
+	}
+	end;
+}
+
+1@lost,247,119,3	script(DISABLED)	木箱#05	4_WOODBOX,{
+	npctalk "絲綢：救救自動人偶！";
+	end;
+OnStart:
+	enablenpc();
+	npctalk "絲綢：……";
+	sleep 1000;
+	.@event$ = instance_npcname("木箱#05") + "::OnMobDead";
+	monster 'map_lost$,248,115,"Dough",20664,1, .@event$;
+	monster 'map_lost$,247,110,"Roro",20663,1, .@event$;
+	monster 'map_lost$,246,120,"Jasmine",20661,1, .@event$;
+	monster 'map_lost$,243,124,"Melody",20660,1, .@event$;
+	monster 'map_lost$,247,120,"Misty",20664,1, .@event$;
+	monster 'map_lost$,244,115,"Sandy",20662,1, .@event$;
+	monster 'map_lost$,243,116,"Bonnie",20661,1, .@event$;
+	sleep 3000;
+	npctalk "絲綢：……";
+	sleep 3000;
+	npctalk "絲綢：…………有什麼差別啦！";
+	end;
+OnMobDead:
+	.@count = mobcount('map_lost$, instance_npcname("木箱#05") + "::OnMobDead");
+	if (.@count == 0) {
+		'lost_farm = 13;
+		disablenpc();
+		enablenpc instance_npcname("絲綢#05");
+		npctalk "絲綢：結束了嗎？！", instance_npcname("絲綢#05");
+		end;
+	}
+	npctalk "絲綢：還剩下 " + .@count + " 隻！";
+	end;
+}
+
+
+1@lost,106,160,3	script(DISABLED)	絲綢#06	4_EP17_BASKET,{
+	if (!is_party_leader()) {
+		mes "[絲綢]";
+		mes "我要和訪客的隊長談談！";
+		mes "請把隊長帶來！";
+		close;
+	}
+	if ('lost_farm == 14) {
+		mes "[絲綢]";
+		mes "我好擔心……";
+		npctalk "絲綢：我好擔心……";
+		next;
+		mes "[絲綢]";
+		mes "我們明明沒有差別，牠們怎麼分得出來？";
+		npctalk "絲綢：我們明明沒有差別，牠們怎麼分得出來？";
+		next;
+		mes "[絲綢]";
+		mes "我身上有味道嗎？聞聞……";
+		npctalk "絲綢：我身上有味道嗎？聞聞……";
+		next;
+		mes "[絲綢]";
+		mes "話說……今天的配額終於完成一半了。";
+		npctalk "絲綢：話說……今天的配額終於完成一半了。";
+		next;
+		mes "[絲綢]";
+		mes "多虧你的幫忙……真的非常感謝。";
+		npctalk "絲綢：多虧你的幫忙……真的非常感謝。";
+		next;
+		mes "[絲綢]";
+		mes "那我來叫附近的帕泰亞過來……";
+		npctalk "絲綢：那我來叫附近的帕泰亞過來……";
+		close2;
+		if ('lost_farm == 14) {
+			'lost_farm = 15;
+			disablenpc();
+			donpcevent instance_npcname("木箱#06") + "::OnStart";
+		}
+		end;
+	}
+	if ('lost_farm == 16) {
+		mes "[絲綢]";
+		mes "唉……";
+		npctalk "絲綢：唉……";
+		next;
+		mes "[絲綢]";
+		mes "按照露伊娜的指示，接下來剩下的就是……";
+		npctalk "絲綢：按照露伊娜的指示，接下來剩下的就是……";
+		next;
+		mes "[絲綢]";
+		mes "只剩首領喵咪……";
+		npctalk "絲綢：只剩首領喵咪……";
+		next;
+		mes "[" + strcharinfo(0) + "]";
+		mes "首領喵咪？";
+		unittalk getcharid(3), "" + strcharinfo(0) + "：首領喵咪？";
+		next;
+		mes "[絲綢]";
+		mes "如果可愛的條件是會咬人，那首領喵咪應該是最可愛、也最會咬人的……";
+		npctalk "絲綢：如果可愛的條件是會咬人，那首領喵咪應該最可愛，也最會咬人……";
+		next;
+		mes "[絲綢]";
+		mes "……很會咬嗎……？";
+		npctalk "絲綢：……牠很會咬嗎……？";
+		next;
+		mes "[絲綢]";
+		mes "為了享受牠的可愛，我不只願意獻出雙手雙腳，連同事也願意……！";
+		npctalk "絲綢：為了享受牠的可愛，我不只願意獻出雙手雙腳，連同事也願意……！";
+		next;
+		mes "[絲綢]";
+		mes "親愛的訪客，你覺得如何？";
+		npctalk "絲綢：親愛的訪客，你覺得如何？";
+		next;
+		mes "[絲綢]";
+		mes "我們走吧？";
+		npctalk "絲綢：我們走吧？";
+		close2;
+		if ('lost_farm == 16) {
+			'lost_farm = 17;
+			sleep 3000;
+			npctalk "絲綢：玫瑰花園在二樓，首領喵咪平常都在那裡睡覺。";
+			sleep 3000;
+			npctalk "絲綢：我看看露伊娜的紀錄……得叫醒一隻大喵咪。要到那裡的話……";
+			sleep 3000;
+			npctalk "絲綢：……所以有兩隻大喵咪……首領喵咪和大喵咪有階級之分，吃飯前會在固定地點午睡……";
+			sleep 3000;
+			npctalk "絲綢：我想只要安撫其中一隻，讓牠們讓開就行了。這樣吧，你選一邊，我去……我去餵另一邊……";
+			sleep 3000;
+			npctalk "絲綢：沒問題，我視力很好。你到了那裡給我信號，我就會處理！我會先把最近那隻的位置標在地圖上……";
+			enablenpc instance_npcname("#compass01");
+			viewpointmap 'map_lost$,1,38,253,1,0xFFFF00;
+			viewpointmap 'map_lost$,1,287,253,2,0xFFFF00;
+		}
+		end;
+	}
+	if ('lost_farm == 17) {
+		mes "[絲綢]";
+		mes "你可以選擇地圖上的任一地點前往。";
+		viewpointmap 'map_lost$,1,38,253,1,0xFFFF00;
+		viewpointmap 'map_lost$,1,287,253,2,0xFFFF00;
+		close;
+	}
+	end;
+}
+
+1@lost,113,168,0	script(DISABLED)	#compass01	HIDDEN_WARP_NPC,30,30,{
+	end;
+OnTouch:
+	disablenpc();
+	viewpointmap 'map_lost$,1,38,253,1,0xFFFF00;
+	viewpointmap 'map_lost$,1,287,253,2,0xFFFF00;
+	end;
+}
+
+1@lost,106,160,3	script(DISABLED)	木箱#06	4_WOODBOX,{
+	npctalk "絲綢：救命！";
+	end;
+OnStart:
+	enablenpc();
+	sleep 1000;
+	.@event$ = instance_npcname("木箱#06") + "::OnMobDead";
+	monster 'map_lost$,108,164,"Berry",20661,1, .@event$;
+	monster 'map_lost$,107,169,"Rain",20660,1, .@event$;
+	monster 'map_lost$,111,173,"Windy",20663,1, .@event$;
+	monster 'map_lost$,115,173,"Poppie",20661,1, .@event$;
+	monster 'map_lost$,119,169,"Lala",20662,1, .@event$;
+	monster 'map_lost$,111,160,"Sasha",20664,1, .@event$;
+	monster 'map_lost$,115,161,"Emerald",20660,1, .@event$;
+	npctalk "絲綢：我～～～";
+	sleep 1000;
+	npctalk "絲綢：……沒事～～～";
+	sleep 1000;
+	npctalk "絲綢：我跟你說～～～～～呃！";
+	end;
+OnMobDead:
+	.@count = mobcount('map_lost$, instance_npcname("木箱#06") + "::OnMobDead");
+	if (.@count == 0) {
+		'lost_farm = 16;
+		disablenpc();
+		enablenpc instance_npcname("絲綢#06");
+		npctalk "絲綢：唉……", instance_npcname("絲綢#06");
+		end;
+	}
+	npctalk "絲綢：還剩下 " + .@count + " 隻！";
+	end;
+}
+
+
+// traps left side
+1@lost,38,257,3	script	首領喵咪#01	MD_PITAYA_B,{
+	mes "[大喵咪]";
+	mes "呼嚕。";
+	next;
+	mes "-- 大喵咪正在午睡。--";
+	close;
+}
+
+1@lost,38,256,0	script	#cat01warp	HIDDEN_WARP_NPC,4,4,{
+	end;
+OnTouch:
+	if ('lost_farm == 17) {
+		'lost_farm = 18;
+		npctalk "大喵咪：咕嚕嚕嚕。", instance_npcname("首領喵咪#01");
+		disablenpc instance_npcname("首領喵咪#01");
+		disablenpc instance_npcname("#cat01warp");
+		disablenpc instance_npcname("#compass01");
+		disablenpc instance_npcname("絲綢#06");
+
+		enablenpc instance_npcname("banghae#101");
+		enablenpc instance_npcname("banghae#102");
+		enablenpc instance_npcname("banghae#103");
+		enablenpc instance_npcname("banghae#104");
+		enablenpc instance_npcname("banghae#105");
+		donpcevent instance_npcname("木箱#10") + "::OnStart";
+
+		monster 'map_lost$,38,257,"首領喵咪",20662,1, instance_npcname("木箱#10") + "::OnMobDead";
+		end;
+	}
+	npctalk "大喵咪：*打噴嚏*";
+	warp 'map_lost$,38,226;
+	end;
+}
+
+1@lost,38,265,0	script(DISABLED)	banghae#101	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch_:
+	disablenpc();
+	'banghae[0] = 1;
+	.@event$ = instance_npcname("木箱#10") + "::OnMobDead";
+	monster 'map_lost$,39,269,"Pearl",20663,1, .@event$;
+	monster 'map_lost$,37,269,"Sapphire",20662,1, .@event$;
+	monster 'map_lost$,36,264,"Ruby",20660,1, .@event$;
+	monster 'map_lost$,38,268,"Diamond",20661,1, .@event$;
+	monster 'map_lost$,36,269,"Emerald",20664,1, .@event$;
+	end;
+}
+
+1@lost,38,296,0	script(DISABLED)	banghae#102	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch_:
+	disablenpc();
+	'banghae[1] = 1;
+	.@event$ = instance_npcname("木箱#10") + "::OnMobDead";
+	monster 'map_lost$,35,296,"Sardonyx",20660,1, .@event$;
+	monster 'map_lost$,40,296,"Opal",20664,1, .@event$;
+	monster 'map_lost$,36,294,"Topaz",20662,1, .@event$;
+	monster 'map_lost$,38,299,"Zircon",20661,1, .@event$;
+	monster 'map_lost$,34,298,"Amethyst",20663,1, .@event$;
+	end;
+}
+
+1@lost,51,317,0	script(DISABLED)	banghae#103	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch_:
+	disablenpc();
+	'banghae[2] = 1;
+	.@event$ = instance_npcname("木箱#10") + "::OnMobDead";
+	monster 'map_lost$,48,319,"Aquamarine",20662,1, .@event$;
+	monster 'map_lost$,51,319,"Garnet",20660,1, .@event$;
+	monster 'map_lost$,45,317,"Iolite",20663,1, .@event$;
+	monster 'map_lost$,49,314,"Citrine",20661,1, .@event$;
+	monster 'map_lost$,49,320,"Peridot",20664,1, .@event$;
+	monster 'map_lost$,39,300,"Sardonyx",20660,1, .@event$;
+	monster 'map_lost$,39,300,"Opal",20664,1, .@event$;
+	monster 'map_lost$,39,300,"Topaz",20662,1, .@event$;
+	monster 'map_lost$,39,300,"Zircon",20661,1, .@event$;
+	monster 'map_lost$,39,300,"Amethyst",20663,1, .@event$;
+	end;
+}
+
+1@lost,92,317,0	script(DISABLED)	banghae#104	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch_:
+	disablenpc();
+	'banghae[3] = 1;
+	.@event$ = instance_npcname("木箱#10") + "::OnMobDead";
+	monster 'map_lost$,92,318,"Rutile",20660,1, .@event$;
+	monster 'map_lost$,95,317,"Aragonite",20662,1, .@event$;
+	monster 'map_lost$,91,316,"Amber",20661,1, .@event$;
+	monster 'map_lost$,90,315,"Tanzanite",20662,1, .@event$;
+	monster 'map_lost$,89,316,"Obsidian",20662,1, .@event$;
+	end;
+}
+
+1@lost,135,317,0	script(DISABLED)	banghae#105	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch_:
+	disablenpc();
+	'banghae[4] = 1;
+	.@event$ = instance_npcname("木箱#10") + "::OnMobDead";
+	monster 'map_lost$,139,317,"Onyx",20660,1, .@event$;
+	monster 'map_lost$,139,318,"Tanzite",20663,1, .@event$;
+	monster 'map_lost$,132,314,"Jasper",20660,1, .@event$;
+	monster 'map_lost$,137,313,"Rodonite",20660,1, .@event$;
+	monster 'map_lost$,133,319,"Jet",20662,1, .@event$;
+	end;
+}
+
+
+// traps right side
+1@lost,286,253,3	duplicate(首領喵咪#01)	首領喵咪#02	MD_PITAYA_Y
+
+1@lost,287,253,0	script	#cat02warp	HIDDEN_WARP_NPC,4,4,{
+	end;
+OnTouch:
+	if ('lost_farm == 17) {
+		'lost_farm = 18;
+		npctalk "大喵咪：咕嚕嚕嚕。", instance_npcname("首領喵咪#02");
+		disablenpc instance_npcname("首領喵咪#02");
+		disablenpc instance_npcname("#cat02warp");
+		disablenpc instance_npcname("#compass01");
+		disablenpc instance_npcname("絲綢#06");
+
+		enablenpc instance_npcname("banghae#201");
+		enablenpc instance_npcname("banghae#202");
+		enablenpc instance_npcname("banghae#203");
+		enablenpc instance_npcname("banghae#204");
+		enablenpc instance_npcname("banghae#205");
+		donpcevent instance_npcname("木箱#10") + "::OnStart";
+
+		monster 'map_lost$,286,253,"首領喵咪",20661,1, instance_npcname("木箱#10") + "::OnMobDead";
+		end;
+	}
+	npctalk "大喵咪：*打噴嚏*";
+	warp 'map_lost$,287,226;
+	end;
+}
+
+1@lost,286,267,0	script(DISABLED)	banghae#201	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch_:
+	disablenpc();
+	'banghae[0] = 1;
+	.@event$ = instance_npcname("木箱#10") + "::OnMobDead";
+	monster 'map_lost$,283,265,"Pearl",20663,1, .@event$;
+	monster 'map_lost$,287,267,"Sapphire",20662,1, .@event$;
+	monster 'map_lost$,288,268,"Ruby",20660,1, .@event$;
+	monster 'map_lost$,290,265,"Diamond",20661,1, .@event$;
+	monster 'map_lost$,288,262,"Emerald",20664,1, .@event$;
+	end;
+}
+
+1@lost,287,296,0	script(DISABLED)	banghae#202	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch_:
+	disablenpc();
+	'banghae[1] = 1;
+	.@event$ = instance_npcname("木箱#10") + "::OnMobDead";
+	monster 'map_lost$,287,299,"Sardonyx",20660,1, .@event$;
+	monster 'map_lost$,289,298,"Opal",20664,1, .@event$;
+	monster 'map_lost$,284,295,"Topaz",20662,1, .@event$;
+	monster 'map_lost$,290,291,"Zircon",20661,1, .@event$;
+	monster 'map_lost$,287,293,"Amethyst",20663,1, .@event$;
+	end;
+}
+
+1@lost,270,317,0	script(DISABLED)	banghae#203	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch_:
+	disablenpc();
+	'banghae[2] = 1;
+	.@event$ = instance_npcname("木箱#10") + "::OnMobDead";
+	monster 'map_lost$,274,318,"Aquamarine",20662,1, .@event$;
+	monster 'map_lost$,272,316,"Garnet",20660,1, .@event$;
+	monster 'map_lost$,279,318,"Iolite",20663,1, .@event$;
+	monster 'map_lost$,278,316,"Citrine",20661,1, .@event$;
+	monster 'map_lost$,275,315,"Peridot",20664,1, .@event$;
+	end;
+}
+
+1@lost,232,317,0	script(DISABLED)	banghae#204	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch_:
+	disablenpc();
+	'banghae[3] = 1;
+	.@event$ = instance_npcname("木箱#10") + "::OnMobDead";
+	monster 'map_lost$,236,318,"Rutile",20660,1, .@event$;
+	monster 'map_lost$,234,318,"Aragonite",20662,1, .@event$;
+	monster 'map_lost$,241,316,"Amber",20661,1, .@event$;
+	monster 'map_lost$,241,315,"Tanzanite",20662,1, .@event$;
+	monster 'map_lost$,239,315,"Obsidian",20662,1, .@event$;
+	end;
+}
+
+1@lost,195,317,0	script(DISABLED)	banghae#205	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch_:
+	disablenpc();
+	'banghae[4] = 1;
+	.@event$ = instance_npcname("木箱#10") + "::OnMobDead";
+	monster 'map_lost$,201,317,"Onyx",20662,1, .@event$;
+	monster 'map_lost$,199,315,"Tanzite",20663,1, .@event$;
+	monster 'map_lost$,201,314,"Jasper",20660,1, .@event$;
+	monster 'map_lost$,202,317,"Rodonite",20660,1, .@event$;
+	monster 'map_lost$,202,318,"Jet",20662,1, .@event$;
+	end;
+}
+
+
+// boss
+1@lost,161,315,3	script(DISABLED)	木箱#10	4_WOODBOX,{
+	if ('lost_farm < 19) {
+		npctalk "絲綢：你一路上一定和所有帕泰亞都玩過了吧。";
+		end;
+	}
+	if (!is_party_leader()) {
+		mes "[絲綢]";
+		mes "我要和訪客的隊長談談！";
+		mes "請把隊長帶來！";
+		close;
+	}
+	if ('lost_farm == 19) {
+		mes "[絲綢]";
+		mes "……往這邊來。";
+		npctalk "絲綢：……往這邊來。";
+		next;
+		mes "[絲綢]";
+		mes "首領喵咪……！";
+		npctalk "絲綢：首領喵咪……！";
+		close2;
+		disablenpc();
+		enablenpc instance_npcname("木箱#10-1");
+		sleep 2000;
+		if ('lost_farm == 19) {
+			'lost_farm = 20;
+			donpcevent instance_npcname("#1_lost_boss") + "::OnBossSummon";
+		}
+		end;
+	}
+	if ('lost_farm == 21) {
+		mes "[絲綢]";
+		mes "訪客……嗯……";
+		npctalk "絲綢：訪客……嗯……";
+		next;
+		mes "[絲綢]";
+		mes "這……不是害怕，而是更像怨恨……";
+		npctalk "絲綢：這……不是害怕，而是更像怨恨……";
+		next;
+		mes "[絲綢]";
+		mes "我們明明都一樣，但我卻做不到像露伊娜那樣……";
+		npctalk "絲綢：我們明明都一樣，但我卻做不到像露伊娜那樣……";
+		next;
+		mes "[" + strcharinfo(0) + "]";
+		mes "先出來吧。";
+		unittalk getcharid(3), "" + strcharinfo(0) + "：先出來吧。";
+		close2;
+		disablenpc();
+		enablenpc instance_npcname("絲綢#10");
+		npctalk "絲綢：呀！", instance_npcname("絲綢#10");
+		end;
+	}
+	end;
+
+OnStart:
+	enablenpc();
+	sleep 3000;
+	mapannounce 'map_lost$, "絲爾克：啊啊啊啊啊啊啊！救我！！",bc_yellow;
+	sleep 3000;
+	mapannounce 'map_lost$, "絲爾克：我成功了!!!!!!",bc_yellow;
+	sleep 3000;
+	mapannounce 'map_lost$, "絲爾克：我會在老大喵前面等你們！",bc_yellow;
+	end;
+
+OnMobDead:
+	if ('lost_farm != 18 || 'banghae[0] == 0 || 'banghae[1] == 0 || 'banghae[2] == 0 || 'banghae[3] == 0 || 'banghae[4] == 0)
+		end;
+	if (mobcount('map_lost$, instance_npcname("木箱#10") + "::OnMobDead") == 0) {
+		'lost_farm = 19;
+		npctalk "絲綢：噓。";
+	}
+	end;
+}
+
+1@lost,161,315,3	script(DISABLED)	木箱#10-1	4_WOODBOX,{
+	switch (rand(1,3)) {
+	case 1:
+		npctalk "絲綢：救、救命～～～～！";
+		break;
+	case 2:
+		npctalk "絲綢：讓首領喵咪冷靜下來～～～";
+		break;
+	case 3:
+		npctalk "絲綢：來～～我的手臂給你～～";
+		break;
+	}
+	end;
+}
+
+1@lost,161,315,3	script(DISABLED)	絲綢#10	4_EP17_BASKET,{
+	if (!is_party_leader() && 'lost_farm < 22) {
+		mes "[絲綢]";
+		mes "我要和訪客的隊長談談！";
+		mes "請把隊長帶來！";
+		close;
+	}
+	if ('lost_farm == 21) {
+		mes "[絲綢]";
+		mes "每個個體的組成部分都不同，這能用來做什麼呢……？";
+		next;
+		mes "[絲綢]";
+		mes "以後只能用這種方式收成了嗎……？";
+		next;
+		mes "[絲綢]";
+		mes "唉，也沒辦法！訪客玩得開心嗎？";
+		next;
+		mes "[" + strcharinfo(0) + "]";
+		mes "玩得開心嗎？";
+		unittalk getcharid(3), "" + strcharinfo(0) + "：玩得開心嗎？";
+		next;
+		mes "[絲綢]";
+		mes "是啊！結束了！工作結束時不是應該很開心嗎？";
+		next;
+		mes "[絲綢]";
+		mes "把你收集到的帕泰亞尾巴交給我，今天的農場體驗就結束了！來吧，我們出去！";
+		if ('lost_farm == 21) {
+			'lost_farm = 22;
+			if (REInst_Rew_lostf != instance_id()) {
+				.@soap = rand(20,60);
+				if (checkweight(1000103, 150, 1000104, .@soap) == 0) {
+					mes "^008800等一下！！";
+					mes "你帶的物品太多，無法再收下任何道具。請減輕負重後再試一次。^000000";
+					close;
+				}
+				REInst_Rew_lostf = instance_id();
+				getitem 1000103, 150;
+				getitem 1000104, .@soap;
+				mes "[絲綢]";
+				mes "通關獎勵：餐卷 150 張，請收好。";
+				next;
+			}
+		}
+		close;
+	}
+	if (isbegin_quest(8588) == 1) {
+		if (checkweight(1000103,12) == 0) {	// (custom)
+			mes "^008800等一下！！";
+			mes "你帶的物品太多，無法再收下任何道具。請減輕負重後再試一次。^000000";
+			close;
+		}
+		mes "[絲綢]";
+		mes "我看看……你收集了多少？";
+		next;
+		setarray .@item[0],1000093,1000094,1000095,1000096,1000097;
+		for ( .@i = 0; .@i < 5; ++.@i ) {
+			if (countitem(.@item[.@i]) > 0) {
+				.@count += countitem(.@item[.@i]);
+				delitem .@item[.@i], countitem(.@item[.@i]);
+			}
+		}
+		if (.@count >= 20)
+			.@reward = 4;
+		else
+			.@reward = 2;
+		if (countitem(1000098) > 0) {
+			delitem 1000098, countitem(1000098);
+			.@reward += 2;
+		}
+		mes "[絲綢]";
+		mes "總共是" + .@count + ".";
+		mes "辛苦了！";
+		erasequest 8588;
+		.@reward = .@reward * 3 / 2;
+		getitem 1000103, .@reward;
+		next;
+	}
+	mes "[絲綢]";
+	mes "那麼……要出去嗎？";
+	next;
+	if (select( "出去。", "先不出去。" ) == 2) {
+		mes "[絲綢]";
+		mes "你在等同事嗎？";
+		mes "我會等你，想出去時告訴我～";
+		close;
+	}
+	if (isbegin_quest(8589) == 0) {	// first time entering the instance
+		mes "[絲綢]";
+		mes "露伊娜……延長報告已經完成了，請接著和訪客說幾句話！";
+		mes "我做得真好……（啜泣）";
+		setquest 8589;
+	}
+	mes "下次見！";
+	if (select("返回普隆德拉副本區:前往霸肋門德大宅(ba_maison)") == 1) {
+		close2;
+		warp "prontera",58,48;
+	}
+	else {
+		close2;
+		warp "ba_maison",308,202;
+	}
+	end;
+}
+
+
+1@lost,1,1,0	script	#1_lost_boss	HIDDEN_WARP_NPC,{
+	end;
+OnBossSummon:
+	monster 'map_lost$,167,318,"Boss Meow",20659,1, instance_npcname("#1_lost_boss") + "::OnBossKill";
+	callfunc "F_FR_BossScale", $@mobid[0], 5;	// FreeRO 2026-12-22：T5 強度下限
+	donpcevent instance_npcname("#1_lost_boss") + "::OnSlaveSummon";
+	enablenpc instance_npcname("bossbang#301");
+	enablenpc instance_npcname("bossbang#302");
+	enablenpc instance_npcname("bossbang#401");
+	enablenpc instance_npcname("bossbang#402");
+	end;
+OnBossKill:
+	killmonster 'map_lost$, instance_npcname("#1_lost_boss") + "::OnBossKill";
+	// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+	.@su_iid = instance_id();
+	if (!playerattached()) {
+		.@su_n = getmapunits(BL_PC, 'map_lost$, .@su_pc);
+		if (.@su_n > 0) attachrid(.@su_pc[0]);
+	}
+	if (playerattached() && !getd("$@SUDONE_" + .@su_iid)) {
+		setd "$@SUDONE_" + .@su_iid, 1;
+		callfunc "F_InstanceReward", 5, 23, 35, "LOST", 3;
+	}
+	if ('lost_farm == 20)
+		'lost_farm = 21;
+	disablenpc instance_npcname("木箱#10-1");
+	disablenpc instance_npcname("bossbang#301");
+	disablenpc instance_npcname("bossbang#302");
+	disablenpc instance_npcname("bossbang#401");
+	disablenpc instance_npcname("bossbang#402");
+	enablenpc instance_npcname("木箱#10");
+	end;
+OnSlaveSummon:
+	// note: mobs not killed when the boss dies
+	monster 'map_lost$,157,316,"Mora",20661,1;
+	monster 'map_lost$,167,314,"Max",20664,1;
+	monster 'map_lost$,166,319,"Cache",20664,1;
+	sleep 3000;
+	monster 'map_lost$,172,318,"Sammy",20655,1;
+	monster 'map_lost$,172,325,"Lightning",20656,1;
+	monster 'map_lost$,169,329,"Daisy",20657,1;
+	monster 'map_lost$,156,329,"Rudolf",20658,1;
+	monster 'map_lost$,155,318,"Happy",20654,1;
+	sleep 3000;
+	monster 'map_lost$,156,329,"Joy",20658,1;
+	monster 'map_lost$,169,329,"Glory",20657,1;
+	monster 'map_lost$,150,323,"King Eyes",20664,1;
+	monster 'map_lost$,161,332,"Elizabeth",20656,1;
+	sleep 6000;
+	monster 'map_lost$,150,320,"Roro",20660,1;
+	monster 'map_lost$,152,314,"Toto",20661,1;
+	monster 'map_lost$,166,327,"Dough",20664,1;
+	monster 'map_lost$,174,318,"Adonis",20660,1;
+	monster 'map_lost$,172,313,"Coco",20662,1;
+	end;
+}
+
+1@lost,135,317,0	script(DISABLED)	bossbang#301	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch_:	// note: mobs not killed when the boss dies
+	monster 'map_lost$,135,319,"Onyx",20656,1;
+	monster 'map_lost$,135,316,"Tanzanite","G_PITAYA_V",1;
+	monster 'map_lost$,131,313,"Jasper","G_PITAYA_R",1;
+	monster 'map_lost$,137,315,"Rhodonite","G_PITAYA_R",1;
+	monster 'map_lost$,133,319,"Jet",20656,1;
+	end;
+}
+
+1@lost,129,317,0	script(DISABLED)	bossbang#302	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch_:
+	monster 'map_lost$,129,316,"Rutile","G_PITAYA_R",1;
+	monster 'map_lost$,132,317,"Aragonite",20656,1;
+	monster 'map_lost$,134,316,"Amber","G_PITAYA_Y",1;
+	monster 'map_lost$,130,316,"Joysite",20656,1;
+	monster 'map_lost$,131,316,"Obsidian",20656,1;
+	end;
+}
+
+1@lost,195,317,0	script(DISABLED)	bossbang#401	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch_:
+	monster 'map_lost$,197,313,"Onyx",20656,1;
+	monster 'map_lost$,194,315,"Tanzanite","G_PITAYA_V",1;
+	monster 'map_lost$,201,313,"Jasper","G_PITAYA_R",1;
+	monster 'map_lost$,200,315,"Rhodonite","G_PITAYA_R",1;
+	monster 'map_lost$,202,318,"Jet",20656,1;
+	end;
+}
+
+1@lost,201,317,0	script(DISABLED)	bossbang#402	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch_:
+	monster 'map_lost$,199,316,"Rutile","G_PITAYA_R",1;
+	monster 'map_lost$,203,317,"Aragonite",20656,1;
+	monster 'map_lost$,204,316,"Amber","G_PITAYA_Y",1;
+	monster 'map_lost$,199,315,"Joysite",20656,1;
+	monster 'map_lost$,193,315,"Obsidian",20656,1;
+	end;
+}

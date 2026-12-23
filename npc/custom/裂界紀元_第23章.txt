@@ -1,0 +1,163 @@
+//============================================================
+//= 《裂界紀元》第 23 章：踏淵者
+//=   dali = 變貌層入口    nif_fild01 = 反世界深處
+//=   Rift_Ch23 0~5   Rift_Ch23K1 / Rift_Ch23K2（各圖清 3）
+//= 稱號 1032 踏淵者
+//= 39063 反世界風衣
+//============================================================
+
+dali,140,115,4	script	領域嚮導·絮語殘影#rift_ch23a	740,{
+	if (Rift_Ch22 < 5) {
+		mes "[絮語殘影]";
+		mes "......六柱陣未成。先完成第 22 章。";
+		close;
+	}
+	if (Rift_Ch23 < 1) Rift_Ch23 = 1;
+	if (Rift_Ch23 == 1) {
+		mes "[絮語殘影]";
+		mes "歡迎來到虛淵者的內在領域--反世界。";
+		mes "地貌會切換。先在此地清 ^FF00003 隻變貌影^000000，再進 nif_fild01。";
+		next;
+		Rift_Ch23 = 2;
+		Rift_Ch23K1 = 0;
+		Rift_Ch23K2 = 0;
+		close2;
+		donpcevent "裂界紀元_Ch23控制::OnShift1";
+		end;
+	}
+	if (Rift_Ch23 == 2) {
+		if (Rift_Ch23K1 < 3) {
+			mes "[絮語殘影]";
+			mes "第一變貌層 " + Rift_Ch23K1 + " / 3。";
+			next;
+			if (select("再佈署變貌影:離開") == 1)
+				donpcevent "裂界紀元_Ch23控制::OnShift1";
+			close;
+		}
+		mes "[絮語殘影]";
+		mes "地貌切換--黑暗王城廢墟轉為倒懸仙門......";
+		mes "下一層在 ^0000FFnif_fild01^000000。再清 3 隻。";
+		next;
+		Rift_Ch23 = 3;
+		warp "nif_fild01",215,229;
+		close;
+	}
+	if (Rift_Ch23 == 3) {
+		mes "[絮語殘影]";
+		mes "第二層還在 nif_fild01。";
+		next;
+		if (select("前往第二變貌層:離開") == 1)
+			warp "nif_fild01",215,229;
+		close;
+	}
+	if (Rift_Ch23 == 4) {
+		mes "[絮語殘影]";
+		mes "兩層皆穩。滅之權柄暫時退去。";
+		next;
+		getitem 39063,1;
+		setchartitle 1032;
+		Rift_Ch23 = 5;
+		announce "[裂界紀元] " + strcharinfo(0) + " 完成第 23 章「踏淵者」。", 0, "0x99CCFF", FW_NORMAL, 12;
+		mes "稱號「踏淵者」、裝備「反世界風衣」。";
+		mes "下一章：宅邸審判者 ba_maison（75,150）。";
+		next;
+		if (select("前往宅邸審判:稍後再說") == 1) {
+			close2;
+			warp "ba_maison",75,150;
+			end;
+		}
+		close;
+	}
+	mes "[絮語殘影]";
+	mes "領域暫時平靜。同伴的幻象在宅邸等你。";
+	next;
+	.@s = select("前往宅邸審判:重設稱號踏淵者:離開");
+	if (.@s == 1) {
+		warp "ba_maison",75,150;
+		end;
+	}
+	if (.@s == 2)
+		setchartitle 1032;
+	close;
+}
+
+nif_fild01,218,231,4	script	滅之權柄投影#rift_ch23b	103,{
+	if (Rift_Ch23 < 3) {
+		mes "[滅之權柄]";
+		mes "......尚未踏入第二變貌層。";
+		close;
+	}
+	if (Rift_Ch23 == 3) {
+		if (Rift_Ch23K2 < 3) {
+			if (Rift_Ch23K2 == 0) {
+				mes "[滅之權柄]";
+				mes "第一形態在此。先清 ^FF00003 隻權柄殘渣^000000。";
+				next;
+				close2;
+				donpcevent "裂界紀元_Ch23控制::OnShift2";
+				end;
+			}
+			mes "[滅之權柄]";
+			mes "殘渣 " + Rift_Ch23K2 + " / 3。";
+			next;
+			.@k = select("再佈署殘渣:回 dali:離開");
+			if (.@k == 1) {
+				close2;
+				donpcevent "裂界紀元_Ch23控制::OnShift2";
+				end;
+			}
+			if (.@k == 2)
+				warp "dali",140,115;
+			close;
+		}
+		mes "[滅之權柄]";
+		mes "（崩解）......不夠......還不夠......";
+		mes "回嚮導處結算。";
+		next;
+		Rift_Ch23 = 4;
+		warp "dali",140,115;
+		close;
+	}
+	mes "[滅之權柄]";
+	mes "......沉寂。";
+	close;
+}
+
+-	script	裂界紀元_Ch23控制	-1,{
+OnInit:
+	bindatcmd "riftch23", strnpcinfo(0) + "::OnGM", 60, 60;
+	end;
+OnGM:
+	dispbottom "[Ch23] Rift_Ch23=" + Rift_Ch23 + " K1=" + Rift_Ch23K1 + " K2=" + Rift_Ch23K2;
+	end;
+
+OnShift1:
+	killmonster "dali", "裂界紀元_Ch23控制::OnK1Dead";
+	monster "dali",130,105,"變貌影",31006,1,"裂界紀元_Ch23控制::OnK1Dead";
+	monster "dali",147,121,"變貌影",31006,1,"裂界紀元_Ch23控制::OnK1Dead";
+	monster "dali",140,125,"變貌影",31006,1,"裂界紀元_Ch23控制::OnK1Dead";
+	mapannounce "dali", "[裂界紀元] 變貌層第一波！", bc_map, "0xCC66FF";
+	end;
+OnK1Dead:
+	if (playerattached() && Rift_Ch23 == 2) {
+		Rift_Ch23K1 += 1;
+		if (Rift_Ch23K1 > 3) Rift_Ch23K1 = 3;
+		dispbottom "[裂界紀元] 變貌影 " + Rift_Ch23K1 + " / 3";
+	}
+	end;
+
+OnShift2:
+	killmonster "nif_fild01", "裂界紀元_Ch23控制::OnK2Dead";
+	monster "nif_fild01",205,227,"權柄殘渣",31006,1,"裂界紀元_Ch23控制::OnK2Dead";
+	monster "nif_fild01",224,226,"權柄殘渣",31006,1,"裂界紀元_Ch23控制::OnK2Dead";
+	monster "nif_fild01",215,239,"權柄殘渣",31006,1,"裂界紀元_Ch23控制::OnK2Dead";
+	mapannounce "nif_fild01", "[裂界紀元] 滅之權柄殘渣湧出！", bc_map, "0xFF6699";
+	end;
+OnK2Dead:
+	if (playerattached() && Rift_Ch23 == 3) {
+		Rift_Ch23K2 += 1;
+		if (Rift_Ch23K2 > 3) Rift_Ch23K2 = 3;
+		dispbottom "[裂界紀元] 權柄殘渣 " + Rift_Ch23K2 + " / 3";
+	}
+	end;
+}

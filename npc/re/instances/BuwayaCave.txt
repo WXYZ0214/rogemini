@@ -1,0 +1,556 @@
+//===== rAthena Script ======================================= 
+//= 布瓦亞 Cave
+//===== By: ================================================== 
+//= Euphy
+//===== Current Version: ===================================== 
+//= 1.0
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Defeat 布瓦亞 in his cave.
+//= Part of the "Secret in the Woods" quest.
+//===== Additional Comments: ================================= 
+//= 1.0 First version. [Euphy]
+//============================================================ 
+
+// Instance Creation :: buwaya_dun
+//============================================================
+ma_fild02,312,317,5	script	守衛#buwaya_cave::Guard#buwaya_cave	570,{
+	if (BaseLevel < 130) {
+		mes "[守衛]";
+		mes "^ff0000130 級^000000以下";
+		mes "的人無法進入這裡。";
+		mes "這裡很危險，請回去吧。";
+		close;
+	}
+
+	set .@party_id,getcharid(1);
+	set .@md_name$,"Buwaya Cave";
+
+	if (!.@party_id) {
+		mes "[守衛]";
+		mes "布瓦亞很危險。";
+		mes "請和其他人";
+		mes "組成隊伍後再來。";
+		close;
+	}
+	if (is_party_leader() == true) {
+		mes "[守衛]";
+		mes "這裡很危險，請回去吧。";
+		mes "如果沒事的話，請回去吧。";
+		next;
+		while(1) {
+			switch(select("為什麼這裡這麼危險？:我是來討伐布瓦亞的。:結束對話。")) {
+			case 1:
+				mes "[守衛]";
+				mes "近來，這裡發生了";
+				mes "村民失蹤的案件。";
+				mes "追查痕跡之後，";
+				mes "我們發現是巨大怪物布瓦亞";
+				mes "幹的好事。";
+				next;
+				mes "[守衛]";
+				mes "雖然派出了士兵和傭兵";
+				mes "前往討伐布瓦亞，";
+				mes "但從來沒有完全順利過。";
+				next;
+				mes "[守衛]";
+				mes "直到今天，布瓦亞";
+				mes "還在綁架村民。";
+				mes "請召集一些人手來剷除布瓦亞。";
+				next;
+				break;
+			case 2:
+				set .@playtime, checkquest(4229,PLAYTIME);
+				if (.@playtime == -1) {
+					// fall through
+				} else if (.@playtime == 0 || .@playtime == 1) {
+					mes "[守衛]";
+					mes "布瓦亞還躲著。";
+					mes "現在進去，布瓦亞也不會出來。";
+					mes "請待會再來。";
+					close;
+				} else {
+					erasequest 4229;
+					// fall through
+				}
+				if (instance_create(.@md_name$) < 0) {
+					mes "[守衛]";
+					mes "隊伍名稱是…… "+getpartyname(.@party_id)+".";
+					mes "隊伍隊長是…… "+strcharinfo(0);
+					mes "^0000ff"+.@md_name$+"^000000 目前無法開啟。";
+					mes "請稍後再試。";
+					close;
+				}
+				mes "[守衛]";
+				mes "我會開啟通道，讓 ^0000ff"+.@md_name$+"^000000.";
+				mes "祝你好運。";
+				close;
+			case 3:
+				mes "[守衛]";
+				mes "這裡很危險，你不能進入。";
+				close;
+			}
+		}
+	} else {
+		mes "[守衛]";
+		mes "請讓我跟隊長說話。";
+		mes "請叫隊長過來。";
+		close;
+	}
+}
+
+ma_fild02,315,323,0	script	Cave Entrance#buwaya	45,2,2,{
+	end;
+OnTouch:
+	if (BaseLevel < 130) {
+		mes "[守衛]";
+		mes "^ff0000130 級^000000以下";
+		mes "的人無法進入這裡。";
+		mes "這裡很危險，請回去吧。";
+		close;
+	}
+	set .@playtime, checkquest(4229,PLAYTIME);
+	if (.@playtime == -1) {
+		// fall through
+	} else if (.@playtime == 0 || .@playtime == 1) {
+		mes "[守衛]";
+		mes "布瓦亞還躲著。";
+		mes "現在進去，布瓦亞也不會出來。";
+		mes "請待會再來。";
+		close;
+	} else {
+		erasequest 4229;
+		// fall through
+	}
+	switch(select("進入。:回頭。")) {
+	case 1:
+		switch(instance_enter("Buwaya Cave")) {
+		case IE_OTHER:
+			mes "[守衛]";
+			mes "哦，現在時機不對。";
+			mes "請稍後再試一次。";
+			close;
+		case IE_NOINSTANCE:
+		case IE_NOMEMBER:
+			mes "[守衛]";
+			mes "這裡很危險，請勿進入。";
+			close;
+		case IE_OK:
+			mapannounce "ma_fild02",""+getpartyname(getcharid(1))+"隊伍的成員 "+strcharinfo(0)+" 開始在布瓦亞洞穴討伐布瓦亞。",bc_map,"0x00ff99"; //FW_NORMAL 12 0 0
+			setquest 4229;
+			//warp "1@ma_c",35,57;
+			end;
+		default:
+			mes "- 因為不明力量而無法進入。 -";
+			close;
+		}
+	case 2:
+		mes "[守衛]";
+		mes "你要珍惜自己的性命。";
+		mes "三思而後行比較好。";
+		close;
+	}
+}
+
+// Instance Scripts :: buwaya_in
+//============================================================
+1@ma_c,33,112,0	script	#damage	139,7,7,{
+	end;
+OnInstanceInit:
+	initnpctimer;
+	disablenpc instance_npcname("#damage");
+	end;
+OnTimer1000:
+	enablenpc instance_npcname("#damage");
+	specialeffect EF_POISONHIT;
+	end;
+OnTimer2000:
+	stopnpctimer;
+	initnpctimer;
+	disablenpc instance_npcname("#damage");
+	end;
+OnTouch:
+	percentheal -10,-10;
+	sc_start SC_BLEEDING,60000,0;
+	sc_start SC_POISON,60000,0;
+	end;
+}
+
+1@ma_c,29,110,5	script	被綁架的居民#1::Kidnapped People#1	575,{
+	mes "[被綁架的居民]";
+	mes "布瓦亞到處亂竄，";
+	mes "結果又有新的人被抓了。";
+	mes "我們這輩子都會被關在這裡了。";
+	next;
+	switch(select("快放我出去！！:居……居然逃不出去？")) {
+	case 1:
+		mes "[被綁架的居民]";
+		mes "我們沒有足夠的力量破壞它，但布瓦亞有弱點。";
+		mes "看那邊的牆壁。";
+		mes "如果你敲擊那裡，布瓦亞就會感到疼痛，把你吐出來。";
+		donpcevent instance_npcname("#box_mob_call")+"::OnEnable";
+		close2;
+		disablenpc instance_npcname("Kidnapped People#1");
+		end;
+	case 2:
+		mes "[被綁架的人們]";
+		mes "這裡有些不對勁……";
+		mes "你以前經歷過這種事嗎？";
+		close;
+	}
+	end;
+OnInstanceInit:
+	disablenpc instance_npcname("Kidnapped People#1");
+	end;
+OnEnable:
+	enablenpc instance_npcname("Kidnapped People#1");
+	donpcevent instance_npcname("#box_mob_call")+"::OnDisable";
+	end;
+}
+
+1@ma_c,36,110,5	script	被綁架的居民#2::Kidnapped People#2	574,{
+	mes "[被綁架的居民]";
+	mes "啊哈！要是我再多一點力氣就好了……";
+	mes "我知道牠的弱點……";
+	next;
+	switch(select("告訴我。:你真的知道？")) {
+	case 1:
+		mes "[被綁架的居民]";
+		mes "你確定你能做到……？";
+		mes "好，仔細聽好，";
+		mes "牠的弱點是……";
+		next;
+		mes "[被綁架的居民]";
+		mes "……在我們背後的牆上。";
+		sc_start SC_ATKPOTION,60000,45;
+		sc_start SC_MATKPOTION,60000,45;
+		disablenpc instance_npcname("Kidnapped People#2");
+		close;
+	case 2:
+		mes "[被綁架的居民]";
+		mes "什麼？！";
+		mes "你是因為我被關在這裡";
+		mes "才無視我嗎？";
+		close;
+	}
+	end;
+OnInstanceInit:
+	disablenpc instance_npcname("Kidnapped People#2");
+	end;
+OnEnable:
+	enablenpc instance_npcname("Kidnapped People#2");
+	end;
+}
+
+1@ma_c,3,3,0	script	#box_mob_call	139,1,1,{
+	end;
+OnInstanceInit:
+	setcell instance_mapname("1@ma_c"),30,118,35,118,cell_shootable,1; //custom
+	disablenpc instance_npcname("#box_mob_call");
+	end;
+OnEnable:
+	enablenpc instance_npcname("#box_mob_call");
+	set .@label$, instance_npcname("#box_mob_call")+"::OnMyMobDead";
+	set .@map$, instance_mapname("1@ma_c");
+	monster .@map$,30,118,"布瓦亞的弱點",2333,1,.@label$;
+	monster .@map$,35,118,"布瓦亞的弱點",2333,1,.@label$;
+	end;
+OnDisable:
+	killmonster instance_mapname("1@ma_c"),instance_npcname("#box_mob_call")+"::OnMyMobDead";
+	disablenpc instance_npcname("#box_mob_call");
+	end;
+OnMyMobDead:
+	if (mobcount(instance_mapname("1@ma_c"),instance_npcname("#box_mob_call")+"::OnMyMobDead") < 1)
+		donpcevent instance_npcname("#box_out")+"::OnEnable";
+	end;
+}
+
+1@ma_c,33,118,0	script	#box_out	45,2,2,{
+OnInstanceInit:
+OnDisable:
+	disablenpc instance_npcname("#box_out");
+	end;
+OnEnable:
+	enablenpc instance_npcname("#box_out");
+	end;
+OnTouch:
+	set .@x, rand(1,20) + 97;
+	set .@y, rand(1,20) + 74;
+	warp instance_mapname("1@ma_c"),.@x,.@y;
+	end;
+}
+
+1@ma_c,97,74,0	script	#box_call	139,50,50,{
+	end;
+OnInstanceInit:
+	disablenpc instance_npcname("#box_call");
+	initnpctimer;
+	end;
+OnTimer30000:
+	mapannounce instance_mapname("1@ma_c"),"布瓦亞 : 我要把你們關進我的寶箱裡！",bc_map,"0x00ff99"; //FW_NORMAL 12 0 0
+	// Should execute OnTimer33000, but client doesn't render the effect fast enough.
+	for(set .@i,1; .@i<=9; set .@i,.@i+1)
+		donpcevent instance_npcname("#yunobi"+.@i)+"::OnEnable";
+	end;
+OnTimer33000:
+	donpcevent instance_npcname("#box_out")+"::OnDisable";
+	donpcevent instance_npcname("#box_mob_call")+"::OnDisable";
+	donpcevent instance_npcname("Kidnapped People#1")+"::OnEnable";
+	donpcevent instance_npcname("Kidnapped People#2")+"::OnEnable";
+	end;
+OnTimer34000:
+	enablenpc instance_npcname("#box_call");
+	end;
+OnTimer35000:
+	stopnpctimer;
+	initnpctimer;
+	disablenpc instance_npcname("#box_call");
+	end;
+OnTouch_:
+	specialeffect2 EF_GUIDEDATTACK;
+	warp instance_mapname("1@ma_c"),33,112;
+	end;
+OnDisable:
+	stopnpctimer;
+	disablenpc instance_npcname("#box_call");
+	end;
+}
+
+1@ma_c,97,74,0	script	#yunobi1	139,{
+	end;
+OnInstanceInit:
+	hideonnpc instance_npcname(strnpcinfo(0));
+	end;
+OnEnable:
+	specialeffect EF_MAPPILLAR2;
+	end;
+}
+1@ma_c,97,94,0	duplicate(#yunobi1)	#yunobi2	139
+1@ma_c,117,94,0	duplicate(#yunobi1)	#yunobi3	139
+1@ma_c,117,74,0	duplicate(#yunobi1)	#yunobi4	139
+1@ma_c,117,54,0	duplicate(#yunobi1)	#yunobi5	139
+1@ma_c,97,54,0	duplicate(#yunobi1)	#yunobi6	139
+1@ma_c,77,54,0	duplicate(#yunobi1)	#yunobi7	139
+1@ma_c,77,74,0	duplicate(#yunobi1)	#yunobi8	139
+1@ma_c,77,94,0	duplicate(#yunobi1)	#yunobi9	139
+
+1@ma_c,1,1,0	script	#bunshin	139,{
+	end;
+OnInstanceInit:
+	initnpctimer;
+	end;
+OnTimer58000:
+	mapannounce instance_mapname("1@ma_c"),"布瓦亞 : 我受夠了，我們拚到最後吧！",bc_map,"0x00ff99"; //FW_NORMAL 12 0 0
+	end;
+OnTimer61000:
+	mapannounce instance_mapname("1@ma_c"),"布瓦亞 : 這是！",bc_map,"0x00ff99"; //FW_NORMAL 12 0 0
+	end;
+OnTimer62000:
+	mapannounce instance_mapname("1@ma_c"),"布瓦亞 : 這是……我的！",bc_map,"0x00ff99"; //FW_NORMAL 12 0 0
+	end;
+OnTimer63000:
+	mapannounce instance_mapname("1@ma_c"),"布瓦亞 : 這是……我的……致命！",bc_map,"0x00ff99"; //FW_NORMAL 12 0 0
+	end;
+OnTimer64000:
+	mapannounce instance_mapname("1@ma_c"),"布瓦亞 : 這是……我的……致命……一擊！",bc_map,"0x00ff99"; //FW_NORMAL 12 0 0
+	end;
+OnTimer65000:
+	set .@label$, instance_npcname("#bunshin")+"::OnMyMobDead";
+	set .@map$, instance_mapname("1@ma_c");
+	areamonster .@map$,112,89,122,99,"布瓦亞",2332,1,.@label$;
+	areamonster .@map$,112,49,122,59,"布瓦亞",2332,1,.@label$;
+	areamonster .@map$,72,49,82,59,"布瓦亞",2332,1,.@label$;
+	areamonster .@map$,72,89,82,99,"布瓦亞",2332,1,.@label$;
+	end;
+OnTimer66000:
+	mapannounce instance_mapname("1@ma_c"),"布瓦亞 : 害怕了嗎？",bc_map,"0x00ff99"; //FW_NORMAL 12 0 0
+	end;
+OnTimer105000:
+	killmonster instance_mapname("1@ma_c"),instance_npcname("#bunshin")+"::OnMyMobDead";
+	stopnpctimer;
+	initnpctimer;
+	end;
+OnMyMobDead:
+	if (mobcount(instance_mapname("1@ma_c"),instance_npcname("#bunshin")+"::OnMyMobDead") < 1) {
+		stopnpctimer;
+		initnpctimer;
+	}
+	end;
+OnDisable:
+	stopnpctimer;
+	killmonster instance_mapname("1@ma_c"),instance_npcname("#bunshin")+"::OnMyMobDead";
+	disablenpc instance_npcname("#bunshin");
+	end;
+}
+
+1@ma_c,2,2,0	script	#buwaya_con	139,{
+	end;
+OnInstanceInit:
+	areamonster instance_mapname("1@ma_c"),90,67,104,81,"布瓦亞",2319,1,instance_npcname("#buwaya_con")+"::OnMyMobDead";
+	end;
+OnMyMobDead:
+	set .@map$, instance_mapname("1@ma_c");
+	if (mobcount(.@map$,instance_npcname("#buwaya_con")+"::OnMyMobDead") < 1) {
+		// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+		.@su_iid = instance_id();
+		if (!playerattached()) {
+			.@su_n = getmapunits(BL_PC, .@map$, .@su_pc);
+			if (.@su_n > 0) attachrid(.@su_pc[0]);
+		}
+		if (playerattached() && !getd("$@SUDONE_" + .@su_iid)) {
+			setd "$@SUDONE_" + .@su_iid, 1;
+			callfunc "F_InstanceReward", 1, 7, 34, "MA_C", 1;
+		}
+		donpcevent instance_npcname("#box_call")+"::OnDisable";
+		donpcevent instance_npcname("#bunshin")+"::OnDisable";
+		donpcevent instance_npcname("#exit_mob")+"::OnDisable";
+		donpcevent instance_npcname("#cave_out")+"::OnEnable";
+		mapannounce .@map$,"守衛 : 你們做得很好。請趕快從進來的路逃出去！",bc_map,"0x00ff99"; //FW_NORMAL 12 0 0
+	}
+	end;
+}
+
+1@ma_c,3,3,0	script	#exit_mob	139,{
+	end;
+OnInstanceInit:
+	initnpctimer;
+	end;
+OnTimer60000:
+	set .@label$, instance_npcname("#exit_mob")+"::OnMyMobDead";
+	set .@map$, instance_mapname("1@ma_c");
+	if (mobcount(.@map$,.@label$) < 30)
+		set .@amount,10;
+	else
+		set .@amount,1;
+	areamonster .@map$,43,58,47,60,"水草",2331,.@amount,.@label$;
+	areamonster .@map$,43,58,47,60,"卵",2329,.@amount,.@label$;
+	stopnpctimer;
+	initnpctimer;
+	end;
+OnDisable:
+	stopnpctimer;
+	killmonster instance_mapname("1@ma_c"),instance_npcname("#exit_mob")+"::OnMyMobDead";
+	disablenpc instance_npcname("#exit_mob");
+	end;
+OnMyMobDead:
+	end;
+}
+
+1@ma_c,28,57,0	script	#cave_out	45,2,2,{
+OnInstanceInit:
+	disablenpc instance_npcname("#cave_out");
+	end;
+OnEnable:
+	enablenpc instance_npcname("#cave_out");
+	end;
+OnTouch:
+	mes "想出去嗎？";
+	next;
+	switch( select( "離開並返回普隆德拉", "離開並返回馬來亞原野（ma_fild02）", "不，我要留下。" ) ) {
+	case 1:
+		warp "prontera",185,50;
+		end;
+	case 2:
+		warp "ma_fild02",315,315;
+		end;
+	default:
+		close;
+	}
+}
+
+1@ma_c,1,1,0	script	#buwaya_spawn_mobs	-1,{
+OnInstanceInit:
+	set .@map$, instance_mapname("1@ma_c");
+	areamonster .@map$,73,81,93,101,"海藻",2331,18;
+	areamonster .@map$,110,97,116,103,"海藻",2331,8;
+	areamonster .@map$,59,63,63,67,"海藻",2331,8;
+	areamonster .@map$,73,55,77,59,"海藻",2331,4;
+	areamonster .@map$,103,69,107,73,"海藻",2331,4;
+	areamonster .@map$,108,45,122,63,"海藻",2331,15;
+	areamonster .@map$,73,81,93,101,"布瓦亞's 卵",2329,10;
+	areamonster .@map$,110,97,116,103,"布瓦亞's 卵",2329,8;
+	areamonster .@map$,59,63,63,67,"布瓦亞's 卵",2329,4;
+	areamonster .@map$,73,55,77,59,"布瓦亞's 卵",2329,3;
+	areamonster .@map$,103,69,107,73,"布瓦亞's 卵",2329,3;
+	areamonster .@map$,108,45,122,63,"布瓦亞's 卵",2329,15;
+	monster .@map$,0,0,"海藻",2331,5;
+	monster .@map$,0,0,"布瓦亞's Slave",2330,5;
+	end;
+}
+//============================================================
+// 普隆德拉快速入口：布瓦亞洞穴
+//============================================================
+prontera,88,62,4	script	布瓦亞洞穴	4_M_MALAYA,{
+	.@md_name$ = "Buwaya Cave";
+	.@disp$ = "布瓦亞洞穴";
+	mes "[洞穴警衛]";
+	mes "這裡是^0000FF" + .@disp$ + "^000000快速入口。";
+	mes "需求等級：Lv 130 以上｜無冷卻｜材料每帳號每日 1 次（04:00 重置）";
+	mes "首領：^FF0000布瓦亞（MVP）^000000｜布瓦亞紋身核心材料本";
+	if (BaseLevel < 130) {
+		mes "^FF0000需要基本等級 130 以上才可挑戰。^000000";
+		close;
+	}
+	if (getcharid(1) < 1) {
+		mes "^FF0000請先組成隊伍（1 人亦可）再前來挑戰。^000000";
+		close;
+	}
+	.@reenter = callfunc("F_REInstCanReenter", .@md_name$);
+	if (checkquest(4229,PLAYTIME) >= 0) erasequest 4229; // FreeRO daily-count: no cooldown
+	.@pt = checkquest(4229, PLAYTIME);
+	if (.@pt == 2) {
+		erasequest 4229;
+		.@pt = -1;
+	}
+	if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+		mes "^FF0000你目前仍在冷卻時間中（每日 04:00 重置）。^000000";
+		close;
+	}
+	next;
+	.@menu$ = (is_party_leader() ? "開啟副本" : "") + ":進入副本:取消";
+	switch( select(.@menu$) ) {
+	case 1:
+		if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+			mes "[洞穴警衛]";
+			mes "^FF0000你目前仍在冷卻時間中。^000000";
+			close;
+		}
+		if (instance_create(.@md_name$) < 0) {
+			mes "[洞穴警衛]";
+			mes "^FF0000副本建立失敗，請確認隊伍尚未開啟其他副本。^000000";
+			close;
+		}
+		mes "[洞穴警衛]";
+		mes "副本已開啟！請選擇「進入副本」出發。";
+		close;
+	case 2:
+		switch( instance_enter(.@md_name$) ) {
+		case IE_NOMEMBER:
+			mes "[洞穴警衛]";
+			mes "^FF0000請先組成隊伍。^000000";
+			close;
+		case IE_NOINSTANCE:
+			mes "[洞穴警衛]";
+			mes "^FF0000隊伍尚未開啟此副本，請由隊長先開啟。^000000";
+			close;
+		case IE_OTHER:
+			mes "[洞穴警衛]";
+			mes "^FF0000發生未知錯誤，請稍後再試。^000000";
+			close;
+		case IE_OK:
+			if (!.@reenter) {
+				setquest 4229;
+				callfunc "F_REInstMarkEntered", .@md_name$;
+			}
+			callfunc "F_REInstPullParty", .@md_name$, "prontera", 130, 4229, 0, 0, 0;
+			end;
+		}
+	default:
+		close;
+	}
+OnInit:
+	waitingroom "[T1] 布瓦亞洞穴",0;
+	end;
+}

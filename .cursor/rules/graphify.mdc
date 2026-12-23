@@ -1,0 +1,36 @@
+---
+description: graphify knowledge graph context
+alwaysApply: true
+---
+
+This project has a graphify knowledge graph at graphify-out/.
+
+## When graphify is available
+
+If **both** are true:
+1. `graphify` CLI is on PATH (`where graphify` / `Get-Command graphify` succeeds), and
+2. `graphify-out/graph.json` exists
+
+…then **before** broad codebase exploration with Read／Grep／Glob／Shell, prefer:
+- `graphify query "<question>"` — scoped subgraph
+- `graphify path "<A>" "<B>"` — dependency path between symbols
+- `graphify explain "<concept>"` — nodes related to a concept
+
+Pass the same guidance to subagents that explore code. The graph surfaces cross-file and INFERRED edges that grep alone may miss.
+
+## When to skip (do NOT block)
+
+**Skip graphify and use Read／Grep／Glob directly** if any of:
+1. `graphify` is **not** on PATH
+2. `graphify-out/graph.json` does **not** exist
+3. Graphify already oriented you; you only need to edit／debug specific lines
+4. The task is docs／NPC encoding／config and does not need the code graph
+
+Never stall the task waiting for graphify install or a full-repo rebuild.
+
+## Other notes
+
+- If `graphify-out/wiki/index.md` exists, navigate it instead of reading raw files first
+- Read `graphify-out/GRAPH_REPORT.md` only for broad architecture review when query／path／explain are not enough
+- After modifying code files, do **not** run `graphify update .` on the whole repo (too large; live game server may be running). Refresh by double-clicking `C:\Users\adi\Desktop\Graphify更新地圖.bat` (updates only `src`, low priority, `--code-only`)
+- Short skill: `.cursor/skills/graphify-usage/SKILL.md`

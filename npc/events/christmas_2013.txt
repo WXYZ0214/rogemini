@@ -1,0 +1,1711 @@
+//===== rAthena Script =======================================
+//= iRO/kRO 2013 Christmas Event
+//===== By: ==================================================
+//= Euphy
+//===== Current Version: =====================================
+//= 1.0
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= [Official Conversion]
+//= Join the Singles Union Army to break up couples and hunt
+//= raccoons for rewards.
+//===== Additional Comments: =================================
+//= 1.0 First version. [Euphy]
+//============================================================
+
+// Main Quest :: 2013_xmas_en
+//============================================================
+xmas,10,1,5	script	2013questreset2#xmas	10086,{
+	if (callfunc("F_GM_NPC",1854,0) == 1) {
+		setarray .@quests[0], 15055,15056,15057,15059,15060,15061,15062,15063,15064;
+		for (set .@i,0; .@i<=getarraysize(.@quests); set .@i,.@i+1)
+			if (isbegin_quest(.@i)) erasequest .@i;
+	}
+	end;
+}
+
+xmas,150,134,3	script	聯盟指揮官克里夫	10086,{
+	if (BaseLevel < 40) {
+		mes "[聯盟指揮官克里夫]";
+		mes "菜鳥沒資格說話!! 等級40以下不能加入單身聯盟軍！";
+		close;
+	}
+	if (checkweight(1201,1) == 0 || MaxWeight - Weight < 1) {
+		mes "^ff0000你超重了。檢查你的物品欄稍後再來找我。^000000";
+		close;
+	}
+	set .@playtime, checkquest(15059,PLAYTIME);
+	if (.@playtime == 0 || .@playtime == 1) {
+		mes "- 24小時後可以重複此任務。";
+		close;
+	} else if (checkquest(15059,PLAYTIME) > 1) {
+		erasequest 15059;
+		set xmas2013_01,0;
+	}
+	set .@que_allmem, isbegin_quest(15060) + isbegin_quest(15061) + isbegin_quest(15062) + isbegin_quest(15063) + isbegin_quest(15064);
+	if (isbegin_quest(15057) == 1) {
+		if (countitem(7909) < 10 || countitem(7910) < 10 || countitem(6682) < 10) {
+			mes "[聯盟指揮官克里夫]";
+			mes "我們需要更多材料來為單身聯盟軍辦聖誕派對！";
+			next;
+			mes "[聯盟指揮官克里夫]";
+			mes "從那些該死的浣熊那裡帶來^ff000010個被偷的餅乾、10個被偷的糖果和10個販賣用袋子^000000！";
+			close;
+		}
+		mes "[聯盟指揮官克里夫]";
+		mes "你踢了浣熊加油隊的屁股嗎？噢！你帶來了我們需要的所有物品。有了它們就能感受聖誕氣氛了！";
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "我會收下你帶來的所有物品。作為回報，我會給你一個單身聯盟軍專屬獎勵。你-必須-獨自-打開！";
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "抓住這個節日！";
+		mes "單身聯盟軍萬歲！嘻嘻嘻 哈哈哈哈!!";
+		delitem 7909, countitem(7909); //Stolen_Cookie
+		delitem 7910, countitem(7910); //Stolen_Candy
+		delitem 6682, countitem(6682); //Bag_Of_Selling_Goods
+		erasequest 15057;
+		setquest 15059;
+		getitem 22685,1; //Solo_Christmas_Gift
+		specialeffect2 EF_MAGICALATTHIT;
+		specialeffect2 EF_POTION2;
+		specialeffect2 EF_ANGEL2;
+		close;
+	} else if (isbegin_quest(15056) == 1 && xmas2013_01 < 5) {
+		mes "[聯盟指揮官克里夫]";
+		mes "你總共有 " + xmas2013_01 + " 個拆散情侶點數。";
+		mes "至少拆散5對情侶再回來找我！";
+		close;
+	} else if (isbegin_quest(15056) == 1 && xmas2013_01 > 4) {
+		mes "[聯盟指揮官克里夫]";
+		mes "太好了！你做到了！！越來越多人加入單身聯盟軍了！！嘻嘻嘻 哈哈哈哈-哈！勝利是我們的！！";
+		erasequest 15056;
+		setquest 15057;
+		getitem 22686,5; //Solo_Cookie
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "但是！！！當我們忙著拆散情侶時，那些該死的浣熊加油隊小鬼偷走了我們大部分的物品。沒有它們，我們感受不到聖誕氣氛。";
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "是時候懲罰他們並為單身聯盟軍奪回物品了！！";
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "^ff0000>10個被偷的餅乾、10個被偷的糖果和10個販賣用袋子^000000應該夠派對用了。在野外地圖和地下城找浣熊！";
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "帶更多也沒關係，我會全部收下!!";
+		close;
+	} else if (isbegin_quest(15055) == 0) {
+		mes "[聯盟指揮官克里夫]";
+		mes "喂你!! 沒錯！就是你！！";
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "我直說了。";
+		mes "你一定是單身。我有直覺。對吧?!??";
+		next;
+		if(select("- ...也許...?:什麼！我在交往中！！") == 2) {
+			mes "[聯盟指揮官克里夫]";
+			mes "什麼？...在交往中？！";
+			mes "...不是單身，而是情侶...";
+			mes "......";
+			mes "你該死！嘗嘗單身聯盟軍的怒火!!!";
+			close2;
+			specialeffect2 EF_MAGICALATTHIT;
+			specialeffect2 EF_POTION2;
+			specialeffect2 EF_CRASHEARTH;
+			specialeffect2 EF_COIN;
+			end;
+		}
+		mes "[聯盟指揮官克里夫]";
+		mes "hihihi HAHAHA-HAK!";
+		mes "我就知道！一眼就能看出來！";
+		mes "別小看我，我一輩子都是單身！嘻嘻嘻 哈哈哈哈-哈！";
+		mes "我是聯盟指揮官克里夫！";
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "總之，今年十二月，那個日子要來了....";
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "到處都是聖誕歌、明亮的彩燈、飄落的白雪，情侶們面帶微笑相見...情侶...情~~侶~~...!!!!";
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "最初是慶祝主誕生的節日！那為什麼...怎麼...什麼時候變成情侶的節日了??!";
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "我受不了這個....";
+		mes "我不會原諒他們只為自己帶來幸福！！";
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "聖誕節是情侶的？";
+		mes "不可能！今年的聖誕節將是單身者的節日!!";
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "不過，我需要成員來對抗他們。它的名字就是，單身聯盟軍！！";
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "你覺得呢？要不要加入我的單身聯盟軍，讓聖誕節成為單身者的日子？";
+		next;
+		select("算我一份！:我來幫忙。:我不能拒絕，對吧？");
+		mes "[聯盟指揮官克里夫]";
+		mes "太好了！就是這樣！但我們需要更多成員來對抗情侶。";
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "這是你的第一個任務！";
+		mes "去魯提找人加入我們。5個單身者就夠了，快去快去~！";
+		mes "hihihi HAHAHA-HAK!";
+		close2;
+		setquest 15055;
+		end;
+	} else if (isbegin_quest(15055) == 1 && .@que_allmem < 10) {
+		mes "[聯盟指揮官克里夫]";
+		mes "沒時間浪費了！";
+		mes "去魯提找5個單身者加入！";
+		close;
+	} else if (isbegin_quest(15055) == 1 && .@que_allmem > 9) {
+		mes "[聯盟指揮官克里夫]";
+		mes "做得好！我都見過了！他們值得加入我們的事業嘻嘻嘻 哈哈哈-哈！！";
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "在你招募更多單身聯盟軍成員時，我做了徽章..";
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "可能不太有用，但這種小信物能讓我們的團結更堅固！";
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "好，拿著這個！現在你就是單身聯盟軍的驕傲成員了！！";
+		set xmas2013_01,0;
+		completequest 15055;
+		getitem 6821,1; //Solo_Troops_Badge
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "現在我們有足夠的成員了，是時候向情侶們展示力量!!";
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "進入第二個任務！";
+		mes "去魯提讓情侶分開。不管你怎麼做，就是讓他們分手!!";
+		mes "hihihi HAHAHA-HAK!";
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "還有一件事...";
+		mes "打擾情侶時，如果他們分手得2分，只是吵架得1分。";
+		mes "但如果他們更親密了，扣1分。所以當你得到5分來回報時，任務就完成了。";
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "你肯定不會得負分的不用擔心。";
+		setquest 15056;
+		close;
+	} else if (isbegin_quest(15055) == 2) {
+		mes "[聯盟指揮官克里夫]";
+		mes "現在我們有足夠的兵力了，是時候向情侶們展示力量!!";
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "進入第二個任務！";
+		mes "去魯提讓情侶分開。不管是誰就是讓他們分手!! ";
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "還有一件事...";
+		mes "打擾情侶時，如果他們分手得2分，只是吵架得1分。 ";
+		mes "但如果他們更親密了，扣1分。所以當你得到5分來回報時，任務就完成了。";
+		next;
+		mes "[聯盟指揮官克里夫]";
+		mes "你肯定不會得負分的不用擔心。";
+		setquest 15056;
+		close;
+	}
+	end;
+}
+
+xmas,172,126,3	script	孤獨的Kwami#xmas	10089,{
+	if (isbegin_quest(15055) == 0) {
+		mes "[Kwami]";
+		mes "哈.....聖誕節前分手....我孤單一人...單身！...我是嗎？？！！";
+		close;
+	} else if (isbegin_quest(15055) == 1 && isbegin_quest(15060) == 0) {
+		mes "[Kwami]";
+		mes "哈.....聖誕節前分手....我孤單一人...單身！...我是嗎？？！！";
+		next;
+		mes "[Kwami]";
+		mes "你是誰！？";
+		mes "你找我什麼事？";
+		next;
+		select("- 單身聯盟軍來找你了。 -");
+		mes "[Kwami]";
+		mes "呃？單身聯盟軍？那是什麼？";
+		next;
+		select("- 解釋關於這個俱樂部 -");
+		mes "[Kwami]";
+		mes "...是啊。你說得對！";
+		next;
+		mes "[Kwami]";
+		mes "因為我是單身！我絕不讓情侶享受這個聖誕節！！";
+		next;
+		mes "[Kwami]";
+		mes "我要加入單身聯盟軍！！";
+		next;
+		mes "- Kwami已成為單身聯盟軍的一員。 -";
+		setquest 15060;
+		completequest 15060;
+		close;
+	} else {
+		mes "[單身聯盟Kwami]";
+		mes "首先，我要向前任報復...不是嗎？";
+		close;
+	}
+}
+
+xmas,113,161,5	script	孤獨的Willer#xmas	10090,{
+	if (isbegin_quest(15055) == 0) {
+		mes "[Willer]";
+		mes "呼呼呼... 一個人玩好無聊....";
+		close;
+	} else if (isbegin_quest(15055) == 1 && isbegin_quest(15061) == 0) {
+		mes "[Willer]";
+		mes "呼呼呼... 一個人玩好無聊....";
+		next;
+		mes "[Willer]";
+		mes "就沒有什麼刺激的事嗎？";
+		mes "...嘿，你要跟我玩嗎？？";
+		next;
+		select("- 單身聯盟軍來找你了。 -");
+		mes "[Willer]";
+		mes "單身聯盟什麼？為什麼來找我？";
+		next;
+		select("- 解釋關於這個俱樂部 -");
+		mes "[Willer]";
+		mes "所以說...";
+		mes "拆散情侶，辦只有單身者的聖誕派對？";
+		next;
+		mes "[Willer]";
+		mes "那一定很有趣！我不完全明白但我要加入，算我一份!!";
+		next;
+		mes "- Willer已成為單身聯盟軍的一員。 -";
+		setquest 15061;
+		completequest 15061;
+		close;
+	} else {
+		mes "[單身聯盟Willer]";
+		mes "拆散情侶...這應該很有趣!!";
+		close;
+	}
+}
+
+xmas,131,97,5	script	孤獨的Rinka#xmas	10091,{
+	if (isbegin_quest(15055) == 0) {
+		mes "[Rinka]";
+		mes "噁！可惡... 什麼朋友只會炫耀她男朋友，真噁心！她真的以為我交不到嗎？！？";
+		close;
+	} else if (isbegin_quest(15055) == 1 && isbegin_quest(15062) == 0) {
+		mes "[Rinka]";
+		mes "噁！可惡... 什麼朋友只會炫耀她男朋友，真噁心！她真的以為我交不到嗎？！？";
+		next;
+		mes "[Rinka]";
+		mes "- sobbing -";
+		next;
+		mes "[Rinka]";
+		mes "我不能... 事實上，沒有人... 我身邊沒有人!!!!!!!!!!!!!!";
+		next;
+		select("- 單身聯盟軍來找你了。 -");
+		mes "[Rinka]";
+		mes "哇！哇！！";
+		mes "你嚇到我了。你在說什麼，那是什麼？！";
+		next;
+		select("- 解釋關於這個俱樂部 -");
+		mes "[Rinka]";
+		mes "呵呵...有那種東西？";
+		mes "拆散情侶...";
+		mes "好！讓我加入！";
+		next;
+		mes "[Rinka]";
+		mes "還有空位給新成員嗎？";
+		mes "...很快就會有新成員加入！";
+		mes "等等~ 朋友!! ...";
+		next;
+		mes "- Rinka已成為單身聯盟軍的一員。 -";
+		setquest 15062;
+		completequest 15062;
+		close;
+	} else {
+		mes "[單身聯盟Rinka]";
+		mes "等等~ 朋友!! 你很快就會...加入!!";
+		close;
+	}
+}
+
+xmas,121,127,5	script	孤獨的Jee#xmas	10088,{
+	if (isbegin_quest(15055) == 0) {
+		mes "[Jee]";
+		mes "單身多美好...";
+		close;
+	} else if ((isbegin_quest(15055) == 1) && (isbegin_quest(15063) == 0)) {
+		mes "[Jee]";
+		mes "單身多美好...";
+		next;
+		mes "[Jee]";
+		mes "沒人打擾你。沒人需要照顧。不再為別人做額外的事。有更多時間獨處。";
+		next;
+		mes "[Jee]";
+		mes "為什麼人們要放棄這個好處去當情侶？？";
+		next;
+		select("- 單身聯盟軍來找你了。 -");
+		mes "[Jee]";
+		mes "是啊，我最近聽說了。我就知道你會來找我。";
+		next;
+		mes "[Jee]";
+		mes "不用多說了。我會宣揚單身的好處！";
+		next;
+		mes "- Jee已成為單身聯盟軍的一員。 -";
+		setquest 15063;
+		completequest 15063;
+		close;
+	} else {
+		mes "[單身聯盟Jee]";
+		mes "我會宣揚單身的好處！";
+		close;
+	}
+}
+
+xmas,150,169,3	script	孤獨的Marty#xmas	10087,{
+	if (isbegin_quest(15055) == 0) {
+		mes "[Marty]";
+		mes "umm... Zzz ... nyam-nyam...";
+		close;
+	} else if (isbegin_quest(15055) == 1 && isbegin_quest(15064) == 0) {
+		mes "[Marty]";
+		mes "umm... Zzz ... nyamnyam...";
+		next;
+		select("- 單身聯盟軍來找你了。 -");
+		mes "[Marty]";
+		mes "nyam.... nyamnyam... Grrr... Zzz";
+		next;
+		select("- 解釋關於這個俱樂部 -");
+		mes "[Marty]";
+		mes "Huum... nyaaa.... Zzz";
+		next;
+		mes "- ...你可以當作他同意加入了。 -";
+		next;
+		mes "- Marty已成為單身聯盟軍的一員。 -";
+		setquest 15064;
+		completequest 15064;
+		close;
+	} else {
+		mes "[單身聯盟Marty]";
+		mes "nyam.... nyamnyam... Grrrr... Zzz";
+		close;
+	}
+}
+
+xmas,108,149,5	script	掉落機器#xmas	562,{
+	if (isbegin_quest(15056) == 0) {
+		mes "[掉落機器]";
+		mes "叮叮咚叮！~";
+		emotion ET_THROB;
+		next;
+		mes "[老虎機]";
+		mes "!~";
+		emotion ET_THROB, getnpcid(0, "老虎機#xmas");
+		close;
+	} else if (isbegin_quest(15056) == 1 && xmas2013_01 < 5) {
+		mes "[掉落機器]";
+		mes "叮叮叮叮！~";
+		emotion ET_THROB;
+		next;
+		mes "[老虎機]";
+		mes "鏘鏘鏘鏘鏘鏘鏘叮！~";
+		emotion ET_THROB, getnpcid(0, "老虎機#xmas");
+		next;
+		mes "- 糟糕，又一對情侶！";
+		mes "- 雖然它們只是機器...";
+		mes "- 我看不下去！";
+		next;
+		select("- 把機器開到最大功率。 -");
+		mes "[掉落機器]";
+		mes "叮叮叮咚叮叮叮咚 叮叮叮咚叮叮叮咚";
+		next;
+		mes "[老虎機]";
+		mes "喀喀喀喀喀叮叮咚喀喀喀叮叮喀喀喀喀喀喀叮喀喀喀喀喀";
+		next;
+		set .@cu_bre, rand(1,10);
+		if (.@cu_bre < 3) {
+			mes "- 我...";
+			mes "- 我想我把他們倆都拆散了！";
+			mes "- 成功拆散了一對情侶！";
+			mes "- 幹得好，2分！";
+			set xmas2013_01, xmas2013_01 + 2;
+		} else if (.@cu_bre > 7) {
+			mes "- 我跑了一會兒機器";
+			mes "- 但機器的聲音";
+			mes "- 似乎越來越大聲。";
+			mes "- 拆散失敗，扣1分！";
+			if (xmas2013_01 > 0)
+				set xmas2013_01, xmas2013_01 - 1;
+		} else {
+			mes "- 跑了一會兒機器後";
+			mes "- 我想我終於拆散了一個！";
+			mes "- 幹得好，1分！";
+			set xmas2013_01, xmas2013_01 + 1;
+		}
+		mes "- 目前拆散情侶點數為 " + xmas2013_01 + "。";
+		hideonnpc "掉落機器#xmas";
+		hideonnpc "老虎機#xmas";
+		initnpctimer;
+		close;
+	} else if (isbegin_quest(15056) == 1 && xmas2013_01 > 4) {
+		mes "- 拆散情侶點數";
+		mes "- 已超過5。";
+		mes "- 我該回去找聯盟指揮官克里夫。";
+		close;
+	}
+	end;
+OnTimer100000:
+	hideoffnpc "掉落機器#xmas";
+	hideoffnpc "老虎機#xmas";
+	stopnpctimer;
+	end;
+}
+xmas,111,149,3	script	老虎機#xmas	563,{ end; }
+
+xmas,181,150,5	script	受驚的男人#xmas	711,{
+	if (isbegin_quest(15056) == 0) {
+		mes "[受驚的男人]";
+		mes "是我的錯，對不起。請別生氣。";
+		emotion ET_SORRY;
+		next;
+		mes "[憤怒的女子]";
+		mes "你說對不起？你知道你做了什麼嗎？你知道我為什麼生氣嗎？";
+		emotion ET_FRET, getnpcid(0, "憤怒的女子#xmas");
+		close;
+	} else if (isbegin_quest(15056) == 1 && xmas2013_01 < 5) {
+		mes "[受驚的男人]";
+		mes "是我的錯，對不起。請別生氣";
+		emotion ET_SORRY;
+		next;
+		mes "[憤怒的女子]";
+		mes "你說對不起？你知道你做了什麼嗎？你知道我為什麼生氣嗎？";
+		emotion ET_FRET, getnpcid(0, "憤怒的女子#xmas");
+		next;
+		mes "[受驚的男人]";
+		mes "嗯，我只是覺得一切都是我的錯";
+		next;
+		mes "[憤怒的女子]";
+		mes "你總是這樣！";
+		mes "你永遠不知道自己該為什麼道歉!!";
+		next;
+		mes "[受驚的男人]";
+		mes "啊... 我該怎麼辦？";
+		mes "嘿，你覺得我該對女朋友說什麼？";
+		next;
+		select("- 告訴她'我們不該再見面了'！");
+		mes "[受驚的男人]";
+		mes "也許我們..不該再見面了？";
+		mes "糟糕，我說出來了！";
+		next;
+		set .@cu_bre, rand(1,10);
+		if (.@cu_bre < 3) {
+			mes "[憤怒的女子]";
+			mes "什麼？你剛才說什麼？我們不該再見面了？你怎麼能這樣對我說？！做錯事的人是你！好吧，你知道嗎？我們分手吧！我受夠了！";
+			set xmas2013_01, xmas2013_01 + 2;
+			hideonnpc "受驚的男人#xmas";
+			hideonnpc "憤怒的女子#xmas";
+			initnpctimer;
+			next;
+			mes "[受驚的男人]";
+			mes "不，那不是我...好吧，夠了！我也受夠了，受夠你一直抱怨！今天就結束吧！！";
+			next;
+			mes "- 成功拆散了一對情侶！！";
+			mes "- 2分！";
+		} else if (.@cu_bre > 7) {
+			mes "[憤怒的女子]";
+			mes "什麼？...你剛才說什麼？我們不該再見面了？";
+			if (xmas2013_01 > 0)
+				set xmas2013_01, xmas2013_01 - 1;
+			hideonnpc "受驚的男人#xmas";
+			hideonnpc "憤怒的女子#xmas";
+			initnpctimer;
+			next;
+			mes "[憤怒的女子]";
+			mes "不敢相信你可以這麼man、這麼強硬！好像我又重新愛上你了！";
+			next;
+			mes "[憤怒的女子]";
+			mes "親愛的，能再說一次嗎，更粗暴一點？";
+			next;
+			mes "[受驚的男人]";
+			mes "啊？好啊... 我們... 我們就結束吧！！！";
+			next;
+			mes "[憤怒的女子]";
+			mes "哈哈哈哈哈！你太棒了！太棒了！再說一次！再說！";
+			next;
+			mes "[受驚的男人]";
+			mes "我們分手吧！我要離開你！！";
+			next;
+			mes "[憤怒的女子]";
+			mes "哈哈哈哈哈哈哈！耶！你最棒了！";
+			next;
+			mes "- ...這些人不正常。";
+			mes "- 失敗，扣1分！";
+		} else {
+			set xmas2013_01, xmas2013_01 + 1;
+			hideonnpc "受驚的男人#xmas";
+			hideonnpc "憤怒的女子#xmas";
+			initnpctimer;
+			mes "[憤怒的女子]";
+			mes "什麼？...你剛才說什麼？我們不該再見面了？";
+			next;
+			mes "[憤怒的女子]";
+			mes "...我想我們現在都太激動了。晚點再談吧...";
+			next;
+			mes "[受驚的男人]";
+			mes "嗯？...啊，是的，你說得對...再見，路上小心...";
+			next;
+			mes "- 破壞了他們的約會，1分！";
+		}
+		mes "- 目前拆散情侶點數為 " + xmas2013_01 + "。";
+		close;
+	} else if (isbegin_quest(15056) == 1 && xmas2013_01 > 4) {
+		mes "- 拆散情侶點數";
+		mes "- 已超過5。";
+		mes "- 我該回去找聯盟指揮官克里夫。";
+		close;
+	}
+	end;
+OnTimer100000:
+	hideoffnpc "受驚的男人#xmas";
+	hideoffnpc "憤怒的女子#xmas";
+	stopnpctimer;
+	end;
+}
+xmas,183,150,3	script	憤怒的女子#xmas	714,{ end; }
+
+xmas_in,32,99,5	script	單身聯盟Kwami	10089,{
+	if (isbegin_quest(15056) == 0) {
+		mes "[單身聯盟Kwami]";
+		mes "Rinka。像你這麼漂亮的女孩怎麼會加入單身聯盟軍，真是個大謎團。";
+		emotion ET_THROB;
+		next;
+		mes "[單身聯盟Rinka]";
+		mes "你覺得我漂亮？呵呵...像你這樣的帥哥加入單身聯盟軍，對我來說也是個謎。";
+		emotion ET_THROB, getnpcid(0, "Singles Union Rinka");
+		close;
+	} else if (isbegin_quest(15056) == 1 && xmas2013_01 < 5) {
+		mes "[單身聯盟Kwami]";
+		mes "Rinka。像你這麼漂亮的女孩怎麼會加入單身聯盟軍，真是個大謎團。";
+		emotion ET_THROB;
+		next;
+		mes "[單身聯盟Rinka]";
+		mes "你覺得我漂亮？呵呵...像你這樣的帥哥加入單身聯盟軍，對我來說也是個謎。";
+		emotion ET_THROB, getnpcid(0, "Singles Union Rinka");
+		next;
+		mes "[單身聯盟Kwami]";
+		mes "嗯，我們要獨自過聖誕節不是很可惜嗎？你覺得呢，Rinka，你和我...";
+		next;
+		select("- 當情侶就是背叛者！你背叛我們，你就死定了！！！");
+		set xmas2013_01, xmas2013_01 + 1;
+		hideonnpc "Singles Union Kwami";
+		hideonnpc "Singles Union Rinka";
+		initnpctimer;
+		mes "[單身聯盟Rinka]";
+		mes "啊！！！！！你是誰？！";
+		mes "這不是把我們拉進單身聯盟軍的那個人嗎？！";
+		next;
+		mes "[單身聯盟Kwami]";
+		mes "你..在偷聽？！";
+		mes "我只是想說我們該為俱樂部找更多成員！哈哈哈哈哈！";
+		next;
+		mes "[單身聯盟Kwami]";
+		mes "回頭見，Rinka。我要出去獵捕更多情侶了。別告訴老大！";
+		next;
+		mes "[單身聯盟Rinka]";
+		mes "嗯，我想我也該走了。回頭見Kwami，你也再見~";
+		next;
+		mes "- 成功阻止了一對情侶的形成！";
+		mes "- 幹得好，1分！";
+		mes "- 目前拆散情侶點數為 " + xmas2013_01 + "。";
+		close;
+	} else if (isbegin_quest(15056) == 1 && xmas2013_01 > 4) {
+		mes "- 拆散情侶點數";
+		mes "- 已超過5。";
+		mes "- 我該回去找聯盟指揮官克里夫。";
+		close;
+	}
+	end;
+OnTimer300000:
+	hideoffnpc "Singles Union Kwami";
+	hideoffnpc "Singles Union Rinka";
+	stopnpctimer;
+	end;
+}
+xmas_in,34,99,3	script	單身聯盟Rinka	10091,{ end; }
+
+xmas,156,109,5	script	可憐的鍊金術士#xmas	749,{
+	if (isbegin_quest(15056) == 0) {
+		mes "[可憐的鍊金術士]";
+		mes "噢，你好。";
+		emotion ET_PROFUSELY_SWEAT;
+		next;
+		mes "[花商]";
+		mes "你好，鍊金術士先生。";
+		mes "你今天也要工作嗎？";
+		emotion ET_DELIGHT, getnpcid(0, "花商#xmas");
+		close;
+	} else if (isbegin_quest(15056) == 1 && xmas2013_01 < 5) {
+		mes "[可憐的鍊金術士]";
+		mes "噢，你好。";
+		emotion ET_PROFUSELY_SWEAT;
+		next;
+		mes "[花商]";
+		mes "你好，鍊金術士先生。";
+		mes "你今天也要工作嗎？";
+		emotion ET_DELIGHT, getnpcid(0, "花商#xmas");
+		next;
+		mes "[可憐的鍊金術士]";
+		mes "其實，我有話要跟你說。";
+		mes "這很重要，請仔細聽。";
+		next;
+		mes "[花商]";
+		mes "噢，好的，請隨便說。";
+		next;
+		mes "[可憐的鍊金術士]";
+		mes "從生物學角度來說，大腦的邊緣系統讓我們能社交、與人溝通、娛樂等。";
+		next;
+		mes "[可憐的鍊金術士]";
+		mes "所以當你看到一個美女，她的外貌、氣味、聲音等資訊會傳到邊緣系統。";
+		next;
+		mes "[可憐的鍊金術士]";
+		mes "邊緣系統會評估這些資訊，判斷這位女士是否友善、具攻擊性或有魅力等。";
+		next;
+		mes "[可憐的鍊金術士]";
+		mes "評估完成後，邊緣系統會立即開始分泌化學物質。";
+		next;
+		mes "[可憐的鍊金術士]";
+		mes "如果你被這位女士吸引，會分泌多巴胺，讓你感到微微的幸福感。";
+		next;
+		mes "[可憐的鍊金術士]";
+		mes "那個階段結束後，腎上腺素開始分泌，你變得更直接和熱情。";
+		next;
+		mes "[可憐的鍊金術士]";
+		mes "我現在對你就在那個階段！換句話說，我非常...！！";
+		next;
+		select("- 非常餓，對吧？！");
+		mes "[花商]";
+		mes "啊？是嗎？";
+		mes "你現在餓了嗎，鍊金術士先生？";
+		next;
+		mes "[可憐的鍊金術士]";
+		mes "啊.. 是.. 我想我是...";
+		mes "...非常餓..";
+		next;
+		set .@cu_bre, rand(1,10);
+		if (.@cu_bre < 3) {
+			mes "[花商]";
+			mes "附近有家不錯的餐廳。何不去那裡吃頓飯？";
+			set xmas2013_01, xmas2013_01 + 2;
+			hideonnpc "可憐的鍊金術士#xmas";
+			hideonnpc "花商#xmas";
+			initnpctimer;
+			next;
+			mes "[可憐的鍊金術士]";
+			mes "...好啊，謝謝。祝你有美好的一天...";
+			next;
+			mes "- 成功阻止了一對情侶的形成！";
+			mes "- 幹得好，2分！";
+		} else if (.@cu_bre > 7) {
+			mes "[花商]";
+			mes "我明白了。我懂你的意思。";
+			if (xmas2013_01 > 0)
+				set xmas2013_01, xmas2013_01 - 1;
+			hideonnpc "可憐的鍊金術士#xmas";
+			hideonnpc "花商#xmas";
+			initnpctimer;
+			next;
+			mes "[花商]";
+			mes "那我能為你做頓好吃的嗎？";
+			next;
+			mes "[花商]";
+			mes "...如果你想要的話，一輩子都可以...";
+			next;
+			mes "[可憐的鍊金術士]";
+			mes "好吧...";
+			mes "......";
+			mes "等等，什麼？？？？？";
+			next;
+			mes "[可憐的鍊金術士]";
+			mes "......";
+			mes "...... 好！我要！！！！！！！！";
+			next;
+			mes "- 拆散情侶失敗";
+			mes "- 失敗，扣1分！";
+		} else {
+			set xmas2013_01, xmas2013_01 + 1;
+			hideonnpc "可憐的鍊金術士#xmas";
+			hideonnpc "花商#xmas";
+			initnpctimer;
+			mes "[花商]";
+			mes "店裡有些食物，請進。";
+			next;
+			mes "[可憐的鍊金術士]";
+			mes "啊... 好，謝謝。";
+			next;
+			mes "- 你確實打擾了那對情侶。1分給你！";
+		}
+		mes "- 目前拆散情侶點數為 " + xmas2013_01 + "。";
+		close;
+	} else if (isbegin_quest(15056) == 1 && xmas2013_01 > 4) {
+		mes "- 拆散情侶點數";
+		mes "- 已超過5。";
+		mes "- 我該回去找聯盟指揮官克里夫。";
+		close;
+	}
+	end;
+OnTimer100000:
+	hideoffnpc "可憐的鍊金術士#xmas";
+	hideoffnpc "花商#xmas";
+	stopnpctimer;
+	end;
+}
+xmas,158,109,3	script	花商#xmas	91,{ end; }
+
+xmas,166,164,5	script	拉菲尼男孩#xmas	443,{
+	if (isbegin_quest(15056) == 0) {
+		mes "[拉菲尼男孩]";
+		mes "這裡是魯提村...";
+		emotion ET_STARE_ABOUT;
+		next;
+		mes "[拉菲尼女孩]";
+		mes "好多美麗的白雪花。";
+		mes "但這裡太冷了...";
+		emotion ET_CRY, getnpcid(0, "拉菲尼女孩#xmas");
+		close;
+	} else if (isbegin_quest(15056) == 1 && xmas2013_01 < 5) {
+		mes "[拉菲尼男孩]";
+		mes "這裡是魯提村...";
+		emotion ET_STARE_ABOUT;
+		next;
+		mes "[拉菲尼女孩]";
+		mes "好多美麗的白雪花。";
+		mes "但這裡太冷了...";
+		emotion ET_CRY, getnpcid(0, "拉菲尼女孩#xmas");
+		next;
+		mes "[拉菲尼男孩]";
+		mes "但是你想要今年聖誕節看雪的。";
+		next;
+		mes "[拉菲尼女孩]";
+		mes "噢但我不知道會這麼冷...哎呀...";
+		next;
+		mes "[拉菲尼男孩]";
+		mes "嗯，好吧我明白了...靠近我一?。";
+		next;
+		mes "[拉菲尼女孩]";
+		mes "什麼？我聽不見。你說什麼？";
+		next;
+		mes "[拉菲尼男孩]";
+		mes "...靠近我一點。到我身邊。";
+		next;
+		mes "[拉菲尼女孩]";
+		mes "噢好吧...";
+		next;
+		mes "- 嗯...根本沒有空間";
+		mes "- 讓我打擾...";
+		next;
+		hideonnpc "拉菲尼男孩#xmas";
+		hideonnpc "拉菲尼女孩#xmas";
+		initnpctimer;
+		set .@cu_bre, rand(1,10);
+		if (.@cu_bre < 6) {
+			set xmas2013_01, xmas2013_01 + 1;
+			mes "[拉菲尼女孩]";
+			mes "....但還是太冷了！我不想再待在這裡了。";
+			next;
+			mes "[拉菲尼女孩]";
+			mes "我想回埃克爾吉！";
+			next;
+			mes "[拉菲尼男孩]";
+			mes "噢？嘿...我們好不容易才到這裡，你現在就要回去？";
+			next;
+			mes "[拉菲尼男孩]";
+			mes "嘿！我們一起去吧！！";
+			next;
+			mes "- 毫不費力，但一切順利。";
+			mes "- 得1分！";
+		} else {
+			if (xmas2013_01 > 0)
+				set xmas2013_01, xmas2013_01 - 1;
+			mes "[拉菲尼女孩]";
+			mes "噢！比之前暖和多了...嘿嘿";
+			next;
+			mes "[拉菲尼男孩]";
+			mes "別..別靠我太近！";
+			next;
+			mes "[拉菲尼女孩]";
+			mes "有何不可？誰在乎。我們去吃點好吃的吧。";
+			next;
+			mes "[拉菲尼男孩]";
+			mes "你靠太近了！我，我能感覺到你的..嗯..嘿！";
+			next;
+			mes "- 糟了，我什麼都沒做就被那對情侶攻擊了。";
+			mes "- 失敗，扣1分！";
+		}
+		mes "- 目前拆散情侶點數為 " + xmas2013_01 + "。";
+		close;
+	} else if (isbegin_quest(15056) == 1 && xmas2013_01 > 4) {
+		mes "- 拆散情侶點數";
+		mes "- 已超過5。";
+		mes "- 我該回去找聯盟指揮官克里夫。";
+		close;
+	}
+	end;
+OnTimer100000:
+	hideoffnpc "拉菲尼男孩#xmas";
+	hideoffnpc "拉菲尼女孩#xmas";
+	stopnpctimer;
+	end;
+}
+xmas,168,164,3	script	拉菲尼女孩#xmas	438,{ end; }
+
+xmas,147,123,5	script	天使波利#xmas	948,{
+	if (isbegin_quest(15056) == 0) {
+		mes "[天使波利]";
+		mes "Kkuing~";
+		emotion ET_THROB;
+		next;
+		mes "[大天使波利]";
+		mes "Kkuing Kkuing~";
+		emotion ET_THROB, getnpcid(0, "Arc 天使波利#xmas");
+		close;
+	} else if (isbegin_quest(15056) == 1 && xmas2013_01 < 5) {
+		mes "[天使波利]";
+		mes "Kkuing~";
+		emotion ET_THROB;
+		next;
+		mes "[大天使波利]";
+		mes "Kkuing Kkuing~";
+		emotion ET_THROB, getnpcid(0, "Arc 天使波利#xmas");
+		next;
+		mes "- 不過我無法打擾他們。";
+		mes "- 甚至無法跟他們說話，";
+		mes "- 算了。";
+		next;
+		mes "- 直接獵殺他們？";
+		mes "- ......不可能。";
+		close;
+	} else if (isbegin_quest(15056) == 1 && xmas2013_01 > 4) {
+		mes "- 拆散情侶點數";
+		mes "- 已超過5。";
+		mes "- 我該回去找聯盟指揮官克里夫。";
+		close;
+	}
+	end;
+}
+xmas,149,123,3	script	Arc 天使波利#xmas	949,{ end; }
+
+xmas,129,115,5	script	普雷內坦#xmas	783,{
+	if (isbegin_quest(15056) == 0) {
+		mes "[普雷內坦]";
+		mes "Umba~ Umba Umba!";
+		mes "Umba Umumumum!";
+		next;
+		mes "[普雷內坦]";
+		mes "終於抓到你了？你到現在還在劈腿，還讓我追著你跑？我要殺了你這小子！";
+		emotion ET_FRET;
+		next;
+		mes "[烏姆波克里奧坦]";
+		mes "噢噢...我老婆太暴力了。噢...好痛！";
+		emotion ET_CRY, getnpcid(0, "烏姆波克里奧坦#xmas");
+		close;
+	} else if (isbegin_quest(15056) == 1 && xmas2013_01 < 5) {
+		mes "[普雷內坦]";
+		mes "Umba~ Umba umba!";
+		mes "溫巴烏姆姆姆！";
+		next;
+		mes "[普雷內坦]";
+		mes "終於抓到你了？你到現在還在劈腿，還讓我追著你跑？我要殺了你這小子！";
+		emotion ET_FRET;
+		next;
+		mes "[烏姆波克里奧坦]";
+		mes "噢噢...我老婆太暴力了。噢...好痛！";
+		emotion ET_CRY, getnpcid(0, "烏姆波克里奧坦#xmas");
+		next;
+		mes "[烏姆波克里奧坦]";
+		mes "Wenathan, berzthan, Chabimathan";
+		mes "噢噢...溫巴拉的女孩們在這裡...她們現在在等我....啊！別碰我！";
+		next;
+		mes "[普雷內坦]";
+		mes "你真笨！";
+		mes "那些女孩根本不想見你，她們會來這裡只是謊言!!";
+		next;
+		select("- 不。她們都在這裡！");
+		hideonnpc "普雷內坦#xmas";
+		hideonnpc "烏姆波克里奧坦#xmas";
+		initnpctimer;
+		set .@cu_bre, rand(1,10);
+		if (.@cu_bre < 6) {
+			set xmas2013_01, xmas2013_01 + 1;
+			mes "[烏姆波克里奧坦]";
+			mes "嗯...是啊我知道..那些女孩真的在這裡嗎？";
+			next;
+			mes "[烏姆波克里奧坦]";
+			mes "...噢我肚子痛... 是不是吃壞了... 親愛的，等一下。我去一下洗手間馬上回來！你在這裡等一下！";
+			next;
+			mes "[普雷內坦]";
+			mes "喂你這白痴！站住！停下！...停下來!!!";
+			next;
+			mes "- 嗯，事情很簡單。得1分！";
+		} else {
+			set xmas2013_01, xmas2013_01 + 1;
+			mes "[普雷內坦]";
+			mes "誰在那裡？你也想被殺嗎？";
+			next;
+			mes "- 糟了";
+			next;
+			mes "[普雷內坦]";
+			mes "你還是什麼都不懂。過來，我要帶你回溫巴拉！";
+			next;
+			mes "[烏姆波克里奧坦]";
+			mes "啊！....啊啊啊啊啊！好痛！不要！！！她們在等我！！！";
+			next;
+			mes "- 嗯，他只是讓自己更難堪。得1分！";
+		}
+		mes "- 目前拆散情侶點數為 " + xmas2013_01 + "。";
+		close;
+	} else if (isbegin_quest(15056) == 1 && xmas2013_01 > 4) {
+		mes "- 拆散情侶點數";
+		mes "- 已超過5。";
+		mes "- 我該回去找聯盟指揮官克里夫。";
+		close;
+	}
+	end;
+OnTimer100000:
+	hideoffnpc "普雷內坦#xmas";
+	hideoffnpc "烏姆波克里奧坦#xmas";
+	stopnpctimer;
+	end;
+}
+xmas,131,115,3	script	烏姆波克里奧坦#xmas	789,{ end; }
+
+xmas,138,174,5	script	黑暗領主#xmas	737,{
+	if (isbegin_quest(15056) == 0) {
+		mes "[黑暗領主]";
+		mes "哇哈哈哈哈世界即將陷入黑暗，所有人都會跪在我面前!!";
+		emotion ET_SURPRISE;
+		next;
+		mes "[魅魔]";
+		mes "我的主人。所有世界都將遵從您的意志。";
+		emotion ET_THROB, getnpcid(0, "魅魔#xmas");
+		close;
+	} else if (isbegin_quest(15056) == 1 && xmas2013_01 < 5) {
+		mes "[黑暗領主]";
+		mes "哇哈哈哈哈世界即將陷入黑暗，所有人都會跪在我面前!!";
+		emotion ET_SURPRISE;
+		next;
+		mes "[魅魔]";
+		mes "我的主人。所有世界都將遵從您的意志。";
+		emotion ET_THROB, getnpcid(0, "魅魔#xmas");
+		next;
+		mes "[黑暗領主]";
+		mes "即使我一直在下達困難的命令，你仍然忠於我。你值得獎勵。你現在想要什麼？我一定會為你實現。我甚至能給你更多力量！";
+		next;
+		mes "[魅魔]";
+		mes "......";
+		mes "你真的能給我任何我想要的東西嗎...？";
+		next;
+		mes "[魅魔]";
+		mes "我真正需要的是...";
+		mes "......";
+		mes "只有您，我的主人。";
+		next;
+		mes "[黑暗領主]";
+		mes "......";
+		mes "?!!!!!";
+		next;
+		mes "[魅魔]";
+		mes "我一直愛著你...";
+		mes "很長一段時間了...";
+		next;
+		mes "[黑暗領主]";
+		mes "......";
+		next;
+		mes "[黑暗領主]";
+		mes "不是我不知道這件事。";
+		next;
+		mes "[黑暗領主]";
+		mes "我也...";
+		next;
+		mes "[黑暗領主]";
+		mes "...但我們是惡魔。惡魔選擇走向愛的道路？！太荒謬了，黑暗世界永遠不會原諒我們！我們將終生躲藏！";
+		next;
+		mes "[魅魔]";
+		mes "只要能和您在一起就不重要了，我的主人...";
+		next;
+		select("- 抱歉打擾了... 你們不是在討論征服世界嗎？");
+		hideonnpc "黑暗領主#xmas";
+		hideonnpc "魅魔#xmas";
+		initnpctimer;
+		set .@cu_bre, rand(1,10);
+		if (.@cu_bre < 5) {
+			set xmas2013_01, xmas2013_01 + 2;
+			mes "[黑暗領主]";
+			mes "是..是的。沒錯，魅魔！我們已經有這麼高的目標了！";
+			next;
+			mes "[黑暗領主]";
+			mes "我感謝你的心意但要知道自己的位置！就像現在一樣做我的下屬就好。";
+			next;
+			mes "[魅魔]";
+			mes "噢是的...我的主人，請原諒我。我會盡力讓世界成為您的。";
+			next;
+			mes "[黑暗領主]";
+			mes "是的！沒有什麼比把這世界變成黑暗更好的了。所有人都會跪在我面前。哈哈哈哈哈哈哈哈！！！";
+			next;
+			mes "- 雖然世界即將";
+			mes "- 被黑暗吞噬...";
+			mes "- 我成功拆散了一對情侶！";
+			mes "- 2分！";
+		} else {
+			if (xmas2013_01 > 0)
+				set xmas2013_01, xmas2013_01 - 1;
+			mes "[黑暗領主]";
+			mes "征服世界... 和我們現在的感受相比毫無意義。";
+			mes "親愛的魅魔，如果能和我在一起，你真的能克服任何痛苦嗎？";
+			next;
+			mes "[魅魔]";
+			mes "...Master!";
+			next;
+			mes "[魅魔]";
+			mes "當然，我已準備好會繼續前進... 即使身處任何痛苦，我也會永遠跟隨您。";
+			next;
+			mes "[魅魔]";
+			mes "我永遠屬於你！";
+			next;
+			mes "[黑暗領主]";
+			mes "我明白了...現在我能感受到你的心。好，我們一起走吧... 不管有多艱難！！";
+			next;
+			mes "- 我從黑暗中拯救了這個世界。";
+			mes "- 雖然形成了一對情侶！";
+			mes "- 很難過...";
+			mes "- 失敗，扣1分！";
+		}
+		mes "- 目前拆散情侶點數為 " + xmas2013_01 + "。";
+		close;
+	} else if (isbegin_quest(15056) == 1 && xmas2013_01 > 4) {
+		mes "- 拆散情侶點數";
+		mes "- 已超過5。";
+		mes "- 我該回去找聯盟指揮官克里夫。";
+		close;
+	}
+	end;
+OnTimer100000:
+	hideoffnpc "黑暗領主#xmas";
+	hideoffnpc "魅魔#xmas";
+	stopnpctimer;
+	end;
+}
+xmas,141,174,3	script	魅魔#xmas	1370,{ end; }
+
+// Monster Spawns :: EventMonster-131209_xmas
+//============================================================
+gld_dun01_2,0,0	monster	偷禮物浣熊	2380,5,5000
+gld_dun02_2,0,0	monster	偷禮物浣熊	2380,5,5000
+gld_dun03_2,0,0	monster	偷禮物浣熊	2380,5,5000
+gld_dun04_2,0,0	monster	偷禮物浣熊	2380,5,5000
+gld2_ald,0,0	monster	偷禮物浣熊	2380,5,5000
+gld2_gef,0,0	monster	偷禮物浣熊	2380,5,5000
+gld2_pay,0,0	monster	偷禮物浣熊	2380,5,5000
+gld2_prt,0,0	monster	偷禮物浣熊	2380,5,5000
+lhz_dun04,0,0	monster	偷禮物浣熊	2380,5,5000
+iz_dun05,0,0	monster	偷禮物浣熊	2380,5,5000
+mal_dun01,0,0	monster	偷禮物浣熊	2380,5,5000
+dic_dun03,0,0	monster	偷禮物浣熊	2380,5,5000
+dew_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+dew_dun01,0,0	monster	偷禮物浣熊	2380,5,5000
+dew_dun02,0,0	monster	偷禮物浣熊	2380,5,5000
+mal_dun01,0,0	monster	偷禮物浣熊	2380,5,5000
+iz_dun05,0,0	monster	偷禮物浣熊	2380,5,5000
+man_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+man_fild03,0,0	monster	偷禮物浣熊	2380,5,5000
+spl_fild02,0,0	monster	偷禮物浣熊	2380,5,5000
+spl_fild03,0,0	monster	偷禮物浣熊	2380,5,5000
+man_fild02,0,0	monster	偷禮物浣熊	2380,5,5000
+spl_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+nyd_dun01,0,0	monster	偷禮物浣熊	2380,5,5000
+bra_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+bra_dun01,0,0	monster	偷禮物浣熊	2380,5,5000
+bra_dun02,0,0	monster	偷禮物浣熊	2380,5,5000
+dic_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+dic_fild02,0,0	monster	偷禮物浣熊	2380,5,5000
+dic_dun01,0,0	monster	偷禮物浣熊	2380,5,5000
+dic_dun02,0,0	monster	偷禮物浣熊	2380,5,5000
+bif_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+bif_fild02,0,0	monster	偷禮物浣熊	2380,5,5000
+abbey01,0,0	monster	偷禮物浣熊	2380,5,5000
+abbey02,0,0	monster	偷禮物浣熊	2380,5,5000
+abbey03,0,0	monster	偷禮物浣熊	2380,5,5000
+abyss_01,0,0	monster	偷禮物浣熊	2380,5,5000
+abyss_02,0,0	monster	偷禮物浣熊	2380,5,5000
+abyss_03,0,0	monster	偷禮物浣熊	2380,5,5000
+alde_dun01,0,0	monster	偷禮物浣熊	2380,5,5000
+alde_dun02,0,0	monster	偷禮物浣熊	2380,5,5000
+alde_dun03,0,0	monster	偷禮物浣熊	2380,5,5000
+alde_dun04,0,0	monster	偷禮物浣熊	2380,5,5000
+ama_dun01,0,0	monster	偷禮物浣熊	2380,5,5000
+ama_dun02,0,0	monster	偷禮物浣熊	2380,5,5000
+ama_dun03,0,0	monster	偷禮物浣熊	2380,5,5000
+ama_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+anthell01,0,0	monster	偷禮物浣熊	2380,5,5000
+anthell02,0,0	monster	偷禮物浣熊	2380,5,5000
+ayo_dun01,0,0	monster	偷禮物浣熊	2380,5,5000
+ayo_dun02,0,0	monster	偷禮物浣熊	2380,5,5000
+ayo_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+ayo_fild02,0,0	monster	偷禮物浣熊	2380,5,5000
+beach_dun,0,0	monster	偷禮物浣熊	2380,5,5000
+beach_dun2,0,0	monster	偷禮物浣熊	2380,5,5000
+beach_dun3,0,0	monster	偷禮物浣熊	2380,5,5000
+c_tower1,0,0	monster	偷禮物浣熊	2380,5,5000
+c_tower2,0,0	monster	偷禮物浣熊	2380,5,5000
+c_tower3,0,0	monster	偷禮物浣熊	2380,5,5000
+c_tower4,0,0	monster	偷禮物浣熊	2380,5,5000
+cmd_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+cmd_fild02,0,0	monster	偷禮物浣熊	2380,5,5000
+cmd_fild03,0,0	monster	偷禮物浣熊	2380,5,5000
+cmd_fild04,0,0	monster	偷禮物浣熊	2380,5,5000
+cmd_fild06,0,0	monster	偷禮物浣熊	2380,5,5000
+cmd_fild07,0,0	monster	偷禮物浣熊	2380,5,5000
+cmd_fild08,0,0	monster	偷禮物浣熊	2380,5,5000
+cmd_fild09,0,0	monster	偷禮物浣熊	2380,5,5000
+ein_dun01,0,0	monster	偷禮物浣熊	2380,5,5000
+ein_dun02,0,0	monster	偷禮物浣熊	2380,5,5000
+ein_fild03,0,0	monster	偷禮物浣熊	2380,5,5000
+ein_fild04,0,0	monster	偷禮物浣熊	2380,5,5000
+ein_fild05,0,0	monster	偷禮物浣熊	2380,5,5000
+ein_fild06,0,0	monster	偷禮物浣熊	2380,5,5000
+ein_fild07,0,0	monster	偷禮物浣熊	2380,5,5000
+ein_fild08,0,0	monster	偷禮物浣熊	2380,5,5000
+ein_fild09,0,0	monster	偷禮物浣熊	2380,5,5000
+gef_dun00,0,0	monster	偷禮物浣熊	2380,5,5000
+gef_dun01,0,0	monster	偷禮物浣熊	2380,5,5000
+gef_dun02,0,0	monster	偷禮物浣熊	2380,5,5000
+gef_fild00,0,0	monster	偷禮物浣熊	2380,5,5000
+gef_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+gef_fild02,0,0	monster	偷禮物浣熊	2380,5,5000
+gef_fild03,0,0	monster	偷禮物浣熊	2380,5,5000
+gef_fild04,0,0	monster	偷禮物浣熊	2380,5,5000
+gef_fild05,0,0	monster	偷禮物浣熊	2380,5,5000
+gef_fild06,0,0	monster	偷禮物浣熊	2380,5,5000
+gef_fild07,0,0	monster	偷禮物浣熊	2380,5,5000
+gef_fild08,0,0	monster	偷禮物浣熊	2380,5,5000
+gef_fild09,0,0	monster	偷禮物浣熊	2380,5,5000
+gef_fild10,0,0	monster	偷禮物浣熊	2380,5,5000
+gef_fild11,0,0	monster	偷禮物浣熊	2380,5,5000
+gef_fild13,0,0	monster	偷禮物浣熊	2380,5,5000
+gefenia01,0,0	monster	偷禮物浣熊	2380,5,5000
+gefenia02,0,0	monster	偷禮物浣熊	2380,5,5000
+gefenia03,0,0	monster	偷禮物浣熊	2380,5,5000
+gefenia04,0,0	monster	偷禮物浣熊	2380,5,5000
+gl_cas01,0,0	monster	偷禮物浣熊	2380,5,5000
+gl_cas02,0,0	monster	偷禮物浣熊	2380,5,5000
+gl_church,0,0	monster	偷禮物浣熊	2380,5,5000
+gl_chyard,0,0	monster	偷禮物浣熊	2380,5,5000
+gl_dun01,0,0	monster	偷禮物浣熊	2380,5,5000
+gl_dun02,0,0	monster	偷禮物浣熊	2380,5,5000
+gl_in01,0,0	monster	偷禮物浣熊	2380,5,5000
+gl_knt01,0,0	monster	偷禮物浣熊	2380,5,5000
+gl_knt02,0,0	monster	偷禮物浣熊	2380,5,5000
+gl_prison,0,0	monster	偷禮物浣熊	2380,5,5000
+gl_prison1,0,0	monster	偷禮物浣熊	2380,5,5000
+gl_sew01,0,0	monster	偷禮物浣熊	2380,5,5000
+gl_sew02,0,0	monster	偷禮物浣熊	2380,5,5000
+gl_sew03,0,0	monster	偷禮物浣熊	2380,5,5000
+gl_sew04,0,0	monster	偷禮物浣熊	2380,5,5000
+gl_step,0,0	monster	偷禮物浣熊	2380,5,5000
+glast_01,0,0	monster	偷禮物浣熊	2380,5,5000
+gon_dun01,0,0	monster	偷禮物浣熊	2380,5,5000
+gon_dun02,0,0	monster	偷禮物浣熊	2380,5,5000
+gon_dun03,0,0	monster	偷禮物浣熊	2380,5,5000
+gon_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+hu_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+hu_fild02,0,0	monster	偷禮物浣熊	2380,5,5000
+hu_fild04,0,0	monster	偷禮物浣熊	2380,5,5000
+hu_fild05,0,0	monster	偷禮物浣熊	2380,5,5000
+hu_fild06,0,0	monster	偷禮物浣熊	2380,5,5000
+ice_dun01,0,0	monster	偷禮物浣熊	2380,5,5000
+ice_dun02,0,0	monster	偷禮物浣熊	2380,5,5000
+ice_dun03,0,0	monster	偷禮物浣熊	2380,5,5000
+in_sphinx1,0,0	monster	偷禮物浣熊	2380,5,5000
+in_sphinx2,0,0	monster	偷禮物浣熊	2380,5,5000
+in_sphinx3,0,0	monster	偷禮物浣熊	2380,5,5000
+in_sphinx4,0,0	monster	偷禮物浣熊	2380,5,5000
+in_sphinx5,0,0	monster	偷禮物浣熊	2380,5,5000
+iz_dun00,0,0	monster	偷禮物浣熊	2380,5,5000
+iz_dun01,0,0	monster	偷禮物浣熊	2380,5,5000
+iz_dun02,0,0	monster	偷禮物浣熊	2380,5,5000
+iz_dun03,0,0	monster	偷禮物浣熊	2380,5,5000
+iz_dun04,0,0	monster	偷禮物浣熊	2380,5,5000
+jupe_core,0,0	monster	偷禮物浣熊	2380,5,5000
+juperos_01,0,0	monster	偷禮物浣熊	2380,5,5000
+juperos_02,0,0	monster	偷禮物浣熊	2380,5,5000
+kh_dun01,0,0	monster	偷禮物浣熊	2380,5,5000
+kh_dun02,0,0	monster	偷禮物浣熊	2380,5,5000
+lhz_dun01,0,0	monster	偷禮物浣熊	2380,5,5000
+lhz_dun02,0,0	monster	偷禮物浣熊	2380,5,5000
+lhz_dun03,0,0	monster	偷禮物浣熊	2380,5,5000
+lhz_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+lhz_fild02,0,0	monster	偷禮物浣熊	2380,5,5000
+lhz_fild03,0,0	monster	偷禮物浣熊	2380,5,5000
+lou_dun01,0,0	monster	偷禮物浣熊	2380,5,5000
+lou_dun02,0,0	monster	偷禮物浣熊	2380,5,5000
+lou_dun03,0,0	monster	偷禮物浣熊	2380,5,5000
+lou_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+mag_dun01,0,0	monster	偷禮物浣熊	2380,5,5000
+mag_dun02,0,0	monster	偷禮物浣熊	2380,5,5000
+man_fild02,0,0	monster	偷禮物浣熊	2380,5,5000
+mjo_dun01,0,0	monster	偷禮物浣熊	2380,5,5000
+mjo_dun02,0,0	monster	偷禮物浣熊	2380,5,5000
+mjo_dun03,0,0	monster	偷禮物浣熊	2380,5,5000
+mjolnir_01,0,0	monster	偷禮物浣熊	2380,5,5000
+mjolnir_02,0,0	monster	偷禮物浣熊	2380,5,5000
+mjolnir_03,0,0	monster	偷禮物浣熊	2380,5,5000
+mjolnir_04,0,0	monster	偷禮物浣熊	2380,5,5000
+mjolnir_05,0,0	monster	偷禮物浣熊	2380,5,5000
+mjolnir_06,0,0	monster	偷禮物浣熊	2380,5,5000
+mjolnir_07,0,0	monster	偷禮物浣熊	2380,5,5000
+mjolnir_08,0,0	monster	偷禮物浣熊	2380,5,5000
+mjolnir_09,0,0	monster	偷禮物浣熊	2380,5,5000
+mjolnir_10,0,0	monster	偷禮物浣熊	2380,5,5000
+mjolnir_11,0,0	monster	偷禮物浣熊	2380,5,5000
+mjolnir_12,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_fild02,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_fild03,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_fild04,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_fild05,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_fild06,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_fild07,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_fild08,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_fild09,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_fild10,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_fild11,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_fild12,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_fild13,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_fild14,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_fild15,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_fild16,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_fild17,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_fild18,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_pryd01,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_pryd02,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_pryd03,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_pryd04,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_pryd05,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_pryd06,0,0	monster	偷禮物浣熊	2380,5,5000
+nameless_n,0,0	monster	偷禮物浣熊	2380,5,5000
+nif_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+nif_fild02,0,0	monster	偷禮物浣熊	2380,5,5000
+nyd_dun01,0,0	monster	偷禮物浣熊	2380,5,5000
+odin_tem01,0,0	monster	偷禮物浣熊	2380,5,5000
+odin_tem02,0,0	monster	偷禮物浣熊	2380,5,5000
+odin_tem03,0,0	monster	偷禮物浣熊	2380,5,5000
+orcsdun01,0,0	monster	偷禮物浣熊	2380,5,5000
+orcsdun02,0,0	monster	偷禮物浣熊	2380,5,5000
+pay_dun00,0,0	monster	偷禮物浣熊	2380,5,5000
+pay_dun01,0,0	monster	偷禮物浣熊	2380,5,5000
+pay_dun02,0,0	monster	偷禮物浣熊	2380,5,5000
+pay_dun03,0,0	monster	偷禮物浣熊	2380,5,5000
+pay_dun04,0,0	monster	偷禮物浣熊	2380,5,5000
+pay_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+pay_fild02,0,0	monster	偷禮物浣熊	2380,5,5000
+pay_fild03,0,0	monster	偷禮物浣熊	2380,5,5000
+pay_fild04,0,0	monster	偷禮物浣熊	2380,5,5000
+pay_fild06,0,0	monster	偷禮物浣熊	2380,5,5000
+pay_fild07,0,0	monster	偷禮物浣熊	2380,5,5000
+pay_fild08,0,0	monster	偷禮物浣熊	2380,5,5000
+pay_fild09,0,0	monster	偷禮物浣熊	2380,5,5000
+pay_fild10,0,0	monster	偷禮物浣熊	2380,5,5000
+prt_fild00,0,0	monster	偷禮物浣熊	2380,5,5000
+prt_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+prt_fild02,0,0	monster	偷禮物浣熊	2380,5,5000
+prt_fild03,0,0	monster	偷禮物浣熊	2380,5,5000
+prt_fild04,0,0	monster	偷禮物浣熊	2380,5,5000
+prt_fild05,0,0	monster	偷禮物浣熊	2380,5,5000
+prt_fild06,0,0	monster	偷禮物浣熊	2380,5,5000
+prt_fild07,0,0	monster	偷禮物浣熊	2380,5,5000
+prt_fild08,0,0	monster	偷禮物浣熊	2380,5,5000
+prt_fild09,0,0	monster	偷禮物浣熊	2380,5,5000
+prt_fild10,0,0	monster	偷禮物浣熊	2380,5,5000
+prt_fild11,0,0	monster	偷禮物浣熊	2380,5,5000
+prt_maze01,0,0	monster	偷禮物浣熊	2380,5,5000
+prt_maze02,0,0	monster	偷禮物浣熊	2380,5,5000
+prt_maze03,0,0	monster	偷禮物浣熊	2380,5,5000
+prt_sewb1,0,0	monster	偷禮物浣熊	2380,5,5000
+prt_sewb2,0,0	monster	偷禮物浣熊	2380,5,5000
+prt_sewb3,0,0	monster	偷禮物浣熊	2380,5,5000
+ra_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+ra_fild03,0,0	monster	偷禮物浣熊	2380,5,5000
+ra_fild04,0,0	monster	偷禮物浣熊	2380,5,5000
+ra_fild05,0,0	monster	偷禮物浣熊	2380,5,5000
+ra_fild06,0,0	monster	偷禮物浣熊	2380,5,5000
+ra_fild08,0,0	monster	偷禮物浣熊	2380,5,5000
+ra_fild12,0,0	monster	偷禮物浣熊	2380,5,5000
+ra_san01,0,0	monster	偷禮物浣熊	2380,5,5000
+ra_san02,0,0	monster	偷禮物浣熊	2380,5,5000
+ra_san03,0,0	monster	偷禮物浣熊	2380,5,5000
+ra_san04,0,0	monster	偷禮物浣熊	2380,5,5000
+ra_san05,0,0	monster	偷禮物浣熊	2380,5,5000
+spl_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+tha_t01,0,0	monster	偷禮物浣熊	2380,5,5000
+tha_t02,0,0	monster	偷禮物浣熊	2380,5,5000
+tha_t03,0,0	monster	偷禮物浣熊	2380,5,5000
+tha_t04,0,0	monster	偷禮物浣熊	2380,5,5000
+tha_t05,0,0	monster	偷禮物浣熊	2380,5,5000
+tha_t06,0,0	monster	偷禮物浣熊	2380,5,5000
+tha_t07,0,0	monster	偷禮物浣熊	2380,5,5000
+tha_t08,0,0	monster	偷禮物浣熊	2380,5,5000
+tha_t09,0,0	monster	偷禮物浣熊	2380,5,5000
+tha_t10,0,0	monster	偷禮物浣熊	2380,5,5000
+tha_t11,0,0	monster	偷禮物浣熊	2380,5,5000
+tha_t12,0,0	monster	偷禮物浣熊	2380,5,5000
+thor_v01,0,0	monster	偷禮物浣熊	2380,5,5000
+thor_v02,0,0	monster	偷禮物浣熊	2380,5,5000
+thor_v03,0,0	monster	偷禮物浣熊	2380,5,5000
+treasure01,0,0	monster	偷禮物浣熊	2380,5,5000
+treasure02,0,0	monster	偷禮物浣熊	2380,5,5000
+tur_dun01,0,0	monster	偷禮物浣熊	2380,5,5000
+tur_dun02,0,0	monster	偷禮物浣熊	2380,5,5000
+tur_dun03,0,0	monster	偷禮物浣熊	2380,5,5000
+tur_dun04,0,0	monster	偷禮物浣熊	2380,5,5000
+um_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+um_fild02,0,0	monster	偷禮物浣熊	2380,5,5000
+um_fild03,0,0	monster	偷禮物浣熊	2380,5,5000
+um_fild04,0,0	monster	偷禮物浣熊	2380,5,5000
+ve_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+ve_fild02,0,0	monster	偷禮物浣熊	2380,5,5000
+ve_fild03,0,0	monster	偷禮物浣熊	2380,5,5000
+ve_fild04,0,0	monster	偷禮物浣熊	2380,5,5000
+ve_fild05,0,0	monster	偷禮物浣熊	2380,5,5000
+ve_fild07,0,0	monster	偷禮物浣熊	2380,5,5000
+xmas_dun01,0,0	monster	偷禮物浣熊	2380,5,5000
+xmas_dun02,0,0	monster	偷禮物浣熊	2380,5,5000
+xmas_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+yuno_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+yuno_fild02,0,0	monster	偷禮物浣熊	2380,5,5000
+yuno_fild03,0,0	monster	偷禮物浣熊	2380,5,5000
+yuno_fild04,0,0	monster	偷禮物浣熊	2380,5,5000
+yuno_fild06,0,0	monster	偷禮物浣熊	2380,5,5000
+yuno_fild07,0,0	monster	偷禮物浣熊	2380,5,5000
+yuno_fild08,0,0	monster	偷禮物浣熊	2380,5,5000
+yuno_fild09,0,0	monster	偷禮物浣熊	2380,5,5000
+yuno_fild10,0,0	monster	偷禮物浣熊	2380,5,5000
+yuno_fild12,0,0	monster	偷禮物浣熊	2380,5,5000
+gld_dun01_2,0,0	monster	偷襪子浣熊	2379,5,5000
+gld_dun02_2,0,0	monster	偷襪子浣熊	2379,5,5000
+gld_dun03_2,0,0	monster	偷襪子浣熊	2379,5,5000
+gld_dun04_2,0,0	monster	偷襪子浣熊	2379,5,5000
+gld2_ald,0,0	monster	偷襪子浣熊	2379,5,5000
+gld2_gef,0,0	monster	偷襪子浣熊	2379,5,5000
+gld2_pay,0,0	monster	偷襪子浣熊	2379,5,5000
+gld2_prt,0,0	monster	偷襪子浣熊	2379,5,5000
+lhz_dun04,0,0	monster	偷襪子浣熊	2379,5,5000
+iz_dun05,0,0	monster	偷襪子浣熊	2379,5,5000
+mal_dun01,0,0	monster	偷襪子浣熊	2379,5,5000
+dic_dun03,0,0	monster	偷襪子浣熊	2379,5,5000
+dew_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+dew_dun01,0,0	monster	偷襪子浣熊	2379,5,5000
+dew_dun02,0,0	monster	偷襪子浣熊	2379,5,5000
+mal_dun01,0,0	monster	偷襪子浣熊	2379,5,5000
+iz_dun05,0,0	monster	偷襪子浣熊	2379,5,5000
+man_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+man_fild03,0,0	monster	偷襪子浣熊	2379,5,5000
+spl_fild02,0,0	monster	偷襪子浣熊	2379,5,5000
+spl_fild03,0,0	monster	偷襪子浣熊	2379,5,5000
+man_fild02,0,0	monster	偷襪子浣熊	2379,5,5000
+spl_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+nyd_dun01,0,0	monster	偷襪子浣熊	2379,5,5000
+bra_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+bra_dun01,0,0	monster	偷襪子浣熊	2379,5,5000
+bra_dun02,0,0	monster	偷襪子浣熊	2379,5,5000
+dic_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+dic_fild02,0,0	monster	偷襪子浣熊	2379,5,5000
+dic_dun01,0,0	monster	偷襪子浣熊	2379,5,5000
+dic_dun02,0,0	monster	偷襪子浣熊	2379,5,5000
+bif_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+bif_fild02,0,0	monster	偷襪子浣熊	2379,5,5000
+abbey01,0,0	monster	偷襪子浣熊	2379,5,5000
+abbey02,0,0	monster	偷襪子浣熊	2379,5,5000
+abbey03,0,0	monster	偷襪子浣熊	2379,5,5000
+abyss_01,0,0	monster	偷襪子浣熊	2379,5,5000
+abyss_02,0,0	monster	偷襪子浣熊	2379,5,5000
+abyss_03,0,0	monster	偷襪子浣熊	2379,5,5000
+alde_dun01,0,0	monster	偷襪子浣熊	2379,5,5000
+alde_dun02,0,0	monster	偷襪子浣熊	2379,5,5000
+alde_dun03,0,0	monster	偷襪子浣熊	2379,5,5000
+alde_dun04,0,0	monster	偷襪子浣熊	2379,5,5000
+ama_dun01,0,0	monster	偷襪子浣熊	2379,5,5000
+ama_dun02,0,0	monster	偷襪子浣熊	2379,5,5000
+ama_dun03,0,0	monster	偷襪子浣熊	2379,5,5000
+ama_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+anthell01,0,0	monster	偷襪子浣熊	2379,5,5000
+anthell02,0,0	monster	偷襪子浣熊	2379,5,5000
+ayo_dun01,0,0	monster	偷襪子浣熊	2379,5,5000
+ayo_dun02,0,0	monster	偷襪子浣熊	2379,5,5000
+ayo_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+ayo_fild02,0,0	monster	偷襪子浣熊	2379,5,5000
+beach_dun,0,0	monster	偷襪子浣熊	2379,5,5000
+beach_dun2,0,0	monster	偷襪子浣熊	2379,5,5000
+beach_dun3,0,0	monster	偷襪子浣熊	2379,5,5000
+c_tower1,0,0	monster	偷襪子浣熊	2379,5,5000
+c_tower2,0,0	monster	偷襪子浣熊	2379,5,5000
+c_tower3,0,0	monster	偷襪子浣熊	2379,5,5000
+c_tower4,0,0	monster	偷襪子浣熊	2379,5,5000
+cmd_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+cmd_fild02,0,0	monster	偷襪子浣熊	2379,5,5000
+cmd_fild03,0,0	monster	偷襪子浣熊	2379,5,5000
+cmd_fild04,0,0	monster	偷襪子浣熊	2379,5,5000
+cmd_fild06,0,0	monster	偷襪子浣熊	2379,5,5000
+cmd_fild07,0,0	monster	偷襪子浣熊	2379,5,5000
+cmd_fild08,0,0	monster	偷襪子浣熊	2379,5,5000
+cmd_fild09,0,0	monster	偷襪子浣熊	2379,5,5000
+ein_dun01,0,0	monster	偷襪子浣熊	2379,5,5000
+ein_dun02,0,0	monster	偷襪子浣熊	2379,5,5000
+ein_fild03,0,0	monster	偷襪子浣熊	2379,5,5000
+ein_fild04,0,0	monster	偷襪子浣熊	2379,5,5000
+ein_fild05,0,0	monster	偷襪子浣熊	2379,5,5000
+ein_fild06,0,0	monster	偷襪子浣熊	2379,5,5000
+ein_fild07,0,0	monster	偷襪子浣熊	2379,5,5000
+ein_fild08,0,0	monster	偷襪子浣熊	2379,5,5000
+ein_fild09,0,0	monster	偷襪子浣熊	2379,5,5000
+gef_dun00,0,0	monster	偷襪子浣熊	2379,5,5000
+gef_dun01,0,0	monster	偷襪子浣熊	2379,5,5000
+gef_dun02,0,0	monster	偷襪子浣熊	2379,5,5000
+gef_fild00,0,0	monster	偷襪子浣熊	2379,5,5000
+gef_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+gef_fild02,0,0	monster	偷襪子浣熊	2379,5,5000
+gef_fild03,0,0	monster	偷襪子浣熊	2379,5,5000
+gef_fild04,0,0	monster	偷襪子浣熊	2379,5,5000
+gef_fild05,0,0	monster	偷襪子浣熊	2379,5,5000
+gef_fild06,0,0	monster	偷襪子浣熊	2379,5,5000
+gef_fild07,0,0	monster	偷襪子浣熊	2379,5,5000
+gef_fild08,0,0	monster	偷襪子浣熊	2379,5,5000
+gef_fild09,0,0	monster	偷襪子浣熊	2379,5,5000
+gef_fild10,0,0	monster	偷襪子浣熊	2379,5,5000
+gef_fild11,0,0	monster	偷襪子浣熊	2379,5,5000
+gef_fild13,0,0	monster	偷襪子浣熊	2379,5,5000
+gefenia01,0,0	monster	偷襪子浣熊	2379,5,5000
+gefenia02,0,0	monster	偷襪子浣熊	2379,5,5000
+gefenia03,0,0	monster	偷襪子浣熊	2379,5,5000
+gefenia04,0,0	monster	偷襪子浣熊	2379,5,5000
+gl_cas01,0,0	monster	偷襪子浣熊	2379,5,5000
+gl_cas02,0,0	monster	偷襪子浣熊	2379,5,5000
+gl_church,0,0	monster	偷襪子浣熊	2379,5,5000
+gl_chyard,0,0	monster	偷襪子浣熊	2379,5,5000
+gl_dun01,0,0	monster	偷襪子浣熊	2379,5,5000
+gl_dun02,0,0	monster	偷襪子浣熊	2379,5,5000
+gl_in01,0,0	monster	偷襪子浣熊	2379,5,5000
+gl_knt01,0,0	monster	偷襪子浣熊	2379,5,5000
+gl_knt02,0,0	monster	偷襪子浣熊	2379,5,5000
+gl_prison,0,0	monster	偷襪子浣熊	2379,5,5000
+gl_prison1,0,0	monster	偷襪子浣熊	2379,5,5000
+gl_sew01,0,0	monster	偷襪子浣熊	2379,5,5000
+gl_sew02,0,0	monster	偷襪子浣熊	2379,5,5000
+gl_sew03,0,0	monster	偷襪子浣熊	2379,5,5000
+gl_sew04,0,0	monster	偷襪子浣熊	2379,5,5000
+gl_step,0,0	monster	偷襪子浣熊	2379,5,5000
+glast_01,0,0	monster	偷襪子浣熊	2379,5,5000
+gon_dun01,0,0	monster	偷襪子浣熊	2379,5,5000
+gon_dun02,0,0	monster	偷襪子浣熊	2379,5,5000
+gon_dun03,0,0	monster	偷襪子浣熊	2379,5,5000
+gon_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+hu_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+hu_fild02,0,0	monster	偷襪子浣熊	2379,5,5000
+hu_fild04,0,0	monster	偷襪子浣熊	2379,5,5000
+hu_fild05,0,0	monster	偷襪子浣熊	2379,5,5000
+hu_fild06,0,0	monster	偷襪子浣熊	2379,5,5000
+ice_dun01,0,0	monster	偷襪子浣熊	2379,5,5000
+ice_dun02,0,0	monster	偷襪子浣熊	2379,5,5000
+ice_dun03,0,0	monster	偷襪子浣熊	2379,5,5000
+in_sphinx1,0,0	monster	偷襪子浣熊	2379,5,5000
+in_sphinx2,0,0	monster	偷襪子浣熊	2379,5,5000
+in_sphinx3,0,0	monster	偷襪子浣熊	2379,5,5000
+in_sphinx4,0,0	monster	偷襪子浣熊	2379,5,5000
+in_sphinx5,0,0	monster	偷襪子浣熊	2379,5,5000
+iz_dun00,0,0	monster	偷襪子浣熊	2379,5,5000
+iz_dun01,0,0	monster	偷襪子浣熊	2379,5,5000
+iz_dun02,0,0	monster	偷襪子浣熊	2379,5,5000
+iz_dun03,0,0	monster	偷襪子浣熊	2379,5,5000
+iz_dun04,0,0	monster	偷襪子浣熊	2379,5,5000
+jupe_core,0,0	monster	偷襪子浣熊	2379,5,5000
+juperos_01,0,0	monster	偷襪子浣熊	2379,5,5000
+juperos_02,0,0	monster	偷襪子浣熊	2379,5,5000
+kh_dun01,0,0	monster	偷襪子浣熊	2379,5,5000
+kh_dun02,0,0	monster	偷襪子浣熊	2379,5,5000
+lhz_dun01,0,0	monster	偷襪子浣熊	2379,5,5000
+lhz_dun02,0,0	monster	偷襪子浣熊	2379,5,5000
+lhz_dun03,0,0	monster	偷襪子浣熊	2379,5,5000
+lhz_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+lhz_fild02,0,0	monster	偷襪子浣熊	2379,5,5000
+lhz_fild03,0,0	monster	偷襪子浣熊	2379,5,5000
+lou_dun01,0,0	monster	偷襪子浣熊	2379,5,5000
+lou_dun02,0,0	monster	偷襪子浣熊	2379,5,5000
+lou_dun03,0,0	monster	偷襪子浣熊	2379,5,5000
+lou_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+mag_dun01,0,0	monster	偷襪子浣熊	2379,5,5000
+mag_dun02,0,0	monster	偷襪子浣熊	2379,5,5000
+man_fild02,0,0	monster	偷襪子浣熊	2379,5,5000
+mjo_dun01,0,0	monster	偷襪子浣熊	2379,5,5000
+mjo_dun02,0,0	monster	偷襪子浣熊	2379,5,5000
+mjo_dun03,0,0	monster	偷襪子浣熊	2379,5,5000
+mjolnir_01,0,0	monster	偷襪子浣熊	2379,5,5000
+mjolnir_02,0,0	monster	偷襪子浣熊	2379,5,5000
+mjolnir_03,0,0	monster	偷襪子浣熊	2379,5,5000
+mjolnir_04,0,0	monster	偷襪子浣熊	2379,5,5000
+mjolnir_05,0,0	monster	偷襪子浣熊	2379,5,5000
+mjolnir_06,0,0	monster	偷襪子浣熊	2379,5,5000
+mjolnir_07,0,0	monster	偷襪子浣熊	2379,5,5000
+mjolnir_08,0,0	monster	偷襪子浣熊	2379,5,5000
+mjolnir_09,0,0	monster	偷襪子浣熊	2379,5,5000
+mjolnir_10,0,0	monster	偷襪子浣熊	2379,5,5000
+mjolnir_11,0,0	monster	偷襪子浣熊	2379,5,5000
+mjolnir_12,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_fild02,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_fild03,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_fild04,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_fild05,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_fild06,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_fild07,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_fild08,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_fild09,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_fild10,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_fild11,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_fild12,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_fild13,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_fild14,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_fild15,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_fild16,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_fild17,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_fild18,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_pryd01,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_pryd02,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_pryd03,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_pryd04,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_pryd05,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_pryd06,0,0	monster	偷襪子浣熊	2379,5,5000
+nameless_n,0,0	monster	偷襪子浣熊	2379,5,5000
+nif_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+nif_fild02,0,0	monster	偷襪子浣熊	2379,5,5000
+nyd_dun01,0,0	monster	偷襪子浣熊	2379,5,5000
+odin_tem01,0,0	monster	偷襪子浣熊	2379,5,5000
+odin_tem02,0,0	monster	偷襪子浣熊	2379,5,5000
+odin_tem03,0,0	monster	偷襪子浣熊	2379,5,5000
+orcsdun01,0,0	monster	偷襪子浣熊	2379,5,5000
+orcsdun02,0,0	monster	偷襪子浣熊	2379,5,5000
+pay_dun00,0,0	monster	偷襪子浣熊	2379,5,5000
+pay_dun01,0,0	monster	偷襪子浣熊	2379,5,5000
+pay_dun02,0,0	monster	偷襪子浣熊	2379,5,5000
+pay_dun03,0,0	monster	偷襪子浣熊	2379,5,5000
+pay_dun04,0,0	monster	偷襪子浣熊	2379,5,5000
+pay_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+pay_fild02,0,0	monster	偷襪子浣熊	2379,5,5000
+pay_fild03,0,0	monster	偷襪子浣熊	2379,5,5000
+pay_fild04,0,0	monster	偷襪子浣熊	2379,5,5000
+pay_fild06,0,0	monster	偷襪子浣熊	2379,5,5000
+pay_fild07,0,0	monster	偷襪子浣熊	2379,5,5000
+pay_fild08,0,0	monster	偷襪子浣熊	2379,5,5000
+pay_fild09,0,0	monster	偷襪子浣熊	2379,5,5000
+pay_fild10,0,0	monster	偷襪子浣熊	2379,5,5000
+prt_fild00,0,0	monster	偷襪子浣熊	2379,5,5000
+prt_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+prt_fild02,0,0	monster	偷襪子浣熊	2379,5,5000
+prt_fild03,0,0	monster	偷襪子浣熊	2379,5,5000
+prt_fild04,0,0	monster	偷襪子浣熊	2379,5,5000
+prt_fild05,0,0	monster	偷襪子浣熊	2379,5,5000
+prt_fild06,0,0	monster	偷襪子浣熊	2379,5,5000
+prt_fild07,0,0	monster	偷襪子浣熊	2379,5,5000
+prt_fild08,0,0	monster	偷襪子浣熊	2379,5,5000
+prt_fild09,0,0	monster	偷襪子浣熊	2379,5,5000
+prt_fild10,0,0	monster	偷襪子浣熊	2379,5,5000
+prt_fild11,0,0	monster	偷襪子浣熊	2379,5,5000
+prt_maze01,0,0	monster	偷襪子浣熊	2379,5,5000
+prt_maze02,0,0	monster	偷襪子浣熊	2379,5,5000
+prt_maze03,0,0	monster	偷襪子浣熊	2379,5,5000
+prt_sewb1,0,0	monster	偷襪子浣熊	2379,5,5000
+prt_sewb2,0,0	monster	偷襪子浣熊	2379,5,5000
+prt_sewb3,0,0	monster	偷襪子浣熊	2379,5,5000
+ra_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+ra_fild03,0,0	monster	偷襪子浣熊	2379,5,5000
+ra_fild04,0,0	monster	偷襪子浣熊	2379,5,5000
+ra_fild05,0,0	monster	偷襪子浣熊	2379,5,5000
+ra_fild06,0,0	monster	偷襪子浣熊	2379,5,5000
+ra_fild08,0,0	monster	偷襪子浣熊	2379,5,5000
+ra_fild12,0,0	monster	偷襪子浣熊	2379,5,5000
+ra_san01,0,0	monster	偷襪子浣熊	2379,5,5000
+ra_san02,0,0	monster	偷襪子浣熊	2379,5,5000
+ra_san03,0,0	monster	偷襪子浣熊	2379,5,5000
+ra_san04,0,0	monster	偷襪子浣熊	2379,5,5000
+ra_san05,0,0	monster	偷襪子浣熊	2379,5,5000
+spl_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+tha_t01,0,0	monster	偷襪子浣熊	2379,5,5000
+tha_t02,0,0	monster	偷襪子浣熊	2379,5,5000
+tha_t03,0,0	monster	偷襪子浣熊	2379,5,5000
+tha_t04,0,0	monster	偷襪子浣熊	2379,5,5000
+tha_t05,0,0	monster	偷襪子浣熊	2379,5,5000
+tha_t06,0,0	monster	偷襪子浣熊	2379,5,5000
+tha_t07,0,0	monster	偷襪子浣熊	2379,5,5000
+tha_t08,0,0	monster	偷襪子浣熊	2379,5,5000
+tha_t09,0,0	monster	偷襪子浣熊	2379,5,5000
+tha_t10,0,0	monster	偷襪子浣熊	2379,5,5000
+tha_t11,0,0	monster	偷襪子浣熊	2379,5,5000
+tha_t12,0,0	monster	偷襪子浣熊	2379,5,5000
+thor_v01,0,0	monster	偷襪子浣熊	2379,5,5000
+thor_v02,0,0	monster	偷襪子浣熊	2379,5,5000
+thor_v03,0,0	monster	偷襪子浣熊	2379,5,5000
+treasure01,0,0	monster	偷襪子浣熊	2379,5,5000
+treasure02,0,0	monster	偷襪子浣熊	2379,5,5000
+tur_dun01,0,0	monster	偷襪子浣熊	2379,5,5000
+tur_dun02,0,0	monster	偷襪子浣熊	2379,5,5000
+tur_dun03,0,0	monster	偷襪子浣熊	2379,5,5000
+tur_dun04,0,0	monster	偷襪子浣熊	2379,5,5000
+um_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+um_fild02,0,0	monster	偷襪子浣熊	2379,5,5000
+um_fild03,0,0	monster	偷襪子浣熊	2379,5,5000
+um_fild04,0,0	monster	偷襪子浣熊	2379,5,5000
+ve_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+ve_fild02,0,0	monster	偷襪子浣熊	2379,5,5000
+ve_fild03,0,0	monster	偷襪子浣熊	2379,5,5000
+ve_fild04,0,0	monster	偷襪子浣熊	2379,5,5000
+ve_fild05,0,0	monster	偷襪子浣熊	2379,5,5000
+ve_fild07,0,0	monster	偷襪子浣熊	2379,5,5000
+xmas_dun01,0,0	monster	偷襪子浣熊	2379,5,5000
+xmas_dun02,0,0	monster	偷襪子浣熊	2379,5,5000
+xmas_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+yuno_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+yuno_fild02,0,0	monster	偷襪子浣熊	2379,5,5000
+yuno_fild03,0,0	monster	偷襪子浣熊	2379,5,5000
+yuno_fild04,0,0	monster	偷襪子浣熊	2379,5,5000
+yuno_fild06,0,0	monster	偷襪子浣熊	2379,5,5000
+yuno_fild07,0,0	monster	偷襪子浣熊	2379,5,5000
+yuno_fild08,0,0	monster	偷襪子浣熊	2379,5,5000
+yuno_fild09,0,0	monster	偷襪子浣熊	2379,5,5000
+yuno_fild10,0,0	monster	偷襪子浣熊	2379,5,5000
+yuno_fild12,0,0	monster	偷襪子浣熊	2379,5,5000
+ecl_fild01,0,0	monster	偷禮物浣熊	2380,5,5000
+ecl_fild01,0,0	monster	偷襪子浣熊	2379,5,5000
+ecl_tdun01,0,0	monster	偷禮物浣熊	2380,5,5000
+ecl_tdun01,0,0	monster	偷襪子浣熊	2379,5,5000
+ecl_tdun02,0,0	monster	偷禮物浣熊	2380,5,5000
+ecl_tdun02,0,0	monster	偷襪子浣熊	2379,5,5000
+ecl_tdun03,0,0	monster	偷禮物浣熊	2380,5,5000
+ecl_tdun03,0,0	monster	偷襪子浣熊	2379,5,5000
+//ecl_tdun04,0,0	monster	偷禮物浣熊	2380,5,5000
+//ecl_tdun04,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_prydn1,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_prydn1,0,0	monster	偷襪子浣熊	2379,5,5000
+moc_prydn2,0,0	monster	偷禮物浣熊	2380,5,5000
+moc_prydn2,0,0	monster	偷襪子浣熊	2379,5,5000
+prt_fild08a,0,0	monster	偷禮物浣熊	2380,5,5000
+prt_fild08a,0,0	monster	偷襪子浣熊	2379,5,5000
+prt_fild08b,0,0	monster	偷禮物浣熊	2380,5,5000
+prt_fild08b,0,0	monster	偷襪子浣熊	2379,5,5000
+prt_fild08c,0,0	monster	偷禮物浣熊	2380,5,5000
+prt_fild08c,0,0	monster	偷襪子浣熊	2379,5,5000
+prt_fild08d,0,0	monster	偷禮物浣熊	2380,5,5000
+prt_fild08d,0,0	monster	偷襪子浣熊	2379,5,5000
+gl_chyard_,0,0	monster	偷禮物浣熊	2380,5,5000
+gl_chyard_,0,0	monster	偷襪子浣熊	2379,5,5000
+gl_cas02_,0,0	monster	偷禮物浣熊	2380,5,5000
+gl_cas02_,0,0	monster	偷襪子浣熊	2379,5,5000

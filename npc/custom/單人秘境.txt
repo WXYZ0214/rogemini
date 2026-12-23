@@ -1,0 +1,528 @@
+//===== 自由仙境 Script =======================================
+//= 單人秘境（MVP：單層挑戰／Zeny 進場／角色最高層／每日一次）
+//= 入口：izlude 140,155「秘境傳送員」
+//= 副本：db/import/instance_db.yml Id 38「單人秘境」（來源圖 guild_vs2）
+//= 規則：僅 IM_CHAR；入場前必須無隊伍；只能打 SR_MaxF+1（達頂可刷 100）
+//=       入場扣 $@SRC_price Zeny；帳號每日一次（#SR_Daily）；失敗不扣層不退費
+//= 流程：清 N 小怪 → 召層主 → 通關寫最高層＋發秘境貨幣(39500)
+//= 道具：39500 秘境貨幣（測試用，兌換所第二期）；39499 入場券已停用（可於傳送員等價賣回）
+//= 變數：SR_MaxF（角色最高通關層）；#SR_Daily（帳號當日進場 YYYYMMDD）
+//=       $@SR_*（副本狀態）；$@SRC_*（常數）
+//============================================================
+
+function	script	F_SR_Setup	{
+	.@iid = getarg(0);
+	.@map$ = instance_mapname("guild_vs2", .@iid);
+	$@SR_map$[.@iid] = .@map$;
+	$@SR_fl[.@iid] = getarg(1);
+	$@SR_aid[.@iid] = getarg(2);
+	$@SR_cid[.@iid] = getarg(3);
+	$@SR_state[.@iid] = 0;
+	$@SR_need[.@iid] = $@SRC_trash;
+	$@SR_kill[.@iid] = 0;
+	$@SR_t0[.@iid] = 0;
+	$@SR_end[.@iid] = 0;
+	$@SR_warn[.@iid] = 0;
+	setmapflag .@map$, mf_noteleport;
+	setmapflag .@map$, mf_noreturn;
+	setmapflag .@map$, mf_nowarp;
+	setmapflag .@map$, mf_nowarpto;
+	setmapflag .@map$, mf_nomemo;
+	setmapflag .@map$, mf_nosave;
+	setmapflag .@map$, mf_nobranch;
+	setmapflag .@map$, mf_nopenalty;
+	setmapflag .@map$, mf_noicewall;
+	setmapflag .@map$, mf_nomobloot;
+	setmapflag .@map$, mf_nomvploot;
+	setmapflag .@map$, mf_nobaseexp;
+	setmapflag .@map$, mf_nojobexp;
+	setmapflag .@map$, mf_notrade;
+	setmapflag .@map$, mf_novending;
+	setmapflag .@map$, mf_nodrop;
+	setmapflag .@map$, mf_partylock;
+	setmapflag .@map$, mf_monster_noteleport;
+	$@SR_list[getarraysize($@SR_list)] = .@iid;
+	return;
+}
+
+izlude,140,155,4	script	秘境傳送員	4_M_SAGE_C,{
+	.@today = gettime(DT_YYYYMMDD);
+	.@done = (#SR_Daily == .@today);
+	.@flshow = (SR_MaxF >= $@SRC_maxfl ? $@SRC_maxfl : (SR_MaxF + 1));
+	.@coinshow = $@SRC_coinbase + .@flshow * $@SRC_coinpf;
+	mes "[^0066FF秘境傳送員^000000]";
+	mes "單人秘境：一次只挑戰一層，限時 " + ($@SRC_limit / 60) + " 分鐘。";
+	mes "你的最高通關：^0055FF" + SR_MaxF + "^000000／" + $@SRC_maxfl + " 層。";
+	if (SR_MaxF >= $@SRC_maxfl)
+		mes "可挑戰：^FF6600" + $@SRC_maxfl + " 層（達頂可重複刷）^000000";
+	else
+		mes "可挑戰：^FF6600" + (SR_MaxF + 1) + " 層^000000";
+	mes "今日挑戰：" + (.@done ? "^FF0000已挑戰（請明天再來）^000000" : "^0055FF尚未挑戰^000000");
+	mes "進場費用：^0055FF" + $@SRC_price + "^000000 Zeny（失敗不退）。";
+	next;
+	.@gm = (getgmlevel() >= $@SRC_gmlv);
+	switch (select("挑戰秘境:玩法說明:我的進度:賣回入場券:" + (.@gm ? "^FF0000GM 選單^000000:" : "") + "離開")) {
+	case 1:
+		callsub L_Challenge;
+		end;
+	case 2:
+		mes "[^0066FF秘境傳送員^000000]";
+		mes "‧ 必須找我對話確認才能進場。";
+		mes "‧ 必須^FF0000解散隊伍^000000才能入場（單人專用）。";
+		mes "‧ 每次進場扣 ^0055FF" + $@SRC_price + "^000000 Zeny；失敗不退費、不扣層。";
+		mes "‧ 每個帳號^FF0000一天只能挑戰 1 次^000000（00:00 換日）。";
+		mes "‧ 1～99：只能打已通關最高＋1；達 100 後可重複刷第 100 層。";
+		mes "‧ 清完小怪會出現層主，擊殺即通關。";
+		mes "‧ 通關發秘境貨幣（約 " + .@coinshow + "；公式 10＋層×3）。";
+		mes "‧ 場內無掉寶／經驗，並會強制關閉自動練功。";
+		mes "‧ 舊入場券（39499）已停用；可在此依原價等價賣回。";
+		close;
+	case 3:
+		mes "[^0066FF秘境傳送員^000000]";
+		mes "最高通關層：^0055FF" + SR_MaxF + "^000000";
+		mes "秘境貨幣：^0055FF" + countitem($@SRC_coin) + "^000000";
+		mes "舊入場券：^0055FF" + countitem($@SRC_ticket) + "^000000（可賣回）";
+		mes "今日挑戰：" + (.@done ? "^FF0000已挑戰^000000" : "^0055FF尚未挑戰^000000");
+		mes "進場費用：^0055FF" + $@SRC_price + "^000000 Zeny";
+		if (SR_MaxF >= $@SRC_maxfl)
+			mes "刷頂層預計貨幣：^0055FF" + ($@SRC_coinbase + $@SRC_maxfl * $@SRC_coinpf) + "^000000";
+		close;
+	case 4:
+		callsub L_SellTicket;
+		end;
+	case 5:
+		if (!.@gm) close;
+		callsub L_GM;
+		end;
+	}
+	close;
+
+L_SellTicket:
+	mes "[^0066FF秘境傳送員^000000]";
+	.@have = countitem($@SRC_ticket);
+	if (.@have <= 0) {
+		mes "你身上沒有舊的秘境入場券。";
+		mes "進場已改收 Zeny；若還有庫存入場券可再來賣回。";
+		close;
+	}
+	mes "舊入場券已停用，可依當初購買價等價退回。";
+	mes "單張回收：^0055FF" + $@SRC_price + "^000000 Zeny";
+	mes "你持有：^0055FF" + .@have + "^000000 張";
+	next;
+	switch (select("輸入數量賣回:全部賣回:取消")) {
+	case 1:
+		mes "[^0066FF秘境傳送員^000000]";
+		mes "請輸入要賣回的數量（1～" + .@have + "）：";
+		next;
+		input .@qty, 1, .@have;
+		break;
+	case 2:
+		.@qty = .@have;
+		break;
+	default:
+		close;
+	}
+	.@have = countitem($@SRC_ticket);
+	if (.@qty <= 0 || .@qty > .@have) {
+		mes "[^0066FF秘境傳送員^000000]";
+		mes "數量不正確（持有 " + .@have + " 張）。";
+		close;
+	}
+	if (.@qty > (2147483647 / $@SRC_price)) {
+		mes "[^0066FF秘境傳送員^000000]";
+		mes "數量過大，請分批賣回。";
+		close;
+	}
+	.@gain = .@qty * $@SRC_price;
+	if (Zeny > (2147483647 - .@gain)) {
+		mes "[^0066FF秘境傳送員^000000]";
+		mes "Zeny 即將超過上限，無法一次退這麼多。";
+		mes "請先減少身上 Zeny，或改較少張數再賣。";
+		close;
+	}
+	mes "[^0066FF秘境傳送員^000000]";
+	mes "確認賣回 ^0055FF" + .@qty + "^000000 張，退還 ^0055FF" + .@gain + "^000000 Zeny？";
+	next;
+	if (select("確認:取消") == 2)
+		close;
+	.@have = countitem($@SRC_ticket);
+	if (.@qty <= 0 || .@qty > .@have) {
+		mes "[^0066FF秘境傳送員^000000]";
+		mes "持有量不足，已取消。";
+		close;
+	}
+	if (.@qty > (2147483647 / $@SRC_price)) {
+		mes "[^0066FF秘境傳送員^000000]";
+		mes "數量過大，已取消。";
+		close;
+	}
+	.@gain = .@qty * $@SRC_price;
+	if (Zeny > (2147483647 - .@gain)) {
+		mes "[^0066FF秘境傳送員^000000]";
+		mes "Zeny 即將超過上限，已取消。";
+		close;
+	}
+	delitem $@SRC_ticket, .@qty;
+	Zeny += .@gain;
+	mes "[^0066FF秘境傳送員^000000]";
+	mes "已賣回入場券 x" + .@qty + "，獲得 ^0055FF" + .@gain + "^000000 Zeny。";
+	close;
+
+L_Challenge:
+	mes "[^0066FF秘境傳送員^000000]";
+	.@today = gettime(DT_YYYYMMDD);
+	if (#SR_Daily == .@today) {
+		mes "今天已經挑戰過了，請明天再來。";
+		close;
+	}
+	if (getcharid(1)) {
+		mes "請先^FF0000解散隊伍^000000再來挑戰。";
+		mes "（單人秘境禁止組隊狀態入場。）";
+		close;
+	}
+	if (SR_MaxF >= $@SRC_maxfl)
+		.@fl = $@SRC_maxfl;
+	else
+		.@fl = SR_MaxF + 1;
+	.@coin = $@SRC_coinbase + .@fl * $@SRC_coinpf;
+	mes "即將挑戰第 ^FF6600" + .@fl + "^000000 層。";
+	mes "限時 " + ($@SRC_limit / 60) + " 分鐘；進場扣 ^0055FF" + $@SRC_price + "^000000 Zeny。";
+	mes "通關預計獲得秘境貨幣約 ^0055FF" + .@coin + "^000000。";
+	mes "失敗不退費、不扣層；一天僅能進場 1 次。";
+	next;
+	if (select("出發:取消") == 2)
+		close;
+	.@today = gettime(DT_YYYYMMDD);
+	if (#SR_Daily == .@today) {
+		mes "今天已經挑戰過了，請明天再來。";
+		close;
+	}
+	if (getcharid(1)) {
+		mes "偵測到隊伍，請先解散。";
+		close;
+	}
+	if (Zeny < $@SRC_price) {
+		mes "Zeny 不足（需要 " + $@SRC_price + "）。";
+		close;
+	}
+	.@old = instance_id(IM_CHAR);
+	if (.@old) {
+		.@on$ = instance_live_info(ILI_NAME, .@old);
+		if (.@on$ == "單人秘境")
+			mes "你已有進行中的秘境，請等它結束。";
+		else
+			mes "你目前有其他副本「" + .@on$ + "」，請先結束。";
+		close;
+	}
+	Zeny -= $@SRC_price;
+	.@iid = instance_create("單人秘境", IM_CHAR);
+	if (.@iid <= 0) {
+		Zeny += $@SRC_price;
+		mes "建立失敗（代碼 " + .@iid + "），費用已退回。";
+		close;
+	}
+	callfunc "F_SR_Setup", .@iid, .@fl, getcharid(3), getcharid(0);
+	close2;
+	if (getcharid(1)) {
+		dispbottom "單人秘境：進場前又偵測到隊伍，已取消並退還費用。", 0xFF6666;
+		Zeny += $@SRC_price;
+		$@SR_cur = .@iid;
+		donpcevent "SR_Core::OnCleanOne";
+		instance_destroy .@iid;
+		end;
+	}
+	autofarm_stop(getcharid(0));
+	if (instance_enter("單人秘境", -1, -1, getcharid(0), .@iid) != IE_OK) {
+		dispbottom "單人秘境：進場失敗，費用已退回。", 0xFF6666;
+		Zeny += $@SRC_price;
+		$@SR_cur = .@iid;
+		donpcevent "SR_Core::OnCleanOne";
+		instance_destroy .@iid;
+		end;
+	}
+	#SR_Daily = gettime(DT_YYYYMMDD);
+	dispbottom "單人秘境：第 " + .@fl + " 層，限時 " + ($@SRC_limit / 60) + " 分鐘！", 0x66FF66;
+	end;
+
+L_GM:
+	mes "[^0066FF秘境 GM^000000]";
+	switch (select("設最高通關層:清除今日挑戰:給貨幣x100:離開")) {
+	case 1:
+		mes "輸入最高通關層（0～" + $@SRC_maxfl + "）：";
+		next;
+		input .@v, 0, $@SRC_maxfl;
+		SR_MaxF = .@v;
+		mes "已設 SR_MaxF = " + SR_MaxF;
+		close;
+	case 2:
+		#SR_Daily = 0;
+		mes "已清除 #SR_Daily（今日可再挑戰）。";
+		close;
+	case 3:
+		getitem $@SRC_coin, 100;
+		mes "已給秘境貨幣 x100。";
+		close;
+	}
+	close;
+}
+
+-	script	SR_Core	-1,{
+OnInit:
+	$@SRC_ticket = 39499;
+	$@SRC_coin = 39500;
+	$@SRC_price = 100000;
+	$@SRC_buymax = 20;
+	$@SRC_maxfl = 100;
+	$@SRC_limit = 600;
+	$@SRC_trash = 20;
+	$@SRC_hprate = 15;
+	$@SRC_atkrate = 10;
+	$@SRC_bosshp = 500;
+	$@SRC_bossatk = 200;
+	$@SRC_coinbase = 10;
+	$@SRC_coinpf = 3;
+	$@SRC_gmlv = 99;
+	$@SRC_x1 = 35;
+	$@SRC_y1 = 35;
+	$@SRC_x2 = 65;
+	$@SRC_y2 = 65;
+	$@SRC_bx = 50;
+	$@SRC_by = 50;
+	setarray $@SRC_mob[0], 1101, 1163, 1192, 1131, 1213, 1263, 1132, 1290;
+	setarray $@SRC_boss[0], 1205, 1259, 1203, 1283, 1388, 1302;
+	deletearray $@SR_list[0], getarraysize($@SR_list);
+	initnpctimer;
+	end;
+
+OnCleanOne:
+	.@iid = $@SR_cur;
+	$@SR_cur = 0;
+	if (.@iid)
+		callsub L_Clean, .@iid;
+	end;
+
+OnTrashDead:
+	if (!playerattached())
+		end;
+	.@m$ = strcharinfo(3);
+	.@iid = callsub(L_FindIid, .@m$);
+	if (!.@iid || $@SR_state[.@iid] != 1)
+		end;
+	$@SR_kill[.@iid]++;
+	.@left = $@SR_need[.@iid] - $@SR_kill[.@iid];
+	if (.@left > 0) {
+		if (.@left == 10 || .@left == 5 || .@left == 1)
+			dispbottom "單人秘境：還需擊殺 " + .@left + " 隻小怪。", 0xFFCC00;
+		end;
+	}
+	$@SR_state[.@iid] = 2;
+	killmonster $@SR_map$[.@iid], "SR_Core::OnTrashDead", 1;
+	callsub L_SpawnBoss, .@iid;
+	instance_announce .@iid, "層主出現了！", bc_map, 0xFF6600;
+	dispbottom "單人秘境：層主已出現，擊敗它即可通關！", 0xFF6600;
+	end;
+
+OnBossDead:
+	if (!playerattached())
+		end;
+	.@m$ = strcharinfo(3);
+	.@iid = callsub(L_FindIid, .@m$);
+	if (!.@iid || $@SR_state[.@iid] != 2)
+		end;
+	callsub L_Win, .@iid;
+	end;
+
+OnTimer1000:
+	initnpctimer;
+	.@now = gettimetick(2);
+	freeloop(1);
+	for (.@k = getarraysize($@SR_list) - 1; .@k >= 0; .@k--) {
+		.@iid = $@SR_list[.@k];
+		if (instance_live_info(ILI_NAME, .@iid) != "單人秘境") {
+			callsub L_Clean, .@iid;
+			continue;
+		}
+		.@map$ = $@SR_map$[.@iid];
+		.@aid = $@SR_aid[.@iid];
+		.@cid = $@SR_cid[.@iid];
+		if (!$@SR_t0[.@iid]) {
+			if (isloggedin(.@aid, .@cid) && attachrid(.@aid)) {
+				if (strcharinfo(3) == .@map$) {
+					if (getcharid(1)) {
+						dispbottom "單人秘境：場內不可有隊伍，挑戰失敗（不退費）。", 0xFF6666;
+						detachrid;
+						callsub L_Fail, .@iid, "隊伍狀態";
+						continue;
+					}
+					$@SR_t0[.@iid] = .@now;
+					$@SR_end[.@iid] = .@now + $@SRC_limit;
+					$@SR_state[.@iid] = 1;
+					callsub L_SpawnTrash, .@iid;
+					dispbottom "單人秘境：戰鬥開始！清完 " + $@SRC_trash + " 隻小怪。", 0x66FF66;
+				}
+				detachrid;
+			}
+			continue;
+		}
+		if ($@SR_state[.@iid] >= 3)
+			continue;
+		.@alive = 0;
+		if (isloggedin(.@aid, .@cid) && attachrid(.@aid)) {
+			if (strcharinfo(3) == .@map$) {
+				.@alive = 1;
+				if (getcharid(1)) {
+					dispbottom "單人秘境：偵測到隊伍，挑戰失敗（不退費）。", 0xFF6666;
+					detachrid;
+					callsub L_Fail, .@iid, "隊伍狀態";
+					continue;
+				}
+			}
+			detachrid;
+		}
+		if (!.@alive) {
+			callsub L_Fail, .@iid, "離場";
+			continue;
+		}
+		.@left = $@SR_end[.@iid] - .@now;
+		if (.@left <= 0) {
+			callsub L_Fail, .@iid, "時間到";
+			continue;
+		}
+		if (.@left <= 60 && !$@SR_warn[.@iid]) {
+			$@SR_warn[.@iid] = 1;
+			instance_announce .@iid, "單人秘境：剩餘不到 1 分鐘！", bc_map, 0xFF6666;
+		}
+	}
+	freeloop(0);
+	end;
+
+L_FindIid:
+	.@m$ = getarg(0);
+	for (.@k = getarraysize($@SR_list) - 1; .@k >= 0; .@k--) {
+		if ($@SR_map$[$@SR_list[.@k]] == .@m$)
+			return $@SR_list[.@k];
+	}
+	return 0;
+
+L_SpawnTrash:
+	.@iid = getarg(0);
+	.@map$ = $@SR_map$[.@iid];
+	.@fl = $@SR_fl[.@iid];
+	.@hpr = 100 + (.@fl - 1) * $@SRC_hprate;
+	.@atkr = 100 + (.@fl - 1) * $@SRC_atkrate;
+	.@n = $@SRC_trash;
+	$@SR_kill[.@iid] = 0;
+	$@SR_need[.@iid] = .@n;
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@mid = $@SRC_mob[.@i % getarraysize($@SRC_mob)];
+		$@mobid[0] = 0;
+		areamonster .@map$, $@SRC_x1, $@SRC_y1, $@SRC_x2, $@SRC_y2, "--ja--", .@mid, 1, "SR_Core::OnTrashDead";
+		if ($@mobid[0] > 0)
+			callsub L_MobSet, $@mobid[0], .@hpr, .@atkr, 100, 100;
+	}
+	return;
+
+L_SpawnBoss:
+	.@iid = getarg(0);
+	.@map$ = $@SR_map$[.@iid];
+	.@fl = $@SR_fl[.@iid];
+	.@hpr = 100 + (.@fl - 1) * $@SRC_hprate;
+	.@atkr = 100 + (.@fl - 1) * $@SRC_atkrate;
+	.@mid = $@SRC_boss[(.@fl - 1) % getarraysize($@SRC_boss)];
+	$@mobid[0] = 0;
+	monster .@map$, $@SRC_bx, $@SRC_by, "--ja--", .@mid, 1, "SR_Core::OnBossDead";
+	if ($@mobid[0] > 0)
+		callsub L_MobSet, $@mobid[0], .@hpr, .@atkr, $@SRC_bosshp, $@SRC_bossatk;
+	return;
+
+L_MobSet:
+	.@g = getarg(0);
+	if (!unitexists(.@g))
+		return;
+	getunitdata .@g, .@d;
+	.@hp = .@d[UMOB_MAXHP] * 3 / 10 * getarg(1) / 10 / 10 * getarg(3) / 10;
+	if (.@hp < 1)
+		.@hp = 1;
+	.@a1 = .@d[UMOB_ATKMIN] * getarg(2) / 100 * getarg(4) / 100;
+	.@a2 = .@d[UMOB_ATKMAX] * getarg(2) / 100 * getarg(4) / 100;
+	if (.@a1 < 1) .@a1 = 1;
+	if (.@a2 < 1) .@a2 = 1;
+	setunitdata .@g, UMOB_MAXHP, .@hp;
+	setunitdata .@g, UMOB_HP, .@hp;
+	setunitdata .@g, UMOB_ATKMIN, .@a1;
+	setunitdata .@g, UMOB_ATKMAX, .@a2;
+	setunitdata .@g, UMOB_DEF, min(320, .@d[UMOB_DEF] + 80 + (getarg(1) - 100) / 8);
+	setunitdata .@g, UMOB_MDEF, min(140, .@d[UMOB_MDEF] + 30 + (getarg(1) - 100) / 15);
+	setunitdata .@g, UMOB_MODE, .@d[UMOB_MODE] | MD_CANMOVE | MD_AGGRESSIVE | MD_CANATTACK;
+	return;
+
+L_Win:
+	.@iid = getarg(0);
+	if ($@SR_state[.@iid] >= 3)
+		return;
+	$@SR_state[.@iid] = 3;
+	.@fl = $@SR_fl[.@iid];
+	.@aid = $@SR_aid[.@iid];
+	.@cid = $@SR_cid[.@iid];
+	.@coin = $@SRC_coinbase + .@fl * $@SRC_coinpf;
+	killmonster $@SR_map$[.@iid], "SR_Core::OnTrashDead", 1;
+	killmonster $@SR_map$[.@iid], "SR_Core::OnBossDead", 1;
+	if (isloggedin(.@aid, .@cid) && attachrid(.@aid)) {
+		if (.@fl > SR_MaxF)
+			SR_MaxF = .@fl;
+		if (checkweight($@SRC_coin, .@coin))
+			getitem $@SRC_coin, .@coin;
+		else
+			dispbottom "單人秘境：背包滿，貨幣未能發放（請整理後找 GM）。", 0xFF6666;
+		dispbottom "單人秘境：第 " + .@fl + " 層通關！最高層 " + SR_MaxF + "，貨幣 +" + .@coin, 0x66FF66;
+		warp "izlude", 140, 155;
+		detachrid;
+	}
+	instance_announce .@iid, "第 " + .@fl + " 層通關！", bc_map, 0x66FF66;
+	instance_destroy .@iid;
+	callsub L_Clean, .@iid;
+	return;
+
+L_Fail:
+	.@iid = getarg(0);
+	.@why$ = getarg(1);
+	if ($@SR_state[.@iid] >= 3)
+		return;
+	$@SR_state[.@iid] = 3;
+	.@aid = $@SR_aid[.@iid];
+	.@cid = $@SR_cid[.@iid];
+	.@map$ = $@SR_map$[.@iid];
+	if (.@map$ != "") {
+		killmonster .@map$, "SR_Core::OnTrashDead", 1;
+		killmonster .@map$, "SR_Core::OnBossDead", 1;
+	}
+	if (isloggedin(.@aid, .@cid) && attachrid(.@aid)) {
+		dispbottom "單人秘境：挑戰失敗（" + .@why$ + "）。不扣層、不退費。", 0xFF6666;
+		if (strcharinfo(3) == .@map$)
+			warp "izlude", 140, 155;
+		detachrid;
+	}
+	instance_destroy .@iid;
+	callsub L_Clean, .@iid;
+	return;
+
+L_Clean:
+	.@iid = getarg(0);
+	$@SR_map$[.@iid] = "";
+	$@SR_fl[.@iid] = 0;
+	$@SR_aid[.@iid] = 0;
+	$@SR_cid[.@iid] = 0;
+	$@SR_state[.@iid] = 0;
+	$@SR_need[.@iid] = 0;
+	$@SR_kill[.@iid] = 0;
+	$@SR_t0[.@iid] = 0;
+	$@SR_end[.@iid] = 0;
+	$@SR_warn[.@iid] = 0;
+	for (.@k = getarraysize($@SR_list) - 1; .@k >= 0; .@k--) {
+		if ($@SR_list[.@k] == .@iid) {
+			deletearray $@SR_list[.@k], 1;
+			break;
+		}
+	}
+	return;
+}

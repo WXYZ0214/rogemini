@@ -1,0 +1,3561 @@
+//===== rAthena Script =======================================
+//= Quest NPCs related to Prontera
+//===== Description: =========================================
+//= Collection of Prontera-based quests.
+//= * Culvert Access
+//= * Ph.D Hat Quest
+//= * Geoborg Family Curse
+//===== Comments: ============================================
+//= Culvert Access:
+//= - [Official Conversion]
+//= - Variable in use: MISC_QUEST (bit 8)
+//= Ph.D Hat Quest:
+//= - [Official Conversion]
+//= - n/a
+//= Geoborg Family Curse:
+//= - [Official Conversion]
+//= - Variable in use: prt_curse (max 61)
+//===== Changelog: ===========================================
+//= 1.0 First Version. [kobra_k88] [L0ne_W0lf]
+//= Fixed flower name Dreamy -> Illusion
+//= 1.2 Fixed exploit [Lupus]
+//= 1.3 Removed Duplicates [Silent]
+//= 1.4 Moved Culvert from cities/prontera.txt [Evera]
+//= 1.5 Culvert has been rescripted from the ground up. [L0ne_W0lf]
+//= 1.6 Added Geoborg Family Curse quest. [L0ne_W0lf]
+//= 1.6a Fixed a couple spelling mistakes. [L0ne_W0lf]
+//= 1.7 Updated "Ph.D Quest" Dialogs. [Samuray22]
+//= 1.7b Fixed some minor typos. [SinSloth]
+//= 1.7c replaced item "names" with item id. [Lupus]
+//= 1.8 Fixed experience gains to match upcoming rate adjustments. [SinSloth]
+//= 1.9 Fixed "him" -> "her" in Ph.D hat quest. THansk to yyCC. [L0ne_W0lf]
+//= 2.0 Corrected NPC names to fall within proper restrictions. [L0ne_W0lf]
+//= 2.0a Corrected a Typo error ";;". [Samuray22]
+//= 2.0b Corrected a Typo error. (bugreport:950) [Samuray22]
+//= 2.1 Added missing checkweights. [L0ne_W0lf]
+//= 2.2 Added Nameless Island quest addition. [L0ne_W0lf]
+//= 2.3 Bamph will now talk to those who failed the Geoborg quest. [L0ne_W0lf]
+//= 2.3a Touch up to Bamph fo other fail-points. [L0ne_W0lf]
+//= 2.3b Hopefully the last change needed for Nameless quest. [L0ne_W0lf]
+//= 2.4 Updated Headgear Quest. [L0ne_W0lf]
+//= 2.5 Fixed requirements for PH D. Hat. [L0ne_W0lf]
+//= 2.5a Fixed requirements for PH D. Hat agian lol. [L0ne_W0lf]
+//= 2.6 Replaced effect numerics with constants. [L0ne_W0lf]
+//= 2.7 Corrected 'IProntera' typo. (bugreport:4522) [L0ne_W0lf]
+//= 2.8 Updated RE/Pre-RE EXP. [Euphy]
+//= 2.9 Updated Nameless Island addition and added questlog support. [Euphy]
+//= 3.0 Commented custom quest log support for Geoborg Family Curse Quest [Everade]
+//============================================================
+
+// Prontera Culvert :: prt_npc
+//============================================================
+prt_in,88,105,2	script	招募員	105,{
+	if (MISC_QUEST & 8) {
+		mes "[招募員]";
+		mes "啊......";
+		mes "我認得那雙眼睛。";
+		mes "充滿了同情心";
+		mes "......和勇氣。";
+		next;
+		mes "[招募員]";
+		mes "你當然是來參加收復普隆德拉下水道行動的志願者。要我傳送你過去嗎？";
+		next;
+		if (select("傳送到下水道入口。:離開。") == 1) {
+			warp "prt_fild05",274,208;
+			end;
+		}
+		close;
+	}
+	mes "[招募員]";
+	mes "啊，讓我通知你，盧恩─米德加茲王國首都防衛總部已經決定由於普隆德拉下水道的狀況，招募一支討伐隊。";
+	next;
+	switch(select("志願參加。:狀況如何......？:離開。")) {
+	case 1:
+		callsub S_Volunteer;
+		mes "[招募員]";
+		mes "準備好了嗎，英雄？";
+		mes "我現在就傳送你";
+		mes "到下水道去。";
+		next;
+		warp "prt_fild05",274,208;
+		end;
+	case 2:
+		mes "[招募員]";
+		mes "你沒聽說嗎......？";
+		mes "普隆德拉下水道裡充斥著各種骯髒的害蟲！";
+		next;
+		mes "[招募員]";
+		mes "由於水源受到嚴重污染的風險，以及盧恩─米德加茲居民的安全考量，下水道已由皇家法令封鎖。";
+		next;
+		mes "[招募員]";
+		mes "不用說，這已經造成了我們王國的水資源短缺。在這黑暗的時代，這樣的危機......";
+		next;
+		mes "[招募員]";
+		mes "我們的人民";
+		mes "渴望著水......";
+		mes "但他們更渴望的";
+		mes "是......";
+		mes "一位英雄！";
+		next;
+		mes "[招募員]";
+		mes "你忍心看著盧恩─米德加茲的孩子們喉嚨乾渴、流下乾涸的眼淚而袖手旁觀嗎？！你要埋葬我們的孩子嗎？！";
+		next;
+		mes "[招募員]";
+		mes "戰士們！盧恩─米德加茲在呼喚你！清除這片土地的疫病，驅逐下水道中的害蟲！只有你......能改變一切。";
+		next;
+		if (select("志願參加。:離開。") == 1) {
+			callsub S_Volunteer;
+			mes "[招募員]";
+			mes "冒險者......";
+			mes "我現在就傳送你";
+			mes "到普隆德拉下水道。";
+			next;
+			warp "prt_fild05",274,208;
+			end;
+		}
+		mes "[招募員]";
+		mes "哼。好吧。下次你喝水的時候，請記住平均有九個半孩子剛剛死去......^990000死於口渴^000000。";
+		close;
+
+	case 3:
+		close;
+	}
+
+S_Volunteer:
+	set MISC_QUEST,MISC_QUEST | 8;
+	mes "[招募員]";
+	mes "你的報名......";
+	mes "已經完成了。";
+	next;
+	mes "[招募員]";
+	mes "我要感謝你志願為我們偉大的王國盡一份力。來，拿著這些物資，用來對抗黑暗勢力。";
+	next;
+	mes "[招募員]";
+	mes "3瓶紅色藥水、1瓶牛奶、";
+	mes "和1瓶橙色藥水";
+		mes "......給你希望。";
+	getitem 501,3; //Red_Potion
+	getitem 519,1; //Milk
+	getitem 502,1; //Orange_Potion
+	next;
+	return;
+}
+
+prt_fild05,270,212,5	script	下水道守衛	105,{
+	if (MISC_QUEST & 8) {
+		mes "[下水道守衛]";
+		mes "啊，你是我們的志願者。這裡就是普隆德拉下水道的入口。";
+		mes "你想進去嗎？";
+		next;
+		if (select("好的。:離開。") == 1) {
+			warp "prt_sewb1",131,247;
+			end;
+		}
+		close;
+	}
+	mes "[下水道守衛]";
+	mes "很抱歉，我們只允許下水道討伐行動的志願者進入。";
+	next;
+	mes "[下水道守衛]";
+	mes "如果你想志願參加，請去找位於普隆德拉11點鐘方向的^000077下水道招募員^000000。";
+	close;
+}
+
+// Ph.D Hat Quest :: npc_6cript
+//============================================================
+prt_in,38,108,4	script	老師	53,{
+	if ((countitem(710) > 0) && (countitem(703) > 0) && (countitem(704) > 0) && (countitem(708) > 0)) {
+		mes "[老師]";
+		mes "噢......";
+		mes "你手中的那些花是......";
+		next;
+		switch(select("展示花朵:獻上花朵:取消")) {
+		case 1:
+			mes "[老師]";
+			mes "啊......";
+			mes "那確實是我正在尋找的4種花！你願意把它們給我嗎？";
+			next;
+			mes "[老師]";
+			mes "如果你願意的話......";
+			mes "我會把我珍貴的物品給你。";
+			close;
+		case 2:
+			if ((countitem(710) > 0) && (countitem(703) > 0) && (countitem(704) > 0) && (countitem(708) > 0)) {
+				delitem 710,1;  //Illusion_Flower
+				delitem 703,1;  //Hinalle
+				delitem 704,1;  //Aloe
+				delitem 708,1;  //Ment
+				getitem 5012,1;	//Ph.D_Hat
+				mes "[老師]";
+				mes "我真的很感謝你為我做的一切。我由衷感激。我會如約把我珍貴的物品給你。";
+				next;
+				mes "[老師]";
+				mes "這是我在大學畢業時戴的帽子。它讓我想起快樂的學生時代。請收下它吧......";
+				close;
+			}
+			else {
+				mes "[老師]";
+				mes "......噢，抱歉。";
+				mes "但那不是我要找的。也許你需要多研究一下花？";
+				close;
+			}
+		}
+	}
+	else {
+		mes "[老師]";
+		mes "你不覺得......";
+		mes "花很漂亮嗎？";
+		next;
+		switch(select("聊天:離開")) {
+		case 1:
+			mes "[老師]";
+			mes "我年輕的時候，";
+			mes "沒有朋友，";
+			mes "一直在讀書。";
+			next;
+			mes "[老師]";
+			mes "有時候我會後悔年輕時做的事，但現在已經不重要了。通過努力學習，我比其他所有學生都更早完成了全部課程。";
+			next;
+			mes "[老師]";
+			mes "然而......";
+			mes "我很悲傷，有時也很孤獨。每當學習太辛苦的時候，我需要有人傾聽我的心聲。終於有一天，我遇到了我最好的朋友。";
+			next;
+			mes "[老師]";
+			mes "當我在荒廢的花園裡看到一朵盛開的美麗花朵時，我意識到她就是與我同命運的朋友。";
+			next;
+			mes "[老師]";
+			mes "雖然對別人來說她只是一朵平凡普通的花，但她給了我繼續學習的理由。因為她，我才能實現我的目標。";
+			next;
+			mes "[老師]";
+			mes "所以最近......";
+			mes "我想報答她。現在我正在研究花朵，計劃用花覆蓋整個世界。";
+			next;
+			mes "[老師]";
+			mes "為了完成我的工作......";
+			mes "我需要大量的花。但對於一個很少出門的人來說，要找到所有我需要的花真的很困難。";
+			next;
+			mes "[老師]";
+			mes "我需要1朵^3355FF幻象花^000000、1朵^3355FF欣娜勒^000000、1朵^3355FF蘆薈^000000和1朵^3355FF薄荷^000000。如果你能帶來給我，我就把我的寶物給你......";
+			close;
+		case 2:
+			mes "[老師]";
+			mes "總有一天，我會用花覆蓋這整個世界。";
+			close;
+		}
+	}
+}
+
+// Geoborg Family Curse :: prt_curse
+//============================================================
+//prontera,248,212,3	script	Busy Boy#prt	706,3,3,{
+//	callsub S_CheckWeight; //Check Player's weight
+//	if (BaseLevel > 59) {
+//		if (prt_curse == 0) {
+//			mes "[Busy-Looking Boy]";
+//			mes "Aw nuts...";
+//			mes "What am I gonna do?";
+//			mes "I have to deliver these";
+//			mes "books, but... I... Oh man,";
+//			mes "I can't get scared now!";
+//			close;
+//		}
+//		else if (prt_curse == 1) {
+//			mes "[Busy-Looking Boy]";
+//			mes "Aw nuts...";
+//			mes "What am I gonna do?";
+//			mes "I have to deliver these";
+//			mes "books, but... I... Oh man,";
+//			mes "I can't get scared now!";
+//			next;
+//			if (select("Speak with him:Ignore him") == 1) {
+//				mes "["+strcharinfo(0)+"]";
+//				mes "Say, what seems";
+//				mes "to be the problem?";
+//				next;
+//				mes "[Busy-Looking Boy]";
+//				mes ".........?";
+//				next;
+//				mes "[Busy-Looking Boy]";
+//				if (Sex == SEX_MALE) {
+//					mes "Ack! You're that clumsy";
+//					mes "dude who made me drop";
+//				}
+//				else {
+//					mes "Ack! You're that ditzy";
+//					mes "chick who made me drop";
+//				}
+//				mes "all of those books earlier!";
+//				mes "Wait, you ditched me before,";
+//				mes "so why act all concerned now?";
+//				emotion ET_SURPRISE;
+//			}
+//			else {
+//				mes "[Busy-Looking Boy]";
+//				mes "Okay, okay...";
+//				mes "Don't even think";
+//				mes "about floating in";
+//				mes "the sky. You're like,";
+//				mes "so stable. Don't think...";
+//				mes "Just... Just board that ship...";
+//				close;
+//			}
+//			next;
+//			select("Well, I, um...");
+//			mes "[Busy-Looking Boy]";
+//			if (Sex == SEX_MALE) {
+//				mes "Yeah... A real";
+//				mes "man wouldn't have";
+//				mes "ditched back then";
+//				mes "without helping me.";
+//				mes "You're a real creepo,";
+//				mes "you know that?";
+//			}
+//			else {
+//				mes "Yeah... If you were";
+//				mes "a graceful and considerate";
+//				mes "lady, you woulda helped me";
+//				mes "out before. I'm right, huh?";
+//			}
+//			next;
+//			mes "^3355FFYou instinctively";
+//			mes "kick over one of the";
+//			mes "piles of books next";
+//			mes "to the young boy.";
+//			mes "You couldn't help it:";
+//			mes "it was a natural reflex!^000000";
+//			next;
+//			Specialeffect EF_HITDARK;
+//			emotion ET_HUK;
+//			mes "^3355FF*BAM!*^000000";
+//			next;
+//			emotion ET_HUK;
+//			mes "[Busy-Looking Boy]";
+//			mes "Ack! Those books...!";
+//			mes "It took me so long to";
+//			mes "stack all of those!";
+//			next;
+//			mes "["+strcharinfo(0)+"]";
+//			mes "Oh no, what a mess!";
+//			mes "Here, let me help you";
+//			mes "arrange these nicely";
+//			mes "out of the bottom of";
+//			mes "my freakin' heart.";
+//			emotion ET_THROB, playerattached();
+//			next;
+//			mes "[Busy-Looking Boy]";
+//			mes "...";
+//			mes "......";
+//			mes ".........";
+//			emotion ET_THINK;
+//			next;
+//			mes "[Busy-Looking Boy]";
+//			mes "Huh...?";
+//			mes "Oh, thanks for";
+//			mes "helping me out here.";
+//			mes "I really appreciate it.";
+//			next;
+//			select("Are these all yours?");
+//			mes "[Busy-Looking Boy]";
+//			mes "These? Oh, I'm supposed";
+//			mes "to deliver these for my job.";
+//			mes "I need to take these to Juno";
+//			mes "from the Prontera Library";
+//			mes "for a client. However, um...";
+//			next;
+//			mes "[Busy-Looking Boy]";
+//			mes "Well...";
+//			mes "I get motion sick really";
+//			mes "easily, so it scares me to";
+//			mes "death to ride the Airship";
+//			mes "all the way to Juno.";
+//			emotion ET_THINK;
+//			next;
+//			mes "[Busy-Looking Boy]";
+//			mes "Now I'm in trouble!";
+//			mes "I'm never late, but this";
+//			mes "time I just can't help it.";
+//			mes "There's nothing I can do!";
+//			mes "Oh, I'm gonna lose this job!";
+//			emotion ET_CRY;
+//			next;
+//			mes "[Busy-Looking Boy]";
+//			mes "Wait... You adventurers";
+//			mes "do a lot of traveling, right?";
+//			mes "If you're traveling to Juno,";
+//			mes "would you please deliver this";
+//			mes "for me? I'll be in real trouble";
+//			mes "if I don't send these books...";
+//			next;
+//			callsub S_GetBooks;
+//			mes "[Busy-Looking Boy]";
+//			mes "I-I understand.";
+//			mes "It's none of your ";
+//			mes "business, I know, but";
+//			mes "I'm just so desperate...";
+//			emotion ET_CRY;
+//			set prt_curse,2;
+//			close;
+//		}
+//		else if (prt_curse == 2) {
+//			mes "[Busy-Looking Boy]";
+//			mes "Oh, hello again.";
+//			mes "Sorry, but I'm trying to";
+//			mes "concentrate here. Gonna...";
+//			mes "Summon all my courage...";
+//			mes "and b-board that Airship!";
+//			mes "Argh! No, I can't do it!";
+//			emotion ET_THINK;
+//			next;
+//			callsub S_GetBooks;
+//			mes "[Busy-Looking Boy]";
+//			mes "^333333*Sob...*^000000";
+//			mes "What am I gonna do?";
+//			mes "That guy's been waiting";
+//			mes "for me to deliver his books";
+//			mes "for quite a while now...";
+//			emotion ET_CRY;
+//			close;
+//		}
+//		else if (prt_curse == 3) {
+//			mes "[Busy-Looking Boy]";
+//			mes "Oh, please deliver";
+//			mes "those books I gave";
+//			mes "you to ^FF0000Mr. Karlomoff^000000, who";
+//			mes "should be waiting around";
+//			mes "the Juno Library. Thanks";
+//			mes "again for your help~";
+//			close;
+//		}
+//		mes "[Busy-Looking Boy]";
+//		mes "Ack! Would you leave";
+//		mes "me alone and let me work?";
+//		mes "I've got something important";
+//		mes "to do! When I finish arranging";
+//		mes "these books,  need to... I need to make some preparations!";
+//		close;
+//	}
+//	mes "[Busy-Looking Boy]";
+//	mes "Ack! Would you leave";
+//	mes "me alone and let me work?";
+//	mes "I've got something important";
+//	mes "to do! When I finish arranging";
+//	mes "these books, I need to... I need to make some preparations!";
+//	close;
+//
+//OnTouch:
+//	callsub S_CheckWeight; //Check Player's weight
+//	if (BaseLevel > 59) {
+//		if (prt_curse == 0) {
+//			Specialeffect EF_HITDARK;
+//			mes "^3355FF*BAM!*^000000";
+//			next;
+//			mes "[Busy Looking Boy]";
+//			mes "Hey, look out!";
+//			mes "Can't you be more";
+//			mes "careful?! Geeeeez!";
+//			emotion ET_ANGER;
+//			next;
+//			mes "["+strcharinfo(0)+"]";
+//			mes "Oops, I'm so sorry.";
+//			mes "Are you alright?";
+//			next;
+//			mes "[Busy Looking Boy]";
+//			mes "Yeah, no thanks to you!";
+//			mes "Oh... Don't worry, I'm fine.";
+//			next;
+//			mes "^3355FFYou notice that the boy";
+//			mes "dropped many hardcover";
+//			mes "books that are probably about";
+//			mes "ruins and their legends, based";
+//			mes "on their titles. The boy dusted";
+//			mes "himself off and began to";
+//			mes "carefully pile the books.^000000";
+//			next;
+//			if (select("Leave:Help him pile the books") == 1) {
+//				mes "[Busy-Looking Boy]";
+//				mes "Next time, look";
+//				mes "where you're going,";
+//				mes "alright? I mean, you";
+//				mes "might really break";
+//				mes "something if you're";
+//				mes "always that careless!";
+//				set prt_curse,1;
+//				close;
+//			}
+//			mes "[Busy-Looking Boy]";
+//			mes "Huh...?";
+//			mes "Oh, thanks for";
+//			mes "helping me out here.";
+//			mes "I really appreciate it.";
+//			next;
+//			select("Are these all yours?");
+//			mes "[Busy-Looking Boy]";
+//			mes "These? Oh, I'm supposed";
+//			mes "to deliver these for my job.";
+//			mes "I need to take these to Juno";
+//			mes "from the Prontera Library";
+//			mes "for a client. However, um...";
+//			next;
+//			mes "[Busy-Looking Boy]";
+//			mes "Well...";
+//			mes "I get motion sick really";
+//			mes "easily, so it scares me to";
+//			mes "death to ride the Airship";
+//			mes "all the way to Juno.";
+//			emotion ET_THINK;
+//			next;
+//			mes "[Busy-Looking Boy]";
+//			mes "Now I'm in trouble!";
+//			mes "I'm never late, but this";
+//			mes "time I just can't help it.";
+//			mes "There's nothing I can do!";
+//			mes "Oh, I'm gonna lose this job!";
+//			emotion ET_CRY;
+//			next;
+//			mes "[Busy-Looking Boy]";
+//			mes "Wait... You adventurers";
+//			mes "do a lot of traveling, right?";
+//			mes "If you're traveling to Juno,";
+//			mes "would you please deliver this";
+//			mes "for me? I'll be in real trouble";
+//			mes "if I don't send these books...";
+//			next;
+//			callsub S_GetBooks;
+//			mes "[Busy-Looking Boy]";
+//			mes "I-I understand.";
+//			mes "It's none of your ";
+//			mes "business, I know, but";
+//			mes "I'm just so desperate...";
+//			emotion ET_CRY;
+//			set prt_curse,2;
+//			close;
+//		}
+//		else if (prt_curse == 3) {
+//			mes "[Busy-Looking Boy]";
+//			mes "Oh, please deliver";
+//			mes "those books I gave";
+//			mes "you to ^FF0000Mr. Karlomoff^000000, who";
+//			mes "should be waiting around";
+//			mes "the Juno Library. Thanks";
+//			mes "again for your help~";
+//			close;
+//		}
+//	}
+//	end;
+//
+//S_GetBooks:
+//	if (select("Help him:Don't help him") == 1) {
+//		mes "[Busy-Looking Boy]";
+//		mes "Oh, thank you so much!";
+//		mes "You don't understand how";
+//		mes "much I dread those Airships.";
+//		mes "Now, would you please deliver";
+//		mes "these books to ^FF0000Mr. Karlomoff^000000";
+//		mes "near the Juno Library?";
+//		next;
+//		mes "[Busy-Looking Boy]";
+//		mes "I know these books are";
+//		mes "pretty heavy, but be really";
+//		mes "careful with them! Anyway,";
+//		mes "thanks for doing this for me.";
+//		mes "I was really at my wit's end...";
+//		set prt_curse,3;
+		//setquest 18030;// custom addition to make the script consistent
+//		getitem 7431,1; //Books
+//		close;
+//	}
+//	return;
+//
+//S_CheckWeight:
+//	if ((MaxWeight-Weight) < 2000 || checkweight(1201,1) == 0) {
+//		mes "^3355FFWait a second!";
+//		mes "Right now, you're carrying";
+//		mes "too many things with you.";
+//		mes "Please come back after";
+//		mes "using the Kafra Service";
+//		mes "to store some of your items.^000000";
+//		close;
+//	}
+//	return;
+//}
+
+yuno,311,195,3	script	Historian#prt01	754,{
+	if ((MaxWeight-Weight) < 2000 || checkweight(1201,1) == 0) {
+		mes "^3355FF等一下！";
+		mes "你現在身上帶的東西";
+		mes "實在太多了。";
+		mes "請先";
+		mes "使用卡普拉服務";
+		mes "寄放一些道具後再回來。^000000";
+		close;
+	}
+	if (prt_curse < 3) {
+		mes "[Historian]";
+		mes "Juno's mysterious past";
+		mes "holds some great secret.";
+		mes "I'm sure of it! It excites me";
+		mes "to know that my research";
+		mes "brings me that much closer";
+		mes "to finally unveiling it!";
+		next;
+		mes "[Historian]";
+		mes "But I'll admit that even I don't know how much digging I'll";
+		mes "have to do to learn what I want. It's our duty as historians to";
+		mes "find out the truth of the past, but it definitely won't be easy.";
+		next;
+		mes "[Historian]";
+		mes "To understand, to see the";
+		mes "truth of the past with my";
+		mes "own eyes... I'd even sell";
+		mes "my soul for the opportunity.";
+		close;
+	}
+	else if (prt_curse == 3) {
+		mes "^3355FFAs you approached, this";
+		mes "historian suddenly closed";
+		mes "the book that he was reading,";
+		mes "looked to the heavens and";
+		mes "let out a deep breath in a vain";
+		mes "attempt to relieve his tension.^000000";
+		next;
+		mes "[Historian]";
+		mes "GRRRRRRRRR!";
+		mes "Where are my books?!";
+		emotion ET_ANGER;
+		next;
+		select("你還好嗎？");
+		mes "[Historian]";
+		mes "Er? Oh. I'm sorry you";
+		mes "had to see that. I'm just";
+		mes "extremely upset. You see,";
+		mes "I'm expecting a delivery of";
+		mes "research books from Prontera,";
+		mes "but they haven't arrived yet.";
+		next;
+		mes "[Historian]";
+		mes "In fact, the delivery boy is";
+		mes "very late. This will delay my";
+		mes "research considerably since";
+		mes "I cannot proceed without more";
+		mes "new material to study.";
+		next;
+		if (countitem(7431) > 0) {
+			select("Excuse me, but what's your name?");
+			mes "[Historian]";
+			mes "Hm? I'm Karlomoff, the";
+			mes "1st scholar of the Rekenber";
+			mes "Historical Research Group.";
+			mes "Did you need something, or";
+			mes "were you looking around here";
+			mes "for somebody in particular?";
+			next;
+		}
+		else {
+			select("Oh, I'm delivering the books for him.");
+			emotion ET_QUESTION;
+			mes "[Historian]";
+			mes "Ah, really?";
+			mes "Great, you're here!";
+			mes "So, where are the books?";
+			next;
+			mes "["+strcharinfo(0)+"]";
+			mes "I...";
+			mes "I don't have";
+			mes "them right now.";
+			next;
+			mes "[Historian]";
+			mes "什麼……？";
+			mes "Don't tell me that";
+			mes "you lost them! Those";
+			mes "books were priceless!";
+			mes "Did you come all this";
+			mes "way just to tell me that?";
+			next;
+			mes "[Historian]";
+			mes "Well, I suppose you'll";
+			mes "have to report the loss of";
+			mes "the books and get some new";
+			mes "copies of those books that";
+			mes "you were supposed to deliver.";
+			mes "Now hurry, I need to research!";
+			close;
+		}
+		select("Right, I brought your books.");
+		mes "[Historian]";
+		mes "What? But you're not the";
+		mes "delivery boy. Well, let me see";
+		mes "the books you've brought. Hm...";
+		mes "Just as I thought: the Rune-";
+		mes "Midgarts Kingdom has a great";
+		mes "wealth of ancient information.";
+		next;
+		mes "[Historian]";
+		mes "Ah, thank you so much for";
+		mes "bringing these. However, by";
+		mes "your mode of dress, I can tell";
+		mes "that you are an adventurer.";
+		mes "What happened to the delivery boy that was supposed to bring these?";
+		next;
+		mes "[Historian]";
+		mes "..........?";
+		mes "Afraid to ride the Airship?";
+		mes "Motion sickness? Well, that's";
+		mes "quite understandable. The poor";
+		mes "boy should have contacted me";
+		mes "about that beforehand.";
+		next;
+		mes "[Historian]";
+		mes "Goodness, it's been ";
+		mes "a while since I've had";
+		mes "a visitor. Would you like";
+		mes "to stay and chat for a bit?";
+		mes "Just give me a minute to get";
+		mes "a cool drink of water first~";
+		set prt_curse,4;
+		delitem 7431,1; //Books
+		close;
+	}
+	else if (prt_curse == 4) {
+		mes "[Historian]";
+		mes "Ah, that glass of";
+		mes "water was just what";
+		mes "I needed to refresh";
+		mes "myself. Let me tell you";
+		mes "a little bit about my work.";
+		next;
+		mes "[Historian]";
+		mes "I might have it mentioned before, but my name is Karlomoff and";
+		mes "I work in the Rekenber Historical Research as its 1st scholar. We";
+		mes "recently finished our project on the Schwarzwald Republic.";
+		next;
+		mes "[Historian]";
+		mes "Now, we're trying to learn";
+		mes "more about the Rune-Midgarts";
+		mes "Kingdom's history. We believe";
+		mes "it's linked to our Schwarzwald";
+		mes "Republic because they share the";
+		mes "continent. Makes sense, right?";
+		next;
+		mes "[Historian]";
+		mes "Ultimately, we hope that";
+		mes "new information from our";
+		mes "research of Rune-Midgarts will";
+		mes "shed some new light on our";
+		mes "current understanding of the";
+		mes "Schwarzwald Republic's past.";
+		next;
+		mes "[Historian]";
+		mes "Including myself, there are";
+		mes "^3131FF3 members of the Rekenber";
+		mes "Historical Research Group^000000";
+		mes "that are studying the Rune-";
+		mes "Midgarts Kingdom's history.";
+		next;
+		select("Rekenber Historical Research Group?");
+		mes "[Historian]";
+		mes "You adventurers from Rune-";
+		mes "Midgarts may not know it, but";
+		mes "the Rekenber Corporation has";
+		mes "unofficial control over our";
+		mes "Schwarzwald Republic. Some";
+		mes "hate it, others don't care.";
+		next;
+		mes "[Historian]";
+		mes "Anyway, Rekenber has its own";
+		mes "Historical Research Group since";
+		mes "rediscovering ancient technologies has been key to its success, well,";
+		mes "so far as I can tell. Personally, I enjoy the pursuit of knowledge.";
+		next;
+		mes "[Historian]";
+		mes "Oh, here's an interesting";
+		mes "fact! Did you know that the";
+		mes "title of ruler of Rune-Midgarts";
+		mes "isn't always passed down";
+		mes "through the same family?";
+		next;
+		mes "[Historian]";
+		mes "Actually, there are several";
+		mes "royal families that hold a";
+		mes "special competition to decide";
+		mes "which prince becomes the";
+		mes "next king. Fascinating...";
+		next;
+		select("Several royal families?");
+		mes "[Historian]";
+		mes "Yes, I'll try to explain it";
+		mes "briefly. There are a total";
+		mes "of 7 royal families. Each";
+		mes "family is descended from one";
+		mes "of the 7 warriors that founded";
+		mes "盧恩米德加爾特王國。";
+		next;
+		mes "[Historian]";
+		mes "According to the records,";
+		mes "Jormungand, the snake of the";
+		mes "earth, appeared and brought";
+		mes "chaos to the entire continent.";
+		mes "7 warriors appeared and drove the serpent away, saving the world.";
+		next;
+		mes "[Historian]";
+		mes "With the return of peace,";
+		mes "the 7 warriors established";
+		mes "我在此宣布";
+		mes "choosing Tristram Geoborg III";
+		mes "as the kingdom's first ruler. ";
+		next;
+		mes "[Historian]";
+		mes "Knowing that their descendents";
+		mes "may not always be deserving of";
+		mes "ruling the kingdom, the 7 warriors agreed to hold a contest amongst";
+		mes "their families each generation to prevent royal corruption.";
+		next;
+		emotion ET_PROFUSELY_SWEAT;
+		mes "[Historian]";
+		mes "Oh... Not too excited";
+		mes "about history, huh? Well,";
+		mes "maybe if I sing the ancient";
+		mes "song of this myth, you'd be";
+		mes "better able to understand...";
+		next;
+		mes "[Historian]";
+		mes "^FF0000*The great serpent*^000000";
+		mes "^FF0000*swallowed the sea.*^000000";
+		mes "^FF0000*The eagle of the rainbow*^000000";
+		mes "^FF0000*swallowed the serpent.*^000000";
+		mes "^FF0000*Then the eagle built its nest.*^000000";
+		mes "^FF0000*A nest upon the swallowed sea.*^000000";
+		next;
+		mes "[Historian]";
+		mes "^333333*Ahem*^000000 As you see, I'm";
+		mes "quite tone deaf. But the";
+		mes "point is that people still";
+		mes "praise the 7 warriors' exploits";
+		mes "through this song. Isn't that";
+		mes "interesting to know about?";
+		set prt_curse,5;
+		close;
+	}
+	else if (prt_curse == 5) {
+		mes "[Historian]";
+		mes "I'm sorry that I let my";
+		mes "mouth run while talking at";
+		mes "great length about Rune-";
+		mes "Midgart's history. Still,";
+		mes "I hope you found that tale";
+		mes "at least a little enjoyable.";
+		next;
+		mes "[Historian]";
+		mes "Oh! Will you be returning to";
+		mes "the Rune-Midgarts Kingdom?";
+		mes "If so, then I have a favor to";
+		mes "ask you. Would you please";
+		mes "deliver this report I've written to my colleague in Morocc?";
+		next;
+		mes "[Historian]";
+		mes "It would be a great help";
+		mes "to me if you could get this";
+		mes "report to her right away.";
+		mes "Ah, her name is Rodafrian.";
+		mes "I'm certain you can find her";
+		mes "somewhere in that desert town.";
+		set prt_curse,6;
+		getitem 7342,1; //File01
+		//changequest 18030,18031;// custom addition to make the script consistent
+		close;
+	}
+	else if (prt_curse == 6) {
+		mes "[Historian]";
+		mes "Please find my colleague,";
+		mes "Rodafrian, in Morocc and";
+		mes "deliver my report to her.";
+		mes "You should be able to find";
+		mes "her there doing research.";
+		next;
+		if (select("I will:Can I listen to that song again?") == 1) {
+			mes "[Historian]";
+			mes "Once again, thank";
+			mes "you for your help.";
+			mes "It will really speed the";
+			mes "progress of my research,";
+			mes "especially since those books";
+			mes "were delivered fairly late...";
+		}
+		else {
+			mes "[Historian]";
+			mes "Song? Oh, you mean the";
+			mes "one praising the 7 who";
+			mes "founded the Rune-Midgarts";
+			mes "Kingdom? Sure, let's see now...";
+			next;
+			mes "[Historian]";
+			mes "^FF0000*The great serpent*^000000";
+			mes "^FF0000*swallowed the sea.*^000000";
+			mes "^FF0000*The eagle of the rainbow*^000000";
+			mes "^FF0000*swallowed the serpent.*^000000";
+			mes "^FF0000*Then the eagle built its nest.*^000000";
+			mes "^FF0000*A nest upon the swallowed sea.*^000000";
+			next;
+			mes "[Historian]";
+			mes "You must be more interested";
+			mes "in history than I suspected.";
+			mes "If you'd like, I'll write you a";
+			mes "letter or recommendation";
+			mes "for the Rekenber Historical";
+			mes "Research Group. Ha ha ha~";
+		}
+		close;
+	}
+	else if (prt_curse > 55) {
+		mes "[Historian]";
+		mes "Ah, it's been a while";
+		mes "since the last time I saw";
+		mes "you. Rodafrian actually came";
+		mes "to visit me a few days ago.";
+		mes "I believe she came here";
+		mes "to gloat or threaten me...";
+		next;
+		mes "[Historian]";
+		mes "It was very surreal.";
+		mes "She kept raving about";
+		mes "some incredible revelation,";
+		mes "and about finally putting me";
+		mes "in my place. I didn't know she";
+		mes "could be so competitive!";
+		close;
+	}
+	else {
+		mes "[Historian]";
+		mes "ZzzzZZz....";
+		mes "ZzzzZZz....ZZZzzzz...";
+		close;
+	}
+}
+
+morocc_in,45,126,3	script	Historian#prt02	702,{
+	if ((MaxWeight-Weight) < 2000 || checkweight(1201,1) == 0) {
+		mes "^3355FF等一下！";
+		mes "你現在身上帶的東西";
+		mes "實在太多了。";
+		mes "請先";
+		mes "使用卡普拉服務";
+		mes "寄放一些道具後再回來。^000000";
+		close;
+	}
+	if (prt_curse == 6) {
+		if (countitem(7342) < 0) {
+			mes "^3355FFYou seem to have lost";
+			mes "Karlomoff's Report. You";
+			mes "needed to deliver here to";
+			mes "one of his colleagues...";
+			close;
+		}
+		mes "[Historian Rodafrian]";
+		mes "Oh, how does this place";
+		mes "have to be so hot? This";
+		mes "can't be good for my skin...";
+		mes "Ooh, I wish I were back home";
+		mes "in the Schwarzwald Republic~";
+		emotion ET_CRY;
+		next;
+		mes "[Historian Rodafrian]";
+		mes "Hello there.";
+		mes "E-excuse me, but,";
+		mes "um, may I help you?";
+		next;
+		select("Mr. Karlomoff has sent me.");
+		mes "[Historian Rodafrian]";
+		mes "Karlomoff...?";
+		mes "Him? Alright...";
+		mes "What did he send";
+		mes "you to me for?";
+		next;
+		mes "^3355FFYou hand Karlomoff's";
+		mes "report to Rodafrian.^000000";
+		next;
+		mes "[Historian Rodafrian]";
+		mes "A report? What does he";
+		mes "want to show off this time?";
+		mes "^333333*Sigh*^000000 Ah well, thanks for";
+		mes "the trouble. I'll look at it,";
+		mes "though I'm not expecting";
+		mes "much if Karlomoff wrote it.";
+		next;
+		if (select("Ask her about her research:End conversation") == 1) {
+			mes "[Historian Rodafrian]";
+			mes "Oh, you know about the";
+			mes "Rekenber Historical Research";
+			mes "Group? Ah, right. Karlomoff";
+			mes "must have told you already.";
+			mes "Currently we're researching";
+			mes "盧恩米德加爾特王國。";
+			next;
+			mes "[Historian Rodafrian]";
+			mes "Now, while I understand the";
+			mes "value of ancient books and";
+			mes "records, I think Karlomoff";
+			mes "relies on them too much.";
+			mes "I prefer more active research";
+			mes "in the vein of archaelogy.";
+			next;
+			mes "[Historian Rodafrian]";
+			mes "Right now, I'm spending";
+			mes "time in Morocc to visit the";
+			mes "Sphinx and Pyramids and see";
+			mes "if I can excavage some relics.";
+			mes "Hopefully I can uncover some new historical evidence that way.";
+			next;
+			mes "[Historian Rodafrian]";
+			mes "If you're interested in";
+			mes "learning more about Morocc's";
+			mes "history, please go ahead and";
+			mes "talk to my assistance. He's very passionate about studying this";
+			mes "town's culture and background.";
+			next;
+			mes "[Historian Rodafrian]";
+			mes "Actually, the people of";
+			mes "Morocc also appreciate their";
+			mes "town's history, and pass down";
+			mes "songs about ancient times";
+			mes "through the generations. Let's";
+			mes "see, how did that one go?";
+			next;
+			mes "[Historian Rodafrian]";
+			mes "^FF0000*The great serpent*^000000";
+			mes "^FF0000*swallowed the sea.*^000000";
+			mes "^FF0000*The eagle of the rainbow*^000000";
+			mes "^FF0000*swallowed the serpent, and*^000000";
+			mes "and... and... Um. Oh dear.";
+			next;
+			mes "[Historian Rodafrian]";
+			mes "I can't remember the next";
+			mes "line! Actually, have you";
+			mes "heard this song before?";
+			next;
+			switch(select("Yes, I have.:Yes, but it is different.:No, sorry.")) {
+			case 1:
+				mes "[Historian Rodafrian]";
+				mes "喔，太好了！";
+				mes "Would you provide";
+				mes "me with the line that";
+				mes "follows these lyrics?";
+				next;
+				mes "^FF0000*The great serpent*^000000";
+				mes "^FF0000*swallowed the sea.*^000000";
+				mes "^FF0000*The eagle of the rainbow*^000000";
+				mes "^FF0000*swallowed the serpent.*^000000";
+				mes "......................";
+				next;
+				input .@answer$;
+				if (.@answer$ == "Then the eagle built its nest.") {
+					mes "[Historian Rodafrian]";
+					mes "Really? That makes";
+					mes "sense, but those lyrics";
+					mes "sound different than the";
+					mes "ones I had heard. Hmmmm...";
+					mes "If you don't mind, would you";
+					mes "please tell me your name?";
+					callsub S_GiveName,1;
+				}
+				else {
+					mes "[Historian Rodafrian]";
+					mes "咦……？";
+					mes "That doesn't sound";
+					mes "right at all. Are you sure";
+					mes "that's the lyric you heard?";
+					delitem 7342,1; //File01
+					set prt_curse,7;
+					close;
+				}
+
+			case 2:
+				mes "[Historian Rodafrian]";
+				mes "What was that?";
+				mes "The song is different?";
+				mes "Hmm. Then, would you";
+				mes "please sing the version";
+				mes "that you know to me?";
+				next;
+				mes "^3355FFYou clear your throat";
+				mes "and begin to sing the song";
+				mes "that you heard from Karlomoff.^000000";
+				next;
+				mes "["+strcharinfo(0)+"]";
+				input .@line$;
+				if (.@line$ == "The great serpent swallowed the sea.") {
+					set .@total,.@total+1;
+					mes "*The great serpent*";
+					mes "*swallowed the sea.*";
+				}
+				else mes "* "+.@line$+"*";
+
+				input .@line$;
+				if (.@line$ == "The eagle of the rainbow swallowed the serpent.") {
+					set .@total,.@total+1;
+					mes "*The eagle of the rainbow*";
+					mes "*swallowed the serpent.*";
+				}
+				else mes "*"+.@line$+"*";
+
+				input .@line$;
+				if (.@line$ == "Then the eagle built its nest.") {
+					set .@total,.@total+1;
+					mes "*Then the eagle built its nest.*";
+				}
+				else mes "*"+.@line$+"*";
+
+				input .@line$;
+				if (.@line$ == "A nest upon the swallowed sea.") {
+					set .@total,.@total+1;
+					mes "*A nest upon the swallowed sea.*";
+				}
+				else mes "*"+.@line$+"*";
+				next;
+				if (.@total == 4) {
+					mes "[Historian Rodafrian]";
+					mes "Really? That makes";
+					mes "sense, but those lyrics";
+					mes "sound different than the";
+					mes "ones I had heard. Hmmmm...";
+					mes "If you don't mind, would you";
+					mes "please tell me your name?";
+					callsub S_GiveName,1;
+				}
+				else {
+					mes "[Historian Rodafrian]";
+					mes "咦……？";
+					mes "That doesn't sound right";
+					mes "at all. Are you sure those";
+					mes "are the lyrics you heard?";
+					delitem 7342,1; //File01
+					set prt_curse,7;
+					close;
+				}
+
+			case 3:
+				mes "[Historian Rodafrian]";
+				mes "............";
+				mes "........................";
+				mes "Well then. Would you";
+				mes "mind if I ask you for";
+				mes "your name, adventurer?";
+				callsub S_GiveName,1;
+			}
+		}
+		mes "[Historian]";
+		mes "Although I love doing my";
+		mes "research and uncovering";
+		mes "new information regarding";
+		mes "history, I feel a little lonely";
+		mes "sometimes. Not many people";
+		mes "share my interests, you know...";
+		close;
+	}
+	else if (prt_curse == 7) {
+		mes "^3355FFArms folded, Rodafrian";
+		mes "seems to be deep in thought.";
+		mes "Then, as if making making";
+		mes "an important decision, she";
+		mes "looks directly into your eyes";
+		mes "and begins to speak.^000000";
+		next;
+		mes "[Historian Rodafrian]";
+		mes "Adventurer...";
+		mes "I want to know your name.";
+		callsub S_GiveName,0;
+	}
+	else if (prt_curse > 7 && prt_curse < 30) {
+		mes "[Historian Rodafrian]";
+		mes "As I recall, Mondo should";
+		mes "be at Mount Mjolnir, located";
+		mes "in the northern region of the";
+		mes "Rune-Midgarts Kingdom. Ask";
+		mes "him for the lyrics of the song that I can't seem to remember...";
+		close;
+	}
+	else if (prt_curse == 30 || prt_curse == 55) {
+		mes "[Historian Rodafrian]";
+		mes "Oh, you've returned.";
+		mes "Have you met with Mondo";
+		mes "and figured out the lyrics of";
+		mes "that song I was looking for?";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "^FF0000*The great serpent*^000000";
+		mes "^FF0000*swallowed the sea.*^000000";
+		mes "^FF0000*The eagle of the rainbow*^000000";
+		mes "^FF0000*swallowed the serpent.*^000000";
+		mes "^FF0000*Then snake scales grew on*^000000";
+		mes "^FF0000*the eagle, and it slowly died.*^000000";
+		next;
+		mes "[Historian Rodafrian]";
+		mes "Oh, yes!";
+		mes "Yes, that was it! Now";
+		mes "I remember, thank you";
+		mes "so much! Ah, back to work...";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "^333333(As a historian, Rodafrian";
+		mes "might be able to help me in";
+		mes "investigating the curse of the";
+		mes "Geoborgs. The priests told me";
+		mes "not to tell anybody, though.";
+		mes "Should I take this risk?)^000000";
+		next;
+		if (select("Tell her about Jormungand's curse:Don't tell her") == 1) {
+			mes "^3355FFYou explain everything";
+			mes "that you have learned to";
+			mes "Rodafrian, choosing not";
+			mes "to withhold any secrets.^000000";
+			emotion ET_AHA;
+			next;
+			mes "[Historian Rodafrian]";
+			mes ".....................!";
+			emotion ET_SURPRISE;
+			next;
+			mes "[Historian Rodafrian]";
+			mes "Thank you for sharing that";
+			mes "with me. I hope you realize";
+			mes "how precious that information";
+			mes "is. I had no idea the royal";
+			mes "family was keeping that kind";
+			mes "of secret. Goodness, me...";
+			next;
+			mes "[Historian Rodafrian]";
+			mes "You know, I don't really";
+			mes "know much about poison, but";
+			mes "I do know that, aside from our";
+			mes "own Assassins, there are poison";
+			mes "experts living in some strange";
+			mes "land located to the west.";
+			next;
+			mes "[Historian Rodafrian]";
+			mes "Anyway, your report about";
+			mes "the Geoborg family will be";
+			mes "greatly appreciated by the";
+			mes "Rekenber Historical Research";
+			mes "Group. But first, I need to";
+			mes "finish this Morocc project...";
+			next;
+			mes "[Historian Rodafrian]";
+			mes "Anyway, keep this information";
+			mes "a secret between me and you";
+			mes "for now. Then, when I reveal the secret curse of the Geoborg royal";
+			mes "family, I'll finally outshine that Karlomoff! Bwahahahahaha!";
+			next;
+			mes "["+strcharinfo(0)+"]";
+			mes "^333333(Drat, she didn't give me";
+			mes "any help... All I did was";
+			mes "reveal a huge secret to her";
+			mes "that she might spread around!";
+			mes "Oh well, I guess I better head";
+			mes "back to the priests...)^000000";
+			if (prt_curse == 30)  {
+				set prt_curse,31;
+				//changequest 18042,18044;
+			} else {
+				set prt_curse,60;
+				//changequest 18051,18052;
+			}
+			close;
+		}
+
+		mes "[Historian Rodafrian]";
+		mes "Oh, let me thank you";
+		mes "once again for going";
+		mes "through the trouble of";
+		mes "getting that lyric for me~";
+		mes "I put my assistant through";
+		mes "enough trouble already...";
+		next;
+		mes "[Historian Rodafrian]";
+		mes "I also better not forget";
+		mes "to go through Karlomoff's";
+		mes "report. I'll have to have a";
+		mes "debate with him sooner or";
+		mes "later, and I really want to";
+		mes "put that guy in his place!";
+		next;
+		mes "^3355FFRodafrian seemed very";
+		mes "happy and began to read";
+		mes "through Karlomoff's report.";
+		mes "For now, it would be best";
+		mes "to return to Father Bamph.^000000";
+		if (prt_curse == 30) {
+			set prt_curse,40;
+			//changequest 18042,18045;
+		} else {
+			set prt_curse,56;
+			//completequest 18051;
+		}
+		close;
+	}
+	else if (prt_curse == 31 || prt_curse == 40) {
+		mes "^3355FFRodafrian seemed very";
+		mes "happy and began to read";
+		mes "through Karlomoff's report.";
+		mes "For now, it would be best";
+		mes "to return to Father Bamph.^000000";
+		close;
+	}
+	else if (prt_curse == 56) {
+		emotion ET_FRET;
+		mes "[Historian Rodafrian]";
+		mes "I just paid a visit to";
+		mes "Karlomoff and gave him";
+		mes "a piece of my mind! I think...";
+		mes "I think I put him in his place.";
+		mes "But I can never really tell";
+		mes "with that sneaky guy...";
+		close;
+	}
+	else if (prt_curse == 60) {
+		emotion ET_FRET;
+		mes "[Historian Rodafrian]";
+		mes "I just aid a visit to";
+		mes "Karlomoff and gave him";
+		mes "a piece of my mind! I think...";
+		mes "I think I put him in his place.";
+		mes "But I can never really tell";
+		mes "with that sneaky guy...";
+		next;
+		mes "It doesn't look like";
+		mes "Rodafrian can offer you";
+		mes "any more information. For";
+		mes "now, it would be best to";
+		mes "go to ^3355FFProntera Church.^000000";
+		close;
+	}
+	else {
+		mes "[Historian Rodafrian]";
+		mes "I'm sorry, but I'm";
+		mes "really very busy with my";
+		mes "research at the moment.";
+		mes "Perhaps we can talk later";
+		mes "once I've completed this?";
+		close;
+	}
+
+S_GiveName:
+	next;
+	select("My name is "+strcharinfo(0)+".");
+	mes "[Historian Rodafrian]";
+	mes "Ah "+strcharinfo(0)+", eh?";
+	mes "Do you mind if I ask you a favor? I really need to verify the true";
+	mes "lyrics for this song. However,";
+	mes "I need to stay here in Morocc";
+	mes "to complete my research.";
+	next;
+	mes "[Historian Rodafrian]";
+	mes "Would you please find my";
+	mes "colleague Mondo and ask him";
+	mes "for this song's lyrics? You can";
+	mes "find him in the ancient ruins";
+	mes "in Mount Mjolnir, north in the";
+	mes "的瑰寶。";
+	next;
+	mes "[Historian Rodafrian]";
+	mes "I apologize for asking";
+	mes "you to do what sounds like";
+	mes "a silly errand, but I actually";
+	mes "need to know this song's lyrics";
+	mes "for the sake of my research...";
+	if (getarg(0) == 1) delitem 7342,1; //File01
+	set prt_curse,8;
+	//changequest 18031,18032;
+	close;
+}
+
+mjolnir_01,135,168,3	script	Historian#prt03	754,{
+	if ((MaxWeight-Weight) < 2000 || checkweight(1201,1) == 0) {
+		mes "^3355FF等一下！";
+		mes "你現在身上帶的東西";
+		mes "實在太多了。";
+		mes "請先";
+		mes "使用卡普拉服務";
+		mes "寄放一些道具後再回來。^000000";
+		close;
+	}
+	if (prt_curse == 8) {
+		mes "[Historian Mondo]";
+		mes "不好意思……";
+		mes "But if you don't have";
+		mes "anything important for";
+		mes "me, then would you";
+		mes "please leave? I have";
+		mes "research to attend to...";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "I'm sorry, but Ms. Rodafrian";
+		mes "wanted me to ask you for the";
+		mes "lyrics of some song describing";
+		mes "the Rune-Midgarts Kingdom's";
+		mes "founding. Would you tell";
+		mes "them to me for her?";
+		next;
+		mes "[Historian Mondo]";
+		mes "Rodafrian? Oh, she must";
+		mes "mean that old children's";
+		mes "song. How did it go now?";
+		mes "Ah, now I remember...";
+		next;
+		mes "[Historian Mondo]";
+		mes "^FF0000*The great serpent*^000000";
+		mes "^FF0000*swallowed the sea.*^000000";
+		mes "^FF0000*The eagle of the rainbow*^000000";
+		mes "^FF0000*swallowed the serpent.*^000000";
+		mes "^FF0000*Then snake scales grew on*^000000";
+		mes "^FF0000*the eagle, and it slowly died.*^000000";
+		next;
+		select("...........?");
+		mes "[Historian Mondo]";
+		mes "Yes, I know: the song";
+		mes "is rather morbid, despite";
+		mes "the fact that it's sung like";
+		mes "such a happy song. Sometimes";
+		mes "these little songs are supposed";
+		mes "to scare kids into doing good.";
+		next;
+		select("不好意思……");
+		mes "[Historian Mondo]";
+		mes "Hm? You look confused.";
+		mes "Did you have a question";
+		mes "to ask me about the song?";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "Actually, I heard";
+		mes "a different version";
+		mes "of this song, so I was";
+		mes "wondering why the lyrics";
+		mes "would be different...";
+		next;
+		mes "[Historian Mondo]";
+		mes "真的嗎？";
+		mes "Well then, let me";
+		mes "hear the version that";
+		mes "you've heard, starting";
+		mes "from the beginning.";
+		next;
+		callsub S_Song;
+	}
+	else if (prt_curse == 9) {
+		mes "[Historian Mondo]" ;
+		mes "Ah, would you tell me";
+		mes "the lyrics of the version of";
+		mes "the Rune-Midgarts Kingdom";
+		mes "founding myth song that";
+		mes "you happened to hear?";
+		next;
+		callsub S_Song;
+	}
+	else if (prt_curse == 10) {
+		mes "[Historian Mondo]";
+		mes "Interesting...";
+		mes "The version you heard";
+		mes "from Karlomoff is different";
+		mes "than the one I know. It's";
+		mes "possible that his version";
+		mes "is the most authentic.";
+		next;
+		mes "[Historian Mondo]";
+		mes "After all, I learned";
+		mes "the version I know";
+		mes "by listening to a";
+		mes "little kid sing it.";
+		next;
+		select("A kid?");
+		mes "[Historian Mondo]";
+		mes "Yeah. My guess? The version";
+		mes "that the kid sang might have";
+		mes "changed as it was transmitted";
+		mes "by mouth through the generations. If you want to learn more, you";
+		mes "should probably find that kid.";
+		next;
+		mes "[Historian Mondo]";
+		mes "Anyway, Karlomoff may have";
+		mes "the most accurate version of";
+		mes "the song since he's very good";
+		mes "at procuring and authenticating";
+		mes "historical written records and";
+		mes "documents. It's his specialty.";
+		next;
+		mes "[Historian Mondo]";
+		mes "Ah, if you want to learn more,";
+		mes "then you should try to find the";
+		mes "kid that was singing the song.";
+		mes "Hmm, he might be around ^3131DDthe";
+		mes "river near here^000000. Hopefully it";
+		mes "won't be too hard to find him.";
+		next;
+		mes "[Historian Mondo]";
+		mes "Once you're able to talk";
+		mes "to that kid, go ahead and";
+		mes "report back to Rodafrian.";
+		mes "She probably needs to know";
+		mes "soon, and I can talk to that";
+		mes "little kid at my leisure, so...";
+		next;
+		mes "[Historian Mondo]";
+		mes "Well then, I hope you";
+		mes "find what you're looking";
+		mes "for. Good luck in your";
+		mes "travels, adventurer.";
+		set prt_curse,11;
+		//changequest 18032,18033;
+		close;
+	}
+	else {
+		mes "[Historian Mondo]";
+		mes "Isn't this such";
+		mes "a beautiful place?";
+		mes "It's no wonder that";
+		mes "ancient peoples chose";
+		mes "to live around here...";
+		close;
+	}
+
+
+S_Song:
+	mes "["+strcharinfo(0)+"]";
+	input .@line$;
+	if (.@line$ == "The great serpent swallowed the sea.") {
+		set .@total,.@total+1;
+		mes "*The great serpent*";
+		mes "*swallowed the sea.*";
+	}
+	else mes "*"+.@line$+"*";
+
+	input .@line$;
+	if (.@line$ == "The eagle of the rainbow swallowed the serpent.") {
+		set .@total,.@total+1;
+		mes "*The eagle of the rainbow*";
+		mes "*swallowed the serpent.*";
+	}
+	else mes "*"+.@line$+"*";
+
+	input .@line$;
+	if (.@line$ == "Then the eagle built its nest.") set .@total,.@total+1;
+	mes "*"+.@line$+"*";
+
+	input .@line$;
+	if (.@line$ == "A nest upon the swallowed sea.") set .@total,.@total+1;
+	mes "*"+.@line$+"*";
+
+	if (.@total == 4) set prt_curse,10;
+	else {
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "等等、等等……";
+		mes "I think I messed up!";
+		mes "(Those weren't the";
+		mes "correct lyrics...)";
+		set prt_curse,9;
+	}
+	close;
+}
+
+mjolnir_01,298,302,0	script	#prt_poem01	-1,2,2,{
+OnTouch:
+	if (prt_curse == 11) {
+		mes "^FF0000*The great serpent*^000000";
+		mes "^FF0000*swallowed the sea.*^000000";
+		close;
+	}
+	end;
+}
+
+mjolnir_01,300,297,0	script	#prt_poem02	-1,2,2,{
+OnTouch:
+	if (prt_curse == 11) {
+		mes "^FF0000*The great serpent*^000000";
+		mes "^FF0000*swallowed the sea.*^000000";
+		close;
+	}
+	end;
+}
+
+mjolnir_01,292,288,0	script	#prt_poem03	-1,2,2,{
+OnTouch:
+	if (prt_curse == 11) {
+		mes "^FF0000*The eagle of the rainbow*^000000";
+		mes "^FF0000*swallowed the serpent.*^000000";
+		close;
+	}
+	end;
+}
+
+mjolnir_01,302,286,0	script	#prt_poem04	-1,2,2,{
+OnTouch:
+	if (prt_curse == 11) {
+		mes "^FF0000*Then snake scales*^000000";
+		mes "^FF0000*grew on the eagle...*^000000";
+		close;
+	}
+	end;
+}
+
+mjolnir_01,313,279,0	script	#prt_poem05	-1,2,2,{
+OnTouch:
+	if (prt_curse == 11) {
+		mes "^FF0000*And it slowly died...*^000000";
+		close;
+	}
+	end;
+}
+
+mjolnir_01,312,269,5	script	Dog#prt	81,{
+	mes "[Dog]";
+	mes "Bow Wow!";
+	close;
+}
+
+mjolnir_01,313,269,5	script	Dazed Boy#prt	706,{
+	if (prt_curse == 11) {
+		mes "[Absent-Minded Boy]";
+		mes "The great serpent";
+		mes "swallowed the sea.";
+		mes "The eagle of the rainbow";
+		mes "swallowed the serpent.";
+		mes "Then snake scales grew on";
+		mes "the eagle, and it slowly died.";
+		next;
+		mes "[Exhausted-Looking Woman]";
+		mes "Goodness...!";
+		mes "Will you please stop";
+		mes "singing that song?";
+		next;
+		mes "[Absent-Minded Boy]";
+		mes "..................";
+		next;
+		mes "^3355FFThe little boy quietly";
+		mes "stared at the woman for a";
+		mes "little bit, and then crouched";
+		mes "down and began petting a";
+		mes "dog sitting next to him.^000000";
+		next;
+		if (select("What did you just sing?:Ignore them") == 1) {
+			mes "[Absent-Minded Boy]";
+			mes "...";
+			mes "......";
+			mes ".........";
+			next;
+			mes "[Absent-Minded Boy]";
+			mes "Woof-woof, have you";
+			mes "heard this song? Mommy";
+			mes "taught me to sing it, you";
+			mes "know. She says it was sung";
+			mes "by people for a long time~";
+			next;
+			mes "^3355FFThe boy continued speaking";
+			mes "to the dog like an old friend,";
+			mes "ignoring your presence and";
+			mes "acting as if you didn't exist.^000000";
+			next;
+			mes "[Exhausted-Looking Woman]";
+			mes "Kaanu...";
+			mes "What did I tell";
+			mes "you about ignoring";
+			mes "people's questions!";
+			next;
+			mes "[Kaanu]";
+			mes ".........";
+			mes "..................";
+			mes "Uh oh, Woof-woof.";
+			mes "Mommy seems upset";
+			mes "for some reason.";
+			next;
+			mes "[Exhausted-Looking Woman]";
+			mes "I'm sorry, my kid is...";
+			mes "Look, did you want to know";
+			mes "more about that song? Try";
+			mes "not to worry about it: it's just an old children's tune.";
+			next;
+			if (select("Why are you here?:May I hear the song again?") == 1) {
+				mes "[Exhausted-Looking Woman]";
+				mes ".................";
+				next;
+				mes "^3355FFThe woman's lip tightens";
+				mes "with shame. It's obvious";
+				mes "that this topic makes her";
+				mes "feel very uncomfortable.^000000";
+				next;
+				mes "[Kaanu]";
+				mes "...";
+				mes "......";
+				mes ".........";
+				next;
+				mes "[Kaanu]";
+				mes "Woof-woof, do you know";
+				mes "why Mommy is always";
+				mes "so sad? I wish I knew";
+				mes "why Mommy never smiles...";
+				next;
+				mes "[Exhausted-Looking Woman]";
+				mes "........";
+				set prt_curse,12;
+				close;
+			}
+			mes "[Exhausted-Looking Woman]";
+			mes "..................";
+			next;
+			mes "[Exhausted-Looking Woman]";
+			mes "Okay. I can do this";
+			mes "simple thing for you.";
+			mes "Let me recite this song...";
+			next;
+			mes "[Exhausted-Looking Woman]";
+			mes "The great serpent";
+			mes "swallowed the sea.";
+			mes "The eagle of the rainbow";
+			mes "swallowed the serpent.";
+			mes "Then snake scales grew on";
+			mes "the eagle, and it slowly died.";
+			set prt_curse,12;
+			close;
+		}
+		mes "[Absent-Minded Boy]";
+		mes "...";
+		mes "......";
+		mes ".........";
+		close;
+	}
+	else if (prt_curse == 36) {
+		mes "^3355FFThe little boy looked";
+		mes "very worn and weary of";
+		mes "life, a look that is very";
+		mes "unsettling on the face";
+		mes "of a young child.^000000";
+		close;
+	}
+	else if (prt_curse == 45) {
+		mes "^3355FFThe little boy still";
+		mes "won't talk to you, but";
+		mes "he acknowledges your";
+		mes "presense by making eye";
+		mes "contact and smiling.^000000";
+		close;
+	}
+	else if (prt_curse > 54) {
+		mes "^3355FFThe little boy still";
+		mes "won't talk to you, but he";
+		mes "make you feel welcome";
+		mes "by giving you a warm smile.^000000";
+		close;
+	}
+	else {
+		mes "[Absent-Minded Boy]";
+		mes "...";
+		mes "......";
+		mes ".........";
+		next;
+		mes "^3355FFYou find it difficult";
+		mes "to ignore the little boy's";
+		mes "probing, wary eyes directed";
+		mes "at you. It's very clear that";
+		mes "he doesn't trust you.^000000";
+		close;
+	}
+}
+
+mjolnir_01,316,268,3	script	Exhausted-Looking Woman	879,{
+	if ((MaxWeight-Weight) < 2000 || checkweight(1201,1) == 0) {
+		mes "^3355FF等一下！";
+		mes "你現在身上帶的東西";
+		mes "實在太多了。";
+		mes "請先";
+		mes "使用卡普拉服務";
+		mes "寄放一些道具後再回來。^000000";
+		close;
+	}
+	if (prt_curse == 11) {
+		mes "[Absent-Minded Boy]";
+		mes "The great serpent";
+		mes "swallowed the sea.";
+		mes "The eagle of the rainbow";
+		mes "swallowed the serpent.";
+		mes "Then snake scales grew on";
+		mes "the eagle, and it slowly died.";
+		next;
+		mes "[Exhausted-Looking Woman]";
+		mes "Goodness...!";
+		mes "Will you please stop";
+		mes "singing that song?";
+		next;
+		mes "[Absent-Minded Boy]";
+		mes "..................";
+		next;
+		mes "^3355FFThe little boy quietly";
+		mes "stared at the woman for a";
+		mes "little bit, and then crouched";
+		mes "down and began petting a";
+		mes "dog sitting next to him.^000000";
+		next;
+		if (select("What did you just sing?:Ignore them") == 1) {
+			mes "[Absent-Minded Boy]";
+			mes "...";
+			mes "......";
+			mes ".........";
+			next;
+			mes "[Absent-Minded Boy]";
+			mes "Woof-woof, have you";
+			mes "heard this song? Mommy";
+			mes "taught me to sing it, you";
+			mes "know. She says it was sung";
+			mes "by people for a long time~";
+			next;
+			mes "^3355FFThe boy continued speaking";
+			mes "to the dog like an old friend,";
+			mes "ignoring your presence and";
+			mes "acting as if you didn't exist.^000000";
+			next;
+			mes "[Exhausted-Looking Woman]";
+			mes "Kaanu...";
+			mes "What did I tell";
+			mes "you about ignoring";
+			mes "people's questions!";
+			next;
+			mes "[Kaanu]";
+			mes ".........";
+			mes "..................";
+			mes "Uh oh, Woof-woof.";
+			mes "Mommy seems upset";
+			mes "for some reason.";
+			next;
+			mes "[Exhausted-Looking Woman]";
+			mes "I'm sorry, my kid is...";
+			mes "Look, did you want to know";
+			mes "more about that song? Try";
+			mes "not to worry about it: it's just an old children's tune.";
+			next;
+			if (select("Why are you here?:May I hear the song again?") == 1) {
+				mes "[Exhausted-Looking Woman]";
+				mes ".................";
+				next;
+				mes "^3355FFThe woman's lip tightens";
+				mes "with shame. It's obvious";
+				mes "that this topic makes her";
+				mes "feel very uncomfortable.^000000";
+				next;
+				mes "[Kaanu]";
+				mes "...";
+				mes "......";
+				mes ".........";
+				next;
+				mes "[Kaanu]";
+				mes "Woof-woof, do you know";
+				mes "why Mommy is always";
+				mes "so sad? I wish I knew";
+				mes "why Mommy never smiles...";
+				next;
+				mes "[Exhausted-Looking Woman]";
+				mes "........";
+				set prt_curse,12;
+				close;
+			}
+			mes "[Exhausted-Looking Woman]";
+			mes "..................";
+			next;
+			mes "[Exhausted-Looking Woman]";
+			mes "Okay. I can do this";
+			mes "simple thing for you.";
+			mes "Let me recite this song...";
+			next;
+			mes "[Exhausted-Looking Woman]";
+			mes "The great serpent";
+			mes "swallowed the sea.";
+			mes "The eagle of the rainbow";
+			mes "swallowed the serpent.";
+			mes "Then snake scales grew on";
+			mes "the eagle, and it slowly died.";
+			set prt_curse,12;
+			close;
+		}
+		mes "[Exhausted-Looking Woman]";
+		mes "...........";
+		close;
+	}
+	else if (prt_curse == 12) {
+		mes "[Exhausted-Looking Woman]";
+		mes "Not too many people";
+		mes "come to this remote area.";
+		mes "What brings you all the";
+		mes "way over here, I wonder?";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "Actually, I'm just";
+		mes "trying to learn the";
+		mes "real lyrics of that";
+		mes "song that little boy";
+		mes "has been singing.";
+		next;
+		mes "[Exhausted-Looking Woman]";
+		mes ".........";
+		next;
+		mes "[Exhausted-Looking Woman]";
+		mes "That song's lyrics, and";
+		mes "its meaning, can change";
+		mes "from person to person as";
+		mes "time goes on. I suppose part";
+		mes "of the reason is because it's";
+		mes "been handed down orally...";
+		next;
+		mes "[Exhausted-Looking Woman]";
+		mes "It sounds like such a happy";
+		mes "song, but it's meaning had";
+		mes "changed for me ever since";
+		mes "the accident had happened...";
+		mes "It's been so long, but I don't";
+		mes "think the pain will ever heal.";
+		next;
+		select("Accident?");
+		mes "[Exhausted-Looking Woman]";
+		mes "I'm... I'm sorry.";
+		mes "I don't think I can talk";
+		mes "about it. If I try, I know I'll";
+		mes "relive the horror. Every day";
+		mes "is already a struggle to cope";
+		mes "with the sins I've committed.";
+		next;
+		mes "[Exhausted-Looking Woman]";
+		mes "I know it's selfish, but";
+		mes "I have a favor to ask of you.";
+		mes "I can't really leave this area,";
+		mes "and seldom do I receive visitors. Would you be so kind to deliver";
+		mes "something to Prontera for me?";
+		next;
+		mes "[Exhausted-Looking Woman]";
+		mes "I used to live in Prontera,";
+		mes "and ever since the accident,";
+		mes "Father Bamph has been so very";
+		mes "supportive of me. It's not enough to repay his kindness, but please";
+		mes "give these herbs to him for me.";
+		next;
+		mes "[Exhausted-Looking Woman]";
+		mes "You can find ^3131FFFather Bamph^000000";
+		mes "in ^3131FFProntera Church^000000. When you ";
+		mes "see him, please give him my";
+		mes "warmest regards. I would do it";
+		mes "myself, but because of what I did, I can't return to Prontera...";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "^333333(Alright then. I guess";
+		mes "I should deliver these";
+		mes "herbs to Prontera Church";
+		mes "before I talk to Rodafrian.)^000000";
+		getitem 7432,1; //Leather_Pouch
+		set prt_curse,13;
+		//changequest 18033,18034;
+		close;
+	}
+	else if (prt_curse > 12 && prt_curse < 16) {
+		mes "[Exhausted-Looking Woman]";
+		mes "Father Bamph has helped";
+		mes "me so much. Please bring";
+		mes "that herb pouch to him in";
+		mes "Prontera Church, and give";
+		mes "him my warmest regards.";
+		close;
+	}
+	else if (prt_curse == 16) {
+		mes "[Bonnie Imbullea]";
+		mes "Oh, you've come back?";
+		mes "Were you able to deliver";
+		mes "that pouch of herbs that";
+		mes "I gave you to Father Bamph?";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "Yes, I did. Actually,";
+		mes "Father Bamph sent me";
+		mes "here to ask you a few";
+		mes "things. You see, he told";
+		mes "me all about the royal secret";
+		mes "and, well, your exorcism.";
+		next;
+		mes "[Bonnie Imbullea]";
+		mes "Oh. I see.";
+		mes "You must think";
+		mes "me a monster...";
+		mes "Those poor children";
+		mes "are dead because of me...";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "N-no! Not at all!";
+		mes "I just wanted to ask if there";
+		mes "was a connection between";
+		mes "the song that Kaanu has been";
+		mes "singing and Jormungand's curse.";
+		next;
+		mes "[Bonnie Imbullea]";
+		mes "...";
+		mes "......";
+		mes ".........";
+		next;
+		mes "[Bonnie Imbullea]";
+		mes "After the exorcism failed,";
+		mes "I should have been punished";
+		mes "with death. But the royal family and the Prontera Church took";
+		mes "mercy on me, and allowed";
+		mes "me to live here in exile.";
+		emotion ET_THINK;
+		next;
+		mes "[Bonnie Imbullea]";
+		mes "I began to sing this song";
+		mes "to keep myself distracted,";
+		mes "even if it was related to";
+		mes "the Jormungand curse.";
+		next;
+		mes "[Bonnie Imbullea]";
+		mes "You know, now that I think";
+		mes "about it, I do remember hearing";
+		mes "that after the exorcism failed,";
+		mes "a maid found a fragment of a";
+		mes "Red Gemstone while cleaning";
+		mes "the secret ceremonial grounds.";
+		emotion ET_SURPRISE, playerattached();
+		next;
+		mes "[Bonnie Imbullea]";
+		mes "I always thought it";
+		mes "was a little strange.";
+		mes "I wanted to investigate";
+		mes "it, but then I was discharged";
+		mes "from the Prontera Church";
+		mes "after my failure...";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "A fragment from";
+		mes "a Red Gemstone?";
+		mes "Maybe... maybe it's";
+		mes "evidence that someone";
+		mes "sabotaged the exorcism!";
+		next;
+		mes "[Bonnie Imbullea]";
+		mes "What happened was tragic,";
+		mes "but it would make me feel";
+		mes "so much better if that were";
+		mes "really the truth. Even if the";
+		mes "exorcism was sabotaged,";
+		mes "we can't turn back time...";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "^333333(Hmm...";
+		mes "I better head back";
+		mes "to Prontera Church";
+		mes "and let Father Bamph";
+		mes "know about this information.)^000000";
+		set prt_curse,17;
+		//changequest 18035,18036;
+		close;
+	}
+	else if (prt_curse == 17) {
+		mes "[Bonnie Imbullea]";
+		mes "It's really very";
+		mes "difficult to live";
+		mes "with this guilt.";
+		mes "I was trained to help";
+		mes "people, not kill them!";
+		next;
+		mes "^3355FFYou tried to comfort";
+		mes "Bonnie Imbullea for a";
+		mes "little while before you";
+		mes "return to Prontera Church.";
+		close;
+	}
+	else if (prt_curse == 35 || prt_curse == 44 || prt_curse == 54) {
+		mes "^3355FFYou tell Bonnie Imbullea";
+		mes "that the deaths of the princes";
+		mes "were not her fault and that the exorcism was probably sabotaged.";
+		mes "However, you keep specifics, like the use of poison, to yourself.^000000";
+		next;
+		mes "[Bonnie Imbullea]";
+		mes "Is that really true...?";
+		mes "Oh, I'm so happy! I really";
+		mes "thought I'd have to live the";
+		mes "rest of my in seclusion with";
+		mes "this horrible shame. Oh, thank";
+		mes "you so much for your help!";
+		next;
+		mes "[Bonnie Imbullea]";
+		mes "Kaanu will be able to";
+		mes "meet other kids his own";
+		mes "age... We can finally live";
+		mes "a normal life. How wonderful...";
+		next;
+		mes "[Bonnie Imbullea]";
+		mes "But wait...";
+		mes "How exactly did the";
+		mes "princes die, then?";
+		mes "There weren't any";
+		mes "wounds on the bodies";
+		mes "from what I remember...";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "Well, um, I wouldn't know";
+		mes "anything about that, but";
+		mes "Father Bamph and Father";
+		mes "Biscuss are handling the";
+		mes "investigation, and they're";
+		mes "doing their best to find out.";
+		next;
+		mes "[Bonnie Imbullea]";
+		mes "I see. Well, I believe in";
+		mes "them: they're great priests,";
+		mes "after all. Although I may be";
+		mes "forgiven for my failure, I still fear for the royal family...";
+		mes "All I can do for now is pray.";
+		next;
+		mes "[Bonnie Imbullea]";
+		mes "Anyway, I promise that";
+		mes "I won't reveal what I know";
+		mes "about this incident to the";
+		mes "public. And if you ever come";
+		mes "by the mountain again, I hope";
+		mes "you stop by to visit us.";
+		next;
+		mes "[Bonnie Imbullea]";
+		mes "You don't understand";
+		mes "how much the news you've";
+		mes "brought really means to me.";
+		mes "I can finally free myself from";
+		mes "this burdensome guilt...";
+		mes "Thank you, kind adventurer~";
+		if (prt_curse == 35) {
+			set prt_curse,36;
+			//completequest 18050;
+		} else if (prt_curse == 44) {
+			set prt_curse,45;
+			//completequest 18049;
+		} else {
+			next;
+			mes "^3355FFNow, you can return to";
+			mes "Rodafrian, the historian";
+			mes "stationed in Morocc.^000000";
+			set prt_curse,55;
+			//changequest 18049,18051;
+		}
+
+		close;
+	}
+	else if (prt_curse == 36) {
+		mes "[Bonnie Imbullea]";
+		mes "By your grace and mercy,";
+		mes "please pity the poor souls";
+		mes "and protect the royal family...";
+		mes "Bless us with your light and";
+		mes "may your wisdom guide us...";
+		close;
+	}
+	else if (prt_curse == 45) {
+		mes "[Bonnie Imbullea]";
+		mes "I guess we've gotten";
+		mes "too used to the peace";
+		mes "and serenity of Mount";
+		mes "Mjolnir. It won't be easy";
+		mes "to leave, even if we're welcome to return to Prontera...";
+		close;
+	}
+	else if (prt_curse > 54) {
+		mes "[Bonnie Imbullea]";
+		mes "Thank you so much";
+		mes "for helping out in the";
+		mes "investigation of the";
+		mes "princes. I'd never know";
+		mes "happiness again if it";
+		mes "weren't for your efforts.";
+		close;
+	}
+	else {
+		mes "[Bonnie Imbullea]";
+		mes "^333333*嘆氣……*^000000";
+		close;
+	}
+}
+
+
+prt_church,115,122,0	warp	#sazekan	1,1,prt_church,168,106
+prt_church,166,106,0	warp	#prtchhall	1,1,prt_church,112,122
+
+prt_church,185,106,3	script	班弗神父	60,{
+	if (prt_curse == 13) {
+		mes "[班弗神父]";
+		mes "歡迎來到";
+		mes "普隆德拉教堂。";
+		mes "請放鬆心情，";
+		mes "讓你的心靈";
+		mes "在這神聖的殿堂中";
+		mes "找到安息。";
+		next;
+		select("把香草袋交給他。");
+		if (countitem(7432) < 1) {
+			mes "["+strcharinfo(0)+"]";
+			mes "啊！";
+			mes "我把裝香草的袋子";
+			mes "放哪兒去了？";
+			close;
+		}
+		mes "[班弗神父]";
+		mes "請問......";
+		mes "你為什麼要";
+		mes "給我這袋香草？";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "是這樣的，有一位";
+		mes "住在妙爾尼爾山的";
+		mes "女士要我把它";
+		mes "交給你。嗯，她";
+		mes "有個兒子叫卡努？";
+		next;
+		mes "[班弗神父]";
+		mes "噢，你一定是遇到了";
+		mes "邦妮·印布爾蕾亞。";
+		mes "我很久沒見到她了。";
+		mes "請問她近來好嗎？";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "噢......";
+		mes "我想她還好吧。";
+		mes "但她看起來真的很......";
+		mes "怎麼說呢，很痛苦......";
+		next;
+		mes "[畢斯卡斯神父]";
+		mes "好！如果她在做了那種事";
+		mes "之後還能開心放鬆，";
+		mes "連神都不會原諒她！";
+		mes "她餘生都應該在";
+		mes "痛苦中度過！";
+		next;
+		mes "[班弗神父]";
+		mes "畢斯卡斯神父，你怎麼能";
+		mes "說出這種話？她已經盡力";
+		mes "阻止那件事了！我們應該";
+		mes "同情她所承受的痛苦。";
+		mes "你的惻隱之心在哪裡？";
+		next;
+		mes "[畢斯卡斯神父]";
+		mes "哼！別跟我談什麼";
+		mes "惻隱之心！當初不是你";
+		mes "推薦她來主持驅魔儀式的嗎？";
+		mes "你沒忘記吧？";
+		next;
+		mes "[班弗神父]";
+		mes "......";
+		mes ".........";
+		mes "............";
+		next;
+		mes "[畢斯卡斯神父]";
+		mes "哈！";
+		next;
+		select("關於邦妮·印布爾蕾亞");
+		mes "[班弗神父]";
+		mes "嗯......";
+		mes "我不......";
+		mes "我不知道是否";
+		mes "應該告訴你";
+		mes "那次事件......";
+		next;
+		mes "[畢斯卡斯神父]";
+		mes "你知道嗎？如果邦妮";
+		mes "派這位冒險者來這裡";
+		mes "求助，那可能意味著";
+		mes "她信任這個人。而且，我們";
+		mes "也需要有人來執行";
+		if (Sex == SEX_MALE)
+			mes "這個任務。為什麼不選他呢？";
+		else
+			mes "這個任務。為什麼不選她呢？";
+		next;
+		mes "[班弗神父]";
+		mes "你說得有道理，";
+		mes "畢斯卡斯神父。";
+		mes "那麼，冒險者，請讓我";
+		mes "告訴你一些非常重要的事情。";
+		mes "但你絕對不能告訴任何人......";
+		set prt_curse,14;
+		delitem 7432,1; //Leather_Pouch
+		close;
+	}
+	else if (prt_curse == 14) {
+		mes "[班弗神父]";
+		mes "我接下來要告訴你的事";
+		mes "必須保密。";
+		mes "那麼，你知道";
+		mes "耶夢加得嗎？那條由神";
+		mes "洛基和女巨人安格爾博達";
+		mes "所生的大蛇。";
+		next;
+		mes "[班弗神父]";
+		mes "耶夢加得是一頭邪惡的";
+		mes "巨獸，在神與惡魔之間的";
+		mes "千年戰爭結束後，開始攻擊";
+		mes "人類。牠在世界各地帶來了";
+		mes "巨大的混亂和苦難......";
+		next;
+		mes "[班弗神父]";
+		mes "最終，吉歐博格家族的";
+		mes "崔斯瑞姆一世與另外6名";
+		mes "戰士一起擊敗了耶夢加得，";
+		mes "但在此之前，耶夢加得已經";
+		mes "殺死了他敬愛的父親。";
+		next;
+		mes "[班弗神父]";
+		mes "崔斯瑞姆後來成為了";
+		mes "盧恩─米德加茲王國的";
+		mes "第一任國王，但他的家族";
+		mes "卻遭受了耶夢加得在被擊敗前";
+		mes "所施加的詛咒。";
+		next;
+		mes "[班弗神父]";
+		mes "直到今天......";
+		mes "^FF0000吉歐博格家族的";
+		mes "每一位長子王子都會";
+		mes "英年早逝^000000。這就是";
+		mes "耶夢加得的詛咒，";
+		mes "也是皇室的秘密。";
+		emotion ET_HUK, playerattached();
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "什麼......？！";
+		mes "這是真的嗎？！";
+		mes "難道沒有任何方法可以";
+		mes "破解這個可怕的詛咒嗎？！";
+		next;
+		mes "[班弗神父]";
+		mes "請小聲點。";
+		mes "是的，皇室遭受這樣的";
+		mes "苦難令人痛心。但多年來";
+		mes "所有嘗試過的驅魔儀式";
+		mes "都失敗了......";
+		next;
+		mes "[班弗神父]";
+		mes "儘管情況看似絕望，";
+		mes "崔斯瑞姆三世國王還是";
+		mes "再次嘗試驅除詛咒。按照";
+		mes "他的命令，最優秀的祭司和";
+		mes "驅魔師全部被召來了。";
+		next;
+		mes "[班弗神父]";
+		mes "經過一系列測試，";
+		mes "選出了最優秀的祭司和";
+		mes "驅魔師來消除這個詛咒。";
+		mes "最終，^3131FF邦妮·印布爾蕾亞^000000";
+		mes "被選為主持驅魔儀式。";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "等等，但你提到";
+		mes "那次事故。";
+		mes "那是說她在驅魔儀式中";
+		mes "失敗了嗎？";
+		next;
+		mes "[班弗神父]";
+		mes "是的，很不幸。";
+		mes "在祭司和驅魔師們聚集在";
+		mes "秘密儀式場地後，";
+		mes "三位王子都被殺了，";
+		mes "而不僅僅是長子。";
+		next;
+		mes "[畢斯卡斯神父]";
+		mes "雖然我們都發誓";
+		mes "保密那次事件，";
+		mes "但邦妮·印布爾蕾亞承擔了";
+		mes "王子死亡的全部責任。";
+		mes "這就是她自我放逐、";
+		mes "離開王國的原因。";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "什麼......？";
+		mes "那......";
+		mes "那太瘋狂了！";
+		next;
+		mes "[畢斯卡斯神父]";
+		mes "我知道這是一個";
+		mes "很長的故事，";
+		mes "而且有點複雜。";
+		mes "請從這裡開始";
+		mes "認真聽我們的";
+		mes "請求......";
+		emotion ET_THINK;
+		set prt_curse,15;
+		close;
+	}
+	else if (prt_curse == 15) {
+		mes "[班弗神父]";
+		mes "那麼，你應該知道，";
+		mes "那天被殺的所有王子";
+		mes "身上都有奇怪的";
+		mes "痕跡。看起來幾乎";
+		mes "像是長出了蛇鱗。";
+		emotion ET_SURPRISE, playerattached();
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "等等，他們長了蛇鱗？";
+		mes "那聽起來就像我正在";
+		mes "調查的那首歌的其中";
+		mes "一個版本。我想是關於";
+		mes "盧恩─米德加茲王國起源的歌。";
+		next;
+		mes "[班弗神父]";
+		mes "等等，那首歌？";
+		mes "嗯，我不明白有什麼";
+		mes "關聯。讓我想想，";
+		mes "歌詞是怎麼唱的？";
+		mes "彩虹......老鷹......";
+		mes "啊！我想起來了！";
+		next;
+		mes "[班弗神父]";
+		mes "大蛇吞噬了大海。";
+		mes "彩虹之鷹";
+		mes "吞噬了大蛇。";
+		mes "然後老鷹築了巢。";
+		mes "在被吞噬的大海上築巢。";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "嗯......";
+		mes "我聽到的是同一首歌的";
+		mes "另一個版本。";
+		mes "歌詞是這樣的......";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "大蛇吞噬了大海。";
+		mes "彩虹之鷹";
+		mes "吞噬了大蛇。";
+		mes "然後老鷹身上長出了蛇鱗，";
+		mes "慢慢死去。";
+		next;
+		mes "[班弗神父]";
+		mes "天啊。我小時候從父親那裡";
+		mes "學到了這首歌。然而，你的版本";
+		mes "似乎揭示了吉歐博格家族的";
+		mes "秘密詛咒。請告訴我，你是在";
+		mes "哪裡聽到那首歌的？";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "嗯，我最初是從一位";
+		mes "歷史學家那裡聽到這個";
+		mes "版本的，後來我發現";
+		mes "邦妮·印布爾蕾亞也知道。";
+		mes "嗯，有什麼問題嗎？";
+		next;
+		mes "[班弗神父]";
+		mes "如果那些歌詞被傳開，";
+		mes "皇室詛咒的秘密可能會";
+		mes "被公眾知曉。請你幫忙，";
+		mes "再去和邦妮·印布爾蕾亞";
+		mes "談一次好嗎？";
+		next;
+		mes "[班弗神父]";
+		mes "如果可以的話，請試著";
+		mes "了解詛咒和歌曲之間是否";
+		mes "有任何關聯，或者她是否";
+		mes "還記得驅魔失敗後";
+		mes "發生的任何事情......";
+		set prt_curse,16;
+		//changequest 18034,18035;
+		close;
+	}
+	else if (prt_curse == 16) {
+		mes "[班弗神父]";
+		mes "請去妙爾尼爾山";
+		mes "找邦妮·印布爾蕾亞，";
+		mes "看看你能否了解更多關於";
+		mes "那首歌的事，或者關於耶夢加得";
+		mes "詛咒驅魔失敗後發生了什麼。";
+		close;
+	}
+	else if (prt_curse == 17) {
+		mes "[班弗神父]";
+		mes "啊，你和邦妮·印布爾蕾亞";
+		mes "談過了嗎？";
+		mes "請告訴我你是否";
+		mes "了解到了什麼新的事情。";
+		next;
+		mes "^3355FF你把邦妮·印布爾蕾亞所說的";
+		mes "一切都轉述了，包括在秘密儀式";
+		mes "場地發現紅色寶石碎片的";
+		mes "事情。";
+		next;
+		mes "[班弗神父]";
+		mes "紅色寶石？那沒有理由";
+		mes "出現在神聖的地方。嗯。";
+		mes "這件事背後肯定還有";
+		mes "更多的真相。我們最好";
+		mes "從現在開始調查真相。";
+		next;
+		mes "[班弗神父]";
+		mes "跟我來，冒險者，";
+		mes "到皇家的秘密儀式場地去。";
+		mes "只要使用書架中隱藏的";
+		mes "開關，我就在那裡和你會合。";
+		set prt_curse,18;
+		//changequest 18036,18037;
+		close;
+	}
+	else if (prt_curse > 17 && prt_curse < 22) {
+		mes "[班弗神父]";
+		mes "請跟我到秘密儀式場地，";
+		mes "這樣我們可以調查邦妮·印布爾";
+		mes "蕾亞所主持的驅魔儀式是否";
+		mes "遭到了破壞。";
+		next;
+		mes "[班弗神父]";
+		mes "書架裡有一個隱藏開關，";
+		mes "你可以用它傳送到那裡。";
+		mes "去吧，我在儀式場地等你。";
+		close;
+	}
+	else if (prt_curse == 22) {
+		mes "[班弗神父]";
+		mes "這件事事關重大，";
+		mes "但我們現在不能通知皇室，";
+		mes "以免引起恐慌。最好先";
+		mes "徹底調查並收集證據。";
+		next;
+		mes "[班弗神父]";
+		mes "勇敢的冒險者，請你";
+		mes "前往夢羅克的刺客公會，";
+		mes "看看能否了解到如何驗證";
+		mes "王子們是否被毒殺的";
+		mes "相關資訊。";
+		set prt_curse,23;
+		//changequest 18039,18040;
+		close;
+	}
+	else if (prt_curse == 23) {
+		mes "[班弗神父]";
+		mes "請看看能否從夢羅克的";
+		mes "刺客公會成員那裡了解到";
+		mes "關於毒物檢測的";
+		mes "任何資訊。";
+		close;
+	}
+	else if (prt_curse == 31) {
+		mes "[班弗神父]";
+		mes "啊，你回來了~";
+		mes "你從刺客公會那裡";
+		mes "了解到關於毒物的";
+		mes "任何事情了嗎？我知道";
+		mes "他們的成員一定";
+		mes "很難找到......";
+		next;
+		mes "^3355FF你把所有關於毒物的";
+		mes "資訊都告訴了班弗神父，";
+		mes "包括檢測謀殺中是否使用";
+		mes "毒物的方法。";
+		next;
+		mes "[班弗神父]";
+		mes "啊，我明白了。那麼，";
+		mes "請你盡快帶1顆黃色寶石";
+		mes "和1瓶綠色藥水到秘密儀式";
+		mes "場地來好嗎？我會在那裡";
+		mes "等你。";
+		set prt_curse,32;
+		//changequest 18044,18046;
+		close;
+	}
+	else if (prt_curse == 32 || prt_curse == 33 || prt_curse == 41 || prt_curse == 42 || prt_curse == 51 || prt_curse == 52) {
+		mes "[班弗神父]";
+		mes "你可以使用書架中的隱藏";
+		mes "開關進入秘密儀式場地。";
+		mes "別忘了我們需要^3131FF1顆黃色寶石^000000";
+		mes "和^3131FF1瓶綠色藥水^000000來檢測毒物。";
+		close;
+	}
+	else if (prt_curse == 34) {
+		mes "[班弗神父]";
+		mes "我真不敢相信！";
+		mes "如果使用了毒物，那第二和";
+		mes "第三王子就是被謀殺的！";
+		mes "太不可思議了......";
+		mes "怎麼有人能殺害孩子？";
+		next;
+		mes "[班弗神父]";
+		mes "至少，我們現在知道";
+		mes "他們的死不是邦妮·印布爾";
+		mes "蕾亞的錯。現在我必須和畢斯";
+		mes "卡斯神父商量，決定如何告訴";
+		mes "皇室這件事......";
+		next;
+		mes "[班弗神父]";
+		mes "再次提醒你，這裡發生的";
+		mes "一切都必須保密。公眾不能";
+		mes "知道耶夢加得的詛咒！那會";
+		mes "引起政治動盪和混亂！";
+		next;
+		mes "[班弗神父]";
+		mes "不過，這並不代表我不能";
+		mes "個人感謝你所有的幫助。我非常";
+		mes "感激你所做的一切，冒險者。";
+		mes "願安全伴隨你所有的旅程。";
+		set prt_curse,35;
+		//changequest 18047,18050;
+		close;
+	}
+	else if (prt_curse > 34 && prt_curse < 40 && !aru_monas) {
+		mes "[班弗神父]";
+		mes "我不知道該怎麼辦。";
+		mes "有時候，連我都會懷疑";
+		mes "奧丁是不是已經放棄了";
+		mes "我們......";
+		close;
+	}
+	else if (prt_curse == 40) {
+		mes "[班弗神父]";
+		mes "啊，你回來了~";
+		mes "你從刺客公會那裡";
+		mes "了解到關於毒物的";
+		mes "任何事情了嗎？我知道";
+		mes "他們的成員一定";
+		mes "很難找到......";
+		next;
+		mes "^3355FF你把所有關於毒物的";
+		mes "資訊都告訴了班弗神父，";
+		mes "包括檢測謀殺中是否使用";
+		mes "毒物的方法。";
+		next;
+		mes "[班弗神父]";
+		mes "啊，我明白了。那麼，";
+		mes "請你盡快帶^3131FF1顆黃色寶石^000000";
+		mes "和^3131FF1瓶綠色藥水^000000";
+		mes "到秘密儀式場地來好嗎？我會在那裡";
+		mes "等你。";
+		set prt_curse,41;
+		//changequest 18045,18046;
+		close;
+	}
+	else if (prt_curse == 43 || prt_curse == 53) {
+		mes "[班弗神父]";
+		mes "我真不敢相信！";
+		mes "如果使用了毒物，那第二和";
+		mes "第三王子就是被謀殺的！";
+		mes "太不可思議了......";
+		mes "怎麼有人能殺害孩子？";
+		next;
+		mes "[班弗神父]";
+		mes "至少，我們現在知道";
+		mes "他們的死不是邦妮·印布爾";
+		mes "蕾亞的錯。現在我必須和畢斯";
+		mes "卡斯神父商量，決定如何告訴";
+		mes "皇室這件事......";
+		next;
+		mes "[班弗神父]";
+		mes "噢，還有請你通知";
+		mes "^3131FF邦妮·印布爾蕾亞^000000，";
+		mes "王子們的死不是她的錯？";
+		mes "我相信這個消息能大大減輕";
+		mes "她的罪惡感......";
+		next;
+		mes "[班弗神父]";
+		mes "再次提醒你，這裡發生的";
+		mes "一切都必須保密。公眾不能";
+		mes "知道耶夢加得的詛咒！那會";
+		mes "引起政治動盪和混亂！";
+		next;
+		mes "[班弗神父]";
+		mes "不過，這並不代表我不能";
+		mes "個人感謝你所有的幫助。我非常";
+		mes "感激你所做的一切，冒險者。";
+		mes "願安全伴隨你所有的旅程。";
+		if (prt_curse == 43)
+			set prt_curse,44;
+		else
+			set prt_curse,54;
+		//changequest 18047,18049;
+		getexp (checkre(3))?90000:1600000,0;
+		close;
+	}
+	else if (prt_curse > 43 && prt_curse < 50 && !aru_monas) {
+		mes "[班弗神父]";
+		mes "你和邦妮·印布爾蕾亞";
+		mes "談過了嗎？";
+		mes "不要太擔心王子們被";
+		mes "謀殺的消息。畢斯卡斯神父";
+		mes "和我會處理的。";
+		close;
+	}
+	else if (prt_curse == 50) {
+		mes "[班弗神父]";
+		mes "啊，你回來了~";
+		mes "你從刺客公會那裡";
+		mes "了解到關於毒物的";
+		mes "任何事情了嗎？我知道";
+		mes "他們的成員一定";
+		mes "很難找到......";
+		next;
+		mes "你把所有關於毒物的";
+		mes "資訊都告訴了班弗神父，";
+		mes "包括檢測謀殺中是否使用";
+		mes "毒物的方法。";
+		next;
+		mes "[班弗神父]";
+		mes "啊，我明白了。那麼，";
+		mes "請你盡快帶^3131FF1顆黃色寶石^000000";
+		mes "和^3131FF1瓶綠色藥水^000000";
+		mes "到秘密儀式場地來好嗎？我會在那裡";
+		mes "等你。";
+		set prt_curse,51;
+		//changequest 18043,18046;
+		close;
+	}
+	else if (prt_curse == 60) {
+		mes "[班弗神父]";
+		mes "噢，"+strcharinfo(0)+"~";
+		mes "好久不見。";
+		mes "你和邦妮談過了嗎？";
+		mes "啊，今天有什麼";
+		mes "我可以幫你的嗎？";
+		next;
+		mes "^3355FF你告訴班弗神父，";
+		mes "在西方的土地上生長著";
+		mes "稀有草藥，但你沒有提到";
+		mes "你把詛咒的事告訴了羅達芙莉安。^000000";
+		next;
+		mes "[畢斯卡斯神父]";
+		mes "西方的土地？";
+		mes "聽說那裡住著一群";
+		mes "狂熱分子。班弗神父，我認為";
+		mes "他們很可能是謀殺王子們的";
+		mes "頭號嫌疑犯......";
+		next;
+		mes "[班弗神父]";
+		mes "嗯，我承認有這個可能，";
+		mes "但我們已經很久沒有和西方";
+		mes "土地的任何人有過聯繫了......";
+		mes "現在就下那種結論還為時過早。";
+		next;
+		select("西方的土地？");
+		mes "[班弗神父]";
+		mes "關於西方的土地，我們所知甚少。";
+		mes "我們曾經派了幾位祭司";
+		mes "去那裡傳播我們的信仰。";
+		mes "然而，他們失敗了......";
+		next;
+		mes "[班弗神父]";
+		mes "據我所知，那裡幾乎所有人";
+		mes "都是那個地區本土宗教的";
+		mes "虔誠信徒。總之，感謝你通知";
+		mes "我們。接下來我們會處理的。";
+		next;
+		mes "[班弗神父]";
+		mes "啊，為了保守皇室的秘密，";
+		mes "我要求你從現在起不要再進入";
+		mes "秘密儀式場地了。再次感謝你的";
+		mes "幫助，"+strcharinfo(0)+"。";
+		set prt_curse,61;
+		//completequest 18052;
+		close;
+	}
+	else {
+		if (prt_curse == 36 || prt_curse == 45 || prt_curse == 56 || prt_curse == 61) {
+// Begin Nameless Island Access Quest Addition
+			if (aru_monas == 0) {
+				mes "[班弗神父]";
+				mes "抱歉，我們能";
+				mes "晚點再談嗎？我現在";
+				mes "必須處理一項";
+				mes "非常重要的任務......";
+				close;
+			} else if (aru_monas == 1) {
+				mes "[班弗神父]";
+				mes "噢，我一直在等你，";
+				mes "冒險者。很抱歉臨時通知你，";
+				mes "但看起來你自從上次見面後";
+				mes "變強了很多。";
+				next;
+				mes "[班弗神父]";
+				mes "教會收到了普隆德拉皇宮的";
+				mes "請求，但我們沒有足夠的";
+				mes "資源來處理。我相信你很適合";
+				mes "這個任務，如果你願意幫忙的話。";
+				next;
+				mes "[班弗神父]";
+				mes "一位高級官員不久前突然";
+				mes "失蹤了。雖然普隆德拉皇宮";
+				mes "要求我們找到他，但我只能";
+				mes "稍後才能告訴你他是誰。";
+				next;
+				mes "[班弗神父]";
+				mes "我們只知道他最後一次";
+				mes "被看到是在克魔島。請去找";
+				mes "我們的線人^6B8E23拉爾傑斯^000000，";
+				mes "他會協助你尋找那位失蹤的官員。";
+				set aru_monas,2;
+				//changequest 17000,17001;
+				close;
+			}
+			else if (aru_monas == 2 || aru_monas == 3) {
+				mes "[班弗神父]";
+				mes "請去克魔島的賭場";
+				mes "找我們的線人^6B8E23拉爾傑斯^000000。";
+				mes "他會幫你尋找那位";
+				mes "失蹤的官員。";
+				close;
+			}
+			else if (aru_monas == 4) {
+				mes "[班弗神父]";
+				mes "啊，你找到拉爾傑斯了？";
+				mes "那位官員失蹤的調查";
+				mes "進展如何？我希望找到他時";
+				mes "他還安然無恙。";
+				next;
+				select("告訴他拉爾傑斯說的話。");
+				mes "[班弗神父]";
+				mes "我明白了。我們最近偵測到";
+				mes "阿魯納佩茲的一些不安活動，";
+				mes "但我沒想到他們會這麼快就行動。";
+				mes "嗯......讓我想一下。";
+				set aru_monas,5;
+				close;
+			}
+			else if (aru_monas == 5) {
+				if (rand(1,5) == 4) {
+					mes "[班弗神父]";
+					mes "嗯，我考慮了所有可能的情況。";
+					mes "我認為最好由你代表我們";
+					mes "繼續調查。當然，前提是";
+					mes "你願意。";
+					next;
+					mes "[班弗神父]";
+					mes "我們不想因為官方介入而";
+					mes "引發國際衝突，但我也不能";
+					mes "強迫你為我們工作。是否幫忙";
+					mes "由你決定。";
+					next;
+					if (select("讓我想想。:當然，我願意幫忙。") == 1) {
+						mes "[班弗神父]";
+						mes "我希望你能決定幫助我們。";
+						mes "我們國家的安全取決於這次";
+						mes "調查的成功。我們真的很";
+						mes "需要你的幫助。";
+						close;
+					}
+					mes "[班弗神父]";
+					mes "謝謝你。很高興聽到你願意";
+					mes "幫忙。你可以從依斯魯德島搭乘";
+					mes "飛行船前往阿魯納佩茲，在那裡";
+					mes "繼續你的調查。";
+					next;
+					mes "[班弗神父]";
+					mes "我相信如果你調查^9370DB拉赫爾^000000";
+					mes "這座城市，應該能了解到更多。";
+					mes "請收下這筆錢作為你的";
+					mes "飛行船費用。謝謝你，祝好運。";
+					set aru_monas,6;
+					set Zeny, Zeny + (checkre(0)?5000:1500);
+					//changequest 17002,17003;
+					close;
+				}
+				else {
+					mes "[班弗神父]";
+					mes "嗯......什麼才是最好的";
+					mes "處理方式呢？讓我考慮一下";
+					mes "我們的選擇。我們可以——不，";
+					mes "那行不通。這會很困難。";
+					close;
+				}
+			}
+			else if (aru_monas == 6) {
+				// Anyone else see the irony in this?
+				mes "[班弗神父]";
+				mes "你在拉赫爾可能會遇到一些困難，";
+				mes "因為那裡的文化和我們的";
+				mes "大不相同。他們做事的方式、";
+				mes "他們的政府......一切都和宗教",
+					"緊密相連。";
+				close;
+			}
+			else if (aru_monas > 6 && aru_monas < 25) {
+				mes "[班弗神父]";
+				mes "非常感謝你的辛勤工作。";
+				mes "我們的特工一旦發現任何新",
+					"情報就會聯繫你。";
+				mes "記住，沒有人可以知道";
+				mes "我們在做什麼。";
+				close;
+			}
+			else if (aru_monas == 25 || aru_monas == 26) {
+				mes "[班弗神父]";
+				mes "感謝你帶來如此重要的情報。";
+				mes "在你的幫助下，我們得以";
+				mes "破了幾個未解的案件。";
+				mes "我們預料到會有這種事，";
+				mes "但沒想到來得這麼快。";
+				next;
+				mes "[班弗神父]";
+				mes "我擔心皇室一直在為各自的",
+					"私利而爭吵。我祈禱事態不要",
+					"惡化，演變成混亂。^666666*嘆氣*^000000",
+					"我們等著看吧......";
+				close;
+			}
+			else {
+				mes "[班弗神父]";
+				mes "阿魯納佩茲最近如此安靜，",
+					"讓我感到不安。你知道暴風雨",
+					"前總是特別寧靜的說法吧？";
+				close;
+			}
+// End Nameless Island Access Quest Addition
+		}
+	}
+}
+
+prt_church,184,110,3	script	畢斯卡斯神父	60,{
+	if (prt_curse == 54) {
+		mes "[畢斯卡斯神父]";
+		mes "嗯，我仍然懷疑刺客公會";
+		mes "的人可能殺了王子們。為了";
+		mes "保險起見，我打算派一個";
+		mes "間諜去。請保守這個秘密。";
+		next;
+		mes "[畢斯卡斯神父]";
+		mes "所以，是的。你沒有從我們";
+		mes "這裡聽到或學到任何東西，";
+		mes "你也不知道關於皇室詛咒的";
+		mes "任何事情。從現在起，班弗神父";
+		mes "和我會處理這個問題。";
+		close;
+	}
+	else if (prt_curse == 35) {
+		mes "[畢斯卡斯神父]";
+		mes "我從沒見過班弗神父這個樣子，";
+		mes "但我能理解他的感受。";
+		mes "作為這座教會的領袖之一，";
+		mes "他對王子們的死感到自責。";
+		next;
+		mes "[畢斯卡斯神父]";
+		mes "我相信幾天後他就會好起來，";
+		mes "但現在他無法整理你提供的";
+		mes "寶貴資訊，所以由我來做。";
+		next;
+		mes "[畢斯卡斯神父]";
+		mes "就我個人而言，我覺得";
+		mes "發生的事很悲慘，但應該報復。";
+		mes "也許這就是為什麼我一直對";
+		mes "印布爾蕾亞懷恨在心。";
+		mes "總之......";
+		next;
+		mes "[畢斯卡斯神父]";
+		mes "雖然我們不能公開表示，";
+		mes "但我代表普隆德拉教會，";
+		mes "感謝你所有的幫助。";
+		set prt_curse,36;
+		//completequest 18050;
+		getexp (checkre(3))?90000:1600000,0;
+		close;
+	}
+	else if (prt_curse == 36) {
+		mes "[畢斯卡斯神父]";
+		mes "沒有經歷過黑暗的人";
+		mes "不會了解光明。";
+		mes "沒有混亂作對比，";
+		mes "和平就毫無意義。";
+		next;
+		mes "[畢斯卡斯神父]";
+		mes "在混亂和需要的時刻，";
+		mes "宗教變得更加重要。";
+		mes "我必須保持冷靜，特別是";
+		mes "當班弗神父對這整件事感到";
+		mes "如此難過的時候......";
+		close;
+	}
+	else {
+		mes "[畢斯卡斯神父]";
+		mes "請在祭司室內";
+		mes "保持安靜。感謝";
+		mes "你的配合。";
+		close;
+	}
+}
+
+prt_church,177,113,3	script	#gototomb	111,{
+	if (prt_curse > 17 && prt_curse < 23 || prt_curse > 31 && prt_curse < 35 || prt_curse == 41 || prt_curse == 42 || prt_curse == 44 || prt_curse == 51 || prt_curse == 52) {
+		warp "prt_church",21,91;
+	}
+	end;
+}
+
+prt_church,23,89,3	script	畢斯卡斯神父#tomb	60,{
+	mes "[畢斯卡斯神父]";
+	mes "嗯......？";
+	mes "你準備好回到";
+	mes "樓上去了嗎？";
+	next;
+	if (select("是的:不") == 1) {
+		mes "[畢斯卡斯神父]";
+		mes "請跟我來。";
+		next;
+		warp "prt_church",178,111;
+		end;
+	}
+	mes "[畢斯卡斯神父]";
+	mes "請慢慢來，";
+	mes "盡可能仔細地";
+	mes "調查這裡。";
+	close;
+}
+
+prt_church,16,114,4	script	班弗神父#tomb	60,{
+	if (prt_curse == 18) {
+		mes "[班弗神父]";
+		mes "這些是在驅魔儀式中";
+		mes "被殺的吉歐博格王子們的";
+		mes "遺體。請看看左邊那具遺體。";
+		set prt_curse,19;
+		close;
+	}
+	else if (prt_curse == 19) {
+		mes "[班弗神父]";
+		mes "請看看最左邊的遺體，";
+		mes "那是長子王子。";
+		close;
+	}
+	else if (prt_curse == 20) {
+		mes "["+strcharinfo(0)+"]";
+		mes "那個奇怪的痕跡看起來";
+		mes "就像蛇鱗一樣。";
+		mes "那......那就是耶夢加得詛咒";
+		mes "留下的痕跡嗎？";
+		next;
+		mes "[班弗神父]";
+		mes "沒錯。";
+		mes "現在，讓我們檢查中間";
+		mes "第二王子的遺體。";
+		close;
+	}
+	else if (prt_curse == 21) {
+		mes "[班弗神父]";
+		mes "現在......";
+		mes "現在我們應該";
+		mes "檢查第三王子了。";
+		close;
+	}
+	else if (prt_curse == 22) {
+		mes "[班弗神父]";
+		mes "我們到樓上去繼續談吧。";
+		mes "啊，你可能需要請畢斯卡斯";
+		mes "神父帶你上去。";
+		close;
+	}
+	else if (prt_curse == 32 || prt_curse == 41 || prt_curse == 51) {
+		mes "[班弗神父]";
+		mes "你準備好^3131FF黃色寶石^000000";
+		mes "和^3131FF綠色藥水^000000了嗎？";
+		mes "如果準備好了，你應該先從第三王子";
+		mes "的遺體開始測試。";
+		close;
+	}
+	else if (prt_curse == 33 || prt_curse == 42 || prt_curse == 52) {
+		mes "[班弗神父]";
+		mes "痕跡消失了？";
+		mes "噢，這太可怕了！";
+		mes "那意味著其他王子是被毒殺的！";
+		mes "我簡直......不敢......";
+		next;
+		mes "[班弗神父]";
+		mes "我......我需要一些時間";
+		mes "從震驚中恢復，";
+		mes "並仔細思考這一切。";
+		mes "現在，讓我們先回到樓上去。";
+		if (prt_curse == 33) set prt_curse,34;
+		else if (prt_curse == 42) set prt_curse,43;
+		else set prt_curse,53;
+		close;
+	}
+	else if (prt_curse == 43 || prt_curse == 53) {
+		mes "[班弗神父]";
+		mes "我們已經打擾這些可憐的";
+		mes "亡靈夠多了。我們應該";
+		mes "回到樓上去了......";
+		close;
+	}
+	end;
+}
+
+prt_church,19,111,5	script	#prince1	887,{
+	if (prt_curse == 19) {
+		mes "[班弗神父]";
+		mes "這是國王長子的遺體，";
+		mes "也就是太子。正如世代以來";
+		mes "所發生的一樣，詛咒奪走了";
+		mes "長子王子的生命......";
+		next;
+		mes "^3355FF在王子的袖子下面，你";
+		mes "注意到一個暗色的痕跡。";
+		mes "拉起袖子後，你發現那個";
+		mes "痕跡類似蛇鱗。^000000";
+		set prt_curse,20;
+		//changequest 18037,18038;
+		close;
+	}
+	else if (prt_curse == 33 || prt_curse > 41 && prt_curse < 51 || prt_curse == 52) {
+		mes "^3355FF你把用黃色寶石和綠色";
+		mes "藥水調製的溶液倒在皮膚上";
+		mes "的痕跡上。等了一會兒，";
+		mes "溶液沒有任何反應。^000000";
+		close;
+	}
+	else {
+		mes "^3355FF這是一具穿著華麗長袍的";
+		mes "男性遺體。雖然已經死亡，";
+		mes "但生前的氣色尚未完全褪去。^000000";
+		close;
+	}
+}
+
+prt_church,21,111,5	script	#prince2	887,{
+	if (prt_curse == 20) {
+		mes "[班弗神父]";
+		mes "這是第二王子的遺體。";
+		mes "詛咒應該只殺死長子王子，";
+		mes "但這一代的三位王子都";
+		mes "被殺了......";
+		next;
+		mes "[班弗神父]";
+		mes "儘管我們付出了巨大的努力";
+		mes "來驅除這個強大的詛咒，";
+		mes "我們都失敗了。參與的人";
+		mes "開始相信奧丁可能已經放棄了",
+			"我們......";
+		emotion ET_HUK, playerattached();
+		next;
+		mes "^3355FF你檢查第二王子的遺體，";
+		mes "發現他皮膚上的鱗片痕跡比",
+			"長子王子身上的痕跡更淡，";
+		mes "顏色也略有不同。^000000";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "班弗神父......！";
+		mes "看，第二王子身上的痕跡";
+		mes "和長子王子身上的不一樣！";
+		mes "你看？它們的深淺和顏色";
+		mes "都不同。";
+		next;
+		mes "[班弗神父]";
+		mes "天啊，你說得對！";
+		mes "我們怎麼會忽略這個？";
+		mes "嗯，這支持了可能有陰謀";
+		mes "涉及的想法。讓我們去檢查",
+			"第三王子的遺體。";
+		set prt_curse,21;
+		//changequest 18038,18039;
+		close;
+	}
+	else if (prt_curse == 33 || prt_curse > 41 && prt_curse < 51 || prt_curse == 52) {
+		specialeffect EF_POISONATTACK;
+		specialeffect EF_POISONHIT;
+		specialeffect EF_BUBBLE;
+		mes "^3355FF你把用綠色藥水和黃色寶石";
+		mes "調製的溶液倒在遺體的鱗片";
+		mes "痕跡上。鱗片痕跡變淡了，";
+		mes "溶液在接觸時冒出氣泡。^000000";
+		close;
+	}
+	else {
+		mes "^3355FF這是一具穿著華麗長袍的";
+		mes "男性遺體。雖然已經死亡，";
+		mes "但生前的氣色尚未完全褪去。^000000";
+		close;
+	}
+}
+
+prt_church,24,111,5	script	#prince3	887,{
+	if (prt_curse == 21) {
+		mes "^3355FF你和班弗神父急忙檢查",
+			"第三王子的遺體，發現他皮膚上",
+			"的鱗片痕跡比第二王子身上的",
+			"稍微深一些。^000000";
+		next;
+		mes "[班弗神父]";
+		mes "這非常可疑......";
+		mes "第二和第三王子的死可能";
+		mes "是謀殺造成的，而不是詛咒。";
+		mes "然而，有什麼東西可以用來",
+			"殺害他們呢？";
+		next;
+		while(1) {
+			if (select("武器！:毒藥！") == 1) {
+				mes "[班弗神父]";
+				mes "嗯......但所有遺體都沒有",
+					"任何傷口或疤痕。如果是",
+					"那樣的話，國王肯定已經向",
+					"某人宣戰了。不可能是武器。";
+				next;
+			}
+			else  break;
+		}
+		mes "[班弗神父]";
+		mes "毒藥......？";
+		mes "天啊！普隆德拉教會裡沒有人";
+		mes "對此有半點了解。但也許",
+			"真的用了毒藥。";
+		mes "我們怎樣才能確認呢？";
+		next;
+		mes "[畢斯卡斯神父]";
+		mes "我說，你直接去找專家。";
+		mes "^FF0000夢羅克的刺客公會^000000裡的人",
+			"應該知道。聽說他們能做出",
+			"一滴就能殺死一個人的毒藥！";
+		next;
+		mes "[班弗神父]";
+		mes "啊，好主意！";
+		mes "嗯，但首先，讓我們到外面",
+			"繼續談吧，好嗎？我不想",
+			"再打擾這些遺體了......";
+		set prt_curse,22;
+		close;
+	}
+	else if (prt_curse == 22) {
+		mes "[班弗神父]";
+		mes "我們到樓上去繼續談吧。";
+		mes "啊，你可能需要請畢斯卡斯",
+			"神父帶你上去。";
+		close;
+	}
+	else if (prt_curse == 32 || prt_curse == 41 || prt_curse == 51) {
+		if (countitem(506) > 0 && countitem(715) > 0) {
+			mes "^3355FF你打開一瓶綠色藥水，";
+			mes "放入黃色寶石。寶石迅速溶解，",
+			"方便地形成了檢測毒物的溶液。";
+			mes "你把它倒在王子的鱗片痕跡上。^000000";
+			next;
+			specialeffect EF_POISONATTACK;
+			specialeffect EF_POISONHIT;
+			specialeffect EF_BUBBLE;
+			mes "^3355FF*嘶─────*^000000";
+			next;
+			mes "^3355FF溶液一接觸到皮膚就冒出",
+				"氣泡，王子遺體上的蛇鱗痕跡";
+			mes "慢慢褪去，直到完全消失。^000000";
+			delitem 506,1; //Green_Potion
+			delitem 715,1; //Yellow_Gemstone
+			if (prt_curse == 32) set prt_curse,33;
+			else if (prt_curse == 41) set prt_curse,42;
+			else set prt_curse,52;
+			//changequest 18046,18047;
+			close;
+		}
+		mes "^3355FF你需要準備一瓶綠色藥水";
+		mes "和一顆黃色寶石，才能檢測並",
+			"確認第二和第三王子是否被",
+			"毒殺。^000000";
+		close;
+	}
+	else if (prt_curse == 33 || prt_curse == 42 || prt_curse == 52) {
+		mes "^3355FF在你塗抹綠色藥水和黃色寶石",
+			"溶液後，這位王子遺體上的",
+			"蛇鱗痕跡已經消失了。^000000";
+		close;
+	}
+	else {
+		mes "^3355FF這是一具穿著華麗長袍的";
+		mes "男性遺體。雖然已經死亡，",
+			"但生前的氣色尚未完全褪去。^000000";
+		close;
+	}
+}
+
+moc_fild16,201,295,5	script	Assassin Guildsman#poiso	884,{
+	if (prt_curse == 23) {
+		mes "[Assassin Guildsman]";
+		mes "有什麼事";
+		mes "brings you here?";
+		next;
+		if (select("Poison:Nothing") == 1) {
+			mes "["+strcharinfo(0)+"]";
+			mes "I need to talk to";
+			mes "a poison specialist.";
+			mes "I'm investigating";
+			mes "something for the";
+			mes "Prontera Church,";
+			mes "possibly a murder.";
+			next;
+			mes "[Assassin Guildsman]";
+			mes "...";
+			mes "......";
+			mes ".........";
+			next;
+			mes "[Assassin Guildsman";
+			mes "Listen carefully.";
+			mes "I will only tell this";
+			mes "to you one time.";
+			next;
+			mes "[Assassin Guildsman]";
+			mes "There is an";
+			mes "Assassin's Private Pub";
+			mes "in the 7 o'clock direction";
+			mes "in Morocc. Go find someone";
+			mes "named ^3131FFMarjana^000000 inside.";
+			set prt_curse,24;
+			//changequest 18040,18041;
+			close;
+		}
+		mes "[Assassin Guildsman]";
+		mes "No. That look in";
+		mes "your eyes. I'm sure";
+		mes "there is a reason that";
+		mes "you have come here...";
+		close;
+	}
+	else {
+		mes "[Assassin Guildsman]";
+		mes "It's very dry and";
+		mes "windy today. I like this";
+		mes "weather. It feels like it";
+		mes "perfectly matches the soul";
+		mes "of a true Assassin, the loner";
+		mes "that hides in the shadows.";
+		close;
+	}
+}
+
+que_job01,10,16,5	script	Marjana#poison	885,{
+	if (prt_curse == 24) {
+		mes "[Marjana]";
+		mes "What business brings";
+		mes "you here? I'm giving";
+		mes "you 4 minutes to speak";
+		mes "with me, so be direct.";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "I want to learn";
+		mes "more about poison";
+		mes "and confirm if it was";
+		mes "used to kill someone.";
+		next;
+		mes "[Marjana]";
+		mes "Poison? You've come";
+		mes "to just the right person.";
+		mes "If I don't know the answer,";
+		mes "I doubt you'll find anyone";
+		mes "else that would. Ask away.";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "Is it true that an";
+		mes "Assassin's poison";
+		mes "can be so powerful,";
+		mes "that just one drop";
+		mes "can kill a person?";
+		next;
+		mes "[Marjana]";
+		mes "It's true that such powerful";
+		mes "poison exists, but such deadly";
+		mes "poison is usually only used by";
+		mes "Assassin Crosses. Generally,";
+		mes "normal Assassins use poisons";
+		mes "that are much less potent.";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "Alright. Can you make";
+		mes "a poison that leaves a";
+		mes "specific mark on the body?";
+		next;
+		mes "[Marjana]";
+		mes "Sure. There's all kinds of";
+		mes "poisons that exist that I'm";
+		mes "sure you can't even imagine.";
+		mes "However, poisons that leave";
+		mes "specific marks are difficult to";
+		mes "use, and few can handle them.";
+		next;
+		mes "[Marjana]";
+		mes "The types of marks";
+		mes "that are left behind all";
+		mes "depend on the materials";
+		mes "used to create the poison.";
+		mes "Since some materials are";
+		mes "exclusive to certain areas...";
+		next;
+		mes "[Marjana]";
+		mes "Well, the type of mark";
+		mes "that was left behind could";
+		mes "actually serve as some kind";
+		mes "of clue. What was the mark";
+		mes "on the victim's body?";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "We're not sure if";
+		mes "poison was used yet,";
+		mes "but there are marks that";
+		mes "look like snake scales";
+		mes "left on the bodies.";
+		next;
+		mes "[Marjana]";
+		mes "Hmm. You know, if I had";
+		mes "to guess, I would say that";
+		mes "poison was probably used.";
+		mes "But the poison would have";
+		mes "to originate from outside of";
+		mes "the Rune-Midgarts Kingdom...";
+		next;
+		mes "[Marjana]";
+		mes "是啊……";
+		mes "The materials used to";
+		mes "make those snake scale";
+		mes "marks... Some of them can't";
+		mes "even be found here on the";
+		mes "設立的。";
+		next;
+		mes "[Marjana]";
+		mes "We're running out of time.";
+		mes "Listen, you can confirm whether";
+		mes "poison was used to kill someone";
+		mes "by mixing a Yellow Gemstone with a Green Potion, and sprinkling";
+		mes "the solution on the body.";
+		next;
+		mes "[Marjana]";
+		mes "If poison was used, the";
+		mes "solution with react with";
+		mes "the body. But this method";
+		mes "won't work if too much time";
+		mes "has passed after the murder.";
+		mes "You better try this soon...";
+		set prt_curse,25;
+		close;
+	}
+
+OnInit:
+	disablenpc "Marjana#poison";
+	end;
+
+OnEnable:
+	enablenpc "Marjana#poison";
+	end;
+}
+
+morocc,45,103,0	script	#prtcurse	-1,2,2,{
+OnTouch:
+	if (prt_curse == 25) {
+		mes "["+strcharinfo(0)+"]";
+		mes "Hm. I'd better review";
+		mes "the facts I've learned so";
+		mes "that I can better focus on";
+		mes "this investigation. Let's see~";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "Long ago, the giant serpent";
+		mes "Jormungand threatened mankind.";
+		mes "7 warriors defeated Jormungand, led by Tristram III of the Geoborg";
+		mes "family, but Jormungand cursed the Geoborg bloodline in its defeat.";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "Ever since, the curse kills";
+		mes "the first born prince of the";
+		mes "Geoborg family at an early age.";
+		mes "However, all of the princes of";
+		mes "this generation were killed.";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "According to what I've";
+		mes "learned from that assassin,";
+		mes "the first prince died from the";
+		mes "curse, and the other two may";
+		mes "have died from poisoning.";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "It's most likely that if";
+		mes "poison was used, then the";
+		mes "person who used it was an";
+		mes "assassin from outside of the";
+		mes "Rune-Midgarts Kingdom. Yes,";
+		mes "that's about everything I know.";
+		next;
+		mes "["+strcharinfo(0)+"]";
+		mes "Now, that historian Rodafrian";
+		mes "has been waiting for me to tell";
+		mes "her the lyrics of that song, but Father Bamph is also waiting";
+		mes "for the info I've learned from the Assassin Guild. What should I do?";
+		next;
+		if (select("Go to Rodafrian:Go to Father Bamph") == 1) {
+			mes "["+strcharinfo(0)+"]";
+			mes "Well, it's easier for me";
+			mes "to visit Rodafrian now.";
+			mes "She's much closer than";
+			mes "Father Bamph, so I guess";
+			mes "that I'll go talk to her first.";
+			set prt_curse,30;
+			//changequest 18041,18042;
+			close;
+		}
+		mes "["+strcharinfo(0)+"]";
+		mes "Well, it's more important";
+		mes "that I go see Father Bamph";
+		mes "and investigate the princes'";
+		mes "bodies. I better head over";
+		mes "to Prontera right away.";
+		set prt_curse,50;
+		//changequest 18041,18043;
+		close;
+	}
+}
+
+prt_in,162,99,4	script	圖書管理員#curse	67,{
+	if (checkweight(1201,1) == 0) {
+		mes "^3355FF等一下！";
+		mes "你現在帶了太多東西了。";
+		mes "請先使用卡普拉服務";
+		mes "存放一些物品後再來。^000000";
+		close;
+	}
+	if (prt_curse == 3) {
+		if (countitem(7431) < 1) {
+			mes "[圖書管理員]";
+			mes "請確保使用後將圖書歸還到";
+			mes "正確的位置。我們沒有足夠的";
+			mes "人手來整理所有這些書......";
+			next;
+			if (select("報告書籍遺失:結束對話") == 1) {
+				mes "[圖書管理員]";
+				mes "噢，你弄丟了一些書？";
+				mes "請寫下書名並支付700 Zeny的";
+				mes "罰款。之後，我們會提供";
+				mes "替換的副本給你。";
+				next;
+				if (Zeny > 699) {
+					mes "[圖書管理員]";
+					mes "啊，好了。";
+					mes "請收下這些替換的副本，";
+					mes "盡量不要再弄丟了。謝謝。";
+					set Zeny, Zeny-700;
+					getitem 7431,1; //Books
+					close;
+				}
+				mes "[圖書管理員]";
+				mes "嗯......";
+				mes "請盡快帶著700 Zeny";
+				mes "來支付遺失書籍的";
+				mes "罰款。";
+				close;
+			}
+			mes "[圖書管理員]";
+			mes "請在圖書館內";
+			mes "保持安靜。";
+			mes "感謝你的配合。";
+			close;
+		}
+		else {
+			mes "[圖書管理員]";
+			mes "當圖書管理員還挺辛苦的。";
+			mes "人們把書到處亂放，卻又期望";
+			mes "它們被整理好。而且書總是";
+			mes "會弄丟......";
+			next;
+			mes "[圖書管理員]";
+			mes "當你必須收拾他們的";
+			mes "爛攤子時，你就會";
+			mes "意識到人們有多麼";
+			mes "馬虎了。";
+			close;
+		}
+	}
+	else {
+		mes "[圖書管理員]";
+		mes "當圖書管理員還挺辛苦的。";
+		mes "人們把書到處亂放，卻又期望";
+		mes "它們被整理好。而且書總是";
+		mes "會弄丟......";
+		next;
+		mes "[圖書管理員]";
+		mes "當你必須收拾他們的";
+		mes "爛攤子時，你就會";
+		mes "意識到人們有多麼";
+		mes "馬虎了。";
+		close;
+	}
+}

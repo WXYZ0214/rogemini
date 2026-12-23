@@ -1,0 +1,7359 @@
+{
+ "meta": {
+  "generated": "2026-10-08",
+  "requires_merge_rule": "rAthena SkillDatabase::parseBodyNode 以 Id 合併：import 有出現的頂層欄位才覆蓋；Requires 是「逐子欄位」合併——import 的 Requires 只寫 SpCost 時，只覆蓋 SpCost，HpCost／Weapon／State／ItemCost 等保留 Pre-Re 原值（exists=true 時缺少的子欄位不會被清空）。單一數值套用到所有等級；清單形式只設定列出的等級，其後若成線性則外插，否則沿用最後一級。",
+  "notes": "伺服器為 Pre-Re（renewal.hpp 定義 PRERE，RENEWAL／RENEWAL_CAST／RENEWAL_LVDMG 皆未定義）。RE_LVL_DMOD／RE_LVL_MDMOD 為空巨集，所以公式中的「×BaseLv/100」「×BaseLv/150」完全不套用；最高 BaseLv 為 99（db/pre-re/job_exp.yml，所有職業群組 MaxBaseLevel 99），即使開 RENEWAL 也只在 BaseLv>99 才會生效。只有直接呼叫 status_get_lv 的公式（例：SR_WINDMILL、SR_GATEOFHELL、高階治癒）才吃 BaseLv。FixedCastTime 只在 RENEWAL_CAST 下讀取，Pre-Re 一律為 0；cast_ms 為全變動詠唱，受 DEX 縮短（castrate_dex_scale 150），標示 IgnoreDex 者除外。HitCount 正值＝總傷害乘以段數，負值＝只分段顯示（DAMAGE_DIV_FIX，battle.cpp:4379）。公式裡的 JobLv：一般二轉最高 50，進階二轉最高 70。pvp_rate 來自 db/import/skill_damage_db.txt（BL_PC，Map 15＝一般／PVP／GVG／BG），只影響打玩家。duration_ms 為 skill_db Duration1。"
+ },
+ "skills": {
+  "RK_HUNDREDSPEAR": {
+   "id": 2004,
+   "aegis": "RK_HUNDREDSPEAR",
+   "name": "百矛穿刺",
+   "cap": 10,
+   "db_max": 10,
+   "kind": "weapon",
+   "formula": "ATK (600 + 200×Lv + 50×螺旋穿刺Lv)%，5 段顯示（總傷不變）；需矛",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK 800%（分 5 段顯示，總傷不變），另 +50%×螺旋穿刺(LK_SPIRALPIERCE)等級",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 3000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "ATK 1000%（分 5 段顯示，總傷不變），另 +50%×螺旋穿刺(LK_SPIRALPIERCE)等級",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 900,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 3000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "ATK 1200%（分 5 段顯示，總傷不變），另 +50%×螺旋穿刺(LK_SPIRALPIERCE)等級",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 800,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 3000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "ATK 1400%（分 5 段顯示，總傷不變），另 +50%×螺旋穿刺(LK_SPIRALPIERCE)等級",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 700,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 3000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "ATK 1600%（分 5 段顯示，總傷不變），另 +50%×螺旋穿刺(LK_SPIRALPIERCE)等級",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 600,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 3000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 6,
+     "effect": "ATK 1800%（分 5 段顯示，總傷不變），另 +50%×螺旋穿刺(LK_SPIRALPIERCE)等級",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 3000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 7,
+     "effect": "ATK 2000%（分 5 段顯示，總傷不變），另 +50%×螺旋穿刺(LK_SPIRALPIERCE)等級",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 400,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 3000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 8,
+     "effect": "ATK 2200%（分 5 段顯示，總傷不變），另 +50%×螺旋穿刺(LK_SPIRALPIERCE)等級",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 300,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 3000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 9,
+     "effect": "ATK 2400%（分 5 段顯示，總傷不變），另 +50%×螺旋穿刺(LK_SPIRALPIERCE)等級",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 200,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 3000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 10,
+     "effect": "ATK 2600%（分 5 段顯示，總傷不變），另 +50%×螺旋穿刺(LK_SPIRALPIERCE)等級",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 100,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 3000,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": -50,
+   "notes": "需裝備：單手矛／雙手矛 龍之氣息／衝鋒穿刺計數等四轉加成在本服不會出現。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5305"
+   ]
+  },
+  "RK_DRAGONTRAINING": {
+   "id": 2007,
+   "aegis": "RK_DRAGONTRAINING",
+   "name": "龍駕馭",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "passive",
+   "formula": "被動：學會即讓「槍術精通」每級額外 +10 ATK（持矛）；騎龍時負重 +(500+200×Lv)、騎龍 ASPD 懲罰 (25−5×Lv)%",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "持矛時槍術精通每級額外 +10 ATK；騎龍：負重 +700、ASPD 懲罰 20%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "持矛時槍術精通每級額外 +10 ATK；騎龍：負重 +900、ASPD 懲罰 15%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "持矛時槍術精通每級額外 +10 ATK；騎龍：負重 +1100、ASPD 懲罰 10%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "持矛時槍術精通每級額外 +10 ATK；騎龍：負重 +1300、ASPD 懲罰 5%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "持矛時槍術精通每級額外 +10 ATK；騎龍：負重 +1500、ASPD 懲罰 0%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "槍術精通加成只要學會本技能即生效（不需騎龍）。沒有本技能時角色無法維持騎龍狀態；本服是否有騎龍途徑未確認。龍之氣息不在天賦清單內。",
+   "confidence": "medium",
+   "source_refs": [
+    "battle.cpp:2360",
+    "status.cpp:3809",
+    "status.cpp:5019",
+    "pc.cpp:12195"
+   ]
+  },
+  "RK_IGNITIONBREAK": {
+   "id": 2006,
+   "aegis": "RK_IGNITIONBREAK",
+   "name": "致命爆裂",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "weapon",
+   "formula": "ATK (450×Lv)%，以目標為中心 11×11 範圍；Pre-Re 無距離衰減",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK 450%，11×11 範圍",
+     "sp": 35,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "ATK 900%，11×11 範圍",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "ATK 1350%，11×11 範圍",
+     "sp": 45,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "ATK 1800%，11×11 範圍",
+     "sp": 50,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "ATK 2250%，11×11 範圍",
+     "sp": 55,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": -50,
+   "notes": "需裝備：短劍／單手劍／雙手劍／單手矛／雙手矛 屬性依武器。距離遞減公式只存在於 NPC 版本，玩家版全範圍同倍率。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5331",
+    "skill.cpp:9425"
+   ]
+  },
+  "RK_PHANTOMTHRUST": {
+   "id": 2020,
+   "aegis": "RK_PHANTOMTHRUST",
+   "name": "幻象突刺",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "weapon",
+   "formula": "ATK (50×Lv + 10×槍術精通Lv)%，把目標拉到身前；需矛",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK (50 + 10×槍術精通Lv)%（槍術精通 10 級時 150%），拉近目標",
+     "sp": 15,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "ATK (100 + 10×槍術精通Lv)%（槍術精通 10 級時 200%），拉近目標",
+     "sp": 18,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "ATK (150 + 10×槍術精通Lv)%（槍術精通 10 級時 250%），拉近目標",
+     "sp": 21,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "ATK (200 + 10×槍術精通Lv)%（槍術精通 10 級時 300%），拉近目標",
+     "sp": 24,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "ATK (250 + 10×槍術精通Lv)%（槍術精通 10 級時 350%），拉近目標",
+     "sp": 27,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "需裝備：單手矛／雙手矛 無法對華麗金屬（Emperium）使用。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5351",
+    "skill.cpp:6928"
+   ]
+  },
+  "RK_SONICWAVE": {
+   "id": 2002,
+   "aegis": "RK_SONICWAVE",
+   "name": "音速衝擊波",
+   "cap": 5,
+   "db_max": 10,
+   "kind": "weapon",
+   "formula": "ATK (1050 + 150×Lv)% ×3 段（總傷 ×3）；命中率 ×(1 + 3×Lv%)",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK 1200% ×3 段（合計 3600%），命中 +3%",
+     "sp": 33,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "ATK 1350% ×3 段（合計 4050%），命中 +6%",
+     "sp": 36,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "ATK 1500% ×3 段（合計 4500%），命中 +9%",
+     "sp": 39,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "ATK 1650% ×3 段（合計 4950%），命中 +12%",
+     "sp": 42,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "ATK 1800% ×3 段（合計 5400%），命中 +15%",
+     "sp": 45,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": -50,
+   "notes": "skill_db HitCount=3 為正值，總傷害乘 3。資料庫上限 10 級，天賦上限 5 級。對玩家 -50%。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5301",
+    "battle.cpp:3316",
+    "battle.cpp:4379"
+   ]
+  },
+  "LG_CANNONSPEAR": {
+   "id": 2307,
+   "aegis": "LG_CANNONSPEAR",
+   "name": "加農炮攻擊",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "weapon",
+   "formula": "ATK ((120 + STR)×Lv)%，目標周圍 3×3；需矛",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK ((120+STR)×1)%（STR 99 時 219%）",
+     "sp": 12,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "ATK ((120+STR)×2)%（STR 99 時 438%）",
+     "sp": 16,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "ATK ((120+STR)×3)%（STR 99 時 657%）",
+     "sp": 20,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "ATK ((120+STR)×4)%（STR 99 時 876%）",
+     "sp": 24,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "ATK ((120+STR)×5)%（STR 99 時 1095%）",
+     "sp": 28,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "需裝備：單手矛／雙手矛 槍痕（SC_SPEAR_SCAR）+400% 為四轉狀態，本服不會出現。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5493"
+   ]
+  },
+  "LG_EARTHDRIVE": {
+   "id": 2323,
+   "aegis": "LG_EARTHDRIVE",
+   "name": "大地毀滅",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "weapon",
+   "formula": "ATK (380×Lv + STR + VIT)%，自身周圍範圍，5 段顯示；需盾牌",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK (380 + STR + VIT)%（分 5 段顯示，總傷不變），範圍 3×3",
+     "sp": 52,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 7000,
+     "duration_ms": 3000
+    },
+    {
+     "lv": 2,
+     "effect": "ATK (760 + STR + VIT)%（分 5 段顯示，總傷不變），範圍 3×3",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 6000,
+     "duration_ms": 6000
+    },
+    {
+     "lv": 3,
+     "effect": "ATK (1140 + STR + VIT)%（分 5 段顯示，總傷不變），範圍 5×5",
+     "sp": 68,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 9000
+    },
+    {
+     "lv": 4,
+     "effect": "ATK (1520 + STR + VIT)%（分 5 段顯示，總傷不變），範圍 5×5",
+     "sp": 76,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 4000,
+     "duration_ms": 12000
+    },
+    {
+     "lv": 5,
+     "effect": "ATK (1900 + STR + VIT)%（分 5 段顯示，總傷不變），範圍 7×7",
+     "sp": 84,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 3000,
+     "duration_ms": 15000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "需裝備盾牌 會清除範圍內的地面技能。不吃武器精通／精煉加成。程式中沒有附加降防／降攻速狀態（SC_EARTHDRIVE 無效果）。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5552",
+    "battle.cpp:3466",
+    "skill.cpp:11546"
+   ]
+  },
+  "LG_SHIELDSPELL": {
+   "id": 2315,
+   "aegis": "LG_SHIELDSPELL",
+   "name": "盾咒",
+   "cap": 3,
+   "db_max": 3,
+   "kind": "buff",
+   "formula": "Lv1：每 3 秒回 3% MaxHP；Lv2：每 5 秒回 3% MaxSP；Lv3：ATK／MATK +150；需盾牌",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "每 3 秒回復 3% MaxHP（持續 3 秒）",
+     "sp": 50,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 2000,
+     "duration_ms": 3000
+    },
+    {
+     "lv": 2,
+     "effect": "每 5 秒回復 3% MaxSP（持續 30 秒）",
+     "sp": 50,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 2000,
+     "duration_ms": 30000
+    },
+    {
+     "lv": 3,
+     "effect": "ATK +150、MATK +150（持續 30 秒）",
+     "sp": 50,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 2000,
+     "duration_ms": 30000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "需裝備盾牌 本服版本各等級效果固定，不依盾牌 DEF／MDEF／精煉選擇。Lv1 持續僅 3 秒（db Duration1=3000）。回復間隔取自程式註解。",
+   "confidence": "medium",
+   "source_refs": [
+    "skill.cpp:8738",
+    "status.cpp:12902"
+   ]
+  },
+  "LG_PINPOINTATTACK": {
+   "id": 2312,
+   "aegis": "LG_PINPOINTATTACK",
+   "name": "精準攻擊",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "weapon",
+   "formula": "ATK (100×Lv + 5×AGI)%，衝到目標身邊；附加效果依等級：1 出血／2 破頭盔／3 破盾／4 破鎧甲／5 破武器",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK (100 + 5×AGI)%，出血（機率 35 + (AGI+BaseLv)/10 %）",
+     "sp": 50,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 2,
+     "effect": "ATK (200 + 5×AGI)%，破壞頭盔（機率 40 + (AGI+BaseLv)/10 %）",
+     "sp": 50,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 3,
+     "effect": "ATK (300 + 5×AGI)%，破壞盾牌（機率 45 + (AGI+BaseLv)/10 %）",
+     "sp": 50,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 4,
+     "effect": "ATK (400 + 5×AGI)%，破壞鎧甲（機率 50 + (AGI+BaseLv)/10 %）",
+     "sp": 50,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 5,
+     "effect": "ATK (500 + 5×AGI)%，破壞武器（機率 55 + (AGI+BaseLv)/10 %）",
+     "sp": 50,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 5000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "需裝備：單手矛／雙手矛 附加效果機率用的是「已學等級」。需矛。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5529",
+    "skill.cpp:1972",
+    "skill.cpp:7272"
+   ]
+  },
+  "LG_MOONSLASHER": {
+   "id": 2320,
+   "aegis": "LG_MOONSLASHER",
+   "name": "半月斬",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "weapon",
+   "formula": "ATK (120×Lv + 80×過載打擊Lv)%，自身周圍 7×7；需矛",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK 120%（+80%×過載打擊等級），7×7 範圍",
+     "sp": 20,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 6000,
+     "duration_ms": 1000
+    },
+    {
+     "lv": 2,
+     "effect": "ATK 240%（+80%×過載打擊等級），7×7 範圍",
+     "sp": 24,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 1000
+    },
+    {
+     "lv": 3,
+     "effect": "ATK 360%（+80%×過載打擊等級），7×7 範圍",
+     "sp": 28,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 4000,
+     "duration_ms": 1000
+    },
+    {
+     "lv": 4,
+     "effect": "ATK 480%（+80%×過載打擊等級），7×7 範圍",
+     "sp": 32,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 3000,
+     "duration_ms": 1000
+    },
+    {
+     "lv": 5,
+     "effect": "ATK 600%（+80%×過載打擊等級），7×7 範圍",
+     "sp": 36,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 2000,
+     "duration_ms": 1000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "需裝備：單手矛／雙手矛 過載打擊（LG_OVERBRAND）不在天賦內，加成通常為 0；施放後給予的「過載打擊預備」狀態也無用。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5540",
+    "skill.cpp:1993"
+   ]
+  },
+  "LG_HESPERUSLIT": {
+   "id": 2324,
+   "aegis": "LG_HESPERUSLIT",
+   "name": "黃昏星之光",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "weapon",
+   "formula": "ATK (300×Lv + VIT/6)% ×3 段（總傷 ×3）；有「靈感」時改 450×Lv；需矛",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK (300 + VIT/6)% ×3 段（總傷 ×3）",
+     "sp": 80,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 3000,
+     "cooldown_ms": 20000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "ATK (600 + VIT/6)% ×3 段（總傷 ×3）",
+     "sp": 90,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 3000,
+     "cooldown_ms": 20000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "ATK (900 + VIT/6)% ×3 段（總傷 ×3）",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 3000,
+     "cooldown_ms": 20000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "ATK (1200 + VIT/6)% ×3 段（總傷 ×3）",
+     "sp": 110,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 3000,
+     "cooldown_ms": 20000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "ATK (1500 + VIT/6)% ×3 段（總傷 ×3）",
+     "sp": 120,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 3000,
+     "cooldown_ms": 20000,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": -50,
+   "notes": "需裝備：單手矛／雙手矛 HitCount=3 為正值，總傷害乘 3。集結（LG_BANDING）人數 >4 轉聖屬性、>5 追加精準打擊——集結不在天賦內，通常不會觸發。對玩家 -50%。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5561",
+    "battle.cpp:3561",
+    "skill.cpp:2006"
+   ]
+  },
+  "LG_BANISHINGPOINT": {
+   "id": 2308,
+   "aegis": "LG_BANISHINGPOINT",
+   "name": "放逐攻擊",
+   "cap": 10,
+   "db_max": 10,
+   "kind": "weapon",
+   "formula": "ATK (100×Lv + 70×狂擊Lv)%；命中 +5×Lv%；需矛",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK (100 + 70×狂擊Lv)%（狂擊 10 級時 800%），命中 +5%",
+     "sp": 20,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "ATK (200 + 70×狂擊Lv)%（狂擊 10 級時 900%），命中 +10%",
+     "sp": 20,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "ATK (300 + 70×狂擊Lv)%（狂擊 10 級時 1000%），命中 +15%",
+     "sp": 20,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "ATK (400 + 70×狂擊Lv)%（狂擊 10 級時 1100%），命中 +20%",
+     "sp": 20,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "ATK (500 + 70×狂擊Lv)%（狂擊 10 級時 1200%），命中 +25%",
+     "sp": 20,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 6,
+     "effect": "ATK (600 + 70×狂擊Lv)%（狂擊 10 級時 1300%），命中 +30%",
+     "sp": 25,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 7,
+     "effect": "ATK (700 + 70×狂擊Lv)%（狂擊 10 級時 1400%），命中 +35%",
+     "sp": 25,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 8,
+     "effect": "ATK (800 + 70×狂擊Lv)%（狂擊 10 級時 1500%），命中 +40%",
+     "sp": 25,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 9,
+     "effect": "ATK (900 + 70×狂擊Lv)%（狂擊 10 級時 1600%），命中 +45%",
+     "sp": 25,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 10,
+     "effect": "ATK (1000 + 70×狂擊Lv)%（狂擊 10 級時 1700%），命中 +50%",
+     "sp": 25,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "需裝備：單手矛／雙手矛 槍痕 +800% 為四轉狀態，本服不會出現。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5502",
+    "battle.cpp:3325"
+   ]
+  },
+  "LG_SHIELDPRESS": {
+   "id": 2310,
+   "aegis": "LG_SHIELDPRESS",
+   "name": "重壓盾擊",
+   "cap": 5,
+   "db_max": 10,
+   "kind": "weapon",
+   "formula": "ATK (200×Lv + STR + 盾牌重量)% ×5 段（總傷 ×5），另加固定 ATK = VIT × 盾牌精煉；需盾牌",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK (200 + STR + 盾重)% ×5 段（總傷 ×5）",
+     "sp": 10,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "ATK (400 + STR + 盾重)% ×5 段（總傷 ×5）",
+     "sp": 12,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "ATK (600 + STR + 盾重)% ×5 段（總傷 ×5）",
+     "sp": 14,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "ATK (800 + STR + 盾重)% ×5 段（總傷 ×5）",
+     "sp": 16,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "ATK (1000 + STR + 盾重)% ×5 段（總傷 ×5）",
+     "sp": 18,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": -50,
+   "notes": "需裝備盾牌 HitCount=5 為正值，總傷害乘 5。不吃武器精通／精煉／星星加成。資料庫上限 10 級，天賦上限 5 級。對玩家 -50%。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5515",
+    "battle.cpp:6541",
+    "battle.cpp:3465"
+   ]
+  },
+  "NC_AXETORNADO": {
+   "id": 2280,
+   "aegis": "NC_AXETORNADO",
+   "name": "戰斧颶風",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "weapon",
+   "formula": "ATK (200 + 180×Lv + 2×VIT)%，自身周圍，6 段顯示；需斧；消耗 HP",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK (380 + 2×VIT)%（分 6 段顯示，總傷不變），範圍 5×5",
+     "sp": 18,
+     "hp": 20,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 4000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "ATK (560 + 2×VIT)%（分 6 段顯示，總傷不變），範圍 5×5",
+     "sp": 20,
+     "hp": 40,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 3500,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "ATK (740 + 2×VIT)%（分 6 段顯示，總傷不變），範圍 7×7",
+     "sp": 22,
+     "hp": 60,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 3000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "ATK (920 + 2×VIT)%（分 6 段顯示，總傷不變），範圍 7×7",
+     "sp": 24,
+     "hp": 80,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 2500,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "ATK (1100 + 2×VIT)%（分 6 段顯示，總傷不變），範圍 7×7",
+     "sp": 26,
+     "hp": 100,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "需裝備：單手斧／雙手斧 斧頭踐踏（SC_AXE_STOMP）+380% 為四轉狀態，本服不會出現。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5470"
+   ]
+  },
+  "NC_AXEBOOMERANG": {
+   "id": 2278,
+   "aegis": "NC_AXEBOOMERANG",
+   "name": "迴旋斧",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "weapon",
+   "formula": "ATK (250 + 50×Lv + 武器重量)%；需斧",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK (300 + 武器重量)%",
+     "sp": 20,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 5000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "ATK (350 + 武器重量)%",
+     "sp": 22,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 4500,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "ATK (400 + 武器重量)%",
+     "sp": 24,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 4000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "ATK (450 + 武器重量)%",
+     "sp": 26,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 3500,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "ATK (500 + 武器重量)%",
+     "sp": 28,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 3000,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "需裝備：單手斧／雙手斧 武器重量為實際顯示重量。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5451"
+   ]
+  },
+  "NC_TRAININGAXE": {
+   "id": 2276,
+   "aegis": "NC_TRAININGAXE",
+   "name": "斧頭使用熟練度",
+   "cap": 10,
+   "db_max": 10,
+   "kind": "passive",
+   "formula": "被動：持斧 ATK +5×Lv、HIT +3×Lv；持鈍器 ATK +4×Lv、HIT +2×Lv",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "斧：ATK +5、HIT +3；鈍器：ATK +4、HIT +2",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "斧：ATK +10、HIT +6；鈍器：ATK +8、HIT +4",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "斧：ATK +15、HIT +9；鈍器：ATK +12、HIT +6",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "斧：ATK +20、HIT +12；鈍器：ATK +16、HIT +8",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "斧：ATK +25、HIT +15；鈍器：ATK +20、HIT +10",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 6,
+     "effect": "斧：ATK +30、HIT +18；鈍器：ATK +24、HIT +12",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 7,
+     "effect": "斧：ATK +35、HIT +21；鈍器：ATK +28、HIT +14",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 8,
+     "effect": "斧：ATK +40、HIT +24；鈍器：ATK +32、HIT +16",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 9,
+     "effect": "斧：ATK +45、HIT +27；鈍器：ATK +36、HIT +18",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 10,
+     "effect": "斧：ATK +50、HIT +30；鈍器：ATK +40、HIT +20",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:2368",
+    "status.cpp:4865"
+   ]
+  },
+  "NC_MADOLICENCE": {
+   "id": 2255,
+   "aegis": "NC_MADOLICENCE",
+   "name": "魔導機甲執照",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "passive",
+   "formula": "被動：ATK +15×Lv（不需魔導機甲）；搭乘魔導機甲時移動速度懲罰 (50−10×Lv)%，Lv5 改為加速 25%",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK +15；魔導機甲移速懲罰 40%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "ATK +30；魔導機甲移速懲罰 30%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "ATK +45；魔導機甲移速懲罰 20%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "ATK +60；魔導機甲移速懲罰 10%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "ATK +75；魔導機甲移速 +25%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "ATK 加成任何職業學會即生效。本服是否能搭乘魔導機甲未確認。",
+   "confidence": "medium",
+   "source_refs": [
+    "battle.cpp:2305",
+    "status.cpp:8696"
+   ]
+  },
+  "NC_RESEARCHFE": {
+   "id": 2277,
+   "aegis": "NC_RESEARCHFE",
+   "name": "火焰與大地的研究",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "passive",
+   "formula": "被動：對火／地屬性怪物 ATK +10×Lv；被火／地屬性怪物攻擊時 DEF +10×Lv",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "對火、地屬性 ATK +10；受火、地屬性怪物攻擊 DEF +10",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "對火、地屬性 ATK +20；受火、地屬性怪物攻擊 DEF +20",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "對火、地屬性 ATK +30；受火、地屬性怪物攻擊 DEF +30",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "對火、地屬性 ATK +40；受火、地屬性怪物攻擊 DEF +40",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "對火、地屬性 ATK +50；受火、地屬性怪物攻擊 DEF +50",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "DEF 加成只對怪物攻擊有效。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:2302",
+    "battle.cpp:6874"
+   ]
+  },
+  "NC_POWERSWING": {
+   "id": 2279,
+   "aegis": "NC_POWERSWING",
+   "name": "揮斧重擊",
+   "cap": 10,
+   "db_max": 10,
+   "kind": "weapon",
+   "formula": "ATK (300 + 100×Lv + (STR+DEX)/2)%；10% 暈眩",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK (400 + (STR+DEX)/2)%，10% 暈眩",
+     "sp": 20,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 2000
+    },
+    {
+     "lv": 2,
+     "effect": "ATK (500 + (STR+DEX)/2)%，10% 暈眩",
+     "sp": 22,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 2000
+    },
+    {
+     "lv": 3,
+     "effect": "ATK (600 + (STR+DEX)/2)%，10% 暈眩",
+     "sp": 24,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 2000
+    },
+    {
+     "lv": 4,
+     "effect": "ATK (700 + (STR+DEX)/2)%，10% 暈眩",
+     "sp": 26,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 2000
+    },
+    {
+     "lv": 5,
+     "effect": "ATK (800 + (STR+DEX)/2)%，10% 暈眩",
+     "sp": 28,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 2000
+    },
+    {
+     "lv": 6,
+     "effect": "ATK (900 + (STR+DEX)/2)%，10% 暈眩",
+     "sp": 30,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 2000
+    },
+    {
+     "lv": 7,
+     "effect": "ATK (1000 + (STR+DEX)/2)%，10% 暈眩",
+     "sp": 32,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 2000
+    },
+    {
+     "lv": 8,
+     "effect": "ATK (1100 + (STR+DEX)/2)%，10% 暈眩",
+     "sp": 34,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 2000
+    },
+    {
+     "lv": 9,
+     "effect": "ATK (1200 + (STR+DEX)/2)%，10% 暈眩",
+     "sp": 36,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 2000
+    },
+    {
+     "lv": 10,
+     "effect": "ATK (1300 + (STR+DEX)/2)%，10% 暈眩",
+     "sp": 38,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 2000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "skill_db 未限制武器。ABR 戰士加倍為四轉，本服不會出現。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5461",
+    "skill.cpp:1966"
+   ]
+  },
+  "GN_SPORE_EXPLOSION": {
+   "id": 2481,
+   "aegis": "GN_SPORE_EXPLOSION",
+   "name": "爆炸孢子",
+   "cap": 10,
+   "db_max": 10,
+   "kind": "weapon",
+   "formula": "ATK (400 + 200×Lv)% ×2 段（總傷 ×2），目標周圍範圍；消耗炸彈蘑菇孢子",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK 600% ×2 段（合計 1200%），範圍 3×3",
+     "sp": 48,
+     "hp": 0,
+     "cast_ms": 1500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "ATK 800% ×2 段（合計 1600%），範圍 3×3",
+     "sp": 52,
+     "hp": 0,
+     "cast_ms": 1500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "ATK 1000% ×2 段（合計 2000%），範圍 5×5",
+     "sp": 56,
+     "hp": 0,
+     "cast_ms": 1500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "ATK 1200% ×2 段（合計 2400%），範圍 5×5",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 1500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "ATK 1400% ×2 段（合計 2800%），範圍 7×7",
+     "sp": 64,
+     "hp": 0,
+     "cast_ms": 1500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 6,
+     "effect": "ATK 1600% ×2 段（合計 3200%），範圍 7×7",
+     "sp": 68,
+     "hp": 0,
+     "cast_ms": 1500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 7,
+     "effect": "ATK 1800% ×2 段（合計 3600%），範圍 9×9",
+     "sp": 72,
+     "hp": 0,
+     "cast_ms": 1500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 8,
+     "effect": "ATK 2000% ×2 段（合計 4000%），範圍 9×9",
+     "sp": 76,
+     "hp": 0,
+     "cast_ms": 1500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 9,
+     "effect": "ATK 2200% ×2 段（合計 4400%），範圍 11×11",
+     "sp": 80,
+     "hp": 0,
+     "cast_ms": 1500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 10,
+     "effect": "ATK 2400% ×2 段（合計 4800%），範圍 11×11",
+     "sp": 84,
+     "hp": 0,
+     "cast_ms": 1500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": -50,
+   "notes": "消耗：炸彈蘑菇孢子×1 HitCount=2 為正值，總傷害乘 2。命中後給予「孢子爆炸」狀態（受遠距離傷害 +10%，BOSS +5%），但 db Duration1=0，狀態可能瞬間結束。對玩家 -50%。",
+   "confidence": "medium",
+   "source_refs": [
+    "battle.cpp:5695",
+    "battle.cpp:1752",
+    "skill.cpp:2042"
+   ]
+  },
+  "GN_REMODELING_CART": {
+   "id": 2475,
+   "aegis": "GN_REMODELING_CART",
+   "name": "手推車改良",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "passive",
+   "formula": "被動：手推車負重上限 +500×Lv；手推車衝擊／手推車旋風命中 +4×Lv；手推車旋風 +50%×Lv",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "手推車負重 +500、相關技能命中 +4、手推車旋風 +50%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "手推車負重 +1000、相關技能命中 +8、手推車旋風 +100%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "手推車負重 +1500、相關技能命中 +12、手推車旋風 +150%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "手推車負重 +2000、相關技能命中 +16、手推車旋風 +200%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "手推車負重 +2500、相關技能命中 +20、手推車旋風 +250%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "手推車旋風的 +50%×Lv 只在手推車內有物品時加算。",
+   "confidence": "high",
+   "source_refs": [
+    "status.cpp:3899",
+    "battle.cpp:3322",
+    "battle.cpp:5686"
+   ]
+  },
+  "GN_CRAZYWEED": {
+   "id": 2483,
+   "aegis": "GN_CRAZYWEED",
+   "name": "瘋狂野草",
+   "cap": 10,
+   "db_max": 10,
+   "kind": "weapon",
+   "formula": "在目標點隨機生成 (3 + Lv/2) 株荊棘，每株 ATK (700 + 100×Lv)%、地屬性、5×5；消耗帶刺植物種子",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "3 株，每株 ATK 800%（地屬性，5×5）",
+     "sp": 24,
+     "hp": 0,
+     "cast_ms": 3000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "4 株，每株 ATK 900%（地屬性，5×5）",
+     "sp": 28,
+     "hp": 0,
+     "cast_ms": 3500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "4 株，每株 ATK 1000%（地屬性，5×5）",
+     "sp": 32,
+     "hp": 0,
+     "cast_ms": 4000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "5 株，每株 ATK 1100%（地屬性，5×5）",
+     "sp": 36,
+     "hp": 0,
+     "cast_ms": 4500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "5 株，每株 ATK 1200%（地屬性，5×5）",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 5000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 6,
+     "effect": "6 株，每株 ATK 1300%（地屬性，5×5）",
+     "sp": 44,
+     "hp": 0,
+     "cast_ms": 5500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 7,
+     "effect": "6 株，每株 ATK 1400%（地屬性，5×5）",
+     "sp": 48,
+     "hp": 0,
+     "cast_ms": 6000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 8,
+     "effect": "7 株，每株 ATK 1500%（地屬性，5×5）",
+     "sp": 52,
+     "hp": 0,
+     "cast_ms": 6500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 9,
+     "effect": "7 株，每株 ATK 1600%（地屬性，5×5）",
+     "sp": 56,
+     "hp": 0,
+     "cast_ms": 7000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 10,
+     "effect": "8 株，每株 ATK 1700%（地屬性，5×5）",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 7500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "消耗：帶刺植物種子×1 落點隨機（目標 ±2 格），同一目標可能被多株打到。詠唱時間長（3～7.5 秒，受 DEX 縮短）。",
+   "confidence": "high",
+   "source_refs": [
+    "skill.cpp:15472",
+    "battle.cpp:5704"
+   ]
+  },
+  "GN_WALLOFTHORN": {
+   "id": 2482,
+   "aegis": "GN_WALLOFTHORN",
+   "name": "荊棘之壁",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "weapon",
+   "formula": "設置荊棘牆：碰觸時 ATK (100 + 10×Lv)% 並擊退 1 格；牆 HP 2000 + 2000×Lv、最多 20 下；消耗帶刺植物種子",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK 110%，牆 HP 4000，持續 10 秒",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 1500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 10000
+    },
+    {
+     "lv": 2,
+     "effect": "ATK 120%，牆 HP 6000，持續 11 秒",
+     "sp": 50,
+     "hp": 0,
+     "cast_ms": 1500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 11000
+    },
+    {
+     "lv": 3,
+     "effect": "ATK 130%，牆 HP 8000，持續 12 秒",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 1500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 12000
+    },
+    {
+     "lv": 4,
+     "effect": "ATK 140%，牆 HP 10000，持續 13 秒",
+     "sp": 70,
+     "hp": 0,
+     "cast_ms": 1500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 13000
+    },
+    {
+     "lv": 5,
+     "effect": "ATK 150%，牆 HP 12000，持續 14 秒",
+     "sp": 80,
+     "hp": 0,
+     "cast_ms": 1500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 14000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "消耗：帶刺植物種子×1 對 BOSS 無效。被火屬性攻擊會變成火牆。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5701",
+    "skill.cpp:17661",
+    "skill.cpp:16586"
+   ]
+  },
+  "GN_DEMONIC_FIRE": {
+   "id": 2485,
+   "aegis": "GN_DEMONIC_FIRE",
+   "name": "惡魔火焰",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "magic",
+   "formula": "設置惡魔之火：每 2 秒 MATK (110 + 20×Lv)%、火屬性，並有 (4+4×Lv)% 機率燃燒；消耗火瓶",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "每 2 秒 MATK 130%（火），燃燒機率 8%",
+     "sp": 24,
+     "hp": 0,
+     "cast_ms": 3000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 10000
+    },
+    {
+     "lv": 2,
+     "effect": "每 2 秒 MATK 150%（火），燃燒機率 12%",
+     "sp": 28,
+     "hp": 0,
+     "cast_ms": 3500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 12000
+    },
+    {
+     "lv": 3,
+     "effect": "每 2 秒 MATK 170%（火），燃燒機率 16%",
+     "sp": 32,
+     "hp": 0,
+     "cast_ms": 4000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 14000
+    },
+    {
+     "lv": 4,
+     "effect": "每 2 秒 MATK 190%（火），燃燒機率 20%",
+     "sp": 36,
+     "hp": 0,
+     "cast_ms": 4500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 16000
+    },
+    {
+     "lv": 5,
+     "effect": "每 2 秒 MATK 210%（火），燃燒機率 24%",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 5000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 5000,
+     "duration_ms": 18000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "消耗：火瓶×1 火焰擴張（GN_FIRE_EXPANSION）不在天賦內。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:8593",
+    "skill.cpp:17670"
+   ]
+  },
+  "GN_CART_TORNADO": {
+   "id": 2476,
+   "aegis": "GN_CART_TORNADO",
+   "name": "手推車龍捲風",
+   "cap": 5,
+   "db_max": 10,
+   "kind": "weapon",
+   "formula": "ATK (200×Lv + 手推車重量/(150 − STR) + 50×手推車改造Lv)% ×3 段（總傷 ×3），自身周圍 5×5，擊退 2 格；需手推車",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK (200 + 車重/(150−STR) + 50×改造Lv)% ×3 段（總傷 ×3）",
+     "sp": 30,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 2000,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 2,
+     "effect": "ATK (400 + 車重/(150−STR) + 50×改造Lv)% ×3 段（總傷 ×3）",
+     "sp": 30,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 2000,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 3,
+     "effect": "ATK (600 + 車重/(150−STR) + 50×改造Lv)% ×3 段（總傷 ×3）",
+     "sp": 30,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 2000,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 4,
+     "effect": "ATK (800 + 車重/(150−STR) + 50×改造Lv)% ×3 段（總傷 ×3）",
+     "sp": 30,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 2000,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 5,
+     "effect": "ATK (1000 + 車重/(150−STR) + 50×改造Lv)% ×3 段（總傷 ×3）",
+     "sp": 30,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 2000,
+     "duration_ms": 5000
+    }
+   ],
+   "pvp_rate": -50,
+   "notes": "需推手推車 HitCount=3 為正值，總傷害乘 3。STR 上限以 120 計。資料庫上限 10 級，天賦上限 5 級。對玩家 -50%。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5683",
+    "battle.cpp:3320"
+   ]
+  },
+  "WL_JACKFROST": {
+   "id": 2204,
+   "aegis": "WL_JACKFROST",
+   "name": "凍僵術",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "magic",
+   "formula": "MATK (1000 + 300×Lv)%，目標若有「寒霧」改 (1200 + 600×Lv)%；自身周圍大範圍，5 段顯示；水屬性",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "MATK 1300%（分 5 段顯示，總傷不變），範圍 11×11",
+     "sp": 50,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 10000
+    },
+    {
+     "lv": 2,
+     "effect": "MATK 1600%（分 5 段顯示，總傷不變），範圍 13×13",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 2500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 15000
+    },
+    {
+     "lv": 3,
+     "effect": "MATK 1900%（分 5 段顯示，總傷不變），範圍 15×15",
+     "sp": 70,
+     "hp": 0,
+     "cast_ms": 3000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 20000
+    },
+    {
+     "lv": 4,
+     "effect": "MATK 2200%（分 5 段顯示，總傷不變），範圍 17×17",
+     "sp": 80,
+     "hp": 0,
+     "cast_ms": 3500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 25000
+    },
+    {
+     "lv": 5,
+     "effect": "MATK 2500%（分 5 段顯示，總傷不變），範圍 19×19",
+     "sp": 90,
+     "hp": 0,
+     "cast_ms": 4000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 30000
+    }
+   ],
+   "pvp_rate": -50,
+   "notes": "本服程式沒有附加冰凍效果。寒霧（WL_FROSTMISTY）不在天賦內。對玩家 -50%。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:8454"
+   ]
+  },
+  "WL_SOULEXPANSION": {
+   "id": 2202,
+   "aegis": "WL_SOULEXPANSION",
+   "name": "靈魂爆炸",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "magic",
+   "formula": "MATK (1000 + 200×Lv + INT/6)%，念屬性，2 段顯示",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "MATK (1200 + INT/6)%（分 2 段顯示，總傷不變），範圍 3×3",
+     "sp": 30,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "MATK (1400 + INT/6)%（分 2 段顯示，總傷不變），範圍 3×3",
+     "sp": 35,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "MATK (1600 + INT/6)%（分 2 段顯示，總傷不變），範圍 3×3",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "MATK (1800 + INT/6)%（分 2 段顯示，總傷不變），範圍 5×5",
+     "sp": 45,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "MATK (2000 + INT/6)%（分 2 段顯示，總傷不變），範圍 5×5",
+     "sp": 50,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:8437"
+   ]
+  },
+  "WL_CHAINLIGHTNING": {
+   "id": 2214,
+   "aegis": "WL_CHAINLIGHTNING",
+   "name": "連鎖電擊",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "magic",
+   "formula": "風屬性連鎖閃電：第 k 跳 MATK (500 + 100×Lv + 100×(9−k))%（k 從 0 起），最多 4+Lv 跳；附近沒有其他敵人時同一目標最多 4 下",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "首擊 MATK 1500%，每跳 −100%，最多 5 跳（單體最多 4 下，共 5400%）",
+     "sp": 80,
+     "hp": 0,
+     "cast_ms": 3500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 3000,
+     "cooldown_ms": 0,
+     "duration_ms": 100
+    },
+    {
+     "lv": 2,
+     "effect": "首擊 MATK 1600%，每跳 −100%，最多 6 跳（單體最多 4 下，共 5800%）",
+     "sp": 90,
+     "hp": 0,
+     "cast_ms": 4000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 3000,
+     "cooldown_ms": 0,
+     "duration_ms": 100
+    },
+    {
+     "lv": 3,
+     "effect": "首擊 MATK 1700%，每跳 −100%，最多 7 跳（單體最多 4 下，共 6200%）",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 4500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 3000,
+     "cooldown_ms": 0,
+     "duration_ms": 100
+    },
+    {
+     "lv": 4,
+     "effect": "首擊 MATK 1800%，每跳 −100%，最多 8 跳（單體最多 4 下，共 6600%）",
+     "sp": 110,
+     "hp": 0,
+     "cast_ms": 5000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 3000,
+     "cooldown_ms": 0,
+     "duration_ms": 100
+    },
+    {
+     "lv": 5,
+     "effect": "首擊 MATK 1900%，每跳 −100%，最多 9 跳（單體最多 4 下，共 7000%）",
+     "sp": 120,
+     "hp": 0,
+     "cast_ms": 5500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 3000,
+     "cooldown_ms": 0,
+     "duration_ms": 100
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "Pre-Re 下「魔力增幅」只作用在第一擊。施法後延遲 3 秒。",
+   "confidence": "medium",
+   "source_refs": [
+    "battle.cpp:8479",
+    "skill.cpp:5035",
+    "skill.cpp:12192"
+   ]
+  },
+  "WL_DRAINLIFE": {
+   "id": 2210,
+   "aegis": "WL_DRAINLIFE",
+   "name": "吸星大法",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "magic",
+   "formula": "MATK (200×Lv + INT)%；(70 + 5×Lv)% 機率吸收傷害的 (5 + 5×Lv)% 為 HP",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "MATK (200 + INT)%，75% 機率吸收 10% 傷害",
+     "sp": 20,
+     "hp": 0,
+     "cast_ms": 4000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "MATK (400 + INT)%，80% 機率吸收 15% 傷害",
+     "sp": 24,
+     "hp": 0,
+     "cast_ms": 4000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "MATK (600 + INT)%，85% 機率吸收 20% 傷害",
+     "sp": 28,
+     "hp": 0,
+     "cast_ms": 4000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "MATK (800 + INT)%，90% 機率吸收 25% 傷害",
+     "sp": 32,
+     "hp": 0,
+     "cast_ms": 4000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "MATK (1000 + INT)%，95% 機率吸收 30% 傷害",
+     "sp": 36,
+     "hp": 0,
+     "cast_ms": 4000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "屬性無（念）。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:8461",
+    "skill.cpp:7007"
+   ]
+  },
+  "WL_EARTHSTRAIN": {
+   "id": 2216,
+   "aegis": "WL_EARTHSTRAIN",
+   "name": "地牛翻身",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "magic",
+   "formula": "MATK (1000 + 600×Lv)%，朝指定方向放出長 Lv+4 格的地裂波，地屬性",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "MATK 1600%（分 6 段顯示，總傷不變），波長 5 格",
+     "sp": 70,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 10000,
+     "duration_ms": 100
+    },
+    {
+     "lv": 2,
+     "effect": "MATK 2200%（分 7 段顯示，總傷不變），波長 6 格",
+     "sp": 78,
+     "hp": 0,
+     "cast_ms": 3000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 10000,
+     "duration_ms": 100
+    },
+    {
+     "lv": 3,
+     "effect": "MATK 2800%（分 8 段顯示，總傷不變），波長 7 格",
+     "sp": 86,
+     "hp": 0,
+     "cast_ms": 4000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 10000,
+     "duration_ms": 100
+    },
+    {
+     "lv": 4,
+     "effect": "MATK 3400%（分 9 段顯示，總傷不變），波長 8 格",
+     "sp": 94,
+     "hp": 0,
+     "cast_ms": 5000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 10000,
+     "duration_ms": 100
+    },
+    {
+     "lv": 5,
+     "effect": "MATK 4000%（分 10 段顯示，總傷不變），波長 9 格",
+     "sp": 102,
+     "hp": 0,
+     "cast_ms": 6000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 10000,
+     "duration_ms": 100
+    }
+   ],
+   "pvp_rate": -50,
+   "notes": "本服程式不會卸除裝備（skill_strip_equip 沒有被 Earth Strain 呼叫），描述不可寫卸裝。對玩家 -50%。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:8485",
+    "skill.cpp:15369",
+    "skill.cpp:3108"
+   ]
+  },
+  "WL_CRIMSONROCK": {
+   "id": 2211,
+   "aegis": "WL_CRIMSONROCK",
+   "name": "碧血隕石",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "magic",
+   "formula": "MATK (700 + 600×Lv)%，目標 7×7 範圍，擊退 3 格，火屬性，7 段顯示",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "MATK 1300%（分 7 段顯示，總傷不變），7×7，擊退 3 格",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 5000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 5000,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 2,
+     "effect": "MATK 1900%（分 7 段顯示，總傷不變），7×7，擊退 3 格",
+     "sp": 70,
+     "hp": 0,
+     "cast_ms": 5000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 5000,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 3,
+     "effect": "MATK 2500%（分 7 段顯示，總傷不變），7×7，擊退 3 格",
+     "sp": 80,
+     "hp": 0,
+     "cast_ms": 5000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 5000,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 4,
+     "effect": "MATK 3100%（分 7 段顯示，總傷不變），7×7，擊退 3 格",
+     "sp": 90,
+     "hp": 0,
+     "cast_ms": 5000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 5000,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 5,
+     "effect": "MATK 3700%（分 7 段顯示，總傷不變），7×7，擊退 3 格",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 5000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 5000,
+     "duration_ms": 5000
+    }
+   ],
+   "pvp_rate": -50,
+   "notes": "本服程式沒有附加暈眩（import 補的 Status: Stun 只是技能與狀態的對應，沒有施加暈眩的程式）。對玩家 -50%。",
+   "confidence": "medium",
+   "source_refs": [
+    "battle.cpp:8465",
+    "skill.cpp:3614"
+   ]
+  },
+  "WL_HELLINFERNO": {
+   "id": 2212,
+   "aegis": "WL_HELLINFERNO",
+   "name": "地獄火焰",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "magic",
+   "formula": "單體：火屬性 MATK (400×Lv)%，0.3 秒後追加暗屬性 MATK (400×Lv + 200)% ×3 段",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "火 MATK 400% ＋ 暗 MATK 600% ×3 段（合計約 2200%）",
+     "sp": 35,
+     "hp": 0,
+     "cast_ms": 3000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 15000
+    },
+    {
+     "lv": 2,
+     "effect": "火 MATK 800% ＋ 暗 MATK 1000% ×3 段（合計約 3800%）",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 3000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 15000
+    },
+    {
+     "lv": 3,
+     "effect": "火 MATK 1200% ＋ 暗 MATK 1400% ×3 段（合計約 5400%）",
+     "sp": 45,
+     "hp": 0,
+     "cast_ms": 3000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 15000
+    },
+    {
+     "lv": 4,
+     "effect": "火 MATK 1600% ＋ 暗 MATK 1800% ×3 段（合計約 7000%）",
+     "sp": 50,
+     "hp": 0,
+     "cast_ms": 3000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 15000
+    },
+    {
+     "lv": 5,
+     "effect": "火 MATK 2000% ＋ 暗 MATK 2200% ×3 段（合計約 8600%）",
+     "sp": 55,
+     "hp": 0,
+     "cast_ms": 3000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 15000
+    }
+   ],
+   "pvp_rate": -50,
+   "notes": "暗屬性段 div=3 為正值，總傷害乘 3。本服程式沒有附加燃燒。對玩家 -50%。",
+   "confidence": "medium",
+   "source_refs": [
+    "battle.cpp:8469",
+    "battle.cpp:8034",
+    "battle.cpp:3645",
+    "skill.cpp:7177"
+   ]
+  },
+  "SO_EARTHGRAVE": {
+   "id": 2446,
+   "aegis": "SO_EARTHGRAVE",
+   "name": "大地墳場",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "magic",
+   "formula": "MATK (2×INT + 300×大地武器Lv + INT×Lv)%，地屬性，3 段顯示；(5×Lv)% 出血",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "MATK (2×INT + 300×大地武器Lv + INT×1)%（INT 99、無大地武器時 297%），出血 5%",
+     "sp": 62,
+     "hp": 0,
+     "cast_ms": 2200,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 500
+    },
+    {
+     "lv": 2,
+     "effect": "MATK (2×INT + 300×大地武器Lv + INT×2)%（INT 99、無大地武器時 396%），出血 10%",
+     "sp": 70,
+     "hp": 0,
+     "cast_ms": 2400,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 500
+    },
+    {
+     "lv": 3,
+     "effect": "MATK (2×INT + 300×大地武器Lv + INT×3)%（INT 99、無大地武器時 495%），出血 15%",
+     "sp": 78,
+     "hp": 0,
+     "cast_ms": 2600,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 500
+    },
+    {
+     "lv": 4,
+     "effect": "MATK (2×INT + 300×大地武器Lv + INT×4)%（INT 99、無大地武器時 594%），出血 20%",
+     "sp": 86,
+     "hp": 0,
+     "cast_ms": 2800,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 500
+    },
+    {
+     "lv": 5,
+     "effect": "MATK (2×INT + 300×大地武器Lv + INT×5)%（INT 99、無大地武器時 693%），出血 25%",
+     "sp": 94,
+     "hp": 0,
+     "cast_ms": 3000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 500
+    }
+   ],
+   "pvp_rate": -50,
+   "notes": "大地武器（SA_SEISMICWEAPON）是賢者技能，非賢者系通常為 0。對玩家 -50%。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:8540",
+    "skill.cpp:2027"
+   ]
+  },
+  "SO_DIAMONDDUST": {
+   "id": 2447,
+   "aegis": "SO_DIAMONDDUST",
+   "name": "鑽石星塵",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "magic",
+   "formula": "MATK (2×INT + 300×冰凍武器Lv + INT×Lv)%，水屬性，5 段顯示；(5 + 5×Lv)% 結晶化",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "MATK (2×INT + 300×冰凍武器Lv + INT×1)%（INT 99、無冰凍武器時 297%），結晶化 10%",
+     "sp": 50,
+     "hp": 0,
+     "cast_ms": 5000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 500
+    },
+    {
+     "lv": 2,
+     "effect": "MATK (2×INT + 300×冰凍武器Lv + INT×2)%（INT 99、無冰凍武器時 396%），結晶化 15%",
+     "sp": 56,
+     "hp": 0,
+     "cast_ms": 5500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 500
+    },
+    {
+     "lv": 3,
+     "effect": "MATK (2×INT + 300×冰凍武器Lv + INT×3)%（INT 99、無冰凍武器時 495%），結晶化 20%",
+     "sp": 62,
+     "hp": 0,
+     "cast_ms": 6000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 500
+    },
+    {
+     "lv": 4,
+     "effect": "MATK (2×INT + 300×冰凍武器Lv + INT×4)%（INT 99、無冰凍武器時 594%），結晶化 25%",
+     "sp": 68,
+     "hp": 0,
+     "cast_ms": 6500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 500
+    },
+    {
+     "lv": 5,
+     "effect": "MATK (2×INT + 300×冰凍武器Lv + INT×5)%（INT 99、無冰凍武器時 693%），結晶化 30%",
+     "sp": 74,
+     "hp": 0,
+     "cast_ms": 7000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 500
+    }
+   ],
+   "pvp_rate": -50,
+   "notes": "冰凍武器（SA_FROSTWEAPON）是賢者技能，非賢者系通常為 0。對玩家 -50%。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:8546",
+    "skill.cpp:2030"
+   ]
+  },
+  "SO_PSYCHIC_WAVE": {
+   "id": 2449,
+   "aegis": "SO_PSYCHIC_WAVE",
+   "name": "超自然波",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "magic",
+   "formula": "地面持續：每 0.5 秒 MATK (70×Lv + 3×INT)%；持杖／雙手杖／書時每次 ×2",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "每 0.5 秒 MATK (70 + 3×INT)%（INT 99 時 367%），持續 1.2 秒",
+     "sp": 48,
+     "hp": 0,
+     "cast_ms": 8000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 1200
+    },
+    {
+     "lv": 2,
+     "effect": "每 0.5 秒 MATK (140 + 3×INT)%（INT 99 時 437%），持續 1.7 秒",
+     "sp": 56,
+     "hp": 0,
+     "cast_ms": 9000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 1700
+    },
+    {
+     "lv": 3,
+     "effect": "每 0.5 秒 MATK (210 + 3×INT)%（INT 99 時 507%），持續 2.2 秒",
+     "sp": 64,
+     "hp": 0,
+     "cast_ms": 10000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 2200
+    },
+    {
+     "lv": 4,
+     "effect": "每 0.5 秒 MATK (280 + 3×INT)%（INT 99 時 577%），持續 2.7 秒",
+     "sp": 70,
+     "hp": 0,
+     "cast_ms": 11000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 2700
+    },
+    {
+     "lv": 5,
+     "effect": "每 0.5 秒 MATK (350 + 3×INT)%（INT 99 時 647%），持續 3.2 秒",
+     "sp": 78,
+     "hp": 0,
+     "cast_ms": 12000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 3200
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "持杖／書時 div=2 為正值，每次傷害乘 2。詠唱 8～12 秒很長。精靈屬性加成本服不適用。",
+   "confidence": "medium",
+   "source_refs": [
+    "battle.cpp:8563",
+    "battle.cpp:8040"
+   ]
+  },
+  "SO_CLOUD_KILL": {
+   "id": 2450,
+   "aegis": "SO_CLOUD_KILL",
+   "name": "雲殺",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "magic",
+   "formula": "地面毒雲 7×7：每 0.5 秒 MATK (40×Lv)%，毒屬性，進入者中毒；消耗紅色魔力礦石×2",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "每 0.5 秒 MATK 40%（毒），附加中毒",
+     "sp": 48,
+     "hp": 0,
+     "cast_ms": 2300,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 8000
+    },
+    {
+     "lv": 2,
+     "effect": "每 0.5 秒 MATK 80%（毒），附加中毒",
+     "sp": 56,
+     "hp": 0,
+     "cast_ms": 2500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 10000
+    },
+    {
+     "lv": 3,
+     "effect": "每 0.5 秒 MATK 120%（毒），附加中毒",
+     "sp": 64,
+     "hp": 0,
+     "cast_ms": 2700,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 12000
+    },
+    {
+     "lv": 4,
+     "effect": "每 0.5 秒 MATK 160%（毒），附加中毒",
+     "sp": 70,
+     "hp": 0,
+     "cast_ms": 2900,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 14000
+    },
+    {
+     "lv": 5,
+     "effect": "每 0.5 秒 MATK 200%（毒），附加中毒",
+     "sp": 78,
+     "hp": 0,
+     "cast_ms": 3100,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 16000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "消耗：紅色魔力礦石×2 import 將 Status 改為一般「中毒」（R 版的 Cloud_Poison 在 Pre-Re 不存在），因此「劇毒術」對毒雲目標的 +200×Lv% 不會觸發。",
+   "confidence": "medium",
+   "source_refs": [
+    "battle.cpp:8573",
+    "skill.cpp:17686"
+   ]
+  },
+  "SO_POISON_BUSTER": {
+   "id": 2448,
+   "aegis": "SO_POISON_BUSTER",
+   "name": "劇毒猛擊",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "magic",
+   "formula": "MATK (1000 + 300×Lv + INT/6)%，毒屬性，目標周圍範圍；(5×Lv)% 中毒",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "MATK (1300 + INT/6)%，範圍 3×3，中毒 5%",
+     "sp": 70,
+     "hp": 0,
+     "cast_ms": 2200,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "MATK (1600 + INT/6)%，範圍 3×3，中毒 10%",
+     "sp": 90,
+     "hp": 0,
+     "cast_ms": 3400,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "MATK (1900 + INT/6)%，範圍 3×3，中毒 15%",
+     "sp": 110,
+     "hp": 0,
+     "cast_ms": 4600,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "MATK (2200 + INT/6)%，範圍 3×3，中毒 20%",
+     "sp": 130,
+     "hp": 0,
+     "cast_ms": 5800,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "MATK (2500 + INT/6)%，範圍 5×5，中毒 25%",
+     "sp": 150,
+     "hp": 0,
+     "cast_ms": 6000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": -50,
+   "notes": "對有 SC_CLOUD_POISON 的目標再 +200×Lv%，但本服毒雲不給這個狀態，實際不會觸發。對玩家 -50%。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:8552",
+    "skill.cpp:2039"
+   ]
+  },
+  "AB_HIGHNESSHEAL": {
+   "id": 2051,
+   "aegis": "AB_HIGHNESSHEAL",
+   "name": "高階治癒術",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "heal",
+   "formula": "治癒量 = ⌊(BaseLv+INT)/8⌋ × (4 + 8×治癒術Lv) × (17 + 3×Lv)/10；對不死屬性造成聖屬性傷害",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "治癒術公式 ×2（BaseLv 99／INT 99／治癒術 10：約 4032）",
+     "sp": 70,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 3000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "治癒術公式 ×2.3（BaseLv 99／INT 99／治癒術 10：約 4636）",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 3000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "治癒術公式 ×2.6（BaseLv 99／INT 99／治癒術 10：約 5241）",
+     "sp": 130,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 3000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "治癒術公式 ×2.9（BaseLv 99／INT 99／治癒術 10：約 5846）",
+     "sp": 160,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 3000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "治癒術公式 ×3.2（BaseLv 99／INT 99／治癒術 10：約 6451）",
+     "sp": 190,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 3000,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "使用「已學治癒術等級」計算，沒學治癒術時大幅下降。Pre-Re 此技能不吃冥想加成。",
+   "confidence": "high",
+   "source_refs": [
+    "skill.cpp:560",
+    "skill.cpp:8056"
+   ]
+  },
+  "AB_CHEAL": {
+   "id": 2043,
+   "aegis": "AB_CHEAL",
+   "name": "燦爛聖光",
+   "cap": 3,
+   "db_max": 3,
+   "kind": "heal",
+   "formula": "以「已學治癒術」的治療量治療範圍內隊友；隊伍 2 人以上時每人 +2.5%",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "治療範圍 7×7 隊員，量 = 治癒術公式（同隊人數加成）",
+     "sp": 200,
+     "hp": 0,
+     "cast_ms": 3000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "治療範圍 15×15 隊員，量 = 治癒術公式（同隊人數加成）",
+     "sp": 220,
+     "hp": 0,
+     "cast_ms": 3000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "治療範圍 31×31 隊員，量 = 治癒術公式（同隊人數加成）",
+     "sp": 240,
+     "hp": 0,
+     "cast_ms": 3000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "技能等級只影響範圍，不影響治療量。沒有隊伍時只治療自己。搭乘魔導機甲的目標無法被治療；不死屬性不受影響。",
+   "confidence": "high",
+   "source_refs": [
+    "skill.cpp:11716"
+   ]
+  },
+  "AB_ADORAMUS": {
+   "id": 2040,
+   "aegis": "AB_ADORAMUS",
+   "name": "謳歌",
+   "cap": 10,
+   "db_max": 10,
+   "kind": "magic",
+   "formula": "MATK (300 + 250×Lv)%，聖屬性，10 段顯示；必定嘗試致盲，並有 (4×Lv + JobLv/2)% 機率降 AGI (2+Lv)；消耗藍色魔力礦石",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "MATK 550%（分 10 段顯示，總傷不變），範圍 3×3，降 AGI 3",
+     "sp": 22,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 2000,
+     "duration_ms": 8000
+    },
+    {
+     "lv": 2,
+     "effect": "MATK 800%（分 10 段顯示，總傷不變），範圍 3×3，降 AGI 4",
+     "sp": 28,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 2000,
+     "duration_ms": 9000
+    },
+    {
+     "lv": 3,
+     "effect": "MATK 1050%（分 10 段顯示，總傷不變），範圍 3×3，降 AGI 5",
+     "sp": 34,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 2000,
+     "duration_ms": 10000
+    },
+    {
+     "lv": 4,
+     "effect": "MATK 1300%（分 10 段顯示，總傷不變），範圍 3×3，降 AGI 6",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 2000,
+     "duration_ms": 11000
+    },
+    {
+     "lv": 5,
+     "effect": "MATK 1550%（分 10 段顯示，總傷不變），範圍 3×3，降 AGI 7",
+     "sp": 46,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 2000,
+     "duration_ms": 12000
+    },
+    {
+     "lv": 6,
+     "effect": "MATK 1800%（分 10 段顯示，總傷不變），範圍 3×3，降 AGI 8",
+     "sp": 52,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 2000,
+     "duration_ms": 13000
+    },
+    {
+     "lv": 7,
+     "effect": "MATK 2050%（分 10 段顯示，總傷不變），範圍 5×5，降 AGI 9",
+     "sp": 58,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 2000,
+     "duration_ms": 14000
+    },
+    {
+     "lv": 8,
+     "effect": "MATK 2300%（分 10 段顯示，總傷不變），範圍 5×5，降 AGI 10",
+     "sp": 64,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 2000,
+     "duration_ms": 15000
+    },
+    {
+     "lv": 9,
+     "effect": "MATK 2550%（分 10 段顯示，總傷不變），範圍 5×5，降 AGI 11",
+     "sp": 70,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 2000,
+     "duration_ms": 16000
+    },
+    {
+     "lv": 10,
+     "effect": "MATK 2800%（分 10 段顯示，總傷不變），範圍 5×5，降 AGI 12",
+     "sp": 76,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 2000,
+     "duration_ms": 17000
+    }
+   ],
+   "pvp_rate": -50,
+   "notes": "消耗：藍色魔力礦石×1 致盲持續 Duration1、降 AGI 持續 Duration2。有「Ancilla」狀態時改為無屬性。對玩家 -50%。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:8430",
+    "battle.cpp:3676",
+    "skill.cpp:1912",
+    "status.cpp:11512"
+   ]
+  },
+  "AB_JUDEX": {
+   "id": 2038,
+   "aegis": "AB_JUDEX",
+   "name": "審判",
+   "cap": 10,
+   "db_max": 10,
+   "kind": "magic",
+   "formula": "MATK (300 + 70×Lv)%，聖屬性，目標 3×3，3 段顯示",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "MATK 370%（分 3 段顯示，總傷不變）",
+     "sp": 20,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "MATK 440%（分 3 段顯示，總傷不變）",
+     "sp": 23,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "MATK 510%（分 3 段顯示，總傷不變）",
+     "sp": 26,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "MATK 580%（分 3 段顯示，總傷不變）",
+     "sp": 29,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "MATK 650%（分 3 段顯示，總傷不變）",
+     "sp": 32,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 6,
+     "effect": "MATK 720%（分 3 段顯示，總傷不變）",
+     "sp": 34,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 7,
+     "effect": "MATK 790%（分 3 段顯示，總傷不變）",
+     "sp": 36,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 8,
+     "effect": "MATK 860%（分 3 段顯示，總傷不變）",
+     "sp": 38,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 9,
+     "effect": "MATK 930%（分 3 段顯示，總傷不變）",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 10,
+     "effect": "MATK 1000%（分 3 段顯示，總傷不變）",
+     "sp": 42,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:8426"
+   ]
+  },
+  "AB_CLEARANCE": {
+   "id": 2052,
+   "aegis": "AB_CLEARANCE",
+   "name": "解除",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "other",
+   "formula": "(60 + 8×Lv)% 機率解除隊友或怪物身上的狀態（含增益）",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "成功率 68%",
+     "sp": 54,
+     "hp": 0,
+     "cast_ms": 4000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 10000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "成功率 76%",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 4000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 10000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "成功率 84%",
+     "sp": 66,
+     "hp": 0,
+     "cast_ms": 4000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 10000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "成功率 92%",
+     "sp": 72,
+     "hp": 0,
+     "cast_ms": 4000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 10000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "成功率 100%",
+     "sp": 78,
+     "hp": 0,
+     "cast_ms": 4000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 10000,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "只能對隊友或怪物使用。",
+   "confidence": "high",
+   "source_refs": [
+    "skill.cpp:12114"
+   ]
+  },
+  "AB_SILENTIUM": {
+   "id": 2057,
+   "aegis": "AB_SILENTIUM",
+   "name": "靜寂",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "other",
+   "formula": "對自身周圍敵人施放同等級「神威祈福」（沉默）",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "範圍 9×9，沉默 30 秒",
+     "sp": 64,
+     "hp": 0,
+     "cast_ms": 4000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 15000,
+     "duration_ms": 20000
+    },
+    {
+     "lv": 2,
+     "effect": "範圍 11×11，沉默 35 秒",
+     "sp": 68,
+     "hp": 0,
+     "cast_ms": 4000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 15000,
+     "duration_ms": 30000
+    },
+    {
+     "lv": 3,
+     "effect": "範圍 13×13，沉默 40 秒",
+     "sp": 72,
+     "hp": 0,
+     "cast_ms": 4000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 15000,
+     "duration_ms": 40000
+    },
+    {
+     "lv": 4,
+     "effect": "範圍 15×15，沉默 45 秒",
+     "sp": 76,
+     "hp": 0,
+     "cast_ms": 4000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 15000,
+     "duration_ms": 50000
+    },
+    {
+     "lv": 5,
+     "effect": "範圍 17×17，沉默 50 秒",
+     "sp": 80,
+     "hp": 0,
+     "cast_ms": 4000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 15000,
+     "duration_ms": 60000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "沉默時間取神威祈福（PR_LEXDIVINA）同等級的 Duration2。",
+   "confidence": "medium",
+   "source_refs": [
+    "skill.cpp:12170"
+   ]
+  },
+  "AB_ANCILLA": {
+   "id": 2039,
+   "aegis": "AB_ANCILLA",
+   "name": "安希拉",
+   "cap": 1,
+   "db_max": 1,
+   "kind": "other",
+   "formula": "消耗藍色魔力礦石製作 1 個「Ancilla」道具；身上最多持有 3 個",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "製作 Ancilla ×1",
+     "sp": 30,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "消耗：藍色魔力礦石×1",
+   "confidence": "high",
+   "source_refs": [
+    "skill.cpp:11685",
+    "skill.cpp:19111"
+   ]
+  },
+  "RA_ARROWSTORM": {
+   "id": 2233,
+   "aegis": "RA_ARROWSTORM",
+   "name": "箭雨風暴",
+   "cap": 10,
+   "db_max": 10,
+   "kind": "weapon",
+   "formula": "ATK (200 + 180×Lv)%，目標周圍範圍，3 段顯示；有「恐懼之風」時 (200 + 250×Lv)%；需弓與箭矢",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK 380%（分 3 段顯示，總傷不變）（恐懼之風：450%），範圍 7×7",
+     "sp": 30,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 5000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "ATK 560%（分 3 段顯示，總傷不變）（恐懼之風：700%），範圍 7×7",
+     "sp": 32,
+     "hp": 0,
+     "cast_ms": 2200,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 4800,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "ATK 740%（分 3 段顯示，總傷不變）（恐懼之風：950%），範圍 7×7",
+     "sp": 34,
+     "hp": 0,
+     "cast_ms": 2400,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 4600,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "ATK 920%（分 3 段顯示，總傷不變）（恐懼之風：1200%），範圍 7×7",
+     "sp": 36,
+     "hp": 0,
+     "cast_ms": 2600,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 4400,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "ATK 1100%（分 3 段顯示，總傷不變）（恐懼之風：1450%），範圍 7×7",
+     "sp": 38,
+     "hp": 0,
+     "cast_ms": 2800,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 4200,
+     "duration_ms": 0
+    },
+    {
+     "lv": 6,
+     "effect": "ATK 1280%（分 3 段顯示，總傷不變）（恐懼之風：1700%），範圍 9×9",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 3000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 4000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 7,
+     "effect": "ATK 1460%（分 3 段顯示，總傷不變）（恐懼之風：1950%），範圍 9×9",
+     "sp": 42,
+     "hp": 0,
+     "cast_ms": 3200,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 3800,
+     "duration_ms": 0
+    },
+    {
+     "lv": 8,
+     "effect": "ATK 1640%（分 3 段顯示，總傷不變）（恐懼之風：2200%），範圍 9×9",
+     "sp": 44,
+     "hp": 0,
+     "cast_ms": 3400,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 3600,
+     "duration_ms": 0
+    },
+    {
+     "lv": 9,
+     "effect": "ATK 1820%（分 3 段顯示，總傷不變）（恐懼之風：2450%），範圍 9×9",
+     "sp": 46,
+     "hp": 0,
+     "cast_ms": 3600,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 3400,
+     "duration_ms": 0
+    },
+    {
+     "lv": 10,
+     "effect": "ATK 2000%（分 3 段顯示，總傷不變）（恐懼之風：2700%），範圍 11×11",
+     "sp": 48,
+     "hp": 0,
+     "cast_ms": 3800,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 3200,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "需裝備：弓；需裝備箭矢 每次消耗 10 支箭。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5399"
+   ]
+  },
+  "RA_FEARBREEZE": {
+   "id": 2234,
+   "aegis": "RA_FEARBREEZE",
+   "name": "微風恐懼",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "buff",
+   "formula": "普通攻擊時機率多射：Lv1-2 13% 2 連；Lv3 10% 3 連＋3% 2 連；Lv4 7% 4 連…；Lv5 4% 5 連…；需弓",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "13% 機率 2 連射",
+     "sp": 55,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 60000
+    },
+    {
+     "lv": 2,
+     "effect": "13% 機率 2 連射",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 90000
+    },
+    {
+     "lv": 3,
+     "effect": "10% 3 連射、3% 2 連射",
+     "sp": 65,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 120000
+    },
+    {
+     "lv": 4,
+     "effect": "7% 4 連射、3% 3 連射、3% 2 連射",
+     "sp": 70,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 150000
+    },
+    {
+     "lv": 5,
+     "effect": "4% 5 連射、3% 4 連射、3% 3 連射、3% 2 連射",
+     "sp": 75,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 180000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "需裝備：弓 額外箭數會另外扣箭。同時強化箭雨。 詠唱時間不受 DEX 縮短。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:4417",
+    "skill.cpp:12314"
+   ]
+  },
+  "RA_RANGERMAIN": {
+   "id": 2235,
+   "aegis": "RA_RANGERMAIN",
+   "name": "遊俠主意",
+   "cap": 10,
+   "db_max": 10,
+   "kind": "passive",
+   "formula": "被動：對動物／植物／魚貝 ATK +5×Lv；被這些種族怪物攻擊時 DEF +5×Lv",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "對動物、植物、魚貝 ATK +5，受其攻擊 DEF +5",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "對動物、植物、魚貝 ATK +10，受其攻擊 DEF +10",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "對動物、植物、魚貝 ATK +15，受其攻擊 DEF +15",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "對動物、植物、魚貝 ATK +20，受其攻擊 DEF +20",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "對動物、植物、魚貝 ATK +25，受其攻擊 DEF +25",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 6,
+     "effect": "對動物、植物、魚貝 ATK +30，受其攻擊 DEF +30",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 7,
+     "effect": "對動物、植物、魚貝 ATK +35，受其攻擊 DEF +35",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 8,
+     "effect": "對動物、植物、魚貝 ATK +40，受其攻擊 DEF +40",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 9,
+     "effect": "對動物、植物、魚貝 ATK +45，受其攻擊 DEF +45",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 10,
+     "effect": "對動物、植物、魚貝 ATK +50，受其攻擊 DEF +50",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:2300",
+    "battle.cpp:6871"
+   ]
+  },
+  "RA_RESEARCHTRAP": {
+   "id": 2248,
+   "aegis": "RA_RESEARCHTRAP",
+   "name": "陷阱研究",
+   "cap": 10,
+   "db_max": 10,
+   "kind": "passive",
+   "formula": "被動：MaxSP +(200 + 20×Lv)、INT +Lv；獵人陷阱沒有一般陷阱時改用特殊合金陷阱",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "MaxSP +220、INT +1",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "MaxSP +240、INT +2",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "MaxSP +260、INT +3",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "MaxSP +280、INT +4",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "MaxSP +300、INT +5",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 6,
+     "effect": "MaxSP +320、INT +6",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 7,
+     "effect": "MaxSP +340、INT +7",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 8,
+     "effect": "MaxSP +360、INT +8",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 9,
+     "effect": "MaxSP +380、INT +9",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 10,
+     "effect": "MaxSP +400、INT +10",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "Pre-Re 沒有陷阱傷害 +40×Lv（該段只在 RENEWAL 編譯）。陷阱射程加成只作用在有 AlterRangeResearchTrap 旗標的技能。",
+   "confidence": "high",
+   "source_refs": [
+    "status.cpp:3418",
+    "status.cpp:4604",
+    "skill.cpp:20245",
+    "battle.cpp:9384"
+   ]
+  },
+  "RA_DETONATOR": {
+   "id": 2237,
+   "aegis": "RA_DETONATOR",
+   "name": "雷管",
+   "cap": 1,
+   "db_max": 1,
+   "kind": "other",
+   "formula": "引爆指定點 7×7 內自己設置的陷阱",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "引爆 7×7 範圍內自己的陷阱",
+     "sp": 15,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 1000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "",
+   "confidence": "high",
+   "source_refs": [
+    "skill.cpp:15387"
+   ]
+  },
+  "RA_UNLIMIT": {
+   "id": 5002,
+   "aegis": "RA_UNLIMIT",
+   "name": "精英狙擊",
+   "cap": 3,
+   "db_max": 5,
+   "kind": "buff",
+   "formula": "遠距離物理傷害 +50×Lv%（狼相關技能除外），持續 60 秒",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "遠距離物理傷害 +50%",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 300000,
+     "duration_ms": 60000
+    },
+    {
+     "lv": 2,
+     "effect": "遠距離物理傷害 +100%",
+     "sp": 120,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 300000,
+     "duration_ms": 60000
+    },
+    {
+     "lv": 3,
+     "effect": "遠距離物理傷害 +150%",
+     "sp": 140,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 300000,
+     "duration_ms": 60000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "本服程式沒有 R 版的 DEF／MDEF 歸 1 等副作用。冷卻 300 秒。資料庫上限 5 級，天賦上限 3 級。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:6670",
+    "status.cpp:13244"
+   ]
+  },
+  "MI_RUSH_WINDMILL": {
+   "id": 2381,
+   "aegis": "MI_RUSH_WINDMILL",
+   "name": "朝風車突擊",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "buff",
+   "formula": "隊伍範圍：WATK +(4 + 3×Lv + 課程Lv + JobLv/5)、移動速度 +25%；需樂器或鞭子",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "WATK +(7 + 課程Lv + JobLv/5)，移速 +25%，範圍 15×15",
+     "sp": 82,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 60000
+    },
+    {
+     "lv": 2,
+     "effect": "WATK +(10 + 課程Lv + JobLv/5)，移速 +25%，範圍 17×17",
+     "sp": 88,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 60000
+    },
+    {
+     "lv": 3,
+     "effect": "WATK +(13 + 課程Lv + JobLv/5)，移速 +25%，範圍 19×19",
+     "sp": 94,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 60000
+    },
+    {
+     "lv": 4,
+     "effect": "WATK +(16 + 課程Lv + JobLv/5)，移速 +25%，範圍 21×21",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 60000
+    },
+    {
+     "lv": 5,
+     "effect": "WATK +(19 + 課程Lv + JobLv/5)，移速 +25%，範圍 23×23",
+     "sp": 106,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 60000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "需裝備：樂器／鞭子 課程（WM_LESSON）為施法者的等級。",
+   "confidence": "high",
+   "source_refs": [
+    "skill.cpp:12684",
+    "status.cpp:12804",
+    "status.cpp:7913"
+   ]
+  },
+  "MI_ECHOSONG": {
+   "id": 2382,
+   "aegis": "MI_ECHOSONG",
+   "name": "回音之歌",
+   "cap": 3,
+   "db_max": 5,
+   "kind": "buff",
+   "formula": "隊伍範圍：DEF +(6×Lv + 課程Lv + JobLv/4)；需樂器或鞭子",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "DEF +(6 + 課程Lv + JobLv/4)，範圍 15×15",
+     "sp": 86,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 60000
+    },
+    {
+     "lv": 2,
+     "effect": "DEF +(12 + 課程Lv + JobLv/4)，範圍 17×17",
+     "sp": 92,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 60000
+    },
+    {
+     "lv": 3,
+     "effect": "DEF +(18 + 課程Lv + JobLv/4)，範圍 19×19",
+     "sp": 98,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 60000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "需裝備：樂器／鞭子 Pre-Re 的 DEF 為百分比減傷，加成很大。資料庫上限 5 級，天賦上限 3 級。",
+   "confidence": "high",
+   "source_refs": [
+    "status.cpp:12807",
+    "status.cpp:8473"
+   ]
+  },
+  "WM_LESSON": {
+   "id": 2412,
+   "aegis": "WM_LESSON",
+   "name": "課程",
+   "cap": 10,
+   "db_max": 10,
+   "kind": "passive",
+   "formula": "被動：MaxSP +30×Lv、SP 自然回復 +(3 + 3×Lv)；Lv5 以上可在演奏中使用三轉歌舞；提升各三轉歌曲效果",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "MaxSP +30、SP 回復 +6",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "MaxSP +60、SP 回復 +9",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "MaxSP +90、SP 回復 +12",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "MaxSP +120、SP 回復 +15",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "MaxSP +150、SP 回復 +18、可在演奏中使用三轉歌舞",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 6,
+     "effect": "MaxSP +180、SP 回復 +21、可在演奏中使用三轉歌舞",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 7,
+     "effect": "MaxSP +210、SP 回復 +24、可在演奏中使用三轉歌舞",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 8,
+     "effect": "MaxSP +240、SP 回復 +27、可在演奏中使用三轉歌舞",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 9,
+     "effect": "MaxSP +270、SP 回復 +30、可在演奏中使用三轉歌舞",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 10,
+     "effect": "MaxSP +300、SP 回復 +33、可在演奏中使用三轉歌舞",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "",
+   "confidence": "high",
+   "source_refs": [
+    "status.cpp:3420",
+    "status.cpp:5797",
+    "status.cpp:2127"
+   ]
+  },
+  "WM_SEVERE_RAINSTORM": {
+   "id": 2418,
+   "aegis": "WM_SEVERE_RAINSTORM",
+   "name": "大暴雨",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "weapon",
+   "formula": "地面 11×11：每 0.3 秒 ATK (100×Lv + DEX/300 + AGI/200)%，持鞭／樂器時 +20×Lv%；需弓、樂器或鞭子與箭矢",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "每 0.3 秒 ATK 100%（鞭／樂器 120%），持續 3.4 秒",
+     "sp": 80,
+     "hp": 0,
+     "cast_ms": 1500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 3400
+    },
+    {
+     "lv": 2,
+     "effect": "每 0.3 秒 ATK 200%（鞭／樂器 240%），持續 3.4 秒",
+     "sp": 90,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5500,
+     "duration_ms": 3400
+    },
+    {
+     "lv": 3,
+     "effect": "每 0.3 秒 ATK 300%（鞭／樂器 360%），持續 3.4 秒",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 2500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 6000,
+     "duration_ms": 3400
+    },
+    {
+     "lv": 4,
+     "effect": "每 0.3 秒 ATK 400%（鞭／樂器 480%），持續 3.4 秒",
+     "sp": 110,
+     "hp": 0,
+     "cast_ms": 3000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 6500,
+     "duration_ms": 3400
+    },
+    {
+     "lv": 5,
+     "effect": "每 0.3 秒 ATK 500%（鞭／樂器 600%），持續 3.4 秒",
+     "sp": 120,
+     "hp": 0,
+     "cast_ms": 3500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 7000,
+     "duration_ms": 3400
+    }
+   ],
+   "pvp_rate": -50,
+   "notes": "需裝備：弓／樂器／鞭子；需裝備箭矢 DEX/300、AGI/200 為整數除法，一般數值下等於 0。施放期間不能換裝。每次消耗 20 支箭。對玩家 -50%。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5667",
+    "skill.cpp:15465",
+    "skill.cpp:17629"
+   ]
+  },
+  "WM_METALICSOUND": {
+   "id": 2413,
+   "aegis": "WM_METALICSOUND",
+   "name": "重金屬音樂",
+   "cap": 10,
+   "db_max": 10,
+   "kind": "magic",
+   "formula": "MATK (120×Lv + 60×課程Lv)% ×2 段（總傷 ×2）；目標睡眠時 +100%",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "MATK (120 + 60×課程Lv)% ×2 段（總傷 ×2）",
+     "sp": 62,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 1000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "MATK (240 + 60×課程Lv)% ×2 段（總傷 ×2）",
+     "sp": 64,
+     "hp": 0,
+     "cast_ms": 1500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 1500,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "MATK (360 + 60×課程Lv)% ×2 段（總傷 ×2）",
+     "sp": 66,
+     "hp": 0,
+     "cast_ms": 2000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 2000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "MATK (480 + 60×課程Lv)% ×2 段（總傷 ×2）",
+     "sp": 68,
+     "hp": 0,
+     "cast_ms": 2500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 2500,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "MATK (600 + 60×課程Lv)% ×2 段（總傷 ×2）",
+     "sp": 70,
+     "hp": 0,
+     "cast_ms": 3000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 3000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 6,
+     "effect": "MATK (720 + 60×課程Lv)% ×2 段（總傷 ×2）",
+     "sp": 72,
+     "hp": 0,
+     "cast_ms": 3500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 3500,
+     "duration_ms": 0
+    },
+    {
+     "lv": 7,
+     "effect": "MATK (840 + 60×課程Lv)% ×2 段（總傷 ×2）",
+     "sp": 74,
+     "hp": 0,
+     "cast_ms": 4000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 4000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 8,
+     "effect": "MATK (960 + 60×課程Lv)% ×2 段（總傷 ×2）",
+     "sp": 76,
+     "hp": 0,
+     "cast_ms": 4500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 4500,
+     "duration_ms": 0
+    },
+    {
+     "lv": 9,
+     "effect": "MATK (1080 + 60×課程Lv)% ×2 段（總傷 ×2）",
+     "sp": 78,
+     "hp": 0,
+     "cast_ms": 5000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 10,
+     "effect": "MATK (1200 + 60×課程Lv)% ×2 段（總傷 ×2）",
+     "sp": 80,
+     "hp": 0,
+     "cast_ms": 5500,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5500,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "HitCount=2 為正值，總傷害乘 2。屬性依武器（Element: Weapon）。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:8509"
+   ]
+  },
+  "WA_SWING_DANCE": {
+   "id": 2350,
+   "aegis": "WA_SWING_DANCE",
+   "name": "搖擺舞",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "buff",
+   "formula": "隊伍範圍：移動速度與 ASPD +(3×Lv + 課程Lv)%；需樂器或鞭子",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "移速／ASPD +(3 + 課程Lv)%，範圍 15×15",
+     "sp": 96,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 60000
+    },
+    {
+     "lv": 2,
+     "effect": "移速／ASPD +(6 + 課程Lv)%，範圍 17×17",
+     "sp": 112,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 60000
+    },
+    {
+     "lv": 3,
+     "effect": "移速／ASPD +(9 + 課程Lv)%，範圍 19×19",
+     "sp": 128,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 60000
+    },
+    {
+     "lv": 4,
+     "effect": "移速／ASPD +(12 + 課程Lv)%，範圍 21×21",
+     "sp": 144,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 60000
+    },
+    {
+     "lv": 5,
+     "effect": "移速／ASPD +(15 + 課程Lv)%，範圍 23×23",
+     "sp": 160,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 60000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "需裝備：樂器／鞭子",
+   "confidence": "high",
+   "source_refs": [
+    "status.cpp:12797",
+    "status.cpp:9226"
+   ]
+  },
+  "WA_SYMPHONY_OF_LOVER": {
+   "id": 2351,
+   "aegis": "WA_SYMPHONY_OF_LOVER",
+   "name": "戀人交響樂",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "buff",
+   "formula": "隊伍範圍：MDEF +(2×Lv + 課程Lv + JobLv/4)%；念／聖屬性傷害 −3×Lv%；需樂器或鞭子",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "MDEF +(2 + 課程Lv + JobLv/4)%、念／聖抗性 +3%，範圍 15×15",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 60000
+    },
+    {
+     "lv": 2,
+     "effect": "MDEF +(4 + 課程Lv + JobLv/4)%、念／聖抗性 +6%，範圍 17×17",
+     "sp": 69,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 60000
+    },
+    {
+     "lv": 3,
+     "effect": "MDEF +(6 + 課程Lv + JobLv/4)%、念／聖抗性 +9%，範圍 19×19",
+     "sp": 78,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 60000
+    },
+    {
+     "lv": 4,
+     "effect": "MDEF +(8 + 課程Lv + JobLv/4)%、念／聖抗性 +12%，範圍 21×21",
+     "sp": 87,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 60000
+    },
+    {
+     "lv": 5,
+     "effect": "MDEF +(10 + 課程Lv + JobLv/4)%、念／聖抗性 +15%，範圍 23×23",
+     "sp": 96,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 60000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "需裝備：樂器／鞭子",
+   "confidence": "high",
+   "source_refs": [
+    "status.cpp:12800",
+    "status.cpp:5312",
+    "status.cpp:8621"
+   ]
+  },
+  "GC_RESEARCHNEWPOISON": {
+   "id": 2024,
+   "aegis": "GC_RESEARCHNEWPOISON",
+   "name": "新毒研究",
+   "cap": 10,
+   "db_max": 10,
+   "kind": "passive",
+   "formula": "被動：EDP 持續時間 +(30 + 15×Lv) 秒；製作新毒成功率 30+5×Lv%、數量 1～Lv",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "EDP 持續 +45 秒；製毒成功率 35%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "EDP 持續 +60 秒；製毒成功率 40%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "EDP 持續 +75 秒；製毒成功率 45%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "EDP 持續 +90 秒；製毒成功率 50%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "EDP 持續 +105 秒；製毒成功率 55%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 6,
+     "effect": "EDP 持續 +120 秒；製毒成功率 60%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 7,
+     "effect": "EDP 持續 +135 秒；製毒成功率 65%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 8,
+     "effect": "EDP 持續 +150 秒；製毒成功率 70%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 9,
+     "effect": "EDP 持續 +165 秒；製毒成功率 75%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 10,
+     "effect": "EDP 持續 +180 秒；製毒成功率 80%",
+     "sp": 0,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "製毒需要「製作新毒」（GC_CREATENEWPOISON），不在天賦內。",
+   "confidence": "medium",
+   "source_refs": [
+    "status.cpp:11562",
+    "skill.cpp:23509"
+   ]
+  },
+  "GC_DARKCROW": {
+   "id": 5001,
+   "aegis": "GC_DARKCROW",
+   "name": "致命爪痕",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "weapon",
+   "formula": "ATK (100×Lv)% ×3 段（總傷 ×3）；目標 5 秒內受近戰物理傷害 +30×Lv%（BOSS 減半）",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK 100% ×3 段（合計 300%），目標近戰受傷 +30%",
+     "sp": 22,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1500,
+     "cooldown_ms": 60000,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 2,
+     "effect": "ATK 200% ×3 段（合計 600%），目標近戰受傷 +60%",
+     "sp": 34,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1500,
+     "cooldown_ms": 60000,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 3,
+     "effect": "ATK 300% ×3 段（合計 900%），目標近戰受傷 +90%",
+     "sp": 46,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1500,
+     "cooldown_ms": 60000,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 4,
+     "effect": "ATK 400% ×3 段（合計 1200%），目標近戰受傷 +120%",
+     "sp": 58,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1500,
+     "cooldown_ms": 60000,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 5,
+     "effect": "ATK 500% ×3 段（合計 1500%），目標近戰受傷 +150%",
+     "sp": 70,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1500,
+     "cooldown_ms": 60000,
+     "duration_ms": 5000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "HitCount=3 為正值，總傷害乘 3。期間目標的反射技能無效。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5381",
+    "battle.cpp:1702",
+    "skill.cpp:7002"
+   ]
+  },
+  "GC_WEAPONBLOCKING": {
+   "id": 2028,
+   "aegis": "GC_WEAPONBLOCKING",
+   "name": "武器抵禦",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "buff",
+   "formula": "開關：受近戰物理攻擊時 (10 + 2×Lv)% 機率格擋，格擋後可接反擊技",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "格擋率 12%",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 180000
+    },
+    {
+     "lv": 2,
+     "effect": "格擋率 14%",
+     "sp": 36,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 180000
+    },
+    {
+     "lv": 3,
+     "effect": "格擋率 16%",
+     "sp": 32,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 180000
+    },
+    {
+     "lv": 4,
+     "effect": "格擋率 18%",
+     "sp": 28,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 180000
+    },
+    {
+     "lv": 5,
+     "effect": "格擋率 20%",
+     "sp": 24,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 180000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "再施放一次可關閉。",
+   "confidence": "high",
+   "source_refs": [
+    "status.cpp:12623",
+    "battle.cpp:1305"
+   ]
+  },
+  "GC_CLOAKINGEXCEED": {
+   "id": 2033,
+   "aegis": "GC_CLOAKINGEXCEED",
+   "name": "偽裝強化",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "buff",
+   "formula": "進階隱匿：可承受 (Lv+1)/2 次攻擊不現形，移動速度 +(Lv−1)×10%",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "可受擊 1 次，移速 +0%",
+     "sp": 45,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "可受擊 1 次，移速 +10%",
+     "sp": 45,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "可受擊 2 次，移速 +20%",
+     "sp": 45,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "可受擊 2 次，移速 +30%",
+     "sp": 45,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "可受擊 3 次，移速 +40%",
+     "sp": 45,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "再施放一次可解除。",
+   "confidence": "high",
+   "source_refs": [
+    "status.cpp:12634"
+   ]
+  },
+  "GC_HALLUCINATIONWALK": {
+   "id": 2035,
+   "aegis": "GC_HALLUCINATIONWALK",
+   "name": "幻影步",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "buff",
+   "formula": "消耗 10% MaxHP：FLEE +50×Lv、魔法迴避 10×Lv%；結束後 25 秒移速與 ASPD −50%",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "FLEE +50、魔法迴避 10%",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 300000,
+     "duration_ms": 30000
+    },
+    {
+     "lv": 2,
+     "effect": "FLEE +100、魔法迴避 20%",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 300000,
+     "duration_ms": 35000
+    },
+    {
+     "lv": 3,
+     "effect": "FLEE +150、魔法迴避 30%",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 300000,
+     "duration_ms": 40000
+    },
+    {
+     "lv": 4,
+     "effect": "FLEE +200、魔法迴避 40%",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 300000,
+     "duration_ms": 45000
+    },
+    {
+     "lv": 5,
+     "effect": "FLEE +250、魔法迴避 50%",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 300000,
+     "duration_ms": 50000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "HP 不足 10% 無法使用。冷卻 300 秒。",
+   "confidence": "high",
+   "source_refs": [
+    "status.cpp:12643",
+    "skill.cpp:11669"
+   ]
+  },
+  "GC_PHANTOMMENACE": {
+   "id": 2034,
+   "aegis": "GC_PHANTOMMENACE",
+   "name": "惡靈威脅",
+   "cap": 1,
+   "db_max": 1,
+   "kind": "weapon",
+   "formula": "自身周圍 7×7：對隱匿中的敵人 ATK 300% 並使其現形",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK 300%（只打隱匿／隱身目標），7×7",
+     "sp": 30,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5368",
+    "skill.cpp:6991"
+   ]
+  },
+  "GC_VENOMIMPRESS": {
+   "id": 2021,
+   "aegis": "GC_VENOMIMPRESS",
+   "name": "毒耐性弱化",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "buff",
+   "formula": "目標受到毒屬性傷害 +10×Lv%",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "目標受毒屬性傷害 +10%",
+     "sp": 12,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 3000,
+     "cooldown_ms": 0,
+     "duration_ms": 10000
+    },
+    {
+     "lv": 2,
+     "effect": "目標受毒屬性傷害 +20%",
+     "sp": 16,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2500,
+     "cooldown_ms": 0,
+     "duration_ms": 20000
+    },
+    {
+     "lv": 3,
+     "effect": "目標受毒屬性傷害 +30%",
+     "sp": 20,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 30000
+    },
+    {
+     "lv": 4,
+     "effect": "目標受毒屬性傷害 +40%",
+     "sp": 24,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1500,
+     "cooldown_ms": 0,
+     "duration_ms": 40000
+    },
+    {
+     "lv": 5,
+     "effect": "目標受毒屬性傷害 +50%",
+     "sp": 28,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 50000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "",
+   "confidence": "high",
+   "source_refs": [
+    "status.cpp:12620",
+    "battle.cpp:560"
+   ]
+  },
+  "GC_DARKILLUSION": {
+   "id": 2023,
+   "aegis": "GC_DARKILLUSION",
+   "name": "黑色幻影",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "weapon",
+   "formula": "瞬移到目標身旁 ATK 100%，並有 4×Lv% 機率接同等級「十字斬」",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK 100%，4% 機率追加十字斬 Lv1",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "ATK 100%，8% 機率追加十字斬 Lv2",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "ATK 100%，12% 機率追加十字斬 Lv3",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "ATK 100%，16% 機率追加十字斬 Lv4",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "ATK 100%，20% 機率追加十字斬 Lv5",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "",
+   "confidence": "high",
+   "source_refs": [
+    "skill.cpp:6946"
+   ]
+  },
+  "GC_CROSSIMPACT": {
+   "id": 2022,
+   "aegis": "GC_CROSSIMPACT",
+   "name": "十字斬",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "weapon",
+   "formula": "ATK (1400 + 150×Lv)%，跳到目標身邊，7 段顯示（近戰判定）",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK 1550%（分 7 段顯示，總傷不變）",
+     "sp": 25,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "ATK 1700%（分 7 段顯示，總傷不變）",
+     "sp": 25,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 2000,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "ATK 1850%（分 7 段顯示，總傷不變）",
+     "sp": 25,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "ATK 2000%（分 7 段顯示，總傷不變）",
+     "sp": 25,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "ATK 2150%（分 7 段顯示，總傷不變）",
+     "sp": 25,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": -50,
+   "notes": "需可移動狀態 本技能爆擊率減半。對玩家 -50%。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5356",
+    "battle.cpp:2716",
+    "skill.cpp:6976"
+   ]
+  },
+  "GC_ROLLINGCUTTER": {
+   "id": 2036,
+   "aegis": "GC_ROLLINGCUTTER",
+   "name": "迴旋刀刃",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "weapon",
+   "formula": "ATK (50 + 80×Lv)%，自身周圍；每次施放累積 1 層迴旋計數（最多 10 層）；需拳刃",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK 130%，範圍 3×3，+1 層計數",
+     "sp": 5,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 200,
+     "cooldown_ms": 0,
+     "duration_ms": 3000
+    },
+    {
+     "lv": 2,
+     "effect": "ATK 210%，範圍 3×3，+1 層計數",
+     "sp": 5,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 200,
+     "cooldown_ms": 0,
+     "duration_ms": 3000
+    },
+    {
+     "lv": 3,
+     "effect": "ATK 290%，範圍 3×3，+1 層計數",
+     "sp": 5,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 200,
+     "cooldown_ms": 0,
+     "duration_ms": 3000
+    },
+    {
+     "lv": 4,
+     "effect": "ATK 370%，範圍 3×3，+1 層計數",
+     "sp": 5,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 200,
+     "cooldown_ms": 0,
+     "duration_ms": 3000
+    },
+    {
+     "lv": 5,
+     "effect": "ATK 450%，範圍 5×5，+1 層計數",
+     "sp": 5,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 200,
+     "cooldown_ms": 0,
+     "duration_ms": 3000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "需裝備：拳刃",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5371",
+    "skill.cpp:11607"
+   ]
+  },
+  "GC_CROSSRIPPERSLASHER": {
+   "id": 2037,
+   "aegis": "GC_CROSSRIPPERSLASHER",
+   "name": "迴旋十字斬",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "weapon",
+   "formula": "ATK (80×Lv + 3×AGI + 200×迴旋計數)%；需拳刃與迴旋計數",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK (80 + 3×AGI + 200×計數)%（10 層時 +2000%）",
+     "sp": 20,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "ATK (160 + 3×AGI + 200×計數)%（10 層時 +2000%）",
+     "sp": 24,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "ATK (240 + 3×AGI + 200×計數)%（10 層時 +2000%）",
+     "sp": 28,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "ATK (320 + 3×AGI + 200×計數)%（10 層時 +2000%）",
+     "sp": 32,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "ATK (400 + 3×AGI + 200×計數)%（10 層時 +2000%）",
+     "sp": 36,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "需裝備：拳刃；需身上有「迴旋刀刃」計數",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5375",
+    "skill.cpp:6968"
+   ]
+  },
+  "SC_INVISIBILITY": {
+   "id": 2290,
+   "aegis": "SC_INVISIBILITY",
+   "name": "透明術",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "buff",
+   "formula": "開關：隱身，CRI +20×Lv、ASPD −(50 − 10×Lv)%，普攻改念屬性；每秒消耗 (12 − 2×Lv)% MaxSP",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "CRI +20、ASPD −40%、每秒 −10% SP",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 20000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "CRI +40、ASPD −30%、每秒 −8% SP",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 30000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "CRI +60、ASPD −20%、每秒 −6% SP",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 40000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "CRI +80、ASPD −10%、每秒 −4% SP",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 50000,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "CRI +100、ASPD −0%、每秒 −2% SP",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 60000,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "",
+   "confidence": "high",
+   "source_refs": [
+    "status.cpp:12721",
+    "status.cpp:15572"
+   ]
+  },
+  "SC_DEADLYINFECT": {
+   "id": 2291,
+   "aegis": "SC_DEADLYINFECT",
+   "name": "致命感染",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "buff",
+   "formula": "近戰攻擊或被近戰攻擊時 (30 + 10×Lv)% 機率把自己身上的狀態傳染給對方",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "傳染機率 40%",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 2000,
+     "duration_ms": 10000
+    },
+    {
+     "lv": 2,
+     "effect": "傳染機率 50%",
+     "sp": 44,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 2000,
+     "duration_ms": 15000
+    },
+    {
+     "lv": 3,
+     "effect": "傳染機率 60%",
+     "sp": 48,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 2000,
+     "duration_ms": 20000
+    },
+    {
+     "lv": 4,
+     "effect": "傳染機率 70%",
+     "sp": 52,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 2000,
+     "duration_ms": 25000
+    },
+    {
+     "lv": 5,
+     "effect": "傳染機率 80%",
+     "sp": 56,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 2000,
+     "duration_ms": 30000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "",
+   "confidence": "medium",
+   "source_refs": [
+    "battle.cpp:1899",
+    "battle.cpp:1993"
+   ]
+  },
+  "SC_ESCAPE": {
+   "id": 5010,
+   "aegis": "SC_ESCAPE",
+   "name": "緊急脫身",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "other",
+   "formula": "向後跳 (3+Lv) 格並在原地設置捕獸夾；消耗特殊合金陷阱（沒有時改用一般陷阱）",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "後跳 4 格並設置捕獸夾",
+     "sp": 30,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 10000,
+     "duration_ms": 50000
+    },
+    {
+     "lv": 2,
+     "effect": "後跳 5 格並設置捕獸夾",
+     "sp": 26,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 8000,
+     "duration_ms": 50000
+    },
+    {
+     "lv": 3,
+     "effect": "後跳 6 格並設置捕獸夾",
+     "sp": 22,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 6000,
+     "duration_ms": 50000
+    },
+    {
+     "lv": 4,
+     "effect": "後跳 7 格並設置捕獸夾",
+     "sp": 18,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 4000,
+     "duration_ms": 50000
+    },
+    {
+     "lv": 5,
+     "effect": "後跳 8 格並設置捕獸夾",
+     "sp": 14,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 2000,
+     "duration_ms": 50000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "消耗：特殊合金陷阱×1",
+   "confidence": "high",
+   "source_refs": [
+    "skill.cpp:15440",
+    "skill.cpp:20245"
+   ]
+  },
+  "SC_STRIPACCESSARY": {
+   "id": 2298,
+   "aegis": "SC_STRIPACCESSARY",
+   "name": "卸除配件",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "other",
+   "formula": "(12 + 2×Lv)% 機率卸除目標飾品；對怪物 INT／DEX／LUK −20%",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "成功率 14%",
+     "sp": 15,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 60000
+    },
+    {
+     "lv": 2,
+     "effect": "成功率 16%",
+     "sp": 18,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 70000
+    },
+    {
+     "lv": 3,
+     "effect": "成功率 18%",
+     "sp": 21,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 80000
+    },
+    {
+     "lv": 4,
+     "effect": "成功率 20%",
+     "sp": 24,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 90000
+    },
+    {
+     "lv": 5,
+     "effect": "成功率 22%",
+     "sp": 27,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 100000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "",
+   "confidence": "high",
+   "source_refs": [
+    "skill.cpp:3116",
+    "status.cpp:12717"
+   ]
+  },
+  "SC_TRIANGLESHOT": {
+   "id": 2288,
+   "aegis": "SC_TRIANGLESHOT",
+   "name": "三角射擊",
+   "cap": 10,
+   "db_max": 10,
+   "kind": "weapon",
+   "formula": "ATK (230×Lv + 3×AGI)%，3 段顯示；(1+Lv)% 機率擊退；需弓與箭矢",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK (230 + 3×AGI)%（分 3 段顯示，總傷不變），擊退 2%",
+     "sp": 22,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "ATK (460 + 3×AGI)%（分 3 段顯示，總傷不變），擊退 3%",
+     "sp": 24,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "ATK (690 + 3×AGI)%（分 3 段顯示，總傷不變），擊退 4%",
+     "sp": 26,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "ATK (920 + 3×AGI)%（分 3 段顯示，總傷不變），擊退 5%",
+     "sp": 28,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "ATK (1150 + 3×AGI)%（分 3 段顯示，總傷不變），擊退 6%",
+     "sp": 30,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 6,
+     "effect": "ATK (1380 + 3×AGI)%（分 3 段顯示，總傷不變），擊退 7%",
+     "sp": 32,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 7,
+     "effect": "ATK (1610 + 3×AGI)%（分 3 段顯示，總傷不變），擊退 8%",
+     "sp": 34,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 8,
+     "effect": "ATK (1840 + 3×AGI)%（分 3 段顯示，總傷不變），擊退 9%",
+     "sp": 36,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 9,
+     "effect": "ATK (2070 + 3×AGI)%（分 3 段顯示，總傷不變），擊退 10%",
+     "sp": 38,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 10,
+     "effect": "ATK (2300 + 3×AGI)%（分 3 段顯示，總傷不變），擊退 11%",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": -50,
+   "notes": "需裝備：弓；需裝備箭矢 每次消耗 3 支箭。對玩家 -50%。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5485",
+    "skill.cpp:3881"
+   ]
+  },
+  "SC_FATALMENACE": {
+   "id": 2284,
+   "aegis": "SC_FATALMENACE",
+   "name": "致命威脅",
+   "cap": 10,
+   "db_max": 10,
+   "kind": "weapon",
+   "formula": "ATK (100 + 120×Lv + AGI)%，目標周圍範圍；持短劍時多 1 段；Lv1-5 命中 −(35 − 5×Lv)%",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK (220 + AGI)%，範圍 3×3，命中 −30%",
+     "sp": 10,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "ATK (340 + AGI)%，範圍 3×3，命中 −25%",
+     "sp": 14,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "ATK (460 + AGI)%，範圍 3×3，命中 −20%",
+     "sp": 18,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "ATK (580 + AGI)%，範圍 3×3，命中 −15%",
+     "sp": 22,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "ATK (700 + AGI)%，範圍 3×3，命中 −10%",
+     "sp": 26,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 6,
+     "effect": "ATK (820 + AGI)%，範圍 5×5",
+     "sp": 30,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 7,
+     "effect": "ATK (940 + AGI)%，範圍 5×5",
+     "sp": 34,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 8,
+     "effect": "ATK (1060 + AGI)%，範圍 5×5",
+     "sp": 38,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 9,
+     "effect": "ATK (1180 + AGI)%，範圍 5×5",
+     "sp": 42,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 10,
+     "effect": "ATK (1300 + AGI)%，範圍 5×5",
+     "sp": 46,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "本服版本不會傳送（傳送程式只在 NPC 版）。import 修正 Lv1-5 為 3×3、Lv6-10 為 5×5。持短劍時 div+1（總傷再 ×2）。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5476",
+    "battle.cpp:3331",
+    "battle.cpp:4489",
+    "skill.cpp:7248"
+   ]
+  },
+  "SR_DRAGONCOMBO": {
+   "id": 2326,
+   "aegis": "SR_DRAGONCOMBO",
+   "name": "雙龍腳",
+   "cap": 10,
+   "db_max": 10,
+   "kind": "weapon",
+   "formula": "ATK (200 + 80×Lv)%，2 段顯示；(1+Lv)% 暈眩",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK 280%（分 2 段顯示，總傷不變），暈眩 2%",
+     "sp": 3,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 2,
+     "effect": "ATK 360%（分 2 段顯示，總傷不變），暈眩 3%",
+     "sp": 4,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 3,
+     "effect": "ATK 440%（分 2 段顯示，總傷不變），暈眩 4%",
+     "sp": 5,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 4,
+     "effect": "ATK 520%（分 2 段顯示，總傷不變），暈眩 5%",
+     "sp": 6,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 5,
+     "effect": "ATK 600%（分 2 段顯示，總傷不變），暈眩 6%",
+     "sp": 7,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 6,
+     "effect": "ATK 680%（分 2 段顯示，總傷不變），暈眩 7%",
+     "sp": 8,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 7,
+     "effect": "ATK 760%（分 2 段顯示，總傷不變），暈眩 8%",
+     "sp": 9,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 8,
+     "effect": "ATK 840%（分 2 段顯示，總傷不變），暈眩 9%",
+     "sp": 10,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 9,
+     "effect": "ATK 920%（分 2 段顯示，總傷不變），暈眩 10%",
+     "sp": 11,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 10,
+     "effect": "ATK 1000%（分 2 段顯示，總傷不變），暈眩 11%",
+     "sp": 12,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 0,
+     "duration_ms": 5000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5582",
+    "skill.cpp:2010"
+   ]
+  },
+  "SR_SKYNETBLOW": {
+   "id": 2327,
+   "aegis": "SR_SKYNETBLOW",
+   "name": "天羅地網",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "weapon",
+   "formula": "ATK (200×Lv + AGI/6)%，自身周圍 5×5，3 段顯示",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK (200 + AGI/6)%（分 3 段顯示，總傷不變）",
+     "sp": 12,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 2,
+     "effect": "ATK (400 + AGI/6)%（分 3 段顯示，總傷不變）",
+     "sp": 14,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 3,
+     "effect": "ATK (600 + AGI/6)%（分 3 段顯示，總傷不變）",
+     "sp": 16,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 4,
+     "effect": "ATK (800 + AGI/6)%（分 3 段顯示，總傷不變）",
+     "sp": 18,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    },
+    {
+     "lv": 5,
+     "effect": "ATK (1000 + AGI/6)%（分 3 段顯示，總傷不變）",
+     "sp": 20,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5607"
+   ]
+  },
+  "SR_EARTHSHAKER": {
+   "id": 2328,
+   "aegis": "SR_EARTHSHAKER",
+   "name": "地雷震",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "weapon",
+   "formula": "自身周圍：ATK (400×Lv + 2×STR)%；對隱匿目標 (300×Lv + 3×STR)% 並使其現形；(25 + 5×Lv)% 暈眩",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK (400 + 2×STR)%（隱匿目標 300+3×STR），範圍 3×3，暈眩 30%",
+     "sp": 36,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 3000,
+     "duration_ms": 1000
+    },
+    {
+     "lv": 2,
+     "effect": "ATK (800 + 2×STR)%（隱匿目標 600+3×STR），範圍 5×5，暈眩 35%",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 3000,
+     "duration_ms": 2000
+    },
+    {
+     "lv": 3,
+     "effect": "ATK (1200 + 2×STR)%（隱匿目標 900+3×STR），範圍 7×7，暈眩 40%",
+     "sp": 44,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 3000,
+     "duration_ms": 2000
+    },
+    {
+     "lv": 4,
+     "effect": "ATK (1600 + 2×STR)%（隱匿目標 1200+3×STR），範圍 9×9，暈眩 45%",
+     "sp": 48,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 3000,
+     "duration_ms": 3000
+    },
+    {
+     "lv": 5,
+     "effect": "ATK (2000 + 2×STR)%（隱匿目標 1500+3×STR），範圍 11×11，暈眩 50%",
+     "sp": 52,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 3000,
+     "duration_ms": 3000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "附加的「地雷震」標記使用 Duration2=0，可能瞬間結束，使「狂暴彈」加成難以觸發。",
+   "confidence": "medium",
+   "source_refs": [
+    "battle.cpp:5569",
+    "skill.cpp:2022",
+    "skill.cpp:7310"
+   ]
+  },
+  "SR_KNUCKLEARROW": {
+   "id": 2336,
+   "aegis": "SR_KNUCKLEARROW",
+   "name": "修羅身彈",
+   "cap": 10,
+   "db_max": 10,
+   "kind": "weapon",
+   "formula": "ATK (500 + 100×Lv)%（BOSS (500 + 200×Lv)%）；擊退撞牆再追加 (150×Lv + 目標BaseLv×5 + 目標負重%)%；消耗 1 氣彈",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK 600%（BOSS 700%），撞牆追加 150%+目標BaseLv×5",
+     "sp": 12,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 0,
+     "spheres": 1
+    },
+    {
+     "lv": 2,
+     "effect": "ATK 700%（BOSS 900%），撞牆追加 300%+目標BaseLv×5",
+     "sp": 14,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 0,
+     "spheres": 1
+    },
+    {
+     "lv": 3,
+     "effect": "ATK 800%（BOSS 1100%），撞牆追加 450%+目標BaseLv×5",
+     "sp": 16,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 0,
+     "spheres": 1
+    },
+    {
+     "lv": 4,
+     "effect": "ATK 900%（BOSS 1300%），撞牆追加 600%+目標BaseLv×5",
+     "sp": 18,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 0,
+     "spheres": 1
+    },
+    {
+     "lv": 5,
+     "effect": "ATK 1000%（BOSS 1500%），撞牆追加 750%+目標BaseLv×5",
+     "sp": 20,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 0,
+     "spheres": 1
+    },
+    {
+     "lv": 6,
+     "effect": "ATK 1100%（BOSS 1700%），撞牆追加 900%+目標BaseLv×5",
+     "sp": 22,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 0,
+     "spheres": 1
+    },
+    {
+     "lv": 7,
+     "effect": "ATK 1200%（BOSS 1900%），撞牆追加 1050%+目標BaseLv×5",
+     "sp": 24,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 0,
+     "spheres": 1
+    },
+    {
+     "lv": 8,
+     "effect": "ATK 1300%（BOSS 2100%），撞牆追加 1200%+目標BaseLv×5",
+     "sp": 26,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 0,
+     "spheres": 1
+    },
+    {
+     "lv": 9,
+     "effect": "ATK 1400%（BOSS 2300%），撞牆追加 1350%+目標BaseLv×5",
+     "sp": 28,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 0,
+     "spheres": 1
+    },
+    {
+     "lv": 10,
+     "effect": "ATK 1500%（BOSS 2500%），撞牆追加 1500%+目標BaseLv×5",
+     "sp": 30,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 0,
+     "duration_ms": 0,
+     "spheres": 1
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "「金剛不壞（改）」狀態下 +30%。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5624",
+    "skill.cpp:7278"
+   ]
+  },
+  "SR_GENTLETOUCH_ENERGYGAIN": {
+   "id": 2346,
+   "aegis": "SR_GENTLETOUCH_ENERGYGAIN",
+   "name": "點穴-球",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "buff",
+   "formula": "近戰命中或被攻擊時 (10 + 5×Lv)% 機率獲得 1 顆氣彈",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "氣彈獲得率 15%",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 1000,
+     "duration_ms": 240000
+    },
+    {
+     "lv": 2,
+     "effect": "氣彈獲得率 20%",
+     "sp": 50,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 1000,
+     "duration_ms": 240000
+    },
+    {
+     "lv": 3,
+     "effect": "氣彈獲得率 25%",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 1000,
+     "duration_ms": 240000
+    },
+    {
+     "lv": 4,
+     "effect": "氣彈獲得率 30%",
+     "sp": 70,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 1000,
+     "duration_ms": 240000
+    },
+    {
+     "lv": 5,
+     "effect": "氣彈獲得率 35%",
+     "sp": 80,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 1000,
+     "duration_ms": 240000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "",
+   "confidence": "high",
+   "source_refs": [
+    "status.cpp:12936",
+    "battle.cpp:1883"
+   ]
+  },
+  "SR_GENTLETOUCH_CURE": {
+   "id": 2345,
+   "aegis": "SR_GENTLETOUCH_CURE",
+   "name": "點穴-快",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "heal",
+   "formula": "治療 120×Lv + MaxHP×Lv%，並機率解除石化／冰凍／暈眩／中毒／沉默／黑暗／混亂；消耗 1 氣彈",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "回復 120 + 1% MaxHP；解異常機率 5 + (DEX+BaseLv)/4 − 1～10 %",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 1000,
+     "duration_ms": 0,
+     "spheres": 1
+    },
+    {
+     "lv": 2,
+     "effect": "回復 240 + 2% MaxHP；解異常機率 10 + (DEX+BaseLv)/4 − 1～10 %",
+     "sp": 50,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 1500,
+     "duration_ms": 0,
+     "spheres": 1
+    },
+    {
+     "lv": 3,
+     "effect": "回復 360 + 3% MaxHP；解異常機率 15 + (DEX+BaseLv)/4 − 1～10 %",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 2000,
+     "duration_ms": 0,
+     "spheres": 1
+    },
+    {
+     "lv": 4,
+     "effect": "回復 480 + 4% MaxHP；解異常機率 20 + (DEX+BaseLv)/4 − 1～10 %",
+     "sp": 70,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 2500,
+     "duration_ms": 0,
+     "spheres": 1
+    },
+    {
+     "lv": 5,
+     "effect": "回復 600 + 5% MaxHP；解異常機率 25 + (DEX+BaseLv)/4 − 1～10 %",
+     "sp": 80,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 3000,
+     "duration_ms": 0,
+     "spheres": 1
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "",
+   "confidence": "high",
+   "source_refs": [
+    "skill.cpp:12641"
+   ]
+  },
+  "SR_GENTLETOUCH_REVITALIZE": {
+   "id": 2348,
+   "aegis": "SR_GENTLETOUCH_REVITALIZE",
+   "name": "點穴-活",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "buff",
+   "formula": "MaxHP +2×Lv%、HP 自然回復 +(50 + 30×Lv)%、VIT DEF +20×Lv；消耗 1 氣彈",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "MaxHP +2%、HP 回復 +80%、VIT DEF +20",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 1000,
+     "duration_ms": 240000,
+     "spheres": 1
+    },
+    {
+     "lv": 2,
+     "effect": "MaxHP +4%、HP 回復 +110%、VIT DEF +40",
+     "sp": 50,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 1000,
+     "duration_ms": 240000,
+     "spheres": 1
+    },
+    {
+     "lv": 3,
+     "effect": "MaxHP +6%、HP 回復 +140%、VIT DEF +60",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 1000,
+     "duration_ms": 240000,
+     "spheres": 1
+    },
+    {
+     "lv": 4,
+     "effect": "MaxHP +8%、HP 回復 +170%、VIT DEF +80",
+     "sp": 70,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 1000,
+     "duration_ms": 240000,
+     "spheres": 1
+    },
+    {
+     "lv": 5,
+     "effect": "MaxHP +10%、HP 回復 +200%、VIT DEF +100",
+     "sp": 80,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 1000,
+     "duration_ms": 240000,
+     "spheres": 1
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "",
+   "confidence": "high",
+   "source_refs": [
+    "status.cpp:12944"
+   ]
+  },
+  "SR_GENTLETOUCH_CHANGE": {
+   "id": 2347,
+   "aegis": "SR_GENTLETOUCH_CHANGE",
+   "name": "點穴-半",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "buff",
+   "formula": "WATK +8×Lv、ASPD +(AGI×Lv/60)%；消耗 1 氣彈",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "WATK +8、ASPD +(AGI×1/60)%",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 1000,
+     "duration_ms": 240000,
+     "spheres": 1
+    },
+    {
+     "lv": 2,
+     "effect": "WATK +16、ASPD +(AGI×2/60)%",
+     "sp": 50,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 1000,
+     "duration_ms": 240000,
+     "spheres": 1
+    },
+    {
+     "lv": 3,
+     "effect": "WATK +24、ASPD +(AGI×3/60)%",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 1000,
+     "duration_ms": 240000,
+     "spheres": 1
+    },
+    {
+     "lv": 4,
+     "effect": "WATK +32、ASPD +(AGI×4/60)%",
+     "sp": 70,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 1000,
+     "duration_ms": 240000,
+     "spheres": 1
+    },
+    {
+     "lv": 5,
+     "effect": "WATK +40、ASPD +(AGI×5/60)%",
+     "sp": 80,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 1000,
+     "duration_ms": 240000,
+     "spheres": 1
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "程式註解：沒有描述中的 DEF 增加。",
+   "confidence": "high",
+   "source_refs": [
+    "status.cpp:12939"
+   ]
+  },
+  "SR_GENTLETOUCH_QUIET": {
+   "id": 2344,
+   "aegis": "SR_GENTLETOUCH_QUIET",
+   "name": "點穴-默",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "weapon",
+   "formula": "ATK (100×Lv + DEX)%；沉默機率 5×Lv + (DEX + BaseLv)/10 %",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK (100 + DEX)%，沉默 5+(DEX+BaseLv)/10 %",
+     "sp": 20,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 1000,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 2,
+     "effect": "ATK (200 + DEX)%，沉默 10+(DEX+BaseLv)/10 %",
+     "sp": 25,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 1500,
+     "duration_ms": 7000
+    },
+    {
+     "lv": 3,
+     "effect": "ATK (300 + DEX)%，沉默 15+(DEX+BaseLv)/10 %",
+     "sp": 30,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2000,
+     "duration_ms": 9000
+    },
+    {
+     "lv": 4,
+     "effect": "ATK (400 + DEX)%，沉默 20+(DEX+BaseLv)/10 %",
+     "sp": 35,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 2500,
+     "duration_ms": 11000
+    },
+    {
+     "lv": 5,
+     "effect": "ATK (500 + DEX)%，沉默 25+(DEX+BaseLv)/10 %",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 3000,
+     "duration_ms": 13000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5653",
+    "skill.cpp:2019"
+   ]
+  },
+  "SR_LIGHTNINGWALK": {
+   "id": 2335,
+   "aegis": "SR_LIGHTNINGWALK",
+   "name": "閃電步",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "buff",
+   "formula": "被遠距離物理攻擊時 (JobLv/2 + 40 + 5×Lv)% 機率閃避並移動到攻擊者身邊",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "閃避率 JobLv/2 + 45%",
+     "sp": 80,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 2,
+     "effect": "閃避率 JobLv/2 + 50%",
+     "sp": 70,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 6000
+    },
+    {
+     "lv": 3,
+     "effect": "閃避率 JobLv/2 + 55%",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 7000
+    },
+    {
+     "lv": 4,
+     "effect": "閃避率 JobLv/2 + 60%",
+     "sp": 50,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 8000
+    },
+    {
+     "lv": 5,
+     "effect": "閃避率 JobLv/2 + 65%",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 9000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "對魔法無效。",
+   "confidence": "high",
+   "source_refs": [
+    "status.cpp:12933",
+    "battle.cpp:1452"
+   ]
+  },
+  "SR_CRESCENTELBOW": {
+   "id": 2333,
+   "aegis": "SR_CRESCENTELBOW",
+   "name": "破碎柱",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "buff",
+   "formula": "被近戰攻擊時 (JobLv/2 + 50 + 5×Lv)% 機率反擊並擊退攻擊者；消耗 2 氣彈",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "反擊率 JobLv/2 + 55%",
+     "sp": 80,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 3000,
+     "spheres": 2
+    },
+    {
+     "lv": 2,
+     "effect": "反擊率 JobLv/2 + 60%",
+     "sp": 80,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 4000,
+     "spheres": 2
+    },
+    {
+     "lv": 3,
+     "effect": "反擊率 JobLv/2 + 65%",
+     "sp": 80,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 5000,
+     "spheres": 2
+    },
+    {
+     "lv": 4,
+     "effect": "反擊率 JobLv/2 + 70%",
+     "sp": 80,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 6000,
+     "spheres": 2
+    },
+    {
+     "lv": 5,
+     "effect": "反擊率 JobLv/2 + 75%",
+     "sp": 80,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 5000,
+     "duration_ms": 7000,
+     "spheres": 2
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "反擊傷害依攻擊者 HP、技能等級與自身 BaseLv 計算。",
+   "confidence": "medium",
+   "source_refs": [
+    "status.cpp:12930",
+    "battle.cpp:7247"
+   ]
+  },
+  "SR_CURSEDCIRCLE": {
+   "id": 2334,
+   "aegis": "SR_CURSEDCIRCLE",
+   "name": "咒縛陣",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "other",
+   "formula": "消耗全部氣彈，鎖住自身周圍最多「氣彈數」個敵人（不可移動／攻擊）",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "範圍 3×3，鎖定 3 秒",
+     "sp": 40,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 10000,
+     "duration_ms": 3000
+    },
+    {
+     "lv": 2,
+     "effect": "範圍 3×3，鎖定 4 秒",
+     "sp": 60,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 10000,
+     "duration_ms": 4000
+    },
+    {
+     "lv": 3,
+     "effect": "範圍 5×5，鎖定 5 秒",
+     "sp": 80,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 10000,
+     "duration_ms": 5000
+    },
+    {
+     "lv": 4,
+     "effect": "範圍 5×5，鎖定 6 秒",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 10000,
+     "duration_ms": 6000
+    },
+    {
+     "lv": 5,
+     "effect": "範圍 7×7，鎖定 7 秒",
+     "sp": 120,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 10000,
+     "duration_ms": 7000
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "對 BOSS 無效。沒有氣彈不能使用。攻城戰中靠近華麗金屬／守護石時不能使用。",
+   "confidence": "high",
+   "source_refs": [
+    "skill.cpp:12553",
+    "skill.cpp:19250"
+   ]
+  },
+  "SR_WINDMILL": {
+   "id": 2337,
+   "aegis": "SR_WINDMILL",
+   "name": "旋風腿",
+   "cap": 1,
+   "db_max": 1,
+   "kind": "weapon",
+   "formula": "ATK (BaseLv + DEX)%，自身周圍 5×5；怪物 100% 暈眩 1～3 秒，玩家強制坐下",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK (BaseLv + DEX)%（BaseLv 99、DEX 99 時 198%）",
+     "sp": 45,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 3000,
+     "duration_ms": 0
+    }
+   ],
+   "pvp_rate": 0,
+   "notes": "",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5640",
+    "skill.cpp:2013"
+   ]
+  },
+  "SR_GATEOFHELL": {
+   "id": 2343,
+   "aegis": "SR_GATEOFHELL",
+   "name": "羅剎破凰擊",
+   "cap": 5,
+   "db_max": 10,
+   "kind": "weapon",
+   "formula": "ATK (500×Lv)% + (MaxHP − HP) + SP×倍數 + 10×BaseLv，7 段顯示；無屬性；消耗 2 氣彈",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK 500%（分 7 段顯示，總傷不變） + 已損 HP + SP×1 + 10×BaseLv",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 100,
+     "cooldown_ms": 0,
+     "duration_ms": 0,
+     "spheres": 2
+    },
+    {
+     "lv": 2,
+     "effect": "ATK 1000%（分 7 段顯示，總傷不變） + 已損 HP + SP×1 + 10×BaseLv",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 1200,
+     "fixed_cast_ms": 0,
+     "delay_ms": 200,
+     "cooldown_ms": 0,
+     "duration_ms": 0,
+     "spheres": 2
+    },
+    {
+     "lv": 3,
+     "effect": "ATK 1500%（分 7 段顯示，總傷不變） + 已損 HP + SP×1 + 10×BaseLv",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 1400,
+     "fixed_cast_ms": 0,
+     "delay_ms": 300,
+     "cooldown_ms": 0,
+     "duration_ms": 0,
+     "spheres": 2
+    },
+    {
+     "lv": 4,
+     "effect": "ATK 2000%（分 7 段顯示，總傷不變） + 已損 HP + SP×1 + 10×BaseLv",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 1600,
+     "fixed_cast_ms": 0,
+     "delay_ms": 400,
+     "cooldown_ms": 0,
+     "duration_ms": 0,
+     "spheres": 2
+    },
+    {
+     "lv": 5,
+     "effect": "ATK 2500%（分 7 段顯示，總傷不變） + 已損 HP + SP×2 + 10×BaseLv",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 1800,
+     "fixed_cast_ms": 0,
+     "delay_ms": 500,
+     "cooldown_ms": 0,
+     "duration_ms": 0,
+     "spheres": 2
+    }
+   ],
+   "pvp_rate": -50,
+   "notes": "倍數 1 + Lv×2/10 為整數除法：Lv1-4 為 1、Lv5 為 2。接「皇帝之怒」連段時改 800×Lv%、MaxSP、40×BaseLv，但皇帝之怒不在天賦內。資料庫上限 10 級，天賦上限 5 級。對玩家 -50%。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5644",
+    "battle.cpp:7847",
+    "battle.cpp:3861"
+   ]
+  },
+  "SR_HOWLINGOFLION": {
+   "id": 2517,
+   "aegis": "SR_HOWLINGOFLION",
+   "name": "獅子吼",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "weapon",
+   "formula": "ATK (500×Lv)%，自身周圍範圍，並解除範圍內的三轉歌舞狀態；消耗 Lv 顆氣彈",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK 500%，範圍 7×7",
+     "sp": 80,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 10000,
+     "duration_ms": 12000,
+     "spheres": 1
+    },
+    {
+     "lv": 2,
+     "effect": "ATK 1000%，範圍 9×9",
+     "sp": 90,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 10000,
+     "duration_ms": 14000,
+     "spheres": 2
+    },
+    {
+     "lv": 3,
+     "effect": "ATK 1500%，範圍 11×11",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 10000,
+     "duration_ms": 16000,
+     "spheres": 3
+    },
+    {
+     "lv": 4,
+     "effect": "ATK 2000%，範圍 13×13",
+     "sp": 110,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 10000,
+     "duration_ms": 18000,
+     "spheres": 4
+    },
+    {
+     "lv": 5,
+     "effect": "ATK 2500%，範圍 15×15",
+     "sp": 120,
+     "hp": 0,
+     "cast_ms": 1000,
+     "fixed_cast_ms": 0,
+     "delay_ms": 0,
+     "cooldown_ms": 10000,
+     "duration_ms": 20000,
+     "spheres": 5
+    }
+   ],
+   "pvp_rate": -50,
+   "notes": "本服程式沒有附加恐懼。對玩家 -50%。",
+   "confidence": "medium",
+   "source_refs": [
+    "battle.cpp:5657",
+    "skill.cpp:7287"
+   ]
+  },
+  "SR_RAMPAGEBLASTER": {
+   "id": 2332,
+   "aegis": "SR_RAMPAGEBLASTER",
+   "name": "爆氣散彈",
+   "cap": 5,
+   "db_max": 5,
+   "kind": "weapon",
+   "formula": "ATK (1000 + 350×Lv)%，目標有「地雷震」標記時 (1500 + 550×Lv)%；自身周圍 7×7，遠距離判定；需爆氣＋5 氣彈",
+   "levels": [
+    {
+     "lv": 1,
+     "effect": "ATK 1350%（地雷震標記 2050%），7×7",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 10000,
+     "duration_ms": 0,
+     "spheres": 5
+    },
+    {
+     "lv": 2,
+     "effect": "ATK 1700%（地雷震標記 2600%），7×7",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 10000,
+     "duration_ms": 0,
+     "spheres": 5
+    },
+    {
+     "lv": 3,
+     "effect": "ATK 2050%（地雷震標記 3150%），7×7",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 10000,
+     "duration_ms": 0,
+     "spheres": 5
+    },
+    {
+     "lv": 4,
+     "effect": "ATK 2400%（地雷震標記 3700%），7×7",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 10000,
+     "duration_ms": 0,
+     "spheres": 5
+    },
+    {
+     "lv": 5,
+     "effect": "ATK 2750%（地雷震標記 4250%），7×7",
+     "sp": 100,
+     "hp": 0,
+     "cast_ms": 0,
+     "fixed_cast_ms": 0,
+     "delay_ms": 1000,
+     "cooldown_ms": 10000,
+     "duration_ms": 0,
+     "spheres": 5
+    }
+   ],
+   "pvp_rate": -50,
+   "notes": "需處於「爆氣」狀態 「金剛不壞（改）」狀態下 +30%。遠距離物理判定（吃遠距離減傷）。對玩家 -50%。",
+   "confidence": "high",
+   "source_refs": [
+    "battle.cpp:5613",
+    "battle.cpp:2705"
+   ]
+  }
+ }
+}

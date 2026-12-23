@@ -1,0 +1,53 @@
+//============================================================
+// 10/11 維護補償（RODEX 信箱寄送）
+// 內容：39309 四轉變身卷軸 x3、39308 三轉變身卷軸 x5
+// 期限：2026-10-14 23:59（.deadline = 2026-10-15 00:00 UTC+8 的 unix 秒）
+// 每帳號一次：帳號變數 #MAINT1011_MAIL
+// 限 10/11 維護時已存在的帳號（account_id <= 2000455），防開新帳號刷卷軸
+// 載入時：寄給當下在線的玩家（略過開店／收購的離線商店角色，等本人登入再寄）
+// 之後：期限內 OnPCLoginEvent 登入就寄；過期後不再寄，可從 scripts_custom.conf 移除
+//============================================================
+
+-	script	MaintComp20261011	-1,{
+OnInit:
+	.deadline = 1791993600;
+	.max_aid = 2000455;
+	.sender$ = "自由仙境營運團隊";
+	.title$ = "10/11 維護補償";
+	.body$ = "感謝您耐心等候 10/11 晚間的伺服器維護！補償內容：四轉變身卷軸 x3、三轉變身卷軸 x5，請從附件領取。每個帳號限寄一次，發放期限至 2026/10/14 23:59（期限內登入即自動寄出）。自由仙境營運團隊 敬上";
+	setarray .items[0], 39309, 39308;
+	setarray .amts[0], 3, 5;
+	if (gettimetick(2) >= .deadline)
+		end;
+	if (!$MAINT1011_ANN) {
+		$MAINT1011_ANN = 1;
+		announce "【維護補償】感謝耐心等候！四轉變身卷軸 x3、三轉變身卷軸 x5 已寄到信箱，每帳號一份；10/14 23:59 前登入即自動寄出。", bc_all;
+	}
+	freeloop(1);
+	.@sent = 0;
+	.@n = getunits(BL_PC, .@aids);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (!attachrid(.@aids[.@i]))
+			continue;
+		if (!(checkvending() & 2))
+			.@sent += callsub(L_Send);
+		detachrid;
+	}
+	freeloop(0);
+	debugmes "MaintComp20261011: online=" + .@n + " mailed=" + .@sent;
+	end;
+
+OnPCLoginEvent:
+	if (gettimetick(2) >= .deadline)
+		end;
+	callsub L_Send;
+	end;
+
+L_Send:
+	if (getcharid(3) > .max_aid || #MAINT1011_MAIL)
+		return 0;
+	mail getcharid(0), .sender$, .title$, .body$, 0, .items, .amts;
+	#MAINT1011_MAIL = 1;
+	dispbottom "【維護補償】四轉變身卷軸 x3、三轉變身卷軸 x5 已寄到信箱，請打開信箱領取附件。";
+	return 1;
+}

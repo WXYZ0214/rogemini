@@ -1,0 +1,356 @@
+//===== rAthena 腳本 =======================================
+//= 戰場系統 - 提拉峽谷入口 NPC
+//===== 說明： ================================================
+//= [官方轉換]
+//= 提拉峽谷戰場入口 NPC
+//===== 額外備註： ============================================
+//= 1.0 首個版本。[L0ne_W0lf]
+//= 1.1 修正愚蠢的複製貼上錯誤。(bugreport:4401)
+//= 1.2 新增 battle_config 檢查，允許此腳本使用新的佇列介面或先前的方法。[Aleos]
+//============================================================
+
+// 第一個提拉峽谷軍官 - 吉約姆
+//============================================================
+bat_room,124,178,5	script	Tierra Gorge Officer#01a	418,{
+	if (getbattleflag("feature.bgqueue"))
+		end;
+	if (checkweight(1201,1) == 0) {
+		mes "- 等一下！！ -";
+		mes "- 您目前攜帶了 -";
+		mes "- 太多物品了。 -";
+		mes "- 請先去 -";
+		mes "- 減輕一些重量再來。 -";
+		close;
+	}
+	mes "[吉約姆軍軍官]";
+	mes "讓我們向那些臭克羅伊展現吉約姆軍的力量吧！";
+	next;
+	switch(select("我想加入您的軍隊！:結束對話")) {
+	case 1:
+		if ((BaseJob == Job_Novice) || (BaseJob == Job_Super_Novice)) {
+			mes "[吉約姆軍軍官]";
+			mes "我很高興您想加入我們對抗克羅伊軍，但很抱歉：我不能派像您這樣的新手去殘酷的戰場送死。";
+		}
+		else {
+			if (BaseLevel < 80) {
+				mes "[吉約姆軍軍官]";
+				mes "我很高興您想加入我們對抗克羅伊軍，但很抱歉：我不能派像您這樣的新手去殘酷的戰場送死。";
+			}
+			else {
+				set .@chk_urtime,checkquest(2069,PLAYTIME);
+				if ((.@chk_urtime == 0)|| (.@chk_urtime == 1)) {
+					mes "[吉約姆軍軍官]";
+					mes "您似乎剛從戰場回來。";
+					mes "現在回去太早了。去休息吧，敵人交給我們！";
+				}
+				else {
+					if (.@chk_urtime == 2)
+						erasequest 2069;
+					set .@mapcount,getmapusers("bat_a01");
+					if (.@mapcount > 0) {
+						mes "[吉約姆軍軍官]";
+						mes "我收到報告，已有一支精銳部隊被派往戰場與克羅伊軍作戰。";
+						mes "您何不稍等一下呢？我建議您趁這段時間磨利武器、準備補給品。";
+					}
+					else {
+						if ($@TierraBG1) {
+							mes "[吉約姆軍軍官]";
+							mes "已有一支精銳部隊待命準備出發前往戰場。";
+							mes "您何不稍等一下呢？我建議您趁這段時間磨利武器、準備補給品。";
+						}
+						else {
+							mes "[吉約姆軍軍官]";
+							mes "您看起來確實已經準備好戰鬥了！";
+							mes "去讓克羅伊見識什麼叫真正的恐懼吧！";
+							mes "今天，我們勝利的吶喊將響徹整個戰場！";
+							close2;
+							warp "bat_room",57,223;
+							end;
+						}
+					}
+				}
+			}
+		}
+		break;
+	case 2:
+		mes "[吉約姆軍軍官]";
+		mes "今天，我們必將勝利！";
+		break;
+	}
+	close;
+}
+
+bat_room,140,178,5	script	Tierra Gorge Officer#02a	418,{
+	if (getbattleflag("feature.bgqueue"))
+		end;
+	if (checkweight(1201,1) == 0) {
+		mes "- 等一下！！ -";
+		mes "- 您目前攜帶了 -";
+		mes "- 太多物品了。 -";
+		mes "- 請先去 -";
+		mes "- 減輕一些重量再來。 -";
+		close;
+	}
+	mes "[吉約姆軍軍官]";
+	mes "讓我們向那些臭克羅伊展現吉約姆軍的力量吧！";
+	next;
+	switch(select("我想加入您的軍隊！:結束對話")) {
+	case 1:
+		if ((BaseJob == Job_Novice) || (BaseJob == Job_Super_Novice)) {
+			mes "[吉約姆軍軍官]";
+			mes "我很高興您想加入我們對抗克羅伊軍，但很抱歉：我不能派像您這樣的新手去殘酷的戰場送死。";
+		}
+		else {
+			if (BaseLevel < 80) {
+				mes "[吉約姆軍軍官]";
+				mes "我很高興您想加入我們對抗克羅伊軍，但很抱歉：我不能派像您這樣的新手去殘酷的戰場送死。";
+			}
+			else {
+				set .@chk_urtime,checkquest(2069,PLAYTIME);
+				if (.@chk_urtime == 1) {
+					mes "[吉約姆軍軍官]";
+					mes "您似乎剛從戰場回來。";
+					mes "現在回去太早了。去休息吧，敵人交給我們！";
+				}
+				else {
+					if (.@chk_urtime == 2)
+						erasequest 2069;
+					set .@mapcount,getmapusers("bat_a02");
+					if (.@mapcount > 0) {
+						mes "[吉約姆軍軍官]";
+						mes "我收到報告，已有一支精銳部隊被派往戰場與克羅伊軍作戰。";
+						mes "您何不稍等一下呢？我建議您趁這段時間磨利武器、準備補給品。";
+					}
+					else {
+						if ($@TierraBG2) {
+							mes "[吉約姆軍軍官]";
+							mes "已有一支精銳部隊待命準備出發前往戰場。";
+							mes "您何不稍等一下呢？我建議您趁這段時間磨利武器、準備補給品。";
+						}
+						else {
+							mes "[吉約姆軍軍官]";
+							mes "您看起來確實已經準備好戰鬥了！";
+							mes "去讓克羅伊見識什麼叫真正的恐懼吧！";
+							mes "今天，我們勝利的吶喊將響徹整個戰場！";
+							close2;
+							warp "bat_room",114,223;
+							end;
+						}
+					}
+				}
+			}
+		}
+		break;
+	case 2:
+		mes "[吉約姆軍軍官]";
+		mes "今天，我們必將勝利！";
+		break;
+	}
+	close;
+}
+
+bat_room,127,178,5	script	Guillaume Knight#1	417,{
+	mes "[吉約姆騎士]";
+	mes "提拉峽谷由兩個垂直排列的陡峭斜坡組成，在 11 點鐘和 7 點鐘方向分別有吉約姆軍和克羅伊軍的口糧補給站。";
+	next;
+	mes "[吉約姆騎士]";
+	mes "戰鬥從您軍隊的船艦開始，目標是比敵方更快推進並摧毀敵方的口糧補給站。";
+	next;
+	mes "[吉約姆騎士]";
+	mes "戰場上的治療師每 25 秒會復活一次士兵，讓他們能重新加入戰鬥。";
+	mes "佔領戰場中央中立旗幟的軍隊將獲得額外的復活點數獎勵，這意味著他們的士兵復活次數會比對方多，從而佔有優勢。";
+	next;
+	mes "[吉約姆騎士]";
+	mes "兩個口糧補給站之間透過狹窄短小的路徑相連，但入口被路障擋住。";
+	mes "請盡可能快速思考和行動。您軍隊的勝利仰賴您的貢獻。";
+	next;
+	mes "[吉約姆騎士]";
+	if (getbattleflag("feature.bgqueue"))
+		mes "如果您準備好了，請從介面上點擊^0000FF戰鬥按鈕^000000開始。";
+	else {
+		mes "請記住：當您加入一場戰鬥後，您會收到一個標記，表示在設定的時間內您無法參加同一類型的戰鬥。";
+		mes "您可以按 Alt+U 鍵查看剩餘時間。";
+	}
+	next;
+	mes "[吉約姆騎士]";
+	if (getbattleflag("feature.bgqueue"))
+		mes "請注意，一旦您取消，^0000FF您將無法在 1 分鐘內重新申請^000000！";
+	else
+		mes "您準備好戰鬥了嗎？那就向我旁邊的招募員申請吧！";
+	close;
+}
+
+bat_room,143,178,5	duplicate(Guillaume Knight#1)	Guillaume Knight#2	417
+
+bat_room,127,121,1	script	Croix Knight#1	413,{
+	mes "[克羅伊騎士]";
+	mes "提拉峽谷由兩個垂直排列的陡峭斜坡組成，在 11 點鐘和 7 點鐘方向分別有吉約姆軍和克羅伊軍的口糧補給站。";
+	next;
+	mes "[克羅伊騎士]";
+	mes "戰鬥從您軍隊的船艦開始，目標是比敵方更快推進並摧毀敵方的口糧補給站。";
+	next;
+	mes "[克羅伊騎士]";
+	mes "戰場上的治療師每 25 秒會復活一次士兵，讓他們能重新加入戰鬥。";
+	mes "佔領戰場中央中立旗幟的軍隊將獲得額外的復活點數獎勵，這意味著他們的士兵復活次數會比對方多，從而佔有優勢。";
+	next;
+	mes "[克羅伊騎士]";
+	mes "兩個口糧補給站之間透過狹窄短小的路徑相連，但入口被路障擋住。";
+	mes "請盡可能快速思考和行動。您軍隊的勝利仰賴您的貢獻。";
+	next;
+	mes "[克羅伊騎士]";
+	if (getbattleflag("feature.bgqueue"))
+		mes "如果您準備好了，請從介面上點擊^0000FF戰鬥按鈕^000000開始。";
+	else {
+		mes "請記住：當您加入一場戰鬥後，您會收到一個標記，表示在設定的時間內您無法參加同一類型的戰鬥。";
+		mes "您可以按 Alt+U 鍵查看剩餘時間。";
+	}
+	next;
+	mes "[克羅伊騎士]";
+	if (getbattleflag("feature.bgqueue"))
+		mes "請注意，一旦您取消，^0000FF您將無法在 1 分鐘內重新申請^000000！";
+	else
+		mes "您準備好戰鬥了嗎？那就向我旁邊的招募員申請吧！";
+	close;
+}
+
+bat_room,143,121,1	duplicate(Croix Knight#1)	Croix Knight#2	413
+
+// 第二個提拉峽谷軍官 - 克羅伊
+//============================================================
+bat_room,125,121,1	script	Tierra Gorge Officer#01b	414,{
+	if (getbattleflag("feature.bgqueue"))
+		end;
+	if (checkweight(1201,1) == 0) {
+		mes "- 等一下！！ -";
+		mes "- 您目前攜帶了 -";
+		mes "- 太多物品了。 -";
+		mes "- 請先去 -";
+		mes "- 減輕一些重量再來。 -";
+		close;
+	}
+	mes "[克羅伊軍軍官]";
+	mes "讓我們向那些臭吉約姆展現克羅伊軍的力量吧！";
+	next;
+	switch(select("我想加入您的軍隊！:結束對話")) {
+	case 1:
+		if ((BaseJob == Job_Novice) || (BaseJob == Job_Super_Novice)) {
+			mes "[克羅伊軍軍官]";
+			mes "我很高興您想加入我們對抗吉約姆軍，但很抱歉：我不能派像您這樣的新手去殘酷的戰場送死。";
+		}
+		else {
+			if (BaseLevel < 80) {
+				mes "[克羅伊軍軍官]";
+				mes "我很高興您想加入我們對抗吉約姆軍，但很抱歉：我不能派像您這樣的新手去殘酷的戰場送死。";
+			}
+			else {
+				set .@chk_urtime,checkquest(2069,PLAYTIME);
+				if ((.@chk_urtime == 0)|| (.@chk_urtime == 1)) {
+					mes "[克羅伊軍軍官]";
+					mes "您似乎剛從戰場回來。";
+					mes "現在回去太早了。去休息吧，敵人交給我們！";
+				}
+				else {
+					if (.@chk_urtime == 2)
+						erasequest 2069;
+					set .@mapcount,getmapusers("bat_a02");
+					if (.@mapcount > 0) {
+						mes "[克羅伊軍軍官]";
+						mes "我收到報告，已有一支精銳部隊被派往戰場與吉約姆軍作戰。";
+						mes "您何不稍等一下呢？我建議您趁這段時間磨利武器、準備補給品。";
+					}
+					else {
+						if ($@TierraBG1) {
+							mes "[克羅伊軍軍官]";
+							mes "已有一支精銳部隊待命準備出發前往戰場。";
+							mes "您何不稍等一下呢？我建議您趁這段時間磨利武器、準備補給品。";
+						}
+						else {
+							mes "[克羅伊軍軍官]";
+							mes "您看起來確實已經準備好戰鬥了！";
+							mes "去讓吉約姆見識什麼叫真正的恐懼吧！";
+							mes "今天，我們勝利的吶喊將響徹整個戰場！";
+							close2;
+							warp "bat_room",57,207;
+							end;
+						}
+					}
+				}
+			}
+		}
+		break;
+	case 2:
+		mes "[克羅伊軍軍官]";
+		mes "今天，我們必將勝利！";
+		break;
+	}
+	close;
+}
+
+bat_room,140,121,1	script	Tierra Gorge Officer#02b	414,{
+	if (getbattleflag("feature.bgqueue"))
+		end;
+	if (checkweight(1201,1) == 0) {
+		mes "- 等一下！！ -";
+		mes "- 您目前攜帶了 -";
+		mes "- 太多物品了。 -";
+		mes "- 請先去 -";
+		mes "- 減輕一些重量再來。 -";
+		close;
+	}
+	mes "[克羅伊軍軍官]";
+	mes "讓我們向那些臭吉約姆展現克羅伊軍的力量吧！";
+	next;
+	switch(select("我想加入您的軍隊！:結束對話")) {
+	case 1:
+		if ((BaseJob == Job_Novice) || (BaseJob == Job_Super_Novice)) {
+			mes "[克羅伊軍軍官]";
+			mes "我很高興您想加入我們對抗吉約姆軍，但很抱歉：我不能派像您這樣的新手去殘酷的戰場送死。";
+		}
+		else {
+			if (BaseLevel < 80) {
+				mes "[克羅伊軍軍官]";
+				mes "我很高興您想加入我們對抗吉約姆軍，但很抱歉：我不能派像您這樣的新手去殘酷的戰場送死。";
+			}
+			else {
+				set .@chk_urtime,checkquest(2069,PLAYTIME);
+				if (.@chk_urtime == 1) {
+					mes "[克羅伊軍軍官]";
+					mes "您似乎剛從戰場回來。";
+					mes "現在回去太早了。去休息吧，敵人交給我們！";
+				}
+				else {
+					if (.@chk_urtime == 2)
+						erasequest 2069;
+					set .@mapcount,getmapusers("bat_a02");
+					if (.@mapcount > 0) {
+						mes "[克羅伊軍軍官]";
+						mes "我收到報告，已有一支精銳部隊被派往戰場與吉約姆軍作戰。";
+						mes "您何不稍等一下呢？我建議您趁這段時間磨利武器、準備補給品。";
+					}
+					else {
+						if ($@TierraBG2) {
+							mes "[克羅伊軍軍官]";
+							mes "已有一支精銳部隊待命準備出發前往戰場。";
+							mes "您何不稍等一下呢？我建議您趁這段時間磨利武器、準備補給品。";
+						}
+						else {
+							mes "[克羅伊軍軍官]";
+							mes "您看起來確實已經準備好戰鬥了！";
+							mes "去讓吉約姆見識什麼叫真正的恐懼吧！";
+							mes "今天，我們勝利的吶喊將響徹整個戰場！";
+							close2;
+							warp "bat_room",114,207;
+							end;
+						}
+					}
+				}
+			}
+		}
+		break;
+	case 2:
+		mes "[克羅伊軍軍官]";
+		mes "今天，我們必將勝利！";
+		break;
+	}
+	close;
+}

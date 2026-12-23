@@ -1,0 +1,37 @@
+//===== rAthena Script =======================================
+//= Sample: Chat Test
+//===== By: ==================================================
+//= rAthena Dev Team
+//===== Last Updated: ========================================
+//= 20121003
+//===== Description: ========================================= 
+//= Demonstrates waitingroom commands.
+//============================================================
+
+prontera,158,182,0	script	Chat Test::test0001	116,{
+	mes "Trigger Number: " + getwaitingroomstate(2);
+	mes "Trigger State: " + getwaitingroomstate(3);
+	switch(select("Enable:Disable:Delete:Create")) {
+	case 1:
+		enablewaitingroomevent;
+		關閉;
+	case 2:
+		disablewaitingroomevent;
+		關閉;
+	case 3:
+		delwaitingroom;
+		關閉;
+	case 4:
+		waitingroom "Test",15,"test0001::OnChatEvent",1;
+		關閉;
+	}
+
+OnInit:
+	waitingroom "Test",15,"test0001::OnChatEvent",1;
+	結束;
+
+OnChatEvent:
+	disablewaitingroomevent;
+	warpwaitingpc "prontera",160,180;
+	結束;
+}

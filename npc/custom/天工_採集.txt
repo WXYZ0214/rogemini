@@ -1,0 +1,154 @@
+//===== 自由仙境 天工系統：野外採集點 ============================
+//= 檔案：npc/custom/天工_採集.txt（Big5／CP950＋CRLF）；函式在 天工_核心.txt
+//= 2026-12-19 第一版：挖礦 prt_fild10、伐木 prt_fild00、採藥 prt_fild09，各 8 點
+//= 點擊 → 5 秒進度條 → 依天工等級／工具等階抽結果
+//= 必須在影子武器欄裝備對應工具；每次嘗試（沒挖到也算）耐久 -1
+//= 採到東西後該點消失，45 秒後在同一張地圖的採集區隨機位置重生；沒採到則原地保留
+//= 同一點 8 秒內只讓第一個開始採的人採（.tg_cl／.tg_ct 依點位編號記錄）
+//==============================================================
+-	script	天工採集點::TG_NodeTpl	-1,{
+	.@u$ = strnpcinfo(3);
+	.@c$ = charat(.@u$, 3);
+	if (.@c$ == "m")
+		.@cat = 1;
+	else if (.@c$ == "w")
+		.@cat = 2;
+	else
+		.@cat = 3;
+	.@key = .@cat * 100 + atoi(substr(.@u$, 4, getstrlen(.@u$) - 1));
+	.@cid = getcharid(0);
+	if (.tg_cl[.@key] && .tg_cl[.@key] != .@cid && gettimetick(2) - .tg_ct[.@key] < 8) {
+		dispbottom "【天工】其他冒險者正在這裡" + $@TG_ACT$[.@cat] + "，請換一個點。", 0xFF6666;
+		end;
+	}
+	getmapxy(.@pm$, .@px, .@py, BL_PC);
+	getmapxy(.@nm$, .@nx, .@ny, BL_NPC);
+	if (.@pm$ != .@nm$ || distance(.@px, .@py, .@nx, .@ny) > 3) {
+		dispbottom "【天工】距離太遠，請走到 3 格以內再" + $@TG_ACT$[.@cat] + "。", 0xFF6666;
+		end;
+	}
+	.@idx = callfunc("F_TG_ToolIdx", .@cat);
+	if (.@idx < 0)
+		end;
+	.@tt = @tg_tooltier;
+	.@uid = getinventoryinfo(.@idx, 11);
+	if (!checkweight(39716, 1)) {
+		dispbottom "【天工】負重或背包空格不足，請整理後再" + $@TG_ACT$[.@cat] + "。", 0xFF6666;
+		end;
+	}
+	.tg_cl[.@key] = .@cid;
+	.tg_ct[.@key] = gettimetick(2);
+	progressbar "ffff00", 5;
+
+	if (.tg_cl[.@key] != .@cid) {
+		dispbottom "【天工】這裡已經被其他冒險者採走了。", 0xFF6666;
+		end;
+	}
+	.tg_cl[.@key] = 0;
+	if (getequipidx(EQI_SHADOW_WEAPON) != .@idx || getinventoryinfo(.@idx, 11) != .@uid) {
+		dispbottom "【天工】影子武器欄的工具已經更換，這次" + $@TG_ACT$[.@cat] + "中斷。", 0xFF6666;
+		end;
+	}
+	.@t = callfunc("F_TG_Roll", TG_LV, .@tt, 0);
+	if (.@t > 0) {
+		.@id = callfunc("F_TG_PickId", .@cat, .@t);
+		if (!checkweight(.@id, 1)) {
+			dispbottom "【天工】負重或背包空格不足，這次" + $@TG_ACT$[.@cat] + "作廢（不扣耐久）。", 0xFF6666;
+			end;
+		}
+		getitem .@id, 1;
+		dispbottom "【天工】" + $@TG_ACT$[.@cat] + "：獲得「" + $@TG_TIER$[.@t] + "」" + $@TG_NM$[.@id - 39700] + " x1", (.@t >= 3) ? 0xFFCC00 : 0x00FF00;
+	} else {
+		dispbottom "【天工】這次什麼都沒" + ((.@cat == 3) ? "採到" : "挖到") + "……", 0xCCCCCC;
+	}
+	callfunc "F_TG_GainExp", .@t;
+	callfunc "F_TG_Wear", .@idx;
+	if (.@t > 0) {
+		disablenpc .@u$;
+		initnpctimer;
+	}
+	end;
+
+OnTimer45000:
+	stopnpctimer;
+	callsub L_Move;
+	enablenpc strnpcinfo(3);
+	end;
+
+OnInit:
+	if (strnpcinfo(3) == "TG_NodeTpl")
+		end;
+	callsub L_Move;
+	end;
+
+// 在本圖採集區內找隨機可走格子（中心±50 格）
+L_Move:
+	.@c$ = charat(strnpcinfo(3), 3);
+	if (.@c$ == "m")
+		setarray .@cxy[0], 200, 220;
+	else if (.@c$ == "w")
+		setarray .@cxy[0], 100, 220;
+	else
+		setarray .@cxy[0], 140, 300;
+	.@rad = 25;
+	.@x = -1;
+	.@y = -1;
+	getfreecell strnpcinfo(4), .@x, .@y, .@cxy[0], .@cxy[1], .@rad, .@rad, 1;
+	if (.@x > 0 && .@y > 0)
+		movenpc strnpcinfo(3), .@x, .@y;
+	return;
+}
+
+// 挖礦：普隆德拉野外 prt_fild10（中心 200,220）
+prt_fild10,200,220,4	duplicate(TG_NodeTpl)	天工礦脈#tgm1::TG_m1	1614
+prt_fild10,200,220,4	duplicate(TG_NodeTpl)	天工礦脈#tgm2::TG_m2	1614
+prt_fild10,200,220,4	duplicate(TG_NodeTpl)	天工礦脈#tgm3::TG_m3	1614
+prt_fild10,200,220,4	duplicate(TG_NodeTpl)	天工礦脈#tgm4::TG_m4	1614
+prt_fild10,200,220,4	duplicate(TG_NodeTpl)	天工礦脈#tgm5::TG_m5	1614
+prt_fild10,200,220,4	duplicate(TG_NodeTpl)	天工礦脈#tgm6::TG_m6	1614
+prt_fild10,200,220,4	duplicate(TG_NodeTpl)	天工礦脈#tgm7::TG_m7	1614
+prt_fild10,200,220,4	duplicate(TG_NodeTpl)	天工礦脈#tgm8::TG_m8	1614
+prt_fild10,200,220,4	duplicate(TG_NodeTpl)	天工礦脈#tgm9::TG_m9	1614
+prt_fild10,200,220,4	duplicate(TG_NodeTpl)	天工礦脈#tgm10::TG_m10	1614
+prt_fild10,200,220,4	duplicate(TG_NodeTpl)	天工礦脈#tgm11::TG_m11	1614
+prt_fild10,200,220,4	duplicate(TG_NodeTpl)	天工礦脈#tgm12::TG_m12	1614
+prt_fild10,200,220,4	duplicate(TG_NodeTpl)	天工礦脈#tgm13::TG_m13	1614
+prt_fild10,200,220,4	duplicate(TG_NodeTpl)	天工礦脈#tgm14::TG_m14	1614
+prt_fild10,200,220,4	duplicate(TG_NodeTpl)	天工礦脈#tgm15::TG_m15	1614
+prt_fild10,200,220,4	duplicate(TG_NodeTpl)	天工礦脈#tgm16::TG_m16	1614
+
+// 伐木：普隆德拉野外 prt_fild00（中心 100,220）
+prt_fild00,100,220,4	duplicate(TG_NodeTpl)	天工靈木#tgw1::TG_w1	1033
+prt_fild00,100,220,4	duplicate(TG_NodeTpl)	天工靈木#tgw2::TG_w2	1033
+prt_fild00,100,220,4	duplicate(TG_NodeTpl)	天工靈木#tgw3::TG_w3	1033
+prt_fild00,100,220,4	duplicate(TG_NodeTpl)	天工靈木#tgw4::TG_w4	1033
+prt_fild00,100,220,4	duplicate(TG_NodeTpl)	天工靈木#tgw5::TG_w5	1033
+prt_fild00,100,220,4	duplicate(TG_NodeTpl)	天工靈木#tgw6::TG_w6	1033
+prt_fild00,100,220,4	duplicate(TG_NodeTpl)	天工靈木#tgw7::TG_w7	1033
+prt_fild00,100,220,4	duplicate(TG_NodeTpl)	天工靈木#tgw8::TG_w8	1033
+prt_fild00,100,220,4	duplicate(TG_NodeTpl)	天工靈木#tgw9::TG_w9	1033
+prt_fild00,100,220,4	duplicate(TG_NodeTpl)	天工靈木#tgw10::TG_w10	1033
+prt_fild00,100,220,4	duplicate(TG_NodeTpl)	天工靈木#tgw11::TG_w11	1033
+prt_fild00,100,220,4	duplicate(TG_NodeTpl)	天工靈木#tgw12::TG_w12	1033
+prt_fild00,100,220,4	duplicate(TG_NodeTpl)	天工靈木#tgw13::TG_w13	1033
+prt_fild00,100,220,4	duplicate(TG_NodeTpl)	天工靈木#tgw14::TG_w14	1033
+prt_fild00,100,220,4	duplicate(TG_NodeTpl)	天工靈木#tgw15::TG_w15	1033
+prt_fild00,100,220,4	duplicate(TG_NodeTpl)	天工靈木#tgw16::TG_w16	1033
+
+// 採藥：普隆德拉野外 prt_fild09（中心 140,300）
+prt_fild09,140,300,4	duplicate(TG_NodeTpl)	天工靈草#tgh1::TG_h1	1080
+prt_fild09,140,300,4	duplicate(TG_NodeTpl)	天工靈草#tgh2::TG_h2	1080
+prt_fild09,140,300,4	duplicate(TG_NodeTpl)	天工靈草#tgh3::TG_h3	1080
+prt_fild09,140,300,4	duplicate(TG_NodeTpl)	天工靈草#tgh4::TG_h4	1080
+prt_fild09,140,300,4	duplicate(TG_NodeTpl)	天工靈草#tgh5::TG_h5	1080
+prt_fild09,140,300,4	duplicate(TG_NodeTpl)	天工靈草#tgh6::TG_h6	1080
+prt_fild09,140,300,4	duplicate(TG_NodeTpl)	天工靈草#tgh7::TG_h7	1080
+prt_fild09,140,300,4	duplicate(TG_NodeTpl)	天工靈草#tgh8::TG_h8	1080
+prt_fild09,140,300,4	duplicate(TG_NodeTpl)	天工靈草#tgh9::TG_h9	1080
+prt_fild09,140,300,4	duplicate(TG_NodeTpl)	天工靈草#tgh10::TG_h10	1080
+prt_fild09,140,300,4	duplicate(TG_NodeTpl)	天工靈草#tgh11::TG_h11	1080
+prt_fild09,140,300,4	duplicate(TG_NodeTpl)	天工靈草#tgh12::TG_h12	1080
+prt_fild09,140,300,4	duplicate(TG_NodeTpl)	天工靈草#tgh13::TG_h13	1080
+prt_fild09,140,300,4	duplicate(TG_NodeTpl)	天工靈草#tgh14::TG_h14	1080
+prt_fild09,140,300,4	duplicate(TG_NodeTpl)	天工靈草#tgh15::TG_h15	1080
+prt_fild09,140,300,4	duplicate(TG_NodeTpl)	天工靈草#tgh16::TG_h16	1080

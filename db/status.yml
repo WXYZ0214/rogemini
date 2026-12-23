@@ -1,0 +1,64 @@
+﻿# This file is a part of rAthena.
+#   Copyright(C) 2022 rAthena Development Team
+#   https://rathena.org - https://github.com/rathena
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <http://www.gnu.org/licenses/>.
+#
+###########################################################################
+# Status Change Database
+###########################################################################
+#
+# Status Change Settings
+#
+###########################################################################
+# - Status                    Status change name.
+#   Icon                      Status change icon. (Default: EFST_BLANK)
+#   DurationLookup            Default status change duration. （預設值: 0）
+#   States:                   Status change state to determine player states. （預設值: None）
+#   CalcFlags:                Status change calculation to indicate which stat is adjusted. （預設值: None）
+#   Opt1                      Special effect when a status change is active. Non-stackable. （預設值: None）
+#   Opt2:                     Special options/client effects when a status change is active. （預設值: None）
+#   Opt3:                     Special options/client effects when a status change is active. （預設值: Normal）
+#   Options:                  Special options/client effects when a status change is active. (Default: Nothing)
+#   Flags:                    Special flags which trigger during certain events.  （預設值: None）
+#   MinRate                   Minimum rate after status change reduction (10000 = 100%). （預設值: 0）
+#   MinDuration               Minimum duration in milliseconds after status change reduction. （預設值: 1）
+#   Fail:                     List of Status Changes that causes the status to fail to activate. （可選）
+#   EndOnStart:               List of Status Changes that will end when the status activates. （可選）
+#   EndReturn:                List of Status Changes that will end when the status activates and won't give its effect. （可選）
+#   EndOnEnd:                 List of Status Changes that will end when the status becomes inactive. （可選）
+###########################################################################
+
+Header:
+  Type: STATUS_DB
+  Version: 3
+
+Footer:
+  Imports:
+  - Path: db/pre-re/status.yml
+    Mode: Prerenewal
+  - Path: db/re/status.yml
+    Mode: Renewal
+
+  # -----------------------------------------------------------------------
+  # 熊貓模擬器社區版的數據補丁
+  # -----------------------------------------------------------------------
+  - Path: db/pandas/pre-re/status.yml
+    Mode: Prerenewal
+
+  # -----------------------------------------------------------------------
+  # 請確保你對狀態數據庫的改動都在上面那些補丁之後被加載,
+  # 這將使得你的數據擁有最高優先級.
+  # -----------------------------------------------------------------------
+  - Path: db/import/status.yml

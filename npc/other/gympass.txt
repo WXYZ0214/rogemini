@@ -1,0 +1,150 @@
+//===== rAthena Script ======================================= 
+//= Gym Pass Cash Item NPC
+//===== By: ================================================== 
+//= Kisuka
+//===== Current Version: ===================================== 
+//= 1.3
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Exchange Gym Passes to learn "Enlarge Weight Limit"
+//= iRO NPC situated in Payon beside Kafra Shop.
+//===== Additional Comments: ================================= 
+//= 1.0 First version [L0ne_W0lf]
+//= 1.1 Fixed the NPC saying you "00" [L0ne_W0lf]
+//= 1.2 Replaced effect numerics with constants. [Samuray22]
+//= 1.3 Updated script, and fixed potential errors. [L0ne_W0lf]
+//============================================================ 
+
+payon,173,141,4	script	Ripped Cabus#GymPass	899,{
+	mes "[肌肉猛男]";
+	mes "嘿，你好。現在的人";
+	mes "不像以前那麼常活動身體了。";
+	mes "就算你是靠戰鬥維生，";
+	mes "身體某些部位還是可能";
+	mes "又虛又鬆垮，";
+	mes "你懂我的意思吧？";
+	next;
+	mes "[肌肉猛男]";
+	mes "來跟我一起訓練吧，我保證";
+	mes "你能扛得動、";
+	mes "帶得走更多東西。";
+	mes "只要每次給我一張";
+	mes "^FF0000健身房入場券^000000，";
+	mes "我們就可以開始了。";
+	next;
+	mes "[肌肉猛男]";
+	mes "不過別太興奮：";
+	mes "不管我怎麼訓練你，";
+	mes "還是有可能練過頭。";
+	mes "你聽過有人";
+	mes "壯到不能再壯嗎？";
+	mes "因為那種人都死了，懂嗎？";
+	next;
+	mes "[肌肉猛男]";
+	mes "依我看，你安全的範圍";
+	mes "是跟我認真訓練、";
+	mes "把負重上限";
+	mes "提升 ^FF000010 次^000000。";
+	mes "那麼……準備好流汗了嗎？";
+	next;
+	switch(select("好:不要:呃，我的訓練效果消失了。")) {
+	case 1:
+		if (gympassmemory < 10) {
+			set .@add_carry,gympassmemory + 1;
+			set .@remain_carry,10 - .@add_carry;
+			if (countitem(7776) > 0) {
+				mes "[肌肉猛男]";
+				mes "喔，太好了，看來你";
+				mes "帶了健身房入場券。";
+				mes "好，跟著我做，";
+				mes "感受一下肌肉的灼熱吧。";
+				mes "準備好了嗎？開始囉。";
+				next;
+				specialeffect2 EF_EARTHSPIKE;
+				next;
+				specialeffect2 EF_DEVIL;
+				next;
+				specialeffect2 EF_COIN;
+				next;
+				specialeffect2 EF_SIGHTRASHER;
+				next;
+				mes "[肌肉猛男]";
+				mes "好了，你現在應該能";
+				mes "帶更多東西在身上了。";
+				mes "我看看，照這樣練下去，";
+				mes "你的負重上限還可以";
+				mes "^FF00000" + .@remain_carry + "^000000 再提升這麼多次。";
+				mes " ";
+				delitem 7776,1; //Max_Weight_Up_Scroll
+				set gympassmemory,.@add_carry;
+				skill "ALL_INCCARRY",.@add_carry,SKILL_PERM_GRANT;
+				close;
+			}
+			else {
+				mes "[肌肉猛男]";
+				mes "老兄，我怎麼跟你說的？";
+				mes "想訓練負重肌肉，";
+				mes "就得帶 ^FF0000健身房入場券^000000";
+				mes "來給我，";
+				mes "知道了嗎。";
+				close;
+			}
+		}
+		else {
+			mes "[肌肉猛男]";
+			mes "老兄，你的負重肌肉";
+			mes "沒辦法再練上去了。";
+			mes " ";
+			mes "再練下去對你的身體";
+			mes "太危險了！拜託，";
+			mes "我早就跟你說過極限了。";
+			close;
+		}
+	case 2:
+		mes "[肌肉猛男]";
+		mes "唉，真可惜。";
+		mes "改變主意的話";
+		mes "隨時回來。也跟你朋友";
+		mes "介紹一下我：";
+		mes "要是他們身材鬆垮，";
+		mes "我可以幫他們練回來。";
+		close;
+	case 3:
+		if (gympassmemory > 0) {
+			mes "[肌肉猛男]";
+			mes "發生什麼事了？";
+			mes "你讓負重肌肉";
+			mes "就這樣萎縮啦？算你走運，";
+			mes "世上有種東西叫肌肉記憶，";
+			mes "要練回來";
+			mes "不用花那麼久……";
+			next;
+			specialeffect2 EF_EARTHSPIKE;
+			next;
+			specialeffect2 EF_DEVIL;
+			next;
+			specialeffect2 EF_COIN;
+			next;
+			specialeffect2 EF_SIGHTRASHER;
+			next;
+			mes "[肌肉猛男]";
+			mes "怎麼樣？";
+			mes "你的負重肌肉";
+			mes "一下子就";
+			mes "長回來啦！別再";
+			mes "偷懶了，好嗎？";
+			skill "ALL_INCCARRY",gympassmemory,SKILL_PERM_GRANT;
+			close;
+		}
+		else {
+			mes "[肌肉猛男]";
+			mes "呃……";
+			mes "我們以前";
+			mes "沒有一起訓練過，";
+			mes "這點我很確定。";
+			close;
+		}
+	}
+}

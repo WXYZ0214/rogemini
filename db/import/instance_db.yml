@@ -1,0 +1,456 @@
+﻿# This file is a part of rAthena.
+#   Copyright(C) 2021 rAthena Development Team
+#   https://rathena.org - https://github.com/rathena
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <http://www.gnu.org/licenses/>.
+#
+###########################################################################
+# 副本資料庫
+###########################################################################
+#
+# 副本設定
+#
+###########################################################################
+# - Id                副本 ID。
+#   Name              副本名稱。
+#   TimeLimit         副本總生命時間（秒）。設為 0 表示無限時間。 （預設值: 3600）
+#   IdleTimeOut       閒置副本被銷毀前的時間（秒）。設為 0 表示無限閒置時間。 （預設值: 300）
+#   NoNpc             防止從來源地圖複製 NPC。 （預設值: false）
+#   NoMapFlag         防止從來源地圖複製地圖標記。 （預設值: false）
+#   Destroyable       切換是否可使用副本的「銷毀」按鈕來銷毀副本。 （預設值: true）
+#                     注意: 按鈕顯示取決於隊伍。任何模式下, 都需要隊長為副本擁有者才能銷毀。
+#   Enter:            副本入口座標。
+#     Map             玩家起始的地圖名稱。
+#     X               玩家起始的 X 座標。
+#     Y               玩家起始的 Y 座標。
+#   AdditionalMaps:   屬於副本的地圖列表。 （可選）
+###########################################################################
+
+Header:
+  Type: INSTANCE_DB
+  Version: 2
+
+Body:
+
+# 2026-12-03 R: remapped FreeRO custom instance Ids to 100+ so they no longer overwrite db/re/instance_db.yml Id 6-38.
+# Scripts use instance_create by Name — Id change is OK.
+
+# BEGIN AutoImport Wolfchev Laboratory
+# 2026-12-03 R: re/instance_db already has Id 5 Wolfchev — skip import duplicate name/id
+#  - Id: 5
+#    Name: Wolfchev's Laboratory
+#    TimeLimit: 14400
+#    Enter:
+#      Map: 1@lhz
+#      X: 45
+#      Y: 148
+# END AutoImport Wolfchev Laboratory
+# BEGIN 自由仙境副本 (2026-09-30；名稱須與 npc/custom/自由*.txt 內的副本名稱一致；本檔存為 UTF-8 BOM，Pandas 讀取時轉成 Big5)
+  - Id: 100
+    Name: 波士尼亞
+    TimeLimit: 9000
+    Enter:
+      Map: 1@bsna
+      X: 202
+      Y: 204
+  - Id: 101
+    Name: 進階道館
+    TimeLimit: 3600
+    Enter:
+      Map: 1@rank
+      X: 50
+      Y: 50
+  - Id: 102
+    Name: 普通道館
+    TimeLimit: 3600
+    Enter:
+      Map: 1@rank
+      X: 50
+      Y: 50
+  - Id: 103
+    Name: 進階波士尼亞
+    TimeLimit: 9000
+    Enter:
+      Map: 1@bsna
+      X: 202
+      Y: 204
+  - Id: 104
+    Name: 尼德霍格的巢穴
+    TimeLimit: 3600
+    Enter:
+      Map: 2@nyd
+      X: 199
+      Y: 255
+  - Id: 105
+    Name: 魔物終結塔
+    TimeLimit: 14400
+    Enter:
+      Map: 1@tower
+      X: 50
+      Y: 355
+    AdditionalMaps:
+      2@tower: true
+      3@tower: true
+      4@tower: true
+      5@tower: true
+      6@tower: true
+# END 自由仙境副本
+# BEGIN 綿綿島肉鴿 (2026-10-04；npc/custom/綿綿島肉鴿.txt；名稱須與腳本一致；來源圖 malangdo，不複製 NPC／地圖標記，由腳本自設 mapflag)
+  - Id: 106
+    Name: 綿綿島肉鴿
+    TimeLimit: 5400
+    IdleTimeOut: 60
+    NoNpc: true
+    NoMapFlag: true
+    Enter:
+      Map: malangdo
+      X: 140
+      Y: 114
+# END 綿綿島肉鴿
+# BEGIN 中央實驗室 (2026-10-06；npc/custom/自由中央實驗室.txt；名稱須與腳本一致；入口 120,30 同官方 RE Central Laboratory)
+  - Id: 107
+    Name: 中央實驗室
+    TimeLimit: 3600
+    Enter:
+      Map: 1@lab
+      X: 120
+      Y: 30
+# END 中央實驗室
+# BEGIN 每週爬塔 (2026-10-15；npc/custom/每週爬塔.txt；名稱須與腳本一致；來源圖 guild_vs3，不複製 NPC／地圖標記，由腳本自設 mapflag；腳本自己在 1770 秒強制結算)
+  - Id: 108
+    Name: 每週爬塔
+    TimeLimit: 1800
+    IdleTimeOut: 60
+    NoNpc: true
+    NoMapFlag: true
+    Destroyable: false
+    Enter:
+      Map: guild_vs3
+      X: 50
+      Y: 50
+# END 每週爬塔
+
+# BEGIN AutoChess DISABLED 2026-11-14 (FreeAutoChess Id13 guild_vs4; script kept)
+#  - Id: 13
+#    Name: FreeAutoChess
+#    TimeLimit: 7200
+#    IdleTimeOut: 300
+#    NoNpc: true
+#    Destroyable: false
+#    Enter:
+#      Map: guild_vs4
+#      X: 25
+#      Y: 25
+# END AutoChess
+
+# BEGIN 眼疾手快 (2026-11-14；npc/custom/眼疾手快.txt；來源圖 guild_vs1，NoNpc／NoMapFlag；腳本自管 60 秒)
+  - Id: 116
+    Name: 眼疾手快
+    TimeLimit: 120
+    IdleTimeOut: 30
+    NoNpc: true
+    NoMapFlag: true
+    Destroyable: false
+    Enter:
+      Map: guild_vs1
+      X: 50
+      Y: 50
+# END 眼疾手快
+# BEGIN 伊斯魯德裂界戰役 第二章 思念體前線（2026-11-21）
+  - Id: 117
+    Name: 思念體前線
+    TimeLimit: 2520
+    IdleTimeOut: 300
+    NoNpc: true
+    Destroyable: true
+    Enter:
+      Map: 1@lhz
+      X: 137
+      Y: 100
+# END 伊斯魯德裂界戰役 第二章
+# BEGIN 空間裂縫 (2026-11-27；npc/custom/空間裂縫.txt；一圖一 Id，NoNpc／NoMapFlag，腳本 getmapspawns 複製 spawn)
+  - Id: 118
+    Name: 空間裂縫_prt_fild01
+    TimeLimit: 3600
+    IdleTimeOut: 0
+    NoNpc: true
+    NoMapFlag: true
+    Destroyable: false
+    Enter:
+      Map: prt_fild01
+      X: 150
+      Y: 150
+  - Id: 119
+    Name: 空間裂縫_prt_fild02
+    TimeLimit: 3600
+    IdleTimeOut: 0
+    NoNpc: true
+    NoMapFlag: true
+    Destroyable: false
+    Enter:
+      Map: prt_fild02
+      X: 150
+      Y: 150
+  - Id: 120
+    Name: 空間裂縫_prt_fild03
+    TimeLimit: 3600
+    IdleTimeOut: 0
+    NoNpc: true
+    NoMapFlag: true
+    Destroyable: false
+    Enter:
+      Map: prt_fild03
+      X: 150
+      Y: 150
+  - Id: 121
+    Name: 空間裂縫_prt_fild04
+    TimeLimit: 3600
+    IdleTimeOut: 0
+    NoNpc: true
+    NoMapFlag: true
+    Destroyable: false
+    Enter:
+      Map: prt_fild04
+      X: 150
+      Y: 150
+  - Id: 122
+    Name: 空間裂縫_prt_fild05
+    TimeLimit: 3600
+    IdleTimeOut: 0
+    NoNpc: true
+    NoMapFlag: true
+    Destroyable: false
+    Enter:
+      Map: prt_fild05
+      X: 150
+      Y: 150
+  - Id: 123
+    Name: 空間裂縫_pay_fild01
+    TimeLimit: 3600
+    IdleTimeOut: 0
+    NoNpc: true
+    NoMapFlag: true
+    Destroyable: false
+    Enter:
+      Map: pay_fild01
+      X: 150
+      Y: 150
+  - Id: 124
+    Name: 空間裂縫_pay_fild02
+    TimeLimit: 3600
+    IdleTimeOut: 0
+    NoNpc: true
+    NoMapFlag: true
+    Destroyable: false
+    Enter:
+      Map: pay_fild02
+      X: 150
+      Y: 150
+  - Id: 125
+    Name: 空間裂縫_pay_fild03
+    TimeLimit: 3600
+    IdleTimeOut: 0
+    NoNpc: true
+    NoMapFlag: true
+    Destroyable: false
+    Enter:
+      Map: pay_fild03
+      X: 150
+      Y: 150
+  - Id: 126
+    Name: 空間裂縫_moc_fild01
+    TimeLimit: 3600
+    IdleTimeOut: 0
+    NoNpc: true
+    NoMapFlag: true
+    Destroyable: false
+    Enter:
+      Map: moc_fild01
+      X: 150
+      Y: 150
+  - Id: 127
+    Name: 空間裂縫_moc_fild02
+    TimeLimit: 3600
+    IdleTimeOut: 0
+    NoNpc: true
+    NoMapFlag: true
+    Destroyable: false
+    Enter:
+      Map: moc_fild02
+      X: 150
+      Y: 150
+  - Id: 128
+    Name: 空間裂縫_prt_fild06
+    TimeLimit: 3600
+    IdleTimeOut: 0
+    NoNpc: true
+    NoMapFlag: true
+    Destroyable: false
+    Enter:
+      Map: prt_fild06
+      X: 150
+      Y: 150
+  - Id: 129
+    Name: 空間裂縫_prt_fild08
+    TimeLimit: 3600
+    IdleTimeOut: 0
+    NoNpc: true
+    NoMapFlag: true
+    Destroyable: false
+    Enter:
+      Map: prt_fild08
+      X: 150
+      Y: 150
+  - Id: 130
+    Name: 空間裂縫_prt_fild09
+    TimeLimit: 3600
+    IdleTimeOut: 0
+    NoNpc: true
+    NoMapFlag: true
+    Destroyable: false
+    Enter:
+      Map: prt_fild09
+      X: 150
+      Y: 150
+  - Id: 131
+    Name: 空間裂縫_gef_fild00
+    TimeLimit: 3600
+    IdleTimeOut: 0
+    NoNpc: true
+    NoMapFlag: true
+    Destroyable: false
+    Enter:
+      Map: gef_fild00
+      X: 150
+      Y: 150
+  - Id: 132
+    Name: 空間裂縫_gef_fild01
+    TimeLimit: 3600
+    IdleTimeOut: 0
+    NoNpc: true
+    NoMapFlag: true
+    Destroyable: false
+    Enter:
+      Map: gef_fild01
+      X: 150
+      Y: 150
+  - Id: 133
+    Name: 空間裂縫_gef_fild02
+    TimeLimit: 3600
+    IdleTimeOut: 0
+    NoNpc: true
+    NoMapFlag: true
+    Destroyable: false
+    Enter:
+      Map: gef_fild02
+      X: 150
+      Y: 150
+  - Id: 134
+    Name: 空間裂縫_pay_fild04
+    TimeLimit: 3600
+    IdleTimeOut: 0
+    NoNpc: true
+    NoMapFlag: true
+    Destroyable: false
+    Enter:
+      Map: pay_fild04
+      X: 150
+      Y: 150
+  - Id: 135
+    Name: 空間裂縫_pay_fild07
+    TimeLimit: 3600
+    IdleTimeOut: 0
+    NoNpc: true
+    NoMapFlag: true
+    Destroyable: false
+    Enter:
+      Map: pay_fild07
+      X: 150
+      Y: 150
+  - Id: 136
+    Name: 空間裂縫_moc_fild03
+    TimeLimit: 3600
+    IdleTimeOut: 0
+    NoNpc: true
+    NoMapFlag: true
+    Destroyable: false
+    Enter:
+      Map: moc_fild03
+      X: 150
+      Y: 150
+  - Id: 137
+    Name: 空間裂縫_moc_fild07
+    TimeLimit: 3600
+    IdleTimeOut: 0
+    NoNpc: true
+    NoMapFlag: true
+    Destroyable: false
+    Enter:
+      Map: moc_fild07
+      X: 150
+      Y: 150
+# END 空間裂縫
+
+# BEGIN 單人秘境 (2026-11-27；npc/custom/單人秘境.txt；來源圖 guild_vs2；腳本 600 秒結算，yml 略長)
+  - Id: 138
+    Name: 單人秘境
+    TimeLimit: 720
+    IdleTimeOut: 60
+    NoNpc: true
+    NoMapFlag: true
+    Destroyable: false
+    Enter:
+      Map: guild_vs2
+      X: 50
+      Y: 50
+# END 單人秘境
+
+# BEGIN EDDA 活體研究所 (2026-12-14；npc/custom/EDDA活體研究所.txt；名稱須與腳本一致；地圖 1@gol1／1@gol2)
+  - Id: 139
+    Name: EDDA活體研究所
+    TimeLimit: 5400
+    IdleTimeOut: 900
+    Enter:
+      Map: 1@gol1
+      X: 197
+      Y: 35
+    AdditionalMaps:
+      1@gol2: true
+# END EDDA 活體研究所
+
+
+# BEGIN 深林副本 (2026-12-21 移植 rAthena；npc/custom/深林副本.txt；名稱須與腳本一致)
+  - Id: 79
+    Name: Deep Forest
+    TimeLimit: 1200
+    Enter:
+      Map: 1@exsh
+      X: 90
+      Y: 35
+# END 深林副本
+
+# BEGIN 官方副本時限覆寫（2026-12-22；只改 TimeLimit，其餘沿用 db/re/instance_db.yml）
+  - Id: 49    # 舊古拉特海姆（挑戰模式）
+    TimeLimit: 7200
+  - Id: 62    # Constellation Tower（星座塔）
+    TimeLimit: 7200
+  - Id: 66    # Thanatos Tower（達納托斯塔台）
+    TimeLimit: 7200
+  - Id: 72    # Villa of Deception（欺瞞別墅）
+    TimeLimit: 7200
+  - Id: 73    # Villa of Deception Advanced（欺瞞別墅 困難）
+    TimeLimit: 7200
+  - Id: 55    # 失落時光農場
+    TimeLimit: 7200
+# END 官方副本時限覆寫

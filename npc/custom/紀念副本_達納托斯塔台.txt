@@ -1,0 +1,124 @@
+//===== FreeRO 紀念副本（簡易版）===========================
+//= Thanatos Tower — instance_db Id 66 / Name: Thanatos Tower
+//= 上游 rAthena 無完整官方腳本；本服最小可玩版
+//============================================================
+
+1@thts,1,1,0	script	#mem66_ctrl	-1,{
+OnInstanceInit:
+	'mem66_floor = 0;
+	'mem66_clear = 0;
+	donpcevent instance_npcname(strnpcinfo(0))+"::OnWaveStart";
+	end;
+OnWaveStart:
+	if ('mem66_clear) end;
+	if ('mem66_floor >= 4) end;
+	'mem66_floor += 1;
+	.@f = 'mem66_floor;
+	if (.@f == 1) .@map$ = instance_mapname("1@thts");
+	else if (.@f == 2) .@map$ = instance_mapname("2@thts");
+	else if (.@f == 3) .@map$ = instance_mapname("4@thts");
+	else .@map$ = instance_mapname("8@thts");
+	.@lbl$ = instance_npcname(strnpcinfo(0))+"::OnMobDead";
+	if (.@f < 4) {
+		instance_announce 0, "達納托斯塔台：第 "+.@f+" 層開始，擊退全部敵人。", bc_map, 0x99CCFF;
+		if (.@f == 1) .@mid = 1704;
+		else if (.@f == 2) .@mid = 1705;
+		else .@mid = 1706;
+		if (.@f == 1) areamonster .@map$, 50, 320, 100, 380, "--ja--", .@mid, 10, .@lbl$;
+		else if (.@f == 2) areamonster .@map$, 52, 78, 91, 117, "--ja--", .@mid, 10, .@lbl$;
+		else areamonster .@map$, 66, 90, 89, 111, "--ja--", .@mid, 10, .@lbl$;
+	} else {
+		instance_announce 0, "達納托斯塔台：最終層，魔劍士達納托斯出現！", bc_map, 0xFF6666;
+		monster .@map$, 140, 140, "魔劍士達納托斯", 1708, 1, .@lbl$;
+		.@g = $@mobid[0];
+		getunitdata .@g, .@d;
+		setunitdata .@g, UMOB_MAXHP, .@d[UMOB_MAXHP] * 4;
+		setunitdata .@g, UMOB_HP, .@d[UMOB_MAXHP] * 4;
+		setunitdata .@g, UMOB_ATKMIN, max(1, .@d[UMOB_ATKMIN] * 130 / 100);
+		setunitdata .@g, UMOB_ATKMAX, max(1, .@d[UMOB_ATKMAX] * 130 / 100);
+		callfunc "F_FR_BossScale", .@g, 6;	// FreeRO 2026-12-22：T6 強度下限
+	}
+	end;
+OnMobDead:
+	if ('mem66_clear) end;
+	.@f = 'mem66_floor;
+	if (.@f == 1) .@map$ = instance_mapname("1@thts");
+	else if (.@f == 2) .@map$ = instance_mapname("2@thts");
+	else if (.@f == 3) .@map$ = instance_mapname("4@thts");
+	else .@map$ = instance_mapname("8@thts");
+	.@lbl$ = instance_npcname(strnpcinfo(0))+"::OnMobDead";
+	if (mobcount(.@map$, .@lbl$) > 0) end;
+	if (.@f < 4) {
+		instance_announce 0, "第 "+.@f+" 層已淨化，傳送下一層。", bc_map, 0x99CCFF;
+		if (.@f == 1) instance_warpall instance_mapname("2@thts"), 72, 98, instance_id();
+		else if (.@f == 2) instance_warpall instance_mapname("4@thts"), 86, 92, instance_id();
+		else instance_warpall instance_mapname("8@thts"), 140, 140, instance_id();
+		donpcevent instance_npcname(strnpcinfo(0))+"::OnWaveStart";
+		end;
+	}
+	'mem66_clear = 1;
+	// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+	.@iid = instance_id();
+	if (!playerattached()) {
+		.@n = getmapunits(BL_PC, .@map$, .@pc);
+		if (.@n > 0) attachrid(.@pc[0]);
+	}
+	if (playerattached() && !getd("$@SUDONE_" + .@iid)) {
+		setd "$@SUDONE_" + .@iid, 1;
+		callfunc "F_InstanceReward", 6, 34, 46, "THTS", 1;
+	}
+	instance_warpall instance_mapname("1@thts"), 74, 371, instance_id();
+	instance_announce 0, "達納托斯塔台挑戰完成！請與入口旁的獎勵箱領取。", bc_map, 0xFFD700;
+	end;
+}
+
+1@thts,76,371,4	script	達納托斯獎勵箱#mem66	4_TREASURE_BOX,{
+	if (!'mem66_clear) {
+		mes "[獎勵箱]";
+		mes "尚未淨化全塔。";
+		close;
+	}
+	if (getd("'mem66_loot_" + getcharid(0))) {
+		mes "[獎勵箱]";
+		mes "本場已領取獎勵。";
+		close;
+	}
+	setd "'mem66_loot_" + getcharid(0), 1;
+	getexp 5000000, 3000000;
+	Zeny += 500000;
+	getitem 617, 3;
+	mes "[獎勵箱]";
+	mes "獲得經驗、Zeny 與寶箱。";
+	close2;
+	warp "prontera", 155, 183;
+	end;
+}
+
+1@thts,74,368,4	script	達納托斯傳送員#mem66	4_F_KAFRA2,{
+	mes "[卡普拉]";
+	mes "要離開達納托斯塔台嗎？";
+	next;
+	if (select("回普隆德拉:取消") == 1) {
+		close2;
+		warp "prontera", 155, 183;
+		end;
+	}
+	close;
+}
+
+1@thts	mapflag	nosave	SavePoint
+1@thts	mapflag	nomemo
+1@thts	mapflag	noteleport
+1@thts	mapflag	nobranch
+2@thts	mapflag	nosave	SavePoint
+2@thts	mapflag	nomemo
+2@thts	mapflag	noteleport
+2@thts	mapflag	nobranch
+4@thts	mapflag	nosave	SavePoint
+4@thts	mapflag	nomemo
+4@thts	mapflag	noteleport
+4@thts	mapflag	nobranch
+8@thts	mapflag	nosave	SavePoint
+8@thts	mapflag	nomemo
+8@thts	mapflag	noteleport
+8@thts	mapflag	nobranch

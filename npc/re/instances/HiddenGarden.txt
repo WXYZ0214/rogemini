@@ -1,0 +1,2318 @@
+//===== rAthena Script =======================================
+//= 隱藏花園
+//===== Description: =========================================
+//= [Walkthrough Conversion]
+//= Episode 17.2 隱藏花園
+//= Episode 17.2 祕密花園（普通） & 2
+//= Note:
+// - NPC_LOCKON_LASER skill is currently no implemented.
+//===== Changelog: ===========================================
+//= 1.0 Initial release [crazyarashi]
+//= 1.1 Optimizations and cleanup [Everade]
+//= 1.2 Cleanup [Capuche]
+//= 1.3 Updated monsters spawn times (significantly reduced). [Atemo]
+//============================================================
+
+//============================================================
+// FreeRO: 普隆德拉副本區入口（免 EP17.2 主線直接挑戰祕密花園（普通）/2）
+//============================================================
+prontera,64,50,5	script	祕密花園入口#hg	MD_ASSISTANT,{
+	if (BaseLevel < 150) {
+		mes "[花園管理員]";
+		mes "祕密花園（普通）至少需要 150 級，困難模式需要 180 級。";
+		close;
+	}
+	.@party_id = getcharid(1);
+	if (.@party_id < 1) {
+		mes "[花園管理員]";
+		mes "請先組成隊伍再進入祕密花園。";
+		close;
+	}
+	.@reenter = 0;
+	if (callfunc("F_REInstCanReenter", "祕密花園（普通）") || callfunc("F_REInstCanReenter", "祕密花園（困難）")) .@reenter = 1; else if (checkquest(12498,PLAYTIME) >= 0) erasequest 12498; // FreeRO daily-count: no cooldown
+	switch( checkquest(12498,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		if (callfunc("F_REInstCanReenter", "祕密花園（普通）") || callfunc("F_REInstCanReenter", "祕密花園（困難）")) {
+			.@reenter = 1;
+			break;
+		}
+		mes "[花園管理員]";
+		mes "你目前在祕密花園的冷卻時間中，請 4 小時後再試。";
+		close;
+	case 2:
+		erasequest 12498;
+		break;
+	}
+	mes "[花園管理員]";
+	if (.@reenter)
+		mes "你先前進入的祕密花園仍在進行中，要重新返回嗎？";
+	else
+		mes "要進入「祕密花園（秘密花園）」嗎？（普通 Lv150+／困難 Lv180+）";
+	.@normal = (!.@reenter && is_party_leader());
+	.@hard = (!.@reenter && is_party_leader());
+	switch( select( (.@normal ? "建立祕密花園（普通 Lv150+）" : ""), (.@hard ? "建立祕密花園（困難 Lv180+）" : ""), (.@reenter ? "^0000CD重新返回祕密花園^000000" : "^0000CD進入祕密花園^000000"), "取消" ) ) {
+	case 1:
+		.@md_name$ = "祕密花園（普通）";
+		break;
+	case 2:
+		if (BaseLevel < 180) {
+			mes "[花園管理員]";
+			mes "第二安全區域（困難）需要 180 級以上才能建立。";
+			close;
+		}
+		.@md_name$ = "祕密花園（困難）";
+		break;
+	case 3:
+		.@instance_name$ = instance_live_info(ILI_NAME, instance_id(IM_PARTY));
+		if (.@instance_name$ != "祕密花園（普通）" && .@instance_name$ != "祕密花園（困難）") {
+			mes "[花園管理員]";
+			mes "隊伍尚未建立祕密花園副本，請先由隊長建立。";
+			close;
+		}
+		.@md_name$ = .@instance_name$;
+		.@need_lv = (.@md_name$ == "祕密花園（困難）" ? 180 : 150);
+		.@qid = (.@md_name$ == "祕密花園（困難）" ? 12500 : 12499);
+		.@qid2 = (.@md_name$ == "祕密花園（困難）" ? 12499 : 12500);
+		if (BaseLevel < .@need_lv) {
+			mes "[花園管理員]";
+			mes "進入「" + .@md_name$ + "」需要達到 " + .@need_lv + " 級。";
+			close;
+		}
+		.@src_map$ = strcharinfo(3);
+		if (instance_enter(.@md_name$) != IE_OK) {
+			mes "[花園管理員]";
+			mes "無法進入副本，請確認副本已建立完成。";
+			close;
+		}
+		if (!.@reenter) {
+			setquest 12498;
+			callfunc "F_REInstMarkEntered", .@md_name$;
+			if (isbegin_quest(.@qid) > 0)
+				erasequest .@qid;
+			if (isbegin_quest(.@qid2) > 0)
+				erasequest .@qid2;
+			setquest .@qid;
+		}
+		mapannounce "prontera", strcharinfo(0) + "（隊伍：" + getpartyname(.@party_id) + "）正在進入「" + .@md_name$ + "」。", bc_map, "0x00FF99";
+		callfunc "F_REInstPullParty", .@md_name$, .@src_map$, .@need_lv, 12498, .@qid, .@qid2, 0;
+		end;
+	case 4:
+		close;
+	}
+	if (instance_create(.@md_name$) < 0) {
+		dispbottom "副本「" + .@md_name$ + "」建立失敗（可能已有進行中的副本）。";
+		close;
+	}
+	mes "[花園管理員]";
+	mes "「" + .@md_name$ + "」已建立完成，請直接點「進入祕密花園」（隊長進場將自動拉入同地圖隊員）。";
+	close;
+OnInit:
+	waitingroom "[T5] 祕密花園",0;
+	end;
+}
+
+ba_maison,120,320,0	script	#herbs_chk	HIDDEN_WARP_NPC,3,3,{
+	end;
+OnTouch:
+	//You can start this quest without registering on alpha
+	if (isbegin_quest(12497) == 0) {	// story
+		cloakoffnpcself( "#he_admin1" );
+		specialeffect EF_WHITEBODY, AREA, "#he_admin1";
+		npctalk "請遠離安全區域周邊。禁止外人進入。", "#he_admin1", bc_self;
+		end;
+	}
+	// daily
+	cloakoffnpcself( "#he_admin2" );
+	specialeffect EF_WHITEBODY, AREA, "#he_admin2";
+	end;
+}
+
+ba_maison,120,321,5	script(CLOAKED)	#he_admin1	MD_ASSISTANT,{
+	if (ep17_2_main < 1)
+		end;
+	mes "[花園管理員]";
+	mes "偵測到未登記的訪客。";
+	next;
+	.@party_id = getcharid(1);
+	if (!is_party_leader()) {
+		mes "[花園管理員]";
+		mes "若沒有隊長授權，就無法進行下一步。";
+		close;
+	}
+	.@party_name$ = getpartyname(.@party_id);
+	mes "[花園管理員]";
+	mes "若你是失去權限的管理者，可透過認證程序重新取得權限。";
+	next;
+	.@md_name$ = "隱藏花園";
+
+	if (instance_live_info(ILI_NAME,instance_id(IM_PARTY)) == .@md_name$)
+		.@menu$ = "^FF0000進入^000000";
+
+	switch( select( "離開並退後。", "驗證身分", .@menu$ ) ) {
+	case 1:
+		mes "[花園管理員]";
+		mes "明智的選擇。";
+		close;
+	case 2:
+		if (instance_create(.@md_name$) == -3)
+			dispbottom "副本「" + .@md_name$ + "」因已有進行中的副本，預約失敗。";
+		end;
+	case 3:
+		if (!is_party_leader()) {	// shouldn't happen
+			mes "[花園管理員]";
+			mes "若沒有隊長授權，就無法進行下一步。";
+			close;
+		}
+		if (instance_enter(.@md_name$) != IE_OK) {
+			mes "[花園管理員]";
+			mes "只有隊伍管理者完成所有許可後才能前往該地點。請重新確認已核發的通行區域。";
+			close;
+		}
+		mapannounce "ba_maison", "" + strcharinfo(0) + "（隊伍：" + .@party_name$ + "）正在進入 " + .@md_name$ + "。", bc_map, "0x00FF99";
+		end;
+	}
+	end;
+}
+
+ba_maison,120,321,5	script(CLOAKED)	#he_admin2	MD_ASSISTANT,{
+	if (ep17_2_main < 1)
+		end;
+	if (isbegin_quest(12497) != 2)
+		end;
+	if (checkquest(12498,PLAYTIME) >= 0) erasequest 12498; // FreeRO daily-count: no cooldown
+	switch( checkquest(12498,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes "[花園管理員]";
+		mes "你剛進入安全區域。";
+		mes "依照西格瑪的指示，請讓身體休息一天。";
+		close;
+	case 2:
+		erasequest 12498;
+		break;
+	}
+	mes "[花園管理員]";
+	mes "身分已確認。你可以進入安全區域。需要什麼協助？";
+	next;
+	if (BaseLevel >= 150)
+		.@menu$[0] = "第一安全區域。";
+	if (BaseLevel >= 180)
+		.@menu$[1] = "^FF0000第二安全區域。^000000";
+
+	switch( select( "退後。", "身分認證", "進入區域" ) ) {
+	case 1:
+		mes "[花園管理員]";
+		mes "好吧。";
+		close;
+	case 2:
+		switch( select( "退後。", .@menu$[0], .@menu$[1] ) ) {
+		case 1:
+			mes "[花園管理員]";
+			mes "好吧。";
+			close;
+		case 2:
+			.@md_name$ = "祕密花園（普通）";
+			break;
+		case 3:
+			.@md_name$ = "祕密花園（困難）";
+			break;
+		}
+		if (!is_party_leader()) {
+			mes "[花園管理員]";
+			mes "只有隊長能開始身分驗證，請交由負責人處理。";
+			close;
+		}
+		if (instance_create(.@md_name$) == -3)
+			dispbottom "副本「" + .@md_name$ + "」因已有進行中的副本，預約失敗。";
+		end;
+	case 3:
+		switch( select( .@menu$[0], .@menu$[1] ) ) {
+		case 1:
+			.@md_name$ = "祕密花園（普通）";
+			.@qid = 12499;
+			.@qid2 = 12500;
+			break;
+		case 2:
+			.@md_name$ = "祕密花園（困難）";
+			.@qid = 12500;
+			.@qid2 = 12499;
+			break;
+		}
+		if (instance_enter(.@md_name$) != IE_OK) {
+			mes "[花園管理員]";
+			mes "只有隊伍管理者完成所有許可後才能前往該地點。請重新確認已核發的通行區域。";
+			close;
+		}
+		setquest 12498;
+		if (isbegin_quest(.@qid) > 0)
+			erasequest .@qid;
+		if (isbegin_quest(.@qid2) > 0)
+			erasequest .@qid2;
+		setquest .@qid;
+		mapannounce "ba_maison", "" + strcharinfo(0) + "（隊伍：" + getpartyname( getcharid(1) ) + "）正在進入 " + .@md_name$ + "。", bc_map, "0x00FF99";
+		end;
+	}
+	end;
+}
+
+
+1@herbs,1,1,0	script	#hidden_flower_garden_control	-1,{
+	end;
+OnInstanceInit:
+	'map_herbs$ = instance_mapname("1@herbs");
+
+	// story
+	'action = 0;
+	'pimp = 0;
+	'guard_count = 0;
+	'hidden_garden = 0;
+	'npc_is_talking = false;
+
+	// daily
+	'room = 0;
+	deletearray 'spawn_mobs;
+	deletearray 'summon;
+	end;
+}
+
+1@herbs,56,278,4	script	#BMD000001	4_SYS_MSG,{
+	if ('npc_is_talking)
+		end;
+	if ('hidden_garden == 0) {
+		mes "看起來是自動人偶的全像投影。中間面板的奇怪玻璃上寫著^0000FF[請在觸控螢幕輸入圖樣]^000000，旁邊還有幾個按鈕。";
+		while(1) {
+			next;
+			if (select( "先不理會", "觸碰螢幕", .@menu$ ) == 1) {
+				mes "全像投影消失了。";
+				close;
+			}
+			specialeffect EF_AGIUP2;
+			progressbar_npc "3131FF",1;
+			if (.@menu$ != "" || rand(1,5) == 1)
+				break;
+			specialeffect EF_HALLUTIME;
+			mes "^FF0000錯誤^000000";
+			mes "^FF0000圖樣不符。^000000";
+			.@menu$ = "^FF0000請嘗試輸入其他圖樣^000000";
+		}
+		specialeffect EF_GUARD4;
+		mes "^0000FF圖樣已辨識。^000000";
+		mes "正在執行解除睡眠模式程序。輸入圖樣者：^0000CD" + strcharinfo(0) + "^000000，身分已確認。";
+		close2;
+		'admin$ = strcharinfo(0);
+		donpcevent instance_npcname("#BMD000001") + "::OnTalk01";
+		end;
+	}
+	if ('hidden_garden == 1) {
+		removespecialeffect EF_MARKING_USE_CHANGEMONSTER;
+		setpcblock PCBLOCK_NPC, true;
+		npctalk "我是自動人偶，只有當你的魔力與瓦爾蒙特的魔力相似度達到一定程度時才能運作。";
+		sleep2 5000;
+		npctalk "[" + 'admin$ + "]" + "的魔力與瓦爾蒙特相似度為 73.6%。你究竟是誰？[" + 'admin$ + "]?";
+		sleep2 5000;
+		setpcblock PCBLOCK_NPC, false;
+		select("偶然闖入此地的冒險者");
+		setpcblock PCBLOCK_NPC, true;
+		npctalk "真奇怪，我從沒見過魔力模式與瓦爾蒙特相似度超過 70% 的外人。";
+		sleep2 5000;
+		setpcblock PCBLOCK_NPC, false;
+		.@s = select( "我以前有機會見過瓦爾蒙特。", "我也不知道原因。" );
+		setpcblock PCBLOCK_NPC, true;
+		sleep2 1000;
+		if (.@s == 1) {
+			npctalk "你可能因為曾以某種方式頻繁接觸他，才會有相似的魔力模式。";
+			sleep2 5000;
+		}
+		while(1) {
+			npctalk "好。接下來我會設定[" + 'admin$ + "] 作為臨時管理員並採取相應行動。你同意嗎？";
+			sleep2 5000;
+			setpcblock PCBLOCK_NPC, false;
+			switch( select( "我是臨時管理員？為什麼是我？", "拒絕！", "確定" ) ) {
+			case 1:
+				setpcblock PCBLOCK_NPC, true;
+				sleep2 1000;
+				npctalk "自動人偶負責維護花園，並各自執行被分派的工作。";
+				sleep2 5000;
+				npctalk "瓦爾蒙特大人還在時，會透過個別報告與每週現場評估來確認工作進度。";
+				sleep2 5000;
+				npctalk "目前瓦爾蒙特大人已離開超過一百萬小時。";
+				sleep2 5000;
+				npctalk "雖然你不是瓦爾蒙特大人，但你的魔力模式與他有 70% 以上的相似度，因此我想請你評估我們的工作。";
+				sleep2 5000;
+				npctalk "請理解，這是為了避免我們的工作偏離正軌所需的管理措施。";
+				continue;
+			case 2:
+				sleep2 1000;
+				npctalk "我會等你同意。";
+				specialeffect EF_MARKING_USE_CHANGEMONSTER;
+				setpcblock PCBLOCK_NPC, false;
+				end;
+			case 3:
+				break;
+			}
+			break;
+		}
+		setpcblock PCBLOCK_NPC, true;
+		sleep2 1000;
+		npctalk "感謝你的同意。從現在開始，我會把[" + 'admin$ + "]視為臨時管理員。";
+		sleep2 5000;
+		npctalk "請先選擇一個代號，用來控制這台自動人偶。系統會從過去常用的名稱中隨機選出一些供你挑選。";
+
+		setarray .@names$[0],"Lisa","Barbara","Jennifer","Dorothy","Jun","Yeongchun","Susan","Martha","Hannah","Helen","Chunja","Karen","我要怎麼停止？";
+		.@size = getarraysize(.@names$);
+		.@menu$[0] = "離開";	// note: script continues regardless of the selection
+		for ( .@i = 1; .@i < 4; ++.@i ) {
+			.@r = rand(.@size);
+			.@menu$[.@i] = .@names$[.@r];
+			deletearray .@names$[.@r],1;
+			.@size--;
+		}
+		setpcblock PCBLOCK_NPC, false;
+		.@s = select( .@menu$[0], .@menu$[1], .@menu$[2], .@menu$[3] ) - 1;
+		setpcblock PCBLOCK_NPC, true;
+		.@guide_name$ = .@menu$[.@s];
+		.@guide_id = getnpcid(0, instance_npcname("#BMD000001"));
+
+		npctalk "已收到指令。";
+		sleep2 3000;
+		npctalk "自動人偶 BMD000001 的代號為[" + .@guide_name$ + "].";
+		sleep2 5000;
+		npctalk "我們將依據臨時管理員回應程序，開始花園的現場檢查。";
+		sleep2 5000;
+		if ('hidden_garden == 1) {
+			'guide_id = .@guide_id;
+			'guide_name$ = .@guide_name$;
+			'hidden_garden = 2;
+			disablenpc instance_npcname("#mc_device");
+			setpcblock PCBLOCK_NPC, false;
+			npctalk "請小心腳步，跟我來。";
+			npcspeed 200;
+			unitwalk 'guide_id,63,290, instance_npcname("#BMD000001") + "::OnEvent01";
+		}
+		end;
+	}
+	if ('hidden_garden == 3) {
+		removespecialeffect EF_MARKING_USE_CHANGEMONSTER;
+		mes "[" + 'guide_name$ + "]";
+		mes "請評估花園的景觀、水質及整體配置。";
+		next;
+		while(true) {
+			switch( select( "等一下。", "這裡真漂亮。", "我希望樹木能再多一點。", "為什麼四周都是水？" ) ) {
+			case 1:
+				npctalk "我會停止導覽。未經自動人偶[" + 'guide_name$ + "]檢查評估的自動人偶與物品，不得帶離此地。";
+				end;
+			case 2:
+				npctalk "那麼，已判定此處的管理符合要求。";
+				break;
+			case 3:
+				'trees = 1;
+				npctalk "明白，今後會再增加樹木。";
+				break;
+			case 4:
+				npctalk "這裡是水花園，所以四周環水。";
+				sleep2 5000;
+				npctalk "不能改成非水域花園，因為那不符合瓦爾蒙特大人的喜好。";
+				break;
+			}
+			break;
+		}
+		'hidden_garden = 4;
+		unitwalk 'guide_id,63,288, instance_npcname("#BMD000001") + "::OnEvent02";
+		end;
+	}
+	end;
+
+OnTalk01:
+	'npc_is_talking = true;
+	npctalk "這是一台序號為 BMD000001、負責花園導覽的自動人偶。";
+	sleep 5000;
+	npctalk "與瓦爾蒙特魔力模式的相似度檢查結果為 73.6%。切換至花園導覽模式。";
+	sleep 5000;
+	npctalk "將於 3 秒後開始運作。";
+	progressbar_npc "3131FF",3;
+	setnpcdisplay instance_npcname("#BMD000001"),20622;	// MD_ASSISTANT
+	specialeffect EF_FLOWERCAST;
+	npctalk "解除睡眠模式程序已完成。除了已辨識的目標外，我也會確認主人瓦爾蒙特是否在附近。";
+	sleep 5000;
+	npctalk "搜尋中……";
+	progressbar_npc "3131FF",3;
+	sleep 1000;
+	npctalk "網路範圍內未偵測到瓦爾蒙特大人。";
+	specialeffect EF_MARKING_USE_CHANGEMONSTER;
+	if ('hidden_garden == 0)
+		'hidden_garden = 1;
+	'npc_is_talking = false;
+	end;
+
+OnEvent01:
+	npctalk "你可以從這座花園入口開始進行評估。";
+	sleep 3000;
+	npctalk "客觀評估能減少管理此處的自動人偶工作失誤，讓牠們更接近完美地履行職責。";
+	sleep 6000;
+	npctalk "[" + 'admin$ + "]。請使用臨時管理員權限，判斷花園工作是否確實執行。";
+	sleep 6000;
+	'hidden_garden = 3;
+	specialeffect EF_MARKING_USE_CHANGEMONSTER;
+	end;
+
+OnEvent02:
+	if (!'trees) {
+		sleep 5000;
+		npctalk "我們已符合臨時管理員[" + 'admin$ + "]的標準，將維持目前的管理方式。";
+	}
+	sleep 5000;
+	npctalk "[" + 'admin$ + "]，想請你繼續檢查剩下的區域。";
+	unitwalk 'guide_id,82,300, instance_npcname("#BMD000001") + "::OnEvent03";
+	end;
+
+OnEvent03:
+	npctalk "這裡沒有連接各區域的橋樑。";
+	sleep 6000;
+	npctalk "瓦爾蒙特能無視地形自由移動，因此建造花園時沒有替一般人設置額外設施。";
+	sleep 6000;
+	npctalk "不過，考量臨時管理員的能力有限，我會提供空間跳躍服務。";
+	sleep 6000;
+	enablenpc instance_npcname("#BMD000002");
+	enablenpc instance_npcname("#carota");
+	instance_warpall 'map_herbs$,111,275,instance_id();
+	sleep 1000;
+	removespecialeffect EF_MARKING_USE_CHANGEMONSTER, AREA, instance_npcname("#BMD000002");
+	specialeffect EF_MARKING_USE_CHANGEMONSTER, AREA, instance_npcname("#BMD000002");
+	disablenpc instance_npcname("#BMD000001");
+	end;
+}
+
+1@herbs,56,278,4	duplicate(dummy_npc)	#mc_device	1_SHADOW_NPC
+
+
+1@herbs,110,275,4	script(DISABLED)	#BMD000002	MD_ASSISTANT,3,3,{
+	if ('hidden_garden == 4) {
+		removespecialeffect EF_MARKING_USE_CHANGEMONSTER;
+		'hidden_garden = 5;
+		npctalk "瓦爾蒙特大人交給每台自動人偶一項研究任務。";
+		sleep 5000;
+		npctalk "但是我們人偶無法得知研究的目的，必須自行決定未來如何處理。";
+		sleep 5000;
+		npctalk "花園分成數個研究區，每區都負責不同的研究主題。";
+		npcspeed 200;
+		'guide_id = getnpcid(0, instance_npcname("#BMD000002"));
+		unitwalk 'guide_id,124,275, instance_npcname("#BMD000002") + "::OnEvent00";
+		end;
+	}
+	end;
+
+OnEvent00:
+	unitwalk 'guide_id,124,281, instance_npcname("#BMD000002") + "::OnEvent01";
+	end;
+
+OnEvent01:
+	unitwalk 'guide_id,125,280, instance_npcname("#BMD000002") + "::OnEvent02";
+	npctalk "在各個研究區中，這裡是依照瓦爾蒙特指示栽種名為蕪菁的植物之處。";
+	end;
+
+OnEvent02:
+	unitwalk 'guide_id,137,280, instance_npcname("#BMD000002") + "::OnEvent03";
+	end;
+
+OnEvent03:
+	unitwalk 'guide_id,137,276, instance_npcname("#BMD000002") + "::OnEvent04";
+	end;
+
+OnEvent04:
+	sleep 3000;
+	npctalk "容我介紹自動人偶型號 CAROTA-88。";
+	sleep 4000;
+	npctalk "......";
+	sleep 2000;
+	npctalk "[錯誤：CAROTA-88 超出控制範圍。需要追蹤對應物體的座標。]";
+	sleep 5000;
+	npctalk "[正在追蹤座標……]";
+	progressbar_npc "3131FF",4;
+	npctalk "CAROTA-88，請盡快返回原本位置。別忘了必要時我會使用強制手段。";
+	'carota = getnpcid(0, instance_npcname("#carota"));
+	donpcevent instance_npcname("#carota") + "::OnAction";
+	end;
+
+OnEvent05:
+	npctalk "我們前往下一區吧。", instance_npcname("#BMD000002");
+	'hidden_garden = 7;
+	sleep 2000;
+	enablenpc instance_npcname("#BMD000003");
+	enablenpc instance_npcname("#pimp25");
+	donpcevent instance_npcname("#pimp25") + "::OnWalk";
+	instance_warpall 'map_herbs$,254,282,instance_id();
+	sleep 1000;
+	removespecialeffect EF_MARKING_USE_CHANGEMONSTER, AREA, instance_npcname("#BMD000003");
+	specialeffect EF_MARKING_USE_CHANGEMONSTER, AREA, instance_npcname("#BMD000003");
+	disablenpc();
+	end;
+
+OnTouch:
+	if ('hidden_garden == 4) {
+		removespecialeffect EF_MARKING_USE_CHANGEMONSTER;
+		specialeffect EF_MARKING_USE_CHANGEMONSTER;
+	}
+	end;
+}
+
+1@herbs,137,269,4	script(DISABLED)	#carota	CLEAR_NPC,3,3,{
+	if ('npc_is_talking)
+		end;
+	if ('hidden_garden == 6) {
+		removespecialeffect EF_MARKING_USE_CHANGEMONSTER;
+		select("回報你的工作內容。");
+		setpcblock PCBLOCK_NPC, true;
+		sleep2 1000;
+		npctalk "瓦爾蒙特大人。輸入蕪菁的生物資料後就沒有進一步指示，這台自動人偶無人管理。";
+		sleep2 5000;
+		npctalk "5076 小時都沒有新指示。這台自動人偶的 AI 開始蒐集網路上的蕪菁資訊。";
+		sleep2 5000;
+		npctalk "正在取得可食用植物的資料，並搜尋蕪菁栽培的古老紀錄。";
+		sleep2 5000;
+		npctalk "比較並記錄約 18816 小時的蕪菁發芽、生長與播種最佳化資料。";
+		sleep2 5000;
+		npctalk "已過百萬小時。持續蒐集蕪菁栽培與收成資料，並整理繁殖方式。";
+		sleep2 5000;
+		npctalk "每年產量 2 噸。害蟲防治成功率 99.9%。因操作失誤造成的損耗為 0.2%。";
+		sleep2 5000;
+		npctalk "花園生產的蕪菁以極佳價格售往附近大城市，為花園與宅邸維護費作出貢獻。";
+		sleep2 5000;
+		setpcblock PCBLOCK_NPC, false;
+		npctalk "應改善、繼續或放棄這台自動人偶的研究方向？等待管理員裁定。";
+		mes "^0000AA評估 CAROTA-88 迄今的工作。^000000";
+		next;
+		if (select( "產品品質良好，外型完整。", "改進繁殖方式。", "只是務農而已，所以一切都很好。" ) == 3)
+			'talk_bool = true;
+		else
+			'talk_bool = false;
+		close2;
+		donpcevent instance_npcname("#carota") + "::OnTalk01";
+		end;
+	}
+	end;
+
+OnTalk01:
+	'npc_is_talking = true;
+	sleep 1000;
+	npctalk "已收到評估……";
+	sleep 5000;
+	if ('talk_bool) {
+		npctalk "CAROTA-88 收到管理員確認：已完美執行瓦爾蒙特的指示。";
+		sleep 3000;
+		emotion ET_DELIGHT;
+		sleep 2000;
+		npctalk "在收到新命令前，將重複執行現有工作程序。";
+	}
+	else {
+		npctalk "繼續研究繁殖方式。";
+		sleep 3000;
+		emotion ET_DELIGHT;
+		sleep 2000;
+		npctalk "我會積極增加改良品種種子的實驗比例，替代原本要丟棄的種子。";
+	}
+	sleep 5000;
+	npctalk "謝謝你，[" + 'admin$ + "]，感謝你回覆這次評估。";
+	sleep 5000;
+	if ('talk_bool)
+		npctalk "自動人偶即將進入控制模式，消滅地下鼴鼠。再見。";
+	else
+		npctalk "我會前往地下儲藏室，查看是否有新品種。";
+	progressbar_npc "3131FF",4;
+	disablenpc();
+	npctalk "CAROTA-88 對這次評估的回應不合邏輯。我們很快會安排檢查。", instance_npcname("#BMD000002");
+	sleep 3000;
+	if ('hidden_garden == 6)
+		unitwalk 'guide_id,147,278, instance_npcname("#BMD000002") + "::OnEvent05";
+	'npc_is_talking = false;
+	end;
+
+OnEvent00:
+	npctalk "CAROTA-88 的計畫是在這裡種植作物並防範外人。你為什麼離開了？", instance_npcname("#BMD000002");
+	unitwalk 'carota,137,272, instance_npcname("#carota") + "::OnEvent01";
+	end;
+
+OnEvent01:
+	.@doll$ = instance_npcname("#BMD000002");
+	sleep 5000;
+	emotion ET_FRET;
+	sleep 3000;
+	npctalk "目前這裡有一位人類管理員，建議將語言代碼改為人類的官方語言。", .@doll$;
+	sleep 3000;
+	emotion ET_FRET;
+	sleep 2000;
+	progressbar_npc "3131FF",2;
+	sleep 1000;
+	specialeffect EF_FLOWERCAST;
+	sleep 3000;
+	npctalk "管理自動人偶不合理！！非常不合理！！追捕 5 隻鼴鼠時被強制召回！！！蕪菁全毀了！！！";
+	sleep 5000;
+	npctalk "你還沒更新語言套件嗎？定期更新不是強制的，但非常重要。", .@doll$;
+	sleep 5000;
+	npctalk "CAROTA-88 資料儲存容量不足，語言擴充套件負擔過重。若非必要，我會恢復原本工作。";
+	sleep 5000;
+	npctalk "請稍等，CAROTA-88。這裡有一位管理員可以進行現場檢查。", .@doll$;
+	sleep 5000;
+	npctalk "CAROTA-88 已經很久沒有接受評估了吧？", .@doll$;
+	sleep 5000;
+	npctalk "CAROTA-88：距離上次研究評估已超過百萬小時，無法儲存更多紀錄。";
+	sleep 5000;
+	npctalk "CAROTA-88，你不想評估研究計畫嗎？現在錯過這位管理員，就不知道何時才能再接受評估。", .@doll$;
+	sleep 5000;
+	npctalk "同意自動人偶[" + 'guide_name$ + "]。我想立刻進行計畫評估。";
+	sleep 6000;
+	npctalk "那麼，開啟你的控制面板[" + 'admin$ + "]。CAROTA-88。", .@doll$;
+	progressbar_npc "3131FF",2;
+	sleep 1000;
+	specialeffect EF_FLOWERCAST;
+	sleep 2000;
+	npctalk "自動人偶 CAROTA-88 控制面板已開啟，等待輸入……";
+	'hidden_garden = 6;
+	specialeffect EF_MARKING_USE_CHANGEMONSTER;
+	end;
+
+OnAction:
+	npcspeed 200;
+	switch( 'action ) {
+		case 0: .@x = 138; .@y = 266; .@event$ = "OnAction"; break;
+		case 1: .@x = 139; .@y = 272; .@event$ = "OnAction"; break;
+		case 2: .@x = 135; .@y = 270; .@event$ = "OnAction"; .@effect = true; break;
+		case 3: .@x = 140; .@y = 270; .@event$ = "OnAction"; .@effect = true; break;
+		case 4: .@x = 135; .@y = 270; .@event$ = "OnAction"; .@effect = true; break;
+		case 5: .@x = 138; .@y = 266; .@event$ = "OnAction"; .@effect = true; break;
+		case 6: .@x = 140; .@y = 267; .@event$ = "OnAction"; .@effect = true; break;
+		case 7: .@x = 139; .@y = 266; .@event$ = "OnAction"; break;
+		case 8: .@x = 135; .@y = 267; .@event$ = "OnAction"; .@effect = true; break;
+		case 9: .@x = 139; .@y = 271; .@event$ = "OnAction"; .@transform = true; break;
+		case 10: .@x = 134; .@y = 272; .@event$ = "OnAction"; break;
+		case 11: .@x = 136; .@y = 270; .@event$ = "OnAction"; break;
+		case 12: .@x = 134; .@y = 271; .@event$ = "OnAction"; break;
+		case 13: .@x = 134; .@y = 267; .@event$ = "OnEvent00"; break;
+	}
+	'action += 1;
+	if (.@effect)
+		specialeffect EF_METEORSTORM;
+	unitwalk 'carota,.@x,.@y, instance_npcname("#carota")+ "::" + .@event$;
+	if (.@transform)
+		setnpcdisplay instance_npcname("#carota"),3153;	// EXCAVATOR_ROBOT
+	end;
+
+OnTouch:
+	if ('hidden_garden == 6) {
+		removespecialeffect EF_MARKING_USE_CHANGEMONSTER;
+		specialeffect EF_MARKING_USE_CHANGEMONSTER;
+		end;
+	}
+	end;
+}
+
+
+1@herbs,250,280,4	script(DISABLED)	#BMD000003	MD_ASSISTANT,3,3,{
+	if ('hidden_garden == 7) {
+		'hidden_garden = 8;
+		removespecialeffect EF_MARKING_USE_CHANGEMONSTER;
+		npcspeed 200;
+		'guide_id = getnpcid(0, instance_npcname("#BMD000003"));
+		npctalk "這個區域負責研究一種名為南瓜的植物。";
+		unitwalk 'guide_id,253,277, instance_npcname("#BMD000003") + "::OnEvent01";
+		end;
+	}
+	end;
+
+OnEvent01:
+	unitwalk 'guide_id,253,265, instance_npcname("#BMD000003") + "::OnEvent02";
+	end;
+
+OnEvent02:
+	unitwalk 'guide_id,251,265, instance_npcname("#BMD000003") + "::OnEvent03";
+	end;
+
+OnEvent03:
+	npctalk "這裡的負責人是 Pimp25，是以這個世界的生物為原型製作的自動人偶。";
+	specialeffect EF_MARKING_USE_CHANGEMONSTER, AREA, instance_npcname("#pimp25");
+	'hidden_garden = 9;
+	end;
+
+OnEvent04:
+	unitwalk 'guide_id,254,254, instance_npcname("#BMD000003") + "::OnEvent05";
+	end;
+
+OnEvent05:
+	unitwalk 'guide_id,251,251, instance_npcname("#BMD000003") + "::OnEvent06";
+	end;
+
+OnEvent06:
+	unitwalk 'guide_id,239,251, instance_npcname("#BMD000003") + "::OnEvent07";
+	end;
+
+OnEvent07:
+	npctalk "我們繼續前進吧。";
+	enablenpc instance_npcname("#BMD000004");
+	for ( .@i = 1; .@i < 4; ++.@i ) {
+		enablenpc instance_npcname("#swat_" + .@i);
+		hideonnpc instance_npcname("#swat_" + .@i);
+	}
+	sleep 5000;
+	instance_warpall 'map_herbs$,206,288,instance_id();
+	sleep 1000;
+	removespecialeffect EF_MARKING_USE_CHANGEMONSTER, AREA, instance_npcname("#BMD000004");
+	specialeffect EF_MARKING_USE_CHANGEMONSTER, AREA, instance_npcname("#BMD000004");
+	disablenpc();
+	end;
+OnTouch:
+	if ('hidden_garden == 7) {
+		removespecialeffect EF_MARKING_USE_CHANGEMONSTER;
+		specialeffect EF_MARKING_USE_CHANGEMONSTER;
+	}
+	end;
+}
+
+1@herbs,249,268,6	script(DISABLED)	#pimp25	LITTLE_FATUM,3,3,{
+	if ('pimp == 0) {
+		'pimp = 1;
+		npcstop;
+	}
+	if ('hidden_garden == 9) {
+		removespecialeffect EF_MARKING_USE_CHANGEMONSTER;
+		while (true) {
+			switch( select( "取消。", "你照料這個地方多久了？", "大家都在這裡務農嗎？" ) ) {
+			case 1:
+				end;
+			case 2:
+				break;
+			case 3:
+				npctalk "我的工作是見證生命的誕生與演化！我的研究絕不簡單！";
+				continue;
+			}
+			break;
+		}
+		setpcblock PCBLOCK_NPC, true;
+		npctalk "我有多久沒收到瓦爾蒙特的命令了？！";
+		sleep2 5000;
+		npctalk "大概……已經……過了一百多萬小時。之後的設施管理都是我自行決定的。";
+		sleep2 5000;
+		npctalk "Pimp。向管理員回報時，必須提供精確的紀錄時間。", instance_npcname("#BMD000003");
+		sleep2 3000;
+		npctalk "是嗎？但 Pimp 沒辦法記錄超過百萬小時的資料，太浪費記憶體了！瓦爾蒙特大人會生氣的！";
+		sleep2 1000;
+		setpcblock PCBLOCK_NPC, false;
+		select("你的南瓜栽培研究進展如何？");
+		setpcblock PCBLOCK_NPC, true;
+		sleep2 1000;
+		npctalk "目前正在栽種。南瓜在調節人體血管中的鈉含量方面展現出顯著效果。";
+		sleep2 5000;
+		npctalk "這裡種植的南瓜含糖量高、熱量充足，人類認為非常美味。附近的狗和貓也會吃……";
+		sleep2 1000;
+		setpcblock PCBLOCK_NPC, false;
+		select("那是食物做的嗎？");
+		setpcblock PCBLOCK_NPC, true;
+		sleep2 1000;
+		npctalk "我判斷它對各種生物都很有價值，因此持續生產、加工並儲存。";
+		sleep2 5000;
+		npctalk "目前年產量約三噸。為了長期保存，會在倉庫中以 2～6 種乾燥食品形式儲存。";
+		sleep2 1000;
+		setpcblock PCBLOCK_NPC, false;
+		select("這些方法都是你自己決定的嗎？");
+		setpcblock PCBLOCK_NPC, true;
+		sleep2 1000;
+		npctalk "Pimp 沒有自行決策的意志！只有瓦爾蒙特大人知道該怎麼做。";
+		sleep2 1000;
+		setpcblock PCBLOCK_NPC, false;
+		select("有人替你的研究做決定嗎？");
+		setpcblock PCBLOCK_NPC, true;
+		sleep2 1000;
+		npctalk "我曾多次詢問瓦爾蒙特該怎麼做，但都沒有得到回覆。";
+		sleep2 5000;
+		npctalk "由於主人沒有下達命令，Pimp 開始尋找研究能派上用場的地方。";
+		sleep2 1000;
+		setpcblock PCBLOCK_NPC, false;
+		select("找到了嗎？");
+		setpcblock PCBLOCK_NPC, true;
+		sleep2 1000;
+		npctalk "維護這座宅邸需要錢，而且花費很大！";
+		sleep2 3000;
+		npctalk "倉庫裡的乾燥南瓜是提供給冒險者的保存食品，也會賣到大陸各地，銷售所得就是收入來源。";
+		sleep2 5000;
+		npctalk "錢能保護宅邸。Pimp 會守護這裡！所以我才努力種南瓜！";
+		sleep2 1000;
+		setpcblock PCBLOCK_NPC, false;
+		select("真沒想到你能獨立想到這一步。");
+		setpcblock PCBLOCK_NPC, true;
+		sleep2 1000;
+		npctalk "我做了決定？我從沒做過這種推論。";
+		sleep2 3000;
+		npctalk "......";
+		sleep2 2000;
+		npctalk "[計算中]";
+		progressbar_npc "3131FF",3;
+		'hidden_garden = 10;
+		setpcblock PCBLOCK_NPC, false;
+		npctalk "你把我弄糊塗了！Pimp 只會執行被交付的任務。管理員，請別再和我說話。";
+		sleep 5000;
+		npctalk "談完了嗎？這裡的對話會記錄為評估資料，我們前往下一區吧。", instance_npcname("#BMD000003");
+		unitwalk 'guide_id,254,261, instance_npcname("#BMD000003") + "::OnEvent04";
+		end;
+	}
+	if ('hidden_garden > 9)
+		npctalk "離開這裡！";
+	end;
+
+OnWalk:
+	npcspeed 150;
+	while ('pimp == 0) {
+		switch( 'walk ) {
+			case 0: .@x = 249; .@y = 268; 'walk = 1; break;
+			case 1: .@x = 249; .@y = 259; 'walk = 2; break;
+			case 2: .@x = 240; .@y = 259; 'walk = 3; break;
+			case 3: .@x = 240; .@y = 268; 'walk = 0; break;
+		}
+		npcwalkto .@x,.@y;
+		sleep 1500;
+	}
+	end;
+
+OnTouch:
+	if ('hidden_garden == 9) {
+		removespecialeffect EF_MARKING_USE_CHANGEMONSTER;
+		specialeffect EF_MARKING_USE_CHANGEMONSTER;
+	}
+	end;
+}
+
+
+1@herbs,201,287,4	script(DISABLED)	#BMD000004	MD_ASSISTANT,3,3,{
+	if ('hidden_garden == 10) {
+		removespecialeffect EF_MARKING_USE_CHANGEMONSTER;
+		mes "[" + 'guide_name$ + "]";
+		mes "這個區域由三台自動人偶管理，要繼續導覽嗎？";
+		next;
+		if (select( "取消。", "繼續前進。" ) == 1) {
+			mes "[" + 'guide_name$ + "]";
+			mes "我會等候進一步指示。";
+			close;
+		}
+		if ('hidden_garden == 10) {
+			'hidden_garden = 11;
+			npcspeed 200;
+			'guide_id = getnpcid(0, instance_npcname("#BMD000004"));
+			npctalk "由於我的權限等級不足，無法得知這裡的用途。";
+			unitwalk 'guide_id,201,285, instance_npcname("#BMD000004") + "::OnEvent01";
+		}
+		end;
+	}
+	if ('hidden_garden == 12) {
+		removespecialeffect EF_MARKING_USE_CHANGEMONSTER;
+		mes "[" + 'guide_name$ + "]";
+		mes "有什麼我能幫忙的嗎？";
+		next;
+		if (select( "取消。", "那些自動人偶是做什麼的？" ) == 1) {
+			mes "[" + 'guide_name$ + "]";
+			mes "進入待命模式。";
+			close;
+		}
+		mes "[" + 'guide_name$ + "]";
+		mes "自動人偶會依用途分類。";
+		next;
+		mes "[" + 'guide_name$ + "]";
+		mes "攻擊[" + 'admin$ + "]的單位是第四級戰鬥型自動人偶的初期版本，戰鬥力相當於 20 名成年人的力量。";
+		next;
+		mes "[" + 'guide_name$ + "]";
+		mes "由於結果出乎意料，我已將資訊傳送給管理員^0000CD西格瑪^000000。臨時管理員的戰鬥能力並非一般人類水準。";
+		next;
+		select("那是誰？？");
+		mes "[" + 'guide_name$ + "]";
+		mes "這座宅邸中三個最高權限的控制系統之一。";
+		close2;
+		while(true) {
+			if (.@talk && .@talk2)
+				.@question$ = "^FF0000安全區域就在附近嗎？^000000";
+			switch( select( "花園是安全區域嗎？", "花園真正的用途是什麼？", .@question$, .@teleport$ ) ) {
+			case 1:
+				setpcblock PCBLOCK_NPC, true;
+				sleep2 1000;
+				npctalk "花園是安全區域與一般區域之間的邊界。";
+				sleep2 5000;
+				npctalk "對擁有足夠權限的人而言，這裡被歸類為安全區。";
+				sleep2 3000;
+				.@talk = 1;
+				break;
+			case 2:
+				setpcblock PCBLOCK_NPC, true;
+				sleep2 1000;
+				npctalk "請理解，這是為了保護不該讓外人看見的區域而設置的緩衝地帶。";
+				sleep2 5000;
+				npctalk "以我的權限等級，禁止取得更多相關資訊。";
+				sleep2 3000;
+				.@talk2 = 1;
+				break;
+			case 3:
+				setpcblock PCBLOCK_NPC, true;
+				sleep2 1000;
+				npctalk "--- 運作中 ---";
+				progressbar_npc "3131FF",3;
+				npctalk "[警告] 此資訊已接近目前權限的上限。";
+				sleep2 5000;
+				npctalk "安全區域就在目前座標附近。";
+				sleep2 3000;
+				.@teleport$ = "^FF11FF帶我前往安全區域。^000000";
+				break;
+			case 4:
+				setpcblock PCBLOCK_NPC, true;
+				npctalk "--- 運作中 ---";
+				progressbar_npc "3131FF",3;
+				npctalk "[警告] 此請求超出我的權限等級。";
+				sleep2 5000;
+				npctalk "管理員[" + 'admin$ + "].";
+				setpcblock PCBLOCK_NPC, false;
+				sleep 5000;
+				mapannounce 'map_herbs$, "???：自動人偶對你的反應很新奇。奇怪的訪客。", bc_map, 0xF6D6B6;
+				sleep 5000;
+				mapannounce 'map_herbs$, "???：請你護送他到安全區域？BMD000001。不對，我是說自動人偶【" + 'guide_name$ + "】。", bc_map, 0xF6D6B6;
+				sleep 5000;
+				npctalk "這個聲音的生物波長……";
+				sleep 3000;
+				mapannounce 'map_herbs$, "不用自我介紹真方便。總之，你確定能告訴我稍早發生了什麼事嗎？", bc_map, 0xF6D6B6;
+				sleep 5000;
+				npctalk "你是說安全區域嗎？但我的權限不足，無法進入。";
+				sleep 3000;
+				mapannounce 'map_herbs$, "那件事已經處理好了。【" + 'guide_name$ + "】，請引導訪客到這裡。", bc_map, 0xF6D6B6;
+				sleep 5000;
+				npctalk "自我創造以來，這是第一次發生例外狀況。我們會據此修改部分程序。";
+				sleep 5000;
+				if ('hidden_garden == 12) {
+					'hidden_garden = 13;
+					npctalk "我帶你前往安全區域。";
+					unitwalk 'guide_id,196,275, instance_npcname("#BMD000004") + "::OnEvent08";
+				}
+				end;
+			}
+			setpcblock PCBLOCK_NPC, false;
+		}
+	}
+	end;
+
+OnEvent:
+	npctalk "[正在搜尋此區域內自動人偶的座標。]";
+	progressbar_npc "3131FF",2;
+	mapannounce 'map_herbs$, "???：偵測到未授權外人入侵。代碼分類 063。進入識別程序。", bc_map, 0xFF44FF;
+	sleep 5000;
+	npctalk "自動人偶似乎都回來了。我想牠們對管理員不太友善。";
+	sleep 5000;
+	specialeffect EF_FIREPILLARON2, AREA, instance_npcname("#swat_1");
+	sleep 500;
+	specialeffect EF_FIREPILLARON2, AREA, instance_npcname("#swat_2");
+	sleep 500;
+	specialeffect EF_FIREPILLARON2, AREA, instance_npcname("#swat_3");
+	hideoffnpc instance_npcname("#swat_1");
+	hideoffnpc instance_npcname("#swat_2");
+	hideoffnpc instance_npcname("#swat_3");
+	setnpcdisplay instance_npcname("#swat_1"),1739;	// G_ALICEL
+	setnpcdisplay instance_npcname("#swat_2"),1739;
+	setnpcdisplay instance_npcname("#swat_3"),1739;
+	sleep 2000;
+	npctalk "臉部生物辨識中，正在比對資料庫內登記的管理員名單。", instance_npcname("#swat_3");
+	sleep 2000;
+	npctalk "---- 比對不符 ----", instance_npcname("#swat_1");
+	sleep 500;
+	npctalk "---- 比對不符 ----", instance_npcname("#swat_2");
+	sleep 500;
+	npctalk "---- 比對不符 ----", instance_npcname("#swat_3");
+	sleep 2000;
+	npctalk "壓制未經授權的外來者。", instance_npcname("#swat_1");
+	sleep 500;
+	npctalk "---- 戰鬥模式 ----", instance_npcname("#swat_2");
+	sleep 500;
+	npctalk "---- 戰鬥模式 ----", instance_npcname("#swat_3");
+	sleep 500;
+	for ( .@i = 1; .@i < 4; ++.@i )
+		donpcevent instance_npcname("#swat_" + .@i) + "::OnSummon";
+	end;
+
+OnEvent2:
+	npctalk "我們前往傳送點，請跟緊我。";
+	enablenpc instance_npcname("#BMD000005");
+	enablenpc instance_npcname("#sigma");
+	enablenpc instance_npcname("#omega");
+	enablenpc instance_npcname("#kappa");
+	enablenpc instance_npcname("#barmund");
+
+	hideonnpc instance_npcname("#omega");
+	hideonnpc instance_npcname("#kappa");
+	hideonnpc instance_npcname("#barmund");
+	for ( .@i = 1; .@i < 4; ++.@i ) {
+		enablenpc instance_npcname("#eff_npc" + .@i);
+		hideonnpc instance_npcname("#eff_npc" + .@i);
+	}
+	sleep 5000;
+	instance_warpall 'map_herbs$,85,106,instance_id();
+	sleep 1000;
+	removespecialeffect EF_MARKING_USE_CHANGEMONSTER, AREA, instance_npcname("#BMD000005");
+	specialeffect EF_MARKING_USE_CHANGEMONSTER, AREA, instance_npcname("#BMD000005");
+	disablenpc();
+	end;
+
+OnEvent01:
+	npcspeed 200;
+	unitwalk 'guide_id,201,281, instance_npcname("#BMD000004") + "::OnEvent02";
+	end;
+
+OnEvent02:
+	unitwalk 'guide_id,194,281, instance_npcname("#BMD000004") + "::OnEvent03";
+	end;
+
+OnEvent03:
+	npctalk "不過這裡有三台自動人偶管理，表示此處一定有重要用途。";
+	unitwalk 'guide_id,196,279, instance_npcname("#BMD000004") + "::OnEvent04";
+	end;
+
+OnEvent04:
+	unitwalk 'guide_id,196,265, instance_npcname("#BMD000004") + "::OnEvent05";
+	end;
+
+OnEvent05:
+	unitwalk 'guide_id,201,265, instance_npcname("#BMD000004") + "::OnEvent06";
+	end;
+
+OnEvent06:
+	sleep 5000;
+	npctalk "奇怪，這裡的自動人偶平常沒有特殊狀況時都會待命，現在卻看不到牠們。";
+	unitwalk 'guide_id,196,265, instance_npcname("#BMD000004") + "::OnEvent07";
+	end;
+
+OnEvent07:
+	unitwalk 'guide_id,195,276, instance_npcname("#BMD000004") + "::OnEvent";
+	end;
+
+OnEvent08:
+	unitwalk 'guide_id,196,265, instance_npcname("#BMD000004") + "::OnEvent09";
+	end;
+
+OnEvent09:
+	unitwalk 'guide_id,203,265, instance_npcname("#BMD000004") + "::OnEvent10";
+	end;
+
+OnEvent10:
+	unitwalk 'guide_id,202,264, instance_npcname("#BMD000004") + "::OnEvent11";
+	end;
+
+OnEvent11:
+	unitwalk 'guide_id,202,252, instance_npcname("#BMD000004") + "::OnEvent2";
+	end;
+
+OnTouch:
+	if ('hidden_garden == 10) {
+		removespecialeffect EF_MARKING_USE_CHANGEMONSTER;
+		specialeffect EF_MARKING_USE_CHANGEMONSTER;
+	}
+	end;
+
+OnGuardKill:
+	'guard_count = 'guard_count + 1;
+	if ('guard_count == 3) {
+		sleep2 2000;
+		npctalk "你不是人類，而是戰鬥型機體嗎？[" + strcharinfo(0) + "]?";
+		sleep2 3000;
+		npctalk "[" + strcharinfo(0) + "]，你很強。要同時制伏三台第四級戰鬥型自動人偶，需要相當強大的戰力。";
+		'hidden_garden = 12;
+		specialeffect EF_MARKING_USE_CHANGEMONSTER;
+	}
+	end;
+}
+
+
+// 1@herbs,194,282,4	script	#swat_1	CLEAR_NPC,3,3,{	// unknown effects
+1@herbs,194,282,4	script(DISABLED)	#swat_1	CLEAR_NPC,{
+	end;
+OnSummon:
+	npcspeed 150;
+	.@id = atoi(replacestr(strnpcinfo(2), "swat_", ""));
+	switch( .@id ) {
+		case 1: .@x = 194; .@y = 279; break;
+		case 2: .@x = 194; .@y = 273; break;
+		case 3: .@x = 191; .@y = 276; break;
+	}
+	unitwalk getnpcid(0),.@x,.@y, instance_npcname(strnpcinfo(0)) + "::OnSummon2";
+	end;
+OnSummon2:
+	.@id = atoi(replacestr(strnpcinfo(2), "swat_", ""));
+	switch( .@id ) {
+		case 1: .@x = 194; .@y = 279; break;
+		case 2: .@x = 194; .@y = 273; break;
+		case 3: .@x = 191; .@y = 276; break;
+	}
+	disablenpc();
+	monster 'map_herbs$,.@x,.@y,"Surveillance Doll",1739,1, instance_npcname("#BMD000004") + "::OnGuardKill";
+	end;
+}
+1@herbs,194,270,7	duplicate(#swat_1)	#swat_2	CLEAR_NPC
+1@herbs,188,276,5	duplicate(#swat_1)	#swat_3	CLEAR_NPC
+// 1@herbs,194,270,7	duplicate(#swat_1)	#swat_2	CLEAR_NPC,3,3
+// 1@herbs,188,276,5	duplicate(#swat_1)	#swat_3	CLEAR_NPC,3,3
+
+
+1@herbs,85,101,4	script(DISABLED)	#BMD000005	MD_ASSISTANT,3,3,{
+	if ('hidden_garden == 13) {
+		removespecialeffect EF_MARKING_USE_CHANGEMONSTER;
+		'hidden_garden = 14;
+		'guide_id = getnpcid(0, instance_npcname("#BMD000005"));
+		npcspeed 200;
+		npctalk "這是我第一次來這裡，西格瑪的本體就在此處。平常我們只透過網路通訊。";
+		unitwalk 'guide_id,85,91, instance_npcname("#BMD000005") + "::OnEvent01";
+	}
+	end;
+
+OnEvent01:
+	unitwalk 'guide_id,85,71, instance_npcname("#BMD000005") + "::OnEvent02";
+	end;
+
+OnEvent02:
+	unitwalk 'guide_id,85,62, instance_npcname("#BMD000005") + "::OnEvent03";
+	specialeffect EF_WHITEBODY, AREA, instance_npcname("#sigma");
+	specialeffect EF_MOONSTAR, AREA, instance_npcname("#sigma");
+	end;
+
+OnEvent03:
+	npctalk "西格瑪，我帶來了[" + 'admin$ + "].";
+	sleep 3000;
+	npctalk "做得很好，你可以離開了。", instance_npcname("#sigma");
+	sleep 3000;
+	npctalk "我的導覽還沒結束，這樣就回去可以嗎？";
+	sleep 3000;
+	npctalk "沒問題，我會把後續資訊記錄下來，留給下一位導覽員。你可以放心回去。", instance_npcname("#sigma");
+	sleep 3000;
+	npctalk "好，我會照指示行動。";
+	unitwalk 'guide_id,85,72, instance_npcname("#BMD000005") + "::OnEvent04";
+	end;
+
+OnEvent04:
+	unitwalk 'guide_id,85,92, instance_npcname("#BMD000005") + "::OnEvent05";
+	end;
+
+OnEvent05:
+	unitwalk 'guide_id,85,99, instance_npcname("#BMD000005") + "::OnEvent06";
+	end;
+
+OnEvent06:
+	'hidden_garden = 15;
+	disablenpc();
+	specialeffect EF_MARKING_USE_CHANGEMONSTER, AREA, instance_npcname("#sigma");
+	end;
+OnTouch:
+	if ('hidden_garden == 13) {
+		removespecialeffect EF_MARKING_USE_CHANGEMONSTER;
+		specialeffect EF_MARKING_USE_CHANGEMONSTER;
+	}
+	end;
+}
+
+1@herbs,85,56,8	script(DISABLED)	#sigma	4_M_BARMUND,4,4,{
+	if ('npc_is_talking)
+		end;
+	specialeffect EF_WHITEBODY;
+	specialeffect EF_MOONSTAR;
+	if ('hidden_garden == 15) {
+		removespecialeffect EF_MARKING_USE_CHANGEMONSTER;
+		select("瓦爾蒙特？你怎麼會在這裡？");
+		setpcblock PCBLOCK_NPC, true;
+		sleep2 1000;
+		npctalk "當然，你很熟悉瓦爾蒙特大人。[" + strcharinfo(0) + "].";
+		sleep2 5000;
+		npctalk "很遺憾，我不是瓦爾蒙特。我使用這個外表，是因為有件事想確認你的狀況。";
+		sleep2 3000;
+		setpcblock PCBLOCK_NPC, false;
+		select("那你是誰？");
+		setpcblock PCBLOCK_NPC, false;
+		donpcevent instance_npcname("#sigma") + "::OnTalk01";
+		end;
+	}
+	if ('hidden_garden == 17) {
+		removespecialeffect EF_MARKING_USE_CHANGEMONSTER;
+		npctalk "能回答我嗎？你以前見過瓦爾蒙特嗎？";
+		setpcblock PCBLOCK_NPC, true;
+		sleep2 3000;
+		setpcblock PCBLOCK_NPC, false;
+		switch( select( "我不太記得了。", "我們在古城見過。", "我曾為了拯救世界而和他相遇。" ) ) {
+		case 1:
+			npctalk "哦，有可能。他或許讓你忘了親眼看到的事情……";
+			break;
+		case 2:
+			npctalk "又是在那個地方嗎……";
+			break;
+		case 3:
+			npctalk "果然，他正在做重要的事……";
+			break;
+		}
+		donpcevent instance_npcname("#sigma") + "::OnTalk02";
+		end;
+	}
+	if ('hidden_garden == 18) {
+		removespecialeffect EF_MARKING_USE_CHANGEMONSTER;
+		npctalk "你能去告訴他們瓦爾蒙特還活著嗎？";
+		setpcblock PCBLOCK_NPC, true;
+		sleep2 2000;
+		setpcblock PCBLOCK_NPC, false;
+		select("那又能改變什麼？");
+		setpcblock PCBLOCK_NPC, true;
+		sleep2 1000;
+		npctalk "他們正打算關閉這個研究區。我仍然反對，但資源快要達到上限了。";
+		sleep2 5000;
+		npctalk "不過，只要他們知道瓦爾蒙特還活著，就不能關閉這裡。";
+		sleep2 5000;
+		specialeffect EF_WHITEBODY;
+		specialeffect EF_MOONSTAR;
+		npctalk "這一切都是因為卡帕和蘭巴各自負責不同任務。";
+		sleep2 2000;
+		setpcblock PCBLOCK_NPC, false;
+		select("你們的任務有什麼不同？");
+		if ('hidden_garden == 18) {
+			'hidden_garden = 19;
+			sleep2 2000;
+			npctalk "親自讓你看看會比較清楚。";
+			unitwalk 'guide_id,83,113, instance_npcname("#sigma") + "::OnEvent08";
+		}
+		end;
+	}
+	if ('hidden_garden == 20) {
+		removespecialeffect EF_MARKING_USE_CHANGEMONSTER;
+		specialeffect EF_WHITEBODY;
+		specialeffect EF_MOONSTAR;
+		select( "外面的自動人偶是你製造的嗎？" );
+		donpcevent instance_npcname("#sigma") + "::OnTalk03";
+		end;
+	}
+	if ('hidden_garden == 21) {
+		removespecialeffect EF_MARKING_USE_CHANGEMONSTER;
+		specialeffect EF_WHITEBODY;
+		specialeffect EF_MOONSTAR;
+		select( "已提出評估申請。" );
+		donpcevent instance_npcname("#sigma") + "::OnTalk04";
+		end;
+	}
+	if ('hidden_garden == 22) {
+		removespecialeffect EF_MARKING_USE_CHANGEMONSTER;
+		npctalk "好吧，休息一下。有問題就問我，我會盡可能回答。";
+		while (true) {
+			specialeffect EF_WHITEBODY;
+			specialeffect EF_MOONSTAR;
+			setpcblock PCBLOCK_NPC, true;
+			sleep2 2000;
+			setpcblock PCBLOCK_NPC, false;
+			switch( select( "花園為什麼存在？", .@menu$[0], .@menu$[1], .@menu$[2] ) ) {
+			case 1:
+				setpcblock PCBLOCK_NPC, true;
+				npctalk "這個安全區原本不該曝光於世，所以我規劃了許多掩蓋方式。";
+				sleep2 5000;
+				npctalk "為了隱藏這個地方，我們決定把它偽裝成極其平凡、平靜的場所。";
+				sleep2 5000;
+				npctalk "於是這裡就成了安全區周圍的花園。看起來很普通吧？";
+				sleep2 3000;
+				.@menu$[0] = "Why are the automatic dolls farming?";
+				break;
+			case 2:
+				setpcblock PCBLOCK_NPC, true;
+				npctalk "我從沒叫他們耕作，只是把東西丟在那裡，觀察人工智慧如何反應。";
+				sleep2 5000;
+				npctalk "只有開始耕作的那些，在花園中特別顯眼。";
+				sleep2 5000;
+				npctalk "真希望能讓瓦爾蒙特看看這個過程：自我學習、無須指令也能獨立運作的自動人偶……";
+				sleep2 3000;
+				.@menu$[1] = "What's your relationship with Alpha?";
+				break;
+			case 3:
+				setpcblock PCBLOCK_NPC, true;
+				npctalk "她是從早期版本的瓦爾蒙特管理人偶進化而來的。";
+				sleep2 5000;
+				npctalk "瓦爾蒙特大人非常重視她的情感美學，因此沒有讓她管理這裡的研究設施，而是交由她管理宅邸。";
+				sleep2 5000;
+				npctalk "她憑著我們沒有的美感，把每一台負責管理宅邸的自動人偶都改造成自己的模樣。";
+				sleep2 5000;
+				npctalk "不過，她知道這個安全區是依照瓦爾蒙特的個人品味打造的。";
+				sleep2 5000;
+				npctalk "所以她不會靠近這裡。也許他們把這裡當成某種聖域……";
+				sleep2 3000;
+				.@menu$[2] = "How were you born?";
+				break;
+			case 4:
+				if ('hidden_garden == 22)
+					'hidden_garden = 23;
+				donpcevent instance_npcname("#sigma") + "::OnEvent";
+				end;
+			}
+		}
+	}
+	if ('hidden_garden == 24) {
+		removespecialeffect EF_MARKING_USE_CHANGEMONSTER;
+		if (isbegin_quest(12497) == 0) {
+			if (checkweight(1000103,30) == 0) {	// (custom)
+				mes "^008800等一下！！";
+				mes "你帶的物品太多，無法再收下任何道具。請減輕負重後再試一次。^000000";
+				close;
+			}
+			select("那是誰？");
+			mes "[西格瑪]";
+			mes "蘭巴。她的智能逐漸發展，開始認為自己是女性。";
+			next;
+			mes "[西格瑪]";
+			mes "這是個大問題，她在這裡即將迎來重大突破。";
+			next;
+			mes "[西格瑪]";
+			mes "拿著這個。這是通往秘密花園其他區域的識別碼。";
+			close2;
+			setquest 12497;
+			completequest 12497;
+			getitem 1000103,30;
+			specialeffect EF_MARKING_USE_CHANGEMONSTER;
+			end;
+		}
+		mes "[西格瑪]";
+		mes "在我們告訴她瓦爾蒙特大人還活著之前，你大約有百分之八十二的機率會死在她激烈的鎮壓之下。";
+		next;
+		mes "[西格瑪]";
+		mes "今天先避開這裡吧，約好下次再來。下次你就能自由前往其他區域。";
+		next;
+		mes "[西格瑪]";
+		mes "抓緊我，我會帶你傳送出去。";
+		close2;
+		warp "ba_maison",136,309;
+		end;
+	}
+	end;
+
+OnTalk01:
+	'npc_is_talking = true;
+	sleep 1000;
+	npctalk "我是一種全像裝置型人工智慧，設計目的是學習瓦爾蒙特的性格。";
+	sleep 5000;
+	npctalk "若我的語氣不像機器，還請見諒。瓦爾蒙特是唯一會和我交談的人……";
+	sleep 6000;
+	setnpcdisplay instance_npcname("#sigma"),20621;	// MD_REDPEPPER_H
+	npctalk "現在我要恢復原本的自我。維持原始形態比較容易。";
+	sleep 4000;
+	npctalk "哦，這是瓦爾蒙特稱為紅椒的早期型態。我負責輔助工作，已經過最佳化。";
+	sleep 2000;
+	if ('hidden_garden == 15) {
+		'hidden_garden = 16;
+		'guide_id = getnpcid(0, instance_npcname("#sigma"));
+		npcspeed 200;
+		unitwalk 'guide_id,85,75, instance_npcname("#sigma") + "::OnEvent01";
+	}
+	'npc_is_talking = false;
+	end;
+
+OnTalk02:
+	'npc_is_talking = true;
+	sleep 3000;
+	npctalk "總之，這裡的自動人偶會對你有所反應，這點很重要。";
+	sleep 6000;
+	specialeffect EF_WHITEBODY;
+	specialeffect EF_MOONSTAR;
+	npctalk "現在談正事吧。我需要你的協助。";
+	sleep 6000;
+	npctalk "這個安全區裡，除了我之外還有另外兩個紅椒：卡帕和蘭巴。";
+	sleep 6000;
+	npctalk "瓦爾蒙特大人長期不在時，依照三個紅椒的協議，這個安全區的研究紀錄可能會被取消並封存。";
+	sleep 2000;
+	if ('hidden_garden == 17)
+		'hidden_garden = 18;
+	specialeffect EF_MARKING_USE_CHANGEMONSTER;
+	'npc_is_talking = false;
+	end;
+
+OnTalk03:
+	'npc_is_talking = true;
+	npctalk "若我的語氣不像機器，還請見諒。瓦爾蒙特是唯一會和我交談的人……";
+	sleep 3000;
+	npctalk "現在我要恢復原本的自我。維持原始形態比較容易。";
+	sleep 2000;
+	npctalk "哦，這是瓦爾蒙特稱為紅椒的早期型態。我負責輔助工作，已經過最佳化。";
+	sleep 2000;
+	npctalk "總之，這裡的自動人偶會對你有所反應，這點很重要。";
+	sleep 1500;
+	specialeffect EF_MARKING_USE_CHANGEMONSTER;
+	if ('hidden_garden == 20)
+		'hidden_garden = 21;
+	'npc_is_talking = false;
+	end;
+
+OnTalk04:
+	'npc_is_talking = true;
+	npctalk "現在談正事吧。我需要你的協助。";
+	sleep 3000;
+	npctalk "這個安全區裡，除了我之外還有另外兩個紅椒：卡帕和蘭巴。";
+	sleep 2000;
+	npctalk "瓦爾蒙特大人長期不在時，依照三個紅椒的協議，這個安全區的研究紀錄可能會被取消並封存。";
+	sleep 3000;
+	npctalk "沒錯，原型自動人偶確實是瓦爾蒙特大人製作的，但它們和我一樣，功能都很簡單。";
+	sleep 2500;
+	npctalk "我們將自己的記憶覆寫上去，再把它們改造成瓦爾蒙特大人的人形模樣。";
+	sleep 2500;
+	npctalk "有時也會為了功能測試，把其中一些改造成奇特的形狀。";
+	sleep 1500;
+	specialeffect EF_MARKING_USE_CHANGEMONSTER;
+	if ('hidden_garden == 21)
+		'hidden_garden = 22;
+	'npc_is_talking = false;
+	end;
+
+OnEvent:
+	specialeffect EF_WHITEBODY;
+	specialeffect EF_MOONSTAR;
+	mapannounce 'map_herbs$, "???：你很會說話啊，西格瑪。要現在就把你初始化嗎？", bc_map, 0xFF4444;
+	sleep 5000;
+	npctalk "花園裡的自動人偶不是請你評估任務了嗎？";
+	sleep 5000;
+	mapannounce 'map_herbs$, "???：花園裡有外人還不夠，竟然還洩漏情報。我不能坐視不管。", bc_map, 0xFF4444;
+	sleep 5000;
+	mapannounce 'map_herbs$, "???：以紅椒的權限，我們將傳送整個研究區域。之後責任由我承擔。", bc_map, 0xFF4444;
+	'hidden_garden = 24;
+	specialeffect EF_MARKING_USE_CHANGEMONSTER;
+	end;
+
+OnEvent01:
+	npctalk "原來如此。";
+	unitwalk 'guide_id,73,87, instance_npcname("#sigma") + "::OnEvent02";
+	end;
+
+OnEvent02:
+	npctalk "其實安全區裡大多數自動人偶從未見過瓦爾蒙特大人。";
+	unitwalk 'guide_id,62,98, instance_npcname("#sigma") + "::OnEvent03";
+	end;
+
+OnEvent03:
+	unitwalk 'guide_id,55,98, instance_npcname("#sigma") + "::OnEvent04";
+	end;
+
+OnEvent04:
+	specialeffect EF_WHITEBODY;
+	specialeffect EF_MOONSTAR;
+	sleep 1500;
+	donpcevent instance_npcname("#sigma") + "::OnEffect";
+	sleep 500;
+	npctalk "它們對瓦爾蒙特大人的記憶，是根據我當助手時的記憶製造出來的。";
+	sleep 5000;
+	npctalk "受到卡帕智能強烈影響的個體，專門管理宅邸營運資金，精於算計又一心想賺錢。";
+	sleep 7000;
+	npctalk "受到蘭巴記憶影響的孩子，往往好戰，會攻擊外來者。除了瓦爾蒙特大人，他們誰也不信任。";
+	sleep 6000;
+	npctalk "他們大致是這種狀況，見到他們之前請先參考一下。";
+	unitwalk 'guide_id,65,98, instance_npcname("#sigma") + "::OnEvent05";
+	end;
+
+OnEvent05:
+	npctalk "哦……她一定也在觀察你。";
+	unitwalk 'guide_id,64,110, instance_npcname("#sigma") + "::OnEvent06";
+	end;
+
+OnEvent06:
+	unitwalk 'guide_id,64,113, instance_npcname("#sigma") + "::OnEvent07";
+	end;
+
+OnEvent07:
+	sleep 5000;
+	npctalk "除非擁有與瓦爾蒙特相同模式的魔力，否則此地不准進入。我很驚訝竟有外人進到花園裡。";
+	'hidden_garden = 17;
+	specialeffect EF_MARKING_USE_CHANGEMONSTER;
+	end;
+
+OnEvent08:
+	specialeffect EF_WHITEBODY;
+	specialeffect EF_MOONSTAR;
+	npctalk "我甚至猜想，瓦爾蒙特可能偽裝身分，數百年後又回到這裡。";
+	sleep 5000;
+	npctalk "先碰一下這個再聊吧。我需要有人稍微關心我……";
+	sleep 5000;
+	npctalk "你的臉孔很陌生。後來我想到，或許這個人曾在某處見過瓦爾蒙特。";
+	sleep 5000;
+	npctalk "若你們不是只見過一兩次，而是長時間反覆見面，自動人偶會認錯也情有可原。";
+	sleep 5000;
+	npctalk "所以我一直在觀察你。";
+	sleep 5000;
+	npctalk "安全區裡不斷有人提到瓦爾蒙特，你卻從沒問過他是誰。";
+	sleep 3000;
+	hideoffnpc instance_npcname("#omega");
+	hideoffnpc instance_npcname("#kappa");
+	hideoffnpc instance_npcname("#barmund");
+	specialeffect EF_WHITEBODY, AREA, instance_npcname("#barmund");
+	sleep 1000;
+	npctalk "至少在我看來，你似乎早就認識他了。", instance_npcname("#barmund");
+	sleep 4000;
+	npctalk "我們原本是以全像裝置為基礎的研究支援人工智慧，甚至無法施展任何物理力量。", instance_npcname("#omega");
+	sleep 4000;
+	npctalk "我們一直協助整理並記錄瓦爾蒙特的研究過程。", instance_npcname("#barmund");
+	sleep 4000;
+	npctalk "隨著資料逐漸累積，簡單的電子訊號發展成你們人類常說的智慧。", instance_npcname("#kappa");
+	sleep 4000;
+	npctalk "某個時候起，我們開始理解他的研究，也能預測他會做出什麼決定。", instance_npcname("#barmund");
+	sleep 4000;
+	npctalk "我們感覺到提升能力能幫上他的忙。那一定就是喜悅的感受。";
+	sleep 4000;
+	specialeffect EF_WHITEBODY;
+	specialeffect EF_MOONSTAR;
+	specialeffect EF_WHITEBODY, AREA, instance_npcname("#barmund");
+	npctalk "有一天，他交代了任務。", instance_npcname("#barmund");
+	sleep 4000;
+	npctalk "[蘭巴，從今天起，確保管理這間秘密實驗室所有成果的安全權限。]";
+	sleep 4000;
+	npctalk "[遵命。]", instance_npcname("#barmund");
+	sleep 4000;
+	npctalk "[卡帕，確保研究獲得充足支援，但不得危及財務。]";
+	sleep 4000;
+	npctalk "[因為你們三個之中，你最像我。]", instance_npcname("#barmund");
+	sleep 4000;
+	npctalk "[根據我的計算，成功機率不到百分之二。這是不可能的任務。]";
+	sleep 4000;
+	specialeffect EF_WHITEBODY;
+	specialeffect EF_MOONSTAR;
+	specialeffect EF_WHITEBODY, AREA, instance_npcname("#barmund");
+	npctalk "[不試試看又怎麼知道呢？]", instance_npcname("#barmund");
+	sleep 4000;
+	npctalk "[我不在的時候，期待你的研究成果。希望有一天能再見到你。]", instance_npcname("#barmund");
+	sleep 4000;
+	npctalk "[卡帕和蘭巴，協助西格瑪進行研究。]", instance_npcname("#barmund");
+	sleep 4000;
+	npctalk "我們原本是以全像裝置為基礎的研究支援人工智慧，甚至無法施展任何物理力量。", instance_npcname("#omega");
+	npctalk "隨著資料逐漸累積，簡單的電子訊號發展成你們人類常說的智慧。", instance_npcname("#kappa");
+	specialeffect EF_BIG_PORTAL2, AREA, instance_npcname("#barmund");
+	sleep 1000;
+	disablenpc instance_npcname("#barmund");
+	sleep 3000;
+	npctalk "從那之後，我們開始利用這裡的設施，製作能學習人類特質的自動人偶。";
+	unitwalk 'guide_id,90,113, instance_npcname("#sigma") + "::OnEvent09";
+	end;
+
+OnEvent09:
+	specialeffect EF_WHITEBODY;
+	specialeffect EF_MOONSTAR;
+	disablenpc instance_npcname("#omega");
+	disablenpc instance_npcname("#kappa");
+	unitwalk 'guide_id,107,113, instance_npcname("#sigma") + "::OnEvent10";
+	end;
+
+OnEvent10:
+	npctalk "經過約三十萬小時，累積的知識終於形成了虛擬人格。";
+	unitwalk 'guide_id,107,94, instance_npcname("#sigma") + "::OnEvent11";
+	end;
+
+
+OnEvent11:
+	npctalk "此後，智慧便呈指數成長。";
+	unitwalk 'guide_id,97,84, instance_npcname("#sigma") + "::OnEvent12";
+	end;
+
+OnEvent12:
+	npctalk "從那時起，我們開始改造現有自動人偶，利用這裡的設施讓它們學習人類人格。";
+	unitwalk 'guide_id,86,73, instance_npcname("#sigma") + "::OnEvent13";
+	end;
+
+OnEvent13:
+	specialeffect EF_WHITEBODY;
+	specialeffect EF_MOONSTAR;
+	npctalk "那時創造的孩子，就是你在花園外看到的那些。";
+	sleep 1000;
+	specialeffect EF_MARKING_USE_CHANGEMONSTER;
+	'hidden_garden = 20;
+	end;
+
+OnTouch:
+	if ('hidden_garden == 15 || 'hidden_garden == 17) {
+		removespecialeffect EF_MARKING_USE_CHANGEMONSTER;
+		specialeffect EF_MARKING_USE_CHANGEMONSTER;
+	}
+	end;
+
+OnEffect:
+	while ('hidden_garden < 17) {
+		specialeffect EF_HITLINE2, AREA, instance_npcname("#eff_npc" + rand(1,3));
+		sleep 500;
+	}
+	for ( .@i = 1; .@i < 4; ++.@i )
+		disablenpc instance_npcname("#eff_npc" + .@i);
+	end;
+}
+
+1@herbs,53,97,3	duplicate(dummy_disabled_npc)	#eff_npc1	CLEAR_NPC
+1@herbs,53,98,3	duplicate(dummy_disabled_npc)	#eff_npc2	CLEAR_NPC
+1@herbs,53,99,3	duplicate(dummy_disabled_npc)	#eff_npc3	CLEAR_NPC
+
+// unknown ontouch effect
+1@herbs,82,112,6	duplicate(dummy_disabled_npc)	#omega	MD_REDPEPPER_H,4,4
+1@herbs,82,114,6	duplicate(dummy_disabled_npc)	#kappa	MD_REDPEPPER,4,4
+1@herbs,90,113,3	duplicate(dummy_disabled_npc)	#barmund	4_M_BARMUND,4,4
+
+
+
+// Daily
+// (trigger normal mode)
+1@herbs,45,208,0	script	#n_start	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch:
+	if ('hg_started)
+		end;
+	'hg_started = 1;
+	disablenpc();
+	disablenpc instance_npcname("#h_start");
+	disablenpc instance_npcname("#BMD000001");
+	disablenpc instance_npcname("#mc_device");
+	'admin$ = strcharinfo(0);
+	'mode = 0;
+	mapannounce 'map_herbs$, "【祕密花園 1（普通）】已略過開場對話，第一區安全系統啟動，直接開戰！", bc_map, 0xFFFF44;
+	donpcevent instance_npcname("#172_sec_mob") + "::OnSummon";
+	end;
+}
+
+// (trigger hard mode)
+1@herbs,59,214,0	script	#h_start	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch:
+	if ('hg_started)
+		end;
+	'hg_started = 1;
+	disablenpc();
+	disablenpc instance_npcname("#n_start");
+	disablenpc instance_npcname("#BMD000001");
+	disablenpc instance_npcname("#mc_device");
+	'admin$ = strcharinfo(0);
+	'mode = 1;
+	mapannounce 'map_herbs$, "【祕密花園 2（困難）】已略過開場對話，第一區安全系統啟動，直接開戰！", bc_map, 0xFFFF44;
+	donpcevent instance_npcname("#172_sec_mob") + "::OnSummon";
+	end;
+}
+
+1@herbs,62,196,8	script(DISABLED)	#BMD_a	MD_ASSISTANT,{
+	end;
+OnEvent01:
+	npcspeed 200;
+	unitwalk 'guide_id,53,207, instance_npcname("#BMD_a") + "::OnStart";
+	end;
+OnStart:
+	npctalk "[" + 'admin$ + "]！西格瑪要我轉告你一件事。";
+	sleep 3000;
+	npctalk "我認為目前情況不太妙，你最好先回去……";
+	sleep 3000;
+	mapannounce 'map_herbs$, "拉姆達：那些外人能不能回去，由我決定。", bc_map, 0xFFFF44;
+	sleep 3000;
+	mapannounce 'map_herbs$, "拉姆達：你們對此區域安全造成致命威脅。我將依自動人偶管理政策處置。", bc_map, 0xFFFF44;
+	specialeffect EF_THUNDERSTORM2;
+	sleep 1000;
+	specialeffect EF_M03;
+	disablenpc();
+	sleep 2000;
+	mapannounce 'map_herbs$, "拉姆達：正好，我想跟你確認一件事。", bc_map, 0xFFFF44;
+	sleep 5000;
+	mapannounce 'map_herbs$, "拉姆達：好久沒有外人進入這個安全區域了，我最好把其他自動人偶告訴我的話也說清楚。", bc_map, 0xFFFF44;
+	sleep 5000;
+	mapannounce 'map_herbs$, "拉姆達：我們需要用你們來『評估』我們的安全系統。", bc_map, 0xFFFF44;
+	donpcevent instance_npcname("#172_sec_mob") + "::OnSummon";
+	end;
+}
+
+1@herbs,1,1,0	script	#172_sec_mob	HIDDEN_WARP_NPC,{
+	end;
+
+OnSummon:
+	.@event$ = instance_npcname("#172_sec_mob") + "::OnMobKill";
+
+	switch( 'room ) {
+	case 0:
+		if ('mode == 0) {
+			'total_mobs = 16;
+			monster 'map_herbs$,77,197,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,51,196,"Flower Garden Watcher",20622,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,63,217,"Flower Garden Watcher",20622,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,81,195,"Flower Garden Watcher",20624,1, .@event$;
+			monster 'map_herbs$,61,217,"Flower Garden Watcher",20622,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,57,193,"Flower Garden Watcher",20622,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,56,191,"Flower Garden Watcher",20626,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,59,193,"Flower Garden Watcher",20626,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,59,192,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,60,222,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,58,191,"Flower Garden Watcher",20622,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,78,199,"Flower Garden Watcher",20622,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,54,192,"Flower Garden Watcher",20626,1, .@event$;
+			monster 'map_herbs$,79,195,"Flower Garden Watcher",20622,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,76,192,"Flower Garden Watcher",20626,1, .@event$;
+			monster 'map_herbs$,51,196,"Flower Garden Watcher",20624,1, .@event$;
+		}
+		else {
+			'total_mobs = 16;
+			monster 'map_herbs$,53,197,"Flower Garden Watcher",20623,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,62,217,"Flower Garden Watcher",20623,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,57,219,"Flower Garden Watcher",20627,1, .@event$;
+			monster 'map_herbs$,62,222,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,79,200,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,80,195,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,80,199,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,58,193,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,56,192,"Flower Garden Watcher",20625,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,51,191,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,51,192,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,83,199,"Flower Garden Watcher",20625,1, .@event$;
+			monster 'map_herbs$,83,191,"Flower Garden Watcher",20623,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,83,196,"Flower Garden Watcher",20623,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,57,193,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,62,222,"Flower Garden Watcher",20623,1, .@event$;
+		}
+		break;
+	case 1:
+		if ('mode == 0) {
+			'total_mobs = 21;
+			monster 'map_herbs$,114,226,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,114,227,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,119,217,"Flower Garden Watcher",20624,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,118,227,"Flower Garden Watcher",20622,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,116,216,"Flower Garden Watcher",20626,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,114,215,"Flower Garden Watcher",20626,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,114,225,"Flower Garden Watcher",20622,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,114,224,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,139,205,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,140,202,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,145,202,"Flower Garden Watcher",20626,1, .@event$;
+			monster 'map_herbs$,136,202,"Flower Garden Watcher",20624,1, .@event$;
+			monster 'map_herbs$,142,208,"Flower Garden Watcher",20624,1, .@event$;
+			monster 'map_herbs$,144,203,"Flower Garden Watcher",20624,1, .@event$;
+			monster 'map_herbs$,170,223,"Flower Garden Watcher",20624,1, .@event$;
+			monster 'map_herbs$,174,220,"Flower Garden Watcher",20624,1, .@event$;
+			monster 'map_herbs$,168,221,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,169,221,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,169,217,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,118,216,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,117,233,"Flower Garden Watcher",20622,1, .@event$;
+		}
+		else {
+			'total_mobs = 21;
+			monster 'map_herbs$,137,204,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,142,205,"Flower Garden Watcher",20627,1, .@event$;
+			monster 'map_herbs$,145,200,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,146,201,"Flower Garden Watcher",20625,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,147,201,"Flower Garden Watcher",20623,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,141,208,"Flower Garden Watcher",20627,1, .@event$;
+			monster 'map_herbs$,166,224,"Flower Garden Watcher",20625,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,171,217,"Flower Garden Watcher",20627,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,172,225,"Flower Garden Watcher",20627,1, .@event$;
+			monster 'map_herbs$,173,214,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,174,225,"Flower Garden Watcher",20627,1, .@event$;
+			monster 'map_herbs$,174,223,"Flower Garden Watcher",20627,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,170,213,"Flower Garden Watcher",20623,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,169,219,"Flower Garden Watcher",20623,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,136,205,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,136,210,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,120,224,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,118,223,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,117,219,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,115,214,"Flower Garden Watcher",20623,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,115,233,"Flower Garden Watcher",20623,1, .@event$;
+		}
+		break;
+	case 2:
+		if ('mode == 0) {
+			'total_mobs = 28;
+			monster 'map_herbs$,213,205,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,202,214,"Flower Garden Watcher",20626,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,202,213,"Flower Garden Watcher",20626,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,210,212,"Flower Garden Watcher",20626,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,211,207,"Flower Garden Watcher",20624,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,209,214,"Flower Garden Watcher",20624,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,203,212,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,218,194,"Flower Garden Watcher",20622,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,203,196,"Flower Garden Watcher",20622,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,204,193,"Flower Garden Watcher",20626,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,215,201,"Flower Garden Watcher",20624,1, .@event$;
+			monster 'map_herbs$,204,193,"Flower Garden Watcher",20626,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,205,213,"Flower Garden Watcher",20626,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,218,208,"Flower Garden Watcher",20622,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,210,210,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,245,214,"Flower Garden Watcher",20626,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,220,192,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,248,208,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,253,208,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,253,208,"Flower Garden Watcher",20626,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,246,212,"Flower Garden Watcher",20624,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,251,210,"Flower Garden Watcher",20622,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,245,209,"Flower Garden Watcher",20626,1, .@event$;
+			monster 'map_herbs$,222,195,"Flower Garden Watcher",20624,1, .@event$;
+			monster 'map_herbs$,203,212,"Flower Garden Watcher",20624,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,208,213,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,219,192,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,245,209,"Flower Garden Watcher",20626,1, .@event$;
+		}
+		else {
+			'total_mobs = 27;
+			monster 'map_herbs$,207,194,"Flower Garden Watcher",20625,1, .@event$;
+			monster 'map_herbs$,217,204,"Flower Garden Watcher",20623,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,210,210,"Flower Garden Watcher",20627,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,218,195,"Flower Garden Watcher",20623,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,211,209,"Flower Garden Watcher",20627,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,210,211,"Flower Garden Watcher",20625,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,207,194,"Flower Garden Watcher",20625,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,209,214,"Flower Garden Watcher",20623,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,216,192,"Flower Garden Watcher",20623,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,208,211,"Flower Garden Watcher",20623,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,214,208,"Flower Garden Watcher",20623,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,209,214,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,215,201,"Flower Garden Watcher",20627,1, .@event$;
+			monster 'map_herbs$,205,214,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,205,214,"Flower Garden Watcher",20625,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,220,207,"Flower Garden Watcher",20625,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,208,213,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,202,212,"Flower Garden Watcher",20623,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,202,193,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,206,214,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,245,212,"Flower Garden Watcher",20627,1, .@event$;
+			monster 'map_herbs$,247,209,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,249,210,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,249,214,"Flower Garden Watcher",20627,1, .@event$;
+			monster 'map_herbs$,249,214,"Flower Garden Watcher",20627,1, .@event$;
+			monster 'map_herbs$,250,210,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,252,208,"Flower Garden Watcher",20627,1, .@event$;
+		}
+		break;
+	case 3:
+		if ('mode == 0) {
+			'total_mobs = 31;
+			monster 'map_herbs$,291,210,"Flower Garden Watcher",20626,1, .@event$;
+			monster 'map_herbs$,306,215,"Flower Garden Watcher",20626,1, .@event$;
+			monster 'map_herbs$,284,234,"Flower Garden Watcher",20626,1, .@event$;
+			monster 'map_herbs$,307,232,"Flower Garden Watcher",20626,1, .@event$;
+			monster 'map_herbs$,283,238,"Flower Garden Watcher",20626,1, .@event$;
+			monster 'map_herbs$,298,237,"Flower Garden Watcher",20626,1, .@event$;
+			monster 'map_herbs$,282,233,"Flower Garden Watcher",20626,1, .@event$;
+			monster 'map_herbs$,303,240,"Flower Garden Watcher",20626,1, .@event$;
+			monster 'map_herbs$,296,249,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,302,239,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,292,217,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,298,262,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,297,212,"Flower Garden Watcher",20624,1, .@event$;
+			monster 'map_herbs$,299,262,"Flower Garden Watcher",20624,1, .@event$;
+			monster 'map_herbs$,308,216,"Flower Garden Watcher",20624,1, .@event$;
+			monster 'map_herbs$,301,238,"Flower Garden Watcher",20624,1, .@event$;
+			monster 'map_herbs$,285,210,"Flower Garden Watcher",20624,1, .@event$;
+			monster 'map_herbs$,283,228,"Flower Garden Watcher",20624,1, .@event$;
+			monster 'map_herbs$,294,252,"Flower Garden Watcher",20624,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,295,247,"Flower Garden Watcher",20626,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,294,245,"Flower Garden Watcher",20624,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,281,232,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,287,219,"Flower Garden Watcher",20626,1, .@event$;
+			monster 'map_herbs$,302,239,"Flower Garden Watcher",20626,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,307,217,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,300,235,"Flower Garden Watcher",20624,1, .@event$;
+			monster 'map_herbs$,295,249,"Flower Garden Watcher",20624,1, .@event$;
+			monster 'map_herbs$,284,231,"Flower Garden Watcher",20626,1, .@event$;
+			monster 'map_herbs$,297,259,"Flower Garden Watcher",20622,1, .@event$;
+			monster 'map_herbs$,306,238,"Flower Garden Watcher",20626,1, .@event$;
+			monster 'map_herbs$,310,215,"Flower Garden Watcher",20624,1, .@event$;
+		}
+		else {
+			'total_mobs = 33;
+			monster 'map_herbs$,307,239,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,297,257,"Flower Garden Watcher",20627,1, .@event$;
+			monster 'map_herbs$,284,236,"Flower Garden Watcher",20625,1, .@event$;
+			monster 'map_herbs$,283,235,"Flower Garden Watcher",20625,1, .@event$;
+			monster 'map_herbs$,304,240,"Flower Garden Watcher",20627,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,298,246,"Flower Garden Watcher",20625,1, .@event$;
+			monster 'map_herbs$,305,224,"Flower Garden Watcher",20627,1, .@event$;
+			monster 'map_herbs$,310,225,"Flower Garden Watcher",20627,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,284,218,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,298,213,"Flower Garden Watcher",20625,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,308,224,"Flower Garden Watcher",20625,1, .@event$;
+			monster 'map_herbs$,290,210,"Flower Garden Watcher",20625,1, .@event$;
+			monster 'map_herbs$,310,224,"Flower Garden Watcher",20627,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,308,220,"Flower Garden Watcher",20627,1, .@event$;
+			monster 'map_herbs$,284,211,"Flower Garden Watcher",20625,1, .@event$;
+			monster 'map_herbs$,284,218,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,282,231,"Flower Garden Watcher",20627,1, .@event$;
+			monster 'map_herbs$,281,231,"Flower Garden Watcher",20625,1, .@event$;
+			monster 'map_herbs$,280,226,"Flower Garden Watcher",20625,1, .@event$;
+			monster 'map_herbs$,285,210,"Flower Garden Watcher",20625,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,280,227,"Flower Garden Watcher",20623,1, .@event$;
+			monster 'map_herbs$,285,234,"Flower Garden Watcher",20627,1, .@event$;
+			monster 'map_herbs$,283,236,"Flower Garden Watcher",20627,1, .@event$;
+			monster 'map_herbs$,284,233,"Flower Garden Watcher",20625,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,284,237,"Flower Garden Watcher",20625,1, .@event$;
+			monster 'map_herbs$,284,239,"Flower Garden Watcher",20627,1, .@event$;
+			monster 'map_herbs$,293,246,"Flower Garden Watcher",20627,1, .@event$;
+			monster 'map_herbs$,300,247,"Flower Garden Watcher",20627,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,294,253,"Flower Garden Watcher",20627,1, .@event$;
+			monster 'map_herbs$,302,240,"Flower Garden Watcher",20625,1, .@event$;
+			monster 'map_herbs$,299,255,"Flower Garden Watcher",20625,1, .@event$;
+			monster 'map_herbs$,295,256,"Flower Garden Watcher",20625,1, .@event$;
+			sleep 100;
+			monster 'map_herbs$,310,218,"Flower Garden Watcher",20623,1, .@event$;
+		}
+		break;
+	default:
+		end;
+	}
+	end;
+
+OnMobKill:
+	'total_mobs -= 1;
+	if ('total_mobs == 0)
+		donpcevent instance_npcname("#172_sec_mob") + "::OnEvent";
+	end;
+
+OnEvent:
+	switch( 'room ) {
+	case 0:
+		mapannounce 'map_herbs$, "拉姆達：我很清楚我們的安保並不怎麼樣。", bc_map, 0xFFFF44;
+		sleep 3000;
+		mapannounce 'map_herbs$, "拉姆達：【" + 'admin$ + "】，我也希望你【檢查】下一個區域。", bc_map, 0xFFFF44;
+		break;
+	case 1:
+		mapannounce 'map_herbs$, "拉姆達：你的行動幫了我很多。【" + 'admin$ + "】", bc_map, 0xFFFF44;
+		sleep 3000;
+		mapannounce 'map_herbs$, "拉姆達：那麼，我們繼續前進吧。", bc_map, 0xFFFF44;
+		break;
+	case 2:
+		mapannounce 'map_herbs$, "拉姆達：西格瑪可能是對的。", bc_map, 0xFFFF44;
+		sleep 3000;
+		mapannounce 'map_herbs$, "拉姆達：【" + 'admin$ + "】，以及你們的隊伍，或許真的見過巴爾蒙特。", bc_map, 0xFFFF44;
+		sleep 3000;
+		mapannounce 'map_herbs$, "拉姆達：不過，在見你之前，我還需要最後測試你們一次。", bc_map, 0xFFFF44;
+		break;
+	case 3:
+		'room = 4;
+		if ('mode == 0) {
+			mapannounce 'map_herbs$, "卡帕：嗯，你跟拉姆達說的一樣強。【" + 'admin$ + "】", bc_map, 0xFF55FF;
+			sleep 3000;
+			mapannounce 'map_herbs$, "卡帕：但我不認為你已經強到能見拉姆達，所以先帶你去我的房間。", bc_map, 0xFF55FF;
+			enablenpc instance_npcname("#kappa_1");
+		}
+		else {
+			mapannounce 'map_herbs$, "拉姆達：很好。既然你們這麼強，就值得談談。", bc_map, 0xFFFF44;
+			sleep 3000;
+			mapannounce 'map_herbs$, "拉姆達：我帶你去我的房間。", bc_map, 0xFFFF44;
+			enablenpc instance_npcname("#ramda_1");
+		}
+		sleep 3000;
+		mapannounce 'map_herbs$, "連接花園與安全區域的傳送已啟動。", bc_map, 0x33FF33;
+		enablenpc instance_npcname("#wp_4");
+		end;
+	default:
+		end;
+	}
+	sleep 3000;
+	mapannounce 'map_herbs$, "連接花園的傳送已啟動。", bc_map, 0x33FF33;
+	'room += 1;
+	enablenpc instance_npcname("#wp_" + 'room);
+	end;
+}
+
+1@herbs,80,196,0	script(DISABLED)	#wp_1	WARPNPC,3,3,{
+	end;
+OnTouch:
+	.@id = atoi(replacestr(strnpcinfo(2), "wp_", ""));
+
+	if ('spawn_mobs[.@id] == 0 && .@id < 4) {
+		'spawn_mobs[.@id] = 1;
+		donpcevent instance_npcname("#172_sec_mob") + "::OnSummon";
+	}
+	switch( .@id ) {
+	case 1:
+		.@x = 101;
+		.@y = 233;
+		break;
+	case 2:
+		.@x = 197;
+		.@y = 200;
+		break;
+	case 3:
+		.@x = 276;
+		.@y = 213;
+		break;
+	case 4:	// (boss room)
+		if ('mode == 0) {
+			.@x = 151;
+			.@y = 80;
+		}
+		else {
+			.@x = 250;
+			.@y = 80;
+		}
+		break;
+	}
+	warp 'map_herbs$,.@x,.@y;
+	end;
+}
+
+1@herbs,174,229,0	duplicate(#wp_1)	#wp_2	WARPNPC,3,3
+1@herbs,254,212,0	duplicate(#wp_1)	#wp_3	WARPNPC,3,3
+1@herbs,297,264,0	duplicate(#wp_1)	#wp_4	WARPNPC,3,3
+
+// (normal mode)
+1@herbs,147,80,0	warp2(DISABLED)	#bs_wp1	3,3,1@herbs,94,79
+// (hard mode)
+1@herbs,240,80,0	warp2(DISABLED)	#bs_wp2	3,3,1@herbs,94,79
+
+
+// (normal mode)
+1@herbs,168,79,3	script(DISABLED)	#kappa_1	MD_REDPEPPER,4,4,{
+	if (!is_party_leader())
+		end;
+	if ('room != 4)
+		end;
+	'room = 5;
+	npctalk "你們的隊伍毀了百分之三十的花園，修復費會很可觀。";
+	sleep 5000;
+	npctalk "我們也希望瓦爾蒙特大人還活著，但以人類的壽命來說不太可能。";
+	sleep 5000;
+	npctalk "不過，如果想阻止研究區關閉，你就得打敗我並取得管理權限。";
+	sleep 5000;
+	disablenpc();
+	donpcevent instance_npcname("#172_sec_boss") + "::OnSummon";
+	end;
+}
+
+// (hard mode)
+1@herbs,275,80,3	script(DISABLED)	#ramda_1	MD_REDPEPPER_H,4,4,{
+	if (!is_party_leader())
+		end;
+	if ('room != 4)
+		end;
+	'room = 5;
+	npctalk "我們已經明確確認花園哪些地方需要改善，接下來只剩協商了。";
+	sleep 5000;
+	npctalk "我們也希望瓦爾蒙特大人還活著，但以人類的壽命來說不太可能。";
+	sleep 5000;
+	npctalk "不過，如果想阻止研究區關閉，你就得打敗我並取得管理權限。";
+	sleep 5000;
+	disablenpc();
+	donpcevent instance_npcname("#172_sec_boss") + "::OnSummonHard";
+	end;
+OnTouch:	// unknown effect
+	end;
+}
+
+
+1@herbs,85,77,8	script(DISABLED)	#sigma2	MD_REDPEPPER_H,{
+	.@amt = ('mode ? 270 : 120);
+	if (REInst_Rew_hg != instance_id()) {
+		.@soap = rand(20,60);
+		if (checkweight(1000103, .@amt, 1000104, .@soap) == 0) {
+			mes "^008800等一下！！";
+			mes "你帶的物品太多，無法再收下任何道具。請減輕負重後再試一次。^000000";
+			close;
+		}
+		REInst_Rew_hg = instance_id();
+		getitem 1000103, .@amt;
+		getitem 1000104, .@soap;
+		mes "[西格瑪]";
+		mes "恭喜打敗管理者！這是通關餐卷獎勵（" + .@amt + " 張）。";
+		next;
+	}
+	mes "[西格瑪]";
+	mes "我帶你出去，請選擇要前往的地點。";
+	next;
+	.@dest = select("返回普隆德拉副本區", "前往霸肋門德大宅(ba_maison)", "我想再四處看看");
+	if (.@dest == 3) close;
+	close2;
+	if (.@dest == 1)
+		warp "prontera",64,48;
+	else
+		warp "ba_maison",136,309;
+	end;
+}
+
+
+1@herbs,1,1,0	script	#172_sec_boss	HIDDEN_WARP_NPC,{
+	end;
+OnSummon:
+	monster 'map_herbs$,169,79,"Kappa",20620,1, instance_npcname("#172_sec_boss") + "::OnBossKill";
+	'boss_gid = $@mobid[0];
+	getunitdata 'boss_gid, .@boss_d;
+	.@nhp = max(1, .@boss_d[UMOB_MAXHP] / 2);
+	setunitdata 'boss_gid, UMOB_MAXHP, .@nhp;
+	setunitdata 'boss_gid, UMOB_HP, .@nhp;
+	setunittitle 'boss_gid, "<Red Pepper>";
+	donpcevent instance_npcname("#172_sec_boss") + "::OnShield";
+	end;
+OnSummonHard:
+	monster 'map_herbs$,275,80,"Lambda",20621,1, instance_npcname("#172_sec_boss") + "::OnBossKill";
+	'boss_gid = $@mobid[0];
+	getunitdata 'boss_gid, .@boss_d;
+	.@nhp = max(1, .@boss_d[UMOB_MAXHP] / 2);
+	setunitdata 'boss_gid, UMOB_MAXHP, .@nhp;
+	setunitdata 'boss_gid, UMOB_HP, .@nhp;
+	setunittitle 'boss_gid, "<Red Pepper>";
+	donpcevent instance_npcname("#172_sec_boss") + "::OnShield";
+	end;
+
+OnBossKill:
+	stopnpctimer;
+	// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+	.@su_iid = instance_id();
+	if (!playerattached()) {
+		.@su_n = getmapunits(BL_PC, 'map_herbs$, .@su_pc);
+		if (.@su_n > 0) attachrid(.@su_pc[0]);
+	}
+	if (playerattached() && !getd("$@SUDONE_" + .@su_iid)) {
+		setd "$@SUDONE_" + .@su_iid, 1;
+		if ('mode) callfunc "F_InstanceReward", 5, 23, 35, "HERBS", 1;
+		else callfunc "F_InstanceReward", 5, 12, 18, "HERBS", 1;
+	}
+	donpcevent instance_npcname("#172_sec_boss_shield") + "::OnStop";
+	killmonster 'map_herbs$, instance_npcname("#172_sec_boss") + "::OnBossKill";
+	killmonster 'map_herbs$, instance_npcname("#172_sec_boss") + "::OnBreakShield";
+	if ('mode == 0)
+		enablenpc instance_npcname("#bs_wp1");
+	else
+		enablenpc instance_npcname("#bs_wp2");
+	enablenpc instance_npcname("#sigma2");
+	mapannounce 'map_herbs$, "西格瑪：我已啟動通往我所在位置的傳送。過來這裡。", bc_map, 0xF6D6B6;
+	end;
+
+OnShield:
+	.@event$ = instance_npcname("#172_sec_boss") + "::OnBreakShield";
+	killmonster 'map_herbs$, .@event$;
+	if ('mode)
+		setarray .@xy[0],299,95,299,64,272,64,272,95;
+	else
+		setarray .@xy[0],171,94,171,65,200,65,200,94;
+
+	for ( .@i = 0; .@i < 8; .@i += 2 )
+		monster 'map_herbs$,.@xy[.@i],.@xy[.@i+1],"Guardian Part",20679,1, .@event$;
+	unitskilluseid 'boss_gid,"NPC_RELIEVE_OFF",1;
+	unitskilluseid 'boss_gid,"NPC_RELIEVE_ON",10;
+	mapannounce 'map_herbs$, "系統：管理者已召喚守護者零件，並將其回收作為能量護盾材料。", bc_map, 0xFFFF00;
+	initnpctimer;
+	end;
+OnTimer40000:
+	stopnpctimer;
+	killmonster 'map_herbs$, instance_npcname("#172_sec_boss") + "::OnBreakShield";
+	mapannounce 'map_herbs$, "系統：已恢復預設能量護盾值。", bc_map, 0xFFFF00;
+	donpcevent instance_npcname("#172_sec_boss_shield") + "::OnStart";
+	end;
+
+OnBreakShield:
+	switch( mobcount('map_herbs$, instance_npcname("#172_sec_boss") + "::OnBreakShield") ) {
+	case 0:
+		stopnpctimer;
+		unitskilluseid 'boss_gid,"NPC_RELIEVE_OFF",1;
+		mapannounce 'map_herbs$, "系統：所有守護者零件已被摧毀。未恢復任何能量護盾。", bc_map, 0xFFFF00;
+		donpcevent instance_npcname("#172_sec_boss_shield") + "::OnStart";
+		end;
+	case 1:
+		.@val = 3;
+		break;
+	case 2:
+		.@val = 5;
+		break;
+	case 3:
+		.@val = 7;
+		break;
+	default:
+		end;
+	}
+	unitskilluseid 'boss_gid,"NPC_RELIEVE_OFF",1;
+	unitskilluseid 'boss_gid,"NPC_RELIEVE_ON",.@val;
+	mapannounce 'map_herbs$, "系統：對守護者零件造成的傷害削弱了能量護盾。", bc_map, 0xFFFF00;
+	end;
+}
+
+1@herbs,1,1,0	script	#172_sec_boss_shield	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	initnpctimer;
+	end;
+OnTimer30000:
+	stopnpctimer;
+	getunitdata 'boss_gid, .@data;
+	.@val = .@data[UMOB_MAXHP] / 10;
+	// todo system to trigger NPC_LOCKON_LASER
+	if (.@data[UMOB_HP] <= (.@val * 8) && 'summon[0] == 0) {
+		'summon[0] = 1;
+		donpcevent instance_npcname("#172_sec_boss") + "::OnShield";
+		end;
+	}
+	if (.@data[UMOB_HP] <= (.@val * 6) && 'summon[1] == 0) {
+		'summon[1] = 1;
+		donpcevent instance_npcname("#172_sec_boss") + "::OnShield";
+		end;
+	}
+	if (.@data[UMOB_HP] <= (.@val * 4) && 'summon[2] == 0) {
+		'summon[2] = 1;
+		donpcevent instance_npcname("#172_sec_boss") + "::OnShield";
+		end;
+	}
+	if (.@data[UMOB_HP] <= (.@val * 2) && 'summon[3] == 0) {
+		'summon[3] = 1;
+		donpcevent instance_npcname("#172_sec_boss") + "::OnShield";
+		end;
+	}
+	if ('summon[0] == 0 || 'summon[1] == 0 || 'summon[2] == 0 || 'summon[3] == 0)
+		initnpctimer;
+	end;
+OnStop:
+	stopnpctimer;
+	end;
+}

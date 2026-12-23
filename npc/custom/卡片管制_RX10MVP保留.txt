@@ -1,0 +1,821 @@
+//============================================================
+//= RX10 MVP card keep (account max 2) 2026-12-15
+//= Regulated AIDs: login force menu; max 2 keep; rest purged
+//= Include loose nameid + equipped card0-3 in same card pool
+//= Unselected slotted: set cardN=0, keep equipment
+//= Protect: Option_Invisible + PCBLOCK_IMMUNE until done
+//= prompt() ESC/Cancel(255) re-opens; overweight addtimer 30000; busy timeout 45s
+//= Flag #FR_RX10MVP_KEEP only after real keep/purge OR total<=2
+//= Fix: LoadList uses query_sql rowcount; include slotted cards
+//============================================================
+
+-	script	FrRx10MvpKeep	-1,{
+OnInit:
+	setarray .aids[0], 2000502, 2000326, 2000008, 2000316, 2000655, 2000305, 2000521, 2000813;
+	setarray .cards[0], 4121, 4123, 4128, 4131, 4132, 4134, 4135, 4137, 4142, 4143, 4145, 4146, 4147, 4148, 4168, 4210, 4236, 4263, 4276, 4302, 4305, 4318, 4324, 4330, 4342, 4352, 4357, 4359, 4361, 4363, 4365, 4367, 4372, 4374, 4376, 4386, 4399, 4403, 4407, 4408;
+	setarray .cards[40], 4419, 4425, 4430, 4441, 4456, 4507, 4509, 4520, 4525, 4560, 4561, 4562, 4563, 4564, 4565, 4566, 4574, 4576, 4578, 4580, 4592, 4625, 4636, 4647, 4648, 4649, 4650, 4651, 4652, 27025, 27081, 27104, 27150, 27151, 27152, 27164, 27319, 31023, 31026, 300078;
+	setarray .cards[80], 300079, 300080, 300107;
+	.card_in$ = "4121,4123,4128,4131,4132,4134,4135,4137,4142,4143,4145,4146,4147,4148,4168,4210,4236,4263,4276,4302,4305,4318,4324,4330,4342,4352,4357,4359,4361,4363,4365,4367,4372,4374,4376,4386,4399,4403,4407,4408,4419,4425,4430,4441,4456,4507,4509,4520,4525,4560,4561,4562,4563,4564,4565,4566,4574,4576,4578,4580,4592,4625,4636,4647,4648,4649,4650,4651,4652,27025,27081,27104,27150,27151,27152,27164,27319,31023,31026,300078,300079,300080,300107";
+	.card_n = getarraysize(.cards);
+	debugmes "FrRx10MvpKeep: aids=" + getarraysize(.aids) + " cards=" + .card_n;
+	end;
+
+OnPCLoginEvent:
+	if (#FR_RX10MVP_KEEP)
+		end;
+	if (!callsub(L_IsRegulated))
+		end;
+	@fr_mvp_busy = 0;
+	@fr_mvp_busy_ts = 0;
+	callsub L_Protect;
+	callsub L_CountTotal;
+	if (@fr_mvp_total <= 2) {
+		#FR_RX10MVP_KEEP = 1;
+		callsub L_Unprotect;
+		if (@fr_mvp_total > 0)
+			dispbottom "【卡片管制】本帳號相關 MVP 卡合計 " + @fr_mvp_total + " 張(<=2)，無需處理。";
+		end;
+	}
+	dispbottom "【卡片管制】重大 BUG 處理視窗將在 5 秒後開啟，請稍候並完成選擇。";
+	deltimer "FrRx10MvpKeep::OnForceMenu";
+	deltimer "FrRx10MvpKeep::OnWatch";
+	addtimer 5000, "FrRx10MvpKeep::OnForceMenu";
+	addtimer 10000, "FrRx10MvpKeep::OnWatch";
+	end;
+
+OnForceMenu:
+	if (#FR_RX10MVP_KEEP)
+		end;
+	if (!callsub(L_IsRegulated))
+		end;
+	if (@fr_mvp_busy) {
+		if (gettimetick(2) - @fr_mvp_busy_ts < 45)
+			end;
+		@fr_mvp_busy = 0;
+	}
+	callsub L_TryStart;
+	end;
+
+OnWatch:
+	if (#FR_RX10MVP_KEEP)
+		end;
+	if (!callsub(L_IsRegulated))
+		end;
+	callsub L_CountTotal;
+	if (@fr_mvp_total <= 2) {
+		#FR_RX10MVP_KEEP = 1;
+		@fr_mvp_busy = 0;
+		callsub L_Unprotect;
+		end;
+	}
+	callsub L_Protect;
+	if (@fr_mvp_busy && (gettimetick(2) - @fr_mvp_busy_ts >= 45))
+		@fr_mvp_busy = 0;
+	if (!@fr_mvp_busy) {
+		deltimer "FrRx10MvpKeep::OnForceMenu";
+		addtimer 500, "FrRx10MvpKeep::OnForceMenu";
+	}
+	deltimer "FrRx10MvpKeep::OnWatch";
+	addtimer 10000, "FrRx10MvpKeep::OnWatch";
+	end;
+
+L_IsRegulated:
+	.@aid = getcharid(3);
+	for (.@i = 0; .@i < getarraysize(.aids); .@i++) {
+		if (.aids[.@i] == .@aid)
+			return 1;
+	}
+	return 0;
+
+L_InPool:
+	.@id = getarg(0);
+	if (.@id < 1)
+		return 0;
+	if (inarray(.cards[0], .@id) >= 0)
+		return 1;
+	return 0;
+
+L_TryStart:
+	if (#FR_RX10MVP_KEEP)
+		return;
+	if (!callsub(L_IsRegulated))
+		return;
+	callsub L_CountTotal;
+	.@total = @fr_mvp_total;
+	if (.@total <= 2) {
+		#FR_RX10MVP_KEEP = 1;
+		@fr_mvp_busy = 0;
+		callsub L_Unprotect;
+		if (.@total > 0)
+			dispbottom "【卡片管制】本帳號相關 MVP 卡合計 " + .@total + " 張(<=2)，無需處理。";
+		return;
+	}
+	callsub L_Protect;
+	callsub L_DoMenu;
+	return;
+
+L_Protect:
+	setoption Option_Invisible, true;
+	setpcblock PCBLOCK_IMMUNE, true;
+	dispbottom "【卡片管制】已暫時隱身並無視魔物，請完成選擇後才會解除。";
+	dispbottom "【卡片管制】選卡完成前請勿開啟倉庫／擴充倉。";
+	return;
+
+L_Unprotect:
+	@fr_mvp_busy = 0;
+	setoption Option_Invisible, false;
+	setpcblock PCBLOCK_IMMUNE, false;
+	deltimer "FrRx10MvpKeep::OnForceMenu";
+	deltimer "FrRx10MvpKeep::OnWatch";
+	return;
+
+L_MustFinish:
+	mes "必須完成選擇才能繼續，無法取消。";
+	mes "即將重新開啟選單。";
+	next;
+	return;
+
+L_LabelOf:
+	.@i = getarg(0);
+	.@nm$ = callfunc("F_ItemCn_All", @fr_mvp_ids[.@i]);
+	if (.@nm$ == "" || .@nm$ == "null")
+		.@nm$ = getitemname(@fr_mvp_ids[.@i]);
+	if (@fr_mvp_kind[.@i] == 0)
+		return .@nm$ + " x" + @fr_mvp_amts[.@i] + "(散卡)";
+	.@eq$ = callfunc("F_ItemCn_All", @fr_mvp_eq[.@i]);
+	if (.@eq$ == "" || .@eq$ == "null")
+		.@eq$ = getitemname(@fr_mvp_eq[.@i]);
+	return .@nm$ + "(插在" + .@eq$ + " 槽" + (@fr_mvp_slot[.@i] + 1) + ")";
+
+L_DoMenu:
+	@fr_mvp_busy = 1;
+	@fr_mvp_busy_ts = gettimetick(2);
+L_Loop:
+	@fr_mvp_busy = 1;
+	@fr_mvp_busy_ts = gettimetick(2);
+	@fr_mvp_k1_ok = 0;
+	@fr_mvp_k2_ok = 0;
+	callsub L_CountTotal;
+	.@total = @fr_mvp_total;
+	if (.@total <= 2) {
+		#FR_RX10MVP_KEEP = 1;
+		callsub L_Unprotect;
+		mes "[卡片管制]";
+		mes "目前合計已 <= 2 張，無需再選。";
+		close;
+	}
+
+	mes "[卡片管制]";
+	mes "^FF0000【重大 BUG 處理】^000000";
+	mes "卡片硬幣 RX5 曾發生嚴重誤列，導致異常換幣並抽取 MVP 卡。";
+	mes "為維護公平：^FF0000同帳號^000000這陣子相關 MVP 卡最多保留 ^FF00002^000000 張。";
+	mes "目前帳號合計：^FF0000" + .@total + "^000000 張（含散卡＋已插在裝備上的卡；含其他角色／倉庫／信件）。";
+	mes "未選到的散卡會清除；未選到但已插在裝備上的會^FF0000拔卡留裝^000000（精煉／其他卡／附魔盡量保留）。";
+	mes "^0000FF必須選完才能繼續遊戲^000000。（已暫時隱身）";
+	mes "^FF0000選卡完成前請勿開啟倉庫／擴充倉。^000000";
+	mes "按取消／ESC 也會重新彈出選單。";
+	next;
+
+	callsub L_LoadList;
+	if (@fr_mvp_n < 1) {
+		mes "[卡片管制]";
+		mes "掃卡異常：合計仍有 " + .@total + " 張，但暫時列不出可選項目。";
+		mes "^FF0000不會標記完成^000000。請稍候，視窗會再打開。";
+		@fr_mvp_busy = 0;
+		@fr_mvp_busy_ts = gettimetick(2);
+		close2;
+		callsub L_Protect;
+		deltimer "FrRx10MvpKeep::OnForceMenu";
+		deltimer "FrRx10MvpKeep::OnWatch";
+		addtimer 5000, "FrRx10MvpKeep::OnForceMenu";
+		addtimer 10000, "FrRx10MvpKeep::OnWatch";
+		end;
+	}
+
+	mes "請選擇要保留的第 ^0000FF1^000000 張：";
+	next;
+	@fr_mvp_pick_round = 1;
+	callsub L_PickOne;
+	if (@fr_mvp_pick == -2) {
+		callsub L_MustFinish;
+		goto L_Loop;
+	}
+	if (@fr_mvp_pick < 0) {
+		mes "已選擇「放棄保留」，將清除本帳號全部相關 MVP 卡（插槽卡會拔除、裝備保留）。";
+		next;
+		.@c = prompt("確認全數清除:返回重選");
+		if (.@c == 255 || .@c == 2) {
+			callsub L_MustFinish;
+			goto L_Loop;
+		}
+		close2;
+		@fr_mvp_k1_ok = 0;
+		@fr_mvp_k2_ok = 0;
+		callsub L_ApplyPurge;
+		#FR_RX10MVP_KEEP = 1;
+		callsub L_Unprotect;
+		logmes "FrRx10MvpKeep CLEAR_ALL aid=" + getcharid(3) + " cid=" + getcharid(0);
+		dispbottom "【卡片管制】已清除本帳號全部相關 MVP 卡。";
+		end;
+	}
+	callsub L_SaveKeep, 1, @fr_mvp_pick;
+	callsub L_DeductIdx, @fr_mvp_pick;
+	.@lab1$ = callsub(L_KeepLabel, 1);
+
+	mes "第 1 張保留：" + .@lab1$;
+	mes "請選擇要保留的第 ^0000FF2^000000 張。";
+	next;
+	@fr_mvp_pick_round = 2;
+	callsub L_PickOne;
+	if (@fr_mvp_pick == -2) {
+		callsub L_MustFinish;
+		goto L_Loop;
+	}
+	if (@fr_mvp_pick < 0) {
+		mes "只保留第 1 張：" + .@lab1$;
+		mes "其餘相關 MVP 卡將清除（插槽未選中者拔卡留裝）。";
+		next;
+		.@c = prompt("確認執行:返回重選");
+		if (.@c == 255 || .@c == 2) {
+			callsub L_MustFinish;
+			goto L_Loop;
+		}
+		if (@fr_mvp_k1_kind == 0) {
+			if (!checkweight(@fr_mvp_k1_cid, 1)) {
+				mes "負重或空格不足，無法發回保留散卡。";
+				mes "^FF0000請勿開啟倉庫／擴充倉^000000；只丟背包或存其他非管制物。";
+				mes "對話關閉後請清出空間；約 ^FF000030 秒^000000 後會再彈出選單。";
+				@fr_mvp_busy = 0;
+				close2;
+				dispbottom "【卡片管制】清負重期間請勿開倉庫，以免 SQL 拔卡被關倉覆寫。";
+				addtimer 30000, "FrRx10MvpKeep::OnForceMenu";
+				addtimer 30000, "FrRx10MvpKeep::OnWatch";
+				end;
+			}
+		}
+		close2;
+		@fr_mvp_k2_ok = 0;
+		callsub L_ApplyPurge;
+		#FR_RX10MVP_KEEP = 1;
+		callsub L_Unprotect;
+		logmes "FrRx10MvpKeep KEEP1 aid=" + getcharid(3) + " cid=" + getcharid(0) + " kind=" + @fr_mvp_k1_kind + " id=" + @fr_mvp_k1_cid;
+		dispbottom "【卡片管制】已保留 1 張，其餘已清除。隱身已解除。";
+		end;
+	}
+	callsub L_SaveKeep, 2, @fr_mvp_pick;
+	.@lab2$ = callsub(L_KeepLabel, 2);
+
+	mes "確認保留：";
+	mes "1) " + .@lab1$;
+	mes "2) " + .@lab2$;
+	mes "其餘相關 MVP 卡將清除（插槽未選中者拔卡留裝）。";
+	next;
+	.@c = prompt("確認執行:返回重選");
+	if (.@c == 255 || .@c == 2) {
+		callsub L_MustFinish;
+		goto L_Loop;
+	}
+	.@need1 = 0;
+	.@need2 = 0;
+	if (@fr_mvp_k1_ok && @fr_mvp_k1_kind == 0)
+		.@need1 = @fr_mvp_k1_cid;
+	if (@fr_mvp_k2_ok && @fr_mvp_k2_kind == 0)
+		.@need2 = @fr_mvp_k2_cid;
+	if (.@need1 && .@need2 && .@need1 == .@need2) {
+		if (!checkweight(.@need1, 2)) {
+			mes "負重或空格不足，無法發回保留散卡。";
+			mes "^FF0000請勿開啟倉庫／擴充倉^000000；只丟背包或存其他非管制物。";
+			mes "對話關閉後請清出空間；約 ^FF000030 秒^000000 後會再彈出選單。";
+			@fr_mvp_busy = 0;
+			close2;
+			dispbottom "【卡片管制】清負重期間請勿開倉庫，以免 SQL 拔卡被關倉覆寫。";
+			addtimer 30000, "FrRx10MvpKeep::OnForceMenu";
+			addtimer 30000, "FrRx10MvpKeep::OnWatch";
+			end;
+		}
+	} else if (.@need1 && .@need2) {
+		if (!checkweight(.@need1, 1, .@need2, 1)) {
+			mes "負重或空格不足，無法發回保留散卡。";
+			mes "^FF0000請勿開啟倉庫／擴充倉^000000；只丟背包或存其他非管制物。";
+			mes "對話關閉後請清出空間；約 ^FF000030 秒^000000 後會再彈出選單。";
+			@fr_mvp_busy = 0;
+			close2;
+			dispbottom "【卡片管制】清負重期間請勿開倉庫，以免 SQL 拔卡被關倉覆寫。";
+			addtimer 30000, "FrRx10MvpKeep::OnForceMenu";
+			addtimer 30000, "FrRx10MvpKeep::OnWatch";
+			end;
+		}
+	} else if (.@need1) {
+		if (!checkweight(.@need1, 1)) {
+			mes "負重或空格不足，無法發回保留散卡。";
+			mes "^FF0000請勿開啟倉庫／擴充倉^000000；只丟背包或存其他非管制物。";
+			mes "對話關閉後請清出空間；約 ^FF000030 秒^000000 後會再彈出選單。";
+			@fr_mvp_busy = 0;
+			close2;
+			dispbottom "【卡片管制】清負重期間請勿開倉庫，以免 SQL 拔卡被關倉覆寫。";
+			addtimer 30000, "FrRx10MvpKeep::OnForceMenu";
+			addtimer 30000, "FrRx10MvpKeep::OnWatch";
+			end;
+		}
+	} else if (.@need2) {
+		if (!checkweight(.@need2, 1)) {
+			mes "負重或空格不足，無法發回保留散卡。";
+			mes "^FF0000請勿開啟倉庫／擴充倉^000000；只丟背包或存其他非管制物。";
+			mes "對話關閉後請清出空間；約 ^FF000030 秒^000000 後會再彈出選單。";
+			@fr_mvp_busy = 0;
+			close2;
+			dispbottom "【卡片管制】清負重期間請勿開倉庫，以免 SQL 拔卡被關倉覆寫。";
+			addtimer 30000, "FrRx10MvpKeep::OnForceMenu";
+			addtimer 30000, "FrRx10MvpKeep::OnWatch";
+			end;
+		}
+	}
+	close2;
+	callsub L_ApplyPurge;
+	#FR_RX10MVP_KEEP = 1;
+	callsub L_Unprotect;
+	logmes "FrRx10MvpKeep KEEP2 aid=" + getcharid(3) + " cid=" + getcharid(0) + " a=" + @fr_mvp_k1_cid + " b=" + @fr_mvp_k2_cid;
+	dispbottom "【卡片管制】已保留 2 張，其餘已清除。隱身已解除。";
+	end;
+
+L_SaveKeep:
+	.@which = getarg(0);
+	.@idx = getarg(1);
+	if (.@which == 1) {
+		@fr_mvp_k1_ok = 1;
+		@fr_mvp_k1_kind = @fr_mvp_kind[.@idx];
+		@fr_mvp_k1_cid = @fr_mvp_ids[.@idx];
+		@fr_mvp_k1_loc = @fr_mvp_loc[.@idx];
+		@fr_mvp_k1_row = @fr_mvp_row[.@idx];
+		@fr_mvp_k1_slot = @fr_mvp_slot[.@idx];
+		@fr_mvp_k1_eq = @fr_mvp_eq[.@idx];
+		@fr_mvp_k1_uid$ = @fr_mvp_uid$[.@idx];
+	} else {
+		@fr_mvp_k2_ok = 1;
+		@fr_mvp_k2_kind = @fr_mvp_kind[.@idx];
+		@fr_mvp_k2_cid = @fr_mvp_ids[.@idx];
+		@fr_mvp_k2_loc = @fr_mvp_loc[.@idx];
+		@fr_mvp_k2_row = @fr_mvp_row[.@idx];
+		@fr_mvp_k2_slot = @fr_mvp_slot[.@idx];
+		@fr_mvp_k2_eq = @fr_mvp_eq[.@idx];
+		@fr_mvp_k2_uid$ = @fr_mvp_uid$[.@idx];
+	}
+	return;
+
+L_KeepLabel:
+	.@which = getarg(0);
+	if (.@which == 1) {
+		.@cid = @fr_mvp_k1_cid;
+		.@kind = @fr_mvp_k1_kind;
+		.@slot = @fr_mvp_k1_slot;
+		.@eq = @fr_mvp_k1_eq;
+	} else {
+		.@cid = @fr_mvp_k2_cid;
+		.@kind = @fr_mvp_k2_kind;
+		.@slot = @fr_mvp_k2_slot;
+		.@eq = @fr_mvp_k2_eq;
+	}
+	.@nm$ = callfunc("F_ItemCn_All", .@cid);
+	if (.@nm$ == "" || .@nm$ == "null")
+		.@nm$ = getitemname(.@cid);
+	if (.@kind == 0)
+		return .@nm$ + "(散卡)";
+	.@eq$ = callfunc("F_ItemCn_All", .@eq);
+	if (.@eq$ == "" || .@eq$ == "null")
+		.@eq$ = getitemname(.@eq);
+	return .@nm$ + "(插在" + .@eq$ + " 槽" + (.@slot + 1) + ")";
+
+L_IsKeptSlot:
+	.@uid$ = getarg(0);
+	.@slot = getarg(1);
+	.@cid = getarg(2);
+	if (@fr_mvp_k1_ok && @fr_mvp_k1_kind == 1 && @fr_mvp_k1_uid$ == .@uid$ && @fr_mvp_k1_slot == .@slot && @fr_mvp_k1_cid == .@cid)
+		return 1;
+	if (@fr_mvp_k2_ok && @fr_mvp_k2_kind == 1 && @fr_mvp_k2_uid$ == .@uid$ && @fr_mvp_k2_slot == .@slot && @fr_mvp_k2_cid == .@cid)
+		return 1;
+	return 0;
+
+L_LooseKeepN:
+	.@cid = getarg(0);
+	.@n = 0;
+	if (@fr_mvp_k1_ok && @fr_mvp_k1_kind == 0 && @fr_mvp_k1_cid == .@cid)
+		.@n += 1;
+	if (@fr_mvp_k2_ok && @fr_mvp_k2_kind == 0 && @fr_mvp_k2_cid == .@cid)
+		.@n += 1;
+	return .@n;
+
+L_CountTotal:
+	.@aid = getcharid(3);
+	.@a = 0; .@b = 0; .@c = 0; .@d = 0; .@e = 0; .@f = 0; .@g = 0;
+	.@sa = 0; .@sb = 0; .@sc = 0; .@sd = 0; .@se = 0; .@sf = 0; .@sg = 0;
+	query_sql("SELECT IFNULL(SUM(i.`amount`),0) FROM `inventory` i INNER JOIN `char` c ON c.`char_id`=i.`char_id` WHERE c.`account_id`=" + .@aid + " AND i.`nameid` IN (" + .card_in$ + ")", .@a);
+	query_sql("SELECT IFNULL(SUM(i.`amount`),0) FROM `cart_inventory` i INNER JOIN `char` c ON c.`char_id`=i.`char_id` WHERE c.`account_id`=" + .@aid + " AND i.`nameid` IN (" + .card_in$ + ")", .@b);
+	query_sql("SELECT IFNULL(SUM(`amount`),0) FROM `storage` WHERE `account_id`=" + .@aid + " AND `nameid` IN (" + .card_in$ + ")", .@c);
+	query_sql("SELECT IFNULL(SUM(`amount`),0) FROM `stor1` WHERE `account_id`=" + .@aid + " AND `nameid` IN (" + .card_in$ + ")", .@d);
+	query_sql("SELECT IFNULL(SUM(`amount`),0) FROM `stor2` WHERE `account_id`=" + .@aid + " AND `nameid` IN (" + .card_in$ + ")", .@e);
+	query_sql("SELECT IFNULL(SUM(`amount`),0) FROM `stor3` WHERE `account_id`=" + .@aid + " AND `nameid` IN (" + .card_in$ + ")", .@f);
+	query_sql("SELECT IFNULL(SUM(a.`amount`),0) FROM `mail_attachments` a INNER JOIN `mail` m ON m.`id`=a.`id` INNER JOIN `char` c ON c.`char_id`=m.`dest_id` WHERE c.`account_id`=" + .@aid + " AND a.`nameid` IN (" + .card_in$ + ")", .@g);
+	query_sql("SELECT IFNULL(SUM((i.`card0` IN (" + .card_in$ + "))+(i.`card1` IN (" + .card_in$ + "))+(i.`card2` IN (" + .card_in$ + "))+(i.`card3` IN (" + .card_in$ + "))),0) FROM `inventory` i INNER JOIN `char` c ON c.`char_id`=i.`char_id` WHERE c.`account_id`=" + .@aid, .@sa);
+	query_sql("SELECT IFNULL(SUM((i.`card0` IN (" + .card_in$ + "))+(i.`card1` IN (" + .card_in$ + "))+(i.`card2` IN (" + .card_in$ + "))+(i.`card3` IN (" + .card_in$ + "))),0) FROM `cart_inventory` i INNER JOIN `char` c ON c.`char_id`=i.`char_id` WHERE c.`account_id`=" + .@aid, .@sb);
+	query_sql("SELECT IFNULL(SUM((`card0` IN (" + .card_in$ + "))+(`card1` IN (" + .card_in$ + "))+(`card2` IN (" + .card_in$ + "))+(`card3` IN (" + .card_in$ + "))),0) FROM `storage` WHERE `account_id`=" + .@aid, .@sc);
+	query_sql("SELECT IFNULL(SUM((`card0` IN (" + .card_in$ + "))+(`card1` IN (" + .card_in$ + "))+(`card2` IN (" + .card_in$ + "))+(`card3` IN (" + .card_in$ + "))),0) FROM `stor1` WHERE `account_id`=" + .@aid, .@sd);
+	query_sql("SELECT IFNULL(SUM((`card0` IN (" + .card_in$ + "))+(`card1` IN (" + .card_in$ + "))+(`card2` IN (" + .card_in$ + "))+(`card3` IN (" + .card_in$ + "))),0) FROM `stor2` WHERE `account_id`=" + .@aid, .@se);
+	query_sql("SELECT IFNULL(SUM((`card0` IN (" + .card_in$ + "))+(`card1` IN (" + .card_in$ + "))+(`card2` IN (" + .card_in$ + "))+(`card3` IN (" + .card_in$ + "))),0) FROM `stor3` WHERE `account_id`=" + .@aid, .@sf);
+	query_sql("SELECT IFNULL(SUM((a.`card0` IN (" + .card_in$ + "))+(a.`card1` IN (" + .card_in$ + "))+(a.`card2` IN (" + .card_in$ + "))+(a.`card3` IN (" + .card_in$ + "))),0) FROM `mail_attachments` a INNER JOIN `mail` m ON m.`id`=a.`id` INNER JOIN `char` c ON c.`char_id`=m.`dest_id` WHERE c.`account_id`=" + .@aid, .@sg);
+	@fr_mvp_total = .@a + .@b + .@c + .@d + .@e + .@f + .@g + .@sa + .@sb + .@sc + .@sd + .@se + .@sf + .@sg;
+	return;
+
+L_ClearList:
+	deletearray @fr_mvp_kind[0], 256;
+	deletearray @fr_mvp_ids[0], 256;
+	deletearray @fr_mvp_amts[0], 256;
+	deletearray @fr_mvp_loc[0], 256;
+	deletearray @fr_mvp_row[0], 256;
+	deletearray @fr_mvp_slot[0], 256;
+	deletearray @fr_mvp_eq[0], 256;
+	deletearray @fr_mvp_uid$[0], 256;
+	@fr_mvp_n = 0;
+	return;
+
+L_AddLoose:
+	.@cid = getarg(0);
+	.@amt = getarg(1);
+	if (.@cid < 1 || .@amt < 1)
+		return;
+	for (.@j = 0; .@j < @fr_mvp_n; .@j++) {
+		if (@fr_mvp_kind[.@j] == 0 && @fr_mvp_ids[.@j] == .@cid) {
+			@fr_mvp_amts[.@j] += .@amt;
+			return;
+		}
+	}
+	@fr_mvp_kind[@fr_mvp_n] = 0;
+	@fr_mvp_ids[@fr_mvp_n] = .@cid;
+	@fr_mvp_amts[@fr_mvp_n] = .@amt;
+	@fr_mvp_loc[@fr_mvp_n] = 0;
+	@fr_mvp_row[@fr_mvp_n] = 0;
+	@fr_mvp_slot[@fr_mvp_n] = 0;
+	@fr_mvp_eq[@fr_mvp_n] = 0;
+	@fr_mvp_uid$[@fr_mvp_n] = "";
+	@fr_mvp_n += 1;
+	return;
+
+L_AddSlot:
+	.@loc = getarg(0);
+	.@row = getarg(1);
+	.@eq = getarg(2);
+	.@slot = getarg(3);
+	.@cid = getarg(4);
+	.@uid$ = getarg(5);
+	if (.@cid < 1)
+		return;
+	@fr_mvp_kind[@fr_mvp_n] = 1;
+	@fr_mvp_ids[@fr_mvp_n] = .@cid;
+	@fr_mvp_amts[@fr_mvp_n] = 1;
+	@fr_mvp_loc[@fr_mvp_n] = .@loc;
+	@fr_mvp_row[@fr_mvp_n] = .@row;
+	@fr_mvp_slot[@fr_mvp_n] = .@slot;
+	@fr_mvp_eq[@fr_mvp_n] = .@eq;
+	@fr_mvp_uid$[@fr_mvp_n] = .@uid$;
+	@fr_mvp_n += 1;
+	return;
+
+L_LoadLooseTable:
+	.@sql$ = getarg(0);
+	deletearray .@ids[0], 128;
+	deletearray .@amts[0], 128;
+	.@rows = query_sql(.@sql$, .@ids, .@amts);
+	for (.@i = 0; .@i < .@rows; .@i++)
+		callsub L_AddLoose, .@ids[.@i], .@amts[.@i];
+	return;
+
+L_LoadSlotCol:
+	.@loc = getarg(0);
+	.@slot = getarg(1);
+	.@sql$ = getarg(2);
+	deletearray .@row[0], 128;
+	deletearray .@eq[0], 128;
+	deletearray .@cid[0], 128;
+	deletearray .@uid$[0], 128;
+	.@rows = query_sql(.@sql$, .@row, .@eq, .@cid, .@uid$);
+	for (.@i = 0; .@i < .@rows; .@i++)
+		callsub L_AddSlot, .@loc, .@row[.@i], .@eq[.@i], .@slot, .@cid[.@i], .@uid$[.@i];
+	return;
+
+L_LoadList:
+	.@aid = getcharid(3);
+	callsub L_ClearList;
+	callsub L_LoadLooseTable, "SELECT i.`nameid`, SUM(i.`amount`) FROM `inventory` i INNER JOIN `char` c ON c.`char_id`=i.`char_id` WHERE c.`account_id`=" + .@aid + " AND i.`nameid` IN (" + .card_in$ + ") GROUP BY i.`nameid`";
+	callsub L_LoadLooseTable, "SELECT i.`nameid`, SUM(i.`amount`) FROM `cart_inventory` i INNER JOIN `char` c ON c.`char_id`=i.`char_id` WHERE c.`account_id`=" + .@aid + " AND i.`nameid` IN (" + .card_in$ + ") GROUP BY i.`nameid`";
+	callsub L_LoadLooseTable, "SELECT `nameid`, SUM(`amount`) FROM `storage` WHERE `account_id`=" + .@aid + " AND `nameid` IN (" + .card_in$ + ") GROUP BY `nameid`";
+	callsub L_LoadLooseTable, "SELECT `nameid`, SUM(`amount`) FROM `stor1` WHERE `account_id`=" + .@aid + " AND `nameid` IN (" + .card_in$ + ") GROUP BY `nameid`";
+	callsub L_LoadLooseTable, "SELECT `nameid`, SUM(`amount`) FROM `stor2` WHERE `account_id`=" + .@aid + " AND `nameid` IN (" + .card_in$ + ") GROUP BY `nameid`";
+	callsub L_LoadLooseTable, "SELECT `nameid`, SUM(`amount`) FROM `stor3` WHERE `account_id`=" + .@aid + " AND `nameid` IN (" + .card_in$ + ") GROUP BY `nameid`";
+	callsub L_LoadLooseTable, "SELECT a.`nameid`, SUM(a.`amount`) FROM `mail_attachments` a INNER JOIN `mail` m ON m.`id`=a.`id` INNER JOIN `char` c ON c.`char_id`=m.`dest_id` WHERE c.`account_id`=" + .@aid + " AND a.`nameid` IN (" + .card_in$ + ") GROUP BY a.`nameid`";
+	callsub L_LoadSlotCol, 0, 0, "SELECT i.`id`, i.`nameid`, i.`card0`, CAST(i.`unique_id` AS CHAR) FROM `inventory` i INNER JOIN `char` c ON c.`char_id`=i.`char_id` WHERE c.`account_id`=" + .@aid + " AND i.`card0` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 0, 1, "SELECT i.`id`, i.`nameid`, i.`card1`, CAST(i.`unique_id` AS CHAR) FROM `inventory` i INNER JOIN `char` c ON c.`char_id`=i.`char_id` WHERE c.`account_id`=" + .@aid + " AND i.`card1` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 0, 2, "SELECT i.`id`, i.`nameid`, i.`card2`, CAST(i.`unique_id` AS CHAR) FROM `inventory` i INNER JOIN `char` c ON c.`char_id`=i.`char_id` WHERE c.`account_id`=" + .@aid + " AND i.`card2` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 0, 3, "SELECT i.`id`, i.`nameid`, i.`card3`, CAST(i.`unique_id` AS CHAR) FROM `inventory` i INNER JOIN `char` c ON c.`char_id`=i.`char_id` WHERE c.`account_id`=" + .@aid + " AND i.`card3` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 1, 0, "SELECT i.`id`, i.`nameid`, i.`card0`, CAST(i.`unique_id` AS CHAR) FROM `cart_inventory` i INNER JOIN `char` c ON c.`char_id`=i.`char_id` WHERE c.`account_id`=" + .@aid + " AND i.`card0` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 1, 1, "SELECT i.`id`, i.`nameid`, i.`card1`, CAST(i.`unique_id` AS CHAR) FROM `cart_inventory` i INNER JOIN `char` c ON c.`char_id`=i.`char_id` WHERE c.`account_id`=" + .@aid + " AND i.`card1` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 1, 2, "SELECT i.`id`, i.`nameid`, i.`card2`, CAST(i.`unique_id` AS CHAR) FROM `cart_inventory` i INNER JOIN `char` c ON c.`char_id`=i.`char_id` WHERE c.`account_id`=" + .@aid + " AND i.`card2` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 1, 3, "SELECT i.`id`, i.`nameid`, i.`card3`, CAST(i.`unique_id` AS CHAR) FROM `cart_inventory` i INNER JOIN `char` c ON c.`char_id`=i.`char_id` WHERE c.`account_id`=" + .@aid + " AND i.`card3` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 2, 0, "SELECT `id`, `nameid`, `card0`, CAST(`unique_id` AS CHAR) FROM `storage` WHERE `account_id`=" + .@aid + " AND `card0` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 2, 1, "SELECT `id`, `nameid`, `card1`, CAST(`unique_id` AS CHAR) FROM `storage` WHERE `account_id`=" + .@aid + " AND `card1` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 2, 2, "SELECT `id`, `nameid`, `card2`, CAST(`unique_id` AS CHAR) FROM `storage` WHERE `account_id`=" + .@aid + " AND `card2` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 2, 3, "SELECT `id`, `nameid`, `card3`, CAST(`unique_id` AS CHAR) FROM `storage` WHERE `account_id`=" + .@aid + " AND `card3` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 3, 0, "SELECT `id`, `nameid`, `card0`, CAST(`unique_id` AS CHAR) FROM `stor1` WHERE `account_id`=" + .@aid + " AND `card0` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 3, 1, "SELECT `id`, `nameid`, `card1`, CAST(`unique_id` AS CHAR) FROM `stor1` WHERE `account_id`=" + .@aid + " AND `card1` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 3, 2, "SELECT `id`, `nameid`, `card2`, CAST(`unique_id` AS CHAR) FROM `stor1` WHERE `account_id`=" + .@aid + " AND `card2` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 3, 3, "SELECT `id`, `nameid`, `card3`, CAST(`unique_id` AS CHAR) FROM `stor1` WHERE `account_id`=" + .@aid + " AND `card3` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 4, 0, "SELECT `id`, `nameid`, `card0`, CAST(`unique_id` AS CHAR) FROM `stor2` WHERE `account_id`=" + .@aid + " AND `card0` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 4, 1, "SELECT `id`, `nameid`, `card1`, CAST(`unique_id` AS CHAR) FROM `stor2` WHERE `account_id`=" + .@aid + " AND `card1` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 4, 2, "SELECT `id`, `nameid`, `card2`, CAST(`unique_id` AS CHAR) FROM `stor2` WHERE `account_id`=" + .@aid + " AND `card2` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 4, 3, "SELECT `id`, `nameid`, `card3`, CAST(`unique_id` AS CHAR) FROM `stor2` WHERE `account_id`=" + .@aid + " AND `card3` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 5, 0, "SELECT `id`, `nameid`, `card0`, CAST(`unique_id` AS CHAR) FROM `stor3` WHERE `account_id`=" + .@aid + " AND `card0` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 5, 1, "SELECT `id`, `nameid`, `card1`, CAST(`unique_id` AS CHAR) FROM `stor3` WHERE `account_id`=" + .@aid + " AND `card1` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 5, 2, "SELECT `id`, `nameid`, `card2`, CAST(`unique_id` AS CHAR) FROM `stor3` WHERE `account_id`=" + .@aid + " AND `card2` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 5, 3, "SELECT `id`, `nameid`, `card3`, CAST(`unique_id` AS CHAR) FROM `stor3` WHERE `account_id`=" + .@aid + " AND `card3` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 6, 0, "SELECT a.`id`, a.`nameid`, a.`card0`, CAST(a.`unique_id` AS CHAR) FROM `mail_attachments` a INNER JOIN `mail` m ON m.`id`=a.`id` INNER JOIN `char` c ON c.`char_id`=m.`dest_id` WHERE c.`account_id`=" + .@aid + " AND a.`card0` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 6, 1, "SELECT a.`id`, a.`nameid`, a.`card1`, CAST(a.`unique_id` AS CHAR) FROM `mail_attachments` a INNER JOIN `mail` m ON m.`id`=a.`id` INNER JOIN `char` c ON c.`char_id`=m.`dest_id` WHERE c.`account_id`=" + .@aid + " AND a.`card1` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 6, 2, "SELECT a.`id`, a.`nameid`, a.`card2`, CAST(a.`unique_id` AS CHAR) FROM `mail_attachments` a INNER JOIN `mail` m ON m.`id`=a.`id` INNER JOIN `char` c ON c.`char_id`=m.`dest_id` WHERE c.`account_id`=" + .@aid + " AND a.`card2` IN (" + .card_in$ + ")";
+	callsub L_LoadSlotCol, 6, 3, "SELECT a.`id`, a.`nameid`, a.`card3`, CAST(a.`unique_id` AS CHAR) FROM `mail_attachments` a INNER JOIN `mail` m ON m.`id`=a.`id` INNER JOIN `char` c ON c.`char_id`=m.`dest_id` WHERE c.`account_id`=" + .@aid + " AND a.`card3` IN (" + .card_in$ + ")";
+	return;
+
+L_DeductIdx:
+	.@idx = getarg(0);
+	if (@fr_mvp_kind[.@idx] == 0) {
+		@fr_mvp_amts[.@idx] -= 1;
+		if (@fr_mvp_amts[.@idx] > 0)
+			return;
+	}
+	deletearray @fr_mvp_kind[.@idx], 1;
+	deletearray @fr_mvp_ids[.@idx], 1;
+	deletearray @fr_mvp_amts[.@idx], 1;
+	deletearray @fr_mvp_loc[.@idx], 1;
+	deletearray @fr_mvp_row[.@idx], 1;
+	deletearray @fr_mvp_slot[.@idx], 1;
+	deletearray @fr_mvp_eq[.@idx], 1;
+	deletearray @fr_mvp_uid$[.@idx], 1;
+	@fr_mvp_n = getarraysize(@fr_mvp_ids);
+	return;
+
+L_PickOne:
+	if (@fr_mvp_n < 1) {
+		@fr_mvp_pick = -1;
+		return;
+	}
+	.@menu$ = "";
+	for (.@i = 0; .@i < @fr_mvp_n; .@i++) {
+		.@menu$ = .@menu$ + callsub(L_LabelOf, .@i);
+		if (.@i + 1 < @fr_mvp_n)
+			.@menu$ = .@menu$ + ":";
+	}
+	if (@fr_mvp_pick_round == 1)
+		.@menu$ = .@menu$ + ":放棄保留（全數清除）";
+	else
+		.@menu$ = .@menu$ + ":只要第1張（不留第2張）";
+	@fr_mvp_busy_ts = gettimetick(2);
+	.@s = prompt(.@menu$);
+	@fr_mvp_busy_ts = gettimetick(2);
+	if (.@s == 255) {
+		@fr_mvp_pick = -2;
+		return;
+	}
+	if (.@s > @fr_mvp_n) {
+		@fr_mvp_pick = -1;
+		return;
+	}
+	@fr_mvp_pick = .@s - 1;
+	return;
+
+L_StripInvSlots:
+	getinventorylist getcharid(0), INV_ALL;
+	freeloop(1);
+	for (.@i = 0; .@i < @inventorylist_count; .@i++) {
+		.@idx = @inventorylist_idx[.@i];
+		.@uid$ = @inventorylist_uid$[.@i];
+		.@cd[0] = @inventorylist_card1[.@i];
+		.@cd[1] = @inventorylist_card2[.@i];
+		.@cd[2] = @inventorylist_card3[.@i];
+		.@cd[3] = @inventorylist_card4[.@i];
+		.@chg = 0;
+		for (.@s = 0; .@s < 4; .@s++) {
+			if (!callsub(L_InPool, .@cd[.@s]))
+				continue;
+			if (callsub(L_IsKeptSlot, .@uid$, .@s, .@cd[.@s]))
+				continue;
+			setinventoryinfo .@idx, 6 + .@s, 0, 3;
+			.@chg = 1;
+		}
+		if (.@chg)
+			setinventoryinfo .@idx, 4, @inventorylist_identify[.@i], 0;
+	}
+	freeloop(0);
+	return;
+
+L_StripCartSlots:
+	if (!checkcart())
+		return;
+	getcartlist getcharid(0), INV_ALL;
+	freeloop(1);
+	for (.@i = @inventorylist_count - 1; .@i >= 0; .@i--) {
+		.@uid$ = @inventorylist_uid$[.@i];
+		.@eid = @inventorylist_id[.@i];
+		.@amt = @inventorylist_amount[.@i];
+		.@ref = @inventorylist_refine[.@i];
+		.@idf = @inventorylist_identify[.@i];
+		.@attr = @inventorylist_attribute[.@i];
+		.@cd[0] = @inventorylist_card1[.@i];
+		.@cd[1] = @inventorylist_card2[.@i];
+		.@cd[2] = @inventorylist_card3[.@i];
+		.@cd[3] = @inventorylist_card4[.@i];
+		.@ncd[0] = .@cd[0];
+		.@ncd[1] = .@cd[1];
+		.@ncd[2] = .@cd[2];
+		.@ncd[3] = .@cd[3];
+		.@chg = 0;
+		for (.@s = 0; .@s < 4; .@s++) {
+			if (!callsub(L_InPool, .@cd[.@s]))
+				continue;
+			if (callsub(L_IsKeptSlot, .@uid$, .@s, .@cd[.@s]))
+				continue;
+			.@ncd[.@s] = 0;
+			.@chg = 1;
+		}
+		if (!.@chg)
+			continue;
+		.@opt_id[0] = @inventorylist_option_id1[.@i];
+		.@opt_id[1] = @inventorylist_option_id2[.@i];
+		.@opt_id[2] = @inventorylist_option_id3[.@i];
+		.@opt_id[3] = @inventorylist_option_id4[.@i];
+		.@opt_id[4] = @inventorylist_option_id5[.@i];
+		.@opt_val[0] = @inventorylist_option_value1[.@i];
+		.@opt_val[1] = @inventorylist_option_value2[.@i];
+		.@opt_val[2] = @inventorylist_option_value3[.@i];
+		.@opt_val[3] = @inventorylist_option_value4[.@i];
+		.@opt_val[4] = @inventorylist_option_value5[.@i];
+		.@opt_par[0] = @inventorylist_option_parameter1[.@i];
+		.@opt_par[1] = @inventorylist_option_parameter2[.@i];
+		.@opt_par[2] = @inventorylist_option_parameter3[.@i];
+		.@opt_par[3] = @inventorylist_option_parameter4[.@i];
+		.@opt_par[4] = @inventorylist_option_parameter5[.@i];
+		.@bound = @inventorylist_bound[.@i];
+		cartdelitem2 .@eid, .@amt, .@idf, .@ref, .@attr, .@cd[0], .@cd[1], .@cd[2], .@cd[3];
+		if (.@bound)
+			getitembound3 .@eid, .@amt, .@idf, .@ref, .@attr, .@ncd[0], .@ncd[1], .@ncd[2], .@ncd[3], .@bound, .@opt_id, .@opt_val, .@opt_par;
+		else
+			getitem3 .@eid, .@amt, .@idf, .@ref, .@attr, .@ncd[0], .@ncd[1], .@ncd[2], .@ncd[3], .@opt_id, .@opt_val, .@opt_par;
+	}
+	freeloop(0);
+	return;
+
+L_PurgeLooseLocal:
+	freeloop(1);
+	for (.@i = 0; .@i < .card_n; .@i++) {
+		.@id = .cards[.@i];
+		.@n = countitem(.@id);
+		if (.@n > 0)
+			delitem .@id, .@n;
+		.@n = storagecountitem(.@id);
+		if (.@n > 0)
+			storagedelitem .@id, .@n;
+		if (checkcart()) {
+			.@n = cartcountitem(.@id);
+			if (.@n > 0)
+				cartdelitem .@id, .@n;
+		}
+	}
+	freeloop(0);
+	return;
+
+L_PurgeLooseSQL:
+	.@aid = getcharid(3);
+	.@cid = getcharid(0);
+	query_sql("DELETE i FROM `inventory` i INNER JOIN `char` c ON c.`char_id`=i.`char_id` WHERE c.`account_id`=" + .@aid + " AND c.`char_id`<>" + .@cid + " AND i.`nameid` IN (" + .card_in$ + ")");
+	query_sql("DELETE i FROM `cart_inventory` i INNER JOIN `char` c ON c.`char_id`=i.`char_id` WHERE c.`account_id`=" + .@aid + " AND c.`char_id`<>" + .@cid + " AND i.`nameid` IN (" + .card_in$ + ")");
+	query_sql("DELETE FROM `stor1` WHERE `account_id`=" + .@aid + " AND `nameid` IN (" + .card_in$ + ")");
+	query_sql("DELETE FROM `stor2` WHERE `account_id`=" + .@aid + " AND `nameid` IN (" + .card_in$ + ")");
+	query_sql("DELETE FROM `stor3` WHERE `account_id`=" + .@aid + " AND `nameid` IN (" + .card_in$ + ")");
+	query_sql("DELETE FROM `storage` WHERE `account_id`=" + .@aid + " AND `nameid` IN (" + .card_in$ + ")");
+	query_sql("DELETE a FROM `mail_attachments` a INNER JOIN `mail` m ON m.`id`=a.`id` INNER JOIN `char` c ON c.`char_id`=m.`dest_id` WHERE c.`account_id`=" + .@aid + " AND a.`nameid` IN (" + .card_in$ + ")");
+	return;
+
+L_StripSlotsSQL:
+	.@aid = getcharid(3);
+	.@cid = getcharid(0);
+	.@s = 0;
+	while (.@s < 4) {
+		.@col$ = "card" + .@s;
+		query_sql("UPDATE `inventory` i INNER JOIN `char` c ON c.`char_id`=i.`char_id` SET i.`" + .@col$ + "`=0 WHERE c.`account_id`=" + .@aid + " AND c.`char_id`<>" + .@cid + " AND i.`" + .@col$ + "` IN (" + .card_in$ + ")");
+		query_sql("UPDATE `cart_inventory` i INNER JOIN `char` c ON c.`char_id`=i.`char_id` SET i.`" + .@col$ + "`=0 WHERE c.`account_id`=" + .@aid + " AND c.`char_id`<>" + .@cid + " AND i.`" + .@col$ + "` IN (" + .card_in$ + ")");
+		query_sql("UPDATE `storage` SET `" + .@col$ + "`=0 WHERE `account_id`=" + .@aid + " AND `" + .@col$ + "` IN (" + .card_in$ + ")");
+		query_sql("UPDATE `stor1` SET `" + .@col$ + "`=0 WHERE `account_id`=" + .@aid + " AND `" + .@col$ + "` IN (" + .card_in$ + ")");
+		query_sql("UPDATE `stor2` SET `" + .@col$ + "`=0 WHERE `account_id`=" + .@aid + " AND `" + .@col$ + "` IN (" + .card_in$ + ")");
+		query_sql("UPDATE `stor3` SET `" + .@col$ + "`=0 WHERE `account_id`=" + .@aid + " AND `" + .@col$ + "` IN (" + .card_in$ + ")");
+		query_sql("UPDATE `mail_attachments` a INNER JOIN `mail` m ON m.`id`=a.`id` INNER JOIN `char` c ON c.`char_id`=m.`dest_id` SET a.`" + .@col$ + "`=0 WHERE c.`account_id`=" + .@aid + " AND a.`" + .@col$ + "` IN (" + .card_in$ + ")");
+		.@s += 1;
+	}
+	return;
+
+L_RestoreKeptOne:
+	if (!getarg(0))
+		return;
+	.@kind = getarg(1);
+	.@cid = getarg(2);
+	.@loc = getarg(3);
+	.@slot = getarg(4);
+	.@uid$ = getarg(5);
+	.@row = getarg(6, 0);
+	.@eq = getarg(7, 0);
+	if (.@kind != 1 || .@cid < 1)
+		return;
+	.@col$ = "card" + .@slot;
+	.@aid = getcharid(3);
+	.@use_uid = (.@uid$ != "" && .@uid$ != "0");
+	if (!.@use_uid) {
+		if (.@row < 1 || .@eq < 1) {
+			logmes "FrRx10MvpKeep Restore skip no-uid aid=" + .@aid + " cid=" + .@cid + " loc=" + .@loc + " slot=" + .@slot + " row=" + .@row + " eq=" + .@eq;
+			return;
+		}
+		logmes "FrRx10MvpKeep Restore by id/nameid aid=" + .@aid + " cid=" + .@cid + " loc=" + .@loc + " slot=" + .@slot + " row=" + .@row + " eq=" + .@eq;
+	}
+	if (.@loc == 0) {
+		if (.@use_uid)
+			query_sql("UPDATE `inventory` i INNER JOIN `char` c ON c.`char_id`=i.`char_id` SET i.`" + .@col$ + "`=" + .@cid + " WHERE c.`account_id`=" + .@aid + " AND CAST(i.`unique_id` AS CHAR)='" + escape_sql(.@uid$) + "'");
+		else
+			query_sql("UPDATE `inventory` i INNER JOIN `char` c ON c.`char_id`=i.`char_id` SET i.`" + .@col$ + "`=" + .@cid + " WHERE c.`account_id`=" + .@aid + " AND i.`id`=" + .@row + " AND i.`nameid`=" + .@eq);
+	} else if (.@loc == 1) {
+		if (.@use_uid)
+			query_sql("UPDATE `cart_inventory` i INNER JOIN `char` c ON c.`char_id`=i.`char_id` SET i.`" + .@col$ + "`=" + .@cid + " WHERE c.`account_id`=" + .@aid + " AND CAST(i.`unique_id` AS CHAR)='" + escape_sql(.@uid$) + "'");
+		else
+			query_sql("UPDATE `cart_inventory` i INNER JOIN `char` c ON c.`char_id`=i.`char_id` SET i.`" + .@col$ + "`=" + .@cid + " WHERE c.`account_id`=" + .@aid + " AND i.`id`=" + .@row + " AND i.`nameid`=" + .@eq);
+	} else if (.@loc == 2) {
+		if (.@use_uid)
+			query_sql("UPDATE `storage` SET `" + .@col$ + "`=" + .@cid + " WHERE `account_id`=" + .@aid + " AND CAST(`unique_id` AS CHAR)='" + escape_sql(.@uid$) + "'");
+		else
+			query_sql("UPDATE `storage` SET `" + .@col$ + "`=" + .@cid + " WHERE `account_id`=" + .@aid + " AND `id`=" + .@row + " AND `nameid`=" + .@eq);
+	} else if (.@loc == 3) {
+		if (.@use_uid)
+			query_sql("UPDATE `stor1` SET `" + .@col$ + "`=" + .@cid + " WHERE `account_id`=" + .@aid + " AND CAST(`unique_id` AS CHAR)='" + escape_sql(.@uid$) + "'");
+		else
+			query_sql("UPDATE `stor1` SET `" + .@col$ + "`=" + .@cid + " WHERE `account_id`=" + .@aid + " AND `id`=" + .@row + " AND `nameid`=" + .@eq);
+	} else if (.@loc == 4) {
+		if (.@use_uid)
+			query_sql("UPDATE `stor2` SET `" + .@col$ + "`=" + .@cid + " WHERE `account_id`=" + .@aid + " AND CAST(`unique_id` AS CHAR)='" + escape_sql(.@uid$) + "'");
+		else
+			query_sql("UPDATE `stor2` SET `" + .@col$ + "`=" + .@cid + " WHERE `account_id`=" + .@aid + " AND `id`=" + .@row + " AND `nameid`=" + .@eq);
+	} else if (.@loc == 5) {
+		if (.@use_uid)
+			query_sql("UPDATE `stor3` SET `" + .@col$ + "`=" + .@cid + " WHERE `account_id`=" + .@aid + " AND CAST(`unique_id` AS CHAR)='" + escape_sql(.@uid$) + "'");
+		else
+			query_sql("UPDATE `stor3` SET `" + .@col$ + "`=" + .@cid + " WHERE `account_id`=" + .@aid + " AND `id`=" + .@row + " AND `nameid`=" + .@eq);
+	} else if (.@loc == 6) {
+		if (.@use_uid)
+			query_sql("UPDATE `mail_attachments` a INNER JOIN `mail` m ON m.`id`=a.`id` INNER JOIN `char` c ON c.`char_id`=m.`dest_id` SET a.`" + .@col$ + "`=" + .@cid + " WHERE c.`account_id`=" + .@aid + " AND CAST(a.`unique_id` AS CHAR)='" + escape_sql(.@uid$) + "'");
+		else
+			query_sql("UPDATE `mail_attachments` a INNER JOIN `mail` m ON m.`id`=a.`id` INNER JOIN `char` c ON c.`char_id`=m.`dest_id` SET a.`" + .@col$ + "`=" + .@cid + " WHERE c.`account_id`=" + .@aid + " AND a.`id`=" + .@row + " AND a.`nameid`=" + .@eq);
+	}
+	return;
+
+L_GiveLooseKeeps:
+	deletearray .@give_id[0], 16;
+	deletearray .@give_n[0], 16;
+	.@gn = 0;
+	if (@fr_mvp_k1_ok && @fr_mvp_k1_kind == 0) {
+		.@give_id[0] = @fr_mvp_k1_cid;
+		.@give_n[0] = 1;
+		.@gn = 1;
+	}
+	if (@fr_mvp_k2_ok && @fr_mvp_k2_kind == 0) {
+		.@found = 0;
+		for (.@i = 0; .@i < .@gn; .@i++) {
+			if (.@give_id[.@i] == @fr_mvp_k2_cid) {
+				.@give_n[.@i] += 1;
+				.@found = 1;
+				break;
+			}
+		}
+		if (!.@found) {
+			.@give_id[.@gn] = @fr_mvp_k2_cid;
+			.@give_n[.@gn] = 1;
+			.@gn += 1;
+		}
+	}
+	for (.@i = 0; .@i < .@gn; .@i++)
+		getitem .@give_id[.@i], .@give_n[.@i];
+	return;
+
+L_ApplyPurge:
+	dispbottom "【卡片管制】處理中：若倉庫已開啟，關倉可能覆寫 SQL 拔卡結果，請先關倉後再完成選擇。";
+	callsub L_StripInvSlots;
+	callsub L_StripCartSlots;
+	callsub L_PurgeLooseLocal;
+	callsub L_PurgeLooseSQL;
+	callsub L_StripSlotsSQL;
+	if (@fr_mvp_k1_ok)
+		callsub L_RestoreKeptOne, 1, @fr_mvp_k1_kind, @fr_mvp_k1_cid, @fr_mvp_k1_loc, @fr_mvp_k1_slot, @fr_mvp_k1_uid$, @fr_mvp_k1_row, @fr_mvp_k1_eq;
+	if (@fr_mvp_k2_ok)
+		callsub L_RestoreKeptOne, 1, @fr_mvp_k2_kind, @fr_mvp_k2_cid, @fr_mvp_k2_loc, @fr_mvp_k2_slot, @fr_mvp_k2_uid$, @fr_mvp_k2_row, @fr_mvp_k2_eq;
+	callsub L_GiveLooseKeeps;
+	return;
+}

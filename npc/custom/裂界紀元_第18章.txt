@@ -1,0 +1,136 @@
+//============================================================
+//= 《裂界紀元》第 18 章：斬影者
+//=   prt_are01 = 鏡淵競技場入口    1@mir = 鏡像對決場
+//=   Rift_Ch18 0~5   Rift_Ch18Kills
+//= 稱號 1027 斬影者
+//= 39057/39058/39184/39185/39186/39187 鏡淵專武（六選一，無杖）
+//============================================================
+
+prt_are01,92,58,4	script	鏡淵裁判#rift_ch18a	105,{
+	if (Rift_Ch17 < 5) {
+		mes "[鏡淵裁判]";
+		mes "源庭訪客資格未核。先完成第 17 章。";
+		close;
+	}
+	if (Rift_Ch18 < 1) Rift_Ch18 = 1;
+	if (Rift_Ch18 == 1) {
+		mes "[鏡淵裁判]";
+		mes "虛淵者撕下滅之法則，造出你的影·鏡像。";
+		mes "進場。只准一人對一人。";
+		next;
+		Rift_Ch18 = 2;
+		warp "1@mir",100,50;
+		close;
+	}
+	if (Rift_Ch18 < 5) {
+		mes "[鏡淵裁判]";
+		mes "對決場仍開著。";
+		next;
+		if (select("進入對決場:離開") == 1)
+			warp "1@mir",100,50;
+		close;
+	}
+	mes "[鏡淵裁判]";
+	mes "影已散。空之鍵的線索在震心--找旁邊的時空觀測者。";
+	next;
+	.@s = select("前往震心觀測者:重設稱號斬影者:離開");
+	if (.@s == 1) {
+		warp "prt_are01",97,63;
+		end;
+	}
+	if (.@s == 2)
+		setchartitle 1027;
+	close;
+}
+
+1@mir,100,55,4	script	鏡淵裁判#rift_ch18b	105,{
+	if (Rift_Ch18 < 2) {
+		mes "[鏡淵裁判]";
+		mes "從競技場入口進來。";
+		close;
+	}
+	if (Rift_Ch18 == 2) {
+		mes "[鏡淵裁判]";
+		mes "影·鏡像已就位。擊敗它。";
+		mes "（擊敗影·鏡像。）";
+		next;
+		Rift_Ch18 = 3;
+		Rift_Ch18Kills = 0;
+		close2;
+		donpcevent "裂界紀元_Ch18控制::OnMirror";
+		end;
+	}
+	if (Rift_Ch18 == 3) {
+		if (Rift_Ch18Kills < 1) {
+			mes "[鏡淵裁判]";
+			mes "影還站著。";
+			next;
+			if (select("再召喚影·鏡像:離開") == 1)
+				donpcevent "裂界紀元_Ch18控制::OnMirror";
+			close;
+		}
+		mes "[影·鏡像]";
+		mes "（消散前）真正的仁慈......是提早結束......";
+		mes "空之鍵......在第一次裂界的震心......";
+		next;
+		mes "[鏡淵裁判]";
+		mes "選你的刃--劍、弓、風魔、手槍、心法書或拳套（六選一）。";
+		next;
+		.@sel = select("鏡淵對劍:鏡淵對弓:鏡淵風魔:鏡淵左輪:鏡淵心法書:鏡淵拳套");
+		if (.@sel == 1) {
+			getitem 39057,1;
+			mes "收下「鏡淵對劍」。";
+		} else if (.@sel == 2) {
+			getitem 39058,1;
+			mes "收下「鏡淵對弓」。";
+		} else if (.@sel == 3) {
+			getitem 39184,1;
+			mes "收下「鏡淵風魔」。";
+		} else if (.@sel == 4) {
+			getitem 39185,1;
+			mes "收下「鏡淵左輪」。";
+		} else if (.@sel == 5) {
+			getitem 39186,1;
+			mes "收下「鏡淵心法書」。";
+		} else {
+			getitem 39187,1;
+			mes "收下「鏡淵拳套」。";
+		}
+		next;
+		setchartitle 1027;
+		Rift_Ch18 = 5;
+		announce "[裂界紀元] " + strcharinfo(0) + " 完成第 18 章「斬影者」。", 0, "0x99CCFF", FW_NORMAL, 12;
+		mes "稱號「斬影者」。";
+		close2;
+		warp "prt_are01",92,58;
+		end;
+	}
+	mes "[鏡淵裁判]";
+	mes "下一場在震心。";
+	next;
+	if (select("重設稱號斬影者:離開") == 1)
+		setchartitle 1027;
+	close;
+}
+
+-	script	裂界紀元_Ch18控制	-1,{
+OnInit:
+	bindatcmd "riftch18", strnpcinfo(0) + "::OnGM", 60, 60;
+	// 官方盜賊技能任務（#1strecog／Kienna#*）在 scripts_jobs.conf 已註解未載入，無需 disablenpc
+	end;
+OnGM:
+	dispbottom "[Ch18] Rift_Ch18=" + Rift_Ch18 + " Kills=" + Rift_Ch18Kills;
+	end;
+
+OnMirror:
+	killmonster "1@mir", "裂界紀元_Ch18控制::OnMDead";
+	monster "1@mir",100,70,"影·鏡像",31013,1,"裂界紀元_Ch18控制::OnMDead";
+	mapannounce "1@mir", "[裂界紀元] 影·鏡像降臨！", bc_map, "0xFF6699";
+	end;
+OnMDead:
+	if (playerattached() && Rift_Ch18 == 3) {
+		Rift_Ch18Kills = 1;
+		dispbottom "[裂界紀元] 影·鏡像已擊破！回裁判處領獎。";
+	}
+	end;
+}

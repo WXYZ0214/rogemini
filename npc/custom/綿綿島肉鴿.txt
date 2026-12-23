@@ -1,0 +1,1377 @@
+//===== 自由仙境 Script =======================================
+//= 綿綿島肉鴿（類吸血鬼倖存者副本）
+//===== 說明 ==================================================
+//= 入口：prontera 90,53「綿綿島肉鴿」
+//= 副本：db/import/instance_db.yml Id 10「綿綿島肉鴿」（來源圖 malangdo，NoNpc∕NoMapFlag）
+//= 玩法：
+//=  - 副本圖 noattack2∕noskill2 掩碼 3（玩家 1＋魔物 2）：玩家不能普攻、不能放技能；
+//=    敵方魔物不普攻、AI 不放技能（腳本叫替身施法不受 noskill2 影響）
+//=  - 玩家選到的技能由隱形替身（monster＋主人 AI_ATTACK 的跟隨魔物，OPTION_INVISIBLE 看不到也點不到）定時代放；魔物施法不檢查武器∕SP∕晶石
+//=  - 替身攻擊力只看副本等級與「替身強化」次數，與角色素質裝備無關
+//=  - 敵方魔物貼身（1 格內）每 0.5 秒扣固定比例最大 HP，與防禦無關
+//=  - 殺怪數達標副本等級 +1（第 1 級 10 隻，之後每級多 5 隻），每升一級每人再選一次（4 選 1）
+//=  - 模式：1=10 波 2=20 波 3=無盡；每 5 波 BOSS；組隊時每波結束復活倒下的隊友
+//=  - 倒下 30 秒原地復活（滿血滿魔）；副本圖上所有人同時倒下＝全滅結算（個人倒下即結算）
+//=  - 怪物數量∕血量∕上限的人數倍率＝本場進過場的人數（出局∕倒下都不減）
+//=  - BOSS 用非 MVP 魔物換外觀（無 MVP 特效）；地圖 nomobloot∕nomvploot∕nobaseexp∕nojobexp：不掉任何道具、無經驗
+//=  - 組隊：隊長建立的那一刻決定名單，在線隊友全部強拉進場；之後不能中途加入，
+//=    已進場的人離開副本圖（斷線、死亡回存檔點、被傳出）就出局：不能回來、不算人數、不拿結算
+//=  - 個人：離開副本圖同樣出局＝本場結束、立即銷毀、不給獎勵
+//=  - 結算：全滅∕時間到（建立後 89 分鐘）∕通關；10、20 波只有通關給獎勵；
+//=    無盡每打倒一隻 BOSS（每 5 波）突破一關，依關數給獎勵（0 關不給）；最佳紀錄一律照記
+//=  - 獎勵＝副本積分 #DUNGEON_POINT：10 波 10、20 波 25、無盡第 k 關 k 點累加
+//=    ＋（2026-10-13）個人 10 波 戰鬥卷軸I×5∕20 波 四轉×5；組隊 10 波 天賦點 1∕20 波 3；無盡每 10 波 四轉×1＋天賦點 1
+//=  - 每帳號每天可進場次數：個人 1∕組隊 1∕無盡 1，進入副本即扣、用完不能進（$@RGC_dailymode 1；0＝備用「超過仍可玩沒積分」）
+//= 狀態：$@RG_*（以副本 ID 為索引）、$@RGP_*（以帳號 ID 為索引），@reloadscript 不會清除
+//=       名單 $@RG_ros$∕出局 $@RG_out$∕待拉 $@RG_wait$：帳號 ID 以 | 分隔（例 "|2000001|<REDACTED_ID>|"）
+//=       技能欄位索引＝帳號ID*10+欄位(0~5)
+//= 永久紀錄：RG_BestW1~3∕RG_BestL1~3（各模式最高波數∕副本等級）
+//============================================================
+
+function	script	F_RG_Setup	{
+	.@iid = getarg(0);
+	.@map$ = instance_mapname("malangdo", .@iid);
+	$@RG_map$[.@iid] = .@map$;
+	$@RG_mode[.@iid] = getarg(1);
+	$@RG_im[.@iid] = getarg(2);
+	$@RG_state[.@iid] = 0;      // 0=等待開始 1=進行中 2=結算中
+	$@RG_t0[.@iid] = 0;         // 第一位玩家進場的時間
+	$@RG_wave[.@iid] = 0;
+	$@RG_wt[.@iid] = 0;         // 本波開始時間
+	$@RG_bt[.@iid] = 0;         // 上次刷怪時間
+	$@RG_sp[.@iid] = 0;         // 累計刷出的怪物數（擊殺數＝刷出數－場上存活數）
+	$@RG_lv[.@iid] = 0;
+	$@RG_need[.@iid] = $@RGC_lvbase;
+	$@RG_boss[.@iid] = 0;
+	$@RG_cnt[.@iid] = 0;        // 本場進過場的人數（怪物數量∕血量∕上限倍率用，出局∕倒下都不減）
+	$@RG_stage[.@iid] = 0;      // 無盡模式突破關數（每打倒一隻 BOSS +1）
+	$@RG_c0[.@iid] = gettimetick(0);   // 建立時間（時間到結算用）
+	$@RG_px$[.@iid] = "|";      // 替身 GID 清單（索敵∕貼身判定時排除）
+	$@RG_ros$[.@iid] = "|";     // 本場名單（只有名單內的人能待在副本圖）
+	$@RG_out$[.@iid] = "|";     // 已出局（進場後離開副本圖）
+	$@RG_wait$[.@iid] = "|";    // 開局待強拉（正在和 NPC 對話的人等對話結束再拉）
+	setmapflag .@map$, mf_noattack2, 3;
+	setmapflag .@map$, mf_noskill2, 3;
+	setmapflag .@map$, mf_nouseitem;
+	setmapflag .@map$, mf_noteleport;
+	setmapflag .@map$, mf_noreturn;
+	setmapflag .@map$, mf_nowarp;
+	setmapflag .@map$, mf_nowarpto;
+	setmapflag .@map$, mf_nomemo;
+	setmapflag .@map$, mf_nosave;
+	setmapflag .@map$, mf_nobranch;
+	setmapflag .@map$, mf_nopenalty;
+	setmapflag .@map$, mf_noicewall;
+	setmapflag .@map$, mf_nomobloot;
+	setmapflag .@map$, mf_nomvploot;
+	setmapflag .@map$, mf_nobaseexp;
+	setmapflag .@map$, mf_nojobexp;
+	setmapflag .@map$, mf_nopet;
+	setmapflag .@map$, mf_nohomun;
+	setmapflag .@map$, mf_nomerc;
+	setmapflag .@map$, mf_notrade;
+	setmapflag .@map$, mf_novending;
+	setmapflag .@map$, mf_nodrop;
+	setmapflag .@map$, mf_monster_noteleport;
+	setmapflag .@map$, mf_loadevent;     // RG_Pick::OnPCLoadMapEvent 記錄客戶端讀圖完成
+	setmapflag .@map$, mf_restricted, 8;   // 2026-10-14 zone 8 (4096): skill_damage_db WZ_STORMGUST -20% vs mob only here
+	$@RG_list[getarraysize($@RG_list)] = .@iid;
+	donpcevent "RG_Core::OnEnsureTimer";
+	return;
+}
+
+// 替身攻擊力：物攻直接設定；Pre-Re 魔物魔攻會依 INT 重算（下限＝INT+(INT/7)^2），所以用 INT 反推
+function	script	F_RG_Pow	{
+	.@g = getarg(0);
+	.@a = getarg(1);
+	.@iid = getarg(2);
+	.@atk = ($@RGC_atk + $@RGC_atklv * $@RG_lv[.@iid]) * (100 + $@RGC_pow * $@RGP_pow[.@a]) / 100;
+	if (.@atk > 30000) .@atk = 30000;
+	setunitdata .@g, UMOB_ATKMIN, .@atk;
+	setunitdata .@g, UMOB_ATKMAX, .@atk * 12 / 10;
+	.@int = 1;
+	while (.@int < 2000 && .@int + (.@int / 7) * (.@int / 7) < .@atk)
+		.@int += 5;
+	setunitdata .@g, UMOB_INT, .@int;
+	return;
+}
+
+// 需附著玩家（以附著玩家為主人）
+function	script	F_RG_Summon	{
+	.@k = getarg(0);
+	.@iid = getarg(1);
+	.@a = getarg(2);
+	// 不用 summon：summon 每次都會放召喚光效；改 monster 再掛主人＋AI_ATTACK（跟隨玩家、打玩家的目標）
+	getmapxy(.@m$, .@x, .@y, BL_PC);
+	monster .@m$, .@x, .@y, "替身", $@RGC_proxy, 1;
+	.@g = $@mobid[0];
+	if (.@g <= 0)
+		return 0;
+	setunitdata .@g, UMOB_MASTERAID, getcharid(3);
+	setunitdata .@g, UMOB_AI, AI_ATTACK;
+	setunitdata .@g, UMOB_MODE, MD_CANMOVE | MD_NOCAST;
+	setunitdata .@g, UMOB_DMGIMMUNE, 1;
+	setunitdata .@g, UMOB_LEVEL, 99;
+	setunitdata .@g, UMOB_DEX, 150;     // UMOB_DEX 150 shorten cast
+	setunitdata .@g, UMOB_HIT, 999;
+	setunitdata .@g, UMOB_SPEED, 50;
+	callfunc "F_RG_Pow", .@g, .@a, .@iid;
+	// 換成隱形外觀 $@RGC_proxyview（UMOB_CLASS 會 unit_refresh，把剛生成的波利換掉）
+	setunitdata .@g, UMOB_SCOPTION, OPTION_INVISIBLE;
+	setunitdata .@g, UMOB_CLASS, $@RGC_proxyview;
+	$@RGP_pg[.@k] = .@g;
+	$@RGP_cd[.@k] = 0;
+	$@RG_px$[.@iid] = $@RG_px$[.@iid] + .@g + "|";
+	return .@g;
+}
+
+// 每日場次類別：參數 模式, 副本類型；回傳 1 個人（10∕20 波）2 組隊（10∕20 波）3 無盡（個人＋組隊合計）
+function	script	F_RG_Cat	{
+	if (getarg(0) == 3)
+		return 3;
+	if (getarg(1) == IM_PARTY)
+		return 2;
+	return 1;
+}
+
+function	script	F_RG_CatName	{
+	if (getarg(0) == 3)
+		return "無盡";
+	if (getarg(0) == 2)
+		return "組隊";
+	return "個人";
+}
+
+// 每日場次（需附著玩家；帳號變數 #RG_DD 日期∕#RG_D1～3 已用場次，跨日自動歸零）
+// 參數 類別, 動作（0 查剩餘∕1 用掉一場）；回傳 動作 0＝剩餘場次，動作 1＝1 成功用掉∕0 已經沒有
+function	script	F_RG_Daily	{
+	.@c = getarg(0);
+	.@d = gettime(DT_YYYYMMDD);
+	if (#RG_DD != .@d) {
+		#RG_DD = .@d;
+		#RG_D1 = 0;
+		#RG_D2 = 0;
+		#RG_D3 = 0;
+	}
+	.@max = getd("$@RGC_daily" + .@c);
+	.@used = getd("#RG_D" + .@c);
+	if (.@used >= .@max)
+		return 0;
+	if (getarg(1)) {
+		setd "#RG_D" + .@c, .@used + 1;
+		return 1;
+	}
+	return .@max - .@used;
+}
+
+prontera,54,67,4	script	綿綿島肉鴿	545,{
+	mes "[^FF7700綿綿島肉鴿^000000]";
+	mes "喵～歡迎來到貓咪的試煉場！";
+	mes "在裡面你^FF0000不能普攻、也不能放技能^000000，";
+	mes "只能靠走位閃躲怪物。";
+	mes "選到的技能會由^0055FF隱形替身^000000自動施放，";
+	mes "打倒怪物讓副本升級，就能再選新技能。";
+	mes "^0055FF今日剩餘" + ($@RGC_dailymode ? "" : "有獎勵") + "場次：個人 " + callfunc("F_RG_Daily", 1, 0) + "∕組隊 " + callfunc("F_RG_Daily", 2, 0) + "∕無盡 " + callfunc("F_RG_Daily", 3, 0) + "^000000";
+	next;
+	switch (select("個人挑戰:組隊挑戰（隊長建立）:進入或返回副本:玩法說明:我的最佳紀錄:離開")) {
+	case 1:
+		callsub L_Create, IM_CHAR;
+		end;
+	case 2:
+		callsub L_Create, IM_PARTY;
+		end;
+	case 3:
+		callsub L_Enter;
+		end;
+	case 4:
+		mes "[^FF7700綿綿島肉鴿^000000]";
+		mes "^0055FF■ 戰鬥^000000";
+		mes "‧進場先選 1 個起始技能，20 秒後怪物出現。";
+		mes "‧技能由替身自動施放，不限武器與職業。";
+		mes "‧替身攻擊力只看副本等級，跟裝備無關。";
+		mes "‧怪物貼到身邊就會扣血（固定比例），快跑！";
+		mes "‧副本內不能使用消耗品。";
+		next;
+		mes "[^FF7700綿綿島肉鴿^000000]";
+		mes "^0055FF■ 升級^000000";
+		mes "‧第 1 級要打倒 10 隻，之後每級多 5 隻。";
+		mes "‧每升一級隨機出 4 個選項選 1 個：";
+		mes "  新技能、技能升級、替身強化、冷卻縮短、回血。";
+		mes "‧最多同時帶 6 個技能。";
+		next;
+		mes "[^FF7700綿綿島肉鴿^000000]";
+		mes "^0055FF■ 模式^000000";
+		mes "‧10 波：第 5、10 波 BOSS，打倒最終 BOSS 通關。";
+		mes "‧20 波：每 5 波 BOSS，打倒第 20 波 BOSS 通關。";
+		mes "‧無盡：每 5 波 BOSS，每打倒一隻 BOSS 算突破一關，";
+		mes "  撐到全滅或時間到（約 90 分鐘），依突破關數給獎勵。";
+		mes "‧10∕20 波沒通關就沒有獎勵（最佳紀錄照記）。";
+		mes "‧倒下 30 秒後原地復活；組隊時每波結束也會讓倒下的隊友復活。";
+		mes "‧副本內所有人同時倒下＝全滅，挑戰結束（個人挑戰倒下就結束）。";
+		mes "‧怪物強度依開場進場人數計算，有人出局也不會變弱。";
+		next;
+		mes "[^FF7700綿綿島肉鴿^000000]";
+		mes "^0055FF■ 獎勵（副本積分）^000000";
+		mes "‧10 波通關 " + $@RGC_rw1 + " 點；20 波通關 " + $@RGC_rw2 + " 點。";
+		mes "‧無盡：第 1 關 " + $@RGC_rwstage + " 點，之後每關多 " + $@RGC_rwstep + " 點，累加。";
+	mes "‧另外：個人 10 波 戰鬥卷軸I×" + $@RGC_sc1 + "、20 波 戰鬥卷軸II×" + $@RGC_sc2 + "；";
+	mes "  組隊 10 波 天賦點 " + $@RGC_tp1 + "、20 波 天賦點 " + $@RGC_tp2 + "；無盡每 " + $@RGC_endwave + " 波 戰鬥卷軸II×1＋天賦點 1。";
+		if ($@RGC_dailymode) {
+			mes "‧每天每個帳號可進場次數：個人 " + $@RGC_daily1 + " 場、組隊 " + $@RGC_daily2 + " 場、無盡 " + $@RGC_daily3 + " 場（無盡個人＋組隊合計）。";
+			mes "‧進入副本就算一場（不論輸贏）；場次用完當天不能再進場。";
+			mes "‧有進場的場次，達成條件就有積分。";
+		}
+		else {
+			mes "‧每個帳號每天有獎勵場次：個人 " + $@RGC_daily1 + " 場、組隊 " + $@RGC_daily2 + " 場、無盡 " + $@RGC_daily3 + " 場。";
+			mes "‧有拿到積分才算用掉一場；沒通關、出局不算。";
+			mes "‧場次用完還是可以玩、照記紀錄，只是沒有積分。";
+		}
+		mes "‧結算時已離開副本（出局、斷線）的人沒有積分。";
+		next;
+		mes "[^FF7700綿綿島肉鴿^000000]";
+		mes "^0055FF■ 組隊規則^000000";
+		mes "‧隊長建立副本時，在線隊友會^FF0000全部自動拉進場^000000。";
+		mes "‧擺攤、離線掛機、在禁止傳送地圖的隊友不會被拉。";
+		mes "‧開始後^FF0000不能中途加入^000000。";
+		mes "‧進場後離開副本（斷線、倒下後回存檔點、被傳出）";
+		mes "  就^FF0000出局^000000，不能再回去，也拿不到結算，";
+		mes "  請等隊友打完，下一場再一起參加。";
+		mes "‧個人挑戰離開副本＝本場直接結束，沒有獎勵。";
+		close;
+	case 5:
+		mes "[^FF7700綿綿島肉鴿^000000]";
+		mes "10 波：最高第 " + RG_BestW1 + " 波∕副本等級 Lv." + RG_BestL1;
+		mes "20 波：最高第 " + RG_BestW2 + " 波∕副本等級 Lv." + RG_BestL2;
+		mes "無盡：最高第 " + RG_BestW3 + " 波∕副本等級 Lv." + RG_BestL3;
+		close;
+	}
+	close;
+
+L_Create:
+	.@im = getarg(0);
+	mes "[^FF7700綿綿島肉鴿^000000]";
+	if (.@im == IM_PARTY) {
+		if (!getcharid(1)) {
+			mes "請先組成隊伍。";
+			close;
+		}
+		if (!is_party_leader()) {
+			mes "只有隊長可以建立組隊副本。";
+			close;
+		}
+	}
+	.@old = instance_id(.@im);
+	if (.@old) {
+		.@oldname$ = instance_live_info(ILI_NAME, .@old);
+		if (.@oldname$ == "綿綿島肉鴿")
+			mes "已經有進行中的綿綿島肉鴿副本，請選「進入或返回副本」。";
+		else
+			mes "目前已經有其他副本「" + .@oldname$ + "」，請先結束它。";
+		close;
+	}
+	mes "請選擇模式：";
+	next;
+	.@mode = select("10 波（第 5、10 波 BOSS）:20 波（每 5 波 BOSS）:無盡模式:取消");
+	if (.@mode == 4)
+		close;
+	.@cat = callfunc("F_RG_Cat", .@mode, .@im);
+	if (callfunc("F_RG_Daily", .@cat, 0) <= 0) {
+		.@cn$ = callfunc("F_RG_CatName", .@cat);
+		mes "[^FF7700綿綿島肉鴿^000000]";
+		if ($@RGC_dailymode) {
+			mes "今天的" + .@cn$ + "場次已用完（每天 " + getd("$@RGC_daily" + .@cat) + " 場），明天再來吧。";
+			close;
+		}
+		// 以下僅 $@RGC_dailymode 0（備用：超過仍可玩、沒積分）才會出現
+		mes "你今天的" + .@cn$ + "有獎勵場次已經用完了，";
+		mes "這一場打完^FF0000不會獲得副本積分^000000（最佳紀錄照記）。";
+		mes "今天已無獎勵場次，仍要進入嗎？";
+		next;
+		if (select("仍要進入:取消") == 2)
+			close;
+	}
+	.@iid = instance_create("綿綿島肉鴿", .@im);
+	if (.@iid <= 0) {
+		mes "[^FF7700綿綿島肉鴿^000000]";
+		mes "建立失敗（代碼 " + .@iid + "），請稍後再試。";
+		close;
+	}
+	callfunc "F_RG_Setup", .@iid, .@mode, .@im;
+	if (.@im == IM_PARTY)
+		callsub L_Roster, .@iid;
+	else
+		$@RG_ros$[.@iid] = "|" + getcharid(3) + "|";
+	callsub L_DoEnter, .@iid;
+	end;
+
+// 組隊開局：隊長進場這一刻決定名單，之後誰都不能再加入；名單內的隊友由 RG_Core 下一輪（0.5 秒內）強拉
+// 不拉：離線、離線掛機∕離開模式、擺攤（換到禁擺攤圖會被收攤）、所在地圖禁止傳送（監獄、攻城、其他副本等）
+// 聊天室會在換圖時自動離開；倒下的人拉之前先復活；正在和 NPC 對話的人等對話結束再拉（準備時間內）
+L_Roster:
+	.@iid = getarg(0);
+	.@me = getcharid(3);
+	.@pid = getcharid(1);
+	$@RG_lda[.@iid] = .@me;
+	$@RG_ldc[.@iid] = getcharid(0);
+	$@RG_ros$[.@iid] = "|" + .@me + "|";
+	.@cnt = getpartymember(.@pid, 1, .@pc);
+	getpartymember .@pid, 2, .@pa;
+	.@n = 0;
+	.@skip$ = "";
+	for (.@i = 0; .@i < .@cnt; .@i++) {
+		.@ma = .@pa[.@i];
+		.@mc = .@pc[.@i];
+		if (.@ma == .@me || !isloggedin(.@ma, .@mc))
+			continue;
+		.@nm$ = strcharinfo(0, .@mc);
+		.@why$ = "";
+		if (checksuspend(.@ma) != SUSPEND_MODE_NONE)
+			.@why$ = "離線掛機中";
+		else if (checkvending(.@nm$))
+			.@why$ = "正在擺攤";
+		else if (getmapflag(strcharinfo(3, .@mc), mf_nowarp))
+			.@why$ = "所在地圖禁止傳送";
+		if (.@why$ != "") {
+			.@skip$ = .@skip$ + .@nm$ + "（" + .@why$ + "） ";
+			if (.@why$ != "離線掛機中")
+				dispbottom "綿綿島肉鴿：隊長開始了組隊挑戰，但你" + .@why$ + "沒有被拉進場；本場已開始，無法中途加入。", 0xFF6666, .@mc;
+			continue;
+		}
+		$@RGP_cid[.@ma] = .@mc;
+		$@RG_ros$[.@iid] = $@RG_ros$[.@iid] + .@ma + "|";
+		$@RG_wait$[.@iid] = $@RG_wait$[.@iid] + .@ma + "|";
+		dispbottom "綿綿島肉鴿：隊長開始了組隊挑戰，你馬上會被拉進副本（正在對話的話，結束對話後才拉）。", 0xFFCC00, .@mc;
+		.@n++;
+	}
+	dispbottom "綿綿島肉鴿：組隊副本已建立，" + .@n + " 位在線隊友會被自動拉進來；開始後不能中途加入，離開副本也不能再回來。", 0xFFCC00;
+	if (.@skip$ != "")
+		dispbottom "綿綿島肉鴿：沒有拉進來的隊友：" + .@skip$, 0xFF6666;
+	return;
+
+L_Enter:
+	mes "[^FF7700綿綿島肉鴿^000000]";
+	.@iid = instance_id(IM_CHAR);
+	if (instance_live_info(ILI_NAME, .@iid) != "綿綿島肉鴿")
+		.@iid = 0;
+	if (!.@iid && getcharid(1)) {
+		.@iid = instance_id(IM_PARTY);
+		if (instance_live_info(ILI_NAME, .@iid) != "綿綿島肉鴿")
+			.@iid = 0;
+	}
+	if (!.@iid) {
+		mes "你目前沒有可以進入的綿綿島肉鴿副本。";
+		close;
+	}
+	if ($@RG_state[.@iid] == 2) {
+		mes "這場挑戰已經結束了。";
+		close;
+	}
+	// 個人∕組隊都一樣：開局後離開就出局，不能從這裡回去
+	.@a = getcharid(3);
+	// 唯一例外：組隊開局名單內、因為正在對話還沒被拉的人，準備時間內可以自己進場
+	if ($@RG_state[.@iid] == 0 && compare($@RG_wait$[.@iid], "|" + .@a + "|")) {
+		$@RG_wait$[.@iid] = replacestr($@RG_wait$[.@iid], "|" + .@a + "|", "|");
+		if ($@RGC_dailymode && callfunc("F_RG_Daily", callfunc("F_RG_Cat", $@RG_mode[.@iid], $@RG_im[.@iid]), 0) <= 0) {
+			mes "你今天的場次已經用完了，這一場無法進場。";
+			close;
+		}
+		callsub L_DoEnter, .@iid;
+		end;
+	}
+	if (compare($@RG_ros$[.@iid], "|" + .@a + "|"))
+		mes "你已經離開（或錯過進場）這一場了，不能再回去。";
+	else
+		mes "本場已開始，無法中途加入。";
+	if ($@RG_im[.@iid] == IM_PARTY)
+		mes "請等隊友打完，下一場再一起參加。";
+	else
+		mes "等這一場結束後就可以開新的一場。";
+	close;
+
+L_DoEnter:
+	.@iid = getarg(0);
+	$@RGP_cid[getcharid(3)] = getcharid(0);
+	.@r = instance_enter("綿綿島肉鴿", -1, -1, getcharid(0), .@iid);
+	if (.@r != IE_OK) {
+		mes "[^FF7700綿綿島肉鴿^000000]";
+		mes "進入失敗（代碼 " + .@r + "），請稍後再試。";
+		close;
+	}
+	end;
+OnInit:
+	waitingroom "綿綿島肉鴿 副本",0;
+	end;
+}
+
+-	script	RG_Core	-1,{
+OnInit:
+	// ===== 可調整參數 =====
+	$@RGC_prep = 20000;         // 第一位玩家進場後幾毫秒開始第 1 波
+	$@RGC_wave = 30000;         // wave interval ms (was 60000; 2026-11-16 half for ~10min/20waves)
+	$@RGC_spawn = 3000;         // 刷怪間隔毫秒
+	$@RGC_range = 9;            // 替身索敵範圍（以玩家為中心的格數）
+	$@RGC_cap = 45;             // 場上怪物上限（1 人）
+	$@RGC_capadd = 20;          // 每多 1 位玩家增加的上限
+	$@RGC_hit = 2;              // 一般怪貼身扣血 %（每隻；每 10 波再 +1）
+	$@RGC_bosshit = 8;          // BOSS 貼身扣血 %
+	$@RGC_maxhit = 30;          // 每 0.5 秒扣血上限 %
+	$@RGC_picksafe = 8000;      // 選技能視窗打開後的無敵毫秒
+	$@RGC_picktimeout = 25000;  // 選單沒回應多久後重新打開
+	$@RGC_revive = 30000;       // 副本內倒下後幾毫秒原地復活（滿血滿魔）；全滅仍直接結算
+	$@RGC_revsafe = 3000;       // 復活後幾毫秒內怪物貼身不扣血
+	$@RGC_tlimit = 5340000;     // 建立後幾毫秒強制「時間到」結算（instance_db TimeLimit 5400 秒，提前 60 秒）
+	// 獎勵＝副本積分 #DUNGEON_POINT（與攻城掠地同一變數）：10 波通關∕20 波通關∕無盡第 1 關∕無盡每多一關多給
+	// 無盡第 k 關給 rwstage + rwstep×(k-1)，累加到突破的關數（目前 1、1＝第 k 關 k 點：1 關 1、3 關 6、5 關 15、10 關 55）
+	$@RGC_rw1 = 10;
+	$@RGC_rw2 = 25;
+	$@RGC_rwstage = 1;
+	$@RGC_rwstep = 1;
+	// 新增獎勵（2026-10-13，與副本積分並存）：三轉∕戰鬥卷軸II、天賦點（talent_points）
+	$@RGC_scroll3 = 39308;     // 戰鬥卷軸I
+	$@RGC_scroll4 = 39309;     // 戰鬥卷軸II
+	$@RGC_sc1 = 5;             // 個人 10 波通關：三轉卷軸數量
+	$@RGC_sc2 = 5;             // 個人 20 波通關：四轉卷軸數量
+	$@RGC_tp1 = 1;             // 組隊 10 波通關：天賦點（2026-10-27 依 10.26 需求恢復）
+	$@RGC_tp2 = 3;             // 組隊 20 波通關：天賦點（2026-10-27 依 10.26 需求恢復）
+	$@RGC_endwave = 10;        // 無盡：每幾波一份（四轉卷軸×1＋天賦點 1；以打倒 BOSS 的波數計）
+	// 每日場次（每個帳號，跨日歸零）：個人 10∕20 波∕組隊 10∕20 波∕無盡（個人＋組隊合計）
+	$@RGC_daily1 = 1;
+	$@RGC_daily2 = 1;
+	$@RGC_daily3 = 1;
+	// 0＝超過場次仍可進場玩、照記紀錄，只是沒有積分（拿到積分時才用掉一場）
+	// 1＝超過場次當天不能進場（真正進場時就用掉一場）
+	$@RGC_dailymode = 1;
+	$@RGC_atk = 300;            // 替身基礎攻擊（物理∕魔法共用）
+	$@RGC_atklv = 30;           // 每 1 副本等級增加的攻擊
+	$@RGC_pow = 15;             // 每次「替身強化」攻擊 +%
+	$@RGC_powmax = 10;        // 2026-10-14 summon-boost pick cap
+	$@RGC_lvmax = 60;         // 2026-10-14 instance level cap (no more level-ups or picks)
+	$@RGC_hpsq = 30;          // 2026-10-14 mob HP quadratic term (was 8): HP = 150 + 100w + hpsq*w*w
+	$@RGC_cdr = 8;              // 每次「冷卻縮短」-%（最多 5 次）
+	$@RGC_lvbase = 10;          // 升級需求：第 1 級 10 隻
+	$@RGC_lvstep = 5;           //           之後每級多 5 隻
+	$@RGC_proxy = 1002;         // 替身魔物編號（外觀會換成隱形）
+	// 替身外觀（可切換）：139＝HIDDEN_WARP_NPC 隱形傳送點，客戶端不畫、不可點，但仍收到單位所以技能特效照常顯示
+	//   32767＝JT_INVISIBLE 完全不送（看不到但技能特效也不畫）；1002＝波利（看得到）；勿用 111，滑鼠會變對話游標擋走路
+	$@RGC_proxyview = 139;
+	// BOSS 本體用非 MVP 魔物再換外觀：MVP 判定看魔物資料庫，用原 MVP 編號會有 MVP 特效（經驗∕掉落已由地圖旗標擋掉）
+	$@RGC_bossbase = 1002;
+
+	// 技能池：編號、名稱、最高等級、施放方式（1=指定目標 2=指定地面 3=自身周圍）、冷卻毫秒
+	setarray $@RG_skid[1], 19, 14, 20, 17, 15, 21, 84, 90, 91, 83, 89, 85, 92, 7, 46, 47, 62, 136, 129;
+	setarray $@RG_skname$[1], "火箭術", "冰箭術", "雷擊術", "火球術", "冰凍術", "雷暴術", "雷鳴術", "地震術", "崩裂術", "隕石術", "暴風雪", "怒雷強擊", "泥沼地", "怒爆", "二連矢", "箭雨", "怪物互擊", "音速投擲", "閃電衝擊";
+	setarray $@RG_skmax[1], 10, 10, 10, 10, 10, 10, 10, 5, 5, 10, 10, 10, 5, 10, 10, 10, 10, 10, 5;
+	setarray $@RG_sktype[1], 1, 1, 1, 1, 1, 2, 1, 1, 2, 2, 2, 2, 2, 3, 1, 2, 1, 1, 1;
+	setarray $@RG_skcd[1], 1500, 1500, 1500, 2000, 2000, 3000, 2500, 2500, 3000, 6000, 12000, 7000, 8000, 2500, 1000, 2000, 2000, 2500, 2000;
+	$@RG_skn = 19;
+
+	// 怪物（依波數分 4 階：1~4 波、5~8 波、9~12 波、13 波以後）與 BOSS（依序輪替）
+	setarray .t1[0], 1002, 1113, 1063, 1007, 1070, 1161;
+	setarray .t2[0], 1066, 1074, 1067, 1031, 1141, 1158;
+	setarray .t3[0], 1069, 1044, 1045, 1144, 1406;
+	setarray .t4[0], 1065, 1264, 1206, 1582, 1120;
+	setarray .boss[0], 1112, 1159, 1059, 1147, 1038, 1312, 1086;
+	if (getarraysize($@RG_list) > 0)
+		initnpctimer;
+	end;
+
+OnEnsureTimer:
+	initnpctimer;
+	end;
+
+// 勿刪、勿改成空事件：怪物帶這個事件名，mobcount∕killmonster 才能和替身（無事件）分開；
+// 空事件會改觸發全服 OnNPCKillEvent（每日∕掛機擊殺任務會把這裡的怪算進去）。
+// 進度、擊殺數、BOSS、結算都不靠這個事件（擊殺數＝刷出數－mobcount，BOSS 看 unitexists），事件被丟掉也沒影響
+OnEnemyDead:
+	end;
+
+OnTimer500:
+	.@now = gettimetick(0);
+	freeloop(1);
+	for (.@k = getarraysize($@RG_list) - 1; .@k >= 0; .@k--) {
+		.@iid = $@RG_list[.@k];
+		if (instance_live_info(ILI_NAME, .@iid) != "綿綿島肉鴿") {
+			callsub L_Clean, .@iid;
+			continue;
+		}
+		callsub L_Tick, .@iid, .@now;
+	}
+	freeloop(0);
+	if (getarraysize($@RG_list) > 0)
+		initnpctimer;
+	else
+		stopnpctimer;
+	end;
+
+L_Tick:
+	.@iid = getarg(0);
+	.@now = getarg(1);
+	if ($@RG_state[.@iid] == 2) {
+		// 2026-11-21 結算看門狗：結算開始 15 秒後副本還在＝結算中途中斷，復活所有人並關閉副本（送回儲存點）
+		if (.@now - $@RG_st2[.@iid] >= 15000)
+			callsub L_Abort, .@iid, .@now;
+		return;
+	}
+	.@map$ = $@RG_map$[.@iid];
+	if (callsub(L_PartyCheck, .@iid))
+		return;
+	.@n = getmapunits(BL_PC, .@map$, .@aid);
+	if (.@n <= 0)
+		return;
+	if (!$@RG_t0[.@iid]) {
+		$@RG_t0[.@iid] = .@now;
+		mapannounce .@map$, "綿綿島肉鴿：" + ($@RGC_prep / 1000) + " 秒後第 1 波怪物出現，先選好起始技能！", bc_map, 0xFFCC00;
+	}
+	if ($@RG_state[.@iid] == 0 && .@now - $@RG_t0[.@iid] >= $@RGC_prep) {
+		$@RG_state[.@iid] = 1;
+		callsub L_NextWave, .@iid, .@now;
+	}
+	.@st = $@RG_state[.@iid];
+	.@enemies = mobcount(.@map$, "RG_Core::OnEnemyDead");
+	if (.@st == 1) {
+		.@kills = $@RG_sp[.@iid] - .@enemies;
+		.@up = 0;
+		while ($@RG_lv[.@iid] < $@RGC_lvmax && .@kills >= $@RG_need[.@iid]) {
+			$@RG_lv[.@iid]++;
+			$@RG_need[.@iid] += $@RGC_lvbase + $@RGC_lvstep * $@RG_lv[.@iid];
+			.@up = 1;
+		}
+		if (.@up)
+			mapannounce .@map$, "副本等級提升到 Lv." + $@RG_lv[.@iid] + "！（下一級還要打倒 " + ($@RG_need[.@iid] - .@kills) + " 隻）", bc_map, 0x66FF66;
+	}
+	// 2026-12-18 reloadmobdb 偵測：mob_reload_sub 會對有主人的替身呼叫 unit_remove_map，
+	// unitexists 仍回傳 1 但 mobcount 只計地圖上存活單位；若地圖上替身數少於預期，由 L_Player 用 unitwarp 驗出並重召
+	.@exp_px = 0;
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@pa = .@aid[.@i];
+		if ($@RGP_iid[.@pa] == .@iid) {
+			for (.@s = 0; .@s < 6; .@s++)
+				if ($@RGP_sk[.@pa * 10 + .@s] && $@RGP_pg[.@pa * 10 + .@s])
+					.@exp_px++;
+		}
+	}
+	.@chkpx = (.@exp_px > 0 && (mobcount(.@map$, "all") - .@enemies) < .@exp_px);
+	.@live = 0;
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@a = .@aid[.@i];
+		.@cid = convertpcinfo(.@a, CPC_CHAR);
+		// 不在名單或已出局（GM 傳送、其他腳本拉進來等繞路方式）：送回儲存點，不算人數
+		if (!compare($@RG_ros$[.@iid], "|" + .@a + "|") || compare($@RG_out$[.@iid], "|" + .@a + "|")) {
+			dispbottom "綿綿島肉鴿：你不在這一場的名單內，已送回儲存點。", 0xFF6666, .@cid;
+			warp "SavePoint", 0, 0, .@cid;
+			continue;
+		}
+		$@RGP_cid[.@a] = .@cid;
+		if ($@RGP_iid[.@a] != .@iid)
+			callsub L_InitPlayer, .@a, .@cid, .@iid;
+		if (readparam(Hp, .@cid) <= 0) {
+			.@da[.@nd] = .@a;
+			.@dc[.@nd] = .@cid;
+			.@nd++;
+			continue;
+		}
+		$@RGP_dt[.@a] = 0;
+		.@live++;
+		callsub L_Player, .@a, .@cid, .@iid, .@now, .@chkpx;
+	}
+	// 全滅（副本圖上所有人同時倒下；個人挑戰倒下即是）直接結算，不進復活倒數
+	if (.@st == 1 && !.@live) {
+		callsub L_Settle, .@iid, 0;
+		return;
+	}
+	for (.@i = 0; .@i < .@nd; .@i++)
+		callsub L_DeadTimer, .@da[.@i], .@dc[.@i], .@now;
+	if (.@st != 1)
+		return;
+	// 時間到：副本時限（instance_db TimeLimit）到了系統會直接銷毀、不會結算，所以提前自己結算
+	if (.@now - $@RG_c0[.@iid] >= $@RGC_tlimit) {
+		mapannounce .@map$, "綿綿島肉鴿：時間到！", bc_map, 0xFF6666;
+		callsub L_Settle, .@iid, 2;
+		return;
+	}
+	.@w = $@RG_wave[.@iid];
+	if (.@w % 5 == 0) {
+		if (!unitexists($@RG_boss[.@iid], 1)) {
+			$@RG_boss[.@iid] = 0;
+			if (($@RG_mode[.@iid] == 1 && .@w >= 10) || ($@RG_mode[.@iid] == 2 && .@w >= 20)) {
+				callsub L_Settle, .@iid, 1;
+				return;
+			}
+			// 無盡模式：每打倒一隻 BOSS（每 5 波）算突破一關
+			if ($@RG_mode[.@iid] == 3) {
+				$@RG_stage[.@iid]++;
+				mapannounce .@map$, "第 " + $@RG_stage[.@iid] + " 關突破！（打倒第 " + .@w + " 波 BOSS）", bc_map, 0xFFCC00;
+			} else
+				mapannounce .@map$, "第 " + .@w + " 波 BOSS 被打倒了！", bc_map, 0xFFCC00;
+			callsub L_NextWave, .@iid, .@now;
+		}
+	} else if (.@now - $@RG_wt[.@iid] >= $@RGC_wave) {
+		callsub L_NextWave, .@iid, .@now;
+	}
+	if (.@now - $@RG_bt[.@iid] >= $@RGC_spawn) {
+		$@RG_bt[.@iid] = .@now;
+		callsub L_Spawn, .@iid, $@RG_cnt[.@iid];
+	}
+	return;
+
+// 倒下計時：倒下滿 $@RGC_revive 毫秒原地復活（滿血滿魔）；剩 20∕10 秒各提示一次
+L_DeadTimer:
+	.@a = getarg(0);
+	.@cid = getarg(1);
+	.@now = getarg(2);
+	if (!$@RGP_dt[.@a]) {
+		$@RGP_dt[.@a] = .@now;
+		$@RGP_dm[.@a] = $@RGC_revive / 1000;
+		dispbottom "綿綿島肉鴿：你倒下了！" + ($@RGC_revive / 1000) + " 秒後原地復活；不要按「回到儲存點」，按了就出局不能回來。", 0xFF6666, .@cid;
+		return;
+	}
+	.@left = ($@RGC_revive - (.@now - $@RGP_dt[.@a]) + 999) / 1000;
+	if (.@left <= 0) {
+		$@RGP_dt[.@a] = 0;
+		$@RGP_rv[.@a] = .@now;
+		recovery 0, .@cid, 4;
+		dispbottom "綿綿島肉鴿：你原地復活了！", 0x66FF66, .@cid;
+		return;
+	}
+	.@b = (.@left + 9) / 10 * 10;
+	if (.@b < $@RGP_dm[.@a]) {
+		$@RGP_dm[.@a] = .@b;
+		dispbottom "綿綿島肉鴿：還有 " + .@left + " 秒復活。", 0xFFCC00, .@cid;
+	}
+	return;
+
+// 每 0.5 秒（個人∕組隊皆是）：1) 開局強拉待拉名單（只有組隊會有） 2) 已進場卻不在副本圖上的人判出局
+// 3) 全員出局就銷毀副本（不結算、不給獎勵；個人挑戰離開＝本場結束）
+// 回傳 1＝副本已銷毀
+L_PartyCheck:
+	.@iid = getarg(0);
+	.@map$ = $@RG_map$[.@iid];
+	if ($@RG_wait$[.@iid] != "|") {
+		deletearray .@w$;
+		explode(.@w$, $@RG_wait$[.@iid], "|");
+		.@c = getarraysize(.@w$);
+		.@left$ = "|";
+		for (.@i = 0; .@i < .@c; .@i++) {
+			.@a = atoi(.@w$[.@i]);
+			if (!.@a)
+				continue;
+			.@cid = $@RGP_cid[.@a];
+			if (!isloggedin(.@a, .@cid))
+				continue;
+			if ($@RG_state[.@iid] != 0) {
+				dispbottom "綿綿島肉鴿：準備時間已過你還沒進場，本場無法再加入，請等隊友打完。", 0xFF6666, .@cid;
+				continue;
+			}
+			// attachrid 第二參數 0：玩家正在和 NPC 對話就失敗（強拉會讓對話卡住），下一輪再試
+			if (!attachrid(.@a, 0)) {
+				.@left$ = .@left$ + .@a + "|";
+				continue;
+			}
+			.@cat = callfunc("F_RG_Cat", $@RG_mode[.@iid], IM_PARTY);
+			.@dl = callfunc("F_RG_Daily", .@cat, 0);
+			detachrid;
+			if (.@dl <= 0) {
+				if ($@RGC_dailymode) {
+					.@nm$ = strcharinfo(0, .@cid);
+					dispbottom "綿綿島肉鴿：今天" + callfunc("F_RG_CatName", .@cat) + "場次已用完，未被帶入副本。", 0xFF6666, .@cid;
+					if (isloggedin($@RG_lda[.@iid], $@RG_ldc[.@iid]))
+						dispbottom "綿綿島肉鴿：隊友 " + .@nm$ + " 今天" + callfunc("F_RG_CatName", .@cat) + "場次已用完，未進場。", 0xFF6666, $@RG_ldc[.@iid];
+					continue;
+				}
+				dispbottom "綿綿島肉鴿：你今天的" + callfunc("F_RG_CatName", .@cat) + "有獎勵場次已用完，本場打完不會獲得副本積分。", 0xFF6666, .@cid;
+			}
+			if (readparam(Hp, .@cid) <= 0)
+				recovery 0, .@cid;
+			if (instance_enter("綿綿島肉鴿", -1, -1, .@cid, .@iid) == IE_OK)
+				dispbottom "綿綿島肉鴿：隊長已開始挑戰，你被拉進副本了！", 0xFFCC00, .@cid;
+			else
+				dispbottom "綿綿島肉鴿：拉進副本失敗（可能已離開隊伍），本場無法加入。", 0xFF6666, .@cid;
+		}
+		$@RG_wait$[.@iid] = .@left$;
+	}
+	.@n = getmapunits(BL_PC, .@map$, .@on);
+	.@onmap$ = "|";
+	for (.@i = 0; .@i < .@n; .@i++)
+		.@onmap$ = .@onmap$ + .@on[.@i] + "|";
+	deletearray .@r$;
+	explode(.@r$, $@RG_ros$[.@iid], "|");
+	.@c = getarraysize(.@r$);
+	for (.@i = 0; .@i < .@c; .@i++) {
+		.@a = atoi(.@r$[.@i]);
+		// 只看已經進過場（初始化過）的人；還在路上（換圖讀取中）的人 $@RGP_iid 還沒設定，不會誤判
+		if (!.@a || $@RGP_iid[.@a] != .@iid || compare(.@onmap$, "|" + .@a + "|"))
+			continue;
+		$@RG_out$[.@iid] = $@RG_out$[.@iid] + .@a + "|";
+		callsub L_KillProxy, .@a;
+		$@RGP_iid[.@a] = 0;
+		$@RGP_pend[.@a] = 0;
+		$@RGP_pk[.@a] = 0;
+		.@cid = $@RGP_cid[.@a];
+		.@nm$ = "一位隊友";
+		if (isloggedin(.@a, .@cid)) {
+			.@nm$ = strcharinfo(0, .@cid);
+			if ($@RG_im[.@iid] == IM_PARTY)
+				dispbottom "綿綿島肉鴿：你已離開副本而出局，不能再回去；請等隊友打完，下一場再一起參加。", 0xFF6666, .@cid;
+			else
+				dispbottom "綿綿島肉鴿：你已離開副本，本場挑戰結束（沒有獎勵），可以重新開一場。", 0xFF6666, .@cid;
+		}
+		if (.@n > 0)
+			mapannounce .@map$, "綿綿島肉鴿：" + .@nm$ + " 離開副本出局了。", bc_map, 0xFF6666;
+	}
+	// 有人進過場（t0 已設定）、現在圖上沒人、也沒有待拉的人＝全員出局：不等閒置逾時，直接銷毀讓隊伍可以開新場
+	if (!.@n && $@RG_t0[.@iid] && $@RG_wait$[.@iid] == "|") {
+		killmonster .@map$, "RG_Core::OnEnemyDead";
+		instance_destroy .@iid;
+		callsub L_Clean, .@iid;
+		return 1;
+	}
+	return 0;
+
+L_InitPlayer:
+	.@a = getarg(0);
+	.@cid = getarg(1);
+	callsub L_KillProxy, .@a;
+	for (.@s = 0; .@s < 6; .@s++) {
+		.@k = .@a * 10 + .@s;
+		$@RGP_sk[.@k] = 0;
+		$@RGP_sl[.@k] = 0;
+		$@RGP_cd[.@k] = 0;
+	}
+	$@RGP_iid[.@a] = getarg(2);
+	$@RG_cnt[getarg(2)]++;
+	$@RGP_dt[.@a] = 0;
+	$@RGP_rv[.@a] = 0;
+	$@RGP_got[.@a] = 0;
+	$@RGP_pend[.@a] = 0;
+	$@RGP_pk[.@a] = 0;
+	$@RGP_pow[.@a] = 0;
+	$@RGP_cdr[.@a] = 0;
+	$@RGP_pm[.@a] = -1;
+	$@RGP_in[.@a] = gettimetick(0);
+	autofarm_stop(.@cid);
+	dispbottom "綿綿島肉鴿：你只能走位閃躲，技能由隱形替身自動施放。", 0xFFCC00, .@cid;
+	// 每日場次：模式 1（超過不能進場）在真正進場這一刻用掉一場；模式 0 只提示（拿到積分時才用掉）
+	.@cat = callfunc("F_RG_Cat", $@RG_mode[getarg(2)], $@RG_im[getarg(2)]);
+	.@cn$ = callfunc("F_RG_CatName", .@cat);
+	if (attachrid(.@a)) {
+		if ($@RGC_dailymode) {
+			callfunc "F_RG_Daily", .@cat, 1;
+			dispbottom "綿綿島肉鴿：已用掉今天一場" + .@cn$ + "場次，剩餘 " + callfunc("F_RG_Daily", .@cat, 0) + " 場。", 0xFFCC00;
+		} else {
+			.@dl = callfunc("F_RG_Daily", .@cat, 0);
+			if (.@dl > 0)
+				dispbottom "綿綿島肉鴿：今天" + .@cn$ + "還有 " + .@dl + " 場有獎勵（拿到副本積分時才會用掉一場）。", 0xFFCC00;
+			else
+				dispbottom "綿綿島肉鴿：今天" + .@cn$ + "有獎勵場次已用完，本場不會獲得副本積分。", 0xFF6666;
+		}
+		detachrid;
+	}
+	return;
+
+L_KillProxy:
+	.@a = getarg(0);
+	for (.@s = 0; .@s < 6; .@s++) {
+		.@k = .@a * 10 + .@s;
+		if ($@RGP_pg[.@k] && unitexists($@RGP_pg[.@k]))
+			unitkill $@RGP_pg[.@k];
+		$@RGP_pg[.@k] = 0;
+	}
+	return;
+
+L_Player:
+	.@a = getarg(0);
+	.@cid = getarg(1);
+	.@iid = getarg(2);
+	.@now = getarg(3);
+	.@chkpx = getarg(4, 0);
+	.@L = $@RG_lv[.@iid];
+	// 選技能次數：起始 1 次＋每升 1 級 1 次
+	while ($@RGP_got[.@a] < .@L + 1) {
+		$@RGP_got[.@a]++;
+		$@RGP_pend[.@a]++;
+	}
+	if ($@RGP_pk[.@a] && .@now - $@RGP_pk[.@a] > $@RGC_picktimeout)
+		$@RGP_pk[.@a] = 0;
+	// attachrid 預設會強制附著，必須傳 0：玩家正在其他對話中時跳過，下一輪再試
+	// 必須等客戶端讀完副本圖（OnPCLoadMapEvent）才開選單：讀圖中送出的選單，讀完時伺服器會把選項數歸零，
+	// 客戶端卻照樣顯示，玩家一選就被判「無效選單選擇」踢下線；已選過技能（欄位 0 有技能）＝早就讀完
+	.@ready = ($@RGP_sk[.@a * 10] || ($@RGP_ldm$[.@a] == $@RG_map$[.@iid] && .@now - $@RGP_ld[.@a] >= 1000));
+	// 選單開著時替身殺的怪，擊殺事件只能排進玩家 2 格的事件佇列（滿了噴「事件佇列已滿」）：
+	// 地面技（暴風雪、怒雷強擊、隕石術等）放完還會持續殺怪，等 $@RGP_lg 到了才開選單；等待期間不放地面技
+	.@want = ($@RGP_pend[.@a] > 0 && !$@RGP_pk[.@a] && .@ready && .@now - $@RGP_in[.@a] >= 1500);
+	if (.@want && .@now >= $@RGP_lg[.@a]) {
+		if (attachrid(.@a, 0)) {
+			$@RGP_pk[.@a] = .@now;
+			addtimer 100, "RG_Pick::OnPick";
+			detachrid;
+		}
+	}
+	getmapxy(.@m$, .@x, .@y, BL_PC, .@a);
+	// 貼身扣血（選技能視窗剛打開、剛復活時暫時無敵）
+	if ((!$@RGP_pk[.@a] || .@now - $@RGP_pk[.@a] >= $@RGC_picksafe) && .@now - $@RGP_rv[.@a] >= $@RGC_revsafe) {
+		.@c = getareaunits(BL_MOB, .@m$, .@x - 1, .@y - 1, .@x + 1, .@y + 1, .@near);
+		.@pct = 0;
+		.@per = $@RGC_hit + $@RG_wave[.@iid] / 10;
+		for (.@j = 0; .@j < .@c; .@j++) {
+			if (compare($@RG_px$[.@iid], "|" + .@near[.@j] + "|"))
+				continue;
+			if (.@near[.@j] == $@RG_boss[.@iid])
+				.@pct += $@RGC_bosshit;
+			else
+				.@pct += .@per;
+		}
+		if (.@pct > 0) {
+			if (.@pct > $@RGC_maxhit)
+				.@pct = $@RGC_maxhit;
+			.@dmg = readparam(MaxHp, .@cid) * .@pct / 100;
+			if (.@dmg < 1)
+				.@dmg = 1;
+			heal 0 - .@dmg, 0, .@cid;
+			if (readparam(Hp, .@cid) <= 0)
+				return;
+		}
+	}
+	.@pm = .@L * 1000 + $@RGP_pow[.@a];
+	.@sync = ($@RGP_pm[.@a] != .@pm);
+	$@RGP_pm[.@a] = .@pm;
+	.@cdr = 100 - $@RGC_cdr * $@RGP_cdr[.@a];
+	.@r = $@RGC_range;
+	.@c = getareaunits(BL_MOB, .@m$, .@x - .@r, .@y - .@r, .@x + .@r, .@y + .@r, .@tg);
+	// 玩家忙碌（選技能選單等對話中）時暫停他的替身施法：擊殺事件掛在主人身上，忙碌時會排進只有 2 格的事件佇列，
+	// 滿了主控台就噴「事件佇列已滿」；attachrid 第二參數 0 在對話中會失敗＝忙碌；剛要求開選單的 1 秒內也算（0.1 秒後才開）
+	.@busy = ($@RGP_pk[.@a] && .@now - $@RGP_pk[.@a] < 1000);
+	if (!.@busy) {
+		if (attachrid(.@a, 0))
+			detachrid;
+		else
+			.@busy = 1;
+	}
+	for (.@s = 0; .@s < 6; .@s++) {
+		.@k = .@a * 10 + .@s;
+		.@si = $@RGP_sk[.@k];
+		if (!.@si)
+			continue;
+		.@pg = $@RGP_pg[.@k];
+		if (!.@pg || !unitexists(.@pg, 1)) {
+			if (attachrid(.@a, 0)) {
+				callfunc "F_RG_Summon", .@k, .@iid, .@a;
+				detachrid;
+			}
+			continue;
+		}
+		// 替身跟隨：用 MASTERAID＋與主人距離判斷（不再每格 getareaunits）
+		getunitdata .@pg, .@pd;
+		.@ddx = .@pd[UMOB_X] - .@x;
+		.@ddy = .@pd[UMOB_Y] - .@y;
+		if (.@ddx < 0) .@ddx = 0 - .@ddx;
+		if (.@ddy < 0) .@ddy = 0 - .@ddy;
+		// 2026-12-18 主人不符、離過遠，或偵測到脫離地圖（reloadmobdb）∕跟隨傳送失敗（unitwarp!=0）→ 重召
+		.@respawn = (.@pd[UMOB_MASTERAID] != .@a || .@ddx > 20 || .@ddy > 20);
+		if (!.@respawn && (.@chkpx || .@ddx > 3 || .@ddy > 3)) {
+			if (unitwarp(.@pg, .@m$, .@x, .@y) != 0)
+				.@respawn = 1;
+		}
+		if (.@respawn) {
+			unitkill .@pg;
+			$@RGP_pg[.@k] = 0;
+			if (attachrid(.@a, 0)) {
+				callfunc "F_RG_Summon", .@k, .@iid, .@a;
+				detachrid;
+			}
+			continue;
+		}
+		if (.@sync)
+			callfunc "F_RG_Pow", .@pg, .@a, .@iid;
+		if (.@busy || .@now < $@RGP_cd[.@k] || .@c <= 0)
+			continue;
+		if (.@want && $@RG_sktype[.@si] == 2)
+			continue;
+		.@t = 0;
+		for (.@j = 0; .@j < 4; .@j++) {
+			.@g = .@tg[0];
+			if (.@c > 1)
+				.@g = .@tg[rand(.@c)];
+			if (!compare($@RG_px$[.@iid], "|" + .@g + "|")) {
+				.@t = .@g;
+				break;
+			}
+		}
+		if (!.@t || !unitexists(.@t, 1))
+			continue;
+		.@sid = $@RG_skid[.@si];
+		.@lv = $@RGP_sl[.@k];
+		switch ($@RG_sktype[.@si]) {
+		case 2:
+			getunitdata .@t, .@d;
+			unitskillusepos .@pg, .@sid, .@lv, .@d[UMOB_X], .@d[UMOB_Y], -20, 0, 0, 1;
+			// 效果持續：隕石術 Lv10 約 7 秒、暴風雪 4.6 秒、怒雷強擊 4 秒，其餘地面技 1 秒內
+			.@lg = .@now + 1500;
+			if (.@sid == 83)
+				.@lg = .@now + 7500;
+			else if (.@sid == 85 || .@sid == 89)
+				.@lg = .@now + 5000;
+			if ($@RGP_lg[.@a] < .@lg)
+				$@RGP_lg[.@a] = .@lg;
+			break;
+		case 3:
+			unitskilluseid .@pg, .@sid, .@lv, .@pg, -20, 0, 0, 1;
+			break;
+		default:
+			unitskilluseid .@pg, .@sid, .@lv, .@t, -20, 0, 0, 1;
+			break;
+		}
+		$@RGP_cd[.@k] = .@now + $@RG_skcd[.@si] * .@cdr / 100;
+	}
+	return;
+
+L_NextWave:
+	.@iid = getarg(0);
+	.@map$ = $@RG_map$[.@iid];
+	$@RG_wave[.@iid]++;
+	.@w = $@RG_wave[.@iid];
+	$@RG_wt[.@iid] = getarg(1);
+	$@RG_bt[.@iid] = 0;
+	if ($@RG_im[.@iid] == IM_PARTY) {
+		.@n = getmapunits(BL_PC, .@map$, .@aid);
+		for (.@i = 0; .@i < .@n; .@i++) {
+			.@cid = $@RGP_cid[.@aid[.@i]];
+			if (.@cid && readparam(Hp, .@cid) <= 0) {
+				recovery 0, .@cid, 4;
+				$@RGP_dt[.@aid[.@i]] = 0;
+				$@RGP_rv[.@aid[.@i]] = getarg(1);
+				dispbottom "隊友撐過了這一波，你復活了！", 0x66FF66, .@cid;
+			}
+		}
+	}
+	if (.@w % 5 == 0) {
+		callsub L_SpawnBoss, .@iid;
+		mapannounce .@map$, "第 " + .@w + " 波：BOSS 出現了！打倒牠才能前進！", bc_map, 0xFF6666;
+	} else
+		mapannounce .@map$, "第 " + .@w + " 波開始！（副本等級 Lv." + $@RG_lv[.@iid] + "）", bc_map, 0xFFCC00;
+	return;
+
+L_Spawn:
+	.@iid = getarg(0);
+	.@live = getarg(1);         // 本場進過場的人數（出局∕倒下都不減）
+	if (.@live < 1)
+		.@live = 1;
+	.@map$ = $@RG_map$[.@iid];
+	.@w = $@RG_wave[.@iid];
+	.@cap = $@RGC_cap + $@RGC_capadd * (.@live - 1);
+	.@alive = mobcount(.@map$, "RG_Core::OnEnemyDead");
+	if (.@alive >= .@cap)
+		return;
+	.@cnt = (2 + .@w / 2) * (1 + .@live) / 2;
+	if (.@w % 5 == 0)
+		.@cnt = .@cnt / 2;
+	if (.@cnt < 1)
+		.@cnt = 1;
+	if (.@cnt > .@cap - .@alive)
+		.@cnt = .@cap - .@alive;
+	.@hp = (150 + 100 * .@w + $@RGC_hpsq * .@w * .@w) * (100 + 60 * (.@live - 1)) / 100;
+	.@spd = 230 - 4 * .@w;
+	if (.@spd < 150)
+		.@spd = 150;
+	.@tier = 1 + (.@w - 1) / 4;
+	if (.@tier > 4)
+		.@tier = 4;
+	.@n = getmapunits(BL_PC, .@map$, .@aid);
+	for (.@i = 0; .@i < .@cnt; .@i++) {
+		.@a = .@aid[0];
+		if (.@n > 1)
+			.@a = .@aid[rand(.@n)];
+		if (!$@RGP_cid[.@a] || readparam(Hp, $@RGP_cid[.@a]) <= 0)
+			continue;
+		getmapxy(.@m$, .@px, .@py, BL_PC, .@a);
+		.@ok = 0;
+		for (.@j = 0; .@j < 6; .@j++) {
+			.@dx = rand(-9, 9);
+			.@dy = rand(-9, 9);
+			if (.@dx > -6 && .@dx < 6 && .@dy > -6 && .@dy < 6)
+				continue;
+			.@x = .@px + .@dx;
+			.@y = .@py + .@dy;
+			if (checkcell(.@map$, .@x, .@y, cell_chkpass)) {
+				.@ok = 1;
+				break;
+			}
+		}
+		if (!.@ok)
+			continue;
+		.@t = .@tier;
+		if (.@t > 1 && rand(100) < 30)
+			.@t--;
+		switch (.@t) {
+		case 1: .@mid = .t1[rand(getarraysize(.t1))]; break;
+		case 2: .@mid = .t2[rand(getarraysize(.t2))]; break;
+		case 3: .@mid = .t3[rand(getarraysize(.t3))]; break;
+		default: .@mid = .t4[rand(getarraysize(.t4))]; break;
+		}
+		monster .@map$, .@x, .@y, "--ja--", .@mid, 1, "RG_Core::OnEnemyDead";
+		callsub L_MobSet, $@mobid[0], .@hp, .@spd, 0;
+		$@RG_sp[.@iid]++;
+	}
+	return;
+
+L_SpawnBoss:
+	.@iid = getarg(0);
+	.@map$ = $@RG_map$[.@iid];
+	.@w = $@RG_wave[.@iid];
+	.@n = getmapunits(BL_PC, .@map$, .@aid);
+	.@live = 0;
+	.@a = 0;
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@cid = $@RGP_cid[.@aid[.@i]];
+		if (.@cid && readparam(Hp, .@cid) > 0) {
+			.@a = .@aid[.@i];
+			.@live++;
+		}
+	}
+	if (!.@live)
+		return;
+	getmapxy(.@m$, .@px, .@py, BL_PC, .@a);
+	.@x = .@px;
+	.@y = .@py;
+	for (.@j = 0; .@j < 10; .@j++) {
+		.@x = .@px + rand(-8, 8);
+		.@y = .@py + rand(-8, 8);
+		if (checkcell(.@map$, .@x, .@y, cell_chkpass))
+			break;
+		.@x = .@px;
+		.@y = .@py;
+	}
+	// 血量倍率用本場進過場的人數（出局∕倒下都不減）
+	.@pc = $@RG_cnt[.@iid];
+	if (.@pc < 1)
+		.@pc = 1;
+	.@hp = (150 + 100 * .@w + $@RGC_hpsq * .@w * .@w) * 3 * (100 + 60 * (.@pc - 1)) / 10;   // = x30, int-overflow safe
+	.@mid = .boss[(.@w / 5 - 1) % getarraysize(.boss)];
+	// 本體用非 MVP 魔物、名稱與外觀換成 BOSS：沒有 MVP 特效∕MVP 經驗∕MVP 掉落
+	monster .@map$, .@x, .@y, getmonsterinfo(.@mid, MOB_NAME), $@RGC_bossbase, 1, "RG_Core::OnEnemyDead";
+	.@g = $@mobid[0];
+	$@RG_boss[.@iid] = .@g;
+	callsub L_MobSet, .@g, .@hp, 190, 1;
+	if (.@g > 0)
+		setunitdata .@g, UMOB_CLASS, .@mid;
+	$@RG_sp[.@iid]++;
+	return;
+
+L_MobSet:
+	.@g = getarg(0);
+	if (.@g <= 0)
+		return;
+	.@mode = MD_CANMOVE | MD_AGGRESSIVE | MD_CANATTACK | MD_NOCAST;
+	if (getarg(3))
+		.@mode = .@mode | MD_KNOCKBACKIMMUNE | MD_STATUSIMMUNE;
+	setunitdata .@g, UMOB_MODE, .@mode;
+	setunitdata .@g, UMOB_DEF, 0;
+	setunitdata .@g, UMOB_MDEF, 0;
+	setunitdata .@g, UMOB_VIT, 1;
+	setunitdata .@g, UMOB_INT, 1;
+	setunitdata .@g, UMOB_AGI, 1;
+	setunitdata .@g, UMOB_FLEE, 1;
+	setunitdata .@g, UMOB_ELETYPE, ELE_NEUTRAL;
+	setunitdata .@g, UMOB_ELELEVEL, 1;
+	setunitdata .@g, UMOB_SPEED, getarg(2);
+	setunitdata .@g, UMOB_MAXHP, getarg(1);
+	setunitdata .@g, UMOB_HP, getarg(1);
+	return;
+
+L_Settle:
+	.@iid = getarg(0);
+	.@win = getarg(1);
+	$@RG_state[.@iid] = 2;
+	$@RG_st2[.@iid] = gettimetick(0);	// 2026-11-21 看門狗用
+	.@map$ = $@RG_map$[.@iid];
+	.@w = $@RG_wave[.@iid];
+	.@L = $@RG_lv[.@iid];
+	.@mode = $@RG_mode[.@iid];
+	.@stage = $@RG_stage[.@iid];
+	killmonster .@map$, "RG_Core::OnEnemyDead";
+	.@names$ = "";
+	.@n = getmapunits(BL_PC, .@map$, .@aid);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@a = .@aid[.@i];
+		.@cid = $@RGP_cid[.@a];
+		// 只結算名單內、沒出局（打到最後仍在副本內）的人
+		if (!.@cid || !compare($@RG_ros$[.@iid], "|" + .@a + "|") || compare($@RG_out$[.@iid], "|" + .@a + "|"))
+			continue;
+		callsub L_KillProxy, .@a;
+		$@RGP_iid[.@a] = 0;
+		$@RGP_pend[.@a] = 0;
+		$@RGP_pk[.@a] = 0;
+		switch (.@mode) {
+		case 1:
+			if (.@w > getvar(RG_BestW1, .@cid)) set RG_BestW1, .@w, .@cid;
+			if (.@L > getvar(RG_BestL1, .@cid)) set RG_BestL1, .@L, .@cid;
+			break;
+		case 2:
+			if (.@w > getvar(RG_BestW2, .@cid)) set RG_BestW2, .@w, .@cid;
+			if (.@L > getvar(RG_BestL2, .@cid)) set RG_BestL2, .@L, .@cid;
+			break;
+		default:
+			if (.@w > getvar(RG_BestW3, .@cid)) set RG_BestW3, .@w, .@cid;
+			if (.@L > getvar(RG_BestL3, .@cid)) set RG_BestL3, .@L, .@cid;
+			break;
+		}
+		.@names$ = .@names$ + strcharinfo(0, .@cid) + " ";
+		if (.@win == 1)
+			.@res$ = "通關！";
+		else if (.@win == 2)
+			.@res$ = "時間到。";
+		else
+			.@res$ = "全滅，挑戰結束。";
+		dispbottom "綿綿島肉鴿結算：" + .@res$ + "到達第 " + .@w + " 波、副本等級 Lv." + .@L + (.@mode == 3 ? "、突破 " + .@stage + " 關" : ""), 0xFFCC00, .@cid;
+		// 2026-11-21 先復活、送出副本再發獎：發獎中途出錯也不會把人卡在副本裡
+		recovery 0, .@cid;
+		warp "prontera", 156, 180, .@cid;
+		// 獎勵：10∕20 波只有通關才給；無盡依突破關數（0 關不給）；最佳紀錄照常記
+		if ((.@mode != 3 && .@win == 1) || (.@mode == 3 && .@stage > 0))
+			callsub L_Reward, .@a, .@cid, .@L, .@w, .@mode, .@win, .@stage, $@RG_im[.@iid];
+		else
+			dispbottom "綿綿島肉鴿：" + (.@mode == 3 ? "沒有突破任何關卡" : "沒有通關") + "，這一場沒有獎勵。", 0xAAAAAA, .@cid;
+	}
+	if (.@win == 1)
+		announce "【綿綿島肉鴿】" + .@names$ + "通關了 " + (.@mode == 1 ? 10 : 20) + " 波模式！（副本等級 Lv." + .@L + "）", bc_all, 0xFFCC00;
+	else if (.@mode == 3 && .@stage >= 3)
+		announce "【綿綿島肉鴿】" + .@names$ + "在無盡模式突破 " + .@stage + " 關（第 " + .@w + " 波）！（副本等級 Lv." + .@L + "）", bc_all, 0xFFCC00;
+	instance_destroy .@iid;
+	callsub L_Clean, .@iid;
+	return;
+
+// 獎勵：副本積分 #DUNGEON_POINT（與攻城掠地同一變數、同樣 attachrid 後加）
+// 參數 帳號ID, 角色ID, 副本等級, 波數, 模式, 結果(1通關 0全滅 2時間到), 無盡突破關數, 副本類型
+// 只有符合資格才會呼叫（10∕20 波通關、無盡突破 1 關以上），且只對結算時仍在副本圖上的名單成員（出局、斷線者不會到這裡）
+// 數量用 OnInit 的 $@RGC_rw*；每日場次 $@RGC_dailymode 0＝這裡才用掉一場（沒場次就不給），1＝進場時已用掉，這裡直接給
+L_Reward:
+	.@a = getarg(0);
+	.@cid = getarg(1);
+	.@mode = getarg(4);
+	.@stage = getarg(6);
+	.@cat = callfunc("F_RG_Cat", .@mode, getarg(7));
+	.@cn$ = callfunc("F_RG_CatName", .@cat);
+	.@amt = 0;
+	if (.@mode == 1)
+		.@amt = $@RGC_rw1;
+	else if (.@mode == 2)
+		.@amt = $@RGC_rw2;
+	else {
+		for (.@k = 1; .@k <= .@stage; .@k++)
+			.@amt += $@RGC_rwstage + $@RGC_rwstep * (.@k - 1);
+	}
+	// 新增獎勵（與副本積分並存）：
+	// 個人 10 波 三轉卷軸×5、20 波 四轉卷軸×5；組隊 10 波 天賦點 1、20 波 天賦點 3；無盡每 $@RGC_endwave 波 四轉卷軸×1＋天賦點 1
+	.@item = 0;
+	.@icnt = 0;
+	.@tp = 0;
+	if (.@mode == 3) {
+		.@k = (.@stage * 5) / $@RGC_endwave;
+		.@item = $@RGC_scroll4;
+		.@icnt = .@k;
+		.@tp = .@k;	// 2026-10-27 依 10.26 需求恢復無盡天賦點
+	} else if (getarg(7) == IM_PARTY) {
+		.@tp = (.@mode == 1 ? $@RGC_tp1 : $@RGC_tp2);
+	} else {
+		.@item = (.@mode == 1 ? $@RGC_scroll3 : $@RGC_scroll4);
+		.@icnt = (.@mode == 1 ? $@RGC_sc1 : $@RGC_sc2);
+	}
+	if (.@amt <= 0 && .@icnt <= 0 && .@tp <= 0)
+		return;
+	debugmes "[RG] reward begin aid=" + .@a + " cid=" + .@cid + " mode=" + .@mode + " amt=" + .@amt + " item=" + .@item + "x" + .@icnt + " tp=" + .@tp;
+	.@orig = playerattached();
+	if (!attachrid(.@a)) {
+		if (.@orig)
+			attachrid .@orig;
+		return;
+	}
+	.@ok = 1;
+	if (!$@RGC_dailymode)
+		.@ok = callfunc("F_RG_Daily", .@cat, 1);
+	if (.@ok) {
+		.@msg$ = "";
+		if (.@amt > 0) {
+			#DUNGEON_POINT += .@amt;
+			.@msg$ = "副本積分 +" + .@amt + "（目前 " + #DUNGEON_POINT + "）";
+		}
+		if (.@icnt > 0) {
+			getitem .@item, .@icnt;
+			.@msg$ = .@msg$ + (.@msg$ != "" ? "、" : "") + getitemname(.@item) + "×" + .@icnt;
+		}
+		if (.@tp > 0) {
+			callfunc "F_TalentGrantPoints", .@tp, .@cid, 1;
+			callfunc "F_TalentLoad";
+			.@msg$ = .@msg$ + (.@msg$ != "" ? "、" : "") + "天賦點 +" + .@tp;
+		}
+		dispbottom "綿綿島肉鴿獎勵：" + .@msg$ + "。今日剩餘" + .@cn$ + "場次 " + callfunc("F_RG_Daily", .@cat, 0) + "。", 0x66FF66;
+	} else
+		dispbottom "綿綿島肉鴿：今天的" + .@cn$ + "有獎勵場次已用完，這一場沒有獎勵。", 0xAAAAAA;
+	detachrid;
+	if (.@orig)
+		attachrid .@orig;
+	debugmes "[RG] reward done aid=" + .@a;
+	return;
+
+// 2026-11-21 結算看門狗：復活圖上所有人、清替身，instance_destroy 會把人送回儲存點
+L_Abort:
+	.@iid = getarg(0);
+	$@RG_st2[.@iid] = getarg(1);	// 重試間隔 15 秒
+	.@map$ = $@RG_map$[.@iid];
+	debugmes "[RG] settle watchdog: iid=" + .@iid + " map=" + .@map$ + " wave=" + $@RG_wave[.@iid] + " stuck in state 2, force close";
+	killmonster .@map$, "RG_Core::OnEnemyDead";
+	.@n = getmapunits(BL_PC, .@map$, .@aid);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@a = .@aid[.@i];
+		callsub L_KillProxy, .@a;
+		$@RGP_iid[.@a] = 0;
+		$@RGP_pend[.@a] = 0;
+		$@RGP_pk[.@a] = 0;
+		.@cid = convertpcinfo(.@a, CPC_CHAR);
+		dispbottom "綿綿島肉鴿：結算異常，已送你回儲存點；獎勵如有缺漏請找 GM 補發。", 0xFF6666, .@cid;
+		recovery 0, .@cid;
+	}
+	instance_destroy .@iid;
+	callsub L_Clean, .@iid;
+	return;
+
+L_Clean:
+	.@iid = getarg(0);
+	for (.@k = getarraysize($@RG_list) - 1; .@k >= 0; .@k--)
+		if ($@RG_list[.@k] == .@iid)
+			deletearray $@RG_list[.@k], 1;
+	$@RG_map$[.@iid] = "";
+	$@RG_mode[.@iid] = 0;
+	$@RG_im[.@iid] = 0;
+	$@RG_state[.@iid] = 0;
+	$@RG_st2[.@iid] = 0;
+	$@RG_t0[.@iid] = 0;
+	$@RG_wave[.@iid] = 0;
+	$@RG_wt[.@iid] = 0;
+	$@RG_bt[.@iid] = 0;
+	$@RG_sp[.@iid] = 0;
+	$@RG_lv[.@iid] = 0;
+	$@RG_need[.@iid] = 0;
+	$@RG_boss[.@iid] = 0;
+	$@RG_cnt[.@iid] = 0;
+	$@RG_stage[.@iid] = 0;
+	$@RG_c0[.@iid] = 0;
+	$@RG_lda[.@iid] = 0;
+	$@RG_ldc[.@iid] = 0;
+	$@RG_px$[.@iid] = "";
+	$@RG_ros$[.@iid] = "";
+	$@RG_out$[.@iid] = "";
+	$@RG_wait$[.@iid] = "";
+	return;
+}
+
+-	script	RG_Pick	-1,{
+OnPick:
+	.@a = getcharid(3);
+	.@iid = $@RGP_iid[.@a];
+	if (!.@iid || $@RGP_pend[.@a] <= 0 || $@RG_state[.@iid] == 2 || strcharinfo(3) != $@RG_map$[.@iid] || Hp <= 0) {
+		$@RGP_pk[.@a] = 0;
+		end;
+	}
+	$@RGP_pk[.@a] = gettimetick(0);
+	.@own = 0;
+	.@list$ = "";
+	for (.@s = 0; .@s < 6; .@s++) {
+		.@si = $@RGP_sk[.@a * 10 + .@s];
+		if (!.@si)
+			continue;
+		.@own++;
+		.@list$ = .@list$ + (.@list$ == "" ? "" : "、") + $@RG_skname$[.@si] + " Lv." + $@RGP_sl[.@a * 10 + .@s];
+	}
+	for (.@i = 1; .@i <= $@RG_skn; .@i++) {
+		.@slot = -1;
+		for (.@s = 0; .@s < 6; .@s++)
+			if ($@RGP_sk[.@a * 10 + .@s] == .@i)
+				.@slot = .@s;
+		if (.@slot >= 0) {
+			if ($@RGP_sl[.@a * 10 + .@slot] < $@RG_skmax[.@i])
+				.@cand[getarraysize(.@cand)] = .@i;
+		} else if (.@own < 6)
+			.@cand[getarraysize(.@cand)] = .@i;
+	}
+	// 起始那次只出技能
+	if (.@own > 0) {
+		if ($@RGP_pow[.@a] < $@RGC_powmax)
+			.@cand[getarraysize(.@cand)] = 101;
+		if ($@RGP_cdr[.@a] < 5)
+			.@cand[getarraysize(.@cand)] = 102;
+		.@cand[getarraysize(.@cand)] = 103;
+	}
+	.@nc = getarraysize(.@cand);
+	.@menu$ = "";
+	for (.@j = 0; .@j < 4 && .@nc > 0; .@j++) {
+		.@r = 0;
+		if (.@nc > 1)
+			.@r = rand(.@nc);
+		.@opt[.@j] = .@cand[.@r];
+		deletearray .@cand[.@r], 1;
+		.@nc--;
+		.@lab$[.@j] = callsub(L_Label, .@a, .@opt[.@j]);
+		.@menu$ = .@menu$ + (.@j ? ":" : "") + .@lab$[.@j];
+	}
+	// 只用 select 不開 mes 視窗：選完即結束，不必按「關閉」（mes＋close 在換圖瞬間開啟時客戶端會卡住）
+	dispbottom "綿綿島肉鴿：副本等級 Lv." + $@RG_lv[.@iid] + "，還可以選 " + $@RGP_pend[.@a] + " 次；目前技能：" + (.@list$ == "" ? "無" : .@list$), 0xFFCC00;
+	.@sel = select(.@menu$) - 1;
+	.@o = .@opt[.@sel];
+	if ($@RGP_iid[.@a] != .@iid || $@RGP_pend[.@a] <= 0) {
+		$@RGP_pk[.@a] = 0;
+		end;
+	}
+	if (.@o <= 100) {
+		.@slot = -1;
+		for (.@s = 0; .@s < 6; .@s++)
+			if ($@RGP_sk[.@a * 10 + .@s] == .@o)
+				.@slot = .@s;
+		if (.@slot >= 0)
+			$@RGP_sl[.@a * 10 + .@slot]++;
+		else {
+			for (.@s = 0; .@s < 6; .@s++)
+				if (!$@RGP_sk[.@a * 10 + .@s])
+					break;
+			if (.@s < 6) {
+				.@k = .@a * 10 + .@s;
+				$@RGP_sk[.@k] = .@o;
+				$@RGP_sl[.@k] = 1;
+				callfunc "F_RG_Summon", .@k, .@iid, .@a;
+			}
+		}
+	} else if (.@o == 101)
+		$@RGP_pow[.@a]++;
+	else if (.@o == 102)
+		$@RGP_cdr[.@a]++;
+	else if (.@o == 103)
+		percentheal 50, 0;
+	$@RGP_pend[.@a]--;
+	$@RGP_pk[.@a] = 0;
+	dispbottom "綿綿島肉鴿：已選擇「" + .@lab$[.@sel] + "」", 0x66FF66;
+	end;
+
+// 副本圖有 mf_loadevent：客戶端讀圖完成（LoadEndAck）才觸發，記下讀完的地圖與時間給 RG_Core 判斷能否開選單
+OnPCLoadMapEvent:
+	.@m$ = strcharinfo(3);
+	for (.@k = getarraysize($@RG_list) - 1; .@k >= 0; .@k--) {
+		if ($@RG_map$[$@RG_list[.@k]] == .@m$) {
+			$@RGP_ldm$[getcharid(3)] = .@m$;
+			$@RGP_ld[getcharid(3)] = gettimetick(0);
+			break;
+		}
+	}
+	end;
+
+L_Label:
+	.@a = getarg(0);
+	.@o = getarg(1);
+	if (.@o == 101)
+		return "替身強化（攻擊 +" + $@RGC_pow + "%）";
+	if (.@o == 102)
+		return "冷卻縮短（-" + $@RGC_cdr + "%）";
+	if (.@o == 103)
+		return "回復 50% 生命";
+	for (.@s = 0; .@s < 6; .@s++)
+		if ($@RGP_sk[.@a * 10 + .@s] == .@o)
+			return "強化 " + $@RG_skname$[.@o] + " Lv." + $@RGP_sl[.@a * 10 + .@s] + " → Lv." + ($@RGP_sl[.@a * 10 + .@s] + 1);
+	return "新技能：" + $@RG_skname$[.@o] + " Lv.1";
+}

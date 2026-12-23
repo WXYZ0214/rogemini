@@ -1,0 +1,124 @@
+//============================================================================
+// 積分專員（隱藏：GM 調整＋舊道具轉換）
+// 可見 NPC「積分專員」已於 2026-11-28 整併移除；查詢／兌換改走 prontera 164,165「積分中心」
+// 變數（皆帳號永久變數，同帳角色共用）：
+//   #ONLINE_POINT  - 線上積分（獲得∕商店見 線上積分.txt）
+//   #DUNGEON_POINT - 副本積分
+//   #GAME_POINT    - 遊戲積分（NOTE: 與道具無關；帳號變數 #GAME_POINT）
+// GM：@dpoint / @dungeonpoint；@gpoint / @gamepoint（對齊 @opoint）
+// 隱藏 NPC 用 ASCII 名 PointOfficerSys，避免 bindatcmd 事件名編碼問題
+//============================================================================
+
+-	script	PointOfficerSys	-1,{
+OnInit:
+	bindatcmd "dpoint", "PointOfficerSys::OnDAtcmd", 60, 99;
+	bindatcmd "dungeonpoint", "PointOfficerSys::OnDAtcmd", 60, 99;
+	bindatcmd "gpoint", "PointOfficerSys::OnGAtcmd", 60, 99;
+	bindatcmd "gamepoint", "PointOfficerSys::OnGAtcmd", 60, 99;
+	end;
+
+OnPCLoginEvent:
+	// legacy item 39083 -> #GAME_POINT (1 item = 1 point)
+	.@converted = 0;
+	do {
+		.@found = 0;
+		getinventorylist;
+		for (.@i = 0; .@i < @inventorylist_count; .@i++) {
+			if (@inventorylist_id[.@i] == 39083) {
+				.@amt = @inventorylist_amount[.@i];
+				if (delitemidx(@inventorylist_idx[.@i])) {
+					#GAME_POINT += .@amt;
+					.@converted += .@amt;
+					.@found = 1;
+				}
+				break;
+			}
+		}
+	} while (.@found);
+	if (.@converted > 0)
+		dispbottom "[遊戲積分] 已將舊道具「遊戲積分」轉換為帳號積分 +"+.@converted+"，目前 "+#GAME_POINT+" 點。";
+	end;
+OnDAtcmd:
+	.@n = getarraysize(.@atcmd_parameters$);
+	if (.@n == 0) {
+		dispbottom "[副本積分] 帳號目前 "+#DUNGEON_POINT+" 點。";
+		dispbottom "用法：@dpoint | @dpoint add <量> | @dpoint sub <量> | @dpoint set <量>";
+		end;
+	}
+	.@act$ = .@atcmd_parameters$[0];
+	if (.@n < 2) {
+		dispbottom "[副本積分] 請指定數量。例：@dpoint add 10";
+		end;
+	}
+	.@amt = atoi(.@atcmd_parameters$[1]);
+	if (.@act$ == "add") {
+		// 2026-10-23 主人決定：GM 指令不得增加任何可兌換點數
+		dispbottom "[副本積分] GM 不可增加副本積分（指令已停用）。";
+		end;
+		#DUNGEON_POINT += .@amt;
+		dispbottom "[副本積分] 已增加 "+.@amt+"，目前 "+#DUNGEON_POINT+" 點。";
+		end;
+	}
+	if (.@act$ == "sub") {
+		#DUNGEON_POINT -= .@amt;
+		if (#DUNGEON_POINT < 0)
+			#DUNGEON_POINT = 0;
+		dispbottom "[副本積分] 已扣除 "+.@amt+"，目前 "+#DUNGEON_POINT+" 點。";
+		end;
+	}
+	if (.@act$ == "set") {
+		if (.@amt < 0)
+			.@amt = 0;
+		if (.@amt > #DUNGEON_POINT) {
+			dispbottom "[副本積分] GM 不可調高副本積分（只能調低）。";
+			end;
+		}
+		#DUNGEON_POINT = .@amt;
+		dispbottom "[副本積分] 已設為 "+#DUNGEON_POINT+" 點。";
+		end;
+	}
+	dispbottom "[副本積分] 未知動作。可用：add / sub / set";
+	end;
+
+OnGAtcmd:
+	.@n = getarraysize(.@atcmd_parameters$);
+	if (.@n == 0) {
+		dispbottom "[遊戲積分] 帳號目前 "+#GAME_POINT+" 點。";
+		dispbottom "用法：@gpoint | @gpoint add <量> | @gpoint sub <量> | @gpoint set <量>";
+		end;
+	}
+	.@act$ = .@atcmd_parameters$[0];
+	if (.@n < 2) {
+		dispbottom "[遊戲積分] 請指定數量。例：@gpoint add 10";
+		end;
+	}
+	.@amt = atoi(.@atcmd_parameters$[1]);
+	if (.@act$ == "add") {
+		// 2026-10-23 主人決定：GM 指令不得增加任何可兌換點數
+		dispbottom "[遊戲積分] GM 不可增加遊戲積分（指令已停用）。";
+		end;
+		#GAME_POINT += .@amt;
+		dispbottom "[遊戲積分] 已增加 "+.@amt+"，目前 "+#GAME_POINT+" 點。";
+		end;
+	}
+	if (.@act$ == "sub") {
+		#GAME_POINT -= .@amt;
+		if (#GAME_POINT < 0)
+			#GAME_POINT = 0;
+		dispbottom "[遊戲積分] 已扣除 "+.@amt+"，目前 "+#GAME_POINT+" 點。";
+		end;
+	}
+	if (.@act$ == "set") {
+		if (.@amt < 0)
+			.@amt = 0;
+		if (.@amt > #GAME_POINT) {
+			dispbottom "[遊戲積分] GM 不可調高遊戲積分（只能調低）。";
+			end;
+		}
+		#GAME_POINT = .@amt;
+		dispbottom "[遊戲積分] 已設為 "+#GAME_POINT+" 點。";
+		end;
+	}
+	dispbottom "[遊戲積分] 未知動作。可用：add / sub / set";
+	end;
+}

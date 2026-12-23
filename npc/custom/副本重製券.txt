@@ -1,0 +1,176 @@
+//============================================================
+// 副本重製券（39686）
+// 2026-12-22 改版：單一功能「指定副本今日次數 +1」
+//  - 每日次數制副本：只列出今天已用次數 >= 1 者，選定後該副本今日已用次數 -1（#INSC_<代碼>_N）
+//    扣券：T1～T3 1 張；T4～T6 2 張；EDDA 活體研究所、魔物終結塔 1 張
+//  - 單人秘境（#SR_Daily）、吉芬魔法大賽（自身冷卻）各 1 張
+//  - 仍有冷卻的少數副本／任務：清除所選那一個冷卻
+//  安全規則：按「確定」後才扣券，扣券後才改次數；ESC／取消不改任何東西；張數不足不扣；次數 0 不列出、不會變負數
+//============================================================
+
+-	script	InstanceResetScroll#ctrl	-1,{
+OnInit:
+	.item_id = 39686;
+	// 每日次數制副本（代碼與 套裝世代材料產出.txt／F_InsDailyTake 同一組 #INSC_<代碼>_D／_N）
+	setarray .ck$[0],"NYD","CATA","MA_B","MA_H","FACE","SPA","GL_K","BEGI","SARA","MA_C","PUMP";
+	setarray .ck$[11],"AIR","MCD","COR","TNM","XM_D","UNS","JTB","OS_A","LAB","MD_GEF","MD_PAY";
+	setarray .ck$[22],"LHZ","GLAST","STHB","DTH","REV","EOM","POP1","SWAT","MIR","SLW","NYR";
+	setarray .ck$[33],"HERBS","GHG","LOST","ADVS","THTS","GLHE","IWP","JOR","CH_T","EDDA_LAB","ETOWER";
+	setarray .cn$[0],"尼德霍格的巢穴","封印神殿","巴空納瓦湖","邦古特醫院","面蟲之巢","幽靈皇宮","舊古拉特海姆","波利村","莎拉的記憶","布瓦亞洞窟","綿綿島排水溝";
+	setarray .cn$[11],"飛空艇襲擊","危難中的查理斯頓","柯爾記憶迷宮","惡魔之塔","恐怖玩具工廠","最後的房間","惡夢吉特巴","歐斯副本","中央實驗室","週五副本","週末副本";
+	setarray .cn$[22],"沃爾徹實驗室","莎拉與芬里爾","空中要塞","拜歐斯之島","摩斯洞穴","魔神殿","白晝半月","心臟獵人戰爭基地","意識之房","韋納研究所中央室","聖域淨化";
+	setarray .cn$[33],"秘密花園","水花園","失落時光農場","欺瞞別墅","達納托斯塔台","古城挑戰","巴格研究室","混亂的蛇巢","星座塔","EDDA活體研究所","魔物終結塔";
+	setarray .cl[0],1,1,1,1,1,1,2,1,1,1,1;
+	setarray .cl[11],1,1,1,1,1,1,1,1,2,1,1;
+	setarray .cl[22],1,1,1,3,1,1,3,1,1,1,1;
+	setarray .cl[33],1,1,3,2,1,1,1,1,1,1,2;
+	setarray .cc[0],1,1,1,1,1,1,1,1,1,1,1;
+	setarray .cc[11],1,1,1,1,1,1,1,1,1,1,1;
+	setarray .cc[22],1,1,1,1,1,1,2,2,2,2,2;
+	setarray .cc[33],2,2,2,2,2,2,2,2,2,1,1;
+	.ctotal = getarraysize(.ck$);
+	// 仍有冷卻的副本／任務：kind 2＝冷卻任務、3＝吉芬魔法大賽、4＝單人秘境
+	setarray .disp$[0],"吉芬魔法大賽","單人秘境","老婆婆的戒指（面蟲之巢支線）","舊相簿的回憶（面蟲之巢支線）","多瑟伊的悲傷（面蟲之巢支線）","基頓的手鐲（面蟲之巢支線）","Deal with the Staff","無限空間","霧林迷宮","獸人的記憶","章魚洞穴";
+	setarray .kind[0],3,4,2,2,2,2,2,2,2,2,2;
+	setarray .key[0],9316,0,12326,12327,12328,12329,13188,12365,7211,12059,4197;
+	setarray .cost[0],1,1,1,1,1,1,1,1,1,1,1;
+	.total = getarraysize(.disp$);
+	debugmes "InstanceResetScroll#ctrl: daily=" + .ctotal + " cooldown=" + .total;
+	end;
+
+OnUse:
+	if (countitem(.item_id) < 1) {
+		dispbottom "[副本重製券] 背包沒有此道具。";
+		end;
+	}
+	.@cday = atoi(gettimestr("%Y%m%d", 21, gettimetick(2) - 14400));
+	.@menu$ = "";
+	.@cnt = 0;
+	for (.@i = 0; .@i < .ctotal; .@i++) {
+		.@used = (getd("#INSC_" + .ck$[.@i] + "_D") == .@cday) ? getd("#INSC_" + .ck$[.@i] + "_N") : 0;
+		if (.@used < 1)
+			continue;
+		.@pk[.@cnt] = .@i;
+		.@cnt++;
+		.@menu$ += .cn$[.@i] + "（今日 " + .@used + "/" + .cl[.@i] + "，" + .cc[.@i] + " 張）:";
+	}
+	.@ccnt = .@cnt;
+	for (.@i = 0; .@i < .total; .@i++) {
+		.@left = callfunc("F_IRS_Left", .kind[.@i], .key[.@i]);
+		if (.@left <= 0)
+			continue;
+		.@pk[.@cnt] = 1000 + .@i;
+		.@cnt++;
+		if (.kind[.@i] == 4)
+			.@menu$ += .disp$[.@i] + "（今日 1/1，" + .cost[.@i] + " 張）:";
+		else
+			.@menu$ += .disp$[.@i] + "（冷卻剩 " + callfunc("F_FreeInsTime", .@left) + "，" + .cost[.@i] + " 張）:";
+	}
+	mes "[副本重製券]";
+	mes "可讓^0000FF一個^000000副本的^0000FF今日次數 +1^000000（已用次數減 1）。";
+	mes "T1～T3 消耗 1 張；T4～T6 消耗 2 張；";
+	mes "單人秘境、吉芬、EDDA 活體研究所、魔物終結塔各 1 張。";
+	mes "持有：^FF0000" + countitem(.item_id) + "^000000 張。";
+	if (.@cnt < 1) {
+		mes "^777777目前沒有今天已使用過次數（或冷卻中）的副本。^000000";
+		close;
+	}
+	next;
+	.@s = select(.@menu$ + "取消");
+	if (.@s < 1 || .@s > .@cnt)
+		close;
+	.@pick = .@pk[.@s - 1];
+	if (.@pick >= 1000) {
+		.@idx = .@pick - 1000;
+		.@dn$ = .disp$[.@idx];
+		.@need = .cost[.@idx];
+	} else {
+		.@idx = .@pick;
+		.@dn$ = .cn$[.@idx];
+		.@need = .cc[.@idx];
+	}
+	mes "[副本重製券]";
+	mes "副本：^007FD4" + .@dn$ + "^000000";
+	if (.@pick >= 1000 && .kind[.@idx] != 4)
+		mes "效果：清除此副本／任務的進場冷卻。";
+	else
+		mes "效果：今日次數 +1（已用次數減 1）。";
+	mes "需消耗 ^FF0000" + .@need + " 張^000000副本重製券（持有 " + countitem(.item_id) + " 張）。";
+	next;
+	if (select("確定使用:取消") != 1)
+		close;
+	if (countitem(.item_id) < .@need) {
+		mes "[副本重製券]";
+		mes "張數不足（需要 " + .@need + " 張），沒有扣除任何道具。";
+		close;
+	}
+	// 確定後重新驗證（選單開著期間可能已換日或已被其他角色改動）
+	if (.@pick >= 1000) {
+		if (callfunc("F_IRS_Left", .kind[.@idx], .key[.@idx]) <= 0) {
+			mes "[副本重製券]";
+			mes "此副本目前已不需要重製，沒有扣除任何道具。";
+			close;
+		}
+		delitem .item_id, .@need;
+		callfunc "F_IRS_Clear", .kind[.@idx], .key[.@idx];
+		dispbottom "[副本重製券] 已使用 " + .@need + " 張，「" + .@dn$ + "」已重製。";
+		close;
+	}
+	.@cday = atoi(gettimestr("%Y%m%d", 21, gettimetick(2) - 14400));
+	.@key$ = .ck$[.@idx];
+	.@used = (getd("#INSC_" + .@key$ + "_D") == .@cday) ? getd("#INSC_" + .@key$ + "_N") : 0;
+	if (.@used < 1) {
+		mes "[副本重製券]";
+		mes "此副本今日次數已是全滿（可能已過 04:00 重置），沒有扣除任何道具。";
+		close;
+	}
+	delitem .item_id, .@need;
+	setd "#INSC_" + .@key$ + "_N", .@used - 1;
+	dispbottom "[副本重製券] 已使用 " + .@need + " 張，「" + .@dn$ + "」今日已用次數 " + .@used + " → " + (.@used - 1) + "（上限 " + .cl[.@idx] + "）。";
+	close;
+}
+
+function	script	F_IRS_Left	{
+	.@kind = getarg(0);
+	.@key = getarg(1);
+	if (.@kind == 2) {
+		.@st = checkquest(.@key, PLAYTIME);
+		if (.@st == 0 || .@st == 1)
+			return 1;
+		return 0;
+	}
+	if (.@kind == 3) {
+		.@l = GeffenTournament - gettimetick(2);
+		if (.@l > 0)
+			return .@l;
+		.@st = checkquest(.@key, PLAYTIME);
+		if (.@st == 0 || .@st == 1)
+			return 1;
+		return 0;
+	}
+	if (.@kind == 4) {
+		if (#SR_Daily == gettime(DT_YYYYMMDD))
+			return 1;
+	}
+	return 0;
+}
+
+function	script	F_IRS_Clear	{
+	.@kind = getarg(0);
+	.@key = getarg(1);
+	if (.@kind == 2) {
+		if (checkquest(.@key, PLAYTIME) >= 0)
+			erasequest .@key;
+		return;
+	}
+	if (.@kind == 3) {
+		GeffenTournament = 0;
+		if (checkquest(.@key, PLAYTIME) >= 0)
+			erasequest .@key;
+		return;
+	}
+	if (.@kind == 4) {
+		#SR_Daily = 0;
+	}
+	return;
+}

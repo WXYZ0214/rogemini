@@ -1,0 +1,469 @@
+//===== rAthena Script =======================================
+//= Guild Dungeon Daily Quest Coin Exchange
+//===== Description: =========================================
+//= [Official Conversion]
+//= NPCs reward from Guild Dungeon's Daily Missions.
+//===== Changelogs: ==========================================
+//= 1.0 First Version. [Cydh]
+//= 1.1 Minified the script. [Secretdataz]
+//= 1.2 Script cleanup. [aleos]
+//= 1.3 Minified Kvasir's ring part. [Lemongrass]
+//============================================================
+
+// Templates
+-	script	#GldDungeonReward	-1,{
+	if (checkweight(1304,3) == 0) {
+		mes "你身上的道具太多，無法繼續任務。";
+		mes "請減輕負重後再試一次。";
+		close;
+	}
+
+	mes "這是一台用攻城公會紀念幣兌換特殊道具的機器。";
+	mes "選擇想要的道具，並投入足夠數量的紀念幣。";
+	next;
+	while(1) {
+		switch(select("查看可兌換道具","兌換投資證書","兌換優質藥劑","兌換禮物","克瓦希爾之戒","離開")) {
+			case 1:
+				mes "[喀嚓喀嚓喵喵-GX]";
+				mes "感謝選用喀嚓喀嚓喵喵！";
+				mes "以下是可用攻城公會紀念幣購買的道具清單。";
+				next;
+				mes "= 冰霜巨人之血 =";
+				mes "由三國鍊金術聯盟共同研發的新藥。能在短時間內賦予使用者超常力量。";
+				mes "^4d4dff消耗 3000 HP，但 10 秒內對敵對玩家的物理與魔法傷害增加 100%。";
+				mes "需求等級：80 以上^000000";
+				next;
+				mes "= 巨石之核 =";
+				mes "由三國鍊金術聯盟共同研發的新藥。能在短時間內賦予使用者超常力量。";
+				mes "^4d4dff消耗 300 SP，但 10 秒內受到敵對玩家的傷害減少 50%。";
+				mes "需求等級：80 以上^000000";
+				next;
+				setarray .@status$, "暈眩", "石化", "冰凍", "睡眠", "詛咒", "沉默", "黑暗";
+				.@size = getarraysize(.@status$);
+				for(.@i = 0; .@i < .@size; ++.@i) {
+					mes "= 精靈之淚（" + .@status$[.@i] + ") =";
+					mes "由製藥天才文森研發的藥水。能在短時間內賦予使用者超常力量。";
+					mes "^4d4dff消耗 3000 HP，但 10 秒內免疫" + (.@i == 1 ? "石化" : .@status$[.@i]) + "狀態。^000000";
+					next;
+				}
+				mes "= 羽毛貝雷帽[1] =";
+				mes "舒適的天藍色帽子，飾有羽毛。";
+				mes "^4d4dffMDEF + 1，受到敵對玩家的傷害減少 10%。";
+				mes "卡片欄 [1]，除初心者外全職業可用。";
+				next;
+				mes "= 服飾羽毛貝雷帽 =";
+				mes "舒適的天藍色帽子，飾有羽毛。";
+				mes "^4d4dff服飾裝備，全職業可用。^000000";
+				next;
+				mes "清單到此結束。";
+				break;
+
+			case 2:
+				mes "[喀嚓喀嚓喵喵-GX]";
+				mes "我們用^4d4dff10 枚紀念幣^000000兌換喵掌商團的^4d4dff1 張投資證書！^000000";
+				mes "要交換嗎？";
+				next;
+				switch(select("是。","查看其他道具。")) {
+					case 1:
+						mes "[喀嚓喀嚓喵喵-GX]";
+						if (countitem(6615) > 9) {
+							mes "感謝使用我們的服務，喵！";
+							delitem 6615,10; // Siege_Guild_Coin
+							getitem 6489,1; // Cats_Invest_Certif
+						} else {
+							mes "你的紀念幣不足以兌換投資證書。";
+							mes "1 張投資證書等於 10 枚紀念幣。";
+						}
+						break;
+
+					case 2:
+						mes "[喀嚓喀嚓喵喵-GX]";
+						mes "你決定查看其他道具。";
+						break;
+				}
+				break;
+
+			case 3:
+				mes "[喀嚓喀嚓喵喵-GX]";
+				mes "你選擇了優質藥劑清單！";
+				mes "下列所有道具各需^4d4dff300 枚紀念幣^000000，喵！";
+				next;
+				switch(select("冰霜巨人之血", "巨石之核", "精靈之淚（暈眩）", "精靈之淚（冰凍）", "精靈之淚（睡眠）", "精靈之淚（詛咒）", "精靈之淚（石化）", "精靈之淚（沉默）", "精靈之淚（黑暗）", "查看其他道具。")) {
+					case 1:
+						callsub S_PurchaseMedicine, "冰霜巨人之血", 12874;
+						break;
+					case 2:
+						callsub S_PurchaseMedicine, "巨石之核", 12875;
+						break;
+					case 3:
+						callsub S_PurchaseMedicine, "精靈之淚（暈眩）", 12876;
+						break;
+					case 4:
+						callsub S_PurchaseMedicine, "精靈之淚（冰凍）", 12878;
+						break;
+					case 5:
+						callsub S_PurchaseMedicine, "精靈之淚（睡眠）", 12879;
+						break;
+					case 6:
+						callsub S_PurchaseMedicine, "精靈之淚（詛咒）", 12880;
+						break;
+					case 7:
+						callsub S_PurchaseMedicine, "精靈之淚（石化）", 12877;
+						break;
+					case 8:
+						callsub S_PurchaseMedicine, "精靈之淚（沉默）", 12881;
+						break;
+					case 9:
+						callsub S_PurchaseMedicine, "精靈之淚（黑暗）", 12882;
+						break;
+					case 10:
+						mes "你決定查看其他道具。";
+						break;
+				}
+				break;
+
+			case 4:
+				mes "[喀嚓喀嚓喵喵-GX]";
+				mes "你選擇了優質禮物清單！";
+				mes "各道具價格另列，喵！";
+				next;
+				switch(select("老舊收集冊 -500 幣", "神秘紫箱 -300 幣", "神秘箱子 -100 幣", "寶石盒 -500 幣", "面具褔袋 -500 幣", "羽毛貝雷帽","離開")) {
+					case 1:
+						callsub S_PurchaseGift, "老舊收集冊", 616, 500;
+						break;
+					case 2:
+						callsub S_PurchaseGift, "神秘紫箱", 617, 300;
+						break;
+					case 3:
+						callsub S_PurchaseGift, "神秘箱子", 603, 100;
+						break;
+					case 4:
+						callsub S_PurchaseGift, "寶石盒", 12106, 500;
+						break;
+					case 5:
+						callsub S_PurchaseGift, "面具褔袋", 12107, 500;
+						break;
+					case 6:
+						mes "[喀嚓喀嚓喵喵-GX]";
+						mes "你選擇了飾有羽毛的漂亮貝雷帽！";
+						mes "我們有可插卡的羽毛貝雷帽，以及服飾羽毛貝雷帽，喵！";
+						next;
+						switch(select("羽毛貝雷帽[1] -1500 幣","服飾羽毛貝雷帽 -800 幣","購買貝雷帽","查看其他道具。")) {
+							case 1:
+								mes "[喀嚓喀嚓喵喵-GX]";
+								mes "這是可插卡的羽毛貝雷帽！";
+								mes "需要 1500 枚紀念幣。要購買嗎？";
+								next;
+								switch(select("沒錯！","不要！")) {
+									case 1:
+										mes "[喀嚓喀嚓喵喵-GX]";
+										if (countitem(6615) > 1499) {
+											mes "感謝使用我們的服務，喵！";
+											delitem 6615,1500; // Siege_Guild_Coin
+											getitem 18755,1; // Feather_Beret_
+										} else {
+											mes "購買所選道具需要 1500 枚紀念幣。";
+											mes "你決定查看其他道具。";
+										}
+										break;
+
+									case 2:
+										mes "[喀嚓喀嚓喵喵-GX]";
+										mes "你決定查看其他道具。";
+										break;
+								}
+								break;
+
+							case 2:
+								mes "[喀嚓喀嚓喵喵-GX]";
+								mes "這是服飾羽毛貝雷帽！";
+								mes "需要 800 枚紀念幣。要購買嗎？";
+								next;
+								switch(select("沒錯！","不要！")) {
+									case 1:
+										mes "[喀嚓喀嚓喵喵-GX]";
+										if (countitem(6615) > 799) {
+											mes "感謝使用我們的服務，喵！";
+											delitem 6615,800; // Siege_Guild_Coin
+											getitem 19585,1; // C_Feather_Beret
+										} else {
+											mes "購買所選道具需要 800 枚紀念幣。";
+											mes "你決定查看其他道具。";
+										}
+										break;
+
+									case 2:
+										mes "[喀嚓喀嚓喵喵-GX]";
+										mes "你決定查看其他道具。";
+										break;
+								}
+								break;
+
+							case 3:
+								mes "[喀嚓喀嚓喵喵-GX]";
+								mes "服飾羽毛貝雷帽的染色準備作業進行中。";
+								mes "請稍後再來！";
+								mes "讓我給你看其他道具！";
+								break;
+
+							case 4:
+								mes "[喀嚓喀嚓喵喵-GX]";
+								mes "你決定查看其他道具。";
+								break;
+						}
+						break;
+
+					case 7:
+						mes "[喀嚓喀嚓喵喵-GX]";
+						mes "不使用兌換機。";
+						break;
+				}
+				break;
+
+			case 5:
+				mes "[喀嚓喀嚓喵喵-GX]";
+				mes "這是克瓦希爾之戒的分類。";
+				mes "你可以在此查看各戒指說明並購買。";
+				next;
+				switch(select("兌換克瓦希爾之戒（藍）", "兌換克瓦希爾之戒（紅）", "兌換克瓦希爾之戒（綠）", "兌換克瓦希爾之戒（褐）", "離開")) {
+					case 1:
+						mes "= 克瓦希爾之戒（藍） =";
+						mes "據說充滿賢者之神克瓦希爾力量的戒指。";
+						mes "^4d4dffMaxSP + 30。可使用『冰雪寒葉』1 級^000000";
+						mes "飾品。全職業可用。需求等級：1";
+						next;
+						mes "[喀嚓喀嚓喵喵-GX]";
+						mes "克瓦希爾之戒（藍）可用^4d4dff20 個冰霜巨人之血和 20 個巨石之核^000000購買，";
+						mes "或用^4d4dff1 枚其他顏色的克瓦希爾之戒加上 10 枚紀念幣！^000000";
+						mes "要購買嗎？";
+						next;
+						switch(select("用血與核心支付","用克瓦希爾之戒（紅）支付","用克瓦希爾之戒（綠）支付","用克瓦希爾之戒（褐）支付","離開")) {
+							case 1:
+								mes "[喀嚓喀嚓喵喵-GX]";
+								if ((countitem(12874) > 19) & (countitem(12875) > 19)) {
+									mes "已購買克瓦希爾之戒（藍）。";
+									delitem 12874,20; // Frost_Giant_Blood
+									delitem 12875,20; // Golem_Stone
+									getitem 2951,1; // Kvasir_Ring_Blue
+								} else {
+									mes "看來克瓦希爾之戒（藍）可用^4d4dff20 個冰霜巨人之血和 20 個巨石之核^000000購買。";
+									mes "你的道具不足以完成購買。請查看其他道具。";
+								}
+								break;
+
+							case 2:
+								callsub S_Kvasir, "克瓦希爾之戒（紅）", 2952, "克瓦希爾之戒（藍）", 2951;
+								break;
+
+							case 3:
+								callsub S_Kvasir, "克瓦希爾之戒（綠）", 2953, "克瓦希爾之戒（藍）", 2951;
+								break;
+
+							case 4:
+								callsub S_Kvasir, "克瓦希爾之戒（褐）", 2954, "克瓦希爾之戒（藍）", 2951;
+								break;
+
+							case 5:
+								mes "[喀嚓喀嚓喵喵-GX]";
+								mes "你決定查看其他道具。";
+								break;
+						}
+					break;
+
+					case 2:
+						mes "= 克瓦希爾之戒（紅） =";
+						mes "據說充滿賢者之神克瓦希爾力量的戒指。";
+						mes "^4d4dffMaxSP + 30。可使用『粉紅粗葉』1 級^000000";
+						mes "飾品。全職業可用。需求等級：1";
+						next;
+						mes "[喀嚓喀嚓喵喵-GX]";
+						mes "克瓦希爾之戒（紅）可用^4d4dff1 枚克瓦希爾之戒加上 10 枚紀念幣^000000購買。";
+						mes "你想用下列哪一樣兌換克瓦希爾之戒（紅）？";
+						next;
+						switch(select("克瓦希爾之戒（藍）","克瓦希爾之戒（綠）","克瓦希爾之戒（褐）","離開")) {
+							case 1:
+								callsub S_Kvasir, "克瓦希爾之戒（藍）", 2951, "克瓦希爾之戒（紅）", 2952;
+								break;
+
+							case 2:
+								callsub S_Kvasir, "克瓦希爾之戒（綠）", 2953, "克瓦希爾之戒（紅）", 2952;
+								break;
+
+							case 3:
+								callsub S_Kvasir, "克瓦希爾之戒（褐）", 2954, "克瓦希爾之戒（紅）", 2952;
+								break;
+
+							case 4:
+								mes "[喀嚓喀嚓喵喵-GX]";
+								mes "你決定查看其他道具。";
+								break;
+						}
+						break;
+
+					case 3:
+						mes "= 克瓦希爾之戒（綠） =";
+						mes "據說充滿賢者之神克瓦希爾力量的戒指。";
+						mes "^4d4dffMaxSP + 100。可使用『筮答葵葉』1 級^000000";
+						mes "飾品。全職業可用。需求等級：1";
+						next;
+						mes "[喀嚓喀嚓喵喵-GX]";
+						mes "克瓦希爾之戒（綠）可用^4d4dff1 枚克瓦希爾之戒加上 10 枚紀念幣^000000購買。";
+						mes "你想用下列哪一樣兌換克瓦希爾之戒（紅）？";
+						next;
+						switch(select("克瓦希爾之戒（藍）","克瓦希爾之戒（紅）","克瓦希爾之戒（褐）","離開")) {
+							case 1:
+								callsub S_Kvasir, "克瓦希爾之戒（藍）", 2951, "克瓦希爾之戒（綠）", 2953;
+								break;
+
+							case 2:
+								callsub S_Kvasir, "克瓦希爾之戒（紅）", 2952, "克瓦希爾之戒（綠）", 2953;
+								break;
+
+							case 3:
+								callsub S_Kvasir, "克瓦希爾之戒（褐）", 2954, "克瓦希爾之戒（綠）", 2953;
+								break;
+
+							case 4:
+								mes "[喀嚓喀嚓喵喵-GX]";
+								mes "你決定查看其他道具。";
+								break;
+						}
+						break;
+
+					case 4:
+						mes "= 克瓦希爾之戒（褐） =";
+						mes "據說充滿賢者之神克瓦希爾力量的戒指。";
+						mes "^4d4dffMaxSP + 100。可使用『世界樹之塵』1 級^000000";
+						mes "飾品。全職業可用。需求等級：1";
+						next;
+						mes "[喀嚓喀嚓喵喵-GX]";
+						mes "克瓦希爾之戒（褐）可用^4d4dff1 枚克瓦希爾之戒加上 10 枚紀念幣^000000購買。";
+						mes "你想用下列哪一樣兌換克瓦希爾之戒（紅）？";
+						next;
+						switch(select("克瓦希爾之戒（藍）","克瓦希爾之戒（紅）","克瓦希爾之戒（綠）","離開")) {
+							case 1:
+								callsub S_Kvasir, "克瓦希爾之戒（藍）", 2951, "克瓦希爾之戒（褐）", 2954;
+								break;
+
+							case 2:
+								callsub S_Kvasir, "克瓦希爾之戒（紅）", 2952, "克瓦希爾之戒（褐）", 2954;
+								break;
+
+							case 3:
+								callsub S_Kvasir, "克瓦希爾之戒（綠）", 2953, "克瓦希爾之戒（褐）", 2954;
+								break;
+
+							case 4:
+								mes "[喀嚓喀嚓喵喵-GX]";
+								mes "你決定查看其他道具。";
+								break;
+						}
+						break;
+
+					case 5:
+						mes "[喀嚓喀嚓喵喵-GX]";
+						mes "你決定查看其他道具。";
+						break;
+				}
+				break;
+
+			case 6:
+				mes "[喀嚓喀嚓喵喵-GX]";
+				mes "不使用兌換機。";
+				break;
+		}
+	}
+	close;
+
+S_PurchaseMedicine:
+	mes "[喀嚓喀嚓喵喵-GX]";
+	mes "你正在購買 1 個" + getarg(0) + "，喵！";
+	mes "你確定嗎？";
+	next;
+	switch(select("沒錯！","不要！")) {
+		case 1:
+			mes "[喀嚓喀嚓喵喵-GX]";
+			if (countitem(6615) > 299) {
+				mes "感謝使用我們的服務，喵！";
+				delitem 6615,300; // Siege_Guild_Coin
+				getitem getarg(1),1;
+			} else
+				mes "一瓶優質藥劑要價 300 枚你辛辛苦苦湊來的紀念幣……";
+			break;
+
+		case 2:
+			mes "[喀嚓喀嚓喵喵-GX]";
+			mes "你決定查看其他道具。";
+			break;
+	}
+	return;
+	
+S_PurchaseGift:
+	.@itemid = getarg(1);
+	.@price = getarg(2);
+	mes "[喀嚓喀嚓喵喵-GX]";
+	mes "你正在購買 1 個" + getarg(0) + "，喵！";
+	mes "你確定嗎？";
+	next;
+	switch(select("沒錯！","不要！")) {
+		case 1:
+			mes "[喀嚓喀嚓喵喵-GX]";
+			if (countitem(6615) >= .@price) {
+				mes "感謝使用我們的服務，喵！";
+				delitem 6615,.@price; // Siege_Guild_Coin
+				getitem .@itemid,1;
+			} else {
+				mes "你需要" + .@price + "枚紀念幣才能購買所選道具。";
+				mes "你決定查看其他道具。";
+			}
+			break;
+
+		case 2:
+			mes "[喀嚓喀嚓喵喵-GX]";
+			mes "你決定查看其他道具。";
+			break;
+	}
+	return;
+
+S_Kvasir:
+	.@fromid = getarg(1);
+	.@fromname$ = getarg(2);
+	.@toid = getarg(3);
+	.@toname$ = getarg(4);
+	
+	mes "[喀嚓喀嚓喵喵-GX]";
+	// One of Kvasir's Rings and 10 Siege_Guild_Coin
+	if( countitem( .@fromid ) > 0 && countitem( 6615 ) > 9 ){
+		mes "你有" + .@fromname$ + ".";
+		mes "要兌換成" + .@toname$ + "?";
+		next;
+		mes "[喀嚓喀嚓喵喵-GX]";
+		switch( select( "是!:離開" ) ){
+			case 1:
+				// Recheck the items once more
+				if( countitem( .@fromid ) > 0 && countitem( 6615 ) > 9 ){
+					mes "你已兌換" + .@fromname$ + "換成" + .@toname$ + ".";
+					delitem .@fromid, 1;
+					delitem 6615, 10; // Siege_Guild_Coin
+					getitem .@toid, 1;
+					close;
+				}
+				break;
+			case 2:
+				mes "你決定查看其他道具。";
+				return;
+		}
+	}
+	mes "你需要 1 個" + .@fromname$ + "和 10 枚紀念幣才能完成購買。";
+	return;
+}
+
+// Main NPCs
+alde_gld,180,163,3	duplicate(#GldDungeonReward)	ClickClick MeowMeow-GX#1	2_VENDING_MACHINE1
+pay_gld,196,176,5	duplicate(#GldDungeonReward)	ClickClick MeowMeow-GX#2	2_VENDING_MACHINE1
+gef_fild13,198,246,3	duplicate(#GldDungeonReward)	ClickClick MeowMeow-GX#3	2_VENDING_MACHINE1
+sch_gld,266,119,5	duplicate(#GldDungeonReward)	ClickClick MeowMeow-GX#4	2_VENDING_MACHINE1
+aru_gld,89,204,5	duplicate(#GldDungeonReward)	ClickClick MeowMeow-GX#5	2_VENDING_MACHINE1
+prt_gld,107,155,3	duplicate(#GldDungeonReward)	ClickClick MeowMeow-GX#6	2_VENDING_MACHINE1
+te_prt_gld,107,155,3	duplicate(#GldDungeonReward)	ClickClick MeowMeow-GX#7	2_VENDING_MACHINE1
+te_alde_gld,180,163,3	duplicate(#GldDungeonReward)	ClickClick MeowMeow-GX#8	2_VENDING_MACHINE1

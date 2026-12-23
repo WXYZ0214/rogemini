@@ -1,0 +1,1665 @@
+//===== rAthena Script =======================================
+//= 2005 ChristMas Event
+//===== By: ==================================================
+//= Brainstorm
+//===== Current Version: =====================================
+//= 1.2
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= [Official Conversion]
+//= Event 1: Louise's Kim creates Louise's Santa Hat.
+//= Event 2: Enjoy Happymerry Chistmas Event summons monsters.
+//= Event 3: Oholy requires you to hunt Deviruchi NPCs.
+//==========================================
+//= Break down of arguments used in the function:
+//=	arg(0) Originating NPC (disable)
+//=	arg(1) Next NPC to be enabled
+//=	arg(2) Map name of originating NPC
+//=	arg(3) Coordinate X to be teleported to
+//=	arg(4) Coordinate Y to be teleported to
+//===== Additional Comments: =================================
+//= 1.0 First semi-working conversion. [Brainstorm]
+//= 1.1 Refined Brainstorm's conversion. [L0ne_W0lf]
+//= 1.2 Replaced effect numerics with constants. [L0ne_W0lf]
+//= 1.2a Small update to the checkweight. (bugreport:2553). [Paradox924X]
+//============================================================
+
+// Louise's Santa Hat (Event 1)
+xmas_in,89,92,5	script	露易絲金#designer	714,{
+	mes "[設計師露易絲金]";
+	mes "錐形的紅色聖誕帽太普通了。";
+	mes "太老氣了。";
+	mes "也許在1980年代還行得通?!";
+	mes "哈哈~";
+	next;
+	mes "[設計師露易絲金]";
+	mes "如果你把它交給我，";
+	mes "我會把它改成最新款式。";
+	mes "你懂我的意思~!";
+	next;
+	mes "[設計師露易絲金]";
+	mes "你知道安東尼奧的帽子吧？";
+	mes "猜猜是誰做的？";
+	mes "你也知道，安東尼奧很難抓到，";
+	mes "那是因為我在帽子裡注入了一些力量。 ";
+	next;
+	mes "[設計師露易絲金]";
+	mes "如果你不喜歡你的帽子，";
+	mes "就帶來給我。";
+	mes "我會把它換成全新的。";
+	mes "時尚的露易絲帽子。";
+	emotion ET_THROB;
+	next;
+	if (countitem(2236) > 0) {
+		if (select("給你。:不用了。") == 1) {
+			mes "[設計師露易絲金]";
+			mes "好選擇!!";
+			mes "如果這樣做...";
+			mes "還有這個...";
+			mes "最後就會變成很棒的帽子。";
+			mes "但在那之前，我需要一些材料來製作。";
+			next;
+			if (select("需要什麼材料?:所以呢？我不想知道。") == 1) {
+				mes "[設計師露易絲金]";
+				mes "嗯，沒什麼特別的。";
+				mes "基本上，當然需要聖誕老人的帽子。";
+				mes "再加上我神奇的手指一揮，";
+				mes "就會變成非常特別的東西。";
+				mes "嗯，就是稍微漂亮一點，";
+				mes "稍微實用一點。哈哈...";
+				next;
+				mes "[設計師露易絲金]";
+				mes "總之，總結一下，需要的材料是....";
+				mes "基本上 ^0000FF聖誕帽^000000 和";
+				mes " ^0000FF 1個仙人掌刺 ^000000 用來縫製， ";
+				mes "^0000FF 10瓶聖水 ^000000 用來祈福， ";
+				mes "^0000FF 1個玫瑰念珠 ^000000 帶來好運。";
+				mes "這就足夠製作露易絲帽了。";
+				next;
+				if (countitem(952) > 0 && countitem(523) > 9 && countitem(2608) > 0) {
+					select("給你.....");
+					mes "[設計師露易絲金]";
+					mes "哇~~!! 好快!!";
+					mes "我喜歡你的風格~。";
+					mes "好!! 如果一切都準備好了，就不用猶豫了。";
+					mes "我來讓你見識設計師露易絲金的實力。";
+					emotion ET_BEST;
+					next;
+					mes "-她把帽子放進水桶裡 -";
+					mes "-裡面裝滿了聖水。-";
+					mes "-她迅速拿出帽子開始修補-";
+					mes "-一邊哼著歌。-";
+					next;
+					mes "[設計師露易絲金]";
+					mes "~跟著頭號設計師，露易絲金，~";
+					mes "~你是最受祝福的靈魂。~";
+					emotion ET_DELIGHT;
+					misceffect EF_BLESSING;
+					next;
+					mes "-她立刻把玫瑰念珠放入-";
+					mes "-不明液體中溶解。-";
+					mes "-然後用刷子，-";
+					mes "-整齊地將液體塗在 -";
+					mes "-帽子的線上。-";
+					next;
+					mes "[設計師露易絲金]";
+					mes "~跟著頭號設計師，露易絲金，~";
+					mes "~你是最幸運的靈魂。~";
+					emotion ET_DELIGHT;
+					misceffect EF_GLORIA;
+					next;
+					mes "-她開始用 -";
+					mes "-仙人掌刺和線縫製帽子。-";
+					mes " ";
+					next;
+					mes "[設計師露易絲金]";
+					mes "~這就是露易絲的奇蹟。~";
+					mes "~最有才華的設計師，~";
+					mes "~L_O_U_I_S_E K_I_M~";
+					emotion ET_THROB;
+					misceffect EF_BENEDICTIO;
+					next;
+					mes "[設計師露易絲金]";
+					mes "好了!! 全部完成~~";
+					mes "你覺得怎麼樣？";
+					mes "是不是很棒？";
+					mes "拿去吧!! 這是禮物。";
+					next;
+					mes "[設計師露易絲金]";
+					mes "我本來應該收高價的，";
+					mes "但你也知道，現在是聖誕節！";
+					mes "這是給你的禮物！";
+					mes "我不收任何費用。";
+					mes "只要告訴大家它有多好就行了。";
+					emotion ET_SMILE;
+					next;
+					mes "[設計師露易絲金]";
+					mes "無論你去哪裡，";
+					mes "無論你做什麼，";
+					mes "都不要脫下這頂帽子。";
+					mes "不管你付多少錢，";
+					mes "都買不到這頂帽子。";
+					next;
+					mes "[設計師露易絲金]";
+					mes "好了~去吧~";
+					mes "去炫耀吧！";
+					mes "~誰會比~";
+					mes "~跟露易絲在一起更快樂呢。~";
+					emotion ET_DELIGHT;
+					delitem 2236,1; //Santa's_Hat
+					delitem 952,1; //Cactus_Needle
+					delitem 523,10; //Holy_Water
+					delitem 2608,1; //Rosary
+					getitem 5136,1; //Santa's_Hat_
+					close;
+				}
+				else {
+					mes "[設計師露易絲金]";
+					mes "拜託~只要你給我材料，";
+					mes "我不收任何費用，";
+					mes "改變心意的話就來找我。";
+					emotion ET_THROB;
+					close;
+				}
+			}
+			mes "[設計師露易絲金]";
+			mes "你會後悔的！";
+			mes "再想想吧！";
+			emotion ET_SMILE;
+			close;
+		}
+		mes "[設計師露易絲金]";
+		mes "好吧~ 隨便啦~";
+		mes "不是我，";
+		mes "會失去自己的好運。";
+		emotion ET_SMILE;
+		close;
+	}
+	else {
+		mes "[設計師露易絲金]";
+		mes "也許你以後有機會得到聖誕帽，";
+		mes "好好考慮一下。";
+		mes "你可以得到設計更好的帽子，";
+		mes "而我也能炫耀我的才華。";
+		emotion ET_SMILE;
+		close;
+	}
+}
+
+// Enjoy Happymerry Chistmas Event (Event 2)
+prontera,155,285,3	script	Enjoy#enjoy	753,{
+	if (!christ_solo05){
+		mes "[Enjoy]";
+		mes "噢~~~";
+		mes "又是冬天了~~!";
+		mes "這寒冷的天氣讓";
+		mes "我的身體都凍僵了~";
+		mes "也讓我的心凍結了。";
+		mes "誰說聖誕節只有情侶能過~";
+		mes "噢~~我好孤單~!!!";
+		next;
+		mes "[Enjoy]";
+		mes "無情的姐姐!!";
+		mes "她怎麼能在聖誕節把我一個人丟下~";
+		mes "'聖誕節要和家人一起度過'";
+		mes "是我們家的家訓";
+		mes "嗯...我需要休息一下。";
+		mes "我最近好緊張~";
+		next;
+		mes "[Enjoy]";
+		mes "讓我們為孤單的單身者";
+		mes "創造一個快樂的聖誕節。";
+		mes "誰要加入我?!!";
+		mes "!!!!!!!!!!!";
+		mes "!!!!!!!!!!!!!";
+		next;
+		switch(select("哇!:嗯...我沒興趣。:我有~")){
+		case 1:
+			mes "[Enjoy]";
+			mes "好的~~!!!";
+			mes "讓我們搖滾起來!!";
+			mes "這是我的計畫!!";
+			mes "讓我們懲罰那些情侶，";
+			mes "那些對聖誕節興奮不已的情侶。";
+			mes "我就是不想看到他們幸福。";
+			next;
+			mes "[Enjoy]";
+			mes "要付諸行動，";
+			mes "我們需要召集很多同伴。";
+			mes "好!!在回來的路上到每個城鎮召集我們的同伴。 ";
+			mes "好了嗎?走吧!!";
+			next;
+			mes "[Enjoy]";
+			mes "每個人都應該有一個人的電話號碼。";
+			mes "在行動前必須保密。";
+			mes "所以我們必須非常小心。";
+			mes "嗯...";
+			mes "我知道 ^0000FFHappymerry^000000 的電話號碼。";
+			next;
+			mes "[Enjoy]";
+			mes "首先，去找 ^0000FFHappymerry^000000";
+			mes "並告訴他我們的計畫。";
+			mes "回來的路上，盡量多帶些同伴。 ";
+			next;
+			mes "["+ strcharinfo(0) +"]";
+			mes "好的，長官!!!";
+			next;
+			mes "[Enjoy]";
+			mes "噢，別忘了帶";
+			mes "5根枯死樹枝!!!";
+			mes "攻擊城鎮的必備物品~";
+			mes "哈哈哈~~";
+			emotion ET_KIK;
+			next;
+			mes "[Enjoy]";
+			mes "明白了?!!!!";
+			mes "去懲罰他們吧!!!";
+			mes "我們不是在嫉妒，";
+			mes "只是放蕩的生活不對！";
+			next;
+			mes "["+ strcharinfo(0) +"]";
+			mes "去懲罰吧!!!!!!!!!!!!!!!!!!!!!!!!!!!";
+			set christ_solo05,1;
+			close;
+		case 2:
+			mes "[Enjoy]";
+			mes "不跟我一夥的話，就滾~!!";
+			mes "從我眼前消失!!!!";
+			close;
+		case 3:
+			mes "[Enjoy]";
+			mes "......";
+			specialeffect EF_BLESSING;
+			next;
+			mes "[Enjoy]";
+			mes ".............";
+			specialeffect EF_INCAGIDEX;
+			next;
+			mes "[Enjoy]";
+			mes "........................";
+			specialeffect EF_STEELBODY;
+			next;
+			mes "[Enjoy]";
+			mes "........................";
+			mes "滾開，你這惡魔!!!!!!";
+			specialeffect EF_BEGINASURA;
+			specialeffect2 EF_HIT2;
+			set Hp,Hp/2;
+			set Hp,Hp/2;
+			close2;
+			warp "prontera",155,230;
+			end;
+		}
+	}
+	else if ((christ_solo05 > 0) && (christ_solo05 < 5)){
+		mes "[Enjoy]";
+		mes "每個人都應該有一個人的電話號碼。";
+		mes "在行動前必須保密。";
+		mes "所以我們必須非常小心。";
+		mes "嗯...";
+		mes "我知道 ^0000FFHappymerry^000000 的電話號碼。";
+		next;
+		mes "[Enjoy]";
+		mes "首先，去找 ^0000FFHappymerry^000000";
+		mes "並告訴他我們的計畫。";
+		mes "回來的路上，盡量多帶些同伴。";
+		next;
+		mes "[Enjoy]";
+		mes "噢，別忘了帶";
+		mes "5根枯死樹枝!!!";
+		mes "去懲罰情侶們吧!!!";
+		close;
+	}
+	else if (christ_solo05 == 5) {
+		if (countitem(604) > 4){
+			mes "[Enjoy]";
+			mes "你照我說的做了嗎?!!!";
+			mes "枯死樹枝帶來了嗎?讓我看看~~!!";
+			next;
+			mes "[Enjoy]";
+			mes "好了!!";
+			mes "你都準備好了!!!";
+			next;
+			mes "["+ strcharinfo(0) +"]";
+			mes "等等!!";
+			mes "其他人呢??";
+			next;
+			mes "[Enjoy]";
+			mes "你在說什麼?!";
+			mes "他們已經到了.......";
+			next;
+			mes "[Enjoy]";
+			mes "你看不見嗎?!";
+			mes "拜託~!!!!你沒事吧?!!!";
+			donpcevent "Happymerry#happymerry02::OnCommandOn";
+			donpcevent "Christ#christ02::OnCommandOn";
+			donpcevent "Mas#mas02::OnCommandOn";
+			donpcevent "Event#event02::OnCommandOn";
+			next;
+			mes "["+ strcharinfo(0) +"]";
+			mes "噢.. 是的!!!";
+			next;
+			mes "[Enjoy]";
+			mes "歡迎!! 歡迎，我的同伴們!!!";
+			mes "單身不是罪。";
+			mes "為什麼我們要躲開";
+			mes "他們的視線！";
+			mes "我討厭情侶!!";
+			mes "可憐的單身者!!";
+			next;
+			mes "[Enjoy]";
+			mes "為了那些朋友剛找到另一半的人，";
+			mes "或不得不轉身避開親吻情侶的人!!";
+			mes "你還在等什麼!!";
+			mes "為什麼我們要當受害者!!";
+			next;
+			mes "[Enjoy]";
+			mes "又是聖誕季節了!!";
+			next;
+			mes "[Enjoy]";
+			mes "我們可是";
+			mes "赤手空拳打倒怪物的戰士。";
+			mes "你不記得了嗎?!!我們從飛行船跳下來過!!";
+			mes "我們是訓練有素的單身者!!哈哈~!";
+			next;
+			mes "[Enjoy]";
+			mes "我們不必再看著";
+			mes "組隊玩家擦眼淚了。";
+			mes "不需要羨慕!!";
+			mes "這個聖誕節是屬於單身者的!! ";
+			mes "Yahoo~";
+			next;
+			mes "[All]";
+			mes "單身者的聖誕節!!!";
+			mes "不再羨慕!!不再悲傷!!不再憤怒!!!";
+			mes "單身者的聖誕節!!!";
+			next;
+			mes "-Enjoy拿走了枯死樹枝。";
+			mes "-緊緊握住。-";
+			next;
+			mes "[Enjoy]";
+			mes "讓我們懲罰情侶，";
+			mes "那些放蕩不羈的傢伙!!";
+			mes " ";
+			mes "[All]";
+			mes "去懲罰吧!!!!!";
+			emotion ET_GO;
+			emotion ET_GO, playerattached();
+			donpcevent "Happymerry#happymerry02::OnCommandEmotion";
+			donpcevent "Christ#christ02::OnCommandEmotion";
+			donpcevent "Mas#mas02::OnCommandEmotion";
+			donpcevent "Event#event02::OnCommandEmotion";
+			misceffect EF_HITLINE2;
+			delitem 604,5; //Branch_of_Dead_Tree
+			set christ_solo05,6;
+			donpcevent "Happymerry#happymerry02::OnCommandOff";
+			donpcevent "Christ#christ02::OnCommandOff";
+			donpcevent "Mas#mas02::OnCommandOff";
+			donpcevent "Event#event02::OnCommandOff";
+			close2;
+			mapannounce "prontera", "單身戰士"+ strcharinfo(0) +"的悲傷蔓延了整個城鎮。",bc_map,0x66FFCC;
+			monster "prontera",155,300,""+ strcharinfo(0) +"'s anguish",1062,1,"Enjoy#enjoy::OnMyMobDead";
+			monster "prontera",156,300,""+ strcharinfo(0) +"'s jealousy",1062,1,"Enjoy#enjoy::OnMyMobDead";
+			monster "prontera",157,300,""+ strcharinfo(0) +"'s despair",1062,1,"Enjoy#enjoy::OnMyMobDead";
+			monster "prontera",158,300,""+ strcharinfo(0) +"'s frustration",1062,1,"Enjoy#enjoy::OnMyMobDead";
+			monster "prontera",154,300,""+ strcharinfo(0) +"'s bombing",1062,1,"Enjoy#enjoy::OnMyMobDead";
+			monster "prontera",158,299,""+ strcharinfo(0) +"'s grudge",1246,1,"Enjoy#enjoy::OnMyMobDead";
+			monster "prontera",157,299,""+ strcharinfo(0) +"'s curse",1246,1,"Enjoy#enjoy::OnMyMobDead";
+			monster "prontera",156,299,""+ strcharinfo(0) +"'s anger",1246,1,"Enjoy#enjoy::OnMyMobDead";
+			monster "prontera",155,299,""+ strcharinfo(0) +"'s grief",1246,1,"Enjoy#enjoy::OnMyMobDead";
+			monster "prontera",154,299,""+ strcharinfo(0) +"'s hatred",1246,1,"Enjoy#enjoy::OnMyMobDead";
+			monster "prontera",158,298,""+ strcharinfo(0) +"'s a bitter taste of solo",1245,1,"Enjoy#enjoy::OnMyMobDead";
+			monster "prontera",157,298,""+ strcharinfo(0) +"'s couple punisher",1245,1,"Enjoy#enjoy::OnMyMobDead";
+			monster "prontera",156,298,""+ strcharinfo(0) +"'s loneliness",1245,1,"Enjoy#enjoy::OnMyMobDead";
+			monster "prontera",155,298,""+ strcharinfo(0) +"'s sobbing",1245,1,"Enjoy#enjoy::OnMyMobDead";
+			monster "prontera",154,298,""+ strcharinfo(0) +"'s darkness",1245,1,"Enjoy#enjoy::OnMyMobDead";
+			monster "prontera",158,297,""+ strcharinfo(0) +"'s depression",1244,1,"Enjoy#enjoy::OnMyMobDead";
+			monster "prontera",157,297,""+ strcharinfo(0) +"'s estrangement",1244,1,"Enjoy#enjoy::OnMyMobDead";
+			monster "prontera",156,297,""+ strcharinfo(0) +"'s nightmare",1244,1,"Enjoy#enjoy::OnMyMobDead";
+			monster "prontera",155,297,""+ strcharinfo(0) +"'s wail",1244,1,"Enjoy#enjoy::OnMyMobDead";
+			monster "prontera",154,297,""+ strcharinfo(0) +"'s whisper",1244,1,"Enjoy#enjoy::OnMyMobDead";
+			monster "prontera",158,296,""+ strcharinfo(0) +"'s regret",1588,1,"Enjoy#enjoy::OnMyMobDead";
+			monster "prontera",157,296,""+ strcharinfo(0) +"'s shadow",1588,1,"Enjoy#enjoy::OnMyMobDead";
+			monster "prontera",156,296,""+ strcharinfo(0) +"'s couplebreaker",1588,1,"Enjoy#enjoy::OnMyMobDead";
+			monster "prontera",155,296,""+ strcharinfo(0) +"'s sadness",1588,1,"Enjoy#enjoy::OnMyMobDead";
+			monster "prontera",154,296,""+ strcharinfo(0) +"'s symbol of brokenheart",1588,1,"Enjoy#enjoy::OnMyMobDead";
+			donpcevent "Enjoy#enjoy::OnCommandGo";
+			end;
+		}
+		else {
+			mes "[Enjoy]";
+			mes "時間不多了!!!";
+			mes "沒時間猶豫了!!";
+			mes "情侶們會開心地";
+			mes "享受他們的聖誕節。";
+			mes "你要就這樣放過他們嗎!!!!!";
+			mes "走吧走吧!!";
+			mes "去拿^0000FF 5根枯死樹枝^000000!!!";
+			close;
+		}
+	}
+	else {
+		mes "[Enjoy]";
+		mes "嗯.... ";
+		mes "光埋怨自己是沒用的！";
+		mes "我們孤單的人可以建立自己充滿希望的未來。";
+		mes "走吧!!";
+		mes "同伴們走吧!!!";
+		next;
+		mes "[Enjoy]";
+		mes "為了我們都能幸福的一天~!!";
+		mes "加油吧!!!";
+		mes "大家振作起來!!!";
+		mes "搖滾到幸福為止~!";
+		set christ_solo05,0;
+		close;
+	}
+
+OnMyMobDead:
+	end;
+
+OnCommandGo:
+	disablenpc "Enjoy#enjoy";
+	initnpctimer;
+	end;
+
+OnCommandStop:
+	enablenpc "Enjoy#enjoy";
+	killmonster "prontera","Enjoy#enjoy::OnMyMobDead";
+	stopnpctimer;
+	end;
+
+OnTimer3000:
+	mapannounce "prontera", "自己精煉才能滿足!!!!",bc_map,0x66FFCC;
+	end;
+
+OnTimer5000:
+	mapannounce "prontera", "在地下城組隊太浪費了!!!",bc_map,0x66FFCC;
+	end;
+
+OnTimer7000:
+	mapannounce "prontera", "有NPC在跟我搭訕!!!",bc_map,0x66FFCC;
+	end;
+
+OnTimer9000:
+	mapannounce "prontera", "從出生那天起我就一直是孤單一人!!",bc_map,0x66FFCC;
+	end;
+
+OnTimer11000:
+	mapannounce "prontera", "我們連聖誕節都在挖草藥!!",bc_map,0x66FFCC;
+	end;
+
+OnTimer13000:
+	mapannounce "prontera", "...我們是無敵的單身戰士!!!",bc_map,0x66FFCC;
+	end;
+
+OnTimer180000:
+	mapannounce "prontera", "祝所有單身戰士聖誕快樂!!",bc_map,0x66FFCC;
+	donpcevent "Enjoy#enjoy::OnCommandStop";
+	end;
+}
+
+prontera,150,286,5	script	Happymerry#happymerry02	869,{
+	end;
+
+OnInit:
+	disablenpc "Happymerry#happymerry02";
+	stopnpctimer;
+	end;
+
+OnCommandOn:
+	initnpctimer;
+	enablenpc "Happymerry#happymerry02";
+OnCommandEmotion:
+	emotion ET_GO;
+	end;
+
+OnCommandOff:
+	disablenpc "Happymerry#happymerry02";
+	stopnpctimer;
+	end;
+
+OnTimer60000:
+	donpcevent "Happymerry#happymerry02::OnCommandOff";
+	donpcevent "Christ#christ02::OnCommandOff";
+	donpcevent "Mas#mas02::OnCommandOff";
+	donpcevent "Event#event02::OnCommandOff";
+	stopnpctimer;
+	end;
+}
+
+prontera,161,286,4	script	Christ#christ02	875,{
+	end;
+OnInit:
+	disablenpc "Christ#christ02";
+	end;
+
+OnCommandOn:
+	enablenpc "Christ#christ02";
+OnCommandEmotion:
+	emotion ET_GO;
+	end;
+
+OnCommandOff:
+	disablenpc "Christ#christ02";
+	end;
+}
+
+prontera,161,281,1	script	Mas#mas02	748,{
+	end;
+OnInit:
+	disablenpc "Mas#mas02";
+	end;
+
+OnCommandOn:
+	enablenpc "Mas#mas02";
+OnCommandEmotion:
+	emotion ET_GO;
+	end;
+
+OnCommandOff:
+	disablenpc "Mas#mas02";
+	end;
+}
+
+prontera,150,281,7	script	Event#event02	881,{
+	end;
+OnInit:
+	disablenpc "Event#event02";
+	end;
+
+OnCommandOn:
+	enablenpc "Event#event02";
+OnCommandEmotion:
+	emotion ET_GO;
+	end;
+
+OnCommandOff:
+	disablenpc "Event#event02";
+	end;
+}
+
+prontera,188,177,4	script	Happymerry#happymerry	869,{
+	if (christ_solo05==1) {
+		mes "[Happymerry]";
+		mes "霍爾格倫~~!!";
+		mes "沒想到你背叛了我！不想被精煉~!!!";
+		mes "我討厭聖誕節~!";
+		emotion ET_CRY;
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "你...是...?";
+		next;
+		mes "[Happymerry]";
+		mes "你在笑什麼? 哼~!";
+		mes "至少，我從來不借別人的手";
+		mes "來精煉我的裝備！";
+		mes "我一直都很勇敢!!";
+		mes "天使之賜福? 聖母之祈福~~?!";
+		mes "情侶~~呸~!!!!!!";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "你好像就是那個人!!!";
+		mes "Enjoy在等你。";
+		mes "走吧!!!";
+		next;
+		mes "[Happymerry]";
+		mes "...!";
+		mes "那一天來了嗎？";
+		mes "去年聖誕節他幫了我，";
+		mes "當我精煉裝備失敗的時候。";
+		mes "噢，神聖的Enjoy~";
+		next;
+		mes "[Happymerry]";
+		mes "好了!我等了一年!!";
+		mes "我準備好要搞亂聖誕節了~!!";
+		mes "所以，Enjoy在哪裡？";
+		mes "他在哪裡?!";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "他在等你！";
+		mes "先去吧~";
+		mes "我聯絡完其他人就跟上。";
+		next;
+		mes "[Happymerry]";
+		mes "好的!";
+		mes "我應該要叫 ^0000FFChrist^000000 的！";
+		mes "幫我叫他！";
+		mes "我收拾好行李先走了。";
+		mes "再見！";
+		set christ_solo05,2;
+		close;
+	}
+	else if (christ_solo05 > 1) {
+		mes "[Happymerry]";
+		mes "嗯...要收拾的東西比我想的多。";
+		mes "畢竟已經一年了.....";
+		mes "總之，";
+		mes "別忘了叫 ^0000FFChrist^000000！";
+		mes "再見！";
+		close;
+	}
+	else {
+		mes "[Happymerry]";
+		mes "Holgren!!";
+		mes "沒想到你背叛了我！不想被精煉~!!!";
+		mes "我討厭聖誕節~!";
+		emotion ET_CRY;
+		next;
+		mes "[Happymerry]";
+		mes "你在笑什麼? 哼~!";
+		mes "至少，我從來不借別人的手";
+		mes "來精煉我的裝備！";
+		mes "我一直都很勇敢!!";
+		mes "天使之賜福? 聖母之祈福~~?!";
+		mes "情侶~~呸~!!!!!!";
+		close;
+	}
+}
+
+prontera,62,339,3	script	Christ#christ	875,{
+	if (christ_solo05 == 2) {
+		mes "[Christ]";
+		mes "終於~等到了!!!";
+		mes "我可以騎大嘴鳥了~!";
+		mes "為什麼要和祭師組隊?!";
+		mes "我不需要那些。";
+		mes "我只需要這隻胖嘟嘟的大嘴鳥~!";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "嗯...";
+		next;
+		mes "[Christ]";
+		mes "你是誰！";
+		mes "別想打我大嘴鳥的主意~!";
+		mes "噢~我親愛的大嘴鳥~~你害怕了嗎? 沒事的寶貝。";
+		mes "Enjoy從出生那天起就孤單一人~";
+		mes "但我?!! 才不會!!";
+		mes "我有我親愛的大嘴鳥陪我!!";
+		next;
+		mes "[Christ]";
+		mes "我要和大嘴鳥一起開派對。";
+		mes "我們一起分享聖誕蛋糕.....";
+		mes "我不會孤單的~";
+		mes "絕對不會!!!";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "其實Enjoy告訴我...";
+		next;
+		mes "[Christ]";
+		mes "嗯? 你說什麼？";
+		mes "Enjoy? 你認識他? 那你一定是Happymerry派來的人!?"
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "是的~ Happymerry派我來的...";
+		next;
+		mes "[Christ]";
+		mes "終於，那一天來了!!";
+		mes "你聽到了嗎? 大嘴鳥~";
+		mes "...我們有個了不起的計畫！";
+		mes "今年的聖誕節一定會很棒!!";
+		mes "不需要羨慕情侶!!";
+		next;
+		mes "[Christ]";
+		mes "好的!!";
+		mes "我要騎著大嘴鳥去找Enjoy~!";
+		mes "去告訴 ^0000FFMas^000000";
+		mes "這件事!!!";
+		mes "再見~~!";
+		set christ_solo05,3;
+		close;
+	}
+	else if (christ_solo05 > 2) {
+		mes "[Christ]";
+		mes "那裡見!!";
+		mes "我去找Enjoy！";
+		mes "別忘了告訴 ^0000FFMas^000000";
+		mes "這件事!!!";
+		mes "再見~~!";
+		close;
+	}
+	else {
+		mes "[Christ]";
+		mes "終於~等到了!!!";
+		mes "我可以騎大嘴鳥了~!";
+		mes "為什麼要和祭師組隊?!";
+		mes "我不需要那些。";
+		mes "我只需要這隻胖嘟嘟的大嘴鳥~!";
+		next;
+		mes "[Christ]";
+		mes "你是誰！";
+		mes "別想打我大嘴鳥的主意~!";
+		mes "噢~我親愛的大嘴鳥~~你沒被嚇到吧？沒事的親愛的。";
+		mes "Enjoy從出生那天起就孤單一人~";
+		mes "但我?!!才不會!!";
+		mes "我有我親愛的大嘴鳥陪我!!";
+		next;
+		mes "[Christ]";
+		mes "我要和大嘴鳥一起開派對。";
+		mes "我們一起分享聖誕蛋糕.....";
+		mes "我不會孤單的~";
+		mes "絕對不會!!!";
+		close;
+	}
+}
+
+prontera,163,66,7	script	Mas#mas	748,{
+	if (christ_solo05 == 3) {
+		mes "[Mas]";
+		mes "草藥!!!!!到底要多久！";
+		mes "誰知道草藥的再生時間?!!";
+		mes "我要挖草藥做藥水賣給單身者!!";
+		mes "哈哈哈!!";
+		next;
+		mes "[Mas]";
+		mes "啊~~";
+		mes "為什麼我覺得這麼空虛~。";
+		mes "雖然倉庫裡堆滿了草藥。 ";
+		mes "不~~!!!!!!";
+		mes "沒時間浪費了~~";
+		mes "來挖草藥吧.......";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "嘿~你沒事吧? 你是Mas嗎？";
+		next;
+		mes "[Mas]";
+		mes "誰...你是誰?!!!";
+		mes "嗯，我已經很久沒和陌生人說話了。";
+		mes "嗯...";
+		mes "我心裡感覺到一絲溫暖....... ";
+		mes "算了!! 我在想什麼?!!";
+		mes "走開~我要挖草藥~";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "Mas!!";
+		mes "你沒事吧?!";
+		mes "Christ派我來的。";
+		next;
+		mes "[Mas]";
+		mes "什麼!!!已經!!";
+		mes "對~沒錯!";
+		mes "我不需要再花時間挖草藥了!!";
+		mes "既然Enjoy下了命令!?!";
+		mes "我馬上就到~!!!!!";
+		next;
+		mes "[Mas]";
+		mes "...要一起去嗎？";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "不~~";
+		mes "我還有事情要做。";
+		mes "我得去告訴其他人。";
+		next;
+		mes "[Mas]";
+		mes "噢對了!!!";
+		mes "去找 ^0000FFEvent^000000。";
+		mes "嗯，再見~。";
+		mes "那裡見!!...";
+		mes "草藥~?! 情侶?! 隨便啦~~";
+		set christ_solo05,4;
+		close;
+	}
+	else if (christ_solo05 > 3) {
+		mes "[Mas]";
+		mes "失陪了，我先去找Enjoy。";
+		mes "別忘了告訴 ^0000FFEvent^000000 這件事。";
+		mes "草藥~情侶~~隨便啦~~";
+		mes "今年的聖誕節一定會很棒!!";
+		mes "哈哈哈~";
+		close;
+	}
+	else {
+		mes "[Mas]";
+		mes "草藥!!!!!到底要多久！";
+		mes "誰知道草藥的再生時間?!!";
+		mes "我要挖草藥做藥水賣給單身者!!";
+		mes "哈哈哈!!";
+		next;
+		mes "啊~~";
+		mes "為什麼我覺得這麼空虛~。";
+		mes "雖然倉庫裡堆滿了草藥。 ";
+		mes "不~~!!!!!!";
+		mes "沒時間浪費了~~";
+		mes "來挖草藥吧.......";
+		close;
+	}
+}
+
+prontera,35,209,5	script	Event#event	881,{
+	if (christ_solo05 == 4) {
+		mes "[Event]";
+		mes "........................";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "...你...是...?";
+		next;
+		mes "[Event]";
+		mes "...我也愛你~!!!";
+		emotion ET_HUK, playerattached();
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "(天啊..)";
+		next;
+		mes "[Event]";
+		mes "沒事的，Tinybee。我一點也不孤單。";
+		mes "我有芭絲特小姐和獸人小姐陪著我。";
+		mes "哈哈哈~~~";
+		next;
+		mes "-他對著右手笑著說話。-";
+		//Emotion "Event#event" ET_KIK
+		emotion ET_CHUP;
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "Mas派我來的。";
+		mes "你知道Enjoy的計畫吧？";
+		mes "...你在聽嗎？";
+		next;
+		mes "[Event]";
+		mes "...你聽到了嗎?? Tinybee？";
+		mes "那一天來了!!";
+		mes "哈哈~~~~。";
+		next;
+		mes "[Event]";
+		mes "等我，卡普拉小姐~~~";
+		mes "別那麼孤單~。";
+		mes "我會讓你的聖誕節成為難忘的美好回憶。";
+		mes "走吧Tinybee。";
+		next;
+		mes "-他繼續對右手說話-";
+		mes "-收拾好東西後向卡普拉鞠躬。-";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "終於!!! 全部通知完了!!";
+		mes "現在我該收拾好^0000FF枯死樹枝^000000";
+		mes "去懲罰情侶了!!!";
+		mes "哈哈哈..";
+		set christ_solo05,5;
+		close;
+	}
+	else if (christ_solo05 > 4) {
+		mes "[Event]";
+		mes "等我，卡普拉小姐~~~";
+		mes "別那麼孤單~。";
+		mes "我會讓你的聖誕節成為難忘的美好回憶。";
+		mes "走吧Tinybee。";
+		next;
+		mes "-他對右手說話-";
+		mes "-收拾好東西後向卡普拉鞠躬。-";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "終於!!! 全部通知完了!!";
+		mes "現在我該收拾好東西";
+		mes "去懲罰情侶了!!!";
+		mes "哈哈哈..";
+		close;
+	}
+	else {
+		mes "[Event]";
+		mes "........................";
+		next;
+		mes "[Event]";
+		mes "...我也愛你~!!!";
+		emotion ET_HUK, playerattached();
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "(天啊~)";
+		next;
+		mes "[Event]";
+		mes "沒事的Tinybee。我一點也不孤單。";
+		mes "我有芭絲特小姐和獸人小姐陪著我。";
+		mes "哈哈哈~~~";
+		next;
+		mes "-他對著右手笑著說話。-";
+		emotion ET_CHUP;
+		close;
+	}
+}
+
+// Oholy (Event 3)
+prontera,156,242,0	script	Oholy#pron::OholyDup	79,{
+	if (!christ_carol05) {
+		mes "[Oholy]";
+		mes "普世歡騰！";
+		mes "主已降臨。";
+		specialeffect EF_GLORIA;
+		next;
+		if (Sex == SEX_MALE) {
+			mes "[Oholy]";
+			mes "聖誕快樂！";
+			mes "兄弟，當你想到";
+			mes "聖誕節時，腦中浮現什麼？";
+			next;
+		}
+		else {
+			mes "[Oholy]";
+			mes "聖誕快樂！";
+			mes "姊妹，當你想到";
+			mes "聖誕節時，腦中浮現什麼？";
+			next;
+		}
+		switch(select("聖誕老人:聖誕禮物:聖誕頌歌:聖誕帽:我不喜歡情侶")) {
+		case 1:
+			mes "[Oholy]";
+			mes "聖誕老人！";
+			mes "你還保有";
+			mes "天真的童心啊，孩子!!!";
+			mes "呵呵呵。";
+			next;
+			mes "[Oholy]";
+			mes "傳說聖誕老人";
+			mes "就在那個聖誕節";
+			mes "永不結束的城鎮裡。這件事";
+			mes "只有你知我知，好嗎？";
+			next;
+			mes "[Oholy]";
+			mes "Oholy的最新頭條";
+			mes "很了不起吧？";
+			emotion ET_SMILE;
+			close;
+		case 2:
+			mes "[Oholy]";
+			mes "禮物！真好！";
+			mes "多令人興奮啊!!!";
+			mes "醒來發現";
+			mes "枕頭旁有聖誕禮物！";
+			next;
+			mes "[Oholy]";
+			mes "你聽說了嗎";
+			mes "那個每年聖誕節都會";
+			mes "突襲的壞聖誕老人，";
+			mes "搶走了聖誕老人";
+			mes "要送給好孩子的禮物！";
+			next;
+			mes "[Oholy]";
+			mes "所以，聖誕城的";
+			mes "聖誕老人懸賞";
+			mes "捉拿假聖誕老人安東尼奧。";
+			next;
+			mes "[Oholy]";
+			mes "Oholy的最新頭條";
+			mes "很了不起吧？";
+			emotion ET_SMILE;
+			close;
+		case 3:
+			mes "[Oholy]";
+			mes "沒錯！";
+			mes "頌歌是聖誕節";
+			mes "不可或缺的！我";
+			mes "小時候，聖誕節時";
+			mes "聽到頌歌總會";
+			mes "心潮澎湃。";
+			next;
+			mes "[Oholy]";
+			mes "但近來，很少";
+			mes "人唱聖誕頌歌了，";
+			mes "所以很難感受到";
+			mes "聖誕節腳步近了";
+			mes " ";
+			next;
+			mes "[Oholy]";
+			mes "因此，我決定挨家挨戶";
+			mes "唱聖誕頌歌、送禮物";
+			mes "來祝福大家";
+			mes "聖誕快樂，";
+			mes "但不幸的是，";
+			mes "邪惡的惡魔撕毀了我的頌歌樂譜!!!";
+			next;
+			mes "[Oholy]";
+			mes "我還有很多戶要拜訪。";
+			mes "我為那些聽不到";
+			mes "頌歌而失望的孩子感到難過。";
+			next;
+			menu "...我能幫忙嗎?",-;
+			mes "[Oholy]";
+			mes "天哪！你是認真的嗎？";
+			mes "噢? ?... 你聽到了嗎？";
+			mes "每個孩子都感謝你的善意。";
+			emotion ET_SMILE;
+			mes "別怕。我不會";
+			mes "要求你寫新的聖誕頌歌。";
+			next;
+			mes "[Oholy]";
+			mes "只要你有心，";
+			mes "我們沒時間浪費了。";
+			mes "讓我們去給孩子們希望吧！";
+			next;
+			mes "[Oholy]";
+			mes "那麼，請帶回來給我";
+			mes "聖誕頌歌樂譜，"+ strcharinfo(0) +"。";
+			mes "那個小惡魔應該還";
+			mes "在城裡，因為事情才發生沒多久。";
+			next;
+			mes "[Oholy]";
+			mes "請小心，因為";
+			mes "你面對的是惡魔。";
+			mes "那麼，祝你好運!!!";
+			mes " ";
+			emotion ET_BEST;
+			set christ_carol05,1;
+			close;
+		case 4:
+			mes "[Oholy]";
+			mes "聖誕帽!!";
+			mes "你知道真正的";
+			mes "聖誕帽和怪物";
+			mes "戴的完全不同嗎?!";
+			mes "我聽說一個傳聞，";
+			mes "有位匿名設計師";
+			mes "在魯提製作了那些聖誕帽。";
+			next;
+			mes "[Oholy]";
+			mes "另外，還有一個傳聞";
+			mes "關於假聖誕老人安東尼奧。";
+			mes "他被許多冒險者";
+			mes "追趕卻從未被";
+			mes "抓到，因為他的聖誕服裝。";
+			next;
+			mes "[Oholy]";
+			mes "也許他的帽子和衣服";
+			mes "有特殊功能...";
+			mes "也許那位匿名設計師";
+			mes "還住在魯提。不妨";
+			mes "去拜訪他，請他";
+			mes "做一頂新聖誕帽？";
+			next;
+			mes "[Oholy]";
+			mes "Oholy的最新頭條";
+			mes "很了不起吧？";
+			emotion ET_SMILE;
+			close;
+		case 5:
+			mes "[Oholy]";
+			mes "噢，親愛的。我也在想";
+			mes "同.樣.的... 噢，呵..呵呵。";
+			mes "算了，不只我一個人。很多人";
+			mes "今年聖誕節都這麼想。";
+			next;
+			mes "[Oholy]";
+			mes "我聽到一個奇怪的傳聞，";
+			mes "那些人正在";
+			mes "密謀今年聖誕節要做什麼。";
+			mes "...希望一切順利(*嘟囔*)";
+			next;
+			mes "[Oholy]";
+			mes "Oholy的最新頭條";
+			mes "很了不起吧？";
+			emotion ET_SMILE;
+			close;
+		}
+	}
+	else if (christ_carol05 == 1) {
+		mes "[Oholy]";
+		mes "他應該無法逃離";
+		mes "這個城鎮。請找到";
+		mes "惡魔並帶回我的";
+		mes "聖誕頌歌樂譜。";
+		mes "懲罰那個破壞聖誕節的邪惡惡魔!!!";
+		close;
+	}
+	else if (christ_carol05 == 2) {
+		if (!checkweight(1201,1)) {
+			mes "^3355FF等一下！";
+			mes "你現在帶了";
+			mes "太多東西了。";
+			mes "請使用卡普拉服務";
+			mes "存放一些物品後";
+			mes "再回來。^000000";
+			close;
+		}
+		if (MaxWeight - Weight < 2000) {
+			mes "^3355FF等一下！";
+			mes "你現在帶了";
+			mes "太多東西了。";
+			mes "請使用卡普拉服務";
+			mes "存放一些物品後";
+			mes "再回來。^000000";
+			close;
+		}
+		if (countitem(1097) > 0) {
+			mes "[Oholy]";
+			mes "天哪！ ";
+			mes "你把樂譜帶來了！";
+			mes "惡魔沒有為難你吧？";
+			mes "很高興你平安歸來。";
+			next;
+			mes "[Oholy]";
+			mes "作為回報，我來";
+			mes "唱一首樂譜上的頌歌。";
+			next;
+			mes "[Oholy]";
+			mes "嗯! 嗯嗯!!";
+			mes "~安睡吧，小孩子們，~";
+			mes "~無論你在何處；~";
+			mes "~明天就是聖誕節~";
+			mes "~在每顆星星之下。~";
+			specialeffect EF_GLORIA;
+			next;
+			mes "-你被她的歌聲感動了-";
+			mes "-你開始哼唱，然後，-";
+			mes "-開始唱下一段-";
+			next;
+			mes "["+ strcharinfo(0) +"]";
+			mes "~很快雪花就會飄落~";
+			mes "~明天你就會看到~";
+			mes "~每個願望，一個不漏，~";
+			mes "~都在樹下等候。~";
+			specialeffect2 EF_GLORIA;
+			next;
+			mes "[Oholy]";
+			mes "噢，天哪。你的聲音";
+			mes "真好聽!! 好吧!!!";
+			mes "我本來要送給";
+			mes "孩子們的，但既然你";
+			mes "找回了樂譜又唱了頌歌給我聽！";
+			next;
+			mes "-她拿來一個大袋子-";
+			mes "-在你面前打開了-";
+			next;
+			mes "[Oholy]";
+			mes "好了! 別往裡面看。";
+			mes "把手伸進去";
+			mes "隨便拿你想要的。";
+			next;
+			switch(rand(1,15)) {
+			case 1:
+				mes "[Oholy]";
+				mes "餅乾袋！";
+				mes "我個別包裝好了。";
+				mes "裡面有很多甜食。";
+				mes "聖誕快樂！";
+				emotion ET_SMILE;
+				delitem 1097,1;//Worn_Out_Page
+				set christ_carol05,3;
+				getitem 12130,7;//Cookie_Bag
+				close;
+			case 2:
+				mes "[Oholy]";
+				mes "糖果！";
+				mes "這些是";
+				mes "廚師做的。";
+				mes "非常甜美好吃。";
+				mes "聖誕快樂！";
+				emotion ET_SMILE;
+				delitem 1097,1;//Worn_Out_Page
+				set christ_carol05,3;
+				getitem 529,20;//Candy
+				close;
+			case 3:
+				mes "[Oholy]";
+				mes "拐杖糖！";
+				mes "這些是";
+				mes "廚師做的。";
+				mes "非常甜美好吃。";
+				mes "聖誕快樂！";
+				emotion ET_SMILE;
+				delitem 1097,1;//Worn_Out_Page
+				set christ_carol05,3;
+				getitem 530,15;//Candy_Striper
+				close;
+			case 4:
+				mes "[Oholy]";
+				mes "一塊蛋糕！";
+				mes "這些是";
+				mes "廚師助理烤的。";
+				mes "非常柔軟好吃。";
+				mes "聖誕快樂！";
+				emotion ET_SMILE;
+				delitem 1097,1;//Worn_Out_Page
+				set christ_carol05,3;
+				getitem 539,5;//Piece_of_Cake
+				close;
+			case 5:
+				mes "[Oholy]";
+				mes "餅乾！";
+				mes "這些是";
+				mes "廚師助理烤的。";
+				mes "非常酥脆好吃。";
+				mes "聖誕快樂！";
+				emotion ET_SMILE;
+				delitem 1097,1;//Worn_Out_Page
+				set christ_carol05,3;
+				getitem 538,10;//Well_baked_Cookie
+				close;
+			case 6:
+				mes "[Oholy]";
+				mes "蘑菇娃娃！";
+				mes "這是";
+				mes "主教托馬斯精心製作的。";
+				mes "非常可愛。";
+				mes "聖誕快樂！";
+				emotion ET_SMILE;
+				delitem 1097,1;//Worn_Out_Page
+				set christ_carol05,3;
+				getitem 743,1;//Spore_Doll
+				close;
+			case 7:
+				mes "[Oholy]";
+				mes "巴風特娃娃！";
+				mes "..........?!..........";
+				mes "這怎麼會在這裡..?!";
+				mes "哎呀，算了。";
+				mes "聖誕快樂！";
+				emotion ET_SMILE;
+				delitem 1097,1;//Worn_Out_Page
+				set christ_carol05,3;
+				getitem 750,1;//Baphomet_Doll
+				close;
+			case 8:
+				mes "[Oholy]";
+				mes "歐西里斯娃娃！";
+				mes "..........?!..........";
+				mes "這怎麼會在這裡..?!";
+				mes "哎呀，算了。";
+				mes "聖誕快樂！";
+				emotion ET_SMILE;
+				delitem 1097,1;//Worn_Out_Page
+				set christ_carol05,3;
+				getitem 751,1;//Osiris_Doll
+				close;
+			case 9:
+				mes "[Oholy]";
+				mes "蝗蟲娃娃！";
+				mes "這是";
+				mes "騎士萊特恩捐贈的。";
+				mes "他人真好。";
+				mes "聖誕快樂！";
+				emotion ET_SMILE;
+				delitem 1097,1;//Worn_Out_Page
+				set christ_carol05,3;
+				getitem 752,1;//Grasshopper_Doll
+				close;
+
+			case 10:
+				mes "[Oholy]";
+				mes "悠悠猴娃娃！";
+				mes "這是";
+				mes "刺客瑪姬亞捐贈的。";
+				mes "他人真好。";
+				mes "聖誕快樂！";
+				emotion ET_SMILE;
+				delitem 1097,1;//Worn_Out_Page
+				set christ_carol05,3;
+				getitem 753,1;//Monkey_Doll
+				close;
+			case 11:
+				mes "[Oholy]";
+				mes "浣熊娃娃！";
+				mes "這是";
+				mes "獵人雷電庫爾斯捐贈的。";
+				mes "他人真好。";
+				mes "聖誕快樂！";
+				emotion ET_SMILE;
+				delitem 1097,1;//Worn_Out_Page
+				set christ_carol05,3;
+				getitem 754,1;//Raccoondog_Doll
+				close;
+			case 12:
+				mes "[Oholy]";
+				mes "黑貓娃娃！";
+				mes "瑪格麗塔修女從";
+				mes "蘿莉麗麗怪物身上找到的。";
+				mes "她人真好。";
+				mes "希望她一切都好。";
+				mes "聖誕快樂！";
+				emotion ET_SMILE;
+				delitem 1097,1;//Worn_Out_Page
+				set christ_carol05,3;
+				getitem 7206,1;//Black_Kitty_Doll
+				close;
+			case 13:
+				mes "[Oholy]";
+				mes "吊死鬼娃娃！";
+				mes "這個娃娃是我做的。";
+				mes "是不是很可愛?!";
+				mes "聖誕快樂！";
+				emotion ET_SMILE;
+				delitem 1097,1;//Worn_Out_Page
+				set christ_carol05,3;
+				getitem 7212,1;//Hanging_Doll
+				close;
+			case 14:
+				mes "[Oholy]";
+				mes "穆納克娃娃！";
+				mes "那是來自海外";
+				mes "某個國家的。";
+				mes "一位工匠充滿熱情";
+				mes "製作了這個娃娃。";
+				mes "聖誕快樂！";
+				emotion ET_SMILE;
+				delitem 1097,1;//Worn_Out_Page
+				set christ_carol05,3;
+				getitem 7277,1;//Munak_Doll
+				close;
+			case 15:
+				mes "[Oholy]";
+				mes "聖誕帽！";
+				mes "這只在";
+				mes "聖誕季節生產。";
+				mes "不是常見的帽子。";
+				mes "聖誕快樂！";
+				emotion ET_SMILE;
+				delitem 1097,1;//Worn_Out_Page
+				set christ_carol05,3;
+				getitem 2236,1;//Santa's_Hat
+				close;
+			}
+		}
+		else {
+			mes "[Oholy]";
+			mes "歡迎回來!! 你看起來不錯。";
+			mes "兩隻手兩隻腳，看起來很好。";
+			mes "但是，我的樂譜呢?!";
+			close;
+		}
+	}
+	else {
+		mes "[Oholy]";
+		mes "非常感謝你。";
+		mes "人們甚至惡魔都";
+		mes "在聖誕節很興奮，";
+		mes "所以沒人知道";
+		mes "會發生什麼事。你還願意";
+		mes "幫我嗎？拜託~";
+		next;
+		mes "[Oholy]";
+		mes "讓我們想想鄰居，";
+		mes "在聖誕節做件好事吧！";
+		set christ_carol05,0;
+		close;
+	}
+}
+
+// Deviruchi functions
+function	script	F_carol_devi	{
+	if (christ_carol05 == 1) {
+		mes "[惡魔僕從]";
+		mes "嘿嘿，人類!!";
+		mes "你想不想出賣";
+		mes "靈魂，和我簽訂有利可圖的契約？";
+		emotion ET_CHUP;
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "喂，你！惡魔小鬼!!!";
+		mes "你這小鬼!!! 抓到你了！";
+		next;
+		mes "-你迅速抓住-";
+		mes "-惡魔小鬼的後頸-";
+		next;
+		switch(rand(1,4)) {
+		case 1:
+			mes "[惡魔僕從]";
+			mes "你在做什麼!?";
+			mes "人類？";
+			mes "放開我...馬上！";
+			emotion ET_HUK;
+			emotion ET_HUK, playerattached();
+			next;
+			mes "-惡魔小鬼迅速逃跑了-";
+			mes "-^4d4dff惡魔小鬼消失的地方，-";
+			mes "-有一張破舊的紙。^000000-";
+			mes "-來讀讀這張紙。-";
+			enablenpc getarg(1);
+			disablenpc getarg(0);
+			next;
+			mes "["+ strcharinfo(0) +"]";
+			mes "魯道夫... 如果... 大霧...";
+			mes "雪橇... 馴鹿...";
+			mes "嗯，我想我拿到需要的東西了。";
+			mes "回去找Oholy小姐吧。";
+			set christ_carol05,2;
+			getitem 1097,1; //Worn_Out_Page
+			close;
+		case 2:
+			mes "[惡魔僕從]";
+			mes "你在做什麼!?";
+			mes "人類？";
+			mes "放開我...馬上！";
+			emotion ET_HUK;
+			emotion ET_HUK, playerattached();
+			next;
+			mes "-惡魔小鬼迅速逃跑了-";
+			mes "-嘴裡嘟囔著什麼。-";
+			enablenpc getarg(1);
+			disablenpc getarg(0);
+			next;
+			mes "-你被詛咒了!!!-";
+			sc_start SC_Curse,5000,0;
+			emotion ET_HUK, playerattached();
+			close;
+		case 3:
+			mes "[惡魔僕從]";
+			mes "你在做什麼!?";
+			mes "人類？";
+			mes "放開我...馬上！";
+			emotion ET_HUK;
+			emotion ET_HUK, playerattached();
+			next;
+			mes "-惡魔小鬼迅速逃跑了-";
+			mes "-嘴裡嘟囔著什麼。-";
+			enablenpc getarg(1);
+			disablenpc getarg(0);
+			next;
+			mes "-你失明了!!!-";
+			sc_start SC_Blind,5000,0;
+			emotion ET_HUK, playerattached();
+			close;
+		case 4:
+			mes "[惡魔僕從]";
+			mes "你在做什麼!?";
+			mes "人類？";
+			mes "放開我...馬上！";
+			emotion ET_HUK;
+			emotion ET_HUK, playerattached();
+			next;
+			mes "-惡魔小鬼迅速逃跑了-";
+			mes "-嘴裡嘟囔著什麼。-";
+			enablenpc getarg(1);
+			disablenpc getarg(0);
+			next;
+			mes "-你中毒了!!!-";
+			sc_start SC_Poison,5000,0;
+			emotion ET_HUK, playerattached();
+			close;
+		}
+	}
+	else {
+		mes "[惡魔僕從]";
+		mes "嘿嘿，人類!!";
+		mes "你想不想出賣";
+		mes "靈魂，和我簽訂有利可圖的契約？";
+		emotion ET_HUK;
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "喂，你！惡魔小鬼!!!";
+		mes "你這小鬼!!! 抓到你了！";
+		next;
+		mes "-你迅速抓住-";
+		mes "-惡魔小鬼的後頸-";
+		next;
+		mes "[惡魔僕從]";
+		mes "你在做什麼!?";
+		mes "人類？";
+		mes "放開我...馬上！";
+		emotion ET_HUK;
+		emotion ET_HUK, playerattached();
+		next;
+		mes "-惡魔小鬼迅速逃跑了-";
+		mes "-嘴裡嘟囔著什麼。-";
+		mes "-你的身體突然飄浮起來。-";
+		close2;
+		warp getarg(2),getarg(3),getarg(4);
+		end;
+	}
+}
+
+function	script	F_carol_devi2	{
+	mes "[惡魔僕從]";
+	mes "嘿嘿，人類!!";
+	mes "你想不想出賣";
+	mes "靈魂，和我簽訂有利可圖的契約？";
+	emotion ET_HUK;
+	next;
+	mes "["+ strcharinfo(0) +"]";
+	mes "喂，你！惡魔小鬼!!!";
+	mes "你這小鬼!!! 抓到你了！";
+	next;
+	mes "-你迅速抓住-";
+	mes "-惡魔小鬼的後頸-";
+	next;
+	mes "[惡魔僕從]";
+	mes "你在做什麼!?";
+	mes "人類？";
+	mes "放開我...馬上！";
+	emotion ET_HUK;
+	emotion ET_HUK, playerattached();
+	next;
+	mes "-惡魔小鬼迅速逃跑了-";
+	mes "-嘴裡嘟囔著什麼。-";
+	mes "-你的身體突然飄浮起來。-";
+	close2;
+	warp getarg(0),getarg(1),getarg(2);
+	end;
+}
+
+prontera,94,297,3	script	惡魔僕從#pron_01	738,3,3,{
+	callfunc("F_carol_devi2","prontera",155,230);
+	end;
+
+OnTouch:
+	callfunc("F_carol_devi","惡魔僕從#pron_01","惡魔僕從#pron_02","prontera",155,230);
+	end;
+}
+
+prontera,205,242,3	script	惡魔僕從#pron_02	738,3,3,{
+	callfunc("F_carol_devi2","prontera",155,230);
+	end;
+
+OnTouch:
+	callfunc("F_carol_devi","惡魔僕從#pron_02","惡魔僕從#pron_03","prontera",155,230);
+	end;
+}
+
+prontera,126,118,3	script	惡魔僕從#pron_03	738,3,3,{
+	callfunc("F_carol_devi2","prontera",155,230);
+	end;
+
+OnTouch:
+	callfunc("F_carol_devi","惡魔僕從#pron_03","惡魔僕從#pron_01","prontera",155,230);
+	end;
+}
+
+// Payon
+payon,165,153,3	duplicate(OholyDup)	Oholy#payon	79
+payon,142,203,3	script	惡魔僕從#payon_01	738,3,3,{
+	callfunc("F_carol_devi2","payon",166,60);
+	end;
+
+OnTouch:
+	callfunc("F_carol_devi","惡魔僕從#payon_01","惡魔僕從#payon_02","payon",166,60);
+	end;
+}
+
+payon,248,239,3	script	惡魔僕從#payon_02	738,3,3,{
+	callfunc("F_carol_devi2","payon",166,60);
+	end;
+
+OnTouch:
+	callfunc("F_carol_devi","惡魔僕從#payon_02","惡魔僕從#payon_03","payon",166,60);
+	end;
+}
+
+payon,140,56,3	script	惡魔僕從#payon_03	738,3,3,{
+	callfunc("F_carol_devi2","payon",166,60);
+	end;
+
+OnTouch:
+	callfunc("F_carol_devi","惡魔僕從#payon_03","惡魔僕從#payon_01","payon",166,60);
+	end;
+}
+
+morocc,161,85,0	duplicate(OholyDup)	Oholy#morocc	79
+morocc,52,134,3	script	惡魔僕從#morocc_01	738,3,3,{
+	callfunc("F_carol_devi2","morocc",160,51);
+	end;
+
+OnTouch:
+	callfunc("F_carol_devi","惡魔僕從#morocc_01","惡魔僕從#morocc_02","morocc",160,51);
+	end;
+}
+
+morocc,210,264,3	script	惡魔僕從#morocc_02	738,3,3,{
+	callfunc("F_carol_devi2","morocc",160,51);
+	end;
+
+OnTouch:
+	callfunc("F_carol_devi","惡魔僕從#morocc_02","惡魔僕從#morocc_03","morocc",160,51);
+	end;
+}
+
+morocc,223,74,3	script	惡魔僕從#morocc_03	738,3,3,{
+	callfunc("F_carol_devi2","morocc",160,51);
+	end;
+
+OnTouch:
+	callfunc("F_carol_devi","惡魔僕從#morocc_03","惡魔僕從#morocc_01","morocc",160,51);
+	end;
+}
+
+// Geffen
+geffen,120,188,0	duplicate(OholyDup)	Oholy#geffen	79
+geffen,173,163,3	script	惡魔僕從#geffen_01	738,3,3,{
+	callfunc("F_carol_devi2","geffen",120,34);
+	end;
+
+OnTouch:
+	callfunc("F_carol_devi","惡魔僕從#geffen_01","惡魔僕從#geffen_02","geffen",120,34);
+	end;
+}
+
+geffen,49,95,3	script	惡魔僕從#geffen_02	738,3,3,{
+	callfunc("F_carol_devi2","geffen",120,34);
+	end;
+
+OnTouch:
+	callfunc("F_carol_devi","惡魔僕從#geffen_02","惡魔僕從#geffen_03","geffen",120,34);
+	end;
+}
+
+geffen,111,101,3	script	惡魔僕從#geffen_03	738,3,3,{
+	callfunc("F_carol_devi2","geffen",120,34);
+	end;
+
+OnTouch:
+	callfunc("F_carol_devi","惡魔僕從#geffen_03","惡魔僕從#geffen_01","geffen",120,34);
+	end;
+}
+
+// Alberta
+alberta,54,237,0	duplicate(OholyDup)	Oholy#alberta	79
+alberta,97,86,3	script	惡魔僕從#alberta_01	738,3,3,{
+	callfunc("F_carol_devi2","alberta",28,235);
+	end;
+
+OnTouch:
+	callfunc("F_carol_devi","惡魔僕從#alberta_01","惡魔僕從#alberta_02","alberta",28,235);
+	end;
+}
+
+alberta,180,48,3	script	惡魔僕從#alberta_02	738,3,3,{
+	callfunc("F_carol_devi2","alberta",28,235);
+	end;
+
+OnTouch:
+	callfunc("F_carol_devi","惡魔僕從#alberta_02","惡魔僕從#alberta_03","alberta",28,235);
+	end;
+}
+
+alberta,54,132,3	script	惡魔僕從#alberta_03	738,3,3,{
+	callfunc("F_carol_devi2","alberta",28,235);
+	end;
+
+OnTouch:
+	callfunc("F_carol_devi","惡魔僕從#alberta_03","惡魔僕從#alberta_01","alberta",28,235);
+	end;
+}

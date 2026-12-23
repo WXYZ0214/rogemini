@@ -1,0 +1,212 @@
+//===== 自由仙境 ==============================================
+//= 拳聖（Star Gladiator）日月星綁定重置
+//= 場所：PC_FEEL_SUN/MOON/STAR；怪物：PC_HATE_MOB_SUN/MOON/STAR
+//= 費用可調：.zeny_one / .zeny_feel_all / .zeny_hate_all / .zeny_all
+//= 個別重置：編譯前用腳本清單槽（保留槽須小退）；.enable_one_slot=1 後走 sgresetfeel（待編譯）
+//= 僅測服；@reloadscript 生效
+//============================================================
+
+prontera,143,175,4	script	拳聖重置師	748,{
+	function SgFeelName;
+	function SgHateName;
+	function SgDoFeelOne;
+	function SgDoHateOne;
+
+	if ((eaclass()&EAJ_UPPERMASK) != EAJ_STAR_GLADIATOR) {
+		mes "[拳聖重置師]";
+		mes "只有拳聖才能使用我的服務。";
+		close;
+	}
+
+	mes "[拳聖重置師]";
+	mes "我能幫你清除太陽／月亮／星星的";
+	mes "^0000FF場所^000000與^0000FF登錄怪物^000000綁定。";
+	mes "費用（Zeny，可調）：";
+	mes "單項 " + .zeny_one + "／全場所 " + .zeny_feel_all;
+	mes "全怪物 " + .zeny_hate_all + "／一次全清 " + .zeny_all;
+	next;
+
+	switch(select("查看目前綁定:重置場所（選日月星）:重置登錄怪物（選日月星）:重置全部場所:重置全部登錄怪物:一次全重置場所+怪物:離開")) {
+	case 1:
+		mes "[拳聖重置師]";
+		mes "太陽場所：" + SgFeelName(0);
+		mes "月亮場所：" + SgFeelName(1);
+		mes "星星場所：" + SgFeelName(2);
+		mes "太陽怪物：" + SgHateName(0);
+		mes "月亮怪物：" + SgHateName(1);
+		mes "星星怪物：" + SgHateName(2);
+		close;
+	case 2:
+		mes "[拳聖重置師]";
+		mes "要重置哪個場所？各 " + .zeny_one + " Zeny。";
+		next;
+		.@t = select("太陽場所:月亮場所:星星場所:取消") - 1;
+		if (.@t == 3) close;
+		if (Zeny < .zeny_one) {
+			mes "[拳聖重置師]";
+			mes "Zeny 不足（需要 " + .zeny_one + "）。";
+			close;
+		}
+		mes "[拳聖重置師]";
+		mes "確定重置？清除後請用「太陽月亮和星星的感覺」重新登錄。";
+		if (!.enable_one_slot)
+			mes "^FF0000其他未清的場所請小退重登一次才會恢復。^000000";
+		next;
+		if (select("確定:取消") == 2) close;
+		Zeny -= .zeny_one;
+		SgDoFeelOne(.@t);
+		mes "[拳聖重置師]";
+		mes "已重置該場所綁定。";
+		if (!.enable_one_slot)
+			mes "請小退重登以套用仍保留的場所。";
+		close;
+	case 3:
+		mes "[拳聖重置師]";
+		mes "要重置哪個登錄怪物？各 " + .zeny_one + " Zeny。";
+		next;
+		.@t = select("太陽怪物:月亮怪物:星星怪物:取消") - 1;
+		if (.@t == 3) close;
+		if (Zeny < .zeny_one) {
+			mes "[拳聖重置師]";
+			mes "Zeny 不足（需要 " + .zeny_one + "）。";
+			close;
+		}
+		mes "[拳聖重置師]";
+		mes "確定重置？清除後請用「太陽月亮和星星的憎惡」重新登錄。";
+		if (!.enable_one_slot)
+			mes "^FF0000其他未清的怪物請小退重登一次才會恢復。^000000";
+		next;
+		if (select("確定:取消") == 2) close;
+		Zeny -= .zeny_one;
+		SgDoHateOne(.@t);
+		mes "[拳聖重置師]";
+		mes "已重置該登錄怪物。";
+		if (!.enable_one_slot)
+			mes "請小退重登以套用仍保留的怪物。";
+		close;
+	case 4:
+		if (Zeny < .zeny_feel_all) {
+			mes "[拳聖重置師]";
+			mes "Zeny 不足（需要 " + .zeny_feel_all + "）。";
+			close;
+		}
+		mes "[拳聖重置師]";
+		mes "將清除太陽／月亮／星星全部場所，費用 " + .zeny_feel_all + "。";
+		next;
+		if (select("確定:取消") == 2) close;
+		Zeny -= .zeny_feel_all;
+		resetfeel;
+		mes "[拳聖重置師]";
+		mes "已重置全部場所。";
+		close;
+	case 5:
+		if (Zeny < .zeny_hate_all) {
+			mes "[拳聖重置師]";
+			mes "Zeny 不足（需要 " + .zeny_hate_all + "）。";
+			close;
+		}
+		mes "[拳聖重置師]";
+		mes "將清除全部登錄怪物，費用 " + .zeny_hate_all + "。";
+		next;
+		if (select("確定:取消") == 2) close;
+		Zeny -= .zeny_hate_all;
+		resethate;
+		mes "[拳聖重置師]";
+		mes "已重置全部登錄怪物。";
+		close;
+	case 6:
+		if (Zeny < .zeny_all) {
+			mes "[拳聖重置師]";
+			mes "Zeny 不足（需要 " + .zeny_all + "）。";
+			close;
+		}
+		mes "[拳聖重置師]";
+		mes "將一次清除全部場所與登錄怪物，費用 " + .zeny_all + "。";
+		next;
+		if (select("確定:取消") == 2) close;
+		Zeny -= .zeny_all;
+		resetfeel;
+		resethate;
+		mes "[拳聖重置師]";
+		mes "已全部重置。";
+		close;
+	case 7:
+		close;
+	}
+	end;
+
+	function SgFeelName {
+		.@i = getarg(0);
+		.@v$[0] = "PC_FEEL_SUN";
+		.@v$[1] = "PC_FEEL_MOON";
+		.@v$[2] = "PC_FEEL_STAR";
+		.@idx = getd(.@v$[.@i]);
+		if (.@idx <= 0)
+			return "未登錄";
+		return "已登錄（mapindex " + .@idx + "）";
+	}
+
+	function SgHateName {
+		.@i = getarg(0);
+		.@v$[0] = "PC_HATE_MOB_SUN";
+		.@v$[1] = "PC_HATE_MOB_MOON";
+		.@v$[2] = "PC_HATE_MOB_STAR";
+		.@raw = getd(.@v$[.@i]);
+		if (.@raw <= 0)
+			return "未登錄";
+		.@mob = .@raw - 1;
+		.@name$ = getmonsterinfo(.@mob, MOB_NAME);
+		if (.@name$ == "" || .@name$ == "null")
+			return "ID " + .@mob;
+		return .@name$ + "（" + .@mob + "）";
+	}
+
+	function SgDoFeelOne {
+		.@t = getarg(0);
+		if (.enable_one_slot) {
+			sgresetfeel .@t;
+			return;
+		}
+		.@v$[0] = "PC_FEEL_SUN";
+		.@v$[1] = "PC_FEEL_MOON";
+		.@v$[2] = "PC_FEEL_STAR";
+		.@k[0] = getd(.@v$[0]);
+		.@k[1] = getd(.@v$[1]);
+		.@k[2] = getd(.@v$[2]);
+		resetfeel;
+		for (.@i = 0; .@i < 3; .@i++) {
+			if (.@i != .@t && .@k[.@i] > 0)
+				setd .@v$[.@i], .@k[.@i];
+		}
+		return;
+	}
+
+	function SgDoHateOne {
+		.@t = getarg(0);
+		if (.enable_one_slot) {
+			sgresethate .@t;
+			return;
+		}
+		.@v$[0] = "PC_HATE_MOB_SUN";
+		.@v$[1] = "PC_HATE_MOB_MOON";
+		.@v$[2] = "PC_HATE_MOB_STAR";
+		.@k[0] = getd(.@v$[0]);
+		.@k[1] = getd(.@v$[1]);
+		.@k[2] = getd(.@v$[2]);
+		resethate;
+		for (.@i = 0; .@i < 3; .@i++) {
+			if (.@i != .@t && .@k[.@i] > 0)
+				setd .@v$[.@i], .@k[.@i];
+		}
+		return;
+	}
+
+OnInit:
+	.zeny_one = 100000;
+	.zeny_feel_all = 300000;
+	.zeny_hate_all = 300000;
+	.zeny_all = 500000;
+	.enable_one_slot = 0;
+	waitingroom "拳聖重置",0;
+	end;
+}

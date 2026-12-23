@@ -1,0 +1,46 @@
+//============================================================
+// 11/29 綿綿島肉鴿斷線補發（組隊 20 波）臨時腳本
+// 獎：#DUNGEON_POINT +25、天賦點 +3；mail 通知
+// 防重：#RG_COMP_20261129
+//============================================================
+
+-	script	_RG_Comp_20261129	-1,{
+OnInit:
+	setarray .aids[0], 2000008, 2000655, 2000305;
+	.n = getarraysize(.aids);
+	.sender$ = "自由仙境營運團隊";
+	.title$ = "綿綿島肉鴿補發";
+	.body$ = "11/29 組隊 20 波通關時因斷線未收到結算獎勵，補發：副本積分 +25、天賦點 +3。若已領取請忽略。先前公告誤寫 11/28 日期，以此為準。自由仙境營運團隊 敬上";
+	freeloop(1);
+	.@on = 0;
+	for (.@i = 0; .@i < .n; .@i++) {
+		if (!attachrid(.aids[.@i]))
+			continue;
+		.@on += callsub(L_Give);
+		detachrid;
+	}
+	freeloop(0);
+	debugmes "[RG Comp 20261129] targets=" + .n + " online_gave=" + .@on;
+	end;
+
+OnPCLoginEvent:
+	callsub L_Give;
+	end;
+
+L_Give:
+	if (#RG_COMP_20261129)
+		return 0;
+	.@ok = 0;
+	for (.@i = 0; .@i < getarraysize(.aids); .@i++)
+		if (.aids[.@i] == getcharid(3))
+			.@ok = 1;
+	if (!.@ok)
+		return 0;
+	.@cid = getcharid(0);
+	#DUNGEON_POINT += 25;
+	callfunc "F_TalentGrantPoints", 3, .@cid, 1;
+	mail .@cid, .sender$, .title$, .body$, 0;
+	#RG_COMP_20261129 = 1;
+	dispbottom "【肉鴿補發】副本積分 +25、天賦點 +3 已補發（信箱已通知）。";
+	return 1;
+}

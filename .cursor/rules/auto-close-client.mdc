@@ -1,0 +1,26 @@
+---
+description: 需要關閉本機遊戲客戶端才能做的操作，可自動關閉 freero.exe（2026-12-21 主人定案）
+alwaysApply: true
+---
+
+# 自動關閉本機遊戲客戶端（2026-12-21 主人定案）
+
+主人授權：**操作需要關閉遊戲才能進行時，AI 可直接自動關閉主人本機的遊戲客戶端，不必先問。**
+
+## 適用範圍（只限客戶端）
+
+- 只限 **本機客戶端** `C:\Users\adi\Desktop\自由仙境` 底下執行的 `freero.exe`（含同目錄的其他 Ragexe／更新器，如檔案被鎖住）。
+- 典型情境：要覆蓋／改名被客戶端鎖住的 GRF、`DATA.INI`、lub、dll、exe；換客戶端資源後要求重開才能生效的測試。
+
+## 怎麼關
+
+1. 只認路徑在 `自由仙境\` 的進程（`Get-Process freero | Where-Object { $_.Path -like 'C:\Users\adi\Desktop\自由仙境\*' }`），不要誤殺其他目錄的同名程式。
+2. 先 `CloseMainWindow()` 正常關，等約 5 秒；仍在才 `Stop-Process -Force`。
+3. 關完在回覆中告知主人「已關閉遊戲客戶端（原因）」；做完後提醒主人重開測試，**不要**自動幫主人重開。
+
+## 不包含（仍照原規則）
+
+- **伺服器四端**（login／char／map／web-server，測服或正式）：停／開仍須主人明確下令（`compile-deploy.mdc`、`prod-dev-environments.mdc`）。
+- **ROWEB**：停／開仍須主人下令（`roweb-restart.mdc`）。
+- 玩家的客戶端、其他電腦：無權限也不處理。
+- 發布客戶端更新仍須主人說「發布」（`publish-only-on-request.mdc`）。

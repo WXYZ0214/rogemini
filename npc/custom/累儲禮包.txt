@@ -1,0 +1,150 @@
+//===== 累積贊助禮包 ==========================================
+//= GM：@item 39085 / 39086 / 39087 發放，玩家雙擊開啟
+//= 39085 NT$6,000｜39086 NT$10,000｜39087 NT$20,000
+//= 亦可由贊助專員「領取階段獎勵」呼叫（需累積達標）
+//= 20261104：6000/10000/20000 送永久 VIP；已是 VIP 改 6228/6232
+//= 2026-11-17：6000 只送終生 VIP；已永久改 6228/6232；舊包/Zeny 拿掉
+//= 2026-10-25：僅 6000 檔送永久 VIP（已是不補償）；10000/20000 不送 VIP
+//= 中秋期間另 call midautumn_donate_extra（星芒／套裝額外；不取代本獎勵）
+//= 防重複：donate_tier_claim（account_id + tier）
+//= 2026-10-26：禮包內所有道具改為帳號綁定（BOUND_ACCOUNT）
+//============================================================
+
+// 單筆贊助「活動贊助額外贈禮盒 39167」數量 N（2026-10-26 老闆定；贊助專員審核通過時呼叫）
+// 1000-2999=1；3000-4999=3；5000-6999=5；7000-9999=5；10000以上=10；<1000=0
+function	script	donate_gift_box_n	{
+	.@amt = getarg(0);
+	if (.@amt >= 10000) return 10;
+	if (.@amt >= 7000) return 5;	// 2026-10-26 依海報改 5
+	if (.@amt >= 5000) return 5;
+	if (.@amt >= 3000) return 3;
+	if (.@amt >= 1000) return 1;
+	return 0;
+}
+
+function	script	donate_pack_log	{
+	.@item = getarg(0);
+	.@detail$ = getarg(1);
+	query_sql("INSERT INTO `gm_tool_log` (`account_id`,`char_id`,`char_name`,`item_id`,`action`,`detail`,`ip`,`created_at`) VALUES (" + getcharid(3) + "," + getcharid(0) + ",'" + escape_sql(strcharinfo(0)) + "'," + .@item + ",'donate_pack','" + escape_sql(.@detail$) + "','" + escape_sql(getcharip()) + "'," + gettimetick(2) + ")");
+	return;
+}
+
+function	script	donate_pack_is_permanent_vip	{
+	.@aid = getcharid(3);
+	.@ret = query_sql("SELECT `vip_base_level`, IFNULL(`vip_expire`,0) FROM `pandas_vip_level` WHERE `account_id` = " + .@aid, .@base, .@expire);
+	return (.@ret > 0 && .@base[0] >= 4);
+}
+
+function	script	donate_pack_is_already_vip	{
+	.@aid = getcharid(3);
+	.@ret = query_sql("SELECT IFNULL(`vip_level`,0), IFNULL(`vip_base_level`,0), IFNULL(`vip_expire`,0) FROM `pandas_vip_level` WHERE `account_id` = " + .@aid, .@vl, .@vb, .@ex);
+	if (.@ret <= 0) return 0;
+	if (.@vb[0] >= 4 && .@ex[0] == 0) return 1;
+	if (.@vl[0] >= 4 && .@ex[0] > gettimetick(2)) return 1;
+	return 0;
+}
+
+function	script	donate_pack_set_vip	{
+	.@aid = getcharid(3);
+	if (callfunc("donate_pack_is_permanent_vip"))
+		return 0;
+	query_sql("INSERT INTO `pandas_vip_level` (`account_id`, `vip_level`, `vip_base_level`, `vip_expire`) VALUES (" + .@aid + ", 5, 5, NULL) ON DUPLICATE KEY UPDATE `vip_level` = 5, `vip_base_level` = 5, `vip_expire` = NULL");
+	@vip_level = 5;
+	refresh_pandas_vip;
+	dispbottom "[累積贊助禮包] 帳號已獲得永久 VIP，加成已即時生效。";
+	return 1;
+}
+
+// getarg(0)=6000|10000|20000
+// getarg(1)=1 時需 donate_total 達標（贊助專員領獎）；0／省略＝禮包道具開啟
+// 回傳：1成功 0失敗（已領／未達／負重）
+function	script	donate_pack_open	{
+	.@tier = getarg(0);
+	.@need_total = getarg(1, 0);
+	.@aid = getcharid(3);
+
+	.@claimed = 0;
+	query_sql("SELECT 1 FROM `donate_tier_claim` WHERE `account_id` = " + .@aid + " AND `tier` = " + .@tier + " LIMIT 1", .@claimed);
+	if (.@claimed) {
+		if (callfunc("midautumn_donate_extra", .@tier) == 1)
+			return 1;
+		dispbottom "[累積贊助禮包] 此門檻獎勵已領過，無法重複領取。";
+		return 0;
+	}
+
+	if (.@need_total) {
+		.@total = 0;
+		query_sql("SELECT IFNULL(`total_amount`,0) FROM `donate_total` WHERE `account_id` = " + .@aid + " LIMIT 1", .@total);
+		if (.@total < .@tier) {
+			dispbottom "[累積贊助禮包] 累積未達 NT$" + .@tier + "（目前 " + .@total + "）。";
+			return 0;
+		}
+	}
+
+	// 2026-10-25 新制：只有 6000 檔送永久 VIP（已是永久 VIP 不補償）；10000／20000 不送 VIP
+	if (.@tier == 6000) {
+		// 2026-11-17 定案：只送終生 VIP；已永久(vip_base_level>=4)改送 6228×1+6232×1；舊包道具/Zeny 拿掉
+		.@was_perm = callfunc("donate_pack_is_permanent_vip");
+		if (.@was_perm) {
+			if (checkweight(6228, 1, 6232, 1) == 0) {
+				dispbottom "[累積贊助禮包] 背包或負重不足，無法領取。";
+				return 0;
+			}
+			getitembound 6228, 1, BOUND_ACCOUNT;
+			getitembound 6232, 1, BOUND_ACCOUNT;
+			query_sql("INSERT INTO `donate_tier_claim` (`account_id`,`tier`) VALUES (" + .@aid + ",6000)");
+			callfunc "donate_pack_log", 39085, "tier=6000 v20261117 perm+9";
+			dispbottom "[累積贊助6000] 已是永久 VIP，改送武器精煉+9券 ×1、防具精煉+9券 ×1。";
+		} else {
+			callfunc "donate_pack_set_vip";
+			query_sql("INSERT INTO `donate_tier_claim` (`account_id`,`tier`) VALUES (" + .@aid + ",6000)");
+			callfunc "donate_pack_log", 39085, "tier=6000 v20261117 lifetime VIP";
+			dispbottom "[累積贊助6000] 帳號已獲得終生 VIP。";
+		}
+		callfunc "midautumn_donate_extra", 6000;
+		return 1;
+	}
+
+	if (.@tier == 10000) {
+		if (checkweight(39088, 1, 6229, 1, 6233, 1, 6228, 1, 6232, 1) == 0) {
+			dispbottom "[累積贊助禮包] 背包或負重不足，無法領取。";
+			return 0;
+		}
+		.@was_vip = callfunc("donate_pack_is_already_vip");
+		callfunc "donate_pack_set_vip";
+		if (.@was_vip) {
+			getitembound 6228, 1, BOUND_ACCOUNT;
+			getitembound 6232, 1, BOUND_ACCOUNT;
+		}
+		getitembound 39088, 1, BOUND_ACCOUNT;
+		getitembound 6229, 1, BOUND_ACCOUNT;
+		getitembound 6233, 1, BOUND_ACCOUNT;
+		Zeny = Zeny + 100000000;
+		query_sql("INSERT INTO `donate_tier_claim` (`account_id`,`tier`) VALUES (" + .@aid + ",10000)");
+		callfunc "donate_pack_log", 39086, "tier=10000 v20261104";
+		dispbottom "[累積贊助10000] 黃金卡冊×1、+8武器券、+8防具券、1億 Zeny。";
+		callfunc "midautumn_donate_extra", 10000;
+		return 1;
+	}
+
+	if (.@tier == 20000) {
+		if (checkweight(39088, 2, 12246, 10, 6228, 2, 6232, 2) == 0) {
+			dispbottom "[累積贊助禮包] 背包或負重不足，無法領取。";
+			return 0;
+		}
+		callfunc "donate_pack_set_vip";
+		getitembound 39088, 2, BOUND_ACCOUNT;
+		getitembound 12246, 10, BOUND_ACCOUNT;
+		getitembound 6228, 2, BOUND_ACCOUNT;
+		getitembound 6232, 2, BOUND_ACCOUNT;
+		Zeny = Zeny + 300000000;
+		query_sql("INSERT INTO `donate_tier_claim` (`account_id`,`tier`) VALUES (" + .@aid + ",20000)");
+		callfunc "donate_pack_log", 39087, "tier=20000 v20261104";
+		dispbottom "[累積贊助20000] 黃金卡冊×2、魔卡冊×10、+9武器券×2、+9防具券×2、3億 Zeny。";
+		callfunc "midautumn_donate_extra", 20000;
+		return 1;
+	}
+
+	dispbottom "[累積贊助禮包] 未知禮包類型。";
+	return 0;
+}

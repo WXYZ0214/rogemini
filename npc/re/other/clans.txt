@@ -1,0 +1,632 @@
+//===== rAthena Script =======================================
+//= Clan masters
+//===== Description: =========================================
+//= The clan master NPCs that allow you to join and leave
+//= one of the clans.
+//===== Changelogs: ==========================================
+//= 1.0 Initial release. [Lemongrass]
+//= 1.1 iRO translation. [RagnarokNova]
+//= 1.2 Dialogue cleanup. [Aleos]
+//= 1.3 Added clan helper. [exneval]
+//============================================================
+
+prontera,138,183,7	script	代表公會嚮導	703,{
+	mes "[代表公會嚮導]";
+	mes "想在不加入公會的情況下建立人脈嗎？";
+	next;
+	mes "[代表公會嚮導]";
+	mes "找不到適合自己的公會嗎？";
+	next;
+	mes "[代表公會嚮導]";
+	mes "代表公會可以自由加入或退出！儘管加入吧！";
+	next;
+	mes "[代表公會嚮導]";
+	mes "現在，快進來見見王國最優秀的各代表公會會長吧！";
+	close;
+}
+
+prt_in,33,114,5	script	拉法姆·奧蘭佩	10058,{
+	cutin "laperm01.bmp", 2;
+	mes "[拉法姆·奧蘭佩]";
+	mes "嗨！我是拉法姆，盧恩-米德加茲王國^3131FF刀劍代表公會^000000的會長。";
+	next;
+	switch( select( "代表公會資訊:加入。:退出。" ) ){
+		case 1:
+			switch( select( "什麼是代表公會？:關於刀劍代表公會:取消。" ) ){
+				case 1:
+					mes "[拉法姆·奧蘭佩]";
+					mes "^3131FF代表公會^000000是由王國經營的一種公會。";
+					mes "它們不參與攻城戰，因此成員可以隨時自由加入或退出。";
+					next;
+					mes "[拉法姆·奧蘭佩]";
+					mes "真希望我們也能參加攻城戰。我好想騎著我的龍飛過去，把擋路的人全部燒光！";
+					mes "哎呀，太興奮了！";
+					next;
+					mes "[拉法姆·奧蘭佩]";
+					mes "如果沒有合你胃口的代表公會，就加入我們吧。";
+					mes "新成員可獲得^3131FF免費的能力值加成^000000。";
+					next;
+					mes "[拉法姆·奧蘭佩]";
+					mes "如同^3131FF刀劍代表公會^000000的名稱，我們提供近戰系的能力值加成，但並非所有成員都是近戰職業。";
+					mes "別有壓力，儘管依靠我吧！";
+					next;
+					cutin "laperm02.bmp", 2;
+					mes "[拉法姆·奧蘭佩]";
+					mes "各式各樣的差異才會創造樂趣。";
+					mes "這群怪人在隊伍裡從來不會讓我感到無聊。";
+					next;
+					mes "[拉法姆·奧蘭佩]";
+					mes "而且說不定你還能在代表公會裡遇見靈魂伴侶呢？哈哈哈！";
+					break;
+				case 2:
+					mes "[拉法姆·奧蘭佩]";
+					mes "^3131FF刀劍代表公會^000000主要支援近戰冒險者。";
+					mes "加入即可免費獲得^FF0000<STR+1, VIT+1, MHP+30, MSP+10>^000000！";
+					next;
+					mes "[拉法姆·奧蘭佩]";
+					mes "記住，不能參加攻城戰。";
+					mes "想打攻城戰的話，請另外聯絡其他公會。";
+					next;
+					mes "[拉法姆·奧蘭佩]";
+					mes "有問題嗎？";
+					mes "迫不及待想加入我了嗎？哈哈哈！";
+					break;
+				case 3:
+					break;
+			}			
+			break;
+		case 2:
+			mes "[拉法姆·奧蘭佩]";
+			mes "喔，你要加入嗎？好選擇！";
+			mes "那就先確認代表公會的規定，開始辦理入會手續吧。";
+			next;
+			mes "[拉法姆·奧蘭佩]";
+			mes "^3131FF代表公會成員^000000無法參加攻城戰。";
+			mes "新成員可獲得以下能力值加成：^FF0000<STR+1, VIT+1, MHP+30, MSP+10>^000000。";
+			mes "到這裡都明白了嗎？";
+			next;
+			if( select( "是。:否。" ) == 1 ){
+				mes "[拉法姆·奧蘭佩]";
+				mes "你可以隨時加入或退出代表公會，但如果^FF0000超過 2 週^000000沒有登入，就會被^FF0000除名^000000。";
+				mes "代表公會會長的存在自有其原因，就像我一樣。";
+				mes "明白了嗎？";
+				next;
+				if( select( "是。:否。" ) == 1 ){
+					mes "[拉法姆·奧蘭佩]";
+					mes "很好，請在這裡簽上你的名字來登記。";
+					next;
+					input .@name$;
+					mes "[拉法姆·奧蘭佩]";
+					mes "你就是^3131FF" + strcharinfo( 0 ) + "^000000！好名字！";
+					mes "我來幫你登記。";
+					next;
+					if( getcharid( 2 ) ){
+						mes "[拉法姆·奧蘭佩]";
+						mes "請先退出目前的公會再回來加入。";
+						close;
+					}else if( getcharid( 5 ) != 0 ){
+						cutin "laperm04.bmp", 2;
+						mes "[拉法姆·奧蘭佩]";
+						mes "咦？喔，你已經在代表公會裡了。";
+						mes "別捉弄我，這樣不好玩！";
+					}else{
+						cutin "laperm02.bmp", 2;
+						if (clan_join(SWORDCLAN)) {
+							sc_start2 SC_SWORDCLAN, INFINITE_TICK, 0, SWORDCLAN;
+							mes "[拉法姆·奧蘭佩]";
+							mes "歡迎加入^3131FF刀劍代表公會^000000！";
+							mes "你可以按^3131FFCtrl+G^000000查看代表公會資訊。";
+							mes "隨時為你效勞！";
+						} else
+							mes "發生錯誤。";
+					}
+				}else{
+					mes "[拉法姆·奧蘭佩]";
+					mes "呃，那我們從頭開始吧。";
+				}
+			}else{
+				cutin "laperm03.bmp", 2;
+				mes "[拉法姆·奧蘭佩]";
+				mes "呃，那我們從頭開始吧。";
+			}
+			break;
+		case 3:
+			cutin "laperm01.bmp", 2;
+			mes "[拉法姆·奧蘭佩]";
+			mes "你想退出嗎？";
+			mes "沒問題。希望你能找到更適合的代表公會。";
+			mes "準備好辦理退出了嗎？";
+			next;
+			if( select( "繼續。:取消。" ) == 1 ){
+				if( getcharid( 5 ) == 0 ){
+					cutin "laperm04.bmp", 2;
+					mes "[拉法姆·奧蘭佩]";
+					mes "等等，你根本不是我們的人！哼，別逼我對你噴火！";
+				}else if( getcharid( 5 ) != SWORDCLAN ){
+					cutin "laperm04.bmp", 2;
+					mes "[拉法姆·奧蘭佩]";
+					mes "喂，想退出的話請去找你所屬的會長。";
+				}else{
+					if (clan_leave()) {
+						sc_end SC_SWORDCLAN;
+						mes "[拉法姆·奧蘭佩]";
+						mes "好了，辦完了。不過我們別變得生疏喔？";
+						mes "很高興有你在！";
+					} else
+						mes "發生錯誤。";
+				}
+			}
+			break;
+	}
+	close2;
+	cutin "", 255;
+	end;
+
+OnInit:
+	sc_start2 SC_SWORDCLAN, INFINITE_TICK, 0, SWORDCLAN, 10000, SCSTART_NOAVOID, getnpcid(0);
+	end;
+}
+
+prt_in,35,114,5	script	戴文·艾爾	10059,{
+	cutin "debon01.bmp", 2;
+	mes "[戴文·艾爾]";
+	mes "我是戴文，^3131FF言靈魔杖代表公會^000000的會長。";
+	next;
+	switch( select( "代表公會資訊:加入。:退出。" ) ){
+		case 1:
+			switch( select( "什麼是代表公會？:關於言靈魔杖代表公會:取消。" ) ){
+				case 1:
+					mes "[戴文·艾爾]";
+					mes "^3131FF代表公會^000000由王國營運，不像其他公會是私人經營的。";
+					mes "而我管理其中一個。";
+					next;
+					cutin "debon02.bmp", 2;
+					mes "[戴文·艾爾]";
+					mes "……";
+					mes "那是什麼眼神？你有意見嗎？";
+					next;
+					cutin "birman01.bmp", 2;
+					mes "[貝爾曼·艾爾]";
+					mes "哥哥，你把潛在的成員嚇到了，客氣點。";
+					next;
+					cutin "debon02.bmp", 2;
+					mes "[戴文·艾爾]";
+					mes "……";
+					next;
+					cutin "debon01.bmp", 2;
+					mes "[戴文·艾爾]";
+					mes "如果你在找容身之處就加入吧。我們提供^3131FF免費的額外能力值^000000。但不能參加攻城戰。";
+					next;
+					mes "[戴文·艾爾]";
+					mes "如同^3131FF言靈魔杖代表公會^000000的名稱，成員大多是攻擊型的法系職業，不過這並非必要條件。";
+					next;
+					cutin "debon02.bmp", 2;
+					mes "[戴文·艾爾]";
+					mes "……喂，夏姆·魯米。";
+					mes "別再纏著我哥哥了，快去工作。";
+					next;
+					cutin "sham03.bmp", 2;
+					mes "[夏姆·魯米]";
+					mes "隨便啦！";
+					next;
+					cutin "debon02.bmp", 2;
+					mes "[戴文·艾爾]";
+					mes "……哼！";
+					mes "聽好了，十字弓代表公會的會長可是個壞人。";
+					next;
+					cutin "sham02.bmp", 2;
+					mes "[夏姆·魯米]";
+					mes "別再煩我了，戴文！不要散播謠言！";
+					next;
+					cutin "birman01.bmp", 2;
+					mes "[貝爾曼·艾爾]";
+					mes "哈哈。夠了喔。你們兩個太引人注目了。";
+					mes "好了，大家回去工作吧。";
+					break;
+				case 2:
+					cutin "debon01.bmp", 2;
+					mes "[戴文·艾爾]";
+					mes "^3131FF言靈魔杖代表公會^000000主要支援攻擊型的法系職業。";
+					mes "我們提供新成員^FF0000<INT+1, DEX+1, MHP+30, MSP+10>^000000。別要求更多，這是王國的規定。";
+					next;
+					mes "[戴文·艾爾]";
+					mes "^3131FF代表公會成員^000000無法參加攻城戰。";
+					mes "喜歡攻城戰的話，就去加入一般公會。";
+					next;
+					mes "[戴文·艾爾]";
+					mes "就這些。不接受提問。";
+					break;
+				case 3:
+					break;
+			}
+			break;
+		case 2:
+			cutin "debon01.bmp", 2;
+			mes "[戴文·艾爾]";
+			mes "……";
+			mes "那就先確認代表公會的規定，開始辦理入會手續吧。";
+			next;
+			mes "[戴文·艾爾]";
+			mes "^3131FF代表公會成員^000000無法參加攻城戰。";
+			mes "新成員可獲得以下能力值加成：^FF0000<INT+1, DEX+1, MHP+30, MSP+10>^000000。";
+			mes "到這裡都明白了嗎？";
+			next;
+			if( select( "是。:否。" ) == 1 ){
+				mes "[戴文·艾爾]";
+				mes "你可以隨時加入或退出代表公會，但如果^FF0000超過 2 週^000000沒有登入，就會被^FF0000除名^000000。";
+				mes "你同意嗎？";
+				next;
+				if( select( "是。:否。" ) == 1 ){
+					mes "[戴文·艾爾]";
+					mes "在這裡簽名。";
+					next;
+					input .@name$;
+					mes "[戴文·艾爾]";
+					mes "^3131FF" + strcharinfo( 0 ) + "^000000……";
+					mes "很好，我來邀你入會。";
+					next;
+					if( getcharid( 2 ) ){
+						mes "[戴文·艾爾]";
+						mes "想加入我的代表公會，先退出你的公會，真是的。";
+						close;
+					}else if( getcharid( 5 ) != 0 ){
+						cutin "debon03.bmp", 2;
+						mes "[戴文·艾爾]";
+						mes "你已經在代表公會裡了。你在開玩笑嗎？！";
+						mes "喔，我也會開玩笑——火柱術！";
+					}else{
+						if (clan_join(ARCWANDCLAN)) {
+							sc_start2 SC_ARCWANDCLAN, INFINITE_TICK, 0, ARCWANDCLAN;
+							mes "[戴文·艾爾]";
+							mes "你已加入^3131FF言靈魔杖代表公會^000000。";
+							next;
+							mes "[戴文·艾爾]";
+							mes "你可以按^3131FFCtrl+G^000000查看代表公會資訊。";
+							mes "所以之後別來煩我。";
+							next;
+							mes "[戴文·艾爾]";
+							mes "就這樣。要常來，否則會被除名。解散。";
+						} else
+							mes "發生錯誤。";
+					}
+				}else{
+					mes "[戴文·艾爾]";
+					mes "那我不要你了。";
+				}
+			}else{
+				mes "[戴文·艾爾]";
+				mes "真是的，把規定再聽一遍。";
+			}
+			break;
+		case 3:
+			mes "[戴文·艾爾]";
+			mes "想退出，是嗎？";
+			mes "我懂，是為了攻城戰吧。不然為什麼……算了……";
+			mes "我來幫你辦理退出。";
+			next;
+			if( select( "繼續。:取消。" ) == 1 ){
+				if( getcharid( 5 ) == 0 ){
+					cutin "debon03.bmp", 2;
+					mes "[戴文·艾爾]";
+					mes "不乖的孩子就該吃一發朱比特雷。";
+				}else if( getcharid( 5 ) != ARCWANDCLAN ){
+					cutin "debon02.bmp", 2;
+					mes "[戴文·艾爾]";
+					mes "你找錯人了。去找你所屬代表公會的會長。";
+				}else{
+					if (clan_leave()) {
+						sc_end SC_ARCWANDCLAN;
+						mes "[戴文·艾爾]";
+						mes "你已退出代表公會。";
+						mes "現在走吧。我不想再說話了。";
+					} else
+						mes "發生錯誤。";
+				}
+			}		
+			break;
+	}
+	close2;
+	cutin "", 255;
+	end;
+
+OnInit:
+	sc_start2 SC_ARCWANDCLAN, INFINITE_TICK, 0, ARCWANDCLAN, 10000, SCSTART_NOAVOID, getnpcid(0);
+	end;
+}
+
+prt_in,37,114,5	script	貝爾曼·艾爾	10060,{
+	cutin "birman01.bmp", 2;
+	mes "[貝爾曼·艾爾]";
+	mes "很高興認識你。我是貝爾曼·艾爾，^3131FF黃金之錘代表公會^000000的會長。";
+	mes "我也是戴文·艾爾的哥哥。戴文看起來很兇，但他其實心地善良。";
+	next;
+	switch( select( "代表公會資訊:加入。:退出。" ) ){
+		case 1:
+			switch( select( "什麼是代表公會？:關於黃金之錘代表公會:取消。" ) ){
+				case 1:
+					mes "[貝爾曼·艾爾]";
+					mes "^3131FF代表公會^000000是王國為了協助冒險者建立聯繫、分享情報而設立的。";
+					next;
+					mes "[貝爾曼·艾爾]";
+					mes "由於代表公會由王國營運，因此無法參加攻城戰，不過成員至少能獲得^3131FF能力值加成^000000。";
+					mes "加成雖然不多，但對剛起步的冒險者非常有用。";
+					next;
+					mes "[貝爾曼·艾爾]";
+					mes "我們雖然叫做^3131FF黃金之錘代表公會^000000，但不會因職業而歧視申請者。";
+					mes "這個名稱只是為了方便你挑選代表公會。";
+					next;
+					cutin "sham02.bmp", 2;
+					mes "[夏姆·魯米]";
+					mes "貝爾曼，解釋夠了啦。我們去格拉斯特古城逛逛吧。";
+					next;
+					cutin "debon03.bmp", 2;
+					mes "[戴文·艾爾]";
+					mes "……喂。";
+					next;
+					cutin "sham03.bmp", 2;
+					mes "[夏姆·魯米]";
+					mes "喔，你嚇到我了。";
+					mes "貝爾曼，有空再找我喔！～";
+					next;
+					cutin "birman03.bmp", 2;
+					mes "[貝爾曼·艾爾]";
+					mes "哈哈，抱歉讓你看到他們吵架。";
+					next;
+					cutin "birman01.bmp", 2;
+					mes "[貝爾曼·艾爾]";
+					mes "你有問題嗎？";
+					mes "如果厭倦了獨自旅行，就加入我們吧！你可以隨時加入或退出代表公會。";
+					break;
+				case 2:
+					mes "[貝爾曼·艾爾]";
+					mes "^3131FF黃金之錘代表公會^000000主要協助輔助型職業。";
+					mes "我們提供新成員^FF0000<INT+1, LUK+1, MHP+30, MSP+10>^000000。";
+					next;
+					mes "[貝爾曼·艾爾]";
+					mes "如同我先前所說，代表公會隸屬於王國，因此無法參加攻城戰。";
+					mes "想參加攻城戰的話，我建議你加入一般公會。";
+					next;
+					mes "[貝爾曼·艾爾]";
+					mes "現在你了解代表公會是怎麼回事了嗎？";
+					break;
+				case 3:
+					break;
+			}
+			break;
+		case 2:
+			mes "[貝爾曼·艾爾]";
+			mes "太好了！";
+			mes "那就先確認代表公會的規定，開始辦理入會手續吧。";
+			next;
+			mes "[貝爾曼·艾爾]";
+			mes "^3131FF代表公會成員^000000無法參加攻城戰。";
+			mes "身為我們的新成員，你將獲得以下能力值加成：^FF0000<INT+1, LUK+1, MHP+30, MSP+10>^000000。";
+			mes "你同意嗎？";
+			next;
+			if( select( "是。:否。" ) == 1 ){
+				mes "[貝爾曼·艾爾]";
+				mes "你可以隨時加入或退出代表公會，但如果^FF0000超過 2 週^000000沒有登入，就會被^FF0000除名^000000。";
+				mes "你同意在代表公會中保持良好紀錄嗎？";
+				next;
+				if( select( "是。:否。" ) == 1 ){
+					mes "[貝爾曼·艾爾]";
+					mes "那麼，請在這裡寫下你的名字。";
+					next;
+					input .@name$;
+					mes "[貝爾曼·艾爾]";
+					mes "^3131FF" + strcharinfo( 0 ) + "^000000！好名字！";
+					mes "好的，那麼……";
+					next;
+					if( getcharid( 2 ) ){
+						mes "[貝爾曼·艾爾]";
+						mes "哎呀，不行。";
+						mes "要加入的話，必須先退出你目前的公會。";
+						close;
+					}else if( getcharid( 5 ) != 0 ){
+						mes "[貝爾曼·艾爾]";
+						mes "你已經在代表公會裡了。";
+						mes "你只是搞混了，對吧？";
+					}else{
+						if (clan_join(GOLDENMACECLAN)) {
+							sc_start2 SC_GOLDENMACECLAN, INFINITE_TICK, 0, GOLDENMACECLAN;
+							cutin "birman02.bmp", 2;
+							mes "[貝爾曼·艾爾]";
+							mes "歡迎加入^3131FF黃金之錘代表公會^000000！";
+							next;
+							mes "[貝爾曼·艾爾]";
+							mes "你可以按^3131FFCtrl+G^000000查看代表公會資訊。";
+							next;
+							mes "[貝爾曼·艾爾]";
+							mes "請記住我提醒你的幾項注意事項，好好享受代表公會的活動吧！";
+						} else
+							mes "發生錯誤。";
+					}
+				}
+			}
+			break;
+		case 3:
+			mes "[貝爾曼·艾爾]";
+			mes "有相聚就有分離。";
+			mes "希望你在^3131FF黃金之錘代表公會^000000度過了愉快的時光。";
+			mes "那麼，要我幫你辦理退出嗎？";
+			next;
+			if( select( "繼續。:取消。" ) == 1 ){
+				if( getcharid( 5 ) == 0 ){
+					mes "[貝爾曼·艾爾]";
+					mes "沒加入代表公會就無法退出。";
+				}else if( getcharid( 5 ) != GOLDENMACECLAN ){
+					mes "[貝爾曼·艾爾]";
+					mes "很抱歉，我無法幫你退出其他代表公會……";
+				}else{
+					if (clan_leave()) {
+						sc_end SC_GOLDENMACECLAN;
+						mes "[貝爾曼·艾爾]";
+						mes "辦好了。";
+						mes "隨時歡迎回到^3131FF黃金之錘代表公會^000000。我會在這裡等你。";
+					} else
+						mes "發生錯誤。";
+				}
+			}
+			break;
+	}
+	close2;
+	cutin "", 255;
+	end;
+
+OnInit:
+	sc_start2 SC_GOLDENMACECLAN, INFINITE_TICK, 0, GOLDENMACECLAN, 10000, SCSTART_NOAVOID, getnpcid(0);
+	end;
+}
+
+prt_in,39,114,5	script	夏姆·魯米	10027,{
+	cutin "sham01.bmp", 2;
+	mes "[夏姆·魯米]";
+	mes "嗨，你好！我是夏姆，^3131FF十字弓代表公會^000000的會長。";
+	mes "有什麼我能幫你的嗎？";
+	next;
+	switch( select( "代表公會資訊:加入。:退出。" ) ){
+		case 1:
+			switch( select( "什麼是代表公會？:關於十字弓代表公會:取消。" ) ){
+				case 1:
+					mes "[夏姆·魯米]";
+					mes "代表公會是盧恩-米德加茲王國為了……而設立的。";
+					mes "拉法姆，我們的^3131FF代表公會^000000當初為什麼要成立啊？";
+					next;
+					cutin "laperm01.bmp", 2;
+					mes "[拉法姆·奧蘭佩]";
+					mes "你上課睡著了嗎？真是的。";
+					mes "代表公會是為了讓獨行的冒險者彼此建立聯繫、分享情報。";
+					next;
+					cutin "sham01.bmp", 2;
+					mes "[夏姆·魯米]";
+					mes "啊哈，懂了！謝謝你，隊長！";
+					mes "你也聽到了吧？";
+					next;
+					mes "[夏姆·魯米]";
+					mes "代表公會由王國直接營運，不得參加攻城戰，不過好消息是成員可以獲得一些^3131FF能力值加成^000000。";
+					next;
+					mes "[夏姆·魯米]";
+					mes "如果你在想^3131FF十字弓代表公會^000000是不是只招募弓手，不，並不是。";
+					mes "所有代表公會都接受所有職業。你可以選擇最符合需求的一個。";
+					next;
+					cutin "sham02.bmp", 2;
+					mes "[夏姆·魯米]";
+					mes "該知道的大概都說完了。";
+					mes "貝爾曼，我們去格拉斯特古城逛逛吧。";
+					next;
+					cutin "debon03.bmp", 2;
+					mes "[戴文·艾爾]";
+					mes "你……";
+					next;
+					cutin "sham03.bmp", 2;
+					mes "[夏姆·魯米]";
+					mes "喔，好可怕！你還真袒護你哥哥。";
+					break;
+				case 2:
+					mes "[夏姆·魯米]";
+					mes "^3131FF十字弓代表公會^000000最適合遠距離職業。";
+					next;
+					mes "[夏姆·魯米]";
+					mes "呃，我來查一下代表公會手冊。啊，我們提供新成員能力值加成：^FF0000<DEX+1, AGI+1, MHP+30, MSP+10>^000000。";
+					next;
+					mes "[夏姆·魯米]";
+					mes "代表公會不得參加攻城戰；想打攻城戰請改加入私人公會。";
+					mes "代表公會是給討厭被束縛的冒險者的。";
+					next;
+					mes "[夏姆·魯米]";
+					mes "你有問題嗎？";
+					break;
+				case 3:
+					break;
+			}
+			break;
+		case 2:
+			mes "[夏姆·魯米]";
+			mes "喔，是嗎？好選擇！";
+			mes "那就先確認代表公會的規定，開始辦理入會手續吧。";
+			next;
+			mes "[夏姆·魯米]";
+			mes "^3131FF代表公會成員^000000無法參加攻城戰。";
+			mes "身為我們的新成員，你將獲得以下能力值加成：^FF0000<DEX+1, AGI+1, MHP+30, MSP+10>^000000。";
+			mes "你同意嗎？";
+			next;
+			if( select( "是。:否。" ) == 1 ){
+				mes "[夏姆·魯米]";
+				mes "你可以隨時加入或退出代表公會，但如果^FF0000超過 2 週^000000沒有登入，就會被^FF0000除名^000000。";
+				mes "你保證會保持良好紀錄嗎？";
+				next;
+				if( select( "是。:否。" ) == 1 ){
+					mes "[夏姆·魯米]";
+					mes "很好，在這裡寫下你的名字。";
+					next;
+					input .@name$;
+					mes "[夏姆·魯米]";
+					mes "^3131FF" + strcharinfo( 0 ) + "^000000……！";
+					mes "唉，你的字該練練了。我來處理你的申請。";
+					next;
+					if( getcharid( 2 ) ){
+						mes "[夏姆·魯米]";
+						mes "你和你的公會都處理完了嗎？";
+						close;
+					}else if( getcharid( 5 ) != 0 ){
+						mes "[夏姆·魯米]";
+						mes "咦，你已經在代表公會裡了。喂，這不好笑。";
+					}else{
+						if (clan_join(CROSSBOWCLAN)) {
+							sc_start2 SC_CROSSBOWCLAN, INFINITE_TICK, 0, CROSSBOWCLAN;
+							cutin "sham02.bmp", 2;
+							mes "[夏姆·魯米]";
+							mes "歡迎加入^3131FF十字弓代表公會^000000！";
+							next;
+							cutin "sham01.bmp", 2;
+							mes "[夏姆·魯米]";
+							mes "你可以按^3131FFCtrl+G^000000查看代表公會資訊。";
+							next;
+							mes "[夏姆·魯米]";
+							mes "別和其他代表公會成員起衝突。要多交朋友。";
+							mes "需要幫忙的話，隨時密語我，好嗎？回頭見！";
+						} else
+							mes "發生錯誤。";
+					}
+				}else{
+					mes "[夏姆·魯米]";
+					mes "好吧。那我去找點樂子了。";
+				}
+			}else{
+				mes "[夏姆·魯米]";
+				mes "啊，你需要時間考慮嗎？沒問題。";
+			}
+			break;
+		case 3:
+			mes "[夏姆·魯米]";
+			mes "怎麼，你找到更好的代表公會了嗎？";
+			mes "我有點失望，不過這是你的決定。我來幫你辦理退出。";
+			next;
+			if( select( "繼續。:取消。" ) == 1 ){
+				if( getcharid( 5 ) == 0 ){
+					cutin "sham04.bmp", 2;
+					mes "[夏姆·魯米]";
+					mes "我沒辦法讓你退出——你根本不在我的代表公會裡！";
+				}else if( getcharid( 5 ) != CROSSBOWCLAN ){
+					mes "[夏姆·魯米]";
+					mes "抱歉，我不插手其他代表公會的事務。";
+				}else{
+					if (clan_leave()) {
+						sc_end SC_CROSSBOWCLAN;
+						mes "[夏姆·魯米]";
+						mes "辦好了。";
+						mes "如果你想念我們，別客氣隨時回來，好嗎？";
+					} else
+						mes "發生錯誤。";
+				}
+			}
+			break;
+	}
+	close2;
+	cutin "", 255;
+	end;
+
+OnInit:
+	sc_start2 SC_CROSSBOWCLAN, INFINITE_TICK, 0, CROSSBOWCLAN, 10000, SCSTART_NOAVOID, getnpcid(0);
+	end;
+}

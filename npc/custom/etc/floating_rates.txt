@@ -1,0 +1,53 @@
+//===== rAthena 腳本 =========================================
+//= 時段加倍控制器（深夜掛機 / 早鳥 / 晚間預熱）
+//============================================================
+-	script	FloatingRates	-1,{
+OnInit:
+	.base_exp = getbattleflag("base_exp_rate");
+	.job_exp = getbattleflag("job_exp_rate");
+	.drop_c = getbattleflag("item_rate_common");
+	.drop_h = getbattleflag("item_rate_heal");
+	.drop_u = getbattleflag("item_rate_use");
+	.drop_e = getbattleflag("item_rate_equip");
+	callsub L_Apply, gettime(DT_HOUR), 0;
+	end;
+
+OnClock0200:
+OnClock0600:
+OnClock0800:
+OnClock1000:
+OnClock1900:
+OnClock2000:
+	callsub L_Apply, gettime(DT_HOUR), 1;
+	end;
+
+L_Apply:
+	.@h = getarg(0);
+	.@ann = getarg(1);
+	.@exp_mul = 100;
+	.@drop_mul = 100;
+	.@msg$ = "";
+	if (.@h >= 2 && .@h < 6) {
+		.@exp_mul = 130;
+		.@drop_mul = 120;
+		.@msg$ = "【深夜掛機黃金檔】02:00～06:00 經驗值 +30%、一般/裝備掉落率 +20% 已開啟！";
+	} else if (.@h >= 8 && .@h < 10) {
+		.@drop_mul = 120;
+		.@msg$ = "【早鳥掛機加成】08:00～10:00 一般/裝備掉落率 +20% 已開啟！";
+	} else if (.@h >= 19 && .@h < 20) {
+		.@exp_mul = 125;
+		.@drop_mul = 125;
+		.@msg$ = "【晚間預熱黃金檔】19:00～20:00 經驗值 +25%、一般/裝備掉落率 +25% 已開啟，準備迎接 20:00 主活動！";
+	} else if (.@ann) {
+		.@msg$ = "【時段加成結束】伺服器經驗與掉落率已恢復為標準倍率。";
+	}
+	setbattleflag("base_exp_rate", .base_exp * .@exp_mul / 100);
+	setbattleflag("job_exp_rate", .job_exp * .@exp_mul / 100);
+	setbattleflag("item_rate_common", .drop_c * .@drop_mul / 100);
+	setbattleflag("item_rate_heal", .drop_h * .@drop_mul / 100);
+	setbattleflag("item_rate_use", .drop_u * .@drop_mul / 100);
+	setbattleflag("item_rate_equip", .drop_e * .@drop_mul / 100, true);
+	if (.@ann && .@msg$ != "")
+		announce .@msg$, 0, "0xFFCC33", FW_NORMAL, 12;
+	return;
+}

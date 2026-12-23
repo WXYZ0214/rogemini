@@ -1,0 +1,482 @@
+// Magingiorde wildcard accessory (plan B, 2026-12-17).
+// Belt fills a missing set accessory. Real accessory equipped -> no extra bonus.
+// Refine uses shoes/garment/armor (or the original combo slot). Belt refine is not added.
+// Does not substitute armor, shoes, or garment.
+function	script	F_MjWildAcc	{
+	.@pos = getitempos();
+	.@beltL = (getequipid(EQI_ACC_L) == 2629 || getequipid(EQI_ACC_L) == 39685 || getequipid(EQI_ACC_L) == 39632);
+	.@beltR = (getequipid(EQI_ACC_R) == 2629 || getequipid(EQI_ACC_R) == 39685 || getequipid(EQI_ACC_R) == 39632);
+	if (.@beltL && .@beltR && .@pos > 0 && !(.@pos & EQP_ACC_L))
+		return;
+
+	// Temporal TW ring + boots. Keep the old 2-piece trigger; block double dip.
+	if (isequipped(22202) && !isequipped(490030) && !isequipped(35050)) {
+		bonus bMaxHPrate,15;
+		bonus bMaxSPrate,5;
+	}
+
+	// Time Overload 4-piece. Robe + hood + boots, ring absent.
+	if (isequipped(15383) && isequipped(20939) && isequipped(22204) && !isequipped(32221)) {
+		bonus bVariableCastrate,-10;
+		bonus bAspd,2;
+	}
+
+	// Temporal LT: armor + cape + boots present, ring absent. Shoe refine only.
+	if (isequipped(450299) && isequipped(480312) && isequipped(470183) && !isequipped(490404)) {
+		.@r = getequiprefinerycnt(EQI_SHOES);
+		bonus bPAtk,.@r;
+		bonus bSMatk,.@r;
+		bonus bMaxHPrate,2*.@r;
+		bonus bMaxSPrate,2*.@r;
+		if (getenchantgrade(EQI_SHOES) >= ENCHANTGRADE_A) {
+			bonus2 bAddEle,Ele_All,25;
+			bonus2 bMagicAddEle,Ele_All,25;
+		}
+	}
+
+	// Old empire ring (28372). Skip if 28372 or BR 28515 is already worn.
+	if (!isequipped(28372) && !isequipped(28515)) {
+		if (isequipped(1433)) {
+			.@r = getequiprefinerycnt(EQI_HAND_R)/2*7;
+			bonus2 bSkillAtk,"LG_CANNONSPEAR",.@r;
+			bonus2 bSkillAtk,"LG_BANISHINGPOINT",.@r;
+		}
+		if (isequipped(2153)) {
+			.@r = getequiprefinerycnt(EQI_HAND_L);
+			bonus2 bSkillAtk,"LG_SHIELDPRESS",.@r > 5 ? (.@r - 5) * 8 : 0;
+		}
+		if (isequipped(18823)) {
+			bonus2 bSkillVariableCast,"CR_GRANDCROSS",-2000;
+			bonus2 bSkillAtk,"LG_RAYOFGENESIS",BaseLevel/30;
+			bonus2 bSkillUseSP,"LG_RAYOFGENESIS",-10;
+			bonus2 bSkillAtk,"CR_GRANDCROSS",BaseLevel;
+		}
+		if (isequipped(1433) && isequipped(2153) && isequipped(18823)) {
+			bonus2 bSkillUseSP,"LG_BANISHINGPOINT",15;
+			bonus2 bSkillUseSP,"LG_CANNONSPEAR",10;
+			bonus2 bSkillUseSP,"CR_GRANDCROSS",30;
+			bonus2 bSkillUseSP,"LG_SHIELDPRESS",5;
+		}
+	}
+	// Old empire glove. Independent of the ring.
+	if (isequipped(18823) && !isequipped(28551)) {
+		bonus bLongAtkRate,getskilllv("LG_CANNONSPEAR")*2;
+		bonus bLongAtkRate,getskilllv("LG_OVERBRAND")*2;
+		bonus2 bSkillAtk,"LG_CANNONSPEAR",30;
+		bonus2 bSkillAtk,"LG_OVERBRAND",20;
+		bonus2 bSkillCooldown,"LG_OVERBRAND",-2000;
+	}
+
+	// Imperial attack 4-piece. Boots + manteau + class armor, attack ring absent.
+	if (isequipped(470018) && isequipped(480016) && !isequipped(490017)) {
+		if (isequipped(450069)) { // Imperial_Assasin_Suit
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bAspd,1;
+			bonus bAtkRate,2;
+			bonus bCritAtkRate,5;
+			if (.@r >= 27) {
+			   bonus bAspd,1;
+			   bonus bAtkRate,3;
+			   bonus bCritAtkRate,5;
+			}
+		}
+		if (isequipped(450123)) { // Imperial_Snovice_Suit
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bMaxHPrate,5;
+			bonus bAtkRate,2;
+			bonus bCritAtkRate,5;
+			if (.@r >= 27) {
+			   bonus bMaxHPrate,5;
+			   bonus bAtkRate,3;
+			   bonus bCritAtkRate,5;
+			}
+		}
+		if (isequipped(450052)) { // Imperial_Breath_Armor
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bMaxHPrate,5;
+			bonus bDelayrate,-5;
+			bonus2 bSkillAtk,"RK_DRAGONBREATH",10;
+			bonus2 bSkillAtk,"RK_DRAGONBREATH_WATER",10;
+			if (.@r >= 27) {
+			   bonus bMaxHPrate,5;
+			   bonus bDelayrate,-5;
+			   bonus2 bSkillAtk,"RK_DRAGONBREATH",15;
+			   bonus2 bSkillAtk,"RK_DRAGONBREATH_WATER",15;
+			}
+		}
+		if (isequipped(450053)) { // Imperial_Knight_Armor
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bAspd,1;
+			bonus bCritAtkRate,5;
+			bonus2 bSkillAtk,"RK_IGNITIONBREAK",10;
+			if (.@r >= 27) {
+			   bonus bAspd,1;
+			   bonus bCritAtkRate,5;
+			   bonus2 bSkillAtk,"RK_IGNITIONBREAK",15;
+			}
+		}
+		if (isequipped(450054)) { // Imperial_Spear_Armor
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bAspd,1;
+			bonus bLongAtkRate,5;
+			bonus2 bSkillAtk,"LG_CANNONSPEAR",10;
+			if (.@r >= 27) {
+			   bonus bAspd,1;
+			   bonus bLongAtkRate,5;
+			   bonus2 bSkillAtk,"LG_CANNONSPEAR",15;
+			}
+		}
+		if (isequipped(450056)) { // Imperial_Sharp_Suit
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bDelayrate,-5;
+			bonus bCritAtkRate,5;
+			bonus2 bSkillAtk,"SN_SHARPSHOOTING",10;
+			if (.@r >= 27) {
+			   bonus bDelayrate,-10;
+			   bonus bCritAtkRate,5;
+			   bonus2 bSkillAtk,"SN_SHARPSHOOTING",15;
+			}
+		}
+		if (isequipped(450057)) { // Imperial_Aim_Suit
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bDelayrate,-5;
+			bonus bAtkRate,2;
+			bonus2 bSkillAtk,"RA_AIMEDBOLT",10;
+			if (.@r >= 27) {
+			   bonus bDelayrate,-10;
+			   bonus bAtkRate,3;
+			   bonus2 bSkillAtk,"RA_AIMEDBOLT",15;
+			}
+		}
+		if (isequipped(450058)) { // Imperial_Severe_Suit
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bLongAtkRate,5;
+			bonus bAtkRate,2;
+			bonus2 bSkillAtk,"WM_SEVERE_RAINSTORM_MELEE",10;
+			if (.@r >= 27) {
+			   bonus bLongAtkRate,5;
+			   bonus bAtkRate,3;
+			   bonus2 bSkillAtk,"WM_SEVERE_RAINSTORM_MELEE",15;
+			}
+		}
+		if (isequipped(450061)) { // Imperial_Duple_Robe
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bAspd,1;
+			bonus bAtkRate,2;
+			bonus2 bSkillAtk,"AB_DUPLELIGHT_MELEE",10;
+			bonus2 bSkillAtk,"AB_DUPLELIGHT_MAGIC",10;
+			if (.@r >= 27) {
+			   bonus bAspd,1;
+			   bonus bAtkRate,3;
+			   bonus2 bSkillAtk,"AB_DUPLELIGHT_MELEE",15;
+			   bonus2 bSkillAtk,"AB_DUPLELIGHT_MAGIC",15;
+			}
+		}
+		if (isequipped(450062)) { // Imperial_Knuckle_Suit
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bDelayrate,-5;
+			bonus bAtkRate,2;
+			bonus2 bSkillAtk,"SR_KNUCKLEARROW",10;
+			if (.@r >= 27) {
+			   bonus bDelayrate,-10;
+			   bonus bAtkRate,3;
+			   bonus2 bSkillAtk,"SR_KNUCKLEARROW",15;
+			}
+		}
+		if (isequipped(450063)) { // Imperial_Tiger_Suit
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bMaxHPrate,5;
+			bonus bAtkRate,2;
+			bonus2 bSkillAtk,"SR_TIGERCANNON",10;
+			if (.@r >= 27) {
+			   bonus bMaxHPrate,5;
+			   bonus bAtkRate,3;
+			   bonus2 bSkillAtk,"SR_TIGERCANNON",15;
+			}
+		}
+		if (isequipped(450064)) { // Imperial_Tonado_Armor
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bAspd,1;
+			bonus bDelayrate,-5;
+			bonus2 bSkillAtk,"NC_AXETORNADO",10;
+			if (.@r >= 27) {
+			   bonus bAspd,1;
+			   bonus bDelayrate,-10;
+			   bonus2 bSkillAtk,"NC_AXETORNADO",15;
+			}
+		}
+		if (isequipped(450065)) { // Imperial_Vulcan_Armor
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bAspd,1;
+			bonus bLongAtkRate,5;
+			bonus2 bSkillAtk,"NC_VULCANARM",10;
+			if (.@r >= 27) {
+			   bonus bAspd,1;
+			   bonus bLongAtkRate,5;
+			   bonus2 bSkillAtk,"NC_VULCANARM",15;
+			}
+		}
+		if (isequipped(450066)) { // Imperial_Kart_Suit
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bVariableCastrate,-5;
+			bonus bAtkRate,2;
+			bonus2 bSkillAtk,"GN_CARTCANNON",10;
+			if (.@r >= 27) {
+			   bonus bVariableCastrate,-5;
+			   bonus bAtkRate,3;
+			   bonus2 bSkillAtk,"GN_CARTCANNON",15;
+			}
+		}
+		if (isequipped(450067)) { // Imperial_Kart_Suit2
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bAspd,1;
+			bonus bAtkRate,2;
+			bonus2 bSkillAtk,"GN_CART_TORNADO",10;
+			if (.@r >= 27) {
+			   bonus bAspd,1;
+			   bonus bAtkRate,3;
+			   bonus2 bSkillAtk,"GN_CART_TORNADO",15;
+			}
+		}
+		if (isequipped(450068)) { // Imperial_Rolling_Suit
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bDelayrate,-5;
+			bonus bAtkRate,2;
+			bonus2 bSkillAtk,"GC_ROLLINGCUTTER",10;
+			if (.@r >= 27) {
+			   bonus bDelayrate,-10;
+			   bonus bAtkRate,3;
+			   bonus2 bSkillAtk,"GC_ROLLINGCUTTER",15;
+			}
+		}
+		if (isequipped(450070)) { // Imperial_Fatal_Suit
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bDelayrate,-5;
+			bonus bAtkRate,2;
+			bonus2 bSkillAtk,"SC_FATALMENACE",10;
+			if (.@r >= 27) {
+			   bonus bDelayrate,-10;
+			   bonus bAtkRate,3;
+			   bonus2 bSkillAtk,"SC_FATALMENACE",15;
+			}
+		}
+		if (isequipped(450072)) { // Imperial_Picky_Robe
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bDelayrate,-5;
+			bonus bAtkRate,2;
+			bonus2 bSkillAtk,"SU_PICKYPECK",10;
+			if (.@r >= 27) {
+			   bonus bDelayrate,-10;
+			   bonus bAtkRate,3;
+			   bonus2 bSkillAtk,"SU_PICKYPECK",15;
+			}
+		}
+		if (isequipped(450074)) { // Imperial_Trip_Suit
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bLongAtkRate,5;
+			bonus bAtkRate,2;
+			bonus2 bSkillAtk,"RL_R_TRIP",10;
+			if (.@r >= 27) {
+			   bonus bLongAtkRate,5;
+			   bonus bAtkRate,3;
+			   bonus2 bSkillAtk,"RL_R_TRIP",15;
+			}
+		}
+		if (isequipped(450075)) { // Imperial_Firerain_Suit
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bAspd,1;
+			bonus bAtkRate,2;
+			bonus2 bSkillAtk,"RL_FIRE_RAIN",10;
+			if (.@r >= 27) {
+			   bonus bAspd,1;
+			   bonus bAtkRate,3;
+			   bonus2 bSkillAtk,"RL_FIRE_RAIN",15;
+			}
+		}
+		if (isequipped(450080)) { // Imperial_Sun_Suit
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bAspd,1;
+			bonus bAtkRate,2;
+			bonus2 bSkillAtk,"SJ_SOLARBURST",10;
+			if (.@r >= 27) {
+			   bonus bAspd,1;
+			   bonus bAtkRate,3;
+			   bonus2 bSkillAtk,"SJ_SOLARBURST",15;
+			}
+		}
+		if (isequipped(450081)) { // Imperial_Moon_Suit
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus2 bAddClass,Class_All,5;
+			bonus bAtkRate,2;
+			bonus2 bSkillAtk,"SJ_FULLMOONKICK",10;
+			if (.@r >= 27) {
+			   bonus2 bAddClass,Class_All,5;
+			   bonus bAtkRate,3;
+			   bonus2 bSkillAtk,"SJ_FULLMOONKICK",15;
+			}
+		}
+		if (isequipped(450083)) { // Imperial_Kunai_Suit
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bLongAtkRate,5;
+			bonus bAtkRate,2;
+			bonus2 bSkillAtk,"KO_HAPPOKUNAI",10;
+			if (.@r >= 27) {
+			   bonus bLongAtkRate,5;
+			   bonus bAtkRate,3;
+			   bonus2 bSkillAtk,"KO_HAPPOKUNAI",15;
+			}
+		}
+	}
+
+	// Imperial magic 4-piece.
+	if (isequipped(470019) && isequipped(480017) && !isequipped(490018)) {
+		if (isequipped(450055)) { // Imperial_Genesis_Armor
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bMatk,25;
+			bonus bDelayrate,-5;
+			bonus2 bSkillAtk,"LG_RAYOFGENESIS",10;
+			if (.@r >= 27) {
+			   bonus bMatk,25;
+			   bonus bDelayrate,-10;
+			   bonus2 bSkillAtk,"LG_RAYOFGENESIS",15;
+			}
+		}
+		if (isequipped(450059)) { // Imperial_Reverb_Suit
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bVariableCastrate,-5;
+			bonus bMatkRate,2;
+			bonus2 bSkillAtk,"WM_REVERBERATION",10;
+			if (.@r >= 27) {
+			   bonus bVariableCastrate,-5;
+			   bonus bMatkRate,3;
+			   bonus2 bSkillAtk,"WM_REVERBERATION",15;
+			}
+		}
+		if (isequipped(450060)) { // Imperial_Adora_Robe
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bVariableCastrate,-5;
+			bonus bMatkRate,2;
+			bonus2 bSkillAtk,"AB_ADORAMUS",10;
+			if (.@r >= 27) {
+			   bonus bVariableCastrate,-5;
+			   bonus bMatkRate,3;
+			   bonus2 bSkillAtk,"AB_ADORAMUS",15;
+			}
+		}
+		if (isequipped(450071)) { // Imperial_Stalker_Suit
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bAspd,1;
+			bonus bMatkRate,2;
+			bonus2 bSkillAtk,"WZ_METEOR",25;
+			if (.@r >= 27) {
+			   bonus bAspd,1;
+			   bonus bMatkRate,3;
+			   bonus2 bSkillAtk,"WZ_METEOR",25;
+			}
+		}
+		if (isequipped(450073)) { // Imperial_Carrot_Robe
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bVariableCastrate,-5;
+			bonus bMatkRate,2;
+			bonus2 bSkillAtk,"SU_CN_METEOR",10;
+			if (.@r >= 27) {
+			   bonus bVariableCastrate,-5;
+			   bonus bMatkRate,3;
+			   bonus2 bSkillAtk,"SU_CN_METEOR",15;
+			}
+		}
+		if (isequipped(450076)) { // Imperial_Crimson_Robe
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bVariableCastrate,-5;
+			bonus bMatkRate,2;
+			bonus2 bSkillAtk,"WL_CRIMSONROCK",10;
+			if (.@r >= 27) {
+			   bonus bVariableCastrate,-5;
+			   bonus bMatkRate,3;
+			   bonus2 bSkillAtk,"WL_CRIMSONROCK",15;
+			}
+		}
+		if (isequipped(450077)) { // Imperial_Frost_Robe
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bVariableCastrate,-5;
+			bonus bMatkRate,2;
+			bonus2 bSkillAtk,"WL_JACKFROST",10;
+			if (.@r >= 27) {
+			   bonus bVariableCastrate,-5;
+			   bonus bMatkRate,3;
+			   bonus2 bSkillAtk,"WL_JACKFROST",15;
+			}
+		}
+		if (isequipped(450078)) { // Imperial_Psychic_Robe
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bVariableCastrate,-5;
+			bonus bMatkRate,2;
+			bonus2 bSkillAtk,"SO_PSYCHIC_WAVE",10;
+			if (.@r >= 27) {
+			   bonus bVariableCastrate,-5;
+			   bonus bMatkRate,3;
+			   bonus2 bSkillAtk,"SO_PSYCHIC_WAVE",15;
+			}
+		}
+		if (isequipped(450079)) { // Imperial_Dust_Robe
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bVariableCastrate,-5;
+			bonus bMatkRate,2;
+			bonus2 bSkillAtk,"SO_DIAMONDDUST",10;
+			if (.@r >= 27) {
+			   bonus bVariableCastrate,-5;
+			   bonus bMatkRate,3;
+			   bonus2 bSkillAtk,"SO_DIAMONDDUST",15;
+			}
+		}
+		if (isequipped(450082)) { // Imperial_Ninja_Suit
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bVariableCastrate,-5;
+			bonus bMatkRate,2;
+			bonus2 bSkillAtk,"NJ_KOUENKA",10;
+			bonus2 bSkillAtk,"NJ_HUUJIN",10;
+			bonus2 bSkillAtk,"NJ_HYOUSENSOU",10;
+			if (.@r >= 27) {
+			   bonus bVariableCastrate,-5;
+			   bonus bMatkRate,3;
+			   bonus2 bSkillAtk,"NJ_KOUENKA",15;
+			   bonus2 bSkillAtk,"NJ_HUUJIN",15;
+			   bonus2 bSkillAtk,"NJ_HYOUSENSOU",15;
+			}
+		}
+		if (isequipped(450084)) { // Imperial_Swhoo_Robe
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bVariableCastrate,-5;
+			bonus bMatkRate,2;
+			bonus2 bSkillAtk,"SP_SWHOO",10;
+			if (.@r >= 27) {
+			   bonus bVariableCastrate,-5;
+			   bonus bMatkRate,3;
+			   bonus2 bSkillAtk,"SP_SWHOO",15;
+			}
+		}
+		if (isequipped(450085)) { // Imperial_Explosion_Robe
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bVariableCastrate,-5;
+			bonus bMatkRate,2;
+			bonus2 bSkillAtk,"SP_CURSEEXPLOSION",10;
+			if (.@r >= 27) {
+			   bonus bVariableCastrate,-5;
+			   bonus bMatkRate,3;
+			   bonus2 bSkillAtk,"SP_CURSEEXPLOSION",15;
+			}
+		}
+		if (isequipped(450124)) { // Imperial_Snovice_Robe
+			.@r = getequiprefinerycnt(EQI_SHOES)+getequiprefinerycnt(EQI_GARMENT)+getequiprefinerycnt(EQI_ARMOR);
+			bonus bMaxHPrate,5;
+			bonus bMatkRate,2;
+			bonus5 bAutoSpell,"SO_PSYCHIC_WAVE",1,70,BF_SHORT,1;
+			if (.@r >= 27) {
+			   bonus bMaxHPrate,5;
+			   bonus bMatkRate,3;
+			   bonus2 bSkillAtk,"SO_PSYCHIC_WAVE",7;
+			}
+		}
+	}
+	return;
+}

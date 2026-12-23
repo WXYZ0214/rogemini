@@ -1,0 +1,106 @@
+//===== FreeRO Custom ========================================
+//= 四轉轉職（15 個完整技能樹職業；收 39503 四轉轉職之證 ×5）
+//============================================================
+
+function	script	F_JobChange4th	{
+	mes "[自由仙境輔助人員]";
+	mes "我可以協助三轉／擴展上位職業轉為四轉。";
+	mes "需要：^0000FF" + getitemname(39503) + "^000000 ×5";
+	mes "條件：Base Lv 200↑、Job Lv 70↑、技能點須先用完。";
+	mes "請先卸下坐騎／手推車／獵鷹／狼／龍／機甲。";
+	next;
+	if (select("進行轉職","離開") == 2) close;
+
+	if (checkfalcon() || checkcart() || checkriding() || ismounting() || checkwug() || checkmadogear() || checkdragon()) {
+		mes "[自由仙境輔助人員]";
+		mes "請先卸下坐騎／手推車／獵鷹／狼／龍／機甲後再來。";
+		close;
+	}
+	.@eac = eaclass();
+	if (.@eac & EAJL_BABY) {
+		mes "[自由仙境輔助人員]";
+		mes "嬰兒職業無法進行四轉。";
+		close;
+	}
+	if (.@eac & EAJL_FOURTH) {
+		mes "[自由仙境輔助人員]";
+		mes "你已經是四轉職業了。";
+		close;
+	}
+	.@target = 0;
+	switch (Class) {
+		case Job_Rune_Knight: case Job_Rune_Knight_T: .@target = Job_Dragon_Knight; break;
+		case Job_Warlock: case Job_Warlock_T: .@target = Job_Arch_Mage; break;
+		case Job_Ranger: case Job_Ranger_T: .@target = Job_Windhawk; break;
+		case Job_Arch_Bishop: case Job_Arch_Bishop_T: .@target = Job_Cardinal; break;
+		case Job_Mechanic: case Job_Mechanic_T: .@target = Job_Meister; break;
+		case Job_Guillotine_Cross: case Job_Guillotine_Cross_T: .@target = Job_Shadow_Cross; break;
+		case Job_Royal_Guard: case Job_Royal_Guard_T: .@target = Job_Imperial_Guard; break;
+		case Job_Sorcerer: case Job_Sorcerer_T: .@target = Job_Elemental_Master; break;
+		case Job_Minstrel: case Job_Minstrel_T: .@target = Job_Troubadour; break;
+		case Job_Wanderer: case Job_Wanderer_T: .@target = Job_Trouvere; break;
+		case Job_Sura: case Job_Sura_T: .@target = Job_Inquisitor; break;
+		case Job_Genetic: case Job_Genetic_T: .@target = Job_Biolo; break;
+		case Job_Shadow_Chaser: case Job_Shadow_Chaser_T: .@target = Job_Abyss_Chaser; break;
+		case Job_Rebellion: .@target = Job_Night_Watch; break;
+		case Job_Super_Novice_E: .@target = Job_Hyper_Novice; break;
+		case Job_Kagerou: .@target = Job_Shinkiro; break;
+		case Job_Oboro: .@target = Job_Shiranui; break;
+		case Job_Star_Emperor: .@target = Job_Sky_Emperor; break;
+		case Job_Soul_Reaper: .@target = Job_Soul_Ascetic; break;
+		case Job_Summoner: .@target = Job_Spirit_Handler; break;
+	}
+	if (.@target == 0) {
+		mes "[自由仙境輔助人員]";
+		mes "你目前的職業無法進行四轉。";
+		close;
+	}
+	if (BaseLevel < 200 || JobLevel < 70) {
+		mes "[自由仙境輔助人員]";
+		mes "四轉需要 ^FF0000BaseLv 200^000000 且 ^FF0000JobLv 70^000000 以上。";
+		mes "目前：BaseLv " + BaseLevel + " / JobLv " + JobLevel + "。";
+		close;
+	}
+	if (SkillPoint) {
+		mes "[自由仙境輔助人員]";
+		mes "請先把剩餘的三轉技能點數分配完畢再進行四轉。";
+		close;
+	}
+	if (countitem(39503) < 5) {
+		mes "[自由仙境輔助人員]";
+		mes "四轉需要「^FF0000" + getitemname(39503) + "^000000」x5。";
+		close;
+	}
+	mes "[自由仙境輔助人員]";
+	mes "轉職將消耗「^0000FF" + getitemname(39503) + "^000000」x5。";
+	mes "確定要轉職為「^0000FF" + jobname(.@target) + "^000000」嗎？";
+	next;
+	if (select("確定轉職","取消") == 2) close;
+
+	if (checkfalcon() || checkcart() || checkriding() || ismounting() || checkwug() || checkmadogear() || checkdragon()) {
+		mes "[自由仙境輔助人員]";
+		mes "偵測到仍有坐騎／載具，已取消。";
+		close;
+	}
+	if (SkillPoint) {
+		mes "[自由仙境輔助人員]";
+		mes "尚有未分配技能點，已取消。";
+		close;
+	}
+	if (countitem(39503) < 5) {
+		mes "[自由仙境輔助人員]";
+		mes "四轉轉職之證不足，未扣除。";
+		close;
+	}
+	jobchange .@target;
+	if (Class != .@target) {
+		mes "[自由仙境輔助人員]";
+		mes "轉職失敗，^FF0000未扣除^000000四轉轉職之證。";
+		close;
+	}
+	delitem 39503, 5;
+	specialeffect2 EF_ANGEL2;
+	mes "[自由仙境輔助人員]";
+	mes "^00AA00恭喜你成功晉升為四轉職業：「" + jobname(Class) + "」！^000000";
+	close;
+}

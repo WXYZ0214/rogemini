@@ -1,0 +1,23 @@
+//============================================================================
+// 補寄：10017/10018 無附件（char 連線時序）→ 再寄一次
+// $RX_SLOT_FIX_1215_B
+//============================================================================
+-	script	RxSlotFix1215B	-1,{
+OnInit:
+	if ($RX_SLOT_FIX_1215_B) {
+		debugmes "RxSlotFix1215B: skip";
+		end;
+	}
+	.sender$ = "系統補償";
+	.title$ = "獎勵發放通知";
+	.body$ = "補發：插槽誤清卡片（請領附件）。先前信件若無附件可刪除。自由仙境營運團隊";
+	setarray .@i1[0], 4128;
+	setarray .@a1[0], 1;
+	mail 2000815, .sender$, .title$, .body$, 0, .@i1, .@a1;
+	setarray .@i2[0], 4681;
+	setarray .@a2[0], 1;
+	mail 2000758, .sender$, .title$, .body$, 0, .@i2, .@a2;
+	$RX_SLOT_FIX_1215_B = 1;
+	debugmes "RxSlotFix1215B: DONE";
+	end;
+}

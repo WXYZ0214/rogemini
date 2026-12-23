@@ -1,0 +1,49 @@
+//=============================================================================
+// 自由仙境 套裝統一兌換商（以物易物）
+// 編碼：Big5 / CP950 + CRLF
+// 2026-12-21 自 套裝統一工坊 拆出「基礎製作」與「材料向上兌換」改為以物易物介面
+// 商店定義：db/import/barters.yml（setuni_t1～setuni_t6、setuni_exch）
+// 價格：材料數量同原工坊；不收 Zeny（freero 開 extended barter 0x0B79 會閃退，2026-12-21 改一般 barter）
+// 升級／附魔／分解／舊材料換新 仍在 套裝統一工坊（148,161）
+//=============================================================================
+
+prontera,152,161,4	script	套裝統一兌換商#setuni	4_F_KAFRA1,{
+	mes "[套裝統一兌換商]";
+	mes "以物易物：直接用 ^0066CC世代材料^000000 換套裝。";
+	mes "T1 凝結的魔力：" + countitem(40422) + "｜T2 神秘零件：" + countitem(40423);
+	mes "T3 能量碎片　：" + countitem(40424) + "｜T4 紫水晶碎片：" + countitem(40425);
+	mes "T5 雪花結晶　：" + countitem(40426) + "｜T6 星辰結晶：" + countitem(39956);
+	next;
+	switch (select(
+		"T1：莫拉／時光戰靴（凝結的魔力）",
+		"T2：幻象／全自動（神秘零件）",
+		"T3：思念者／戰死者頭具（能量碎片）",
+		"T4：灰色之狼／雪花（紫水晶碎片）",
+		"T5：凱渥寶樂格／耶斯卡夫（雪花結晶）",
+		"T6：霸肋深層／星座·凱薩（星辰結晶）",
+		"材料向上兌換（15：1，T1→T6）",
+		"說明",
+		"離開"
+	)) {
+	case 1: callshop "setuni_t1",1; end;
+	case 2: callshop "setuni_t2",1; end;
+	case 3: callshop "setuni_t3",1; end;
+	case 4: callshop "setuni_t4",1; end;
+	case 5: callshop "setuni_t5",1; end;
+	case 6: callshop "setuni_t6",1; end;
+	case 7: callshop "setuni_exch",1; end;
+	case 8:
+		mes "[套裝統一兌換商]";
+		mes "1. 打開介面後點選要的裝備，系統會直接扣材料。";
+		mes "2. 材料數量跟原本工坊製作相同（強裝＝弱裝 1.5 倍）。";
+		mes "3. 向上兌換：15 個低一階材料換 1 個高一階。";
+		mes "4. 升級、附魔、分解、舊材料換新請找旁邊的 ^0066CC套裝統一工坊^000000。";
+		close;
+	default:
+		close;
+	}
+
+OnInit:
+	waitingroom "套裝以物易物", 0;
+	end;
+}

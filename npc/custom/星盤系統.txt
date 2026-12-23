@@ -1,0 +1,1125 @@
+//============================================================================
+//= 星芒盤／第一～第十星盤（2026-10-22 開放第八～十盤）
+//= 消耗：星芒碎片 39117（新人綁定版 39257 亦可，優先扣綁定版）
+//= 進度帳號共用：
+//=   #STAR_UNLOCK / #STAR_F1～10（第一：基礎屬性）
+//=   #STAR2_UNLOCK / #STAR2_F1～10（第二：體型傷害）
+//=   #STAR3_UNLOCK / #STAR3_F1～10（第三：種族傷害）
+//=   #STAR4_UNLOCK / #STAR4_F1～10（第四：負重／移速）
+//=   #STAR5_UNLOCK / #STAR5_F1～10（第五：爆傷／MATK）
+//=   #STAR6_UNLOCK / #STAR6_F1～10（第六：暴擊／ATK；節點7～9 基底ATK+1 填滿樹）
+//=   #STAR7_UNLOCK / #STAR7_F1～10（第七：HP／DEF／MDEF）
+//=   #STAR8_UNLOCK / #STAR8_F1～10（第八：MaxHP）
+//=   #STAR9_UNLOCK / #STAR9_F1～10（第九：ATK／MATK）
+//=   #STAR10_UNLOCK / #STAR10_F1～10（第十：魔物抗性，不含 Boss/MVP）
+//= apply: OnPCStatCalcEvent + bonus（recalculatestat；不用 bonus_script）
+//= 開通成功率上限 50%（全盤）
+//= NPC：prontera 143,166 duplicate → 星芒盤#prt
+//= GM：@star / @starchart / @star2～@star7
+//= 隱藏 NPC 名 StarChartSys（ASCII）
+//============================================================================
+
+-	script	StarChartSys	-1,{
+	mes "[星芒盤]";
+	mes "消耗 ^0000FF星芒碎片^000000 翻牌解鎖節點。";
+	mes "進度為 ^FF0000帳號共用^000000，同帳角色皆生效。";
+	mes "持有碎片："+(countitem(.fragment_id) + countitem(.fragment_bound_id))+" 片";
+	mes "開通成功率最高 ^FF000050%^000000（另有保底）。";
+	next;
+	switch(select("第一星盤（屬性）:第二星盤（體型）:第三星盤（種族）:第四星盤（負重移速）:第五星盤（爆傷魔攻）:第六星盤（暴擊物攻）:第七星盤（生存）:第八星盤（生命）:第九星盤（攻魔）:第十星盤（抗性）:加成合計:說明:離開")) {
+	case 1:
+		.@board = 1;
+		break;
+	case 2:
+		if (!(#STAR_UNLOCK & 512)) {
+			mes "[星芒盤]";
+			mes "需先解鎖 ^0000FF第一星盤．星芒核心^000000 才能開啟第二星盤。";
+			close;
+		}
+		.@board = 2;
+		break;
+	case 3:
+		if (!(#STAR2_UNLOCK & 512)) {
+			mes "[星芒盤]";
+			mes "需先解鎖 ^0000FF第二星盤．體型核心^000000 才能開啟第三星盤。";
+			close;
+		}
+		.@board = 3;
+		break;
+	case 4:
+		if (!(#STAR3_UNLOCK & 512)) {
+			mes "[星芒盤]";
+			mes "需先解鎖 ^0000FF第三星盤．種族核心^000000 才能開啟第四星盤。";
+			close;
+		}
+		.@board = 4;
+		break;
+	case 5:
+		if (!(#STAR4_UNLOCK & 512)) {
+			mes "[星芒盤]";
+			mes "需先解鎖 ^0000FF第四星盤．負重核心^000000 才能開啟第五星盤。";
+			close;
+		}
+		.@board = 5;
+		break;
+	case 6:
+		if (!(#STAR5_UNLOCK & 512)) {
+			mes "[星芒盤]";
+			mes "需先解鎖 ^0000FF第五星盤．爆魔核心^000000 才能開啟第六星盤。";
+			close;
+		}
+		.@board = 6;
+		break;
+	case 7:
+		if (!(#STAR6_UNLOCK & 512)) {
+			mes "[星芒盤]";
+			mes "需先解鎖 ^0000FF第六星盤．暴擊核心^000000 才能開啟第七星盤。";
+			close;
+		}
+		.@board = 7;
+		break;
+	case 8:
+		if (!(#STAR7_UNLOCK & 512)) {
+			mes "[星芒盤]";
+			mes "需先解鎖 ^0000FF第七星盤．生存核心^000000 才能開啟第八星盤。";
+			close;
+		}
+		.@board = 8;
+		break;
+	case 9:
+		if (!(#STAR8_UNLOCK & 512)) {
+			mes "[星芒盤]";
+			mes "需先解鎖 ^0000FF第八星盤．生命核心^000000 才能開啟第九星盤。";
+			close;
+		}
+		.@board = 9;
+		break;
+	case 10:
+		if (!(#STAR9_UNLOCK & 512)) {
+			mes "[星芒盤]";
+			mes "需先解鎖 ^0000FF第九星盤．攻魔核心^000000 才能開啟第十星盤。";
+			close;
+		}
+		.@board = 10;
+		break;
+	case 11:
+		clear;
+		callfunc "F_StarSumInfo", 1;
+		close;
+	case 12:
+		goto L_Help;
+	case 13:
+		close;
+	}
+	mes "[星芒盤]";
+	mes "目前："+.board_title$[.@board];
+	next;
+	switch(select("查看進度:解鎖節點:返回")) {
+	case 1:
+		goto L_Status;
+	case 2:
+		goto L_Unlock;
+	case 3:
+		close;
+	}
+
+L_Status:
+	callfunc "F_StarGetUnlock", .@board;
+	.@mask = $@star_mask;
+	mes "["+.board_title$[.@board]+"．進度]";
+	mes "解鎖碼："+.@mask;
+	.@done = 0;
+	for (.@i = 1; .@i <= .node_max; .@i++) {
+		.@bit = 1 << (.@i - 1);
+		callfunc "F_StarNodeInfo", .@board, .@i;
+		if (.@mask & .@bit) {
+			mes "^006600●^000000 "+.@i+". "+$@star_name$+"（"+$@star_eff$+"）";
+			.@done++;
+		} else {
+			.@fv$ = callfunc("F_StarFailVar", .@board, .@i);
+			.@fails = getd(.@fv$);
+			.@pityi = callfunc("F_StarPity", .@board, .@i);
+			.@left = .@pityi - .@fails;
+			if (.@left < 0) .@left = 0;
+			.@reqi = callfunc("F_StarReq", .@board, .@i);
+			if ((.@mask & .@reqi) == .@reqi)
+				mes "^0000FF○^000000 "+.@i+". "+$@star_name$+"（可解鎖／失敗"+.@fails+"／保底剩"+.@left+"）";
+			else
+				mes "^777777○^000000 "+.@i+". "+$@star_name$+"（前置未滿）";
+		}
+	}
+	mes "-------------";
+	mes "已解鎖 "+.@done+" / "+.node_max;
+	close;
+
+L_Unlock:
+	callfunc "F_StarGetUnlock", .@board;
+	.@mask = $@star_mask;
+	.@menu$ = "";
+	.@cnt = 0;
+	deletearray .@ids[0], 128;
+	for (.@i = 1; .@i <= .node_max; .@i++) {
+		.@bit = 1 << (.@i - 1);
+		if (.@mask & .@bit)
+			continue;
+		.@reqi = callfunc("F_StarReq", .@board, .@i);
+		if ((.@mask & .@reqi) != .@reqi)
+			continue;
+		callfunc "F_StarNodeInfo", .@board, .@i;
+		.@fv$ = callfunc("F_StarFailVar", .@board, .@i);
+		.@fails = getd(.@fv$);
+		.@cost = callfunc("F_StarCost", .@board, .@i);
+		.@rate = callfunc("F_StarRate", .@board, .@i);
+		.@pityi = callfunc("F_StarPity", .@board, .@i);
+		.@g$ = "";
+		if (.@fails >= .@pityi)
+			.@g$ = "[保底]";
+		.@menu$ = .@menu$ + .@i+". "+$@star_name$+"（"+.@cost+"片/"+.@rate+"%"+.@g$+"）:";
+		.@ids[.@cnt] = .@i;
+		.@cnt++;
+	}
+	if (.@cnt == 0) {
+		mes "[星芒盤]";
+		mes "目前沒有可解鎖的節點。";
+		mes "請先解鎖前置，或已全部完成。";
+		close;
+	}
+	.@menu$ = .@menu$ + "取消";
+	mes "["+.board_title$[.@board]+"．解鎖]";
+	mes "選擇要翻牌的節點：";
+	next;
+	.@sel = select(.@menu$);
+	if (.@sel > .@cnt)
+		close;
+	.@id = .@ids[.@sel - 1];
+	.@bit = 1 << (.@id - 1);
+	callfunc "F_StarNodeInfo", .@board, .@id;
+	.@fv$ = callfunc("F_StarFailVar", .@board, .@id);
+	.@fails = getd(.@fv$);
+	.@cost = callfunc("F_StarCost", .@board, .@id);
+	.@rate = callfunc("F_StarRate", .@board, .@id);
+	.@pity = callfunc("F_StarPity", .@board, .@id);
+	.@req = callfunc("F_StarReq", .@board, .@id);
+	.@left = .@pity - .@fails;
+	if (.@left < 0) .@left = 0;
+	mes "["+.board_title$[.@board]+"．翻牌]";
+	mes "節點："+$@star_name$;
+	mes "效果："+$@star_eff$;
+	mes "消耗：星芒碎片 x"+.@cost;
+	mes "成功率："+.@rate+"%";
+	mes "失敗累積："+.@fails+"（保底剩 "+.@left+" 次失敗後必成）";
+	if (.@fails >= .@pity)
+		mes "^FF0000本次為保底，必定成功。^000000";
+	mes "持有："+(countitem(.fragment_id) + countitem(.fragment_bound_id))+" 片";
+	next;
+	if (select("確認翻牌:取消") == 2)
+		close;
+	callfunc "F_StarGetUnlock", .@board;
+	.@mask = $@star_mask;
+	if (.@mask & .@bit) {
+		mes "[星芒盤]";
+		mes "此節點已解鎖。";
+		close;
+	}
+	if ((.@mask & .@req) != .@req) {
+		mes "[星芒盤]";
+		mes "前置節點尚未解鎖。";
+		close;
+	}
+	if (countitem(.fragment_id) + countitem(.fragment_bound_id) < .@cost) {
+		mes "[星芒盤]";
+		mes "星芒碎片不足（需要 "+.@cost+"）。";
+		close;
+	}
+	.@bnd = countitem(.fragment_bound_id);
+	if (.@bnd > .@cost) .@bnd = .@cost;
+	if (.@bnd > 0) delitem .fragment_bound_id, .@bnd;
+	if (.@cost - .@bnd > 0) delitem .fragment_id, .@cost - .@bnd;
+	.@fv$ = callfunc("F_StarFailVar", .@board, .@id);
+	.@fails = getd(.@fv$);
+	.@ok = 0;
+	if (.@fails >= .@pity)
+		.@ok = 1;
+	else if (rand(1, 100) <= .@rate)
+		.@ok = 1;
+	if (.@ok) {
+		callfunc "F_StarSetUnlock", .@board, .@mask | .@bit;
+		set getd(.@fv$), 0;
+		callfunc "F_StarApplyBonus";
+		mes "[星芒盤]";
+		mes "^006600翻牌成功！^000000";
+		mes "已解鎖："+$@star_name$;
+		mes "效果："+$@star_eff$+"（已立即生效）";
+		specialeffect2 EF_BLESSING;
+		close;
+	}
+	.@fails = .@fails + 1;
+	set getd(.@fv$), .@fails;
+	.@left = .@pity - .@fails;
+	if (.@left < 0) .@left = 0;
+	mes "[星芒盤]";
+	mes "^FF0000翻牌失敗...^000000";
+	mes "已消耗碎片 x"+.@cost+"。";
+	mes "此節點失敗累積："+.@fails;
+	mes "再失敗 "+.@left+" 次後，下次必成。";
+	close;
+
+L_Help:
+	mes "[星芒盤．說明]";
+	mes "1. 共十盤：屬性／體型／種族／負重移速／爆傷魔攻／暴擊物攻／生存／生命／攻魔／抗性。";
+	mes "2. 節點呈樹狀，需解鎖前置才能挑戰下一層。";
+	mes "3. 每次翻牌依該盤節點消耗碎片；成敗皆扣。";
+	mes "4. 連續失敗達保底後，下一次必定成功。";
+	mes "5. ^FF0000開通成功率最高 50%^000000（不含保底必成）。";
+	mes "6. 進度帳號共用；加成經 StatCalc 常駐，重登仍有效。";
+	next;
+	mes "[開啟條件]";
+	mes "第一：直接開放";
+	mes "第二：需第一．星芒核心";
+	mes "第三：需第二．體型核心";
+	mes "第四：需第三．種族核心";
+	mes "第五：需第四．負重核心";
+	mes "第六：需第五．爆魔核心";
+	mes "第七：需第六．暴擊核心";
+	mes "第八：需第七．生存核心";
+	mes "第九：需第八．生命核心";
+	mes "第十：需第九．攻魔核心";
+	next;
+	mes "[碎片消耗]";
+	mes "各盤獨立；節點序 1～10 遞增。";
+	mes "一盤最少約 115／二 170／三 202";
+	mes "四 224／五 256／六 288／七 320";
+	mes "八 342／九 364／十 386（僅計成功一次）";
+	next;
+	mes "[第四～七盤．全滿合計]";
+	mes "四：負重+200、移速+8%";
+	mes "五：爆傷+8%、MATK+3%";
+	mes "六：暴擊+5、ATK+3%（另基底ATK+1×3 填樹）";
+	mes "七：MaxHP+400、DEF+8、MDEF+8";
+	next;
+	mes "[第八～十盤．全滿合計]";
+	mes "八：MaxHP+6000、MaxHP+10%";
+	mes "九：ATK+100、MATK+100";
+	mes "十：受魔物傷害-10%（不含 Boss/MVP）";
+	close;
+
+OnInit:
+	.fragment_id = 39117;
+	.fragment_bound_id = 39257;
+	.node_max = 10;
+	setarray .board_title$[1], "第一星盤", "第二星盤", "第三星盤", "第四星盤", "第五星盤", "第六星盤", "第七星盤", "第八星盤", "第九星盤", "第十星盤";
+	setarray .req[1], 0, 1, 1, 2, 4, 8, 16, 32, 64, 384;
+
+	// 第一星盤：屬性（成功率皆<=50）
+	setarray .cost1[1], 5, 8, 8, 10, 10, 12, 12, 15, 15, 20;
+	setarray .rate1[1], 50, 45, 45, 40, 40, 35, 35, 30, 30, 25;
+	setarray .pity1[1], 3, 4, 4, 5, 5, 5, 5, 6, 6, 7;
+	setarray .name1$[1], "星芒根源", "力之星", "敏之星", "體之星", "智之星", "精之星", "運之星", "生命之星", "戰意之星", "星芒核心";
+	setarray .eff1$[1], "MaxHP +50", "STR +1", "AGI +1", "VIT +1", "INT +1", "DEX +1", "LUK +1", "MaxHP +100", "Atk +1%", "全屬性 +1";
+	// 第二星盤：體型傷害
+	setarray .cost2[1], 8, 12, 12, 15, 15, 18, 18, 22, 22, 28;
+	setarray .rate2[1], 50, 45, 45, 40, 40, 35, 35, 30, 30, 25;
+	setarray .pity2[1], 4, 5, 5, 5, 5, 6, 6, 6, 6, 7;
+	setarray .name2$[1], "體型根源", "克小之星", "魔克小星", "克中之星", "魔克中星", "克大之星", "魔克大星", "體型戰意", "體型魔意", "體型核心";
+	setarray .eff2$[1], "全體型物魔傷害+1%", "小型物理+2%", "小型魔法+2%", "中型物理+2%", "中型魔法+2%", "大型物理+2%", "大型魔法+2%", "全體型物理+2%", "全體型魔法+2%", "全體型物魔+2%";
+	// 第三星盤：種族傷害
+	setarray .cost3[1], 10, 14, 14, 18, 18, 22, 22, 26, 26, 32;
+	setarray .rate3[1], 50, 45, 45, 40, 40, 35, 35, 30, 30, 25;
+	setarray .pity3[1], 4, 5, 5, 5, 5, 6, 6, 6, 6, 7;
+	setarray .name3$[1], "種族根源", "人型剋星", "動物魔星", "惡魔剋星", "不死魔星", "龍族剋星", "無形魔星", "種族戰意", "種族魔意", "種族核心";
+	setarray .eff3$[1], "全種族物魔傷害+1%", "人型物理+2%", "動物魔法+2%", "惡魔物理+2%", "不死魔法+2%", "龍族物理+2%", "無形魔法+2%", "全種族物理+2%", "全種族魔法+2%", "全種族物魔+2%";
+	// 第四星盤：負重／移速（全滿：負重+200＝bAddMaxWeight 2000、移速+8%）
+	setarray .cost4[1], 12, 16, 16, 20, 20, 24, 24, 28, 28, 36;
+	setarray .rate4[1], 50, 45, 45, 40, 40, 35, 35, 30, 30, 25;
+	setarray .pity4[1], 4, 5, 5, 5, 5, 6, 6, 6, 6, 7;
+	setarray .name4$[1], "負重根源", "負重之星", "疾行之星", "負重之星", "疾行之星", "負重之星", "疾行之星", "負重之星", "疾行之星", "負重核心";
+	setarray .eff4$[1], "負重+20／移速+1%", "負重+40", "移速+1%", "負重+40", "移速+1%", "負重+40", "移速+2%", "負重+40", "移速+2%", "負重+20／移速+1%";
+	// 第五星盤：爆傷／MATK（全滿：爆傷+8%、MATK+3%）
+	setarray .cost5[1], 14, 18, 18, 22, 22, 28, 28, 32, 32, 42;
+	setarray .rate5[1], 50, 45, 45, 40, 40, 35, 35, 30, 30, 25;
+	setarray .pity5[1], 5, 5, 5, 6, 6, 6, 6, 7, 7, 8;
+	setarray .name5$[1], "爆魔根源", "爆傷之星", "魔攻之星", "爆傷之星", "魔攻之星", "爆傷之星", "爆傷之星", "爆傷之星", "爆傷之星", "爆魔核心";
+	setarray .eff5$[1], "爆傷+1%／MATK+1%", "爆傷+1%", "MATK+1%", "爆傷+1%", "MATK+1%", "爆傷+1%", "爆傷+1%", "爆傷+1%", "爆傷+1%", "爆傷+1%";
+	// 第六星盤：暴擊／ATK（全滿：暴擊+5、ATK+3%；節點7～9 基底ATK+1 填滿10點樹）
+	setarray .cost6[1], 16, 20, 20, 26, 26, 30, 30, 36, 36, 48;
+	setarray .rate6[1], 50, 45, 45, 40, 40, 35, 35, 30, 30, 25;
+	setarray .pity6[1], 5, 6, 6, 6, 6, 7, 7, 7, 7, 8;
+	setarray .name6$[1], "暴擊根源", "暴擊之星", "戰意之星", "暴擊之星", "戰意之星", "暴擊之星", "破擊之星", "破擊之星", "破擊之星", "暴擊核心";
+	setarray .eff6$[1], "暴擊+1／ATK+1%", "暴擊+1", "ATK+1%", "暴擊+1", "ATK+1%", "暴擊+1", "基底ATK+1", "基底ATK+1", "基底ATK+1", "暴擊+1";
+	// 第七星盤：HP／DEF／MDEF（全滿：HP+400、DEF+8、MDEF+8；右支／核 DEF+MDEF 同加）
+	setarray .cost7[1], 18, 22, 22, 28, 28, 34, 34, 40, 40, 54;
+	setarray .rate7[1], 50, 45, 45, 40, 40, 35, 35, 30, 30, 25;
+	setarray .pity7[1], 5, 6, 6, 7, 7, 7, 7, 8, 8, 9;
+	setarray .name7$[1], "生存根源", "生命之星", "雙防之星", "生命之星", "雙防之星", "生命之星", "雙防之星", "生命之星", "雙防之星", "生存核心";
+	setarray .eff7$[1], "MaxHP+40／DEF+1／MDEF+1", "MaxHP+40", "DEF+2／MDEF+2", "MaxHP+80", "DEF+2／MDEF+2", "MaxHP+80", "DEF+1／MDEF+1", "MaxHP+120", "DEF+1／MDEF+1", "MaxHP+40／DEF+1／MDEF+1";
+	// 第八星盤：MaxHP（1,2,4,5,7,8 +500；3,6,9 +1000；10 MaxHP+10%）
+	setarray .cost8[1], 20, 24, 24, 30, 30, 36, 36, 42, 42, 58;
+	setarray .rate8[1], 50, 45, 45, 40, 40, 35, 35, 30, 30, 25;
+	setarray .pity8[1], 6, 6, 6, 7, 7, 8, 8, 8, 8, 9;
+	setarray .name8$[1], "生命根源", "生命之星", "巨命之星", "生命之星", "生命之星", "巨命之星", "生命之星", "生命之星", "巨命之星", "生命核心";
+	setarray .eff8$[1], "MaxHP+500", "MaxHP+500", "MaxHP+1000", "MaxHP+500", "MaxHP+500", "MaxHP+1000", "MaxHP+500", "MaxHP+500", "MaxHP+1000", "MaxHP+10%";
+	// 第九星盤：每階 ATK+10、MATK+10
+	setarray .cost9[1], 22, 26, 26, 32, 32, 38, 38, 44, 44, 62;
+	setarray .rate9[1], 50, 45, 45, 40, 40, 35, 35, 30, 30, 25;
+	setarray .pity9[1], 6, 6, 6, 7, 7, 8, 8, 8, 8, 9;
+	setarray .name9$[1], "攻魔根源", "攻魔之星", "攻魔之星", "攻魔之星", "攻魔之星", "攻魔之星", "攻魔之星", "攻魔之星", "攻魔之星", "攻魔核心";
+	setarray .eff9$[1], "ATK+10／MATK+10", "ATK+10／MATK+10", "ATK+10／MATK+10", "ATK+10／MATK+10", "ATK+10／MATK+10", "ATK+10／MATK+10", "ATK+10／MATK+10", "ATK+10／MATK+10", "ATK+10／MATK+10", "ATK+10／MATK+10";
+	// 第十星盤：每階 受一般魔物傷害 -1%（bSubClass CLASS_NORMAL；Boss／MVP 不算）
+	setarray .cost10[1], 24, 28, 28, 34, 34, 40, 40, 46, 46, 66;
+	setarray .rate10[1], 50, 45, 45, 40, 40, 35, 35, 30, 30, 25;
+	setarray .pity10[1], 6, 7, 7, 7, 7, 8, 8, 9, 9, 10;
+	setarray .name10$[1], "抗性根源", "抗性之星", "抗性之星", "抗性之星", "抗性之星", "抗性之星", "抗性之星", "抗性之星", "抗性之星", "抗性核心";
+	setarray .eff10$[1], "魔物抗性+1%", "魔物抗性+1%", "魔物抗性+1%", "魔物抗性+1%", "魔物抗性+1%", "魔物抗性+1%", "魔物抗性+1%", "魔物抗性+1%", "魔物抗性+1%", "魔物抗性+1%";
+	if (strnpcinfo(3) == "StarChartSys") {
+		bindatcmd "star", "StarChartSys::OnAtcmd", 0, 99;
+		bindatcmd "starchart", "StarChartSys::OnAtcmd", 0, 99;
+		bindatcmd "star2", "StarChartSys::OnAtcmd2", 60, 99;
+		bindatcmd "star3", "StarChartSys::OnAtcmd3", 60, 99;
+		bindatcmd "star4", "StarChartSys::OnAtcmd4", 60, 99;
+		bindatcmd "star5", "StarChartSys::OnAtcmd5", 60, 99;
+		bindatcmd "star6", "StarChartSys::OnAtcmd6", 60, 99;
+		bindatcmd "star7", "StarChartSys::OnAtcmd7", 60, 99;
+		bindatcmd "star8", "StarChartSys::OnAtcmd8", 60, 99;
+		bindatcmd "star9", "StarChartSys::OnAtcmd9", 60, 99;
+		bindatcmd "star10", "StarChartSys::OnAtcmd10", 60, 99;
+	}
+	if (strnpcinfo(3) != "StarChartSys")
+		waitingroom "星芒盤", 0;
+	end;
+
+OnPCLoginEvent:
+	if (strnpcinfo(3) != "StarChartSys")
+		end;
+	callfunc "F_StarRefreshIcon";
+	end;
+
+OnPCStatCalcEvent:
+	if (strnpcinfo(3) != "StarChartSys")
+		end;
+	if (#STAR_UNLOCK > 0) {
+		if (#STAR_UNLOCK & 1) bonus bMaxHP,50;
+		if (#STAR_UNLOCK & 2) bonus bStr,1;
+		if (#STAR_UNLOCK & 4) bonus bAgi,1;
+		if (#STAR_UNLOCK & 8) bonus bVit,1;
+		if (#STAR_UNLOCK & 16) bonus bInt,1;
+		if (#STAR_UNLOCK & 32) bonus bDex,1;
+		if (#STAR_UNLOCK & 64) bonus bLuk,1;
+		if (#STAR_UNLOCK & 128) bonus bMaxHP,100;
+		if (#STAR_UNLOCK & 256) {
+			bonus bShortAtkRate,1;
+			bonus bLongAtkRate,1;
+		}
+		if (#STAR_UNLOCK & 512) bonus bAllStats,1;
+	}
+	if (#STAR2_UNLOCK > 0) {
+		if (#STAR2_UNLOCK & 1) {
+			bonus2 bAddSize,Size_All,1;
+			bonus2 bMagicAddSize,Size_All,1;
+		}
+		if (#STAR2_UNLOCK & 2) bonus2 bAddSize,Size_Small,2;
+		if (#STAR2_UNLOCK & 4) bonus2 bMagicAddSize,Size_Small,2;
+		if (#STAR2_UNLOCK & 8) bonus2 bAddSize,Size_Medium,2;
+		if (#STAR2_UNLOCK & 16) bonus2 bMagicAddSize,Size_Medium,2;
+		if (#STAR2_UNLOCK & 32) bonus2 bAddSize,Size_Large,2;
+		if (#STAR2_UNLOCK & 64) bonus2 bMagicAddSize,Size_Large,2;
+		if (#STAR2_UNLOCK & 128) bonus2 bAddSize,Size_All,2;
+		if (#STAR2_UNLOCK & 256) bonus2 bMagicAddSize,Size_All,2;
+		if (#STAR2_UNLOCK & 512) {
+			bonus2 bAddSize,Size_All,2;
+			bonus2 bMagicAddSize,Size_All,2;
+		}
+	}
+	if (#STAR3_UNLOCK > 0) {
+		if (#STAR3_UNLOCK & 1) {
+			bonus2 bAddRace,RC_All,1;
+			bonus2 bMagicAddRace,RC_All,1;
+		}
+		if (#STAR3_UNLOCK & 2) bonus2 bAddRace,RC_DemiHuman,2;
+		if (#STAR3_UNLOCK & 4) bonus2 bMagicAddRace,RC_Brute,2;
+		if (#STAR3_UNLOCK & 8) bonus2 bAddRace,RC_Demon,2;
+		if (#STAR3_UNLOCK & 16) bonus2 bMagicAddRace,RC_Undead,2;
+		if (#STAR3_UNLOCK & 32) bonus2 bAddRace,RC_Dragon,2;
+		if (#STAR3_UNLOCK & 64) bonus2 bMagicAddRace,RC_Formless,2;
+		if (#STAR3_UNLOCK & 128) bonus2 bAddRace,RC_All,2;
+		if (#STAR3_UNLOCK & 256) bonus2 bMagicAddRace,RC_All,2;
+		if (#STAR3_UNLOCK & 512) {
+			bonus2 bAddRace,RC_All,2;
+			bonus2 bMagicAddRace,RC_All,2;
+		}
+	}
+	if (#STAR4_UNLOCK > 0) {
+		if (#STAR4_UNLOCK & 1) {
+			bonus bAddMaxWeight,200;
+			bonus bSpeedAddRate,1;
+		}
+		if (#STAR4_UNLOCK & 2) bonus bAddMaxWeight,400;
+		if (#STAR4_UNLOCK & 4) bonus bSpeedAddRate,1;
+		if (#STAR4_UNLOCK & 8) bonus bAddMaxWeight,400;
+		if (#STAR4_UNLOCK & 16) bonus bSpeedAddRate,1;
+		if (#STAR4_UNLOCK & 32) bonus bAddMaxWeight,400;
+		if (#STAR4_UNLOCK & 64) bonus bSpeedAddRate,2;
+		if (#STAR4_UNLOCK & 128) bonus bAddMaxWeight,400;
+		if (#STAR4_UNLOCK & 256) bonus bSpeedAddRate,2;
+		if (#STAR4_UNLOCK & 512) {
+			bonus bAddMaxWeight,200;
+			bonus bSpeedAddRate,1;
+		}
+	}
+	if (#STAR5_UNLOCK > 0) {
+		if (#STAR5_UNLOCK & 1) {
+			bonus bCritAtkRate,1;
+			bonus bMatkRate,1;
+		}
+		if (#STAR5_UNLOCK & 2) bonus bCritAtkRate,1;
+		if (#STAR5_UNLOCK & 4) bonus bMatkRate,1;
+		if (#STAR5_UNLOCK & 8) bonus bCritAtkRate,1;
+		if (#STAR5_UNLOCK & 16) bonus bMatkRate,1;
+		if (#STAR5_UNLOCK & 32) bonus bCritAtkRate,1;
+		if (#STAR5_UNLOCK & 64) bonus bCritAtkRate,1;
+		if (#STAR5_UNLOCK & 128) bonus bCritAtkRate,1;
+		if (#STAR5_UNLOCK & 256) bonus bCritAtkRate,1;
+		if (#STAR5_UNLOCK & 512) bonus bCritAtkRate,1;
+	}
+	if (#STAR6_UNLOCK > 0) {
+		if (#STAR6_UNLOCK & 1) {
+			bonus bCritical,1;
+			bonus bShortAtkRate,1;
+			bonus bLongAtkRate,1;
+		}
+		if (#STAR6_UNLOCK & 2) bonus bCritical,1;
+		if (#STAR6_UNLOCK & 4) {
+			bonus bShortAtkRate,1;
+			bonus bLongAtkRate,1;
+		}
+		if (#STAR6_UNLOCK & 8) bonus bCritical,1;
+		if (#STAR6_UNLOCK & 16) {
+			bonus bShortAtkRate,1;
+			bonus bLongAtkRate,1;
+		}
+		if (#STAR6_UNLOCK & 32) bonus bCritical,1;
+		if (#STAR6_UNLOCK & 64) bonus bBaseAtk,1;
+		if (#STAR6_UNLOCK & 128) bonus bBaseAtk,1;
+		if (#STAR6_UNLOCK & 256) bonus bBaseAtk,1;
+		if (#STAR6_UNLOCK & 512) bonus bCritical,1;
+	}
+	if (#STAR7_UNLOCK > 0) {
+		if (#STAR7_UNLOCK & 1) {
+			bonus bMaxHP,40;
+			bonus bDef,1;
+			bonus bMdef,1;
+		}
+		if (#STAR7_UNLOCK & 2) bonus bMaxHP,40;
+		if (#STAR7_UNLOCK & 4) {
+			bonus bDef,2;
+			bonus bMdef,2;
+		}
+		if (#STAR7_UNLOCK & 8) bonus bMaxHP,80;
+		if (#STAR7_UNLOCK & 16) {
+			bonus bDef,2;
+			bonus bMdef,2;
+		}
+		if (#STAR7_UNLOCK & 32) bonus bMaxHP,80;
+		if (#STAR7_UNLOCK & 64) {
+			bonus bDef,1;
+			bonus bMdef,1;
+		}
+		if (#STAR7_UNLOCK & 128) bonus bMaxHP,120;
+		if (#STAR7_UNLOCK & 256) {
+			bonus bDef,1;
+			bonus bMdef,1;
+		}
+		if (#STAR7_UNLOCK & 512) {
+			bonus bMaxHP,40;
+			bonus bDef,1;
+			bonus bMdef,1;
+		}
+	}
+	if (#STAR8_UNLOCK > 0) {
+		if (#STAR8_UNLOCK & 1) bonus bMaxHP,500;
+		if (#STAR8_UNLOCK & 2) bonus bMaxHP,500;
+		if (#STAR8_UNLOCK & 4) bonus bMaxHP,1000;
+		if (#STAR8_UNLOCK & 8) bonus bMaxHP,500;
+		if (#STAR8_UNLOCK & 16) bonus bMaxHP,500;
+		if (#STAR8_UNLOCK & 32) bonus bMaxHP,1000;
+		if (#STAR8_UNLOCK & 64) bonus bMaxHP,500;
+		if (#STAR8_UNLOCK & 128) bonus bMaxHP,500;
+		if (#STAR8_UNLOCK & 256) bonus bMaxHP,1000;
+		if (#STAR8_UNLOCK & 512) bonus bMaxHPrate,10;
+	}
+	if (#STAR9_UNLOCK > 0) {
+		for (.@i = 0; .@i < 10; .@i++) {
+			if (#STAR9_UNLOCK & (1 << .@i)) {
+				bonus bBaseAtk,10;
+				bonus bMatk,10;
+			}
+		}
+	}
+	if (#STAR10_UNLOCK > 0) {
+		.@n = 0;
+		for (.@i = 0; .@i < 10; .@i++)
+			if (#STAR10_UNLOCK & (1 << .@i)) .@n++;
+		if (.@n > 0) bonus2 bSubClass,CLASS_NORMAL,.@n;
+	}
+	end;
+
+OnAtcmd:
+	.@board = 1;
+	goto L_AtcmdBody;
+
+OnAtcmd2:
+	.@board = 2;
+	goto L_AtcmdBody;
+
+OnAtcmd3:
+	.@board = 3;
+	goto L_AtcmdBody;
+
+OnAtcmd4:
+	.@board = 4;
+	goto L_AtcmdBody;
+
+OnAtcmd5:
+	.@board = 5;
+	goto L_AtcmdBody;
+
+OnAtcmd6:
+	.@board = 6;
+	goto L_AtcmdBody;
+
+OnAtcmd7:
+	.@board = 7;
+	goto L_AtcmdBody;
+
+OnAtcmd8:
+	.@board = 8;
+	goto L_AtcmdBody;
+
+OnAtcmd9:
+	.@board = 9;
+	goto L_AtcmdBody;
+
+OnAtcmd10:
+	.@board = 10;
+	goto L_AtcmdBody;
+
+L_AtcmdBody:
+	.@n = getarraysize(.@atcmd_parameters$);
+	callfunc "F_StarGetUnlock", .@board;
+	.@act$ = (.@n > 0 ? .@atcmd_parameters$[0] : "");
+	if (.@n == 0 || .@act$ == "sum" || .@act$ == "info" || .@act$ == "total") {
+		callfunc "F_StarSumInfo", 0;
+		if (getgmlevel() >= 60 && .@n == 0) {
+			dispbottom "[星芒盤GM] "+.board_title$[.@board]+" mask="+$@star_mask+" frag="+countitem(.fragment_id);
+			dispbottom "GM: @star frag/reset/unlock/apply | @star2-@star10";
+		}
+		end;
+	}
+	if (getgmlevel() < 60) {
+		dispbottom "[星芒盤] 玩家：@star / @star sum 看加成合計；解鎖請找星芒盤 NPC。";
+		end;
+	}
+	.@act$ = .@atcmd_parameters$[0];
+	if (.@act$ == "frag" || .@act$ == "fragment") {
+		if (.@n < 2) {
+			dispbottom "[星芒盤] 例：@star frag 50";
+			end;
+		}
+		.@amt = atoi(.@atcmd_parameters$[1]);
+		if (.@amt < 1) .@amt = 1;
+		if (.@amt > 30000) .@amt = 30000;
+		getitem .fragment_id, .@amt;
+		dispbottom "[星芒盤] 已給予星芒碎片 x"+.@amt+"（目前 "+(countitem(.fragment_id) + countitem(.fragment_bound_id))+"）。";
+		end;
+	}
+	if (.@act$ == "reset") {
+		#STAR_UNLOCK = 0;
+		#STAR2_UNLOCK = 0;
+		#STAR3_UNLOCK = 0;
+		#STAR4_UNLOCK = 0;
+		#STAR5_UNLOCK = 0;
+		#STAR6_UNLOCK = 0;
+		#STAR7_UNLOCK = 0;
+		#STAR8_UNLOCK = 0;
+		#STAR9_UNLOCK = 0;
+		#STAR10_UNLOCK = 0;
+		for (.@i = 1; .@i <= .node_max; .@i++) {
+			set getd("#STAR_F"+.@i), 0;
+			set getd("#STAR2_F"+.@i), 0;
+			set getd("#STAR3_F"+.@i), 0;
+			set getd("#STAR4_F"+.@i), 0;
+			set getd("#STAR5_F"+.@i), 0;
+			set getd("#STAR6_F"+.@i), 0;
+			set getd("#STAR7_F"+.@i), 0;
+			set getd("#STAR8_F"+.@i), 0;
+			set getd("#STAR9_F"+.@i), 0;
+			set getd("#STAR10_F"+.@i), 0;
+		}
+		bonus_script_clear 1;
+		recalculatestat;
+		dispbottom "[星芒盤] 十盤帳號進度已重置。可用 @star apply。";
+		end;
+	}
+	if (.@act$ == "unlock") {
+		if (.@n < 2) {
+			dispbottom "[星芒盤] 例：@star4 unlock 1";
+			end;
+		}
+		.@id = atoi(.@atcmd_parameters$[1]);
+		if (.@id < 1 || .@id > .node_max) {
+			dispbottom "[星芒盤] 節點 ID 須為 1～"+.node_max;
+			end;
+		}
+		callfunc "F_StarGetUnlock", .@board;
+		callfunc "F_StarSetUnlock", .@board, $@star_mask | (1 << (.@id - 1));
+		.@fv$ = callfunc("F_StarFailVar", .@board, .@id);
+		set getd(.@fv$), 0;
+		callfunc "F_StarNodeInfo", .@board, .@id;
+		callfunc "F_StarApplyBonus";
+		dispbottom "[星芒盤] "+.board_title$[.@board]+" 已強制解鎖節點 "+.@id+"（"+$@star_name$+"）。";
+		end;
+	}
+	if (.@act$ == "apply") {
+		callfunc "F_StarApplyBonus";
+		dispbottom "[星芒盤] 已依十盤帳號進度套用加成。";
+		end;
+	}
+	dispbottom "[星芒盤] 未知動作。可用：frag / reset / unlock / apply";
+	end;
+}
+
+function	script	F_StarGetUnlock	{
+	.@b = getarg(0);
+	if (.@b == 2) {
+		$@star_mask = #STAR2_UNLOCK;
+		return;
+	}
+	if (.@b == 3) {
+		$@star_mask = #STAR3_UNLOCK;
+		return;
+	}
+	if (.@b == 4) {
+		$@star_mask = #STAR4_UNLOCK;
+		return;
+	}
+	if (.@b == 5) {
+		$@star_mask = #STAR5_UNLOCK;
+		return;
+	}
+	if (.@b == 6) {
+		$@star_mask = #STAR6_UNLOCK;
+		return;
+	}
+	if (.@b == 7) {
+		$@star_mask = #STAR7_UNLOCK;
+		return;
+	}
+	if (.@b == 8) {
+		$@star_mask = #STAR8_UNLOCK;
+		return;
+	}
+	if (.@b == 9) {
+		$@star_mask = #STAR9_UNLOCK;
+		return;
+	}
+	if (.@b == 10) {
+		$@star_mask = #STAR10_UNLOCK;
+		return;
+	}
+	$@star_mask = #STAR_UNLOCK;
+	return;
+}
+
+function	script	F_StarSetUnlock	{
+	.@b = getarg(0);
+	.@v = getarg(1);
+	if (.@b == 2) {
+		#STAR2_UNLOCK = .@v;
+		return;
+	}
+	if (.@b == 3) {
+		#STAR3_UNLOCK = .@v;
+		return;
+	}
+	if (.@b == 4) {
+		#STAR4_UNLOCK = .@v;
+		return;
+	}
+	if (.@b == 5) {
+		#STAR5_UNLOCK = .@v;
+		return;
+	}
+	if (.@b == 6) {
+		#STAR6_UNLOCK = .@v;
+		return;
+	}
+	if (.@b == 7) {
+		#STAR7_UNLOCK = .@v;
+		return;
+	}
+	if (.@b == 8) {
+		#STAR8_UNLOCK = .@v;
+		return;
+	}
+	if (.@b == 9) {
+		#STAR9_UNLOCK = .@v;
+		return;
+	}
+	if (.@b == 10) {
+		#STAR10_UNLOCK = .@v;
+		return;
+	}
+	#STAR_UNLOCK = .@v;
+	return;
+}
+
+function	script	F_StarFailVar	{
+	.@b = getarg(0);
+	.@i = getarg(1);
+	if (.@b == 2)
+		return "#STAR2_F"+.@i;
+	if (.@b == 3)
+		return "#STAR3_F"+.@i;
+	if (.@b == 4)
+		return "#STAR4_F"+.@i;
+	if (.@b == 5)
+		return "#STAR5_F"+.@i;
+	if (.@b == 6)
+		return "#STAR6_F"+.@i;
+	if (.@b == 7)
+		return "#STAR7_F"+.@i;
+	if (.@b == 8)
+		return "#STAR8_F"+.@i;
+	if (.@b == 9)
+		return "#STAR9_F"+.@i;
+	if (.@b == 10)
+		return "#STAR10_F"+.@i;
+	return "#STAR_F"+.@i;
+}
+
+function	script	F_StarCost	{
+	.@b = getarg(0);
+	.@i = getarg(1);
+	if (.@b == 2)
+		return getvariableofnpc(.cost2[.@i], "StarChartSys");
+	if (.@b == 3)
+		return getvariableofnpc(.cost3[.@i], "StarChartSys");
+	if (.@b == 4)
+		return getvariableofnpc(.cost4[.@i], "StarChartSys");
+	if (.@b == 5)
+		return getvariableofnpc(.cost5[.@i], "StarChartSys");
+	if (.@b == 6)
+		return getvariableofnpc(.cost6[.@i], "StarChartSys");
+	if (.@b == 7)
+		return getvariableofnpc(.cost7[.@i], "StarChartSys");
+	if (.@b == 8)
+		return getvariableofnpc(.cost8[.@i], "StarChartSys");
+	if (.@b == 9)
+		return getvariableofnpc(.cost9[.@i], "StarChartSys");
+	if (.@b == 10)
+		return getvariableofnpc(.cost10[.@i], "StarChartSys");
+	return getvariableofnpc(.cost1[.@i], "StarChartSys");
+}
+
+function	script	F_StarRate	{
+	.@b = getarg(0);
+	.@i = getarg(1);
+	if (.@b == 2)
+		return getvariableofnpc(.rate2[.@i], "StarChartSys");
+	if (.@b == 3)
+		return getvariableofnpc(.rate3[.@i], "StarChartSys");
+	if (.@b == 4)
+		return getvariableofnpc(.rate4[.@i], "StarChartSys");
+	if (.@b == 5)
+		return getvariableofnpc(.rate5[.@i], "StarChartSys");
+	if (.@b == 6)
+		return getvariableofnpc(.rate6[.@i], "StarChartSys");
+	if (.@b == 7)
+		return getvariableofnpc(.rate7[.@i], "StarChartSys");
+	if (.@b == 8)
+		return getvariableofnpc(.rate8[.@i], "StarChartSys");
+	if (.@b == 9)
+		return getvariableofnpc(.rate9[.@i], "StarChartSys");
+	if (.@b == 10)
+		return getvariableofnpc(.rate10[.@i], "StarChartSys");
+	return getvariableofnpc(.rate1[.@i], "StarChartSys");
+}
+
+function	script	F_StarPity	{
+	.@b = getarg(0);
+	.@i = getarg(1);
+	if (.@b == 2)
+		return getvariableofnpc(.pity2[.@i], "StarChartSys");
+	if (.@b == 3)
+		return getvariableofnpc(.pity3[.@i], "StarChartSys");
+	if (.@b == 4)
+		return getvariableofnpc(.pity4[.@i], "StarChartSys");
+	if (.@b == 5)
+		return getvariableofnpc(.pity5[.@i], "StarChartSys");
+	if (.@b == 6)
+		return getvariableofnpc(.pity6[.@i], "StarChartSys");
+	if (.@b == 7)
+		return getvariableofnpc(.pity7[.@i], "StarChartSys");
+	if (.@b == 8)
+		return getvariableofnpc(.pity8[.@i], "StarChartSys");
+	if (.@b == 9)
+		return getvariableofnpc(.pity9[.@i], "StarChartSys");
+	if (.@b == 10)
+		return getvariableofnpc(.pity10[.@i], "StarChartSys");
+	return getvariableofnpc(.pity1[.@i], "StarChartSys");
+}
+
+function	script	F_StarReq	{
+	.@i = getarg(1);
+	return getvariableofnpc(.req[.@i], "StarChartSys");
+}
+
+function	script	F_StarNodeInfo	{
+	.@b = getarg(0);
+	.@i = getarg(1);
+	if (.@b == 2) {
+		$@star_name$ = getvariableofnpc(.name2$[.@i], "StarChartSys");
+		$@star_eff$ = getvariableofnpc(.eff2$[.@i], "StarChartSys");
+		return;
+	}
+	if (.@b == 3) {
+		$@star_name$ = getvariableofnpc(.name3$[.@i], "StarChartSys");
+		$@star_eff$ = getvariableofnpc(.eff3$[.@i], "StarChartSys");
+		return;
+	}
+	if (.@b == 4) {
+		$@star_name$ = getvariableofnpc(.name4$[.@i], "StarChartSys");
+		$@star_eff$ = getvariableofnpc(.eff4$[.@i], "StarChartSys");
+		return;
+	}
+	if (.@b == 5) {
+		$@star_name$ = getvariableofnpc(.name5$[.@i], "StarChartSys");
+		$@star_eff$ = getvariableofnpc(.eff5$[.@i], "StarChartSys");
+		return;
+	}
+	if (.@b == 6) {
+		$@star_name$ = getvariableofnpc(.name6$[.@i], "StarChartSys");
+		$@star_eff$ = getvariableofnpc(.eff6$[.@i], "StarChartSys");
+		return;
+	}
+	if (.@b == 7) {
+		$@star_name$ = getvariableofnpc(.name7$[.@i], "StarChartSys");
+		$@star_eff$ = getvariableofnpc(.eff7$[.@i], "StarChartSys");
+		return;
+	}
+	if (.@b == 8) {
+		$@star_name$ = getvariableofnpc(.name8$[.@i], "StarChartSys");
+		$@star_eff$ = getvariableofnpc(.eff8$[.@i], "StarChartSys");
+		return;
+	}
+	if (.@b == 9) {
+		$@star_name$ = getvariableofnpc(.name9$[.@i], "StarChartSys");
+		$@star_eff$ = getvariableofnpc(.eff9$[.@i], "StarChartSys");
+		return;
+	}
+	if (.@b == 10) {
+		$@star_name$ = getvariableofnpc(.name10$[.@i], "StarChartSys");
+		$@star_eff$ = getvariableofnpc(.eff10$[.@i], "StarChartSys");
+		return;
+	}
+	$@star_name$ = getvariableofnpc(.name1$[.@i], "StarChartSys");
+	$@star_eff$ = getvariableofnpc(.eff1$[.@i], "StarChartSys");
+	return;
+}
+
+function	script	F_StarApplyBonus	{
+	recalculatestat;
+	callfunc "F_StarRefreshIcon";
+	return;
+}
+
+function	script	F_StarRefreshIcon	{
+	.@any = #STAR_UNLOCK | #STAR2_UNLOCK | #STAR3_UNLOCK | #STAR4_UNLOCK | #STAR5_UNLOCK | #STAR6_UNLOCK | #STAR7_UNLOCK | #STAR8_UNLOCK | #STAR9_UNLOCK | #STAR10_UNLOCK;
+	if (.@any > 0)
+		sc_start SC_FR_STAR_PANEL, -1, 1, 10000, SCSTART_NOAVOID|SCSTART_NOTICKDEF|SCSTART_NORATEDEF;
+	else
+		sc_end SC_FR_STAR_PANEL;
+	return;
+}
+
+function	script	F_StarSumInfo	{
+	.@box = getarg(0, 0);
+	.@hp = 0; .@hpr = 0;
+	.@str = 0; .@agi = 0; .@vit = 0; .@int = 0; .@dex = 0; .@luk = 0; .@all = 0;
+	.@atkpct = 0; .@matkpct = 0; .@critatk = 0; .@cri = 0; .@batk = 0; .@matk = 0;
+	.@def = 0; .@mdef = 0; .@weight = 0; .@speed = 0;
+	.@sz_p = 0; .@sz_m = 0; .@rc_p = 0; .@rc_m = 0; .@mobsub = 0;
+	.@nodes = 0; .@boards = 0;
+	.@u = #STAR_UNLOCK;
+	if (.@u > 0) {
+		.@boards++;
+		if (.@u & 1) { .@hp += 50; .@nodes++; }
+		if (.@u & 2) { .@str += 1; .@nodes++; }
+		if (.@u & 4) { .@agi += 1; .@nodes++; }
+		if (.@u & 8) { .@vit += 1; .@nodes++; }
+		if (.@u & 16) { .@int += 1; .@nodes++; }
+		if (.@u & 32) { .@dex += 1; .@nodes++; }
+		if (.@u & 64) { .@luk += 1; .@nodes++; }
+		if (.@u & 128) { .@hp += 100; .@nodes++; }
+		if (.@u & 256) { .@atkpct += 1; .@nodes++; }
+		if (.@u & 512) { .@all += 1; .@nodes++; }
+	}
+	.@u = #STAR2_UNLOCK;
+	if (.@u > 0) {
+		.@boards++;
+		if (.@u & 1) { .@sz_p += 1; .@sz_m += 1; .@nodes++; }
+		if (.@u & 2) { .@sz_p += 2; .@nodes++; }
+		if (.@u & 4) { .@sz_m += 2; .@nodes++; }
+		if (.@u & 8) { .@sz_p += 2; .@nodes++; }
+		if (.@u & 16) { .@sz_m += 2; .@nodes++; }
+		if (.@u & 32) { .@sz_p += 2; .@nodes++; }
+		if (.@u & 64) { .@sz_m += 2; .@nodes++; }
+		if (.@u & 128) { .@sz_p += 2; .@nodes++; }
+		if (.@u & 256) { .@sz_m += 2; .@nodes++; }
+		if (.@u & 512) { .@sz_p += 2; .@sz_m += 2; .@nodes++; }
+	}
+	.@u = #STAR3_UNLOCK;
+	if (.@u > 0) {
+		.@boards++;
+		if (.@u & 1) { .@rc_p += 1; .@rc_m += 1; .@nodes++; }
+		if (.@u & 2) { .@rc_p += 2; .@nodes++; }
+		if (.@u & 4) { .@rc_m += 2; .@nodes++; }
+		if (.@u & 8) { .@rc_p += 2; .@nodes++; }
+		if (.@u & 16) { .@rc_m += 2; .@nodes++; }
+		if (.@u & 32) { .@rc_p += 2; .@nodes++; }
+		if (.@u & 64) { .@rc_m += 2; .@nodes++; }
+		if (.@u & 128) { .@rc_p += 2; .@nodes++; }
+		if (.@u & 256) { .@rc_m += 2; .@nodes++; }
+		if (.@u & 512) { .@rc_p += 2; .@rc_m += 2; .@nodes++; }
+	}
+	.@u = #STAR4_UNLOCK;
+	if (.@u > 0) {
+		.@boards++;
+		if (.@u & 1) { .@weight += 200; .@speed += 1; .@nodes++; }
+		if (.@u & 2) { .@weight += 400; .@nodes++; }
+		if (.@u & 4) { .@speed += 1; .@nodes++; }
+		if (.@u & 8) { .@weight += 400; .@nodes++; }
+		if (.@u & 16) { .@speed += 1; .@nodes++; }
+		if (.@u & 32) { .@weight += 400; .@nodes++; }
+		if (.@u & 64) { .@speed += 2; .@nodes++; }
+		if (.@u & 128) { .@weight += 400; .@nodes++; }
+		if (.@u & 256) { .@speed += 2; .@nodes++; }
+		if (.@u & 512) { .@weight += 200; .@speed += 1; .@nodes++; }
+	}
+	.@u = #STAR5_UNLOCK;
+	if (.@u > 0) {
+		.@boards++;
+		if (.@u & 1) { .@critatk += 1; .@matkpct += 1; .@nodes++; }
+		if (.@u & 2) { .@critatk += 1; .@nodes++; }
+		if (.@u & 4) { .@matkpct += 1; .@nodes++; }
+		if (.@u & 8) { .@critatk += 1; .@nodes++; }
+		if (.@u & 16) { .@matkpct += 1; .@nodes++; }
+		if (.@u & 32) { .@critatk += 1; .@nodes++; }
+		if (.@u & 64) { .@critatk += 1; .@nodes++; }
+		if (.@u & 128) { .@critatk += 1; .@nodes++; }
+		if (.@u & 256) { .@critatk += 1; .@nodes++; }
+		if (.@u & 512) { .@critatk += 1; .@nodes++; }
+	}
+	.@u = #STAR6_UNLOCK;
+	if (.@u > 0) {
+		.@boards++;
+		if (.@u & 1) { .@cri += 1; .@atkpct += 1; .@nodes++; }
+		if (.@u & 2) { .@cri += 1; .@nodes++; }
+		if (.@u & 4) { .@atkpct += 1; .@nodes++; }
+		if (.@u & 8) { .@cri += 1; .@nodes++; }
+		if (.@u & 16) { .@atkpct += 1; .@nodes++; }
+		if (.@u & 32) { .@cri += 1; .@nodes++; }
+		if (.@u & 64) { .@batk += 1; .@nodes++; }
+		if (.@u & 128) { .@batk += 1; .@nodes++; }
+		if (.@u & 256) { .@batk += 1; .@nodes++; }
+		if (.@u & 512) { .@cri += 1; .@nodes++; }
+	}
+	.@u = #STAR7_UNLOCK;
+	if (.@u > 0) {
+		.@boards++;
+		if (.@u & 1) { .@hp += 40; .@def += 1; .@mdef += 1; .@nodes++; }
+		if (.@u & 2) { .@hp += 40; .@nodes++; }
+		if (.@u & 4) { .@def += 2; .@mdef += 2; .@nodes++; }
+		if (.@u & 8) { .@hp += 80; .@nodes++; }
+		if (.@u & 16) { .@def += 2; .@mdef += 2; .@nodes++; }
+		if (.@u & 32) { .@hp += 80; .@nodes++; }
+		if (.@u & 64) { .@def += 1; .@mdef += 1; .@nodes++; }
+		if (.@u & 128) { .@hp += 120; .@nodes++; }
+		if (.@u & 256) { .@def += 1; .@mdef += 1; .@nodes++; }
+		if (.@u & 512) { .@hp += 40; .@def += 1; .@mdef += 1; .@nodes++; }
+	}
+	.@u = #STAR8_UNLOCK;
+	if (.@u > 0) {
+		.@boards++;
+		if (.@u & 1) { .@hp += 500; .@nodes++; }
+		if (.@u & 2) { .@hp += 500; .@nodes++; }
+		if (.@u & 4) { .@hp += 1000; .@nodes++; }
+		if (.@u & 8) { .@hp += 500; .@nodes++; }
+		if (.@u & 16) { .@hp += 500; .@nodes++; }
+		if (.@u & 32) { .@hp += 1000; .@nodes++; }
+		if (.@u & 64) { .@hp += 500; .@nodes++; }
+		if (.@u & 128) { .@hp += 500; .@nodes++; }
+		if (.@u & 256) { .@hp += 1000; .@nodes++; }
+		if (.@u & 512) { .@hpr += 10; .@nodes++; }
+	}
+	.@u = #STAR9_UNLOCK;
+	if (.@u > 0) {
+		.@boards++;
+		for (.@i = 0; .@i < 10; .@i++) {
+			if (.@u & (1 << .@i)) {
+				.@batk += 10;
+				.@matk += 10;
+				.@nodes++;
+			}
+		}
+	}
+	.@u = #STAR10_UNLOCK;
+	if (.@u > 0) {
+		.@boards++;
+		for (.@i = 0; .@i < 10; .@i++) {
+			if (.@u & (1 << .@i)) {
+				.@mobsub++;
+				.@nodes++;
+			}
+		}
+	}
+	.@c = 0;
+	.@l$[.@c] = "已啟用盤數：" + .@boards + "／10　節點：" + .@nodes; .@c++;
+	if (.@nodes <= 0) {
+		.@l$[.@c] = "尚未解鎖任何星盤節點。"; .@c++;
+	} else {
+		if (.@hp) { .@l$[.@c] = "MaxHP +" + .@hp; .@c++; }
+		if (.@hpr) { .@l$[.@c] = "MaxHP% +" + .@hpr + "%"; .@c++; }
+		if (.@str || .@agi || .@vit || .@int || .@dex || .@luk || .@all) {
+			.@t$ = "能力：";
+			if (.@str) .@t$ += "STR+" + .@str + " ";
+			if (.@agi) .@t$ += "AGI+" + .@agi + " ";
+			if (.@vit) .@t$ += "VIT+" + .@vit + " ";
+			if (.@int) .@t$ += "INT+" + .@int + " ";
+			if (.@dex) .@t$ += "DEX+" + .@dex + " ";
+			if (.@luk) .@t$ += "LUK+" + .@luk + " ";
+			if (.@all) .@t$ += "全能力+" + .@all;
+			.@l$[.@c] = .@t$; .@c++;
+		}
+		if (.@batk || .@matk) { .@l$[.@c] = "ATK +" + .@batk + "／MATK +" + .@matk; .@c++; }
+		if (.@atkpct) { .@l$[.@c] = "近遠距離ATK% +" + .@atkpct + "%"; .@c++; }
+		if (.@matkpct) { .@l$[.@c] = "MATK% +" + .@matkpct + "%"; .@c++; }
+		if (.@cri || .@critatk) { .@l$[.@c] = "暴擊 +" + .@cri + "／爆傷 +" + .@critatk + "%"; .@c++; }
+		if (.@def || .@mdef) { .@l$[.@c] = "DEF +" + .@def + "／MDEF +" + .@mdef; .@c++; }
+		if (.@weight || .@speed) { .@l$[.@c] = "負重 +" + .@weight + "／移速 +" + .@speed + "%"; .@c++; }
+		if (.@sz_p || .@sz_m) { .@l$[.@c] = "體型物傷累計 +" + .@sz_p + "%／魔傷 +" + .@sz_m + "%"; .@c++; }
+		if (.@rc_p || .@rc_m) { .@l$[.@c] = "種族物傷累計 +" + .@rc_p + "%／魔傷 +" + .@rc_m + "%"; .@c++; }
+		if (.@mobsub) { .@l$[.@c] = "一般魔物抗性 +" + .@mobsub + "%（不含Boss/MVP）"; .@c++; }
+	}
+	.@l$[.@c] = "明細：星芒盤NPC查看進度｜@star sum"; .@c++;
+	if (.@box) {
+		mes "[星盤加成合計]";
+		for (.@i = 0; .@i < .@c; .@i++)
+			mes .@l$[.@i];
+	} else {
+		for (.@i = 0; .@i < .@c; .@i++)
+			dispbottom "[星盤] " + .@l$[.@i];
+	}
+	return;
+}
+
+prontera,148,169,4	duplicate(StarChartSys)	星芒盤#prt	833

@@ -1,0 +1,1285 @@
+//===== rAthena Script ======================================= 
+//= Bard Skill Quest
+//===== By: ================================================== 
+//= Lupus, Reddozen; L0ne_W0lf
+//===== Current Version: ===================================== 
+//= 1.6
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Official quest for the Bard skill "Pang Voice"
+//= Prerequisite: Geffen Bard Quest
+//===== Additional Comments: ================================= 
+//= 1.0 for fully working skills only [Lupus]
+//= 1.1 Added more new skill quests for more classes [Lupus]
+//=     Somehow eA engine doesn't let you keep learn't skill
+//= 1.2 Added to correct locations, correct NPC's, fixed [Reddozen]
+//=     some of the items required and made them into real
+//=     quests.
+//= 1.3 Fixed bugs and minor typos. Optimized [Lupus]
+//= 1.3a Tixed an item ID typo. Thanks, 2Spiritual Kid
+//= 1.3b Split into different files [DracoRPG]
+//= 1.4 Rescripted to Aegis 10.3 standards. [L0ne_W0lf]
+//= 1.4a Checks the proper variable now. (bard_q -> gef_bard_q) [L0ne_W0lf]
+//= 1.5 Corrected NPC names to fall within proper restrictions. [L0ne_W0lf]
+//= 1.6 Added missing checkweights. [L0ne_W0lf]
+//= 1.6 Replaced effect numerics with constants. [L0ne_W0lf]
+//============================================================
+
+//prontera,174,328,3	script	Young Man#bard_q1	89,3,3,{
+//	if (BaseJob == Job_Bard) {
+//		emotion ET_HUK;
+//		mes "[Timid Young Man]";
+//		mes "Eh? Wwwaaaah--!";
+//		mes "Y-you're--it's-it's--";
+//		if (Upper != 1)
+//			mes "It's a freakin' Bard!";
+//		else
+//			mes "It's a freakin' Minstrel!";
+//		mes "D-don't come any closer!";
+//		mes "I... I don't like you guys!";
+//		next;
+//		if (select("Wha--? Why the heck not?:Hey, take it easy, man.") == 1) {
+//			mes "[Timid Young Man]";
+//			mes "N-no! Don't look at me!";
+//			mes "I know what you're trying";
+//			mes "to do! Please, I haven't";
+//			mes "done anything to you!";
+//			mes "J-just s-stay away!";
+//			next;
+//			mes "[" + strcharinfo(0) + "]";
+//			mes "Um...";
+//			mes "I'm not really trying";
+//			mes "to do anything. Why";
+//			mes "don't you relax, and--";
+//			next;
+//			mes "[Timid Young Man]";
+//			mes "Relax?! Nobody believes me";
+//			mes "when I tell them how dangerous";
+//			mes "you guys are. You think you're";
+//			mes "so smug with your funny jokes";
+//			mes "and lovely songs, but I know";
+//			mes "what kind of powers you have!";
+//			close;
+//		}
+//		else {
+//			mes "[Timid Young Man]";
+//			mes "N-no! Don't look at me!";
+//			mes "I know what you're trying";
+//			mes "to do! Please, I haven't";
+//			mes "done anything to you!";
+//			mes "J-just s-stay away!";
+//			next;
+//			if (select("Offer him a drink.:Reassure him that you're safe.") == 1) {
+//				mes "[" + strcharinfo(0) + "]";
+//				mes "Look, I don't know what";
+//				mes "you've got against me, but";
+//				mes "you really need to relax.";
+//				mes "Here, have a drink on me.";
+//				next;
+//				if (countitem(12112) > 0) {
+//					mes "[Timid Young Man]";
+//					mes "Oh~! Isn't that";
+//					mes "a Tropical Sograt?";
+//					mes "That's my favorite";
+//					mes "drink in all the world!";
+//					if (qskill_bard == 9) {
+//						mes "Thanks so--waitaminute.";
+//						next;
+//						mes "[Timid Young Man]";
+//						mes "This is some sort";
+//						mes "of weird trick, isn't it?";
+//						mes "And to think I almost";
+//						mes "f-f-fell for it! P-please";
+//						mes "j-just leave me alone!";
+//						close;
+//					}
+//					else if (qskill_bard > 0) {
+//						next;
+//						mes "[Timid Young Man]";
+//						mes "Wait, I've seen you before.";
+//						mes "And you brought me a drink";
+//						mes "just like this one. You...";
+//						mes "You d-didn't learn th-that";
+//						mes "w-w-weird skill, d-did you?";
+//						mes "Wait, no. You couldn't have...";
+//						next;
+//						mes "[" + strcharinfo(0) + "]";
+//						mes "Oh, please~";
+//						mes "You know, I think";
+//						mes "that maybe you";
+//						mes "worry too much.";
+//						close;
+//					}
+//					else {
+//						next;
+//						mes "[Timid Young Man]";
+//						mes "^333333*Gulp Gulp*^000000";
+//						mes "Ahhhh~ Oh, you don't";
+//						mes "understand how long I've";
+//						mes "been wanting this drink!";
+//						mes "It tastes so good, and";
+//						mes "now I feel sooo relaxed...";
+//						next;
+//						switch(select("See? I'm not dangerous at all~:So what makes someone like me so scary?")) {
+//						case 1:
+//							mes "[Timid Young Man]";
+//							mes "Hmmm... Maybe.";
+//							mes "Maybe all of you Bards";
+//							mes "and Minstrels aren't that";
+//							mes "bad. But I can never forget";
+//							mes "what that Bard did to me...";
+//							next;
+//							mes "[Timid Young Man]";
+//							mes "It all started when I was";
+//							mes "traveling through Umbala and";
+//							mes "met a strange Bard who was";
+//							mes "studying under the tutelage";
+//							mes "of Puchuchartan, the Utan";
+//							mes "Shaman of the village.";
+//							next;
+//							mes "[Timid Young Man]";
+//							mes "That Bard and I got along fairly well until he took me to Umbala's";
+//							mes "Bungee Jump. He insisted that I jump at least once for the ''full";
+//							mes "Umbala experience.'' I refused, seeing as they don't use bungees.";
+//							next;
+//							mes "[Timid Young Man]";
+//							mes "The Bard seemed offended";
+//							mes "and claimed it was perfectly";
+//							mes "safe, and that only a few people";
+//							mes "have died by jumping. Then, he";
+//							mes "just... He gave me this intense look.";
+//							next;
+//							mes "[Timid Young Man]";
+//							mes "His eyes seemed so full";
+//							mes "of rage! I remember him";
+//							mes "mumbling something, and";
+//							mes "all of a sudden, I lost control";
+//							mes "of my body! My arms and legs";
+//							mes "were just moving on their own!";
+//							next;
+//							mes "[Timid Young Man]";
+//							mes "Before long, I found myself";
+//							mes "struggling to keep myself from";
+//							mes "leaping off that Bungee Jump.";
+//							mes "But the more I resisted, the";
+//							mes "more violently I'd flail toward";
+//							mes "the edge. It was horrible!";
+//							next;
+//							mes "[Timid Young Man]";
+//							mes "That was the most terrifying";
+//							mes "experience of my life! It was";
+//							mes "bad enough that I risked my";
+//							mes "life, but that feeling of not";
+//							mes "having any control over your";
+//							mes "body is so overwhelming!";
+//							next;
+//							mes "[" + strcharinfo(0) + "]";
+//							mes "Wait, you're saying";
+//							mes "a Bard did this to you?";
+//							mes "I've never heard of a song";
+//							mes "or skill with that sort of effect before. That's really strange...";
+//							next;
+//							mes "[Timid Young Man]";
+//							mes "Well, I've never heard";
+//							mes "of that sort of power up";
+//							mes "until I had to experience";
+//							mes "it for myself. Oh, I can still";
+//							mes "see that evil smile of his";
+//							mes "in my nightmares...";
+//							next;
+//							mes "[Timid Young Man]";
+//							mes "Anyway, thanks for that";
+//							mes "drink, it really helped me";
+//							mes "settle my nerves. But I must";
+//							mes "warn you not to look for that";
+//							mes "strange Bard. I'm sure he's really some sort of demon or something...";
+//							next;
+//							if (JobLevel > 39) {
+//								mes "[Timid Young Man]";
+//								mes "But... If you really";
+//								mes "want to attain that sort";
+//								mes "of power, I can't really";
+//								mes "stop you. Thankfully, nobody";
+//								mes "has any idea of where he is~";
+//								delitem 12112,1; //Tropical_Sograt
+//								set qskill_bard,1;
+//							}
+//							else {
+//								mes "[Timid Young Man]";
+//								mes "Even if you could find that";
+//								mes "Bard to get him to teach you";
+//								mes "how he did that to me, I'm sure";
+//								mes "he mentioned something about";
+//								mes "being at least ^660000Job Level 40^000000 to";
+//								mes "be able to handle that power...";
+//								delitem 12112,1; //Tropical_Sograt
+//							}
+//							close;
+//						case 2:
+//							mes "[Timid Young Man]";
+//							mes "^333333*Sigh*^000000 Well, maybe all Bards";
+//							mes "and Minstrels aren't terrifying. But any Bard will remind me";
+//							mes "of the one that I met during my";
+//							mes "travels. Just thinking about";
+//							mes "that time gives me goosebumps.";
+//							next;
+//							mes "[Timid Young Man]";
+//							mes "It all started when I was";
+//							mes "traveling through Umbala and";
+//							mes "met a strange Bard who was";
+//							mes "studying under the tutelage";
+//							mes "of Puchuchartan, the Utan";
+//							mes "Shaman of the village.";
+//							next;
+//							mes "[Timid Young Man]";
+//							mes "That Bard and I got along fairly well until he took me to Umbala's";
+//							mes "Bungee Jump. He insisted that I jump at least once for the ''full";
+//							mes "Umbala experience.'' I refused, seeing as they don't use bungees.";
+//							next;
+//							mes "[Timid Young Man]";
+//							mes "The Bard seemed offended";
+//							mes "and claimed it was perfectly";
+//							mes "that a few people have died";
+//							mes "by jumping. Then, he just...";
+//							mes "He gave me this intense look.";
+//							next;
+//							mes "[Timid Young Man]";
+//							mes "His eyes seemed so full";
+//							mes "of rage! I remember him";
+//							mes "mumbling something, and";
+//							mes "all of a sudden, I lost control";
+//							mes "of my body! My arms and legs";
+//							mes "were just moving on their own!";
+//							next;
+//							mes "[Timid Young Man]";
+//							mes "Before long, I found myself";
+//							mes "struggling to keep myself from";
+//							mes "leaping off that Bungee Jump.";
+//							mes "But the more I resisted, the";
+//							mes "more violently I'd flail toward";
+//							mes "the edge. It was horrible!";
+//							next;
+//							mes "[Timid Young Man]";
+//							mes "That was the most terrifying";
+//							mes "experience of my life! It was";
+//							mes "bad enough that I risked my";
+//							mes "life, but that feeling of not";
+//							mes "having any control over your";
+//							mes "body is so overwhelming!";
+//							next;
+//							mes "[" + strcharinfo(0) + "]";
+//							mes "Wait, you're saying";
+//							mes "a Bard did this to you?";
+//							mes "I've never heard of a song";
+//							mes "or skill with that sort of effect before. That's really strange...";
+//							next;
+//							mes "[Timid Young Man]";
+//							mes "Well, I've never heard";
+//							mes "of that sort of power up";
+//							mes "until I had to experience";
+//							mes "it for myself. Oh, I can still";
+//							mes "see that evil smile of his";
+//							mes "in my nightmares...";
+//							next;
+//							mes "[Timid Young Man]";
+//							mes "Anyway, thanks for that";
+//							mes "drink, it really helped me";
+//							mes "settle my nerves. But I must";
+//							mes "warn you not to look for that";
+//							mes "strange Bard. I'm sure he's really some sort of demon or something...";
+//							next;
+//							if (JobLevel > 39) {
+//								mes "[Timid Young Man]";
+//								mes "But... If you really";
+//								mes "want to attain that sort";
+//								mes "of power, I can't really";
+//								mes "stop you. Thankfully, nobody";
+//								mes "has any idea of where he is~";
+//								delitem 12112,1; //Tropical_Sograt
+//								set qskill_bard,1;
+//							}
+//							else {
+//								mes "[Timid Young Man]";
+//								mes "Even if you could find that";
+//								mes "Bard to get him to teach you";
+//								mes "how he did that to me, I'm sure";
+//								mes "he mentioned something about";
+//								mes "being at least ^660000Job Level 40^000000 to";
+//								mes "be able to handle that power...";
+//								delitem 12112,1; //Tropical_Sograt
+//							}
+//							close;
+//						}
+//					}
+//				}
+//				else {
+//					mes "[Timid Young Man]";
+//					mes "Eh...?! Um, th-that's";
+//					mes "nice of y-you to offer,";
+//					mes "but I'm p-pretty picky";
+//					mes "about what I d-drink.";
+//					mes "P-plus, I don't k-know";
+//					mes "if I can t-trust you.";
+//					next;
+//					mes "[Timid Young Man]";
+//					mes "I don't think there's";
+//					mes "much that could get m-me";
+//					mes "to ch-change my m-mind!";
+//					mes "Well... Maybe if you brought";
+//					mes "my favorite drink, Tropical";
+//					mes "Sograt, I would reconsider...";
+//					close;
+//				}
+//			}
+//			mes "[" + strcharinfo(0) + "]";
+//			mes "Don't worry,";
+//			mes "I won't hurt you.";
+//			next;
+//			mes "[Timid Young Man]";
+//			mes "Th-that's what th-they";
+//			mes "all say, right before they";
+//			mes "get into your mind and then";
+//			mes "twist it as hard as they can!";
+//			if (qskill_bard == 9) {
+//				mes "J-just don't t-touch me!";
+//				mes "...Ack! And stay away!";
+//			}
+//			else {
+//				mes "E-even if you d-don't have";
+//				mes "that p-power, l-leave me alone!";
+//			}
+//			close;
+//		}
+//	}
+//	else {
+//		mes "[Timid Young Man]";
+//		mes "Oh... Oh goodness.";
+//		mes "Was that a Bard just";
+//		mes "over there? Oh, I'm so";
+//		mes "afraid of those guys!";
+//		mes "And those Minstrels";
+//		mes "are even worse!";
+//		next;
+//		mes "[Timid Young Man]";
+//		mes "Don't get me wrong, I love";
+//		mes "songs and entertainment,";
+//		mes "but you've got to understand!";
+//		mes "Some of them have powers";
+//		mes "that you wouldn't believe!";
+//		mes "I... I've seen them myself!";
+//		close;
+//	}
+//
+//OnTouch:
+//	if (BaseJob == Job_Bard) {
+//		emotion ET_HUK;
+//	}
+//	end;
+//}
+
+morocc_in,169,72,7	script	Spiteful-Looking Bard#bs	741,3,3,{
+	if (BaseJob == Job_Bard) {
+		if (Class == Job_Clown && qskill_bard == 9) {
+			if (getskilllv("BA_PANGVOICE") != 0) {
+				mes "[里歐特]";
+				mes "嘿嘿嘿～";
+				mes "我教你的東西";
+				mes "用得還順手吧？只是要小心，";
+				mes "別胡亂使用那個技能，";
+				mes "不然大家會像討厭我一樣討厭你。";
+				next;
+				mes "[里歐特]";
+				mes "不過對付敵人，";
+				mes "或是偶爾碰上的醉漢，";
+				mes "那就完全";
+				mes "另當別論了！哇哈哈哈！";
+				close;
+			}
+			else {
+				mes "[里歐特]";
+				mes "不可能吧！你把我教的";
+				mes "全都忘光了？";
+				mes "怎麼會這樣？唉，算了，";
+				mes "你想的話，";
+				mes "再教你一次也不麻煩。";
+				next;
+				if (select("不了，謝謝。:謝謝，那就麻煩你了。") == 1) {
+					mes "[里歐特]";
+					mes "什麼……？";
+					mes "你真的不想";
+					mes "學嗎？";
+					mes "我保證";
+					mes "不附帶任何條件。";
+					mes "如果你改變主意的話……";
+					close;
+				}
+				mes "[里歐特]";
+				mes "首先，你必須凶狠地";
+				mes "直視目標的雙眼，";
+				mes "把心神集中在";
+				mes "支配的念頭上。";
+				mes "這就是催眠的基礎。現在，聽好這段咒文……";
+				next;
+				mes "[里歐特]";
+				mes "嗚——嗯 巴——啦——";
+				mes "嗚——嗯 巴——啦～";
+				mes "喀喀喀嗚嗚嚕嚕咿咿";
+				mes "喀喀喀嗚嗚嚕嚕咿咿";
+				mes "喔嗚姆 關德雷德";
+				mes "嗚喔喔 欸 欸 欸 欸……";
+				specialeffect EF_TALK_FROSTJOKE;
+				next;
+				mes "[里歐特]";
+				mes "砰之聲是用來";
+				mes "擾亂他人心神、";
+				mes "打斷他們對身體的控制。這不是致命的技能，";
+				mes "但要在精神上動搖敵人相當有效。請明智地運用它。";
+				skill "BA_PANGVOICE",1,SKILL_PERM;
+				close;
+			}
+		}
+		else if (qskill_bard > 8) {
+			mes "[里歐特]";
+			mes "嘿嘿嘿～";
+			mes "我教你的東西";
+			mes "用得還順手吧？只是要小心，";
+			mes "別胡亂使用那個技能，";
+			mes "不然大家會像討厭我一樣討厭你。";
+			next;
+			mes "[里歐特]";
+			mes "不過對付敵人，";
+			mes "或是偶爾碰上的醉漢，";
+			mes "那就完全";
+			mes "另當別論了！哇哈哈哈！";
+			close;
+		}
+		else if (qskill_bard == 8) {
+			if (countitem(7277) > 0) {
+				mes "[里歐特]";
+				mes "啊，你把姚君做的";
+				mes "殭屍娃娃帶來了，";
+				mes "就像你答應的那樣。";
+				mes "啊，沒錯，這正是她的手藝，";
+				mes "一如既往地";
+				mes "無可挑剔。做得好～";
+				next;
+				mes "[里歐特]";
+				mes "為了履行我這邊的約定，";
+				mes "我現在就把我的";
+				mes "特殊技能傳授給你。這個技能，";
+				mes "是我聽了烏姆巴拉的";
+				mes "烏坦族薩滿吟唱的咒文";
+				mes "之後開發出來的。";
+				next;
+				mes "[里歐特]";
+				mes "首先，你必須凶狠地";
+				mes "直視目標的雙眼，";
+				mes "把心神集中在";
+				mes "支配的念頭上。";
+				mes "這就是催眠的基礎。現在，聽好這段咒文……";
+				next;
+				mes "[里歐特]";
+				mes "『蟾蜍的腿、維特的心臟、";
+				mes "旋轉的星星、灑落的 Zeny、";
+				mes "被綁住的手腳。這聲音是你的，";
+				mes "還是我的。頭在轉、";
+				mes "頭在轉、";
+				mes "頭在轉……！』";
+				specialeffect2 EF_TALK_FROSTJOKE;
+				delitem 7277,1; //Munak_Doll
+				skill "BA_PANGVOICE",1,SKILL_PERM;
+				set qskill_bard,9;
+				next;
+				mes "[里歐特]";
+				mes "記住，重點不在你說了什麼，";
+				mes "而在你怎麼說。用一種";
+				mes "危險而誘人的節奏";
+				mes "催眠般地引導你的目標，";
+				mes "你的掌控就會";
+				mes "無從擺脫！";
+				next;
+				mes "[里歐特]";
+				mes "啊，還要用障眼法";
+				mes "把目標的注意力從你真正的";
+				mes "意圖上引開！我發現";
+				mes "搭配解除封咒使用";
+				mes "效果最好。這個技能的名字叫做『砰之聲』！";
+				next;
+				mes "[里歐特]";
+				mes "『砰之聲』會在精神上";
+				mes "衝擊你的目標，讓他有一段時間";
+				mes "無法控制自己的身體。";
+				mes "你並不能真正操縱";
+				mes "中招的人，但他們通常會以為你可以……";
+				next;
+				mes "[里歐特]";
+				mes "使用這個技能時務必謹慎！";
+				mes "別胡亂使用，";
+				mes "不然大家會像";
+				mes "討厭我一樣";
+				mes "討厭你。不過在某些場合，『砰之聲』還是很受歡迎的。";
+				next;
+				mes "[里歐特]";
+				mes "對敵人儘管使用";
+				mes "砰之聲，";
+				mes "不管用多少次";
+				mes "都沒人會怪你。偶爾拿去對付惡霸";
+				mes "和醉漢，大概也不會有事……";
+				close;
+			}
+			mes "[里歐特]";
+			mes "哼，還沒能幫我";
+			mes "找到殭屍娃娃嗎？";
+			mes "別擔心，我是個";
+			mes "有耐心的人。";
+			mes "盡快幫我弄一個來就行。";
+			close;
+		}
+		else if (qskill_bard == 7) {
+			if (countitem(574) > 4) {
+				mes "[里歐特]";
+				mes "啊，你把姚君做的";
+				mes "就像我拜託的那樣，";
+				mes "把耶爾剛下的新鮮蛋帶來了。";
+				mes "去尼福爾海姆一定很危險吧，";
+				mes "不過這些蛋的美味絕對值得。";
+				next;
+				next;
+				mes "[里歐特]";
+				mes "為了履行我這邊的約定，";
+				mes "我現在就把我的";
+				mes "特殊技能傳授給你。這個技能，";
+				mes "是我聽了烏姆巴拉的";
+				mes "烏坦族薩滿吟唱的咒文";
+				mes "之後開發出來的。";
+				next;
+				mes "[里歐特]";
+				mes "首先，你必須凶狠地";
+				mes "直視目標的雙眼，";
+				mes "把心神集中在";
+				mes "支配的念頭上。";
+				mes "這就是催眠的基礎。現在，聽好這段咒文……";
+				next;
+				mes "[里歐特]";
+				mes "『蟾蜍的腿、維特的心臟、";
+				mes "旋轉的星星、灑落的 Zeny、";
+				mes "被綁住的手腳。這聲音是你的，";
+				mes "還是我的。頭在轉、";
+				mes "頭在轉、";
+				mes "頭在轉……！』";
+				specialeffect2 EF_TALK_FROSTJOKE;
+				delitem 574,5; //Egg
+				skill "BA_PANGVOICE",1,SKILL_PERM;
+				set qskill_bard,9;
+				next;
+				mes "[里歐特]";
+				mes "記住，重點不在你說了什麼，";
+				mes "而在你怎麼說。用一種";
+				mes "危險而誘人的節奏";
+				mes "催眠般地引導你的目標，";
+				mes "你的掌控就會";
+				mes "無從擺脫！";
+				next;
+				mes "[里歐特]";
+				mes "啊，還要用障眼法";
+				mes "把目標的注意力從你真正的";
+				mes "意圖上引開！我發現";
+				mes "搭配解除封咒使用";
+				mes "效果最好。這個技能的名字叫做『砰之聲』！";
+				next;
+				mes "[里歐特]";
+				mes "『砰之聲』會在精神上";
+				mes "衝擊你的目標，讓他有一段時間";
+				mes "無法控制自己的身體。";
+				mes "你並不能真正操縱";
+				mes "中招的人，但他們通常會以為你可以……";
+				next;
+				mes "[里歐特]";
+				mes "使用這個技能時務必謹慎！";
+				mes "別胡亂使用，";
+				mes "不然大家會像";
+				mes "討厭我一樣";
+				mes "討厭你。不過在某些場合，『砰之聲』還是很受歡迎的。";
+				next;
+				mes "[里歐特]";
+				mes "對敵人儘管使用";
+				mes "砰之聲，";
+				mes "不管用多少次";
+				mes "都沒人會怪你。偶爾拿去對付惡霸";
+				mes "和醉漢，大概也不會有事……";
+				close;
+			}
+			else {
+				mes "[里歐特]";
+				mes "唔……你帶來的";
+				mes "蛋不夠……";
+				mes "這樣可不行。耶爾";
+				mes "要再下更多蛋";
+				mes "還得等上一段時間。";
+				mes "沒錯，這些不夠……";
+				next;
+				mes "[里歐特]";
+				mes "好吧，為了補上";
+				mes "缺少的蛋，去幫我弄";
+				mes "^4D4DFF1 個殭屍娃娃^000000 來。我知道";
+				mes "姚君做的殭屍娃娃";
+				mes "是傑作，";
+				mes "而我是她作品的狂熱收藏家。";
+				next;
+				mes "[里歐特]";
+				if (countitem(574) > 0) {
+					mes "在那之前，";
+					mes "我就先好好享用";
+					mes "你帶來的這幾顆蛋吧！";
+					mes "嗚嘿嘿嘿嘿嘿！";
+					delitem 574,countitem(574); //Egg
+				}
+				set qskill_bard,8;
+				close;
+			}
+		}
+		else if (qskill_bard > 1 && qskill_bard < 7) {
+			mes "[里歐特]";
+			mes "所以，你在收集耶爾的蛋時";
+			mes "遇到麻煩了嗎？";
+			mes "我知道那隻雞";
+			mes "跑起來快得很。";
+			mes "不過在她築巢的那種地方，";
+			mes "不快也活不下去。";
+			close;
+		}
+		else {
+			mes "[里歐特]";
+			mes "哼嗯！";
+			mes "嘿嘿嘿嘿！";
+			emotion ET_KIK;
+			next;
+			mes "[" + strcharinfo(0) + "]";
+			mes "嗯……";
+			mes "有什麼好笑的？";
+			next;
+			if (gef_bard_q == 30 || gef_bard_q == 31) {
+				mes "[里歐特]";
+				mes "嗯？啊！那是只有奇諾小貓";
+				if (gef_bard_q == 30) {
+					mes "才會授予的黑色封印之一。";
+					mes "既然他這麼賞識你、";
+					mes "願意把那個給你，";
+					mes "你一定是個";
+					mes "情感非常深刻的人。";
+				}
+				else {
+					mes "只有艾倫德才會授予的";
+					mes "銀色封印。既然他願意";
+					mes "成為你的朋友，";
+					mes "你的心一定";
+					mes "真的很善良。怎麼樣？";
+				}
+				next;
+				mes "[里歐特]";
+				mes "嘿嘿嘿～";
+				mes "喂，你看看";
+				mes "那邊那兩個";
+				mes "醉漢。";
+				next;
+				mes "[" + strcharinfo(0) + "]";
+				mes "嗯，我看到了。";
+				mes "可是那兩個傢伙";
+				mes "有什麼特別的嗎？";
+				next;
+				mes "[里歐特]";
+				mes "你就……";
+				mes "繼續看下去。";
+				next;
+				mes "^3355FF里歐特死死盯著";
+				mes "其中一名醉漢，";
+				mes "以低沉沙啞的嗓音";
+				mes "粗聲唸出一串";
+				mes "聽不清楚的話語。";
+				mes "其中一人開始微微抽搐。^000000";
+				next;
+				mes "[有點醉的男子]";
+				mes "喂、喂……！^333333*嗝！*^000000";
+				mes "你在做什麼？！";
+				mes "把、把你的手拿開！";
+				mes "我看起來";
+				mes "像個女人嗎？";
+				next;
+				mes "[醉得更厲害的男子]";
+				mes "你在說什麼啊？";
+				mes "什、什麼？！我的手";
+				mes "怎麼會整個";
+				mes "摟住你？抱、抱歉，";
+				mes "我只是想往那邊走——";
+				mes "我不是想抱你啊！";
+				next;
+				mes "[有點醉的男子]";
+				mes "撞到我我可以理解，";
+				mes "可是整個抱上來？";
+				mes "少來了！";
+				mes "那絕對是故意的！";
+				mes "什、什麼？我的手！它……";
+				mes "它自己在動？！";
+				next;
+				mes "[醉得更厲害的男子]";
+				mes "啊！你、你在";
+				mes "做什麼！別、別再";
+				mes "摸我屁股了！";
+				next;
+				mes "^3355FF那兩個男人繼續";
+				mes "毫無方向地";
+				mes "胡亂比手畫腳。";
+				next;
+				mes "[" + strcharinfo(0) + "]";
+				mes "那兩個人……";
+				mes "那兩個人大概是";
+				mes "喝太多了吧。";
+				next;
+				mes "[里歐特]";
+				mes "不，他們只是暫時";
+				mes "失去了對身體的";
+				mes "控制。這是我那個";
+				mes "會把人腦袋攪亂的";
+				mes "技能造成的結果。";
+				next;
+				if (qskill_bard == 1) {
+					mes "[" + strcharinfo(0) + "]";
+					mes "攪亂腦袋？";
+					mes "等等，你就是那個";
+					mes "逼人違背意願";
+					mes "從烏姆巴拉高空彈跳台";
+					mes "跳下去的詩人嗎？";
+					next;
+					mes "[里歐特]";
+					mes "咦？你怎麼會";
+					mes "知道那件事？";
+					mes "我並不以那件事為榮，";
+					mes "（雖然當下真的";
+					mes "超級好笑）";
+					mes "不過沒錯，那就是我。";
+					next;
+					if (select("請教我那個技能！:喔，好吧，我只是確認一下。") == 1) {
+						mes "[里歐特]";
+						mes "嗯？你想學怎麼像我剛才那樣";
+						mes "攪亂別人的腦袋？";
+						mes "這個技能是我發明的，";
+						mes "不過我也受了";
+						mes "烏坦族薩滿";
+						mes "很多幫助。我看看……";
+						next;
+						mes "[里歐特]";
+						mes "好吧。如果你要我教你，";
+						mes "就帶 5 顆一隻叫耶爾的";
+						mes "母雞下的蛋來給我。";
+						mes "耶爾下的蛋品質最好：";
+						mes "既美味，";
+						mes "又對詩人的嗓子很好～";
+						next;
+						mes "[里歐特]";
+						mes "不過那隻雞築巢的地方";
+						mes "既奇怪又危險。";
+						mes "你得去探索烏姆巴拉那棵神祕的巨樹";
+						mes "才能抵達那裡。";
+						mes "我上次去的時候，";
+						next;
+						mes "[里歐特]";
+						mes "好吧……";
+						mes "差點就沒命了。";
+						mes "所以別忘了";
+						mes "回來這裡，";
+						mes "幫我帶";
+						set qskill_bard,2;
+						close;
+					}
+					mes "[里歐特]";
+					mes "^4D4DFF5 顆耶爾的蛋^000000，好嗎？";
+					mes "小子，你還真好奇。";
+					mes "不過既然你知道那件事，";
+					mes "又剛好碰上我，";
+					mes "那你一定經常";
+					mes "四處旅行。像你這樣";
+					close;
+				}
+				mes "[" + strcharinfo(0) + "]";
+				mes "什……？";
+				mes "歷練豐富的冒險者，我很敬佩。";
+				mes "我才不信你。";
+				mes "攪亂腦袋？";
+				mes "那根本說不通！";
+				next;
+				mes "[里歐特]";
+				mes "他們只是喝太醉了……";
+				mes "你竟敢質疑我的";
+				mes "力量？唉，算了，";
+				mes "我也不好太生氣。";
+				mes "大多數相信我的人，";
+				mes "這時候通常會說";
+				close;
+			}
+			mes "[里歐特]";
+			mes "我是邪惡的化身……";
+			mes "欸，沒什麼。話說，";
+			mes "你身上沒有任何詩人封印嗎？";
+			mes "那顯然表示你";
+			mes "一直沒有真正融入";
+			mes "詩人這個圈子，";
+			next;
+			mes "[里歐特]";
+			mes "*嘆氣* 好吧，我知道";
+			mes "你要怎麼認識更多詩人。";
+			mes "何不試著和艾倫德交個朋友？";
+			mes "在吉芬找一位穿綠衣服的詩人，";
+			mes "應該就能找到他。";
+			close;
+		}
+	}
+	else {
+		mes "[里歐特]";
+		mes "哼嗯！";
+		mes "嘿嘿嘿嘿！";
+		emotion ET_KIK;
+		next;
+		mes "[" + strcharinfo(0) + "]";
+		mes "嗯……";
+		mes "有什麼好笑的？";
+		next;
+		if (gef_bard_q == 30 || gef_bard_q == 31) {
+			mes "[里歐特]";
+			mes "嗯？啊！那是只有奇諾小貓";
+			if (gef_bard_q == 30) {
+				mes "才會授予的黑色封印之一。";
+				mes "既然他這麼賞識你、";
+				mes "願意把那個給你，";
+				mes "你一定是個";
+				mes "情感非常深刻的人。";
+			}
+			else {
+				mes "只有艾倫德才會授予的";
+				mes "銀色封印。既然他願意";
+				mes "成為你的朋友，";
+				mes "你的心一定";
+				mes "真的很善良。怎麼樣？";
+			}
+			next;
+			mes "[里歐特]";
+			mes "嘿嘿嘿～";
+			mes "喂，你看看";
+			mes "那邊那兩個";
+			mes "醉漢。";
+			next;
+			mes "[" + strcharinfo(0) + "]";
+			mes "嗯，我看得到";
+			mes "他們兩個。可是";
+			mes "他們怎麼了？";
+			next;
+			mes "[里歐特]";
+			mes "你就……";
+			mes "繼續看下去。";
+			close;
+		}
+		mes "[里歐特]";
+		mes "我是邪惡的化身……";
+		mes "我注意到你身上沒有";
+		mes "任何詩人封印，那表示";
+		mes "你其實沒認識";
+		mes "多少詩人。你真的";
+		mes "該改變一下。";
+		next;
+		mes "[里歐特]";
+		mes "只要你願意給他們機會，";
+		mes "詩人和樂師";
+		mes "會是相當";
+		mes "得力的朋友。喏，";
+		mes "何不去吉芬找艾倫德？";
+		mes "他可是個很受歡迎的人……";
+		close;
+	}
+
+OnTouch:
+	emotion ET_KIK;
+	end;
+}
+
+// Yhelle the Chicken
+//============================================================ 
+niflheim,239,70,1	script	Yhelle#bard_chick1	800,3,3,{
+	emotion ET_HUK, playerattached();
+	emotion ET_HUK;
+	mes "[母雞 耶爾]";
+	mes "咕咕——咕？";
+	mes "咕咕咕！";
+	next;
+	disablenpc "Yhelle#bard_chick1";
+	donpcevent "Yhelle#bard_chick2::OnEnable";
+	mes "^3355FF感覺到你的";
+	mes "氣息後，母雞";
+	mes "飛快地跑走了。^000000";
+	close;
+
+OnInit:
+	disablenpc "Yhelle#bard_chick5";
+	disablenpc "Yhelle#bard_chick4";
+	disablenpc "Yhelle#bard_chick3";
+	disablenpc "Yhelle#bard_chick2";
+	end;
+
+OnEnable:
+	enablenpc "Yhelle#bard_chick1";
+	end;
+
+OnDisable:
+	disablenpc "Yhelle#bard_chick1";
+	end;
+
+OnTouch:
+	callfunc "F_BardSkillYhelle",1,2; close;
+}
+
+niflheim,185,205,3	script	Yhelle#bard_chick2	800,3,3,{
+	emotion ET_HUK, playerattached();
+	emotion ET_HUK;
+	mes "[母雞 耶爾]";
+	mes "咕咕——咕？";
+	mes "咕咕咕！";
+	next;
+	disablenpc "Yhelle#bard_chick2";
+	donpcevent "Yhelle#bard_chick3::OnEnable";
+	mes "^3355FF感覺到你的";
+	mes "氣息後，母雞";
+	mes "飛快地跑走了。^000000";
+	close;
+
+OnEnable:
+	enablenpc "Yhelle#bard_chick2";
+	end;
+
+OnDisable:
+	disablenpc "Yhelle#bard_chick2";
+	end;
+
+OnTouch:
+	callfunc "F_BardSkillYhelle",2,3; close;
+}
+
+niflheim,85,203,5	script	Yhelle#bard_chick3	800,3,3,{
+	emotion ET_HUK, playerattached();
+	emotion ET_HUK;
+	mes "[母雞 耶爾]";
+	mes "咕咕——咕？";
+	mes "咕咕咕！";
+	next;
+	disablenpc "Yhelle#bard_chick3";
+	donpcevent "Yhelle#bard_chick4::OnEnable";
+	mes "^3355FF感覺到你的";
+	mes "氣息後，母雞";
+	mes "飛快地跑走了。^000000";
+	close;
+
+OnEnable:
+	enablenpc "Yhelle#bard_chick3";
+	end;
+
+OnDisable:
+	disablenpc "Yhelle#bard_chick3";
+	end;
+
+OnTouch:
+	callfunc "F_BardSkillYhelle",3,4; close;
+}
+
+niflheim,149,81,7	script	Yhelle#bard_chick4	800,3,3,{
+	emotion ET_HUK, playerattached();
+	emotion ET_HUK;
+	mes "[母雞 耶爾]";
+	mes "咕咕——咕？";
+	mes "咕咕咕！";
+	next;
+	disablenpc "Yhelle#bard_chick4";
+	donpcevent "Yhelle#bard_chick5::OnEnable";
+	mes "^3355FF感覺到你的";
+	mes "氣息後，母雞";
+	mes "飛快地跑走了。^000000";
+	close;
+
+OnEnable:
+	enablenpc "Yhelle#bard_chick4";
+	end;
+
+OnDisable:
+	disablenpc "Yhelle#bard_chick4";
+	end;
+
+OnTouch:
+	callfunc "F_BardSkillYhelle",4,5; close;
+}
+
+niflheim,209,144,3	script	Yhelle#bard_chick5	800,3,3,{
+	emotion ET_HUK, playerattached();
+	emotion ET_HUK;
+	mes "[母雞 耶爾]";
+	mes "咕咕——咕？";
+	mes "咕咕咕！";
+	next;
+	disablenpc "Yhelle#bard_chick5";
+	donpcevent "Yhelle#bard_chick1::OnEnable";
+	mes "^3355FF感覺到你的";
+	mes "氣息後，母雞";
+	mes "飛快地跑走了。^000000";
+	close;
+
+OnEnable:
+	enablenpc "Yhelle#bard_chick5";
+	end;
+
+OnDisable:
+	disablenpc "Yhelle#bard_chick5";
+	end;
+
+OnTouch:
+	callfunc "F_BardSkillYhelle",5,1; close;
+}
+
+// Drunken Men
+//============================================================ 
+morocc_in,178,73,3	script	Customer#bard_skill01	54,{
+	mes "[有點醉的男子]";
+	mes "你覺得";
+	mes "是全世界最棒的";
+	mes "酒？我想是";
+	mes "崔——崔斯坦？";
+	mes "它叫什麼來著？";
+	next;
+	mes "[醉得更厲害的男子]";
+	mes "喔！13 年份的崔斯坦？";
+	mes "那確實是好酒，";
+	mes "可惜太貴了，";
+	mes "不是特別的日子";
+	mes "根本喝不起。^333333*嗝*^000000 我個人";
+	mes "最喜歡的是薇……呃，薇……";
+	next;
+	mes "[有點醉的男子]";
+	mes "海灘上的薇蜜莉安？";
+	mes "對，那真的很讚，";
+	mes "只要喝一杯";
+	mes "就會直接昏過去！沒錯……";
+	mes "熱……熱帶！大家說";
+	mes "那也很棒。等等，什麼？";
+	next;
+	mes "[有點醉的男子]";
+	mes "喂、喂……！^333333*嗝！*^000000";
+	mes "你在做什麼？！";
+	mes "把、把你的手拿開！";
+	mes "我看起來";
+	mes "像個女人嗎？";
+	next;
+	mes "[醉得更厲害的男子]";
+	mes "你在說什麼啊？";
+	mes "什、什麼？！我的手";
+	mes "怎麼會整個";
+	mes "摟住你？抱、抱歉，";
+	mes "我只是想往那邊走——";
+	mes "我不是想抱你啊！";
+	next;
+	mes "[有點醉的男子]";
+	mes "撞到我我可以理解，";
+	mes "可是整個抱上來？";
+	mes "少來了！";
+	mes "那絕對是故意的！";
+	mes "什、什麼？我的手！它……";
+	mes "它自己在動？！";
+	next;
+	mes "[醉得更厲害的男子]";
+	mes "啊！你、你在";
+	mes "做什麼！別、別再";
+	mes "摸我屁股了！";
+	next;
+	mes "^3355FF房裡的一名詩人";
+	mes "專注地看著那兩個";
+	mes "醉漢，被他們的醉態";
+	mes "逗得咯咯笑。記住：";
+	mes "喝太多可不是好事！^000000";
+	close;
+}
+
+morocc_in,175,70,7	script	Customer#bard_skill02	50,{
+	mes "[有點醉的男子]";
+	mes "你覺得";
+	mes "是全世界最棒的";
+	mes "酒？我想是";
+	mes "崔——崔斯坦？";
+	mes "它叫什麼來著？";
+	next;
+	mes "[醉得更厲害的男子]";
+	mes "喔！13 年份的崔斯坦？";
+	mes "那確實是好酒，";
+	mes "可惜太貴了，";
+	mes "不是特別的日子";
+	mes "根本喝不起。^333333*嗝*^000000 我個人";
+	mes "最喜歡的是薇……呃，薇……";
+	next;
+	mes "[有點醉的男子]";
+	mes "海灘上的薇蜜莉安？";
+	mes "對，那真的很讚，";
+	mes "只要喝一杯";
+	mes "就會直接昏過去！沒錯……";
+	mes "熱……熱帶！大家說";
+	mes "那也很棒。等等，什麼？";
+	next;
+	mes "[有點醉的男子]";
+	mes "喂、喂……！^333333*嗝！*^000000";
+	mes "你在做什麼？！";
+	mes "把、把你的手拿開！";
+	mes "我看起來";
+	mes "像個女人嗎？";
+	next;
+	mes "[醉得更厲害的男子]";
+	mes "你在說什麼啊？";
+	mes "什、什麼？！我的手";
+	mes "怎麼會整個";
+	mes "摟住你？抱、抱歉，";
+	mes "我只是想往那邊走——";
+	mes "我不是想抱你啊！";
+	next;
+	mes "[有點醉的男子]";
+	mes "撞到我我可以理解，";
+	mes "可是整個抱上來？";
+	mes "少來了！";
+	mes "那絕對是故意的！";
+	mes "什、什麼？我的手！它……";
+	mes "它自己在動？！";
+	next;
+	mes "[醉得更厲害的男子]";
+	mes "啊！你、你在";
+	mes "做什麼！別、別再";
+	mes "摸我屁股了！";
+	next;
+	mes "^3355FF房裡的一名詩人";
+	mes "專注地看著那兩個";
+	mes "醉漢，被他們的醉態";
+	mes "逗得咯咯笑。記住：";
+	mes "喝太多可不是好事！^000000";
+	close;
+}
+
+// Bartender
+//============================================================ 
+morocc_in,166,76,7	script	Bartender#bard_qskill	46,{
+	if (checkweight(1201,1) == 0) {
+		mes "^3355FF給我站住！";
+		mes "你身上的道具太多，沒有空間可以領取獎勵。請先整理道具欄空出位置後再回來。";
+		close;
+	}
+	mes "[酒保]";
+	mes "那麼，你想";
+	mes "點些什麼？";
+	next;
+	switch(select("熱帶索格拉:海灘上的薇蜜莉安:不用了，謝謝。")) {
+	case 1:
+		if (MaxWeight - Weight < 2000) {
+			mes "[酒保]";
+			mes "你確定你還帶得動";
+			mes "更多東西嗎？";
+			mes "唉，我看不太行吧。";
+			mes "先減輕一下負擔，";
+			mes "把一些東西放進";
+			mes "卡普拉倉庫，好嗎？";
+			close;
+		}
+		if (Zeny < 1000) {
+			mes "[酒保]";
+			mes " 你確定你現在";
+			mes "付得起嗎？這杯酒";
+			mes "要 1,000 Zeny，";
+			mes "你最好先確認一下";
+			mes "身上的現金。欸，";
+			mes "等你有錢再回來吧。";
+			close;
+		}
+		mes "[酒保]";
+		mes "來，這是你的";
+		mes "1 杯熱帶索格拉。";
+		mes "它嚐起來又甜又順口，";
+		mes "但要是不小心，";
+		mes "你很快就會";
+		mes "昏過去。慢慢喝吧。";
+		set Zeny, Zeny-1000;
+		getitem 12112,1; //Tropical_Sograt
+		close;
+
+	case 2:
+		if (MaxWeight - Weight < 2000) {
+			mes "[酒保]";
+			mes "你確定你還帶得動";
+			mes "更多東西嗎？";
+			mes "唉，我看不太行吧。";
+			mes "先減輕一下負擔，";
+			mes "把一些東西放進";
+			mes "卡普拉倉庫，好嗎？";
+			close;
+		}
+		if (Zeny < 1000) {
+			mes "[酒保]";
+			mes "你確定你現在付得起嗎？";
+			mes "付得起嗎？這杯酒";
+			mes "要 1,000 Zeny，";
+			mes "你最好先確認一下";
+			mes "身上的現金。欸，";
+			mes "等你有錢再回來吧。";
+			close;
+		}
+		mes "[酒保]";
+		mes "拿去吧。";
+		mes "記得喝酒";
+		mes "要盡興，";
+		mes "但別喝過頭了。";
+		set Zeny, Zeny-1000;
+		getitem 12113,1; //Vermilion_The_Beach
+		close;
+
+	case 3:
+		mes "[酒保]";
+		mes "那就這樣吧。";
+		mes "下次見囉。";
+		close;
+	}
+}
+
+// Function
+//============================================================ 
+function	script	F_BardSkillYhelle	{
+	if (checkweight(1201,1) == 0 || MaxWeight - Weight < 2000) {
+		mes "^3355FF給我站住！";
+		mes "你身上的道具太多，沒有空間可以領取獎勵。請先整理道具欄空出位置後再回來。";
+		close;
+	}
+	emotion ET_HUK, playerattached();
+	emotion ET_HUK;
+	mes "[母雞 耶爾]";
+	mes "咕咕——咕？";
+	mes "咕咕咕！";
+	next;
+	if (rand(1,3) == 2) {
+		disablenpc "Yhelle#bard_chick"+getarg(0);
+		donpcevent "Yhelle#bard_chick"+getarg(1)+"::OnEnable";
+		mes "^3355FF感覺到你的";
+		mes "氣息後，母雞";
+		mes "飛快地跑走了。^000000";
+		if (qskill_bard > 1 && qskill_bard < 7) {
+			mes "^3355FF你在母雞耶爾";
+			mes "築巢的地方";
+			mes "找到了 ^3333331 顆蛋^3355FF。^000000";
+			set qskill_bard,qskill_bard+1;
+			getitem 574,1; //Egg
+		}
+	}
+	else {
+		disablenpc "Yhelle#bard_chick"+getarg(0);
+		donpcevent "Yhelle#bard_chick"+getarg(1)+"::OnEnable";
+		mes "^3355FF感覺到你的";
+		mes "氣息後，母雞";
+		mes "飛快地跑走了。^000000";
+	}
+	return;
+}

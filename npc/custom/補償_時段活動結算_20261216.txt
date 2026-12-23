@@ -1,0 +1,55 @@
+//============================================================
+//= 一次性補償：時段活動「黃金商隊護衛戰」結算漏發（2026-12-16 13:30 場）
+//= 對象：宸寶 (aid 2000008 / cid 2001022)，回報名稱「宸宸」
+//= 內容：RODEX 寄 39117 星芒碎片 x15、12412 超黏掉寶率倍增糖 x1，加上腳本原本的隨機獎勵
+//=       #ACT_MASK |= 2（黃金商隊 bit），讓 NPC 顯示今日 1/5
+//= 旗標：$TE_COMP_1216 防止重複執行
+//= 不掛 scripts_custom.conf，用 @loadnpc 載入一次後 @unloadnpcfile
+//============================================================
+
+-	script	TEComp1216	-1,{
+OnInit:
+	if ($TE_COMP_1216) {
+		debugmes "TEComp1216: already done, skip";
+		end;
+	}
+	setarray .@items[0], 39117, 12412;
+	setarray .@qtys[0], 15, 1;
+	.@n = 2;
+	.@r1 = rand(100);
+	.@r2 = rand(100);
+	if (.@r1 < 35) {
+		.@items[.@n] = 39080;
+		.@qtys[.@n] = 1;
+		.@n++;
+	}
+	if (.@r2 < 10) {
+		.@items[.@n] = 6635;
+		.@qtys[.@n] = 1;
+		.@n++;
+	}
+	.sender$ = "系統補償";
+	.title$ = "時段活動結算補償";
+	.body$ = "今日 13:30 黃金商隊護衛戰結算時，打倒最後首領的玩家沒有拿到獎勵，也沒有計入今日參與次數。特此補發結算獎勵，請在信箱領取。參與次數已直接補上。自由仙境營運團隊 敬上";
+	mail 2001022, .sender$, .title$, .body$, 0, .@items, .@qtys;
+	.@extra$ = "";
+	for (.@i = 2; .@i < .@n; .@i++)
+		.@extra$ = .@extra$ + " " + .@items[.@i] + "x" + .@qtys[.@i];
+	if (attachrid(2000008)) {
+		.@before = #ACT_MASK;
+		.@today = atoi(gettimestr("%Y%m%d", 9));
+		if (#ACT_DAY != .@today) {
+			#ACT_DAY = .@today;
+			#ACT_MASK = 0;
+			#ACT_DAILY_CLAIMED = 0;
+		}
+		#ACT_MASK |= 2;
+		debugmes "TEComp1216: ONLINE aid=2000008 cid=" + getcharid(0) + " mask_before=" + .@before + " mask_after=" + #ACT_MASK + " day=" + #ACT_DAY;
+		detachrid;
+	} else {
+		debugmes "TEComp1216: OFFLINE aid=2000008 not loaded, mask NOT changed";
+	}
+	$TE_COMP_1216 = 1;
+	debugmes "TEComp1216: DONE mail cid=2001022 39117x15 12412x1 r1=" + .@r1 + " r2=" + .@r2 + " extra:" + .@extra$;
+	end;
+}

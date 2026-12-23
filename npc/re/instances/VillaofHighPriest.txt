@@ -1,0 +1,1236 @@
+//===== rAthena Script =======================================
+//= Instance: Villa of High Priest.
+//===== Description: =========================================
+//- [Walkthrough conversion]
+//- Part of the episode 18.1 main quest.
+//===== Changelogs: ==========================================
+//= 1.0 First version. [Capuche]
+//============================================================
+
+// Main Quest: Step 61.
+oz_dun01,219,117,5	script(CLOAKED)	Aira#c12_01	4_M_BRZ_JACI,{
+	if (ep18_1_main == 54) {
+		.@md_name$ = "Villa of High Priest";
+
+		mes "[艾拉]";
+		mes "別墅的入口？鑰匙就是入口。";
+		mes "某種移動魔法？確實有那樣的東西。";
+		mes "準備好的話，要我帶你去別墅嗎？";
+		next;
+		mes "[艾拉]";
+		mes "而且誰也不知道裡面會發生什麼事。";
+		mes "如果你有同伴，建議你和他們一起去。";
+		next;
+		switch( select( "申請 '" + .@md_name$ + "'.", "進入 '" + .@md_name$ + "'." ) ) {
+		case 1:
+			if (getcharid(1) == 0 || is_party_leader() == false) {
+				mes "^4d4dff 這是副本。";
+				mes "副本必須由隊長申請。^000000";
+				close;
+			}
+			mes "[艾拉]";
+			mes "那就待會見了。";
+			if (instance_create(.@md_name$) < 0) {
+				mes "隊伍：" + getpartyname(getcharid(1)) + "";
+				mes "隊長：" + strcharinfo(0) + "";
+				mes "^0000ff" + .@md_name$ + " ^000000- 建立失敗（未知錯誤）";
+				close;
+			}
+			close;
+		case 2:
+			switch( instance_enter(.@md_name$) ) {
+			case IE_OTHER:
+				mes "[艾拉]";
+				mes "^ff0000發生未知的錯誤。^000000";
+				close;
+			case IE_NOINSTANCE:
+				mes "[艾拉]";
+				mes "^ff0000你的隊長尚未建立副本。^000000";
+				close;
+			case IE_NOMEMBER:
+				mes "[艾拉]";
+				mes "^ff0000只有隊伍成員才能進入副本。^000000";
+				close;
+			case IE_OK:
+				mapannounce "oz_dun01", "隊伍[" + getpartyname( getcharid(1) ) + "]的成員 " + strcharinfo(0) + " 進入了「大主教別墅」。",bc_map,"0x00ff99",FW_NORMAL,12;
+				// warp "1@adv",123,17;
+				end;
+			}
+		}
+	}
+	end;
+}
+
+// warps
+1@adv,63,142,0	warp	#left_room_in	1,1,1@adv,56,142
+1@adv,60,142,0	warp	#left_room_out	1,1,1@adv,66,142
+1@adv,185,142,0	warp	#right_room_in	1,1,1@adv,190,142
+1@adv,187,142,0	warp	#right_room_out	1,1,1@adv,182,142
+1@adv,173,142,0	warp	#center_room_in	1,1,1@adv,167,142
+1@adv,171,142,0	warp	#center_room_out	1,1,1@adv,177,142
+1@adv,123,309,0	warp	#boss_in	1,1,1@adv,123,321
+1@adv,123,312,0	script	#boss_out	WARPNPC,1,1,{
+	end;
+OnTouch:
+	mes "大主教別墅已攻略完成，要前往哪裡？";
+	next;
+	switch( select( "返回普隆德拉", "返回原地圖（奧茲迷宮）", "留在副本內" ) ) {
+	case 1:
+		warp "prontera",60,50;
+		end;
+	case 2:
+		warp "oz_dun01",220,112;
+		end;
+	default:
+		close;
+	}
+}
+
+
+1@adv,122,20,5	script	Aira#aira01	4_M_BRZ_JACI,{
+	npctalk "別擔心我，我會待在門附近，一有危險就馬上離開。";
+	end;
+
+OnInstanceInit:
+	'adv_step = 0;
+	'Knight_left = 0;
+	'Knight_righ = 0;
+	'flower_num = rand(1,5);
+
+	'map_adv$ = instance_mapname("1@adv");
+
+	disablenpc instance_npcname("Miriam#miriam02");
+	disablenpc instance_npcname("Heart Hunter#rh03");
+	disablenpc instance_npcname("Heart Hunter#rh04");
+	disablenpc instance_npcname("Heart Hunter#rh05");
+	disablenpc instance_npcname("Heart Hunter#rh06");
+	disablenpc instance_npcname("Heart Hunter#rh07");
+
+	disablenpc instance_npcname("#left_room_in");
+	disablenpc instance_npcname("#left_room_out");
+	disablenpc instance_npcname("#right_room_in");
+	disablenpc instance_npcname("#right_room_out");
+	disablenpc instance_npcname("#center_room_in");
+	disablenpc instance_npcname("#center_room_out");
+	disablenpc instance_npcname("#boss_in");
+	disablenpc instance_npcname("#boss_out");
+
+	disablenpc instance_npcname("Silver Key#key01");
+	disablenpc instance_npcname("Gold Key#key02");
+
+	disablenpc instance_npcname("Miriam#miriam03");
+	disablenpc instance_npcname("Villa Employee#ex21");
+	disablenpc instance_npcname("Villa Employee#ex22");
+	disablenpc instance_npcname("Villa Employee#ex23");
+
+	disablenpc instance_npcname("#flower01");
+	disablenpc instance_npcname("#flower02");
+	disablenpc instance_npcname("#flower03");
+	disablenpc instance_npcname("#flower04");
+	disablenpc instance_npcname("#flower05");
+
+	// middle boss
+	disablenpc instance_npcname("Shulang#Shulang01");
+
+	// boss room 1
+	disablenpc instance_npcname("Priest Youth#jus01");
+	disablenpc instance_npcname("Illusion Bagot#bagot01");
+	disablenpc instance_npcname("Miriam#miriam04");
+	cloakonnpc instance_npcname("Goddess Form#demigod");
+	cloakonnpc instance_npcname("Shulang#Shulang02");
+
+	// Boss room out
+	disablenpc instance_npcname("Miriam#miriam05");
+	disablenpc instance_npcname("Priest Youth#jus02");
+	end;
+}
+
+1@adv,125,23,3	script	Miriam#miriam01	EP18_NPC_MIRIAM,{
+	if (is_party_leader() == false) {
+		mes "[米莉安]";
+		mes "大家都到齊了嗎？";
+		close;
+	}
+	if ('adv_step == 0) {
+		'adv_step = 1;
+		// note: player can move and talk to other npc
+		.@npc$ = instance_npcname("Aira#aira01");
+
+		sleep 2500;
+		npctalk "艾拉：在這裡。一樓只有傭人，應該沒問題。", .@npc$;
+		sleep 2500;
+		npctalk "米莉安：二樓呢？";
+		sleep 2500;
+		npctalk "艾拉：那些修士住在二樓。我不知道他們是不是真的修士。", .@npc$;
+		sleep 2500;
+		npctalk "艾拉：他們很兇暴，似乎還帶著武器。", .@npc$;
+		sleep 2500;
+		npctalk "米莉安：好的。謝謝你的帶路。我們會在裡面搜查。";
+		sleep 2500;
+		npctalk "艾拉：別擔心我。你們兩位要小心。", .@npc$;
+		sleep 2500;
+		npctalk "米莉安：那我們慢慢上去吧。";
+		sleep 2500;
+		npctalk "艾拉：找到二樓宴會廳的鑰匙。那後面一定有什麼！", .@npc$;
+		'adv_step = 2;
+		end;
+	}
+	if ('adv_step == 2) {
+		cutin "ep18_miriam_03.png",0;
+		mes "[米莉安]";
+		mes "我想我們應該上二樓看看有沒有其他傭人。";
+		npctalk "米莉安：我想我們先看看有沒有其他傭人，再上二樓。";
+		next;
+		mes "[米莉安]";
+		mes "我能感覺到中央樓梯上方有股銳利的氣息。也許是在神殿交手過的心臟獵人。";
+		npctalk "米莉安：我感覺到一股兇猛的氣息。或許是在神殿交手過的心臟獵人。";
+		next;
+		mes "[米莉安]";
+		mes "我很在意似乎消失了的尤米爾之心碎片。光是神殿的事就足以引發暴動了。";
+		npctalk "米莉安：我很在意失蹤的尤米爾之心碎片。光是神殿的事就足以引發暴動了。";
+		next;
+		mes "[米莉安]";
+		mes "如果父親另有計畫、走上錯誤的道路，就應該阻止他。";
+		npctalk "米莉安：如果父親懷著別的計畫走上歧途，我們必須阻止他。";
+		next;
+		mes "[米莉安]";
+		mes "要不要先從剩下的傭人那裡打聽消息？";
+		npctalk "米莉安：我們先從剩下的傭人那裡打聽些消息吧？";
+		next;
+		mes "[米莉安]";
+		mes "我去找那位男傭人。冒險者，請你去找其他傭人。";
+		npctalk "米莉安：我去找那位男僕。冒險者，請你去找其他傭人。";
+		close2;
+		cutin "",255;
+		npctalk "那我去找那邊的傭人。";
+		if ('adv_step == 2) {
+			'adv_step = 3;
+			npcwalkto 136,46;
+		}
+		end;
+	}
+	if ('adv_step == 3) {
+		npctalk "米莉安：去找其他傭人吧。";
+		end;
+	}
+	if ('adv_step == 4) {
+		'adv_step = 5;
+
+		.@extra01$ = instance_npcname("Villa Employee#extra01");
+		.@extra02$ = instance_npcname("Villa Employee#extra02");
+		.@rh01$ = instance_npcname("Heart Hunter#rh01");
+		.@rh02$ = instance_npcname("Heart Hunter#rh02");
+
+		npctalk "米莉安：偽裝成祭司的心臟獵人，對吧？";
+		sleep 2000;
+		emotion ET_SURPRISE, getnpcid(0,"Miriam#miriam01");
+		emotion ET_SURPRISE, getnpcid(0,"Villa Employee#extra02");
+		mapannounce 'map_adv$, "有人大喊：好痛！你為什麼要這樣！救命啊！", bc_map, 0xFF99;
+		sleep 1000;
+		npctalk "米莉安：剛才有尖叫聲！發生什麼事了？";
+		sleep 1000;
+		mapannounce 'map_adv$, "啊啊啊啊——！", bc_map, 0xFF99;
+		sleep 1000;
+		npctalk "米莉安：艾拉！！";
+		sleep 2500;
+		npctalk "米莉安：好像出事了。我去看看艾拉。";
+		sleep 2500;
+		npctalk "漢斯：小姐！也帶我去！", .@extra02$;
+		sleep 2500;
+		npctalk "米莉安：那我去看看艾拉他們是否平安。";
+		sleep 2500;
+		npctalk "米莉安：冒險者，請先進去。漢斯，我們一起走。";
+		sleep 2500;
+		disablenpc .@extra01$;
+		disablenpc .@extra02$;
+		disablenpc instance_npcname("Miriam#miriam01");
+		enablenpc .@rh01$;
+		enablenpc .@rh02$;
+		sleep 1000;
+		npctalk "喂，我們見過面吧？", .@rh01$;
+		npctalk "在狼之村時，謝謝你乖乖被騙、當了我的同伴啊。朋友。", .@rh02$;
+		sleep 2500;
+		disablenpc .@rh01$;
+		disablenpc .@rh02$;
+		donpcevent instance_npcname("adv_extra_02") + "::OnStart";
+		'adv_step = 6;
+		end;
+	}
+}
+
+1@adv,133,43,6	duplicate(dummy_disabled_npc)	Heart Hunter#rh01	EP18_MD_HEARTHUNTER_R
+1@adv,135,41,7	duplicate(dummy_disabled_npc)	Heart Hunter#rh02	EP18_MD_HEARTHUNTER_R
+
+1@adv,100,24,4	script	Villa Employee#extra01	4_F_SHABBY,{
+	if ('adv_step == 3) {
+		mes "[別墅傭人]";
+		mes "你是生面孔，你是誰？";
+		mes "您是老爺的客人嗎？";
+		next;
+		select("阿瑪爾，你在哪裡？");
+		mes "[別墅傭人]";
+		mes "您不去禮拜堂嗎？";
+		mes "老爺每次來這裡，總是先去禮拜堂。";
+		next;
+		unittalk getcharid(3), "" + strcharinfo(0) + "：這座別墅裡竟然有禮拜堂？";
+		mes "[別墅傭人]";
+		mes "是的。老爺是位虔誠的人，所以在宅邸裡建了禮拜堂。";
+		next;
+		select("還有其他人嗎？");
+		mes "[別墅傭人]";
+		mes "大部分的人都突然被解僱了。";
+		mes "我剛才也被叫離開，這是要我辭掉工作的意思嗎？";
+		next;
+		mes "[別墅傭人]";
+		mes "當時氣氛很兇，我連問都不敢問。";
+		mes "從中央樓梯上去，穿過宴會廳就能到禮拜堂。";
+		mes "那麼再見了。";
+		'adv_step = 4;
+		close;
+	}
+	mes "[別墅傭人]";
+	mes "阿瑪爾去了禮拜堂";
+	mes "從中央樓梯上去，經過宴會廳就能找到禮拜堂。";
+	close;
+}
+
+1@adv,138,49,3	script	Villa Employee#extra02	4_M_MIDDLE,{
+	if ('adv_step < 4) {
+		mes "這是米莉安決定要調查的人。去找另一個吧。";
+		close;
+	}
+	npctalk "漢斯：別墅的氣氛很不尋常。所有祭司都帶著武器。";
+	end;
+}
+
+1@adv,1,1,5	script	adv_extra_02	-1,{
+	end;
+OnStart:
+	.@label$ = instance_npcname("adv_extra_02") + "::OnMobDead";
+	monster 'map_adv$,133,43,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	monster 'map_adv$,135,41,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	end;
+OnMobDead:
+	if ('adv_step != 6)
+		end;
+	if (mobcount('map_adv$, instance_npcname("adv_extra_02") + "::OnMobDead") < 1) {
+		'adv_step = 7;
+		enablenpc instance_npcname("Aira#aira02");
+		enablenpc instance_npcname("Anna#anna01");
+		enablenpc instance_npcname("Hans#hans01");
+		enablenpc instance_npcname("Miriam#miriam02");
+	}
+	end;
+}
+
+1@adv,124,17,7	script	Miriam#miriam02	EP18_NPC_MIRIAM,{
+	if ('adv_step < 10) {
+		if (is_party_leader() == false || 'adv_step != 7) {
+			npctalk "米莉安：這裡交給我，你去對付二樓的心臟獵人。";
+			end;
+		}
+		setpcblock PCBLOCK_NPC, true;
+
+		'adv_step = 8;
+		.@miriam$ = instance_npcname("Miriam#miriam02");
+		.@label$ = .@miriam$ + "::OnMobDead";
+
+		enablenpc instance_npcname("Heart Hunter#rh03");
+		enablenpc instance_npcname("Heart Hunter#rh04");
+		enablenpc instance_npcname("Heart Hunter#rh05");
+		enablenpc instance_npcname("Heart Hunter#rh06");
+		enablenpc instance_npcname("Heart Hunter#rh07");
+
+		npctalk "哈……我明明叫你們清空了吧？為什麼還有老鼠？", instance_npcname("Heart Hunter#rh05");
+		sleep2 2500;
+		npctalk "米莉安：冒險者，這裡交給我。";
+		sleep2 2500;
+		npctalk "米莉安：冒險者，突破大廳。我們分頭行動。";
+		sleep2 2000;
+		npctalk "不能就這樣放著。擋住樓梯！", instance_npcname("Heart Hunter#rh05");
+		unitwalk getnpcid(0,instance_npcname("Heart Hunter#rh03")), 124,40, .@miriam$ + "::OnMove1";
+		unitwalk getnpcid(0,instance_npcname("Heart Hunter#rh07")), 124,41, .@miriam$ + "::OnMove2";
+		sleep2 3000;
+		npctalk "米莉安：冒險者！擋住他們！我來處理這裡，讓大家撤離！";
+		setpcblock PCBLOCK_NPC, false;
+		'adv_step = 9;
+
+		monster 'map_adv$,125,42,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+		monster 'map_adv$,121,42,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+		monster 'map_adv$,126,43,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+		monster 'map_adv$,121,43,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+
+		monster 'map_adv$,123,63,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+		monster 'map_adv$,124,63,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+		monster 'map_adv$,122,65,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+
+		monster 'map_adv$,102,64,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+		monster 'map_adv$,102,64,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+
+		monster 'map_adv$,144,65,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+		monster 'map_adv$,146,66,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+		monster 'map_adv$,146,63,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+		end;
+	}
+	if (is_party_leader() == false)
+		end;
+	if ('adv_step == 10)	// npc is walking
+		end;
+	if ('adv_step == 11) {
+		'adv_step = 12;
+		setpcblock PCBLOCK_NPC, true;
+		npctalk "米莉安：門鎖住了。我們分頭去找吧？";
+		sleep2 2500;
+		npctalk "米莉安：我走右邊的走廊。冒險者，請搜查左邊。";
+		setpcblock PCBLOCK_NPC, false;
+		sleep 2500;
+		unitwalk getnpcid(0), 131,97, instance_npcname("Miriam#miriam02") + "::OnRight";
+		donpcevent instance_npcname("adv_key_left") + "::OnStart";
+		end;
+	}
+	end;
+
+OnMove1:
+	disablenpc instance_npcname("Heart Hunter#rh03");
+	end;
+OnMove2:
+	disablenpc instance_npcname("Heart Hunter#rh07");
+	end;
+OnMiddle1:
+	unitwalk getnpcid(0), 124,77, instance_npcname("Miriam#miriam02") + "::OnMiddle2";
+	end;
+OnMiddle2:
+	unitwalk getnpcid(0), 124,97, instance_npcname("Miriam#miriam02") + "::OnMiddle3";
+	end;
+OnMiddle3:
+	'adv_step = 11;
+	end;
+OnRight:
+	disablenpc instance_npcname("Miriam#miriam02");
+	enablenpc instance_npcname("Miriam#miriam03");
+	end;
+OnMobDead:
+	if ('adv_step != 9)
+		end;
+	if (mobcount('map_adv$, instance_npcname("Miriam#miriam02") + "::OnMobDead") < 1) {
+		'adv_step = 10;
+		disablenpc instance_npcname("Heart Hunter#rh04");
+		disablenpc instance_npcname("Heart Hunter#rh05");
+		disablenpc instance_npcname("Heart Hunter#rh06");
+		disablenpc instance_npcname("Aira#aira02");
+		disablenpc instance_npcname("Anna#anna01");
+		disablenpc instance_npcname("Hans#hans01");
+		unitwalk getnpcid(0), 124,47, instance_npcname("Miriam#miriam02") + "::OnMiddle1";
+	}
+	end;
+}
+
+1@adv,119,19,5	script	Heart Hunter#rh04	EP18_MD_HEARTHUNTER_R,{
+	npctalk "你的勇氣只是虛張聲勢！";
+	end;
+}
+1@adv,124,21,3	script	Heart Hunter#rh05	EP18_MD_HEARTHUNTER_R,{
+	npctalk "你打算自己處理嗎？";
+	end;
+}
+1@adv,130,18,3	script	Heart Hunter#rh06	EP18_MD_HEARTHUNTER_R,{
+	npctalk "你逃不掉的！";
+	end;
+}
+
+1@adv,114,14,5	duplicate(dummy_npc)	Heart Hunter#rh03	EP18_MD_HEARTHUNTER_R,3,5
+1@adv,133,14,3	duplicate(dummy_npc)	Heart Hunter#rh07	EP18_MD_HEARTHUNTER_R,2,5
+
+1@adv,122,14,7	duplicate(dummy_disabled_npc)	Aira#aira02	4_M_BRZ_JACI
+1@adv,124,14,6	duplicate(dummy_disabled_npc)	Anna#anna01	4_F_SHABBY
+1@adv,126,14,1	duplicate(dummy_disabled_npc)	Hans#hans01	4_M_MIDDLE
+
+
+1@adv,1,1,5	script	adv_key_left	-1,{
+	end;
+OnStart:
+	.@label$ = instance_npcname("adv_key_left") + "::OnMobDead";
+	monster 'map_adv$,69,117,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	monster 'map_adv$,65,118,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	monster 'map_adv$,65,118,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	monster 'map_adv$,68,140,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	monster 'map_adv$,68,140,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	monster 'map_adv$,69,141,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+
+	monster 'map_adv$,66,159,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	monster 'map_adv$,68,160,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	monster 'map_adv$,68,160,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	monster 'map_adv$,65,182,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	monster 'map_adv$,67,182,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	end;
+OnMobDead:
+	if ('adv_step != 12)
+		end;
+	if (mobcount('map_adv$, instance_npcname("adv_key_left") + "::OnMobDead") < 1) {
+		'adv_step = 13;
+		enablenpc instance_npcname("Silver Key#key01");
+	}
+	end;
+}
+
+1@adv,67,182,3	script	Silver Key#key01	4_POINT_WHITE,{
+	if ('adv_step != 13)
+		end;
+	progressbar "4D4DFF",2;
+	if ('adv_step != 13)
+		end;
+	'adv_step = 14;
+	disablenpc instance_npcname("Silver Key#key01");
+	unittalk getcharid(3), "" + strcharinfo(0) + "：找到了一把小銀鑰匙。";
+	end;
+}
+
+1@adv,63,142,0	script	Locked Door#key01	4_POINT_WHITE,{
+	if ('adv_step < 14) {
+		mes "一扇上鎖的門。";
+		mes "有一個銀色鑰匙孔。";
+		unittalk getcharid(3), "" + strcharinfo(0) + "：我需要一把銀鑰匙。";
+		close;
+	}
+	progressbar "4D4DFF",2;
+	if ('adv_step != 14)
+		end;
+	'adv_step = 15;
+	disablenpc instance_npcname("Locked Door#key01");
+	enablenpc instance_npcname("#left_room_in");
+	enablenpc instance_npcname("#left_room_out");
+	donpcevent instance_npcname("adv_get_key02") + "::OnStart";
+	end;
+}
+
+1@adv,1,1,5	script	adv_get_key02	-1,{
+	end;
+OnStart:
+	.@label$ = instance_npcname("adv_get_key02") + "::OnMobDead";
+	monster 'map_adv$,40,142,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	monster 'map_adv$,40,141,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	monster 'map_adv$,39,143,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	end;
+OnMobDead:
+	if ('adv_step != 15)
+		end;
+	if (mobcount('map_adv$, instance_npcname("adv_get_key02") + "::OnMobDead") < 1) {
+		'adv_step = 16;
+		enablenpc instance_npcname("Gold Key#key02");
+	}
+	end;
+}
+
+1@adv,29,157,3	script	Gold Key#key02	4_POINT_WHITE,{
+	if ('adv_step != 16)
+		end;
+	progressbar "4D4DFF",2;
+	if ('adv_step != 16)
+		end;
+	'adv_step = 17;
+	disablenpc instance_npcname("Gold Key#key02");
+	unittalk getcharid(3), "" + strcharinfo(0) + "：找到了一把小金鑰匙。";
+	end;
+}
+
+
+
+
+1@adv,182,144,4	script	Miriam#miriam03	EP18_NPC_MIRIAM,{
+	if ('adv_step < 17)
+		end;
+	if ('adv_step == 17) {
+		mes "[米莉安]";
+		mes "你找到了鑰匙。";
+		mes "看來宅邸的一些傭人被關在裡面。";
+		mes "我在外面把風，你進去吧。";
+		cutin "ep18_miriam_01.png",0;
+		close2;
+		cutin "",255;
+		if ('adv_step == 17) {
+			'adv_step = 18;
+			enablenpc instance_npcname("#right_room_in");
+			enablenpc instance_npcname("#right_room_out");
+			enablenpc instance_npcname("Villa Employee#ex21");
+			enablenpc instance_npcname("Villa Employee#ex22");
+			enablenpc instance_npcname("Villa Employee#ex23");
+		}
+		end;
+	}
+	if ('adv_step == 18) {
+		npctalk "米莉安：我來守住入口，請搜查房間裡面。";
+		end;
+	}
+	if ('adv_step == 19) {
+		mes "[米莉安]";
+		mes "再這樣下去，這些人全都會被滅口。";
+		mes "必須在更多心臟獵人到來前讓他們撤離。";
+		cutin "ep18_miriam_01.png",0;
+		next;
+		npctalk "米莉安：裡面的人。我來護送你們，快出來。";
+		mes "[米莉安]";
+		mes "那禮拜堂的調查就交給冒險者了。";
+		mes "我會帶他們撤離。";
+		mes "拜託了";
+		npctalk "米莉安：裡面的人。我來護送你們，快出來。";
+		close2;
+		cutin "",255;
+		disablenpc instance_npcname("Miriam#miriam03");
+		end;
+	}
+	end;
+}
+
+1@adv,202,145,3	script	Villa Employee#ex21	4_F_SHABBY,{
+	npctalk "別墅傭人：帶我離開這裡。";
+	end;
+}
+
+1@adv,204,143,3	script	Villa Employee#ex22	4_M_RACHMAN2,{
+	if ('adv_step == 18) {
+		mes "[別墅傭人]";
+		mes "湮滅證據。殺人滅口！";
+		mes "被解僱後跑來抗議，還偷了禮拜堂的東西，這不是大錯特錯嗎？";
+		next;
+		mes "[別墅傭人]";
+		mes "你！你是來救我們的嗎？";
+		mes "剛才外面的聲音，是米莉安小姐吧？";
+		next;
+		mes "[別墅傭人]";
+		mes "去調查禮拜堂！那裡非常可疑！";
+		mes "什麼？宴會廳被關起來了？";
+		next;
+		mes "[別墅傭人]";
+		mes "這是側門的鑰匙。";
+		mes "離開這個房間，就能打開你正前方看到的那扇門。";
+		mes "那是我平常送餐走的門，所以我有備用鑰匙。";
+		next;
+		npctalk "別墅傭人：帶我離開這裡……", instance_npcname("Villa Employee#ex21");
+		mes "[別墅傭人]";
+		mes "然後救救我。";
+		mes "我們什麼罪都沒有";
+		next;
+		mes "你獲得了 ^4d4dff備用鑰匙^000000。";
+		if ('adv_step == 18)
+			'adv_step = 19;
+		close;
+	}
+	npctalk "別墅傭人：用備用鑰匙就能打開那扇門。";
+	end;
+}
+
+1@adv,210,140,6	script	Villa Employee#ex23	4_M_RACHMAN1,{
+	npctalk "別墅傭人：我們全都會死嗎？";
+	end;
+}
+
+1@adv,173,142,0	script	Locked Door#key03	4_POINT_YELLOW,{
+	if ('adv_step < 19) {
+		mes "一扇上鎖的門。";
+		mes "有一個小鑰匙孔。";
+		unittalk getcharid(3), "" + strcharinfo(0) + " : I need a key.";
+		close;
+	}
+	progressbar "4D4DFF",2;
+	if ('adv_step != 19)
+		end;
+	'adv_step = 20;
+	disablenpc instance_npcname("Locked Door#key03");
+	enablenpc instance_npcname("#center_room_in");
+	enablenpc instance_npcname("#center_room_out");
+	donpcevent instance_npcname("adv_center") + "::OnStart";
+	end;
+}
+
+1@adv,1,1,5	script	adv_center	-1,{
+	end;
+OnStart:
+	.@label$ = instance_npcname("adv_center") + "::OnMobDead";
+	monster 'map_adv$,156,133,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	monster 'map_adv$,156,132,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	monster 'map_adv$,155,132,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	monster 'map_adv$,156,154,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	monster 'map_adv$,155,156,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	monster 'map_adv$,124,124,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	monster 'map_adv$,123,124,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	monster 'map_adv$,122,126,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	monster 'map_adv$,126,182,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	monster 'map_adv$,122,182,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	monster 'map_adv$,126,183,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	end;
+OnMobDead:
+	if ('adv_step != 20)
+		end;
+	if (mobcount('map_adv$, instance_npcname("adv_center") + "::OnMobDead") < 1) {
+		'adv_step = 21;
+	}
+	end;
+}
+
+1@adv,124,210,0	script	Colorful door#door01	4_POINT_WHITE,{
+	if ('adv_step < 20)
+		end;
+	if ('adv_step < 22) {
+		mes "門打不開。感覺有強大的魔力湧出。";
+		close;
+	}
+	warp 'map_adv$,124,217;
+	end;
+}
+
+// custom coordinates
+1@adv,124,213,0	warp	#garden_out	1,1,1@adv,124,206
+
+1@adv,115,208,0	script	Gorgeous Knight#Knight_left	4_POINT_WHITE,{
+	if ('adv_step < 20)
+		end;
+	specialeffect EF_BLUELINE;
+	specialeffect EF_SPELLBREAKER, AREA, instance_npcname("Colorful door#door01");
+	if ('adv_step != 21)
+		end;
+	if ('Knight_left == 1)
+		npctalk "華麗騎士的魔法已經消失了。";
+	else {
+		'Knight_left = 1;
+		if ('Knight_left == 1 && 'Knight_righ == 1) {
+			'adv_step = 22;
+			enablenpc instance_npcname("#flower01");
+			enablenpc instance_npcname("#flower02");
+			enablenpc instance_npcname("#flower03");
+			enablenpc instance_npcname("#flower04");
+			enablenpc instance_npcname("#flower05");
+		}
+	}
+	end;
+}
+
+1@adv,131,208,0	script	Gorgeous Knight#Knight_righ	4_POINT_WHITE,{
+	if ('adv_step < 20)
+		end;
+	specialeffect EF_BLUELINE;
+	specialeffect EF_SPELLBREAKER, AREA, instance_npcname("Colorful door#door01");
+	if ('adv_step != 21)
+		end;
+	if ('Knight_righ == 1)
+		npctalk "華麗騎士的魔法已經消失了。";
+	else {
+		'Knight_righ = 1;
+		if ('Knight_left == 1 && 'Knight_righ == 1) {
+			'adv_step = 22;
+			enablenpc instance_npcname("#flower01");
+			enablenpc instance_npcname("#flower02");
+			enablenpc instance_npcname("#flower03");
+			enablenpc instance_npcname("#flower04");
+			enablenpc instance_npcname("#flower05");
+		}
+	}
+	end;
+}
+
+
+// Garden
+1@adv,159,221,3	script	#flower01	4_POINT_WHITE,{
+	if ('adv_step < 22)
+		end;
+	mes "有一個花朵形狀的裝置。";
+	next;
+	if (select( "操作", "停止" ) == 1) {
+		progressbar "4D4DFF",5;
+		.@num = atoi( replacestr( strnpcinfo(2), "flower0", "" ) );
+		if ('flower_num == .@num) {
+			if ('adv_step != 22)
+				end;
+			'adv_step = 23;
+			specialeffect EF_BLUELINE;
+			specialeffect EF_SCREEN_QUAKE;
+			disablenpc instance_npcname( strnpcinfo(0) );
+			enablenpc instance_npcname("Shulang#Shulang01");
+			end;
+		}
+		mes "什麼事也沒發生";
+		close;
+	}
+	end;
+}
+
+1@adv,153,255,3	duplicate(#flower01)	#flower02	4_POINT_WHITE
+1@adv,129,238,3	duplicate(#flower01)	#flower05	4_POINT_WHITE
+1@adv,89,225,3	duplicate(#flower01)	#flower03	4_POINT_WHITE
+1@adv,88,244,3	duplicate(#flower01)	#flower04	4_POINT_WHITE
+
+1@adv,124,267,3	script	Elegant Door#door02	4_POINT_WHITE,{
+	if ('adv_step < 22)
+		end;
+	if ('adv_step == 22) {
+		mes "上面刻著優雅的人像。能感受到一股難以言喻的魔力。";
+		close;
+	}
+	// (23 or more)
+	warp 'map_adv$,124,274;
+	end;
+}
+
+// Middle boss
+1@adv,124,301,3	script	Shulang#Shulang01	4_EP18_shulang,{
+	if ('adv_step != 23)
+		end;
+	if (is_party_leader() == false) {
+		mes "[舒朗]";
+		mes "冒險者……你不是一個人來的嗎？";
+		mes "你的主子是誰？";
+		close;
+	}
+	cutin "ep18_shulang.png",2;
+	mes "[舒朗]";
+	mes "能一路來到這裡，可不簡單。";
+	mes "是個不容錯過的人才。";
+	mes "要不要和我們聯手？";
+	cutin "ep18_shulang.png",2;
+	next;
+	select( "有什麼瘋狂的東西", "對我有什麼好處？" );
+	unittalk getcharid(3), "" + strcharinfo(0) + "：那對我有什麼好處？";
+	mes "[舒朗]";
+	mes "冒險者總是在追求力量。";
+	mes "你想要的力量，我們可以給你。";
+	next;
+	select("為什麼要向我提這種建議？");
+	mes "[舒朗]";
+	mes "我想你會比那個精明的傢伙更合得來。";
+	next;
+	select("你說的精明傢伙，是指阿蘇嗎？");
+	mes "[舒朗]";
+	mes "是那樣的名字啊。只要改掉那老派的個性，就能變得更強的人。";
+	mes "可惜，機會已經沒了。";
+	next;
+	mes "[舒朗]";
+	mes "看你的樣子，我想你不會那麼輕易上鉤。";
+	mes "沒辦法。";
+	close2;
+	cutin "",255;
+	if ('adv_step != 23)
+		end;
+	'adv_step = 24;
+	npctalk "舒朗：已經不能再進去了";
+	sleep 2500;
+	npctalk "舒朗：你必須為了大義死在這裡。";
+	sleep 2500;
+	disablenpc instance_npcname("Shulang#Shulang01");
+	donpcevent instance_npcname("adv_middle_boss") + "::OnStart";
+	end;
+}
+
+1@adv,1,1,5	script	adv_middle_boss	-1,{
+	end;
+OnStart:
+	if ('adv_step != 24)
+		end;
+	.@label$ = instance_npcname("adv_middle_boss") + "::OnMobDead";
+	monster 'map_adv$,124,301,"Shulang the Traitor",21314,1, .@label$;	// EP18_MD_SCHULANG
+	monster 'map_adv$,120,303,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	monster 'map_adv$,127,303,"Heart Hunter",21312,1, .@label$;	// EP18_MD_HEARTHUNTER_R
+	end;
+OnMobDead:
+	if ('adv_step != 24)
+		end;
+	if (mobcount('map_adv$, instance_npcname("adv_middle_boss") + "::OnMobDead") < 1) {
+		'adv_step = 25;
+		enablenpc instance_npcname("#boss_in");
+		enablenpc instance_npcname("Priest Youth#jus01");
+		enablenpc instance_npcname("Illusion Bagot#bagot01");
+	}
+	end;
+}
+
+1@adv,123,355,5	duplicate(dummy_npc)	Miriam#miriam04	EP18_NPC_MIRIAM
+1@adv,124,357,3	duplicate(dummy_npc)	Goddess Form#demigod	4_EP18_DEMIFREYA
+1@adv,122,351,3	duplicate(dummy_npc)	Shulang#Shulang02	4_EP18_shulang
+
+// Boss room 1
+1@adv,127,356,3	script	Illusion Bagot#bagot01	4_EP18_BAGOT,{
+	npctalk "It's fun.";
+	end;
+}
+
+1@adv,121,355,5	script	Priest Youth#jus01	4_M_RACHOLD,{
+	if ('adv_step != 25)
+		end;
+	if (is_party_leader() == false) {
+		mes "[青年]";
+		mes "別碰我！褻瀆者！";
+		npctalk "青年：別碰我！污穢的東西！", instance_npcname("Priest Youth#jus01");
+		close;
+	}
+	.@bagot01$ = instance_npcname("Illusion Bagot#bagot01");
+	.@demigod$ = instance_npcname("Goddess Form#demigod");
+	.@Shulang02$ = instance_npcname("Shulang#Shulang02");
+	.@miriam04$ = instance_npcname("Miriam#miriam04");
+
+	mes "[青年]";
+	mes "可憎的異教徒竟然一路來到這裡。";
+	mes "不過無所謂";
+	mes "你很快就會跪在至高神的面前。";
+	npctalk "青年：可憎的異教徒竟一路來到這裡。不過你們很快就會跪倒在至高神的面前。";
+	next;
+	mes "[青年]";
+	mes "我要讓奧丁那些傲慢的僕人見識奇蹟。";
+	mes "巴戈特，讓儀式繼續進行。";
+	npctalk "青年：我要讓奧丁傲慢的僕人見識奇蹟。巴戈特，讓儀式繼續。";
+	next;
+	mes "[青年]";
+	mes "他們將親眼見證芙蕾雅的奇蹟，成為見證者。";
+	mes "拜倒在神的腳下，重生為神的僕人吧！";
+	npctalk "青年：他們將親眼見證芙蕾雅的奇蹟，成為見證人。拜倒在神的腳下，重生為神的僕人吧！";
+	next;
+	cutin "ep18_bagot_01.png",2;
+	mes "[巴戈特]";
+	mes "唉……老頭子。真是囉嗦。";
+	mes "不過，我答應過了，所以會遵守。明白嗎？";
+	npctalk "巴戈特：唉，老頭子。總之我答應過了，所以會遵守。明白嗎？", .@bagot01$;
+	next;
+	cutin "ep18_bagot_03.png",2;
+	mes "[巴戈特]";
+	mes "那麼，那邊的是冒險者嗎？";
+	mes "要不要看看我的作品？";
+	mes "你也來感受一下，把精美的陶器從窯裡取出來的感覺吧。";
+	npctalk "巴戈特：那邊的冒險者？要不要欣賞我的作品？你也來感受把精心燒製的陶器從窯裡取出的感覺吧。", .@bagot01$;
+	close2;
+
+	setpcblock PCBLOCK_NPC, true;
+	npctalk "巴戈特：巴戈特能馬上確認實驗結果，真是太開心了~", .@bagot01$;
+	specialeffect EF_DQ9_CHARGE3, AREA, .@demigod$;
+	sleep2 500;
+	specialeffect EF_SCREEN_QUAKE, AREA, .@demigod$;
+	sleep2 1000;
+	specialeffect EF_BEGINSPELL_YB, AREA, .@demigod$;
+	// enablenpc .@demigod$;
+	cloakoffnpc .@demigod$;	// cloakoffnpc to display effect on rAthena
+	setpcblock PCBLOCK_NPC, false;
+
+	cutin "ep18_bagot_02.png",2;
+	mes "[巴戈特]";
+	mes "瞧~生物科技與魔法的精華就在這裡！";
+	mes "以神的姿態降臨~！";
+	npctalk "巴戈特：瞧~生物科技與魔法的精華就在這裡！以神的姿態降臨了~！", .@bagot01$;
+	next;
+	mes "[巴戈特]";
+	mes "神降臨的容器，對我巴戈特來說根本不是問題~！";
+	npctalk "巴戈特：神降臨的容器，對我巴戈特來說根本不算什麼~！", .@bagot01$;
+	next;
+	cutin "ep18_demifreya.png",1;
+	mes "[假女神]";
+	mes " .";
+	npctalk "假女神：……", .@demigod$;
+	next;
+	mes "[青年]";
+	mes "喔……喔……！芙蕾雅……！您就是我的神嗎！";
+	npctalk "青年：喔……喔……！芙蕾雅……！您就是我的神嗎！";
+	next;
+	mes "名為 ^4d4dff神的那個東西，看起來就像長大後的教皇。^000000";
+	mes "^4d4dff 讓女神芙蕾雅降臨此世的容器。這才是它真正的用途。^000000";
+	next;
+	select("難道是教皇？！");
+	unittalk getcharid(3), "" + strcharinfo(0) + "：教皇？！";
+	cutin "ep18_bagot_02.png",2;
+	mes "[巴戈特]";
+	mes "說什麼可怕的話？";
+	mes "就算巴戈特再怎麼壞，也沒那個膽子去碰教皇啊！";
+	npctalk "巴戈特：說什麼可怕的話？巴戈特可沒那麼大的膽子去碰教皇！", .@bagot01$;
+	next;
+	cutin "ep18_bagot_03.png",2;
+	mes "[巴戈特]";
+	mes "你竟敢對我的傑作說出這種不敬的話？！";
+	mes "你是在害怕我連神降臨的容器都做得出來的能力嗎？！";
+	npctalk "巴戈特：你竟敢侮辱我的傑作？！是在害怕我連神降臨的容器都做得出來的能力嗎？！", .@bagot01$;
+	next;
+	cutin "",255;
+	mes "[青年]";
+	mes "喔……喔……！芙蕾雅……！您就是我的神嗎！";
+	npctalk "青年：喔……喔……！芙蕾雅……！您就是我的神嗎！";
+	next;
+	cutin "ep18_bagot_02.png",2;
+	mes "[巴戈特]";
+	mes "你又不聽我說話了。所以哪裡不對？啊~！對了，奇蹟。要讓你看看奇蹟嗎~？";
+	npctalk "巴戈特：你又不聽我說話了。所以哪裡不對？啊~！對了，奇蹟。要讓你看看奇蹟嗎~？", .@bagot01$;
+	next;
+	cutin "ep18_demifreya.png",1;
+	mes "[假女神]";
+	mes " .";
+	npctalk "假女神：……", .@demigod$;
+	next;
+	mes "[假女神]";
+	mes ".";
+	npctalk "假女神：……", .@demigod$;
+	sleep2 500;
+	mes "huh";
+	npctalk "假女神：呼", .@demigod$;
+	sleep2 1000;
+	mes "han";
+	npctalk "假女神：哈", .@demigod$;
+	sleep2 1000;
+	mes "全部";
+	npctalk "假女神：全部", .@demigod$;
+	close2;
+	cutin "",255;
+
+	setpcblock PCBLOCK_NPC, true;
+	sleep2 1500;
+	specialeffect EF_DQ9_CHARGE3, AREA, .@Shulang02$;
+	sleep2 1000;
+	specialeffect EF_BEGINSPELL_YB, AREA, .@Shulang02$;
+	cloakoffnpc .@Shulang02$;
+	sleep2 2500;
+	npctalk "巴戈特：怎麼樣？救活了吧？大主教大人，您看到了嗎？巴戈特說得沒錯吧？您也同意了。", .@bagot01$;
+	sleep2 1500;
+	setpcblock PCBLOCK_NPC, false;
+
+	cutin "ep18_bagot_03.png",2;
+	mes "[巴戈特]";
+	mes "這就是證據。奇蹟降臨吧~";
+	mes "祭司老頭子。我照約定召喚了你的神，所以那顆心臟^000000我就帶走了。";
+	npctalk "巴戈特：這就是證據。奇蹟降臨吧~ 我照約定喚來你的神了，心臟我就收下了。", .@bagot01$;
+	next;
+	mes "[巴戈特]";
+	mes "祝你們一切順利~";
+	npctalk "巴戈特：祝你們一切順利~", .@bagot01$;
+	next;
+	cutin "",255;
+	mes "[青年]";
+	mes "卑微的僕人見證了神的奇蹟！";
+	npctalk "青年：卑微的僕人見證了眾神的奇蹟！";
+	next;
+	cutin "ep18_bagot_01.png",2;
+	mes "[巴戈特]";
+	mes "你都不聽人說話的嗎？";
+	mes "舒朗雖然有點可惜，但他的戲份就到此為止了。";
+	npctalk "巴戈特：你都不聽人說話的嗎？舒朗是有點可惜，不過他的戲份就到此為止了。", .@bagot01$;
+	next;
+	cutin "ep18_bagot_03.png",2;
+	mes "[巴戈特]";
+	mes "總之，我讓你活在『強烈的滋味』裡，也算遵守約定了 ^000000 ^4d4dff。";
+	mes "我要走了~那麼冒險者？再見~！";
+	npctalk "巴戈特：我讓你們嚐到了『強烈的滋味』還活著，所以我遵守了約定。那麼冒險者們？再見~！", .@bagot01$;
+	close2;
+	cutin "",255;
+
+	setpcblock PCBLOCK_NPC, true;
+	disablenpc .@bagot01$;
+	npctalk "青年：喔……芙蕾雅！將您的憤怒降在那個邪惡之人身上！";
+	sleep2 2000;
+	npctalk "假女神：咯咯 咯咯 咯咯咯咯咯咯咯咯咯咯咯咯咯咯咯咯咯 嘎嘎", .@demigod$;
+	sleep2 2000;
+	npctalk "青年：？我的神。卑微的僕人已準備好聆聽教誨。";
+	sleep2 2000;
+	npctalk "假女神：啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊啊！！！！", .@demigod$;
+	sleep2 2500;
+	npctalk "青年：感覺不到神性？為什麼？";
+	sleep2 2500;
+	specialeffect EF_BEGINSPELL5, AREA, .@demigod$;
+	sleep2 1000;
+	enablenpc .@miriam04$;
+	specialeffect EF_GUARD, AREA, .@miriam04$;
+	sleep2 1000;
+	npctalk "青年：神怎麼會攻擊我？";
+	sleep2 2000;
+	npctalk "米莉安：現在不是時候。快躲開！那不是神！", .@miriam04$;
+	sleep2 2500;
+	npctalk "假女神：嘰嘰 咯咯 嘰嘰 咯咯。", .@demigod$;
+	sleep2 2500;
+	npctalk "青年：不可能！米莉安，讓開！";
+	sleep2 2500;
+	npctalk "米莉安：你差點就死了。好好看清楚。神在哪裡？", .@miriam04$;
+	sleep2 1000;
+	npctalk "米莉安：我想您需要冷靜一下。父親。", .@miriam04$;
+	sleep2 2000;
+	npctalk "青年：我做不到！放開我，米莉安！";
+	sleep2 1500;
+	npctalk "假女神：抓住了……？抓住了 嘰哈哈哈哈哈哈哈！！！", .@demigod$;
+	sleep2 1000;
+	specialeffect EF_BEGINSPELL5, AREA, .@demigod$;
+	sleep2 700;
+	specialeffect EF_BEGINSPELL_YB, AREA, .@demigod$;
+	npctalk "米莉安：你在做什麼！！！！", .@miriam04$;
+	sleep2 800;
+	disablenpc instance_npcname("Priest Youth#jus01");
+	disablenpc .@miriam04$;
+	sleep2 800;
+	npctalk "假女神：可惡！！！", .@demigod$;
+	sleep2 1000;
+	setpcblock PCBLOCK_NPC, false;
+
+	specialeffect EF_BEGINSPELL_YB, AREA, .@demigod$;
+	mapannounce 'map_adv$, "禮拜堂關閉了。", bc_map, 0x4D4DFF;
+	disablenpc .@demigod$;
+	disablenpc .@Shulang02$;
+	donpcevent instance_npcname("adv_demigod_boss") + "::OnStart";
+	end;
+}
+
+1@adv,1,1,5	script	adv_demigod_boss	-1,{
+	end;
+OnStart:
+	if ('adv_step != 25)
+		end;
+	'adv_step = 26;
+	.@label$ = instance_npcname("adv_demigod_boss") + "::OnMobDead";
+	monster 'map_adv$,122,351,"Resurrected Schulang",21314,1, .@label$;	// EP18_MD_SCHULANG
+	monster 'map_adv$,124,356,"False God",21315,1, .@label$;	// EP18_MD_DEMI_FREYJA
+
+	// unofficial spawn of HIDDEN_MOB7 to cast NPC_CANE_OF_EVIL_EYE
+	monster 'map_adv$,123,338," ",3038,1, instance_npcname("adv_demigod_boss") + "::OnTempDead";	// HIDDEN_MOB7
+	.@mob_id = $@mobid[0];
+	unitskilluseid .@mob_id,"NPC_INVISIBLE",3,-50;
+	unitskillusepos .@mob_id,"NPC_CANE_OF_EVIL_EYE",3,123,349,-50;
+	unitskillusepos .@mob_id,"NPC_CANE_OF_EVIL_EYE",3,133,338,-50;
+	unitskillusepos .@mob_id,"NPC_CANE_OF_EVIL_EYE",3,113,338,-50;
+	unitskillusepos .@mob_id,"NPC_CANE_OF_EVIL_EYE",3,123,330,-50;
+	sleep 3000;
+	killmonster 'map_adv$, instance_npcname("adv_demigod_boss") + "::OnTempDead";
+	end;
+OnTempDead:
+	end;
+OnMobDead:
+	if ('adv_step != 26)
+		end;
+	if (mobcount('map_adv$, instance_npcname("adv_demigod_boss") + "::OnMobDead") < 1) {
+		'adv_step = 27;
+		mapannounce 'map_adv$, "青年大喊：神啊——！！！", bc_map, 0xFF0000;
+		enablenpc instance_npcname("#boss_out");
+		enablenpc instance_npcname("Miriam#miriam05");
+		enablenpc instance_npcname("Priest Youth#jus02");
+	}
+	end;
+}
+
+
+// Boss room out
+1@adv,121,321,6	script	Miriam#miriam05	EP18_NPC_MIRIAM,{
+	if ('adv_step < 27)
+		end;
+	if ('adv_step == 27) {
+		mes "[米莉安]";
+		mes "他做了什麼？突然被甩了出去。";
+		mes "你沒事吧？";
+		cutin "ep18_miriam_03.png",0;
+		next;
+		cutin "",255;
+		mes "[青年]";
+		mes "你對神做了什麼！！！！！！！！！！！！";
+		mes "我不能接受！";
+		mes "我等待這一天到底是為了什麼！";
+		next;
+		cutin "ep18_miriam_03.png",0;
+		mes "[米莉安]";
+		mes "您還相信那是神嗎？";
+		mes "您說得出口嗎？";
+		next;
+		select("胚胎出來了。");
+		mes "[米莉安]";
+		mes "真是的。";
+		mes "雖然和聖父長大後的樣子很像，但……";
+		mes "看到胚胎掉出來的話，那一定是一個叫巴戈特的男人製造出來的東西。";
+		next;
+		select("分析就在這裡進行。");
+		cutin "",255;
+		mes "[青年]";
+		mes "米莉安！抓住他！";
+		mes "你應該受到懲罰！";
+		mes "褻瀆！";
+		next;
+		cutin "ep18_miriam_03.png",0;
+		mes "[米莉安]";
+		mes "這怎麼可能？";
+		mes "冒險者是來幫助我們的。";
+		next;
+		mes "[米莉安]";
+		mes "在神殿也是一樣。";
+		mes "他們一定蒙蔽了父親的雙眼。";
+		next;
+		cutin "",255;
+		mes "[青年]";
+		mes "妳現在是想告訴我，我中了他們的詭計嗎！";
+		next;
+		cutin "ep18_miriam_03.png",0;
+		mes "[米莉安]";
+		mes "我們離開這個地方吧。";
+		mes "詳細情況等調查完胚胎再說吧。";
+		next;
+		mes "[米莉安]";
+		mes "冒險者，調查結束後如果查明了那個聖者的真面目，請告訴我。";
+		mes "我會照顧父親。";
+		if (ep18_1_main == 54) {
+			ep18_1_main = 55;
+			changequest 18083,18084;
+		}
+		if ('adv_step == 27) {
+			'adv_step = 28;
+			enablenpc instance_npcname("#boss_out");
+		}
+		close3;
+	}
+	cutin "ep18_miriam_01.png",0;
+	mes "[米莉安]";
+	mes "父親，我會照顧您的，我們離開這裡吧。";
+	close3;
+}
+
+1@adv,119,320,6	script	Priest Youth#jus02	4_M_RACHOLD,{
+	npctalk "青年：天啊……這不可能……";
+	end;
+}
+
+//============================================================
+// 普隆德拉快速入口：大主教別墅（EP18）
+//============================================================
+prontera,60,46,4	script	大主教別墅	4_M_BRZ_JACI,{
+	.@md_name$ = "Villa of High Priest";
+	.@disp$ = "大主教別墅";
+	mes "[艾拉]";
+	mes "這裡是^0000FF" + .@disp$ + "^000000快速入口。";
+	mes "需求等級：Lv 170 以上｜無冷卻限制";
+	mes "首領：^FF0000叛徒舒朗 / 偽神芙蕾雅^000000";
+	if (BaseLevel < 170) {
+		mes "^FF0000需要基本等級 170 以上才可挑戰。^000000";
+		close;
+	}
+	if (getcharid(1) < 1) {
+		mes "^FF0000請先組成隊伍（1 人亦可）再前來挑戰。^000000";
+		close;
+	}
+	next;
+	.@menu$ = (is_party_leader() ? "開啟副本" : "") + ":進入副本:取消";
+	switch( select(.@menu$) ) {
+	case 1:
+		if (instance_create(.@md_name$) < 0) {
+			mes "[艾拉]";
+			mes "^FF0000副本建立失敗，請確認隊伍尚未開啟其他副本。^000000";
+			close;
+		}
+		mes "[艾拉]";
+		mes "別墅傳送魔法已就緒！請選擇「進入副本」出發。";
+		close;
+	case 2:
+		switch( instance_enter(.@md_name$) ) {
+		case IE_NOMEMBER:
+			mes "[艾拉]";
+			mes "^FF0000請先組成隊伍。^000000";
+			close;
+		case IE_NOINSTANCE:
+			mes "[艾拉]";
+			mes "^FF0000隊伍尚未開啟此副本，請由隊長先開啟。^000000";
+			close;
+		case IE_OTHER:
+			mes "[艾拉]";
+			mes "^FF0000發生未知錯誤，請稍後再試。^000000";
+			close;
+		case IE_OK:
+			callfunc "F_REInstMarkEntered", .@md_name$;
+			callfunc "F_REInstPullParty", .@md_name$, "prontera", 170, 0, 0, 0, 0;
+			end;
+		}
+	default:
+		close;
+	}
+OnInit:
+	waitingroom "大主教別墅",0;
+	end;
+}

@@ -1,0 +1,526 @@
+//===== rAthena Script =======================================
+//= Instance: Thor Gunsu Base.
+//===== Description: =========================================
+//- [Walkthrough conversion]
+//- Part of the episode 18.1 main quest.
+//===== Changelogs: ==========================================
+//= 1.0 First version. [Capuche]
+//============================================================
+
+// Main Quest: Step 47.
+que_thr,133,53,5	script	Maram#Armybase1	4_EP18_MARAM,{
+	if (ep18_1_main != 45 && ep18_1_main != 46)
+		end;
+	if (ep18_1_main == 45) {
+		cutin "ep18_maram_01.png",2;
+		mes "[馬拉姆]";
+		mes "你終於到了，冒險者！";
+		mes "你能來到這裡真是了不起。";
+		next;
+		cutin "ep18_maram_03.png",2;
+		mes "[馬拉姆]";
+		mes "果然，看起來這個才是真的。守衛跟之前不一樣……";
+		mes "我們進去看看吧，小心別被守衛抓到。";
+		next;
+		cutin "ep18_maram_01.png",2;
+		mes "[馬拉姆]";
+		mes "務必盡量避開守衛的視線行動。";
+		mes "一旦失手就會被攻擊，如果沒辦法突破，我們就在這裡再會合吧。";
+		changequest 16577,16578;
+		ep18_1_main = 46;
+		next;
+	}
+	else if (ep18_1_main == 46) {
+		mes "[馬拉姆]";
+		mes "盡量離警戒塔遠一點，試著進去吧。";
+		next;
+	}
+
+	.@md_name$ = "Thor Gunsu Base";
+	cutin "",255;
+	mes "^FF0000在副本內馴服怪物等任何不當處理都不會被視為正常攻略。請特別注意。^000000";
+	next;
+	// player has party
+	if (is_party_leader()) {
+		// player is leader of the party
+		.@create$ = "開啟 " + .@md_name$;
+	}
+	switch( select( .@create$, .@md_name$ + " 進入" ) ) {
+	case 1:
+		cutin "ep18_maram_01.png",2;
+		mes "[馬拉姆]";
+		mes "申請完成後，再跟我說一次話，選擇 ^0000CD托爾軍事基地進入^000000";
+		if (instance_create(.@md_name$) < 0) {
+			mes "隊伍：" + getpartyname(getcharid(1)) + "";
+			mes "隊長：" + strcharinfo(0) + "";
+			mes "^0000ff" + .@md_name$ + " ^000000- 未知錯誤";
+			close3;
+		}
+		close3;
+	case 2:
+		// Note: instance not forced solo
+		switch( instance_enter(.@md_name$) ) {
+		case IE_OTHER:
+			mes "[馬拉姆]";
+			mes "^ff0000發生未知錯誤。^000000";
+			close;
+		case IE_NOINSTANCE:
+			cutin "ep18_maram_01.png",2;
+			mes "[馬拉姆]";
+			mes "副本好像還沒建立？請稍後再確認。";
+			close3;
+		case IE_NOMEMBER:
+			mes "[馬拉姆]";
+			mes "^ff0000只有隊伍成員才能進入紀念副本。^000000";
+			close;
+		case IE_OK:
+			mapannounce "que_thr", "" + strcharinfo(0) + " 隊伍「" + getpartyname( getcharid(1) ) + "」的成員正在進入托爾軍事基地。",bc_map,"0x00ff99",FW_NORMAL,12;
+			// warp 1@tcamp,103,237;
+			end;
+		}
+	}
+	end;
+
+OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(16577) == 1" );
+	end;
+}
+
+1@tcamp,106,237,3	script	Maram#base1	4_EP18_MARAM,{
+	cutin "ep18_maram_01.png",2;
+	mes "[馬拉姆]";
+	mes "小心探索裡面吧。";
+	mes "我剛才聽丹德萊恩先生說，這裡人不多，但到處都有監視塔，監控範圍相當廣。";
+	next;
+	mes "[馬拉姆]";
+	mes "被監視塔發現的話就會出現士兵，小心別被抓到。";
+	mes "那麼，如果發現什麼，請聯絡我！";
+	close3;
+
+OnInstanceInit:
+	'map_tcamp$ = instance_mapname("1@tcamp");
+
+	disablenpc instance_npcname("Document Pile#Site1");
+	disablenpc instance_npcname("Document Pile#Site2");
+	disablenpc instance_npcname("Document Pile#Site3");
+	disablenpc instance_npcname("Document Pile#Site4");
+	disablenpc instance_npcname("Document Pile#Site5");
+	disablenpc instance_npcname("Maram#Lock1");
+	disablenpc instance_npcname("Maram#Lock2");
+	disablenpc instance_npcname("Maram#Lock3");
+	disablenpc instance_npcname("Maram#Lock4");
+
+	setcell 'map_tcamp$,137,216,142,216,cell_walkable,0;
+	setcell 'map_tcamp$,135,145,144,145,cell_walkable,0;
+	setcell 'map_tcamp$,223,105,223,110,cell_walkable,0;
+	setcell 'map_tcamp$,80,94,80,100,cell_walkable,0;
+
+	// some monsters spawn randomly
+	monster 'map_tcamp$,0,0,"基地士兵",21310,18;	// EP18_MD_GUARD_A
+	monster 'map_tcamp$,0,0,"基地士兵",21309,18;	// EP18_MD_THOR_GUARD
+	end;
+}
+
+// unknown npc effect
+// 1@tcamp,244,152,3	duplicate(dummy_npc)	#Remote 1	CLEAR_NPC
+
+
+//-------------------------------------------------------------------
+// Traps
+//-------------------------------------------------------------------
+1@tcamp,120,228,3	script	Watch Tower#Watch1	4_SYSTEM_BOX,7,7,{
+	end;
+OnTouch:	// note: hidden player trigger the event
+	npctalk "偵測到入侵者。予以排除。";
+	mapannounce 'map_tcamp$, "偵測到入侵者，偵測到入侵者。立即排除。", bc_map, 0xFF0000;
+	getmapxy .@map$,.@x,.@y, BL_NPC;
+
+	areamonster 'map_tcamp$,.@x-2,.@y-2,.@x+2,.@y+2,"基地士兵",21309,3;	// EP18_MD_THOR_GUARD
+	areamonster 'map_tcamp$,.@x-2,.@y-2,.@x+2,.@y+2,"基地士兵",21310,3;	// EP18_MD_GUARD_A
+	end;
+OnTimer2000:
+	specialeffect EF_WARP;
+	initnpctimer;
+	end;
+OnInstanceInit:
+	initnpctimer;
+	end;
+}
+
+1@tcamp,135,228,3	duplicate(Watch Tower#Watch1)	Watch Tower#Watch2	4_SYSTEM_BOX,7,7
+1@tcamp,152,133,3	duplicate(Watch Tower#Watch1)	Watch Tower#Watch3	4_SYSTEM_BOX,7,7
+1@tcamp,167,133,3	duplicate(Watch Tower#Watch1)	Watch Tower#Watch4	4_SYSTEM_BOX,7,7
+1@tcamp,182,133,3	duplicate(Watch Tower#Watch1)	Watch Tower#Watch5	4_SYSTEM_BOX,7,7
+1@tcamp,161,96,3	duplicate(Watch Tower#Watch1)	Watch Tower#Watch6	4_SYSTEM_BOX,7,7
+1@tcamp,146,96,3	duplicate(Watch Tower#Watch1)	Watch Tower#Watch7	4_SYSTEM_BOX,7,7
+1@tcamp,116,102,3	duplicate(Watch Tower#Watch1)	Watch Tower#Watch8	4_SYSTEM_BOX,7,7
+1@tcamp,88,92,3	duplicate(Watch Tower#Watch1)	Watch Tower#Watch9	4_SYSTEM_BOX,7,7
+1@tcamp,240,148,3	duplicate(Watch Tower#Watch1)	Watch Tower#Watch10	4_SYSTEM_BOX,7,7
+1@tcamp,156,71,3	duplicate(Watch Tower#Watch1)	Watch Tower#Watch11	4_SYSTEM_BOX,7,7
+1@tcamp,176,194,3	duplicate(Watch Tower#Watch1)	Watch Tower#Watch12	4_SYSTEM_BOX,7,7
+1@tcamp,192,194,3	duplicate(Watch Tower#Watch1)	Watch Tower#Watch13	4_SYSTEM_BOX,7,7
+1@tcamp,142,153,3	duplicate(Watch Tower#Watch1)	Watch Tower#Watch14	4_SYSTEM_BOX,7,7
+1@tcamp,142,168,3	duplicate(Watch Tower#Watch1)	Watch Tower#Watch15	4_SYSTEM_BOX,7,7
+1@tcamp,192,179,3	duplicate(Watch Tower#Watch1)	Watch Tower#Watch16	4_SYSTEM_BOX,7,7
+1@tcamp,237,90,3	duplicate(Watch Tower#Watch1)	Watch Tower#Watch17	4_SYSTEM_BOX,7,7
+
+
+//-------------------------------------------------------------------
+// Walls
+//-------------------------------------------------------------------
+1@tcamp,138,216,3	script	Lock#1-1	4_ROPEPILE,{
+	.@maram$ = instance_npcname("Maram#Lock1");
+	enablenpc .@maram$;
+	npctalk "馬拉姆 : 等一下。我知道怎麼打開。", .@maram$;
+	progressbar_npc "3131FF",10;
+	npctalk "馬拉姆 : 現在可以通過了！", .@maram$;
+	disablenpc instance_npcname("Lock#1-1");
+	disablenpc instance_npcname("Lock#1-2");
+	disablenpc .@maram$;
+	setcell 'map_tcamp$,137,216,142,216,cell_walkable,1;
+	end;
+}
+1@tcamp,141,216,3	duplicate(Lock#1-1)	Lock#1-2	4_ROPEPILE
+1@tcamp,140,218,3	duplicate(dummy_npc)	Maram#Lock1	4_EP18_MARAM
+
+1@tcamp,136,145,3	script	Lock#2-1	4_ROPEPILE,{
+	.@maram$ = instance_npcname("Maram#Lock2");
+	enablenpc .@maram$;
+	progressbar_npc "3131FF",10;
+	npctalk "還是謹慎一點前進比較好。", .@maram$;
+	disablenpc instance_npcname("Lock#2-1");
+	disablenpc instance_npcname("Lock#2-2");
+	disablenpc instance_npcname("Lock#2-3");
+	disablenpc instance_npcname("Lock#2-4");
+	disablenpc .@maram$;
+	setcell 'map_tcamp$,135,145,144,145,cell_walkable,1;
+	end;
+}
+1@tcamp,138,145,3	duplicate(Lock#2-1)	Lock#2-2	4_ROPEPILE
+1@tcamp,141,145,3	duplicate(Lock#2-1)	Lock#2-3	4_ROPEPILE
+1@tcamp,143,145,3	duplicate(Lock#2-1)	Lock#2-4	4_ROPEPILE
+1@tcamp,142,147,3	duplicate(dummy_npc)	Maram#Lock2	4_EP18_MARAM
+
+1@tcamp,223,109,3	script	Lock#3-1	4_ROPEPILE,{
+	.@maram$ = instance_npcname("Maram#Lock3");
+	enablenpc .@maram$;
+	npctalk "馬拉姆 : 這棟建築看起來相當可疑，對吧？裡面一定也有監視系統。", .@maram$;
+	progressbar_npc "3131FF",10;
+	npctalk "馬拉姆 : 我們小心探索吧，這次別被抓到。", .@maram$;
+	disablenpc instance_npcname("Lock#3-1");
+	disablenpc instance_npcname("Lock#3-2");
+	disablenpc .@maram$;
+	setcell 'map_tcamp$,223,105,223,110,cell_walkable,1;
+	end;
+}
+1@tcamp,223,106,3	duplicate(Lock#3-1)	Lock#3-2	4_ROPEPILE
+1@tcamp,226,114,3	duplicate(dummy_npc)	Maram#Lock3	4_EP18_MARAM
+
+1@tcamp,80,99,3	script	Lock#4-1	4_ROPEPILE,{
+	.@maram$ = instance_npcname("Maram#Lock4");
+	enablenpc .@maram$;
+	npctalk "馬拉姆 : 我想你已經走得很深了。應該能安全找到你要的東西。", .@maram$;
+	progressbar_npc "3131FF",10;
+	npctalk "馬拉姆 : 要不要我們祝你一路順風？", .@maram$;
+	disablenpc instance_npcname("Lock#4-1");
+	disablenpc instance_npcname("Lock#4-2");
+	disablenpc instance_npcname("Lock#4-3");
+	disablenpc .@maram$;
+	setcell 'map_tcamp$,80,94,80,100,cell_walkable,1;
+
+	enablenpc instance_npcname("Document Pile#Site1");
+	enablenpc instance_npcname("Document Pile#Site2");
+	enablenpc instance_npcname("Document Pile#Site3");
+	enablenpc instance_npcname("Document Pile#Site4");
+	enablenpc instance_npcname("Document Pile#Site5");
+	enablenpc instance_npcname("Miriam#base1");
+	enablenpc instance_npcname("Maram#base5");
+	end;
+}
+1@tcamp,80,97,3	duplicate(Lock#4-1)	Lock#4-2	4_ROPEPILE
+1@tcamp,80,95,3	duplicate(Lock#4-1)	Lock#4-3	4_ROPEPILE
+1@tcamp,82,100,3	duplicate(dummy_npc)	Maram#Lock4	4_EP18_MARAM
+
+
+//-------------------------------------------------------------------
+// Final
+//-------------------------------------------------------------------
+1@tcamp,32,100,3	script	Document Pile#Site1	4_EP18_PAPERS,{
+	mes "[成堆的文件]";
+	mes "所有文件都亂成一團。";
+	mes "我從中間抽出了幾張。這些是武器的保存期限和銷售明細。";
+	next;
+	mes "[成堆的文件]";
+	mes "日期還非常新。有一筆大量武器交付給丹德萊恩先生的紀錄。";
+	mes "我想我找到了要找的東西。我把文件放進口袋。";
+	close2;
+	getitem 1000409,1;	// Ep18_Docu_File
+	cloakonnpcself( instance_npcname("Document Pile#Site1") );
+	end;
+}
+
+1@tcamp,49,123,3	script	Document Pile#Site2	4_EP18_PAPERS,{
+	mes "[成堆的文件]";
+	mes "所有文件都亂成一團。";
+	mes "頁面最上面寫著午膳和晚膳的最終菜單？";
+	next;
+	mes "[成堆的文件]";
+	mes "菜單好像是淋醬炸魚。";
+	mes "你好像只拿了不重要的文件。先處理掉吧。";
+	close2;
+	getitem 1000409,1;	// Ep18_Docu_File
+	cloakonnpcself( instance_npcname("Document Pile#Site2") );
+	end;
+}
+
+1@tcamp,29,86,3	script	Document Pile#Site3	4_EP18_PAPERS,{
+	mes "[成堆的文件]";
+	mes "所有文件都亂成一團。";
+	mes "我從中間抽出一張。軍事基地守衛的配置圖？";
+	next;
+	mes "[成堆的文件]";
+	mes "看日期，已經是很久以前的了。";
+	mes "你好像只拿了不重要的文件。先處理掉吧。";
+	close2;
+	getitem 1000409,1;	// Ep18_Docu_File
+	cloakonnpcself( instance_npcname("Document Pile#Site3") );
+	end;
+}
+
+1@tcamp,60,122,3	script	Document Pile#Site4	4_EP18_PAPERS,{
+	mes "[成堆的文件]";
+	mes "所有文件都亂成一團。";
+	mes "最上面那張……「如果餵岩漿魔馬鈴薯，過一陣子再打倒牠，會掉落烤馬鈴薯嗎？」";
+	next;
+	mes "[成堆的文件]";
+	mes "這種東西為什麼會在這裡。但我好想知道結果！";
+	mes "你好像只拿了不重要的文件。先處理掉吧。";
+	close2;
+	getitem 1000409,1;	// Ep18_Docu_File
+	cloakonnpcself( instance_npcname("Document Pile#Site4") );
+	end;
+}
+
+1@tcamp,31,84,3	script	Document Pile#Site5	4_EP18_PAPERS,{
+	mes "[成堆的文件]";
+	mes "所有文件都亂成一團。";
+	mes "我從中間抽出一張，發現一張用糖霜筆在教宗餅乾上畫出教宗圖樣的插畫。";
+	next;
+	mes "[成堆的文件]";
+	mes "這是什麼樣的圖啊？而且還畫得非常好。";
+	mes "你好像只拿了不重要的文件。先處理掉吧。";
+	close2;
+	getitem 1000409,1;	// Ep18_Docu_File
+	cloakonnpcself( instance_npcname("Document Pile#Site5") );
+	end;
+}
+
+
+1@tcamp,34,100,3	script	Miriam#base1	4_EP18_MIRIAM,3,3,{
+	disable_items;
+	if (countitem(1000409) < 5) {	// Ep18_Docu_File
+		cutin "ep18_miriam_02.png",2;
+		mes "[米莉安]";
+		mes "果然名不虛傳，冒險者真有本事。我可是動用了各種人脈才找到這個位置的。";
+		mes "冒險者和馬拉姆好像一下子就找到了。";
+		next;
+		mes "[米莉安]";
+		mes "看看這裡的幾份文件。我們要找的東西就在這裡。";
+		mes "我覺得親自來看會比全部解釋一遍更好。";
+		close3;
+	}
+	cutin "ep18_miriam_02.png",2;
+	mes "[米莉安]";
+	mes ".";
+	next;
+	cutin "ep18_maram_01.png",2;
+	mes "[馬拉姆]";
+	mes "不是吧，米莉安！妳怎麼會在這裡？";
+	mes "妳不是說要分開調查嗎！";
+	next;
+	cutin "ep18_miriam_01.png",2;
+	mes "[米莉安]";
+	mes "妳和冒險者是怎麼查到這麼深的？";
+	mes "妳也很有本事嘛。我動用各種人脈才找到的位置，妳一下子就找到了。";
+	next;
+	cutin "ep18_maram_02.png",2;
+	mes "[馬拉姆]";
+	mes "我們一起查吧，對吧，冒險者？";
+	mes "總之，你查到了什麼情報？";
+	next;
+	cutin "ep18_miriam_02.png",2;
+	mes "[米莉安]";
+	mes "看看這份文件。";
+	next;
+	cutin "",255;
+	mes "[小艾莉]";
+	mes "這是武器販售明細。也給我看看。";
+	mes "這些傢伙處理掉的武器和槍械，全都是不到一年的。";
+	next;
+	cutin "ep18_miriam_03.png",2;
+	mes "[米莉安]";
+	mes "竟然敢賣這種武器。";
+	mes "沒有妥善保養的武器，可能無法正常發揮效用。";
+	next;
+	cutin "ep18_maram_03.png",2;
+	mes "[馬拉姆]";
+	mes "後門流出來的武器全部都一樣。";
+	mes "不過，至少到目前為止是這樣。";
+	next;
+	mes "[馬拉姆]";
+	mes "一年雖然不算長，但也不算短。";
+	mes "為什麼武器會在這個為了示威做準備的時刻大量流出？";
+	next;
+	mes "[馬拉姆]";
+	mes "這種東西不用急著處理掉吧。";
+	next;
+	npctalk "馬拉姆 : 哈哈，這實在太有意思了", instance_npcname("Maram#base5");
+	sleep2 300;
+	cutin "ep18_miriam_02.png",2;
+	mes "[米莉安]";
+	mes "這是我繼父管理的軍事基地之一。";
+	mes "只是碰巧，真的恰好在這種時候查出來。";
+	next;
+	cutin "",255;
+	select( "如果繼父是神職者，是指年輕的阿瑪爾嗎？", "那個強硬主戰派的繼父？" );
+	cutin "ep18_miriam_02.png",2;
+	mes "[米莉安]";
+	mes "是啊，冒險者。看帳本的樣子，繼父應該沒有涉入。";
+	mes "我覺得武器外流案最後應該只是單純的個別貪腐。";
+	next;
+	mes "[米莉安]";
+	mes "雖然還得再查深一點，但目前先這樣推測。";
+	mes "哦，把文件給我。我要拿去當證據。";
+	delitem 1000409,5;	// Ep18_Docu_File
+	'thor_done = 1;
+	if (isbegin_quest(16578) == 1) {
+		erasequest 16578;
+		setquest 16579;
+	}
+	close2;
+	cutin "",255;
+	npctalk "馬拉姆 : 哈哈，這實在太有意思了", instance_npcname("Maram#base5");
+	end;
+
+OnTouch:
+	npctalk "米莉安 : 哦，冒險者？馬拉姆你也在！？";
+	end;
+
+OnInstanceInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(16578) == 1 && countitem(1000409) > 4" );	// Ep18_Docu_File
+	disablenpc instance_npcname("Miriam#base1");
+	end;
+}
+
+1@tcamp,32,102,3	script	Maram#base5	4_EP18_MARAM,{
+	if (!'thor_done && isbegin_quest(16579) == 0) {
+		cutin "ep18_maram_01.png",2;
+		mes "[馬拉姆]";
+		mes "我沒想到米莉安會在這裡，對吧，冒險者？";
+		close3;
+	}
+	cutin "ep18_maram_02.png",2;
+	mes "[馬拉姆]";
+	mes "我們雖然分頭行動，最後卻到了同一個地方。";
+	mes "不過，各自查到的東西不同，應該也算各有意義吧。";
+	next;
+	cutin "ep18_miriam_02.png",2;
+	mes "[米莉安]";
+	mes "那我得離開一陣子。";
+	mes "我要把調查結果轉達給繼父。";
+	next;
+	mes "[米莉安]";
+	mes "因為如果只是個別貪腐，繼父可能還不知道。";
+	next;
+	cutin "ep18_maram_03.png",2;
+	mes "[馬拉姆]";
+	mes "真的是個別貪腐嗎？這大概就是我在意的點。";
+	mes "我有東西要交給蕾切爾，米莉安，我們一起走吧。";
+	next;
+	cutin "ep18_maram_01.png",2;
+	mes "[馬拉姆]";
+	mes "我會給你一條捷徑，你能把這裡查到的結果告訴蘇亞德嗎？";
+	mes "我們很快就跟上，請你先去告訴他。";
+	if (ep18_1_main == 46) {
+		ep18_1_main = 47;
+		erasequest 16579;
+		setquest 16580;
+		getitem "Ep18_Amethyst_Fragment",50;
+	}
+	next;
+	cutin "",255;
+	switch( select( "離開並返回普隆德拉", "離開並返回灰狼村（wolfvill）", "留在副本內" ) ) {
+	case 1:
+		warp "prontera",205,43;
+		end;
+	case 2:
+		warp "wolfvill",162,154;
+		end;
+	default:
+		close;
+	}
+
+OnInstanceInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(16579) == 1" );
+	disablenpc instance_npcname("Maram#base5");
+	end;
+}
+//============================================================
+// 普隆德拉快速入口：托爾軍需基地
+//============================================================
+//prontera,205,45,4	script	托爾軍需基地	4_EP18_MARAM,{
+//	.@md_name$ = "Thor Gunsu Base";
+//	.@disp$ = "托爾軍需基地";
+//	mes "[馬拉姆]";
+//	mes "這裡是^0000FF" + .@disp$ + "^000000快速入口。";
+//	mes "需求等級：Lv 170 以上｜冷卻：無冷卻限制";
+//	mes "EP18 托爾火山軍需基地潛入副本";
+//	if (BaseLevel < 170) {
+//		mes "^FF0000需要基本等級 170 以上才可挑戰。^000000";
+//		close;
+//	}
+//	if (getcharid(1) < 1) {
+//		mes "^FF0000請先組成隊伍（1 人亦可）再前來挑戰。^000000";
+//		close;
+//	}
+//	.@reenter = callfunc("F_REInstCanReenter", .@md_name$);
+//	next;
+//	.@menu$ = (is_party_leader() ? "開啟副本" : "") + ":進入副本:取消";
+//	switch( select(.@menu$) ) {
+//	case 1:
+//		if (instance_create(.@md_name$) < 0) {
+//			mes "[馬拉姆]";
+//			mes "^FF0000副本建立失敗，請確認隊伍尚未開啟其他副本。^000000";
+//			close;
+//		}
+//		mes "[馬拉姆]";
+//		mes "副本已開啟！請選擇「進入副本」出發。";
+//		close;
+//	case 2:
+//		switch( instance_enter(.@md_name$) ) {
+//		case IE_NOMEMBER:
+//			mes "[馬拉姆]";
+//			mes "^FF0000請先組成隊伍。^000000";
+//			close;
+//		case IE_NOINSTANCE:
+//			mes "[馬拉姆]";
+//			mes "^FF0000隊伍尚未開啟此副本，請由隊長先開啟。^000000";
+//			close;
+//		case IE_OTHER:
+//			mes "[馬拉姆]";
+//			mes "^FF0000發生未知錯誤，請稍後再試。^000000";
+//			close;
+//		case IE_OK:
+//			if (!.@reenter) {
+//				callfunc "F_REInstMarkEntered", .@md_name$;
+//			}
+//			callfunc "F_REInstPullParty", .@md_name$, "prontera", 170, 0, 0, 0, 0;
+//			end;
+//		}
+//	default:
+//		close;
+//	}
+//OnInit:
+//	waitingroom "托爾軍需基地",0;
+//	end;
+//}

@@ -1,0 +1,554 @@
+//===== rAthena Script =======================================
+//= 尋寶者任務
+//===== 作者： ==================================================
+//= Fredzilla
+//===== 目前版本： =====================================
+//= 1.4
+//===== 相容於： =====================================
+//= rAthena 專案
+//===== 描述： =========================================
+//= 尋寶者任務的起點
+//===== 額外註解： =================================
+//= Event_THQS - 用於檢查你是否已經註冊
+//= #Treasure_Token - 用於追蹤代幣數量
+//= 1.0 - 直接從 Aegis NPC 檔案轉換
+//= 1.1 新增時間懲罰以防止過於頻繁接取任務 [Lupus]
+//= 1.2 修復未生效的懲罰，新增防作弊機制 [Lupus]
+//= 1.3 修改了一些錯誤的 RGB 色碼。(bugreport:211) [Samuray22]
+//= 1.4 修正錯字。(bugreport:2607) [Kisuka]
+//============================================================
+
+yuno_in01,112,151,6	script	Quest Manager	62,{
+	mes "[Guy]";
+	mes "歡迎來到尋寶者公會 "+strcharinfo(0)+"。";
+	next;
+	if (On_Quest == 0) goto N_NewQuest;
+	mes "[Guy]";
+	mes "聽著 " +strcharinfo(0)+ "，你一次只能接一個任務，你應該完成任務除非你放棄。";
+	mes "放棄將花費你 ^FF00002500z^000000。";
+	next;
+	menu "不，我絕不放棄任務！",-,"是啊我真沒用...支付 2500z",N_PayZeny;
+	mes "[Guy]";
+	mes "很好，回去繼續吧。";
+	close;
+N_PayZeny:
+	if (Zeny < 2500) goto N_ZenyFail;
+	set one_qset, 0;
+	set two_qset, 0;
+	set three_qset, 0;
+	set four_qset, 0;
+	set five_qset, 0;
+	set six_qset, 0;
+	set seven_qset, 0;
+	set eight_qset, 0;
+	set nine_qset, 0;
+	set ten_qset, 0;
+	set On_Quest, 0;
+	set Zeny,Zeny-2500;
+	//新增時間延遲懲罰。你可以在 2-3 小時後再接另一個任務。[Lupus]
+	set #THQ_DELAY, (GetTime(DT_YEAR)*12*31*24+GetTime(DT_MONTH)*31*24+GetTime(DT_DAYOFMONTH)*24+GetTime(DT_HOUR)+rand(2,3));
+	mes "[Guy]";
+	mes "看到有人放棄任務真令人難過...";
+	mes "你真丟臉。";
+	emotion ET_ANGER;
+	close;
+
+N_ZenyFail:
+	mes "[Guy]";
+	mes "真可悲，你連 ^FF00002500z^000000 都沒有。";
+	close;
+
+N_NewQuest:
+	if (Event_THQS == 0) goto N_Signup;
+	//檢查時間懲罰是否已過 [Lupus]
+	if (#THQ_DELAY > (GetTime(DT_YEAR)*12*31*24 + GetTime(DT_MONTH)*31*24 + GetTime(DT_DAYOFMONTH)*24 + GetTime(DT_HOUR)) ) goto L_NoQuestsForYet;
+	mes "[Guy]";
+	mes "啊，歡迎你，尋寶者同伴。";
+	mes "你目前擁有 ^FF0000"+#Treasure_Token+"^000000 個尋寶代幣！！！";
+	mes "你想讓我指派一個任務給你嗎？";
+	next;
+	menu "好的，請給我一個任務。",-,"抱歉，今天沒時間。",N_NoTime;
+
+	mes "[Guy]";
+	mes "好的，讓我看看今天能給你什麼任務。";
+	mes "^FF0000這個顏色^000000 的任務名稱表示它們比其他任務更具挑戰性，但獎勵也更好。";
+	next;
+	set #THQ_DELAY,(GetTime(DT_YEAR)*12*31*24+GetTime(DT_MONTH)*31*24+GetTime(DT_DAYOFMONTH)*24+GetTime(DT_HOUR) + 1); //你可以在 1 小時後再接另一個任務 [Lupus]
+	emotion ET_BEST;
+	if(@treasure_job==0) set @treasure_job,rand(1,10); //不允許作弊者選擇他們想要的任務
+	if(@treasure_job==2) goto N_JobList2;
+	if(@treasure_job==3) goto N_JobList3;
+	if(@treasure_job==4) goto N_JobList4;
+	if(@treasure_job==5) goto N_JobList5;
+	if(@treasure_job==6) goto N_JobList6;
+	if(@treasure_job==7) goto N_JobList7;
+	if(@treasure_job==8) goto N_JobList8;
+	if(@treasure_job==9) goto N_JobList9;
+	if(@treasure_job==10) goto N_JobList10;
+	goto N_JobList1; //如果(@treasure_job==1)
+
+N_NoTime:
+	mes "[Guy]";
+	mes "好吧，也許下次 "+strcharinfo(0)+"。";
+	emotion ET_SCRATCH;
+	close;
+
+N_Signup:
+	mes "[Guy]";
+	mes "恐怕你必須先加入公會才能接取任務！";
+	emotion ET_SORRY;
+	close;
+
+L_NoQuestsForYet:
+	mes "[Guy]";
+	mes "恐怕目前還沒有可以給你的任務。";
+	mes "請在 "+ (#THQ_DELAY - (GetTime(DT_YEAR)*12*31*24+GetTime(DT_MONTH)*31*24+GetTime(DT_DAYOFMONTH)*24+GetTime(DT_HOUR)) )+" 小時後再來。";
+	emotion ET_SORRY;
+	close;
+
+L_QuestGiven:
+	set On_Quest,1;
+	set @treasure_job,0; //下次你會獲得隨機任務
+	close;
+
+///////任務列表 1///////
+N_JobList1:
+	mes "[Guy]";
+	mes "好的，這裡有幾個可以完成的任務。";
+	next;
+	menu "迷路的老老人。",-,"師傅需要他的弓。",N_MasterBow,"暗殺名單。",N_HitList,"^FF0000悲傷的寡婦。^000000",N_SadWidow;
+	mes "[Guy]";
+	mes "^FF0000迷路的老老人^000000";
+	mes "^FF0000------------^000000";
+	mes "這是一個簡單且報酬較低的任務。";
+	mes " ";
+	mes "一位妻子來這裡請我們幫忙找她的丈夫，她似乎經常來請我們幫忙找他。";
+	next;
+	mes "[Guy]";
+	mes "但他似乎總是在同一個地方附近，所以不需要花太多功夫尋找，去普隆德拉西邊1格、北邊1格的山區看看。";
+	set one_qset,1;
+	goto L_QuestGiven;
+
+N_MasterBow:
+	mes "[Guy]";
+	mes "^FF0000師傅需要他的弓^000000";
+	mes "^FF0000--------------------^000000";
+	mes "這只是一趟包裹送遞，沒什麼大不了的。";
+	mes " ";
+	mes "把這個送到斐揚外面的弓箭手村的弓箭手那裡。";
+	getitem 1072,1; //送遞箱
+	set one_qset,2;
+	goto L_QuestGiven;
+
+N_HitList:
+	mes "[Guy]";
+	mes "^FF0000暗殺名單^000000";
+	mes "^FF0000------------^000000";
+	mes "在這個任務中你可以大展身手。";
+	mes " ";
+	mes "有一位農夫的農作物一直被 ^FF0000盜蟲、波利和瘋兔^000000 吃掉，這是我需要你做的事。他在普隆德拉東邊等你。";
+	next;
+	mes "[Guy]";
+	mes "好的，往東邊去把那些小混蛋痛扁一頓。完成名單上的目標後就把名單丟掉，但你將不會再拿到另一張！。";
+	set one_qset,3;
+	goto L_QuestGiven;
+
+N_SadWidow:
+	mes "^FF0000悲傷的寡婦^000000";
+	mes "^FF0000*************^000000";
+	mes "這是另一個可能有豐厚報酬的任務。";
+	mes " ";
+	mes "在普隆德拉有一位年邁的寡婦，她最近因為魔物攻擊而失去了丈夫。她請求一名公會成員到普隆德拉墓園與她談談。";
+	set one_qset,4;
+	goto L_QuestGiven;
+
+///////任務列表 2///////
+N_JobList2:
+	mes "[Guy]";
+	mes "好的，這裡有幾個可以完成的任務。";
+	next;
+	menu "奇怪的信",-,"Jeramiah 的 Jur",N_JurJeramiah,"養蜂人的蜂蜜",N_BeeHunny,"^FF0000流浪男子^000000",N_WanderMan;
+
+	mes "^FF0000奇怪的信^000000";
+	mes "^FF0000------------------^000000";
+	mes "我對這個任務了解不多。";
+	mes " ";
+	mes "昨天有一個奇怪的男人來這裡，要我把這封 ^FF0000奇怪的信^000000 送到夢羅克給某個女人。以我們的作風不會多問，所以你必須負責這趟送遞。";
+	mes "那個女人在夢羅克，她的名字叫 Erika。";
+	getitem 1072,1; //送遞訊息
+	set two_qset, 1;
+	goto L_QuestGiven;
+
+N_JurJeramiah:
+	mes "^FF0000Jeramiah 的 Jur^000000";
+	mes "^FF0000----------------^000000";
+	mes "標準的送遞任務。";
+	mes " ";
+	mes "Jeramiah 從我們的武器店訂了一把特製 Jur。你的工作是把它送到刺客神殿給他。";
+	getitem 1998,1; //Jeramiah 的 Jur
+	set two_qset,2;
+	goto L_QuestGiven;
+
+N_BeeHunny:
+	mes "^FF0000養蜂人的蜂蜜^000000";
+	mes "^FF0000-----------------^000000";
+	mes "沼澤裡的奇怪男子需要你的幫忙。";
+	mes " ";
+	mes "在普隆德拉 ^FF0000南邊1格、西邊1格^000000 的森林裡有一個奇怪的男人，他需要你的幫忙。";
+	set two_qset,3;
+	goto L_QuestGiven;
+
+N_WanderMan:
+	mes "^FF0000流浪男子^000000";
+	mes "^FF0000**************^000000";
+	mes "在斐揚有一個女人急需援助。";
+	mes " ";
+	mes "在斐揚有一個名叫 Molly 的女人，請盡快趕到她那裡，她寄來的信聽起來像是有人要殺她。";
+	set two_qset,4;
+	goto L_QuestGiven;
+
+///////任務列表 3///////
+N_JobList3:
+	mes "[Guy]";
+	mes "好的，這裡有幾個可以完成的任務。";
+	next;
+	menu "可惡的小精靈！",-,"包裹送遞",N_Delivery1,"普隆德拉下水道",N_ProntCulvert,"^FF0000煤礦場的麻煩^000000",N_CoalMine;
+	mes "^FF0000可惡的小精靈！^000000";
+	mes "^FF0000------------^000000";
+	mes "你去過地獄嗎？";
+	mes " ";
+	mes "在 ^FF0000螞蟻地獄^000000 外面有一個男人請求見你，我建議你快點去。";
+	set three_qset,1;
+	goto L_QuestGiven;
+
+N_Delivery1:
+	mes "^FF0000包裹送遞^000000";
+	mes "^FF0000----------------^000000";
+	mes "標準的送達任務。";
+	mes " ";
+	mes "在這個任務中你需要把一個神秘箱子送給一個叫 ^FF0000Flank 的人，他在艾爾貝塔和朱諾之間的橋上^000000。";
+	getitem 1082,1; //送遞箱
+	set three_qset,2;
+	goto L_QuestGiven;
+
+N_ProntCulvert:
+	mes "^FF0000普隆德拉下水道^000000";
+	mes "^FF0000----------------^000000";
+	mes "那些蟲子，到處都是！。";
+	mes " ";
+	mes "^FF0000普隆德拉下水道^000000 已經失控了！報名成為志願者來清理下水道。";
+	next;
+	mes "我知道似乎無法阻止它們，但你殺得越多就越有幫助。報名後，在下水道裡會有一位騎士給你任務。";
+	set three_qset,3;
+	goto L_QuestGiven;
+
+N_CoalMine:
+	mes "^FF0000煤礦場的麻煩^000000";
+	mes "^FF0000************************^000000";
+	mes "有趣...呃...麻煩在盧恩-米德加茲從未停止。";
+	mes " ";
+	mes "最近煤礦場發生了一場事故。出現了一個巨大的裂隙，釋放出了不死的邪惡的德魯伊。";
+	next;
+	mes "邪惡的德魯伊開始把所有工人變成不死者。我們不知道為什麼，但也不想查明原因，去聯絡煤礦場外面一個叫 Rudolfo 的男人。";
+	set three_qset,4;
+	goto L_QuestGiven;
+
+///////任務列表 4///////
+N_JobList4:
+	mes "[Guy]";
+	mes "好的，這裡有幾個可以完成的任務。";
+	next;
+	menu "殭屍攻擊",-,"神秘巫師",N_MWizard,"哎呀糟糕！",N_Shoot,"^FF0000黃金鎮石^000000",N_Emp;
+	mes "^FF0000殭屍攻擊^000000";
+	mes "^FF0000-------------^000000";
+	mes "不死者已經入侵斐揚洞穴！";
+	mes " ";
+	mes "我記得斐揚洞穴曾經是個安全的地方，但現在殭屍已經侵占了洞穴！請聯絡 ^FF0000斐揚洞穴外面的 Flora^000000 並協助她。";
+	set four_qset,1;
+	goto L_QuestGiven;
+
+N_MWizard:
+	mes "^FF0000神秘巫師^000000";
+	mes "^FF0000-------------^000000";
+	mes "一把法杖的原型必須送到巫師 Zed 那裡。";
+	mes " ";
+	mes "巫師 Zed 要求試用一把未命名的新型法杖原型。你的工作就是把它送給他。Zed 通常待在朱諾附近。";
+	getitem 1999,1; //Zed 的法杖
+	set four_qset,2;
+	goto L_QuestGiven;
+
+N_Shoot:
+	mes "^FF0000哎呀糟糕！^000000";
+	mes "^FF0000----------^000000";
+	mes "一個小女孩遇到了麻煩。";
+	mes " ";
+	mes "有一個小女孩遇到了麻煩，她的名字叫 Dassy，她在 ^FF0000普隆德拉噴泉東邊^000000。";
+	set four_qset,3;
+	goto L_QuestGiven;
+
+N_Emp:
+	mes "^FF0000黃金鎮石^000000";
+	mes "^FF0000********^000000";
+	mes "這是一個奇怪的任務，我對它了解不多。";
+	mes " ";
+	mes "在 ^FF0000普隆德拉公會大廳^000000 有人請求見我們的一名成員，他的名字叫 Czhore。";
+	set four_qset,4;
+	goto L_QuestGiven;
+
+///////任務列表 5///////
+N_JobList5:
+	mes "[Guy]";
+	mes "好的，這裡有幾個可以完成的任務。";
+	next;
+	menu "大腳熊之地",-,"金字塔 第一部分",N_PyrPRT1,"先想想",N_Thinkfirst,"^FF0000不太友善的幽靈^000000",N_Ghost;
+	mes "^FF0000大腳熊之地^000000";
+	mes "^FF0000-----------^000000";
+	mes "對某些人很簡單，對其他人卻很難。";
+	mes " ";
+	mes "一個名叫 Lithin 的男人想給你一個任務，你可以在普隆德拉北邊的 ^FF0000隱藏神殿^000000 裡找到他";
+	set five_qset,1;
+	goto L_QuestGiven;
+
+N_PyrPRT1:
+	mes "^FF0000金字塔^000000";
+	mes "^FF0000---------^000000";
+	mes "有趣的是沒人知道這些到底是怎麼建造的。";
+	mes " ";
+	mes "顯然金字塔開始出現不死者的活動，金字塔外面會有一個男人等你。他沒有告訴我們名字，但他要你快點去。";
+	set five_qset,2;
+	goto L_QuestGiven;
+
+N_Thinkfirst:
+	mes "^FF0000先想想^000000";
+	mes "^FF0000--------------^000000";
+	mes "這聽起來像是另一個傻女孩任務...";
+	mes " ";
+	mes "蓋芬當地的金髮女孩 Dazzy 要你幫她送這些花。我不懂為什麼有人會送花給自己...";
+	getitem 744,1; //花束
+	set five_qset,3;
+	goto L_QuestGiven;
+
+N_Ghost:
+	mes "^FF0000不太友善的幽靈^000000";
+	mes "^FF0000*************************^000000";
+	mes "嗯，沒人說過 Casper 在幕後是友善的。";
+	mes " ";
+	mes "蓋芬塔三樓的一位巫師想跟你談談城市下方的古代遺跡。";
+	set five_qset,4;
+	goto L_QuestGiven;
+
+///////任務列表 6///////
+N_JobList6:
+	mes "[Guy]";
+	mes "好的，這裡有幾個可以完成的任務。";
+	next;
+	menu "給盜賊的包裹",-,"金字塔 第二部分",N_PyrPRT2,"特別送遞",N_Delivery2,"^FF0000蓋芬尼亞^000000",N_Gef;
+	mes "^FF0000給盜賊的包裹^000000";
+	mes "^FF0000------------------^000000";
+	mes "真諷刺。";
+	mes " ";
+	mes "把這個箱子送到盜賊公會。";
+	getitem 1083,1; //送遞箱
+	set six_qset,1;
+	goto L_QuestGiven;
+
+N_PyrPRT2:
+	mes "^FF0000金字塔 第二部分^000000";
+	mes "^FF0000----------------^000000";
+	mes "在這個三角形裡有更多不死者活動！";
+	mes " ";
+	mes "去跟金字塔入口外面的一個男人談談，他似乎有另一個任務要給你。";
+	set six_qset,2;
+	goto L_QuestGiven;
+
+N_Delivery2:
+	mes "^FF0000特別送遞^000000";
+	mes "^FF0000----------------^000000";
+	mes "嗯，我們大部分的工作就是跑腿送包裹，這個跟其他沒什麼不同。";
+	mes " ";
+	mes "把這個箱子送到魯提一個名叫 Chirach 的小女孩那裡，她應該在聖誕老人附近。絕對不要打開它！";
+	getitem 1083,1; //送遞箱
+	set six_qset,3;
+	goto L_QuestGiven;
+
+N_Gef:
+	mes "^FF0000蓋芬尼亞^000000";
+	mes "^FF0000********^000000";
+	mes "蓋芬的孩子們一直在做奇怪的噩夢。";
+	mes " ";
+	mes "我們認為蓋芬下方的遺跡造成了這個問題，去跟蓋芬塔裡一位名叫 Zuuzuu 的巫師談談以獲取你的任務。";
+	set six_qset,4;
+	goto L_QuestGiven;
+
+///////任務列表 7///////
+N_JobList7:
+	mes "[Guy]";
+	mes "好的，這裡有幾個可以完成的任務。";
+	next;
+	menu "蘋果汁",-,"送遞",N_Delivery3,"^FF0000黃金盜蟲^000000",N_GTB,"^FF0000邪惡海盜^000000",N_EvilPirates;
+	mes "^FF0000蘋果汁^000000";
+	mes "^FF0000-----------^000000";
+	mes "無法拒絕好喝的蘋果汁。";
+	mes " ";
+	mes "在普隆德拉廣場噴泉稍微北邊有一個小女孩，去跟她談談。";
+	set seven_qset,1;
+	goto L_QuestGiven;
+
+N_Delivery3:
+	mes "^FF0000送遞^000000";
+	mes "^FF0000--------^000000";
+	mes "這麼多包裹，時間卻這麼少。";
+	mes " ";
+	mes "把這個箱子送到艾爾帕蘭一個名叫 Charles 的男人那裡。";
+	getitem 1082,1; //送遞箱
+	set seven_qset,2;
+	goto L_QuestGiven;
+
+N_GTB:
+	mes "^FF0000黃金盜蟲^000000";
+	mes "^FF0000****************^000000";
+	mes "普隆德拉下水道再也回不到從前了...";
+	mes " ";
+	mes "嗯，有報告說一隻黃金盜蟲在下水道底部跑來跑去。去跟下水道裡的一位騎士談談。";
+	set seven_qset,3;
+	goto L_QuestGiven;
+
+N_EvilPirates:
+	mes "^FF0000邪惡海盜^000000";
+	mes "^FF0000************^000000";
+	mes "一艘幽靈船被沖上了依斯魯得外海島嶼的海岸。";
+	mes " ";
+	mes "一位女性刺客有任務要給你，她在幽靈船外面等你。有報告說邪惡的不死海盜在船裡出沒。";
+	set seven_qset,4;
+	goto L_QuestGiven;
+
+///////任務列表 8///////
+N_JobList8:
+	mes "[Guy]";
+	mes "好的，這裡有幾個可以完成的任務。";
+	next;
+	menu "香蕉汁",-,"又一次送遞",N_Delivery4,"我弄丟的珠子",N_LostBeeds,"^FF0000巴風特！^000000",N_Bapho;
+	mes "^FF0000香蕉汁^000000";
+	mes "^FF0000------------^000000";
+	mes "有人覺得噁心，有人覺得好喝。";
+	mes " ";
+	mes "在普隆德拉廣場噴泉稍微北邊有一個小女孩，去跟她談談。";
+	set eight_qset,1;
+	goto L_QuestGiven;
+
+N_Delivery4:
+	mes "^FF0000又一次送遞^000000";
+	mes "^FF0000----------------^000000";
+	mes "嗯，送箱子的需求很高，懶人真多。";
+	mes " ";
+	mes "把這個包裹送到夢羅克一個名叫 Klye 的男人那裡。";
+	getitem 1081,1; //送遞箱
+	set eight_qset,2;
+	goto L_QuestGiven;
+
+N_Bapho:
+	mes "^FF0000巴風特！^000000";
+	mes "^FF0000*********^000000";
+	mes "隱藏在神殿中，他注視並守護著。";
+	mes " ";
+	mes "傳聞有一個羊男潛伏在隱藏神殿中，隱藏神殿裡還有一個名叫 Zack 的男人需要你幫忙對付這個被稱為巴風特的羊男。";
+	set eight_qset,3;
+	goto L_QuestGiven;
+
+N_LostBeeds:
+	mes "^FF0000我弄丟的珠子^000000";
+	mes "^FF0000-------------^000000";
+	mes "天啊，我聞到了愚蠢的味道...";
+	mes " ";
+	mes "斐揚的一個小女孩想跟你談談，她的名字叫 Flower，多蠢的名字啊，哈哈哈。";
+	set eight_qset,4;
+	goto L_QuestGiven;
+
+///////任務列表 9///////
+N_JobList9:
+	mes "[Guy]";
+	mes "好的，這裡有幾個可以完成的任務。";
+	next;
+	menu "臭箱子",-,"斐揚洞穴",N_PayonC,"^FF0000到處都是蘇魂！^000000",N_Sohee,"^FF0000月光花^000000",N_Moonlight;
+	mes "^FF0000臭箱子^000000";
+	mes "^FF0000----------^000000";
+	mes "天啊，請快點把這個拿走。";
+	mes " ";
+	mes "天啊，聞起來像有人死在裡面。把這個送到蓋芬的魔法學校，快點，啊這味道燒得我眼睛好痛！！！";
+	getitem 1082,1; //送遞箱
+	set nine_qset,1;
+	goto L_QuestGiven;
+
+N_Sohee:
+	mes "^FF0000到處都是蘇魂！^000000";
+	mes "^FF0000******************^000000" ;
+	mes "嗯，似乎一個名叫 Jack 的男人想在弓箭手公會裡跟你談談。";
+	mes " ";
+	mes "嗯，我們對斐揚的了解是，前陣子有一場怪火燒毀了舊學校。";
+	next;
+	mes "奇怪的是，裡面的孩子們似乎並非死於火災。";
+	mes "去跟斐揚某處的小學女生談談。";
+	set nine_qset,2;
+	goto L_QuestGiven;
+
+N_Moonlight:
+	mes "^FF0000月光花^000000";
+	mes "^FF0000****************^000000" ;
+	mes "嗯，似乎一個名叫 Jack 的男人想在弓箭手公會裡跟你談談。";
+	mes " ";
+	mes "嗯，我對此了解不多，這與斐揚洞穴最深處有關，我們了解不多因為似乎沒人能活著回來。";
+	set nine_qset,3;
+	goto L_QuestGiven;
+
+N_PayonC:
+	mes "^FF0000斐揚洞穴^000000";
+	mes "^FF0000----------^000000" ;
+	mes "嗯，似乎一個名叫 Jack 的男人想在弓箭手公會裡跟你談談。";
+	mes " ";
+	mes "我們越深入洞穴，事情就越詭異。";
+	set nine_qset,4;
+	goto L_QuestGiven;
+
+///////任務列表 10///////
+N_JobList10:
+	mes "[Guy]";
+	mes "好的，這裡有幾個可以完成的任務。";
+	next;
+	menu "空白箱子",-,"^FF0000虎王^000000",N_Eddga,"^FF0000弗雷奧尼^000000",N_Phreeoni,"^FF0000瑪雅^000000",N_Maya;
+
+	mes "^FF0000空白箱子^000000";
+	mes "^FF0000-------------^000000";
+	mes "包裹送到夢羅克";
+	mes " ";
+	mes "這個箱子上什麼都沒寫，只有一張要送給一個叫 Kreg 的男人的通知。";
+	getitem 1082,1; //送遞箱
+	set ten_qset,1;
+	goto L_QuestGiven;
+
+N_Eddga:
+	mes "^FF0000虎王^000000";
+	mes "^FF0000*****^000000";
+	mes "虎王發瘋了，正在破壞森林。";
+	mes " ";
+	mes "去跟「隱藏」的獵人公會外面的一個男人談談，他需要你的幫忙。";
+	set ten_qset,2;
+	goto L_QuestGiven;
+
+N_Phreeoni:
+	mes "^FF0000弗雷奧尼^000000";
+	mes "^FF0000********^000000";
+	mes "他又大又粉紅，你最好快跑快躲！";
+	mes " ";
+	mes "這傢伙有一天突然從某個洞裡冒出來，他看起來不怎麼強但你會大吃一驚。去跟螞蟻地獄外面一個名叫 Caral 的男人談談。";
+	set ten_qset,3;
+	goto L_QuestGiven;
+
+N_Maya:
+	mes "^FF0000瑪雅^000000";
+	mes "^FF0000****^000000";
+	mes "可怕的東西！";
+	mes " ";
+	mes "這個半裸的怪物需要一支軍隊才能打倒，現在這是你的工作了，祝好運。去螞蟻地獄後門外面找一個名叫 Jeni 的女孩。";
+	set ten_qset,4;
+	goto L_QuestGiven;
+}

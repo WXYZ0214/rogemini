@@ -1,0 +1,271 @@
+//===== 可改變的故事 - 委託與隱藏 NPC（Phase1-3）===========
+//= See: 可改變的故事.md
+//============================================================
+
+prontera,168,193,4	script	結界監測委託處	4_M_YURI,{
+	callfunc "story_sync_account";
+	mes "[結界監測委託處]";
+	if (!$STORY_ACTIVE) {
+		mes "結界監測系統調試中，請稍後再來。";
+		close;
+	}
+	mes "今日結界指數：^1A66FF" + $STORY_STABILITY + "^000000／100";
+	if ($STORY_CARRY != 0)
+		mes "（昨日帶入修正：" + $STORY_CARRY + "）";
+	mes "故事日：" + $STORY_YMD + "｜時段：" + $STORY_PHASE;
+	if (#PATH_ROUTE == 1) mes "個人路線：謹慎";
+	else if (#PATH_ROUTE == 2) mes "個人路線：強攻";
+	else if (#PATH_ROUTE == 3) mes "個人路線：研究";
+	next;
+	switch (select("今日監測任務:領取結算謝禮:任務說明:離開")) {
+	case 1:
+		callsub L_DoSeg;
+		end;
+	case 2:
+		callsub L_Claim;
+		end;
+	case 3:
+		mes "[結界監測委託處]";
+		mes "每天 08／12／16／20 開放四個監測窗。";
+		mes "與空間裂縫整點同頻，但任務不影響裂縫機制。";
+		close;
+	}
+	close;
+
+L_DoSeg:
+	.@ph = $STORY_PHASE;
+	if (.@ph < 1 || .@ph > 4) {
+		mes "目前沒有開放中的監測窗。";
+		if ($STORY_PHASE == 5)
+			mes "今日已結算，請領取謝禮。";
+		close;
+	}
+	if (!callfunc("story_in_window") && !$STORY_DEBUG) {
+		mes "本節時間已結束，請等待下一時段。";
+		close;
+	}
+	if (BaseLevel < 60) {
+		mes "建議 Base 60 以上再參與監測投票。";
+		close;
+	}
+	if (.@ph == 1) {
+		if (#PATH_SEG1_DONE) {
+			mes "你已完成晨間監測。";
+			close;
+		}
+		mes "請繳交紅色藥水×5 作為監測樣本。";
+		next;
+		if (select("繳交:取消") == 2) close;
+		if (countitem(501) < 5) {
+			mes "材料不足（需要紅色藥水×5）。";
+			close;
+		}
+		delitem 501, 5;
+		#PATH_SEG1_DONE = 1;
+		#PATH_DAY_SCORE = #PATH_DAY_SCORE + 5;
+		callfunc "story_mark_participant";
+		callfunc "story_seg_complete", 1, 1, 8;
+		dispbottom "【結界監測】第 1 節完成。", 0x66FF66;
+		close;
+	}
+	if (.@ph == 2) {
+		if (#PATH_SEG2_DONE) {
+			mes "你已投下今日議題票。";
+			close;
+		}
+		mes "請選擇今日結界對策：";
+		next;
+		.@c = select("加固東門結界:疏散西市市民:啟動實驗探針");
+		#PATH_SEG2_CHOICE = .@c;
+		if (.@c == 1) $STORY_SEG2_VOTE_A = $STORY_SEG2_VOTE_A + 1;
+		else if (.@c == 2) $STORY_SEG2_VOTE_B = $STORY_SEG2_VOTE_B + 1;
+		else $STORY_SEG2_VOTE_C = $STORY_SEG2_VOTE_C + 1;
+		callfunc "story_update_route", .@c;
+		#PATH_SEG2_DONE = 1;
+		#PATH_DAY_SCORE = #PATH_DAY_SCORE + 4;
+		callfunc "story_mark_participant";
+		dispbottom "【結界監測】已投票，結果於 16:00 後結算。", 0x66CCFF;
+		close;
+	}
+	if (.@ph == 3) {
+		if (#PATH_SEG3_DONE) {
+			mes "你已完成第 3 節擊殺目標。";
+			close;
+		}
+		mes "請在普隆德拉野圖擊殺魔物 15 隻（prt_fild01～05／08）。";
+		if ($STORY_SEG1_RESULT == 2)
+			mes "（晨間監測失準，目標改為外溢幼體讀數）";
+		if ($STORY_SEG2_WIN == 2)
+			mes "（西市疏散中，建議 prt_fild08 一帶）";
+		mes "目前進度：" + #PATH_SEG3_KILL + "/15";
+		if ($STORY_STABILITY < 40 && !#PATH_EMERGENCY) {
+			next;
+			if (select("緊急補強（Zeny 10000）:離開") == 1) {
+				if (Zeny < 10000) {
+					mes "Zeny 不足。";
+					close;
+				}
+				Zeny -= 10000;
+				#PATH_EMERGENCY = 1;
+				callfunc "story_add_stability", 2;
+				dispbottom "【結界監測】緊急補強，結界 +2。", 0xFFAA66;
+			}
+		}
+		close;
+	}
+	if (.@ph == 4) {
+		if (#PATH_SEG4_DONE) {
+			mes "你已完成第 4 節。";
+			close;
+		}
+		mes "夜間監測：二選一";
+		next;
+		.@m = select("全服議題投票:再次繳交監測樣本");
+		if (.@m == 1) {
+			if (#PATH_SEG4_CHOICE) {
+				mes "你已投票。";
+				close;
+			}
+			next;
+			.@c = select("夜間全面加固:維持現狀監測");
+			#PATH_SEG4_CHOICE = .@c;
+			if (.@c == 1) $STORY_SEG4_VOTE_A = $STORY_SEG4_VOTE_A + 1;
+			else $STORY_SEG4_VOTE_B = $STORY_SEG4_VOTE_B + 1;
+			callfunc "story_update_route", (.@c == 1) ? 1 : 3;
+			#PATH_SEG4_DONE = 1;
+			#PATH_DAY_SCORE = #PATH_DAY_SCORE + 6;
+			callfunc "story_mark_participant";
+			callfunc "story_seg_complete", 4, 1, 0;
+			dispbottom "【結界監測】第 4 節投票完成。", 0x66FF66;
+			close;
+		}
+		if (countitem(501) < 5) {
+			mes "需要紅色藥水×5。";
+			close;
+		}
+		delitem 501, 5;
+		#PATH_SEG4_SUBMIT = #PATH_SEG4_SUBMIT + 1;
+		if (#PATH_SEG4_SUBMIT < 2) {
+			mes "已收 1 份樣本，再繳交 1 次即可完成。";
+			#PATH_DAY_SCORE = #PATH_DAY_SCORE + 2;
+			close;
+		}
+		#PATH_SEG4_DONE = 1;
+		#PATH_DAY_SCORE = #PATH_DAY_SCORE + 8;
+		callfunc "story_mark_participant";
+		callfunc "story_seg_complete", 4, 1, 10;
+		dispbottom "【結界監測】第 4 節繳交完成。", 0x66FF66;
+		close;
+	}
+	close;
+
+L_Claim:
+	if ($STORY_PHASE != 5 || $STORY_DAY_END < 1) {
+		mes "今日尚未結算（23:50 後）。";
+		close;
+	}
+	if (#PATH_CLAIMED) {
+		mes "今日謝禮已領取。";
+		close;
+	}
+	if (#PATH_DAY_SCORE < 10) {
+		mes "今日貢獻分不足 10 點，無法領取謝禮。";
+		mes "目前貢獻：" + #PATH_DAY_SCORE;
+		close;
+	}
+	#PATH_CLAIMED = 1;
+	#PATH_END_SEEN = $STORY_DAY_END;
+	#PATH_TOTAL_DAYS = #PATH_TOTAL_DAYS + 1;
+	if (achievementexists(51063) == 0)
+		achievementcomplete(51063);
+	if (#PATH_TOTAL_DAYS >= 7 && achievementexists(51064) == 0)
+		achievementcomplete(51064);
+	if ($STORY_DAY_END == 3 && achievementexists(51065) == 0)
+		achievementcomplete(51065);
+	if ($STORY_DAY_END == 1) {
+		#PATH_STREAK_A = #PATH_STREAK_A + 1;
+		#ONLINE_POINT = #ONLINE_POINT + 5;
+		dispbottom "[結界監測] 線上積分 +5（穩定謝禮）。", 0x66FF66;
+		if (checkweight(501, 30))
+			getitem 501, 30;
+		else
+			mail getcharid(0), "結界監測", "穩定謝禮", "背包已滿，改以郵件發送。", 0, 501, 30;
+		mes "今日結界穩定，感謝協助！";
+		if (#PATH_STREAK_A >= 3 && !#PATH_STREAK_MAIL) {
+			#PATH_STREAK_MAIL = 1;
+			mail getcharid(0), "結界監測", "連續穩定紀念", "連續三日結界穩定，附低階補給。", 0, 501, 50;
+			dispbottom "[結界監測] 連續穩定三日，紀念郵件已寄出。", 0x66FF66;
+		}
+	} else if ($STORY_DAY_END == 3) {
+		#PATH_STREAK_A = 0;
+		#ONLINE_POINT = #ONLINE_POINT + 3;
+		#GAME_POINT = #GAME_POINT + 2;
+		dispbottom "[結界監測] 線上積分 +3、遊戲積分 +2（臨界謝禮）。", 0xCC99FF;
+		if (checkweight(505, 15))
+			getitem 505, 15;
+		else
+			mail getcharid(0), "結界監測", "臨界謝禮", "背包已滿，改以郵件發送。", 0, 505, 15;
+		mes "今日讀數卡在臨界，感謝仍願記錄的人。";
+	} else {
+		#PATH_STREAK_A = 0;
+		#ONLINE_POINT = #ONLINE_POINT + 2;
+		dispbottom "[結界監測] 線上積分 +2（安撫謝禮）。", 0xFFCC66;
+		if (checkweight(503, 20))
+			getitem 503, 20;
+		else
+			mail getcharid(0), "結界監測", "安撫謝禮", "背包已滿，改以郵件發送。", 0, 503, 20;
+		mes "今日有外溢跡象，仍感謝你的協助。";
+	}
+	close;
+
+OnInit:
+	callsub OnUpdateWaitingRoom;
+	donpcevent "可改變的故事#ctrl::OnRefreshHidden";
+	end;
+
+OnUpdateWaitingRoom:
+	delwaitingroom;
+	.@wr$ = "結界監測委託";
+	if ($STORY_ACTIVE && $STORY_DAY_END == 1)
+		.@wr$ = "結界監測委託（今日穩定）";
+	else if ($STORY_ACTIVE && $STORY_DAY_END == 2)
+		.@wr$ = "結界監測委託（外溢）";
+	else if ($STORY_ACTIVE && $STORY_DAY_END == 3)
+		.@wr$ = "結界監測委託（臨界）";
+	waitingroom .@wr$, 0;
+	end;
+}
+
+prontera,92,68,4	script	故事記錄員#A	1_M_INNKEEPER,{
+	mes "[流浪的記錄員]";
+	mes "今天的讀數很漂亮。";
+	mes "我會把各位的選擇寫進紙頁裡。";
+	mes "明日 08:00，再一起聽晨鐘。";
+	close;
+OnInit:
+	disablenpc strnpcinfo(0);
+	end;
+}
+
+prontera,156,45,4	script	故事記錄員#B	1_F_LIBRARYGIRL,{
+	mes "[逃離外溢的學徒]";
+	mes "結界邊緣今晚有細碎的裂響……";
+	mes "別害怕，外溢讀數與野圖裂縫不是一回事。";
+	mes "明天記得準時來委託處。";
+	close;
+OnInit:
+	disablenpc strnpcinfo(0);
+	end;
+}
+
+
+prontera,128,52,4	script	故事記錄員#C	4_M_01,{
+	mes "[臨界的記錄員]";
+	mes "讀數卡在邊緣，像走鋼索。";
+	mes "你們今天沒有贏，也沒有輸。";
+	mes "把這一頁折起來，明天再試。";
+	close;
+OnInit:
+	disablenpc strnpcinfo(0);
+	end;
+}

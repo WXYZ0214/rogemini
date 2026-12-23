@@ -1,0 +1,1395 @@
+//===== rAthena Script ======================================= 
+//= Homunculus S Mutation Quest（人工生命體S轉換任務）
+//===== By: ================================================== 
+//= Euphy
+//===== Current Version: ===================================== 
+//= 1.2
+//===== Compatible With: ===================================== 
+//= rAthena SVN
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Genetic quest to mutate a level 99 evolved Homunculus
+//= into a Homunculus S.
+//===== Additional Comments: ================================= 
+//= 1.0 First Version, entirely custom. [Masao]
+//= 1.1 Cleaning. [Euphy]
+//= 1.2 Replaced with official script. [Euphy]
+//= 1.3 Fixed Job Class for after Genetic. [Mazvi & Lemongrass]
+//= 1.3a FreeRO: HomMutateInfo .@npc_name$ / EAJ_GENETIC / getnpcid / enable_items
+//============================================================ 
+
+// Main NPCs
+//============================================================
+job3_gen01,12,44,3	script	費爾萊#job3_gen01	542,{
+	if (countitem(6415)) {
+		if ((eaclass()&EAJ_THIRDMASK)==EAJ_GENETIC) {
+			disable_items;
+			if (checkquest(4159) == -1 && checkquest(4160) == -1) {
+				mes "[費爾萊]";
+				mes "你怎麼會在這裡？";
+				mes "你不是應該在^005DFF潔兒娜^000000的家嗎？";
+				close2;
+				for(set .@i,4154; .@i<=4160; set .@i,.@i+1) {
+					if (checkquest(.@i) > -1)
+						erasequest .@i;
+				}
+				setquest 4154;
+				setquest 4159;
+				morphembryo;
+				if (countitem(6415) == 0)
+					getitem 6415,1; //Strange_Embryo
+				else if (countitem(6415) > 1)
+					delitem 6415, (countitem(6415) - 1); //Strange_Embryo
+				enable_items;
+				warp "que_house_s",63,41;
+				end;
+			}
+			enable_items;
+		} else if (Class == Job_Novice_High || Class == Job_Merchant_High || Class == Job_Alchemist || Class == Job_Creator) {
+			emotion ET_QUESTION;
+			mes "[費爾萊]";
+			mes "我不知道發生什麼事，但依我記得，你原本應該具備研究^FF4800人工生命體^000000的資格。";
+			next;
+			mes "[費爾萊]";
+			mes "無論理由是什麼，你都無法繼續進行^FF4800人工生命體^000000的研究。";
+			mes "請在成為^005DFF基因學者^000000並取得^0000FF生命倫理^000000之後再來。";
+			close;
+		} else {
+			delitem 6415, countitem(6415); //Strange_Embryo
+			mes "[費爾萊]";
+			mes "等等，你身上的那顆艾普理歐好像有點奇怪。";
+			next;
+			mes "[費爾萊]";
+			mes "除非你從事^FF4800人工生命體^000000的研究工作……";
+			mes "對你完全沒有幫助。";
+			next;
+			mes "[費爾萊]";
+			mes "我負責管理^0000FF神奇的艾普理歐^000000，就由我來處理吧。";
+			mes "沒有惡意，我也沒在做什麼壞事。";
+			close;
+		}
+	}
+	if (((eaclass()&EAJ_THIRDMASK)==EAJ_GENETIC) && (checkquest(4154) > -1)) {
+		if ((checkquest(4155) > -1) || (checkquest(4160) > -1)) {
+			mes "[費爾萊]";
+			mes "天氣真好。";
+			next;
+			callsub L_CheckHomunculus;
+			mes "[費爾萊]";
+			mes "準備好去我家了嗎？";
+			next;
+			switch(select("前往^005DFF費爾萊^000000的家。:不要。")) {
+			case 1:
+				mes "[費爾萊]";
+				mes "好選擇。";
+				mes "現在，請閉上眼睛一下……";
+				close2;
+				warp "que_house_s",19,42;
+				end;
+			case 2:
+				mes "[費爾萊]";
+				mes "等你準備好了再來。";
+				mes "你必須帶著^FF4800人工生命體^000000一起來。";
+				close;
+			}
+		} else {
+			mes "[費爾萊]";
+			mes "你怎麼會在這裡？";
+			mes "你不是應該在^005DFF潔兒娜^000000的家嗎？";
+			next;
+			callsub L_CheckHomunculus;
+			mes "[費爾萊]";
+			mes "那麼，準備好前往^005DFF潔兒娜^000000了嗎？";
+			next;
+			switch(select("前往^005DFF潔兒娜^000000的房間。:不要。")) {
+			case 1:
+				mes "[費爾萊]";
+				mes "好選擇。";
+				mes "現在，請閉上眼睛一下……";
+				close2;
+				warp "que_house_s",63,41;
+				end;
+			case 2:
+				mes "[費爾萊]";
+				mes "等你準備好了再來。";
+				mes "你必須帶著^FF4800人工生命體^000000一起來。";
+				close;
+			}
+		}
+	}
+	if (BaseJob == Job_Merchant) {
+		mes "[費爾萊]";
+		mes "我也曾像你一樣是商人。";
+		mes "我正在研究^FF4800人工生命體^000000。";
+		next;
+		mes "[費爾萊]";
+		mes "若你對^FF4800人工生命體^000000有興趣，請成為^005DFF鍊金術士^000000或^005DFF創造者^000000。";
+		close;
+	} else if (BaseJob == Job_Alchemist && Class < Job_Genetic) {
+		mes "[費爾萊]";
+		mes "我為人工生命體投入了大量時間與精力。";
+		mes "若覺得走投無路，下次請帶著^FF4800人工生命體^000000再來。";
+		next;
+		mes "[費爾萊]";
+		mes "噢，當然你還得具備適當的潛力。成為^FF4800基因學者^000000後，大概就能證明自己了。";
+		close;
+	} else if ((eaclass()&EAJ_THIRDMASK)==EAJ_GENETIC) {
+		if (gethominfo(6) >= 99 && (gethominfo(1) >= 6009 && gethominfo(1) <= 6016)) { // Level 99+ evolved Homunculus
+			mes "[費爾萊]";
+			mes "噢，太好了～！";
+			mes "你有一隻^FF4800人工生命體^000000。";
+			mes "憑著投入研究的熱情，我們能讓牠們變得更好。";
+			next;
+			mes "[費爾萊]";
+			mes "我得私下跟你談。介意跟我回家嗎？";
+			next;
+			switch(select("前往^005DFF費爾萊^000000的家。:留在這裡。")) {
+			case 1:
+				mes "[費爾萊]";
+				mes "好選擇。";
+				mes "現在，請閉上眼睛一下……";
+				close2;
+				setquest 4154;
+				setquest 4155;
+				warp "que_house_s",19,42;
+				end;
+			case 2:
+				mes "[費爾萊]";
+				mes "若覺得走投無路，下次請帶著^FF4800人工生命體^000000再來。";
+				close;
+			}
+		} else if (gethominfo(6) >= 99 && (gethominfo(1) >= 6048 && gethominfo(1) <= 6052)) { // Level 99+ mutated Homunculus-S
+			mes "[費爾萊]";
+			mes "你好啊，又見面了。";
+			mes "說不定你會有興趣";
+			mes "認識嶄新的^FF4800人工生命體^000000，";
+			mes "牠源自全新的^006400人工生命體突變系統^000000？";
+			next;
+			switch(select("不了，再見。:抱歉，我很忙。:正是我想聽的。:你為什麼老是站在那裡？")) {
+			case 1:
+				emotion ET_SMILE;
+				mes "[費爾萊]";
+				mes "好的。";
+				mes "見到你真好。";
+				mes "那就再見囉～！";
+				close;
+			case 2:
+				emotion ET_HUK;
+				mes "[費爾萊]";
+				mes "!!!!";
+				mes "我……我明白了。";
+				mes "我還以為你是來找我的。";
+				close;
+			case 3:
+				emotion ET_AHA;
+				mes "[費爾萊]";
+				mes "果然如我所想。";
+				mes "來看看我親愛的朋友潔兒娜留下的筆記吧。";
+				next;
+				playbgm "30.mp3"; // One Step Closer
+				callfunc "F_HomMutateInfo","[記事本上的文字]";
+				mes "[費爾萊]";
+				mes "嗯。";
+				mes "嗯，大概就是這樣。";
+				mes "其餘就得靠你自己去探索了。";
+				close2;
+				playbgm "08.mp3"; // Theme of Prontera
+				end;
+			case 4:
+				emotion ET_SWEAT;
+				mes "[費爾萊]";
+				mes "不，我並不是每天站在這裡。";
+				mes "但你為什麼每天站在那裡？";
+				next;
+				mes "[費爾萊]";
+				mes "什麼？";
+				mes "不，照我看來";
+				mes "每次我在這裡，你好像也都在。";
+				close;
+			}
+		} else {
+			if (gethominfo(1) >= 6009) { // Evolved Homunculus
+				mes "[費爾萊]";
+				mes "嗯，你似乎與自己的^FF4800人工生命體^000000有著特殊的羈絆。";
+				next;
+				mes "[費爾萊]";
+				mes "等那只^FF4800人工生命體^000000達到^0000FF99 等^000000再來找我。";
+				close;
+			} else {
+				mes "[費爾萊]";
+				mes "你還沒有已進化過的^FF4800人工生命體^000000……";
+				mes "關於進化，你應該知道：";
+				next;
+				mes "[費爾萊]";
+				mes "親密度高於^006400親密^000000時使用^0000FF賢者之石^000000，^FF4800人工生命體^000000就會經歷^006400進化^000000。";
+				close;
+			}
+		}
+	}
+	mes "[費爾萊]";
+	mes "^FF4800人工生命體^000000的研究需要大量時間與資金。";
+	mes "然而，我相信熱情才是最重要的。";
+	next;
+	switch(select("結束對話。:你在說什麼？:你為什麼老是站在那裡？")) {
+	case 1:
+		mes "[費爾萊]";
+		mes "那再見囉～！";
+		close;
+	case 2:
+		mes "[費爾萊]";
+		mes "你看，^006400鍊金術士^000000天生好奇。";
+		mes "像我這樣的人，甚至會想創造生命本身。";
+		next;
+		mes "[費爾萊]";
+		mes "你得研究^FF4800人工生命體^000000才會懂。";
+		mes "那麼，失陪了～！";
+		close;
+	case 3:
+		emotion ET_SWEAT;
+		mes "[費爾萊]";
+		mes "什麼，鍊金術士在自己的實驗室裡很奇怪嗎？";
+		mes "怎麼會？";
+		close;
+	}
+	end;
+L_CheckHomunculus:
+	if (gethominfo(6) < 99 || (gethominfo(1) < 6009 || gethominfo(1) > 6016)) { // Not level 99+ evolved Homunculus
+		mes "[費爾萊]";
+		mes "咦？";
+		mes "你以前那隻^FF4800人工生命體^000000去哪了？";
+		mes "說不定是我看錯了……";
+		next;
+		mes "[費爾萊]";
+		mes ".......";
+		mes " ";
+		mes "（似乎在想些什麼。）";
+		next;
+		emotion ET_SMILE;
+		mes "[費爾萊]";
+		mes "哈哈～";
+		mes "我想我把你認成別人了。";
+		mes "失陪了。";
+		close;
+	}
+	return;
+}
+
+que_house_s,24,47,3	script	費爾萊#homun_s	542,{
+	if (checkquest(4155) > -1) {
+		emotion ET_HUM;
+		mes "[費爾萊]";
+		mes "很好。";
+		mes "看得出你是認真的。";
+		next;
+		playbgm "33.mp3"; // Yuna Song
+		mes "[費爾萊]";
+		mes "也許你會同意我的看法。";
+		mes "目前你的^FF4800人工生命體^000000尚未達到完美狀態。";
+		next;
+		mes "[費爾萊]";
+		mes "近來^FF4800人工生命體^000000的成長研究進行得相當積極。";
+		mes "不過，我相信我發現了特別的東西。";
+		next;
+		mes "[費爾萊]";
+		mes "要突破^FF4800人工生命體^000000現有的極限，必須發生突變。";
+		next;
+		switch(select("像生物實驗那樣……？！:嗯，沒錯，理所當然。:我不想傷害我的人工生命體！")) {
+		case 1:
+			emotion ET_PROFUSELY_SWEAT;
+			mes "[費爾萊]";
+			mes "別一臉吃驚。";
+			mes "生物倫理現在還挺模糊的，對吧？";
+			mes "我是說……";
+			next;
+			mes "[費爾萊]";
+			mes "研究^FF4800人工生命體^000000的真正潛力是我的職責。";
+			next;
+			mes "[費爾萊]";
+			mes "到目前為止，人工生命體還沒展現全部潛力，但我知道就快突破了。";
+			next;
+			break;
+		case 2:
+			emotion ET_OHNO;
+			mes "[費爾萊]";
+			mes "是。";
+			mes "很高興你沒有生氣。";
+			mes "突變，";
+			mes "這個字眼在一般人心中總帶著邪惡，";
+			mes "讓我的研究很難推進。";
+			next;
+			mes "[費爾萊]";
+			mes "你還記得嗎？";
+			mes "^005DFF凱拉蘇斯^000000在^8B4513裡希塔樂鎮^000000，他是^FF4800人工生命體^000000研究的先驅。";
+			next;
+			mes "[費爾萊]";
+			mes "我相信這項研究能實現與^005DFF凱拉蘇斯^000000的約定，那位賦予知識與信念的人。";
+			next;
+			break;
+		case 3:
+			emotion ET_SWEAT;
+			mes "[費爾萊]";
+			mes "我理解你的擔憂。";
+			mes "但我想向你保證，這種突變不會傷害你的^FF4800人工生命體^000000。";
+			next;
+			mes "[費爾萊]";
+			mes "相反地，今日的^FF4800人工生命體^000000因不完美而痛苦，無法發揮應有的潛力。";
+			mes "而且，那些^FF4800人工生命體^000000經常被遺棄。";
+			next;
+			mes "[費爾萊]";
+			mes "別誤會，我研究^FF4800人工生命體^000000是因為我愛牠們。";
+			next;
+			break;
+		}
+		mes "[費爾萊]";
+		mes "對了……";
+		mes "我發現這種新突變相當穩定。";
+		next;
+		mes "[費爾萊]";
+		mes "^006400技術已經存在，";
+		mes "突變後牠們很可能會獲得";
+		mes "新的技能……^000000";
+		next;
+		mes "[費爾萊]";
+		mes "小小的副作用……";
+		mes "^006400外觀會改變^000000。";
+		mes "但我想你會覺得相當滿意。";
+		next;
+		mes "[費爾萊]";
+		mes "我引用^005DFF卡西比安^000000的話，他是^FF4800人工生命體^000000技術的專家，";
+		mes "^006400真理並非只有一種形態～！^000000";
+		mes "哈哈。";
+		next;
+		emotion ET_SPARK;
+		mes "[費爾萊]";
+		mes "我知道有點突然，不過……";
+		mes "要不要用我這項了不起的成就——^006400人工生命體突變系統^000000，把你的^FF4800人工生命體^000000變成不可思議的存在？";
+		next;
+		switch(select("探索^006400人工生命體突變系統^000000。:取消。")) {
+		case 1:
+			emotion ET_BEST;
+			mes "[費爾萊]";
+			mes "好選擇。";
+			mes "成功往往藏在打破常規思維之外，對吧？";
+			next;
+			mes "[費爾萊]";
+			mes "第一位協助研究的人是^005DFF潔兒娜^000000。";
+			mes "我會把你送到^005DFF潔兒娜^000000那裡。";
+			mes "到了之後，你會更了解新的^0000FF人工生命體^000000。";
+			close2;
+			setquest 4156;
+			erasequest 4155;
+			warp "que_house_s",63,41;
+			end;
+		case 2:
+			emotion ET_THINK;
+			mes "[費爾萊]";
+			mes "我不懂你在猶豫什麼。";
+			mes "我並不是要欺騙你。";
+			mes "也許你需要一點時間思考？";
+			next;
+			switch(select("讓我想想。:我就先走了。")) {
+			case 1:
+				mes "[費爾萊]";
+				mes "那我們待會再談。";
+				close;
+			case 2:
+				emotion ET_OTL;
+				mes "[費爾萊]";
+				mes "真可惜。";
+				mes "不過，我尊重你的意見。";
+				mes "我會送你回^8B4513實驗室^000000。";
+				close2;
+				erasequest 4154;
+				erasequest 4155;
+				warp "job3_gen01",12,47;
+				end;
+			}
+		}
+	} else if (checkquest(4160) > -1) {
+		if (countitem(6415) < 1) {
+			mes "[費爾萊]";
+			mes "咦？你背包裡沒有^0000FF神奇的艾普理歐^000000！";
+			mes "若放在倉庫或手推車裡，請先取回背包再進行突變。";
+			next;
+			if (select("稍後再來。:請送我回實驗室。") == 2) {
+				close2;
+				warp "job3_gen01",12,47;
+				end;
+			}
+			close;
+		}
+		playbgm "33.mp3"; // Yuna Song
+		mes "[費爾萊]";
+		mes "先前那隻^FF4800人工生命體^000000已回到^0000FF艾普理歐^000000狀態。";
+		mes "有點奇怪，不過……";
+		mes "你不必擔心。";
+		next;
+		mes "[費爾萊]";
+		mes "對了……";
+		mes "我忘記告訴你一件事。";
+		mes "為了穩定突變過程，我需要一些材料。";
+		next;
+		mes "[費爾萊]";
+		mes "幸好你不用自己去找，我已經備好了……";
+		mes "不過，我得收^FF000050,000 Zeny^000000，你知道的，當作服務費。";
+		next;
+		mes "[費爾萊]";
+		mes "我也希望免費做，但我又不是很有錢嘛。";
+		mes "而且目前也沒有投資人支持我的研究。";
+		next;
+		mes "[費爾萊]";
+		mes "事實上，若我有足夠的 Zeny 繼續研究，很多問題都能解決……";
+		next;
+		mes "[費爾萊]";
+		mes "總之，你可以選擇要不要走穩定化流程，全看你。";
+		next;
+		mes "[費爾萊]";
+		mes "若選擇不穩定的";
+		mes "突變，我無法保證你會得到什麼樣的人工生命體。";
+		mes "總之，由你決定。";
+		next;
+		switch(select("突變穩定化（50,000 Zeny）:不穩定突變")) {
+		case 1:
+			if (Zeny < 50000) {
+				mes "[費爾萊]";
+				mes "我想你現在身上沒有^FF000050,000 Zeny^000000。";
+				mes "請帶足夠的 Zeny 來。";
+				mes "我會在這裡等。";
+				mes "要我送你回^8B4513實驗室^000000嗎？";
+				next;
+				switch(select("不用了。:是的，請送我回實驗室。")) {
+				case 1:
+					mes "[費爾萊]";
+					mes "好吧。";
+					mes "待會見。";
+					close;
+				case 2:
+					mes "[費爾萊]";
+					mes "好吧。";
+					mes "我會在^8B4513實驗室^000000等你。";
+					close2;
+					warp "job3_gen01",12,47;
+					end;
+				}
+			}
+			emotion ET_BEST;
+			playbgm "19.mp3"; // Under the Ground
+			mes "[費爾萊]";
+			mes "好選擇。";
+			mes "從各種類型的^0000FF人工生命體^000000中選擇。";
+			next;
+			switch(select("艾蘿:賽拉:迪爾特:巴耶黎:伊琳諾雅")) {
+			case 1:
+				cutin "Mer_Eira_Card",3;
+				set .@Homunculus,6048; //MER_EIRA
+				break;
+			case 2:
+				cutin "Mer_Sera_Card",3;
+				set .@Homunculus,6050; //MER_SERA
+				break;
+			case 3:
+				cutin "Mer_Dieter_Card",3;
+				set .@Homunculus,6051; //MER_DIETER
+				break;
+			case 4:
+				cutin "Mer_Bayeri_Card",3;
+				set .@Homunculus,6049; //MER_BAYERI
+				break;
+			case 5:
+				cutin "Mer_Eleanor_Card",3;
+				set .@Homunculus,6052; //MER_ELEANOR
+				break;
+			}
+			mes "[費爾萊]";
+			mes "你確定嗎？";
+			next;
+			if(select("是。:否。") == 2) {
+				cutin "",255;
+				playbgm "33.mp3"; // Yuna Song
+				mes "[費爾萊]";
+				mes "我明白了。";
+				mes "再給牠一點時間思考。";
+				close;
+			}
+			cutin "",255;
+			mes "[費爾萊]";
+			mes "太棒了！";
+			mes "那我們開始吧。";
+			next;
+			specialeffect2 EF_BASH;
+			mes "[費爾萊]";
+			mes "現在專心～！";
+			mes "你……需要……";
+			mes "……集中注意力。";
+			next;
+			specialeffect2 EF_PROVIDENCE;
+			mes "[費爾萊]";
+			mes "好，快完成了！";
+			next;
+			if (countitem(6415) < 1) {
+				mes "[費爾萊]";
+				mes "你背包裡沒有^0000FF神奇的艾普理歐^000000，無法進行突變。";
+				close;
+			}
+			specialeffect2 EF_SUI_EXPLOSION;
+			set Zeny, Zeny - 50000;
+			hommutate .@Homunculus;
+			break;
+		case 2:
+			emotion ET_SCRATCH;
+			mes "[費爾萊]";
+			mes "你選擇的是不穩定突變流程。";
+			mes "你相信命運嗎？";
+			mes "認真的……";
+			mes "你真的要進行";
+			mes "結果隨機的過程嗎？";
+			next;
+			if(select("繼續。（隨機突變）:取消。") == 2) {
+				playbgm "33.mp3"; // Yuna Song
+				mes "[費爾萊]";
+				mes "我明白了。";
+				mes "再給牠一點時間思考。";
+				close;
+			}
+			emotion ET_THINK;
+			mes "[費爾萊]";
+			mes "嗯……";
+			mes "探索知識";
+			mes "充滿驚喜。";
+			mes ".......";
+			next;
+			emotion ET_SMILE;
+			mes "[費爾萊]";
+			mes "哈哈。";
+			mes "嘿，我覺得自己像鐵匠！";
+			mes "那我們開始吧。";
+			next;
+			specialeffect2 EF_BASH;
+			mes "[費爾萊]";
+			mes "現在專心～！";
+			mes "你……需要……";
+			mes "……集中注意力。";
+			next;
+			specialeffect2 EF_PRESSURE;
+			mes "[費爾萊]";
+			mes "再集中一點！";
+			next;
+			specialeffect2 EF_PROVIDENCE;
+			mes "[費爾萊]";
+			mes "好，快完成了！";
+			next;
+			if (countitem(6415) < 1) {
+				mes "[費爾萊]";
+				mes "你背包裡沒有^0000FF神奇的艾普理歐^000000，無法進行突變。";
+				close;
+			}
+			specialeffect2 EF_SUI_EXPLOSION;
+			hommutate;
+			break;
+		}
+		erasequest 4160;
+		erasequest 4154;
+		emotion ET_DELIGHT;
+		playbgm "64.mp3"; // One Fine Day
+		mes "[費爾萊]";
+		mes "好了，突變完成。";
+		mes "呼……心跳沒漏一拍吧？";
+		next;
+		mes "[費爾萊]";
+		mes "還記得^005DFF凱拉蘇斯^000000說過什麼嗎？";
+		mes "通往真理的門檻……";
+		mes "我們必須親眼";
+		mes "看見通往它的道路。";
+		next;
+		mes "[費爾萊]";
+		mes "^0000FF" + strcharinfo(0) + "^000000,";
+		mes "我認識你";
+		mes "不算很久，";
+		mes "但我有種預感，";
+		mes "你會成就大事。";
+		next;
+		mes "[費爾萊]";
+		mes "祝你的冒險好運。";
+		mes "希望你在照料下，新的^FF4800人工生命體^000000能大放異彩。";
+		next;
+		mes "[費爾萊]";
+		mes "也別忘了。";
+		mes "我們的研究";
+		mes "才剛剛開始～！";
+		close;
+	} else {
+		for(set .@i,4154; .@i<=4160; set .@i,.@i+1) {
+			if (checkquest(.@i) > -1)
+				erasequest .@i;
+		}
+		mes "[費爾萊]";
+		mes "工作都完成了，請你離開吧。";
+		mes "我需要休息恢復。";
+		close2;
+		warp "job3_gen01",12,47;
+		end;
+	}
+}
+
+que_house_s,80,42,3	script	潔兒娜#homun_s	558,{
+	if (checkquest(4156) > -1) {
+		playbgm "28.mp3"; // You're in Ruins
+		emotion ET_SURPRISE, getnpcid(0, "Magic Board#homun_s");
+		mes "[潔兒娜]";
+		mes "歡迎光臨。";
+		mes "我剛收到^005DFF費爾萊^000000的消息，說你要來了。";
+		next;
+		emotion ET_SCRATCH;
+		mes "[潔兒娜]";
+		mes "對了……";
+		mes "他是不是說服你做了什麼……？";
+		mes "他確實很會說話。";
+		next;
+		mes "[潔兒娜]";
+		mes "鍊金術士如此彆扭，他不得不靠這一招。";
+		emotion ET_OHNO;
+		next;
+		mes "[潔兒娜]";
+		mes "總之～";
+		mes "^0000FF"+strcharinfo(0)+"^000000和^005DFF費爾萊^000000簡直是天造地設的一對。";
+		next;
+		emotion ET_SMILE;
+		mes "[潔兒娜]";
+		mes "哈哈哈～沒有惡意。";
+		mes "我覺得這是好事。";
+		mes "噢，對了。";
+		mes "你是為了^FF4800人工生命體^000000的突變而來。";
+		next;
+		mes "[潔兒娜]";
+		mes "我先做準備，";
+		mes "你要不要看看那塊板子？";
+		mes "^006400人工生命體突變系統^000000有^0000FF5 種^000000不同的新突變類型。";
+		next;
+		emotion ET_SURPRISE;
+		mes "[潔兒娜]";
+		mes "你的^FF4800人工生命體^000000可以突變成其中任意一種。";
+		next;
+		emotion ET_AHA;
+		mes "[潔兒娜]";
+		mes "讓我看看……";
+		mes "^006400人工生命體突變系統^000000包含一般^0000FF人工生命體^000000的新進化形態。";
+		mes "突變後，先前學會的所有技能仍會保留。";
+		next;
+		mes "[潔兒娜]";
+		mes "換句話說……";
+		mes "就算把施法的^FF4800Vanilmirth^000000改成戰鬥型，";
+		mes "善變之類的技能也會";
+		mes "^006400在突變後保留並可使用^000000。";
+		next;
+		emotion ET_SURPRISE, getnpcid(0, "Magic Board#homun_s");
+		mes "[潔兒娜]";
+		mes "請看看我身後的魔法板，自己決定。";
+		close2;
+		setquest 4157;
+		erasequest 4156;
+		end;
+	} else if (checkquest(4157) > -1) {
+		emotion ET_QUESTION;
+		mes "[潔兒娜]";
+		mes "看看我右後方那塊板子。";
+		close2;
+		emotion ET_SURPRISE, getnpcid(0, "Magic Board#homun_s");
+		end;
+	} else if (checkquest(4158) > -1) {
+		playbgm "28.mp3"; // You're in Ruins
+		disable_items;
+		mes "[潔兒娜]";
+		mes "好，我也準備好了。";
+		mes "若要現在逆轉流程，需要人工生命體處於艾普理歐形態。";
+		next;
+		callsub L_CheckHomunculus;
+		if (checkweight(6415,1) == 0) {
+			mes "[潔兒娜]";
+			mes "但是，";
+			mes "你沒有足夠空間攜帶^0000FF艾普理歐^000000。";
+			mes "請清出足夠的背包空間再來。";
+			next;
+			mes "[潔兒娜]";
+			mes "請回到^8B4513實驗室^000000。";
+			mes "清空背包後，可在^8B4513實驗室^000000找到^005DFF費爾萊^000000。";
+			next;
+			mes "[潔兒娜]";
+			mes "清空背包後，請^005DFF費爾萊^000000送你回來。";
+			mes "去清空背包吧～！";
+			enable_items;
+			close2;
+			warp "job3_gen01",12,47;
+			end;
+		}
+		mes "[潔兒娜]";
+		mes "差不多該做決定了。";
+		mes "要透過人工生命體突變系統突變為新的^0000FF人工生命體^000000，";
+		mes "你必須先讓人工生命體回歸^0000FF艾普理歐^000000狀態。";
+		next;
+		mes "[潔兒娜]";
+		mes "而且……";
+		mes "^006400在流程完成前無法使用生命體召喚能力。^000000";
+		mes "不會花太久，別走遠。";
+		next;
+		mes "[潔兒娜]";
+		mes "所以，請你決定。";
+		mes "要進行新的^0000FF人工生命體突變系統^000000嗎？";
+		next;
+		switch(select("要。:我還需要再想想。")) {
+		case 1:
+			if (checkhomcall() == 1) {
+				mes "[潔兒娜]";
+				mes "噢，等一下。";
+				mes "要進行突變，你得先把人工生命體從安息狀態喚醒。";
+				next;
+				mes "[潔兒娜]";
+				mes "完成後再回來。";
+				enable_items;
+				close;
+			}
+			emotion ET_BEST;
+			mes "[潔兒娜]";
+			mes "想得周到。";
+			mes "像我們這樣的鍊金術士不該畏懼挑戰。";
+			next;
+			playbgm "01.mp3"; // Title
+			mes "[潔兒娜]";
+			mes "現在請你集中精神。";
+			next;
+			specialeffect2 EF_ABSORBSPIRITS;
+			mes "[潔兒娜]";
+			mes "我們需要……";
+			mes "再穩定一點。";
+			mes ".......";
+			next;
+			specialeffect2 EF_CURE;
+			mes "[潔兒娜]";
+			mes "片刻之後，^FF4800人工生命體^000000將回到艾普理歐狀態。";
+			next;
+			specialeffect2 EF_HOLYHIT;
+			mes "[潔兒娜]";
+			mes "變成一顆特殊的艾普理歐……";
+			next;
+			callsub L_CheckHomunculus;
+			specialeffect2 EF_BLESSING;
+			morphembryo;
+			setquest 4159;
+			erasequest 4158;
+			emotion ET_DELIGHT;
+			mes "[潔兒娜]";
+			mes "呼～全部完成了。";
+			mes "嗯，它的狀態有點奇怪。";
+			next;
+			emotion ET_SMILE;
+			mes "[潔兒娜]";
+			mes "我想應該沒問題。";
+			mes "別弄丟那顆^0000FF神奇的艾普理歐^000000。";
+			mes "還有……";
+			next;
+			mes "[潔兒娜]";
+			mes "在流程結束前，別做轉職之類的事。";
+			mes "若如此，你，^0000FF"+strcharinfo(0)+"^000000可能會失去你對人工生命體的一切能力。";
+			next;
+			mes "[潔兒娜]";
+			mes "那些專注讓我好累。";
+			mes "我去喝杯水。";
+			enable_items;
+			close;
+		case 2:
+			playbgm "28.mp3"; // You're in Ruins
+			emotion ET_OHNO;
+			mes "[潔兒娜]";
+			mes "也許我一開始就不該問。";
+			enable_items;
+			close;
+		}
+	} else if (checkquest(4159) > -1 || checkquest(4160) > -1) {
+		playbgm "28.mp3"; // You're in Ruins
+		mes "[潔兒娜]";
+		mes "^005DFF費爾萊^000000會完成突變流程。";
+		mes "現在輪到我說再見了。";
+		next;
+		mes "[潔兒娜]";
+		mes "雖然短暫，但很高興認識你。";
+		mes "我們改天會再見的。";
+		next;
+		mes "[潔兒娜]";
+		mes "祝你好運～！";
+		close2;
+		setquest 4160;
+		erasequest 4159;
+		warp "que_house_s",19,42;
+		end;
+	} else {
+		if (checkquest(4154) > -1)
+			erasequest 4154;
+		mes "[潔兒娜]";
+		mes "喂，你怎麼進來的？";
+		mes "請出去，我在換衣服～！";
+		close2;
+		warp "job3_gen01",12,47;
+		end;
+	}
+	end;
+L_CheckHomunculus:
+	if (gethominfo(6) < 99 || (gethominfo(1) < 6009 || gethominfo(1) > 6016)) { // Not level 99+ evolved Homunculus
+		mes "[潔兒娜]";
+		mes "喂，等等。";
+		mes "^FF4800人工生命體^000000的狀態不適合。";
+		mes "好險。";
+		next;
+		mes "[潔兒娜]";
+		mes "要使用人工生命體突變系統";
+		mes "變成新的";
+		mes "^FF4800人工生命體^000000，";
+		mes "^006400人工生命體必須在 99 等以上且已進化^000000。";
+		next;
+		mes "[潔兒娜]";
+		mes "準備好時請回到^005DFF費爾萊^000000那裡。";
+		mes "那待會見囉～！";
+		enable_items;
+		close2;
+		erasequest 4154;
+		erasequest 4158;
+		warp "job3_gen01",12,47;
+		end;
+	}
+	return;
+}
+
+// Magic Board
+//============================================================
+que_house_s,83,47,3	script	Magic Board#homun_s	857,{
+	playbgm "26.mp3"; // Everlasting Wanderers
+	callfunc "F_HomMutateInfo","[魔法板留言]";
+	mes "[魔法板留言]";
+	mes ":: ^0000FF人工生命體^000000的研究";
+	mes ":: 非常有趣。";
+	mes ":: 當一個";
+	mes ":: 總是享受";
+	mes ":: 自己研究的鍊金術士吧。";
+	next;
+	mes "[魔法板留言]";
+	mes ":: 噢，還有費爾萊……";
+	mes ":: 關於你昨天";
+	mes ":: 說的那件事……";
+	mes "::";
+	mes "::";
+	next;
+	mes "--------------------------";
+	mes "其餘內容被封存，似乎是私人訊息。";
+	close2;
+	if (checkquest(4157) > -1) {
+		setquest 4158;
+		erasequest 4157;
+	}
+	end;
+}
+
+function	script	F_HomMutateInfo	{
+	.@npc_name$ = getarg(0);
+	mes .@npc_name$;
+	mes ":: 突變後";
+	mes ":: ^0000FF人工生命體^000000的能力明顯";
+	mes ":: 超越先前狀態。";
+	mes ":: 此外，外觀";
+	mes ":: 也會跟著進化。";
+	next;
+	mes .@npc_name$;
+	mes ":: ^0000FF人工生命體^000000的新類型外觀";
+	mes ":: 可依不同物種";
+	mes ":: 加以分類。";
+	mes ":: 同物種的生物";
+	mes ":: 通常外觀";
+	mes ":: 相近。";
+	next;
+	mes .@npc_name$;
+	mes ":: 類別、外觀與";
+	mes ":: ^0000FF人工生命體^000000的能力，";
+	mes ":: 透過人工生命體突變";
+	mes ":: 系統獲得的能力如下：";
+	next;
+	cutin "Mer_Eira_Card",3;
+	mes .@npc_name$;
+	mes ":: 5種中的第一個是";
+	mes ":: ^FF4800艾蘿^000000，";
+	mes ":: 她擁有美麗的外表，";
+	mes ":: 甚至有女友首選艾蘿";
+	mes ":: 的一句流行語，";
+	mes ":: 那都是個人的自由啦!";
+	next;
+	mes .@npc_name$;
+	mes ":: ^FF4800艾蘿^000000為^006400風屬性^000000，";
+	mes ":: 具有魔法攻擊和";
+	mes ":: 輔助能力，";
+	mes ":: 甚至可以將陣亡的";
+	mes ":: 主人予以復活的";
+	mes ":: 能力喔!";
+	next;
+	mes .@npc_name$;
+	mes ":: ^FF4800艾蘿^000000的食物是";
+	mes ":: ^0000FF可口雪花^000000，";
+	mes ":: 竟然吃這個就可以?!";
+	mes ":: ^0000FF可口雪花^000000";
+	mes ":: 可以向^005DFF寵物商人^000000購買。";
+	next;
+	cutin "",255;
+	cutin "Mer_Sera_Card",3;
+	mes .@npc_name$;
+	mes ":: 5種中的第二種是";
+	mes ":: ^FF4800賽拉^000000，";
+	mes ":: 有點像^FF0000蜂后^000000，";
+	mes ":: 不會輕易逃走。";
+	next;
+	mes .@npc_name$;
+	mes ":: ^FF4800賽拉^000000";
+	mes ":: 擅長^006400毒攻擊^000000，";
+	mes ":: 以及利用毒物的";
+	mes ":: 輔助攻擊。";
+	next;
+	mes .@npc_name$;
+	mes ":: ^FF4800賽拉^000000的食物是";
+	mes ":: ^0000FF蘋果布丁^000000，";
+	mes ":: 喜歡甜美的可味，";
+	mes ":: ^0000FF蘋果布丁^000000";
+	mes ":: 可以向^005DFF寵物商人^000000購買。";
+	next;
+	cutin "",255;
+	cutin "Mer_Dieter_Card",3;
+	mes .@npc_name$;
+	mes ":: 5種中的第三種是";
+	mes ":: ^FF4800迪爾特^000000，";
+	mes ":: 長得很特別，";
+	mes ":: 個性還算溫和。";
+	next;
+	mes .@npc_name$;
+	mes ":: ^FF4800迪爾特^000000";
+	mes ":: 具有^FF0000火攻^000000和";
+	mes ":: 輔助能力，";
+	mes ":: 表裡如一令人有點";
+	mes ":: 不安... 不是，是很可靠!";
+	next;
+	mes .@npc_name$;
+	mes ":: ^FF4800迪爾特^000000的食物是";
+	mes ":: ^0000FF巨大雪勒結晶^000000，";
+	mes ":: ^0000FF巨大雪勒結晶^000000";
+	mes ":: 可以向^005DFF寵物商人^000000購買。";
+	next;
+	cutin "",255;
+	cutin "Mer_Bayeri_Card",3;
+	mes .@npc_name$;
+	mes ":: 5種中的第四種是";
+	mes ":: ^FF4800巴耶黎^000000，";
+	mes ":: 外觀像是一隻獨角獸，";
+	mes ":: ^FF4800巴耶黎^000000是...";
+	next;
+	mes .@npc_name$;
+	mes ":: 具有強力的突擊能力和";
+	mes ":: ^006400聖屬性^000000的魔法攻擊，";
+	mes ":: 不過可惜的是";
+	mes ":: 不能騎乘，";
+	mes ":: 並不是四隻腳的";
+	mes ":: 都能當作坐騎。";
+	next;
+	mes .@npc_name$;
+	mes ":: ^FF4800巴耶黎^000000的食物是";
+	mes ":: ^0000FF新鮮植物^000000，";
+	mes ":: 再怎麼挨餓";
+	mes ":: 牠也不會吃爛草。";
+	mes ":: ^0000FF新鮮植物^000000";
+	mes ":: 可以向^005DFF寵物商人^000000購買。";
+	next;
+	cutin "",255;
+	cutin "Mer_Eleanor_Card",3;
+	mes .@npc_name$;
+	mes ":: 5種中的最後一個是";
+	mes ":: ^FF4800伊琳諾雅^000000，";
+	mes ":: 屬於女性化，";
+	mes ":: 但體能卻相當突出。";
+	next;
+	mes .@npc_name$;
+	mes ":: ^FF4800伊琳諾雅^000000用";
+	mes ":: ^006400打擊或抓住攻擊^000000";
+	mes ":: 方式交叉使用來戰鬥，";
+	mes ":: 非常厲害!";
+	next;
+	mes .@npc_name$;
+	mes ":: ^FF4800伊琳諾雅^000000的食物是";
+	mes ":: ^0000FF一口包子^000000，";
+	mes ":: 不要跟一般包子混餚。";
+	mes ":: 餃子。";
+	mes ":: ^0000FF一口包子^000000";
+	mes ":: 可以向^005DFF寵物商人^000000購買。";
+	next;
+	cutin "",255;
+	return;
+}
+
+// Books
+//============================================================
+que_house_s,13,52,3	script	Open Book#01homun_s	111,{
+	switch(rand(1,7)) {
+	case 1:
+		mes "[書架筆記]";
+		mes "瘋狂與天才在概念上相同，都是異常現象。";
+		mes "觀察^8B4513吉芬^000000的化學家^005DFF摩根斯坦^000000，我認為兩者相等。";
+		next;
+		mes "[書架筆記]";
+		mes "有一次為了研究……";
+		mes "我去拜訪古怪的^005DFF摩根斯坦^000000。";
+		next;
+		mes "[書架筆記]";
+		mes "見^005DFF摩根斯坦^000000之前我吃了肉燉菜，";
+		mes "令人驚訝的是，我還沒走近他就咕噥說聞到肉味。";
+		next;
+		mes "[書架筆記]";
+		mes "我從不知道化學家的嗅覺這麼好。";
+		mes "下次去拜訪";
+		mes "^005DFF摩根斯坦^000000時，";
+		mes "我會換別的餐點。";
+		close;
+	case 2:
+		mes "[書架筆記]";
+		mes "^005DFF德布里斯^000000認為鍊金術士的熱忱最近<急劇>下降……";
+		next;
+		mes "[書架筆記]";
+		mes "他尤其不喜歡我緊盯^FF4800人工生命體^000000的研究。";
+		mes "我們在^8B4513盧恩-米德加茲^000000一起讀書時他可沒這麼說。";
+		next;
+		mes "[書架筆記]";
+		mes "總有一天，我要讓^005DFF德布里斯^000000看看我的^FF4800人工生命體^000000研究資料。";
+		mes "我最愛看他嚇得跳起來……我期待那一天。";
+		close;
+	case 3:
+		mes "[書架筆記]";
+		mes "^005DFF德布里斯^000000對^57007F基因學^000000的熱忱令人驚嘆。";
+		next;
+		mes "[書架筆記]";
+		mes "最近鍊金術士公會透過來信邀我加入^57007F基因學者^000000。";
+		mes "我想知道^005DFF德布里斯^000000跟公會說了什麼……";
+		next;
+		mes "[書架筆記]";
+		mes "嗯，我很感激……";
+		mes "不過，對我現在來說";
+		mes "研究仍是頭等大事。";
+		close;
+	case 4:
+		mes "[書架筆記]";
+		mes "有件好笑的事是^005DFF達西亞^000000跟我說的。";
+		mes "那是關於^005DFF潔兒娜^000000剛學藥水調配時……";
+		next;
+		mes "[書架筆記]";
+		mes "她做到把水倒入混合物那一步都做得很好。";
+		mes "她只要裝進空瓶就好……";
+		next;
+		mes "[書架筆記]";
+		mes "^005DFF達西亞^000000看著她最後會怎麼做，";
+		mes "而一臉困惑的^005DFF潔兒娜^000000從碗裡把混合物喝掉，告訴她療效很好。";
+		next;
+		mes "[書架筆記]";
+		mes "想想連^005DFF潔兒娜^000000，";
+		mes "如今已是藥水調配大師，";
+		mes "也曾犯過新手錯誤，";
+		mes "就可知要想像";
+		mes "並預測一個人的過去與未來有多難。";
+		close;
+	case 5:
+		mes "[書架筆記]";
+		mes "^005DFF文森^000000，我想我做到了。";
+		mes "我永遠不會忘記你鼓勵的話語";
+		mes "也很感激現在能回報你。";
+		next;
+		mes "[書架筆記]";
+		mes "那確實是漫長的過程。";
+		mes "當公會裡許多人";
+		mes "認為我的研究微不足道";
+		mes "……雖然我沒有失去信念";
+		mes "內心卻深深受傷。";
+		next;
+		mes "[書架筆記]";
+		mes "少數相信我的朋友";
+		mes "尤其是^005DFF潔兒娜^000000";
+		mes "還有你^005DFF文森^000000……";
+		mes "我發自肺腑地感謝你們。";
+		next;
+		mes "[書架筆記]";
+		mes "人們說，";
+		mes "為達目的可以不擇手段。";
+		mes "起初，";
+		mes "我不懂那是什麼意思……";
+		next;
+		mes "[書架筆記]";
+		mes "現在我懂了。";
+		mes "我知道跟隨自己的心";
+		mes "有多重要。";
+		next;
+		mes "[書架筆記]";
+		mes "我很快就會過去。";
+		mes "到那時候請保重。";
+		close;
+	case 6:
+		mes "[書架筆記]";
+		mes "一款叫^0000FF史詩之戰 2^000000的遊戲很像西洋棋，很有意思。";
+		next;
+		mes "[書架筆記]";
+		mes "不久前我遇到一位精通史詩之戰 2 的^0000FF水果販^000000。";
+		mes "他甚至輕鬆擊敗惡名昭彰的^006400灰熊震波戰略^000000與^006400死神恐懼^000000。";
+		next;
+		mes "[書架筆記]";
+		mes "要在^0000FF祭司陣營^000000戰鬥初期就擊敗那些……";
+		mes "對我來說很難，我得組合棋子並使用一些誘敵技巧。";
+		next;
+		mes "[書架筆記]";
+		mes "不知道我什麼時候能成為 3 克拉鑽石級玩家。";
+		close;
+	case 7:
+		mes "[書架筆記]";
+		mes "很多鍊金術士喜歡^FF4800Vanilmirth^000000。";
+		next;
+		mes "[書架筆記]";
+		mes "但我比較喜歡^FF4800Amistr^000000。";
+		mes "牠搖著尾巴、眼睛閃閃發光的樣子很可愛。";
+		next;
+		mes "[書架筆記]";
+		mes "我的亞米斯特喬納森聰明又溫和，格外討人喜歡。";
+		mes "我們是好朋友，對吧喬納森？";
+		close;
+	}
+}
+
+que_house_s,16,52,3	script	Open Book#02homun_s	111,{
+	switch(rand(1,8)) {
+	case 1:
+		mes "[書架筆記]";
+		mes "該寫什麼給^005DFF德布里斯^000000呢。";
+		mes ":: 致我著名的";
+		mes ":: 基因學者朋友德布里斯。";
+		mes ":: 裡希塔樂鎮怎麼樣？";
+		mes ":: 你超愛的那些";
+		mes ":: 餅乾還夠嗎？";
+		next;
+		mes "[書架筆記]";
+		mes ":: 我很快就會過去";
+		mes ":: 帶一些餅乾。";
+		mes ":: 見面時，";
+		mes ":: 我會介紹我的";
+		mes ":: ^006400新人工生命體^000000。";
+		next;
+		mes "[書架筆記]";
+		mes ":: 不用警戒。";
+		mes ":: 不像你，";
+		mes ":: 牠們對別人";
+		mes ":: 吃什麼沒興趣。";
+		mes ":: 待會見～！";
+		mes ":: 敢在我面前關門試試。";
+		close;
+	case 2:
+		mes "[書架筆記]";
+		mes "上次去鍊金術士公會，桌上有一場有趣的辯論。";
+		mes "好像跟^006400公共場所疏忽照料人工生命體^000000有關。";
+		next;
+		mes "[書架筆記]";
+		mes "主人打瞌睡時，";
+		mes "其中一隻^FF4800人工生命體^000000脫離牽繩";
+		mes "引發了某種問題。";
+		next;
+		mes "[書架筆記]";
+		mes "我會確保我的人工生命體喬納森……";
+		mes "訓練有素，不會在他人身邊惹麻煩。";
+		close;
+	case 3:
+		mes "[書架筆記]";
+		mes "我和^005DFF潔兒娜^000000迷上了新玩具。";
+		mes "它算新產品，";
+		mes "好像叫……^0000FF《Helo》^000000？";
+		next;
+		mes "[書架筆記]";
+		mes "還有一首相關歌曲，由某位^57007F吟遊詩人^000000演唱。";
+		mes "歌詞大概是^006400「啊～啊～啊啊啊啊啊」^000000。";
+		next;
+		mes "[書架筆記]";
+		mes "娛樂本身很有趣，";
+		mes "音樂也極佳，";
+		mes "聽的時候感覺";
+		mes "SP 大幅恢復。";
+		next;
+		mes "[書架筆記]";
+		mes "我得說，";
+		mes "休息時的娛樂對提振研究士氣至關重要。";
+		mes "就研究而言尤其如此。";
+		mes "^006400為了人工生命體～！^000000";
+		close;
+	case 4:
+		mes "[書架筆記]";
+		mes "聽公會成員";
+		mes "^005DFF帕米^000000說，";
+		mes "^005DFF拉斯普欽^000000還是一如往常的古怪。";
+		next;
+		mes "[書架筆記]";
+		mes "用如此熱情驅趕";
+		mes "那些活力充沛的靈魂，";
+		mes "滿懷熱忱前來轉職的人，";
+		mes "用如此熱情驅趕他們，";
+		close;
+	case 5:
+		mes "[書架筆記]";
+		mes "或許不是好主意。";
+		mes "建議製作名叫";
+		mes "^0000FF《突變者》^000000";
+		mes "的漫畫小說，在聽完我的研究";
+		mes "與作品之後。";
+		next;
+		mes "[書架筆記]";
+		mes "故事開始於……";
+		mes "一隻外星";
+		mes "^FF4800人工生命體^000000";
+		mes "造訪我們的世界。";
+		next;
+		mes "[書架筆記]";
+		mes "這隻造訪的外星";
+		mes "^FF4800人工生命體^000000能在";
+		mes "沒有主人的情況下生存，";
+		mes "還能變成";
+		mes "各種在我們世界上";
+		mes "遊走的生物。";
+		next;
+		mes "[書架筆記]";
+		mes "這些外星^FF4800人工生命體^000000";
+		mes "分成兩個對立的派系，";
+		mes "因政治立場不同而對立。";
+		mes "在我們的世界，稱牠們為";
+		mes "^006400博派生命體^000000與";
+		mes "^006400狂派生命體^000000";
+		next;
+		mes "[書架筆記]";
+		mes "^006400博派生命體^000000是我們的朋友。";
+		mes "牠們的首領，";
+		mes "名叫^005DFF柯博文波利^000000，";
+		mes "身材壯碩又酷炫，";
+		mes "對波利來說，";
+		mes "還能隨意召喚手推車！";
+		next;
+		mes "[書架筆記]";
+		mes "對立的一方，^006400狂派生命體^000000，";
+		mes "由^005DFF威震巨魔^000000領導，";
+		mes "不擇手段";
+		mes "想毀滅我們的世界。";
+		next;
+		mes "[書架筆記]";
+		mes "本故事的英雄";
+		mes "來自^8B4513艾爾貝塔^000000，名叫^005DFF吉姆·威奇^000000，";
+		mes "他遇見了^005DFF柯博文波利^000000，";
+		mes "當時他正在選購手推車，";
+		mes "彷彿命中注定。";
+		next;
+		mes "[書架筆記]";
+		mes "於是";
+		mes "一場史詩級戰役";
+		mes "在^8B4513夢羅克沙漠^000000展開，";
+		mes "我們世界的命運";
+		mes "繫於他一人之手……";
+		next;
+		mes "[書架筆記]";
+		mes "夠了～！";
+		mes "其餘故事可在";
+		mes "出版品中查閱。";
+		mes "^0000FF《突變者》^000000";
+		mes "一定會很精彩～！";
+		close;
+	case 6:
+		mes "[書架筆記]";
+		mes "公會送了一份特別禮物給會員。";
+		mes "叫做^0000FF高級別針 4^000000。";
+		next;
+		mes "[書架筆記]";
+		mes "原本用作會員間輕鬆密語的工具，但還有其他實用功能。";
+		next;
+		mes "[書架筆記]";
+		mes "某公會發明的。我記得他們的會徽上有蘋果圖案。";
+		close;
+	case 7:
+		mes "[書架筆記]";
+		mes "人工生命體確實值得。";
+		mes "不過，像其他人一樣，我有時也會質疑其意義與未來。";
+		next;
+		mes "[書架筆記]";
+		mes "我認為自然賦予的生命應該為自己所用。";
+		mes "然而……";
+		next;
+		mes "[書架筆記]";
+		mes "賦予人工生命體生命的研究，實際上是為了人類的利益。";
+		mes "也許人類在倫理上還沒準備好創造生命。";
+		close;
+	case 8:
+		mes "[書架筆記]";
+		mes "不久前，^005DFF潔兒娜^000000介紹我認識一個人。";
+		mes "她來自^8B4513吉芬^000000，";
+		mes "自稱是^005DFF雞隻研究員^000000。";
+		next;
+		mes "[書架筆記]";
+		mes "她是所謂^006400傳奇碧喬夫尼爾^000000的專家。";
+		mes "她覺得大家把碧喬夫尼爾當成老鷹很冒犯。";
+		next;
+		mes "[書架筆記]";
+		mes "她說在^8B4513赫維格米爾之泉^000000的某處";
+		mes "有一隻^005DFF會說話的雞^000000，還有其他故事……";
+		mes "嗯，就這樣講了很久，";
+		mes "很有意思。";
+		close;
+	}
+}
+
+// Notifiers
+//============================================================
+que_house_s,11,52,3	script	#03homun_s	111,{
+	end;
+OnInit:
+	initnpctimer;
+	end;
+OnTimer6000:
+	emotion ET_SURPRISE;
+	end;
+OnTimer7000:
+	emotion ET_SURPRISE, getnpcid(0, "#04homun_s");
+	stopnpctimer;
+	initnpctimer;
+	end;
+}
+
+que_house_s,14,52,3	script	#04homun_s	111,{
+	end;
+}
+
+// Researcher's Pet
+//============================================================
+que_house_s,24,46,3	script	Jonathan#homun_s	6002,{
+	end;
+}
+
+que_house_s,23,46,3	script	#05homun_s	111,{
+	emotion ET_STARE_ABOUT, getnpcid(0, "Jonathan#homun_s");
+	if (gethominfo(1) < 6048 || gethominfo(1) > 6052) { // Not mutated Homunculus-S
+		mes "[喬納森]";
+		mes "汪～汪！";
+		next;
+		mes ":: 好像是費爾萊的";
+		mes ":: 人工生命體。";
+		mes ":: 牠戴著一條小項鍊，";
+		mes ":: 上面刻著喬納森";
+		mes ":: 的名字。";
+		close;
+	} else {
+		mes "[喬納森]";
+		mes "汪～？！";
+		next;
+		emotion ET_PROFUSELY_SWEAT, getnpcid(0, "Jonathan#homun_s");
+		mes "[喬納森]";
+		mes "*吸鼻子* ……";
+		next;
+		mes ":: 這隻叫喬納森的";
+		mes ":: 亞米斯特";
+		mes ":: 似乎對我的";
+		mes ":: 新人工生命體感到驚訝。";
+		close;
+	}
+}

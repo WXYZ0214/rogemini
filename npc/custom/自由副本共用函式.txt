@@ -1,0 +1,427 @@
+//===== 自由仙境 Script =======================================
+//= 自由副本共用函式
+//===== 說明 ==================================================
+//= npc/custom/自由尼德霍格副本.txt、npc/custom/自由魔物終結塔.txt 的入口 NPC
+//= 會呼叫下列函式，但原腳本包 (桌面\副本) 未附函式本體，其他腳本包亦查無定義。
+//= 以下依呼叫點的參數順序與註解推斷後重新實作 (2026-09-30)：
+//=  F_instanceinfo(NPC名,副本名,最低等級,最高等級,最少人數,最多人數,挑戰秒數,冷卻秒數,冷卻編號,入場Zeny)
+//=      顯示副本資訊 (結尾 next，接著由 F_instancemenu 顯示選單)
+//=  F_instancemenu(NPC名,副本名)
+//=      回傳 1=建立副本 2=進入副本 3=銷毀副本 0=取消
+//=  F_instancecreat(NPC名,副本名,最低等級,最高等級,最多人數)
+//=      隊長建立副本並紀錄當下全部隊員 (之後才加入隊伍的人不能進入)
+//=  F_instancenter(NPC名,副本名,最低等級,最高等級,冷卻編號,冷卻秒數,入場Zeny)
+//=      比對隊員名單、等級、冷卻與 Zeny 後進入副本
+//=  F_instancedestroy
+//=      隊長銷毀目前隊伍的副本
+//= 規則：
+//=  - 冷卻：角色變數 FreeInsCD_<冷卻編號> (到期時間 Unix 秒)，於「首次進入某一個副本」時開始計算。
+//=  - 同一個副本實例可重複進出 (斷線、死亡回城)，不再扣費也不重計冷卻；
+//=    以角色變數 FreeInsKey_<冷卻編號>$ 紀錄最後進入的副本實例識別碼 (副本ID:建立時間)。
+//=  - 入場 Zeny：每位隊員首次進入該副本實例時各自扣除。
+//=  - 隊員名單與實例識別碼存在伺服器暫存變數 $@FreeInsMem_<副本ID>$ / $@FreeInsKey_<副本ID>$
+//=    (伺服器重開後副本本來就會消失，故不需永久保存)。
+//=  - 首次成功進入時寫入副本變數 'party (隊伍ID) 與 'leadername$ (隊長名稱)，供副本內完成公告使用。
+//= 載入順序：必須寫在 npc/scripts_custom.conf 中呼叫它們的腳本之前。
+//============================================================
+
+// 秒數 -> "X 小時 Y 分 Z 秒"
+function	script	F_FreeInsTime	{
+	.@s = getarg(0);
+	if (.@s < 0) .@s = 0;
+	.@h = .@s / 3600;
+	.@m = .@s % 3600 / 60;
+	.@sec = .@s % 60;
+	.@r$ = "";
+	if (.@h) .@r$ = .@r$ + .@h + " 小時 ";
+	if (.@m) .@r$ = .@r$ + .@m + " 分 ";
+	if (.@sec || .@r$ == "") .@r$ = .@r$ + .@sec + " 秒";
+	return .@r$;
+}
+
+function	script	F_instanceinfo	{
+	.@coll = getarg(8);
+	mes "[^FF7700" + getarg(0) + "^000000]";
+	mes "副本名稱：^007fd4" + getarg(1) + "^000000";
+	if (getarg(3) <= 0)
+		mes "挑戰等級：Lv." + getarg(2) + " 以上（無上限）";
+	else
+		mes "挑戰等級：" + getarg(2) + " ~ " + getarg(3);
+	mes "隊伍人數：" + getarg(4) + " ~ " + getarg(5) + " 人";
+	mes "挑戰時間：" + callfunc("F_FreeInsTime", getarg(6));
+	if (getarg(7) > 0)
+		mes "冷卻時間：" + callfunc("F_FreeInsTime", getarg(7)) + " (首次進入時開始計算)";
+	else
+		mes "冷卻時間：無（材料為每日次數制，每天 04:00 重置）";
+	if (getarg(9) > 0)
+		mes "入場費用：" + callfunc("F_InsertComma", getarg(9)) + " Zeny (每人首次進入時扣除)";
+	.@left = getd("FreeInsCD_" + .@coll) - gettimetick(2);
+	if (getarg(7) > 0 && .@left > 0)
+		mes "^FF0000你的冷卻剩餘：" + callfunc("F_FreeInsTime", .@left) + "^000000";
+	next;
+	return;
+}
+
+function	script	F_instancemenu	{
+	.@name$ = getarg(1);
+	.@s = select("建立「" + .@name$ + "」副本:進入「" + .@name$ + "」副本:銷毀目前隊伍的副本:取消");
+	if (.@s >= 1 && .@s <= 3)
+		return .@s;
+	mes "[^FF7700" + getarg(0) + "^000000]";
+	mes "準備好了再來找我。";
+	close2;
+	return 0;
+}
+
+function	script	F_instancecreat	{
+	.@name$ = getarg(1);
+	.@minlv = getarg(2);
+	.@maxlv = getarg(3);
+	.@maxp = getarg(4);
+	.@party = getcharid(1);
+	mes "[^FF7700" + getarg(0) + "^000000]";
+	if (!.@party) {
+		mes "請先組成隊伍，再由隊長建立副本。";
+		close;
+	}
+	if (!is_party_leader()) {
+		mes "只有隊長可以建立副本。";
+		close;
+	}
+	.@cur = instance_id(IM_PARTY);
+	if (.@cur) {
+		mes "你的隊伍已經有進行中的副本「" + instance_live_info(ILI_NAME, .@cur) + "」。";
+		mes "請先進入或銷毀目前的副本。";
+		close;
+	}
+	getpartymember .@party, 1;
+	.@cnt = $@partymembercount;
+	copyarray .@cid[0], $@partymembercid[0], .@cnt;
+	if (.@cnt > .@maxp) {
+		mes "隊伍人數 " + .@cnt + " 人，超過上限 " + .@maxp + " 人。";
+		close;
+	}
+	if (.@minlv < 1)
+		.@minlv = 1;
+	if (.@minlv > MAX_LEVEL)
+		.@minlv = MAX_LEVEL;
+	if (.@maxlv <= 0) {
+		if (!instance_check_party(.@party, 1, .@minlv)) {
+			mes "隊伍中所有線上隊員的等級必須達到 Lv." + .@minlv + " 以上。";
+			close;
+		}
+	} else {
+		if (.@maxlv > MAX_LEVEL)
+			.@maxlv = MAX_LEVEL;
+		if (!instance_check_party(.@party, 1, .@minlv, .@maxlv)) {
+			mes "隊伍中所有線上隊員的等級必須介於 " + .@minlv + " ~ " + .@maxlv + "。";
+			close;
+		}
+	}
+	.@iid = instance_create(.@name$);
+	if (.@iid < 0) {
+		switch (.@iid) {
+		case -1: .@err$ = "副本類型無效"; break;
+		case -2: .@err$ = "找不到隊伍"; break;
+		case -3: .@err$ = "隊伍已有副本"; break;
+		case -4: .@err$ = "目前沒有可用的副本空間，請稍後再試"; break;
+		default: .@err$ = "未知錯誤 (" + .@iid + ")"; break;
+		}
+		mes "「" + .@name$ + "」建立失敗：" + .@err$ + "。";
+		close;
+	}
+	.@list$ = "|";
+	for (.@i = 0; .@i < .@cnt; .@i++)
+		.@list$ = .@list$ + .@cid[.@i] + "|";
+	setd "$@FreeInsMem_" + .@iid + "$", .@list$;
+	setd "$@FreeInsKey_" + .@iid + "$", .@iid + ":" + gettimetick(2);
+	mes "「^007fd4" + .@name$ + "^000000」建立成功！";
+	mes "已登記目前的 " + .@cnt + " 名隊員，只有這些隊員可以進入。";
+	mes "請再與我對話並選擇「進入」。";
+	close;
+}
+
+function	script	F_instancenter	{
+	.@name$ = getarg(1);
+	.@minlv = getarg(2);
+	.@maxlv = getarg(3);
+	.@coll = getarg(4);
+	.@cool = getarg(5);
+	.@zeny = getarg(6);
+	.@party = getcharid(1);
+	mes "[^FF7700" + getarg(0) + "^000000]";
+	if (!.@party) {
+		mes "你沒有隊伍，無法進入副本。";
+		close;
+	}
+	.@iid = instance_id(IM_PARTY);
+	if (!.@iid) {
+		mes "你的隊伍尚未建立「" + .@name$ + "」副本，請隊長先建立。";
+		close;
+	}
+	.@cur$ = instance_live_info(ILI_NAME, .@iid);
+	if (.@cur$ != .@name$) {
+		mes "你的隊伍目前的副本是「" + .@cur$ + "」，不是「" + .@name$ + "」。";
+		close;
+	}
+	if (.@maxlv <= 0) {
+		if (BaseLevel < .@minlv) {
+			mes "進入等級限制為 Lv." + .@minlv + " 以上。";
+			close;
+		}
+	} else if (BaseLevel < .@minlv || BaseLevel > .@maxlv) {
+		mes "進入等級限制為 " + .@minlv + " ~ " + .@maxlv + "。";
+		close;
+	}
+	if (!compare(getd("$@FreeInsMem_" + .@iid + "$"), "|" + getcharid(0) + "|")) {
+		mes "只有建立副本時登記的隊員才可以進入。";
+		close;
+	}
+	.@key$ = getd("$@FreeInsKey_" + .@iid + "$");
+	.@first = (getd("FreeInsKey_" + .@coll + "$") != .@key$);
+	if (.@first) {
+		.@left = getd("FreeInsCD_" + .@coll) - gettimetick(2);
+		if (.@cool > 0 && .@left > 0) {
+			mes "你仍在冷卻時間中，剩餘 " + callfunc("F_FreeInsTime", .@left) + "。";
+			close;
+		}
+		if (Zeny < .@zeny) {
+			mes "進入需要 " + callfunc("F_InsertComma", .@zeny) + " Zeny。";
+			close;
+		}
+	}
+	.@r = instance_enter(.@name$);
+	switch (.@r) {
+	case IE_OK:
+		break;
+	case IE_NOMEMBER:
+		mes "找不到你的隊伍。";
+		close;
+	case IE_NOINSTANCE:
+		mes "你的隊伍沒有副本。";
+		close;
+	default:
+		mes "副本尚未準備完成，請稍後再試。";
+		close;
+	}
+	if (.@first) {
+		if (.@zeny > 0)
+			Zeny = Zeny - .@zeny;
+		setd "FreeInsCD_" + .@coll, gettimetick(2) + .@cool;
+		setd "FreeInsKey_" + .@coll + "$", .@key$;
+	}
+	if (getinstancevar('party, .@iid) == 0) {
+		setinstancevar('party, .@party, .@iid);
+		setinstancevar('leadername$, getpartyleader(.@party), .@iid);
+	}
+	end;
+}
+
+function	script	F_instancedestroy	{
+	mes "[^FF7700" + strnpcinfo(1) + "^000000]";
+	.@iid = instance_id(IM_PARTY);
+	if (!getcharid(1) || !.@iid) {
+		mes "你的隊伍目前沒有副本。";
+		close;
+	}
+	if (!is_party_leader()) {
+		mes "只有隊長可以銷毀副本。";
+		close;
+	}
+	.@n$ = instance_live_info(ILI_NAME, .@iid);
+	mes "確定要銷毀「" + .@n$ + "」嗎？";
+	mes "副本內的隊員會被傳送出來。";
+	next;
+	if (select("確定銷毀:取消") != 1) {
+		mes "[^FF7700" + strnpcinfo(1) + "^000000]";
+		mes "已取消。";
+		close;
+	}
+	instance_destroy .@iid;
+	setd "$@FreeInsMem_" + .@iid + "$", "";
+	setd "$@FreeInsKey_" + .@iid + "$", "";
+	mes "[^FF7700" + strnpcinfo(1) + "^000000]";
+	mes "「" + .@n$ + "」已銷毀。";
+	close;
+}
+
+//============================================================
+// F_REInstKey / F_REInstMarkEntered / F_REInstCanReenter
+//  記錄玩家本次消耗冷卻所進入的副本實例 ID，允許死亡回城或斷線後
+//  重進「同一場進行中的副本」（不可用於進入其他新副本，防繞過冷卻）。
+//============================================================
+function	script	F_REInstKey	{
+	.@n$ = getarg(0);
+	if (.@n$ == "舊古拉特海姆") return "ogh";
+	if (.@n$ == "面蟲之巢") return "face";
+	if (.@n$ == "霧之森迷宮") return "mist";
+	if (.@n$ == "幽靈皇宮") return "spa";
+	if (.@n$ == "恐怖玩具工廠") return "xmd";
+	if (.@n$ == "魔神殿") return "eom";
+	if (.@n$ == "危難中的查理斯頓") return "mcd";
+	if (.@n$ == "水花園") return "wg";
+	if (.@n$ == "水花園（困難）") return "wgh";
+	if (.@n$ == "失落時光農場") return "lost";
+	if (.@n$ == "柯爾記憶迷宮") return "cor";
+	if (.@n$ == "第二次探查歐斯") return "os2";
+	if (.@n$ == "OS 佔領戰") return "os1";
+	if (.@n$ == "安全區域 1") return "hg1";
+	if (.@n$ == "安全區域 2") return "hg2";
+	if (.@n$ == "Villa of Deception") return "vd1";
+	if (.@n$ == "Villa of Deception Advanced") return "vd2";
+	if (.@n$ == "Heart Hunter War Base 2") return "hh2";
+	if (.@n$ == "Sanctuary Purification") return "nyr";
+	if (.@n$ == "Werner Laboratory central room#2") return "slw2";
+	if (.@n$ == "Sky Fortress Invasion") return "sky";
+	if (.@n$ == "Villa of High Priest") return "vhp";
+	if (.@n$ == "The Maze of Oz") return "oz";
+	if (.@n$ == "Last room") return "uns";
+	if (.@n$ == "Infinite Space") return "infi";
+	if (.@n$ == "Nightmarish Jitterbug") return "jtb";
+	if (.@n$ == "Fenrir and Sarah") return "fnr";
+	if (.@n$ == "Half Moon In The Daylight") return "pop";
+	if (.@n$ == "Sealed OS") return "osb";
+	if (.@n$ == "Isle of Bios") return "bios";
+	if (.@n$ == "Morse's Cave") return "mors";
+	if (.@n$ == "Devil's Tower") return "tnm";
+	if (.@n$ == "Geffen Magic Tournament") return "gmt";
+	if (.@n$ == "Thanatos Tower") return "thn";
+	if (.@n$ == "舊古拉特海姆（挑戰模式）") return "ogh_c";
+	if (.@n$ == "A Gathering Place of Wolves") return "agow";
+	if (.@n$ == "Assault on the Airship") return "air";
+	if (.@n$ == "Sara's Memories") return "sara";
+	if (.@n$ == "Bakonawa Lake") return "bako";
+	if (.@n$ == "Bangungot Hospital 2F") return "bang";
+	if (.@n$ == "Buwaya Cave") return "buwa";
+	if (.@n$ == "Culvert") return "pump";
+	if (.@n$ == "Octopus Cave") return "oct";
+	if (.@n$ == "Poring Village") return "begi";
+	if (.@n$ == "Friday Dungeon") return "fri";
+	if (.@n$ == "Weekend Dungeon") return "wknd";
+	if (.@n$ == "Regenschirm") return "rgsr";
+	if (.@n$ == "Ritual of Blessing") return "mir2";
+	if (.@n$ == "Eclage Interior") return "ecl";
+	if (.@n$ == "Thor Gunsu Base") return "tcamp";
+	return "";
+}
+
+function	script	F_REInstMarkEntered	{
+	.@md_name$ = getarg(0);
+	.@key$ = callfunc("F_REInstKey", .@md_name$);
+	.@iid = instance_id(IM_PARTY);
+	if (.@key$ != "" && .@iid > 0)
+		setd "REInst_ReID_" + .@key$, .@iid;
+	return;
+}
+
+function	script	F_REInstCanReenter	{
+	.@md_name$ = getarg(0);
+	.@key$ = callfunc("F_REInstKey", .@md_name$);
+	.@iid = instance_id(IM_PARTY);
+	if (.@key$ != "" && .@iid > 0 && getd("REInst_ReID_" + .@key$) == .@iid && instance_live_info(ILI_NAME, .@iid) == .@md_name$)
+		return 1;
+	return 0;
+}
+
+//============================================================
+// F_REInstPullParty(副本名$, 入口地圖$, 最低等級, 冷卻任務ID, 進場賦予任務ID, 進場清除任務ID, 額外旗標)
+//  由隊長成功執行 instance_enter 後呼叫，自動將同在入口地圖且符合條件的線上隊員一併拉入副本。
+//  額外旗標 bitmask:
+//    1 = 失落時光農場：重設任務 8588 並清理舊火龍果尾巴(1000093~1000098)
+//    2 = 恐怖玩具工廠：檢查 SC_MONSTER_TRANSFORM，變身狀態不可拉入
+//    4 = 魔神殿：新進場時清除先前遺留的階段任務 7601~7604 與 7596
+//    8 = 第二次探查歐斯：新進場時重設討伐任務 12454
+//   16 = 聖域淨化：新進場時自動賦予任務 17522 與 17523
+//   32 = 魔神之塔：新進場時清除先前遺留的階段任務 7568~7576 與變數
+//============================================================
+function	script	F_REInstPullParty	{
+	.@md_name$ = getarg(0);
+	.@src_map$ = getarg(1);
+	.@min_lv = getarg(2, 0);
+	.@cd_quest = getarg(3, 0);
+	.@grant_q = getarg(4, 0);
+	.@erase_q = getarg(5, 0);
+	.@flags = getarg(6, 0);
+	.@party_id = getcharid(1);
+	.@leader_aid = getcharid(3);
+	if (.@party_id < 1 || !is_party_leader())
+		return;
+	getpartymember .@party_id, 1;
+	getpartymember .@party_id, 2;
+	.@cnt = $@partymembercount;
+	copyarray .@cid[0], $@partymembercid[0], .@cnt;
+	copyarray .@aid[0], $@partymemberaid[0], .@cnt;
+	for (.@i = 0; .@i < .@cnt; .@i++) {
+		if (.@aid[.@i] == .@leader_aid)
+			continue;
+		if (!isloggedin(.@aid[.@i], .@cid[.@i]))
+			continue;
+		if (!attachrid(.@aid[.@i]))
+			continue;
+		if (strcharinfo(3) != .@src_map$)
+			continue;
+		if (Hp <= 0 || checkvending() || checkchatting())
+			continue;
+		if (.@min_lv > 0 && BaseLevel < .@min_lv) {
+			dispbottom "等級不足 " + .@min_lv + "，無法隨隊長進入「" + .@md_name$ + "」。";
+			continue;
+		}
+		if ((.@flags & 2) && getstatus(SC_MONSTER_TRANSFORM, 1) > 0) {
+			dispbottom "變身狀態下無法隨隊長進入「" + .@md_name$ + "」。";
+			continue;
+		}
+		// 每日次數制：無冷卻，進場前清掉冷卻任務；重進同一場仍沿用 F_REInstCanReenter
+		.@m_reenter = callfunc("F_REInstCanReenter", .@md_name$);
+		if (.@cd_quest > 0 && checkquest(.@cd_quest, PLAYTIME) >= 0)
+			erasequest .@cd_quest;
+		if (instance_enter(.@md_name$) == IE_OK) {
+			if (!.@m_reenter) {
+				if (.@cd_quest > 0)
+					setquest .@cd_quest;
+				callfunc "F_REInstMarkEntered", .@md_name$;
+				if (.@erase_q > 0 && isbegin_quest(.@erase_q) > 0)
+					erasequest .@erase_q;
+				if (.@flags & 1) {
+					for (.@t = 1000093; .@t <= 1000098; .@t++) {
+						.@tc = countitem(.@t);
+						if (.@tc > 0)
+							delitem .@t, .@tc;
+					}
+					if (isbegin_quest(8588) > 0)
+						erasequest 8588;
+					setquest 8588;
+				}
+				else if (.@grant_q > 0 && isbegin_quest(.@grant_q) == 0) {
+					setquest .@grant_q;
+				}
+				if (.@flags & 4) {
+					for (.@q = 7601; .@q <= 7604; .@q++)
+						if (isbegin_quest(.@q)) erasequest .@q;
+					if (isbegin_quest(7596)) erasequest 7596;
+				}
+				if (.@flags & 8) {
+					if (isbegin_quest(12454) > 0)
+						erasequest 12454;
+					setquest 12454;
+				}
+				if (.@flags & 16) {
+					if (isbegin_quest(17522) == 0 && isbegin_quest(17524) == 0)
+						setquest 17522;
+					if (isbegin_quest(17523) == 0 && isbegin_quest(17526) == 0)
+						setquest 17523;
+				}
+				if (.@flags & 32) {
+					for (.@q = 7568; .@q <= 7576; .@q++)
+						if (isbegin_quest(.@q) > 0) erasequest .@q;
+					devil_tower_can_reenter = 0;
+					devil_tower_enter = 0;
+				}
+				dispbottom "已隨隊長一同進入「" + .@md_name$ + "」。";
+			} else {
+				dispbottom "已隨隊長重新返回進行中的「" + .@md_name$ + "」。";
+			}
+		}
+	}
+	attachrid(.@leader_aid);
+	return;
+}

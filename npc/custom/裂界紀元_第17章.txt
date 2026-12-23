@@ -1,0 +1,140 @@
+//============================================================
+//= 《裂界紀元》第 17 章：源庭
+//=   que_god01 = 源庭試煉殿    dali = 折疊時空出口
+//=   Rift_Ch17 0~5   Rift_Ch17Kills
+//= 稱號 1026 源庭訪客
+//= 39056 六柱共鳴石（mes 提及識之原核）
+//============================================================
+
+dali,140,120,4	script	時空觀測者#rift_ch17a	874,{
+	if (Rift_Ch16 < 5) {
+		mes "[時空觀測者]";
+		mes "時代旅人證明未齊。先完成第 16 章。";
+		close;
+	}
+	if (Rift_Ch17 < 1) Rift_Ch17 = 1;
+	if (Rift_Ch17 == 1) {
+		mes "[時空觀測者]";
+		mes "源庭短暫對凡人開放。六柱投影等著共鳴儀式。";
+		mes "取得的會是 ^0000FF識之原核^000000--與鏽蝕紀元識之遺物同源的未完成原型。";
+		next;
+		Rift_Ch17 = 2;
+		warp "que_god01",50,50;
+		close;
+	}
+	if (Rift_Ch17 < 5) {
+		mes "[時空觀測者]";
+		mes "要回源庭嗎？";
+		next;
+		if (select("進入源庭:離開") == 1)
+			warp "que_god01",50,50;
+		close;
+	}
+	mes "[時空觀測者]";
+	mes "折疊時空的裂口已標好。鏡淵競技場（prt_are01）已對你開放。";
+	next;
+	.@s = select("前往鏡淵競技場:進入源庭:重設稱號源庭訪客:離開");
+	if (.@s == 1)
+		warp "prt_are01",92,58;
+	else if (.@s == 2)
+		warp "que_god01",50,50;
+	else if (.@s == 3)
+		setchartitle 1026;
+	close;
+}
+
+que_god01,55,54,4	script	六柱投影·源#rift_ch17b	105,{
+	if (Rift_Ch17 < 2) {
+		mes "[源之投影]";
+		mes "......凡人，尚未獲准。";
+		close;
+	}
+	if (Rift_Ch17 == 2) {
+		mes "[源之投影]";
+		mes "虛淵者的墮落，被界外之無引誘。";
+		mes "共鳴前，先通過試煉--清除 ^FF00004 隻神柱試煉衛^000000。";
+		next;
+		Rift_Ch17 = 3;
+		Rift_Ch17Kills = 0;
+		close2;
+		donpcevent "裂界紀元_Ch17控制::OnTrial";
+		end;
+	}
+	if (Rift_Ch17 == 3) {
+		if (Rift_Ch17Kills < 4) {
+			mes "[源之投影]";
+			mes "試煉進度 " + Rift_Ch17Kills + " / 4。";
+			next;
+			if (select("再佈署試煉衛:離開") == 1)
+				donpcevent "裂界紀元_Ch17控制::OnTrial";
+			close;
+		}
+		mes "[源之投影]";
+		mes "收下六柱共鳴石。識之原核尚在成形--";
+		mes "黑祭司前身突襲過後，你會在折疊時空再見到它的輪廓。";
+		next;
+		mes "[系統]";
+		mes "（劇情提示：識之原核將於後續章節與識之遺物合一。）";
+		next;
+		getitem 39056,1;
+		setchartitle 1026;
+		Rift_Ch17 = 5;
+		announce "[裂界紀元] " + strcharinfo(0) + " 完成第 17 章「源庭」。", 0, "0x99CCFF", FW_NORMAL, 12;
+		mes "稱號「源庭訪客」、裝備「六柱共鳴石」。";
+		next;
+		if (select("前往鏡淵競技場:先回折疊時空") == 1) {
+			close2;
+			warp "prt_are01",92,58;
+			end;
+		}
+		close2;
+		warp "dali",140,120;
+		end;
+	}
+	mes "[源之投影]";
+	mes "鏡淵已在振動。去吧。";
+	next;
+	.@s = select("前往鏡淵競技場:重設稱號源庭訪客:離開");
+	if (.@s == 1)
+		warp "prt_are01",92,58;
+	else if (.@s == 2)
+		setchartitle 1026;
+	close;
+}
+
+que_god01,48,55,3	script	白無垢前世殘影#rift17c	746,{
+	if (Rift_Ch17 < 2) {
+		mes "[白衣殘影]";
+		mes "......太虛尚未立宗。";
+		close;
+	}
+	mes "[白無垢前世殘影]";
+	mes "將來若見太虛宗--請守住初心。";
+	mes "玉簡不該成為鎖鏈。";
+	close;
+}
+
+-	script	裂界紀元_Ch17控制	-1,{
+OnInit:
+	bindatcmd "riftch17", strnpcinfo(0) + "::OnGM", 60, 60;
+	end;
+OnGM:
+	dispbottom "[Ch17] Rift_Ch17=" + Rift_Ch17 + " Kills=" + Rift_Ch17Kills;
+	end;
+
+OnTrial:
+	killmonster "que_god01", "裂界紀元_Ch17控制::OnTDead";
+	monster "que_god01",42,45,"神柱試煉衛",31005,1,"裂界紀元_Ch17控制::OnTDead";
+	monster "que_god01",59,44,"神柱試煉衛",31005,1,"裂界紀元_Ch17控制::OnTDead";
+	monster "que_god01",42,54,"神柱試煉衛",31005,1,"裂界紀元_Ch17控制::OnTDead";
+	monster "que_god01",58,54,"神柱試煉衛",31005,1,"裂界紀元_Ch17控制::OnTDead";
+	mapannounce "que_god01", "[裂界紀元] 神柱試煉開始！", bc_map, "0xCC66FF";
+	end;
+OnTDead:
+	if (playerattached() && Rift_Ch17 == 3) {
+		Rift_Ch17Kills += 1;
+		if (Rift_Ch17Kills > 4) Rift_Ch17Kills = 4;
+		dispbottom "[裂界紀元] 試煉衛 " + Rift_Ch17Kills + " / 4";
+	}
+	end;
+}

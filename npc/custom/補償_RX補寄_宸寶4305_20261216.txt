@@ -1,0 +1,23 @@
+//============================================================
+//= RODEX 返還：宸寶 (aid 2000008 / cid 2001022) 4305 烏龜將軍卡片 x1
+//= Flag: $RX_RESTORE_CHENBAO_4305_1216
+//============================================================
+
+-	script	RxRestoreChenbao4305	-1,{
+OnInit:
+	if ($RX_RESTORE_CHENBAO_4305_1216) {
+		debugmes "RxRestoreChenbao4305: already done, skip";
+		end;
+	}
+	.sender$ = "系統補償";
+	.title$ = "12/9前原有MVP卡片補還";
+	.body$ = "經核對 12/9 前原有卡片紀錄，特此透過信箱返還您原本持有的烏龜將軍卡片 x1，請於信箱領取。自由仙境營運團隊 敬上";
+	deletearray .@items[0], 10;
+	deletearray .@qtys[0], 10;
+	setarray .@items[0], 4305;
+	setarray .@qtys[0], 1;
+	mail 2001022, .sender$, .title$, .body$, 0, .@items, .@qtys;
+	$RX_RESTORE_CHENBAO_4305_1216 = 1;
+	debugmes "RxRestoreChenbao4305: DONE mail cid=2001022 4305x1";
+	end;
+}

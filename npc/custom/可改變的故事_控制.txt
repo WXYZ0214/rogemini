@@ -1,0 +1,426 @@
+//===== Freedom RO - Changeable Story (Phase1-3) =================
+//= See: 可改變的故事.md | mapreg $STORY_* / account #PATH_*
+//================================================================
+
+function	script	story_can_bc_all	{
+	.@wd = gettime(DT_DAYOFWEEK);
+	.@h = gettime(DT_HOUR);
+	.@m = gettime(DT_MINUTE);
+	if ((.@wd == 1 || .@wd == 3 || .@wd == 5) && ((.@h == 21 && .@m >= 30) || (.@h == 22 && .@m < 45)))
+		return 0;
+	return 1;
+}
+
+function	script	story_add_stability	{
+	.@d = getarg(0);
+	$STORY_STABILITY = $STORY_STABILITY + .@d;
+	if ($STORY_STABILITY > 100) $STORY_STABILITY = 100;
+	if ($STORY_STABILITY < 0) $STORY_STABILITY = 0;
+	return;
+}
+
+function	script	story_sync_account	{
+	.@ymd = atoi(gettimestr("%Y%m%d", 21));
+	if (#PATH_STORY_YMD != .@ymd) {
+		#PATH_STORY_YMD = .@ymd;
+		#PATH_SEG1_DONE = 0;
+		#PATH_SEG2_DONE = 0;
+		#PATH_SEG3_DONE = 0;
+		#PATH_SEG4_DONE = 0;
+		#PATH_SEG2_CHOICE = 0;
+		#PATH_SEG4_CHOICE = 0;
+		#PATH_DAY_SCORE = 0;
+		#PATH_SEG3_KILL = 0;
+		#PATH_SEG4_SUBMIT = 0;
+		#PATH_CLAIMED = 0;
+		#PATH_PARTICIPANT_MARK = 0;
+		#PATH_EMERGENCY = 0;
+	}
+	return;
+}
+
+function	script	story_mark_participant	{
+	if (#PATH_PARTICIPANT_MARK)
+		return;
+	#PATH_PARTICIPANT_MARK = 1;
+	$STORY_PARTICIPANTS = $STORY_PARTICIPANTS + 1;
+	return;
+}
+
+function	script	story_in_window	{
+	if (!$STORY_ACTIVE)
+		return 0;
+	if ($STORY_OPEN_UNTIL <= 0)
+		return 0;
+	if (gettimetick(2) > $STORY_OPEN_UNTIL) {
+		if ($STORY_DEBUG)
+			return 1;
+		return 0;
+	}
+	return 1;
+}
+
+function	script	story_seg_complete	{
+	.@n = getarg(0);
+	.@result = getarg(1);
+	.@delta = getarg(2);
+	if (!$STORY_ACTIVE)
+		return 0;
+	setd "$STORY_SEG"+.@n+"_RESULT", .@result;
+	if (.@n == 1) {
+		if ($STORY_SEG1_STAB_TODAY < 16) {
+			.@add = .@delta;
+			if ($STORY_SEG1_STAB_TODAY + .@add > 16)
+				.@add = 16 - $STORY_SEG1_STAB_TODAY;
+			if (.@add > 0) {
+				callfunc "story_add_stability", .@add;
+				$STORY_SEG1_STAB_TODAY = $STORY_SEG1_STAB_TODAY + .@add;
+			}
+		}
+	} else
+		callfunc "story_add_stability", .@delta;
+	return 1;
+}
+
+
+function	script	story_rift_hook	{
+	if (!$STORY_ACTIVE)
+		return;
+	if ($STORY_DAY_END == 1) {
+		mes "^777777【傳聞】普隆德拉結界今日讀數穩定。^000000";
+		next;
+	} else if ($STORY_DAY_END == 2) {
+		mes "^777777【傳聞】結界外溢警報，與虛淵主線無直接干涉。^000000";
+		next;
+	} else if ($STORY_DAY_END == 3) {
+		mes "^777777【傳聞】監測標為臨界日，虛淵邊緣響應略增。^000000";
+		next;
+	} else if ($STORY_PHASE >= 1 && $STORY_PHASE <= 4) {
+		mes "^777777【傳聞】普隆德拉結界第 " + $STORY_PHASE + " 監測窗進行中。^000000";
+		next;
+	}
+	return;
+}
+
+function	script	story_update_route	{
+	.@c = getarg(0);
+	if (.@c == 1) #PATH_ROUTE = 1;
+	else if (.@c == 2) #PATH_ROUTE = 2;
+	else if (.@c == 3) #PATH_ROUTE = 3;
+	return;
+}
+
+function	script	story_rift_onkill	{
+	if (!$STORY_ACTIVE || $STORY_PHASE != 3)
+		return;
+	callfunc "story_sync_account";
+	if (!callfunc("story_in_window"))
+		return;
+	if (#PATH_SEG3_DONE)
+		return;
+	.@map$ = strcharinfo(3);
+	if (.@map$ != "prt_fild01" && .@map$ != "prt_fild02" && .@map$ != "prt_fild03" && .@map$ != "prt_fild04" && .@map$ != "prt_fild05" && .@map$ != "prt_fild08")
+		return;
+	if (getmonsterinfo(killedrid, MOB_LV) < 1)
+		return;
+	#PATH_SEG3_KILL = #PATH_SEG3_KILL + 1;
+	if (#PATH_SEG3_KILL < 15) {
+		dispbottom "【結界監測】擊殺進度：" + #PATH_SEG3_KILL + "/15", 0x66CCFF;
+		return;
+	}
+	#PATH_SEG3_DONE = 1;
+	#PATH_DAY_SCORE = #PATH_DAY_SCORE + 3;
+	callfunc "story_mark_participant";
+	callfunc "story_add_stability", 3;
+	$STORY_SEG3_DONE_CNT = $STORY_SEG3_DONE_CNT + 1;
+	if ($STORY_SEG3_DONE_CNT > 0 && ($STORY_SEG3_DONE_CNT % 50) == 0 && $STORY_SEG3_BONUS < 10) {
+		callfunc "story_add_stability", 1;
+		$STORY_SEG3_BONUS = $STORY_SEG3_BONUS + 1;
+	}
+	if ($STORY_SEG3_RESULT != 1)
+		setd "$STORY_SEG3_RESULT", 1;
+	dispbottom "【結界監測】第 3 節個人目標達成！", 0x66FF66;
+	return;
+}
+
+-	script	可改變的故事#ctrl	-1,{
+OnInit:
+	if (!$STORY_YMD)
+		$STORY_YMD = atoi(gettimestr("%Y%m%d", 21));
+	if ($STORY_STABILITY <= 0 && $STORY_PHASE == 0)
+		$STORY_STABILITY = 50;
+	.win_seg1 = 3600;
+	.win_seg2 = 3600;
+	.win_seg3 = 5400;
+	.win_seg4 = 5400;
+	bindatcmd "story", strnpcinfo(3) + "::OnAtcmd", 60, 99;
+	end;
+
+OnClock0005:
+	callsub L_NewDay;
+	end;
+
+OnClock0800:
+	callsub L_SegOpen, 1;
+	end;
+OnClock1200:
+	callsub L_SegOpen, 2;
+	end;
+OnClock1600:
+	callsub L_SegOpen, 3;
+	end;
+OnClock2000:
+	callsub L_SegOpen, 4;
+	end;
+
+OnClock2350:
+	callsub L_SettleDay;
+	end;
+
+OnAtcmd:
+	.@cmd$ = .@atcmd_parameters$[0];
+	if (.@cmd$ == "active") {
+		if (.@atcmd_parameters$[1] == "1") {
+			$STORY_ACTIVE = 1;
+			dispbottom "【可改變的故事】$STORY_ACTIVE=1";
+		} else {
+			$STORY_ACTIVE = 0;
+			dispbottom "【可改變的故事】$STORY_ACTIVE=0";
+		}
+		end;
+	}
+	if (.@cmd$ == "phase") {
+		if (.@atcmd_parameters$[1] != "") {
+			$STORY_PHASE = atoi(.@atcmd_parameters$[1]);
+			dispbottom "STORY_PHASE=" + $STORY_PHASE;
+		}
+		end;
+	}
+	if (.@cmd$ == "stability") {
+		if (.@atcmd_parameters$[1] != "") {
+			$STORY_STABILITY = atoi(.@atcmd_parameters$[1]);
+			if ($STORY_STABILITY > 100) $STORY_STABILITY = 100;
+			if ($STORY_STABILITY < 0) $STORY_STABILITY = 0;
+		}
+		dispbottom "STABILITY=" + $STORY_STABILITY;
+		end;
+	}
+	if (.@cmd$ == "end") {
+		if (.@atcmd_parameters$[1] != "") {
+			$STORY_DAY_END = atoi(.@atcmd_parameters$[1]);
+			callsub L_RefreshHidden;
+		}
+		dispbottom "DAY_END=" + $STORY_DAY_END;
+		end;
+	}
+	if (.@cmd$ == "reset") {
+		$STORY_PHASE = 0;
+		callsub L_NewDay;
+		$STORY_ACTIVE = 1;
+		dispbottom "【可改變的故事】已換日重置並啟用。";
+		end;
+	}
+	if (.@cmd$ == "open") {
+		.@n = atoi(.@atcmd_parameters$[1]);
+		if (.@n < 1) .@n = 1;
+		if (.@n > 4) .@n = 4;
+		callsub L_SegOpen, .@n;
+		dispbottom "已開啟第 " + .@n + " 節。";
+		end;
+	}
+	if (.@cmd$ == "settle") {
+		callsub L_SettleDay;
+		dispbottom "已執行日結算。";
+		end;
+	}
+	if (.@cmd$ == "status") {
+		dispbottom "ACTIVE=" + $STORY_ACTIVE + " YMD=" + $STORY_YMD + " PHASE=" + $STORY_PHASE + " STAB=" + $STORY_STABILITY + " CARRY=" + $STORY_CARRY + " END=" + $STORY_DAY_END;
+		dispbottom "SEG1-4=" + $STORY_SEG1_RESULT + "/" + $STORY_SEG2_RESULT + "/" + $STORY_SEG3_RESULT + "/" + $STORY_SEG4_RESULT + " WIN2=" + $STORY_SEG2_WIN + " WIN4=" + $STORY_SEG4_WIN;
+		end;
+	}
+	dispbottom "用法：@story active 0|1 | phase n | stability n | end 1|2|3 | reset | open n | settle | status";
+	end;
+
+L_NewDay:
+	.@ymd = atoi(gettimestr("%Y%m%d", 21));
+	if ($STORY_YMD == .@ymd && $STORY_PHASE >= 5)
+		end;
+	if ($STORY_DAY_END == 1)
+		$STORY_CARRY = 5;
+	else if ($STORY_DAY_END == 2)
+		$STORY_CARRY = -5;
+	else
+		$STORY_CARRY = 0;
+	.@base = 50 + $STORY_CARRY;
+	if (.@base < 0) .@base = 0;
+	if (.@base > 100) .@base = 100;
+	$STORY_YMD = .@ymd;
+	$STORY_PHASE = 0;
+	$STORY_STABILITY = .@base;
+	$STORY_SEG1_RESULT = 0;
+	$STORY_SEG2_RESULT = 0;
+	$STORY_SEG3_RESULT = 0;
+	$STORY_SEG4_RESULT = 0;
+	$STORY_SEG2_VOTE_A = 0;
+	$STORY_SEG2_VOTE_B = 0;
+	$STORY_SEG2_VOTE_C = 0;
+	$STORY_SEG2_WIN = 0;
+	$STORY_SEG4_VOTE_A = 0;
+	$STORY_SEG4_VOTE_B = 0;
+	$STORY_SEG4_WIN = 0;
+	$STORY_DAY_END = 0;
+	$STORY_PARTICIPANTS = 0;
+	$STORY_SEG3_DONE_CNT = 0;
+	$STORY_SEG3_BONUS = 0;
+	$STORY_SEG1_STAB_TODAY = 0;
+	$STORY_OPEN_UNTIL = 0;
+	callsub L_RefreshHidden;
+	return;
+
+OnRefreshHidden:
+	callsub L_RefreshHidden;
+	end;
+
+L_SegOpen:
+	.@n = getarg(0);
+	if (!$STORY_ACTIVE)
+		return;
+	if (.@n == 3)
+		callsub L_ResolveSeg2;
+	if (.@n == 5)
+		return;
+	if ($STORY_DEBUG) {
+	} else if ($STORY_PHASE >= .@n && $STORY_OPEN_UNTIL > gettimetick(2))
+		return;
+	$STORY_PHASE = .@n;
+	if (.@n == 1) .@w = .win_seg1;
+	else if (.@n == 2) {
+		.@w = .win_seg2;
+		$STORY_SEG2_VOTE_A = 0;
+		$STORY_SEG2_VOTE_B = 0;
+		$STORY_SEG2_VOTE_C = 0;
+		$STORY_SEG2_WIN = 0;
+	} else if (.@n == 3) .@w = .win_seg3;
+	else .@w = .win_seg4;
+	$STORY_OPEN_UNTIL = gettimetick(2) + .@w;
+	.@msg$ = "【結界監測】第 " + .@n + " 監測窗開啟。請至普隆德拉委託處協助。";
+	mapannounce "prontera", .@msg$, bc_map, "0x6699FF";
+	return;
+
+L_ResolveSeg2:
+	if ($STORY_SEG2_WIN > 0)
+		return;
+	.@a = $STORY_SEG2_VOTE_A;
+	.@b = $STORY_SEG2_VOTE_B;
+	.@c = $STORY_SEG2_VOTE_C;
+	.@tot = .@a + .@b + .@c;
+	if (.@tot < 10) {
+		$STORY_SEG2_WIN = 1;
+		callfunc "story_add_stability", 3;
+		$STORY_SEG2_RESULT = 1;
+		return;
+	}
+	.@max = .@a;
+	$STORY_SEG2_WIN = 1;
+	if (.@b > .@max) { .@max = .@b; $STORY_SEG2_WIN = 2; }
+	if (.@c > .@max) { .@max = .@c; $STORY_SEG2_WIN = 3; }
+	if (.@b == .@max && $STORY_SEG2_WIN != 2 && .@b == .@a)
+		$STORY_SEG2_WIN = 1;
+	if (.@c == .@max && .@c == .@a && .@a == .@b)
+		$STORY_SEG2_WIN = 2;
+	if ($STORY_SEG2_WIN == 1) callfunc "story_add_stability", 10;
+	else if ($STORY_SEG2_WIN == 2) callfunc "story_add_stability", 6;
+	else {
+		callfunc "story_add_stability", 12;
+		$STORY_SEG3_RISK = 1;
+	}
+	$STORY_SEG2_RESULT = 1;
+	return;
+
+L_ResolveSeg4:
+	if ($STORY_SEG4_WIN > 0)
+		return;
+	.@a = $STORY_SEG4_VOTE_A;
+	.@b = $STORY_SEG4_VOTE_B;
+	.@tot = .@a + .@b;
+	if (.@tot < 5) {
+		$STORY_SEG4_WIN = 1;
+		callfunc "story_add_stability", 3;
+		return;
+	}
+	if (.@a >= .@b) {
+		$STORY_SEG4_WIN = 1;
+		callfunc "story_add_stability", 10;
+	} else {
+		$STORY_SEG4_WIN = 2;
+		callfunc "story_add_stability", 5;
+	}
+	return;
+
+L_SettleDay:
+	if (!$STORY_ACTIVE)
+		return;
+	if ($STORY_PHASE == 5 && $STORY_DAY_END > 0)
+		return;
+	callsub L_ResolveSeg2;
+	callsub L_ResolveSeg4;
+	.@succ = 0;
+	if ($STORY_SEG1_RESULT == 1) .@succ++;
+	if ($STORY_SEG2_RESULT == 1) .@succ++;
+	if ($STORY_SEG3_RESULT == 1) .@succ++;
+	if ($STORY_SEG4_RESULT == 1) .@succ++;
+	.@va = $STORY_SEG2_VOTE_A;
+	.@vb = $STORY_SEG2_VOTE_B;
+	.@vc = $STORY_SEG2_VOTE_C;
+	.@split = 0;
+	if (.@va > 0 && .@vb > 0 && .@vc > 0) {
+		.@mx = .@va;
+		.@mn = .@va;
+		if (.@vb > .@mx) .@mx = .@vb;
+		if (.@vc > .@mx) .@mx = .@vc;
+		if (.@vb < .@mn) .@mn = .@vb;
+		if (.@vc < .@mn) .@mn = .@vc;
+		if (.@mx - .@mn <= 3)
+			.@split = 1;
+	}
+	if ($STORY_STABILITY >= 45 && $STORY_STABILITY <= 55 && .@split && .@succ < 3)
+		$STORY_DAY_END = 3;
+	else if ($STORY_STABILITY >= 55 || ($STORY_STABILITY >= 45 && .@succ >= 3))
+		$STORY_DAY_END = 1;
+	else
+		$STORY_DAY_END = 2;
+	$STORY_PHASE = 5;
+	callsub L_RefreshHidden;
+	.@end$ = "外溢";
+	if ($STORY_DAY_END == 1)
+		.@end$ = "穩定";
+	else if ($STORY_DAY_END == 3)
+		.@end$ = "臨界";
+	.@msg$ = "【結界監測】今日結界：" + .@end$ + "（指數 " + $STORY_STABILITY + "）。請至委託處領取謝禮。";
+	if (callfunc("story_can_bc_all"))
+		announce .@msg$, bc_all, "0x99CCFF";
+	else
+		mapannounce "prontera", .@msg$, bc_map, "0x99CCFF";
+	return;
+
+L_RefreshHidden:
+	donpcevent "結界監測委託處::OnUpdateWaitingRoom";
+	if ($STORY_DAY_END == 1) {
+		enablenpc "故事記錄員#A";
+		disablenpc "故事記錄員#B";
+		disablenpc "故事記錄員#C";
+	} else if ($STORY_DAY_END == 2) {
+		disablenpc "故事記錄員#A";
+		enablenpc "故事記錄員#B";
+		disablenpc "故事記錄員#C";
+	} else if ($STORY_DAY_END == 3) {
+		disablenpc "故事記錄員#A";
+		disablenpc "故事記錄員#B";
+		enablenpc "故事記錄員#C";
+	} else {
+		disablenpc "故事記錄員#A";
+		disablenpc "故事記錄員#B";
+		disablenpc "故事記錄員#C";
+	}
+	return;
+}

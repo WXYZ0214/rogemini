@@ -1,0 +1,1053 @@
+//===== rAthena Script =======================================
+//= iRO 2008 Christmas Event
+//===== By: ==================================================
+//= Kisuka
+//===== Current Version: =====================================
+//= 1.1
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= iRO Christmas Event. (2008)
+//= Create Music Box and Cake.
+//= Play card game with Santa.
+//= Create Santa Suits.
+//=
+//= NOTE: Must enable X-mas08 mobs in mob_db2.
+//===== Additional Comments: =================================
+//= 1.0 First version. [Kisuka]
+//= 1.1 Fixed some issues, revamped the whole script. [Kisuka]
+//============================================================
+
+// Caroller - Music Box
+//============================================================
+prontera,226,306,4	script	報佳音者#iROxmas08	79,{
+	if (iROxmas08carol < 1 || iROxmas08carol == 3) {
+		if (iROxmas08carol == 3) {
+			mes "[報佳音者]";
+			mes "叮叮噹！叮叮噹！鈴聲響叮噹！";
+			mes "噢！坐在敞篷雪橇上多有趣啊，嘿！";
+			next;
+			mes "[報佳音者]";
+			mes "聖誕快樂！";
+			mes "嘿！你！想到聖誕節時你腦中浮現什麼？";
+			next;
+		} else {
+			mes "[報佳音者]";
+			mes "叮叮噹！叮叮噹！鈴聲響叮噹！";
+			next;
+			specialeffect EF_GLORIA;
+			mes "[報佳音者]";
+			mes "噢！坐在一馬敞篷雪橇上多有趣啊！";
+			next;
+			mes "[報佳音者]";
+			mes "聖誕快樂！";
+			if (Sex == SEX_MALE) {
+				mes "嘿，男孩！想到什麼時";
+			} else {
+				mes "嘿，女孩！想到什麼時";
+			}
+			mes "你會想到聖誕節？";
+			next;
+		}
+		switch(select("聖誕老人:禮物盒:頌歌:聖誕服裝:假聖誕老人安東尼奧")) {
+
+			case 1:
+				mes "[報佳音者]";
+				mes "聖誕老人！";
+				mes "你真天真！！";
+				mes "啊！";
+				next;
+				mes "[報佳音者]";
+				mes "告訴你一個秘密！";
+				mes "有傳聞說聖誕老人一整年都住在某個村莊裡。";
+				next;
+				mes "[報佳音者]";
+				mes "但現在!!!";
+				mes "在這個聖誕季節!!";
+				mes "你們可以在盧恩-米德加茲的五個村莊見到聖誕老人！";
+				next;
+				mes "[報佳音者]";
+				mes "如果你贏過聖誕老人，就能得到禮物。你想試試嗎？";
+				next;
+				emotion ET_SMILE;
+				mes "[報佳音者]";
+				mes "報佳音者的熱門新聞！哈！";
+				mes "這不是大新聞嗎？";
+				close;
+
+			case 2:
+				mes "[報佳音者]";
+				mes "禮物盒？！好的！";
+				mes "在頭上打開禮物不是很刺激嗎！！";
+				next;
+				mes "[報佳音者]";
+				mes "總之，你知道嗎...";
+				mes "有個壞人，假聖誕老人搶走了好聖誕老人的禮物！";
+				next;
+				mes "[報佳音者]";
+				mes "而且，他對禮物施了壞魔法，讓它們變成了怪物！";
+				next;
+				emotion ET_SMILE;
+				mes "[報佳音者]";
+				mes "報佳音者的熱門新聞！哈！";
+				mes "不是很驚人嗎？";
+				close;
+
+			case 3:
+				if (iROxmas08carol == 3) {
+					mes "[報佳音者]";
+					mes "啊，音樂盒很有用。";
+					next;
+					mes "[報佳音者]";
+					mes "雖然我們不能如計畫在村莊演奏，但你能帶著它也不錯。";
+					next;
+					mes "[報佳音者]";
+					mes "我們想一起享受頌歌... 希望能拿到水晶碎片！";
+					next;
+					mes "[報佳音者]";
+					mes "如果你能拿到^0000FF歌唱水晶碎片^000000，請交給我好嗎？";
+					next;
+					select("當然，我可以給你一些。");
+					if (countitem(6092) < 6) {
+						mes "[報佳音者]";
+						mes "好的，拜託了。";
+						next;
+						mes "[報佳音者]";
+						mes "如果你能拿到^0000FF歌唱水晶碎片^000000，請交給我好嗎？";
+						close;
+					} else {
+						mes "[報佳音者]";
+						mes "哇，你有了。";
+						next;
+						mes "[報佳音者]";
+						mes "我可以為你烤蛋糕，還可以在蛋糕上刻你的名字，如果你要的話！";
+						next;
+						if (select("不用了，謝謝。:請刻上我的名字。") == 2) {
+							mes "[報佳音者]";
+							mes "感謝你的幫忙！";
+							next;
+							mes "[報佳音者]";
+							mes "這個巨大的世界裡住了很多人！";
+							mes "很多人希望聽到頌歌，但我總是缺少水晶碎片。";
+							next;
+							mes "[報佳音者]";
+							mes "如果你能拿到^0000FF歌唱水晶碎片^000000，請交給我好嗎？";
+							next;
+							emotion ET_SMILE;
+							delitem 6092,6;
+							getnameditem 12354,strcharinfo(0);
+							mes "[報佳音者]";
+							mes "在這個聖誕季節，讓我們關心身邊的人吧！";
+							close;
+						} else {
+							mes "[報佳音者]";
+							mes "噢！";
+							mes "害羞！";
+							next;
+							mes "[報佳音者]";
+							mes "總之，非常感謝你的幫忙。";
+							next;
+							mes "[報佳音者]";
+							mes "這個巨大的世界裡住了很多人！";
+							mes "很多人希望聽到頌歌，但我總是缺少水晶碎片。";
+							next;
+							mes "[報佳音者]";
+							mes "如果你能拿到^0000FF歌唱水晶碎片^000000，請交給我好嗎？";
+							next;
+							emotion ET_SMILE;
+							delitem 6092,6;
+							getitem 12354,1;
+							mes "[報佳音者]";
+							mes "在這個聖誕季節，讓我們關心身邊的人吧！";
+							close;
+						}
+					}
+				}
+					mes "[報佳音者]";
+					mes "你知道聖誕節吧！";
+					mes "說到聖誕節...";
+					mes "...是頌歌！！！";
+					mes "我一直在等待這個時刻";
+					mes "聖誕節來了！";
+					next;
+					mes "[報佳音者]";
+					mes "但現在不像以前那樣到處都有頌歌，感受不到聖誕氣氛。";
+					next;
+					mes "[報佳音者]";
+					mes "所以，我在普隆德拉安裝了歌唱水晶...";
+					next;
+					mes "[報佳音者]";
+					mes "但那個混蛋安東尼奧打破了水晶！";
+					next;
+					mes "[報佳音者]";
+					mes "禮物盒被安東尼奧施了魔法變成了怪物，怪物吃掉了水晶碎片！";
+					next;
+					mes "[報佳音者]";
+					mes "我太傷心了，因為歌唱水晶一直是各村莊許多孩子的希望。";
+					next;
+					if (select("沒有其他方式報佳音了嗎？:在魯提可以聽到頌歌。") == 2) {
+						mes "[報佳音者]";
+						mes "然後一輩子每個聖誕節都待在那裡？";
+						next;
+						mes "["+strcharinfo(0)+"]";
+						mes "什麼？你什麼意思？";
+						next;
+						mes "[報佳音者]";
+						mes "噢，算了。";
+						mes "啊...";
+						close;
+					}
+					mes "[報佳音者]";
+					mes "也許，為村莊製作點唱機相當困難，但音樂盒或許可行。";
+					next;
+					mes "[報佳音者]";
+					mes "我們需要被怪物吃掉的^0000FF歌唱水晶碎片^000000。";
+					next;
+					mes "[報佳音者]";
+					mes "請帶來^0000FF6個歌唱水晶碎片^000000，你會得到禮物作為獎勵！";
+					next;
+					mes "[報佳音者]";
+					mes "聽起來很酷吧!!";
+					next;
+					select("........................");
+					mes "[報佳音者]";
+					mes "...為什麼那樣盯著我看？";
+					next;
+					mes "[報佳音者]";
+					mes "你在想我們的計畫總是被搞砸，對吧？";
+					next;
+					mes "[報佳音者]";
+					mes "我知道我們不擅長管理東西，但我們的獎勵很好，對吧？";
+					next;
+					select("........................");
+					mes "[報佳音者]";
+					mes "嘿，我們對你不錯...";
+					next;
+					select("........................");
+					mes "[報佳音者]";
+					mes "你對我太殘忍了！";
+					mes "壞！壞！";
+					next;
+					mes "[報佳音者]";
+					mes "拜託，為了我們孩子的希望！！！？";
+					mes "請從^0000FF暴走禮物盒^000000帶來6個歌唱水晶碎片！";
+					next;
+					emotion ET_OK;
+					mes "[報佳音者]";
+					mes "它們絕對如其名一樣凶殘。";
+					mes "請去吧！";
+					set iROxmas08carol,1;
+					close;
+
+			case 4:
+				mes "[報佳音者]";
+				mes "聖誕服裝!!";
+				mes "你知道嗎，怪物現在穿的聖誕服裝不是正品！";
+				next;
+				mes "[報佳音者]";
+				mes "傳聞是魯提的設計師製作了這些服裝。";
+				next;
+				mes "[報佳音者]";
+				mes "每年冒險者都挑戰攻擊假聖誕老人安東尼奧，但他的帽子和服裝讓人追不上！";
+				next;
+				mes "[報佳音者]";
+				mes "它們裡面有什麼特殊能力嗎？";
+				mes "聖誕村莊裡還有設計師... 何不請她製作那套服裝？";
+				next;
+				emotion ET_SMILE;
+				mes "[報佳音者]";
+				mes "報佳音者的熱門新聞！哈！";
+				mes "很熱門吧？";
+				close;
+
+
+			case 5:
+				mes "[報佳音者]";
+				mes "安-東-尼-奧！！！";
+				mes "據我所聞，這個安東尼奧和以前大不相同。";
+				next;
+				mes "[報佳音者]";
+				mes "自從他逃離人群後，他似乎相當堅定。";
+				next;
+				mes "[報佳音者]";
+				mes "而且他不再孤單了... 我是這麼聽說的...";
+				next;
+				emotion ET_SMILE;
+				mes "[報佳音者]";
+				mes "報佳音者的熱門新聞！哈！";
+				mes "很熱門吧？";
+				close;
+		}
+	}
+	
+	if (iROxmas08carol == 1) {
+		if (countitem(6092) < 6) {
+			mes "[報佳音者]";
+			mes "也許，為村莊製作點唱機相當困難，但音樂盒或許可行。";
+			next;
+			mes "[報佳音者]";
+			mes "我們需要被怪物吃掉的^0000FF歌唱水晶碎片^000000。";
+			next;
+			mes "[報佳音者]";
+			mes "請帶來^0000FF6個歌唱水晶碎片^000000，你會得到禮物作為獎勵！";
+			next;
+			mes "[報佳音者]";
+			mes "為了這個世界所有的孩子!!!";
+			mes "請從^0000FF暴走禮物盒^000000帶來^0000FF歌唱水晶碎片^000000！";
+			next;
+			emotion ET_OK;
+			mes "[報佳音者]";
+			mes "小心！";
+			mes "它們絕對如其名一樣凶殘。";
+			mes "保重!!!";
+			close;
+		} else {
+			specialeffect EF_GLORIA;
+			mes "[報佳音者]";
+			mes "別哭，別哭！";
+			mes "如果你在哭，聖誕老人不會給你禮物。";
+			next;
+			mes "[報佳音者]";
+			select("我拿到了！");
+			mes "[報佳音者]";
+			mes "哇，你拿到了！";
+			mes "他們很殘忍，不是嗎？";
+			mes "很高興再見到你。";
+			next;
+			mes "[報佳音者]";
+			mes "一起數吧！";
+			mes "... ...";
+			mes "六個！！";
+			next;
+			mes "[報佳音者]";
+			mes "好了！我們可以開始用水晶碎片製作音樂盒了。";
+			next;
+			mes "[報佳音者]";
+			mes "我們會放大水晶碎片的聲音，通過音樂盒播放。";
+			next;
+			mes "[報佳音者]";
+			mes "你知道的，像點唱機一樣的音樂盒！";
+			next;
+			mes "[報佳音者]";
+			mes "它很方便。你可以帶著它，也能在任何地方聽甜美的頌歌。";
+			mes "聽起來很酷吧！？";
+			next;
+			mes "[報佳音者]";
+			mes "所以，我們需要更多材料。";
+			mes "^0000FF10個樹幹、1個鐵匠之錘、1個歡喜之星、10個黏稠液、1個3克拉鑽石^000000！";
+			next;
+			delitem 6092,6;
+			emotion ET_OK;
+			set iROxmas08carol,2;
+			mes "[報佳音者]";
+			mes "那些都是需要的。";
+			mes "這不簡單嗎？";
+			close;
+		}
+	}
+	
+	if (iROxmas08carol == 2) {
+		if (countitem(1019) < 10 || countitem(1005) < 1 || countitem(7312) < 1 || countitem(938) < 10 || countitem(732) < 1) {
+			mes "[報佳音者]";
+			mes "我們可以用歌唱水晶碎片製作音樂盒。";
+			mes "它很方便，你可以在任何地方聽頌歌。聽起來酷吧？";
+			next;
+			mes "[報佳音者]";
+			mes "所以，我們需要更多材料。";
+			mes "^0000FF10個樹幹、1個鐵匠之錘、1個歡喜之星、10個黏稠液、1個3克拉鑽石^000000！";
+			next;
+			emotion ET_OK;
+			mes "[報佳音者]";
+			mes "這就是所有需要的。";
+			mes "這不簡單嗎？";
+			close;
+		} else {
+			specialeffect EF_GLORIA;
+			mes "[報佳音者]";
+			mes "叮叮噹，叮叮噹，";
+			mes "鈴聲響叮噹！";
+			mes "噢坐在上面多有趣，在";
+			mes "一...匹...馬...敞篷...雪橇！！！";
+			next;
+			mes "[報佳音者]";
+			mes "哇！";
+			mes "你回來了！";
+			mes "材料都帶來了嗎？";
+			next;
+			mes "[報佳音者]";
+			mes "好！";
+			mes "不用猶豫！開始製作音樂盒吧。";
+			next;
+			mes "[報佳音者]";
+			specialeffect EF_REPAIRWEAPON;
+			mes "鐵匠敲打木箱... 我們塑形框架。";
+			next;
+			mes "[報佳音者]";
+			//(effect - stones from ground?)
+			mes "請用歌唱水晶碎片做柱子，鑽石做支柱，黏稠液做膠水。";
+			next;
+			mes "[報佳音者]";
+			specialeffect EF_HIT2;
+			mes "然後...";
+			mes "我們用歡喜之星裝飾...";
+			next;
+			mes "[報佳音者]";
+			specialeffect EF_SUFFRAGIUM;
+			mes "最後一步...!";
+			mes "注入生命！";
+			next;
+			mes "[報佳音者]";
+			mes "完成了！！！";
+			next;
+			mes "[報佳音者]";
+			mes "太酷了！不是很可愛嗎！！？！";
+			next;
+			mes "[報佳音者]";
+			mes "你照我要求的做了，我會如約給你禮物。";
+			next;
+			mes "[報佳音者]";
+			mes "一個，是這個音樂盒。";
+			mes "請在各個村莊播放這個音樂盒！";
+			next;
+			mes "[報佳音者]";
+			mes "另一個禮物是特製成你名字形狀的聖誕蛋糕！";
+			mes "我做了這個你名字形狀的蛋糕！";
+			next;
+			mes "[報佳音者]";
+			mes "別擔心，味道不錯。";
+			next;
+			emotion ET_OK;
+			getitem 2784,1;
+			getnameditem 12354,strcharinfo(0);
+			delitem 1019,10;
+			delitem 1005,1;
+			delitem 7312,1;
+			delitem 938,10;
+			delitem 732,1;
+			set iROxmas08carol,3;
+			mes "[報佳音者]";
+			mes "非常感謝。";
+			mes "聖誕快樂！";
+			mes "祝你假期愉快！";
+			close;
+		}
+	}
+}
+
+// Santa Claus - Card Game
+//============================================================
+-	script	聖誕老人#iROxmas08::08santa	718,{
+	mes "[聖誕老人]";
+	mes "哇！今年你調皮還是乖巧？";
+	mes "好了，想到聖誕節時你腦中浮現什麼？";
+	next;
+	switch(select("報佳音:聖誕老人:禮物盒:聖誕服裝:沒什麼...")) {
+	
+	case 1:
+		mes "[聖誕老人]";
+		mes "報佳音！很好！";
+		mes "甜美的頌歌總是讓聖誕節更快樂！！！";
+		next;
+		mes "[聖誕老人]";
+		mes "沒錯，頌歌將歡樂傳遍世界？";
+		close;
+
+	case 2:
+		mes "[聖誕老人]";
+		if (Sex == SEX_MALE) {
+			mes "呵呵呵！真是個好男孩！";
+		} else {
+			mes "呵呵呵！真是個好女孩！";
+		}
+		next;
+		mes "[聖誕老人]";
+		mes "但要小心四處遊蕩的假聖誕老人。";
+		mes "你聽說過安東尼奧嗎？他每年聖誕節都會入侵村莊。";
+		next;
+		mes "[聖誕老人]";
+		mes "他偷了我的禮物，還攻擊玩具和魯提附近的冒險者。";
+		next;
+		mes "[聖誕老人]";
+		mes "壞聖誕老人破壞了我們好聖誕老人的名聲！";
+		mes "世界聖誕老人組織認為這是個嚴重的情況。";
+		close;
+	
+	case 3:
+		mes "[聖誕老人]";
+		mes "禮物盒！聽起來不錯！";
+		mes "聖誕節早上醒來時打開禮物盒真是太刺激了！！！";
+		next;
+		mes "[聖誕老人]";
+		mes "但現在我們的禮物很少了，因為安東尼奧偷走了我的禮物袋。";
+		next;
+		mes "[聖誕老人]";
+		mes "很多冒險者試圖追上他，但他不容易被抓到。";
+		next;
+		mes "[聖誕老人]";
+		mes "總之讓那些冒險者去追他吧，我有個小遊戲給你。";
+		next;
+		mes "[聖誕老人]";
+		mes "如果你贏了我，我會給你一個小禮物！";
+		next;
+		mes "[聖誕老人]";
+		mes "你想和我玩遊戲嗎？";
+		next;
+		if (select("不用了，謝謝。:好的，我想。") == 1) {
+			mes "[聖誕老人]";
+			mes "噢，別害怕。";
+			mes "如果你今年有點調皮，我不會在襪子裡塞煤炭。";
+			next;
+			mes "[聖誕老人]";
+			mes "整個聖誕季節我都會在這裡，改變心意時來找我。";
+			close;
+		}
+		if (gettimetick(2) < SantaCardTime) {
+			mes "[聖誕老人]";
+			mes "嗯... 你最近玩過遊戲了對吧？";
+			next;
+			mes "[聖誕老人]";
+			mes "你可以每小時嘗試一次遊戲。";
+			mes "請一小時後再來找我。";
+			close;
+		}
+		set .@SantaCardTurn,0;
+		set .@SantaCardWins,0;
+		mes "[聖誕老人]";
+		mes "哇！你真酷！";
+		next;
+		mes "[聖誕老人]";
+		mes "讓我解釋遊戲規則。";
+		next;
+		mes "[聖誕老人]";
+		mes "很簡單。";
+		mes "我會從三張牌中選一張：波利卡片、幽靈波利卡片和天使波利卡片。";
+		mes "猜中我選的牌你就贏了！";
+		next;
+		mes "[聖誕老人]";
+		mes "5次中猜對3次，我就送你禮物。";
+		mes "開始吧！";
+		next;
+		while(.@SantaCardTurn != 5) {
+			emotion ET_BLABLA;
+			mes "[聖誕老人]";
+			mes "先讓我洗牌... 好!!!";
+			next;
+			specialeffect EF_HIT1;
+			mes "[聖誕老人]";
+			mes "一！";
+			next;
+			specialeffect EF_HIT2;
+			mes "[聖誕老人]";
+			mes "二！";
+			next;
+			specialeffect EF_HIT3;
+			mes "[聖誕老人]";
+			mes "三！";
+			next;
+			specialeffect EF_STEAL;
+			mes "[聖誕老人]";
+			mes "我只拿一張！";
+			next;
+			cutin "sorry",4;
+			mes "[聖誕老人]";
+			mes "我只拿一張！";
+			mes "請猜猜是什麼。";
+			next;
+			switch(select("波利:天使波利:幽靈波利")) {
+				case 1:
+					mes "["+strcharinfo(0)+"]";
+					mes "嗯...我選波利！";
+					set .@SantaCardP,1;
+					next;
+					break;
+
+				case 2:
+					mes "["+strcharinfo(0)+"]";
+					mes "嗯...我選天使波利！";
+					set .@SantaCardP,2;
+					next;
+					break;
+
+				case 3:
+					mes "["+strcharinfo(0)+"]";
+					mes "嗯...我選幽靈波利！";
+					set .@SantaCardP,3;
+					next;
+			}
+			mes "[聖誕老人]";
+			mes "看看！！";
+			mes "一！二！三！";
+			set .@SantaCardNpc, rand(1,3);
+			next;
+			mes "[聖誕老人]";
+			mes "看看！！";
+			mes "一！二！三！";
+			if (.@SantaCardNpc == 1) {
+				cutin "???????",4; // Poring Card
+			}
+			else if (.@SantaCardNpc == 2) {
+				cutin "?????????",4; // Angeling Card
+			}
+			else if (.@SantaCardNpc == 3) {
+				cutin "??????????",4; // Ghostring Card
+			}
+			next;
+			set .@SantaCardTurn,.@SantaCardTurn+1;
+			if (.@SantaCardP == .@SantaCardNpc) {
+				set .@SantaCardWins,.@SantaCardWins+1;
+				emotion ET_SURPRISE;
+				emotion ET_AHA, playerattached();
+				cutin "",255;
+				mes "[聖誕老人]";
+				mes "你很幸運。";
+				mes "下一次你能猜對嗎？";
+				next;
+			} else {
+				emotion ET_SURPRISE;
+				emotion ET_HUK, playerattached();
+				cutin "",255;
+				mes "[聖誕老人]";
+				mes "唉，也許下次...";
+				next;
+			}
+		}
+		if (.@SantaCardWins < 3) {
+			mes "["+strcharinfo(0)+"]";
+			mes "這只是運氣。";
+			mes "讓我再試一次!!";
+			next;
+			mes "[聖誕老人]";
+			mes "隨時都可以。";
+			close;
+		} else {
+			mes "[聖誕老人]";
+			mes "你太厲害了！";
+			next;
+			mes "[聖誕老人]";
+			mes "這個禮物是給你的。";
+			mes "把手伸進袋子裡只拿一個。";
+			set .@SantaCardPrize, rand(1,12);
+			next;
+			if (.@SantaCardPrize == 1) {
+				getitem 12354,2;
+			}
+			else if (.@SantaCardPrize == 2) {
+				getitem 595,3;
+			}
+			else if (.@SantaCardPrize == 3) {
+				getitem 593,3;
+			}
+			else if (.@SantaCardPrize == 4) {
+				getitem 12236,3;
+			}
+			else if (.@SantaCardPrize == 5) {
+				getitem 538,10;
+			}
+			else if (.@SantaCardPrize == 6) {
+				getitem 14546,10;
+			}
+			else if (.@SantaCardPrize == 7) {
+				getitem 5136,1;
+			}
+			else if (.@SantaCardPrize == 8) {
+				getitem 603,1;
+			}
+			else if (.@SantaCardPrize == 9) {
+				getitem 12130,1;
+			}
+			else if (.@SantaCardPrize == 10) {
+				getitem 14550,10;
+			}
+			else if (.@SantaCardPrize == 11) {
+				getitem 12132,3;
+			}
+			else if (.@SantaCardPrize == 12) {
+				getitem 594,3;
+			}
+			set SantaCardTime,gettimetick(2)+3600;
+			mes "[聖誕老人]";
+			mes "做得好！謝謝你和我玩牌！";
+			mes "聖誕快樂！";
+			close;
+		}
+
+	case 4:
+		mes "[聖誕老人]";
+		mes "你是說聖誕老人和年輕人那種時尚服裝！？！";
+		mes "輕便、時尚，還能保暖！";
+		next;
+		mes "[聖誕老人]";
+		mes "以前有設計師來我家為我製作聖誕服裝。";
+		mes "你有什麼想法嗎？";
+		close;
+	
+	case 5:
+		mes "[聖誕老人]";
+		mes "........................";
+		next;
+		mes "[聖誕老人]";
+		mes "........................";
+		if (Sex == SEX_MALE) {
+			mes "噢！可憐的男孩...";
+		} else {
+			mes "噢！可憐的女孩...";
+		}
+		next;
+		mes "[聖誕老人]";
+		mes "........................";
+		if (Sex == SEX_MALE) {
+			mes "噢！可憐的男孩...";
+		} else {
+			mes "噢！可憐的女孩...";
+		}
+		mes "...";
+		next;
+		mes "[聖誕老人]";
+		mes "你應該敞開心胸感受聖誕精神！";
+		mes "一旦你這樣做，我相信你能想到什麼。";
+		close;
+	}
+}
+
+payon,171,109,4	duplicate(08santa)	聖誕老人#0801	718
+prontera,156,285,4	duplicate(08santa)	聖誕老人#0802	718
+alberta,117,66,4	duplicate(08santa)	聖誕老人#0803	718
+geffen,119,70,4	duplicate(08santa)	聖誕老人#0804	718
+morocc,158,104,4	duplicate(08santa)	聖誕老人#0805	718
+
+// Louise Kim - Santa Suit
+//============================================================
+xmas_in,89,92,4	script	露易絲金#iROxmas08	714,{
+	mes "[露易絲金]";
+	mes "我一直在想聖誕老人穿著太無聊的服裝有多無聊。";
+	mes "太無聊了！";
+	next;
+	mes "[露易絲金]";
+	mes "我能為他做個華麗的風格！";
+	next;
+	mes "[露易絲金]";
+	mes "我曾為惡名昭彰的安東尼奧做過服裝！";
+	mes "追上他那麼難的原因，是他的衣服被賦予了強大的力量！";
+	mes "我為它們祝福了好運！";
+	next;
+	emotion ET_THROB;
+	mes "[露易絲金]";
+	mes "高級訂製服！！";
+	mes "相當豪華但賣得很好 ~";
+	next;
+	mes "[露易絲金]";
+	mes "嘿輸家們！";
+	mes "如果你幫我跑個小任務，就能分享我的時尚品味。";
+	next;
+	mes "[露易絲金]";
+	mes "你有興趣嗎？";
+	next;
+	if (select("不要。:好的，拜託。") == 1) {
+		mes "[露易絲金]";
+		mes "啊！";
+		mes "你真傻！你失去了大好機會！";
+		next;
+		emotion ET_SMILE;
+		mes "[露易絲金]";
+		mes "想接任務的話之後來找我。";
+		mes "我，露易絲金，大度到下次還能接受你。";
+		close;
+	}
+	mes "[露易絲金]";
+	mes "你真酷。";
+	next;
+	mes "[露易絲金]";
+	mes "別擔心這個任務。";
+	mes "沒那麼難。";
+	mes "我只是需要一些材料。那些超出我能力的事...",
+	next;
+	mes "[露易絲金]";
+	mes "總之，你能幫我帶些東西嗎？";
+	next;
+	if (select("有何不可？你需要什麼？:抱歉，沒時間。") == 2) {
+		emotion ET_SMILE;
+		mes "[露易絲金]";
+		mes "什麼？";
+		mes "你一定會後悔的。";
+		mes "以後不會再有機會了。";
+		close;
+	}
+	mes "[露易絲金]";
+	mes "好了，你很酷!!";
+	mes "你需要帶來：^0000FF棉襯衫、3瓶紅色藥水、聖水、4張包裝紙、包裝蕾絲^000000。";
+	next;
+	mes "[露易絲金]";
+	mes "如果你帶來所有材料，我能製作華麗的聖誕服裝。";
+	next;
+	if (countitem(2301) < 1 || countitem(501) < 3 || countitem(523) < 1 || countitem(7175) < 4 || countitem(7174) < 1) {
+			mes "[露易絲金]";
+			mes "如果你帶來所有材料，我會免費製作一套精美的服裝...";
+			next;
+			emotion ET_THROB;
+			mes "[露易絲金]";
+			mes "如果有興趣請再來找我。";
+			close;
+	} else {
+		select("給你。");
+		emotion ET_OK;
+		mes "[露易絲金]";
+		mes "噢！好！";
+		mes "別拖延了。";
+		mes "我會展示我無限的能力。";
+		next;
+		mes "-她把所有東西倒進鍋裡-";
+		mes "-連襯衫也進去了！-";
+		mes "-她熟練地取出來-";
+		mes "-唱著許多祝福。-";;
+		next;
+		specialeffect EF_BLESSING;
+		emotion ET_DELIGHT;
+		mes "[露易絲金]";
+		mes "由設計師露易絲金製作！";
+		mes "今晚全世界都會受到祝福！";
+		next;
+		mes "-把紅色藥水倒進另一個鍋-";
+		mes "-然後攪拌所有部分。-";;
+		mes "-把棉襯衫放進去-";
+		mes "-為感恩的心染色。-";;
+		mes "-一線一線-";
+		mes "-一繩一繩-";
+		mes "-數算你的祝福並歌唱！-";
+		next;
+		specialeffect EF_GLORIA;
+		emotion ET_DELIGHT;
+		mes "[露易絲金]";
+		mes "由設計師露易絲金製作！";
+		mes "今晚全世界都會受到祝福！";
+		next;
+		mes "-她在編織衣服-";
+		mes "-用鉤針-";
+		mes "-以她高超的技巧。-";;
+		mes "-散播你的祝福，-";
+		mes "-歡呼和善意！-";
+		next;
+		specialeffect EF_BENEDICTIO;
+		emotion ET_THROB;
+		mes "[露易絲金]";
+		mes "這真是奇蹟！";
+		mes "我是世界的天才。";
+		mes "藝術家，露易絲金！！！";
+		next;
+		mes "[露易絲金]";
+		mes "好了！是不是很棒？";
+		mes "你想怎麼稱呼都行。";
+		mes "我的時尚光芒四射。";
+		mes "我不羨慕設計師皮耶。";
+		next;
+		emotion ET_SMILE;
+		mes "[露易絲金]";
+		mes "我本該得到豐厚的報酬，但既然是聖誕節，就免費吧！";
+		next;
+		delitem 2301,1;
+		delitem 501,3;
+		delitem 523,1;
+		delitem 7175,4;
+		delitem 7174,1;
+		getitem 12132,1;
+		mes "[露易絲金]";
+		mes "去炫耀這些精美的衣服吧。沒有我露易絲金就沒有這些。";
+		close;
+	}
+}
+
+// Monsters
+//============================================================
+prt_fild00,0,0	monster	聖誕南瓜	1244,5
+prt_fild00,0,0	monster	聖誕哥布林	1245,5
+prt_fild00,0,0	monster	聖誕甜餅	1246,5
+prt_fild00,0,0	monster	安東尼奧	1247,1
+
+prt_fild01,0,0	monster	聖誕南瓜	1244,5
+prt_fild01,0,0	monster	聖誕哥布林	1245,5
+prt_fild01,0,0	monster	聖誕甜餅	1246,5
+prt_fild01,0,0	monster	安東尼奧	1247,1
+
+prt_fild02,0,0	monster	聖誕南瓜	1244,5
+prt_fild02,0,0	monster	聖誕哥布林	1245,5
+prt_fild02,0,0	monster	聖誕甜餅	1246,5
+prt_fild02,0,0	monster	安東尼奧	1247,1
+
+prt_fild03,0,0	monster	聖誕南瓜	1244,5
+prt_fild03,0,0	monster	聖誕哥布林	1245,5
+prt_fild03,0,0	monster	聖誕甜餅	1246,5
+prt_fild03,0,0	monster	安東尼奧	1247,1
+
+prt_fild04,0,0	monster	聖誕南瓜	1244,5
+prt_fild04,0,0	monster	聖誕哥布林	1245,5
+prt_fild04,0,0	monster	聖誕甜餅	1246,5
+prt_fild04,0,0	monster	安東尼奧	1247,1
+
+prt_fild05,0,0	monster	聖誕南瓜	1244,5
+prt_fild05,0,0	monster	聖誕哥布林	1245,5
+prt_fild05,0,0	monster	聖誕甜餅	1246,5
+prt_fild05,0,0	monster	安東尼奧	1247,1
+
+prt_fild06,0,0	monster	聖誕南瓜	1244,5
+prt_fild06,0,0	monster	聖誕哥布林	1245,5
+prt_fild06,0,0	monster	聖誕甜餅	1246,5
+prt_fild06,0,0	monster	安東尼奧	1247,1
+
+prt_fild07,0,0	monster	聖誕南瓜	1244,5
+prt_fild07,0,0	monster	聖誕哥布林	1245,5
+prt_fild07,0,0	monster	聖誕甜餅	1246,5
+prt_fild07,0,0	monster	安東尼奧	1247,1
+
+prt_fild08,0,0	monster	聖誕南瓜	1244,5
+prt_fild08,0,0	monster	聖誕哥布林	1245,5
+prt_fild08,0,0	monster	聖誕甜餅	1246,5
+prt_fild08,0,0	monster	安東尼奧	1247,1
+
+prt_fild09,0,0	monster	聖誕南瓜	1244,5
+prt_fild09,0,0	monster	聖誕哥布林	1245,5
+prt_fild09,0,0	monster	聖誕甜餅	1246,5
+prt_fild09,0,0	monster	安東尼奧	1247,1
+
+prt_fild10,0,0	monster	聖誕南瓜	1244,5
+prt_fild10,0,0	monster	聖誕哥布林	1245,5
+prt_fild10,0,0	monster	聖誕甜餅	1246,5
+prt_fild10,0,0	monster	安東尼奧	1247,1
+
+prt_fild11,0,0	monster	聖誕南瓜	1244,5
+prt_fild11,0,0	monster	聖誕哥布林	1245,5
+prt_fild11,0,0	monster	聖誕甜餅	1246,5
+prt_fild11,0,0	monster	安東尼奧	1247,1
+
+pay_fild01,0,0	monster	聖誕南瓜	1244,5
+pay_fild01,0,0	monster	聖誕哥布林	1245,5
+pay_fild01,0,0	monster	聖誕甜餅	1246,5
+pay_fild01,0,0	monster	安東尼奧	1247,1
+
+pay_fild02,0,0	monster	聖誕南瓜	1244,5
+pay_fild02,0,0	monster	聖誕哥布林	1245,5
+pay_fild02,0,0	monster	聖誕甜餅	1246,5
+pay_fild02,0,0	monster	安東尼奧	1247,1
+
+pay_fild03,0,0	monster	聖誕南瓜	1244,5
+pay_fild03,0,0	monster	聖誕哥布林	1245,5
+pay_fild03,0,0	monster	聖誕甜餅	1246,5
+pay_fild03,0,0	monster	安東尼奧	1247,1
+
+pay_fild04,0,0	monster	聖誕南瓜	1244,5
+pay_fild04,0,0	monster	聖誕哥布林	1245,5
+pay_fild04,0,0	monster	聖誕甜餅	1246,5
+pay_fild04,0,0	monster	安東尼奧	1247,1
+
+pay_fild05,0,0	monster	聖誕南瓜	1244,5
+pay_fild05,0,0	monster	聖誕哥布林	1245,5
+pay_fild05,0,0	monster	聖誕甜餅	1246,5
+pay_fild05,0,0	monster	安東尼奧	1247,1
+
+pay_fild06,0,0	monster	聖誕南瓜	1244,5
+pay_fild06,0,0	monster	聖誕哥布林	1245,5
+pay_fild06,0,0	monster	聖誕甜餅	1246,5
+pay_fild06,0,0	monster	安東尼奧	1247,1
+
+pay_fild07,0,0	monster	聖誕南瓜	1244,5
+pay_fild07,0,0	monster	聖誕哥布林	1245,5
+pay_fild07,0,0	monster	聖誕甜餅	1246,5
+pay_fild07,0,0	monster	安東尼奧	1247,1
+
+pay_fild08,0,0	monster	聖誕南瓜	1244,5
+pay_fild08,0,0	monster	聖誕哥布林	1245,5
+pay_fild08,0,0	monster	聖誕甜餅	1246,5
+pay_fild08,0,0	monster	安東尼奧	1247,1
+
+pay_fild09,0,0	monster	聖誕南瓜	1244,5
+pay_fild09,0,0	monster	聖誕哥布林	1245,5
+pay_fild09,0,0	monster	聖誕甜餅	1246,5
+pay_fild09,0,0	monster	安東尼奧	1247,1
+
+pay_fild10,0,0	monster	聖誕南瓜	1244,5
+pay_fild10,0,0	monster	聖誕哥布林	1245,5
+pay_fild10,0,0	monster	聖誕甜餅	1246,5
+pay_fild10,0,0	monster	安東尼奧	1247,1
+
+pay_fild11,0,0	monster	聖誕南瓜	1244,5
+pay_fild11,0,0	monster	聖誕哥布林	1245,5
+pay_fild11,0,0	monster	聖誕甜餅	1246,5
+pay_fild11,0,0	monster	安東尼奧	1247,1
+
+gef_fild00,0,0	monster	聖誕南瓜	1244,5
+gef_fild00,0,0	monster	聖誕哥布林	1245,5
+gef_fild00,0,0	monster	聖誕甜餅	1246,5
+gef_fild00,0,0	monster	安東尼奧	1247,1
+
+gef_fild01,0,0	monster	聖誕南瓜	1244,5
+gef_fild01,0,0	monster	聖誕哥布林	1245,5
+gef_fild01,0,0	monster	聖誕甜餅	1246,5
+gef_fild01,0,0	monster	安東尼奧	1247,1
+
+gef_fild02,0,0	monster	聖誕南瓜	1244,5
+gef_fild02,0,0	monster	聖誕哥布林	1245,5
+gef_fild02,0,0	monster	聖誕甜餅	1246,5
+gef_fild02,0,0	monster	安東尼奧	1247,1
+
+gef_fild03,0,0	monster	聖誕南瓜	1244,5
+gef_fild03,0,0	monster	聖誕哥布林	1245,5
+gef_fild03,0,0	monster	聖誕甜餅	1246,5
+gef_fild03,0,0	monster	安東尼奧	1247,1
+
+gef_fild04,0,0	monster	聖誕南瓜	1244,5
+gef_fild04,0,0	monster	聖誕哥布林	1245,5
+gef_fild04,0,0	monster	聖誕甜餅	1246,5
+gef_fild04,0,0	monster	安東尼奧	1247,1
+
+gef_fild05,0,0	monster	聖誕南瓜	1244,5
+gef_fild05,0,0	monster	聖誕哥布林	1245,5
+gef_fild05,0,0	monster	聖誕甜餅	1246,5
+gef_fild05,0,0	monster	安東尼奧	1247,1
+
+gef_fild06,0,0	monster	聖誕南瓜	1244,5
+gef_fild06,0,0	monster	聖誕哥布林	1245,5
+gef_fild06,0,0	monster	聖誕甜餅	1246,5
+gef_fild06,0,0	monster	安東尼奧	1247,1
+
+gef_fild07,0,0	monster	聖誕南瓜	1244,5
+gef_fild07,0,0	monster	聖誕哥布林	1245,5
+gef_fild07,0,0	monster	聖誕甜餅	1246,5
+gef_fild07,0,0	monster	安東尼奧	1247,1
+
+gef_fild08,0,0	monster	聖誕南瓜	1244,5
+gef_fild08,0,0	monster	聖誕哥布林	1245,5
+gef_fild08,0,0	monster	聖誕甜餅	1246,5
+gef_fild08,0,0	monster	安東尼奧	1247,1
+
+gef_fild09,0,0	monster	聖誕南瓜	1244,5
+gef_fild09,0,0	monster	聖誕哥布林	1245,5
+gef_fild09,0,0	monster	聖誕甜餅	1246,5
+gef_fild09,0,0	monster	安東尼奧	1247,1
+
+gef_fild10,0,0	monster	聖誕南瓜	1244,5
+gef_fild10,0,0	monster	聖誕哥布林	1245,5
+gef_fild10,0,0	monster	聖誕甜餅	1246,5
+gef_fild10,0,0	monster	安東尼奧	1247,1
+
+gef_fild11,0,0	monster	聖誕南瓜	1244,5
+gef_fild11,0,0	monster	聖誕哥布林	1245,5
+gef_fild11,0,0	monster	聖誕甜餅	1246,5
+gef_fild11,0,0	monster	安東尼奧	1247,1
+
+gef_fild12,0,0	monster	聖誕南瓜	1244,5
+gef_fild12,0,0	monster	聖誕哥布林	1245,5
+gef_fild12,0,0	monster	聖誕甜餅	1246,5
+gef_fild12,0,0	monster	安東尼奧	1247,1
+
+gef_fild13,0,0	monster	聖誕南瓜	1244,5
+gef_fild13,0,0	monster	聖誕哥布林	1245,5
+gef_fild13,0,0	monster	聖誕甜餅	1246,5
+gef_fild13,0,0	monster	安東尼奧	1247,1
+
+gef_fild14,0,0	monster	聖誕南瓜	1244,5
+gef_fild14,0,0	monster	聖誕哥布林	1245,5
+gef_fild14,0,0	monster	聖誕甜餅	1246,5
+gef_fild14,0,0	monster	安東尼奧	1247,1
+
+xmas_fild01,0,0	monster	聖誕南瓜	1244,5
+xmas_fild01,0,0	monster	聖誕哥布林	1245,5
+xmas_fild01,0,0	monster	聖誕甜餅	1246,5
+xmas_fild01,0,0	monster	安東尼奧	1247,1

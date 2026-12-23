@@ -1,0 +1,217 @@
+//============================================================
+//= 《裂界紀元》第 22 章：六柱盟主
+//=   1@def01 / 1@def02 / 1@def03 = 六柱陣三路
+//=   Rift_Ch22 0~5   Rift_Ch22A/B/C（各路擊殺 0~2）
+//= 稱號 1031 六柱盟主
+//= 39062 陣眼指揮手套
+//============================================================
+
+1@def01,52,58,4	script	六柱陣眼#rift_ch22a	105,{
+	if (Rift_Ch21 < 5) {
+		mes "[陣眼]";
+		mes "源之薪火未至。先完成第 21 章。";
+		close;
+	}
+	if (Rift_Ch22 < 1) Rift_Ch22 = 1;
+	if (Rift_Ch22 == 1) {
+		mes "[陣眼]";
+		mes "時之沙漏、生之玉簡、識之眼、心之鈴、空之鍵、源之薪火--安放。";
+		mes "四風格聯軍來襲。請分三路各清 ^FF00002 隻指揮官影^000000。";
+		next;
+		mes "[陣眼]";
+		mes "A 路：此地　B 路：1@def02　C 路：1@def03";
+		next;
+		Rift_Ch22 = 2;
+		Rift_Ch22A = 0;
+		Rift_Ch22B = 0;
+		Rift_Ch22C = 0;
+		close2;
+		donpcevent "裂界紀元_Ch22控制::OnLaneA";
+		end;
+	}
+	if (Rift_Ch22 == 2) {
+		mes "[陣眼]";
+		mes "A " + Rift_Ch22A + "/2　B " + Rift_Ch22B + "/2　C " + Rift_Ch22C + "/2";
+		next;
+		.@m = select("再佈署 A 路:前往 B 路:前往 C 路:回報完成:離開");
+		if (.@m == 1) {
+			close2;
+			donpcevent "裂界紀元_Ch22控制::OnLaneA";
+			end;
+		}
+		if (.@m == 2) {
+			warp "1@def02",50,50;
+			close;
+		}
+		if (.@m == 3) {
+			warp "1@def03",50,47;
+			close;
+		}
+		if (.@m == 4) {
+			if (Rift_Ch22A < 2 || Rift_Ch22B < 2 || Rift_Ch22C < 2) {
+				mes "三路未齊。";
+				close;
+			}
+			mes "[陣眼]";
+			mes "陣成。莫爾德肉身潰散，靈魂逃入虛淵--第 23 章。";
+			next;
+			getitem 39062,1;
+			setchartitle 1031;
+			Rift_Ch22 = 5;
+			announce "[裂界紀元] " + strcharinfo(0) + " 完成第 22 章「六柱盟主」。", 0, "0x99CCFF", FW_NORMAL, 12;
+			mes "稱號「六柱盟主」、裝備「陣眼指揮手套」。";
+			next;
+			if (select("前往虛淵入口:稍後再說") == 1) {
+				close2;
+				warp "dali",140,115;
+				end;
+			}
+			close;
+		}
+		close;
+	}
+	mes "[陣眼]";
+	mes "裂口已開。虛淵領域等你。";
+	next;
+	.@s = select("前往虛淵入口:重設稱號六柱盟主:離開");
+	if (.@s == 1) {
+		warp "dali",140,115;
+		end;
+	}
+	if (.@s == 2)
+		setchartitle 1031;
+	close;
+}
+
+1@def02,50,53,4	script	賽蓮娜·鎮守#rift_ch22b	101,{
+	if (Rift_Ch22 < 2) {
+		mes "[賽蓮娜]";
+		mes "先回 A 路陣眼報到。";
+		close;
+	}
+	if (Rift_Ch22 == 2) {
+		if (Rift_Ch22B < 2) {
+			mes "[賽蓮娜]";
+			mes "B 路進度 " + Rift_Ch22B + " / 2。幫我壓住指揮官影！";
+			next;
+			if (Rift_Ch22B == 0) {
+				mes "[賽蓮娜]";
+				mes "先幫你佈署一波。";
+				next;
+				close2;
+				donpcevent "裂界紀元_Ch22控制::OnLaneB";
+				end;
+			}
+			.@b = select("再佈署 B 路:回 A 路陣眼:離開");
+			if (.@b == 1) {
+				close2;
+				donpcevent "裂界紀元_Ch22控制::OnLaneB";
+				end;
+			}
+			if (.@b == 2)
+				warp "1@def01",50,50;
+			close;
+		}
+		mes "[賽蓮娜]";
+		mes "B 路穩了。回陣眼匯合。";
+		next;
+		if (select("回 A 路陣眼:離開") == 1)
+			warp "1@def01",50,50;
+		close;
+	}
+	mes "[賽蓮娜]";
+	mes "陣已成。";
+	close;
+}
+
+1@def03,55,49,4	script	白無垢·鎮守#rift_ch22c	746,{
+	if (Rift_Ch22 < 2) {
+		mes "[白無垢]";
+		mes "先回 A 路陣眼。";
+		close;
+	}
+	if (Rift_Ch22 == 2) {
+		if (Rift_Ch22C < 2) {
+			mes "[白無垢]";
+			mes "C 路進度 " + Rift_Ch22C + " / 2。別讓聯軍穿陣。";
+			next;
+			if (Rift_Ch22C == 0) {
+				mes "[白無垢]";
+				mes "我先放出指揮官影。";
+				next;
+				close2;
+				donpcevent "裂界紀元_Ch22控制::OnLaneC";
+				end;
+			}
+			.@c = select("再佈署 C 路:回 A 路陣眼:離開");
+			if (.@c == 1) {
+				close2;
+				donpcevent "裂界紀元_Ch22控制::OnLaneC";
+				end;
+			}
+			if (.@c == 2)
+				warp "1@def01",50,50;
+			close;
+		}
+		mes "[白無垢]";
+		mes "C 路清完。回陣眼。";
+		next;
+		if (select("回 A 路陣眼:離開") == 1)
+			warp "1@def01",50,50;
+		close;
+	}
+	mes "[白無垢]";
+	mes "......風靜了。";
+	close;
+}
+
+-	script	裂界紀元_Ch22控制	-1,{
+OnInit:
+	bindatcmd "riftch22", strnpcinfo(0) + "::OnGM", 60, 60;
+	end;
+OnGM:
+	dispbottom "[Ch22] Rift_Ch22=" + Rift_Ch22 + " A=" + Rift_Ch22A + " B=" + Rift_Ch22B + " C=" + Rift_Ch22C;
+	end;
+
+OnLaneA:
+	killmonster "1@def01", "裂界紀元_Ch22控制::OnADead";
+	monster "1@def01",42,40,"聯軍指揮官影·A",31006,1,"裂界紀元_Ch22控制::OnADead";
+	monster "1@def01",57,40,"聯軍指揮官影·A",31006,1,"裂界紀元_Ch22控制::OnADead";
+	mapannounce "1@def01", "[裂界紀元] A 路指揮官影出現！", bc_map, "0xFF9966";
+	end;
+OnADead:
+	if (playerattached() && Rift_Ch22 == 2) {
+		Rift_Ch22A += 1;
+		if (Rift_Ch22A > 2) Rift_Ch22A = 2;
+		dispbottom "[裂界紀元] A 路 " + Rift_Ch22A + " / 2";
+	}
+	end;
+
+OnLaneB:
+	killmonster "1@def02", "裂界紀元_Ch22控制::OnBDead";
+	monster "1@def02",40,39,"聯軍指揮官影·B",31006,1,"裂界紀元_Ch22控制::OnBDead";
+	monster "1@def02",55,39,"聯軍指揮官影·B",31006,1,"裂界紀元_Ch22控制::OnBDead";
+	mapannounce "1@def02", "[裂界紀元] B 路指揮官影出現！", bc_map, "0xFF9966";
+	end;
+OnBDead:
+	if (playerattached() && Rift_Ch22 == 2) {
+		Rift_Ch22B += 1;
+		if (Rift_Ch22B > 2) Rift_Ch22B = 2;
+		dispbottom "[裂界紀元] B 路 " + Rift_Ch22B + " / 2";
+	}
+	end;
+
+OnLaneC:
+	killmonster "1@def03", "裂界紀元_Ch22控制::OnCDead";
+	monster "1@def03",42,40,"聯軍指揮官影·C",31006,1,"裂界紀元_Ch22控制::OnCDead";
+	monster "1@def03",58,43,"聯軍指揮官影·C",31006,1,"裂界紀元_Ch22控制::OnCDead";
+	mapannounce "1@def03", "[裂界紀元] C 路指揮官影出現！", bc_map, "0xFF9966";
+	end;
+OnCDead:
+	if (playerattached() && Rift_Ch22 == 2) {
+		Rift_Ch22C += 1;
+		if (Rift_Ch22C > 2) Rift_Ch22C = 2;
+		dispbottom "[裂界紀元] C 路 " + Rift_Ch22C + " / 2";
+	}
+	end;
+}

@@ -1,0 +1,1370 @@
+//===== rAthena Script ======================================= 
+//= Rogue Skills Quests
+//===== By: ================================================== 
+//= Lupus, Reddozen
+//===== Current Version: ===================================== 
+//= 1.8
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Quests for skills: CLose Confine
+//===== Additional Comments: ================================= 
+//= 1.4 Rescripted to Aegis 10.3 stadards. [L0ne_W0lf]
+//= 1.5 Fixed bad NPC header data to comply with rev. 11603. [L0ne_W0lf]
+//= 1.6 Bug fixes as pointed out by Brainstorm in bugreport:351 [L0ne_W0lf]
+//= 1.6a Fixed(?) antoher problem (NPCs not disabling) hopefully. [L0ne_W0lf]
+//= 1.6b Corrected a Typo error with "rouge". (bugreport:909) [Samuray22]
+//= 1.7 Replaced effect numerics with constants. [L0ne_W0lf]
+//= 1.8 Some cleaning. [Euphy]
+//============================================================
+
+in_rogue,359,177,0	script	#killershow01	-1,{
+OnInit:
+	disablenpc "#killershow01";
+	end;
+
+OnEnable:
+	enablenpc "#killershow01";
+	initnpctimer;
+	end;
+
+OnDisable:
+	stopnpctimer;
+	disablenpc "#killershow01";
+	end;
+
+OnTimer1000:
+	enablenpc "Killer#Rogueguild";
+	end;
+
+OnTimer120000:
+	disablenpc "Killer#Rogueguild";
+	end;
+
+OnTimer150000:
+	disablenpc "Killer#Rogueguild";
+	disablenpc "#killershow01";
+	end;
+}
+
+in_rogue,357,174,2	script	Killer#Rogueguild	705,1,1,{
+OnInit:
+	disablenpc "Killer#Rogueguild";
+	end;
+
+OnTouch_:
+	if (ROG_SK == 10) {
+		specialeffect2 EF_CHANGECOLD;
+		specialeffect EF_CHANGEWIND;
+		specialeffect2 EF_LIGHTSPHERE;
+		set ROG_SK,11;
+		mes "[殺手]";
+		mes "你、你對我";
+		mes "做了什麼？！";
+		mes "動、動不了……！";
+		next;
+		mes "[海賈拉．葛雷格]";
+		mes "喔？我沒想到";
+		mes "你這麼快就能施展";
+		mes "纏繞！";
+		mes "太驚人了，真是太驚人了！";
+		mes "現在正是你精通";
+		mes "這個技能的好機會……";
+		next;
+		mes "[海賈拉．葛雷格]";
+		mes "仔細聽好。";
+		mes "我要你拿這個殺手";
+		mes "練習預判對手的";
+		mes "移動意圖。";
+		mes "你應該能從他的氣息看出他打算往哪個方向移動。";
+		next;
+		mes "[海賈拉．葛雷格]";
+		mes "如果他打算往左移動，";
+		mes "氣息會是白色；";
+		mes "往右移動則是黃色；";
+		mes "如果他打算往後退，";
+		mes "則是淡紅色。";
+		next;
+		setarray .@Effects[1],EF_CHANGECOLD,EF_CHANGEWIND,EF_CHANGEEARTH;
+		for(set .@lim_1,0; .@lim_1<10; set .@lim_1,.@lim_1+1) {
+			set .@move_1,rand(1,3);
+			specialeffect .@Effects[.@move_1];
+			if (select("擋住他的左邊:擋住他的右邊:阻斷他的退路") == .@move_1) {
+				mes "^3355FF那名殺手依然";
+				mes "動彈不得，一臉";
+				mes "茫然！此刻，";
+				mes "你把纏繞這個技能";
+				mes "運用得完美無缺！^000000";
+				specialeffect EF_POTION1;
+				specialeffect2 EF_POTION7;
+			}
+			else {
+				mes "^3355FF等等——！";
+				mes "不知為何，你察覺";
+				mes "這並不是那名殺手";
+				mes "此刻要移動的方向，";
+				mes "於是自然而然地修正了動作。^000000";
+				mes "^3355FF你成功取回了";
+			}
+			next;
+		}
+		mes "傳說中的採卓培";
+		mes "所寫下的無價";
+		mes "技能書。^000000";
+		mes "唔嗚嗚……";
+		close2;
+		disablenpc "Killer#Rogueguild";
+		donpcevent "#killershow01::OnDisable";
+		end;
+	}
+	else if (ROG_SK == 11) {
+		mes "[殺手]";
+		mes "還、還是……";
+		mes "動、動不了！";
+		mes "嗯？啊，是超越自我後";
+		close2;
+		disablenpc "Killer#Rogueguild";
+		donpcevent "#killershow01::OnDisable";
+		end;
+	}
+	end;
+}
+
+in_rogue,355,179,0	script	Haijara Greg#rogueguild	46,{
+	if (BaseJob == Job_Rogue) {
+		if (ROG_SK == 12 && Upper == 1) {
+			mes "[海賈拉．葛雷格]";
+			mes "造成的失憶嗎？";
+			mes "那我就再教你一次";
+			mes "纏繞這個技能。";
+			mes "神行太保啊。";
+			specialeffect2 EF_LIGHTSPHERE;
+			skill "RG_CLOSECONFINE",1,SKILL_PERM;
+			set ROG_SK,13;
+			close;
+		}
+		else if (ROG_SK == 13 && Upper == 1) {
+			mes "[海賈拉．葛雷格]";
+			mes "記得把你的能力";
+			mes "用在那些";
+			mes "真正該被盯上的";
+			mes "敵人身上。祝你好運，冒險者。";
+			mes "你、你是怎麼找到這個";
+			mes "地方的？我還以為這間";
+			close;
+		}
+		else {
+			if (ROG_SK < 1) {
+				mes "[海賈拉．葛雷格]";
+				mes "密室就算是流氓";
+				mes "也絕對進不來！";
+				mes "這下不妙！";
+				mes "他們找到我";
+				next;
+				mes "[海賈拉．葛雷格]";
+				mes "只是遲早的事……";
+				mes "你、你是誰，";
+				mes "又是怎麼進來的？";
+				close;
+			}
+			else if (ROG_SK == 1) {
+				mes "[海賈拉．葛雷格]";
+				mes "報上名來！";
+				mes "又是怎麼進來的？";
+				mes "報上名來！";
+				next;
+				if (select("我沒有惡意！:把我們要的東西交出來！") == 1) {
+					mes "[海賈拉．葛雷格]";
+					mes "不是嗎……？";
+					mes "那……那你";
+					mes "為什麼會來？";
+					mes "你會找到我，";
+					mes "絕非偶然。";
+					next;
+					if (select("我是來幫你的。:喔，其實我不是來找你的。") == 1) {
+						mes "[海賈拉．葛雷格]";
+						mes "唔……好吧，我想";
+						if (Upper == 1)
+							mes "我可以信任同為神行太保的人，";
+						else
+							mes "我可以信任同為流氓的人，";
+						mes "把我的困境告訴你。";
+						mes "畢竟盜亦有道嘛。";
+						mes "好吧。你聽過採卓培的傳說嗎？";
+						mes "一百年前，採卓培是";
+						next;
+						if (select("否:是") == 1) {
+							mes "[海賈拉．葛雷格]";
+							mes "史上第一個超越";
+							mes "自身極限的人。他也是";
+							mes "第一個在轉生後選擇";
+							mes "與原本職業線不同道路的人。";
+							mes "他原本是武僧，";
+							next;
+							mes "[海賈拉．葛雷格]";
+							mes "但超越自我之後，";
+							mes "不知為何成了神行太保。";
+							mes "他保留了武僧「地縛」的知識，";
+							mes "並將它改良成適合流氓使用的技能。";
+							mes "採卓培把這個流氓新技能的";
+							next;
+							mes "[海賈拉．葛雷格]";
+							mes "基礎原理記錄在一本書裡，";
+							mes "而我很幸運地";
+							mes "取得了那本書。";
+							mes "可是我一到手，";
+							mes "勒索就開始了……";
+							mes "有些不擇手段的人";
+							next;
+							mes "[海賈拉．葛雷格]";
+							mes "會用盡任何方法";
+							mes "從我這裡奪走那本書。";
+							mes "我能理解，畢竟我和我的兒子們";
+							mes "都從採卓培的手稿中";
+							mes "學到了新技能。";
+							mes "不過，我的時間";
+							next;
+							mes "[海賈拉．葛雷格]";
+							mes "不多了，那些人";
+							mes "遲早會找到我。";
+							mes "你願意幫我救我自己";
+							mes "和我的兒子們嗎？";
+							mes "我自己和我的兒子們嗎？";
+							next;
+							if (select("好啊！:抱歉，我正忙著。") == 1) {
+								mes "[海賈拉．葛雷格]";
+								mes "喔，真是太感謝你了！";
+								mes "聽好，我不能冒著被發現的";
+								mes "風險，所以你能不能把";
+								mes "這封信送去給我的小兒子";
+								mes "^FF0000路易斯．葛雷格^000000？快一點，";
+								mes "時間不多了！";
+								set ROG_SK,2;
+								close;
+							}
+							mes "[海賈拉．葛雷格]";
+							mes "我……我明白了。";
+							mes "不過請你想想，";
+							mes "如果不是你，";
+							mes "我還能信任誰來幫我？";
+							close;
+						}
+						mes "[海賈拉．葛雷格]";
+						mes "那你應該也知道";
+						mes "他寫的那本技能書有多珍貴，";
+						mes "而它現在就在我手上。";
+						mes "可是我卻被一群";
+						mes "不擇手段想搶走它的人窮追不捨。";
+						mes "你願意幫幫我嗎？";
+						next;
+						if (select("好啊！:抱歉，我正忙著。") == 1) {
+							mes "[海賈拉．葛雷格]";
+							mes "喔，真是太感謝你了！";
+							mes "聽好，我不能冒著被發現的";
+							mes "風險，所以你能不能把";
+							mes "這封信送去給我的小兒子";
+							mes "^FF0000路易斯．葛雷格^000000？快一點，";
+							mes "時間不多了！";
+							set ROG_SK,2;
+							close;
+						}
+						mes "[海賈拉．葛雷格]";
+						mes "我……我明白了。";
+						mes "不過請你想想，";
+						mes "如果不是你，";
+						mes "我還能信任誰來幫我？";
+						close;
+					}
+					mes "[海賈拉．葛雷格]";
+					mes "嗯……？";
+					mes "這聽起來不太可信，";
+					mes "不過我想我還是";
+					mes "姑且相信你吧。";
+					mes "那麼，希望你";
+					mes "能自己找到出去的路。";
+					close;
+				}
+				mes "[海賈拉．葛雷格]";
+				mes "我明白了，那就這樣吧。";
+				mes "我這就讓你見識";
+				mes "你如此覬覦的技能……";
+				mes "^FF0000纏繞^000000！";
+				specialeffect EF_CHANGECOLD;
+				specialeffect2 EF_CHANGEWIND;
+				next;
+				mes "[海賈拉．葛雷格]";
+				mes "哼，現在你毫無反抗之力，";
+				mes "正好讓我使出這一招：";
+				mes "^FF0000背刺^000000！";
+				specialeffect2 EF_COMBOATTACK5;
+				percentheal -95,0;
+				next;
+				mes "[海賈拉．葛雷格]";
+				mes "給我滾出去。";
+				mes "別再讓我看到你那張";
+				mes "貪婪的臉。";
+				mes "還有，我沒殺了你";
+				mes "就該偷笑了！";
+				set ROG_SK,1;
+				close;
+			}
+			else if (ROG_SK == 2) {
+				mes "[海賈拉．葛雷格]";
+				mes "我們快沒時間了……";
+				mes "拜託盡快把這封信";
+				mes "送去給我的小兒子";
+				mes "^FF0000路易斯^000000！";
+				mes "你可以在流氓公會裡";
+				mes "^FF0000霍格雷恩二世^000000 附近找到他。";
+				close;
+			}
+			else if (ROG_SK == 3) {
+				mes "[海賈拉．葛雷格]";
+				mes "路易斯要你去找";
+				mes "^FF0000索爾^000000？他在流氓公會裡";
+				mes "^FF0000赫曼索恩二世^000000 附近，";
+				mes "對吧？很抱歉讓你";
+				mes "得一個一個去找";
+				mes "我的兒子……我知道這很不方便。";
+				close;
+			}
+			else if (ROG_SK == 4) {
+				mes "[海賈拉．葛雷格]";
+				mes "啊，你要找 ^FF0000傑^000000 嗎？";
+				mes "他就在流氓公會裡";
+				mes "^FF0000安東尼奧二世^000000 附近。";
+				mes "至少，他平常都在那裡。";
+				close;
+			}
+			else if (ROG_SK == 5) {
+				mes "[海賈拉．葛雷格]";
+				mes "喔，你回來了！";
+				mes "而且你還帶來了";
+				mes "傑的信。";
+				mes "很好、很好，讓我";
+				mes "看看他寫了什麼……";
+				set ROG_SK,6;
+				next;
+				mes "[海賈拉．葛雷格]";
+				mes "啊，好消息！他已經";
+				mes "聯絡了流氓公會，";
+				mes "請求加派保護，";
+				mes "也通知他們的守衛提高警覺。";
+				mes "我總算可以稍微放鬆一點了。沒人敢惹流氓的。";
+				next;
+				mes "[海賈拉．葛雷格]";
+				mes "非常感謝你的幫忙。";
+				mes "要不是有你，我大概";
+				mes "得永遠躲下去。";
+				mes "作為回報，讓我給你";
+				mes "一個機會，學習";
+				mes "採卓培的祕傳技能。";
+				next;
+				mes "[海賈拉．葛雷格]";
+				mes "請去找 ^FF0000索爾^000000，";
+				mes "告訴他我已經";
+				mes "允許你學習";
+				mes "我傳授給所有兒子的";
+				mes "那個技能。";
+				mes "他一定會照辦的。";
+				close;
+			}
+			else if (ROG_SK == 6) {
+				mes "[海賈拉．葛雷格]";
+				mes "請拜託索爾教你";
+				mes "採卓培的祕傳";
+				mes "流氓技能。要知道，";
+				mes "在這間簡陋的密室裡，";
+				mes "我沒有足夠的設備";
+				mes "可以教你這個技能。";
+				close;
+			}
+			else if (ROG_SK == 7) {
+				mes "[海賈拉．葛雷格]";
+				mes "嗯……？你現在不是";
+				mes "應該正在接受";
+				mes "學習那個技能的";
+				mes "訓練嗎？請去找索爾";
+				mes "完成你的訓練。";
+				close;
+			}
+			else if (ROG_SK == 8) {
+				mes "[海賈拉．葛雷格]";
+				mes "你已經完成訓練了？";
+				mes "啊，那真是相當";
+				mes "了不起。不過，";
+				mes "你應該先去找索爾……";
+				close;
+			}
+			else if (ROG_SK == 9) {
+				mes "[海賈拉．葛雷格]";
+				mes "喔，你回來了！";
+				mes "我聽說你已經完成訓練，";
+				mes "準備好要了解";
+				mes "纏繞這個技能的";
+				mes "應用方式了。";
+				next;
+				mes "[海賈拉．葛雷格]";
+				mes "哇！這是怎麼——？！";
+				mes "住手！拜、拜託，";
+				mes "攔住那個人！不能讓他";
+				mes "偷走那本書！";
+				specialeffect EF_COMBOATTACK5;
+				donpcevent "Killer#Rogueguild::OnEnable";
+				set ROG_SK,10;
+				close;
+			}
+			else if (ROG_SK == 10) {
+				mes "[海賈拉．葛雷格]";
+				mes "那個人剛剛偷走了";
+				mes "纏繞的技能書！";
+				mes "拜託！別讓他跑了！";
+				mes "那本書是無價之寶！";
+				donpcevent "#killershow01::OnEnable";
+				close;
+			}
+			else if (ROG_SK == 11) {
+				donpcevent "Killer#Rogueguild::OnDisable";
+				donpcevent "#killershow01::OnDisable";
+				mes "^3355FF你把採卓培所寫的";
+				mes "技能書";
+				mes "歸還給了海賈拉。^000000";
+				next;
+				mes "[海賈拉．葛雷格]";
+				mes "非常感謝你的協助。";
+				mes "現在，如果你想了解";
+				mes "關於纏繞的";
+				mes "詳細資訊，";
+				mes "我可以多告訴你";
+				mes "一些。";
+				next;
+				if (select("好，麻煩你。:不用了，謝謝。") == 1) {
+					mes "[海賈拉．葛雷格]";
+					mes "如你所知，";
+					mes "纏繞能讓非常靠近你的";
+					mes "敵人動彈不得。";
+					mes "不過，用在玩家或魔物身上時，";
+					mes "還是有一些";
+					mes "細微的差異。";
+					next;
+					mes "[海賈拉．葛雷格]";
+					mes "纏繞和武僧的技能";
+					mes "地縛很像，";
+					mes "但它只會阻礙敵人的";
+					mes "移動，不會限制";
+					mes "牠的攻擊能力。";
+					next;
+					mes "[海賈拉．葛雷格]";
+					mes "除了背刺——那在纏繞";
+					mes "持續期間只能使用";
+					mes "一次——之外，";
+					mes "在纏繞狀態下";
+					mes "我們可以使用";
+					mes "任何技能。";
+					next;
+					mes "[海賈拉．葛雷格]";
+					mes "被纏繞影響的敵人";
+					mes "可以用蒼蠅翅膀、";
+					mes "蝴蝶翅膀，或是瞬間移動、";
+					mes "隱匿技能脫身。";
+					mes "不過在攻城戰中，";
+					mes "只有隱匿能生效。";
+					next;
+					mes "[海賈拉．葛雷格]";
+					mes "因此，只要目標沒有";
+					mes "用隱匿逃走，";
+					mes "纏繞在攻城戰中";
+					mes "會是非常";
+					mes "實用的技能。";
+					next;
+					mes "[海賈拉．葛雷格]";
+					mes "除了頭目魔物之外，";
+					mes "纏繞能讓魔物";
+					mes "動彈不得 10 秒，";
+					mes "這讓流氓在組隊狩獵時";
+					mes "有了新的";
+					mes "可能性。";
+					next;
+					mes "[海賈拉．葛雷格]";
+					mes "好了，關於纏繞";
+					mes "我能告訴你的就這些。";
+					mes "希望你能透過練習";
+					mes "更了解這個技能，";
+					mes "也希望你能成為和採卓培一樣偉大的傳說。";
+					set ROG_SK,12;
+					skill "RG_CLOSECONFINE",1,SKILL_PERM;
+					specialeffect2 EF_LIGHTSPHERE;
+					close;
+				}
+				mes "[海賈拉．葛雷格]";
+				mes "那麼好吧……";
+				mes "希望你能透過";
+				mes "勤奮的練習";
+				mes "更了解纏繞。";
+				mes "祝你好運，";
+				mes "也再次謝謝你的幫忙。";
+				set ROG_SK,12;
+				skill "RG_CLOSECONFINE",1,SKILL_PERM;
+				specialeffect2 EF_LIGHTSPHERE;
+				close;
+			}
+			mes "[海賈拉．葛雷格]";
+			mes "謝謝你幫我守護";
+			mes "這本無價的";
+			mes "技能書。希望我們下次";
+			mes "再見時，能成為";
+			mes "戰場上的夥伴……";
+			close;
+		}
+	}
+	else {
+		mes "[海賈拉．葛雷格]";
+		mes "密室就算是流氓";
+		mes "也絕對進不來！";
+		mes "這下不妙！";
+		mes "他們找到我";
+		next;
+		mes "[海賈拉．葛雷格]";
+		mes "只是遲早的事……";
+		mes "你、你是誰，";
+		mes "又是怎麼進來的？";
+		next;
+		mes "[海賈拉．葛雷格]";
+		mes "拜託……";
+		mes "幫我找一個我能信任的";
+		mes "神行太保或流氓，";
+		mes "請他來";
+		mes "幫我！我的時間";
+		mes "不多了……";
+		close;
+	}
+}
+
+in_rogue,152,29,0	script	Louis Greg#rogueguild	84,{
+	if (BaseJob == Job_Rogue || Class == Job_Thief_High) {
+		if (ROG_SK < 1) {
+			mes "[路易斯．葛雷格]";
+			mes "我父親他就這樣……";
+			mes "就這樣消失了！";
+			mes "他本來在教我和";
+			mes "我的兄弟們一個新技能，";
+			mes "但最近不知為何";
+			mes "變得疑神疑鬼……";
+			next;
+			mes "[路易斯．葛雷格]";
+			mes "也許他躲起來了？";
+			mes "我知道流氓公會裡有一間";
+			mes "隱藏的密室，但連我";
+			mes "都不知道該去哪裡找。";
+			mes "希望一切都沒事……";
+			set ROG_SK,1;
+			close;
+		}
+		else if (ROG_SK == 1) {
+			mes "[路易斯．葛雷格]";
+			mes "父親確實警告過，";
+			mes "如果有人知道我們在學";
+			mes "那個新技能，";
+			mes "可能會有人來找我們麻煩。";
+			mes "說不定他躲進了";
+			mes "流氓公會的密室……";
+			close;
+		}
+		else if (ROG_SK == 2) {
+			mes "[路易斯．葛雷格]";
+			mes "這是什麼……？";
+			mes "我父親寫的信？";
+			mes "喔，他一定平安無事！";
+			mes "快，讓我馬上";
+			mes "讀一讀！";
+			set ROG_SK,3;
+			next;
+			mes "[路易斯．葛雷格]";
+			mes "喔不，他現在也許安全，";
+			mes "但父親正被一群危險人物";
+			mes "追捕？我哥哥索爾";
+			mes "會想知道這件事。";
+			mes "讓我趕快";
+			mes "寫封信給他……";
+			next;
+			mes "[路易斯．葛雷格]";
+			mes "我知道我沒有立場";
+			mes "拜託你什麼，";
+			mes "不過我想我父親";
+			mes "一定很信任你。拜託，";
+			mes "你能不能把我的信";
+			mes "送去給我哥哥索爾？";
+			next;
+			mes "[路易斯．葛雷格]";
+			mes "你可以在赫曼索恩二世";
+			mes "旁邊找到索爾。";
+			mes "就在流氓公會裡面。";
+			mes "如果你能幫助我的家人，";
+			mes "我會非常感激。";
+			close;
+		}
+		else if (ROG_SK == 3) {
+			mes "[路易斯．葛雷格]";
+			mes "我哥哥 ^FF0000索爾^000000";
+			mes "必須立刻知道";
+			mes "這件事！請幫我把這封信";
+			mes "帶去給他。他應該就在";
+			mes "這裡的 ^FF0000赫曼索恩二世^000000 附近。";
+			mes "就在流氓公會裡面。";
+			close;
+		}
+		else if (ROG_SK == 4) {
+			mes "[路易斯．葛雷格]";
+			mes "你在找我哥哥";
+			mes "傑嗎？他通常都在";
+			mes "流氓公會這裡，";
+			mes "和安東尼奧二世混在一起。";
+			close;
+		}
+		else if (ROG_SK == 5) {
+			mes "[路易斯．葛雷格]";
+			mes "如果你要找我父親，";
+			mes "他大概還在";
+			mes "流氓公會裡的";
+			mes "隱藏密室中。";
+			mes "我到現在還是不知道";
+			mes "那個地方到底在哪……";
+			close;
+		}
+		else if (ROG_SK == 6) {
+			mes "[路易斯．葛雷格]";
+			mes "你想學流氓的祕傳技能？";
+			mes "喔，那件事";
+			mes "你大概該去問";
+			mes "^FF0000索爾^000000。我……";
+			mes "我真的很不會";
+			mes "跟人解釋事情，超級不會。";
+			close;
+		}
+		else if (ROG_SK == 7) {
+			mes "[路易斯．葛雷格]";
+			mes "嗯？你不是正在學";
+			mes "流氓的祕傳技能嗎？";
+			mes "喔，那你現在";
+			mes "還不該來這裡才對。";
+			mes "請回去再找";
+			mes "^FF0000索爾^000000 一次，好嗎？";
+			close;
+		}
+		else if (ROG_SK == 8) {
+			mes "[路易斯．葛雷格]";
+			mes "喔、喔！";
+			mes "你訓練完成了？";
+			mes "啊，那你";
+			mes "得再去找";
+			mes "索爾一次！";
+			close;
+		}
+		else if (ROG_SK == 9) {
+			mes "[路易斯．葛雷格]";
+			mes "你想更了解纏繞？";
+			mes "唔，那你最好";
+			mes "去問我父親。";
+			mes "我自己也才剛";
+			mes "學會那個技能而已。";
+			close;
+		}
+		else if (ROG_SK == 11) {
+			mes "[路易斯．葛雷格]";
+			mes "我剛從哥哥們那裡聽說，";
+			mes "採卓培開發纏繞";
+			mes "是為了狠狠痛毆敵人，";
+			mes "不讓他們";
+			mes "逃走。";
+			mes "是真的嗎？";
+			close;
+		}
+		mes "[路易斯．葛雷格]";
+		mes "哇，你真的";
+		mes "好厲害！真希望我";
+		mes "能像你一樣強。";
+		mes "我討厭當小孩！";
+		close;
+	}
+	mes "[路易斯．葛雷格]";
+	mes "我為什麼會當流氓呢？";
+	mes "大概是因為我就是喜歡";
+	mes "偷偷摸摸吧。而且，";
+	mes "要當個守規矩又有道德的人";
+	mes "實在太難了，你懂吧？";
+	close;
+}
+
+in_rogue,268,125,2	script	Thor Greg#rogueguild	86,{
+	if (BaseJob == Job_Rogue || Class == Job_Thief_High) {
+		if (ROG_SK < 1) {
+			mes "[索爾．葛雷格]";
+			mes "父親到底去哪了？";
+			mes "希望那些怪人";
+			mes "沒有找到他。";
+			mes "運氣好的話，他應該躲在";
+			mes "密室裡，不過還是……";
+			set ROG_SK,1;
+			close;
+		}
+		else if (ROG_SK == 1) {
+			mes "[索爾．葛雷格]";
+			mes "唔……我父親可能";
+			mes "躲在密室裡。";
+			mes "我從來沒能找到那裡，";
+			mes "不過瑪琪說";
+			mes "入口被巧妙地";
+			mes "藏在她的左邊。唔……";
+			close;
+		}
+		else if (ROG_SK == 2) {
+			mes "[索爾．葛雷格]";
+			mes "你在找我弟弟";
+			mes "^FF0000路易斯^000000 嗎？";
+			mes "喔，他總是在流氓公會這裡";
+			mes "那個 ^FF0000霍格雷恩二世^000000";
+			mes "附近晃來晃去。";
+			mes "你找他有什麼事？";
+			close;
+		}
+		else if (ROG_SK == 3) {
+			mes "[索爾．葛雷格]";
+			mes "你要給我的";
+			mes "是什麼？路易斯";
+			mes "寫的信？我看看……";
+			set ROG_SK,4;
+			next;
+			mes "[索爾．葛雷格]";
+			mes "天啊，父親遇上大麻煩了！";
+			mes "我得立刻告訴";
+			mes "我哥哥傑！快，去公會裡";
+			mes "^FF0000安東尼奧二世^000000 旁邊";
+			mes "找 ^FF0000傑^000000！";
+			mes "拜、拜託快一點！";
+			close;
+		}
+		else if (ROG_SK == 4) {
+			mes "[索爾．葛雷格]";
+			mes "你可以在流氓公會裡";
+			mes "找到和安東尼奧二世";
+			mes "混在一起的傑。";
+			mes "拜託盡快";
+			mes "把我寫的信帶給他！";
+			close;
+		}
+		else if (ROG_SK == 5) {
+			mes "[索爾．葛雷格]";
+			mes "希望父親還沒有離開";
+			mes "流氓公會的密室。";
+			mes "那裡大概是唯一";
+			mes "能保他安全的";
+			mes "地方了……";
+			close;
+		}
+		else if (ROG_SK == 6) {
+			mes "[索爾．葛雷格]";
+			mes "你說什麼？父親";
+			mes "要我把流氓的";
+			mes "祕傳技能教給你？";
+			mes "好吧，我會用父親教我的";
+			mes "同樣方式訓練你。";
+			mes "你想先聽說明嗎？";
+			next;
+			mes "[索爾．葛雷格]";
+			mes "如果你不想聽說明，";
+			mes "我就直接把你";
+			mes "送到訓練場，";
+			mes "讓你直接學習";
+			mes "^FF0000纏繞^000000。";
+			next;
+			if (select("聽說明:前往訓練場") == 1) {
+				mes "[索爾．葛雷格]";
+				mes "好的，學習 ^FF0000纏繞^000000 的";
+				mes "第一步，";
+				mes "就是精通如何封鎖";
+				mes "敵人的移動。我會把你";
+				mes "送到一個特別的訓練場";
+				mes "讓你練習。";
+				next;
+				mes "[索爾．葛雷格]";
+				mes "在那裡，你會遇到我們的";
+				mes "訓練對手。靠近她，";
+				mes "確實預判並封鎖她";
+				mes "往左、往右或往後的";
+				mes "移動。準備好，我現在就送你過去……";
+				close2;
+				warp "in_rogue",89,114;
+				end;
+			}
+			warp "in_rogue",89,114;
+			end;
+		}
+		else if (ROG_SK == 7) {
+			mes "[索爾．葛雷格]";
+			mes "好吧，我就打破第四面牆";
+			mes "直說了：我猜你剛才";
+			mes "從遊戲中斷線了。";
+			mes "你要回到訓練場";
+			mes "繼續學習";
+			mes "^FF0000纏繞^000000 嗎？";
+			next;
+			if (select("好，麻煩你。:不用了，謝謝。") == 1) {
+				mes "[索爾．葛雷格]";
+				mes "好的，學習 ^FF0000纏繞^000000 的";
+				mes "第一步，";
+				mes "就是精通如何封鎖";
+				mes "敵人的移動。我會把你";
+				mes "送到一個特別的訓練場";
+				mes "讓你練習。";
+				next;
+				mes "[索爾．葛雷格]";
+				mes "在那裡，你會遇到我們的";
+				mes "訓練對手。靠近她，";
+				mes "確實預判並封鎖她";
+				mes "往左、往右或往後的";
+				mes "移動。準備好，我現在就送你過去……";
+				set ROG_SK,6;
+				close2;
+				warp "in_rogue",89,114;
+				end;
+			}
+			mes "[索爾．葛雷格]";
+			mes "好吧、好吧。";
+			mes "等你覺得準備好";
+			mes "可以繼續訓練，";
+			mes "再告訴我一聲。";
+			close;
+
+		}
+		else if (ROG_SK == 8) {
+			mes "[索爾．葛雷格]";
+			mes "啊，我聽琪恩娜說";
+			mes "你已經完成訓練了。";
+			mes "恭喜你！";
+			mes "現在請去找我父親，";
+			mes "讓他為你詳細說明纏繞這個技能。";
+			set ROG_SK,9;
+			close;
+		}
+		else if (ROG_SK == 9) {
+			mes "[索爾．葛雷格]";
+			mes "請去找我父親，";
+			mes "讓他為你說明";
+			mes "纏繞這個技能的";
+			mes "細微之處。他應該還在流氓公會的密室裡。";
+			close;
+		}
+		else if (ROG_SK == 11) {
+			mes "[索爾．葛雷格]";
+			mes "你知道嗎，採卓培";
+			mes "以前總會對對手說：";
+			mes "『我是採卓培，那你是……？』";
+			mes "然後就在對方";
+			mes "來不及回答之前，";
+			mes "把人打成肉醬。";
+			next;
+			mes "[索爾．葛雷格]";
+			mes "他真的是";
+			mes "流氓之中的";
+			mes "傳說級英雄……！";
+			close;
+		}
+		mes "[索爾．葛雷格]";
+		mes "嗯……？";
+		mes "看來你";
+		mes "比我還要強得多。";
+		mes "大概沒什麼人";
+		mes "敢惹你吧……";
+		mes "唔，這個要偷襲、那個要偷襲。";
+		close;
+	}
+	mes "[索爾．葛雷格]";
+	mes "唔，這個要偷襲、那個要偷襲。";
+	mes "*嘆氣* 這是我最";
+	mes "丟臉的缺點：我花 Zeny 的速度";
+	mes "幾乎和我偷來的";
+	mes "一樣快，真是太不負責任了……";
+	close;
+}
+
+in_rogue,181,114,3	script	Jay Greg#rogueguild	85,{
+	if (BaseJob == Job_Rogue || Class == Job_Thief_High) {
+		if (ROG_SK < 1) {
+			mes "[傑．葛雷格]";
+			mes "我父親一定躲在";
+			mes "流氓公會的";
+			mes "密室裡。奇怪的是，";
+			mes "我和兄弟們怎麼都找不到，";
+			mes "也無法確認他是否平安……";
+			set ROG_SK,1;
+			next;
+			mes "[傑．葛雷格]";
+			mes "最近他一直被一群怪人";
+			mes "追著跑，那些人";
+			mes "還威脅我們全家。";
+			mes "不過他剛教了我們";
+			mes "一個新技能，";
+			mes "應該能用它保護自己……";
+			close;
+		}
+		else if (ROG_SK == 1) {
+			mes "[傑．葛雷格]";
+			mes "我猜我父親";
+			mes "躲進了流氓公會的";
+			mes "密室。我們始終";
+			mes "找不到那裡，不過";
+			mes "據說入口就藏在";
+			mes "瑪琪附近的某處。";
+			close;
+		}
+		else if (ROG_SK == 2) {
+			mes "[傑．葛雷格]";
+			mes "你在找我弟弟";
+			mes "路易斯嗎？";
+			mes "他就在流氓公會裡，";
+			mes "應該不難找。";
+			mes "他大概正站在";
+			mes "霍格雷恩二世附近。";
+			close;
+		}
+		else if (ROG_SK == 3) {
+			mes "[傑．葛雷格]";
+			mes "索爾？他應該";
+			mes "就在流氓公會的";
+			mes "某個角落。你有沒有";
+			mes "到赫曼索恩二世那邊找過？";
+			close;
+		}
+		else if (ROG_SK == 4) {
+			mes "[傑．葛雷格]";
+			mes "給我的信……？";
+			mes "啊，是索爾寄來的，";
+			mes "那我最好立刻";
+			mes "讀一讀。唔……";
+			set ROG_SK,5;
+			next;
+			mes "[傑．葛雷格]";
+			mes "我明白了……我得立刻";
+			mes "向流氓公會回報這件事，";
+			mes "再回一封信給父親。";
+			mes "唔，讓我現在";
+			mes "就寫封信給他。";
+			mes "請稍等我一下……";
+			next;
+			mes "[傑．葛雷格]";
+			mes "好，寫好了。請你用";
+			mes "最快的速度";
+			mes "把這個交給我父親。";
+			mes "我知道這個要求很過分，";
+			mes "但我自己實在找不到";
+			mes "通往那間密室的路……";
+			close;
+		}
+		else if (ROG_SK == 5) {
+			mes "[傑．葛雷格]";
+			mes "請盡快把我的回信";
+			mes "交給我父親。";
+			mes "他應該還躲在";
+			mes "流氓公會的";
+			mes "那間密室裡——前提是";
+			mes "敵人還沒找到他。";
+			close;
+		}
+		else if (ROG_SK == 6) {
+			mes "[傑．葛雷格]";
+			mes "你需要接受";
+			mes "纏繞技能的訓練？";
+			mes "我想只有索爾";
+			mes "能進出那個訓練場，";
+			mes "所以先去";
+			mes "找他吧。";
+			close;
+		}
+		else if (ROG_SK == 7) {
+			mes "[傑．葛雷格]";
+			mes "你需要接受";
+			mes "纏繞技能的訓練？";
+			mes "我想只有索爾";
+			mes "能進出那個訓練場，";
+			mes "所以先去";
+			mes "找他吧。";
+			close;
+		}
+		else if (ROG_SK == 8) {
+			mes "[傑．葛雷格]";
+			mes "啊，你完成纏繞的";
+			mes "訓練了嗎？";
+			mes "太好了，那快去";
+			mes "告訴我弟弟索爾。";
+			close;
+		}
+		else if (ROG_SK == 9) {
+			mes "[傑．葛雷格]";
+			mes "唔，想更了解";
+			mes "纏繞這個技能的";
+			mes "細節，你大概";
+			mes "該去問我父親。";
+			mes "你在流氓公會的密室裡";
+			mes "見過他了嗎？";
+			close;
+		}
+		else if (ROG_SK == 12) {
+			mes "[傑．葛雷格]";
+			mes "採卓培聽起來";
+			mes "真像個固執的";
+			mes "粗人。不過他能自創";
+			mes "好幾個技能，";
+			mes "腦袋肯定也很靈光。";
+			close;
+		}
+		mes "[傑．葛雷格]";
+		mes "我有種預感，";
+		mes "你將會成為";
+		mes "最頂尖的流氓之一——";
+		mes "如果你現在還不是的話。";
+		close;
+	}
+	mes "[傑．葛雷格]";
+	mes "自從我學會掠奪之後，";
+	mes "就變得特別衝動，";
+	mes "說不定還有點自虐傾向。";
+	mes "我是說，如果他們用技能";
+	mes "打你，你就能用同樣的技能";
+	mes "打回去啊！";
+	close;
+}
+
+prt_are01,150,150,0	script	#1strecog	-1,10,10,{
+OnTouch_:
+	donpcevent "#1st5min::OnEnable";
+	donpcevent "#1stmove::OnEnable";
+	disablenpc "#1strecog";
+	end;
+}
+
+prt_are01,135,135,0	script	#1st5min	-1,{
+OnInit:
+	disablenpc "#1st5min";
+	end;
+
+OnEnable:
+	enablenpc "#1st5min";
+	initnpctimer;
+	end;
+
+OnDisable:
+	stopnpctimer;
+	disablenpc "#1st5min";
+	end;
+
+OnTimer1000:
+	mapannounce "prt_are01","歡迎來到纏繞訓練場。5 分鐘後你將被自動傳送到外面。",bc_map,"0x00ff00";
+	end;
+
+OnTimer290000:
+	mapannounce "prt_are01","20 秒後你將被傳送到外面。",bc_map,"0x00ff00";
+	end;
+
+OnTimer310000:
+	mapannounce "prt_are01","5 秒後你將被傳送到外面。",bc_map,"0x00ff00";
+	end;
+
+OnTimer315000:
+	mapannounce "prt_are01","你現在正被傳送到外面。",bc_map,"0x00ff00";
+	disablenpc "Kienna#1st";
+	disablenpc "Kienna#2nd";
+	disablenpc "Kienna#3rd";
+	disablenpc "Kienna#4th";
+	disablenpc "Kienna#5th";
+	disablenpc "Kienna#6th";
+	disablenpc "Kienna#7th";
+	disablenpc "Kienna#8th";
+	donpcevent "#1stmove::OnDisable";
+	enablenpc "#1strecog";
+	donpcevent "Waiting Room#rogue10::OnEnable";
+	stopnpctimer;
+	mapwarp "prt_are01","in_rogue",264,124;
+	end;
+}
+
+prt_are01,135,135,0	script	#1stmove	-1,{
+OnInit:
+	disablenpc "#1stmove";
+	end;
+
+OnEnable:
+	enablenpc "#1stmove";
+	initnpctimer;
+	end;
+
+OnTimer3000:
+	mapannounce "prt_are01","琪恩娜將在 1 秒後出現，請盡可能靠近她。",bc_map,"0x00ff00";
+	end;
+
+OnTimer5000:
+	switch(rand(1,8)) {
+	case 1:
+		enablenpc "Kienna#1st";
+		break;
+	case  2:
+		enablenpc "Kienna#2nd";
+		break;
+	case  3:
+		enablenpc "Kienna#3rd";
+		break;
+	case  4:
+		enablenpc "Kienna#4th";
+		break;
+	case  5:
+		enablenpc "Kienna#5th";
+		break;
+	case  6:
+		enablenpc "Kienna#6th";
+		break;
+	case  7:
+		enablenpc "Kienna#7th";
+		break;
+	case 8:
+		enablenpc "Kienna#8th";
+	}
+	end;
+
+OnTimer8000:
+	disablenpc "Kienna#1st";
+	disablenpc "Kienna#2nd";
+	disablenpc "Kienna#3rd";
+	disablenpc "Kienna#4th";
+	disablenpc "Kienna#5th";
+	disablenpc "Kienna#6th";
+	disablenpc "Kienna#7th";
+	disablenpc "Kienna#8th";
+	end;
+
+OnTimer9000:
+	stopnpctimer;
+	donpcevent "#1stmove::OnEnable";
+	mapwarp "prt_are01","prt_are01",150,150;
+	end;
+
+OnDisable:
+	stopnpctimer;
+	disablenpc "#1stmove";
+	end;
+}
+
+prt_are01,149,162,0	script	Kienna#1st	700,1,1,{
+	end;
+OnTouch_:
+	callfunc "F_Kienna",strnpcinfo(2);
+	end;
+}
+prt_are01,136,150,0	duplicate(Kienna#1st)	Kienna#2nd	700,1,1
+prt_are01,150,138,0	duplicate(Kienna#1st)	Kienna#3rd	700,1,1
+prt_are01,163,147,0	duplicate(Kienna#1st)	Kienna#4th	700,1,1
+prt_are01,134,140,0	duplicate(Kienna#1st)	Kienna#5th	700,1,1
+prt_are01,161,140,0	duplicate(Kienna#1st)	Kienna#6th	700,1,1
+prt_are01,161,160,0	duplicate(Kienna#1st)	Kienna#7th	700,1,1
+prt_are01,138,159,0	duplicate(Kienna#1st)	Kienna#8th	700,1,1
+
+function	script	F_Kienna	{
+	if (ROG_SK == 6) {
+		donpcevent "#1stmove::OnDisable";
+		mes "[琪恩娜]";
+		mes "好的，在這個練習中，";
+		mes "你必須預測";
+		mes "我要往哪個方向移動，";
+		mes "並封鎖我的行動，";
+		mes "基本上就是讓我";
+		mes "動彈不得。準備好囉～";
+		set ROG_SK,7;
+		next;
+		for(set .@lim_1,0; .@lim_1<10; set .@lim_1,.@lim_1+1) {
+			set .@move_1,rand(1,3);
+			if (select("擋住她的左邊:擋住她的右邊:阻斷她的退路") == .@move_1) {
+				mes "[琪恩娜]";
+				mes "咦……？";
+				mes "你擋住我了！";
+				mes "做得非常好～";
+				specialeffect EF_POTION1;
+				specialeffect2 EF_POTION7;
+				set .@suc_1,.@suc_1 + 1;
+			}
+			else {
+				mes "[琪恩娜]";
+				mes "抱歉，我剛才";
+				mes "並不是往那個方向移動。";
+				mes "你的封鎖失敗了……";
+			}
+			next;
+		}
+		mes "[琪恩娜]";
+		mes "好了，我們結束了。";
+		mes "你這次訓練的";
+		switch(.@suc_1) { 
+		case 10:
+			mes "成績是『^0000FFS^000000』。";
+			mes "那可是滿分！";
+			break;
+		case 9:
+			mes "訓練成績是『^0000FFA^000000』。";
+			mes "你真的很擅長這個！";
+			break;
+		case 8:
+			mes "訓練成績是『^0000FFB +^000000』。";
+			mes "非常值得嘉許！";
+			break;
+		case 7:
+			mes "訓練成績是『^0000FFB^000000』。";
+			mes "做得很不錯～";
+			break;
+		case 6:
+			mes "訓練成績是『^0000FFC +^000000』。";
+			mes "還算可以，不過";
+			mes "只是勉強及格！";
+			break;
+		case 5:
+			mes "訓練成績是『^FF0000C^000000』。";
+			break;
+		case 4:
+			mes "訓練成績是『^FF0000D+^000000』。";
+			break;
+		case 3:
+			mes "訓練成績是『^FF0000D^000000』。";
+			break;
+		case 2:
+			mes "訓練成績是『^FF0000F^000000』。";
+			break;
+		case 1:
+			mes "訓練成績是『^FF0000F -^000000』。";
+			break;
+		case 0:
+			mes "訓練成績是……";
+			mes "其實我算不出來。";
+			mes "到底發生了";
+			mes "什麼事？！";
+		}
+		next;
+		if (.@suc_1 > 5) {
+			mes "[琪恩娜]";
+			mes "我很高興地宣布，";
+			mes "你已經完成訓練了！";
+			mes "現在就把你送回";
+			mes "索爾．葛雷格那裡，";
+			mes "讓你完成";
+			mes "^FF0000纏繞^000000 的學習。";
+			set ROG_SK,8;
+			disablenpc "Kienna#"+getarg(0);
+			donpcevent "#1st5min::OnDisable";
+			enablenpc "#1strecog";
+			close2;
+			donpcevent "Waiting Room#rogue10::OnEnable";
+			warp "in_rogue",264,124;
+			end;
+		}
+		else {
+			mes "[琪恩娜]";
+			mes "唔，以這個成績來看，";
+			mes "我不認為你已經";
+			mes "準備好完成";
+			mes "纏繞的學習。";
+			mes "你要再挑戰一次";
+			mes "訓練練習嗎？";
+			next;
+			if (select("要！:不了，謝謝。") == 1) {
+				disablenpc "Kienna#"+getarg(0);
+				donpcevent "#1stmove::OnEnable";
+				set ROG_SK,6;
+				warp "prt_are01",150,150;
+				end;
+			}
+			disablenpc "Kienna#"+getarg(0);
+			donpcevent "#1st5min::OnDisable";
+			enablenpc "#1strecog";
+			set ROG_SK,6;
+			donpcevent "Waiting Room#rogue10::OnEnable";
+			warp "in_rogue",264,124;
+			end;
+		}
+	}
+	else if (ROG_SK == 7) {
+		mes "[琪恩娜]";
+		mes "你一定是在練習途中";
+		mes "取消了訓練。";
+		mes "很抱歉，你必須";
+		mes "從這項訓練的";
+		mes "最開頭";
+		mes "重新來過。";
+		set ROG_SK,6;
+		close2;
+		disablenpc "Kienna#"+getarg(0);
+		donpcevent "#1stmove::OnEnable";
+		warp "prt_are01",150,150;
+		end;
+	}
+	else if (ROG_SK == 8) {
+		mes "[琪恩娜]";
+		mes "你已經完成過";
+		mes "這項訓練練習了。";
+		mes "該去問我父親。";
+		mes "你不再需要";
+		mes "我的協助了。";
+		close2;
+		donpcevent "Waiting Room#rogue10::OnEnable";
+		warp "in_rogue",264,124;
+		end;
+	}
+	else {
+		mes "[琪恩娜]";
+		mes "很抱歉，我沒有";
+		mes "覺得你屬於這裡。";
+		mes "如果你迷路了，";
+		mes "我可以把你送到流氓公會……";
+		close2;
+		donpcevent "Waiting Room#rogue10::OnEnable";
+		warp "in_rogue",264,124;
+		end;
+	}
+
+OnInit:
+	disablenpc "Kienna#1st";
+	disablenpc "Kienna#2nd";
+	disablenpc "Kienna#3rd";
+	disablenpc "Kienna#4th";
+	disablenpc "Kienna#5th";
+	disablenpc "Kienna#6th";
+	disablenpc "Kienna#7th";
+	disablenpc "Kienna#8th";
+	end;
+}
+
+in_rogue,88,119,3	script	Waiting Room#rogue10	828,{
+OnEnable:
+	enablenpc "Waiting Room#rogue10";
+	enablewaitingroomevent "Waiting Room#rogue10";
+	end;
+
+OnInit:
+	waitingroom "訓練場",10,"Waiting Room#rogue10::OnStartArena",1;
+	enablewaitingroomevent "Waiting Room#rogue10";
+	end;
+
+OnStartArena:
+	warpwaitingpc "prt_are01",150,150;
+	disablewaitingroomevent "Waiting Room#rogue10";
+	end;
+}
+
+//============================================================ 
+// Old changelog
+//============================================================ 
+//= 1.0 for fully working skills only [Lupus]
+//= 1.1 Added more new skill quests for more classes [Lupus]
+//= Somehow eA engine doesn't let you keep learn't skill V_V'
+//= 1.2 Added to correct locations, correct NPC's, fixed
+//= some of the items required and made them into real
+//= quests. [Reddozen] 
+//= 1.3 Fixed bugs and minor typos. Optimized [Lupus]
+//= 1.3a fixed an item ID typo, thx 2Spiritual Kid
+//= 1.3b Splitted into different files [DracoRPG]
+//============================================================

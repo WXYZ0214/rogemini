@@ -1,0 +1,1246 @@
+//===== rAthena Script =======================================
+//= Cor Operation
+//===== Description: =========================================
+//= [Walkthrough Conversion]
+//= Episode 17.1 Securing Elyumina
+//= Episode 17.1 EL1-A17T Suppression (柯爾記憶迷宮)
+//===== Changelog: ===========================================
+//= 1.0 Initial release [crazyarashi]
+//= 1.1 Optimizations and cleanup [Everade]
+//============================================================
+
+//============================================================
+// FreeRO: 普隆德拉副本區入口（免 EP17.1 主線直接挑戰日常刷王版）
+//============================================================
+prontera,58,58,5	script	柯爾記憶迷宮入口#cor	4_F_ELENA,{
+	if (BaseLevel < 110) {
+		cutin "162elena_01",2;
+		mes "[葉蓮娜 沃爾科娃]";
+		mes "柯爾記憶迷宮至少需要 110 級才能進入。";
+		close3;
+	}
+	.@party_id = getcharid(1);
+	if (.@party_id < 1) {
+		cutin "162elena_01",2;
+		mes "[葉蓮娜 沃爾科娃]";
+		mes "請先組成隊伍再進入柯爾記憶迷宮。";
+		close3;
+	}
+	.@md_name$ = "柯爾記憶迷宮";
+	.@reenter = 0;
+	if (callfunc("F_REInstCanReenter", .@md_name$)) .@reenter = 1; else if (checkquest(16362,PLAYTIME) >= 0) erasequest 16362; // FreeRO daily-count: no cooldown
+	switch (checkquest(16362,PLAYTIME)) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		if (callfunc("F_REInstCanReenter", .@md_name$)) {
+			.@reenter = 1;
+			break;
+		}
+		cutin "162elena_01",2;
+		mes "[葉蓮娜 沃爾科娃]";
+		mes "你目前在柯爾記憶迷宮的冷卻時間中，請稍後再試。";
+		close3;
+	case 2:
+		erasequest 16362;
+		break;
+	}
+	cutin "162elena_01",2;
+	mes "[葉蓮娜 沃爾科娃]";
+	if (.@reenter)
+		mes "你先前進入的「柯爾記憶迷宮」仍在進行中，要重新返回嗎？";
+	else
+		mes "準備好挑戰「柯爾記憶迷宮」（Lv110+，免主線直接刷王 EL-A17T）了嗎？";
+	cutin "",255;
+	switch (select((!.@reenter && is_party_leader() ? "建立柯爾記憶迷宮副本" : ""), (.@reenter ? "重新返回柯爾記憶迷宮" : "進入柯爾記憶迷宮"), "取消")) {
+	case 1:
+		if (instance_create(.@md_name$) < 1) {
+			dispbottom "副本「" + .@md_name$ + "」建立失敗（可能已有進行中的副本）。";
+			close;
+		}
+		mes "[葉蓮娜 沃爾科娃]";
+		mes "柯爾記憶迷宮已開啟，請直接點「進入柯爾記憶迷宮」（隊長進場將自動拉入同地圖隊員）。";
+		close;
+	case 2:
+		.@src_map$ = strcharinfo(3);
+		switch (instance_enter(.@md_name$)) {
+		case IE_OK:
+			if (!.@reenter) {
+				if (isbegin_quest(16363) > 0)
+					erasequest 16363;
+				setquest 16362;
+				callfunc "F_REInstMarkEntered", .@md_name$;
+			}
+			mapannounce "prontera", strcharinfo(0) + "（隊伍：" + getpartyname(.@party_id) + "）正在進入「" + .@md_name$ + "」。", bc_map, 0x00FF99;
+			callfunc "F_REInstPullParty", .@md_name$, .@src_map$, 110, 16362, 0, 16363, 0;
+			end;
+		case IE_NOINSTANCE:
+			mes "[葉蓮娜 沃爾科娃]";
+			mes "隊伍尚未建立柯爾記憶迷宮副本，請由隊長先建立。";
+			close;
+		default:
+			mes "[葉蓮娜 沃爾科娃]";
+			mes "無法進入副本，請確認組隊狀態後再試。";
+			close;
+		}
+	case 3:
+		close;
+	}
+OnInit:
+	waitingroom "[T2] 柯爾記憶迷宮",0;
+	end;
+}
+
+1@cor,1,1,0	script	#171_cor_control	-1,{
+	end;
+
+OnInstanceInit:
+	'map$ = instance_mapname("1@cor");
+	'step = 0;
+	setcell 'map$,159,216,159,225,CELL_WALKABLE,0;
+	setcell 'map$,159,216,159,225,CELL_SHOOTABLE,0;
+	setcell 'map$,98,216,98,225,CELL_WALKABLE,0;
+	setcell 'map$,98,216,98,225,CELL_SHOOTABLE,0;
+	setcell 'map$,132,240,141,240,CELL_WALKABLE,0;
+	setcell 'map$,132,240,141,240,CELL_SHOOTABLE,0;
+
+	//= Story
+	disablenpc instance_npcname("強化能量#171_box_0");
+	disablenpc instance_npcname("生體電池#171_box_0");
+	disablenpc instance_npcname("化學毒素#171_box_1");
+	disablenpc instance_npcname("反抗軍#171_box_4");
+	disablenpc instance_npcname("葉蓮娜#171_cmd_1");
+	disablenpc instance_npcname("葉蓮娜#171_cmd_2");
+	disablenpc instance_npcname("艾莉米娜#171_cor_end");
+	disablenpc instance_npcname("反抗軍#171_cmd_6");
+	disablenpc instance_npcname("反抗軍#171_cmd_7");
+	disablenpc instance_npcname("#171_cor_warp_0");
+	disablenpc instance_npcname("#171_cor_warp_1");
+	for (.@i = 0; .@i < 6; .@i++)
+		disablenpc instance_npcname("反抗軍#171_cmd_" + .@i);
+	for (.@i = 0; .@i < 4; .@i++) {
+		disablenpc instance_npcname("反抗軍#171_box_" + .@i);
+		disablenpc instance_npcname("可疑的箱子#171_box_" + .@i);
+	}
+
+	//= Daily
+	for (.@i = 0; .@i < 4; .@i++) {
+		disablenpc instance_npcname("艾莉米娜#171_box_d" + .@i);
+		disablenpc instance_npcname("可疑的箱子#171_box_d" + .@i);
+	}
+	disablenpc instance_npcname("生體電池#171_box_trap_0");
+	disablenpc instance_npcname("化學毒素#171_box_trap_1");
+	disablenpc instance_npcname("生體電池#171_box_trap_2");
+	disablenpc instance_npcname("化學毒素#171_box_trap_3");
+	disablenpc instance_npcname("強化能量#171_trap_0");
+	disablenpc instance_npcname("強化能量#171_trap_2");
+	disablenpc instance_npcname("艾莉米娜#171_cmd_0");
+	disablenpc instance_npcname("艾莉米娜#171_cmd_1");
+
+	//= Boss Stage
+	for (.@i = 0; .@i < 11; .@i++) {
+		disablenpc instance_npcname("生體電池#171_cor_" + .@i);
+		disablenpc instance_npcname("化學毒素#171_cor_" + .@i);
+	}
+	disablenpc instance_npcname("強化能量#171_cor_0");
+	end;
+
+OnStory01:
+	disablenpc instance_npcname("葉蓮娜#171_cmd_0");
+	disablenpc instance_npcname("艾莉米娜#171_cmd_0");
+	for (.@i = 0; .@i < 6; .@i++)
+		disablenpc instance_npcname("反抗軍#171_cmd_" + .@i);
+	for (.@i = 0; .@i < 4; .@i++) {
+		enablenpc instance_npcname("反抗軍#171_box_" + .@i);
+		enablenpc instance_npcname("可疑的箱子#171_box_" + .@i);
+	}
+	enablenpc instance_npcname("反抗軍#171_box_4");
+	end;
+
+OnStory02:
+	for (.@i = 0; .@i < 4; .@i++) {
+		disablenpc instance_npcname("反抗軍#171_box_" + .@i);
+		disablenpc instance_npcname("可疑的箱子#171_box_" + .@i);
+	}
+	disablenpc instance_npcname("反抗軍#171_box_4");
+	enablenpc instance_npcname("葉蓮娜#171_cmd_1");
+	mapannounce 'map$,"葉蓮娜‧沃爾科娃：太好了，她出來了！我已送出信號，快到我這裡來！",bc_map,0xFFFF99;
+	viewpointmap 'map$,1,172,223,5,0xFFFFFF;
+	viewpointmap 'map$,2,140,79,1,0xFFFFFF;
+	viewpointmap 'map$,2,160,119,2,0xFFFFFF;
+	viewpointmap 'map$,2,220,170,3,0xFFFFFF;
+	viewpointmap 'map$,2,222,236,4,0xFFFFFF;
+	end;
+
+OnStory03:
+	disablenpc instance_npcname("葉蓮娜#171_cmd_1");
+	donpcevent instance_npcname("#171_cor_warp_0") + "::OnActive";
+	end;
+
+OnDaily01:
+	disablenpc instance_npcname("葉蓮娜#171_cmd_0");
+	disablenpc instance_npcname("艾莉米娜#171_cmd_0");
+	for (.@i = 0; .@i < 4; .@i++) {
+		enablenpc instance_npcname("艾莉米娜#171_box_d" + .@i);
+		enablenpc instance_npcname("可疑的箱子#171_box_d" + .@i);
+	}
+	end;
+
+OnDaily02:
+	'step = 2;
+	viewpointmap 'map$,1,161,221,5,0xFFFFFF;
+	mapannounce 'map$,"【柯爾記憶迷宮】4 處陷阱皆已清除！王房傳送門 (161,221) 已直接開啟，進入即挑戰 EL-A17T！",bc_map,0xFFFF99;
+	donpcevent instance_npcname("#171_cor_warp_1") + "::OnActive";
+	end;
+
+OnDaily03:
+	disablenpc instance_npcname("艾莉米娜#171_cmd_1");
+	donpcevent instance_npcname("#171_cor_warp_1") + "::OnActive";
+	end;
+}
+
+1@cor,177,169,0	script	#171_cor_ev	HIDDEN_WARP_NPC,6,6,{
+	end;
+
+OnTouch:
+	if ('step != 0)
+		end;
+	'mode = 1;
+	'step = 1;
+	disablenpc();
+	viewpointmap 'map$,1,140,79,1,0xFFFFFF;
+	viewpointmap 'map$,1,160,119,2,0xFFFFFF;
+	viewpointmap 'map$,1,220,170,3,0xFFFFFF;
+	viewpointmap 'map$,1,222,236,4,0xFFFFFF;
+	donpcevent instance_npcname("#171_cor_control") + "::OnDaily01";
+	mapannounce 'map$,"【柯爾記憶迷宮】已略過簡報！請前往小地圖標記的 4 處點擊箱子清怪，清完後自動開啟王房傳送門 (161,221)！",bc_map,0xFFFF99;
+	end;
+}
+
+1@cor,180,169,3	script	葉蓮娜#171_cmd_0	4_F_ELENA,5,5,{
+	if (!'mode) {
+		cutin "162elena_01",2;
+		mes "[葉蓮娜 沃爾科娃]";
+		mes "我先說明這次行動。首先……";
+		specialeffect EF_TETRA_GROUND;
+		next;
+		for (.@i = 0; .@i < 6; .@i++)
+			enablenpc instance_npcname("反抗軍#171_cmd_" + .@i);
+		next;
+		mes "[葉蓮娜 沃爾科娃]";
+		mes "我先說明這次行動。首先……";
+		mes "……現在你們可以自由行動了。";
+		next;
+		cutin "",255;
+		mes "[反抗軍]";
+		mes "那邊似乎發生爆炸了。前方竄起火焰！";
+		next;
+		mes "[反抗軍]";
+		mes "目前確認有 4 個爆炸地點！我已經^FF0000標在你的小地圖上了。^000000";
+		viewpointmap 'map$,1,140,79,1,0xFFFFFF;
+		viewpointmap 'map$,1,160,119,2,0xFFFFFF;
+		viewpointmap 'map$,1,220,170,3,0xFFFFFF;
+		viewpointmap 'map$,1,222,236,4,0xFFFFFF;
+		next;
+		mes "[葉蓮娜 沃爾科娃]";
+		mes "雖然有點突然，但我要變更行動計畫。";
+		mes "不用擔心前線的人，他們能應付各種狀況。";
+		next;
+		mes "[葉蓮娜 沃爾科娃]";
+		mes "分成 4 組，各自前往指定地點，開始壓制線索。如果有隊伍發現艾莉米娜，立刻通知我們。";
+		next;
+		mes "[葉蓮娜 沃爾科娃]";
+		mes "大家各就各位！開始行動！";
+		npctalk "沒錯！",instance_npcname("反抗軍#171_cmd_0");
+		npctalk ".....",instance_npcname("反抗軍#171_cmd_1");
+		npctalk "沒錯！",instance_npcname("反抗軍#171_cmd_2");
+		npctalk "沒錯！",instance_npcname("反抗軍#171_cmd_3");
+		npctalk "沒錯！",instance_npcname("反抗軍#171_cmd_4");
+		npctalk "沒錯！",instance_npcname("反抗軍#171_cmd_5");
+		next;
+		cutin "162elena_02",2;
+		mes "[葉蓮娜 沃爾科娃]";
+		mes "冒險者，請你單獨行動。查看你的^0000CD小地圖^000000，盡快掌握狀況。需要支援的隊伍就加入他們！";
+		close2;
+		cutin "",255;
+		if ('step == 0) {
+			'step = 1;
+			donpcevent instance_npcname("#171_cor_control") + "::OnStory01";
+		}
+	} else {
+		enablenpc instance_npcname("艾莉米娜#171_cmd_0");
+		.@elyumina$ = instance_npcname("艾莉米娜#171_cmd_0");
+		cutin "162elena_01",2;
+		mes "[葉蓮娜 沃爾科娃]";
+		mes "簡報……就讓這裡的犯人來做吧。";
+		mes "要照看犯人真麻煩。";
+		npctalk "葉蓮娜 沃爾科娃：簡報……就讓這裡的犯人來做吧。要照看犯人真麻煩。";
+		next;
+		cutin "ep171_elyumina04",0;
+		mes "[艾琉米娜]";
+		mes "哈哈！那不是你的工作嗎？好好做啊。為什麼要把簡報丟給我？";
+		npctalk "艾莉米娜：哈哈！那不是你的工作嗎？好好做啊。為什麼要把簡報丟給我？",.@elyumina$;
+		next;
+		cutin "162elena_01",2;
+		mes "[葉蓮娜 沃爾科娃]";
+		mes "吵死了。開始之前先問一下，你現在是 USU 的一員嗎？";
+		npctalk "葉蓮娜 沃爾科娃：吵死了。開始之前先問一下，你現在是 USU 的一員嗎？";
+		next;
+		cutin "ep171_elyumina03",0;
+		mes "[艾琉米娜]";
+		mes "他、他是這麼說的……你怕我會被嚇到嗎！";
+		mes "哼，我來說明吧，因為我想照顧我的孩子們！";
+		npctalk "艾莉米娜：哼，我來說明吧，因為我想照顧我的孩子們！",.@elyumina$;
+		next;
+		cutin "ep171_elyumina01",0;
+		mes "[艾琉米娜]";
+		mes "……好了，差不多要開始了。";
+		mes "我的孩子們會在<TIPBOX>[四個地點]<INFO>8086</INFO></TIPBOX>設置陷阱。";
+		npctalk "艾莉米娜：……好了，差不多要開始了。我的孩子們會在四個地點設置陷阱。",.@elyumina$;
+		next;
+		mes "[艾琉米娜]";
+		mes "拿著地圖。隊伍成員也會收到相關情報。";
+		mes "你不是一個人吧？你知道我的孩子們很強吧？";
+		npctalk "艾莉米娜：拿著地圖。隊伍成員也會收到相關情報。",.@elyumina$;
+		viewpointmap 'map$,1,140,79,1,0xFFFFFF;
+		viewpointmap 'map$,1,160,119,2,0xFFFFFF;
+		viewpointmap 'map$,1,220,170,3,0xFFFFFF;
+		viewpointmap 'map$,1,222,236,4,0xFFFFFF;
+		next;
+		cutin "ep171_elyumina04",0;
+		mes "[艾琉米娜]";
+		mes "去碰陷阱吧。陷阱啟動後，我可愛的孩子們就會出現。";
+		mes "你還記得陷阱的運作方式吧？";
+		npctalk "艾莉米娜：去碰陷阱吧。陷阱啟動後，我可愛的孩子們就會出現。",.@elyumina$;
+		next;
+		cutin "ep171_elyumina03",0;
+		mes "[艾琉米娜]";
+		mes "清除四個陷阱後，EL1_A17T 就會出現，這位女士會帶你去和上次相同的地方。";
+		npctalk "艾莉米娜：清除四個陷阱後，EL1_A17T 就會出現，這位女士會帶你去和上次相同的地方。",.@elyumina$;
+		next;
+		cutin "ep171_elyumina04",0;
+		mes "[艾琉米娜]";
+		mes "說明到此結束。現在開始工作吧！肌肉笨蛋！啊哈哈哈！";
+		npctalk "艾莉米娜：說明到此結束。現在開始工作吧！肌肉笨蛋！啊哈哈哈！",.@elyumina$;
+		emotion ET_SMILE,getnpcid(0,.@elyumina$);
+		next;
+		cutin "162elena_01",2;
+		mes "[葉蓮娜 沃爾科娃]";
+		mes "……我等一下再和這個犯人談談……總之，冒險者，就拜託你了！";
+		npctalk "葉蓮娜 沃爾科娃：……我等一下再和這個犯人談談……總之，冒險者，就拜託你了！";
+		close2;
+		cutin "",255;
+		if ('step == 0) {
+			'step = 1;
+			donpcevent instance_npcname("#171_cor_control") + "::OnDaily01";
+		}
+	}
+	end;
+
+OnTouch:
+	npctalk "葉蓮娜 沃爾科娃：這邊走。等大家集合後再開始簡報。";
+	end;
+}
+
+1@cor,178,172,3	duplicate(dummy_npc)	艾莉米娜#171_cmd_0	4_EP17_ELYUMINA
+
+1@cor,172,223,3	script	艾莉米娜#171_cmd_1	4_EP17_ELYUMINA,{
+	cutin "ep171_elyumina03",0;
+	mes "[艾琉米娜]";
+	mes "真快……我早就知道我的孩子們贏不了。";
+	mes "上面還有更多麻煩呢～";
+	npctalk "艾莉米娜：真快……我早就知道我的孩子們贏不了。上面還有更多麻煩呢～";
+	next;
+	cutin "ep171_elyumina01",0;
+	mes "[艾琉米娜]";
+	mes "……你要直接去找我的 EL1-A17T 嗎？";
+	mapannounce 'map$,"葉蓮娜‧沃爾科娃：對啊，該死的罪犯！還不快把傳送門打開？",bc_map,0xFFFF99;
+	npctalk "艾莉米娜：……你要直接去找我的 EL1_A17T 嗎？";
+	next;
+	if (select("進入。:暫時不進去。") == 2) {
+		cutin "ep171_elyumina02",0;
+		mes "[艾琉米娜]";
+		mes "等等，我正要打開呢。";
+		close3;
+	}
+	cutin "ep171_elyumina04",0;
+	mes "[艾琉米娜]";
+	mes "哈哈哈！沒錯，努力工作吧。替我蒐集更多戰鬥資料！";
+	npctalk "艾莉米娜：哈哈哈！沒錯，努力工作吧。替我蒐集更多戰鬥資料！";
+	close2;
+	cutin "",255;
+	viewpointmap 'map$,2,172,223,5,0xFFFFFF;
+	if ('step == 1) {
+		'step = 2;
+		donpcevent instance_npcname("#171_cor_control") + "::OnDaily03";
+	}
+	end;
+}
+
+1@cor,177,165,1	duplicate(dummy_npc)	反抗軍#171_cmd_0	4_M_REBELLION3
+1@cor,180,165,1	duplicate(dummy_npc)	反抗軍#171_cmd_1	4_M_GONY
+1@cor,183,165,1	duplicate(dummy_npc)	反抗軍#171_cmd_2	4_F_REBELLION3
+1@cor,177,163,1	duplicate(dummy_npc)	反抗軍#171_cmd_3	4_F_ANYA
+1@cor,180,163,1	duplicate(dummy_npc)	反抗軍#171_cmd_4	4_M_ILYA
+1@cor,183,163,1	duplicate(dummy_npc)	反抗軍#171_cmd_5	4_F_REBELLION2
+
+1@cor,224,238,3	script	反抗軍#171_box_0	4_M_REBELLION3,{
+	if (isbegin_quest(16355) == 0) {
+		mes "[反抗軍]";
+		mes "發現可疑的箱子！裡面正在傳送訊號，目前正在解碼！";
+		close;
+	}
+	.@event$ = instance_npcname("可疑的箱子#" + strnpcinfo(2))+"::OnMobKill";
+	if (isbegin_quest(16355) == 1 && mobcount('map$,.@event$)) {
+		mes "[反抗軍]";
+		mes "摧毀生化電池並消滅怪物！";
+		close;
+	}
+	if (isbegin_quest(16355) == 1 && !mobcount('map$,.@event$)) {
+OnTalk:
+		mes "[反抗軍]";
+		mes "抱歉，分析得比較慢。那不是召喚怪物的裝置。";
+		next;
+		mes "[反抗軍]";
+		mes "召喚怪物後，裝置會再召喚生化電池強化怪物，接著爆炸。";
+		next;
+		mes "[反抗軍]";
+		mes "想處理它的話，直接摧毀就好。簡單明瞭。";
+		next;
+		mes "[反抗軍]";
+		mes "嗯，看來這裡結束了……";
+		next;
+		mes "[反抗軍]";
+		mes "看來你在這裡發現了有趣的東西。去看看其他小隊吧！";
+		close2;
+		completequest 16355;
+		disablenpc();
+		disablenpc instance_npcname("可疑的箱子#" + strnpcinfo(2));
+		viewpointmap 'map$,2,224,236,4,0xFFFFFF;
+		if (isbegin_quest(16355) == 2 && isbegin_quest(16356) == 2 && 'step == 1) {
+			'step = 2;
+			doevent instance_npcname("#171_cor_control") + "::OnStory02";
+		}
+	}
+	end;
+}
+
+1@cor,222,236,3	script	可疑的箱子#171_box_0	4_STEELBOX,{
+	if (isbegin_quest(16355) == 0) {
+		mes "[反抗軍]";
+		mes "爆炸原因不明，但我在現場發現一個可疑的箱子。似乎是某種機關。";
+		next;
+		mes "[反抗軍]";
+		mes "裡面正在傳送訊號……咦，小心，有什麼東西要出來了！";
+		close2;
+		setquest 16355;
+		specialeffect EF_BAKU;
+		donpcevent instance_npcname(strnpcinfo(0)) + "::OnSpawn";
+		end;
+	}
+	.@event$ = instance_npcname(strnpcinfo(0))+"::OnMobKill";
+	if (isbegin_quest(16355) == 1 && mobcount('map$,.@event$)) {
+		mes "[反抗軍]";
+		mes "摧毀生化電池並消滅怪物！";
+		close;
+	}
+	if (isbegin_quest(16355) == 1 && !mobcount('map$,.@event$))
+		doevent instance_npcname("反抗軍#" + strnpcinfo(2)) + "::OnTalk";
+	end;
+
+OnSpawn:
+	.@event$ = instance_npcname(strnpcinfo(0))+"::OnMobKill";
+	setarray .@xy,229,229,20341,217,235,20341,222,229,20341;
+	for (.@i = 0; .@i < getarraysize(.@xy); .@i += 3)
+		monster 'map$,.@xy[.@i],.@xy[.@i+1],"--ja--",.@xy[.@i+2],1,instance_npcname(strnpcinfo(0))+"::OnMobKill";
+	initnpctimer;
+	end;
+
+OnMobKill:
+	.@event$ = instance_npcname(strnpcinfo(0))+"::OnMobKill";
+	if (!mobcount('map$,.@event$)) {
+		stopnpctimer;
+		npctalk "辛苦了！離開前，請聽我說幾句。",instance_npcname("反抗軍#" + strnpcinfo(2));
+		killmonster 'map$,instance_npcname("生體電池#" + strnpcinfo(2)) + "::OnBombKill";
+		disablenpc instance_npcname("生體電池#" + strnpcinfo(2));
+		stopnpctimer instance_npcname("強化能量#" + strnpcinfo(2));
+		disablenpc instance_npcname("強化能量#" + strnpcinfo(2));
+	}
+	end;
+
+OnTimer1000:
+	.@event$ = instance_npcname(strnpcinfo(0))+"::OnMobKill";
+	if (mobcount('map$,.@event$)) {
+		npctalk "分析結果顯示，電池會替召喚出的怪物供電。請立刻避開，別碰到它！",instance_npcname("反抗軍#" + strnpcinfo(2));
+		enablenpc instance_npcname("生體電池#" + strnpcinfo(2));
+	} else {
+		stopnpctimer;
+		disablenpc instance_npcname("生體電池#" + strnpcinfo(2));
+	}
+	end;
+
+OnTimer11000:
+	.@event$ = instance_npcname(strnpcinfo(0))+"::OnMobKill";
+	.@event2$ = instance_npcname("生體電池#" + strnpcinfo(2)) + "::OnBombKill";
+	stopnpctimer;
+	if (mobcount('map$,.@event$)) {
+		disablenpc instance_npcname("生體電池#" + strnpcinfo(2));
+		if (unitexists(getnpcid(0,instance_npcname("生體電池#" + strnpcinfo(2)))))
+			initnpctimer;
+	}
+	end;
+}
+
+1@cor,222,235,3	script	生體電池#171_box_0	1738,3,3,{
+	end;
+
+OnTouch:
+	disablenpc();
+	stopnpctimer instance_npcname("可疑的箱子#171_box_0");
+	.@event$ = instance_npcname(strnpcinfo(0)) + "::OnBombKill";
+	if (!mobcount('map$,.@event$)) {
+		getmapxy(.@m$,.@x,.@y,BL_NPC);
+		monster 'map$,.@x,.@y,"",20345,1,.@event$;
+	}
+	initnpctimer;
+OnBombKill:
+	end;
+
+OnTimer7000:
+	.@event$ = instance_npcname("可疑的箱子#" + strnpcinfo(2))+"::OnMobKill";
+	if (mobcount('map$,.@event$))
+		enablenpc instance_npcname("強化能量#" + strnpcinfo(2));
+	else
+		stopnpctimer;
+	end;
+
+OnTimer17000:
+	.@event$ = instance_npcname("可疑的箱子#" + strnpcinfo(2))+"::OnMobKill";
+	.@event2$ = instance_npcname(strnpcinfo(0)) + "::OnBombKill";
+	if (unitexists(getnpcid(0,instance_npcname("強化能量#" + strnpcinfo(2))))) {
+		disablenpc instance_npcname("強化能量#" + strnpcinfo(2));
+		if (mobcount('map$,.@event2$))
+			killmonster 'map$,.@event2$;
+		stopnpctimer;
+		if (mobcount('map$,.@event$))
+			initnpctimer instance_npcname("可疑的箱子#171_box_0");
+	}
+	end;
+}
+
+1@cor,225,232,3	script	強化能量#171_box_0	4_ENERGY_WHITE,{
+	if (!getd("'rf_" + strnpcinfo(2))) {
+		setd("'rf_" + strnpcinfo(2),1);
+		specialeffect2 EF_ENHANCE;
+		specialeffect2 EF_LIGHTSPHERE_STAR;
+		sc_start SC_GLASTHEIM_STATE,30000,1,10000,SCSTART_NOTICKDEF;
+		npctalk "力量，無窮的力量！";
+		unittalk getcharid(3),strcharinfo(0) + "：我全身充滿了力量！",bc_self;
+		sleep 1500;
+		disablenpc();
+		setd("'rf_" + strnpcinfo(2),0);
+		stopnpctimer instance_npcname("生體電池#" + strnpcinfo(2));
+		initnpctimer instance_npcname("可疑的箱子#" + strnpcinfo(2));
+	}
+	end;
+}
+
+1@cor,218,172,5	script	反抗軍#171_box_1	4_F_REBELLION2,{
+	if (isbegin_quest(16356) == 0) {
+		mes "[反抗軍]";
+		mes "發現可疑的箱子！裡面正在傳送訊號，目前正在解碼！";
+		close;
+	}
+	.@event$ = instance_npcname("可疑的箱子#" + strnpcinfo(2)) + "::OnMobKill";
+	if (isbegin_quest(16356) == 1 && mobcount('map$,.@event$)) {
+		mes "[反抗軍]";
+		mes "避開化學毒素並消滅怪物！";
+		close;
+	}
+	if (isbegin_quest(16356) == 1 && !mobcount('map$,.@event$)) {
+OnTalk:
+		mes "[反抗軍]";
+		mes "這是個可怕又有趣的裝置。它並不是用來召喚怪物的。";
+		next;
+		mes "[反抗軍]";
+		mes "召喚怪物後，它會持續釋放化學毒素，讓清除怪物更加困難。";
+		next;
+		mes "[反抗軍]";
+		mes "碰到化學毒素後，它會像炸彈一樣擴散。不要靠近。";
+		next;
+		mes "[反抗軍]";
+		mes "好了，看來這裡結束了，我要去支援其他小隊！你也去吧。";
+		close2;
+		disablenpc();
+		disablenpc instance_npcname("可疑的箱子#" + strnpcinfo(2));
+		viewpointmap 'map$,2,220,170,3,0xFFFFFF;
+		completequest 16356;
+		if (isbegin_quest(16355) == 2 && isbegin_quest(16356) == 2 && 'step == 1) {
+			'step = 2;
+			doevent instance_npcname("#171_cor_control") + "::OnStory02";
+		}
+	}
+	end;
+}
+
+1@cor,220,170,3	script	可疑的箱子#171_box_1	4_WOODBOX,{
+	if (isbegin_quest(16356) == 0) {
+		mes "[反抗軍]";
+		mes "爆炸原因不明，但我在現場發現一個可疑的箱子。似乎是某種機關。";
+		next;
+		mes "[反抗軍]";
+		mes "裡面正在傳送訊號……咦，小心，有什麼東西要出來了！";
+		close2;
+		setquest 16356;
+		specialeffect EF_BAKU;
+		donpcevent instance_npcname(strnpcinfo(0)) + "::OnSpawn";
+		end;
+	}
+	.@event$ = instance_npcname(strnpcinfo(0)) + "::OnMobKill";
+	if (isbegin_quest(16356) == 1 && mobcount('map$,.@event$)) {
+		mes "[反抗軍]";
+		mes "避開化學毒素並消滅怪物！";
+		close;
+	}
+	if (isbegin_quest(16356) == 1 && !mobcount('map$,.@event$))
+		doevent instance_npcname("反抗軍#" + strnpcinfo(2)) + "::OnTalk";
+	end;
+
+OnSpawn:
+	setd("'" + strnpcinfo(2),1);
+	setarray .@xy,213,175,20342,216,174,20342,219,167,20342;
+	for (.@i = 0; .@i < getarraysize(.@xy); .@i += 3)
+		monster 'map$,.@xy[.@i],.@xy[.@i+1],"--ja--",.@xy[.@i+2],1,instance_npcname(strnpcinfo(0))+"::OnMobKill";
+	initnpctimer;
+	end;
+
+OnMobKill:
+	.@event$ = instance_npcname(strnpcinfo(0)) + "::OnMobKill";
+	if (!mobcount('map$,.@event$)) {
+		stopnpctimer;
+		killmonster 'map$,instance_npcname("化學毒素#" + strnpcinfo(2)) + "::OnPoisonKill";
+		disablenpc instance_npcname("化學毒素#" + strnpcinfo(2));
+		npctalk "辛苦了！離開前，請聽我說幾句。",instance_npcname("反抗軍#" + strnpcinfo(2));
+	}
+	end;
+
+OnTimer1000:
+	.@event$ = instance_npcname(strnpcinfo(0))+"::OnMobKill";
+	if (mobcount('map$,.@event$)) {
+		npctalk "它噴出了有毒化學物質！避開地面上的毒素，繼續戰鬥！",instance_npcname("反抗軍#" + strnpcinfo(2));
+		enablenpc instance_npcname("化學毒素#" + strnpcinfo(2));
+	} else
+		stopnpctimer;
+	end;
+
+OnTimer11000:
+	.@event$ = instance_npcname(strnpcinfo(0))+"::OnMobKill";
+	.@event2$ = instance_npcname("化學毒素#" + strnpcinfo(2)) + "::OnPoisonKill";
+	stopnpctimer;
+	if (mobcount('map$,.@event$)) {
+		disablenpc instance_npcname("化學毒素#" + strnpcinfo(2));
+		if (unitexists(getnpcid(0,instance_npcname("化學毒素#171_box_1"))))
+			initnpctimer;
+	}
+	end;
+}
+
+1@cor,220,169,3	script	化學毒素#171_box_1	2531,3,3,{
+	end;
+
+OnTouch:
+	disablenpc();
+	stopnpctimer instance_npcname(strnpcinfo(0));
+	npctalk "碰到化學毒素時，毒物會擴散。你已經踩到了，快點避開！",instance_npcname("反抗軍#" + strnpcinfo(2));
+	.@event$ = instance_npcname(strnpcinfo(0)) + "::OnPoisonKill";
+	if (!mobcount('map$,.@event$)) {
+		getmapxy(.@m$,.@x,.@y,BL_NPC);
+		monster 'map$,.@x,.@y,"",20344,1,.@event$;
+	}
+	initnpctimer;
+	end;
+
+OnPoisonKill:
+	end;
+
+OnTimer10000:
+	stopnpctimer;
+	initnpctimer instance_npcname("可疑的箱子#" + strnpcinfo(2));
+	end;
+}
+
+1@cor,162,117,1	script	反抗軍#171_box_2	4_M_GONY,{
+	mes "[反抗軍]";
+	mes ".....";
+	close;
+}
+
+1@cor,160,119,3	script	可疑的箱子#171_box_2	4_STEELBOX,{
+	mes "[反抗軍]";
+	mes ".....";
+	specialeffect EF_M03;
+	next;
+	mes "[反抗軍]";
+	mes ".....";
+	next;
+	mes "- 可疑的箱子冒出煙霧。-";
+	next;
+	select("你已經完成了嗎？:還要繼續沉默嗎？");
+	mes "[反抗軍]";
+	mes ".....";
+	next;
+	mes "[反抗軍]";
+	mes "*點頭、點頭*";
+	next;
+	mes "- 我們去支援其他小隊。-";
+	viewpointmap 'map$,2,160,119,2,0xFFFFFF;
+	close2;
+	disablenpc();
+	disablenpc instance_npcname("反抗軍#" + strnpcinfo(2));
+	end;
+}
+
+1@cor,138,82,5	script	反抗軍#171_box_3	4_F_ANYA,{
+	mes "[反抗軍]";
+	mes "我有沒有說過，我很高興能和秘密之翼共事？多虧他們，我才獲選參加這次行動。";
+	next;
+	mes "[反抗軍]";
+	mes "讓我們展現自己的本事，證明我們是好人。";
+	close;
+}
+
+1@cor,142,82,3	script	反抗軍#171_box_4	4_M_ILYA,{
+	mes "[反抗軍]";
+	mes "冒險者，好久不見。";
+	next;
+	mes "[反抗軍]";
+	mes "我已經認得你了，冒險者，不過還是請小心。";
+	close;
+}
+
+1@cor,140,79,3	script	可疑的箱子#171_box_3	4_WOODBOX,{
+	mes "[反抗軍]";
+	mes "你好，冒險者。";
+	specialeffect EF_M03;
+	next;
+	mes "[反抗軍]";
+	mes "很高興能加入這支小隊，我們已經處理好這個箱子了。";
+	next;
+	mes "[反抗軍]";
+	mes "這些機器會使用化學毒素，請小心。";
+	next;
+	mes "[反抗軍]";
+	mes "我們現在開始搜索，直到收到信號為止。冒險者，請小心！";
+	viewpointmap 'map$,2,140,79,1,0xFFFFFF;
+	close2;
+	disablenpc();
+	disablenpc instance_npcname("反抗軍#171_box_3");
+	disablenpc instance_npcname("反抗軍#171_box_4");
+	end;
+}
+
+1@cor,172,223,3	script	葉蓮娜#171_cmd_1	4_F_ELENA,{
+	cutin "162elena_01",2;
+	mes "[葉蓮娜 沃爾科娃]";
+	mes "我等你很久了。我找到那個瘋狂的研究員了。";
+	mes "其他人正在包圍那個地方。";
+	next;
+	mes "[葉蓮娜 沃爾科娃]";
+	mes "要如此精確地控制那種機器，艾莉米娜一定就在附近。";
+	next;
+	mes "[葉蓮娜 沃爾科娃]";
+	mes "我可以處理這台機器，但那樣就抓不到艾莉米娜了。";
+	next;
+	mes "[葉蓮娜 沃爾科娃]";
+	mes "你負責處理機器，其他搜索小隊會去找艾莉米娜。";
+	next;
+	cutin "162elena_02",2;
+	mes "[葉蓮娜 沃爾科娃]";
+	mes "叛亂者小隊配合得很好，這件事最適合交給我們。就交給我們吧。";
+	next;
+	cutin "162elena_01",2;
+	mes "[葉蓮娜 沃爾科娃]";
+	mes "我們要從九點鐘方向進入。我確認那裡沒有人藏著，也封鎖了出口。";
+	next;
+	mes "[葉蓮娜 沃爾科娃]";
+	mes "準備好進去時給我信號，我會通知小隊放你進去。";
+	next;
+	if (select("發出信號。:還沒準備好。") == 2) {
+		mes "[葉蓮娜 沃爾科娃]";
+		mes "沒錯，這是個危險的對手。抱歉得讓你獨自迎戰，準備好時告訴我。";
+		close3;
+	}
+	cutin "162elena_02",2;
+	mes "[葉蓮娜 沃爾科娃]";
+	mes "好，小心！我已經打開入口讓你進去。這是單向通道，請先做好準備！";
+	close2;
+	cutin "",255;
+	viewpointmap 'map$,2,172,223,5,0xFFFFFF;
+	if ('step == 2) {
+		'step = 3;
+		donpcevent instance_npcname("#171_cor_control") + "::OnStory03";
+	}
+	end;
+}
+
+1@cor,138,221,3	script	葉蓮娜#171_cmd_2	4_F_ELENA,{
+	if ('mode) {
+		cutin "162elena_02",2;
+		mes "[葉蓮娜 沃爾科娃]";
+		if (isbegin_quest(16363) == 0 && REInst_Rew_cor != instance_id()) {
+			REInst_Rew_cor = instance_id();
+			setquest 16363;
+			getitem 25723,23;
+			getitem 25669,50;
+			mes "辛苦你擊敗 EL-A17T 了！這是你的通關獎勵（科爾核心×1、未知零件×5）。";
+			next;
+			mes "[葉蓮娜 沃爾科娃]";
+		}
+		mes "準備離開柯爾記憶迷宮了嗎？請選擇要前往的地點。";
+		.@dest = select("返回普隆德拉副本區:前往科爾特別警備區(sp_cor):再待一會兒");
+		if (.@dest == 3) {
+			mes "[葉蓮娜 沃爾科娃]";
+			mes "好，準備離開時再找我。";
+			close3;
+		}
+		close2;
+		cutin "",255;
+		if (.@dest == 1)
+			warp "prontera",58,56;
+		else
+			warp "sp_cor",111,125;
+		end;
+	}
+	if (isbegin_quest(16354) == 1 && checkquest(16376,HUNTING) == 2) {
+		cutin "162elena_02",2;
+		mes "[葉蓮娜 沃爾科娃]";
+		mes "做得好，" +strcharinfo(0)+ "。行動成功！";
+		mes "我也逃跑了。你打倒那堆巨型廢鐵，我覺得挺不好意思的。我還抓到一個很迷人的人。";
+		next;
+		cutin "ep171_elyumina02",0;
+		mes "[艾琉米娜]";
+		mes "廢鐵！這是傑作！我最棒的孩子！";
+		mes "你！你……傷害了我的孩子！你毀了我的孩子！";
+		next;
+		cutin "162elena_02",2;
+		mes "[葉蓮娜 沃爾科娃]";
+		mes "你剛才把那些廢鐵叫孩子嗎？";
+		mes "哼，你的孩子一定很優秀。那我們就去讓你為孩子犯下的錯付出代價。";
+		next;
+		cutin "162elena_01",2;
+		mes "[葉蓮娜 沃爾科娃]";
+		mes "你現在打算怎麼做？" + strcharinfo(0) + "?";
+		next;
+		if (select("我馬上回去。:我會在這裡待一會兒。") == 2) {
+			mes "[葉蓮娜 沃爾科娃]";
+			mes "好，準備離開時告訴我。";
+			close3;
+		}
+		mes "[葉蓮娜 沃爾科娃]";
+		mes "做得好。我們會在這裡收尾，你可以休息一下。我要去審問她，休息完再來找我。";
+		completequest 16354;
+		erasequest 16376;
+		setquest 16357;
+		setquest 16377;
+		close2;
+		warp "sp_cor",176,169;
+	}
+	end;
+}
+
+1@cor,140,221,3	script	艾莉米娜#171_cor_end	4_EP17_ELYUMINA,{
+	npctalk "艾莉米娜：你們……把它殺了？！你們屠殺了牠！劊子手！";
+	end;
+}
+1@cor,141,222,3	script	反抗軍#171_cmd_6	4_M_ILYA,{
+	npctalk "幻影研究員艾莉米娜已被逮捕！";
+	end;
+}
+1@cor,141,220,3	script	反抗軍#171_cmd_7	4_F_ANYA,{
+	npctalk "我們已成功活捉她，行動結束！";
+	end;
+}
+
+1@cor,1,1,0	script	#171_cor_boss	HIDDEN_WARP_NPC,{
+	end;
+
+OnSummonStory:
+	.@event$ = instance_npcname(strnpcinfo(0)) + "::OnBossKill";
+	monster 'map$,137,221,"EL1_A17T",20340,1,.@event$;
+	'boss_gid = $@mobid[0];
+	getunitdata 'boss_gid,.@boss_data;
+	getunitdata $@mobid[0],.@boss_data;
+	.@DAMAGE = (.@boss_data[UMOB_MAXHP]/10) * 9;
+	.@HP = (.@boss_data[UMOB_MAXHP] - .@DAMAGE)/2;
+	setunitdata $@mobid[0],UMOB_HP,.@HP;
+	donpcevent instance_npcname(strnpcinfo(0)) + "::OnSummonSkill";
+	initnpctimer;
+	end;
+
+OnSummonDaily:
+	.@event$ = instance_npcname(strnpcinfo(0)) + "::OnBossKill";
+	monster 'map$,137,221,"EL1_A17T",20340,1,.@event$;
+	'boss_gid = $@mobid[0];
+	donpcevent instance_npcname(strnpcinfo(0)) + "::OnSummonSkill";
+	initnpctimer;
+	end;
+
+OnBossKill:
+	stopnpctimer;
+	// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+	.@su_iid = instance_id();
+	if (!playerattached()) {
+		.@su_n = getmapunits(BL_PC, 'map$, .@su_pc);
+		if (.@su_n > 0) attachrid(.@su_pc[0]);
+	}
+	if (playerattached() && !getd("$@SUDONE_" + .@su_iid)) {
+		setd "$@SUDONE_" + .@su_iid, 1;
+		callfunc "F_InstanceReward", 2, 7, 45, "COR", 1;
+	}
+	donpcevent instance_npcname(strnpcinfo(0)) + "::OnClear";
+	enablenpc instance_npcname("葉蓮娜#171_cmd_2");
+	enablenpc instance_npcname("艾莉米娜#171_cor_end");
+	enablenpc instance_npcname("反抗軍#171_cmd_6");
+	enablenpc instance_npcname("反抗軍#171_cmd_7");
+	end;
+
+OnClear:
+	for (.@i = 0; .@i < 11; .@i++) {
+		disablenpc instance_npcname("生體電池#171_cor_" + .@i);
+		disablenpc instance_npcname("化學毒素#171_cor_" + .@i);
+	}
+	killmonster 'map$,instance_npcname(strnpcinfo(0)) + "::OnPoisonKill";
+	killmonster 'map$,instance_npcname(strnpcinfo(0)) + "::OnBombKill";
+	killmonster 'map$,instance_npcname(strnpcinfo(0)) + "::OnBossKill";
+	end;
+
+OnTimer30000:
+	stopnpctimer;
+	donpcevent instance_npcname(strnpcinfo(0)) + "::OnSummonSkill";
+	end;
+
+OnSummonSkill:
+	if (unitexists('boss_gid)) {
+		mapannounce 'map$,"艾莉米娜：開始擴散某種東西了。做好準備！",bc_map,0xFFFF99;
+		if (rand(2)) {
+			.@npc$ = "化學毒素#171_cor_";
+			.@type$ = "trap_0_";
+		} else {
+			.@npc$ = "生體電池#171_cor_";
+			.@type$ = "trap_1_";
+		}
+		while(true) {
+			.@id = rand(11);
+			if (getd("'" + .@type$ + .@id))
+				continue;
+			if (unitexists('boss_gid)) {
+				enablenpc instance_npcname(.@npc$ + .@id);
+				setd("'" + .@type$ + .@id,1);
+			}
+			break;
+		}
+		initnpctimer;
+	}
+	end;
+}
+
+1@cor,151,221,3	script	生體電池#171_cor_0	1738,3,3,{
+	end;
+
+OnTouch:
+	.@id = atoi(replacestr(strnpcinfo(2),"171_cor_",""));
+	disablenpc();
+	setd("'trap_1_" + .@id,0);
+	getmapxy('map$,.@x,.@y,BL_NPC);
+	monster 'map$,.@x,.@y,"",20345,1,instance_npcname("#171_cor_boss") + "::OnBombKill";
+	initnpctimer;
+	end;
+
+OnTimer7000:
+	if (!'rf_171_cor_0)
+		enablenpc instance_npcname("強化能量#171_cor_0");
+	end;
+
+OnTimer12000:
+	stopnpctimer;
+	if (unitexists(getnpcid(0,instance_npcname("強化能量#171_cor_0"))))
+		disablenpc instance_npcname("強化能量#171_cor_0");
+	end;
+}
+
+1@cor,151,221,3	script	化學毒素#171_cor_0	2531,3,3,{
+	end;
+
+OnTouch:
+	disablenpc();
+	getmapxy('map$,.@x,.@y,BL_NPC);
+	.@event$ = instance_npcname("#171_cor_boss") + "::OnPoisonKill";
+	if (!mobcount('map$,.@event$))
+		monster 'map$,.@x,.@y,"",20344,1,.@event$;
+	end;
+}
+
+1@cor,137,220,3	script	強化能量#171_cor_0	4_ENERGY_WHITE,{
+	if (!getd("'rf_" + strnpcinfo(2))) {
+		setd("'rf_" + strnpcinfo(2),1);
+		specialeffect2 EF_ENHANCE;
+		specialeffect2 EF_LIGHTSPHERE_STAR;
+		sc_start SC_GLASTHEIM_STATE,30000,1,10000,SCSTART_NOTICKDEF;
+		npctalk "力量，無窮的力量！";
+		unittalk getcharid(3),strcharinfo(0) + "：我全身充滿了力量！",bc_self;
+		sleep 1500;
+		disablenpc();
+		setd("'rf_" + strnpcinfo(2),0);
+	}
+	end;
+}
+
+1@cor,145,220,3	duplicate(生體電池#171_cor_0)	生體電池#171_cor_1	1738,3,3
+1@cor,129,220,3	duplicate(生體電池#171_cor_0)	生體電池#171_cor_2	1738,3,3
+1@cor,138,206,3	duplicate(生體電池#171_cor_0)	生體電池#171_cor_3	1738,3,3
+1@cor,136,213,3	duplicate(生體電池#171_cor_0)	生體電池#171_cor_4	1738,3,3
+1@cor,138,228,3	duplicate(生體電池#171_cor_0)	生體電池#171_cor_5	1738,3,3
+1@cor,138,235,3	duplicate(生體電池#171_cor_0)	生體電池#171_cor_6	1738,3,3
+1@cor,102,220,3	duplicate(生體電池#171_cor_0)	生體電池#171_cor_7	1738,3,3
+1@cor,108,221,3	duplicate(生體電池#171_cor_0)	生體電池#171_cor_8	1738,3,3
+1@cor,115,219,3	duplicate(生體電池#171_cor_0)	生體電池#171_cor_9	1738,3,3
+1@cor,122,221,3	duplicate(生體電池#171_cor_0)	生體電池#171_cor_10	1738,3,3
+
+1@cor,145,220,3	duplicate(化學毒素#171_cor_0)	化學毒素#171_cor_1	2531,3,3
+1@cor,129,220,3	duplicate(化學毒素#171_cor_0)	化學毒素#171_cor_2	2531,3,3
+1@cor,138,206,3	duplicate(化學毒素#171_cor_0)	化學毒素#171_cor_3	2531,3,3
+1@cor,136,213,3	duplicate(化學毒素#171_cor_0)	化學毒素#171_cor_4	2531,3,3
+1@cor,138,228,3	duplicate(化學毒素#171_cor_0)	化學毒素#171_cor_5	2531,3,3
+1@cor,138,235,3	duplicate(化學毒素#171_cor_0)	化學毒素#171_cor_6	2531,3,3
+1@cor,102,220,3	duplicate(化學毒素#171_cor_0)	化學毒素#171_cor_7	2531,3,3
+1@cor,108,221,3	duplicate(化學毒素#171_cor_0)	化學毒素#171_cor_8	2531,3,3
+1@cor,115,219,3	duplicate(化學毒素#171_cor_0)	化學毒素#171_cor_9	2531,3,3
+1@cor,122,221,3	duplicate(化學毒素#171_cor_0)	化學毒素#171_cor_10	2531,3,3
+
+1@cor,161,221,0	script	#171_cor_warp_0	WARPNPC,2,2,{
+	end;
+
+OnActive:
+	enablenpc();
+	specialeffect EF_READYPORTAL2;
+	end;
+
+OnTouch:
+	if (!'boss_summon) {
+		'boss_summon = 1;
+		donpcevent instance_npcname("#171_cor_boss") + "::OnSummonStory";
+	}
+	warp 'map$,151,220;
+	end;
+}
+
+1@cor,161,221,0	script	#171_cor_warp_1	WARPNPC,2,2,{
+	end;
+
+OnActive:
+	enablenpc();
+	specialeffect EF_READYPORTAL2;
+	end;
+
+OnTouch:
+	if (!'boss_summon) {
+		'boss_summon = 1;
+		donpcevent instance_npcname("#171_cor_boss") + "::OnSummonDaily";
+	}
+	warp 'map$,151,220;
+	end;
+}
+
+1@cor,224,238,3	script	艾莉米娜#171_box_d0	4_EP17_ELYUMINA,{
+	if ('cor == 4) {
+		npctalk "艾莉米娜：你知道營區在哪裡吧？我已經標在你的小地圖上了。我很快會過去。";
+		end;
+	}
+	.@id = atoi(replacestr(strnpcinfo(2),"171_box_d",""));
+	.@var = getd("'box_" + .@id);
+	switch (.@var) {
+		case 0: .@talk$ = "這裡這裡！點擊箱子就會啟動陷阱喔。"; break;
+		case 1: .@talk$ = "戰鬥中還這麼悠閒聊天嗎？真令人火大。"; break;
+		case 2: .@talk$ = "很不錯的戰鬥資料……好了，繼續前進吧！";
+	}
+	npctalk "艾莉米娜：" + .@talk$;
+	end;
+}
+
+1@cor,218,172,5	duplicate(艾莉米娜#171_box_d0)	艾莉米娜#171_box_d1	4_EP17_ELYUMINA
+1@cor,162,117,3	duplicate(艾莉米娜#171_box_d0)	艾莉米娜#171_box_d2	4_EP17_ELYUMINA
+1@cor,140,82,3	duplicate(艾莉米娜#171_box_d0)	艾莉米娜#171_box_d3	4_EP17_ELYUMINA
+
+1@cor,222,236,3	script	可疑的箱子#171_box_d0	4_STEELBOX,{
+	.@id = atoi(replacestr(strnpcinfo(2),"171_box_d",""));
+	if (!getd("'box_" + .@id)) {
+		setd("'box_" + .@id,1);
+		switch (.@id) {
+			case 0: setarray .@xy,228,232,20341,216,229,20341,223,242,20341,226,239,20341,227,242,20341,229,230,20341,214,241,20343,224,235,20343,219,244,20343,227,230,20355,215,228,20355,221,231,20355,230,227,20355; break;
+			case 1: setarray .@xy,224,164,20342,215,175,20342,220,174,20342,215,170,20342,216,164,20342,217,175,20342,226,164,20343,224,165,20343,215,172,20343,219,170,20356,217,176,20356,213,165,20356; break;
+			case 2: setarray .@xy,158,119,20341,165,125,20341,160,119,20341,162,119,20341,158,119,20341,165,113,20341,149,117,20343,162,125,20343,149,125,20343,166,113,20355,167,115,20355,166,119,20355; break;
+			case 3: setarray .@xy,143,72,20342,141,77,20342,146,84,20342,139,82,20342,138,75,20342,144,82,20342,140,70,20343,140,73,20343,142,72,20343,133,85,20356,140,82,20356,142,76,20356;
+		}
+		specialeffect EF_BAKU;
+		for (.@i = 0; .@i < getarraysize(.@xy); .@i += 3)
+			monster 'map$,.@xy[.@i],.@xy[.@i+1],"--ja--",.@xy[.@i+2],1,instance_npcname(strnpcinfo(0))+"::OnMobKill";
+		initnpctimer;
+	}
+	end;
+
+OnMobKill:
+	.@event$ = instance_npcname(strnpcinfo(0))+"::OnMobKill";
+	if (!mobcount('map$,.@event$)) {
+		.@id = atoi(replacestr(strnpcinfo(2),"171_box_d",""));
+		setd("'box_" + .@id,2);
+		'cor += 1;
+		if (.@id == 0 || .@id == 2) {
+			.@npc$ = "生體電池#";
+			disablenpc instance_npcname("強化能量#171_trap_" + .@id);
+		} else
+			.@npc$ = "化學毒素#";
+		switch (.@id) {
+		case 0:
+			viewpointmap 'map$,2,222,236,4,0xFFFFFF;
+			.@npc$ = "生體電池#";
+			break;
+		case 1:
+			viewpointmap 'map$,2,220,170,3,0xFFFFFF;
+			.@npc$ = "化學毒素#";
+			break;
+		case 2:
+			viewpointmap 'map$,2,160,119,2,0xFFFFFF;
+			.@npc$ = "生體電池#";
+			break;
+		case 3:
+			viewpointmap 'map$,2,140,79,1,0xFFFFFF;
+			.@npc$ = "化學毒素#";
+		}
+		killmonster 'map$,instance_npcname(.@npc$ + "171_box_trap_" + .@id) + "::OnMobKill";
+		disablenpc instance_npcname(.@npc$ + "171_box_trap_" + .@id);
+		if ('cor == 4)
+			donpcevent instance_npcname("#171_cor_control") + "::OnDaily02";
+	}
+	end;
+
+OnTimer1000:
+	.@event$ = instance_npcname(strnpcinfo(0))+"::OnMobKill";
+	.@id = atoi(replacestr(strnpcinfo(2),"171_box_d",""));
+	if (.@id == 0 || .@id == 2)
+		.@npc$ = "生體電池#";
+	else
+		.@npc$ = "化學毒素#";
+	if (mobcount('map$,.@event$))
+		enablenpc instance_npcname(.@npc$ + "171_box_trap_" + .@id);
+	else
+		stopnpctimer;
+	end;
+
+OnTimer11000:
+	.@event$ = instance_npcname(strnpcinfo(0))+"::OnMobKill";
+	.@id = atoi(replacestr(strnpcinfo(2),"171_box_d",""));
+	stopnpctimer;
+	if (mobcount('map$,.@event$)) {
+		if (.@id == 0 || .@id == 2)
+			.@npc$ = "生體電池#";
+		else
+			.@npc$ = "化學毒素#";
+		disablenpc instance_npcname(.@npc$ + "171_box_trap_" + .@id);
+		if (unitexists(getnpcid(0,instance_npcname(.@npc$ + "171_box_trap_" + .@id))))
+			initnpctimer;
+	}
+	end;
+}
+
+1@cor,222,235,3	script	生體電池#171_box_trap_0	1738,3,3,{
+	end;
+
+OnTouch:
+	.@id = atoi(replacestr(strnpcinfo(2),"171_box_trap_",""));
+	if (.@id == 0 || .@id == 2)
+		.@mob = 20345;
+	else
+		.@mob = 20344;
+	stopnpctimer instance_npcname("可疑的箱子#171_box_d" + .@id);
+	.@event$ = instance_npcname("可疑的箱子#171_box_d" + .@id) + "::OnMobKill";
+	disablenpc();
+	if (mobcount('map$,.@event$)) {
+		.@event2$ = instance_npcname(strnpcinfo(0)) + "::OnMobKill";
+		getmapxy(.@m$,.@x,.@y,BL_NPC);
+		if (!mobcount('map$,.@event2$))
+			monster 'map$,.@x,.@y,"--ja--",.@mob,1,.@event2$;
+		initnpctimer;
+	}
+	end;
+
+OnMobKill:
+	end;
+
+OnTimer7000:
+	.@id = atoi(replacestr(strnpcinfo(2),"171_box_trap_",""));
+	if (.@id == 0 || .@id == 2)
+		.@mob = 20345;
+	else
+		.@mob = 20344;
+	if (.@mob == 20345) {
+		if (unitexists(getnpcid(0,instance_npcname("強化能量#171_trap_" + .@id)))) {
+			disablenpc instance_npcname("強化能量#171_trap_" + .@id);
+			enablenpc instance_npcname("強化能量#171_trap_" + .@id);
+		}
+	}
+	end;
+
+OnTimer10000:
+	.@id = atoi(replacestr(strnpcinfo(2),"171_box_trap_",""));
+	if (.@id == 0 || .@id == 2)
+		.@mob = 20345;
+	else
+		.@mob = 20344;
+	if (.@mob == 20344) {
+		stopnpctimer;
+		initnpctimer instance_npcname("可疑的箱子#171_box_d" + .@id);
+	}
+	end;
+
+OnTimer17000:
+	stopnpctimer;
+	.@id = atoi(replacestr(strnpcinfo(2),"171_box_trap_",""));
+	.@event$ = instance_npcname("可疑的箱子#171_box_d" + .@id) + "::OnMobKill";
+	if (unitexists(getnpcid(0,instance_npcname("強化能量#171_cor_0"))))
+		disablenpc instance_npcname("強化能量#171_trap_" + .@id);
+	if (mobcount('map$,.@event$))
+		initnpctimer instance_npcname("可疑的箱子#171_box_d" + .@id);
+	end;
+}
+
+1@cor,220,169,3	duplicate(生體電池#171_box_trap_0)	化學毒素#171_box_trap_1	2531,3,3
+1@cor,160,118,3	duplicate(生體電池#171_box_trap_0)	生體電池#171_box_trap_2	1738,3,3
+1@cor,140,78,3	duplicate(生體電池#171_box_trap_0)	化學毒素#171_box_trap_3	2531,3,3
+
+1@cor,225,232,3	duplicate(強化能量#171_cor_0)	強化能量#171_trap_0	4_ENERGY_WHITE
+1@cor,163,115,3	duplicate(強化能量#171_cor_0)	強化能量#171_trap_2	4_ENERGY_WHITE
+
+1@cor,220,170,3	duplicate(可疑的箱子#171_box_d0)	可疑的箱子#171_box_d1	4_WOODBOX
+1@cor,160,119,3	duplicate(可疑的箱子#171_box_d0)	可疑的箱子#171_box_d2	4_STEELBOX
+1@cor,140,79,3	duplicate(可疑的箱子#171_box_d0)	可疑的箱子#171_box_d3	4_WOODBOX
+
+1@cor,159,218,0	script	#cor_barricade_0	4_ROPEPILE,{
+	end;
+
+OnTouch:
+	npctalk "入口被堵住了！";
+	end;
+}
+
+1@cor,159,220,3	duplicate(#cor_barricade_0)	#cor_barricade_1	4_ROPEPILE
+1@cor,159,222,3	duplicate(#cor_barricade_0)	#cor_barricade_2	4_ROPEPILE
+1@cor,159,224,3	duplicate(#cor_barricade_0)	#cor_barricade_3	4_ROPEPILE,2,2
+1@cor,98,218,3	duplicate(#cor_barricade_0)	#cor_barricade_4	4_ROPEPILE
+1@cor,98,220,3	duplicate(#cor_barricade_0)	#cor_barricade_5	4_ROPEPILE
+1@cor,98,222,3	duplicate(#cor_barricade_0)	#cor_barricade_6	4_ROPEPILE
+1@cor,98,224,3	duplicate(#cor_barricade_0)	#cor_barricade_7	4_ROPEPILE,2,2
+1@cor,134,240,3	duplicate(#cor_barricade_0)	#cor_barricade_8	4_ROPEPILE
+1@cor,136,240,3	duplicate(#cor_barricade_0)	#cor_barricade_9	4_ROPEPILE
+1@cor,138,240,3	duplicate(#cor_barricade_0)	#cor_barricade_10	4_ROPEPILE
+1@cor,140,240,3	duplicate(#cor_barricade_0)	#cor_barricade_11	4_ROPEPILE,2,2

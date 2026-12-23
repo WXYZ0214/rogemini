@@ -1,0 +1,70 @@
+//============================================================
+//= 《霜瀾江湖錄》第 7 章：十二缺一｜ama_fild01+louyang｜39613/39623
+//============================================================
+
+ama_fild01,170,100,4	script	裴星疏#jh7	732,{
+	if (JH_Ch6 < 5) { mes "[裴星疏]"; mes "督軍案未了。"; close; }
+	if (JH_Ch7 < 1) JH_Ch7 = 1;
+	if (JH_Ch7 >= 5) { mes "[裴星疏]"; mes "全譜在手。小心夜襲。"; close; }
+	if (JH_Ch7 == 1) {
+		mes "[裴星疏]"; mes "要拼完整譜，還缺野外砂屑與赤潮樓內線。"; next;
+		mes "[裴星疏]"; mes "先去附近採 ^0000FF砂屑樣本^000000（清妖）。";
+		JH_Ch7 = 2; JH_Ch7Kills = 0; close2;
+		donpcevent "霜瀾江湖錄_Ch7控制::OnSpawn"; end;
+	}
+	if (JH_Ch7 == 2) {
+		if (JH_Ch7Kills < 5) {
+			mes "[裴星疏]"; mes "砂屑 "+JH_Ch7Kills+"/5。";
+			close2; donpcevent "霜瀾江湖錄_Ch7控制::OnSpawn"; end;
+		}
+		mes "[裴星疏]"; mes "夠了。去洛陽問紅蘅內鬼名單。"; JH_Ch7 = 3; close;
+	}
+	if (JH_Ch7 == 4) {
+		mes "[裴星疏]"; mes "你指出的內鬼……與斷潮金主線吻合。拼譜。";
+		if (countitem(39611)) delitem 39611,1;
+		getitem 39613,1; #JH_SEAL_N += 1;
+		getitem 984,3; getexp 180000,90000;
+		JH_Ch7 = 5; if (JH_Ch8 < 1) JH_Ch8 = 1;
+		callfunc "F_JH_AnnounceClear",7,"十二缺一";
+		mes "[裴星疏]"; mes "下一章：青瀾城夜襲（amatsu）。"; close;
+	}
+	mes "[裴星疏]"; mes "紅蘅那邊有消息再來。"; close;
+}
+
+louyang,175,115,4	script	紅蘅#jh7	91,{
+	if (JH_Ch7 < 3) { mes "[紅蘅]"; mes "等裴觀主叫你來再談內鬼。"; close; }
+	if (JH_Ch7 >= 5) { mes "[紅蘅]"; mes "情報費下次再算。"; close; }
+	if (JH_Ch7 == 3) {
+		mes "[紅蘅]"; mes "三個嫌疑人：觀中記譜弟子、鐵砂賬房、商盟跑腿。"; next;
+		.@s = select("觀中弟子:鐵砂賬房:商盟跑腿");
+		#JH_TRAITOR = .@s;
+		if (.@s == 2) {
+			mes "[紅蘅]"; mes "沒錯——賬房把真印頁換假。";
+			#JH_TRUST = 1;
+		} else {
+			mes "[紅蘅]"; mes "你抓錯了。不過斷潮會利用這誤會。";
+			#JH_TRUST = 0;
+		}
+		JH_Ch7 = 4; next; mes "[系統]"; mes "回裴星疏拼全譜。"; close;
+	}
+	close;
+}
+
+ama_fild01,165,95,5	script	斷潮影#jh7	100,{
+	if (JH_Ch7 < 3 || JH_Ch7 >= 5) { mes "[？？？]"; mes "……"; close; }
+	mes "[斷潮]"; mes "缺的那一枚，在我未來雇主手上。"; close;
+}
+
+-	script	霜瀾江湖錄_Ch7控制	-1,{
+OnSpawn:
+	if (mobcount("ama_fild01","霜瀾江湖錄_Ch7控制::OnDead") < 1)
+		monster "ama_fild01",160,110,"砂屑妖",1002,5,"霜瀾江湖錄_Ch7控制::OnDead";
+	end;
+OnDead:
+	if (playerattached() && JH_Ch7 == 2) {
+		JH_Ch7Kills += 1;
+		if (JH_Ch7Kills > 5) JH_Ch7Kills = 5;
+		dispbottom "[霜瀾] 砂屑 "+JH_Ch7Kills+"/5";
+	}
+	end;
+}

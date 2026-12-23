@@ -1,0 +1,411 @@
+//===== rAthena Script =======================================
+//= 戰場系統 - KvM 60-80
+//===== 說明： ================================================
+//= [官方轉換]
+//= 克雷格·馮·米德加爾特戰場，等級 60 至 80
+//= - 獲勝隊伍：2 點
+//= - 落敗隊伍：1 點
+//===== 更新日誌： ============================================
+//= 1.0 首個版本。[L0ne_W0lf]
+//= 1.1 使用官方 Aegis 檔案更新。[L0ne_W0lf]
+//= 1.2 更新了部分 iRO 的公告和對話。
+//=     稍微改變了計分板的運作方式。
+//=     移除了 areapercentheals 和一些小東西。
+//= 1.3 修正 disablenpc/enablenpc 的錯誤名稱。[Ai4rei]
+//= 1.4 新增 battle_config 檢查，允許此腳本使用新的佇列介面或先前的方法。[Aleos]
+//============================================================
+
+// 等候室 NPC
+//============================================================
+bat_room,225,226,5	script	KVM Waiting Room#a3::KvM03R_Guillaume	418,{
+	end;
+OnInit:
+	waitingroom "戰鬥待命區 5 人",6,"KvM03_BG_Out::OnGuillaumeJoin",1;
+	end;
+OnEnterBG:
+	set $@KvM03BG_id1, waitingroom2bg("bat_c03",52,129,"KvM03_BG::OnGuillaumeQuit","KvM03_BG::OnGuillaumeDie");
+	end;
+}
+
+bat_room,225,205,3	script	KVM Waiting Room#b3::KvM03R_Croix	414,{
+	end;
+OnInit:
+	waitingroom "戰鬥待命區 5 人",6,"KvM03_BG_Out::OnCroixJoin",1;
+	end;
+OnEnterBG:
+	set $@KvM03BG_id2, waitingroom2bg("bat_c03",147,55,"KvM03_BG::OnCroixQuit","KvM03_BG::OnCroixDie");
+	end;
+}
+bat_room,225,220,0	warp2	#kvm701	2,2,bat_room,154,150
+bat_room,225,211,0	warp2	#kvm702	2,2,bat_room,154,150
+
+// 起跑線
+//============================================================
+-	script	KVM03::CellEffect3	-1,{
+	end;
+
+OnKvM03One:
+	specialeffect EF_CHANGECOLD;
+	end;
+
+OnKvM03Two:
+	specialeffect EF_CHANGEPOISON;
+	end;
+}
+
+bat_c03,54,124,3	duplicate(CellEffect3)	#RedcellA1-3	139
+bat_c03,55,124,3	duplicate(CellEffect3)	#RedcellA2-3	139
+bat_c03,56,124,3	duplicate(CellEffect3)	#RedcellA3-3	139
+bat_c03,57,124,3	duplicate(CellEffect3)	#RedcellA4-3	139
+bat_c03,57,125,3	duplicate(CellEffect3)	#RedcellA5-3	139
+bat_c03,57,126,3	duplicate(CellEffect3)	#RedcellA6-3	139
+bat_c03,57,127,3	duplicate(CellEffect3)	#RedcellA7-3	139
+
+bat_c03,145,59,3	duplicate(CellEffect3)	#RedcellB1-3	139
+bat_c03,144,59,3	duplicate(CellEffect3)	#RedcellB2-3	139
+bat_c03,143,59,3	duplicate(CellEffect3)	#RedcellB3-3	139
+bat_c03,142,59,3	duplicate(CellEffect3)	#RedcellB4-3	139
+bat_c03,142,56,3	duplicate(CellEffect3)	#RedcellB5-3	139
+bat_c03,142,57,3	duplicate(CellEffect3)	#RedcellB6-3	139
+bat_c03,142,58,3	duplicate(CellEffect3)	#RedcellB7-3	139
+
+bat_c03,54,128,3	script	#A_camp_start03	139,4,4,{
+	end;
+OnInit:
+	disablenpc "#A_camp_start03";
+	end;
+OnEnable:
+	enablenpc "#A_camp_start03";
+	end;
+OnDisable:
+	disablenpc "#A_camp_start03";
+	end;
+OnTouch:
+	set Bat_Team,1;
+	if (!getbattleflag("feature.bgqueue"))
+		setquest 6025;
+	end;
+}
+
+bat_c03,146,56,3	script	#B_camp_start03	139,4,4,{
+	end;
+OnInit:
+	disablenpc "#B_camp_start03";
+	end;
+OnEnable:
+	enablenpc "#B_camp_start03";
+	end;
+OnDisable:
+	disablenpc "#B_camp_start03";
+	end;
+OnTouch:
+	set Bat_Team,2;
+	if (!getbattleflag("feature.bgqueue"))
+		setquest 6025;
+	end;
+}
+
+// 戰場引擎
+//============================================================
+-	script	KvM03_BG	-1,{
+	end;
+
+OnInit:
+	if (getbattleflag("feature.bgqueue"))
+		bg_unbook "bat_c03";
+	mapwarp "bat_c03","bat_room",154,150;
+	setwall "bat_c03",54,122,6,7,0,"batc03wall_a";
+	setwall "bat_c03",55,122,5,7,0,"batc03wall_b";
+	setwall "bat_c03",140,56,6,7,0,"batc03wall_c";
+	setwall "bat_c03",140,57,5,7,0,"batc03wall_d";
+	disablenpc "KVM Officer#KVM03A";
+	disablenpc "KVM Officer#KVM03B";
+	end;
+
+OnGuillaumeQuit:
+	if (getbattleflag("feature.bgqueue"))
+		bg_desert;
+//	else
+//		set BG_Delay_Tick, gettimetick(2) + 1200;
+OnGuillaumeDie:
+	if( $@KvM03BG == 2 ) {
+		set .Guillaume_Count, .Guillaume_Count - 1;
+		bg_updatescore "bat_c03",.Guillaume_Count,.Croix_Count;
+		if( .Guillaume_Count < 1 )
+			donpcevent "KvM03_BG::OnCroixWin";
+		else {
+			mapannounce "bat_c03", "吉約姆的人數為 "+.Guillaume_Count+".",bc_map,"0x00ff00";
+			mapannounce "bat_c03", "克羅伊的人數為 "+.Croix_Count+".",bc_map,"0x00ff00";
+		}
+	}
+	end;
+
+OnCroixQuit:
+	if (getbattleflag("feature.bgqueue"))
+		bg_desert;
+//	else
+//	set BG_Delay_Tick, gettimetick(2) + 1200;
+OnCroixDie:
+	if( $@KvM03BG == 2 ) {
+		set .Croix_Count, .Croix_Count - 1;
+		bg_updatescore "bat_c03",.Guillaume_Count,.Croix_Count;
+		if( .Croix_Count < 1 )
+			donpcevent "KvM03_BG::OnGuillaumeWin";
+		else {
+			mapannounce "bat_c03", "吉約姆的人數為 "+.Guillaume_Count+".",bc_map,"0x00ff00";
+			mapannounce "bat_c03", "克羅伊的人數為 "+.Croix_Count+".",bc_map,"0x00ff00";
+		}
+	}
+	end;
+
+OnGuillaumeActive:
+	warp "bat_c03",62,119;
+	end;
+
+OnCroixActive:
+	warp "bat_c03",137,64;
+	end;
+
+OnStart:
+	disablenpc "KVM Officer#KVM03A";
+	disablenpc "KVM Officer#KVM03B";
+	set $@KvM03BG_Victory, 0;
+	// Warp Teams
+	bg_warp $@KvM03BG_id1,"bat_c03",53,128;
+	bg_warp $@KvM03BG_id2,"bat_c03",146,55;
+	initnpctimer;
+	end;
+
+OnTimer1000:
+	mapannounce "bat_c03", "1 分鐘後，KVM 將開始。",bc_map,"0x00ff00";
+	end;
+
+OnTimer3000:
+	mapannounce "bat_c03", "KVM 戰鬥的最長時間為 5 分鐘。",bc_map,"0x00ff00";
+	end;
+
+OnTimer6000:
+	mapannounce "bat_c03", "請準備 KVM 戰鬥。",bc_map,"0x00ff00";
+	mapannounce "bat_c03", "您可以為您的隊友施加輔助。",bc_map,"0x00ff00";
+	donpcevent "#A_camp_start03::OnEnable";
+	donpcevent "#B_camp_start03::OnEnable";
+	end;
+
+OnTimer13000:
+	donpcevent "#A_camp_start03::OnDisable";
+	donpcevent "#B_camp_start03::OnDisable";
+	end;
+
+OnTimer30000:
+	mapannounce "bat_c03", "距離 KVM 戰鬥開始還剩 30 秒。",bc_map,"0x00ff00";
+	end;
+
+OnTimer45000:
+	mapannounce "bat_c03", "距離 KVM 戰鬥開始還剩 15 秒。",bc_map,"0x00ff00";
+	donpcevent "::OnKvM03One";
+	end;
+
+OnTimer50000:
+	mapannounce "bat_c03", "距離 KVM 戰鬥開始還剩 10 秒。",bc_map,"0x00ff00";
+	donpcevent "::OnKvM03Two";
+	end;
+
+OnTimer55000:
+	mapannounce "bat_c03", "距離 KVM 戰鬥開始還剩 5 秒。",bc_map,"0x00ff00";
+	donpcevent "::OnKvM03One";
+	end;
+
+OnTimer59000:
+	mapannounce "bat_c03", "KVM 現在開始。",bc_map,"0x00ff00";
+	donpcevent "::OnKvM03Two";
+	end;
+
+OnTimer61000:
+	// Team Members
+	set .Guillaume_Count, bg_get_data($@KvM03BG_id1, 0);
+	set .Croix_Count, bg_get_data($@KvM03BG_id2, 0);
+
+	if (!getbattleflag("feature.bgqueue")) {
+		if (.Guillaume_Count < 5 || .Croix_Count < 5) {
+			set $@KvM03BG_Victory, 3;
+			set $@KvM03BG, 3;
+			mapannounce "bat_c03","人數不足，無法開始戰鬥",1,0xC0C0C0;
+			stopnpctimer;
+			donpcevent "KvM03_BG::OnStop";
+			end;
+		}
+	}
+	bg_updatescore "bat_c03",.Guillaume_Count,.Croix_Count;
+	set $@KvM03BG, 2; // Playing
+	bg_warp $@KvM03BG_id1,"bat_c03",62,119;
+	bg_warp $@KvM03BG_id2,"bat_c03",137,64;
+	end;
+
+OnTimer300000:
+	mapannounce "bat_c03", "距離 KVM 戰鬥結束還剩 1 分鐘。",bc_map,"0x00ff00";
+	end;
+
+OnTimer330000:
+	mapannounce "bat_c03", "距離 KVM 戰鬥結束還剩 30 秒。",bc_map,"0x00ff00";
+	end;
+
+OnTimer345000:
+	mapannounce "bat_c03", "距離 KVM 戰鬥結束還剩 15 秒。",bc_map,"0x00ff00";
+	end;
+
+OnTimer350000:
+	mapannounce "bat_c03", "距離 KVM 戰鬥結束還剩 10 秒。",bc_map,"0x00ff00";
+	end;
+
+OnTimer355000:
+	mapannounce "bat_c03", "距離 KVM 戰鬥結束還剩 5 秒。",bc_map,"0x00ff00";
+	end;
+
+OnTimer360000:
+	mapannounce "bat_c03", "KVM 已結束。",bc_map,"0x00ff00";
+	if( .Croix_Count > .Guillaume_Count )
+		donpcevent "KvM03_BG::OnCroixWin";
+	else if( .Croix_Count < .Guillaume_Count )
+		donpcevent "KvM03_BG::OnGuillaumeWin";
+	else
+	{ // Draw Game
+		set $@KvM03BG, 3;
+		set $@KvM03BG_Victory, 3;
+		mapannounce "bat_c03", "吉約姆的人數為 "+.Guillaume_Count+".",bc_map,"0x00ff00";
+		mapannounce "bat_c03", "克羅伊的人數為 "+.Croix_Count+".",bc_map,"0x00ff00";
+		mapannounce "bat_c03", "這場戰鬥以平手結束。",bc_map,"0x00ff00";
+		donpcevent "KvM03_BG::OnStop";
+	}
+	end;
+
+OnGuillaumeWin:
+	set $@KvM03BG, 3;
+	set $@KvM03BG_Victory, 1;
+	mapannounce "bat_c03", "吉約姆獲勝！",bc_map,"0x00ff00";
+	mapannounce "bat_c03", "恭喜吉約姆的成員們。",bc_map,"0x00ff00";
+	mapannounce "bat_c03", "所有人將被傳送到起點。",bc_map,"0x00ff00";
+	donpcevent "KvM03_BG::OnStop";
+	end;
+
+OnCroixWin:
+	set $@KvM03BG, 3;
+	set $@KvM03BG_Victory, 2;
+	mapannounce "bat_c03", "克羅伊獲勝！",bc_map,"0x00ff00";
+	mapannounce "bat_c03", "恭喜克羅伊的成員們。",bc_map,"0x00ff00";
+	mapannounce "bat_c03", "所有人將被傳送到起點。",bc_map,"0x00ff00";
+	donpcevent "KvM03_BG::OnStop";
+	end;
+
+OnStop:
+	stopnpctimer;
+	enablenpc "KVM Officer#KVM03A";
+	enablenpc "KVM Officer#KVM03B";
+	// Warp Teams
+	bg_warp $@KvM03BG_id1,"bat_c03",53,128;
+	bg_warp $@KvM03BG_id2,"bat_c03",146,55;
+	donpcevent "KvM03_BG_Out::OnBegin";
+	if (getbattleflag("feature.bgqueue"))
+		bg_reserve "bat_c03", true;
+	end;
+}
+
+-	script	KvM03_BG_Out	-1,{
+	end;
+
+OnBegin:
+	initnpctimer;
+	end;
+
+OnTimer1000:
+	mapannounce "bat_c03", "請向軍官申請以獲得 KVM 點數。",bc_map,"0x00ff00";
+	end;
+
+OnTimer3000:
+	mapannounce "bat_c03", "軍官將在 30 秒內發放點數給您。",bc_map,"0x00ff00";
+	mapannounce "bat_c03", "30 秒後，軍官將被送走。",bc_map,"0x00ff00";
+	end;
+
+OnTimer5000:
+	mapannounce "bat_c03", "除非您與軍官對話，否則無法獲得點數。",bc_map,"0x00ff00";
+	mapannounce "bat_c03", "請注意。",bc_map,"0x00ff00";
+	end;
+
+OnTimer55000:
+	mapannounce "bat_c03", "您將被送回。",bc_map,"0x00ff00";
+	end;
+
+OnTimer60000:
+	stopnpctimer;
+	if (getbattleflag("feature.bgqueue"))
+		bg_reserve "bat_c03", true;
+	mapwarp "bat_c03","bat_room",154,150;
+	set getvariableofnpc(.Croix_Count,"KvM03_BG"), 0;
+	set getvariableofnpc(.Guillaume_Count,"KvM03_BG"), 0;
+	set $@KvM03BG_Victory, 0;
+	if( $@KvM03BG_id1 ) { bg_destroy $@KvM03BG_id1; set $@KvM03BG_id1, 0; }
+	if( $@KvM03BG_id2 ) { bg_destroy $@KvM03BG_id2; set $@KvM03BG_id2, 0; }
+	if (getbattleflag("feature.bgqueue"))
+		bg_unbook "bat_c03";
+	disablenpc "KVM Officer#KVM03A";
+	disablenpc "KVM Officer#KVM03B";
+	set $@KvM03BG, 0;
+	end;
+
+OnGuillaumeJoin:
+OnCroixJoin:
+	if( $@KvM03BG )
+		end;
+	set .@Guillaume, getwaitingroomstate(0,"KvM03R_Guillaume");
+	set .@Croix, getwaitingroomstate(0,"KvM03R_Croix");
+
+	if( .@Guillaume < 5 || .@Croix < 5 )
+		end;
+
+	set $@KvM03BG, 1; // Starting
+	donpcevent "KvM03R_Croix::OnEnterBG";
+	donpcevent "KvM03R_Guillaume::OnEnterBG";
+	donpcevent "KvM03_BG::OnStart";
+	end;
+}
+
+// 戰場獎勵
+//============================================================
+bat_c03,51,130,5	script	KVM Officer#KVM03A	419,{
+	if( $@KvM03BG_Victory ) {
+		mes "[KVM 軍官]";
+		if( $@KvM03BG_Victory == Bat_Team ) {
+			mes "好一場比賽。";
+			mes "願 KVM 的榮耀與您同在。";
+			mes "您獲得了獲勝點數：2";
+			close2;
+			set kvm_point,kvm_point + 2;
+		}
+		else {
+			mes "我很遺憾。";
+			mes "祝您下次好運。";
+			mes "您獲得了落敗點數：1";
+			close2;
+			set kvm_point,kvm_point + 1;
+		}
+		bg_leave;
+		set Bat_Team,0;
+		if (!getbattleflag("feature.bgqueue"))
+			warp "bat_room",154,150;
+	}
+	end;
+}
+bat_c03,148,53,1	duplicate(KVM Officer#KVM03A)	KVM Officer#KVM03B	415
+
+// BG 佇列使這些腳本無用
+-	script	BGQueueInit#kvm03	-1,{
+	end;
+
+OnInit:
+	if (getbattleflag("feature.bgqueue")) {
+		unloadnpc "KvM03R_Guillaume";
+		unloadnpc "KvM03R_Croix";
+		unloadnpc "#kvm701";
+		unloadnpc "#kvm702";
+	}
+	end;
+}

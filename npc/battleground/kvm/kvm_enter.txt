@@ -1,0 +1,249 @@
+//===== rAthena Script =======================================
+//= 戰場系統 - KvM 入口 NPC
+//===== 說明： ================================================
+//= [官方轉換]
+//= 克雷格·馮·米德加爾特戰場入口 NPC
+//= 原始 NPC 從 bg_common 中分離出來。
+//===== 更新日誌： ============================================
+//= 1.0 首個版本。[L0ne_W0lf]
+//= 1.1 修正了一些錯字，並調整了訊息位置。
+//=     修正了 iRO 風格的任務日誌條目，然而
+//=     建議您不要使用它們，因為它們會衝突。
+//= 1.2 新增 battle_config 檢查，允許此腳本使用新的佇列介面或先前的方法。[Aleos]
+//============================================================
+
+// KvM 軍官 - 吉約姆
+//============================================================
+bat_room,164,178,5	script	KVM Mercenary Officer#1	418,{
+	if (getbattleflag("feature.bgqueue"))
+		end;
+	/*
+	set .@kvm,checkquest(6026,PLAYTIME);
+	if ((.@kvm == 0) || (.@kvm == 1)) {
+		mes "[克羅伊傭兵軍官]";
+		mes "我知道您已經和克羅伊簽約了。回去加入他們的隊伍吧。我們不接受叛徒為我們戰鬥。";
+		close;
+	}
+	else if (.@kvm == 2) erasequest 6026;
+	*/
+	set .@permit,checkquest(6025,PLAYTIME);
+	if ((.@permit == 0) || (.@permit == 1)) {
+		mes "[吉約姆傭兵軍官]";
+		mes "您似乎最近參加過 KVM 戰鬥。您必須等待 5 分鐘才能再次報名。";
+		close;
+	}
+	else if (.@permit == 2) erasequest 6025;
+	mes "[吉約姆傭兵軍官]";
+	mes "讓他們見識吉約姆真正的力量吧！";
+	next;
+	switch(select("我要與您並肩作戰。:結束對話。")) {
+	case 1:
+		mes "[吉約姆傭兵軍官]";
+		mes "讓他們見識我們有多強。";
+		mes "今天，所有人都將聽到吉約姆勝利的吶喊！";
+		close2;
+		//setquest 6025;
+		if (BaseLevel > 79)  warp "bat_room",169,223;
+		else if (BaseLevel < 60) warp "bat_room",197,223;
+		else warp "bat_room",225,223;
+		end;
+	case 2:
+		mes "[吉約姆傭兵軍官]";
+		mes "我們一定會贏！";
+		close;
+	}
+}
+
+// 吉約姆騎士 - KvM
+//============================================================
+bat_room,167,178,5	script	Guillaume Knight#kvm	417,{
+	mes "[吉約姆騎士]";
+	mes "您好。";
+	mes "您想知道什麼？";
+	next;
+	switch(select("申請 KVM。:什麼是 KVM？:如何參加 KVM？:我想知道我的克雷格點數。")) {
+	case 1:
+		mes "[吉約姆騎士]";
+		if (getbattleflag("feature.bgqueue"))
+			mes "如果您準備好了，請從介面上點擊^0000FF戰鬥按鈕^000000申請 KVM 戰鬥！";
+		else {
+			mes "目前尚未開放申請。";
+			mes "要申請，您需要去找 KVM 傭兵軍官。";
+		}
+		close;
+	case 2:
+		mes "[吉約姆騎士]";
+		mes "KVM 是克雷格·馮·米德加爾特的縮寫。";
+		mes "冒險者，您知道通往新世界的道路已經開啟了嗎？";
+		next;
+		mes "[吉約姆騎士]";
+		mes "我們吉約姆政府有幾個前往新世界的計畫。";
+		mes "而 KVM 就是其中之一。";
+		next;
+		mes "[吉約姆騎士]";
+		mes "這意味著我們，作為米德加爾特大陸眾多國家之一，";
+		mes "已決定僱用許多冒險者以立即前往新世界。";
+		next;
+		mes "[吉約姆騎士]";
+		mes "因此，為了選出最優秀的冒險者，我們舉辦了 KVM。";
+		mes "我們期待許多冒險者的回應。";
+		next;
+		mes "[吉約姆騎士]";
+		mes "我們將給予參與者獎勵！";
+		mes "關於獎勵，請聯繫 KVM 後勤軍官。";
+		close;
+	case 3:
+		mes "[吉約姆騎士]";
+		if (getbattleflag("feature.bgqueue")) {
+			mes "基本上，KVM 是一場 3 對 3 的戰鬥。";
+			mes "請從介面上點擊^0000FF戰鬥按鈕^000000申請，可以組隊或個人申請。";
+		} else {
+			mes "基本上，KVM 是一場 5 對 5 的戰鬥。";
+			mes "首先，您向 KVM 招待員申請，可以組隊或個人申請。";
+		}
+		next;
+		mes "[吉約姆騎士]";
+		if (getbattleflag("feature.bgqueue"))
+			mes "團體申請適用於您打算與您的隊伍或公會成員一起進入 KVM，";
+		else
+			mes "團體申請適用於您打算與您的隊伍成員一起進入 KVM，";
+		mes "而個人申請適用於您打算單獨進入 KVM。";
+		next;
+		mes "[吉約姆騎士]";
+		if (getbattleflag("feature.bgqueue"))
+			mes "請注意，一旦您取消，^0000FF您將無法在 1 分鐘內重新申請^000000。";
+		else {
+			mes "請向 KVM 軍官申請，當您在普隆德拉時他會聯繫您。";
+			next;
+			mes "[吉約姆騎士]";
+			mes "然後您進入戰場並遵循指示。";
+			next;
+			mes "[吉約姆騎士]";
+			mes "但是請注意，除非您在 KVM 辦公室，否則他無法聯繫您。";
+		}
+		close;
+	case 4:
+		mes "[吉約姆騎士]";
+		mes "您的克雷格點數為：";
+		mes ""+kvm_point+".";
+		close;
+	}
+}
+
+// KvM 軍官 - 克羅伊
+//============================================================
+bat_room,164,121,1	script	KVM Mercenary Officer#2	414,{
+	if (getbattleflag("feature.bgqueue"))
+		end;
+	/*
+	set .@kvm,checkquest(6025,PLAYTIME);
+	if ((.@kvm == 0) || (.@kvm == 1)) {
+		mes "[克羅伊傭兵軍官]";
+		mes "我知道您已經和吉約姆簽約了。回去加入他們的隊伍吧。我們不接受叛徒為我們戰鬥。";
+		close;
+	}
+	else if (.@kvm == 2) erasequest 6025;
+	*/
+	set .@permit,checkquest(6025,PLAYTIME);
+	if ((.@permit == 0) || (.@permit == 1)) {
+		mes "[克羅伊傭兵軍官]";
+		mes "您似乎最近參加過 KVM 戰鬥。您必須等待 5 分鐘才能再次報名。";
+		close;
+	}
+	else if (.@permit == 2) erasequest 6025;
+	mes "[克羅伊傭兵軍官]";
+	mes "讓他們見識克羅伊真正的力量吧！";
+	next;
+	switch(select("我要與您並肩作戰。:結束對話。")) {
+	case 1:
+		mes "[克羅伊傭兵軍官]";
+		mes "讓他們見識我們有多強。";
+		mes "今天，所有人都將聽到克羅伊勝利的吶喊！";
+		close2;
+		//setquest 6026;
+		if (BaseLevel > 79) warp "bat_room",169,207;
+		else if (BaseLevel < 60) warp "bat_room",197,207;
+		else warp "bat_room",225,207;
+		end;
+	case 2:
+		mes "[克羅伊傭兵軍官]";
+		mes "我們一定會贏！";
+		close;
+	}
+}
+
+// 克羅伊騎士 - KvM
+//============================================================
+bat_room,167,121,1	script	Croix Knight#kvm	413,{
+	mes "[克羅伊騎士]";
+	mes "您好。";
+	mes "您想知道什麼？";
+	next;
+	switch(select("申請 KVM。:什麼是 KVM？:如何參加 KVM？:我想知道我的克雷格點數。")) {
+	case 1:
+		mes "[克羅伊騎士]";
+		if (getbattleflag("feature.bgqueue"))
+			mes "如果您準備好了，請從介面上點擊^0000FF戰鬥按鈕^000000申請 KVM 戰鬥！";
+		else {
+			mes "目前尚未開放申請。";
+			mes "要申請，您需要去找 KVM 傭兵軍官。";
+		}
+		close;
+	case 2:
+		mes "[克羅伊騎士]";
+		mes "KVM 是克雷格·馮·米德加爾特的縮寫。";
+		mes "冒險者，您知道通往新世界的道路已經開啟了嗎？";
+		next;
+		mes "[克羅伊騎士]";
+		mes "我們克羅伊政府有幾個前往新世界的計畫。";
+		mes "而 KVM 就是其中之一。";
+		next;
+		mes "[克羅伊騎士]";
+		mes "這意味著我們，作為米德加爾特大陸眾多國家之一，";
+		mes "已決定僱用許多冒險者以立即前往新世界。";
+		next;
+		mes "[克羅伊騎士]";
+		mes "因此，為了選出最優秀的冒險者，我們舉辦了 KVM。";
+		mes "我們期待許多冒險者的回應。";
+		next;
+		mes "[克羅伊騎士]";
+		mes "我們將給予參與者獎勵！";
+		mes "關於獎勵，請聯繫 KVM 後勤軍官。";
+		close;
+	case 3:
+		mes "[克羅伊騎士]";
+		if (getbattleflag("feature.bgqueue")) {
+			mes "基本上，KVM 是一場 3 對 3 的戰鬥。";
+			mes "請從介面上點擊^0000FF戰鬥按鈕^000000申請，可以組隊或個人申請。";
+		} else {
+			mes "基本上，KVM 是一場 5 對 5 的戰鬥。";
+			mes "首先，您向 KVM 招待員申請，可以組隊或個人申請。";
+		}
+		next;
+		mes "[克羅伊騎士]";
+		if (getbattleflag("feature.bgqueue"))
+			mes "團體申請適用於您打算與您的隊伍或公會成員一起進入 KVM，";
+		else
+			mes "團體申請適用於您打算與您的隊伍成員一起進入 KVM，";
+		mes "而個人申請適用於您打算單獨進入 KVM。";
+		next;
+		mes "[克羅伊騎士]";
+		if (getbattleflag("feature.bgqueue"))
+			mes "請注意，一旦您取消，^0000FF您將無法在 1 分鐘內重新申請^000000。";
+		else {
+			mes "請向 KVM 軍官申請，當您在普隆德拉時他會聯繫您。";
+			next;
+			mes "[克羅伊騎士]";
+			mes "然後您進入戰場並遵循指示。";
+			next;
+			mes "[克羅伊騎士]";
+			mes "但是請注意，除非您在 KVM 辦公室，否則他無法聯繫您。";
+		}
+		close;
+	case 4:
+		mes "[克羅伊騎士]";
+		mes "您的克雷格點數為：";
+		mes ""+kvm_point+".";
+		close;
+	}
+}

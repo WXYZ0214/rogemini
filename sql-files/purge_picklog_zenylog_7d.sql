@@ -1,0 +1,19 @@
+-- =============================================================================
+-- 【已過時】picklog / zenylog 超過 7 天「一次大 DELETE」（會 MyISAM 長鎖）
+-- 建立日：2026-09-07
+--
+-- 2026-11-18 正式庫已改為分批 DELETE：
+--   sql-files/purge_picklog_zenylog_7d_batch.sql
+--   （LIMIT 5000 + SLEEP 0.1；EVENT 呼叫 sp_purge_*_7d_batch）
+--
+-- 另有「保留 GM／交易、其餘 3 天」策略（尚未取代現行 7 天排程）：
+--   sql-files/purge_logs_keep_gm_trade_3d.sql
+--   tools/purge_player_logs_3d.ps1
+--   文件：日誌保留策略.md
+-- =============================================================================
+
+-- 下列為舊內容，僅供參考；請勿再執行。
+-- DROP EVENT IF EXISTS ev_purge_picklog_7d;
+-- DROP EVENT IF EXISTS ev_purge_zenylog_7d;
+-- CREATE EVENT ev_purge_picklog_7d ... DELETE FROM picklog WHERE time < NOW() - INTERVAL 7 DAY;
+-- CREATE EVENT ev_purge_zenylog_7d ... DELETE FROM zenylog WHERE time < NOW() - INTERVAL 7 DAY;

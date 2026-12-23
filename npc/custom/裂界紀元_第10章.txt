@@ -1,0 +1,183 @@
+//============================================================
+//= 《裂界紀元》第 10 章：崑崙傳送陣
+//=   tha_scene01 = 崑崙冰原深處    dali = 跨界過渡
+//=   Rift_Ch10 0~5   Rift_Ch10Kills
+//= 需 39033 時之沙漏 + 39071 生之玉簡
+//= 稱號 1019 跨界者    39049 跨界勳章
+//============================================================
+
+xmas,142,138,4	script	白無垢#rift_ch10	746,{
+	if (Rift_Ch9 < 5) {
+		mes "[白無垢]";
+		mes "先把江湖那三件事收尾。";
+		close;
+	}
+	if (Rift_Ch10 < 1) Rift_Ch10 = 1;
+	if (Rift_Ch10 == 1) {
+		mes "[白無垢]";
+		mes "傳送陣在崑崙冰原深處。帶齊沙漏與玉簡再起動。";
+		next;
+		Rift_Ch10 = 2;
+		warp "tha_scene01",140,188;
+		close;
+	}
+	if (Rift_Ch10 >= 2 && Rift_Ch10 < 5) {
+		mes "[白無垢]";
+		mes "要回傳送陣嗎？";
+		next;
+		if (select("前往崑崙傳送陣:離開") == 1)
+			warp "tha_scene01",140,188;
+		close;
+	}
+	mes "[白無垢]";
+	mes "你已跨界。蒼穹這邊，我守著。";
+	next;
+	if (select("重設稱號跨界者:離開") == 1)
+		setchartitle 1019;
+	close;
+}
+
+tha_scene01,139,188,4	script	傳送陣守護靈#rift10	408,{
+	if (Rift_Ch10 < 2) {
+		mes "[守護靈]";
+		mes "陣沉睡千年......尚未輪到你。";
+		close;
+	}
+	if (Rift_Ch10 == 2) {
+		mes "[守護靈]";
+		mes "時之沙漏、生之玉簡--兩者齊備，方可跨界。";
+		next;
+		.@ok = 0;
+		if (countitem(39033) >= 1 && countitem(39071) >= 1)
+			.@ok = 1;
+		if (!.@ok) {
+			mes "[守護靈]";
+			if (countitem(39033) < 1)
+				mes "缺少：^FF0000時之沙漏（39033）^000000";
+			if (countitem(39071) < 1)
+				mes "缺少：^FF0000生之玉簡（39071）^000000";
+			next;
+			if (getgmlevel() >= 60) {
+				if (select("【GM】跳過道具檢查並啟動:離開") == 1)
+					.@ok = 1;
+				else
+					close;
+			} else
+				close;
+		}
+		mes "[守護靈]";
+		mes "陣醒了。虛淵殘黨會來搶--先踏入過渡域清障。";
+		next;
+		Rift_Ch10 = 3;
+		Rift_Ch10Kills = 0;
+		warp "dali",97,97;
+		close;
+	}
+	if (Rift_Ch10 == 3) {
+		mes "[守護靈]";
+		mes "過渡域尚未淨空。";
+		next;
+		if (select("進入過渡域:離開") == 1)
+			warp "dali",97,97;
+		close;
+	}
+	if (Rift_Ch10 == 4) {
+		mes "[守護靈]";
+		mes "障礙已除。我送你去鏽蝕紀元。";
+		next;
+		getitem 39049,1;
+		setchartitle 1019;
+		Rift_Ch10 = 5;
+		if (Rift_Ch11 < 1) Rift_Ch11 = 1;
+		announce "[裂界紀元] " + strcharinfo(0) + " 完成第 10 章「崑崙傳送陣」。", 0, "0x99CCFF", FW_NORMAL, 12;
+		mes "稱號「跨界者」、裝備「跨界勳章」。";
+		mes "下一站：鏽蝕紀元。";
+		close2;
+		warp "verus01",53,51;
+		end;
+	}
+	mes "[守護靈]";
+	mes "陣仍為你開啟。";
+	next;
+	.@s = select("重設稱號跨界者:再入鏽蝕紀元:離開");
+	if (.@s == 1)
+		setchartitle 1019;
+	else if (.@s == 2)
+		warp "verus01",53,51;
+	close;
+}
+
+dali,96,98,4	script	白無垢#rift_ch10b	746,{
+	if (Rift_Ch10 < 3) {
+		mes "[白無垢]";
+		mes "（殘影）先起動傳送陣。";
+		close;
+	}
+	if (Rift_Ch10 == 3) {
+		if (Rift_Ch10Kills < 4) {
+			mes "[白無垢]";
+			mes "清掉 ^FF00004 隻跨界影^000000，陣才能穩。（" + Rift_Ch10Kills + " / 4）";
+			next;
+			.@s = select("佈署跨界影:回傳送陣:離開");
+			if (.@s == 1) {
+				close2;
+				donpcevent "裂界紀元_Ch10控制::OnShadows";
+				end;
+			} else if (.@s == 2)
+				warp "tha_scene01",140,188;
+			close;
+		}
+		mes "[白無垢]";
+		mes "影散了。回守護靈那邊完成跨界。";
+		next;
+		Rift_Ch10 = 4;
+		warp "tha_scene01",140,188;
+		close;
+	}
+	mes "[白無垢]";
+	mes "過渡域已通。";
+	next;
+	if (select("回傳送陣:離開") == 1)
+		warp "tha_scene01",140,188;
+	close;
+}
+
+-	script	裂界紀元_Ch10控制	-1,{
+OnInit:
+	bindatcmd "riftch10", strnpcinfo(0) + "::OnGM", 60, 60;
+	end;
+OnGM:
+	dispbottom "[Ch10] Rift_Ch10=" + Rift_Ch10 + " Kills=" + Rift_Ch10Kills;
+	end;
+
+OnShadows:
+	killmonster "dali", "裂界紀元_Ch10控制::OnSDead";
+	monster "dali",90,92,"跨界影",31003,1,"裂界紀元_Ch10控制::OnSDead";
+	monster "dali",110,90,"跨界影",31003,1,"裂界紀元_Ch10控制::OnSDead";
+	monster "dali",85,105,"跨界影",31003,1,"裂界紀元_Ch10控制::OnSDead";
+	monster "dali",120,100,"跨界影",31003,1,"裂界紀元_Ch10控制::OnSDead";
+	mapannounce "dali", "[裂界紀元] 跨界影湧現！", bc_map, "0xCC66FF";
+	end;
+OnSDead:
+	if (playerattached() && Rift_Ch10 == 3) {
+		Rift_Ch10Kills += 1;
+		if (Rift_Ch10Kills > 4) Rift_Ch10Kills = 4;
+		dispbottom "[裂界紀元] 跨界影 " + Rift_Ch10Kills + " / 4";
+	}
+	end;
+
+OnMinute00:
+	if (gettime(3) % 4 == 0 && !$Rift_Ch10_Gate) {
+		$Rift_Ch10_Gate = 1;
+		killmonster "tha_scene01", "裂界紀元_Ch10控制::OnGateDead";
+		monster "tha_scene01",139,188,"虛淵殘黨",31003,1,"裂界紀元_Ch10控制::OnGateDead";
+		monster "tha_scene01",141,194,"虛淵殘黨",31003,1,"裂界紀元_Ch10控制::OnGateDead";
+		monster "tha_scene01",140,190,"虛淵殘黨",31003,1,"裂界紀元_Ch10控制::OnGateDead";
+		announce "[裂界紀元] 虛淵殘黨襲擊崑崙傳送陣（tha_scene01）！", 0, "0xFF9966", FW_NORMAL, 12;
+	}
+	end;
+OnGateDead:
+	if (mobcount("tha_scene01","裂界紀元_Ch10控制::OnGateDead") <= 0)
+		$Rift_Ch10_Gate = 0;
+	end;
+}

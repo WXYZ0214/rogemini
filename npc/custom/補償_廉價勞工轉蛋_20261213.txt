@@ -1,0 +1,36 @@
+//============================================================
+// 2026-12-13 轉蛋補償（RODEX 腳本 mail；僅用腳本 mail 指令，禁止直寫 mail 表）
+// 對象：玩家「廉價勞工」char_id 2001163／account_id 9000074（僅此一人、僅此一次）
+// 原因：負重不足開啟打卡轉蛋(39252)時，轉蛋已被扣除但腳本 end; 未退回、也未開出獎品
+// 內容：39252 打卡轉蛋 x1（退還被扣除的那一顆）
+// 防重複：char_reg LJLW1213_MAIL（寄出後設為 1）
+// OnInit 若玩家在線即時寄出；不在線則其登入時(OnPCLoginEvent)補寄
+//============================================================
+
+-	script	CompLJLW20261213	-1,{
+OnInit:
+	.sender$ = "自由仙境營運團隊";
+	.title$ = "轉蛋補償";
+	.body$ = "您於負重不足時開啟打卡轉蛋，轉蛋已被扣除但系統未開出獎品。特此補發打卡轉蛋 x1，請從信箱附件領取，並在負重與背包空間充足時開啟。造成不便，敬請見諒。自由仙境營運團隊 敬上";
+	setarray .items[0], 39252;
+	setarray .amts[0], 1;
+	if (attachrid(9000074)) {
+		callsub L_Send;
+		detachrid;
+	}
+	end;
+
+OnPCLoginEvent:
+	callsub L_Send;
+	end;
+
+L_Send:
+	if (getcharid(0) != 2001163)
+		return 0;
+	if (LJLW1213_MAIL)
+		return 0;
+	mail getcharid(0), .sender$, .title$, .body$, 0, .items, .amts;
+	LJLW1213_MAIL = 1;
+	dispbottom "【轉蛋補償】已寄出打卡轉蛋 x1 到信箱，請打開信箱領取附件。";
+	return 1;
+}

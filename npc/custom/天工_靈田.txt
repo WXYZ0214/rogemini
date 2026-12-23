@@ -1,0 +1,288 @@
+//===== 自由仙境 天工系統：第三版 養殖／靈植（天工靈田） ==========
+//= 檔案：npc/custom/天工_靈田.txt（Big5／CP950＋CRLF）；函式在 天工_核心.txt（須先載入）
+//= 2026-12-19 第三版：把種子／幼苗／魚苗（39840～39859）種在靈田，時間到回來收成
+//= 角色變數：TG_FS[0～5]（種下的道具編號，0＝空地）、TG_FT[0～5]（成熟時間，秒）
+//= 離線照樣生長：只記成熟時間戳，打開靈田時才比對，不用計時器
+//= 格數：一般 4 格、VIP（@vip_level >= 4）6 格；VIP 到期後第 5、6 格作物仍可收成，但不能再種
+//= 生長時間：凡 1 小時、靈 3 小時、珍 8 小時、絕 24 小時
+//= 加速：黃土靈石 39709（剩餘 -1 小時）、水靈珠 39753（剩餘減半），每次 1 個
+//= 收成：一次收全部成熟格；合併 checkweight2 通過 → 先清格子 → 再發；
+//=   天工等級加成：凡～珍每級 5%、絕每級 2% 機率多 1 份；回收種子機率 凡 30%／靈 20%／珍 10%／絕 5%
+//= 天工經驗：每收 1 格 凡 2／靈 5／珍 10／絕 30
+//==============================================================
+prontera,181,195,4	script	天工靈田#tg	4_M_ORIENT01,{
+	.@cap = (@vip_level >= 4) ? 6 : 4;
+	setarray .@dur[1], 3600, 10800, 28800, 86400;
+L_Main:
+	.@now = gettimetick(2);
+	mes "[天工靈田]";
+	mes "你的靈田共 " + .@cap + " 格" + ((.@cap < 6) ? "（VIP 6 格）" : "") + "：";
+	for (.@i = 0; .@i < 6; .@i++) {
+		if (TG_FS[.@i] > 0) {
+			.@left = TG_FT[.@i] - .@now;
+			if (.@left <= 0)
+				mes "第 " + (.@i + 1) + " 格：" + $@TG_NM$[TG_FS[.@i] - 39700] + "　^00AA00可收成^000000";
+			else if (.@left < 60)
+				mes "第 " + (.@i + 1) + " 格：" + $@TG_NM$[TG_FS[.@i] - 39700] + "　不到 1 分鐘";
+			else
+				mes "第 " + (.@i + 1) + " 格：" + $@TG_NM$[TG_FS[.@i] - 39700] + "　剩 " + (.@left / 3600) + " 時 " + (.@left % 3600 / 60) + " 分";
+		} else if (.@i < .@cap) {
+			mes "第 " + (.@i + 1) + " 格：空地";
+		}
+	}
+	next;
+	.@s = select("收成全部成熟作物:播種:施肥加速:生長時間與產出說明:離開");
+	if (.@s == 5)
+		close;
+	if (.@s == 1)
+		goto L_Harvest;
+	if (.@s == 2)
+		goto L_Plant;
+	if (.@s == 3)
+		goto L_Speed;
+	goto L_Help;
+
+L_Harvest:
+	.@now = gettimetick(2);
+	deletearray .@hid;
+	deletearray .@hn;
+	deletearray .@plot;
+	.@hc = 0;
+	.@pc = 0;
+	.@xp = 0;
+	setarray .@xpt[1], 2, 5, 10, 30;
+	for (.@i = 0; .@i < 6; .@i++) {
+		if (TG_FS[.@i] < 1 || TG_FT[.@i] > .@now)
+			continue;
+		.@sd = TG_FS[.@i];
+		.@o = .@sd - 39840;
+		if (.@o < 0 || .@o > 19)
+			continue;
+		.@t = callfunc("F_TG_FarmTier", .@sd);
+		.@pid = .tg_out[.@o];
+		.@q = .tg_qty[.@o];
+		if (rand(100) < ((.@t == 4) ? TG_LV * 2 : TG_LV * 5))
+			.@q++;
+		for (.@k = 0; .@k < .@hc; .@k++) {
+			if (.@hid[.@k] == .@pid)
+				break;
+		}
+		if (.@k == .@hc) {
+			.@hid[.@k] = .@pid;
+			.@hn[.@k] = 0;
+			.@hc++;
+		}
+		.@hn[.@k] += .@q;
+		if (rand(100) < .tg_back[.@t]) {
+			for (.@k = 0; .@k < .@hc; .@k++) {
+				if (.@hid[.@k] == .@sd)
+					break;
+			}
+			if (.@k == .@hc) {
+				.@hid[.@k] = .@sd;
+				.@hn[.@k] = 0;
+				.@hc++;
+			}
+			.@hn[.@k]++;
+		}
+		.@plot[.@pc] = .@i;
+		.@pc++;
+		.@xp += .@xpt[.@t];
+	}
+	mes "[天工靈田]";
+	if (.@pc == 0) {
+		mes "目前沒有成熟的作物。";
+		next;
+		goto L_Main;
+	}
+	if (!checkweight2(.@hid, .@hn)) {
+		mes "你的負重或背包空格不足，收不下這次的收成。";
+		mes "整理一下再來，作物會一直留在田裡。";
+		close;
+	}
+	for (.@k = 0; .@k < .@pc; .@k++) {
+		TG_FS[.@plot[.@k]] = 0;
+		TG_FT[.@plot[.@k]] = 0;
+	}
+	for (.@k = 0; .@k < .@hc; .@k++)
+		getitem .@hid[.@k], .@hn[.@k];
+	callfunc "F_TG_AddExp", .@xp;
+	mes "收成了 " + .@pc + " 格作物：";
+	for (.@k = 0; .@k < .@hc; .@k++)
+		mes "　" + $@TG_NM$[.@hid[.@k] - 39700] + " x" + .@hn[.@k];
+	mes "（天工經驗 +" + .@xp + "）";
+	close;
+
+L_Plant:
+	deletearray .@sid;
+	.@sc = 0;
+	.@menu$ = "";
+	for (.@o = 0; .@o < 20; .@o++) {
+		.@n = countitem(39840 + .@o);
+		if (.@n > 0) {
+			.@sid[.@sc] = 39840 + .@o;
+			.@menu$ += $@TG_NM$[140 + .@o] + " x" + .@n + "（" + (.@dur[callfunc("F_TG_FarmTier", 39840 + .@o)] / 3600) + " 小時）:";
+			.@sc++;
+		}
+	}
+	.@empty = 0;
+	for (.@i = 0; .@i < .@cap; .@i++) {
+		if (TG_FS[.@i] == 0)
+			.@empty++;
+	}
+	mes "[天工靈田]";
+	if (.@empty == 0) {
+		mes "目前沒有空地，先收成或等作物長好吧。";
+		next;
+		goto L_Main;
+	}
+	if (.@sc == 0) {
+		mes "你身上沒有可以種的種子、幼苗或魚苗。";
+		mes "野外採集偶爾會撿到，天工雜貨商也有賣凡階種子。";
+		next;
+		goto L_Main;
+	}
+	mes "要種哪一種？（目前空地 " + .@empty + " 格）";
+	next;
+	.@s = select(.@menu$ + "返回");
+	if (.@s > .@sc)
+		goto L_Main;
+	.@sd = .@sid[.@s - 1];
+	mes "[天工靈田]";
+	mes "要種幾格「" + $@TG_NM$[.@sd - 39700] + "」？";
+	next;
+	.@m = select("種 1 格:種滿所有空地:返回");
+	if (.@m == 3)
+		goto L_Main;
+	.@empty = 0;
+	for (.@i = 0; .@i < .@cap; .@i++) {
+		if (TG_FS[.@i] == 0)
+			.@empty++;
+	}
+	.@want = (.@m == 1) ? 1 : .@empty;
+	if (.@want > .@empty)
+		.@want = .@empty;
+	.@have = countitem(.@sd);
+	if (.@want > .@have)
+		.@want = .@have;
+	mes "[天工靈田]";
+	if (.@want < 1) {
+		mes "種子或空地不夠了。";
+		next;
+		goto L_Main;
+	}
+	delitem .@sd, .@want;
+	.@ready = gettimetick(2) + .@dur[callfunc("F_TG_FarmTier", .@sd)];
+	.@done = 0;
+	for (.@i = 0; .@i < .@cap && .@done < .@want; .@i++) {
+		if (TG_FS[.@i] == 0) {
+			TG_FS[.@i] = .@sd;
+			TG_FT[.@i] = .@ready;
+			.@done++;
+		}
+	}
+	mes "種下了 " + .@done + " 格「" + $@TG_NM$[.@sd - 39700] + "」。";
+	mes "離線也會生長，時間到再回來收成吧。";
+	next;
+	goto L_Main;
+
+L_Speed:
+	.@now = gettimetick(2);
+	deletearray .@gp;
+	.@gc = 0;
+	.@menu$ = "";
+	for (.@i = 0; .@i < 6; .@i++) {
+		if (TG_FS[.@i] > 0 && TG_FT[.@i] > .@now) {
+			.@left = TG_FT[.@i] - .@now;
+			.@gp[.@gc] = .@i;
+			.@menu$ += "第 " + (.@i + 1) + " 格 " + $@TG_NM$[TG_FS[.@i] - 39700] + "（剩 " + (.@left / 3600) + " 時 " + (.@left % 3600 / 60) + " 分）:";
+			.@gc++;
+		}
+	}
+	mes "[天工靈田]";
+	if (.@gc == 0) {
+		mes "目前沒有正在生長的作物。";
+		next;
+		goto L_Main;
+	}
+	mes "用^0000FF黃土靈石^000000施肥：剩餘時間 -1 小時。";
+	mes "用^0000FF水靈珠^000000灌溉：剩餘時間減半。";
+	mes "你有黃土靈石 " + countitem(39709) + " 個、水靈珠 " + countitem(39753) + " 個。";
+	next;
+	.@s = select(.@menu$ + "返回");
+	if (.@s > .@gc)
+		goto L_Main;
+	.@p = .@gp[.@s - 1];
+	.@sd = TG_FS[.@p];
+	.@m = select("黃土靈石（-1 小時）:水靈珠（剩餘減半）:返回");
+	if (.@m == 3)
+		goto L_Main;
+	.@it = (.@m == 1) ? 39709 : 39753;
+	.@now = gettimetick(2);
+	mes "[天工靈田]";
+	if (TG_FS[.@p] != .@sd || TG_FT[.@p] <= .@now) {
+		mes "這格作物已經成熟或不在了，不用加速。";
+		next;
+		goto L_Main;
+	}
+	if (countitem(.@it) < 1) {
+		mes "你身上沒有" + ((.@m == 1) ? "黃土靈石" : "水靈珠") + "。";
+		next;
+		goto L_Main;
+	}
+	delitem .@it, 1;
+	if (.@m == 1)
+		TG_FT[.@p] -= 3600;
+	else
+		TG_FT[.@p] = .@now + (TG_FT[.@p] - .@now) / 2;
+	if (TG_FT[.@p] < .@now)
+		TG_FT[.@p] = .@now;
+	.@left = TG_FT[.@p] - .@now;
+	if (.@left <= 0)
+		mes "第 " + (.@p + 1) + " 格的作物已經成熟了！";
+	else
+		mes "第 " + (.@p + 1) + " 格還要 " + (.@left / 3600) + " 時 " + (.@left % 3600 / 60) + " 分。";
+	next;
+	goto L_Main;
+
+L_Help:
+	mes "[天工靈田]";
+	mes "生長時間：凡 1 小時、靈 3 小時、珍 8 小時、絕 24 小時。";
+	mes "收成會依天工等級多收 1 份，還有機會回收種子。";
+	mes "每收 1 格可得天工經驗（凡 2／靈 5／珍 10／絕 30）。";
+	next;
+	mes "[天工靈田]";
+	mes "^0000FF凡^000000 靈米種子→甘露葉 3、碧玉茶苗→野薄荷 3、";
+	mes "凡品草籽→止血青草 3、泥鰍魚苗→泥鰍王 3、白玉蘿蔔種→苦參根 3";
+	mes "^0000FF靈^000000 紫雲草籽→紫雲草 3、靈泉蓮藕→寒潭蓮子 3、";
+	mes "龍牙米種→百年黃精 3、赤血果核→凝血花 3、";
+	mes "寒霜莓種→霜雪結晶 3、銀鱗鯉魚苗→銀鱗鯉魚 5";
+	next;
+	mes "[天工靈田]";
+	mes "^0000FF珍^000000 蟠桃果核→七彩靈芝 2、朱果種子→地心火蓮 2、";
+	mes "悟道茶葉苗→龍涎草 2、龍鯉魚苗→龍鯉 2、菩提樹幼苗→千年銀杏木 2";
+	mes "^0000FF絕^000000 不死藥種→九葉還魂草 1、世界樹種籽→世界樹嫩枝 1、";
+	mes "人參果核→千年人參王 1、混沌青蓮蓮子→太初菩提葉 1";
+	next;
+	goto L_Main;
+
+OnInit:
+	waitingroom "天工靈田", 0;
+	// 產出對照（index = 種子編號 - 39840）
+	setarray .tg_out[0], 39761, 39762, 39760, 39743, 39763, 39766, 39767, 39770, 39765, 39805, 39741, 39771, 39775, 39772, 39751, 39792, 39778, 39797, 39776, 39779;
+	setarray .tg_qty[0], 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 5, 2, 2, 2, 2, 2, 1, 1, 1, 1;
+	setarray .tg_back[1], 30, 20, 10, 5;
+	end;
+}
+
+// 種子等階：callfunc("F_TG_FarmTier",<道具編號 39840～39859>) → 1 凡、2 靈、3 珍、4 絕
+function	script	F_TG_FarmTier	{
+	.@o = getarg(0) - 39840;
+	if (.@o < 5)
+		return 1;
+	if (.@o < 11)
+		return 2;
+	if (.@o < 16)
+		return 3;
+	return 4;
+}

@@ -1,0 +1,1406 @@
+//===== rAthena Script =======================================
+//= 2006 Halloween Event
+//===== By: ==================================================
+//= Brainstorm
+//===== Current Version: =====================================
+//= 1.4
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= [Official Conversion]
+//= Event 1: Redeem "Pumpkin Mojo" for pumpkin headgear.
+//= Event 2: Create "Pumpkin Pie" item.
+//===== Additional Comments: =================================
+//= 1.0 First semi-working conversion. [Brainstorm]
+//= 1.1 Refined Brainstorm's conversion. [L0ne_W0lf]
+//= 1.1a Minor fixes. (Screwed up weight checks somehow) [L0ne_W0lf]
+//= 1.2 Added missing checkweights. [L0ne_W0lf]
+//= 1.3 Replaced effect numerics with constants. [L0ne_W0lf]
+//= 1.3a Replaced effect numerics with constants (1 was missed). [Samuray22]
+//= 1.4 Effects are now played by proper NPC. [L0ne_W0lf]
+//============================================================
+
+// Pumpkin Mojo quest (Event 1)
+//============================================================
+prontera,162,69,5	script	憂鬱傑克#06_hw	1130,2,2,{
+	end;
+
+OnTouch:
+	mes "[酷惡魔]";
+	mes "如果你有話要對他說，";
+	mes "直接跟我說就好。";
+	mes "你甚至不會明白那個笨南瓜頭傑克在說什麼。";
+	close;
+
+OnEffect:
+	specialeffect EF_LEVEL99;
+	end;
+
+OnEffect2:
+	specialeffect EF_HIT2;
+	end;
+}
+
+prontera,164,69,3	script	酷惡魔#06_hw	738,{
+	if (MaxWeight - Weight < 2000 || checkweight(1201,1) == 0) {
+		mes "^3355FF等一下！";
+		mes "你現在帶了"
+		mes "太多東西了。";
+		mes "請使用卡普拉服務存放物品後再回來。";
+		mes "使用卡普拉服務";
+		mes "存放一些物品。^000000";
+		close;
+	}
+	if (countitem(7609) > 0) {
+		mes "[憂鬱傑克]";
+		mes "等等，你帶的是南瓜靈氣嗎？";
+		mes " ";
+		mes "[酷惡魔]";
+		mes "他說。";
+		next;
+		mes "[憂鬱傑克]";
+		mes "給我吧。我會報答你的。";
+		mes " ";
+		mes "[酷惡魔]";
+		mes "他說...";
+		mes "我只能猜他接下來會說什麼。你怎麼說？";
+		next;
+		if (select("他會說什麼？:我也知道。") == 1) {
+			mes "[" + strcharinfo(0) + "]";
+			mes "他會說什麼？";
+			next;
+			mes "[酷惡魔]";
+			mes "傑克不像其他人。他是萬聖節傑克。";
+			mes "但有一天，他失去了南瓜靈氣，變成了憂鬱的傑克..";
+			mes "南瓜靈氣是他的一切。";
+			next;
+			mes "[酷惡魔]";
+			mes "嗯，其實那就是傑克來到城鎮的主要原因。";
+			mes "去找他的南瓜靈氣。最可疑的嫌疑犯是^4d4dff開心魍魎^000000，被稱為萬聖節怪物";
+			next;
+			mes "[酷惡魔]";
+			mes "你何不把'南瓜靈氣'還給他。";
+			mes "別擔心，他會報答你的。";
+			next;
+			mes "[" + strcharinfo(0) + "]";
+			mes "報答？用什麼？";
+			next;
+			mes "[酷惡魔]";
+			mes "如果你帶來^4d4dff 1個南瓜靈氣^000000和我們去年發給你的南瓜頭，";
+			mes "他會把它做成^00ff00最棒的南瓜帽^000000。";
+			mes "或者如果你沒有南瓜頭，可以帶^3d3dff 南瓜靈氣、一個南瓜和一頂帽子 ^000000。";
+			next;
+			mes "[酷惡魔]";
+			mes "嗯，那個南瓜靈氣你只是帶著也沒用。 ";
+			mes "交給傑克吧。你不覺得他可憐嗎？。";
+			close;
+		}
+		mes "[酷惡魔]";
+		mes "噢~太好了。";
+		mes "那讓我看看你有什麼。";
+		next;
+		if ((countitem(7609) > 0) && (countitem(5134) > 0)) {
+			mes "[憂鬱傑克]";
+			mes "噢，你帶了南瓜頭！";
+			mes "我會給你做個更好的。";
+			mes " ";
+			mes "[酷惡魔]";
+			mes "他說。";
+			next;
+			if (select( "不，我晚點再來。:噢，好。現在就做！") == 1) {
+				mes "[憂鬱傑克]";
+				mes "啊？";
+				mes " ";
+				mes "[酷惡魔]";
+				mes "什麼？看看傑克。他好失望。";
+				mes "答應我以後把南瓜靈氣還給傑克，好嗎？";
+				close;
+			}
+			mes "[憂鬱傑克]";
+			mes "謝謝你把東西還給我，我會把你的帽子弄得更漂亮。";
+			mes " ";
+			mes "[酷惡魔]";
+			mes "他說。";
+			next;
+			donpcevent "憂鬱傑克#06_hw::OnEffect";
+			mes "[興奮傑克]";
+			mes "啦啦啦~ 啦啦啦~";
+			mes " ";
+			mes "(他開始唱歌。突然，傑克的靈氣出現了。)";
+			delitem 7609,1; //Pumpkin_Mojo
+			delitem 5134,1; //Pumpkin_Hat
+			getitem 5202,1; //Pumpkin_Hat_
+			next;
+			donpcevent "憂鬱傑克#06_hw::OnEffect2";
+			mes "[憂鬱傑克]";
+			mes "我的靈氣不如從前了。也許我需要更多南瓜靈氣。";
+			mes " ";
+			mes "[酷惡魔]";
+			mes "他說...";
+			next;
+			mes "[酷惡魔]";
+			mes "噢~可憐的傑克。";
+			mes "嗯，總有一天他會找回所有南瓜靈氣的。";
+			close;
+		}
+		else if ((countitem(7609) > 0) && (countitem(535) > 0) && (countitem(2226) > 0)) {
+			mes "[憂鬱傑克]";
+			mes "哇！";
+			mes "我會把你的帽子變成很酷的。";
+			mes " ";
+			mes "[酷惡魔]";
+			mes "他說...";
+			next;
+			if (select( "不，我晚點再來。:噢，好。現在就做！") == 1) {
+				mes "[憂鬱傑克]";
+				mes "啊？";
+				mes " ";
+				mes "[酷惡魔]";
+				mes "什麼？看看傑克。他好失望。";
+				mes "答應我以後把南瓜靈氣還給傑克，好嗎？";
+				close;
+			}
+			mes "[憂鬱傑克]";
+			mes "謝謝你把東西還給我，我會把你的帽子弄得更漂亮。";
+			mes " ";
+			mes "[酷惡魔]";
+			mes "他說。";
+			next;
+			donpcevent "憂鬱傑克#06_hw::OnEffect";
+			mes "[興奮傑克]";
+			mes "啦啦啦~ 啦啦啦~";
+			mes " ";
+			mes "(他開始唱歌。突然，傑克的靈氣出現了。)";
+			delitem 7609, 1;//Pumpkin_Mojo
+			delitem 535, 1;//Pumpkin
+			delitem 2226, 1;//Cap
+			getitem 5202, 1;//Pumpkin_Hat_
+			next;
+			donpcevent "憂鬱傑克#06_hw::OnEffect2";
+			mes "[憂鬱傑克]";
+			mes "我的靈氣不如從前了。也許我需要更多南瓜靈氣。";
+			mes " ";
+			mes "[酷惡魔]";
+			mes "他說...";
+			next;
+			mes "[酷惡魔]";
+			mes "噢~可憐的傑克。";
+			mes "嗯，總有一天他會找回所有南瓜靈氣的。";
+			close;
+		}
+		else {
+			mes "[酷惡魔]";
+			mes "嘿。你似乎沒有所有做帽子需要的材料。 ";
+			close;
+		}
+	}
+	else {
+		mes "[憂鬱傑克]";
+		mes "嘿。何不過來聽聽我的故事。";
+		mes " ";
+		mes "[酷惡魔]";
+		mes "他說。";
+		next;
+		mes "[憂鬱傑克]";
+		mes "我曾經很有名。但現在.....";
+		mes " ";
+		mes "[酷惡魔]";
+		mes "他說...";
+		mes "嗯，我就不翻譯直接告訴你了。";
+		next;
+		mes "[酷惡魔]";
+		mes "傑克不像其他人。他是萬聖節傑克。";
+		mes "但有一天，他失去了南瓜靈氣，變成了憂鬱的傑克..";
+		mes "南瓜靈氣是他的一切。";
+		next;
+		mes "[酷惡魔]";
+		mes "嗯，其實那就是傑克來到城鎮的主要原因。";
+		mes "去找他的南瓜靈氣。最可疑的嫌疑犯是^4d4dff開心魍魎^000000，被稱為萬聖節怪物。";
+		next;
+		mes "[酷惡魔]";
+		mes "你何不把'南瓜靈氣'還給他。";
+		mes "別擔心，他會報答你的。";
+		next;
+		mes "[" + strcharinfo(0) + "]";
+		mes "報答？用什麼？";
+		next;
+		mes "[酷惡魔]";
+		mes "如果你帶來^4d4dff 1個南瓜靈氣^000000和我們去年發給你的南瓜頭，";
+		mes "他會把它做成^00ff00最棒的南瓜帽^000000。";
+		mes "或者如果你沒有南瓜頭，可以帶^3d3dff 南瓜靈氣、一個南瓜和一頂帽子 ^000000。";
+		next;
+		mes "[酷惡魔]";
+		mes "嗯，那個南瓜靈氣你只是帶著也沒用。 ";
+		mes "交給傑克吧。你不覺得他可憐嗎？。";
+		close;
+	}
+}
+
+
+geffen,145,132,3	script	荷林#06_hw	729,{
+	if (MaxWeight - Weight < 2000 || checkweight(1201,1) == 0) {
+		mes "^3355FF等一下！";
+		mes "你現在帶了"
+		mes "太多東西了。";
+		mes "請使用卡普拉服務存放物品後再回來。";
+		mes "使用卡普拉服務";
+		mes "存放一些物品。^000000";
+		close;
+	}
+	if (halloween < 100) {
+		mes "[荷林]";
+		mes "南瓜是上帝賜予我們的禮物。";
+		mes "它營養豐富，有助於保持健康！";
+		mes "棒極了~棒極了~！";
+		next;
+		mes "[荷林]";
+		mes "我，荷林一直在想";
+		mes "如何更美味地吃南瓜。";
+		mes "但突然間，我意識到了。";
+		next;
+		mes "[荷林]";
+		mes "如果我有那個！我就能做出最棒的南瓜派!!!!!";
+		next;
+		if (select( "那是什麼？:不理會。") == 1) {
+			mes "[荷林]";
+			mes "想到南瓜時你腦中第一個浮現的畫面是什麼？";
+			mes "我看到傑克！我認為傑克是南瓜最高等的進化型態！";
+			mes "我想知道傑克有什麼特別的？你能想像嗎？";
+			next;
+			mes "[荷林]";
+			mes "我總是喜歡獨特的南瓜料理！最近，我發現世界上有很多種傑克 ";
+			mes "而最高級的傑克身體周圍有藍色靈氣！";
+			next;
+			mes "[荷林]";
+			mes "你猜怎麼著？！是萬聖節傑克！";
+			mes "萬聖節傑克有某種濃縮了南瓜的東西。";
+			mes "它叫^4d4dff南瓜靈氣^000000。只有擁有它，我才能完成我的特製派。";
+			next;
+			mes "[荷林]";
+			mes "把材料帶來給我！";
+			mes "我馬上為你做一個特別的派！";
+			mes "你會上癮的。";
+			mes "嚐過後別嚇到。";
+			next;
+			mes "[" + strcharinfo(0) + "]";
+			mes "......................";
+			mes "你似乎是個熱情的人。";
+			mes "那麼，材料是什麼？";
+			next;
+			mes "[荷林]";
+			mes "好問題！";
+			mes "要製作我的特製南瓜派，我需要";
+			mes "^4d4dff 1個南瓜靈氣";
+			mes "2個南瓜";
+			mes "2個雞蛋^000000";
+			next;
+			mes "[荷林]";
+			mes "只要帶南瓜靈氣、南瓜和雞蛋來。";
+			mes "剩下的交給我..你將品嚐到最棒的南瓜派！";
+			set halloween, 100;
+			close;
+		}
+		mes "[荷林]";
+		mes "嗯..你會後悔的！";
+		mes "荷林的南瓜派真的太好吃了。";
+		close;
+	}
+	else {
+		mes "[荷林]";
+		mes "那麼，你帶來所有材料了嗎？";
+		mes "有什麼難找的嗎？";
+		next;
+		switch(select( "我帶來所有材料了。:我怎麼拿到雞蛋？:不，我只是路過。")) {
+		case 1:
+			if ((countitem(7609) > 0) && (countitem(535) > 1) && (countitem(574) > 1)) {
+				mes "[荷林]";
+				mes "你說得對！";
+				mes "你全帶來了。給我吧!!";
+				specialeffect2 EF_HIT1;
+				next;
+				specialeffect EF_PIERCESELF;
+				mes "[荷林]";
+				mes "阿布拉卡達布拉~~";
+				mes "阿布拉卡達布拉~~！";
+				next;
+				mes "[荷林]";
+				mes "鏘鏘！";
+				mes "這就是了~請慢用。";
+				mes "對你的健康有好處。我加了額外的營養。";
+				delitem 7609,1; //Pumpkin_Mojo
+				delitem 535,2; //Pumpkin
+				delitem 574,2; //Egg
+				getitem 12192,1; //Pumpkin_Pie
+				close;
+			}
+			else {
+				mes "[荷林]";
+				mes "不！！這不夠。我需要";
+				mes "^4d4dff 1個南瓜靈氣";
+				mes "2個南瓜";
+				mes "2個雞蛋^000000";
+				mes " 至少。";
+				close;
+			}
+		case 2:
+			if (halloween == 100) {
+				mes "[荷林]";
+				mes "雞蛋？";
+				mes "嗯，其實我認識能幫你的人。";
+				mes "有個養很多雞的人。";
+				next;
+				mes "[荷林]";
+				mes "如果你要，我可以送你到他那里。";
+				mes "^4d4dff但只有一次^000000。";
+				next;
+				if(select("送我過去。:沒關係。") == 1) {
+					mes "[荷林]";
+					mes "好，去拿雞蛋吧。";
+					set halloween, 101;
+					close2;
+					warp "nif_fild01", 162, 113;
+					end;
+				}
+				mes "[荷林]";
+				mes "你覺得沒有我的幫忙你能去嗎？！";
+				mes "好！去吧。";
+				mes "你知道在哪裡嗎？";
+				close;
+			}
+			else {
+				mes "[荷林]";
+				mes "如果你去^4d4dff尼福爾海姆的骷髏鎮農場^000000，你會遇到雞大師。他養雞。";
+				close;
+			}
+		case 3:
+			mes "[荷林]";
+			mes "下次別忘了帶來 ";
+			mes "所有南瓜派的材料！";
+			close;
+		}
+	}
+}
+
+nif_in,18,34,5	script	蘿莉麗麗#06_hw	1505,2,2,{
+	end;
+
+OnTouch:
+	mes "[惡魔僕從]";
+	mes "嘿，如果你有話要對蘿莉麗麗說，跟我說。";
+	mes "她不習慣人類語言。";
+	close;
+}
+
+nif_in,19,32,3	script	惡魔僕從#06_hw	738,{
+	if (MaxWeight - Weight < 2000 || checkweight(1201,1) == 0) {
+		mes "^3355FF等一下！";
+		mes "你現在帶了"
+		mes "太多東西了。";
+		mes "請使用卡普拉服務存放物品後再回來。";
+		mes "使用卡普拉服務";
+		mes "存放一些物品。^000000";
+		close;
+	}
+	mes "[蘿莉麗麗]";
+	mes "Devi~南瓜派在哪？";
+	mes "是人類做的吧？";
+	mes "那你有嗎？";
+	mes " ";
+	mes "[惡魔僕從]";
+	mes "她說。";
+	next;
+	mes "[惡魔僕從]";
+	mes "如果你有南瓜派，能給我一個嗎？";
+	mes "因為如果蘿莉麗麗生氣，我們就是受害者。";
+	next;
+	mes "[惡魔僕從]";
+	mes "嗯，我不是說我想要白吃的。";
+	mes "別擔心，我不會讓你失望。";
+	next;
+	switch(select( "給他南瓜派。:不給他南瓜派。:啊？什麼南瓜派？")) {
+	case 1:
+		if (countitem(12192) > 0) {
+			mes "[蘿莉麗麗]";
+			mes "謝謝你的南瓜派！";
+			mes "來，拿著這個。";
+			mes " ";
+			mes "[惡魔僕從]";
+			mes "她說。";
+			next;
+			mes "[惡魔僕從]";
+			mes "如我承諾的，我會給你值得這個派的東西。";
+			mes "等等....";
+			next;
+			mes "[惡魔僕從]";
+			mes "嗯...這個應該不錯。";
+			mes "拿著這個，再次感謝~";
+			delitem 12192, 1;//Pumpkin_Pie
+			set @hw_temp,rand(1,3);
+			if (@hw_temp == 2) getitem 12130,1; //Cookie_Bag
+			else getitem 7460,3; //Nifl_Express_Ticket
+			close;
+		}
+		else {
+			mes "[蘿莉麗麗]";
+			mes "你在開玩笑嗎？";
+			mes "南瓜派在哪！別想騙我！";
+			mes " ";
+			mes "[惡魔僕從]";
+			mes "她說..看來她很生氣...你有麻煩了。";
+			next;
+			mes "[蘿莉麗麗]";
+			mes "Devi!!!!!是你告訴我站在這裡等就能得到南瓜派的。";
+			mes "小心背後！";
+			mes " ";
+			mes "[惡魔僕從]";
+			mes "她說..啊?!!我?!!";
+			next;
+			mes "[" + strcharinfo(0) + "]";
+			mes "可憐的Devi~";
+			mes "你不該說謊的~";
+			mes "祝你好運。";
+			close;
+		}
+	case 2:
+		mes "[蘿莉麗麗]";
+		mes "我想吃南瓜派。能給我一個嗎？拜託~~~~";
+		mes " ";
+		mes "[惡魔僕從]";
+		mes "他說.....有的話給我。";
+		close;
+	case 3:
+		mes "[惡魔僕從]";
+		mes "有個人會做非常特別的南瓜派。";
+		mes "沒人能忘記它的味道。";
+		next;
+		mes "[惡魔僕從]";
+		mes "蘿莉麗麗在這裡等著幫她拿派的人。";
+		mes "你能給她一個嗎？";
+		mes "我會回報你。";
+		close;
+	}
+}
+
+// Creation of Pumpkin Pie (Event 2)
+//============================================================
+nif_fild01,165,115,3	script	雞大師#06_hw	794,{
+	if (MaxWeight - Weight < 2000 || checkweight(1201,1) == 0) {
+		mes "^3355FF等一下！";
+		mes "你現在帶了"
+		mes "太多東西了。";
+		mes "請使用卡普拉服務存放物品後再回來。";
+		mes "使用卡普拉服務";
+		mes "存放一些物品。^000000";
+		close;
+	}
+	if (halloween == 101) {
+		mes "[雞大師]";
+		mes "雞跑到哪裡去了？！";
+		mes "噢，嘿陌生人。我能幫你什麼？";
+		next;
+		mes "[雞大師]";
+		mes "這城鎮對你來說太危險了，別亂逛。";
+		mes "你最好回到你來的地方....";
+		next;
+		mes "[雞大師]";
+		mes "...你在找雞蛋嗎？";
+		mes "最近，人們都在跟我要雞蛋做某種派....你也是嗎？";
+		next;
+		if (select( "其實是的。我來拿雞蛋。:不是。") == 1) {
+			mes "[雞大師]";
+			mes "好。但我的一些雞跑掉了，";
+			mes "所以剩的雞蛋不多了。";
+			mes "1000 zeny兩個雞蛋！怎麼樣？";
+			next;
+			switch(select( "好，我要了。:我只買一個。:呼~太貴了。")) {
+			case 1:
+				if (Zeny > 1999) {
+					mes "[雞大師]";
+					mes "謝謝。";
+					mes "這是雞蛋。";
+					set Zeny,Zeny-2000;
+					set halloween, 102;
+					getitem 574,2; //Egg
+					close;
+				}
+				else {
+					mes "[雞大師]";
+					mes "嘿這不夠~";
+					mes "每個1000zeny，所以買兩個就是2000zeny。";
+					close;
+				}
+			case 2:
+				if (Zeny > 999) {
+					mes "[雞大師]";
+					mes "謝謝。";
+					mes "這是雞蛋。";
+					set Zeny,Zeny-1000;
+					set halloween, 102;
+					getitem 574,1; //Egg
+					close;
+				}
+				else {
+					mes "[雞大師]";
+					mes "你的錢似乎不夠...";
+					mes "每個1000 zeny。";
+					close;
+				}
+			case 3:
+				mes "[雞大師]";
+				mes "嗯...我知道有點貴，但正如我所說，我的雞跑掉了。";
+				mes "你得理解。";
+				close;
+			}
+		}
+		mes "[雞大師]";
+		mes "讓我告訴你一件事！";
+		mes "如果你不想死，";
+		mes "你最好快跑。這裡太危險了。";
+		close;
+	}
+	else if (halloween == 102) {
+		mes "[雞大師]";
+		mes "你需要雞蛋嗎？...";
+		mes "那先幫我。";
+		mes "我的8隻雞跑掉了。";
+		mes "我不知道牠們在哪。";
+		next;
+		mes "[雞大師]";
+		mes "我不期望所有雞都回來。";
+		mes "只要你幫我找到一隻，我就賣你三個雞蛋。";
+		next;
+		mes "[雞大師]";
+		mes "這不是筆好交易嗎？";
+		mes "雞一定在附近某處。";
+		next;
+		mes "[雞大師]";
+		mes "找到雞不用帶回來給我，";
+		mes "只要輸入^4d4dff'返回'^000000。";
+		mes ".........";
+		next;
+		mes "[雞大師]";
+		mes "這是讓雞回家的咒語。";
+		mes ".........";
+		mes "別忘了'返回'這個詞！";
+		next;
+		mes "[雞大師]";
+		mes "希望你能找到我的雞。";
+		close;
+	}
+	else if (halloween == 103) {
+		mes "[雞大師]";
+		mes "噢，你回來了。我一直在等你。";
+		mes "感謝你送來的雞。";
+		mes "它們被安全地關在雞舍裡，以防再次逃跑。";
+		next;
+		mes "[雞大師]";
+		mes "我沒忘我們的約定。";
+		mes "告訴我你要幾個雞蛋。";
+		mes "每個1000zeny。";
+		mes "最多只能買3個。";
+		next;
+		while(1) {
+			input .@input;
+			if (.@input == 0) {
+				mes "[雞大師]";
+				mes "不需要的話可以不買。";
+				close;
+			}
+			else if (@input > 3) {
+				mes "[雞大師]";
+				mes "我怎麼跟你說的。";
+				mes "我只賣三個雞蛋。";
+				next;
+			}
+			else
+				break;
+		}
+		set .@hw_egg, .@input * 1000;
+		if (Zeny < @hw_egg) {
+			mes "[雞大師]";
+			mes "你的zeny似乎不夠。";
+			close;
+		}
+		mes "[雞大師]";
+		mes "給你。";
+		mes "但不能再多了。";
+		mes "想要更多雞蛋，就幫我找更多雞。";
+		set Zeny,Zeny-@hw_egg;
+		getitem 574, @input;//Egg
+		set halloween, 102;
+		close;
+	}
+	else {
+		mes "[雞大師]";
+		mes "雞跑到哪裡去了？！";
+		mes "噢，嘿陌生人。我能幫你什麼？";
+		next;
+		mes "[雞大師]";
+		mes "這城鎮對你來說太危險了，別亂逛。";
+		mes "你最好回到你來的地方....";
+		close;
+	}
+}
+
+nif_fild01,167,113,3	script	飼主的雞#06_hw01	800,{
+	mes "打瞌睡的雞。";
+	close;
+}
+
+-	script	Hw雞::HwChicken	-1,{
+	if ((halloween == 102) || (halloween == 103)) {
+		mes "噢，這一定是雞大師的雞。";
+		mes "我該輸入魔法咒語。";
+		next;
+		input .@inputstr$;
+		if( .@inputstr$ == "Return" ) {
+			emotion ET_HUK;
+			specialeffect EF_TELEPORTATION;
+			mes "魔法咒語已經施放。";
+			set halloween, 103;
+			disablenpc "飼主的雞#"+strnpcinfo(1);
+			close2;
+			sleep 180000;
+			enablenpc "飼主的雞#"+strnpcinfo(1);
+			end;
+		}
+		else {
+			mes "[" + strcharinfo(0) + "]";
+			mes "嗯...我一定拼錯了。";
+			close;
+		}
+	}
+	else {
+		mes "打瞌睡的雞。";
+		close;
+	}
+}
+
+-	script	HwChicken2::HwChicken2	-1,{
+	set @egg_temp,rand(1,4);
+	if( @egg_temp == 3) {
+		mes "你一靠近雞並觸碰它，它就完全消失了。";
+		mes "在雞消失的地方你得到了一個'雞蛋'。";
+		disablenpc "雞#"+strnpcinfo(1);
+		getitem 574,1; //Egg
+		close;
+	}
+	else {
+		mes "你一靠近雞並觸碰它，它就完全消失了。";
+		disablenpc "雞#"+strnpcinfo(1);
+		close;
+	}
+}
+
+-	script	HwChicken3::HwChicken3	-1,{
+	set @egg_temp,rand(1,4);
+	if( @egg_temp == 3) {
+		mes "你一靠近雞並觸碰它，它就完全消失了。";
+		mes "在雞消失的地方你得到了一個'雞蛋'。";
+		disablenpc "雞#"+strnpcinfo(1);
+		getitem 574,1; //Egg
+		close;
+	}
+	else {
+		mes "你一靠近雞並觸碰它，它就完全消失了。";
+		disablenpc "雞#"+strnpcinfo(1);
+		close;
+	}
+
+OnInit:
+	while(1) {
+		sleep 180000;
+		specialeffect EF_BAT2;
+		end;
+	}
+}
+
+
+nif_fild01,270,145,3	duplicate(HwChicken)	飼主的雞#06_hw02	800
+nif_fild01,219,267,4	duplicate(HwChicken)	飼主的雞#06_hw03	800
+nif_fild01,199,240,5	duplicate(HwChicken)	飼主的雞#06_hw04	800
+nif_fild01,316,97,6	duplicate(HwChicken)	飼主的雞#06_hw05	800
+nif_fild01,147,343,7	duplicate(HwChicken)	飼主的雞#06_hw06	800
+nif_fild01,185,325,8	duplicate(HwChicken)	飼主的雞#06_hw07	800
+nif_fild01,133,105,1	duplicate(HwChicken)	飼主的雞#06_hw08	800
+nif_fild01,331,329,2	duplicate(HwChicken)	飼主的雞#06_hw09	800
+
+pay_dun03,1,1,0	script	#06_hw_timer01	-1,{
+OnInit:
+	disablenpc "雞#06_hw_p01";
+	disablenpc "雞#06_hw_p02";
+	disablenpc "雞#06_hw_p03";
+	disablenpc "雞#06_hw_p04";
+	disablenpc "雞#06_hw_p05";
+	disablenpc "雞#06_hw_p06";
+	disablenpc "雞#06_hw_p07";
+	disablenpc "雞#06_hw_p08";
+	disablenpc "雞#06_hw_p09";
+	disablenpc "雞#06_hw_p10";
+	disablenpc "雞#06_hw_p11";
+	disablenpc "雞#06_hw_p12";
+	disablenpc "雞#06_hw_p13";
+	disablenpc "雞#06_hw_p14";
+	disablenpc "雞#06_hw_p15";
+	disablenpc "雞#06_hw_p16";
+	disablenpc "雞#06_hw_p17";
+	disablenpc "雞#06_hw_p18";
+	disablenpc "雞#06_hw_p19";
+	disablenpc "雞#06_hw_p20";
+	disablenpc "雞#06_hw_p21";
+	disablenpc "雞#06_hw_p22";
+	disablenpc "雞#06_hw_p23";
+	disablenpc "雞#06_hw_p24";
+	disablenpc "雞#06_hw_p25";
+	disablenpc "雞#06_hw_p26";
+	disablenpc "雞#06_hw_p27";
+	disablenpc "雞#06_hw_p28";
+	disablenpc "雞#06_hw_p29";
+	disablenpc "雞#06_hw_p30";
+	disablenpc "雞#06_hw_p31";
+	disablenpc "雞#06_hw_p32";
+	disablenpc "雞#06_hw_p33";
+	disablenpc "雞#06_hw_p34";
+	disablenpc "雞#06_hw_p35";
+	disablenpc "雞#06_hw_p36";
+	disablenpc "雞#06_hw_p37";
+	disablenpc "雞#06_hw_p38";
+	disablenpc "雞#06_hw_p39";
+	disablenpc "雞#06_hw_p40";
+	disablenpc "雞#06_hw_p41";
+	initnpctimer;
+	end;
+
+OnTimer3600000:
+	enablenpc "雞#06_hw_p01";
+	enablenpc "雞#06_hw_p02";
+	enablenpc "雞#06_hw_p03";
+	enablenpc "雞#06_hw_p04";
+	enablenpc "雞#06_hw_p05";
+	enablenpc "雞#06_hw_p06";
+	enablenpc "雞#06_hw_p07";
+	enablenpc "雞#06_hw_p08";
+	enablenpc "雞#06_hw_p09";
+	enablenpc "雞#06_hw_p10";
+	enablenpc "雞#06_hw_p11";
+	enablenpc "雞#06_hw_p12";
+	enablenpc "雞#06_hw_p13";
+	enablenpc "雞#06_hw_p14";
+	enablenpc "雞#06_hw_p15";
+	enablenpc "雞#06_hw_p16";
+	enablenpc "雞#06_hw_p17";
+	enablenpc "雞#06_hw_p18";
+	enablenpc "雞#06_hw_p19";
+	enablenpc "雞#06_hw_p20";
+	enablenpc "雞#06_hw_p21";
+	enablenpc "雞#06_hw_p22";
+	enablenpc "雞#06_hw_p23";
+	enablenpc "雞#06_hw_p24";
+	enablenpc "雞#06_hw_p25";
+	enablenpc "雞#06_hw_p26";
+	enablenpc "雞#06_hw_p27";
+	enablenpc "雞#06_hw_p28";
+	enablenpc "雞#06_hw_p29";
+	enablenpc "雞#06_hw_p30";
+	enablenpc "雞#06_hw_p31";
+	enablenpc "雞#06_hw_p32";
+	enablenpc "雞#06_hw_p33";
+	enablenpc "雞#06_hw_p34";
+	enablenpc "雞#06_hw_p35";
+	enablenpc "雞#06_hw_p36";
+	enablenpc "雞#06_hw_p37";
+	enablenpc "雞#06_hw_p38";
+	enablenpc "雞#06_hw_p39";
+	enablenpc "雞#06_hw_p40";
+	enablenpc "雞#06_hw_p41";
+	end;
+
+OnTimer4200000:
+	disablenpc "雞#06_hw_p01";
+	disablenpc "雞#06_hw_p02";
+	disablenpc "雞#06_hw_p03";
+	disablenpc "雞#06_hw_p04";
+	disablenpc "雞#06_hw_p05";
+	disablenpc "雞#06_hw_p06";
+	disablenpc "雞#06_hw_p07";
+	disablenpc "雞#06_hw_p08";
+	disablenpc "雞#06_hw_p09";
+	disablenpc "雞#06_hw_p10";
+	disablenpc "雞#06_hw_p11";
+	disablenpc "雞#06_hw_p12";
+	disablenpc "雞#06_hw_p13";
+	disablenpc "雞#06_hw_p14";
+	disablenpc "雞#06_hw_p15";
+	disablenpc "雞#06_hw_p16";
+	disablenpc "雞#06_hw_p17";
+	disablenpc "雞#06_hw_p18";
+	disablenpc "雞#06_hw_p19";
+	disablenpc "雞#06_hw_p20";
+	disablenpc "雞#06_hw_p21";
+	disablenpc "雞#06_hw_p22";
+	disablenpc "雞#06_hw_p23";
+	disablenpc "雞#06_hw_p24";
+	disablenpc "雞#06_hw_p25";
+	disablenpc "雞#06_hw_p26";
+	disablenpc "雞#06_hw_p27";
+	disablenpc "雞#06_hw_p28";
+	disablenpc "雞#06_hw_p29";
+	disablenpc "雞#06_hw_p30";
+	disablenpc "雞#06_hw_p31";
+	disablenpc "雞#06_hw_p32";
+	disablenpc "雞#06_hw_p33";
+	disablenpc "雞#06_hw_p34";
+	disablenpc "雞#06_hw_p35";
+	disablenpc "雞#06_hw_p36";
+	disablenpc "雞#06_hw_p37";
+	disablenpc "雞#06_hw_p38";
+	disablenpc "雞#06_hw_p39";
+	disablenpc "雞#06_hw_p40";
+	disablenpc "雞#06_hw_p41";
+	stopnpctimer;
+	initnpctimer;
+	end;
+}
+
+
+pay_dun03,151,138,3	duplicate(HwChicken3)	雞#06_hw_p01	800
+pay_dun03,151,138,3	duplicate(HwChicken2)	雞#06_hw_p02	800
+pay_dun03,152,138,3	duplicate(HwChicken2)	雞#06_hw_p03	800
+pay_dun03,154,138,3	duplicate(HwChicken2)	雞#06_hw_p04	800
+pay_dun03,155,138,3	duplicate(HwChicken2)	雞#06_hw_p05	800
+pay_dun03,157,138,3	duplicate(HwChicken2)	雞#06_hw_p06	800
+pay_dun03,158,138,3	duplicate(HwChicken3)	雞#06_hw_p07	800
+pay_dun03,150,137,3	duplicate(HwChicken2)	雞#06_hw_p08	800
+pay_dun03,153,137,3	duplicate(HwChicken2)	雞#06_hw_p09	800
+pay_dun03,156,137,3	duplicate(HwChicken3)	雞#06_hw_p10	800
+pay_dun03,159,137,3	duplicate(HwChicken2)	雞#06_hw_p11	800
+pay_dun03,149,136,3	duplicate(HwChicken2)	雞#06_hw_p12	800
+pay_dun03,152,136,3	duplicate(HwChicken3)	雞#06_hw_p13	800
+pay_dun03,157,136,3	duplicate(HwChicken2)	雞#06_hw_p14	800
+pay_dun03,160,136,3	duplicate(HwChicken2)	雞#06_hw_p15	800
+pay_dun03,149,135,3	duplicate(HwChicken3)	雞#06_hw_p16	800
+pay_dun03,151,135,3	duplicate(HwChicken2)	雞#06_hw_p17	800
+pay_dun03,152,135,3	duplicate(HwChicken2)	雞#06_hw_p18	800
+pay_dun03,153,135,3	duplicate(HwChicken3)	雞#06_hw_p19	800
+pay_dun03,156,135,3	duplicate(HwChicken2)	雞#06_hw_p20	800
+pay_dun03,157,135,3	duplicate(HwChicken2)	雞#06_hw_p21	800
+pay_dun03,158,135,3	duplicate(HwChicken3)	雞#06_hw_p22	800
+pay_dun03,160,135,3	duplicate(HwChicken2)	雞#06_hw_p23	800
+pay_dun03,149,134,3	duplicate(HwChicken2)	雞#06_hw_p24	800
+pay_dun03,152,134,3	duplicate(HwChicken3)	雞#06_hw_p25	800
+pay_dun03,157,134,3	duplicate(HwChicken2)	雞#06_hw_p26	800
+pay_dun03,160,134,3	duplicate(HwChicken2)	雞#06_hw_p27	800
+pay_dun03,149,133,3	duplicate(HwChicken3)	雞#06_hw_p28	800
+pay_dun03,160,133,3	duplicate(HwChicken2)	雞#06_hw_p29	800
+pay_dun03,150,132,3	duplicate(HwChicken2)	雞#06_hw_p30	800
+pay_dun03,153,132,3	duplicate(HwChicken3)	雞#06_hw_p31	800
+pay_dun03,156,132,3	duplicate(HwChicken2)	雞#06_hw_p32	800
+pay_dun03,159,132,3	duplicate(HwChicken2)	雞#06_hw_p33	800
+pay_dun03,151,131,3	duplicate(HwChicken2)	雞#06_hw_p34	800
+pay_dun03,152,131,3	duplicate(HwChicken2)	雞#06_hw_p35	800
+pay_dun03,153,131,3	duplicate(HwChicken3)	雞#06_hw_p36	800
+pay_dun03,154,131,3	duplicate(HwChicken2)	雞#06_hw_p37	800
+pay_dun03,155,131,3	duplicate(HwChicken2)	雞#06_hw_p38	800
+pay_dun03,156,131,3	duplicate(HwChicken3)	雞#06_hw_p39	800
+pay_dun03,157,131,3	duplicate(HwChicken2)	雞#06_hw_p40	800
+pay_dun03,158,131,3	duplicate(HwChicken3)	雞#06_hw_p41	800
+
+// Payon Field chickens
+//============================================================
+pay_fild08,1,1,0	script	#06_hw_timer02	-1,{
+OnInit:
+	disablenpc "雞#06_hw_pf01";
+	disablenpc "雞#06_hw_pf02";
+	disablenpc "雞#06_hw_pf03";
+	disablenpc "雞#06_hw_pf04";
+	disablenpc "雞#06_hw_pf05";
+	disablenpc "雞#06_hw_pf06";
+	disablenpc "雞#06_hw_pf07";
+	disablenpc "雞#06_hw_pf08";
+	disablenpc "雞#06_hw_pf09";
+	disablenpc "雞#06_hw_pf10";
+	disablenpc "雞#06_hw_pf11";
+	disablenpc "雞#06_hw_pf12";
+	disablenpc "雞#06_hw_pf13";
+	disablenpc "雞#06_hw_pf14";
+	disablenpc "雞#06_hw_pf15";
+	disablenpc "雞#06_hw_pf16";
+	disablenpc "雞#06_hw_pf17";
+	disablenpc "雞#06_hw_pf18";
+	disablenpc "雞#06_hw_pf19";
+	disablenpc "雞#06_hw_pf20";
+	disablenpc "雞#06_hw_pf21";
+	disablenpc "雞#06_hw_pf22";
+	disablenpc "雞#06_hw_pf23";
+	disablenpc "雞#06_hw_pf24";
+	disablenpc "雞#06_hw_pf25";
+	disablenpc "雞#06_hw_pf26";
+	disablenpc "雞#06_hw_pf27";
+	initnpctimer;
+	end;
+
+OnTimer5400000:
+	enablenpc "雞#06_hw_pf01";
+	enablenpc "雞#06_hw_pf02";
+	enablenpc "雞#06_hw_pf03";
+	enablenpc "雞#06_hw_pf04";
+	enablenpc "雞#06_hw_pf05";
+	enablenpc "雞#06_hw_pf06";
+	enablenpc "雞#06_hw_pf07";
+	enablenpc "雞#06_hw_pf08";
+	enablenpc "雞#06_hw_pf09";
+	enablenpc "雞#06_hw_pf10";
+	enablenpc "雞#06_hw_pf11";
+	enablenpc "雞#06_hw_pf12";
+	enablenpc "雞#06_hw_pf13";
+	enablenpc "雞#06_hw_pf14";
+	enablenpc "雞#06_hw_pf15";
+	enablenpc "雞#06_hw_pf16";
+	enablenpc "雞#06_hw_pf17";
+	enablenpc "雞#06_hw_pf18";
+	enablenpc "雞#06_hw_pf19";
+	enablenpc "雞#06_hw_pf20";
+	enablenpc "雞#06_hw_pf21";
+	enablenpc "雞#06_hw_pf22";
+	enablenpc "雞#06_hw_pf23";
+	enablenpc "雞#06_hw_pf24";
+	enablenpc "雞#06_hw_pf25";
+	enablenpc "雞#06_hw_pf26";
+	enablenpc "雞#06_hw_pf27";
+	end;
+
+OnTimer6000000:
+	disablenpc "雞#06_hw_pf01";
+	disablenpc "雞#06_hw_pf02";
+	disablenpc "雞#06_hw_pf03";
+	disablenpc "雞#06_hw_pf04";
+	disablenpc "雞#06_hw_pf05";
+	disablenpc "雞#06_hw_pf06";
+	disablenpc "雞#06_hw_pf07";
+	disablenpc "雞#06_hw_pf08";
+	disablenpc "雞#06_hw_pf09";
+	disablenpc "雞#06_hw_pf10";
+	disablenpc "雞#06_hw_pf11";
+	disablenpc "雞#06_hw_pf12";
+	disablenpc "雞#06_hw_pf13";
+	disablenpc "雞#06_hw_pf14";
+	disablenpc "雞#06_hw_pf15";
+	disablenpc "雞#06_hw_pf16";
+	disablenpc "雞#06_hw_pf17";
+	disablenpc "雞#06_hw_pf18";
+	disablenpc "雞#06_hw_pf19";
+	disablenpc "雞#06_hw_pf20";
+	disablenpc "雞#06_hw_pf21";
+	disablenpc "雞#06_hw_pf22";
+	disablenpc "雞#06_hw_pf23";
+	disablenpc "雞#06_hw_pf24";
+	disablenpc "雞#06_hw_pf25";
+	disablenpc "雞#06_hw_pf26";
+	disablenpc "雞#06_hw_pf27";
+	stopnpctimer;
+	initnpctimer;
+	end;
+}
+
+pay_fild08,147,353,3	duplicate(HwChicken3)	雞#06_hw_pf01	800
+pay_fild08,147,354,3	duplicate(HwChicken2)	雞#06_hw_pf02	800
+pay_fild08,147,355,3	duplicate(HwChicken2)	雞#06_hw_pf03	800
+pay_fild08,148,352,3	duplicate(HwChicken3)	雞#06_hw_pf04	800
+pay_fild08,148,356,3	duplicate(HwChicken2)	雞#06_hw_pf05	800
+pay_fild08,149,351,3	duplicate(HwChicken2)	雞#06_hw_pf06	800
+pay_fild08,149,354,3	duplicate(HwChicken3)	雞#06_hw_pf07	800
+pay_fild08,149,357,3	duplicate(HwChicken2)	雞#06_hw_pf08	800
+pay_fild08,150,351,3	duplicate(HwChicken2)	雞#06_hw_pf09	800
+pay_fild08,150,357,3	duplicate(HwChicken3)	雞#06_hw_pf10	800
+pay_fild08,151,351,3	duplicate(HwChicken2)	雞#06_hw_pf11	800
+pay_fild08,151,353,3	duplicate(HwChicken2)	雞#06_hw_pf12	800
+pay_fild08,151,355,3	duplicate(HwChicken3)	雞#06_hw_pf13	800
+pay_fild08,151,357,3	duplicate(HwChicken2)	雞#06_hw_pf14	800
+pay_fild08,152,351,3	duplicate(HwChicken2)	雞#06_hw_pf15	800
+pay_fild08,152,357,3	duplicate(HwChicken3)	雞#06_hw_pf16	800
+pay_fild08,153,351,3	duplicate(HwChicken2)	雞#06_hw_pf17	800
+pay_fild08,153,357,3	duplicate(HwChicken2)	雞#06_hw_pf18	800
+pay_fild08,154,351,3	duplicate(HwChicken3)	雞#06_hw_pf19	800
+pay_fild08,154,353,3	duplicate(HwChicken2)	雞#06_hw_pf20	800
+pay_fild08,154,355,3	duplicate(HwChicken2)	雞#06_hw_pf21	800
+pay_fild08,154,357,3	duplicate(HwChicken3)	雞#06_hw_pf22	800
+pay_fild08,155,350,3	duplicate(HwChicken2)	雞#06_hw_pf23	800
+pay_fild08,155,352,3	duplicate(HwChicken2)	雞#06_hw_pf24	800
+pay_fild08,155,354,3	duplicate(HwChicken3)	雞#06_hw_pf25	800
+pay_fild08,155,356,3	duplicate(HwChicken2)	雞#06_hw_pf26	800
+pay_fild08,155,358,3	duplicate(HwChicken3)	雞#06_hw_pf27	800
+
+prontera,155,285,3	script	使魔#06_hw01::HWFamiDup	799,{
+	mes "[使魔]";
+	mes "你好。";
+	mes "我是蘿莉麗麗忠實又可愛的使魔。";
+	mes "你有蘿莉麗麗的邀請函嗎？";
+	mes "那是一種^4d4dff去尼福爾海姆的特殊門票^000000..";
+	next;
+	if (select( "是的，我有。:不，我沒有。") == 1) {
+		mes "[使魔]";
+		mes "你想去尼福爾海姆嗎？";
+		mes "萬聖節期間可用。";
+		next;
+		if (select( "是的，我要:不，我不要。") == 1) {
+			if (countitem(7460) > 0) {
+				mes "[使魔]";
+				mes "我檢查了你的門票。";
+				mes "你現在可以去了";
+				delitem 7460,1; //Nifl_Express_Ticket
+				close2;
+				warp "nif_in", 18, 20;
+				end;
+			}
+			else {
+				mes "[使魔]";
+				mes "你是騙子。";
+				mes "你沒有門票！";
+				mes "我要吸乾你的血，你這騙子！";
+				percentheal -20,0;
+				emotion ET_HUK, playerattached();
+				close;
+			}
+		}
+		mes "[使魔]";
+		mes "好吧。";
+		mes "其實，有去尼福爾海姆的特殊門票也沒用。";
+		close;
+	}
+	mes "[使魔]";
+	mes "好吧。";
+	mes "如果想問什麼，給蘿莉麗麗一塊南瓜派。";
+	mes "他很喜歡。";
+	close;
+}
+payon,156,231,3	duplicate(HWFamiDup)	使魔#06_hw02	799
+morocc,159,143,3	duplicate(HWFamiDup)	使魔#06_hw03	799
+geffen,120,188,3	duplicate(HWFamiDup)	使魔#06_hw04	799
+alberta,80,171,3	duplicate(HWFamiDup)	使魔#06_hw05	799
+
+// Event Lude Monster Spawns
+//============================================================
+ra_fild01,0,0	monster	魯德	1812,3
+ra_fild02,0,0	monster	魯德	1812,3
+ra_fild03,0,0	monster	魯德	1812,3
+ra_fild04,0,0	monster	魯德	1812,3
+ra_fild05,0,0	monster	魯德	1812,3
+ra_fild06,0,0	monster	魯德	1812,3
+ra_fild07,0,0	monster	魯德	1812,3
+ra_fild08,0,0	monster	魯德	1812,3
+ra_fild09,0,0	monster	魯德	1812,3
+ra_fild10,0,0	monster	魯德	1812,3
+ra_fild11,0,0	monster	魯德	1812,3
+ra_fild12,0,0	monster	魯德	1812,3
+ra_fild13,0,0	monster	魯德	1812,3
+
+ra_san01,0,0	monster	魯德	1812,3
+ra_san02,0,0	monster	魯德	1812,3
+ra_san03,0,0	monster	魯德	1812,3
+ra_san04,0,0	monster	魯德	1812,3
+ra_san05,0,0	monster	魯德	1812,3
+
+ice_dun01,0,0	monster	魯德	1812,3
+ice_dun02,0,0	monster	魯德	1812,3
+ice_dun03,0,0	monster	魯德	1812,3
+
+odin_tem01,0,0	monster	魯德	1812,3
+odin_tem02,0,0	monster	魯德	1812,3
+odin_tem03,0,0	monster	魯德	1812,3
+
+kh_kiehl01,0,0	monster	魯德	1812,3
+
+kh_dun01,0,0	monster	魯德	1812,3
+kh_dun02,0,0	monster	魯德	1812,3
+
+yuno_fild06,0,0	monster	魯德	1812,3
+yuno_fild10,0,0	monster	魯德	1812,3
+
+ein_fild01,0,0	monster	魯德	1812,3
+ein_fild02,0,0	monster	魯德	1812,3
+ein_fild05,0,0	monster	魯德	1812,3
+
+hu_fild01,0,0	monster	魯德	1812,3
+hu_fild02,0,0	monster	魯德	1812,3
+hu_fild03,0,0	monster	魯德	1812,3
+hu_fild04,0,0	monster	魯德	1812,3
+hu_fild05,0,0	monster	魯德	1812,3
+hu_fild06,0,0	monster	魯德	1812,3
+hu_fild07,0,0	monster	魯德	1812,3
+
+tha_t01,0,0	monster	魯德	1812,3
+tha_t02,0,0	monster	魯德	1812,3
+tha_t03,0,0	monster	魯德	1812,3
+tha_t04,0,0	monster	魯德	1812,3
+tha_t05,0,0	monster	魯德	1812,3
+tha_t06,0,0	monster	魯德	1812,3
+tha_t07,0,0	monster	魯德	1812,3
+tha_t08,0,0	monster	魯德	1812,3
+tha_t09,0,0	monster	魯德	1812,3
+tha_t10,0,0	monster	魯德	1812,3
+tha_t11,0,0	monster	魯德	1812,3
+tha_t12,0,0	monster	魯德	1812,3
+
+abyss_01,0,0	monster	魯德	1812,3
+abyss_02,0,0	monster	魯德	1812,3
+abyss_03,0,0	monster	魯德	1812,3
+
+juperos_01,0,0	monster	魯德	1812,3
+juperos_02,0,0	monster	魯德	1812,3
+jupe_core,0,0	monster	魯德	1812,3
+
+lhz_dun01,0,0	monster	魯德	1812,3
+lhz_dun02,0,0	monster	魯德	1812,3
+lhz_dun03,0,0	monster	魯德	1812,3
+lhz_fild01,0,0	monster	魯德	1812,3
+
+lhz_fild02,0,0	monster	魯德	1812,3
+lhz_fild03,0,0	monster	魯德	1812,3
+ein_fild03,0,0	monster	魯德	1812,3
+ein_fild04,0,0	monster	魯德	1812,3
+
+ein_fild06,0,0	monster	魯德	1812,3
+ein_fild07,0,0	monster	魯德	1812,3
+ein_fild08,0,0	monster	魯德	1812,3
+ein_fild09,0,0	monster	魯德	1812,3
+ein_fild10,0,0	monster	魯德	1812,3
+ein_dun01,0,0	monster	魯德	1812,3
+ein_dun02,0,0	monster	魯德	1812,3
+
+gefenia01,0,0	monster	魯德	1812,3
+gefenia02,0,0	monster	魯德	1812,3
+gefenia03,0,0	monster	魯德	1812,3
+gefenia04,0,0	monster	魯德	1812,3
+
+yuno_fild05,0,0	monster	魯德	1812,3
+yuno_fild07,0,0	monster	魯德	1812,3
+yuno_fild08,0,0	monster	魯德	1812,3
+yuno_fild09,0,0	monster	魯德	1812,3
+yuno_fild11,0,0	monster	魯德	1812,3
+yuno_fild12,0,0	monster	魯德	1812,3
+
+ayo_fild01,0,0	monster	魯德	1812,3
+ayo_fild02,0,0	monster	魯德	1812,3
+ayo_dun01,0,0	monster	魯德	1812,3
+ayo_dun02,0,0	monster	魯德	1812,3
+
+gon_dun01,0,0	monster	魯德	1812,3
+gon_dun02,0,0	monster	魯德	1812,3
+gon_dun03,0,0	monster	魯德	1812,3
+
+ama_dun01,0,0	monster	魯德	1812,3
+ama_dun02,0,0	monster	魯德	1812,3
+ama_dun03,0,0	monster	魯德	1812,3
+
+lou_fild01,0,0	monster	魯德	1812,3
+lou_dun01,0,0	monster	魯德	1812,3
+lou_dun02,0,0	monster	魯德	1812,3
+lou_dun03,0,0	monster	魯德	1812,3
+
+um_fild01,0,0	monster	魯德	1812,3
+um_fild02,0,0	monster	魯德	1812,3
+um_fild03,0,0	monster	魯德	1812,3
+um_fild04,0,0	monster	魯德	1812,3
+um_dun01,0,0	monster	魯德	1812,3
+um_dun02,0,0	monster	魯德	1812,3
+yggdrasil01,0,0	monster	魯德	1812,3
+
+mag_dun01,0,0	monster	魯德	1812,3
+mag_dun02,0,0	monster	魯德	1812,3
+
+beach_dun,0,0	monster	魯德	1812,3
+beach_dun2,0,0	monster	魯德	1812,3
+beach_dun3,0,0	monster	魯德	1812,3
+
+gon_fild01,0,0	monster	魯德	1812,3
+ama_fild01,0,0	monster	魯德	1812,3
+yuno_fild01,0,0	monster	魯德	1812,3
+yuno_fild02,0,0	monster	魯德	1812,3
+yuno_fild03,0,0	monster	魯德	1812,3
+yuno_fild04,0,0	monster	魯德	1812,3
+
+prt_fild00,0,0	monster	魯德	1812,3
+prt_fild01,0,0	monster	魯德	1812,3
+prt_fild02,0,0	monster	魯德	1812,3
+prt_fild03,0,0	monster	魯德	1812,3
+prt_fild04,0,0	monster	魯德	1812,3
+prt_fild05,0,0	monster	魯德	1812,3
+prt_fild06,0,0	monster	魯德	1812,3
+prt_fild07,0,0	monster	魯德	1812,3
+prt_fild08,0,0	monster	魯德	1812,3
+prt_fild09,0,0	monster	魯德	1812,3
+prt_fild10,0,0	monster	魯德	1812,3
+prt_fild11,0,0	monster	魯德	1812,3
+
+moc_fild01,0,0	monster	魯德	1812,3
+moc_fild02,0,0	monster	魯德	1812,3
+moc_fild03,0,0	monster	魯德	1812,3
+moc_fild04,0,0	monster	魯德	1812,3
+moc_fild05,0,0	monster	魯德	1812,3
+moc_fild06,0,0	monster	魯德	1812,3
+moc_fild07,0,0	monster	魯德	1812,3
+moc_fild08,0,0	monster	魯德	1812,3
+moc_fild09,0,0	monster	魯德	1812,3
+moc_fild10,0,0	monster	魯德	1812,3
+moc_fild11,0,0	monster	魯德	1812,3
+moc_fild12,0,0	monster	魯德	1812,3
+moc_fild13,0,0	monster	魯德	1812,3
+moc_fild14,0,0	monster	魯德	1812,3
+moc_fild15,0,0	monster	魯德	1812,3
+moc_fild16,0,0	monster	魯德	1812,3
+moc_fild17,0,0	monster	魯德	1812,3
+moc_fild18,0,0	monster	魯德	1812,3
+
+pay_fild01,0,0	monster	魯德	1812,3
+pay_fild02,0,0	monster	魯德	1812,3
+pay_fild03,0,0	monster	魯德	1812,3
+pay_fild04,0,0	monster	魯德	1812,3
+pay_fild05,0,0	monster	魯德	1812,3
+pay_fild06,0,0	monster	魯德	1812,3
+pay_fild07,0,0	monster	魯德	1812,3
+pay_fild08,0,0	monster	魯德	1812,3
+pay_fild09,0,0	monster	魯德	1812,3
+pay_fild10,0,0	monster	魯德	1812,3
+pay_fild11,0,0	monster	魯德	1812,3
+
+gef_fild00,0,0	monster	魯德	1812,3
+gef_fild01,0,0	monster	魯德	1812,3
+gef_fild02,0,0	monster	魯德	1812,3
+gef_fild03,0,0	monster	魯德	1812,3
+gef_fild04,0,0	monster	魯德	1812,3
+gef_fild05,0,0	monster	魯德	1812,3
+gef_fild06,0,0	monster	魯德	1812,3
+gef_fild07,0,0	monster	魯德	1812,3
+gef_fild08,0,0	monster	魯德	1812,3
+gef_fild09,0,0	monster	魯德	1812,3
+gef_fild10,0,0	monster	魯德	1812,3
+gef_fild11,0,0	monster	魯德	1812,3
+gef_fild12,0,0	monster	魯德	1812,3
+gef_fild13,0,0	monster	魯德	1812,3
+gef_fild14,0,0	monster	魯德	1812,3
+
+cmd_fild01,0,0	monster	魯德	1812,3
+cmd_fild02,0,0	monster	魯德	1812,3
+cmd_fild03,0,0	monster	魯德	1812,3
+cmd_fild04,0,0	monster	魯德	1812,3
+cmd_fild05,0,0	monster	魯德	1812,3
+cmd_fild06,0,0	monster	魯德	1812,3
+cmd_fild07,0,0	monster	魯德	1812,3
+cmd_fild08,0,0	monster	魯德	1812,3
+cmd_fild09,0,0	monster	魯德	1812,3
+
+mjolnir_01,0,0	monster	魯德	1812,3
+mjolnir_02,0,0	monster	魯德	1812,3
+mjolnir_03,0,0	monster	魯德	1812,3
+mjolnir_04,0,0	monster	魯德	1812,3
+mjolnir_05,0,0	monster	魯德	1812,3
+mjolnir_06,0,0	monster	魯德	1812,3
+mjolnir_07,0,0	monster	魯德	1812,3
+mjolnir_08,0,0	monster	魯德	1812,3
+mjolnir_09,0,0	monster	魯德	1812,3
+mjolnir_10,0,0	monster	魯德	1812,3
+mjolnir_11,0,0	monster	魯德	1812,3
+mjolnir_12,0,0	monster	魯德	1812,3
+
+xmas_fild01,0,0	monster	魯德	1812,3
+
+sec_in02,0,0	monster	魯德	1812,3
+
+gl_dun02,0,0	monster	魯德	1812,3
+gl_dun01,0,0	monster	魯德	1812,3
+
+gl_knt02,0,0	monster	魯德	1812,3
+gl_knt01,0,0	monster	魯德	1812,3
+
+gl_step,0,0	monster	魯德	1812,3
+
+gl_sew04,0,0	monster	魯德	1812,3
+gl_sew03,0,0	monster	魯德	1812,3
+gl_sew02,0,0	monster	魯德	1812,3
+gl_sew01,0,0	monster	魯德	1812,3
+
+gl_chyard,0,0	monster	魯德	1812,3
+gl_church,0,0	monster	魯德	1812,3
+
+glast_01,0,0	monster	魯德	1812,3
+
+gl_prison1,0,0	monster	魯德	1812,3
+gl_prison,0,0	monster	魯德	1812,3
+
+gl_in01,0,0	monster	魯德	1812,3
+
+gl_cas02,0,0	monster	魯德	1812,3
+gl_cas01,0,0	monster	魯德	1812,3
+
+tur_dun04,0,0	monster	魯德	1812,3
+tur_dun03,0,0	monster	魯德	1812,3
+tur_dun02,0,0	monster	魯德	1812,3
+tur_dun01,0,0	monster	魯德	1812,3
+
+alde_dun04,0,0	monster	魯德	1812,3
+alde_dun03,0,0	monster	魯德	1812,3
+alde_dun02,0,0	monster	魯德	1812,3
+alde_dun01,0,0	monster	魯德	1812,3
+
+c_tower1,0,0	monster	魯德	1812,3
+c_tower2,0,0	monster	魯德	1812,3
+c_tower3,0,0	monster	魯德	1812,3
+c_tower4,0,0	monster	魯德	1812,3
+
+in_sphinx5,0,0	monster	魯德	1812,3
+in_sphinx4,0,0	monster	魯德	1812,3
+in_sphinx3,0,0	monster	魯德	1812,3
+in_sphinx2,0,0	monster	魯德	1812,3
+in_sphinx1,0,0	monster	魯德	1812,3
+
+prt_maze03,0,0	monster	魯德	1812,3
+prt_maze02,0,0	monster	魯德	1812,3
+prt_maze01,0,0	monster	魯德	1812,3
+
+treasure02,0,0	monster	魯德	1812,3
+treasure01,0,0	monster	魯德	1812,3
+
+moc_pryd06,0,0	monster	魯德	1812,3
+moc_pryd05,0,0	monster	魯德	1812,3
+moc_pryd04,0,0	monster	魯德	1812,3
+moc_pryd03,0,0	monster	魯德	1812,3
+moc_pryd02,0,0	monster	魯德	1812,3
+moc_pryd01,0,0	monster	魯德	1812,3
+
+gef_dun02,0,0	monster	魯德	1812,3
+gef_dun01,0,0	monster	魯德	1812,3
+gef_dun00,0,0	monster	魯德	1812,3
+
+iz_dun00,0,0	monster	魯德	1812,3
+iz_dun01,0,0	monster	魯德	1812,3
+iz_dun02,0,0	monster	魯德	1812,3
+iz_dun03,0,0	monster	魯德	1812,3
+iz_dun04,0,0	monster	魯德	1812,3
+
+pay_dun00,0,0	monster	魯德	1812,3
+pay_dun01,0,0	monster	魯德	1812,3
+pay_dun02,0,0	monster	魯德	1812,3
+pay_dun03,0,0	monster	魯德	1812,3
+pay_dun04,0,0	monster	魯德	1812,3
+
+xmas_dun02,0,0	monster	魯德	1812,3
+xmas_dun01,0,0	monster	魯德	1812,3
+
+anthell02,0,0	monster	魯德	1812,3
+anthell01,0,0	monster	魯德	1812,3
+
+orcsdun02,0,0	monster	魯德	1812,3
+orcsdun01,0,0	monster	魯德	1812,3
+
+mjo_dun03,0,0	monster	魯德	1812,3
+mjo_dun02,0,0	monster	魯德	1812,3
+mjo_dun01,0,0	monster	魯德	1812,3
+
+prt_sewb4,0,0	monster	魯德	1812,3
+prt_sewb3,0,0	monster	魯德	1812,3
+prt_sewb2,0,0	monster	魯德	1812,3
+prt_sewb1,0,0	monster	魯德	1812,3
+
+nif_fild01,0,0	monster	魯德	1812,3
+
+nif_fild02,0,0	monster	魯德	1812,3

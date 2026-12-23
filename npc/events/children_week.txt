@@ -1,0 +1,86 @@
+//===== rAthena Script =======================================
+//= Children Week Event
+//===== By: ==================================================
+//= Samuray22
+//===== Current Version: =====================================
+//= 1.1
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= [Official Conversion]
+//= Indian Ro: Children Week Event
+//===== Additional Comments: =================================
+//= 1.1 First Beta. [Samuray22]
+//============================================================
+
+prontera,146,91,5	script	潘迪特恰查#child07	61,{
+	if (BaseLevel > 50) {
+		mes "[潘迪特恰查]";
+		mes "Hahaha~";
+		mes "這是特別的日子，一年只有一次。";
+		mes "如果你看到身邊的小冒險者，叫他們來找我~";
+		mes "我會給特別的禮物。";
+		close;
+	} else if (BaseLevel < 20) {
+		mes "[潘迪特恰查]";
+		mes "Hahaha~";
+		mes "你是嬰兒冒險者，不是小冒險者。";
+		mes "等你長大些再來。哈哈。";
+		close;
+	} else if (oversea_event9 < 1) {
+		mes "[潘迪特恰查]";
+		mes "Hahaha~";
+		mes "歡迎，小冒險者們！";
+		mes "今天是特別的日子，不是嗎~？";
+		mes "我想給小冒險者一份小禮物...";
+		mes "你呢？你想拿嗎？";
+		next;
+		if(select("不。我晚點再拿。:好，我要。") == 1) {
+			mes "[潘迪特恰查]";
+			mes "太可惜了.... 嗯...";
+			mes "我從遙遠的世界收集了一些材料來做...";
+			mes "想要的話隨時回來...";
+			close;
+		}
+		set oversea_event9,1;
+		getitem 11705,10; //Special_White_Potion
+		mes "[潘迪特恰查]";
+		mes "看。這是兒童藥水。";
+		mes "重量只有1但恢復很多HP。";
+		mes "想要更多，帶1個新娘捧花和1朵不凋玫瑰來。";
+		close;
+	} else if (oversea_event9 == 1) {
+		if (countitem(745) > 0 && countitem(748) > 0) {
+			mes "[潘迪特恰查]";
+			mes "啊哈！！";
+			mes "你記得我美麗的構成。";
+			mes "你做得好。";
+			mes "能給我1個新娘捧花和1朵不凋玫瑰嗎？ ";
+			next;
+			if(select("還沒。:好，拿去。") == 1) {
+				mes "[潘迪特恰查]";
+				mes "如果還沒準備好，準備好時叫我。";
+				close;
+			}
+			mes "[潘迪特恰查]";
+			mes "Hahaha~";
+			mes "噢~ 你拿到了。";
+			mes "來，我換給你50個兒童藥水。";
+			mes "拿到這50個兒童藥水後，我不會再給了。";
+			close2;
+			delitem 745,1; //Wedding_Bouquet
+			delitem 748,1; //Witherless_Rose
+			set oversea_event9,2;
+			getitem 11705,50; //Special_White_Potion
+			end;
+		}
+		mes "[潘迪特恰查]";
+		mes "小冒險者們，你們要帶1個新娘捧花和1朵不凋玫瑰。";
+		mes "帶這些材料來我就換兒童藥水給你。 ";
+		close;
+	}
+	mes "[潘迪特恰查]";
+	mes "Hahaha~";
+	mes "你享受兒童週嗎~？";
+	close;
+}

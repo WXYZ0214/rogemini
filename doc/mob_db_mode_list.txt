@@ -1,0 +1,176 @@
+//===== rAthena Documentation ================================
+//= rAthena Monster Modes Reference
+//===== By: ==================================================
+//= rAthena Dev Team
+//===== Last Updated: ========================================
+//= 20160402
+//===== Description: =========================================
+//= A reference description of rAthena's mob_db 'mode' field.
+//============================================================
+
+Bit 傳說
+-------------------------------------------------------------------------------
+
+MD_CANMOVE            | 0x0000001 |         1
+MD_LOOTER             | 0x0000002 |         2
+MD_AGGRESSIVE         | 0x0000004 |         4
+MD_ASSIST             | 0x0000008 |         8
+MD_CASTSENSORIDLE     | 0x0000010 |        16
+MD_NORANDOMWALK       | 0x0000020 |        32
+MD_NOCAST             | 0x0000040 |        64
+MD_CANATTACK          | 0x0000080 |       128
+FREE                  | 0x0000100 |       256
+MD_CASTSENSORCHASE    | 0x0000200 |       512
+MD_CHANGECHASE        | 0x0000400 |      1024
+MD_ANGRY              | 0x0000800 |      2048
+MD_CHANGETARGETMELEE  | 0x0001000 |      4096
+MD_CHANGETARGETCHASE  | 0x0002000 |      8192
+MD_TARGETWEAK         | 0x0004000 |     16384
+MD_RANDOMTARGET       | 0x0008000 |     32768
+---------------------------------------------
+MD_IGNOREMELEE        | 0x0010000 |     65536
+MD_IGNOREMAGIC        | 0x0020000 |    131072
+MD_IGNORERANGED       | 0x0040000 |    262144
+MD_MVP                | 0x0080000 |    524288
+MD_IGNOREMISC         | 0x0100000 |   1048576
+MD_KNOCKBACKIMMUNE    | 0x0200000 |   2097152
+MD_TELEPORTBLOCK      | 0x0400000 |   4194304
+FREE                  | 0x0800000 |   8388608
+---------------------------------------------
+MD_FIXEDITEMDROP      | 0x1000000 |  16777216
+MD_DETECTOR           | 0x2000000 |  33554432
+MD_STATUSIMMUNE       | 0x4000000 |  67108864
+MD_SKILLIMMUNE        | 0x8000000 | 134217728
+
+Explanation for modes
+-------------------------------------------------------------------------------
+
+Can Move: Enables the mob to 移動/chase characters.
+
+Looter: The mob 會 loot up nearby 道具 on the ground 當 it's on idle state.
+
+Aggressive: normal aggressive mob, 會 看 for a 關閉-by player to 攻擊.
+
+Assist: When a nearby mob of the 相同 class attacks, assist types 會 join them.
+
+Cast Sensor Idle: Will 去 之後 characters who 開始 casting on them 如果 idle
+	或 walking (without a target).
+
+否 Random Walk: The mob 會 不 randomly 走 around 當…時 in the
+	idle state.
+
+否 Cast 技能: The mob 會 be unable to cast 技能.
+
+Can 攻擊: Enables the mob to 攻擊/retaliate 當 you are within 攻擊
+	range. Note that this 只有 enables them to use normal attacks, 技能 are
+	總是 allowed.
+
+Cast Sensor Chase: Will 去 之後 characters who 開始 casting on them 如果 idle
+	或 chasing 其他 players (they switch chase targets)
+
+Change Chase: Allows chasing mobs to switch targets 如果 另一個 player happens
+	to be within 攻擊 range (handy on ranged attackers, for example)
+
+Angry: These mobs are "hyper-active". Apart from "chase"/"攻擊", they 有
+	the states "follow"/"憤怒的". Once hit, they stop using these states 和 use
+	the normal ones. The 新的 states are used to determine a 不同 技能-set
+	for their "之前 attacked" 和 "之後 attacked" states. Also, 當
+	"following", they automatically switch to whoever character is closest.
+
+Change Target Melee: Enables a mob to switch targets 當 hit by a normal 攻擊
+	當…時 attacking someone 其他.
+
+Change Target Chase: Enables a mob to switch targets 當 hit by 任何 攻擊
+	當…時 chasing 另一個 character.
+
+Target Weak: Allows aggressive 魔物 to 只有 be aggressive against 
+	characters that are 五 levels below it's own 等級.
+	For example, a 魔物 of 等級 104 會 不 pick fights with a 等級 99.
+
+Random Target: Picks a 新的 random target in range on 每個 攻擊 / 技能.
+
+Ignore Melee: The mob 會 拿 1 HP damage from physical attacks.
+
+Ignore 魔法: The mob 會 拿 1 HP damage from 魔法 attacks.
+
+Ignore Range: The mob 會 拿 1 HP damage from ranged attacks.
+
+MVP: Flagged as MVP which makes mobs resistant to Coma. Also displays the
+	MVP sign 和 gives players MVP EXP 或 MVP 道具.
+
+Ignore Misc: The mob 會 拿 1 HP damage from "沒有" 攻擊 type.
+
+Knockback Immune: The mob 會 be unable to be knocked back.
+
+瞬間移動 Block: Not implemented yet.
+
+Fixed Item Drop: The mob's drops are 不 affected by 道具 drop modifiers.
+
+Detector: Enables mob to detect 和 攻擊 characters who are in hiding/cloak.
+
+狀態 Immune: Immune to being affected by statuses.
+
+技能 Immune: Immune to being affected by 技能.
+
+Aegis Mob Types
+-------------------------------------------------------------------------------
+
+What Aegis 有 are mob-types, where 每個 type represents an AI behavior that
+is mimicked by a group of rA mode bits. This is the table to convert from 一
+to 另一個:
+
+Aegis/rA (description)
+01: 0x0081 (passive)
+02: 0x0083 (passive, looter)
+03: 0x1089 (passive, assist 和 改變-target melee)
+04: 0x3885 (憤怒的, 改變-target melee/chase)
+05: 0x2085 (aggressive, 改變-target chase)
+06: 0x0000 (passive, immobile, 能't 攻擊) [plants]
+07: 0x108B (passive, looter, assist, 改變-target melee)
+08: 0x7085 (aggressive, 改變-target melee/chase, target 弱小的 enemies)
+09: 0x3095 (aggressive, 改變-target melee/chase, cast sensor idle) [Guardian]
+10: 0x0084 (aggressive, immobile)
+11: 0x0084 (aggressive, immobile) [Guardian]
+12: 0x2085 (aggressive, 改變-target chase) [Guardian]
+13: 0x308D (aggressive, 改變-target melee/chase, assist)
+17: 0x0091 (passive, cast sensor idle)
+19: 0x3095 (aggressive, 改變-target melee/chase, cast sensor idle)
+20: 0x3295 (aggressive, 改變-target melee/chase, cast sensor idle/chase)
+21: 0x3695 (aggressive, 改變-target melee/chase, cast sensor idle/chase, chase-改變 target)
+24: 0x00A1 (passive, does 不 走 randomly) [Slave]
+25: 0x0001 (passive, 能't 攻擊) [Pet]
+26: 0xB695 (aggressive, 改變-target melee/chase, cast sensor idle/chase, chase-改變 target, random target)
+27: 0x8084 (aggressive, immobile, random target)
+
+Aegis Class Types
+-------------------------------------------------------------------------------
+
+Aegis 有 不同 class types that 能't be combined 但 能 be reflected by
+a combination of rA mode bits.
+Add the mode listed here to the mode above.
+
+Aegis/rA
+00: 0x0000000 (normal 魔物)
+01: 0x6200000 (boss class, immune to 狀態 changes, immune to knockback, detector)
+02: 0x4000000 (guardian class, immune to 狀態 changes)
+04: 0xC000000 (battlefield class, immune to 狀態 changes, completely ignores 全部 技能)
+05: 0x1000000 (event class, ignores 全部 drop rate adjustments)
+
+- Note that the detector bit for Insect/惡魔 魔物 需要 to be added
+  independently.
+
+Aegis Attr Types
+-------------------------------------------------------------------------------
+
+The Aegis attr types are a bitmask 只是 喜歡 the rA mode bits 和 能 be 
+directly converted. Plant mode is a combination of 各種 of these modes.
+Add the mode listed here to the resulting mode above.
+
+Aegis/rA
+01: 0x010000 (takes 1 damage from melee attacks)
+02: 0x020000 (takes 1 damage from 魔法 attacks)
+04: 0x040000 (takes 1 damage from ranged attacks)
+08: 0x080000 (MVP, gives MVP rewards, immune to instant death/coma effects)
+16: 0x100000 (takes 1 damage from misc attacks)
+32: 0x200000 (cannot be knocked back)
+64: 0x400000 (teleport block)

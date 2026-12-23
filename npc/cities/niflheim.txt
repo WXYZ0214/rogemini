@@ -1,0 +1,355 @@
+//===== rAthena Script =======================================
+//= Niflheim Script
+//===== By: ==================================================
+//= Fyrien, Dizzy, PKGINGO
+//= Official NPCs translated and re-edited by Celest
+//===== Current Version: =====================================
+//= 1.5
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= [Official Conversion]
+//= Niflheim 官方 NPC
+//= 1.01 Splitted file(guides, shops). Fixed rand() bugs,
+//=      missing labels bugs, optimization [Lupus]
+//= 1.03 fixed end; -> close;
+//= 1.04-1.05 fixed several bugs with missing CLOSE button, wrong var name
+//=     in Piano Keys quest
+//=     fixed zeny/item, exploit in Sairin, some optimizations [Lupus]
+//= 1.06 some typos in some variables fixed (thx 2 Dr.Evil) [Lupus]
+//= 1.07 Fixed typos [Nexon]
+//= 1.08 Commented "Traveler" out as it is not official & we have correct Bungee quest in.
+//=     Also removed TODO, as they are already done. [Vicious_Pucca]
+//= 1.1 Replaced nif_q_done with MISC_QUEST & 32. nif_t -> @nif_t [Lupus]
+//= 1.2 Removed Duplicates [Silent]
+//= 1.3 Moved Book of Devil and Piano quest to quests/quests_niflheim.txt [Evera]
+//= 1.4 Rescripted to Aegis 10.3 standards. [L0ne_W0lf]
+//=     Removed Cursed Spirits as they were custom.
+//= 1.5 Added dummy "OnMyMobDead" event to Cursed Spirit. [L0ne_W0lf]
+//============================================================
+
+niflheim,52,147,3	script	Keedz#nif	796,{
+	mes "[奇茲]";
+	mes "我不允許任何活人";
+	mes "進入這個地方！";
+	close;
+}
+
+niflheim,195,211,6	script	Gigantia#nif	796,3,3,{
+	if (isequipped(5038) || isequipped(2257) || isequipped(2256)) {
+		mes "[" + strcharinfo(0) + "]";
+		mes "怎麼了？";
+		next;
+		mes "[吉甘蒂亞]";
+		mes "只是...";
+		mes "過來這裡。";
+		mes "我有件事";
+		mes "必須幫你做。";
+		next;
+		mes "[吉甘蒂亞]";
+		mes "你的角歪了。";
+		mes "隨時確保你的角";
+		mes "戴得端正整齊。";
+		mes "死亡之王一直在";
+		mes "注視著你。";
+		close;
+	}
+	mes "[吉甘蒂亞]";
+	mes "死亡之王無所不知";
+	mes "無所不見。躲藏和逃離";
+	mes "死亡的甜蜜擁抱";
+	mes "都是徒勞的。";
+	close;
+
+OnTouch_:
+	if (isequipped(5038) || isequipped(2257) || isequipped(2256)) {
+		mes "[吉甘蒂亞]";
+		mes "嘿，等等！";
+		close;
+	}
+	end;
+}
+
+nif_in,16,27,1	script	Undead Chicken#nif	800,{
+	percentheal -5,0;
+	mes "[不死雞]";
+	mes "我原本是一隻過著平靜生活的普通雞。但有一天我悲慘地被殺害並被人類吃掉了。嗯... 嘿嘿~！現在輪到我了！*咯咯笑*";
+	next;
+	mes "["+ strcharinfo(0) +"]";
+	mes "好痛...！";
+	mes "一隻雞...";
+	mes "咬了我！";
+	next;
+	mes "[不死雞]";
+	mes "呵呵~！";
+	mes "我會說話又能";
+	mes "吃活人！";
+	mes "當殭屍真好！";
+	mes "*咯咯笑*";
+	close;
+}
+
+nif_in,16,30,4	script	Undead Familiar#nif	799,{
+	percentheal -5,0;
+	mes "[瓦托曼]";
+	mes "噢，真方便，一個活人~！";
+	mes "新鮮的血總是";
+	mes "很美味...！我想我就";
+	mes "小小喝一口吧。";
+	next;
+	mes "[" + strcharinfo(0) + "]";
+	mes "噢！我的血管！";
+	mes "你剛才";
+	mes "吸了我的血？！";
+	next;
+	mes "[瓦托曼]";
+	mes "哇哈哈哈~";
+	mes "愚蠢的凡人！";
+	mes "小心我的力量！";
+	close;
+}
+
+nif_in,156,93,5	script	Child#niflheim	793,{
+	mes "[阿拉基娜·安]";
+	mes "哪裡...我在哪裡...？";
+	mes "我記得我在睡覺，";
+	mes "醒來的時候就在這裡了...";
+	mes "媽媽，你有看到我媽媽嗎？";
+	mes "我想回家...*嗚*";
+	next;
+	switch(select("關於魔女:關於詛咒:取消。")) {
+	case 1:
+		mes "[阿拉基娜·安]";
+		mes "魔女...？我從沒見過魔女，但我在書裡讀到過。我不確定她們是否真的存在，但如果真的有的話那就太可怕了...";
+		next;
+		mes "[阿拉基娜·安]";
+		mes "為什麼這裡這麼冷...？";
+		mes "你-你不冷嗎，甚至不害怕嗎？我想回家... 那邊好溫暖。你能幫我回去嗎... 求求你...？幫-幫幫我...";
+		close;
+	case 2:
+		mes "[阿拉基娜·安]";
+		mes "詛-詛咒...？";
+		mes "我奶奶說世界上有很多詛咒。有些詛咒你一看就知道是詛咒。但還有些詛咒會跟著你一輩子...";
+		next;
+		mes "[阿拉基娜·安]";
+		mes "奶奶說詛咒可以有很多形式... 比如如果有人一直對你生氣，不肯原諒你，那也可以看作是一種詛咒。";
+		next;
+		mes "[阿拉基娜·安]";
+		mes "我奶奶告訴我，只有一個咒語可以破解用祈福也無法解除的強大詛咒...";
+		next;
+		mes "[阿拉基娜·安]";
+		mes "Klaatu...";
+		mes "Verata.....";
+		mes "Ne...ni...嗯...？";
+		mes "最後一部分是什麼？";
+		mes "我-我記不起來";
+		mes "咒語的最後一部分了！";
+		next;
+		mes "[阿拉基娜·安]";
+		mes "如果你按照那個順序念出咒語，就能從某人的憤怒和憎恨中解脫。而且如果你在邪靈附近念，詛咒可能會轉移到它們身上。";
+		next;
+		mes "[阿拉基娜·安]";
+		mes "你為什麼要問我這些可怕的事情...？我只想回家...";
+		close;
+	case 3:
+		mes "[阿拉基娜·安]";
+		mes "這裡好冷...";
+		mes "我好冷...";
+		mes "我想回家，";
+		mes "離開這個可怕的地方...";
+		next;
+		mes "[阿拉基娜·安]";
+		mes "求求你... 幫幫我。";
+		mes "你能帶我一起走嗎...？";
+		close;
+	}
+}
+
+niflheim,350,258,1	script	Cursed Spirit#nif	802,{
+	killmonster "niflheim","Cursed Spirit#nif::OnMyMobDead";
+	mes "[阿什·布魯斯]";
+	mes "我感覺到你被";
+	mes "強大的法術詛咒了...";
+	mes "嗯... 很明顯";
+	mes "你想做什麼....";
+	next;
+	mes "[阿什·布魯斯]";
+	mes "你想解除";
+	mes "你的詛咒....";
+	mes "然後把它丟給我！！";
+	next;
+	mes "[阿什·布魯斯]";
+	mes "就因為我是被詛咒的靈體，你們冒險者就以為可以把詛咒往我身上丟？！";
+	emotion ET_FRET;
+	next;
+	mes "[阿什·布魯斯]";
+	mes "我不允許你";
+	mes "繼續待在這裡.....";
+	mes "現在離開，否則我將";
+	mes "用武力趕你走....";
+	next;
+	mes "[阿什·布魯斯]";
+	mes "....還有....";
+	mes "....不管你做什麼....";
+	mes "....絕對不要碰我的書....";
+	next;
+	switch(select("碰第一本書。:碰第二本書。:碰第三本書。:好吧，我走。")) {
+	case 1:
+		monster "niflheim",349,259,"Rideword",1478,1,"Cursed Spirit#nif::OnMyMobDead";
+		mes "[阿什·布魯斯]";
+		mes "...！...";
+		mes "你竟敢碰我的書";
+		mes "我明明說了";
+		mes "'不要碰我的書！'";
+		next;
+		mes "[阿什·布魯斯]";
+		mes "....！...咕rrrr！";
+		mes "我要把你撕碎...！";
+		mes "被永恆的詛咒束縛吧...！";
+		close;
+	case 2:
+		mes "[阿什·布魯斯]";
+		mes "...！...";
+		mes "你敢碰我的書？！";
+		mes "我才剛說了不要";
+		mes "碰它們...？！";
+		mes "愚蠢的凡人！";
+		mes "...滾開！";
+		close2;
+		warp "niflheim",34,162;
+		end;
+	case 3:
+		mes "[阿什·布魯斯]";
+		mes "哇哈哈哈哈....";
+		mes "頑固的凡人~！";
+		mes "好吧！我給你";
+		mes "一個機會，讓你";
+		mes "施一個咒語。";
+		next;
+		mes "[阿什·布魯斯]";
+		mes "但祈福對你";
+		mes "身上的詛咒";
+		mes "沒有用...";
+		mes "而且解除你詛咒的";
+		mes "咒語早已";
+		mes "失傳了~！";
+		emotion ET_KIK;
+		next;
+		if (select("Clover:Klaatu:Klaytos") == 2)
+			set .@spell,.@spell+1;
+		if (select("Verit:Veritas:Verata") == 3)
+			set .@spell,.@spell+1;
+		if (select("Necktie:Necklace:Nero:^FFFFFFNictu!!!^000000") == 4)
+			set .@spell,.@spell+1;
+		if (.@spell == 3) {
+			switch(rand(1,5)) {
+			case 1:
+				if (morison_meat < 15) {
+					set morrison_meat,15;
+					mes "[阿什·布魯斯]";
+					mes "你... 你破解了詛咒！";
+					mes "你怎麼會知道那個咒語？！";
+					next;
+					mes "[阿什·布魯斯]";
+					mes "我想你以為我現在會";
+					mes "痛苦地融化吧，對吧？";
+					mes "嗯... 很抱歉讓你失望了，";
+					mes "凡人，但我是永生不死的！";
+					close;
+				}
+				mes "[阿什·布魯斯]";
+				mes "...！你念對了咒語？！";
+				mes "...！...";
+				mes "但...你還是被詛咒著...";
+				mes "嗯哈啊啊啊啊啊啊啊啊.....！";
+				close;
+			case 2:
+				if (thai_head == 1) {
+					set thai_head,2;
+					mes "[阿什·布魯斯]";
+					mes "這是...";
+					mes "什麼感覺？";
+					next;
+					mes "[阿什·布魯斯]";
+					mes "不...！";
+					mes "不啊啊啊啊啊啊啊啊！";
+					next;
+					mes "[阿什·布魯斯]";
+					mes "為什麼你的咒語非得生效？！";
+					close;
+				}
+				mes "[阿什·布魯斯]";
+				mes "你...";
+				mes "念對了咒語？！";
+				next;
+				mes "[阿什·布魯斯]";
+				mes "呵呵~";
+				mes "但你還是被詛咒著...";
+				close;
+			case 3:
+				if (thai_head == 8) {
+					set thai_head,7;
+					mes "[阿什·布魯斯]";
+					mes "你... 你破解了詛咒！";
+					mes "誰教你那個咒語的？！";
+					next;
+					mes "[阿什·布魯斯]";
+					mes "我想你以為我現在會";
+					mes "痛苦地融化吧，對吧？";
+					mes "嗯... 很抱歉讓你失望了，";
+					mes "凡人，但我是永生不死的！";
+					next;
+					mes "[阿什·布魯斯]";
+					mes "只要我還...";
+					mes "還...";
+					mes "被詛咒著。";
+					next;
+					mes "[阿什·布魯斯]";
+					mes "不啊啊啊啊啊！";
+					close;
+				}
+				mes "[阿什·布魯斯]";
+				mes "...！你念對了咒語？！";
+				mes "...！...";
+				mes "但...你還是被詛咒著...";
+				mes "嗯哈啊啊啊啊啊啊啊啊.....！";
+				close;
+			case 4:
+				mes "[阿什·布魯斯]";
+				mes "...！你念對了咒語？！";
+				mes "...！...";
+				mes "但...你還是被詛咒著...";
+				mes "哇哈哈哈.....！";
+				close;
+			}
+		}
+		monster "niflheim",345,259,"Orc Skeleton",1462,1,"Cursed Spirit#nif::OnMyMobDead";
+		monster "niflheim",347,261,"Orc Skeleton",1462,1,"Cursed Spirit#nif::OnMyMobDead";
+		monster "niflheim",344,253,"Orc Skeleton",1462,1,"Cursed Spirit#nif::OnMyMobDead";
+		monster "niflheim",346,251,"Orc Skeleton",1462,1,"Cursed Spirit#nif::OnMyMobDead";
+		monster "niflheim",349,249,"Orc Skeleton",1462,1,"Cursed Spirit#nif::OnMyMobDead";
+		monster "niflheim",350,260,"Orc Skeleton",1462,1,"Cursed Spirit#nif::OnMyMobDead";
+		monster "niflheim",353,256,"Orc Skeleton",1462,1,"Cursed Spirit#nif::OnMyMobDead";
+		mes "[阿什·布魯斯]";
+		mes "哇哈哈哈哈哈！";
+		mes "那不是正確的咒語！";
+		mes "現在，死亡等著你！";
+		mes "你將永遠被";
+		mes "詛咒束縛...！";
+		close;
+	case 4:
+		mes "[阿什·布魯斯]";
+		mes "...";
+		mes ".....";
+		next;
+		mes "[阿什·布魯斯]";
+		mes "那好吧。";
+		mes "急著走的話";
+		mes "別被自己的腳";
+		mes "絆倒了。";
+		close;
+	}
+
+OnMyMobDead:
+	end;
+}

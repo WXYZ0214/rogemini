@@ -1,0 +1,1138 @@
+//===== rAthena Script ======================================= 
+//= Malangdo Culvert
+//===== By: ================================================== 
+//= Euphy
+//===== Current Version: ===================================== 
+//= 1.1
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Clean the culverts and defeat the Coelacanth.
+//= Daily and weekly quests are available.
+//= Contains a normal mode and hard mode.
+//===== Additional Comments: ================================= 
+//= 1.0 First version. [Euphy]
+//=     Letters "n" and "h" in NPC names indicate difficulty.
+//= 1.0a There is no minimum party size on official servers.
+//= 1.0b Fixed incorrect use of 'close'. [Joseph]
+//= 1.1 Instance system rewrite. [Euphy]
+//============================================================ 
+
+// Quest NPCs :: mal_yong
+//============================================================
+mal_in01,172,28,2	script	阿爾波#mal::Albo#mal	561,{
+	if (checkweight(1201,1) == 0) {
+		mes "你攜帶的物品種類太多。請減少之後再繼續。";
+		close;
+	}
+	if (MaxWeight - Weight < 1000) {
+		mes "你攜帶的物品太重。請減輕重量之後再繼續。";
+		close;
+	}
+	if (BaseLevel < 90) {
+		mes "[阿爾波]";
+		mes "你是誰？";
+		mes "我們不需要窩囊廢！！";
+		close;
+	}
+	setarray .@quests[0],12271,12272,12273,12274;
+	setarray .@names$[0],
+		"一般水溝每日委託","^990000困難水溝每日委託^000000",
+		"一般水溝每週委託","^990000困難水溝每週委託^000000";
+	set .@menu$,"你為什麼做這份工作？:";
+	for(set .@i,0; .@i<4; set .@i,.@i+1) {
+		if (checkquest(.@quests[.@i],PLAYTIME) > -1) {
+			set .@status[.@i],2;
+			set .@menu$, .@menu$+"^aaaaaa- 目前沒有新的委託 -^000000:";
+		} else if (.@i%2 && BaseLevel < 140) {
+			set .@status[.@i],0;
+			set .@menu$, .@menu$+"^aaaaaa等級太低，無法承接這份工作^000000:";
+		} else {
+			set .@status[.@i],1;
+			set .@menu$, .@menu$+.@names$[.@i]+":";
+		}
+	}
+	mes "[阿爾波]";
+	mes "我們跨越了大海！";
+	mes "我們是水溝的偉大英雄！我們絕不饒恕覬覦排水溝的海鮮！";
+	next;
+	set .@i, select(.@menu$)-1;
+	if (.@i == 0) {
+		mes "[阿爾波]";
+		mes "我們曾經是米辛大哥的手下！我們差點成為這個古蹟的守衛。";
+		next;
+		mes "[阿爾波]";
+		mes "然而，當海水淹沒了所有珍貴的資源，我的夢想……我所有的夢想都化為烏有了……";
+		next;
+		mes "[阿爾波]";
+		mes "我們絕不饒恕侵入我們地盤的海鮮。我要沾辣醬把牠們吃掉！！！";
+		next;
+		mes "^0000ff阿爾波的聲音因憤怒而顫抖。提到辣醬時，他還舔了舔嘴唇。^000000";
+		close;
+	}
+	switch(.@status[.@i-1]) {
+	case 0:
+		mes "[阿爾波]";
+		mes "那個任務對你來說太難了，所以我不能告訴你。你要不要再找別的？";
+		close;
+	case 1:
+		break;
+	case 2:
+		mes "[阿爾波]";
+		mes "抱歉，目前還沒有新的委託！如果找到工作，我一定會告訴你！";
+		close;
+	}
+	switch(.@i) {
+	case 1: // 一般水溝每日委託
+		switch(rand(1,6)) {
+			case 1: callsub L_GiveQuest,.@i,12255,12271,"深海螃蟹";
+			case 2: callsub L_GiveQuest,.@i,12256,12271,"深海瑪爾斯";
+			case 3: callsub L_GiveQuest,.@i,12257,12271,"深海瓦頓";
+			case 4: callsub L_GiveQuest,.@i,12258,12271,"深海貝殼";
+			case 5: callsub L_GiveQuest,.@i,12259,12271,"深海庫克雷";
+			case 6: callsub L_GiveQuest,.@i,12260,12271,"深海角蟹";
+		}
+	case 2: // Hard Culvert Daily Service
+		switch(rand(1,6)) {
+			case 1: callsub L_GiveQuest,.@i,12261,12272,"深海瑪克";
+			case 2: callsub L_GiveQuest,.@i,12262,12272,"深海劍魚";
+			case 3: callsub L_GiveQuest,.@i,12263,12272,"深海斯特勞夫";
+			case 4: callsub L_GiveQuest,.@i,12264,12272,"深海安尼歐連";
+			case 5: callsub L_GiveQuest,.@i,12265,12272,"深海奧貝恩";
+			case 6: callsub L_GiveQuest,.@i,12266,12272,"深海卡法";
+		}
+	case 3: // 一般水溝每週委託
+		switch(rand(1,2)) {
+			case 1: callsub L_GiveQuest,.@i,12267,12273,"怪異腔棘魚";
+			case 2: callsub L_GiveQuest,.@i,12268,12273,"陰鬱腔棘魚";
+		}
+	case 4: // Hard Culvert Weekly Service
+		switch(rand(1,2)) {
+			case 1: callsub L_GiveQuest,.@i,12269,12274,"暴躁腔棘魚";
+			case 2: callsub L_GiveQuest,.@i,12270,12274,"變種腔棘魚";
+		}
+	default:
+		mes "[阿爾波]";
+		mes "咦！？委託在哪？我趕快找找。你得去找瑪德卡談！";
+		close;
+	}
+	end;
+
+// callsub L_GiveQuest,.@i,<quest 1>,<quest 2>,<monster>;
+L_GiveQuest:
+	setquest getarg(1);
+	setquest getarg(2);
+	mes "[阿爾波]";
+	mes "今天，排水溝的英雄們！";
+	mes "我們高聲宣誓，訂下剷除 ^0000ff"+getarg(3)+"^000000!";
+	next;
+	mes "[阿爾波]";
+	switch(getarg(0)) {
+	case 1:
+	case 2:
+		mes "來吧，英雄們！別怕牠們！上吧，這可是單日的任務！";
+		break;
+	case 3:
+		mes "我給你們一週完成這項工作！在一般模式的水溝地下城，把牠們全部消滅！";
+		break;
+	case 4:
+		mes "我給你們一週完成這項工作！在困難模式的水溝地下城，把牠們全部消滅！";
+		break;
+	}
+	next;
+	mes "你接下了剷除 ^005500"+getarg(3)+"^000000。詳情請查看任務視窗。";
+	close;
+}
+
+mal_in01,172,26,2	script	瑪德卡#mal::Madeca#mal	544,{
+	if (checkweight(1201,1) == 0) {
+		mes "你攜帶的物品種類太多。請減少之後再繼續。";
+		close;
+	}
+	if (MaxWeight - Weight < 1000) {
+		mes "你攜帶的物品太重。請減輕重量之後再繼續。";
+		close;
+	}
+	if (BaseLevel < 90) {
+		mes "[瑪德卡]";
+		mes "喀啦啦啦啦！！";
+		mes "來吃點可以水煮或火烤的劣質海鮮吧！";
+		next;
+		mes "[瑪德卡]";
+		mes "你是誰？你這副弱不禁風的樣子，連海草都能把你殺死！";
+		close;
+	}
+	mes "[瑪德卡]";
+	mes "哦？";
+	mes "你就是接了我哥阿爾波委託的人。那可是件苦差事！";
+	next;
+	set .@i, select("你在這裡做什麼？:一般水溝每日委託報酬:困難水溝每日委託報酬:一般水溝每週委託報酬:困難水溝每週委託報酬")-1;
+	if (.@i == 0) {
+		mes "[瑪德卡]";
+		mes "我是來幫我哥阿爾波的！";
+		next;
+		mes "[瑪德卡]";
+		mes "我們會提供貴重材料給那些在水溝裡把劣質海鮮化為淤泥的人類！";
+		next;
+		mes "[瑪德卡]";
+		mes "每日委託的報酬是 A～B 級硬幣，每週委託的報酬則是珍貴的海神之怒。";
+		next;
+		mes "[瑪德卡]";
+		mes "如果你常接我哥阿爾波的委託，我們就會常見面。所以，跟我混熟一點吧！";
+		close;
+	}
+	mes "[瑪德卡]";
+	mes "過期的委託可沒有報酬，讓我檢查一下你有沒有過期的。";
+	next;
+	specialeffect2 EF_SPHERE;
+	progressbar "0xFFFF00",3;
+	specialeffect2 EF_STEAL;
+	switch(.@i) {
+	case 1: // 一般水溝每日委託
+		if (checkquest(12271,PLAYTIME) == 2)
+			callsub L_EraseQuest,12255,12256,12257,12258,12259,12260,12271;
+		else {
+			// Reward: 2x B Grade Coin
+			callsub L_CheckQuest,12255,"深海螃蟹",6419,2;
+			callsub L_CheckQuest,12256,"深海瑪爾斯",6419,2;
+			callsub L_CheckQuest,12257,"深海瓦頓",6419,2;
+			callsub L_CheckQuest,12258,"深海貝殼",6419,2;
+			callsub L_CheckQuest,12259,"深海庫克雷",6419,2;
+			callsub L_CheckQuest,12260,"深海角蟹",6419,2;
+		}
+		break;
+	case 2: // Hard Culvert Daily Service
+		if (checkquest(12272,PLAYTIME) == 2)
+			callsub L_EraseQuest,12261,12262,12263,12264,12265,12266,12272;
+		else {
+			// Reward: 1x A Grade Coin
+			callsub L_CheckQuest,12261,"深海瑪克",6418,1;
+			callsub L_CheckQuest,12262,"深海劍魚",6418,1;
+			callsub L_CheckQuest,12263,"深海斯特勞夫",6418,1;
+			callsub L_CheckQuest,12264,"深海安尼歐連",6418,1;
+			callsub L_CheckQuest,12265,"深海奧貝恩",6418,1;
+			callsub L_CheckQuest,12266,"深海卡法",6418,1;
+		}
+		break;
+	case 3: // 一般水溝每週委託
+		if (checkquest(12273,PLAYTIME) == 2)
+			callsub L_EraseQuest,12267,12268,12273;
+		else {
+			// Reward: 1x Sea God's Wrath
+			callsub L_CheckQuest,12267,"怪異腔棘魚",6423,1;
+			callsub L_CheckQuest,12268,"陰鬱腔棘魚",6423,1;
+		}
+		break;
+	case 4: // Hard Culvert Weekly Service
+		if (checkquest(12274,PLAYTIME) == 2)
+			callsub L_EraseQuest,12269,12270,12274;
+		else {
+			// Reward: 5x Sea God's Wrath
+			callsub L_CheckQuest,12269,"暴躁腔棘魚",6423,5;
+			callsub L_CheckQuest,12270,"變種腔棘魚",6423,5;
+		}
+		break;
+	default:
+		mes "[瑪德卡]";
+		mes "有哪裡不對勁。請再檢查一次！";
+		close;
+	}
+	mes "[瑪德卡]";
+	mes "我沒看到任何完成的任務！";
+	close;
+
+L_EraseQuest:
+	for(set .@j,0; .@j<getargcount(); set .@j,.@j+1) {
+		if (checkquest(getarg(.@j)) > -1)
+			erasequest getarg(.@j);
+	}
+	mes "[瑪德卡]";
+	mes "呃，抱歉。你超過時限了，我沒辦法給你任何報酬。";
+	close;
+
+// callsub L_CheckQuest,<quest ID>,<monster>,<reward item ID>,<reward item amount>;
+L_CheckQuest:
+	if (checkquest(getarg(0),HUNTING) == 2) {
+		mes "[瑪德卡]";
+		mes "你懲罰了 ^0000ff"+getarg(1)+"^000000!";
+		mes "這是你的報酬！";
+		erasequest getarg(0);
+		specialeffect2 EF_STEAL;
+		getitem getarg(2),getarg(3);
+		close;
+	}
+	return;
+}
+
+// Instance Creation :: pump
+//============================================================
+mal_in01,160,34,4	script	清潔工米辛::Missing, the Cleaner	545,{
+	if (BaseLevel < 90) {
+		mes "[清潔工米辛]";
+		mes "你在跟我說話嗎？！";
+		next;
+		mes "[清潔工米辛]";
+		mes "我不知道你是怎麼跑到這裡來的，但你不能進入！";
+		mes "托馬斯的命令……";
+		next;
+		mes "^770099必須等級 90 以上才能進入。^000000";
+		close;
+	}
+	if (in_canal_n == 0) {
+		mes "[清潔工米辛]";
+		mes "(發著抖)";
+		next;
+		mes "^660066這隻貓看起來狀況很差，正微微發著抖。^000000";
+		next;
+		if(select("摸摸貓:你還好嗎？") == 1) {
+			mes "[清潔工米辛]";
+			mes "你在跟我說話嗎？！";
+			next;
+			mes "^660066一隻發抖的貓抬頭看著你。^000000";
+			close;
+		}
+		mes "[清潔工米辛]";
+		mes "哈啾！";
+		next;
+		mes "[清潔工米辛]";
+		mes "在清理水溝的過程中，";
+		mes "我們遇到過很多麻煩。但貓";
+		mes "就是得做這行……";
+		next;
+		select("你清理的是哪條水溝？");
+		mes "[清潔工米辛]";
+		mes "對外人來說，這地方可能";
+		mes "有點陌生，但其實這裡";
+		mes "是用來存放紀念品和";
+		mes "貴重物品的。";
+		next;
+		mes "[清潔工米辛]";
+		mes "這座島發生大震動之後，";
+		mes "附近的東西就開始漏出來，";
+		mes "所以雖然我以前是個";
+		mes "管理員，現在才成了";
+		mes "這裡的清潔工。";
+		next;
+		mes "^660066這隻貓看起來像是哭過……^000000";
+		next;
+		mes "[清潔工米辛]";
+		mes "沿著這條路過去有個通往";
+		mes "地下室的排水溝。有很多壞";
+		mes "傢伙會攻擊我。一天要跟";
+		mes "牠們打好幾次架，我";
+		mes "已經累翻了！";
+		next;
+		mes "[清潔工米辛]";
+		mes "喔！你摸了我的毛！";
+		mes "我的毛一直掉……全都是";
+		mes "那些傢伙害的～";
+		next;
+		mes "^660066你這才注意到這隻貓有幾個地方的毛掉了。^000000";
+		next;
+		select("你乾脆辭職算了！");
+		mes "[清潔工米辛]";
+		mes "我還是要過日子嘛，對吧？";
+		next;
+		mes "[清潔工米辛]";
+		mes "有時候我能撿到幸運箱子，";
+		mes "運氣好的話，還能撿到罐頭……";
+		next;
+		if(select("好，敬你！:我會盡量幫忙的……") == 1) {
+			mes "[清潔工米辛]";
+			mes "謝啦。我要回去倒水了！";
+			close;
+		}
+		mes "[清潔工米辛]";
+		mes "(壓低了聲音)";
+		mes "如果你真的想幫忙，就過來一點！";
+		next;
+		select("(再靠近一點)");
+		mes "[清潔工米辛]";
+		mes "不是誰都能當這裡的";
+		mes "助手。但我現在實在";
+		mes "沒辦法挑人……";
+		next;
+		mes "[清潔工米辛]";
+		mes "想從這裡下去的話，我把暗號抄給你。";
+		next;
+		mes "^660066這隻貓匆匆把暗號寫在備忘紙上交給你。^000000";
+		next;
+		select("打開備忘紙。");
+		mes "^660000阿拉岡侮辱了我。^000000";
+		next;
+		mes "[清潔工米辛]";
+		mes "你必須跟同伴一起來，";
+		mes "因為一個人不能進去！而且";
+		mes "暗號要由隊長";
+		mes "來說！";
+		next;
+		mes "[清潔工米辛]";
+		mes "還有一點很重要，你必須";
+		mes "帶著海神護符。";
+		next;
+		mes "[清潔工米辛]";
+		mes "別忘了！沒有海神護符，";
+		mes "我是絕對不會開門的！";
+		set in_canal_n,1;
+		close;
+	}
+	if (rentalcountitem(6436) == 0) {
+		mes "[清潔工米辛]";
+		mes "你看起來沒帶海神護符。我現在不能開門！";
+		close;
+	}
+	set .@party_id,getcharid(1);
+	set .@md_name$,"Culvert";
+	if (!.@party_id) {
+		mes "^0000ff你必須組成 1 人以上的隊伍，";
+		mes "或是加入隊伍之後";
+		mes "再回來。^000000";
+		close;
+	}
+	set .@playtime, checkquest(12254,PLAYTIME);
+	if (.@playtime == -1) {
+		if (is_party_leader() == true) {
+			mes "[清潔工米辛]";
+			mes "嗯嗯？什麼事？你是隊長的話就報暗號吧！";
+			next;
+			switch(select("不……沒事。:阿拉岡侮辱了我。:進入水溝。")) {
+			case 1:
+				mes "[清潔工米辛]";
+				mes "真是個菜鳥。";
+				close;
+			case 2:
+				if (instance_create(.@md_name$) < 0) {
+					mes "隊伍名稱："+getpartyname(.@party_id);
+					mes "隊伍隊長："+strcharinfo(0);
+					mes "^0000ff"+.@md_name$+"^000000 - 預約失敗！";
+					close;
+				}
+				mes "^3333FF"+.@md_name$+"^000000 - 預約中";
+				mes "預約之後，還要選擇";
+				mes "「進入水溝」。";
+				close;
+			case 3:
+				callsub L_Enter,0;
+			}
+		}
+		if(select("進入水溝:取消") == 2)
+			end;
+		callsub L_Enter,1;
+	} else if (.@playtime == 0 || .@playtime == 1) {
+		mes "水溝的門開啟後就能進入了。";
+		next;
+		if(select("進入水溝:取消") == 2)
+			close;
+		callsub L_Enter,0;
+	} else if (.@playtime == 2) {
+		mes "^0000ff通往水溝的門再次開啟了。^000000";
+		erasequest 12254;
+		close;
+	}
+	end;
+L_Enter:
+	switch(instance_enter("Culvert")) {
+	case IE_OTHER:
+		mes "發生未知錯誤。";
+		close;
+	case IE_NOINSTANCE:
+		mes "通往水溝的門還關著。";
+		mes "你必須等到可以進入，或找一位能建立副本的隊長。";
+		close;
+	case IE_NOMEMBER:
+		mes "只有隊伍成員可以參加。";
+		close;
+	case IE_OK:
+		mapannounce "mal_in01", "隊伍「"+getpartyname(getcharid(1))+"」的成員 "+strcharinfo(0)+" 進入了水溝。",bc_map,"0x00ff99";
+		if (checkquest(12254) == -1) setquest 12254;
+		//warp "1@pump",63,98;
+		if (getarg(0) == 0) close;
+		else end;
+	}
+}
+
+// Instance: Common Scripts
+//============================================================
+1@pump,63,100,4	script	清潔工米辛#0::Missing, the Cleaner#0	545,{
+	if (is_party_leader() == false) {
+		mes "[清潔工米辛]";
+		mes "我正在跟你的隊長交談。請別打擾，稍候一下！";
+		close;
+	}
+	mes "[清潔工米辛]";
+	mes "這就是你要跟同伴們一起清理的地下水溝！";
+	next;
+	mes "[清潔工米辛]";
+	mes "我先開門。對了，你知道怎麼打架嗎？";
+	next;
+	switch(select("我送麵包很有一套。:我知道怎麼打架。:^ffffff把鑽石給我。^000000")) {
+	case 1:
+		mes "[清潔工米辛]";
+		mes "那好，就跟平常一樣，讓你們清理這裡的水溝！我在右邊角落準備，請跟我來！";
+		next;
+		if(select("等等！我改變主意了！:如你所願～") == 1) {
+			mes "[清潔工米辛]";
+			mes "嗯？還沒準備好？準備好了再跟我說。";
+			close;
+		}
+		set 'party_id,getcharid(1);
+		mapannounce instance_mapname("1@pump"),"米辛 : 往三點鐘方向移動，等待我的下一個指示！",bc_map,"0xff88ff",FW_NORMAL,15;
+		disablenpc instance_npcname("Missing, the Cleaner#0");
+		enablenpc instance_npcname("Missing, the Cleaner#n");
+		close;
+	case 2:
+		if (BaseLevel < 140) {
+			mes "[清潔工米辛]";
+			mes "嗯……米辛覺得你太弱了！跟我說實話！！";
+			close;
+		}
+		mes "[清潔工米辛]";
+		mes "嗯？你有兩下子？那好吧，有一個地方我實在清不動……你要不要去那裡看看？！";
+		next;
+		mes "[清潔工米辛]";
+		mes "我得提醒你，那個地方已經很久～～沒清理過了，等級 140 以下的人根本進不去！你還要去嗎？";
+		next;
+		if(select("等等！我改變主意了！:當然，我已經準備好了～") == 1) {
+			mes "[清潔工米辛]";
+			mes "嗯？準備好了再跟我說。";
+			close;
+		}
+		set 'party_id,getcharid(1);
+		mapannounce instance_mapname("1@pump"),"米辛 : 我先進去，你們跟上！我會在三點鐘方向開門！",bc_map,"0xff88ff",FW_NORMAL,15;
+		disablenpc instance_npcname("Missing, the Cleaner#0");
+		enablenpc instance_npcname("Culvert Entrance#i");
+		close;
+	case 3:
+		mes "[清潔工米辛]";
+		mes "我不是說了別跟我鬧著玩～！";
+		close;
+	}
+	end;
+}
+
+1@pump,84,105,0	script	Culvert Entrance#i	45,3,3,{
+	end;
+OnInstanceInit:
+	disablenpc instance_npcname("Culvert Entrance#i");
+	disablenpc instance_npcname("Culvert Entrance#n");	// disable warp out
+	disablenpc instance_npcname("Culvert Entrance#h");
+	end;
+OnTouch:
+	if (BaseLevel >= 140)
+		warp instance_mapname("2@pump"),38,88;
+	else
+		warp instance_mapname("1@pump"),74,105;
+	end;
+}
+
+function	script	F_mal_missing	{
+	mes "[清潔工米辛]";
+	mes "我簡單跟你說一下清理方法。你看得到周圍的排水溝嗎？";
+	next;
+	if(select("什麼水溝？:嗯，我看到了。") == 1) {
+		mes "[清潔工米辛]";
+		mes "嗯？第一次看到排水溝嗎？地上埋著很多機器。你可以先到處看看再回來！";
+		close;
+	}
+	mes "[清潔工米辛]";
+	mes "沒錯！那些水溝非常重要！我們必須清理水溝，避免海草堵住它們。這就是我們清潔工的工作！";
+	next;
+	mes "[清潔工米辛]";
+	mes "小心！清理水溝時會有怪物追著你跑！但千萬別向牠們低頭！";
+	next;
+	mes "[清潔工米辛]";
+	mes "還有……絕對不能讓海草累積到 6 株！5 株以內可以接受！有 6 株的話，我就把你拖出去！！";
+	next;
+	mes "[清潔工米辛]";
+	mes "我不在乎你有沒有找同伴幫忙。我要你把所有水溝清乾淨！別忘了！我會盯著你下指示。照我說的做就對了！！";
+	next;
+	if (is_party_leader() == false) {
+		mes "[清潔工米辛]";
+		mes "等你的隊長準備完畢就會開始，做好心理準備吧！！";
+		close;
+	}
+	mes "[清潔工米辛]";
+	mes "那麼，現在準備好開始清理了嗎？";
+	next;
+	switch(select("等等！還不行！:開始吧！")) {
+	case 1:
+		mes "[清潔工米辛]";
+		mes "嗯？還沒準備好？那你準備好了再跟我說。";
+		close;
+	case 2:
+		mes "[清潔工米辛]";
+		mes "好！現在開始！";
+		return;
+	}
+}
+
+// Instance: Normal Mode :: in_pump1
+//============================================================
+1@pump,84,105,4	script	清潔工米辛#nf::Missing, the Cleaner#nf	545,{
+	mes "[清潔工米辛]";
+	mes "我幹了 40 年清潔，從沒見過這麼糟糕的隊伍！！";
+	next;
+	mes "[清潔工米辛]";
+	mes "你們扭來扭去，害得海草到處都是！所有水溝都會被海草堵住的！";
+	next;
+	if (is_party_leader() == false) {
+		mes "[清潔工米辛]";
+		mes "等你的隊長準備完畢就會結算，做好心理準備吧！！";
+		close;
+	}
+	mes "[清潔工米辛]";
+	mes "如果你還有膽量再挑戰，我就再給你一次機會！你打算怎麼做！？";
+	next;
+	switch(select("等等！還不行！:好，再來一次吧！")) {
+	case 1:
+		mes "[清潔工米辛]";
+		mes "你還真是慢！準備好了隨時跟我說。";
+		close;
+	case 2:
+		mes "[清潔工米辛]";
+		mes "好！現在開始吧！";
+		set .@i$, charat(strnpcinfo(2),0);
+		enablenpc instance_npcname("Missing, the Cleaner#"+.@i$);
+		donpcevent instance_npcname("Missing, the Cleaner#"+.@i$)+"::OnStart";
+		disablenpc instance_npcname("Culvert Entrance#"+.@i$);
+		disablenpc instance_npcname("Missing, the Cleaner#"+.@i$+"o");
+		donpcevent instance_npcname("Monster Hole#"+.@i$)+"::OnClear";
+		disablenpc();
+		close;
+	}
+	close;
+OnInstanceInit:
+	disablenpc();
+	end;
+}
+
+1@pump,84,105,4	script	清潔工米辛#n::Missing, the Cleaner#n	545,{
+	callfunc "F_mal_missing";
+	donpcevent instance_npcname("Missing, the Cleaner#n")+"::OnStart";
+	close;
+OnInstanceInit:
+	disablenpc instance_npcname("Missing, the Cleaner#n");
+	end;
+OnStart:
+	killmonster instance_mapname("1@pump"),instance_npcname("Missing, the Cleaner#n")+"::OnMyMobDead";
+	disablenpc instance_npcname("Missing, the Cleaner#n");
+	initnpctimer;
+	end;
+OnAddSeaweed:
+	set .@map$, instance_mapname("1@pump");
+	areamonster .@map$,55,99,61,105,"污染的海草",2191,1,instance_npcname("Missing, the Cleaner#n")+"::OnMyMobDead";
+	set .@mob_dead_num, mobcount(.@map$,instance_npcname("Missing, the Cleaner#n")+"::OnMyMobDead");
+	if (.@mob_dead_num >= 6)
+		donpcevent instance_npcname("Missing, the Cleaner#n")+"::OnFail";
+	else
+		mapannounce .@map$,"污染的海草： "+.@mob_dead_num+" 株",bc_map,"0xff3333",FW_NORMAL,20;
+	end;
+OnMyMobDead:
+	end;
+OnFail:
+	stopnpctimer;
+	donpcevent instance_npcname("Monster Hole#n")+"::OnClear";
+	set .@map$, instance_mapname("1@pump");
+	killmonster .@map$,instance_npcname("Missing, the Cleaner#n")+"::OnMyMobDead";
+	enablenpc instance_npcname("Missing, the Cleaner#nf");
+	mapannounce .@map$,"這是怎麼回事！！水溝裡全是海草！你們清理完了個頭！滾出去！！",bc_map,"0xff88ff",FW_NORMAL,15;
+	disablenpc instance_npcname("Missing, the Cleaner#n");
+	end;
+OnTimer100:
+	mapannounce instance_mapname("1@pump"),"第一條水溝將於 5 秒後開啟。清潔工可以找到開啟的排水口，點擊開始清理。",bc_map,"0x00ffcc",FW_NORMAL,15;
+	end;
+OnTimer5500:
+	mapannounce instance_mapname("1@pump"),"負責清理水溝的人在施法結束前無法移動，也不會被攻擊。",bc_map,"0x00ffcc",FW_NORMAL,15;
+	donpcevent instance_npcname("Monster Hole#n")+"::OnSpawn";
+	end;
+OnTimer45000:
+OnTimer95000:
+OnTimer145000:
+OnTimer195000:
+OnTimer245000:
+OnTimer295000:
+OnTimer345000:
+OnTimer395000:
+OnTimer445000:
+	mapannounce instance_mapname("1@pump"),"下一條水溝將於 5 秒後開啟。請趕快找出下一條水溝的位置。",bc_map,"0x00ffcc",FW_NORMAL,15;
+	end;
+OnTimer50000:
+OnTimer100000:
+OnTimer150000:
+	donpcevent instance_npcname("Monster Hole#n")+"::OnSpawn";
+	end;
+OnTimer200000:
+OnTimer250000:
+OnTimer300000:
+OnTimer350000:
+OnTimer400000:
+OnTimer450000:
+	set .@mob_dead_num, mobcount(instance_mapname("1@pump"),instance_npcname("Missing, the Cleaner#n")+"::OnMyMobDead");
+	if (.@mob_dead_num >= 6)
+		donpcevent instance_npcname("Missing, the Cleaner#n")+"::OnFail";
+	else
+		donpcevent instance_npcname("Monster Hole#n")+"::OnSpawn";
+	end;
+OnTimer515000:
+	set .@map$, instance_mapname("1@pump");
+	set .@mob_dead_num, mobcount(.@map$,instance_npcname("Missing, the Cleaner#n")+"::OnMyMobDead");
+	mapannounce .@map$,"污染的海草： "+.@mob_dead_num+" 株。米辛很快就會來檢查清理結果。",bc_map,"0xff3333",FW_NORMAL,20;
+	end;
+OnTimer520000:
+	stopnpctimer;
+	set .@mob_dead_num, mobcount(instance_mapname("1@pump"),instance_npcname("Missing, the Cleaner#n")+"::OnMyMobDead");
+	if (.@mob_dead_num >= 6)
+		donpcevent instance_npcname("Missing, the Cleaner#n")+"::OnFail";
+	else
+		donpcevent instance_npcname("Boss Creation#n")+"::OnEnable";
+	end;
+}
+
+1@pump,1,1,4	script	Monster Hole#n	-1,{
+	end;
+OnSpawn:
+	set .@i$, charat(strnpcinfo(2),0);
+	if (.@i$ == "n")
+		set .@n,6;
+	else if (.@i$ == "h")
+		set .@n,10;
+	donpcevent instance_npcname("#Culvert_"+.@i$+rand(1,.@n))+"::OnEnable";
+	end;
+OnClear:
+	set .@i$, charat(strnpcinfo(2),0);
+	if (.@i$ == "n")
+		set .@n,6;
+	else if (.@i$ == "h")
+		set .@n,10;
+	for(set .@i,1; .@i<=.@n; set .@i,.@i+1)
+		donpcevent instance_npcname("#Culvert_"+.@i$+.@i)+"::OnClear";
+	end;
+}
+
+1@pump,36,111,4	script	#Culvert_n1	844,14,14,{ //temporary workaround for ALL_SAMEMAP
+	progressbar "0xFFFF00",10;
+	stopnpctimer;
+	disablenpc();
+	end;
+OnInstanceInit:
+	disablenpc();
+	end;
+OnEnable:
+	enablenpc();
+	set .@label$, instance_npcname(strnpcinfo(0))+"::OnMyMobDead";
+	set .@map$, instance_mapname("1@pump");
+	set .@index, atoi(charat(strnpcinfo(2),9));
+	switch(.@index) {
+		case 1: setarray .@c[0],32,107,40,115; break;
+		case 2: setarray .@c[0],64,120,72,128; break;
+		case 3: setarray .@c[0],76,110,84,118; break;
+		case 4: setarray .@c[0],36,76,44,84; break;
+		case 5: setarray .@c[0],71,76,79,84; break;
+		case 6: setarray .@c[0],54,97,62,105; break;
+	}
+	areamonster .@map$,.@c[0],.@c[1],.@c[2],.@c[3],"深淵螃蟹",2176,rand(1,3),.@label$;
+	areamonster .@map$,.@c[0],.@c[1],.@c[2],.@c[3],"深淵瑪爾斯",2175,rand(1,3),.@label$;
+	areamonster .@map$,.@c[0],.@c[1],.@c[2],.@c[3],"遠古瓦頓",2174,rand(1,3),.@label$;
+	areamonster .@map$,.@c[0],.@c[1],.@c[2],.@c[3],"深淵貝殼",2178,rand(1,3),.@label$;
+	areamonster .@map$,.@c[0],.@c[1],.@c[2],.@c[3],"遠古庫克雷",2179,rand(1,3),.@label$;
+	areamonster .@map$,.@c[0],.@c[1],.@c[2],.@c[3],"深淵角蟹",2177,rand(1,3),.@label$;
+	specialeffect EF_MAPPILLAR2,ALL_SAMEMAP; //currently broken
+	getmapxy(.@map$,.@x,.@y,BL_NPC);
+	getpartymember 'party_id,2;
+	copyarray .@partymemberaid[0],$@partymemberaid[0],$@partymembercount;
+	for(set .@i,0; .@i<$@partymembercount; set .@i,.@i+1) {
+		if (attachrid(.@partymemberaid[.@i])) {
+			if (strcharinfo(3) == .@map$)
+				viewpoint 0,.@x,.@y,.@index,0xFFFF00;
+			detachrid;
+		}
+	}
+	initnpctimer;
+	end;
+OnMyMobDead:
+	end;
+OnClear:
+	stopnpctimer;
+	killmonster instance_mapname("1@pump"),instance_npcname(strnpcinfo(0))+"::OnMyMobDead";
+	end;
+OnTimer49500:	//OnTimer50000 clashes with the timer in "Missing, the Cleaner#h".
+	donpcevent instance_npcname("Missing, the Cleaner#n")+"::OnAddSeaweed";
+	donpcevent instance_npcname(strnpcinfo(0))+"::OnClear";
+	disablenpc();
+	end;
+OnTouch:
+	specialeffect EF_MAPPILLAR2;
+	end;
+}
+1@pump,68,124,4	duplicate(#Culvert_n1)	#Culvert_n2	844,14,14
+1@pump,80,114,4	duplicate(#Culvert_n1)	#Culvert_n3	844,14,14
+1@pump,40,80,4	duplicate(#Culvert_n1)	#Culvert_n4	844,14,14
+1@pump,75,80,4	duplicate(#Culvert_n1)	#Culvert_n5	844,14,14
+1@pump,58,101,4	duplicate(#Culvert_n1)	#Culvert_n6	844,14,14
+
+1@pump,1,1,4	script	Boss Creation#n	-1,{
+	end;
+OnInstanceInit:
+	disablenpc();
+	end;
+OnEnable:
+	enablenpc();
+	initnpctimer;
+	end;
+OnTimer100:
+	set .@i$, charat(strnpcinfo(2),0);
+	if (.@i$ == "n")
+		mapannounce instance_mapname("1@pump"),"嗯！沒那麼糟嘛！",bc_map,"0xff88ff",FW_NORMAL,15;
+	else if (.@i$ == "h")
+		mapannounce instance_mapname("2@pump"),"嗯！你們還挺厲害的！！",bc_map,"0xff88ff",FW_NORMAL,15;
+	end;
+OnTimer5000:
+	mapannounce strnpcinfo(4),"收拾收拾走吧……什麼！！？",bc_map,"0xff88ff",FW_NORMAL,15;
+	end;
+OnTimer10000:
+	mapannounce strnpcinfo(4),"我感覺到奇怪的氣息！！別鬆懈——準備戰鬥！！",bc_map,"0xff88ff",FW_NORMAL,15;
+	end;
+OnTimer20000:
+	stopnpctimer;
+	set .@i$, charat(strnpcinfo(2),0);
+	set .@label$, instance_npcname(strnpcinfo(0))+"::OnMyMobDead";
+	if (rand(1,100) > 50) {
+		if (.@i$ == "n")
+			monster instance_mapname("1@pump"),0,0,"怪異腔棘魚",2188,1,.@label$;
+		else if (.@i$ == "h")
+			monster instance_mapname("2@pump"),0,0,"變種腔棘魚",2189,1,.@label$;
+		mapannounce strnpcinfo(4),"深淵中的龐然大物伴隨巨大聲響出現了。",bc_map,"0x00ffcc",FW_NORMAL,15;
+	} else {
+		if (.@i$ == "n")
+			monster instance_mapname("1@pump"),0,0,"陰鬱腔棘魚",2187,1,.@label$;
+		else if (.@i$ == "h")
+			monster instance_mapname("2@pump"),0,0,"暴躁腔棘魚",2190,1,.@label$;
+		mapannounce strnpcinfo(4),"深淵中的兇殘之物伴隨巨大聲響出現了。",bc_map,"0x00ffcc",FW_NORMAL,15;
+	}
+	end;
+OnMyMobDead:
+	if (mobcount(strnpcinfo(4),instance_npcname(strnpcinfo(0))+"::OnMyMobDead") < 1) {
+		// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+		.@su_iid = instance_id();
+		if (!playerattached()) {
+			.@su_n = getmapunits(BL_PC, strnpcinfo(4), .@su_pc);
+			if (.@su_n > 0) attachrid(.@su_pc[0]);
+		}
+		if (playerattached() && !getd("$@SUDONE_" + .@su_iid)) {
+			setd "$@SUDONE_" + .@su_iid, 1;
+			callfunc "F_InstanceReward", 1, 7, 34, "PUMP", 1;
+		}
+		mapannounce strnpcinfo(4),"你們消滅了水溝裡所有的怪物。地上散落著戰利品，請自行尋找。",bc_map,"0xffff00",FW_NORMAL,15;
+		set .@i$, charat(strnpcinfo(2),0);
+		set .@map$, strnpcinfo(4);
+		enablenpc instance_npcname("Culvert Entrance#"+.@i$);
+		enablenpc instance_npcname("Missing, the Cleaner#"+.@i$+"o");
+		if (.@i$ == "n") {
+			for(set .@i,0; .@i<10; set .@i,.@i+1) {
+				set .@j, rand(1,6401);
+				     if (.@j < 5001) set .@item,12636; //Malang_Sp_Can
+				else if (.@j < 5501) set .@item,12615; //Low_Coin_Pocket
+				else if (.@j < 6001) set .@item,12621; //Egrade_Pocket
+				else if (.@j < 6201) set .@item,12620; //Dgrade_Pocket
+				else if (.@j < 6401) set .@item,12623; //High_Weapon_Box
+				else continue;
+				makeitem .@item,1,.@map$,rand(40,77),rand(87,120);
+			}
+		} else if (.@i$ == "h") {
+			for(set .@i,0; .@i<10; set .@i,.@i+1) {
+				set .@j, rand(1,5001);
+				     if (.@j < 2001) set .@item,12615; //Low_Coin_Pocket
+				else if (.@j < 3001) set .@item,12621; //Egrade_Pocket
+				else if (.@j < 4001) set .@item,12620; //Dgrade_Pocket
+				else if (.@j < 4501) set .@item,12619; //Cgrade_Pocket
+				else if (.@j < 5001) set .@item,12623; //High_Weapon_Box
+				else continue;
+				makeitem .@item,1,.@map$,rand(40,77),rand(87,120);
+			}
+		}
+	} else
+		mapannounce strnpcinfo(4),"還有怪物活著。",bc_map,"0x00ff99",FW_NORMAL,20;
+	end;
+}
+
+1@pump,84,105,4	script	清潔工米辛#no::Missing, the Cleaner#no	545,{
+	set .@i$, charat(strnpcinfo(2),0);
+	if (.@i$ == "n") {
+		mes "[清潔工米辛]";
+		mes "我真的嚇了一跳！！";
+		next;
+		mes "[清潔工米辛]";
+		mes "那隻長相滑稽的魚好像是住在這附近的腔棘魚。牠自己跑到這裡來，我還是頭一次見到！";
+		next;
+		mes "[清潔工米辛]";
+		mes "剩下的我來清理。收拾收拾走吧！出口在另一邊，自己找找！";
+		next;
+	} else if (.@i$ == "h") {
+		mes "[清潔工米辛]";
+		mes "你們消滅了一隻超巨大的怪物！";
+		next;
+		mes "[清潔工米辛]";
+		mes "你們消滅的是腔棘魚的變種之一。別人也試過消滅牠們，但都失敗了。";
+		next;
+		mes "[清潔工米辛]";
+		mes "剩下的我來清理。你們先去拿戰利品，然後離開吧！";
+		next;
+	}
+	mes "[清潔工米辛]";
+	mes "還有一件事！今天在這裡看到的，絕對不准對任何人說！！";
+	next;
+	mes "[清潔工米辛]";
+	mes "要是托馬斯把這裡封了，我們就要失業了！";
+	close;
+OnInstanceInit:
+	disablenpc();
+	end;
+}
+
+1@pump,32,100,0	script	Culvert Entrance#n	WARPNPC,3,3,{
+	end;
+OnTouch:
+	mes "排水溝出口已開啟，要前往哪裡？";
+	next;
+	switch( select( "返回普隆德拉", "返回綿綿島（mal_in01）", "留在副本內" ) ) {
+	case 1:
+		warp "prontera",190,50;
+		end;
+	case 2:
+		warp "mal_in01",161,32;
+		end;
+	default:
+		close;
+	}
+}
+
+//MD_Putmob "1@pump" 0 0 0 0 20 HYDRA 0 0 2
+1@pump,1,1,4	script	海德拉#n	-1,{
+OnInstanceInit:
+	monster strnpcinfo(4),0,0,"海德拉",1068,20;
+	end;
+}
+
+// Instance: Hard Mode :: in_pump2
+//============================================================
+2@pump,39,88,4	duplicate(Missing, the Cleaner#nf)	清潔工米辛#hf::Missing, the Cleaner#hf	545
+
+2@pump,39,88,4	script	清潔工米辛#h::Missing, the Cleaner#h	545,{
+	callfunc "F_mal_missing";
+	donpcevent instance_npcname("Missing, the Cleaner#h")+"::OnStart";
+	close;
+OnStart:
+	killmonster instance_mapname("2@pump"),instance_npcname("Missing, the Cleaner#h")+"::OnMyMobDead";
+	disablenpc instance_npcname("Missing, the Cleaner#h");
+	initnpctimer;
+	end;
+OnAddSeaweed:
+	set .@map$, instance_mapname("2@pump");
+	areamonster .@map$,75,78,85,88,"污染的海草",2191,1,instance_npcname("Missing, the Cleaner#h")+"::OnMyMobDead";
+	set .@mob_dead_num, mobcount(.@map$,instance_npcname("Missing, the Cleaner#h")+"::OnMyMobDead");
+	if (.@mob_dead_num >= 6)
+		donpcevent instance_npcname("Missing, the Cleaner#h")+"::OnFail";
+	else
+		mapannounce .@map$,"繁殖的污染海草： "+.@mob_dead_num+" 株",bc_map,"0xff3333",FW_NORMAL,20;
+	end;
+OnMyMobDead:
+	end;
+OnFail:
+	stopnpctimer;
+	donpcevent instance_npcname("Monster Hole#h")+"::OnClear";
+	set .@map$, instance_mapname("2@pump");
+	killmonster .@map$, instance_npcname("Missing, the Cleaner#h")+"::OnMyMobDead";
+	enablenpc instance_npcname("Missing, the Cleaner#hf");
+	mapannounce .@map$,"這是怎麼回事！！水溝裡全是海草！你們清理完了個頭！滾出去！！",bc_map,"0xff88ff",FW_NORMAL,15;
+	disablenpc instance_npcname("Missing, the Cleaner#h");
+	end;
+OnTimer100:
+	mapannounce instance_mapname("2@pump"),"第一條水溝將於 5 秒後開啟。清潔工可以找到開啟的排水口，點擊開始清理。",bc_map,"0x00ffcc",FW_NORMAL,15;
+	end;
+OnTimer5500:
+	mapannounce instance_mapname("2@pump"),"負責清理水溝的人在施法結束前無法移動，也不會被攻擊。",bc_map,"0x00ffcc",FW_NORMAL,15;
+	donpcevent instance_npcname("Monster Hole#h")+"::OnSpawn";
+	end;
+OnTimer35000:
+OnTimer75000:
+OnTimer115000:
+OnTimer155000:
+OnTimer195000:
+OnTimer235000:
+OnTimer275000:
+OnTimer315000:
+OnTimer355000:
+	mapannounce instance_mapname("2@pump"),"下一條水溝將於 5 秒後開啟。請趕快找出下一條水溝的位置。",bc_map,"0x00ffcc",FW_NORMAL,15;
+	end;
+OnTimer40000:
+OnTimer80000:
+OnTimer120000:
+	donpcevent instance_npcname("Monster Hole#h")+"::OnSpawn";
+	end;
+OnTimer160000:
+OnTimer200000:
+OnTimer240000:
+OnTimer280000:
+OnTimer320000:
+OnTimer360000:
+	set .@mob_dead_num, mobcount(instance_mapname("2@pump"),instance_npcname("Missing, the Cleaner#h")+"::OnMyMobDead");
+	if (.@mob_dead_num >= 6)
+		donpcevent instance_npcname("Missing, the Cleaner#h")+"::OnFail";
+	else
+		donpcevent instance_npcname("Monster Hole#h")+"::OnSpawn";
+	end;
+OnTimer420000:
+	mapannounce instance_mapname("2@pump"),"米辛好像很快就會來檢查清理結果了。我們把周圍收拾乾淨吧？",bc_map,"0xff3333",FW_NORMAL,20;
+	end;
+OnTimer425000:
+	stopnpctimer;
+	set .@mob_dead_num, mobcount(instance_mapname("2@pump"),instance_npcname("Missing, the Cleaner#h")+"::OnMyMobDead");
+	if (.@mob_dead_num >= 6)
+		donpcevent instance_npcname("Missing, the Cleaner#h")+"::OnFail";
+	else
+		donpcevent instance_npcname("Boss Creation#h")+"::OnEnable";
+	end;
+}
+
+2@pump,53,114,4	script	#Culvert_h1	844,14,14,{ //temporary workaround for ALL_SAMEMAP
+	progressbar "0xFFFF00",15;
+	stopnpctimer;
+	disablenpc();
+	end;
+OnInstanceInit:
+	disablenpc();
+	end;
+OnEnable:
+	enablenpc();
+	set .@label$, instance_npcname(strnpcinfo(0))+"::OnMyMobDead";
+	set .@map$, instance_mapname("2@pump");
+	set .@index, atoi(substr(strnpcinfo(2),9,getstrlen(strnpcinfo(2))-1));
+	switch(.@index) {
+		case 1: setarray .@c[0],49,110,57,118; break;
+		case 2: setarray .@c[0],75,105,83,113; break;
+		case 3: setarray .@c[0],110,110,118,118; break;
+		case 4: setarray .@c[0],94,94,102,102; break;
+		case 5: setarray .@c[0],58,92,66,100; break;
+		case 6: setarray .@c[0],53,66,61,74; break;
+		case 7: setarray .@c[0],43,45,51,53; break;
+		case 8: setarray .@c[0],77,59,85,67; break;
+		case 9: setarray .@c[0],96,70,104,78; break;
+		case 10: setarray .@c[0],111,46,119,54; break;
+	}
+	areamonster .@map$,.@c[0],.@c[1],.@c[2],.@c[3],"遠古瑪克",2182,rand(2,3),.@label$;
+	areamonster .@map$,.@c[0],.@c[1],.@c[2],.@c[3],"遠古劍魚",2181,rand(2,3),.@label$;
+	areamonster .@map$,.@c[0],.@c[1],.@c[2],.@c[3],"遠古斯特勞夫",2180,rand(2,3),.@label$;
+	areamonster .@map$,.@c[0],.@c[1],.@c[2],.@c[3],"變種安尼歐連",2183,rand(2,3),.@label$;
+	areamonster .@map$,.@c[0],.@c[1],.@c[2],.@c[3],"深淵奧貝恩",2184,rand(2,3),.@label$;
+	areamonster .@map$,.@c[0],.@c[1],.@c[2],.@c[3],"變態卡法",2185,rand(2,3),.@label$;
+	specialeffect EF_MAPPILLAR2,ALL_SAMEMAP; //currently broken
+	initnpctimer;
+	end;
+OnMyMobDead:
+	end;
+OnClear:
+	stopnpctimer;
+	killmonster instance_mapname("2@pump"),instance_npcname(strnpcinfo(0))+"::OnMyMobDead";
+	end;
+OnTimer39500:	//OnTimer40000 clashes with the timer in "Missing, the Cleaner#h".
+	donpcevent instance_npcname("Missing, the Cleaner#h")+"::OnAddSeaweed";
+	donpcevent instance_npcname(strnpcinfo(0))+"::OnClear";
+	disablenpc();
+	end;
+OnTouch:
+	specialeffect EF_MAPPILLAR2;
+	end;
+}
+2@pump,79,109,4	duplicate(#Culvert_h1)	#Culvert_h2	844,14,14
+2@pump,114,114,4	duplicate(#Culvert_h1)	#Culvert_h3	844,14,14
+2@pump,98,98,4	duplicate(#Culvert_h1)	#Culvert_h4	844,14,14
+2@pump,62,96,4	duplicate(#Culvert_h1)	#Culvert_h5	844,14,14
+2@pump,57,70,4	duplicate(#Culvert_h1)	#Culvert_h6	844,14,14
+2@pump,47,49,4	duplicate(#Culvert_h1)	#Culvert_h7	844,14,14
+2@pump,81,63,4	duplicate(#Culvert_h1)	#Culvert_h8	844,14,14
+2@pump,100,74,4	duplicate(#Culvert_h1)	#Culvert_h9	844,14,14
+2@pump,115,50,4	duplicate(#Culvert_h1)	#Culvert_h10	844,14,14
+
+2@pump,1,1,4	duplicate(Monster Hole#n)	Monster Hole#h	-1
+2@pump,1,1,4	duplicate(Boss Creation#n)	Boss Creation#h	-1
+2@pump,39,88,4	duplicate(Missing, the Cleaner#no)	清潔工米辛#ho::Missing, the Cleaner#ho	545
+2@pump,38,100,0	duplicate(Culvert Entrance#n)	Culvert Entrance#h	WARPNPC,3,3
+
+//MD_Putmob "2@pump" 0 0 0 0 20 HYDRA 0 0 2
+2@pump,1,1,4	duplicate(海德拉#n)	海德拉#h	-1
+//============================================================
+// 普隆德拉快速入口：綿綿島排水溝
+//============================================================
+prontera,58,62,4	script	綿綿島排水溝	4_CAT_SAILOR1,{
+	.@md_name$ = "Culvert";
+	.@disp$ = "綿綿島排水溝";
+	mes "[失蹤的清潔工]";
+	mes "這裡是^0000FF" + .@disp$ + "^000000快速入口。";
+	mes "需求等級：Lv 90 以上｜無冷卻｜材料每帳號每日 1 次（04:00 重置）";
+	mes "普通 Lv90+／困難 Lv140+（進場免海神護符）｜產出海神憤怒";
+	if (BaseLevel < 90) {
+		mes "^FF0000需要基本等級 90 以上才可挑戰。^000000";
+		close;
+	}
+	if (getcharid(1) < 1) {
+		mes "^FF0000請先組成隊伍（1 人亦可）再前來挑戰。^000000";
+		close;
+	}
+	.@reenter = callfunc("F_REInstCanReenter", .@md_name$);
+	if (checkquest(12254,PLAYTIME) >= 0) erasequest 12254; // FreeRO daily-count: no cooldown
+	.@pt = checkquest(12254, PLAYTIME);
+	if (.@pt == 2) {
+		erasequest 12254;
+		.@pt = -1;
+	}
+	if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+		mes "^FF0000你目前仍在冷卻時間中（1 小時）。^000000";
+		close;
+	}
+	next;
+	.@menu$ = (is_party_leader() ? "開啟副本" : "") + ":進入副本:取消";
+	switch( select(.@menu$) ) {
+	case 1:
+		if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+			mes "[失蹤的清潔工]";
+			mes "^FF0000你目前仍在冷卻時間中。^000000";
+			close;
+		}
+		if (instance_create(.@md_name$) < 0) {
+			mes "[失蹤的清潔工]";
+			mes "^FF0000副本建立失敗，請確認隊伍尚未開啟其他副本。^000000";
+			close;
+		}
+		mes "[失蹤的清潔工]";
+		mes "副本已開啟！請選擇「進入副本」出發。";
+		close;
+	case 2:
+		switch( instance_enter(.@md_name$) ) {
+		case IE_NOMEMBER:
+			mes "[失蹤的清潔工]";
+			mes "^FF0000請先組成隊伍。^000000";
+			close;
+		case IE_NOINSTANCE:
+			mes "[失蹤的清潔工]";
+			mes "^FF0000隊伍尚未開啟此副本，請由隊長先開啟。^000000";
+			close;
+		case IE_OTHER:
+			mes "[失蹤的清潔工]";
+			mes "^FF0000發生未知錯誤，請稍後再試。^000000";
+			close;
+		case IE_OK:
+			if (!.@reenter) {
+				setquest 12254;
+				callfunc "F_REInstMarkEntered", .@md_name$;
+			}
+			callfunc "F_REInstPullParty", .@md_name$, "prontera", 90, 12254, 0, 0, 0;
+			end;
+		}
+	default:
+		close;
+	}
+OnInit:
+	waitingroom "[T1] 綿綿島排水溝",0;
+	end;
+}

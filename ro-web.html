@@ -1,0 +1,215 @@
+﻿<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8" />
+    <title>RO Web - 自由仙境</title>
+    <!-- 手機／平板：viewport-fit=cover 讓畫面延伸到瀏海區，按鈕再以 safe-area 內縮 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="HandheldFriendly" content="true" />
+    <!-- 加入主畫面後以 App 形式（無網址列）開啟 -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="自由仙境" />
+    <meta name="application-name" content="自由仙境" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="manifest" href="./ro-web.webmanifest" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./mobile-icons/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./mobile-icons/ro-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./mobile-icons/apple-touch-icon.png" />
+    <style>
+        html, body { margin:0; padding:0; border:0; height:100%; width:100%; overflow:hidden; background:#000; }
+        /* 手機：禁止整頁回彈／拖動、長按選字 */
+        html.ro-touch, html.ro-touch body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+        html.ro-touch body { position: fixed; inset: 0; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+        #robrowser { height:100%; width:100%; }
+
+        /* iPhone Safari（非主畫面模式）提示：加入主畫面可全螢幕 */
+        #a2hs-tip {
+            position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+            transform: translateX(-50%); z-index: 100001; display: none;
+            max-width: 86vw; padding: 10px 36px 10px 14px; border-radius: 12px;
+            background: rgba(10,14,26,0.92); border: 1px solid rgba(232,184,75,0.6);
+            color: #f1e2b8; font: 14px/1.45 "PingFang TC","Microsoft JhengHei",sans-serif;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+        }
+        #a2hs-tip.show { display: block; }
+        #a2hs-tip b { color: #e8b84b; }
+        #a2hs-tip .close {
+            position: absolute; right: 6px; top: 6px; width: 26px; height: 26px;
+            border: 0; border-radius: 13px; background: rgba(255,255,255,0.12); color: #fff; font-size: 15px;
+        }
+        #ro-preloader {
+            position:fixed; top:0; left:0; width:100%; height:100%; z-index:99999;
+            background:rgba(6,8,16,0.97); display:flex; align-items:center;
+            justify-content:center; flex-direction:column;
+        }
+        .pre-spinner {
+            width:48px; height:48px; margin:0 auto 16px;
+            border:4px solid rgba(232,184,75,0.2);
+            border-top-color:#e8b84b; border-radius:50%;
+            animation:spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform:rotate(360deg); } }
+        .pre-text { font-family:serif; font-size:16px; letter-spacing:3px; color:#e8b84b; }
+
+        /* 直式畫面提示：要求玩家轉橫 */
+        #rotate-notice {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background: rgba(6,8,16,0.98); z-index: 100000;
+            display: none; align-items: center; justify-content: center;
+            flex-direction: column; text-align: center;
+        }
+        #rotate-notice.show { display: flex; }
+        #rotate-notice .rotate-icon {
+            width: 64px; height: 100px; margin: 0 auto 24px;
+            border: 4px solid #e8b84b; border-radius: 8px;
+            animation: rotateHint 2s ease-in-out infinite;
+        }
+        @keyframes rotateHint {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(90deg); }
+        }
+        #rotate-notice .rotate-title {
+            font-family: "Microsoft JhengHei", serif;
+            font-size: 22px; color: #e8b84b; margin-bottom: 12px; letter-spacing: 2px;
+        }
+        #rotate-notice .rotate-sub {
+            font-family: "Microsoft JhengHei", serif;
+            font-size: 15px; color: #888; letter-spacing: 1px;
+        }
+    </style>
+    <script src="../api/api.js"></script>
+    <script>
+        // 直式畫面偵測：顯示「請轉橫」提示
+        (function() {
+            var notice = null;
+            function checkOrientation() {
+                if (!notice) return;
+                // 偵測直式：寬 < 高 且是觸控裝置
+                var isPortrait = window.innerHeight > window.innerWidth;
+                var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+                if (isPortrait && isTouch) {
+                    notice.classList.add('show');
+                } else {
+                    notice.classList.remove('show');
+                }
+            }
+            window.addEventListener('load', function() {
+                notice = document.getElementById('rotate-notice');
+                checkOrientation();
+            });
+            window.addEventListener('resize', checkOrientation);
+            window.addEventListener('orientationchange', function() {
+                setTimeout(checkOrientation, 100);
+            });
+        })();
+
+        // iPhone／iPad Safari 且不是從主畫面開啟：提示「加入主畫面」（每次開頁只顯示一次，可關閉）
+        window.addEventListener('load', function () {
+            try {
+                var ua = navigator.userAgent || '';
+                var isIOS = /iPhone|iPod|iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+                var standalone = window.navigator.standalone === true ||
+                    (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches));
+                var dismissed = false;
+                try { dismissed = sessionStorage.getItem('a2hsTipClosed') === '1'; } catch (e) {}
+                if (isIOS && !standalone && !dismissed) {
+                    var tip = document.getElementById('a2hs-tip');
+                    tip.classList.add('show');
+                    tip.querySelector('.close').addEventListener('click', function () {
+                        tip.classList.remove('show');
+                        try { sessionStorage.setItem('a2hsTipClosed', '1'); } catch (e) {}
+                    });
+                    setTimeout(function () { tip.classList.remove('show'); }, 15000);
+                }
+            } catch (e) {}
+        });
+
+        window.addEventListener('load', function () {
+            // 本機 Vite(5173) → 直接打 3338；公開 duckdns → 走同站反代（勿用 127.0.0.1，瀏覽器會擋）
+            var isLocalHost = (location.hostname === '127.0.0.1' || location.hostname === 'localhost');
+            // 手機測試副本（ROWEB_mobiletest，Vite :5174）：/rc/、/ws/、/webdata/ 由 Vite 代理到本機 3338／Apache，
+            // 手機只需連 5174 一個埠。正式站不會跑在 5174，此判斷對正式站無影響。
+            var viaDevProxy = (location.port === '5174');
+            var sameOrigin = location.protocol + '//' + location.host + '/';
+            var wsSameOrigin = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
+            var assetBase = viaDevProxy ? (sameOrigin + 'rc/') : (isLocalHost ? 'http://127.0.0.1:3338/' : sameOrigin);
+            var wsBase = viaDevProxy ? wsSameOrigin : (isLocalHost ? 'ws://127.0.0.1:3338/ws' : wsSameOrigin);
+            // 說明／Lub 小補丁（MD5）；地圖精靈仍走 assetBase GRF
+            var patchBase = viaDevProxy
+                ? (sameOrigin + 'webdata/')
+                : (isLocalHost ? 'http://127.0.0.1/webdata/' : (sameOrigin + 'webdata/'));
+            // 本機 Vite(5173/5174) 仍吃 src 熱更新；公開站吃打包單檔
+            var useDevSrc = isLocalHost || viaDevProxy || location.port === '5173';
+            var ROConfig = {
+                target: document.getElementById('robrowser'),
+                type: ROBrowser.TYPE.INLINE,
+                application: ROBrowser.APP.ONLINE,
+                development: useDevSrc,
+                remoteClient: assetBase,
+                patchServerUrl: patchBase,
+                customAP: false,
+                servers: [{
+                    display: '自由仙境',
+                    desc: 'Pandas rAthena Server',
+                    address: '127.0.0.1',
+                    port: 6900,
+                    version: 25,
+                    langtype: 4,
+                    packetver: 20250716,
+                    // 本服為 Pre-Re；renewal:true 會影響 UI／部分封包判斷
+                    renewal: false,
+                    worldMapSettings: { episode: 14 },
+                    packetKeys: false,
+                    socketProxy: wsBase,
+                    adminList: [2000000],
+                    forceUseAddress: true,
+                }],
+                packetDump: false,
+                skipServerList: true,
+                skipIntro: true,
+                loadLua: true,
+                customItemInfo: ['System/iteminfo_sak.lub'],
+                BGMFileExtension: ['mp3'],
+                enableCheckAttendance: true,
+                enableBank: true,
+                enableCashShop: true,
+                enableAchievements: true,
+            };
+            window.ROConfig = ROConfig;
+            if (useDevSrc) {
+                var RO = new ROBrowser(ROConfig);
+                RO.start();
+            } else {
+                var s = document.createElement('script');
+                s.type = 'module';
+                s.src = '../../dist/Web/Online.js?v=00DD7E73';
+                s.onerror = function () {
+                    console.error('Failed to load Online.js, falling back to src');
+                    var fallback = new ROBrowser(ROConfig);
+                    fallback.start();
+                };
+                document.head.appendChild(s);
+            }
+        }, false);
+    </script>
+</head>
+<body>
+    <div id="ro-preloader">
+        <div class="pre-spinner"></div>
+        <p class="pre-text">LOADING...</p>
+    </div>
+    <div id="rotate-notice">
+        <div class="rotate-icon"></div>
+        <p class="rotate-title">請將手機轉橫</p>
+        <p class="rotate-sub">RO 網頁版需要橫向畫面才能正常顯示</p>
+    </div>
+    <div id="a2hs-tip">
+        想要全螢幕？點 Safari 下方<b>「分享」</b>→<b>「加入主畫面」</b>，之後從主畫面的「自由仙境」圖示開啟即可（橫向遊玩）。
+        <button class="close" aria-label="關閉">✕</button>
+    </div>
+    <div id="robrowser">Initializing...</div>
+</body>
+</html>

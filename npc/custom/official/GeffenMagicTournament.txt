@@ -1,0 +1,4960 @@
+//===== rAthena Script ======================================= 
+//= 吉芬魔法大賽記憶地牢
+//===== By: ================================================== 
+//= Nova 在 Tokei、Diablo 等人的協助下完成。
+//===== Current Version: ===================================== 
+//= 1.0
+//===== Compatible With: ===================================== 
+//= rAthena 專案
+//===== Description: ========================================= 
+//= [官方腳本的客製化實作]
+//= 參加吉芬魔法大賽並獲得代幣以兌換獎勵。
+//===== Additional Comments: ================================= 
+//= 1.0 首個版本。轉換為符合 rAthena 標準的格式。
+//=		感謝 Nova、Tokei、Diablo 等人建立此腳本。[MasterOfMuppets]
+//============================================================ 
+
+//主線任務
+1@gef,0,0,0	script	#gmt_dummy	-1,{ end; }
+
+1@gef,119,208,0	script	#GefMagicStart	567,5,5,{
+	end;
+OnTouch:
+	if ('GMT == 0) {
+		'GMT = 1;
+		setquest 9292;
+		mapannounce instance_mapname("1@gef"),"吉芬廣播：吉芬魔法錦標賽即將開始！",bc_blue;
+		sleep2 3000;
+		mapannounce instance_mapname("1@gef"),"吉芬廣播：吉芬的市民與冒險家們，請來參加錦標賽～！",bc_blue;
+		sleep2 5000;
+		mapannounce instance_mapname("1@gef"),"吉芬廣播：想要參加吉芬魔法錦標賽的人，請到吉芬南方的噴水池～！",bc_blue;
+		'charname$ = strcharinfo(0);
+		'sex = Sex;
+		'gmt_account_id = getcharid(3);
+	}
+
+	end;
+OnInit:
+	hideonnpc strnpcinfo(0);
+	end;
+OnInstanceInit:
+	hideonnpc instance_npcname(strnpcinfo(0));
+	end;
+}
+
+1@gef,120,78,0	script	#GefMagicGuess0	567,4,1,{
+	end;
+OnTouch_:
+	if ('GMT == 1) {
+		'GMT = 2;
+		showscript strcharinfo(0)+" : 猜想這裡就是報名錦標賽的地方...";
+		end;
+	}
+	
+	end;
+OnInit:
+	hideonnpc strnpcinfo(0);
+	end;
+OnInstanceInit:
+	hideonnpc instance_npcname(strnpcinfo(0));
+	end;
+}
+
+1@gef,142,53,0	duplicate(#GefMagicGuess0)	#GefMagicGuess1	567,1,15
+1@gef,99,53,0	duplicate(#GefMagicGuess0)	#GefMagicGuess2	567,1,20
+
+//動畫
+
+1@gef,71,86,4	duplicate(#gmt_dummy)	Young Lady#gef1	4_F_BRZ_WOMAN
+1@gef,75,82,4	duplicate(#gmt_dummy)	Young Lady#gef3	4_F_03
+1@gef,68,79,6	duplicate(#gmt_dummy)	Handsome Adventurer#gef	4_M_CRU
+1@gef,70,77,2	duplicate(#gmt_dummy)	Male Adventurer#gef	4_M_LGTMAN
+1@gef,73,84,4	duplicate(#gmt_dummy)	Young Lady#gef2	4_F_CAPEGIRL
+
+1@gef,73,84,0	script	MOVIECONTROL#gef	-1,13,13,{
+	end;
+OnTouch_:
+	if ('MOVIE == 1) end;
+	'MOVIE = 1;
+	'm1_timer = 0;
+	initnpctimer;
+	end;
+OnTimer1000:
+	'm1_timer++;
+	
+	switch('m1_timer) {
+		case   1: npctalk "我好孤單... 祭典時我也要一個人嗎？", instance_npcname("Young Lady#gef1"); break;
+		case   4: npctalk "天啊～！妳怎麼會這樣說～？", instance_npcname("Young Lady#gef2"); break;
+		case   8: npctalk "去搭訕來吉芬的帥氣冒險家怎麼樣？", instance_npcname("Young Lady#gef3"); break;
+		case  12: npctalk "帥氣？哪裡有帥哥？", instance_npcname("Young Lady#gef1"); break;
+		case  17: npctalk "我只看到又老又胖的傢伙！", instance_npcname("Young Lady#gef1"); break;
+		case  21: npctalk "啊... 祭典時我不能就這樣一個人坐著...", instance_npcname("Young Lady#gef2"); break;
+		case  26: npctalk "不！這附近一定有帥哥！別放棄！", instance_npcname("Young Lady#gef3"); break;
+		case  30:
+			npctalk "嗯... 好吧...", instance_npcname("Young Lady#gef1");
+			npctalk "嗯... 好吧...", instance_npcname("Young Lady#gef2");
+			break;
+		case  34: npctalk "看！看那邊！有個帥哥！", instance_npcname("Young Lady#gef3"); break;
+		case  38:
+			npctalk "天啊！在哪？！", instance_npcname("Young Lady#gef1");
+			npctalk "天啊！在哪？在哪？", instance_npcname("Young Lady#gef2");
+			break;
+		case  42:
+			hideoffnpc instance_npcname("Handsome Adventurer#gef");
+			npctalk "在那裡～！", instance_npcname("Young Lady#gef3");
+			break;
+		case  46: npctalk "今年的魔法錦標賽有很多美女呢。", instance_npcname("Handsome Adventurer#gef"); break;
+		case  50:
+			npctalk "哇～～！！", instance_npcname("Young Lady#gef1");
+			npctalk "哇～～！他在說我嗎？", instance_npcname("Young Lady#gef2");
+			npctalk "哇～！太棒了！！", instance_npcname("Young Lady#gef3");
+			break;
+		case  54: npctalk "我該怎麼辦？要去跟他說話嗎？", instance_npcname("Young Lady#gef3"); break;
+		case  58: npctalk "快去～！妳最擅長這個了！快去搭訕他！", instance_npcname("Young Lady#gef2"); break;
+		case  62: npctalk "快點～！", instance_npcname("Young Lady#gef1"); break;
+		case  66: npctalk "活動快要開始了...", instance_npcname("Handsome Adventurer#gef"); break;
+		case  70: npctalk "也許他在等人！", instance_npcname("Young Lady#gef3"); break;
+		case  74: npctalk "女朋友？！不會吧！", instance_npcname("Young Lady#gef2"); break;
+		case  78:
+			hideoffnpc instance_npcname("Male Adventurer#gef");
+			npctalk "不... 不會吧～！", instance_npcname("Young Lady#gef1");
+			break;
+		case  79: npctalk "讓你久等了嗎？", instance_npcname("Male Adventurer#gef"); break;
+		case  83: npctalk "太好了！是個男的！！！", instance_npcname("Young Lady#gef3"); break;
+		case  86:
+			npctalk "看起來只是朋友～！！", instance_npcname("Young Lady#gef2");
+			break;
+		case  88: npctalk "兩個都搭訕？呵呵呵～！", instance_npcname("Young Lady#gef1"); break;
+		case  91:
+			npctalk "是的！你終於來了，我的愛人！", instance_npcname("Handsome Adventurer#gef");
+			emotion ET_HUK, getnpcid(0, instance_npcname("Young Lady#gef1"));
+			emotion ET_HUK, getnpcid(0, instance_npcname("Young Lady#gef2"));
+			emotion ET_HUK, getnpcid(0, instance_npcname("Young Lady#gef3"));
+			break;
+		case  95:
+			npctalk "我的愛人...", instance_npcname("Male Adventurer#gef");
+			emotion ET_THROB, getnpcid(0, instance_npcname("Male Adventurer#gef"));
+			emotion ET_THROB, getnpcid(0, instance_npcname("Handsome Adventurer#gef"));
+			emotion ET_THROB, getnpcid(0, instance_npcname("Handsome Adventurer#gef"));
+			break;
+		case  99:
+			npctalk "也許... 我們已經沒有好男人了...", instance_npcname("Young Lady#gef3");
+			emotion ET_THROB, getnpcid(0, instance_npcname("Handsome Adventurer#gef"));
+			break;
+		case 103:
+			npctalk "啊哼... 也許... 就我們三個... 永遠在一起...", instance_npcname("Young Lady#gef2");
+			emotion ET_THROB, getnpcid(0, instance_npcname("Male Adventurer#gef"));
+			break;
+		case 106:
+			npctalk "我們的友誼永遠不變～！！！", instance_npcname("Young Lady#gef3");
+			emotion ET_THROB, getnpcid(0, instance_npcname("Handsome Adventurer#gef"));
+			sleep 500;
+			npctalk "我們的友誼永遠不變～！！！", instance_npcname("Young Lady#gef1");
+			sleep 500;
+			npctalk "我們的友誼永遠不變～！！！", instance_npcname("Young Lady#gef2");
+			'm1_timer++;
+			break;
+		case 109:
+			emotion ET_THROB, getnpcid(0, instance_npcname("Male Adventurer#gef"));
+			emotion ET_CRY, getnpcid(0, instance_npcname("Young Lady#gef1"));
+			emotion ET_CRY, getnpcid(0, instance_npcname("Young Lady#gef2"));
+			emotion ET_CRY, getnpcid(0, instance_npcname("Young Lady#gef3"));
+			break;
+		case 111: emotion ET_THROB, getnpcid(0, instance_npcname("Handsome Adventurer#gef")); break;
+		case 113: emotion ET_THROB, getnpcid(0, instance_npcname("Male Adventurer#gef")); break;
+		case 115: emotion ET_THROB, getnpcid(0, instance_npcname("Handsome Adventurer#gef")); break;
+		case 118:
+			hideonnpc instance_npcname("Male Adventurer#gef");
+			hideonnpc instance_npcname("Handsome Adventurer#gef");
+			'MOVIE = 0;
+			stopnpctimer;
+			end;
+	}
+	
+	initnpctimer;
+	end;
+}
+
+//煙火
+
+1@gef,90,197,0	script	#Firecrackers0	649,{
+	end;
+OnTimer2500:
+	.@r = rand(0,1);
+	if (.@r != 0 ) { stopnpctimer; initnpctimer; end; }
+	stopnpctimer;
+	if (getarraysize(.effects) > 0)
+		specialeffect .effects[rand(getarraysize(.effects))],AREA,instance_npcname(strnpcinfo(0));
+	initnpctimer;
+	end;
+
+OnInit:
+	setarray .effects[0],EF_FIREPILLARBOMB,EF_FLAMELAUNCHER,EF_FROSTDIVER2,EF_FROSTWEAPON,EF_LIGHTBOLT,EF_LIGHTNINGLOADER,EF_MAGICROD,EF_METEORSTORM,EF_NAPALMBEAT;
+	setarray .effects[9],EF_PETRIFYATTACK,EF_SEISMICWEAPON,EF_SIGHT,EF_SIGHTRASHER,EF_SPELLBREAKER,EF_STORMGUST,EF_THUNDERSTORM,EF_VOLCANO,EF_WATERBALL,EF_YUFITELHIT;
+	hideonnpc strnpcinfo(0);
+	end;
+	
+OnInstanceInit:
+	initnpctimer;
+	hideonnpc instance_npcname(strnpcinfo(0));
+	end;
+}
+
+1@gef,106,145,0	duplicate(#Firecrackers0)	#Firecrackers1	649
+1@gef,112,49,0	duplicate(#Firecrackers0)	#Firecrackers2	649
+1@gef,134,145,0	duplicate(#Firecrackers0)	#Firecrackers3	649
+1@gef,132,111,0	duplicate(#Firecrackers0)	#Firecrackers4	649
+1@gef,141,56,0	duplicate(#Firecrackers0)	#Firecrackers5	649
+1@gef,146,175,0	duplicate(#Firecrackers0)	#Firecrackers6	649
+1@gef,182,163,0	duplicate(#Firecrackers0)	#Firecrackers7	649
+1@gef,183,126,0	duplicate(#Firecrackers0)	#Firecrackers8	649
+1@gef,194,89,0	duplicate(#Firecrackers0)	#Firecrackers9	649
+1@gef,59,125,0	duplicate(#Firecrackers0)	#Firecrackers10	649
+1@gef,62,147,0	duplicate(#Firecrackers0)	#Firecrackers11	649
+1@gef,62,91,0	duplicate(#Firecrackers0)	#Firecrackers12	649
+1@gef,71,181,0	duplicate(#Firecrackers0)	#Firecrackers13	649
+1@gef,112,196,0	duplicate(#Firecrackers0)	#Firecrackers14	649
+1@gef,98,58,0	duplicate(#Firecrackers0)	#Firecrackers15	649
+1@gef,98,126,0	duplicate(#Firecrackers0)	#Firecrackers16	649
+1@gef,127,196,0	duplicate(#Firecrackers0)	#Firecrackers17	649
+1@gef,40,125,0	duplicate(#Firecrackers0)	#Firecrackers18	649
+1@gef,116,75,0	duplicate(#Firecrackers0)	#Firecrackers19	649
+1@gef,58,112,0	duplicate(#Firecrackers0)	#Firecrackers20	649
+1@gef,40,112,0	duplicate(#Firecrackers0)	#Firecrackers21	649
+1@gef,107,111,0	duplicate(#Firecrackers0)	#Firecrackers22	649
+1@gef,127,49,0	duplicate(#Firecrackers0)	#Firecrackers23	649
+1@gef,123,75,0	duplicate(#Firecrackers0)	#Firecrackers24	649
+1@gef,199,126,0	duplicate(#Firecrackers0)	#Firecrackers25	649
+1@gef,183,113,0	duplicate(#Firecrackers0)	#Firecrackers26	649
+1@gef,199,114,0	duplicate(#Firecrackers0)	#Firecrackers27	649
+1@gef,140,126,0	duplicate(#Firecrackers0)	#Firecrackers28	649
+
+//商店
+
+1@gef_in,77,167,0	shop	Tool Dealer#gefa_0et	1_F_03,1750:-1,611:-1,501:-1,502:-1,503:-1,504:-1,645:-1,656:-1,713:-1,601:-1,602:-1,2241:-1
+1@gef_in,77,173,0	shop	Trader#gef_0et	1_M_WIZARD,717:-1,1601:-1,1604:-1,1607:-1,1610:-1,2232:-1,2321:-1,2332:-1
+1@gef_in,74,144,0	shop	Trader#gef_0et1	1_F_01,911:-1,910:-1,912:-1
+1@gef_in,65,144,4	shop	Tool Dealer#gefb_0et1	1_M_WIZARD,1092:-1,1093:-1,713:-1
+
+1@gef_in,22,171,7	shop	Weapon Dealer#GMT	84,1146:-1,1245:-1
+1@gef_in,26,178,4	shop	Armor Dealer#GMT	66,2628:-1,2101:-1,2107:-1,2401:-1,2501:-1,2230:-1,2301:-1,2303:-1,2305:-1,2321:-1,2332:-1
+1@gef_in,30,178,4	shop	Weapon Dealer#GMT2	47,1750:-1,1751:-1,1101:-1,1701:-1,1201:-1,1204:-1,1207:-1,1210:-1,1213:-1,1216:-1,1601:-1,1604:-1,1607:-1,1610:-1
+
+1@gef,193,152,4	shop	Pet Groomer#GMT	124,537:-1,643:-1,10013:-1,10014:-1,6113:-1,6114:-1,6115:-1,6110:-1,6100:-1,6098:-1,6112:-1,6104:-1,6108:-1,6111:-1,7824:1000,6097:1000,6107:1000
+1@gef,196,111,3	shop	Cook#gef_0et	85,7482:-1
+
+1@gef,131,58,4	script	Geffen Coin Operator#g	4_F_ZONDAGIRL,{ // 55149
+	.@n$ = "[ 吉芬代幣兌換員 ]";
+	mes .@n$,"我可以用魔法錦標賽代幣來兌換裝備。"; next;
+	goto L_Menu;
+	end;
+
+L_Menu:
+	switch(select("盾牌:戒指:盔甲:結束對話")){
+		case 1:
+			mes .@n$,"有兩種盾牌可供兌換。";
+			next;
+L_Shield:
+			switch(select("魔法反射盾 ^3355FF<900代幣>^000000:修訂版百科全書 ^3355FF<900代幣>^000000:返回上一選單")){
+				case 1: .@item = 2185; .@cost = 900; break;
+				case 2: .@item = 2186; .@cost = 900; break;
+				case 3: goto L_Menu; break;
+			}
+			mes .@n$;
+			mes mesitemlink( .@item, false );
+			mes "價格是"+.@cost+"枚代幣";
+			mes "你要兌換你的代幣嗎？";
+			next;
+				switch(select("不兌換:兌換")){
+					case 1:
+						mes .@n$,"看看其他可用的裝備吧。";
+						next;
+						goto L_Shield;
+						break;
+					case 2:
+						if( countitem(6671) < .@cost ) { 
+							mes .@n$,"你需要"+.@cost+"枚吉芬魔法錦標賽代幣。"; 
+							next;
+							mes .@n$,"參加錦標賽來賺取更多代幣。"," ","需要更多幫助嗎？"; 
+							goto L_Shield; 
+						}
+						if(!checkweight(.@item,1)) { mes .@n$; mes "你的背包裡東西太多了，無法攜帶^FF0000"+getitemname(.@item)+"^000000。"; end; }
+						delitem 6671,.@cost;
+						getitem .@item,1;
+						mes .@n$,"謝謝你。";
+						end;			
+				}
+
+		case 2:
+			mes .@n$;
+			mes "有兩種戒指可供兌換。";
+			next;
+L_Ring:
+				switch(select("物理強化戒指 ^3355FF<1350代幣>^000000:魔法增幅戒指 ^3355FF<1350代幣>^000000:返回上一選單")){
+					case 1:
+						.@item = 2963;
+						.@cost = 1350;
+						break;
+					case 2:
+						.@item = 2964;
+						.@cost = 1350;
+						break;
+					case 3:
+						goto L_Menu;
+						break;
+				}
+			mes .@n$;
+			mes mesitemlink( .@item, false );
+			mes "價格是"+.@cost+"枚代幣";
+			mes "你要兌換你的代幣嗎？";
+			next;
+				switch(select("不兌換:兌換")){
+					case 1:
+						mes .@n$,"看看其他可用的裝備吧。";
+						next;
+						goto L_Ring;
+						break;
+					case 2:
+						if( countitem(6671) < .@cost ) { 
+							mes .@n$,"你需要"+.@cost+"枚吉芬魔法錦標賽代幣。"; 
+							next;
+							mes .@n$,"參加錦標賽來賺取更多代幣。"," ","需要更多幫助嗎？"; 
+							goto L_Ring; 
+						}
+						if(!checkweight(.@item,1)) { mes .@n$; mes "你的背包裡東西太多了，無法攜帶^FF0000"+getitemname(.@item)+"^000000。"; end; }
+						delitem 6671,.@cost;
+						getitem .@item,1;
+						mes .@n$,"謝謝你。";
+						end;						
+				}
+		case 3:
+			mes .@n$;
+			mes "有兩種盔甲可供兌換。";
+			next;
+L_Armor:
+				switch(select("抗魔法套裝 ^3355FF<1800代幣>^000000:吉芬魔法長袍 ^3355FF<1800代幣>^000000:返回上一選單")){
+					case 1:
+						.@item = 15073;
+						.@cost = 1800;
+						break;
+					case 2:
+						.@item = 15074;
+						.@cost = 1800;
+						break;
+					case 3:
+						goto L_Menu;
+						break;
+				}
+			mes .@n$;
+			mes mesitemlink( .@item, false );
+			mes "價格是"+.@cost+"枚代幣";
+			mes "你要兌換你的代幣嗎？";
+			next;
+				switch(select("不兌換:兌換")){
+					case 1:
+						mes .@n$,"看看其他可用的裝備吧。";
+						next;
+						goto L_Armor;
+						break;
+					case 2:
+						if( countitem(6671) < .@cost ) { 
+							mes .@n$,"你需要"+.@cost+"枚吉芬魔法錦標賽代幣。"; 
+							next;
+							mes .@n$,"參加錦標賽來賺取更多代幣。"," ","需要更多幫助嗎？"; 
+							goto L_Armor; 
+						}
+						if(!checkweight(.@item,1)) { mes .@n$; mes "你的背包裡東西太多了，無法攜帶^FF0000"+getitemname(.@item)+"^000000。"; end; }
+						delitem 6671,.@cost;
+						getitem .@item,1;
+						mes .@n$,"謝謝你。";
+						end;
+				}
+		case 4:
+			mes .@n$;
+			mes "從一個人的裝備可以看出很多東西。";
+			mes "下次再見～！";
+			close;
+
+	}
+	end;
+}
+
+//觸碰式 NPC
+
+1@gef,0,0,0	script	#gmt_quotes	-1,{
+	end;
+OnTouch_:
+	if (strnpcinfo(0) == "Old Bachelor#z1_0et") setarray .@quotes$, "老光棍：這麼好的祭典，我卻一個人...","老光棍：也許我該去搭訕那個女孩...","老光棍：魔法錦標賽期間這裡好擠～！";
+	if (strnpcinfo(0) == "Little Geffen Boy#a2_0e") setarray .@quotes$, "吉芬小男孩：哈哈哈～看～！那邊經過的傢伙好醜～！！","吉芬小男孩：好無聊！這附近有什麼好玩的嗎？","吉芬小男孩：我該跟爸爸要點零用錢。";
+	if (strnpcinfo(0) == "Dio Anemos#z1_0et") {
+		if ('GMT_1QUE > 1) setarray .@quotes$, "Dio Anemos：每次面對女生，我真的別無選擇只能手下留情...";
+		else setarray .@quotes$, "Dio Anemos：魔法錦標賽開始前我想吃點餅乾。","Dio Anemos：我餓了... 能給我點吃的嗎？","Dio Anemos：每次來吉芬都這麼熱鬧。";
+	}
+	if (strnpcinfo(0) == "Ordre#z1_0et") {
+		if ('GMT_1QUE > 1) setarray .@quotes$, "Ordre：連像我這麼強的人也會輸...";
+		else setarray .@quotes$, "Ordre：我等這種氣氛很久了。","Ordre：展現你訓練的成果吧。","Ordre：去報名比賽吧。";
+	}
+	if (strnpcinfo(0) == "Ju#z1_0et") {
+		if ('GMT_1QUE > 1) setarray .@quotes$, "Ju：... 你真的打敗了我...";
+		else setarray .@quotes$, "Ju：我要趕快去報名魔法錦標賽。","Ju：我只看到附近都是新手。","Ju：我會用我出色的戰鬥技巧讓他們大吃一驚！";
+	}
+	if (strnpcinfo(0) == "Blut Hase#z1_0et") {
+		if ('GMT_1QUE > 1) setarray .@quotes$, "Blut Hase：怎麼有人能這麼強...";
+		else setarray .@quotes$, "Blut Hase：我要去哪裡報名魔法錦標賽？","Blut Hase：我的衣服將會染上敵人的鮮血。";
+	}
+	if (strnpcinfo(0) == "Kuro Akuma#z1_0et") {
+		if ('GMT_1QUE > 1) setarray .@quotes$, "Kuro Akuma：也許光靠邪惡是不足以贏得錦標賽的...";
+		else setarray .@quotes$, "Kuro Akuma：就像暴風雨前的寧靜～！","Kuro Akuma：好和平～！我喜歡！","Kuro Akuma：參加魔法錦標賽的無辜小羊還真不少～！";
+	}
+	if (strnpcinfo(0) == "Odoric#z1_0et") {
+		if ('GMT_1QUE > 1) setarray .@quotes$, "Odoric：這就是青春的樣子啊，姊妹... 我真的好羨慕...";
+		else setarray .@quotes$, "Odoric：我根本找不到我喜歡的對手！","Odoric：錦標賽期間人好多～！","Odoric：在祭典中跳舞應該很有趣～！";
+	}
+	if (strnpcinfo(0) == "Fay Kanavian#z1_0et") {
+		if ('GMT_1QUE > 1) setarray .@quotes$, "Fay Kanavian：我居然輸了... 這怎麼可能？";
+		else setarray .@quotes$, "Fay Kanavian：是時候在錦標賽上展示我的賢者之石了～！","Fay Kanavian：沒有人能阻止我。哈哈哈哈哈哈～！","Fay Kanavian：你有看到我的人造生命體Alphonse嗎？";
+	}
+	if (strnpcinfo(0) == "Licheniyes#z1_0et") {
+		if ('GMT_1QUE > 1) setarray .@quotes$, "Lecheniyes：大多數人甚至不會記得錦標賽的結果，所以也沒有什麼真正的失敗感...";
+		else setarray .@quotes$, "Licheni：魔法錦標賽快樂～！","Licheni：今年的魔法錦標賽會非常有趣。","Licheni：耶～去參加魔法錦標賽吧～";
+	}
+	if (strnpcinfo(0) == "Ifodes#z1_0et") {
+		if ('GMT_1QUE > 1) setarray .@quotes$, "Ifodes：輸給一個女人... 這真是個可怕的想法。";
+		else setarray .@quotes$, "Ifodes：我會在魔法錦標賽上展現我的實力！","Ifodes：強大的攻擊和堅固的防禦！唉，真希望我有個女朋友...","Ifodes：附近有沒有美麗的女士讓我展現騎士風度？";
+	}
+	if (strnpcinfo(0) == "Faymont#z1_0et") {
+		if ('GMT_1QUE > 1) setarray .@quotes$, "Faymont：沒時間聊天了，我得去安慰其他落敗的女孩。";
+		else setarray .@quotes$, "Faymont：聽說吉芬出了新帽子。","Faymont：錦標賽中沒有其他像樣的對手嗎？","Faymont：我從沒遇過品味比我好的人。";
+	}
+	if (strnpcinfo(0) == "Arhi#z1_0et") {
+		if ('GMT_1QUE > 1) setarray .@quotes$, "Arhi：錦標賽終於結束了！今年真的很棒... 太激烈了！";
+		else setarray .@quotes$, "Arhi：我想參加魔法錦標賽！","Arhi：這應該是個不錯的經驗。","Arhi：有沒有看起來很弱的對手？";
+	}
+	if (strnpcinfo(0) == "Dwigh#z1_0et") {
+		if ('GMT_1QUE > 1) setarray .@quotes$, "Dwigh：不用多說，這是一場相當決定性的戰鬥！";
+		else setarray .@quotes$, "Dwigh：我希望這次魔法錦標賽成為我的轉捩點。","Dwigh：我最近挺沮喪的...","Dwigh：我會向我所有的學生展示我的高超技巧。";
+	}
+	
+	if (getarraysize(.@quotes$) > 0)
+		showscript .@quotes$[rand(getarraysize(.@quotes$))], getnpcid(0);
+	end;
+}
+
+1@gef,124,173,4	duplicate(#gmt_quotes)	Old Bachelor#z1_0et	1_M_03,4,4
+1@gef,91,117,6	duplicate(#gmt_quotes)	Dio Anemos#z1_0et	4_GEFFEN_01,4,4
+1@gef,85,68,6	duplicate(#gmt_quotes)	Ordre#z1_0et	4_GEFFEN_05,4,4
+1@gef,178,91,6	duplicate(#gmt_quotes)	Ju#z1_0et	4_GEFFEN_11,4,4
+1@gef,194,91,4	duplicate(#gmt_quotes)	Little Geffen Boy#a2_0e	4_KID01,4,4
+1@gef,111,62,6	duplicate(#gmt_quotes)	Blut Hase#z1_0et	4_GEFFEN_06,4,4
+1@gef,104,42,6	duplicate(#gmt_quotes)	Kuro Akuma#z1_0et	4_GEFFEN_07,4,4
+1@gef,158,63,4	duplicate(#gmt_quotes)	Odoric#z1_0et	4_GEFFEN_10,4,4
+1@gef,117,72,6	duplicate(#gmt_quotes)	Fay Kanavian#z1_0et	4_F_GEFFEN_FAY,4,4
+1@gef,137,53,4	duplicate(#gmt_quotes)	Licheniyes#z1_0et	4_GEFFEN_09,4,4
+1@gef,115,66,6	duplicate(#gmt_quotes)	Ifodes#z1_0et	4_GEFFEN_08,4,4
+1@gef,53,90,6	duplicate(#gmt_quotes)	Faymont#z1_0et	4_GEFFEN_04,4,4
+1@gef,145,125,4	duplicate(#gmt_quotes)	Arhi#z1_0et	4_GEFFEN_02,4,4
+1@gef,120,98,4	duplicate(#gmt_quotes)	Dwigh#z1_0et	4_GEFFEN_12,4,4
+
+//傳送點
+1@gef_in,70,132,0	warp2	#gef_a4_0et	2,2,1@gef,46,88
+1@gef_in,106,181,0	warp2	#gef_a3_0et	2,2,1@gef,178,63
+1@gef,182,59,0	warp2	#gef_a1_0et	2,2,1@gef_in,106,177
+1@gef_in,70,158,0	warp2	#gef_a5_0et	2,2,1@gef_in,70,146
+1@gef_in,70,149,0	warp2	#gef_a6_0et	2,2,1@gef_in,70,161
+1@gef,43,85,0	warp2	#gef_a2_0et	2,2,1@gef_in,70,138
+1@gef,98,141,0	warp2	#gef_a8_0et	2,2,1@gef_in,28,160
+1@gef_in,28,156,0	warp2	#gef_a7_0et	2,2,1@gef,101,138
+
+//觀眾
+
+-	script	#d_c	4_M_DST_TOUGH,{ end; }
+
+1@gef,175,74,4	duplicate(#d_c)	Tournament Spectator#c0	4_M_DST_TOUGH
+1@gef,130,196,6	duplicate(#d_c)	Tournament Spectator#c1	1_ETC_01
+1@gef,137,190,6	duplicate(#d_c)	Tournament Spectator#c2	1_F_02
+1@gef,149,196,6	duplicate(#d_c)	Tournament Spectator#c3	1_M_01
+1@gef,136,188,6	duplicate(#d_c)	Tournament Spectator#c4	4_F_TWGRANDMOM
+1@gef,110,195,4	duplicate(#d_c)	Tournament Spectator#c5	1_M_03
+1@gef,134,63,4	duplicate(#d_c)	Tournament Spectator#c6	1_M_MERCHANT
+1@gef,145,47,4	duplicate(#d_c)	Tournament Spectator#c7	1_M_MOC_LORD
+1@gef,154,55,4	duplicate(#d_c)	Tournament Spectator#c8	1_M_ORIENT01
+1@gef,147,65,4	duplicate(#d_c)	Tournament Spectator#c9	1_M_PASTOR
+1@gef,163,76,4	duplicate(#d_c)	Tournament Spectator#c10	1_F_PRIEST
+1@gef,180,84,4	duplicate(#d_c)	Tournament Spectator#c11	1_M_INNKEEPER
+1@gef,189,97,4	duplicate(#d_c)	Tournament Spectator#c12	1_M_SIZ
+1@gef,194,110,4	duplicate(#d_c)	Tournament Spectator#c13	1_M_PAY_ELDER
+1@gef,185,107,6	duplicate(#d_c)	Tournament Spectator#c14	1_M_PRON_KING
+1@gef,189,120,4	duplicate(#d_c)	Tournament Spectator#c15	4_F_01
+1@gef,44,95,6	duplicate(#d_c)	Tournament Spectator#c17	1_M_JOBTESTER
+1@gef,52,83,6	duplicate(#d_c)	Tournament Spectator#c18	1_M_KNIGHTMASTER
+1@gef,130,196,6	duplicate(#d_c)	Tournament Spectator#c19	1_ETC_01
+1@gef,104,189,4	duplicate(#d_c)	Tournament Spectator#c20	1_F_01
+1@gef,94,194,4	duplicate(#d_c)	Tournament Spectator#c21	1_F_03
+1@gef,52,155,6	duplicate(#d_c)	Tournament Spectator#c22	1_F_04
+1@gef,55,142,4	duplicate(#d_c)	Tournament Spectator#c23	1_F_GYPSY
+1@gef,58,146,4	duplicate(#d_c)	Tournament Spectator#c24	1_M_BARD
+1@gef,45,149,6	duplicate(#d_c)	Tournament Spectator#c25	1_F_LIBRARYGIRL
+1@gef,44,133,6	duplicate(#d_c)	Tournament Spectator#c26	1_M_HOF
+1@gef,45,126,6	duplicate(#d_c)	Tournament Spectator#c27	1_M_02
+1@gef,44,118,6	duplicate(#d_c)	Tournament Spectator#c28	1_F_MERCHANT_01
+1@gef,55,113,4	duplicate(#d_c)	Tournament Spectator#c29	1_F_MERCHANT_02
+1@gef,50,107,6	duplicate(#d_c)	Tournament Spectator#c30	1_M_JOBGUIDER
+1@gef,72,65,6	duplicate(#d_c)	Tournament Spectator#c31	1_M_LIBRARYMASTER
+1@gef,83,60,6	duplicate(#d_c)	Tournament Spectator#c32	1_F_ORIENT_01
+1@gef,94,68,6	duplicate(#d_c)	Tournament Spectator#c33	1_F_ORIENT_02
+1@gef,97,66,4	duplicate(#d_c)	Tournament Spectator#c34	1_F_ORIENT_03
+1@gef,167,120,4	duplicate(#d_c)	Tournament Spectator#c36	1_M_SIGN1
+1@gef,152,120,4	duplicate(#d_c)	Tournament Spectator#c37	2_F_MAGICMASTER
+1@gef,138,110,4	duplicate(#d_c)	Tournament Spectator#c38	4_F_01
+1@gef,128,99,4	duplicate(#d_c)	Tournament Spectator#c39	4_F_02
+1@gef,105,109,6	duplicate(#d_c)	Tournament Spectator#c40	4_F_03
+1@gef,96,122,6	duplicate(#d_c)	Tournament Spectator#c41	4_F_04
+1@gef,132,137,6	duplicate(#d_c)	Tournament Spectator#c42	4_F_TRAINEE
+1@gef,141,132,4	duplicate(#d_c)	Tournament Spectator#c43	1_M_SIGNART
+1@gef,124,72,4	duplicate(#d_c)	Tournament Spectator#c44	1_M_SIGNMCNT
+1@gef,130,49,6	duplicate(#d_c)	Tournament Spectator#c45	1_M_SIGNMONK2
+
+
+//對話 NPC
+
+1@gef_in,110,172,0	script	Christopher#1_0et	1_M_SMITH,{
+	mes "[ 克里斯多福 ]";
+	mes "歡迎來到克里斯多福工坊。";
+	mes "你可以在這裡找到所有";
+	mes "鍛造所需的材料。有什麼";
+	mes "事嗎？";
+	next;
+	mes "[ 克里斯多福 ]";
+	mes "為了慶祝祭典，我們的鍛造爐正在休息。";
+	mes "祭典結束後請再來。";
+	close;
+}
+
+1@gef,129,65,4	script	Point Merchant#gef_m	8_F_GIRL,{
+	if (checkweight(1201,1) == 0 || MaxWeight - Weight < 2000) {
+		mes "- 等一下！！ -";
+		mes "- 你目前攜帶了 -";
+		mes "- 太多物品了。 -";
+		mes "- 請先減輕重量 -";
+		mes "- 後再試一次。 -";
+		close;
+	}
+	mes "[ 點數商人 ]";
+	mes "你好。我在販賣妖術師用的^FF0000屬性點^000000催化劑。你需要什麼呢？";
+	next;
+	.@i = select("緋紅點數 - 200z:萊姆綠點數 - 200z:靛藍點數 - 200z:黃色願望點數 - 200z:取消")-1;
+	mes "[ 點數商人 ]";
+	if (.@i == 4) {
+		mes "找不到你需要的東西嗎？";
+		close;
+	}
+	setarray .@itemid[0],6360,6363,6361,6362;
+	setarray .@color$[0],"緋紅","萊姆綠","靛藍","黃色願望";
+	mes "你選擇了"+.@color$[.@i]+"點數。";
+	mes "你要買多少呢？";
+	mes "如果想取消，請輸入0。";
+	next;
+	input .@amount;
+	mes "[ 點數商人 ]";
+	if (.@amount == 0) {
+		mes "你已取消交易。";
+		close;
+	}
+	if (Zeny < .@amount*200) {
+		mes "你的錢似乎不夠。";
+		close;
+	}
+	if (!checkweight(.@itemid[.@i],.@amount)) {
+		mes "你的背包空間不足，無法購買這個數量。";
+		close;
+	}
+	Zeny = Zeny-(.@amount*200);
+	getitem .@itemid[.@i],.@amount;
+	mes "非常感謝。下次見～！";
+	close;
+}
+
+1@gef,127,65,3	script	Universal Rental NPC#gf	8W_SOLDIER,{
+	if (ismounting()) {
+		message strcharinfo(0),"請先卸下你的坐騎。";
+		end;
+	} else if ((eaclass()&EAJ_THIRDMASK==EAJ_RANGER) && !countitem(6124)) {
+		if (!checkfalcon() && getskilllv("HT_FALCON") && !checkwug()) {
+			if(select(" ~ 獵鷹: ~ 狼")==1) setfalcon;
+			else getitem 6124,1; //Wolf's_Flute
+		} else getitem 6124,1; //Wolf's_Flute
+	} else if ((eaclass()&EAJ_THIRDMASK==EAJ_MECHANIC) && !checkcart() && getskilllv("MC_PUSHCART")) {
+		if (!checkmadogear() && getskilllv("NC_MADOLICENCE")) {
+			if(select(" ~ 手推車: ~ 魔導機甲")==1) setcart;
+			else setmadogear;
+		} else setcart;
+	} else if (!checkcart() && getskilllv("MC_PUSHCART")) setcart;
+	else if (!checkfalcon() && getskilllv("HT_FALCON") && !checkwug()) setfalcon;
+	else if (!checkriding() && !checkdragon() && getskilllv("KN_RIDING")) {
+		if (eaclass()&EAJ_THIRDMASK==EAJ_RUNE_KNIGHT) setdragon;
+		else setriding;
+	} else if (!checkmadogear() && getskilllv("NC_MADOLICENCE")) setmadogear;
+	else {
+		message strcharinfo(0),"你不符合租借條件。";
+		end;
+	}
+	specialeffect2 EF_TEIHIT3;
+	end;
+}
+
+1@gef,124,65,4	script	Kafra Employee#gef_t	4_F_KAFRA4,{
+	cutin "kafra_04",2;
+	mes "[Kafra員工]";
+	mes "歡迎～！";
+	mes "Kafra服務";
+	mes "永遠站在你這邊。";
+	mes "有什麼我可以幫忙的嗎？";
+	callfunc "F_Kafra",5,5,1,50,0;
+}
+
+
+dali,100,147,3	script	Dimensional Device#gefma	PORTAL,{
+	.@n$ = "[ 次元裝置 ]";
+			
+		.@ins_geffen_time = checkquest(9316,PLAYTIME);
+		
+		if ( GeffenTournament < gettimetick(2)) {
+
+			.@party_id = getcharid(1);
+			.@p_name$ = getpartyname(.@party_id);
+			.@md_name$ = "Geffen Magic Tournament";
+			
+			getpartymember(getcharid(1),0);
+			set .@GPPartySize,$@partymembercount;
+			
+			if( !getcharid(1) || is_party_leader() == false || .@GPPartySize > 1) {
+				mes .@n$;
+				mes "這是一個單人副本。請先組成單人隊伍再繼續。";
+				end;
+			}
+			
+			if (!.@party_id) {
+				mes .@n$;
+				mes "這是一個單人副本。請先組成單人隊伍再繼續。";
+				end;
+			}
+				
+			switch(select("不管它:^3355FF使用裝置^000000")){
+			
+				case 1:
+					mes .@n$;
+					mes "你可以感受到裝置造成的時間扭曲。";
+					end;
+					
+				case 2:
+					if (BaseLevel < 90) {
+						mes .@n$; 
+						mes "你需要達到Base等級90才能繼續。";
+						end;
+					}
+						switch(instance_enter(.@md_name$)) {
+							case 3:
+								mes "發生了未知的錯誤。";
+								end;
+							case 2:
+								mes "吉芬魔法錦標賽副本尚未建立。請先去找Emmitt White談話。";
+								end;
+							case 1:
+								mes "只有已註冊的成員才能進入"+.@md_name$+"副本。";
+								end;
+							case 0:
+								mapannounce "dali02",strcharinfo(0)+" 所在的隊伍 "+.@p_name$+" 正在進入"+.@md_name$+"。",bc_map,"0x00ff99";
+								GeffenTournament = gettimetick(2) + 14400;
+								if(.@ins_geffen_time != -1) erasequest 9316;
+								setquest 9316;
+								end;
+						}
+					end;
+			}
+		} else if ( GeffenTournament > gettimetick(2) ) {
+			mes .@n$;
+			mes "看來機會之窗現在沒有開啟。";
+			end;
+		}
+		end;
+
+}
+
+
+
+dali,98,141,3	script	Emmitt White	4_M_KHKYEL,{
+	.@n$ = "[ 時光旅行研究員 ]";
+	
+		if (BaseLevel < 90) {
+			mes .@n$; 
+			mes "你需要達到Base等級90才能繼續。";
+			end;
+		}
+	
+	if (checkquest(9309) != -1) {
+		mes .@n$,
+		"看來你已經從錦標賽回來了。",
+		"你有發現什麼有趣的事嗎？";
+		next;
+		mes .@n$,
+		"你向研究員講述了你的經歷。";
+		next;
+		mes .@n$,
+		"不過你並沒有給我什麼我不知道的新資訊...";
+		next;
+		mes .@n$,
+		"但我還是想要更多～！",
+		"你明天還能幫我嗎？",
+		"我會等你的。";
+		next;
+
+				for (.@i = 9284; .@i <= 9314; .@i++) {
+					if (checkquest(.@i) != -1) {
+						erasequest .@i;
+					}
+				}
+		if (checkquest(9315) != -1)
+			changequest 9315,9316;
+	}
+	
+	if (checkquest(9308) != -1) {
+		mes .@n$,
+		"真不敢相信你贏了錦標賽！";
+		next;
+		mes .@n$,
+		"但我還是想要更多～！",
+		"你明天還能幫我嗎？",
+		"我會等你的。";
+		next;
+
+				for (.@i = 9284; .@i <= 9314; .@i++) {
+					if (checkquest(.@i) != -1) {
+						erasequest .@i;
+					}
+				}
+		if (checkquest(9315) != -1)
+			changequest 9315,9316;
+	}
+	
+		getpartymember(getcharid(1),0);
+		set .@GPPartySize,$@partymembercount;
+		
+		if( !getcharid(1) || is_party_leader() == false || .@GPPartySize > 1) {
+			mes .@n$;
+			mes "這是一個單人副本。請先組成單人隊伍再繼續。";
+			end;
+		}
+		
+	
+	// 4 小時冷卻（與任務 9316 一致）
+
+	if ( GeffenTournament < gettimetick(2) ) {
+		.@party_id = getcharid(1);
+		.@p_name$ = getpartyname(.@party_id);
+		.@md_name$ = "Geffen Magic Tournament";
+
+			if (!.@party_id) {
+				mes .@n$;
+				mes "你必須是隊長才能繼續。";
+				end;
+			}
+			
+		if (is_party_leader() == true){
+			mes .@n$; 
+			mes "你知道嗎？很久以前吉芬有一場魔法錦標賽。";
+			next;
+			mes .@n$; 
+			mes "我對錦標賽做了很多研究，但光靠研究沒能得到太多資訊。";
+			next;
+			mes .@n$; 
+			mes "當我發現這個時間缺口可以幫助我的研究時，我無法抗拒繼續研究的機會。";
+			next;
+			mes .@n$; 
+			mes "現在我找到了一個冒險家，也就是你，可以幫我回到錦標賽舉辦的那個時代。";
+			next;
+			mes .@n$; 
+			mes "請使用次元裝置，替我參加魔法錦標賽。";
+			next;
+			mes .@n$; 
+			mes "你願意去參加然後告訴我嗎？";
+			next;
+			mes .@n$; 
+			mes "傳送門不穩定，所以你必須獨自前往。";
+			mes "你準備好進入了嗎？";
+			next;
+				switch(select("不:是")){
+					case 1:
+						mes .@n$;
+						mes "改變心意時再來吧～！";
+						end;
+					case 2:
+						for (.@i = 9284; .@i <= 9314; .@i++) {
+							if (checkquest(.@i) != -1) {
+								erasequest .@i;
+							}
+						}
+						
+						if (instance_create(.@md_name$) < 0) {
+							mes "隊伍名稱: "+.@p_name$;
+							mes "隊長: "+strcharinfo(0);
+							mes "^0000ff"+.@md_name$+" ^000000- 預約失敗！";
+							end;
+						}
+						mes .@n$; 
+						mes "次元裝置已啟動。";
+						end;
+					}
+			end;
+		} else {
+			mes .@n$;
+			mes "你必須是隊長才能繼續。";
+			end;
+		}
+
+	} else {
+		mes .@n$;
+		mes "等一下。";
+		mes "你需要等待計時器到期才能再次前往。";
+		mes " ";
+		
+		.@time = (GeffenTournament - gettimetick(2));
+		.@sec = .@time % 60;
+		.@min = (.@time / 60) % 60;
+		.@hrs = (.@time / 3600) % 24;
+
+		mes "冷卻時間: ^3355FF"+(.@hrs < 10 ? "0" : "")+.@hrs+":"+(.@min < 10 ? "0" : "")+.@min+":"+(.@sec < 10 ? "0" : "")+.@sec+"^000000";
+		end;
+		
+
+			
+	}
+}
+
+1@gef,120,34,4	script	#gefmagic_warp01	45,2,2,{
+	callfunc("InventoryCheck");
+	end;
+
+OnTouch:
+	movenpc instance_npcname("Old Bachelor#z1_0et"),1,1;
+	movenpc instance_npcname("Dio Anemos#z1_0et"),1,1;
+	movenpc instance_npcname("Ju#z1_0et"),1,1;
+	movenpc instance_npcname("Ordre#z1_0et"),1,1;
+	movenpc instance_npcname("Blut Hase#z1_0et"),1,1;
+	movenpc instance_npcname("Kuro Akuma#z1_0et"),1,1;
+	movenpc instance_npcname("Odoric#z1_0et"),1,1;
+	movenpc instance_npcname("Fay Kanavian#z1_0et"),1,1;
+	movenpc instance_npcname("Licheniyes#z1_0et"),1,1;
+	movenpc instance_npcname("Ifodes#z1_0et"),1,1;
+	movenpc instance_npcname("Faymont#z1_0et"),1,1;
+	movenpc instance_npcname("Arhi#z1_0et"),1,1;
+	movenpc instance_npcname("Dwigh#z1_0et"),1,1;	
+	
+	warp instance_mapname("1@ge_st"),104,50;
+	donpcevent instance_npcname(strnpcinfo(0))+"::OnDisable";
+	end;
+
+OnInstanceInit:
+OnDisable:
+	disablenpc();
+	end;
+OnEnable:
+	enablenpc();
+	end;
+}
+
+1@gef,1,1,4	script	#gefmagic_warp02	45,2,2,{
+	end;
+	
+OnTouch_:
+	switch( select( "返回普隆德拉", "返回次元縫隙 (dali)" ) ) {
+	case 1:
+		instance_warpall "prontera",48,50;
+		end;
+	case 2:
+		instance_warpall "dali",92,142;
+		end;
+	}
+	end;
+
+OnInstanceInit:
+OnEnable:
+	hideoffnpc instance_npcname(strnpcinfo(0));
+	end;
+}
+
+
+1@gef,1,1,4	script	#invisGMTquests	567,2,2,{
+	end;
+	
+OnTouch_:
+	if ('GMTHeroes < 1 ) {
+		'GMTHeroes = 1;
+		for (.@i = 9309; .@i < 9315; .@i++){
+			setquest .@i;
+		}
+	}
+	end;
+
+OnInit:
+	hideonnpc strnpcinfo(0);
+	end;
+	
+OnInstanceInit:
+	hideonnpc instance_npcname(strnpcinfo(0));
+	end;
+	
+}
+
+
+1@gef,123,203,4	script	Tournament Guide#gfmg	705,{
+	cutin "gef_soldier.bmp",2;
+	.@n$ = "[ 錦標賽嚮導 ]";
+	mes .@n$,"歡迎來到魔法之都^8B4513吉芬^000000。";
+	next;
+	mes .@n$,"如果你想觀看^55CC55魔法錦標賽^000000，請前往吉芬南方的噴水池。";
+	next;
+	mes .@n$,"煙火是為了慶祝吉芬魔法錦標賽祭典而施放的。";
+	next;
+	mes .@n$,"請享受祭典並在吉芬度過愉快的時光～！";
+	close2;
+	cutin "",255;
+	end;
+
+OnInstanceInit:
+OnEnable:
+	enablenpc();
+	end;
+}
+
+1@gef,203,116,4	duplicate(Tournament Guide#gfmg)	Tournament Guide#gf2	705
+1@gef,36,123,6	duplicate(Tournament Guide#gfmg)	Tournament Guide#gf3	705
+
+1@gef,122,58,4	script	Receptionist#1_0et	4_M_ARUNA_NFM1,{
+
+	.@n$ = "[ 錦標賽接待員 ]";
+
+	if ( checkquest(9309) != -1 ) {
+		mes .@n$;
+		mes "Fenrir贏得了今年的魔法錦標賽！";
+		next;
+		mes .@n$;
+		mes "我是她的超級粉絲。";
+		end;
+	}
+	
+	if ( checkquest(9308) != -1 ) {
+		mes .@n$;
+		mes "恭喜你成為今年魔法錦標賽的冠軍！";
+		end;
+	}
+		
+	if ( 'passtest == 2 ) {
+		mes .@n$;
+		mes "你想再試一次嗎？";
+		mes "如果你能在60秒內擊敗沙漠之狼，就通過測試。";
+		next;
+		mes .@n$;
+		mes "如果失敗，你會自動從名單中被淘汰。你可以無限次重試。";
+		mes "你要再考一次嗎？";
+		next;
+		switch(select("不:是")){
+			case 1:
+				mes .@n$;
+				mes "改變心意時再來吧。";
+				close;
+			case 2:
+				mes .@n$;
+				mes "參加不需要報名費。";
+				mes "唯一的條件是通過一個簡單的測試。";
+				next;
+				mes .@n$;
+				mes "測試很簡單。在60秒內擊敗沙漠之狼就可以了。";
+				next;
+				mes .@n$;
+				mes "如果失敗你會自動從名單中被淘汰，但你可以無限次重試。";
+				mes "你準備好了嗎？";
+				next;
+				switch(select("不:是")){
+					case 1:
+						mes .@n$;
+						mes "改變心意時再來吧。";
+						close;
+					case 2:
+						mes .@n$;
+						mes "通過測試後你就可以參加魔法錦標賽。";
+						mes "那麼，我們開始吧！";
+						npctalk "時間限制60秒！預備！開始！";
+						erasequest 9292;
+						setquest 9293;
+						addtimer 60000,instance_npcname("Receptionist#1_0et")+"::OnFail";
+						monster instance_mapname("1@gef"),120,62,"--ja--",1106,1,instance_npcname("Receptionist#1_0et")+"::OnTest";
+						hideonnpc instance_npcname("Receptionist#1_0et");	
+						break;
+				}
+				end;
+		}
+		end;
+	}
+	
+	if ( 'passtest == 1 ) {
+	
+		if ('GMT >= 5){
+			mes .@n$;
+			mes "魔法錦標賽即將開始。";
+			mes "進入南方的傳送門就可以參加了。";
+			next;
+			mes .@n$;
+			mes "祝你好運！";
+			end;
+		}
+		
+		mes .@n$;
+		mes "恭喜！你通過了測試！";
+		next;
+		mes .@n$;
+		mes "請給我你的名字讓我記錄下來。";
+		mes "你現在將自動被登記為錦標賽的參賽者。";
+		next;
+		input .@char$;
+		if(.@char$ == "") { end; }
+		mes .@n$;
+		mes strcharinfo(0)+"？";
+		mes "好的，有趣的名字。";
+		mes "總之，你的報名已完成！";
+		'GMT = 5;
+		erasequest 9293;
+		if (checkquest(9294) > -1)
+			erasequest 9294;
+		setquest 9294;
+		donpcevent instance_npcname("#gefmagic_warp01")+"::OnEnable";
+		next;
+		mes .@n$;
+		mes "已報名的參賽者將被隨機選出。";
+		next;
+		mes .@n$;
+		mes "魔法錦標賽即將開始。";
+		mes "進入南方的傳送門就可以參加了。";
+		next;
+		mes .@n$;
+		mes "祝你好運～！";
+		end;
+	
+	}
+	
+	if ( checkquest(9293) == -1 ) {
+		
+		mes .@n$;
+		mes "感謝你來到吉芬魔法錦標賽。";
+		mes "有什麼我可以幫忙的嗎？";
+		next;
+	L_Menu:
+		switch(select("直接報名並進入競技場（跳過測試）:關於吉芬魔法錦標賽:如何報名？:領取獎勵。:可以拿到觀眾通行證嗎？:結束對話")){
+			case 1:
+				'GMT = 5;
+				'passtest = 1;
+				if (checkquest(9292) > -1) erasequest 9292;
+				if (checkquest(9293) > -1) erasequest 9293;
+				if (checkquest(9294) > -1) erasequest 9294;
+				setquest 9294;
+				donpcevent instance_npcname("#gefmagic_warp01")+"::OnEnable";
+				mes .@n$;
+				mes "已完成快速報名，直接送你進入競技場！";
+				close2;
+				warp instance_mapname("1@ge_st"), 102, 50;
+				end;
+
+			case 2:
+				mes .@n$;
+				mes "吉芬魔法錦標賽每3年舉辦一次。";
+				next;
+				mes .@n$;
+				mes "這個祭典以前是比較學術性的活動，學者們會討論魔法方法。";
+				mes "現在則完全是娛樂和盛大派對。";
+				next;
+				mes .@n$;
+				mes "現在它幾乎已經變成專門的戰鬥錦標賽了。";
+				mes "世界各地最著名的法師都會來參加。";
+				next;
+				mes .@n$;
+				mes "還有什麼嗎？";
+				next;
+				goto L_Menu;
+			case 3:
+				mes .@n$;
+				mes "參加不需要報名費。";
+				mes "唯一的條件是通過一個簡單的測試。";
+				next;
+				mes .@n$;
+				mes "測試很簡單。在60秒內擊敗沙漠之狼就可以了。";
+				next;
+				mes .@n$;
+				mes "如果失敗你會自動從名單中被淘汰，但你可以無限次重試。";
+				mes "你想參加測試嗎？";
+				next;
+				switch(select("不:是")){
+					case 2:
+						mes .@n$;
+						mes "改變心意時再來吧。";
+						close;
+					case 3:
+						mes .@n$;
+						mes "通過測試後你就可以參加魔法錦標賽。";
+						mes "那麼，我們開始吧！";
+						erasequest 9292;
+						setquest 9293;
+						'GMT = 3;
+						npctalk "時間限制60秒！預備！開始！";
+						addtimer 60000,instance_npcname("Receptionist#1_0et")+"::OnFail";
+						monster instance_mapname("1@gef"),120,62,"--ja--",1106,1,instance_npcname("Receptionist#1_0et")+"::OnTest";
+						hideonnpc instance_npcname("Receptionist#1_0et");	
+						break;
+				}
+				end;
+			case 4:
+				mes .@n$;
+				mes "你在錦標賽中走得越遠，就能獲得越多代幣。";
+				next;
+				mes .@n$;
+				mes "收集代幣後可以到吉芬代幣兌換員那裡兌換裝備。";
+				next;
+				mes .@n$;
+				mes "還有什麼嗎？";
+				next;
+				goto L_Menu;
+			case 5:
+				mes .@n$;
+				mes "嗯，看來今年的魔法錦標賽太受歡迎了，已經沒有觀眾席了。";
+				next;
+				mes .@n$;
+				mes "很抱歉造成不便。";
+				next;
+				mes .@n$;
+				mes "你還需要什麼嗎？";
+				next;
+				goto L_Menu;
+			case 6:
+				mes .@n$;
+				mes "請享受吉芬魔法錦標賽。";
+				close;
+		}
+		end;
+	}
+	
+	end;
+	
+OnTest:
+	deltimer instance_npcname("Receptionist#1_0et")+"::OnFail";
+	'passtest = 1;
+	hideoffnpc instance_npcname("Receptionist#1_0et");
+	npctalk "你通過了測試！我們來完成你的報名吧？", instance_npcname("Receptionist#1_0et");
+	end;
+OnFastEnter:
+	'GMT = 5;
+	'passtest = 1;
+	if (checkquest(9292) > -1) erasequest 9292;
+	if (checkquest(9293) > -1) erasequest 9293;
+	if (checkquest(9294) > -1) erasequest 9294;
+	setquest 9294;
+	donpcevent instance_npcname("#gefmagic_warp01")+"::OnEnable";
+	end;
+
+OnFail:
+	hideoffnpc instance_npcname("Receptionist#1_0et");
+	'passtest = 2;
+	killmonster instance_mapname("1@gef"),instance_npcname("Receptionist#1_0et")+"::OnTest";
+	npctalk "你沒有通過測試。想再試一次的話請跟我說話。", instance_npcname("Receptionist#1_0et");
+	end;
+
+}
+
+1@ge_st,95,62,6	duplicate(#d_c)	Tournament Spectator#70	4_M_LGTPOOR
+1@ge_st,113,62,4	duplicate(#d_c)	Tournament Spectator#71	4_M_LGTGUARD
+1@ge_st,99,62,6	duplicate(#d_c)	Tournament Spectator#72	4_F_JOB_HUNTER
+1@ge_st,93,62,6	duplicate(#d_c)	Tournament Spectator#73	1_ETC_01
+1@ge_st,94,62,6	duplicate(#d_c)	Tournament Spectator#74	1_F_02
+1@ge_st,96,62,6	duplicate(#d_c)	Tournament Spectator#75	1_M_01
+1@ge_st,98,62,6	duplicate(#d_c)	Tournament Spectator#76	1_M_02
+1@ge_st,100,62,6	duplicate(#d_c)	Tournament Spectator#77	1_M_03
+1@ge_st,102,62,6	duplicate(#d_c)	Tournament Spectator#78	1_F_01
+1@ge_st,104,62,6	duplicate(#d_c)	Tournament Spectator#79	1_F_03
+1@ge_st,116,62,4	duplicate(#d_c)	Tournament Spectator#80	1_F_04
+1@ge_st,118,62,4	duplicate(#d_c)	Tournament Spectator#81	1_F_GYPSY
+1@ge_st,92,64,6	duplicate(#d_c)	Tournament Spectator#82	4_F_TWGRANDMOM
+1@ge_st,93,64,6	duplicate(#d_c)	Tournament Spectator#83	1_F_MERCHANT_01
+1@ge_st,94,64,6	duplicate(#d_c)	Tournament Spectator#84	1_F_MERCHANT_02
+1@ge_st,95,64,6	duplicate(#d_c)	Tournament Spectator#85	1_M_JOBGUIDER
+1@ge_st,96,64,6	duplicate(#d_c)	Tournament Spectator#86	1_M_JOBTESTER
+1@ge_st,97,64,6	duplicate(#d_c)	Tournament Spectator#87	1_M_KNIGHTMASTER
+1@ge_st,98,64,6	duplicate(#d_c)	Tournament Spectator#88	1_M_LIBRARYMASTER
+1@ge_st,99,64,6	duplicate(#d_c)	Tournament Spectator#89	1_F_ORIENT_01
+1@ge_st,100,64,6	duplicate(#d_c)	Tournament Spectator#90	1_F_ORIENT_02
+1@ge_st,101,64,6	duplicate(#d_c)	Tournament Spectator#91	1_F_ORIENT_03
+1@ge_st,102,64,6	duplicate(#d_c)	Tournament Spectator#92	1_F_ORIENT_04
+1@ge_st,103,64,6	duplicate(#d_c)	Tournament Spectator#93	1_M_MERCHANT
+1@ge_st,104,64,6	duplicate(#d_c)	Tournament Spectator#94	1_M_MOC_LORD
+1@ge_st,105,64,6	duplicate(#d_c)	Tournament Spectator#95	1_M_ORIENT01
+1@ge_st,106,64,6	duplicate(#d_c)	Tournament Spectator#96	1_M_PASTOR
+1@ge_st,107,64,6	duplicate(#d_c)	Tournament Spectator#97	1_F_PRIEST
+1@ge_st,108,64,6	duplicate(#d_c)	Tournament Spectator#98	1_F_PUBGIRL
+1@ge_st,109,64,4	duplicate(#d_c)	Tournament Spectator#99	4_M_DST_TOUGH
+1@ge_st,110,64,4	duplicate(#d_c)	Tournament Spectator#100	1_M_INNKEEPER
+1@ge_st,111,64,4	duplicate(#d_c)	Tournament Spectator#101	1_M_SIZ
+1@ge_st,112,64,4	duplicate(#d_c)	Tournament Spectator#102	1_M_PAY_ELDER
+1@ge_st,113,64,4	duplicate(#d_c)	Tournament Spectator#103	1_M_PRON_KING
+1@ge_st,114,64,4	duplicate(#d_c)	Tournament Spectator#104	1_M_PUBMASTER
+1@ge_st,115,64,4	duplicate(#d_c)	Tournament Spectator#105	1_M_SIGN1
+1@ge_st,116,64,4	duplicate(#d_c)	Tournament Spectator#106	2_F_MAGICMASTER
+1@ge_st,117,64,4	duplicate(#d_c)	Tournament Spectator#107	4_F_01
+1@ge_st,118,64,4	duplicate(#d_c)	Tournament Spectator#108	4_F_02
+1@ge_st,90,63,6	duplicate(#d_c)	Tournament Spectator#109	4_F_TELEPORTER
+1@ge_st,91,63,6	duplicate(#d_c)	Tournament Spectator#110	4_F_THAIAYO
+1@ge_st,89,38,8	duplicate(#d_c)	Tournament Spectator#111	4_M_ALCHE_E
+1@ge_st,89,39,8	duplicate(#d_c)	Tournament Spectator#112	4_M_ARUNA_NFM1
+1@ge_st,89,40,8	duplicate(#d_c)	Tournament Spectator#113	4_F_JPN2
+1@ge_st,89,41,8	duplicate(#d_c)	Tournament Spectator#114	4_F_JPN
+1@ge_st,89,42,8	duplicate(#d_c)	Tournament Spectator#115	4_F_JPNCHIBI
+1@ge_st,89,43,8	duplicate(#d_c)	Tournament Spectator#116	4_F_HUGRANMA
+1@ge_st,89,44,8	duplicate(#d_c)	Tournament Spectator#117	4_F_JPNOBA2
+1@ge_st,89,45,8	duplicate(#d_c)	Tournament Spectator#118	4_F_JPNOBA
+1@ge_st,89,51,6	duplicate(#d_c)	Tournament Spectator#119	4_F_SCIENCE
+1@ge_st,89,52,6	duplicate(#d_c)	Tournament Spectator#120	4_F_SHABBY
+1@ge_st,89,53,6	duplicate(#d_c)	Tournament Spectator#121	4_M_CRU_SOLD
+1@ge_st,89,54,6	duplicate(#d_c)	Tournament Spectator#122	4_M_DESERT
+1@ge_st,89,55,6	duplicate(#d_c)	Tournament Spectator#123	4_M_DEWBOY
+1@ge_st,89,56,6	duplicate(#d_c)	Tournament Spectator#124	4_M_DEWMAN
+1@ge_st,89,57,6	duplicate(#d_c)	Tournament Spectator#125	4_F_SHADOWCHASER
+1@ge_st,89,58,6	duplicate(#d_c)	Tournament Spectator#126	4_F_SISTER
+1@ge_st,89,59,6	duplicate(#d_c)	Tournament Spectator#127	4_F_SOCCER
+1@ge_st,89,62,6	duplicate(#d_c)	Tournament Spectator#128	4_M_DOCTOR
+1@ge_st,88,61,6	duplicate(#d_c)	Tournament Spectator#129	4_M_DEWZATICHIEF
+1@ge_st,87,37,8	duplicate(#d_c)	Tournament Spectator#130	4_M_ALCHE_D
+1@ge_st,87,59,6	duplicate(#d_c)	Tournament Spectator#131	4_F_SURA
+1@ge_st,87,60,6	duplicate(#d_c)	Tournament Spectator#132	4_M_DEWOLDMAN
+1@ge_st,119,62,4	duplicate(#d_c)	Tournament Spectator#133	4_F_JOB_KNIGHT
+1@ge_st,119,64,4	duplicate(#d_c)	Tournament Spectator#134	4_F_03
+1@ge_st,120,62,4	duplicate(#d_c)	Tournament Spectator#135	1_M_BARD
+1@ge_st,120,64,4	duplicate(#d_c)	Tournament Spectator#136	4_F_04
+1@ge_st,121,64,4	duplicate(#d_c)	Tournament Spectator#137	4_F_TRAINEE
+1@ge_st,122,64,4	duplicate(#d_c)	Tournament Spectator#138	1_M_SIGNART
+1@ge_st,123,64,4	duplicate(#d_c)	Tournament Spectator#139	1_M_SIGNMCNT
+1@ge_st,124,62,4	duplicate(#d_c)	Tournament Spectator#140	1_F_LIBRARYGIRL
+1@ge_st,124,64,4	duplicate(#d_c)	Tournament Spectator#141	1_M_SIGNMONK2
+1@ge_st,125,62,4	duplicate(#d_c)	Tournament Spectator#142	1_M_HOF
+1@ge_st,125,64,4	duplicate(#d_c)	Tournament Spectator#143	4_F_05
+1@ge_st,126,64,4	duplicate(#d_c)	Tournament Spectator#144	4_F_06
+1@ge_st,127,63,4	duplicate(#d_c)	Tournament Spectator#145	4_F_07
+1@ge_st,128,63,4	duplicate(#d_c)	Tournament Spectator#146	4_F_ACROSS
+1@ge_st,128,60,4	duplicate(#d_c)	Tournament Spectator#147	4_F_ALCHE
+1@ge_st,128,59,4	duplicate(#d_c)	Tournament Spectator#148	4_M_EDEN_GUARDER
+1@ge_st,128,58,4	duplicate(#d_c)	Tournament Spectator#149	4_F_ANNIVERSARY
+1@ge_st,128,57,4	duplicate(#d_c)	Tournament Spectator#150	4_F_BRZ_INDIAN
+1@ge_st,128,56,4	duplicate(#d_c)	Tournament Spectator#151	1_M_WIZARD
+1@ge_st,128,55,4	duplicate(#d_c)	Tournament Spectator#152	1_M_YOUNGKNIGHT
+1@ge_st,128,54,4	duplicate(#d_c)	Tournament Spectator#153	2_M_ALCHE
+1@ge_st,128,53,4	duplicate(#d_c)	Tournament Spectator#154	4_F_BRZ_INDIAN
+1@ge_st,128,52,4	duplicate(#d_c)	Tournament Spectator#155	4_F_BRZ_INDOLD
+1@ge_st,128,51,4	duplicate(#d_c)	Tournament Spectator#156	4_F_BRZ_WOMAN
+1@ge_st,128,45,2	duplicate(#d_c)	Tournament Spectator#157	2_M_BARD_ORIENT
+1@ge_st,128,44,2	duplicate(#d_c)	Tournament Spectator#158	2_M_DYEINGER
+1@ge_st,129,62,4	duplicate(#d_c)	Tournament Spectator#159	1_M_SIGNMONK
+1@ge_st,128,43,2	duplicate(#d_c)	Tournament Spectator#160	2_M_MOLGENSTEIN
+1@ge_st,129,43,2	duplicate(#d_c)	Tournament Spectator#161	4_M_CRU_OLD
+1@ge_st,129,44,2	duplicate(#d_c)	Tournament Spectator#162	4_F_RUSWOMAN2
+1@ge_st,129,45,2	duplicate(#d_c)	Tournament Spectator#163	4_F_RUSWOMAN3
+1@ge_st,130,61,4	duplicate(#d_c)	Tournament Spectator#164	1_M_SIGNROGUE
+1@ge_st,130,60,4	duplicate(#d_c)	Tournament Spectator#165	1_M_SMITH
+1@ge_st,128,42,2	duplicate(#d_c)	Tournament Spectator#166	4_F_CAPEGIRL
+1@ge_st,129,42,2	duplicate(#d_c)	Tournament Spectator#167	4_M_CRU_KNT
+1@ge_st,128,41,2	duplicate(#d_c)	Tournament Spectator#168	4_F_CAVE1
+1@ge_st,129,41,2	duplicate(#d_c)	Tournament Spectator#169	4_M_CRU_HEAD
+1@ge_st,128,40,2	duplicate(#d_c)	Tournament Spectator#170	4_F_CHILD
+1@ge_st,129,40,2	duplicate(#d_c)	Tournament Spectator#171	4_M_CRU_CRUA
+1@ge_st,128,39,2	duplicate(#d_c)	Tournament Spectator#172	2_M_OLDBLSMITH
+1@ge_st,129,39,2	duplicate(#d_c)	Tournament Spectator#173	4_F_RUSWOMAN1
+1@ge_st,128,38,2	duplicate(#d_c)	Tournament Spectator#174	2_M_PHARMACIST
+1@ge_st,129,38,2	duplicate(#d_c)	Tournament Spectator#175	4_F_RUSCHILD
+1@ge_st,128,37,2	duplicate(#d_c)	Tournament Spectator#176	2_M_SAGE_B
+1@ge_st,130,37,2	duplicate(#d_c)	Tournament Spectator#177	4_F_CHNDOCTOR
+1@ge_st,130,36,2	duplicate(#d_c)	Tournament Spectator#178	4_F_CHNDRESS1
+1@ge_st,130,35,2	duplicate(#d_c)	Tournament Spectator#179	2_M_SAGE_OLD
+1@ge_st,108,34,8	duplicate(#d_c)	Tournament Spectator#180	4_F_KID3
+1@ge_st,109,34,2	duplicate(#d_c)	Tournament Spectator#181	4_F_LGTGIRL
+1@ge_st,110,34,2	duplicate(#d_c)	Tournament Spectator#182	4_F_LGTGRAND
+1@ge_st,111,34,2	duplicate(#d_c)	Tournament Spectator#183	4_F_MADAME
+1@ge_st,112,34,2	duplicate(#d_c)	Tournament Spectator#184	4_M_CHN8GUEK
+1@ge_st,113,34,2	duplicate(#d_c)	Tournament Spectator#185	4_M_CHNCOOK
+1@ge_st,114,34,2	duplicate(#d_c)	Tournament Spectator#186	4_M_CHNGENERL
+1@ge_st,115,34,2	duplicate(#d_c)	Tournament Spectator#187	4_M_CHNMAN
+1@ge_st,116,34,2	duplicate(#d_c)	Tournament Spectator#188	4_F_MASK
+1@ge_st,117,34,2	duplicate(#d_c)	Tournament Spectator#189	4_F_MONK
+1@ge_st,118,34,2	duplicate(#d_c)	Tournament Spectator#190	4_F_NFLOSTGIRL
+1@ge_st,119,34,2	duplicate(#d_c)	Tournament Spectator#191	4_F_NOVICE
+1@ge_st,129,34,2	duplicate(#d_c)	Tournament Spectator#192	2_M_SWORDMASTER
+1@ge_st,120,34,2	duplicate(#d_c)	Tournament Spectator#193	4_M_CHNMONK
+1@ge_st,121,34,2	duplicate(#d_c)	Tournament Spectator#194	4_M_CHNOLD
+1@ge_st,122,34,2	duplicate(#d_c)	Tournament Spectator#195	4_M_CHNSOLDIER
+1@ge_st,123,34,2	duplicate(#d_c)	Tournament Spectator#196	4_M_CRU
+1@ge_st,124,34,2	duplicate(#d_c)	Tournament Spectator#197	4_F_RACHOLD
+1@ge_st,125,34,2	duplicate(#d_c)	Tournament Spectator#198	4_F_ROGUE
+1@ge_st,128,33,2	duplicate(#d_c)	Tournament Spectator#199	4_F_CHNDRESS2
+1@ge_st,127,33,2	duplicate(#d_c)	Tournament Spectator#200	4_F_CHNDRESS3
+1@ge_st,119,32,2	duplicate(#d_c)	Tournament Spectator#201	4_F_DST_CHILD
+1@ge_st,118,32,2	duplicate(#d_c)	Tournament Spectator#202	4_LGTSCIENCE
+1@ge_st,117,32,2	duplicate(#d_c)	Tournament Spectator#203	4_M_01
+1@ge_st,116,32,2	duplicate(#d_c)	Tournament Spectator#204	4_F_DST_GRAND
+1@ge_st,115,32,2	duplicate(#d_c)	Tournament Spectator#205	4_F_EDEN_MASTER
+1@ge_st,114,32,2	duplicate(#d_c)	Tournament Spectator#206	4_F_EDEN_OFFICER
+1@ge_st,113,32,2	duplicate(#d_c)	Tournament Spectator#207	4_M_1STPRIN1
+1@ge_st,112,32,2	duplicate(#d_c)	Tournament Spectator#208	4_M_DST_CHILD
+1@ge_st,111,32,2	duplicate(#d_c)	Tournament Spectator#209	4_F_EINOLD
+1@ge_st,110,32,2	duplicate(#d_c)	Tournament Spectator#210	4_F_YUNYANG
+1@ge_st,109,32,2	duplicate(#d_c)	Tournament Spectator#211	4_M_2NDPRIN1
+1@ge_st,108,32,8	duplicate(#d_c)	Tournament Spectator#212	4_M_03
+1@ge_st,126,32,2	duplicate(#d_c)	Tournament Spectator#213	2_M_THIEFMASTER
+1@ge_st,125,32,2	duplicate(#d_c)	Tournament Spectator#214	4_COOK
+1@ge_st,124,32,2	duplicate(#d_c)	Tournament Spectator#215	4_F_CHNWOMAN
+1@ge_st,123,32,2	duplicate(#d_c)	Tournament Spectator#216	4_F_CRU
+1@ge_st,122,32,2	duplicate(#d_c)	Tournament Spectator#217	4_DST_SOLDIER
+1@ge_st,121,32,2	duplicate(#d_c)	Tournament Spectator#218	4_KID01
+1@ge_st,120,32,2	duplicate(#d_c)	Tournament Spectator#219	4_F_DESERT
+1@ge_st,107,32,8	duplicate(#d_c)	Tournament Spectator#220	4_F_GODEMOM
+1@ge_st,107,34,8	duplicate(#d_c)	Tournament Spectator#221	4_F_KID2
+1@ge_st,106,32,8	duplicate(#d_c)	Tournament Spectator#222	4_F_GON
+1@ge_st,106,34,8	duplicate(#d_c)	Tournament Spectator#223	4_F_THAIGIRL
+1@ge_st,105,32,8	duplicate(#d_c)	Tournament Spectator#224	4_M_3RDPRIN1
+1@ge_st,105,34,8	duplicate(#d_c)	Tournament Spectator#225	4_M_CAVE1
+1@ge_st,104,32,8	duplicate(#d_c)	Tournament Spectator#226	4_M_DST_MASTER
+1@ge_st,104,34,8	duplicate(#d_c)	Tournament Spectator#227	4_M_CASMAN1
+1@ge_st,103,32,8	duplicate(#d_c)	Tournament Spectator#228	4_M_4THPRIN1
+1@ge_st,103,34,8	duplicate(#d_c)	Tournament Spectator#229	4_M_BUDDHIST
+1@ge_st,102,32,8	duplicate(#d_c)	Tournament Spectator#230	4_M_DSTMAN
+1@ge_st,102,34,8	duplicate(#d_c)	Tournament Spectator#231	4_M_BRZ_MAN1
+1@ge_st,101,32,8	duplicate(#d_c)	Tournament Spectator#232	4_F_GUILLOTINE
+1@ge_st,101,34,8	duplicate(#d_c)	Tournament Spectator#233	4_F_TWMASKGIRL
+1@ge_st,100,32,8	duplicate(#d_c)	Tournament Spectator#234	4_F_HUGIRL
+1@ge_st,100,34,8	duplicate(#d_c)	Tournament Spectator#235	4_F_KHGIRL
+1@ge_st,99,32,8	duplicate(#d_c)	Tournament Spectator#236	4_F_HUGRANMA
+1@ge_st,99,34,8	duplicate(#d_c)	Tournament Spectator#237	4_F_KHELLY
+1@ge_st,98,32,8	duplicate(#d_c)	Tournament Spectator#238	4_F_HUWOMAN
+1@ge_st,98,34,8	duplicate(#d_c)	Tournament Spectator#239	4_F_KHELLISIA
+1@ge_st,97,32,8	duplicate(#d_c)	Tournament Spectator#240	4_M_5THPRIN1
+1@ge_st,97,34,8	duplicate(#d_c)	Tournament Spectator#241	4_M_BRZ_JACI
+1@ge_st,96,32,8	duplicate(#d_c)	Tournament Spectator#242	4_M_06
+1@ge_st,96,34,8	duplicate(#d_c)	Tournament Spectator#243	4_M_BIBI
+1@ge_st,95,32,8	duplicate(#d_c)	Tournament Spectator#244	4_M_6THPRIN1
+1@ge_st,95,34,8	duplicate(#d_c)	Tournament Spectator#245	4_M_BARD
+1@ge_st,94,32,8	duplicate(#d_c)	Tournament Spectator#246	4_M_ACROSS
+1@ge_st,94,34,8	duplicate(#d_c)	Tournament Spectator#247	4_M_BARBER
+1@ge_st,93,32,8	duplicate(#d_c)	Tournament Spectator#248	4_M_ALCHE_A
+1@ge_st,93,34,8	duplicate(#d_c)	Tournament Spectator#249	4_M_ATEIL
+1@ge_st,92,32,8	duplicate(#d_c)	Tournament Spectator#250	4_F_JOB_ASSASSIN
+1@ge_st,91,33,8	duplicate(#d_c)	Tournament Spectator#251	4_F_JOB_BLACKSMITH
+1@ge_st,90,33,8	duplicate(#d_c)	Tournament Spectator#252	4_M_JP_RUN
+1@ge_st,89,34,8	duplicate(#d_c)	Tournament Spectator#253	4_M_EINMAN
+1@ge_st,88,35,8	duplicate(#d_c)	Tournament Spectator#254	4_M_ALCHE_B
+1@ge_st,88,36,8	duplicate(#d_c)	Tournament Spectator#255	4_M_ALCHE_C
+1@gef,124,72,4	duplicate(#d_c)	Tournament Spectator#256	1_M_SIGNMCNT
+1@gef,106,56,6	duplicate(#d_c)	Tournament Spectator#257	1_F_ORIENT_04
+1@ge_st,107,62,6	duplicate(#d_c)	Veins Spectator#a1	4_F_ALCHE_A
+1@ge_st,110,62,4	duplicate(#d_c)	Comodo Spectator#a1	4_F_EINWOMAN
+1@ge_st,115,62,4	duplicate(#d_c)	Prontera Spectator#a1	4_M_DST_GRAND
+1@ge_st,117,62,4	duplicate(#d_c)	Payon Spectator#a1	1_F_SIGNZISK
+1@ge_st,121,62,4	duplicate(#d_c)	Alberta Spectator#a1	4_M_05
+1@ge_st,97,62,6	duplicate(#d_c)	Prontera Spectator#a2	4_M_2NDPRIN1
+1@ge_st,101,62,6	duplicate(#d_c)	Payon Spectator#a2	4_M_ROGUE
+1@ge_st,105,62,6	duplicate(#d_c)	Alberta Spectator#a2	4_M_ORIENT02
+1@ge_st,103,62,6	duplicate(#d_c)	Magic Academy Student#1	4_M_02
+1@ge_st,109,62,4	duplicate(#d_c)	Magic Academy Student#2	4_M_CHILD1
+1@ge_st,114,62,4	duplicate(#d_c)	Magic Academy Student#3	4_M_04
+1@ge_st,122,62,4	duplicate(#d_c)	Magic Academy Student#4	1_F_MARIA
+1@ge_st,123,62,4	duplicate(#d_c)	Magic Academy Student#5	1_M_SIGNALCHE
+1@gef,128,93,4	duplicate(#d_c)	Geffen Villager#c1	4_F_CAVE1
+1@gef,103,100,6	duplicate(#d_c)	Geffen Villager#c2	1_M_JOBGUIDER
+
+// ===================================================================================
+// 大賽開始 - 大賽競技場開始
+// ===================================================================================
+1@ge_st,102,49,4	script	Geffen Academy Master#S	567,3,3,{
+end;
+
+OnTouch_:
+	ignoretimeout 1;
+	.@n$ = "[ 吉芬學院大師 ]";
+	if ('GMT_1QUE < 11) {
+		cutin "acamaster_a.bmp",2;
+		mes .@n$,
+		"歡迎來到吉芬魔法錦標賽！第一場比賽馬上開始！";
+		close2;
+		cutin "acamaster_a.bmp", 255;
+		hideonnpc "Geffen Academy Master";
+		'GMT_1QUE = 11;
+		if (checkquest(9294) != -1)
+			changequest 9294,9295;
+		donpcevent instance_npcname("Geffen Academy Master")+"::OnStart";
+		'charname$ = strcharinfo(0);
+		'sex = Sex;
+		end;
+	}
+	end;
+
+OnInit:
+	hideonnpc strnpcinfo(0);
+	end;
+OnInstanceInit:
+	hideonnpc instance_npcname(strnpcinfo(0));
+	end;
+	
+}
+
+1@ge_st,107,57,4	script	Tournament Guide#gefMT	4_M_HUMAN_02,{
+	.@n$ = "[ 錦標賽嚮導 ]";
+	ignoretimeout 1;
+	if (checkquest(9308) != -1) {
+		switch(select("離開競技場並領取獎勵:結束對話")) {
+			case 1:
+				mes .@n$;
+				mes "你贏得了比賽！","恭喜！";
+				next;
+				mes .@n$;
+				mes "對了，學院大師有","話要跟你說！";
+				next;
+				cutin "acamaster_a.bmp",2;
+				.@n2$ = "[ 吉芬學院大師 ]";
+				mes .@n2$,
+				"恭喜！",
+				"這是歷史上",
+				"最優秀的",
+				"參賽者陣容。";
+				next;
+				mes .@n2$,
+				"我將頒發你應得的^55CC55吉芬",
+				"魔法錦標賽代幣。^000000";
+				next;
+				mes .@n2$,
+				"將代幣帶到^55CC55吉芬代幣",
+				"兌換員^000000那裡交換特殊",
+				"裝備。";
+				next;
+				mes .@n2$,
+				"你的名字將被記載在",
+				"吉芬的歷史書中。";
+				next;
+				mes .@n2$,
+				"再次恭喜。",
+				"希望你享受接下來的",
+				"吉芬祭典。";
+				close2;
+				cutin "",255;
+				getitem 6671,'reward[getarraysize('reward[0]) - 1];
+				warp instance_mapname("1@gef"), 120,35;
+				end;
+			case 2:
+				end;
+		}
+	}
+	mes .@n$;
+	if ('GMT_1QUE <22) {
+		mes "恭喜你贏得第"+callfunc("F_GetNumSuffix",('GMT_1QUE-10))+"回合！";
+		.@menu$ = "開始第"+callfunc("F_GetNumSuffix",('GMT_1QUE-9))+"場比賽。";
+	}
+	else {
+	mes "恭喜！你擊敗了A組的所有對手！決賽加油！";
+	.@menu$ = "開始決賽。";
+	}
+	next;
+	
+			switch(select(.@menu$,"到此結束（領取本回合代幣並離開）","結束對話")) {
+			case 1:
+					mes .@n$;
+					mes "每回合的優勝者將獲得^55CC55吉芬魔法錦標賽代幣^000000作為獎勵。";
+					next;
+					mes .@n$;
+					mes "將代幣帶到^55CC55吉芬代幣兌換員^000000那裡交換特殊裝備。";
+					next;
+					mes .@n$;
+					mes "A組的第"+callfunc("F_GetNumSuffix",('GMT_1QUE-9))+"場比賽即將開始！";
+					close2;
+					getitem 6671, 'reward['GMT_1QUE-11];
+					hideonnpc instance_npcname("Tournament Healer#1");
+					
+					switch ('GMT_1QUE) {
+						  case 11:
+							enablenpc instance_npcname("Dio Anemos#1");
+							break;
+						  case 12:
+							if ('GMTQuest == 1)
+								enablenpc instance_npcname("Geffen Gangster#n1");
+							else if ('GMTQuest == 2)
+								enablenpc instance_npcname("Geffen Bully#n1");
+							else
+								enablenpc instance_npcname("Geffen Shoplifter#n1");
+								break;
+						  case 13:
+							enablenpc instance_npcname("Faymont#1");
+							break;
+						  case 14:
+							enablenpc instance_npcname("Ordre#1");
+							break;
+						  case 15:
+							enablenpc instance_npcname("Blut Hase#1");
+							break;
+						  case 16:
+							enablenpc instance_npcname("Kuro Akuma#1");
+							break;
+						  case 17:
+							enablenpc instance_npcname("Ifodes#1");
+							break;
+						  case 18:
+							enablenpc instance_npcname("Licheniyes#1");
+							break;
+						  case 19:
+							enablenpc instance_npcname("Odoric#1");
+							break;
+						  case 20:
+							enablenpc instance_npcname("Ju#1");
+							break;
+						  case 21:
+					'half = rand(0,1);
+					if ('half) {
+					enablenpc instance_npcname("Dwigh#1");
+					} else {
+					enablenpc instance_npcname("Fay Kanavian#1");
+									}
+									break;
+								  case 22:
+									enablenpc instance_npcname("Fenrir#f");
+									break;
+					}
+					warp instance_mapname("1@ge_st"), 104,50;
+					'GMT_1QUE++;
+					donpcevent instance_npcname("Geffen Academy Master")+"::OnStart";
+					hideoffnpc instance_npcname("Geffen Academy Master");
+					hideonnpc instance_npcname("Tournament Guide#gefMT");
+					end;
+			case 2:
+				if ('gmt_cashed_out) {
+					warp instance_mapname("1@gef"), 120, 35;
+					end;
+				}
+				'gmt_cashed_out = 1;
+				.@tok = 'reward['GMT_1QUE-11];
+				mes .@n$;
+				mes "辛苦了！這是你本回合贏得的 ^55CC55吉芬魔法錦標賽代幣 x" + .@tok + "^000000。";
+				mes "現在送你返回吉芬祭典會場，可向代幣兌換員換取裝備！";
+				close2;
+				getitem 6671, .@tok;
+				warp instance_mapname("1@gef"), 120, 35;
+				end;
+			case 3:
+				mes .@n$; // 結束對話文字
+				mes "看來你還需要更多時間準備。";
+				mes "沒問題，準備好時再來找我。";
+				close;
+		}
+
+OnInstanceInit:
+	setarray 'reward,1,2,3,4,5,6,7,8,9,10,15,20,20;
+	end;
+}
+
+1@ge_st,109,57,4	script	Geffen Academy Master	10006,{
+end;
+OnStart:
+	if ( 'GMT_1QUE != 11 ){
+		attachrid('gmt_account_id);
+		if (checkquest(9283 + 'GMT_1QUE) != -1)
+			changequest 9283 + 'GMT_1QUE, 9284 +'GMT_1QUE;
+		detachrid;
+	}
+
+	switch ('GMT_1QUE) {
+		case 11:
+			donpcevent instance_npcname("#Talkcontrol")+"::OnStart";
+			npctalk "各位女士們先生們！";
+			sleep 300;
+			npctalk "我會盡我所能大聲喊出來！";
+			donpcevent instance_npcname("#FireworksControl")+"::OnStart";
+			enablenpc instance_npcname("Arhi#1");
+			sleep 300;
+			npctalk "吉芬魔法錦標賽現在開始！";
+			sleep 250;
+			.@spec = rand(70,257);
+			showscript "錦標賽觀眾：哇～！！！看起來好好玩～～！！耶～！",getnpcid(0,instance_npcname("Tournament Spectator#"+.@spec));
+			sleep 250;
+			.@spec = rand(70,257);
+			showscript "錦標賽觀眾：越來越刺激了～！",getnpcid(0,instance_npcname("Tournament Spectator#"+.@spec));
+			sleep 250;
+			.@spec = rand(70,257);
+			showscript "錦標賽觀眾：比賽什麼時候開始～！",getnpcid(0,instance_npcname("Tournament Spectator#"+.@spec));
+			sleep 500;
+			donpcevent instance_npcname("Arhi#1")+"::OnActivate";
+			sleep 500;
+			npctalk "A組第1場比賽即將開始";
+			sleep 300;
+			npctalk "在這一邊，"+('sex?"他":"她")+"看起來弱到第一場就會輸！";
+			sleep 300;
+			npctalk "讓我們熱烈歡迎這位不知名的參賽者！"+'charname$+"～！";
+			sleep 300;
+			npctalk "而在另一邊，新手Arhi！加油吧！";
+			end;
+		case 12:
+			donpcevent instance_npcname("#Talkcontrol")+"::OnStart";
+			donpcevent instance_npcname("#FireworksControl")+"::OnStart";
+			npctalk "A組第2場比賽即將開始！";
+			sleep 300;
+			npctalk "在這一邊，超出我們預期通過第一輪的參賽者！";
+			sleep 300;
+			npctalk "看起來超弱的參賽者，"+'charname$+"！";
+			sleep 300;
+			donpcevent instance_npcname("Dio Anemos#1")+"::OnActivate";
+			sleep 500;
+			npctalk "而"+('sex ? "他" : "她")+"的對手...";
+			sleep 300;
+			npctalk "儘管他在魔法學院翹課...";
+			sleep 300;
+			npctalk "卻是觀眾的最愛！讓我們熱烈鼓掌歡迎魔法學徒Dio Anemos！";
+			end;
+		case 13:
+			donpcevent instance_npcname("#Talkcontrol")+"::OnStart";
+			donpcevent instance_npcname("#FireworksControl")+"::OnStart";
+			npctalk "A組第3場比賽即將開始！";
+			sleep 300;
+			npctalk "歡迎回來，我們不太可能的參賽者，"+'charname$+"！";
+			sleep 300;
+			npctalk "而"+('sex ? "他" : "她")+"的對手...";
+			sleep 300;
+			if ('GMTQuest == 1) {
+				donpcevent instance_npcname("Geffen Gangster#n1")+"::OnActivate";
+				sleep 500;
+				npctalk "看起來散發著令人毛骨悚然的氣息...";
+				sleep 300;
+				npctalk "曲線女愛好俱樂部的成員～！！吉芬幫派分子！";
+			} else if ('GMTQuest == 2) {
+				donpcevent instance_npcname("Geffen Bully#n1")+"::OnActivate";
+				sleep 500;
+				npctalk "長了一張只有媽媽才會愛的臉！";
+				sleep 300;
+				npctalk "無情的吉芬惡霸！";
+			} else {
+				donpcevent instance_npcname("Geffen Shoplifter#n1")+"::OnActivate";
+				sleep 500;
+				npctalk "臉上掛著調皮的笑容！";
+				sleep 300;
+				npctalk "吉芬盜賊公會的公會長！吉芬扒手！";
+			}
+			end;
+		case 14:
+			donpcevent instance_npcname("#Talkcontrol")+"::OnStart";
+			donpcevent instance_npcname("#FireworksControl")+"::OnStart";
+			npctalk "今年錦標賽的驚奇～！";
+			sleep 300;
+			npctalk "無敵的戰士！"+'charname$+"！";
+			sleep 300;
+			donpcevent instance_npcname("Faymont#1")+"::OnActivate";
+			npctalk "而"+('sex ? "他" : "她")+"的對手～！！！";
+			sleep 300;
+			npctalk "以隆重的方式進入競技場。";
+			sleep 300;
+			npctalk "劍士城的驕傲與風格，費蒙特！";
+			npctalk "喔～是Prontera的選手啊！", instance_npcname("Prontera Spectator#a1");
+			sleep 300;
+			npctalk "別給Prontera丟臉！！", instance_npcname("Prontera Spectator#a2");
+			end;
+		case 15:
+			donpcevent instance_npcname("#Talkcontrol")+"::OnStart";
+			donpcevent instance_npcname("#FireworksControl")+"::OnStart";
+			npctalk "這可不是僥倖啊各位！";
+			sleep 300;
+			npctalk "令人矚目的新人！"+'charname$+"！";
+			sleep 300;
+			npctalk "而"+('sex ? "他" : "她")+"的對手～！！！";
+			sleep 500;
+			donpcevent instance_npcname("Ordre#1")+"::OnActivate";
+			sleep 300;
+			npctalk "誓言以榮譽之戰的人！";
+			sleep 300;
+			npctalk "自稱戰鬥大師的Ordre！";
+			end;
+		case 16:
+			donpcevent instance_npcname("#Talkcontrol")+"::OnStart";
+			donpcevent instance_npcname("#FireworksControl")+"::OnStart";
+			npctalk "突然間，實力超群！";
+			sleep 300;
+			npctalk "今年錦標賽的超級新人～！"+'charname$+"！";
+			sleep 300;
+			npctalk "而"+('sex ? "他" : "她")+"的對手～！！！";
+			sleep 500;
+			donpcevent instance_npcname("Blut Hase#1")+"::OnActivate";
+			sleep 300;
+			npctalk "外表可愛，卻殘酷地消滅敵人！";
+			sleep 300;
+			npctalk "血腥兔耳～！！Blut Hase！";
+			end;
+		case 17:
+			donpcevent instance_npcname("#Talkcontrol")+"::OnStart";
+			donpcevent instance_npcname("#FireworksControl")+"::OnStart";
+			npctalk "繼續第7回合！";
+			sleep 300;
+			npctalk "歡迎回來"+'charname$+"！";
+			sleep 300;
+			npctalk "而"+('sex ? "他" : "她")+"的對手～！！！";
+			sleep 300;
+			donpcevent instance_npcname("#Talkcontrol")+"::OnRndtalk";
+			npctalk "比我們見過的任何對手都更邪惡！";
+			sleep 500;
+			donpcevent instance_npcname("Kuro Akuma#1")+"::OnActivate";
+			sleep 300;
+			npctalk "惡魔之牙，Kuro Akuma！";
+			donpcevent instance_npcname("#Talkcontrol")+"::OnRndtalk";
+			end;
+		case 18:
+			donpcevent instance_npcname("#Talkcontrol")+"::OnStart";
+			donpcevent instance_npcname("#FireworksControl")+"::OnStart";
+			npctalk "A組第8回合開始！";
+			sleep 300;
+			npctalk "今年錦標賽的寵兒！";
+			sleep 300;
+			npctalk "盧恩‧米德加茲的新星，"+'charname$+"！";
+			sleep 300;
+			npctalk "而"+('sex ? "他" : "她")+"的對手～！！！";
+			sleep 300;
+			npctalk "看起來很強啊！", instance_npcname("Payon Spectator#a1");
+			sleep 250;
+			donpcevent instance_npcname("Ifodes#1")+"::OnActivate";
+			sleep 250;
+			npctalk "看起來又帥又強啊！", instance_npcname("Veins Spectator#a1");
+			sleep 250;
+			npctalk "慢如烏龜，快如野兔！";
+			sleep 300;
+			npctalk "盧恩‧米德加茲的瘋子！伊福德斯！";
+			donpcevent instance_npcname("#Talkcontrol")+"::OnRndtalk";
+			end;
+		case 19:
+			donpcevent instance_npcname("#Talkcontrol")+"::OnStart";
+			donpcevent instance_npcname("#FireworksControl")+"::OnStart";
+			npctalk "我們已進入這次比賽的第9回合！";
+			sleep 300;
+			npctalk "沒有人能阻止"+('sex ? "他" : "她")+"！";
+			sleep 300;
+			npctalk ""+('sex ? "他" : "她")+"的實力已經被人民認可！"+'charname$;
+			sleep 300;
+			npctalk "而"+('sex ? "他" : "她")+"的對手～！！！";
+			sleep 500;
+			donpcevent instance_npcname("Licheniyes#1")+"::OnActivate";
+			sleep 500;
+			donpcevent instance_npcname("#Talkcontrol")+"::OnRndtalk";
+			sleep 250;
+			npctalk "她看起來像個好女士，但你最好小心！";
+			sleep 300;
+			npctalk "她會像蛇一樣迅速地攻擊你！";
+			sleep 300;
+			npctalk "死亡女士！Licheniyes！";
+			donpcevent instance_npcname("#Talkcontrol")+"::OnRndtalk";
+			end;
+		case 20:
+			donpcevent instance_npcname("#Talkcontrol")+"::OnStart";
+			donpcevent instance_npcname("#FireworksControl")+"::OnStart";
+			npctalk "讓我們開始A組的第10回合！";
+			sleep 300;
+			npctalk "在這一邊，再次回來娛樂我們！";
+			sleep 300;
+			npctalk "不是別人，正是了不起的"+'charname$+"！";
+			sleep 250;
+			donpcevent instance_npcname("#Talkcontrol")+"::OnRndtalk";
+			sleep 250;
+			npctalk "而"+('sex ? "他" : "她")+"的對手～！！！";
+			sleep 250;
+			npctalk "盧恩‧米德加茲的誘惑者...";
+			sleep 500;
+			donpcevent instance_npcname("Odoric#1")+"::OnActivate";
+			sleep 500;
+			npctalk "你無法從她的曲線中移開視線！";
+			sleep 300;
+			npctalk "死亡歌姬！Odoric！";
+			donpcevent instance_npcname("#Talkcontrol")+"::OnRndtalk";
+			end;
+		case 21:
+			donpcevent instance_npcname("#Talkcontrol")+"::OnStart";
+			donpcevent instance_npcname("#FireworksControl")+"::OnStart";
+			npctalk "我們越來越接近終點了，接下來是準決賽！";
+			sleep 300;
+			npctalk "勝利從未停止跟著"+'charname$+"！";
+			sleep 300;
+			donpcevent instance_npcname("#Talkcontrol")+"::OnRndtalk";
+			sleep 250;
+			npctalk "而"+('sex ? "他" : "她")+"的對手～！！！";
+			sleep 500;
+			donpcevent instance_npcname("Ju#1")+"::OnActivate";
+			sleep 250;
+			npctalk "我聞到血腥味了...",instance_npcname("Loki#a2");
+			sleep 250;
+			npctalk "喔... 是個厲害的對手呢，不是嗎？",instance_npcname("Iris#a2");
+			sleep 500;
+			npctalk "隱藏在神秘的面紗之後...";
+			sleep 300;
+			npctalk "力量與速度的大師！Ju！";
+			donpcevent instance_npcname("#Talkcontrol")+"::OnRndtalk";
+			end;
+		case 22:
+			donpcevent instance_npcname("#Talkcontrol")+"::OnStart";
+			donpcevent instance_npcname("#FireworksControl")+"::OnStart";
+			npctalk "我們現在到了這次比賽的準決賽，這場比賽將決定A組的優勝者！";
+			sleep 150;
+			npctalk "克服一切困難獲勝，A組的黑馬，"+'charname$+"！";
+			sleep 150;
+			npctalk "而"+('sex ? "他" : "她")+"的對手～！！！";
+			if ('half) {
+				sleep 200;
+				donpcevent instance_npcname("Dwigh#1")+"::OnActivate";
+				sleep 150;
+				npctalk "魔法學院的首席教授，深受眾多弟子愛戴！";
+				sleep 150;
+				donpcevent instance_npcname("#Talkcontrol")+"::OnRndtalk";
+				sleep 150;
+				npctalk "戰鬥與智慧的指揮官！Dwigh！";
+			}	else {
+				sleep 150;
+				npctalk "來自科學之都Aldebaran的鍊金術師！";
+				sleep 200;
+				donpcevent instance_npcname("Fay Kanavian#1")+"::OnActivate";
+				sleep 200;
+				donpcevent instance_npcname("#Talkcontrol")+"::OnRndtalk";
+				sleep 150;
+				npctalk "菲‧卡納維安和她的人造生命體阿爾馮斯！";
+				}
+			end;
+		case 23:
+			donpcevent instance_npcname("#Talkcontrol")+"::OnStart";
+			donpcevent instance_npcname("#FireworksControl")+"::OnStart";
+			npctalk "一位之前默默無名的戰士";
+			sleep 150;
+			npctalk "儘管如此，在A組中無人能敵！";
+			sleep 150;
+			npctalk "今年最受矚目的參賽者！";
+			sleep 150;
+			npctalk "無敵的！"+'charname$+"！";
+			sleep 150;
+			npctalk "啊哈，這場比賽看起來會很有趣。",instance_npcname("Loki#a2");
+			sleep 150;
+			npctalk "而B組的冠軍～！！！";
+			sleep 150;
+			donpcevent instance_npcname("Fenrir#f")+"::OnActivate";
+			sleep 150;
+			npctalk "擁有不可思議力量的大魔導士！";
+			sleep 150;
+			npctalk "像颶風一樣席捲B組的參賽者！";
+			sleep 150;
+			npctalk "喔！這場比賽一定很精彩！",instance_npcname("Chaos#a2");
+			sleep 150;
+			npctalk "在整個Rune-Midgarts還有比她更強的法師嗎？！";
+			sleep 150;
+			npctalk "藍色法師！Fenris Fenrir～！！";
+			end;
+	}
+
+OnTalk1:
+	showscript "吉芬學院大師：開始吧！",getnpcid(0,instance_npcname(strnpcinfo(0)));
+	end;
+	
+OnTalk2:
+	if ('GMT_1QUE == 22) {
+		npctalk "A組的決賽結束了～！恭喜"+'charname$+"！"; 
+	}
+	else {
+		npctalk "A組的第"+callfunc("F_GetNumSuffix",('GMT_1QUE-10))+"場比賽結束了～！恭喜"+'charname$+"！"; 
+		sleep 6000;
+		npctalk "你可以花點時間治療你的傷口。";
+		sleep 6000;
+		npctalk "準備好進行下一回合時，請與錦標賽嚮導談話。";
+		sleep 300;
+	}
+	switch ('GMT_1QUE) {
+	case 11:
+	case 12:
+	case 14:
+	case 15:
+	case 17:
+	case 18:
+	case 20:
+	case 21:
+		break;
+	case 13:
+		npctalk "菲妮絲‧菲妮爾在B組取得了3連勝～！";
+		sleep 300;
+		break;
+	case 16:
+		npctalk "好的～！B組那邊傳來消息！";
+		sleep 300;
+		npctalk "當所有其他參賽者都在全力以赴時，";
+		sleep 300;
+		npctalk "菲妮爾正以風暴之姿席捲錦標賽，已經連贏5場了！";
+		sleep 250;
+		break;
+	case 19:
+		npctalk "越來越刺激了！更多B組的消息！";
+		sleep 300;
+		npctalk "菲妮絲‧菲妮爾繼續她的統治～！A組的選手們最好小心！";
+		sleep 300;
+		break;
+	case 22:
+		npctalk "B組也完成了他們的第12場比賽～！";
+		sleep 150;
+		npctalk "你聽過四屬性魔法嗎？有一位參賽者正在使用這個神秘的法術！";
+		sleep 150;
+		npctalk "她的名字正是Fenris Fenrir！";
+		sleep 150;
+		npctalk "這次錦標賽的決賽一定會很有挑戰性！";
+		sleep 150;
+		break;
+	}
+	hideoffnpc instance_npcname("Tournament Guide#gefMT");
+	hideoffnpc instance_npcname("Geffen Academy Master");
+	hideoffnpc instance_npcname("Tournament Healer#1");
+	end;
+
+OnTalk3:
+	npctalk "決賽開始了！開打吧！";
+	end;
+OnTalk4:
+	npctalk "今年吉芬魔法錦標賽的決賽結束了～！";
+	sleep 300;
+	npctalk "各位！感謝大家支持吉芬魔法錦標賽～！！";
+	sleep 300;
+	npctalk "今年吉芬魔法錦標賽的冠軍是"+'charname$+"～！！";
+	donpcevent instance_npcname("#FireworksControl")+"::OnWin";
+	end;
+
+OnInstanceInit:
+	hideonnpc instance_npcname("Tournament Guide#gefMT");
+	disablenpc instance_npcname("Arhi#1");
+	disablenpc instance_npcname("Dio Anemos#1");
+	disablenpc instance_npcname("Geffen Gangster#n1");
+	disablenpc instance_npcname("Geffen Bully#n1");
+	disablenpc instance_npcname("Geffen Shoplifter#n1");
+	disablenpc instance_npcname("Faymont#1");
+	disablenpc instance_npcname("Ordre#1");
+	disablenpc instance_npcname("Blut Hase#1");
+	disablenpc instance_npcname("Kuro Akuma#1");
+	disablenpc instance_npcname("Ifodes#1");
+	disablenpc instance_npcname("Licheniyes#1");
+	disablenpc instance_npcname("Odoric#1");
+	disablenpc instance_npcname("Ju#1");
+	disablenpc instance_npcname("Dwigh#1");
+	disablenpc instance_npcname("Fay Kanavian#1");
+	disablenpc instance_npcname("Fenrir#f");
+	end;
+	
+OnMobDead:
+	end;
+	
+}
+
+1@ge_st,1,1,1	script	#GMTcontroller	-1,{
+	end;
+OnStart:
+	.@map$ = instance_mapname("1@ge_st");
+	.@label$ = instance_npcname("#GMTcontroller")+"::OnMobDead";
+	'timeout = 180;
+	if ('GMT_1QUE == 23) 'timeout = 300;
+	mapannounce .@map$, "<魔法錦標賽廣播>：時間限制為" + ('timeout / 60) + "分鐘。",bc_blue; sleep 300;
+	mapannounce .@map$, "<魔法錦標賽廣播>：預備... 開始...",bc_blue; sleep 300;
+	mapannounce .@map$, "<魔法錦標賽廣播>：開戰！",bc_blue;
+	
+	donpcevent instance_npcname("#FireworksControl")+"::OnTurn";
+	initnpctimer;
+	
+	switch ('GMT_1QUE) {
+		case 11:
+			hideonnpc instance_npcname("Arhi#1");
+			monster(.@map$,114,50,"--ja--",2549,1,.@label$);
+			break;
+		case 12:
+			hideonnpc instance_npcname("Dio Anemos#1");
+			monster(.@map$,114,50,"--ja--",2550,1,.@label$);
+			break;
+		case 13:
+			if ('GMTQuest == 1) {
+				hideonnpc instance_npcname("Geffen Gangster#n1");
+				monster(.@map$,114,50,"--ja--",2553,1,.@label$);
+			} else if ('GMTQuest == 2) {
+				hideonnpc instance_npcname("Geffen Bully#n1");
+				monster(.@map$,114,50,"--ja--",2552,1,.@label$);
+			} else {
+				hideonnpc instance_npcname("Geffen Shoplifter#n1");
+				monster(.@map$,114,50,"--ja--",2551,1,.@label$);
+			}
+			break;
+		case 14:
+			hideonnpc instance_npcname("Faymont#1");
+			monster(.@map$,114,50,"--ja--",2554,1,.@label$);
+			break;
+		case 15:
+			hideonnpc instance_npcname("Ordre#1");
+			monster(.@map$,114,50,"--ja--",2555,1,.@label$);
+			break;
+		case 16:
+			hideonnpc instance_npcname("Blut Hase#1");
+			monster(.@map$,114,50,"--ja--",2556,1,.@label$);
+			break;
+		case 17:
+			hideonnpc instance_npcname("Kuro Akuma#1");
+			monster(.@map$,114,50,"--ja--",2557,1,.@label$);
+			break;
+		case 18:
+			hideonnpc instance_npcname("Ifodes#1");
+			monster(.@map$,114,50,"--ja--",2558,1,.@label$);
+			break;
+		case 19:
+			hideonnpc instance_npcname("Licheniyes#1");
+			monster(.@map$,114,50,"--ja--",2559,1,.@label$);
+			break;
+		case 20:
+			hideonnpc instance_npcname("Odoric#1");
+			monster(.@map$,114,50,"--ja--",2560,1,.@label$);
+			break;
+		case 21:
+			hideonnpc instance_npcname("Ju#1");
+			monster(.@map$,114,50,"--ja--",2561,1,.@label$);
+			break;
+		case 22:
+			if ('half) {
+				hideonnpc instance_npcname("Dwigh#1");
+				monster(.@map$,114,50,"--ja--",2562,1,.@label$);
+			}
+			else {
+				hideonnpc instance_npcname("Fay Kanavian#1");
+				monster(.@map$,114,50,"--ja--",2563,1,.@label$);
+				donpcevent instance_npcname("#GMTHomun")+"::OnSummon";
+			}
+			
+			break;
+		case 23:
+			hideonnpc instance_npcname("Fenrir#f");
+			monster(.@map$,114,50,"--ja--",2564,1,.@label$);
+			'BossID = $@mobid[0];
+			donpcevent instance_npcname("Geffen Academy Master")+"::OnTalk3";
+			end;
+	}
+	'BossID = $@mobid[0];
+		
+	donpcevent instance_npcname("Geffen Academy Master")+"::OnTalk1";
+	end;
+OnTimeout:
+	end;
+OnMobDead:
+	'timeout_exit = 1;
+	
+	switch ('GMT_1QUE) {
+		case 11: donpcevent instance_npcname("Arhi#1")+"::OnDefeat"; break;
+		case 12: donpcevent instance_npcname("Dio Anemos#1")+"::OnDefeat"; break;
+		case 13:
+			if ('GMTQuest == 1) { donpcevent instance_npcname("Geffen Gangster#n1")+"::OnDefeat"; }
+			else if ('GMTQuest == 2) { donpcevent instance_npcname("Geffen Bully#n1")+"::OnDefeat"; }
+			else { donpcevent instance_npcname("Geffen Shoplifter#n1")+"::OnDefeat"; }
+			break;
+		case 14: donpcevent instance_npcname("Faymont#1")+"::OnDefeat"; break;
+		case 15: donpcevent instance_npcname("Ordre#1")+"::OnDefeat"; break;
+		case 16: donpcevent instance_npcname("Blut Hase#1")+"::OnDefeat"; break;
+		case 17: donpcevent instance_npcname("Kuro Akuma#1")+"::OnDefeat"; break;
+		case 18: donpcevent instance_npcname("Ifodes#1")+"::OnDefeat"; break;
+		case 19: donpcevent instance_npcname("Licheniyes#1")+"::OnDefeat"; break;
+		case 20: donpcevent instance_npcname("Odoric#1")+"::OnDefeat"; break;
+		case 21: donpcevent instance_npcname("Ju#1")+"::OnDefeat"; break;
+		case 22:
+			if ('half) {
+				donpcevent instance_npcname("Dwigh#1")+"::OnDefeat";
+			}
+			else {
+				donpcevent instance_npcname("Fay Kanavian#1")+"::OnDefeat";
+				donpcevent instance_npcname("#GMTHomun")+"::OnEnd";
+			}
+			
+			break;
+		case 23:
+			donpcevent instance_npcname("Fenrir#f")+"::OnDefeat";
+			donpcevent instance_npcname("Geffen Academy Master")+"::OnTalk4";
+			end;
+	}
+	
+	mapannounce instance_mapname("1@ge_st"), "<魔法錦標賽廣播>："+'charname$+"贏得了這一回合！",bc_blue;
+	donpcevent instance_npcname("Geffen Academy Master")+"::OnTalk2";
+	end;
+OnTimer1000:
+	'timeout--;
+	
+	if ('timeout_exit) {
+		'timeout_exit = 0;
+		stopnpctimer;
+		end;
+	}
+	
+	switch('timeout) {
+		case 240: mapannounce instance_mapname("1@ge_st"), "<魔法錦標賽廣播>：剩餘時間4分鐘，比賽越來越激烈了！",bc_blue; break;
+		case 180: mapannounce instance_mapname("1@ge_st"), "<魔法錦標賽廣播>：剩餘時間3分鐘，比賽已經非常激烈了！",bc_blue; break;
+		case 120: mapannounce instance_mapname("1@ge_st"), "<魔法錦標賽廣播>：剩餘時間2分鐘，我們正衝向終點！",bc_blue; break;
+		case  90: mapannounce instance_mapname("1@ge_st"), "<魔法錦標賽廣播>：剩餘時間1分30秒，比賽已過半！",bc_blue; break;
+		case  60: mapannounce instance_mapname("1@ge_st"), "<魔法錦標賽廣播>：剩餘時間1分鐘，比賽即將結束！",bc_blue; break;
+		case  30: mapannounce instance_mapname("1@ge_st"), "<魔法錦標賽廣播>：剩餘時間30秒，回合即將結束！",bc_blue; break;
+		case  10: mapannounce instance_mapname("1@ge_st"), "<魔法錦標賽廣播>：剩餘10秒！",bc_blue; break;
+		case   5: mapannounce instance_mapname("1@ge_st"), "<魔法錦標賽廣播>：5！",bc_blue; break;
+		case   4: mapannounce instance_mapname("1@ge_st"), "<魔法錦標賽廣播>：4！",bc_blue; break;
+		case   3: mapannounce instance_mapname("1@ge_st"), "<魔法錦標賽廣播>：3！",bc_blue; break;
+		case   2: mapannounce instance_mapname("1@ge_st"), "<魔法錦標賽廣播>：2！",bc_blue; break;
+		case   1: mapannounce instance_mapname("1@ge_st"), "<魔法錦標賽廣播>：1！",bc_blue; break;
+		case   0:
+			stopnpctimer;
+			donpcevent instance_npcname("#GMTcontroller") + "::OnTimeout2";
+			end;
+	}
+	
+	initnpctimer;
+	end;
+OnTimeout2:
+	mapannounce instance_mapname("1@ge_st"), "<魔法錦標賽廣播>：時間到！裁判將決定這一回合的勝者！",bc_blue;	
+	
+	setcell instance_mapname("1@ge_st"), 50, 50, 50, 50, cell_walkable, 1;
+	if (unitexists('BossID))
+		unitwarp 'BossID, instance_mapname("1@ge_st"), 50, 50;
+	killmonster instance_mapname("1@ge_st"), instance_npcname("#GMTcontroller")+"::OnTimeout";
+	'BossID = 0;
+	
+	if ('HomID) {
+		killmonster instance_mapname("1@ge_st"),instance_npcname("#GMTHomun")+"::OnHomJR";
+		killmonster instance_mapname("1@ge_st"),instance_npcname("#GMTHomun")+"::OnHomDead";
+		'HomID = 0;
+	}
+	
+	sleep 300;
+	hideoffnpc instance_npcname("Geffen Academy Master");
+//	npctalk "投票結果出爐了...優勝者是...",instance_npcname("Geffen Academy Master");
+//	sleep 250;
+	npctalk "第1位裁判的分數！"+rand(100)+" - "+rand(100)+"", "Geffen Academy Master";
+	sleep 250;
+	npctalk "第2位裁判的分數！"+rand(100)+" - "+rand(100)+"", "Geffen Academy Master";
+	sleep 250;
+	npctalk "第3位裁判的分數！"+rand(100)+" - "+rand(100)+"", "Geffen Academy Master";
+	sleep 250;
+	
+	switch ('GMT_1QUE) {
+		case 11:
+			enablenpc instance_npcname("Arhi#1");
+			donpcevent instance_npcname("Arhi#1")+"::OnVictory";
+			.@defeat$ = "新手阿爾希！";
+			break;
+		case 12:
+			enablenpc instance_npcname("Dio Anemos#1");
+			donpcevent instance_npcname("Dio Anemos#1")+"::OnVictory";
+			.@defeat$ = "魔法學徒迪奧‧阿涅莫斯！";
+			break;
+		case 13:
+			if ('GMTQuest == 1) {
+				enablenpc instance_npcname("Geffen Gangster#n1");
+				donpcevent instance_npcname("Geffen Gangster#n1")+"::OnVictory";
+				.@defeat$ = "吉芬流氓！";
+			} else if ('GMTQuest == 2) {
+				enablenpc instance_npcname("Geffen Bully#n1");
+				donpcevent instance_npcname("Geffen Bully#n1")+"::OnVictory";
+				.@defeat$ = "吉芬惡霸！";
+				break;
+			} else {
+				enablenpc instance_npcname("Geffen Shoplifter#n1");
+				donpcevent instance_npcname("Geffen Shoplifter#n1")+"::OnVictory";
+				.@defeat$ = "吉芬順手牽羊賊！";
+				break;
+			}
+			break;
+		case 14:
+			enablenpc instance_npcname("Faymont#1");
+			donpcevent instance_npcname("Faymont#1")+"::OnVictory";
+			.@defeat$ = "劍士城的驕傲與風格，費蒙特！";
+			break;
+		case 15:
+			enablenpc instance_npcname("Ordre#1");
+			donpcevent instance_npcname("Ordre#1")+"::OnVictory";
+			.@defeat$ = "自稱戰鬥大師的奧德爾！";
+			break;
+		case 16:
+			enablenpc instance_npcname("Blut Hase#1");
+			donpcevent instance_npcname("Blut Hase#1")+"::OnVictory";
+			.@defeat$ = "血腥兔耳～！！布魯特‧哈澤！";
+			break;
+		case 17:
+			enablenpc instance_npcname("Kuro Akuma#1");
+			donpcevent instance_npcname("Kuro Akuma#1")+"::OnVictory";
+			.@defeat$ = "惡魔之牙！黑惡魔！";
+			break;
+		case 18:
+			enablenpc instance_npcname("Ifodes#1");
+			donpcevent instance_npcname("Ifodes#1")+"::OnVictory";
+			.@defeat$ = "盧恩‧米德加茲的狂人！伊福德斯！";
+			break;
+		case 19:
+			enablenpc instance_npcname("Licheniyes#1");
+			donpcevent instance_npcname("Licheniyes#1")+"::OnVictory";
+			.@defeat$ = "死亡女士！雷切尼耶斯！";
+			break;
+		case 20:
+			enablenpc instance_npcname("Odoric#1");
+			donpcevent instance_npcname("Odoric#1")+"::OnVictory";
+			.@defeat$ = "死亡歌姬！奧多里克！";
+			break;
+		case 21:
+			enablenpc instance_npcname("Ju#1");
+			donpcevent instance_npcname("Ju#1")+"::OnVictory";
+			.@defeat$ = "力量與速度的大師！朱！";
+			break;
+		case 22:
+			if ('half) {
+				enablenpc instance_npcname("Dwigh#1");
+				donpcevent instance_npcname("Dwigh#1")+"::OnVictory";
+				.@defeat$ = "戰鬥與智謀的指揮官！德薇！";
+				break;
+			} else {
+				enablenpc instance_npcname("Fay Kanavian#1");
+				donpcevent instance_npcname("Fay Kanavian#1")+"::OnVictory";
+				.@defeat$ = "菲‧卡納維安和她的人造生命體阿爾馮斯！";
+				
+				if ('HomID) {
+					killmonster instance_mapname("1@ge_st"),instance_npcname("#GMTHomun")+"::OnHomJR";
+					killmonster instance_mapname("1@ge_st"),instance_npcname("#GMTHomun")+"::OnHomDead";
+					'HomID = 0;
+				}
+				break;
+			}
+			break;
+		case 23:
+			enablenpc instance_npcname("Fenrir#f");
+			donpcevent instance_npcname("Fenrir#f")+"::OnVictory";
+			.@defeat$ = "藍色魔法師！菲妮絲‧菲妮爾～！！";
+			break;
+	}
+	
+	npctalk "A組第"+callfunc("F_GetNumSuffix",('GMT_1QUE-10))+"場比賽由裁判判定...勝者是！"+.@defeat$, "Geffen Academy Master";
+	sleep 250;
+	//donpcevent instance_npcname("#DEATHGMT")+"::OnLoseRound";
+	npctalk "給落敗的參賽者熱烈的掌聲。", "Geffen Academy Master";
+	sleep 250;
+	npctalk "落敗的參賽者請離開競技場！", "Geffen Academy Master";
+	sleep 300;
+	movenpc instance_npcname("#gefmagic_warp02"),120,213;
+	movenpc instance_npcname("#invisGMTquests"),120,61;
+	
+	donpcevent instance_npcname("Fenrir#e1")+"::OnEnable";
+	donpcevent instance_npcname("Chaos#e1")+"::OnEnable";
+	donpcevent instance_npcname("Iris#e1")+"::OnEnable";
+	donpcevent instance_npcname("Lydia#e1")+"::OnEnable";
+	donpcevent instance_npcname("Loki#e1")+"::OnEnable";
+	end;
+	
+OnStop:
+	stopnpctimer;
+	end;
+}
+
+1@ge_st,1,1,1	script	#GMTHomun	HIDDEN_NPC,{
+end;
+
+OnSummon:
+	initnpctimer;
+	monster (instance_mapname("1@ge_st"), 114,50,"--ja--",2565,1, instance_npcname("#GMTHomun")+"::OnHomDead");
+	'HomID = $@mobid[0];
+	end;
+
+OnTimer10000:
+	if (!'BossID) {
+		stopnpctimer;
+		disablenpc instance_npcname("#GMTHomun");
+		end;
+	}
+	
+	initnpctimer;
+	
+	if (unitexists('HomID) && unitexists('BossID)) {
+		getunitdata 'BossID,.@bossdata;
+		getunitdata 'HomID,.@homdata;
+			if (distance(.@bossdata[6],.@bossdata[7],.@homdata[6],.@homdata[7]) > 10) {
+				unittalk 'BossID,"阿爾馮斯，過來！";
+				sleep 500;
+				if (unitexists('HomID))
+					unitwarp 'HomID, instance_mapname("1@ge_st"),.@bossdata[6],.@bossdata[7];
+			}
+	}
+	else {
+		if (mobcount(instance_mapname("1@ge_st"),instance_npcname("#GMTHomun")+"::OnHomJR")) { end; }
+		if (unitexists('BossID)) {
+			getunitdata 'BossID,.@bossdata;
+			unittalk 'BossID, "阿爾馮斯，我會復活你的！";
+			areamonster instance_mapname("1@ge_st"),.@bossdata[6]-2,.@bossdata[7]-2,.@bossdata[6]+2,.@bossdata[7]+2,"--ja--",2566,3,instance_npcname("#GMTHomun")+"::OnHomJR";
+		}
+	}
+	end;
+
+OnHomDead:
+	initnpctimer;
+	'HomID = 0;
+	end;
+
+OnHomJR:
+	end;
+
+OnEnd:
+	stopnpctimer;
+	if ('HomID) { 
+		killmonster instance_mapname("1@ge_st"),instance_npcname("#GMTHomun")+"::OnHomJR";
+		killmonster instance_mapname("1@ge_st"),instance_npcname("#GMTHomun")+"::OnHomDead";
+	}
+	disablenpc instance_npcname("#GMTHomun");
+	end;
+}
+
+
+1@ge_st,111,57,4	script	Tournament Healer#1	569,{ //83649 (hide) 
+	mes "[ Tournament Healer ]";
+	mes "上一回合的優勝者可以接受我的治療。";
+	next;
+		if (select ("治療", "取消") == 2) {
+			mes "[ Tournament Healer ]";
+			mes "看來你不需要治療。";
+			close;
+		}
+	mes "[ Tournament Healer ]";
+	mes "請享用。";
+	mes "下一回合加油！";
+	percentheal 100,100;
+	specialeffect2 EF_HEAL;
+	close2;
+	hideonnpc instance_npcname("Tournament Healer#1"); // 83649
+	end;
+OnInstanceInit:
+	hideonnpc instance_npcname("Tournament Healer#1");
+	end;
+}
+
+1@ge_st,1,1,1	script	#FireworksControl	-1,{
+end;
+OnStart:
+	initnpctimer;
+		for ( .@i = 11; .@i <= 20; .@i++ ) {
+			specialeffect .effect[rand(getarraysize(.effect))], AREA, instance_npcname("#fireworks_" +.@i);
+		}
+	end;
+OnTimer6000:
+	initnpctimer;
+		for ( .@i = 0; .@i < 5; .@i++) {
+			specialeffect .effect[rand(getarraysize(.effect))], AREA, instance_npcname("#fireworks_" + rand(11,20));
+		}
+	end;
+
+OnTurn:
+	stopnpctimer;
+	end;
+
+OnWin:
+	for ( .@i = 1; .@i <= 5; .@i++ ) {
+		specialeffect EF_LORD, AREA, instance_npcname("#fireworks_f" + .@i);
+	}
+	sleep 300;
+	for ( .@i = 1; .@i <= 5; .@i++ ) {
+		specialeffect EF_SIGHTRASHER, AREA, instance_npcname("#fireworks_f" + .@i);
+	}
+	sleep 500;
+	for ( .@i = 1; .@i <= 5; .@i++ ){
+		specialeffect EF_STORMGUST, AREA, instance_npcname("#fireworks_f" + .@i);
+	}
+	sleep 300;
+	for ( .@i = 1; .@i <= 5; .@i++ ) {
+		specialeffect EF_VIOLENTGALE, AREA, instance_npcname("#fireworks_f" + .@i);
+	}
+	end;
+OnInstanceInit:
+	setarray .effect, EF_THUNDERSTORM, EF_STORMGUST, EF_METEORSTORM;
+	end;
+}
+
+1@ge_st,102,42,0	script	#fireworks_11	139,{ end; }
+1@ge_st,100,60,0	duplicate(#fireworks_11)	#fireworks_12	139
+1@ge_st,109,60,0	duplicate(#fireworks_11)	#fireworks_13	139
+1@ge_st,118,60,0	duplicate(#fireworks_11)	#fireworks_14	139
+1@ge_st,126,59,0	duplicate(#fireworks_11)	#fireworks_15	139
+1@ge_st,126,37,0	duplicate(#fireworks_11)	#fireworks_16	139
+1@ge_st,118,36,0	duplicate(#fireworks_11)	#fireworks_17	139
+1@ge_st,109,36,0	duplicate(#fireworks_11)	#fireworks_18	139
+1@ge_st,100,36,0	duplicate(#fireworks_11)	#fireworks_19	139
+1@ge_st,92,37,0	duplicate(#fireworks_11)	#fireworks_20	139
+1@ge_st,112,52,0	duplicate(#fireworks_11)	#fireworks_f1	139
+1@ge_st,112,42,0	duplicate(#fireworks_11)	#fireworks_f2	139
+1@ge_st,102,52,0	duplicate(#fireworks_11)	#fireworks_f3	139
+1@ge_st,102,52,0	duplicate(#fireworks_11)	#fireworks_f4	139
+1@ge_st,102,42,0	duplicate(#fireworks_11)	#fireworks_f5	139
+
+1@ge_st,1,1,1	script	#Talkcontrol	-1,{
+end;
+
+OnStart:
+	'Talkcounter = 0;
+	initnpctimer;
+	end;
+
+OnTimer5000:
+	'Talkcounter++;
+	if ('Talkcounter <4)
+	initnpctimer;
+OnRndtalk:
+	.@iter = rand(1,3);
+	for (.@i = 0; .@i <.@iter ;.@i++) {
+	.@group = rand(30);
+	if (.@group <18) {
+		showscript 'audience$[rand(getarraysize('audience$))],getnpcid(0,instance_npcname("Tournament Spectator#"+rand(70,257)));
+		showscript 'audience$[rand(getarraysize('audience$))],getnpcid(0,instance_npcname("Tournament Spectator#"+rand(70,257)));
+	} else if (.@group <23) {
+		showscript 'student$[rand(getarraysize('student$))],getnpcid(0,instance_npcname("Magic Academy Student#" + rand(1,5)));
+	} else {
+		.@id = rand(getarraysize('tourist$));
+		showscript 'touristname2$[.@id]+'tourist$[.@id],getnpcid(0,instance_npcname('touristname$[.@id]));
+	}
+	sleep rand(2,5) * 100;
+	}
+	end;
+
+OnTimer13000:
+	stopnpctimer;
+	.@iter = rand(1,3);
+		for ( .@i = 0; .@i <.@iter; .@i++ ) {
+			.@group = rand(30);
+			
+				if ( .@group <18) {
+					showscript 'audience$[rand(getarraysize('audience$))],getnpcid(0,instance_npcname("Tournament Spectator#"+rand(70,257)));
+					showscript 'audience$[rand(getarraysize('audience$))],getnpcid(0,instance_npcname("Tournament Spectator#"+rand(70,257)));
+				} else if (.group <23) {
+					showscript 'student$[rand(getarraysize('student$))],getnpcid(0,instance_npcname("Magic Academy Student#" + rand(1,5)));
+				} else {
+					.@id = rand(getarraysize('tourist$));
+					showscript 'touristname2$[.@id]+'tourist$[.@id],getnpcid(0,instance_npcname('touristname$[.@id]));
+				}
+					
+	
+			sleep rand(2,5)*100;
+		}
+	end;
+
+OnInstanceInit:
+	setarray 'audience$,
+		"大賽觀眾：我一直在等這回合！",
+		"大賽觀眾：希望這回合是場有趣的對戰！",
+		"大賽觀眾：哦！啊！哦！啊！",
+		"大賽觀眾：喔，終於開始了！",
+		"大賽觀眾：快開始吧！戰鬥！來吧，開始！",
+		"大賽觀眾：那個人是第一次嗎？我覺得他很強啊！",
+		"大賽觀眾：你覺得誰會贏？",
+		"大賽觀眾：來吧，開始！",
+		"大賽觀眾：快開打吧！",
+		"大賽觀眾：我覺得我有危險...",
+		"大賽觀眾：我指望那個"+('sex ? "傢伙" : "女孩")+"輸掉！",
+		"大賽觀眾：真為那傢伙感到可惜！加油！",
+		"大賽觀眾：他太厲害了！你一定行的！加油！",
+		"大賽觀眾：我在這裡玩得好開心！",
+		"大賽觀眾：加油！～～",
+		"大賽觀眾：讓我們看看你的實力"+'charname$+"！",
+		"大賽觀眾：他這回合大概會輸。",
+		"大賽觀眾：這次比賽有很多優秀的參賽者。",
+		"大賽觀眾：不要害怕，加油！",
+		"大賽觀眾：快開始了吧？",
+		"大賽觀眾：光是看就很好玩了！",
+		"大賽觀眾：我手心都在出汗...",
+		"大賽觀眾：來吧出發！";
+
+	setarray 'student$,
+		"魔法學院學生：雅～呼～",
+		"魔法學院學生：哇，我好緊張！",
+		"魔法學院學生：兩位請加油！來吧！";
+
+	setarray 'tourist$,
+		" : 哦，氣氛開始熱絡起來了...",
+		" : 真是令人振奮！",
+		" : 沒有佩昂的選手對吧？",
+		" : 這裡的氣氛真好！",
+		" : 喔！加油！",
+		" : 這些參賽者真有活力！",
+		" : 也是好事...",
+		" : 不要太快輸掉！哦！～";
+
+	setarray 'touristname$,
+		"Prontera Spectator#a1",
+		"Prontera Spectator#a2",
+		"Payon Spectator#a1",
+		"Payon Spectator#a2",
+		"Alberta Spectator#a1",
+		"Alberta Spectator#a2",
+		"Veins Spectator#a1",
+		"Comodo Spectator#a1";
+		
+	setarray 'touristname2$,
+		"Prontera Spectator",
+		"Prontera Spectator",
+		"Payon Spectator",
+		"Payon Spectator",
+		"Alberta Spectator",
+		"Alberta Spectator",
+		"Veins Spectator",
+		"Comodo Spectator";
+		end;
+
+}
+
+1@ge_st,106,62,6	script	Loki#a2	512,{}
+1@ge_st,108,62,6	script	Chaos#a2	683,{}
+1@ge_st,111,62,4	script	Iris#a2	666,{}
+1@ge_st,112,62,4	script	Lydia#a2	10010,{}
+
+// ================================================================
+// 對手
+// ================================================================
+1@ge_st,114,50,4	script	Arhi#1	670,{
+end;
+
+OnActivate:
+	enablenpc instance_npcname("Arhi#1");
+	npctalk "第一場比賽總是讓我緊張～！";
+	sleep 300;
+	npctalk "我能贏嗎？";
+	sleep 300;
+	npctalk "我想沒問題，這個"+('sex ? "傢伙" : "女孩")+"看起來很弱。";
+	sleep 300;
+	npctalk "好吧，放輕鬆～！";
+	sleep 300;
+	npctalk "啊...終於，快要開始了！";
+	sleep 300;
+	npctalk "放輕鬆～！";
+	sleep 300;
+	donpcevent instance_npcname("#GMTcontroller")+"::OnStart";
+	end;
+
+OnDefeat:
+	hideoffnpc instance_npcname("Arhi#1");
+	sleep 250;
+	npctalk "啊...我輸了第一場...";
+	sleep 300;
+	npctalk "我怎麼面對家人...";
+	sleep 300;
+	npctalk "太丟臉了...";
+	sleep 300;
+	npctalk "啊...朋友們會笑我的...";
+	sleep 300;
+	npctalk "嗚...";
+	sleep 250;	
+	hideonnpc instance_npcname("Arhi#1");
+	sleep 250;
+	movenpc instance_npcname("Arhi#z1_0et"),145,125;
+	hideoffnpc instance_npcname("Tournament Guide#gefMT");
+	disablenpc instance_npcname("Arhi#1");
+	end;
+	
+OnVictory:
+	hideoffnpc instance_npcname("Arhi#1");
+	sleep 250;
+	npctalk "我就知道我會贏！";
+	sleep 300;
+	npctalk "我太放心了！";
+	sleep 300;
+	npctalk "我打敗了一個弱小的對手。";
+	sleep 300;
+	npctalk "雅虎！";
+	sleep 800;
+	instance_warpall instance_mapname("1@gef"),120,61, instance_id();
+	end;
+	
+}
+
+1@ge_st,114,50,4	script	Dio Anemos#1	669,{
+end;
+
+OnActivate:
+	npctalk "第二回合啊...";
+	sleep 300;
+	npctalk "你看起來是個弱小的對手。";
+	sleep 300;
+	npctalk "我覺得對你我有很好的機會。";
+	sleep 300;
+	npctalk "我希望比賽趕快開始...";
+	sleep 300;
+	npctalk "如果我快點結束，也許可以去買些餅乾！";
+	sleep 300;
+	npctalk "好吧，開始吧！";
+	sleep 300;
+	npctalk "無聊...",instance_npcname("Loki#a2");
+	donpcevent instance_npcname("#GMTcontroller")+"::OnStart";
+	end;
+
+OnDefeat:
+	hideoffnpc instance_npcname("Dio Anemos#1");
+	sleep 250;
+	npctalk "天啊....";
+	sleep 300;
+	npctalk "我輸了...";
+	sleep 300;
+	npctalk "啊...還是輸給這個路人...";
+	sleep 300;
+	npctalk "我的技術變差了...";
+	sleep 300;
+	npctalk "太悲哀了...";
+	sleep 300;
+	npctalk "啊啊啊！為什麼？...";
+	sleep 250;
+	hideonnpc instance_npcname("Dio Anemos#1");
+	sleep 250;
+	movenpc instance_npcname("Dio Anemos#z1_0et"),91,117;
+	disablenpc instance_npcname("Dio Anemos#1");
+	end;
+	
+OnVictory:
+	hideoffnpc instance_npcname("Dio Anemos#1");
+	sleep 250;
+	npctalk "呼...真輕鬆。";
+	sleep 300;
+	npctalk "你應該回家找媽媽餵你吃飯！";
+	sleep 300;
+	npctalk "哈哈哈哈～！！！！";
+	sleep 300;
+	npctalk "該準備下一場比賽了。";
+	sleep 800;
+	instance_warpall instance_mapname("1@gef"),120,61, instance_id();
+	end;
+	
+}
+
+1@ge_st,114,50,4	script	Geffen Gangster#n1	682,{
+end;
+
+OnActivate:
+	npctalk "嗯，你就是之前那個小鬼...";
+	sleep 300;
+	npctalk "我要給你上一課！";
+	sleep 300;
+	npctalk "輪到我教訓你了！";
+	sleep 300;
+	npctalk "先解決你，然後再回去找那個卡普拉...";
+	sleep 300;
+	npctalk "你有什麼本事啊小子？！";
+	sleep 300;
+	npctalk "受死吧！";
+	sleep 300;
+	donpcevent instance_npcname("#GMTcontroller")+"::OnStart";
+	end;
+
+OnDefeat:
+	hideoffnpc instance_npcname("Geffen Gangster#n1");
+	sleep 250;
+	npctalk "我被擊敗了！這說不通！";
+	sleep 300;
+	npctalk "真不敢相信我輸給了你！";
+	sleep 300;
+	npctalk "在美腿卡普拉面前丟臉...！";
+	sleep 300;
+	npctalk "嗚..這不可能！";
+	sleep 300;
+	npctalk "我不該獨自承受這種沮喪！";
+	sleep 300;
+	npctalk "我得去劍士城看卡普拉小姐了呼呼呼...";
+	sleep 250;
+	hideonnpc instance_npcname("Geffen Gangster#n1");
+	sleep 250;
+	disablenpc instance_npcname("Geffen Gangster#n1");
+	end;
+	
+OnVictory:
+	hideoffnpc instance_npcname("Geffen Gangster#n1");
+	sleep 250;
+	npctalk "這才是我真正的實力！";
+	sleep 300;
+	npctalk "呼呼...那個...卡普拉...！";
+	sleep 300;
+	npctalk "我想回到我的卡普拉身邊～！！";
+	sleep 300;
+	npctalk "呼呼呼呼呼...";
+	sleep 800;
+	instance_warpall instance_mapname("1@gef"),120,61, instance_id();
+	end;
+}
+
+1@ge_st,114,50,4	script	Geffen Bully#n1	681,{
+end;
+
+OnActivate:
+	npctalk "你等著，馬上就讓你出局！";
+	sleep 300;
+	npctalk "今天我要好好揍你一頓！";
+	sleep 300;
+	npctalk "把你的Zeny交出來！";
+	sleep 300;
+	npctalk "我會讓你哭著回家！";
+	sleep 300;
+	npctalk "我會讓你體驗我20年的霸凌經驗。";
+	sleep 300;
+	npctalk "你死定了！";
+	sleep 300;
+	donpcevent instance_npcname("#GMTcontroller")+"::OnStart";
+	end;
+
+OnDefeat:
+	hideoffnpc instance_npcname("Geffen Bully#n1");
+	sleep 250;
+	npctalk "真不敢相信你打敗了我...";
+	sleep 300;
+	npctalk "不可能！";
+	sleep 300;
+	npctalk "這不可能！我只是想多弄些Zeny！";
+	sleep 300;
+	npctalk "現在我會成為整個吉芬的笑柄！";
+	sleep 300;
+	npctalk "啊！啊啊！！不可能！！！";
+	sleep 250;
+	hideonnpc instance_npcname("Geffen Bully#n1");
+	sleep 250;
+	disablenpc instance_npcname("Geffen Bully#n1");
+	end;
+	
+OnVictory:
+	hideoffnpc instance_npcname("Geffen Bully#n1");
+	sleep 250;
+	npctalk "你！你還剩多少Zeny？";
+	sleep 300;
+	npctalk "你之前惹過我一次！";
+	sleep 300;
+	npctalk "現在我讓你無話可說了吧！";
+	sleep 300;
+	npctalk "別再出現在吉芬了！";
+	sleep 800;
+	instance_warpall instance_mapname("1@gef"),120,61, instance_id();
+	end;
+	
+}
+
+1@ge_st,114,50,4	script	Geffen Shoplifter#n1	671,{
+end;
+
+OnActivate:
+	npctalk "這裡聚集了好多人。";
+	sleep 300;
+	npctalk "我以為這裡會有好東西可以偷";
+	sleep 300;
+	npctalk "但太引人注目了什麼都偷不到。";
+	sleep 300;
+	npctalk "啊...這不行...";
+	sleep 300;
+	npctalk "我想就參加比賽吧...";
+	sleep 300;
+	npctalk "好吧～！總之贏就對了！";
+	sleep 300;
+	donpcevent instance_npcname("#GMTcontroller")+"::OnStart";
+	end;
+
+OnDefeat:
+	hideoffnpc instance_npcname("Geffen Shoplifter#n1");
+	sleep 250;
+	npctalk "天啊...我被擊敗了。";
+	sleep 300;
+	npctalk "我花太多時間偷東西了。";
+	sleep 300;
+	npctalk "我的戰鬥力下降了。";
+	sleep 300;
+	npctalk "啊...不會吧...";
+	sleep 300;
+	npctalk "如果我想保住公會會長的位置，需要更多訓練...";
+	sleep 300;
+	npctalk "好吧，我閃了！";
+	sleep 250;
+	hideonnpc instance_npcname("Geffen Shoplifter#n1");
+	sleep 250;
+	disablenpc instance_npcname("Geffen Shoplifter#n1");
+	end;
+	
+OnVictory:
+	hideoffnpc instance_npcname("Geffen Shoplifter#n1");
+	sleep 250;
+	npctalk "我知道，我真的很厲害。";
+	sleep 300;
+	npctalk "好！繼續贏下去～！！";
+	sleep 300;
+	npctalk "我應該盡可能多拿獎勵～！";
+	sleep 300;
+	npctalk "你該回家了～再見～！";
+	sleep 800;
+	instance_warpall instance_mapname("1@gef"),120,61, instance_id();
+	end;
+}
+
+1@ge_st,114,50,4	script	Faymont#1	672,{
+end;
+
+OnActivate:
+	enablenpc instance_npcname("Faymont#1");
+	npctalk "你看看...這個參賽者似乎...";
+	sleep 300;
+	npctalk "只是到現在為止都很幸運而已！";
+	sleep 300;
+	npctalk "我真不想弄髒我的手。";
+	sleep 300;
+	npctalk "我會用優雅的方式解決...";
+	sleep 300;
+	npctalk "咳咳...看來要開始了。";
+	sleep 300;
+	npctalk "如果我快點結束，就能去買那個新頭飾了...";
+	npctalk "加油！", instance_npcname("Prontera Spectator#a1");
+	sleep 300;
+	donpcevent instance_npcname("#GMTcontroller")+"::OnStart";
+	end;
+
+OnDefeat:
+	hideoffnpc instance_npcname("Faymont#1");
+	sleep 250;
+	npctalk "怎麼會...我怎麼會輸？！...";
+	sleep 300;
+	npctalk "還是輸給那個沒品味的"+('sex ? "傢伙" : "女孩")+"...";
+	sleep 300;
+	npctalk "太丟人了...";
+	sleep 300;
+	npctalk "我的粉絲會對我失望...";
+	sleep 300;
+	npctalk "啊....最快離開這裡的路是什麼？";
+	sleep 300;
+	npctalk "我沒臉再待在這裡了...";
+	sleep 250;
+	hideonnpc instance_npcname("Faymont#1");
+	sleep 250;
+	movenpc instance_npcname("Faymont#z1_0et"),53,90;
+	disablenpc instance_npcname("Faymont#1");
+	end;
+	
+OnVictory:
+	hideoffnpc instance_npcname("Faymont#1");
+	sleep 250;
+	npctalk "你能看出你我的差距嗎？高貴與膚淺。";
+	sleep 300;
+	npctalk "這場大賽毫無意義。";
+	sleep 300;
+	npctalk "下一個要跟什麼膚淺的傢伙打？";
+	sleep 300;
+	npctalk "無所謂，我來準備下一場比賽吧。";
+	sleep 800;
+	instance_warpall instance_mapname("1@gef"),120,61, instance_id();
+	end;
+}
+
+1@ge_st,114,50,4	script	Ordre#1	673,{
+end;
+
+OnActivate:
+	enablenpc instance_npcname("Ordre#1");
+	npctalk "一！二！一！二！";
+	sleep 300;
+	npctalk "讓我們一步一步往上爬！";
+	sleep 300;
+	npctalk "我訓練得好辛苦！";
+	sleep 300;
+	npctalk "我不會就這樣放棄的！";
+	sleep 300;
+	npctalk "走到這裡不能輸";
+	sleep 300;
+	npctalk "現在～！為觀眾們全力以赴吧！";
+	sleep 300;
+	npctalk "開始吧？";
+	npctalk "什麼？這就是比賽的水準嗎？",instance_npcname("Chaos#a2");
+	sleep 300;
+	donpcevent instance_npcname("#GMTcontroller")+"::OnStart";
+	end;
+
+OnDefeat:
+	hideoffnpc instance_npcname("Ordre#1");
+	sleep 250;
+	npctalk "被擊敗了...";
+	sleep 300;
+	npctalk "我需要更多練習...";
+	sleep 300;
+	npctalk "我需要更多訓練...";
+	sleep 300;
+	npctalk "我會比以前加倍訓練！";
+	sleep 300;
+	npctalk "我必須重新開始。";
+	sleep 300;
+	npctalk "走吧。";
+	sleep 250;
+	hideonnpc instance_npcname("Ordre#1");
+	sleep 250;
+	movenpc instance_npcname("Ordre#z1_0et"),85,68;
+	disablenpc instance_npcname("Ordre#1");
+	end;
+	
+OnVictory:
+	hideoffnpc instance_npcname("Ordre#1");
+	sleep 250;
+	npctalk "我贏了！";
+	sleep 300;
+	npctalk "只要努力...就能得到想要的！";
+	sleep 300;
+	npctalk "讓我們對這場比賽表示尊重！";
+	sleep 300;
+	npctalk "我準備好下一場了！！";
+	sleep 800;
+	instance_warpall instance_mapname("1@gef"),120,61, instance_id();
+	end;
+}
+
+
+1@ge_st,114,50,4	script	Blut Hase#1	674,{
+end;
+
+OnActivate:
+	npctalk "你走到這裡了。";
+	sleep 300;
+	npctalk "我想現在剩下的對手都相當強";
+	sleep 300;
+	npctalk "但我的名聲可不是白來的！";
+	sleep 300;
+	npctalk "畏懼我的兔耳髮箍吧！";
+	sleep 300;
+	npctalk "你只是我路上的絆腳石！";
+	sleep 250;
+	donpcevent instance_npcname("#Talkcontrol")+"::OnRndtalk";
+	sleep 300;
+	npctalk "你將成為我通往勝利的祭品！";
+	sleep 250;
+	donpcevent instance_npcname("#Talkcontrol")+"::OnRndtalk";
+	sleep 250;
+	donpcevent instance_npcname("#GMTcontroller")+"::OnStart";
+	end;
+
+OnDefeat:
+	hideoffnpc instance_npcname("Blut Hase#1");
+	sleep 250;
+	npctalk "我不會輸的！";
+	sleep 250;
+	npctalk "我的名聲...我的人氣...";
+	sleep 300;
+	npctalk "都會失去...";
+	sleep 300;
+	npctalk "我無法接受這個結果！";
+	sleep 300;
+	npctalk "我會重獲我的名聲！";
+	sleep 300;
+	npctalk "下次我會是贏家！";
+	sleep 250;
+	hideonnpc instance_npcname("Blut Hase#1");
+	sleep 250;
+	movenpc instance_npcname("Blut Hase#z1_0et"),111,62;
+	disablenpc instance_npcname("Blut Hase#1");
+	end;
+	
+OnVictory:
+	hideoffnpc instance_npcname("Blut Hase#1");
+	sleep 250;
+	npctalk "無論名聲還是人氣...";
+	sleep 300;
+	npctalk "我不可能會輸！";
+	sleep 300;
+	npctalk "我將被稱為超級血兔而不是血腥兔耳了！";
+	sleep 300;
+	npctalk "哈哈哈哈哈～！！";
+	sleep 800;
+	instance_warpall instance_mapname("1@gef"),120,61, instance_id();
+	end;
+}
+
+1@ge_st,114,50,4	script	Kuro Akuma#1	675,{
+end;
+OnActivate:
+	npctalk "第七場比賽終於開始了～！";
+	sleep 300;
+	npctalk "你從沒遇過像我這麼邪惡的人～！";
+	sleep 300;
+	npctalk "你很幸運～！";
+	sleep 300;
+	npctalk "這對你會是個好經驗～！";
+	sleep 300;
+	npctalk "面對我的人從沒活下來過～！";
+	sleep 300;
+	npctalk "必要時我會消滅你～！";
+	sleep 250;
+	donpcevent instance_npcname("#Talkcontrol")+"::OnRndtalk";
+	sleep 250;
+	donpcevent instance_npcname("#GMTcontroller")+"::OnStart";
+	end;
+
+OnDefeat:
+	hideoffnpc instance_npcname("Kuro Akuma#1");
+	sleep 250;
+	npctalk "天啊...";
+	sleep 300;
+	npctalk "我是惡魔之牙...";
+	sleep 300;
+	npctalk "而我輸了這場比賽...";
+	sleep 300;
+	npctalk "呀，哎呀，啊，啊，啊！哎呀啊，啊，啊！！";
+	sleep 300;
+	npctalk "我不能輸！我會報仇的！";
+	sleep 300;
+	hideonnpc instance_npcname("Kuro Akuma#1");
+	sleep 250;
+	movenpc instance_npcname("Kuro Akuma#z1_0et"),104,42;
+	disablenpc instance_npcname("Kuro Akuma#1");
+	end;
+	
+OnVictory:
+	hideoffnpc instance_npcname("Kuro Akuma#1");
+	sleep 250;
+	npctalk "如何～！我的力量～！";
+	sleep 300;
+	npctalk "我可憐你決定不送你下地獄～！";
+	sleep 300;
+	npctalk "你應該感激！";
+	sleep 300;
+	npctalk "現在，我來準備下一場比賽～！";
+	sleep 800;
+	instance_warpall instance_mapname("1@gef"),120,61, instance_id();
+	end;
+	
+}
+
+1@ge_st,114,50,4	script	Ifodes#1	676,{
+end;
+OnActivate:
+	npctalk "終於，第八場比賽開始了。";
+	sleep 300;
+	npctalk "沒人能突破我的防禦！";
+	sleep 300;
+	npctalk "但我一定能突破你的。";
+	sleep 300;
+	npctalk "所以，你毫無機會！";
+	sleep 300;
+	npctalk "比賽開始後，你的笑聲會變成眼淚！";
+	sleep 300;
+	npctalk "開始吧？";
+	sleep 250;
+	donpcevent instance_npcname("#Talkcontrol")+"::OnRndtalk";
+	sleep 250;
+	donpcevent instance_npcname("#GMTcontroller")+"::OnStart";
+	end;
+
+OnDefeat:
+	hideoffnpc instance_npcname("Ifodes#1");
+	sleep 250;
+	npctalk "我不會輸掉這場大賽！";
+	sleep 300;
+	npctalk "這簡直荒謬。";
+	sleep 300;
+	npctalk "怎麼會這樣？";
+	sleep 300;
+	npctalk "我無法理解！";
+	sleep 300;
+	npctalk "啊啊啊！";
+	sleep 300;
+	hideonnpc instance_npcname("Ifodes#1");
+	sleep 250;
+	movenpc instance_npcname("Ifodes#z1_0et"),115,66;
+	disablenpc instance_npcname("Ifodes#1");
+	end;
+	
+OnVictory:
+	hideoffnpc instance_npcname("Ifodes#1");
+	sleep 250;
+	npctalk "你無法突破我的防禦！";
+	sleep 300;
+	npctalk "你甚至無法抵擋我的強力攻擊！";
+	sleep 300;
+	npctalk "哇哈哈哈～！！";
+	sleep 800;
+	instance_warpall instance_mapname("1@gef"),120,61, instance_id();
+	end;
+	
+}
+
+1@ge_st,114,50,4	script	Licheniyes#1	677,{
+end;
+OnActivate:
+	npctalk "呵呵呵～！！";
+	sleep 300;
+	npctalk "第九場的對手看起來很可怕～！";
+	sleep 300;
+	npctalk "但你嚇不到我～！";
+	sleep 300;
+	npctalk "我可是淑女～！";
+	sleep 300;
+	npctalk "但比賽一旦開始...！";
+	sleep 300;
+	npctalk "*咯咯笑*...我會咬你的！";
+	sleep 250;
+	npctalk "好的恐怖玩家...", instance_npcname("Payon Spectator#a1");
+	sleep 250;
+	npctalk "不要害怕啊，黑馬選手！", instance_npcname("Prontera Spectator#a1");
+	donpcevent instance_npcname("#GMTcontroller")+"::OnStart";
+	end;
+
+OnDefeat:
+	hideoffnpc instance_npcname("Licheniyes#1");
+	sleep 250;
+	npctalk "你竟然用殘酷手段對付我這樣的淑女...";
+	sleep 300;
+	npctalk "我好難過...";
+	sleep 300;
+	npctalk "嗚...";
+	sleep 300;
+	npctalk "但下次再見面時...";
+	sleep 300;
+	npctalk "我會毫不費力地消滅你！";
+	sleep 250;
+	hideonnpc instance_npcname("Licheniyes#1");
+	sleep 250;
+	movenpc instance_npcname("Licheniyes#z1_0et"),137,53;
+	disablenpc instance_npcname("Licheniyes#1");
+	end;
+	
+OnVictory:
+	hideoffnpc instance_npcname("Licheniyes#1");
+	sleep 250;
+	npctalk "哦呵呵呵～～！我就知道我會贏～！";
+	sleep 300;
+	npctalk "哎呀！哎呀！非常抱歉～！";
+	sleep 300;
+	npctalk "啊，啊～我要準備下一場了！";
+	sleep 300;
+	npctalk "我好期待下一個對手是誰～！";
+	sleep 800;
+	instance_warpall instance_mapname("1@gef"),120,61, instance_id();
+	end;
+	
+}
+
+1@ge_st,114,50,4	script	Odoric#1	678,{
+end;
+OnActivate:
+	npctalk "嚕嚕～好有趣的大賽！";
+	sleep 300;
+	npctalk "跳舞～跳舞～魅惑之舞～！";
+	sleep 300;
+	npctalk "大家都被我的魔法之舞迷住了！";
+	sleep 300;
+	npctalk "你會被我的魅力俘虜～！";
+	sleep 300;
+	npctalk "現在，好好欣賞我的魔法之舞吧！";
+	sleep 300;
+	npctalk "啦，啦，啦，啦～～！";
+	sleep 250;
+	npctalk "好美啊！", instance_npcname("Veins Spectator#a1");
+	sleep 250;
+	donpcevent instance_npcname("#GMTcontroller")+"::OnStart";
+	end;
+
+OnDefeat:
+	hideoffnpc instance_npcname("Odoric#1");
+	sleep 250;
+	npctalk "嗚...";
+	sleep 300;
+	npctalk "我輸了，雖然我已經盡力了...";
+	sleep 300;
+	npctalk "我迷人的姿態...";
+	sleep 300;
+	npctalk "沒有奏效...嗚...";
+	sleep 300;
+	npctalk "在這裡輸了好難過...";
+	sleep 300;
+	npctalk "我得走了～！";
+	sleep 250;
+	hideonnpc instance_npcname("Odoric#1");
+	sleep 250;
+	movenpc instance_npcname("Odoric#z1_0et"),158,63;
+	disablenpc instance_npcname("Odoric#1");
+	end;
+	
+OnVictory:
+	hideoffnpc instance_npcname("Odoric#1");
+	sleep 250;
+	npctalk "即使是你...面對我迷人的舞步...";
+	sleep 300;
+	npctalk "也不過如此～！！";
+	sleep 300;
+	npctalk "你能走到這裡已經很棒了～！！";
+	sleep 300;
+	npctalk "我現在得準備下一場比賽了～";
+	sleep 800;
+	instance_warpall instance_mapname("1@gef"),120,61, instance_id();
+	end;
+	
+}
+
+1@ge_st,114,50,4	script	Ju#1	679,{
+end;
+OnActivate:
+	npctalk "又一場比賽開始了...";
+	sleep 300;
+	npctalk "真正的戰鬥是嚴肅的事...";
+	sleep 300;
+	npctalk "是值得恐懼的事！";
+	sleep 300;
+	npctalk "那些只花時間訓練的新手們";
+	sleep 300;
+	npctalk "永遠不會知道戰鬥的真正意義！";
+	sleep 300;
+	npctalk "我會盡快解決他們。";
+	sleep 300;
+	npctalk "我的心跳好快！好緊張！",instance_npcname("Lydia#a2");
+	donpcevent instance_npcname("#GMTcontroller")+"::OnStart";
+	end;
+
+OnDefeat:
+	hideoffnpc instance_npcname("Ju#1");
+	sleep 250;
+	npctalk "嗚...被擊敗了...";
+	sleep 300;
+	npctalk "你比我想的更強...";
+	sleep 300;
+	npctalk "你一定經歷過許多殘酷的戰鬥。";
+	sleep 300;
+	npctalk "嗚...我一心只想著勝利...";
+	sleep 300;
+	npctalk "祝你接下來的比賽好運。";
+	sleep 300;
+	npctalk "打敗我之後你可別輸了！";
+	sleep 300;
+	hideonnpc instance_npcname("Ju#1");
+	sleep 250;
+	movenpc	instance_npcname("Ju#z1_0et"),178,91;
+	disablenpc instance_npcname("Ju#1");
+	end;
+	
+OnVictory:
+	hideoffnpc instance_npcname("Ju#1");
+	sleep 250;
+	npctalk "這不是遊戲。";
+	sleep 300;
+	npctalk "這是真實的戰鬥。";
+	sleep 300;
+	npctalk "耶啊！！";
+	sleep 300;
+	npctalk "真正的遊戲就是戰鬥！";
+	sleep 800;
+	instance_warpall instance_mapname("1@gef"),120,61, instance_id();
+	end;
+	
+}
+
+1@ge_st,114,50,4	script	Dwigh#1	680,{
+end;
+OnActivate:
+	npctalk "半決賽啊...";
+	sleep 300;
+	npctalk "我能看到終點了...";
+	sleep 300;
+	npctalk "你能走到這裡，一定是個不錯的戰士...";
+	sleep 300;
+	npctalk "但我來這裡是為了我的學生們。";
+	sleep 300;
+	npctalk "對我重要的人正在看這場戰鬥！";
+	sleep 300;
+	npctalk "哇，老師！",instance_npcname("Magic Academy Student#22");
+	npctalk "老師，展現你的實力吧！",instance_npcname("Magic Academy Student#3");
+	npctalk "好厲害的老師，我想成為像她一樣的人！",instance_npcname("Magic Academy Student#4");
+	sleep 300;
+	npctalk "我無法想像老師在這裡輸了～！",instance_npcname("Magic Academy Student#1");
+	npctalk "大家為老師大聲加油！",instance_npcname("Magic Academy Student#5");
+	sleep 300;
+	npctalk "我不能在學生面前輸！";
+	sleep 300;
+	donpcevent instance_npcname("#GMTcontroller")+"::OnStart";
+	sleep 250;
+	npctalk "啊！～老師加油～！！",instance_npcname("Magic Academy Student#5");
+	sleep 250;
+	npctalk "加油！加油！老師～！！",instance_npcname("Magic Academy Student#22");
+	npctalk "老師！就是她～！！",instance_npcname("Magic Academy Student#3");
+	npctalk "如果她不行～！！",instance_npcname("Magic Academy Student#4");
+	npctalk "沒人能了～！！",instance_npcname("Magic Academy Student#1");
+	npctalk "老師～！！",instance_npcname("Magic Academy Student#5");
+	end;
+
+OnDefeat:
+	hideoffnpc instance_npcname("Dwigh#1");
+	sleep 250;
+	npctalk "如果再贏一場，我就能進決賽了...";
+	sleep 300;
+	npctalk "在學生面前輸了好慚愧...";
+	sleep 300;
+	npctalk "但對手太強了。";
+	sleep 300;
+	npctalk "我認輸。";
+	sleep 300;
+	npctalk "據我的學生說，菲妮爾的實力還在我之上，祝你好運。";
+	sleep 300;
+	hideonnpc instance_npcname("Dwigh#1");
+	sleep 250;
+	movenpc instance_npcname("Dwigh#z1_0et"),120,98;
+	disablenpc instance_npcname("Dwigh#1");
+	end;
+	
+OnVictory:
+	hideoffnpc instance_npcname("Dwigh#1");
+	sleep 250;
+	npctalk "呃...這是一場艱難的比賽。";
+	sleep 300;
+	npctalk "但我很高興贏了。";
+	sleep 300;
+	npctalk "我會為學生們全力以赴。";
+	sleep 300;
+	npctalk "我只剩一場比賽要贏了！";
+	sleep 800;
+	instance_warpall instance_mapname("1@gef"),120,61, instance_id();
+	end;
+	
+}
+
+1@ge_st,114,50,4	script	Fay Kanavian#1	665,{
+end;
+OnActivate:
+	enablenpc instance_npcname("#paycanatalk");
+	end;
+OnDefeat:
+	hideoffnpc instance_npcname("Fay Kanavian#1");
+	killmonster instance_mapname("1@ge_st"),instance_npcname("#GMTHomun")+"::OnHomJR";
+	killmonster instance_mapname("1@ge_st"),instance_npcname("#GMTHomun")+"::OnHomDead";
+	enablenpc instance_npcname("#paycanatalk2");
+	end;
+
+OnTalk1:
+    cutin "paycana_a", 2;
+    npctalk "你～我從沒聽說過你～！";
+    sleep2 4000;
+    npctalk "你應該知道，所有觀眾都在為我加油！";
+    sleep2 4000;
+    npctalk "如果想保命就趕快逃～！";
+    sleep2 4000;
+    npctalk "除非你想體驗我的傑作阿爾馮斯的力量！";
+    sleep2 4000;
+    npctalk "你見過我的阿爾馮斯吧？";
+    sleep2 4000;
+    donpcevent instance_npcname("#Talkcontrol")+"::OnRndtalk";
+    sleep2 1000;
+    npctalk "比賽開始後，你會看到他的全部力量！";
+    sleep2 2000;
+    cutin "", 255;
+	donpcevent instance_npcname("#GMTcontroller")+"::OnStart";
+	end;
+
+OnTalk2:
+    cutin "paycana_b ", 2;
+    npctalk "我竟然輸了...";
+    sleep2 3000;
+    npctalk "阿爾馮斯...我傾注了心血在你身上...";
+    sleep2 3000;
+    npctalk "我本該打進決賽的...";
+    sleep2 3000;
+    npctalk "與菲妮絲‧菲妮爾對決...";
+    sleep2 3000;
+    npctalk "我好想和她打一場！";
+    sleep2 2000;
+    cutin "", 255;
+	hideonnpc instance_npcname("Fay Kanavian#1");
+	sleep 250;
+	movenpc instance_npcname("Fay Kanavian#z1_0et"),117,72;
+	disablenpc instance_npcname("Fay Kanavian#1");
+	end;
+	
+OnVictory:
+	hideoffnpc instance_npcname("Fay Kanavian#1");
+	sleep 250;
+	npctalk "我的能力好厲害～！";
+	sleep 300;
+	npctalk "這場大賽對我來說只是遊戲，一點都不重要。";
+	sleep 300;
+	npctalk "但菲妮爾每場都贏進了決賽...";
+	sleep 300;
+	npctalk "我會擊敗她並贏得大賽！";
+	sleep 800;
+	instance_warpall instance_mapname("1@gef"),120,61, instance_id();
+	end;
+	
+}
+
+1@ge_st,108,50,4	script	#paycanatalk	139,25,25,{
+end;
+
+OnTouch:
+    doevent instance_npcname("Fay Kanavian#1")+"::OnTalk1";
+    disablenpc instance_npcname("#paycanatalk");
+    end;
+
+OnInstanceInit:
+    disablenpc instance_npcname("#paycanatalk");
+    end;
+
+}
+
+1@ge_st,108,50,4	script	#paycanatalk2	139,25,25,{
+end;
+
+OnTouch_:
+    doevent instance_npcname("Fay Kanavian#1")+"::OnTalk2";
+    disablenpc instance_npcname("#paycanatalk2");
+    end;
+
+OnInstanceInit:
+    disablenpc instance_npcname("#paycanatalk2");
+    end;
+
+}
+
+1@ge_st,114,50,4	script	Fenrir#f	664,{
+    end;
+OnActivate:
+    enablenpc instance_npcname("#fenrirtalk");
+    end;
+OnDefeat:
+    hideoffnpc instance_npcname("Fenrir#f");
+    enablenpc instance_npcname("#fenrirtalk2");
+    end;
+
+OnTalk1:
+    cutin "fenrir_b", 1;
+    npctalk "決賽...";
+    sleep2 1000;
+    npctalk "菲妮爾毫無疑問會贏～！", instance_npcname("Payon Spectator#a1");
+    sleep2 1000;
+    npctalk "我是菲妮絲‧菲妮爾。";
+    sleep2 1000;
+    npctalk "嘿，加油！",instance_npcname("Iris#a2");
+    sleep2 2000;
+    npctalk "你...來到這裡了。";
+    sleep2 2000;
+    npctalk "我相信這會是一場激烈的比賽。";
+    sleep2 1000;
+    npctalk "哇！好興奮！",instance_npcname("Lydia#a2");
+    npctalk "菲妮爾，請給我簽名！", instance_npcname("Prontera Spectator#a2");
+    sleep2 2000;
+    npctalk "我會盡全力與你公平對戰。";
+	sleep2 2000;
+    npctalk "那麼，開始決賽吧？";
+    cutin "", 255;
+	donpcevent instance_npcname("#GMTcontroller")+"::OnStart";
+	end;
+
+OnTalk2:
+    cutin "fenrir_a", 1;
+    npctalk "呃...我輸了。";
+    sleep2 2000;
+    npctalk "你怎麼會這麼強？";
+    sleep2 3000;
+    npctalk "我徹底輸了...";
+    sleep2 3000;
+    npctalk "這個世界充滿了驚奇...";
+    sleep2 3000;
+    npctalk "恭喜你獲勝"+'charname$+"。";
+    sleep2 2000;
+    npctalk "但下次，我不會輸的！";
+    sleep2 2000;
+    cutin "", 255;
+	if (checkquest(9307) != -1)
+		changequest 9307,9308;
+    warp instance_mapname("1@ge_st"), 109,50;
+	donpcevent instance_npcname("#win")+"::OnEnable";
+	movenpc instance_npcname("#gefmagic_warp02"),120,213;
+	end;
+	
+OnVictory:
+	hideoffnpc instance_npcname("Fenrir#f");
+	sleep 250;
+	npctalk "謝謝～這是一場好比賽。";
+	sleep 300;
+	npctalk "贏的感覺真好。";
+	sleep 300;
+	npctalk "希望能再見到你。";
+	sleep 300;
+	npctalk "我得走了...朋友們在等我。";
+	sleep 800;
+	instance_warpall instance_mapname("1@gef"),120,61, instance_id();
+	end;
+	
+}
+
+1@ge_st,108,50,4	script	#fenrirtalk	139,25,25,{
+end;
+
+OnTouch:
+    doevent instance_npcname("Fenrir#f")+"::OnTalk1";
+    disablenpc instance_npcname("#fenrirtalk");
+    end;
+
+OnInstanceInit:
+    disablenpc instance_npcname("#fenrirtalk");
+    end;
+
+}
+
+1@ge_st,108,50,4	script	#fenrirtalk2	139,25,25,{
+end;
+
+OnTouch_:
+    doevent instance_npcname("Fenrir#f")+"::OnTalk2";
+    disablenpc instance_npcname("#fenrirtalk2");
+    end;
+
+OnInstanceInit:
+    disablenpc instance_npcname("#fenrirtalk2");
+    end;
+
+}
+
+1@ge_st,1,1,1	script	#win	CLEAR_NPC,{
+end;
+
+OnEnable:
+	disablenpc instance_npcname("Fenrir#f");
+	movenpc instance_npcname("Arhi#q1"), 104, 53;
+	movenpc instance_npcname("Dio Anemos#q1"), 100, 49;
+	movenpc instance_npcname("Faymont#q1"), 102, 46;
+	movenpc instance_npcname("Ordre#q1"), 104, 44;
+	movenpc instance_npcname("Blut Hase#q1"), 112, 45;
+	movenpc instance_npcname("Kuro Akuma#q1"), 116, 46;
+	movenpc instance_npcname("Ifodes#q1"), 115, 53;
+	movenpc instance_npcname("Licheniyes#q1"), 116, 49;
+	movenpc instance_npcname("Odoric#q1"), 112, 53;
+	movenpc instance_npcname("Ju#q1"), 109, 54;
+	movenpc instance_npcname("Dwigh#q1"), 106, 50;
+	movenpc instance_npcname("Fay Kanavian#q1"), 107, 48;
+	movenpc instance_npcname("Fenrir#q1"), 112, 50;
+	hideoffnpc instance_npcname("Tournament Guide#gefMT");
+	hideoffnpc instance_npcname("Geffen Academy Master");
+	sleep 1000;
+	npctalk "其他參賽者也想恭喜你獲勝！",instance_npcname("Fenrir#q1");
+	end;
+
+OnInstanceInit:
+end;
+}
+
+1@ge_st,1,1,6	script	Arhi#q1	670,{
+	switch(rand(1,2)){
+		case 1:
+			showscript "阿爾希：嘖，等我變強再回來！",getnpcid(0);//DONE
+			break;
+		case 2:
+			showscript "阿爾希：恭喜～！",getnpcid(0);//DONE
+			break;
+	}
+	end;
+}
+1@ge_st,1,1,6	script	Dio Anemos#q1	669,{
+	
+		switch(rand(1,2)){
+		case 1:
+			showscript "迪奧‧阿涅莫斯：突然好餓...",getnpcid(0);//DONE
+			break;
+		case 2:
+			showscript "迪奧‧阿涅莫斯：恭喜～！你請客～！",getnpcid(0);//DONE
+			break;
+	}
+	end;
+}
+1@ge_st,1,1,0	script	Faymont#q1	672,{
+	showscript "費蒙特：出色的戰鬥能力！",getnpcid(0);//DONE
+	end;
+}
+1@ge_st,1,1,0	script	Ordre#q1	673,{
+	switch(rand(1,2)){
+		case 1:
+			showscript "奧德爾：太厲害了！",getnpcid(0);//DONE
+			break;
+		case 2:
+			showscript "奧德爾：我只能想像你訓練了多久才變得這麼強。",getnpcid(0);//DONE
+			break;
+	}	
+	end;
+}
+1@ge_st,1,1,2	script	Blut Hase#q1	674,{
+	switch(rand(1,2)){
+		case 1:
+			showscript "布魯特‧哈澤：你一定很有名吧？",getnpcid(0);//DONE
+			break;
+		case 2:
+			showscript "布魯特‧哈澤：嗯...總之恭喜...",getnpcid(0);//DONE
+			break;
+	}	
+	end;
+}
+1@ge_st,1,1,2	script	Kuro Akuma#q1	675,{
+	showscript "黑惡魔：好...好強...",getnpcid(0);//DONE
+	end;
+}
+1@ge_st,1,1,4	script	Ifodes#q1	676,{
+	switch(rand(1,2)){
+		case 1:
+			showscript "伊福德斯：你的才華配得上你的騎士精神。",getnpcid(0);//DONE
+			break;
+		case 2:
+			showscript "伊福德斯：你是個好對手。恭喜！",getnpcid(0);//DONE
+			break;
+	}	
+	end;
+}
+1@ge_st,1,1,4	script	Licheniyes#q1	677,{
+	showscript "雷切尼耶斯：出色的勝利～！",getnpcid(0);//DONE
+	end;
+}
+1@ge_st,1,1,4	script	Odoric#q1	678,{
+	switch(rand(1,2)){
+		case 1:
+			showscript "奧多里克：太厲害了。",getnpcid(0);//DONE
+			break;
+		case 2:
+			showscript "奧多里克：恭喜你獲勝～！",getnpcid(0);//DONE
+			break;
+	}	
+	end;
+}
+1@ge_st,1,1,4	script	Ju#q1	679,{
+	switch(rand(1,2)){
+		case 1:
+			showscript "朱：你...好...強...我...不會...忘記...你...",getnpcid(0);//DONE	
+			break;
+		case 2:
+			showscript "朱：我從沒輸過。但你是個值得尊敬的對手。",getnpcid(0);//DONE
+			break;
+	}
+	end;
+}
+1@ge_st,1,1,6	script	Dwigh#q1	680,{
+	showscript "德薇：真的很精彩的戰鬥，你的力量非凡！",getnpcid(0);
+	end;
+}
+1@ge_st,1,1,0	script	Fay Kanavian#q1	665,{
+	switch(rand(1,2)){
+		case 1:
+			showscript "菲‧卡納維安：我沒想到菲妮爾會輸...",getnpcid(0);//DONE
+			break;
+		case 2:
+			showscript "菲‧卡納維安：下次再打，阿爾馮斯會更強！",getnpcid(0);//DONE
+			break;
+	}
+	end;
+}
+1@ge_st,1,1,4	script	Fenrir#q1	664,{
+	switch(rand(1,2)){
+		case 1:
+			showscript "菲妮爾：我所有的同伴都為你的勝利感到興奮。他們很想見你。",getnpcid(0);//DONE
+			break;
+		case 2:
+			showscript "菲妮爾：你在公平的戰鬥中擊敗了我。你很強。",getnpcid(0);//DONE
+			break;
+	}	
+	end;
+}
+
+-	script	#EVT_GMT	-1,{
+OnPCDieEvent:
+	if (strcharinfo(3) == "1@ge_st" || strcharinfo(3) == instance_mapname("1@ge_st") ) {
+		dispbottom "你倒下了！你有10秒鐘站起來，否則比賽將結束！";
+		sleep2 10000;
+		if (Hp >= 1) {
+			end; 
+		}
+		if (Hp == 0) {
+			instance_warpall instance_mapname("1@ge_st"),104,50;
+			donpcevent instance_npcname("#DEATHGMT")+"::OnLoseRound";
+			donpcevent instance_npcname("#GMTcontroller")+"::OnStop";
+			end;
+		}
+	}
+	
+	end;
+}
+
+1@ge_st,1,1,1	script	#DEATHGMT	-1,{
+	end;
+OnInstanceInit:
+	enablenpc instance_npcname("#DEATHGMT");
+	end;
+	
+OnLoseRound:
+	killmonster instance_mapname("1@ge_st"),instance_npcname("#GMTcontroller")+"::OnMobDead";
+	movenpc instance_npcname("#gefmagic_warp02"),120,213;
+	movenpc instance_npcname("#invisGMTquests"),120,61;
+	
+	donpcevent instance_npcname("Fenrir#e1")+"::OnEnable";
+	donpcevent instance_npcname("Chaos#e1")+"::OnEnable";
+	donpcevent instance_npcname("Iris#e1")+"::OnEnable";
+	donpcevent instance_npcname("Lydia#e1")+"::OnEnable";
+	donpcevent instance_npcname("Loki#e1")+"::OnEnable";
+	
+		
+	switch ('GMT_1QUE) {
+		case 11:
+			.@defeat$ = "Arhi";
+			break;
+		case 12:
+			.@defeat$ = "Dio Anemos";
+			break;
+		case 13:
+			if ('GMTQuest == 1) {
+				.@defeat$ = "Geffen Gangster";
+			}
+			else if ('GMTQuest == 2) {
+				.@defeat$ = "Gefen Bully";
+			}
+			else {
+				.@defeat$ = "Geffen Shoplifter";
+			}
+			break;
+		case 14:
+			.@defeat$ = "Feymont";
+			break;
+		case 15:
+			.@defeat$ = "Ordre";
+			break;
+		case 16:
+			.@defeat$ = "Blut Hase";
+			break;
+		case 17:
+			.@defeat$ = "Kuro Akuma";
+			break;
+		case 18:
+			.@defeat$ = "Ifodes";
+			break;
+		case 19:
+			.@defeat$ = "Licheniyes";
+			break;
+		case 20:
+			.@defeat$ = "Odoric";
+			break;
+		case 21:
+			.@defeat$ = "Ju";
+			break;
+		case 22:
+			if ('half) {
+				.@defeat$ = "Dwigh";
+			} else {
+				.@defeat$ = "Fay Kanavian";
+			}
+			break;
+		case 23:
+			.@defeat$ = "Fenrir";
+			break;
+		default:
+			break;
+	}
+	
+	npctalk ""+.@defeat$+"贏得了A組第"+callfunc("F_GetNumSuffix",('GMT_1QUE-10))+"回合！",instance_npcname("Geffen Academy Master");
+	
+		switch ('GMT_1QUE) {
+			case 11:
+				enablenpc instance_npcname("Arhi#1");
+				donpcevent instance_npcname("Arhi#1")+"::OnVictory";
+				break;
+			case 12:
+				enablenpc instance_npcname("Dio Anemos#1");
+				donpcevent instance_npcname("Dio Anemos#1")+"::OnVictory";
+				break;
+			case 13:
+				if ('GMTQuest == 1) {
+					enablenpc instance_npcname("Geffen Gangster#n1");
+					donpcevent instance_npcname("Geffen Gangster#n1")+"::OnVictory";
+					break;
+				} else if ('GMTQuest == 2) {
+					enablenpc instance_npcname("Geffen Bully#n1");
+					donpcevent instance_npcname("Geffen Bully#n1")+"::OnVictory";
+					break;
+				} else {
+					enablenpc instance_npcname("Geffen Shoplifter#n1");
+					donpcevent instance_npcname("Geffen Shoplifter#n1")+"::OnVictory";
+					break;
+				}
+				break;
+			case 14:
+				enablenpc instance_npcname("Faymont#1");
+				donpcevent instance_npcname("Faymont#1")+"::OnVictory";
+				break;
+			case 15:
+				enablenpc instance_npcname("Ordre#1");
+				donpcevent instance_npcname("Ordre#1")+"::OnVictory";
+				break;
+			case 16:
+				enablenpc instance_npcname("Blut Hase#1");
+				donpcevent instance_npcname("Blut Hase#1")+"::OnVictory";
+				break;
+			case 17:
+				enablenpc instance_npcname("Kuro Akuma#1");
+				donpcevent instance_npcname("Kuro Akuma#1")+"::OnVictory";
+				break;
+			case 18:
+				enablenpc instance_npcname("Ifodes#1");
+				donpcevent instance_npcname("Ifodes#1")+"::OnVictory";
+				break;
+			case 19:
+				enablenpc instance_npcname("Licheniyes#1");
+				donpcevent instance_npcname("Licheniyes#1")+"::OnVictory";
+				break;
+			case 20:
+				enablenpc instance_npcname("Odoric#1");
+				donpcevent instance_npcname("Odoric#1")+"::OnVictory";
+				break;
+			case 21:
+				enablenpc instance_npcname("Ju#1");
+				donpcevent instance_npcname("Ju#1")+"::OnVictory";
+				break;
+			case 22:
+				if ('half) {
+					enablenpc instance_npcname("Dwigh#1");
+					donpcevent instance_npcname("Dwigh#1")+"::OnVictory";
+					break;
+				} else {
+					enablenpc instance_npcname("Fay Kanavian#1");
+					donpcevent instance_npcname("Fay Kanavian#1")+"::OnVictory";
+					
+						if ('HomID) {
+							killmonster instance_mapname("1@ge_st"),instance_npcname("#GMTHomun")+"::OnHomJR";
+							killmonster instance_mapname("1@ge_st"),instance_npcname("#GMTHomun")+"::OnHomDead";
+							'HomID = 0;
+						}
+						
+					break;
+				}
+				break;
+			case 23:
+				enablenpc instance_npcname("Fenrir#f");
+				donpcevent instance_npcname("Fenrir#f")+"::OnVictory";
+				break;
+		}
+	
+	end;
+	
+}
+
+1@gef,115,105,6	script	Loki#e1	4_M_ROKI2,{
+	.@n$ = "[ 洛基 ]";
+		
+	if(checkquest(9314) != -1) {
+		cutin "ep14_roki01.bmp", 2;
+		mes .@n$;
+		mes "成績不錯嘛。";
+		next;
+		mes .@n$;
+		mes "請收下這個禮物。";
+		setarray .items,501,502,503,504,505,506,608,607;
+		getitem .items[rand(0,7)],1;
+		erasequest 9314;
+		cutin "", 255;
+		end;
+	}
+	
+	cutin "ep14_roki01", 2;
+	mes .@n$;
+	mes "我們的比賽改天吧。";
+	mes "下次見面再打...";
+	close2;
+	cutin "", 255;
+	end;
+
+OnInstanceInit:
+	hideonnpc instance_npcname(strnpcinfo(0));
+	end;
+	
+OnEnable:
+	hideoffnpc instance_npcname(strnpcinfo(0));
+	end;
+	
+}
+
+1@gef,117,108,6	script	Lydia#e1	4_F_LYDIA,{
+
+	.@n$ = "[ 莉迪亞 ]";
+		
+	if(checkquest(9312) != -1) {
+		cutin "lydia_a.bmp",2;
+		mes .@n$;
+		mes "好好比賽～！";
+		next;
+		mes .@n$;
+		mes "即使你輸了我也想給你獎勵～！";
+		setarray .items,501,502,503,504,505,506,608,607;
+		getitem .items[rand(0,7)],1;
+		erasequest 9312;
+		cutin "", 255;
+		end;
+	}
+	cutin "lydia_a.bmp",2;
+	mes .@n$;
+	mes "希望能再見到你。";
+	close2;
+	cutin "", 255;
+	end;
+	
+OnInstanceInit:
+	hideonnpc instance_npcname(strnpcinfo(0));
+	end;
+	
+OnEnable:
+	hideoffnpc instance_npcname(strnpcinfo(0));
+	end;
+}
+
+1@gef,125,105,4	script	Iris#e1	4_F_IRIS,{
+
+	.@n$ = "[ 艾莉絲 ]";
+		
+	if(checkquest(9310) != -1) {
+		cutin "hero_iris_01.bmp",2;
+		mes .@n$;
+		mes "我很享受看你的比賽～";
+		mes "今年運氣不好吧？～";
+		mes "祝你明年好運。";
+		next;
+		mes .@n$;
+		mes "收下這個振奮一下心情吧。";
+		setarray .items,501,502,503,504,505,506,608,607;
+		getitem .items[rand(0,7)],1;
+		erasequest 9310;
+		cutin "", 255;
+		end;
+	}
+	
+	cutin "hero_iris_01.bmp",2;
+	mes .@n$;
+	mes "覺得我們還會再見面嗎？";
+	close2;
+	cutin "", 255;
+	end;
+	
+OnInstanceInit:
+	hideonnpc instance_npcname(strnpcinfo(0));
+	end;
+	
+OnEnable:
+	hideoffnpc instance_npcname(strnpcinfo(0));
+	end;
+}
+
+1@gef,123,108,4	script	Chaos#e1	4_M_CHAOS,{
+
+	.@n$ = "[ 凱歐斯 ]";
+	
+		if(checkquest(9311) != -1) {
+			cutin "hero_chaos_01.bmp",2;
+			mes .@n$;
+			mes "那是一場好比賽～！";
+			mes "一點也不差～！";
+			next;
+			mes .@n$;
+			mes "你今天表現得非常出色。";
+			mes "我想送你一個禮物～！";
+			setarray .items,501,502,503,504,505,506,608,607;
+			getitem .items[rand(0,7)],1;
+			erasequest 9311;
+			cutin "", 255;
+			end;
+		}
+	cutin "hero_chaos_01.bmp",2;
+	mes .@n$;
+	mes "希望下次再見～！";
+	close2;
+	cutin "", 255;
+	end;
+	
+OnInstanceInit:
+	hideonnpc instance_npcname(strnpcinfo(0));
+	end;
+	
+OnEnable:
+	hideoffnpc instance_npcname(strnpcinfo(0));
+	end;
+}
+
+1@gef,120,108,4	script	Fenrir#e1	4_F_FENRIR,{
+
+	.@n$ = "[ 菲妮爾 ]";
+	
+	if(checkquest(9313) != -1) {
+		cutin "fenrir_a.bmp",2;
+		mes .@n$;
+		mes "那是場好比賽。";
+		mes "希望你下次走得更遠。";
+		next;
+		mes .@n$;
+		mes "收下這個禮物吧。";
+		mes "繼續努力～！";
+		setarray .items,501,502,503,504,505,506,608,607;
+		getitem .items[rand(0,7)],1;
+		erasequest 9313;
+		cutin "", 255;
+		end;
+	}
+	cutin "fenrir_a.bmp",2;
+	mes .@n$;
+	mes "希望能再見到你冒險者！";
+	close2;
+	cutin "", 255;
+	end;
+	
+OnInstanceInit:
+	hideonnpc instance_npcname(strnpcinfo(0));
+	end;
+	
+OnEnable:
+	hideoffnpc instance_npcname(strnpcinfo(0));
+	end;
+}
+
+// 過場動畫
+
+
+//?????????
+//   事件 1
+//__________________
+1@gef,159,172,6	duplicate(#gmt_dummy)	Geffen Gangster#1	682
+1@gef,160,176,6	duplicate(#gmt_dummy)	Geffen Gangster#3	682
+1@gef,164,175,6	duplicate(#gmt_dummy)	Geffen Gangster#2	682
+1@gef,168,170,6	duplicate(#gmt_dummy)	Geffen Gangster#11	682
+1@gef,167,169,6	duplicate(#gmt_dummy)	Geffen Gangster#22	682
+1@gef,166,168,6	duplicate(#gmt_dummy)	Geffen Gangster#33	682
+1@gef,170,168,4	duplicate(#gmt_dummy)	Iris#Gef1	666
+1@gef,169,167,2	duplicate(#gmt_dummy)	Kafra Employee#1	114
+1@gef,173,167,4	duplicate(#gmt_dummy)	Chaos#Gef1	683
+1@gef,168,168,4	duplicate(#gmt_dummy)	Chaos#Gef2	683
+1@gef,162,174,4	duplicate(#gmt_dummy)	Chaos#3	683
+
+1@gef,166,168,0	script	#Event 1 start	139,7,7,{
+	end;
+OnTouch:
+	if ('gmt_event != 0) end;
+	if('OnTouchOnce1) end;
+	set 'OnTouchOnce1,1;
+	hideonnpc instance_npcname("#Event 1 start");
+	disablenpc instance_npcname("#Event 1 start");
+	hideoffnpc instance_npcname("Geffen Gangster#1");
+	hideoffnpc instance_npcname("Geffen Gangster#2");
+	hideoffnpc instance_npcname("Geffen Gangster#3");
+	hideoffnpc instance_npcname("Kafra Employee#1");
+	'gmt_char_name$ = strcharinfo(0);
+	'GMTQuest = 1;
+
+	//if (checkquest(9284) > -1)
+	//	erasequest 9284;
+	//setquest 9284;
+	'gmt_timer_evt1 = 0;
+	initnpctimer;
+	end;
+OnTimer1000:
+	'gmt_timer_evt1++;
+	
+	switch('gmt_timer_evt1) {
+		case 1: npctalk "吉芬流氓：嘿，小姐～", instance_npcname("Geffen Gangster#1"); break;
+		case 3: npctalk "吉芬流氓：嗚～你的腿好美～！", instance_npcname("Geffen Gangster#2"); break;
+		case 5: npctalk "卡普拉職員：你在做什麼？", instance_npcname("Kafra Employee#1"); break;
+		case 10: npctalk "吉芬流氓：你覺得我在做什麼～？", instance_npcname("Geffen Gangster#3"); break;
+		case 13: npctalk "卡普拉職員：你這變態！走開～！", instance_npcname("Kafra Employee#1"); break;
+		case 15: npctalk "吉芬流氓：你竟敢！", instance_npcname("Geffen Gangster#1");	break;
+		case 16:
+			hideonnpc instance_npcname("Geffen Gangster#1");
+			hideonnpc instance_npcname("Geffen Gangster#2");
+			hideonnpc instance_npcname("Geffen Gangster#3");
+			hideoffnpc instance_npcname("Geffen Gangster#11");
+			hideoffnpc instance_npcname("Geffen Gangster#22");
+			hideoffnpc instance_npcname("Geffen Gangster#33");
+			break;
+		case 19: npctalk "吉芬流氓：想玩玩嗎？", instance_npcname("Geffen Gangster#11"); break;
+		case 20: npctalk "吉芬流氓：我們不會咬人的！", instance_npcname("Geffen Gangster#22"); break;
+		case 21: npctalk "吉芬流氓：除非...", instance_npcname("Geffen Gangster#33"); break;
+		case 23: npctalk "卡普拉職員：救救我～！！！", instance_npcname("Kafra Employee#1"); break;
+		case 25: unittalk 'gmt_account_id, "我能怎麼辦？我得幫忙。"; break;
+		case 27:
+			enablenpc instance_npcname("#Event 1 start 2");
+			stopnpctimer;
+			end;
+	}
+	
+	initnpctimer;
+	end;
+}
+
+1@gef,166,169,0	script	#Event 1 start 2	139,5,5,{
+	end;
+OnTouch:
+	if('OnTouchOnce2) end;
+	set 'OnTouchOnce2,1;
+	if ('gmt_event != 0) end;
+	'gmt_event = 2;
+	hideonnpc instance_npcname("#Event 1 start 2");
+	'gmt_timer_evt1 = 0;
+	initnpctimer;
+	end;
+OnTimer1000:
+	'gmt_timer_evt1++;
+	
+	switch('gmt_timer_evt1) {
+		case 1: unittalk 'gmt_account_id, "你們這群混蛋！放開她！"; break;
+		case 3: npctalk "吉芬流氓：你什麼態度？", instance_npcname("Geffen Gangster#11"); break;
+		case 4: npctalk "吉芬流氓：你真是個白痴！", instance_npcname("Geffen Gangster#22"); break;
+		case 5: npctalk "吉芬流氓：你叫誰混蛋！？", instance_npcname("Geffen Gangster#33"); break;
+		case 8: npctalk "卡普拉職員：請救救我～！", instance_npcname("Kafra Employee#1"); break;
+		case 9:
+			unittalk 'gmt_account_id, "該給他們上一課了～！";
+			hideonnpc instance_npcname("Geffen Gangster#11");
+			hideonnpc instance_npcname("Geffen Gangster#22");
+			hideonnpc instance_npcname("Geffen Gangster#33");
+			
+			monster instance_mapname("1@gef"), 168, 170, "Geffen Gangster", 2568, 1, instance_npcname("#Event 1 start 2") + "::OnMobKilled";
+			monster instance_mapname("1@gef"), 167, 169, "Geffen Gangster", 2568, 1, instance_npcname("#Event 1 start 2") + "::OnMobKilled";
+			monster instance_mapname("1@gef"), 166, 168, "Geffen Gangster", 2568, 1, instance_npcname("#Event 1 start 2") + "::OnMobKilled";
+			
+			stopnpctimer;
+			end;
+	}
+	
+	initnpctimer;
+	end;
+OnMobKilled:
+	if (mobcount(instance_mapname("1@gef"), instance_npcname("#Event 1 start 2") + "::OnMobKilled") <= 0) {
+		hideoffnpc instance_npcname("Geffen Gangster#1");
+		hideoffnpc instance_npcname("Geffen Gangster#2");
+		hideoffnpc instance_npcname("Geffen Gangster#3");
+		//completequest 9284;
+		//setquest 9284;
+		//completequest 9284;
+		//setquest 9285;
+		donpcevent instance_npcname("#GefGangsterEvent1")+"::OnStart";
+	}
+	
+	end;
+}
+
+1@gef,166,167,0	script	#GefGangsterEvent1	-1,{
+	end;
+OnStart:
+	'gmt_timer_evt1 = 0;
+	initnpctimer;
+	end;
+OnTimer1000:
+	'gmt_timer_evt1++;
+	
+	switch('gmt_timer_evt1) {
+		case 1:
+			specialeffect EF_POTION_BERSERK, AREA, instance_npcname("Geffen Gangster#1");
+			specialeffect EF_POTION_BERSERK, AREA, instance_npcname("Geffen Gangster#2");
+			specialeffect EF_POTION_BERSERK, AREA, instance_npcname("Geffen Gangster#3");
+			npctalk "吉芬流氓：你還挺厲害的...！", instance_npcname("Geffen Gangster#1");
+			npctalk "吉芬流氓：我們不該再玩了...", instance_npcname("Geffen Gangster#2");
+			npctalk "吉芬流氓：你要付出代價！", instance_npcname("Geffen Gangster#3");
+			break;
+		case 4: npctalk "卡普拉職員：不...我好害怕...！", instance_npcname("Kafra Employee#1"); break;
+		case 5:
+			hideoffnpc instance_npcname("Iris#Gef1");
+			npctalk "艾莉絲：嘿，你們給我站住～！！", instance_npcname("Iris#Gef1");
+			break;
+		case 8: npctalk "艾莉絲：夠了。", instance_npcname("Iris#Gef1"); break;
+		case 11: npctalk "艾莉絲：我不會原諒你們的～！", instance_npcname("Iris#Gef1"); break;
+		case 13: specialeffect EF_POTION1, AREA, instance_npcname("Iris#Gef1"); break;
+		case 14:
+			npctalk "吉芬流氓：喲，你怕了嗎？", instance_npcname("Geffen Gangster#1");
+			npctalk "吉芬流氓：你挺可愛的。想跟我們一起玩嗎？", instance_npcname("Geffen Gangster#2");
+			npctalk "吉芬流氓：我不合你的胃口嗎寶貝？～", instance_npcname("Geffen Gangster#3");
+			break;
+		case 18:
+			hideonnpc instance_npcname("Geffen Gangster#1");
+			hideonnpc instance_npcname("Geffen Gangster#2");
+			hideonnpc instance_npcname("Geffen Gangster#3");
+			hideoffnpc instance_npcname("Geffen Gangster#11");
+			hideoffnpc instance_npcname("Geffen Gangster#22");
+			hideoffnpc instance_npcname("Geffen Gangster#33");
+			break;
+		case 22: mapannounce instance_mapname("1@gef"), "給我站住！混蛋們！", 0x00ebff; break;
+		case 23: hideoffnpc instance_npcname("Chaos#Gef1"); break;
+		case 25: specialeffect EF_POTION_CON, AREA, instance_npcname("Chaos#Gef1"); break;
+		case 26: npctalk "凱歐斯：你們這些小丑在騷擾艾莉絲嗎？", instance_npcname("Chaos#Gef1"); break;
+		case 30: npctalk "凱歐斯：我想我需要給某些人上一課！", instance_npcname("Chaos#Gef1"); break;
+		case 31:
+			specialeffect EF_LOCKON, AREA, instance_npcname("Geffen Gangster#11");
+			specialeffect EF_LOCKON, AREA, instance_npcname("Geffen Gangster#22");
+			specialeffect EF_LOCKON, AREA, instance_npcname("Geffen Gangster#33");
+			npctalk "凱歐斯：過來跟我打！", instance_npcname("Chaos#Gef2");
+			hideonnpc instance_npcname("Chaos#Gef1");
+			hideoffnpc instance_npcname("Chaos#Gef2");
+			break;
+		case 34:
+			npctalk "凱歐斯：狂擊～！！！", instance_npcname("Chaos#Gef2");
+			specialeffect EF_HIT2, AREA, instance_npcname("Chaos#Gef2");
+			specialeffect EF_BASH, AREA, instance_npcname("Geffen Gangster#11");
+			specialeffect EF_BASH, AREA, instance_npcname("Geffen Gangster#22");
+			specialeffect EF_BASH, AREA, instance_npcname("Geffen Gangster#33");
+			hideonnpc instance_npcname("Geffen Gangster#11");
+			hideonnpc instance_npcname("Geffen Gangster#22");
+			hideonnpc instance_npcname("Geffen Gangster#33");
+			break;
+		case 35:
+			hideoffnpc instance_npcname("Geffen Gangster#1");
+			hideoffnpc instance_npcname("Geffen Gangster#2");
+			hideoffnpc instance_npcname("Geffen Gangster#3");
+			break;
+		case 36:
+			npctalk "吉芬流氓：呃...", instance_npcname("Geffen Gangster#1");
+			npctalk "吉芬流氓：好強...", instance_npcname("Geffen Gangster#2");
+			npctalk "吉芬流氓：太強了...", instance_npcname("Geffen Gangster#3");
+			break;
+		case 39:
+			hideonnpc instance_npcname("Chaos#Gef2");
+			hideoffnpc instance_npcname("Chaos#3");
+			break;
+		case 42:
+			npctalk "凱歐斯：我還沒完呢！！怪物轟擊～！", instance_npcname("Chaos#3");
+			specialeffect EF_MAGNUMBREAK, AREA, instance_npcname("Geffen Gangster#1");
+			specialeffect EF_MAGNUMBREAK, AREA, instance_npcname("Geffen Gangster#2");
+			specialeffect EF_MAGNUMBREAK, AREA, instance_npcname("Geffen Gangster#3");
+			break;
+		case 43:
+			specialeffect EF_SUI_EXPLOSION, AREA, instance_npcname("Geffen Gangster#1");
+			specialeffect EF_SUI_EXPLOSION, AREA, instance_npcname("Geffen Gangster#2");
+			specialeffect EF_SUI_EXPLOSION, AREA, instance_npcname("Geffen Gangster#3");
+			hideonnpc instance_npcname("Geffen Gangster#1");
+			hideonnpc instance_npcname("Geffen Gangster#2");
+			hideonnpc instance_npcname("Geffen Gangster#3");
+			break;
+		case 45: hideonnpc instance_npcname("Chaos#3"); break;
+		case 46:
+			hideoffnpc instance_npcname("Chaos#Gef1");
+			stopnpctimer;
+			
+			if (attachrid('gmt_account_id)) {
+				cutin "hero_iris_01.bmp", 2;
+				mes "[艾莉絲]", "你沒事吧？", "我們到哪都遇到一堆混蛋..."; next;
+				cutin "", 255;
+				mes "[卡普拉]", "謝謝你幫我。", "你是誰？"; next;
+				cutin "hero_iris_01.bmp", 2;
+				mes "[艾莉絲]", "我是艾莉絲～", "我和我的好朋友凱歐斯一起旅行～！"; next;
+				mes "[艾莉絲]", "你該感謝的不是我。", "要感謝那位冒險者，" + strcharinfo(0) + "。", "不然可能會更糟。"; next;
+				cutin "", 255;
+				mes "[卡普拉]", "謝謝你" + strcharinfo(0) + "。", "你救了我。"; next;
+				cutin "hero_iris_01.bmp", 2;
+				mes "[艾莉絲]", "現在很難遇到像" + strcharinfo(0) + "這樣正義的人了。"; next;
+				mes "[艾莉絲]", "我正要和凱歐斯去看吉芬魔法大賽。", "你也要去嗎，" + strcharinfo(0) + "？"; next;
+				cutin "hero_chaos_01.bmp", 2;
+				mes "[凱歐斯]", "嗯，你看起來夠強可以參加大賽。"; next;
+				mes "[凱歐斯]", "但要知道菲妮爾也打算參加，所以不會那麼容易。"; next;
+				mes "[凱歐斯]", "這是我最喜歡的魔法強化卷軸，就當作我們的謝意收下吧。";
+				sc_start4 SC_GEFFEN_MAGIC3, 3600000, 5, 0, 0, 0, 10000, 1;
+				atcommand "@effect 220";
+				next;
+				mes "[凱歐斯]", "這在魔法大賽中會很有用。", "走吧艾莉絲～！", "快開始了～！"; next;
+				cutin "hero_iris_01.bmp", 2;
+				mes "[艾莉絲]", "好～！" + strcharinfo(0) + "加油～", "卡普拉，祝我們好運～！", "" + strcharinfo(0) + "加油。";
+				close2;
+				cutin "", 255;
+				hideonnpc instance_npcname("Iris#Gef1");
+                hideonnpc instance_npcname("Chaos#Gef1");
+                hideonnpc instance_npcname("Kafra Employee#1");
+				sleep2 2000;
+				unittalk 'gmt_account_id, "他們真勇敢...";
+				sleep2 2000;
+				unittalk 'gmt_account_id, "我們現在該去報名魔法大賽嗎？";
+				end;
+			}
+			
+			end;
+	}
+	
+	initnpctimer;
+	end;
+}
+
+//?????????
+//   事件 2
+//__________________
+1@gef,75,172,4	duplicate(#gmt_dummy)	Geffen Bully#1	681
+1@gef,76,170,4	duplicate(#gmt_dummy)	Geffen Bully#2	681
+1@gef,73,173,4	duplicate(#gmt_dummy)	Geffen Bully#3	681
+1@gef,68,171,4	duplicate(#gmt_dummy)	Geffen Bully#11	681
+1@gef,70,171,4	duplicate(#gmt_dummy)	Geffen Bully#22	681
+1@gef,70,169,4	duplicate(#gmt_dummy)	Geffen Bully#33	681
+1@gef,70,167,8	duplicate(#gmt_dummy)	Magic Academy Student#11	123
+1@gef,73,170,8	duplicate(#gmt_dummy)	Magic Academy Student#22	123
+1@gef,69,168,8	duplicate(#gmt_dummy)	Loki#1	512
+1@gef,69,170,8	duplicate(#gmt_dummy)	Loki#2	512
+1@gef,67,170,8	duplicate(#gmt_dummy)	Loki#3	512
+1@gef,68,169,8	duplicate(#gmt_dummy)	Fenrir#1	664
+
+1@gef,72,169,0	script	#Event 2 start	139,7,7,{
+	end;
+OnTouch:
+	if ('gmt_event != 0) end;
+	if('OnTouchOnce3) end;
+	set 'OnTouchOnce3,1;
+	hideoffnpc instance_npcname("Geffen Bully#1");
+	hideoffnpc instance_npcname("Geffen Bully#2");
+	hideoffnpc instance_npcname("Geffen Bully#3");
+	hideoffnpc instance_npcname("Magic Academy Student#11");
+	hideonnpc instance_npcname("#Event 2 start");
+	disablenpc instance_npcname("#Event 2 start");
+	//setquest 9286;
+	'gmt_timer_evt2 = 2;
+	'gmt_char_name$ = strcharinfo(0);
+	'GMTQuest = 2;
+	initnpctimer;
+	end;
+OnTimer1000:
+	'gmt_timer_evt2++;
+	
+	switch('gmt_timer_evt2) {
+		case 5: npctalk "吉芬惡霸：嘿你！對就是你～", instance_npcname("Geffen Bully#1"); break;
+		case 7: npctalk "魔法學院學生：是...是我嗎？你...你是指我嗎？", instance_npcname("Magic Academy Student#11"); break;
+		case 8: npctalk "吉芬惡霸：沒錯，就是你！過來！", instance_npcname("Geffen Bully#2"); break;
+		case 9: npctalk "吉芬惡霸：快點！給你3秒鐘！", instance_npcname("Geffen Bully#3"); break;
+		case 11: npctalk "吉芬惡霸：3...", instance_npcname("Geffen Bully#3"); break;
+		case 12: npctalk "吉芬惡霸：2...", instance_npcname("Geffen Bully#3"); break;
+		case 13: npctalk "吉芬惡霸：1...", instance_npcname("Geffen Bully#3"); break;
+		case 14:
+			hideonnpc instance_npcname("Magic Academy Student#11");
+			hideoffnpc instance_npcname("Magic Academy Student#22");
+			break;
+		case 17: npctalk "吉芬惡霸：你！你有多少Zeny？", instance_npcname("Geffen Bully#1"); break;
+		case 20: npctalk "魔法學院學生：什麼...啊？", instance_npcname("Magic Academy Student#22"); break;
+		case 23: npctalk "吉芬惡霸：我說話不清楚嗎？我說，你有多少Zeny！你這白痴！", instance_npcname("Geffen Bully#2"); break;
+		case 27: npctalk "魔法學院學生：我沒有Zeny...我只是個學生...", instance_npcname("Magic Academy Student#22"); break;
+		case 30: npctalk "吉芬惡霸：要我把你身上的Zeny打出來嗎？！", instance_npcname("Geffen Bully#3"); break;
+		case 33: npctalk "魔法學院學生：呃...我說了，我沒有Zeny！", instance_npcname("Magic Academy Student#22"); break;
+		case 36:
+			unittalk 'gmt_account_id, "我該怎麼辦？我得幫忙！";
+			enablenpc instance_npcname("#Event 2 start 2");
+			hideoffnpc instance_npcname("#Event 2 start 2");
+			stopnpctimer;
+			end;
+	}
+	
+	initnpctimer;
+	end;
+}
+
+1@gef,72,170,0	script	#Event 2 start 2	139,3,3,{
+	end;
+OnTouch:
+	if ('gmt_event != 0) end;
+	if('OnTouchOnce4) end;
+	set 'OnTouchOnce4,1;
+	hideonnpc instance_npcname("#Event 2 start 2");
+	'gmt_timer_evt2 = 0;
+	'gmt_event = 2;
+	initnpctimer;
+	end;
+OnTimer1000:
+	'gmt_timer_evt2++;
+	
+	switch('gmt_timer_evt2) {
+		case 2: unittalk 'gmt_account_id, "你們！惡霸！住手！"; break;
+		case 3: npctalk "吉芬惡霸：準備挨揍了嗎？", instance_npcname("Geffen Bully#1"); break;
+		case 4: npctalk "吉芬惡霸：我一直在等些樂子...", instance_npcname("Geffen Bully#2"); break;
+		case 5: npctalk "吉芬惡霸：跟我的小朋友們打個招呼吧！", instance_npcname("Geffen Bully#3"); break;
+		case 7: npctalk "魔法學院學生：請救救我～", instance_npcname("Magic Academy Student#22"); break;
+		case 9:
+			unittalk 'gmt_account_id, "我得幫忙！";
+			attachrid 'gmt_account_id;
+			specialeffect2 EF_LOCKON;
+			detachrid;
+			monster instance_mapname("1@gef"), 75, 172, "Geffen Bully", 2567, 1, instance_npcname("#Event 2 start 2") + "::OnMobKilled";
+			monster instance_mapname("1@gef"), 76, 170, "Geffen Bully", 2567, 1, instance_npcname("#Event 2 start 2") + "::OnMobKilled";
+			monster instance_mapname("1@gef"), 73, 173, "Geffen Bully", 2567, 1, instance_npcname("#Event 2 start 2") + "::OnMobKilled";
+			hideonnpc instance_npcname("Geffen Bully#1");
+			hideonnpc instance_npcname("Geffen Bully#2");
+			hideonnpc instance_npcname("Geffen Bully#3");
+			stopnpctimer;
+			end;
+	}
+	
+	initnpctimer;
+	end;
+OnMobKilled:
+	if (mobcount(instance_mapname("1@gef"), instance_npcname("#Event 2 start 2") + "::OnMobKilled") <= 0) {
+		hideoffnpc instance_npcname("Geffen Bully#1");
+		hideoffnpc instance_npcname("Geffen Bully#2");
+		hideoffnpc instance_npcname("Geffen Bully#3");
+		//completequest 9286;
+		//setquest 9286;
+		//completequest 9286;
+		//setquest 9287;
+		sleep2 500;
+		specialeffect EF_POTION_BERSERK, AREA, instance_npcname("Geffen Bully#1");
+		specialeffect EF_POTION_BERSERK, AREA, instance_npcname("Geffen Bully#2");
+		specialeffect EF_POTION_BERSERK, AREA, instance_npcname("Geffen Bully#3");
+		
+		$gmt_timer_evt2 = -1;
+		
+		while($gmt_timer_evt2 < 50) {
+			$gmt_timer_evt2++;
+			
+			switch($gmt_timer_evt2) {
+				case 0:
+					npctalk "吉芬惡霸：他的身手出乎意料的好。", instance_npcname("Geffen Bully#1");
+					npctalk "吉芬惡霸：這不妙...", instance_npcname("Geffen Bully#2");
+					npctalk "吉芬惡霸：贏10場打1巴掌。不...贏1場打10巴掌。", instance_npcname("Geffen Bully#3");
+					break;
+				case 3:
+					hideonnpc instance_npcname("Magic Academy Student#22");
+					hideoffnpc instance_npcname("Magic Academy Student#11");
+					sleep2 500;
+					npctalk "魔法學院學生：我好害怕～！救救我...", instance_npcname("Magic Academy Student#11");
+					break;
+				case 6: hideoffnpc instance_npcname("Fenrir#1"); break;
+				case 7: npctalk "菲妮爾：你好。你們現在要停手嗎？", instance_npcname("Fenrir#1"); break;
+				case 10: npctalk "菲妮爾：這真的讓人很不舒服。我不能坐視不管。", instance_npcname("Fenrir#1"); break;
+				case 13:
+					npctalk "菲妮爾：停止騷擾她。我不會原諒你們的。", instance_npcname("Fenrir#1");
+					specialeffect EF_POTION1, AREA, instance_npcname("Fenrir#1");
+					break;
+				case 15: npctalk "吉芬惡霸：嘿～你看起來很有錢，一定有很多Zeny吧？", instance_npcname("Geffen Bully#1"); break;
+				case 17: npctalk "吉芬惡霸：像你這樣的有錢大小姐來這裡做什麼？～", instance_npcname("Geffen Bully#2"); break;
+				case 19: npctalk "吉芬惡霸：嘿！有錢大小姐～！你有多少Zeny？", instance_npcname("Geffen Bully#3"); break;
+				case 22:
+					hideonnpc instance_npcname("Geffen Bully#1");
+					hideonnpc instance_npcname("Geffen Bully#2");
+					hideonnpc instance_npcname("Geffen Bully#3");
+					hideoffnpc instance_npcname("Geffen Bully#11");
+					hideoffnpc instance_npcname("Geffen Bully#22");
+					hideoffnpc instance_npcname("Geffen Bully#33");
+					break;
+				case 23:
+					emotion ET_SURPRISE, getnpcid(0, instance_npcname("Fenrir#1"));
+					mapannounce instance_mapname("1@gef"), "把你的髒手從我身上拿開。", 0x00ebff;
+					break;
+				case 25:
+					hideoffnpc instance_npcname("Loki#1");
+					sleep2 500;
+					specialeffect EF_POISONREACT, AREA, instance_npcname("Loki#1");
+					sleep2 1500;
+					specialeffect EF_SONICBLOW, AREA, instance_npcname("Loki#1");
+					npctalk "洛基：哼！", instance_npcname("Loki#1");
+					sleep2 500;
+					specialeffect EF_VENOMDUST, AREA, instance_npcname("Loki#1");
+					specialeffect EF_SONICBLOWHIT, AREA, instance_npcname("Geffen Bully#33");
+					specialeffect EF_SONICBLOW2, AREA, instance_npcname("Geffen Bully#33");
+					sleep2 330;
+					specialeffect EF_NAPALMBEAT, AREA, instance_npcname("Geffen Bully#33");
+					hideonnpc instance_npcname("Geffen Bully#33");
+					hideoffnpc instance_npcname("Geffen Bully#3");
+					break;
+				case 26: npctalk "吉芬惡霸：哎呀！", instance_npcname("Geffen Bully#3"); break;
+				case 27:
+					hideonnpc instance_npcname("Loki#1");
+					hideoffnpc instance_npcname("Loki#2");
+					sleep2 750;
+					npctalk "洛基：接招。", instance_npcname("Loki#2");
+					sleep2 500;
+					specialeffect EF_STRIPARMOR, AREA, instance_npcname("Geffen Bully#22");
+					specialeffect EF_SONICBLOWHIT, AREA, instance_npcname("Geffen Bully#22");
+					specialeffect EF_SONICBLOW2, AREA, instance_npcname("Geffen Bully#22");
+					sleep2 330;
+					specialeffect EF_NAPALMBEAT, AREA, instance_npcname("Geffen Bully#22");
+					hideonnpc instance_npcname("Geffen Bully#22");
+					hideoffnpc instance_npcname("Geffen Bully#2");
+					break;
+				case 28:
+					npctalk "吉芬惡霸：呃，嗚嗚！什麼？！", instance_npcname("Geffen Bully#2");
+					hideonnpc instance_npcname("Loki#2");
+					hideoffnpc instance_npcname("Loki#3");
+					sleep2 750;
+					npctalk "洛基：改變主意了嗎？", instance_npcname("Loki#3");
+					sleep2 500;
+					specialeffect EF_STRIPSHIELD, AREA, instance_npcname("Geffen Bully#11");
+					specialeffect EF_SONICBLOWHIT, AREA, instance_npcname("Geffen Bully#11");
+					specialeffect EF_SONICBLOW2, AREA, instance_npcname("Geffen Bully#11");
+					sleep2 330;
+					specialeffect EF_NAPALMBEAT, AREA, instance_npcname("Geffen Bully#11");
+					hideonnpc instance_npcname("Geffen Bully#11");
+					hideoffnpc instance_npcname("Geffen Bully#1");
+					break;
+				case 29: npctalk "吉芬惡霸：呃，嗚，嗚！啊啊啊啊！！", instance_npcname("Geffen Bully#1"); break;
+				case 31: npctalk "洛基：不想嚐嚐我的拳刃的話，現在就滾。", instance_npcname("Loki#3"); break;
+				case 34: npctalk "洛基：從我眼前消失。", instance_npcname("Loki#3"); break;
+				case 36: npctalk "吉芬惡霸：哦，哦！該走了！", instance_npcname("Geffen Bully#1"); break;
+				case 38: npctalk "吉芬惡霸：求...饒我一命...", instance_npcname("Geffen Bully#2"); break;
+				case 40: npctalk "吉芬惡霸：快逃～！！！！！", instance_npcname("Geffen Bully#3"); break;
+				case 41:
+					npctalk "洛基：給你10秒。", instance_npcname("Loki#3");
+					specialeffect EF_SONICBLOW, AREA, instance_npcname("Loki#3");
+					break;
+				case 43:
+					specialeffect EF_SLOWPOISON, AREA, instance_npcname("Loki#3");
+					npctalk "洛基：10...9...", instance_npcname("Loki#3");
+					sleep2 500;
+					specialeffect EF_STRIPWEAPON, AREA, instance_npcname("Loki#3");
+					specialeffect EF_POISONREACT, AREA, instance_npcname("Loki#3");
+					specialeffect EF_POISONREACT2, AREA, instance_npcname("Loki#3");
+					break;
+				case 45:
+					specialeffect EF_ENCHANTPOISON, AREA, instance_npcname("Loki#3");
+					sleep2 500;
+					emotion ET_KIK, getnpcid(0, instance_npcname("Loki#3"));
+					npctalk "洛基：3...2...", instance_npcname("Loki#3");
+					sleep2 500;
+					npctalk "吉芬惡霸：什麼？！你從9秒跳到3秒了！！", instance_npcname("Geffen Bully#1");
+					npctalk "吉芬惡霸：管他的，快跑～！！！！！！！！", instance_npcname("Geffen Bully#2");
+					npctalk "吉芬惡霸：我會報仇的～！！", instance_npcname("Geffen Bully#3");
+					break;
+				case 46:
+					specialeffect EF_SOULBREAKER, AREA, instance_npcname("Loki#3");
+					specialeffect EF_VENOMDUST, AREA, instance_npcname("Loki#3");
+					npctalk "洛基：1...", instance_npcname("Loki#3");
+					sleep2 330;
+					hideonnpc instance_npcname("Geffen Bully#1");
+					hideonnpc instance_npcname("Geffen Bully#2");
+					hideonnpc instance_npcname("Geffen Bully#3");
+					break;
+				case 48:
+					hideonnpc instance_npcname("Loki#3");
+					hideoffnpc instance_npcname("Loki#1");
+					break;
+				case 49:
+					attachrid('gmt_account_id);
+					cutin "fenrir_a.bmp", 2;
+					mes "[菲妮爾]", "你沒事吧？", "這些小混混到底是哪來的？"; next;
+					cutin "", 255;
+					mes "[魔法學院學生]", "謝謝你幫我。", "你是誰？"; next;
+					cutin "fenrir_a.bmp", 2;
+					mes "[菲妮爾]", "我是菲妮絲‧菲妮爾。"; next;
+					mes "[菲妮爾]", "謝謝" + strcharinfo(0) + "。", "如果"+('sex?"他":"她")+"沒出現的話會更糟。"; next;
+					cutin "", 255;
+					mes "[魔法學院學生]", "非常感謝你" + strcharinfo(0) + "。", "你救了我。"; next;
+					cutin "fenrir_a.bmp", 2;
+					mes "[菲妮爾]", "現在很難遇到像" + strcharinfo(0) + "這樣的人了。", "你是個好人。"; next;
+					mes "[菲妮爾]", "我正要和洛基去報名吉芬魔法大賽。"; next;
+					mes "[菲妮爾]", "我感覺你也會去報名" + strcharinfo(0) + "。", "希望能在決賽見到你。"; next;
+					cutin "ep14_roki01.bmp", 2;
+					mes "[洛基]", "哦？" + strcharinfo(0) + "也要報名？", "真有趣。"; next;
+					mes "[洛基]", "我有一卷多餘的魔法強化卷軸。", "就送你當禮物吧。";
+					sc_start4 SC_GEFFEN_MAGIC2, 3600000, 5, 0, 0, 0, 10000, 1;
+					atcommand "@effect 220";
+					next;
+					mes "[洛基]", "我懷疑你能在比賽中打敗菲妮爾。", "她的戰鬥實力無人能及。"; next;
+					mes "[洛基]", "菲妮爾，該去報名了。", "快走吧。"; next;
+					cutin "fenrir_a.bmp", 2;
+					mes "[菲妮爾]", "好～！我差點忘了。", "很高興見到你" + strcharinfo(0) + "～！"; next;
+					mes "[菲妮爾]", "希望很快能在戰鬥中相見。";
+					close2;
+					cutin "", 255;
+					hideonnpc instance_npcname("Fenrir#1");
+					hideonnpc instance_npcname("Loki#1");
+					sleep2 1000;
+					hideonnpc instance_npcname("Magic Academy Student#11");
+					sleep2 3000;
+					unittalk $gmt_account_id, "遇到菲妮爾真有趣。";
+					sleep2 2000;
+					unittalk $gmt_account_id, "我該去報名魔法大賽了。";
+					end;
+			}
+			
+			sleep2 1000;
+		}
+	}
+	
+	end;
+}
+
+//?????????
+//   事件 3
+//__________________
+1@gef,111,146,4	duplicate(#gmt_dummy)	Geffen Resident#1	67
+1@gef,106,141,4	duplicate(#gmt_dummy)	Geffen Resident#2	67
+1@gef,104,141,6	duplicate(#gmt_dummy)	Lydia#1	10010
+
+1@gef,108,139,6	script	Geffen Shoplifter#1	671,4,4,{
+OnTouch:
+	if ('gmt_chase != 1) end;
+	if ('gmt_event != 0) end;
+	'gmt_event = 3;
+	unittalk 'gmt_account_id, "小偷！把Zeny還來！！別動！！";
+	sleep2 3000;
+	npctalk "吉芬順手牽羊賊：威脅我？～！！是啊，嗚嗚！你好可怕喔～！！", instance_npcname("Geffen Shoplifter#1");
+	sleep2 2000;
+	npctalk "吉芬順手牽羊賊：有本事就來抓我啊～！！", instance_npcname("Geffen Shoplifter#1");
+	sleep2 2000;
+	npctalk "吉芬居民：請幫我找回我的薪水...", instance_npcname("Geffen Resident#1");
+	sleep2 3000;
+	unittalk 'gmt_account_id, "抓到你了！";
+	hideonnpc instance_npcname("Geffen Shoplifter#1");
+	hideoffnpc instance_npcname("Geffen Shoplifter#2");
+	'gmt_chase = 2;
+	'GMTQuest = 3;
+	end;
+}
+
+1@gef,107,126,4	script	Geffen Shoplifter#2	671,4,4,{
+	end;
+OnTouch:
+	if ('gmt_chase != 2) end;
+	if('OnTouchOnce5) end;
+	set 'OnTouchOnce5,1;
+	if (Zeny > 2000) Zeny -= 2000;
+	npctalk "吉芬順手牽羊賊：你在跟著我嗎？謝謝你的2,000Zeny～！", instance_npcname("Geffen Shoplifter#2");
+	atcommand "@effect 18";
+	sleep2 3000;
+	unittalk 'gmt_account_id, "嘿～給我站住！小偷！";
+	sleep2 3000;
+	hideonnpc instance_npcname("Geffen Shoplifter#2");
+	hideoffnpc instance_npcname("Geffen Shoplifter#3");
+	'gmt_chase = 3;
+	end;
+}
+
+1@gef,111,118,4	script	Geffen Shoplifter#3	671,4,4,{
+	end;
+OnTouch:
+	if ('gmt_chase != 3) end;
+	if('OnTouchOnce6) end;
+	set 'OnTouchOnce6,1;
+	if (Zeny > 2000) Zeny -= 2000;
+	npctalk "吉芬順手牽羊賊：嗚呼～有本事就來抓我啊～！4,000大洋！輕鬆賺～！", instance_npcname("Geffen Shoplifter#3");
+	atcommand "@effect 18";
+	sleep2 3000;
+	unittalk 'gmt_account_id, "等我抓到你一定揍死你！";
+	sleep2 3000;
+	hideonnpc instance_npcname("Geffen Shoplifter#3");
+	hideoffnpc instance_npcname("Geffen Shoplifter#11");
+	'gmt_chase = 11;
+	end;
+}
+
+1@gef,123,111,4	script	Geffen Shoplifter#11	671,4,4,{
+	end;
+OnTouch:
+	if ('gmt_chase != 11) end;
+	if('OnTouchOnce7) end;
+	set 'OnTouchOnce7,1;
+	if (Zeny > 2000) Zeny -= 2000;
+	npctalk "吉芬順手牽羊賊：你好煩～！我喜歡！6,000Zeny～！", instance_npcname("Geffen Shoplifter#11");
+	atcommand "@effect 18";
+	sleep2 3000;
+	unittalk 'gmt_account_id, "給我站住你這骯髒的小偷！";
+	sleep2 3000;
+	hideonnpc instance_npcname("Geffen Shoplifter#11");
+	hideoffnpc instance_npcname("Geffen Shoplifter#22");
+	'gmt_chase = 22;
+	end;
+}
+
+1@gef,129,121,4	script	Geffen Shoplifter#22	671,4,4,{
+	end;
+OnTouch:
+	if ('gmt_chase != 22) end;
+	if('OnTouchOnce8) end;
+	set 'OnTouchOnce8,1;
+	if (Zeny > 2000) Zeny -= 2000;
+	npctalk "吉芬順手牽羊賊：叫我老鼠？嘿咻～8,000Zeny～！", instance_npcname("Geffen Shoplifter#22");
+	atcommand "@effect 18";
+	sleep2 3000;
+	unittalk 'gmt_account_id, "你能不能停下來？！";
+	sleep2 3000;
+	hideonnpc instance_npcname("Geffen Shoplifter#22");
+	hideoffnpc instance_npcname("Geffen Shoplifter#33");
+	'gmt_chase = 33;
+	end;
+}
+
+1@gef,114,137,4	script	Geffen Shoplifter#33	671,4,4,{
+	end;
+OnTouch:
+	if ('gmt_chase != 33) end;
+	if('OnTouchOnce9) end;
+	set 'OnTouchOnce9,1;
+	if (Zeny > 2000) Zeny -= 2000;
+	npctalk "吉芬順手牽羊賊：別再跟著我了。快把我逼瘋了！10,000Zeny～！", instance_npcname("Geffen Shoplifter#33");
+	atcommand "@effect 18";
+	sleep2 3000;
+	unittalk 'gmt_account_id, "你跑不掉了。我抓住你了！";
+	sleep2 3000;
+	npctalk "吉芬順手牽羊賊：你真的惹毛我了！我得好好揍你一頓！", instance_npcname("Geffen Shoplifter#33");
+	sleep2 3000;
+	hideonnpc instance_npcname("Geffen Shoplifter#33");
+	monster instance_mapname("1@gef"), 114, 137, "Geffen Shoplifter", 2914, 1, instance_npcname("Geffen Shoplifter#33") + "::OnMobKilled";
+	end;
+OnMobKilled:
+	hideoffnpc instance_npcname("Geffen Shoplifter#1");
+	//completequest 9288;
+	//setquest 9288; // State = 1, Time = 0
+	//completequest 9288;
+	//setquest 9289; // State = 1, Time = 0
+	'gmt_timer_evt3 = 0;
+	initnpctimer;
+	end;
+OnTimer1000:
+	'gmt_timer_evt3++;
+	
+	switch('gmt_timer_evt3) {
+		case 1: specialeffect EF_PATTACK, AREA, instance_npcname("Geffen Shoplifter#1"); break;
+		case 4: npctalk "吉芬順手牽羊賊：呃，我不該跟人正面硬拚的...", instance_npcname("Geffen Shoplifter#1"); break;
+		case 7: unittalk 'gmt_account_id, "不想公平決鬥嗎，小偷？"; break;
+		case 10: npctalk "吉芬順手牽羊賊：嗯...偷Zeny是我的工作～我沒做錯什麼～！", instance_npcname("Geffen Shoplifter#1"); break;
+		case 13: unittalk 'gmt_account_id, "什麼？你在偷需要幫助的人的錢。"; break;
+		case 16: npctalk "吉芬順手牽羊賊：嗯，還挺好玩的～！我閃了～", instance_npcname("Geffen Shoplifter#1"); break;
+		case 17: unittalk 'gmt_account_id, "嘿！把偷的東西還來小偷！"; break;
+		case 20: npctalk "吉芬順手牽羊賊：哈哈哈～！你什麼也拿不到～！", instance_npcname("Geffen Shoplifter#1"); break;
+		case 22: hideonnpc instance_npcname("Geffen Shoplifter#1"); break;
+		case 24:
+			if (attachrid('gmt_account_id)) {
+				mes "[吉芬居民]", "我一個月的薪水...", "我該怎麼辦？", "我得吃飯啊..."; next;
+				mes "[吉芬居民]", "你不是小偷吧？", "我不知道被偷了Zeny該怎麼辦。"; next;
+				mes "[莉迪亞]", "嗚，是啊，真是漫長的一天～", "看來吉芬這些小偷都很有錢。", "他們雖然擅長偷東西，但也很容易被偷。";
+				cutin "lydia_a.bmp", 0;
+				next;
+				hideoffnpc instance_npcname("Lydia#1");
+				mes "[莉迪亞]", "嘿，你為什麼哭？", "發生什麼事了？"; next;
+				mes "你告訴莉迪亞關於順手牽羊賊的事。";
+				cutin "", 255;
+				next;
+				mes "[吉芬居民]", "我該怎麼辦？", "*抽泣*"; next;
+				mes "[莉迪亞]", "(我從一個看起來像混混的傢伙身上偷了這個信封)", "....", "你被偷了多少Zeny？";
+				cutin "lydia_a.bmp", 0;
+				next;
+				mes "[吉芬居民]", "1,000,000Zeny！", "那是我所有的積蓄。";
+				cutin "", 255;
+				next;
+				mes "[莉迪亞]", "哇！這跟我從那個順手牽羊賊身上偷來的信封裡的金額一樣。";
+				cutin "lydia_a.bmp", 0;
+				next;
+				mes "[莉迪亞]", "也許這就是你在找的東西？", "看看吧！"; next;
+				mes "[吉芬居民]", "讓我看看...", "等等，這一定是我的Zeny！", "非常感謝你找到它！";
+				cutin "", 255;
+				next;
+				hideonnpc instance_npcname("Geffen Resident#1");
+				hideoffnpc instance_npcname("Geffen Resident#2");
+				mes "[莉迪亞]", "嗯...那個...", "我沒說要還給你...";
+				cutin "lydia_a.bmp", 0;
+				next;
+				mes "[吉芬居民]", "非常感謝！！", "我永遠不會忘記你的恩情～！", "我現在就存到銀行去！", "祝你愉快～！！！咻～！！";
+				cutin "", 255;
+				next;
+				hideonnpc instance_npcname("Geffen Resident#2");
+				mes "[莉迪亞]", "......", "我想...我做了件好事...？";
+				cutin "lydia_a.bmp", 0;
+				next;
+				mes "你告訴莉迪亞你的Zeny被偷了。";
+				cutin "", 255;
+				next;
+				mes "[莉迪亞]";
+				mes "所以，你是在跟我要更多Zeny嗎？";
+				mes "Zeny又不是從天上掉下來的！";
+				cutin "lydia_a.bmp", 0;
+				next;
+				mes "[莉迪亞]";
+				mes "我是說那是她的錢所以...";
+				mes "我就當作是對吉芬魔法大賽的捐款吧。";
+				next;
+				mes "[莉迪亞]";
+				mes "嗯，我不能給任何大賽參賽者Zeny...";
+				next;
+				mes "[莉迪亞]";
+				mes "這魔法卷軸是我從另一個小偷那裡偷來的，所以不用客氣收下吧。";
+				sc_start4 SC_GEFFEN_MAGIC1, 3600000, 5, 0, 0, 0, 10000, 1; // flag = 1
+				atcommand "@effect 220";
+				next;
+				mes "[莉迪亞]";
+				mes "我得去吉芬魔法大賽了。";
+				mes "走了！";
+				close2;
+				cutin "", 255;
+				hideonnpc instance_npcname("Lydia#1");
+				sleep2 2000;
+				unittalk 'gmt_account_id, "我還來不及道謝她就消失了...";
+				sleep2 3000;
+				unittalk 'gmt_account_id, "她似乎是個好人...";
+				sleep2 3000;
+				unittalk 'gmt_account_id, "好了，該去報名魔法大賽了。";
+				stopnpctimer;
+				end;
+			}
+		
+			stopnpctimer;
+			end;
+	}
+	
+	initnpctimer;
+	end;
+	
+}
+
+1@gef,114,143,0	script	#Event 3 start	139,5,5,{
+	end;
+OnTouch:
+	if ('gmt_event != 0) end;
+	if('OnTouchOnce10) end;
+	set 'OnTouchOnce10,1;
+	'gmt_char_name$ = strcharinfo(0);
+	hideonnpc instance_npcname("#Event 3 start");
+	disablenpc instance_npcname("#Event 3 start");
+	hideoffnpc instance_npcname("Geffen Resident#1");
+	//setquest 9288;
+	'gmt_timer_evt3 = 0;
+	initnpctimer;
+	end;
+OnTimer1000:
+	'gmt_timer_evt3++;
+	
+	switch('gmt_timer_evt3) {
+		case 1: npctalk "吉芬居民：小偷...！小偷～！！", instance_npcname("Geffen Resident#1"); break;
+		case 3: npctalk "吉芬居民：救救我～！！有人偷了我的薪水！", instance_npcname("Geffen Resident#1"); break;
+		case 6: 
+			hideoffnpc instance_npcname("Geffen Shoplifter#1");
+			'gmt_chase = 1;
+			break;
+		case 8: npctalk "吉芬順手牽羊賊：可惡...有人看到我了...", instance_npcname("Geffen Shoplifter#1"); break;
+		case 11:
+			unittalk 'gmt_account_id, "我能怎麼辦？我得幫忙。";
+			stopnpctimer;
+			end;
+	}
+	
+	initnpctimer;
+	end;
+}
+
+1@gef,0,0,0	script	#gmt_main	-1,{
+	end;
+OnInstanceInit:
+	// Event 1
+	hideonnpc instance_npcname("Geffen Gangster#1");
+	hideonnpc instance_npcname("Geffen Gangster#2");
+	hideonnpc instance_npcname("Geffen Gangster#3");
+	hideonnpc instance_npcname("Kafra Employee#1");
+	hideonnpc instance_npcname("Geffen Gangster#11");
+	hideonnpc instance_npcname("Geffen Gangster#22");
+	hideonnpc instance_npcname("Geffen Gangster#33");
+	disablenpc instance_npcname("#Event 1 start 2");
+	hideonnpc instance_npcname("Chaos#Gef1");
+	hideonnpc instance_npcname("Chaos#Gef2");
+	hideonnpc instance_npcname("Chaos#3");
+	hideonnpc instance_npcname("Iris#Gef1");
+	
+	// Event 2
+	hideonnpc instance_npcname("Geffen Bully#1");
+	hideonnpc instance_npcname("Geffen Bully#2");
+	hideonnpc instance_npcname("Geffen Bully#3");
+	hideonnpc instance_npcname("Geffen Bully#11");
+	hideonnpc instance_npcname("Geffen Bully#22");
+	hideonnpc instance_npcname("Geffen Bully#33");
+	hideonnpc instance_npcname("Magic Academy Student#11");
+	hideonnpc instance_npcname("Magic Academy Student#22");
+	hideonnpc instance_npcname("Loki#1");
+	hideonnpc instance_npcname("Loki#2");
+	hideonnpc instance_npcname("Loki#3");
+	hideonnpc instance_npcname("Fenrir#1");
+	disablenpc instance_npcname("#Event 2 start 2");
+	
+	// Event 3
+	hideonnpc instance_npcname("Geffen Resident#1");
+	hideonnpc instance_npcname("Geffen Resident#2");
+	hideonnpc instance_npcname("Geffen Shoplifter#1");
+	hideonnpc instance_npcname("Geffen Shoplifter#2");
+	hideonnpc instance_npcname("Geffen Shoplifter#3");
+	hideonnpc instance_npcname("Geffen Shoplifter#11");
+	hideonnpc instance_npcname("Geffen Shoplifter#22");
+	hideonnpc instance_npcname("Geffen Shoplifter#33");
+	hideonnpc instance_npcname("Geffen Shoplifter#33");
+	hideonnpc instance_npcname("Lydia#1");
+	
+	hideonnpc instance_npcname("Male Adventurer#gef");
+	hideonnpc instance_npcname("Handsome Adventurer#gef");
+	end;
+}
+
+1@gef	mapflag	nowarp
+1@gef	mapflag	nomemo
+1@gef	mapflag	noteleport
+1@gef	mapflag	monster_noteleport
+1@gef	mapflag	nosave
+1@gef	mapflag	nobranch
+1@gef	mapflag	nowarpto
+1@gef	mapflag	noicewall
+// 1@gef	mapflag	restricted	9
+
+1@ge_st	mapflag	nowarp
+1@ge_st	mapflag	nomemo
+1@ge_st	mapflag	noteleport
+1@ge_st	mapflag	monster_noteleport
+1@ge_st	mapflag	nosave
+1@ge_st	mapflag	nobranch
+1@ge_st	mapflag	nowarpto
+1@ge_st	mapflag	noicewall
+// 1@ge_st	mapflag	restricted	9
+
+1@gef_in	mapflag	nowarp
+1@gef_in	mapflag	nomemo
+1@gef_in	mapflag	noteleport
+1@gef_in	mapflag	monster_noteleport
+1@gef_in	mapflag	nosave
+1@gef_in	mapflag	nobranch
+1@gef_in	mapflag	nowarpto
+1@gef_in	mapflag	noicewall
+// 1@gef_in	mapflag	restricted	9
+//============================================================
+// Prontera: Geffen Magic Tournament (solo party, no main quest)
+//============================================================
+prontera,48,46,4	script	吉芬魔法大賽入口#gmt	4_M_KHKYEL,{
+	.@md_name$ = "Geffen Magic Tournament";
+	.@disp$ = "吉芬魔法大賽";
+	mes "[時光旅行研究員]";
+	mes "這裡是^0000FF" + .@disp$ + "^000000快速入口（免主線）。";
+	mes "需求：Base Lv 90+｜單人隊伍｜冷卻：每 4 小時（進場後起算）";
+	if (BaseLevel < 90) {
+		mes "^FF0000需要 Base 等級 90 以上。^000000";
+		close;
+	}
+	getpartymember(getcharid(1), 0);
+	if (!getcharid(1) || !is_party_leader() || $@partymembercount > 1) {
+		mes "^FF0000此副本為單人隊伍，請組 1 人隊並由隊長操作。^000000";
+		close;
+	}
+	.@reenter = callfunc("F_REInstCanReenter", .@md_name$);
+	.@pt = checkquest(9316, PLAYTIME);
+	if (.@pt == 2) {
+		erasequest 9316;
+		.@pt = -1;
+	}
+	if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+		mes "^FF0000冷卻中（進場後 4 小時內無法再進）。^000000";
+		close;
+	}
+	next;
+	switch( select( "開啟副本", "進入副本", "取消" ) ) {
+	case 1:
+		for (.@i = 9284; .@i <= 9314; .@i++)
+			if (isbegin_quest(.@i) > 0) erasequest .@i;
+		if (instance_create(.@md_name$) < 0) {
+			mes "^FF0000副本建立失敗。^000000";
+			close;
+		}
+		mes "副本已開啟，請選擇「進入副本」。";
+		close;
+	case 2:
+		switch( instance_enter(.@md_name$) ) {
+		case IE_NOINSTANCE:
+			mes "^FF0000請先開啟副本。^000000";
+			close;
+		case IE_NOMEMBER:
+		case IE_OTHER:
+			mes "^FF0000無法進入。^000000";
+			close;
+		case IE_OK:
+			// entrance NPC 不在副本圖上，必須用 IM_PARTY 取 iid；iid/地圖無效勿 warp／donpcevent
+			.@iid = instance_id(IM_PARTY);
+			.@map$ = instance_mapname("1@ge_st", .@iid);
+			if (.@iid <= 0 || .@map$ == "") {
+				mes "^FF0000副本地圖尚未就緒，請稍後再進。^000000";
+				close;
+			}
+			if (!.@reenter) {
+				for (.@i = 9284; .@i <= 9314; .@i++)
+					if (isbegin_quest(.@i) > 0) erasequest .@i;
+				setquest 9316;
+				GeffenTournament = gettimetick(2) + 14400;
+				callfunc "F_REInstMarkEntered", .@md_name$;
+			}
+			warp .@map$, 102, 50;
+			.@rn$ = instance_npcname("Receptionist#1_0et", .@iid);
+			if (.@rn$ != "")
+				donpcevent .@rn$ + "::OnFastEnter";
+			end;
+		}
+	default:
+		close;
+	}
+OnInit:
+	waitingroom "吉芬魔法大賽",0;
+	end;
+}

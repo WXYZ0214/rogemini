@@ -1,0 +1,1565 @@
+//===== rAthena Script =======================================
+//= Morse Cave
+//===== Description: =========================================
+//= [Official Conversion]
+//= Morse Cave Instance
+//===== Changelogs: ==========================================
+//= 1.0 First version. [Capuche]
+//= 1.1 Updated to match official script. [Capuche]
+//============================================================
+
+moro_cav,61,69,3	script	資深追蹤者#a1::Senior Tracker#a1	4_M_JOB_ASSASSIN,{
+	if (ep14_3_isle == 0) {
+		mes "[資深追蹤者]";
+		mes "這裡是我們阻止魔羅克的";
+		mes "前線基地。";
+		mes "我是追蹤者，";
+		mes "負責帶領部隊";
+		mes "前往魔羅克的巢穴。";
+		close;
+	}
+	if (checkweight(2104,2) == 0) {
+		mes "你的背包太滿了，";
+		mes "我沒辦法跟你說話！";
+		close;
+	}
+	if (BaseLevel < 160) {
+		mes "你需要先達到 160 級，";
+		mes "才能進入紅花！";
+		close;
+	}
+	if (checkquest(9319,PLAYTIME) >= 0) erasequest 9319; // FreeRO daily-count: no cooldown
+	switch( checkquest(9319,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes "[資深追蹤者]";
+		mes "我們離阻止";
+		mes "魔羅克復活還遠得很。";
+		mes "一想到魔羅克正在竭盡全力";
+		mes "恢復力量，我就晚上睡不著覺。";
+		mes "你明天再來一趟好嗎？";
+		mes "／／／";
+		close;
+	case 2:
+		mes "[資深追蹤者]";
+		mes "我就知道你會回來。";
+		mes "你看起來休息得很充分。";
+		next;
+		mes "[資深追蹤者]";
+		mes "根據我的情報，";
+		mes "魔羅克就藏在這個地方，";
+		mes "正在恢復力量。";
+		next;
+		mes "[資深追蹤者]";
+		mes "對付魔羅克";
+		mes "光靠幾個戰士是不夠的，無論他們多強。";
+		mes "我建議你與";
+		mes "能找到的同伴組成聯軍。";
+		mes "你準備好進入紅花——";
+		mes "魔羅克被認為藏身之處了嗎？";
+		if (getcharid(1) < 1 || is_party_leader() == false)
+			close;
+		next;
+		if (select( "不。", "好。" ) == 1) {
+			mes "[資深追蹤者]";
+			mes "等你改變主意，";
+			mes "再回來找我。";
+			close;
+		}
+		if (instance_create("Morse's Cave") < 1) {
+			mes "[資深追蹤者]";
+			mes "紅花的入口";
+			mes "尚未開啟。";
+			mes "請稍後再來";
+			mes "再試一次。";
+			close;
+		}
+		mes "[資深追蹤者]";
+		mes "紅花的入口";
+		mes "已經開啟。";
+		mes "它只會開啟一小段時間。";
+		mes "你最好趁它還開著時";
+		mes "趕快使用。";
+		close;
+	}
+	.@hunting_9318 = checkquest(9318,HUNTING);
+	if (.@hunting_9318 == -1) {
+		mes "[資深追蹤者]";
+		mes "這裡是我們阻止魔羅克的";
+		mes "前線基地。";
+		mes "我是追蹤者，";
+		mes "負責帶領部隊";
+		mes "前往魔羅克的巢穴。";
+		next;
+		mes "[資深追蹤者]";
+		mes "經過一番苦心搜尋，";
+		mes "我找到了";
+		mes "最有可能藏著魔羅克的";
+		mes "地方。";
+		next;
+		mes "[資深追蹤者]";
+		mes "根據我的情報，";
+		mes "魔羅克就藏在這個地方，";
+		mes "試圖恢復";
+		mes "他的全部力量。";
+		next;
+		mes "[資深追蹤者]";
+		mes "雖然這地方是我自己找到的，";
+		mes "但我必須承認";
+		mes "我自己並沒有能力";
+		mes "獨自探索那裡。";
+		mes "我畢竟是追蹤者，不是戰鬥人員。";
+		next;
+		mes "[資深追蹤者]";
+		mes "你看起來像";
+		mes "一心想跟魔羅克";
+		mes "大幹一場的戰士，";
+		mes "而我認為";
+		mes "你有贏的機會。";
+		next;
+		mes "[資深追蹤者]";
+		mes "你想不想";
+		mes "進入魔羅克的巢穴，";
+		mes "擊敗他，";
+		mes "成為從邪惡手中";
+		mes "拯救世界的英雄？";
+		next;
+		if (getcharid(1) < 1 || is_party_leader() == false) {
+			mes "[資深追蹤者]";
+			mes "如果你對我的提議有興趣，";
+			mes "請讓我跟你的隊長談。";
+			mes "我們會一起討論更多細節。";
+			close;
+		}
+		mes "[資深追蹤者]";
+		mes "魔羅克可能還未完全恢復力量，但對付他仍然";
+		mes "光靠幾個戰士是不夠的，無論他們多強。";
+		mes "我建議你與";
+		mes "能找到的同伴組成聯軍。";
+		mes "你準備好進入紅花——";
+		mes "魔羅克被認為藏身之處了嗎？";
+		next;
+		if (select( "不。", "好。" ) == 1) {
+			mes "[資深追蹤者]";
+			mes "等你改變主意，";
+			mes "再回來找我。";
+			close;
+		}
+		if (instance_create("Morse's Cave") < 1) {
+			mes "[資深追蹤者]";
+			mes "紅花的入口";
+			mes "尚未開啟。";
+			mes "請稍後再來";
+			mes "再試一次。";
+			close;
+		}
+		mes "[資深追蹤者]";
+		mes "紅花的入口";
+		mes "已經開啟。";
+		mes "它只會開啟一小段時間。";
+		mes "你最好趁它還開著時";
+		mes "趕快使用。";
+		close;
+	}
+	else {
+		mes "[資深追蹤者]";
+		mes "你終於回來了！";
+		mes "裡面發生了什麼事？";
+		next;
+		mes "- 你向追蹤者轉述了";
+		mes "你在紅花中的經歷。 -";
+		next;
+		mes "[資深追蹤者]";
+		mes "所以魔羅克逃掉了。";
+		mes "真可惜。";
+		next;
+		if (checkquest(9318,HUNTING) == 2) {
+			mes "[資深追蹤者]";
+			mes "至少";
+			mes "你把他的軍隊";
+			mes "消滅殆盡了。";
+			mes "這本身就是一大成就。";
+			next;
+		}
+		mes "[資深追蹤者]";
+		mes "至少我們知道";
+		mes "他在哪裡了。";
+		mes "你明天能再回來";
+		mes "幫我繼續追蹤";
+		mes "他的行蹤嗎？";
+		mes "我在這裡等你。";
+		if (checkquest(9318,HUNTING) == 2)
+			getitem 6684,1;	// TokenOfHero
+		erasequest 9318;// Pursuing Hiding Morocc
+		setquest 9319;// Pursuing Hiding Morocc Continues
+		ep14_3_mors01 = 1;
+		close;
+	}
+}
+
+moro_cav,57,69,3	script	紅花#a1::Red Flower#a1	CLEAR_NPC,{
+	if (ep14_3_isle == 0) {
+		mes "[資深追蹤者]";
+		mes "這裡是我們阻止魔羅克的";
+		mes "前線基地。";
+		mes "我是追蹤者，";
+		mes "負責帶領部隊";
+		mes "前往魔羅克的巢穴。";
+		close;
+	}
+	if (BaseLevel < 160) {
+		mes "你需要先達到 160 級，";
+		mes "才能進入紅花！";
+		close;
+	}
+	if (0) {	// FreeRO: 9318 未回報也可進入（避免中途離場無法重進）
+		mes "- 紅花目前是關閉的。";
+		mes "你現在還無法進入。 -";
+		close;
+	}
+	if (checkquest(9319,PLAYTIME) >= 0) erasequest 9319; // FreeRO daily-count: no cooldown
+	switch( checkquest(9319,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes "- 紅花目前是關閉的。";
+		mes "你現在還無法進入。 -";
+		close;
+	case 2:
+		break;
+	}
+	if (select( "不進入紅花。", "進入紅花。" ) == 1) {
+		mes "- 你感覺到一股邪惡的氣息。 -";
+		close;
+	}
+	switch( instance_enter("Morse's Cave") ) {
+	case IE_OTHER:
+		mes "發生未知錯誤。";
+		close;
+	case IE_NOINSTANCE:
+		mes "記憶副本「摩斯洞穴」不存在。";
+		mes "你的隊長尚未建立記憶副本。";
+		close;
+	case IE_NOMEMBER:
+		mes "只有隊伍成員才能進入此記憶副本。";
+		close;
+	case IE_OK:
+		mapannounce "moro_cav", "隊伍「" + getpartyname( getcharid(1) ) + "」的 " + strcharinfo(0) + " 正在進入摩斯洞穴。", bc_map,0xFF99;
+		if (isbegin_quest(9319) > 0)
+			erasequest 9319;// Pursuing Hiding Morocc Continues
+		if (isbegin_quest(9318) == 0)
+			setquest 9318;// Pursuing Hiding Morocc
+		// warp "1@rev",26,181;
+		end;
+	}
+	end;
+
+OnInit:
+	initnpctimer;
+	end;
+OnTimer3000:
+	specialeffect EF_BOTTOM_VO;
+	end;
+OnTimer15000:
+	initnpctimer;
+	end;
+}
+
+1@rev,33,117,0	script	#Pause Effect RZ1	HIDDEN_WARP_NPC,1,1,{
+	end;
+OnTouch:
+	if (getnpctimer(0) > 0)
+		end;
+	initnpctimer;
+	//disablenpc();
+	hideonnpc instance_npcname( strnpcinfo(0) );
+	specialeffect EF_ICEWALL;
+	end;
+OnTimer30000:
+	specialeffect EF_ICEWALL;
+	end;
+OnTimer60000:
+	specialeffect EF_ICEWALL;
+	initnpctimer;
+	end;
+}
+1@rev,36,118,0	duplicate(#Pause Effect RZ1)	#Pause Effect RZ2	HIDDEN_WARP_NPC,1,1
+1@rev,36,121,0	duplicate(#Pause Effect RZ1)	#Pause Effect RZ3	HIDDEN_WARP_NPC,1,1
+1@rev,34,122,0	duplicate(#Pause Effect RZ1)	#Pause Effect RZ4	HIDDEN_WARP_NPC,1,1
+1@rev,31,121,0	duplicate(#Pause Effect RZ1)	#Pause Effect RZ5	HIDDEN_WARP_NPC,1,1
+1@rev,31,118,0	duplicate(#Pause Effect RZ1)	#Pause Effect RZ6	HIDDEN_WARP_NPC,1,1
+1@rev,112,116,0	duplicate(#Pause Effect RZ1)	#Pause Effect RZ7	HIDDEN_WARP_NPC,1,1
+1@rev,114,117,0	duplicate(#Pause Effect RZ1)	#Pause Effect RZ8	HIDDEN_WARP_NPC,1,1
+1@rev,114,120,0	duplicate(#Pause Effect RZ1)	#Pause Effect RZ9	HIDDEN_WARP_NPC,1,1
+1@rev,111,121,0	duplicate(#Pause Effect RZ1)	#Pause Effect RZ10	HIDDEN_WARP_NPC,1,1
+1@rev,109,120,0	duplicate(#Pause Effect RZ1)	#Pause Effect RZ11	HIDDEN_WARP_NPC,1,1
+1@rev,109,117,0	duplicate(#Pause Effect RZ1)	#Pause Effect RZ12	HIDDEN_WARP_NPC,1,1
+
+1@rev,31,50,0	duplicate(#Pause Effect RZ1)	#Pause Effect RZ1_	HIDDEN_WARP_NPC,1,1
+1@rev,36,49,0	duplicate(#Pause Effect RZ1)	#Pause Effect RZ2_	HIDDEN_WARP_NPC,1,1
+1@rev,37,45,0	duplicate(#Pause Effect RZ1)	#Pause Effect RZ3_	HIDDEN_WARP_NPC,1,1
+1@rev,30,45,0	duplicate(#Pause Effect RZ1)	#Pause Effect RZ4_	HIDDEN_WARP_NPC,1,1
+1@rev,29,47,0	duplicate(#Pause Effect RZ1)	#Pause Effect RZ5_	HIDDEN_WARP_NPC,1,1
+1@rev,33,51,0	duplicate(#Pause Effect RZ1)	#Pause Effect RZ6_	HIDDEN_WARP_NPC,1,1
+1@rev,38,49,0	duplicate(#Pause Effect RZ1)	#Pause Effect RZ7_	HIDDEN_WARP_NPC,1,1
+1@rev,34,44,0	duplicate(#Pause Effect RZ1)	#Pause Effect RZ8_	HIDDEN_WARP_NPC,1,1
+1@rev,32,44,0	duplicate(#Pause Effect RZ1)	#Pause Effect RZ9_	HIDDEN_WARP_NPC,1,1
+1@rev,29,49,0	duplicate(#Pause Effect RZ1)	#Pause Effect RZ10_	HIDDEN_WARP_NPC,1,1
+1@rev,35,51,0	duplicate(#Pause Effect RZ1)	#Pause Effect RZ11_	HIDDEN_WARP_NPC,1,1
+1@rev,37,47,0	duplicate(#Pause Effect RZ1)	#Pause Effect RZ12_	HIDDEN_WARP_NPC,1,1
+
+
+// Event A
+1@rev,27,181,0	script	#RZ Memorial Start	HIDDEN_WARP_NPC,4,4,{
+	end;
+OnTouch:
+	disablenpc instance_npcname("#RZ Memorial Start");
+	enablenpc instance_npcname("#RZ Event_1");
+	.@mob_name$ = "" + strcharinfo(0) + "的靈魂";
+	.@label$ = instance_npcname("#RZ Memorial Start") + "::OnSoulDead";
+	monster 'map_rev$, 34,120, .@mob_name$, 3007,1, .@label$;	// EP14_MORS_DUMMY
+	monster 'map_rev$,112,118, .@mob_name$, 3007,1, .@label$;
+	monster 'map_rev$, 34, 48, .@mob_name$, 3007,1, .@label$;
+	monster 'map_rev$,112, 48, .@mob_name$, 3007,1, .@label$;
+	end;
+OnSoulDead:
+	end;
+
+OnInstanceInit:
+	'map_rev$ = instance_mapname("1@rev");
+	'event_right = false;
+	'event_ended = false;
+	'boss_id = 0;
+	'monster_id[4] = 0;
+	'monster_id[5] = 0;
+	'monster_id[6] = 0;
+	'monster_id[7] = 0;
+
+	disablenpc instance_npcname("#RZ Event_1");
+	disablenpc instance_npcname("#RZ Event_3");
+	
+	disablenpc instance_npcname("Grim Reaper Ankou#RZ Event_2");
+	disablenpc instance_npcname("Grim Reaper Ankou#RZ Event_3");
+	disablenpc instance_npcname("Grim Reaper Ankou#RZ Event_4");
+	disablenpc instance_npcname("Grim Reaper Ankou#RZ Event_5");
+	disablenpc instance_npcname("Grim Reaper Ankou#RZ Event_6");
+
+	disablenpc instance_npcname("#RZ Debuff Recovery_1");
+	disablenpc instance_npcname("#RZ Debuff Recovery_2");
+	disablenpc instance_npcname("#RZ Debuff Recovery_3");
+	disablenpc instance_npcname("#RZ Debuff Recovery_4");
+
+	for ( .@i = 5; .@i < 18; ++.@i )
+		disablenpc instance_npcname("#RZ Move_" + .@i + "a");
+	for ( .@i = 1; .@i < 13; ++.@i )
+		disablenpc instance_npcname("#RZ Debuff_" + .@i);
+
+	for ( .@i = 1; .@i < 17; ++.@i )
+		disablenpc instance_npcname("#RZ Move_" + .@i);
+	disablenpc instance_npcname("#RZ Move_30");
+	disablenpc instance_npcname("#RZ Move_31");
+	disablenpc instance_npcname("#RZ Move_32");
+
+	disablenpc instance_npcname("#Battle_1RZ1");
+	disablenpc instance_npcname("#Battle_1RZ2");
+	disablenpc instance_npcname("#Battle_2RZ1");
+	disablenpc instance_npcname("#Battle_3RZ2");
+	disablenpc instance_npcname("#Battle_3RZ3");
+	disablenpc instance_npcname("#Battle_3RZ4");
+	disablenpc instance_npcname("#Battle_3RZ5");
+	disablenpc instance_npcname("#Battle_3RZ6");
+	disablenpc instance_npcname("#Battle_3RZ7");
+
+	disablenpc instance_npcname("Weakened Morocc#RZ1");
+	disablenpc instance_npcname("Morocc Necromancer#RZ1");
+	end;
+}
+
+1@rev,34,120,0	script	#RZ Memorial Effect 1	HIDDEN_WARP_NPC,4,4,{
+	end;
+OnInstanceInit:
+	//disablenpc();
+	hideonnpc instance_npcname( strnpcinfo(0) );
+	initnpctimer;
+	end;
+OnTimer1000:
+	specialeffect EF_CURSEATTACK;
+	end;
+OnTimer2000:
+	initnpctimer;
+	end;
+}
+1@rev,112,118,0	duplicate(#RZ Memorial Effect 1)	#RZ Memorial Effect 2	HIDDEN_WARP_NPC,4,4
+1@rev,34,48,0	duplicate(#RZ Memorial Effect 1)	#RZ Memorial Effect 3	HIDDEN_WARP_NPC,4,4
+
+1@rev,31,181,0	script	#RZ Event_1	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch:
+	disablenpc instance_npcname("#RZ Event_1");
+	// specialeffect EF_HIT2, AREA, "";	// npc target undefined
+	mapannounce 'map_rev$, "魔羅克 : 誰膽敢打擾我的沉睡？！", bc_map,00EBFF;
+	.@account_id = getcharid(3);
+	.@name$ = strcharinfo(0);
+	unittalk .@account_id, "" + .@name$ + " : 我們果然沒來錯地方！";
+	setpcblock PCBLOCK_NPC, true;
+	sleep2 1500;
+	unittalk .@account_id, "" + .@name$ + " : 等等！前面有東西！";
+	sleep2 1500;
+	setpcblock PCBLOCK_NPC, false;
+
+	// debug in case of reload script
+	getpartymember getcharid(1), 1, .@char_id;
+	getpartymember getcharid(1), 2, .@account_id;
+
+	for ( .@i = 0; .@i < $@partymembercount; .@i++ ) {
+		if (isloggedin(.@account_id[.@i],.@char_id[.@i]) == false)
+			continue;
+		if (strcharinfo(3,.@char_id[.@i]) == 'map_rev$)
+			setpcblock PCBLOCK_MOVE, false, .@account_id[.@i];
+	}
+
+	specialeffect2 EF_LOCKON;
+	.@label$ = instance_npcname("#RZ Event_1") + "::OnMobDead";
+	monster 'map_rev$,38,180,"魔羅克的食屍鬼",3001,1, .@label$;	// EP14_MORS_MOB1
+	monster 'map_rev$,38,181,"魔羅克的食屍鬼",3001,1, .@label$;
+	monster 'map_rev$,38,182,"魔羅克的食屍鬼",3001,1, .@label$;
+	monster 'map_rev$,54,180,"魔羅克的食屍鬼",3001,1, .@label$;
+	monster 'map_rev$,54,181,"魔羅克的食屍鬼",3001,1, .@label$;
+	monster 'map_rev$,54,182,"魔羅克的食屍鬼",3001,1, .@label$;
+	monster 'map_rev$,70,180,"魔羅克的食屍鬼",3001,1, .@label$;
+	monster 'map_rev$,70,181,"魔羅克的食屍鬼",3001,1, .@label$;
+	monster 'map_rev$,70,182,"魔羅克的食屍鬼",3001,1, .@label$;
+	unittalk .@account_id, "" + .@name$ + " : 這些醜陋的怪物是魔羅克的嘍囉嗎？";
+	initnpctimer;
+	end;
+OnTimer2000:
+	if (mobcount( 'map_rev$, instance_npcname("#RZ Event_1") + "::OnMobDead" ) < 1) {
+		stopnpctimer;
+		donpcevent instance_npcname("Grim Reaper Ankou#RZ Event_2") + "::OnStart";
+	}
+	end;
+OnTimer4000:
+	initnpctimer;
+	end;
+OnMobDead:
+	end;
+}
+
+1@rev,64,181,4	script	收割者安庫#RZ Event_2::Grim Reaper Ankou#RZ Event_2	3029,{
+	end;
+OnStart:
+	enablenpc instance_npcname("Grim Reaper Ankou#RZ Event_2");
+	enablenpc instance_npcname("#RZ Event_3");
+	npctalk "收割者安庫 : （輕笑）我們又見面了！";
+	sleep 1500;
+	npctalk "收割者安庫 : 你們不該來的。你們正在妨礙魔羅克大人恢復力量。";
+	sleep 1500;
+	npctalk "收割者安庫 : 這個世界存在於他的意念之中。";
+	sleep 1500;
+	npctalk "收割者安庫 : 違逆他的意志，你們什麼都做不成。（輕笑）";
+	sleep 1500;
+	npctalk "收割者安庫 : 魔羅克大人正在等你們。讓我帶你們去見他。（輕笑）";
+	sleep 1500;
+	disablenpc instance_npcname("Grim Reaper Ankou#RZ Event_2");
+	sleep 1500;
+	enablenpc instance_npcname("#RZ Move_30");
+	enablenpc instance_npcname("#RZ Move_31");
+	enablenpc instance_npcname("#RZ Move_32");
+	end;
+}
+
+// Fail, warp out
+1@rev,34,126,4	script	收割者安庫#RZ Event_3::Grim Reaper Ankou#RZ Event_3	3029,{
+	end;
+OnEnd:
+	.@ankou_3$ = instance_npcname("Grim Reaper Ankou#RZ Event_3");
+	.@ankou_4$ = instance_npcname("Grim Reaper Ankou#RZ Event_4");
+	enablenpc .@ankou_3$;
+	enablenpc .@ankou_4$;
+	npctalk "收割者安庫 : 你們真沒用。", .@ankou_3$;
+	npctalk "收割者安庫 : 你們真沒用。", .@ankou_4$;
+	sleep 1500;
+	npctalk "收割者安庫 : 像你們這樣的弱者，根本不夠魔羅克大人", .@ankou_3$;
+	npctalk "收割者安庫 : 像你們這樣的弱者，根本不夠魔羅克大人", .@ankou_4$;
+	sleep 1500;
+	npctalk "收割者安庫 : 作為完全恢復所需能量的食物。", .@ankou_3$;
+	npctalk "收割者安庫 : 作為完全恢復所需能量的食物。", .@ankou_4;
+	sleep 1500;
+	npctalk "收割者安庫 : 我給你們一次離開的機會。現在！", .@ankou_3$;
+	npctalk "收割者安庫 : 我給你們一次離開的機會。現在！", .@ankou_4$;
+	sleep 1500;
+	disablenpc .@ankou_3$;
+	disablenpc .@ankou_4$;
+	sleep 2000;
+	enablenpc instance_npcname("#RZ Move_5a");
+	enablenpc instance_npcname("#RZ Move_6a");
+	enablenpc instance_npcname("#RZ Move_7a");
+	enablenpc instance_npcname("#RZ Move_8a");
+	enablenpc instance_npcname("#RZ Move_9a");
+	enablenpc instance_npcname("#RZ Move_10a");
+	enablenpc instance_npcname("#RZ Move_11a");
+	enablenpc instance_npcname("#RZ Move_12a");
+	end;
+}
+1@rev,112,126,4	script	收割者安庫#RZ Event_4::Grim Reaper Ankou#RZ Event_4	3029,{ end; }
+
+1@rev,34,55,4	script	收割者安庫#RZ Event_5::Grim Reaper Ankou#RZ Event_5	3029,{
+	end;
+OnEnd:
+	enablenpc instance_npcname("Grim Reaper Ankou#RZ Event_5");
+	npctalk "收割者安庫 : 你們真沒用。";
+	sleep 1500;
+	npctalk "收割者安庫 : 像你們這樣的弱者，根本不夠魔羅克大人";
+	sleep 1500;
+	npctalk "收割者安庫 : 作為完全恢復所需能量的食物。";
+	sleep 1500;
+	npctalk "收割者安庫 : 我給你們一次離開的機會。現在！！";
+	sleep 1500;
+	disablenpc instance_npcname("Grim Reaper Ankou#RZ Event_5");
+	sleep 2000;
+	enablenpc instance_npcname("#RZ Move_13a");
+	enablenpc instance_npcname("#RZ Move_14a");
+	enablenpc instance_npcname("#RZ Move_15a");
+	enablenpc instance_npcname("#RZ Move_16a");
+	end;
+}
+
+
+// Event B
+1@rev,104,176,0	script	#RZ Event_3	HIDDEN_WARP_NPC,4,4,{
+	end;
+OnTouch:
+	disablenpc instance_npcname("#RZ Event_3");
+	enablenpc instance_npcname("Weakened Morocc#RZ1");
+	unittalk getcharid(3), "" + strcharinfo(0) + " : 魔羅克，我們終於找到這裡了。";
+	setpcblock PCBLOCK_NPC, true;
+	sleep2 1500;
+	unittalk getcharid(3), "" + strcharinfo(0) + " : 找到你簡直太容易了，";
+	sleep2 1500;
+	unittalk getcharid(3), "" + strcharinfo(0) + " : 不過沒關係，你今天就會死！";
+	sleep2 1500;
+	setpcblock PCBLOCK_NPC, false;
+	specialeffect2 EF_LOCKON;
+	donpcevent instance_npcname("Weakened Morocc#RZ1") + "::OnTalk1";
+	end;
+}
+
+1@rev,111,178,4	script	虛弱的魔羅克#RZ1::Weakened Morocc#RZ1	1916,{
+	end;
+OnTalk1:
+	npctalk "衰弱的魔羅克 : 你們打擾了我的沉睡，理應受罰。";
+	sleep 1500;
+	npctalk "衰弱的魔羅克 : 你們真以為能阻止我？";
+	sleep 1500;
+	npctalk "衰弱的魔羅克 : 我會讓你們後悔來到這裡。";
+	sleep 1500;
+	npctalk "衰弱的魔羅克 : 我可能還未恢復全部力量，";
+	specialeffect EF_ENERGYCOAT;
+	sleep 1500;
+	npctalk "衰弱的魔羅克 : 但要輕易放倒你們這群人還是綽綽有餘。";
+	sleep 1500;
+	npctalk "衰弱的魔羅克 : 死亡是你們唯一的出路！";
+	specialeffect EF_VOLCANO;
+	sleep 1500;
+	disablenpc instance_npcname("Weakened Morocc#RZ1");
+	initnpctimer;
+	monster 'map_rev$,111,178,"衰弱的魔羅克",2998,1, instance_npcname("Weakened Morocc#RZ1") + "::OnMobDead";	// EP14_MORS_EVENT
+	end;
+OnTalk2:
+	npctalk "衰弱的魔羅克 : 抱歉，我還沒恢復全部力量。";
+	sleep 1500;
+	npctalk "衰弱的魔羅克 : 現在先把你們交給我的士兵處理。";
+	sleep 1500;
+	npctalk "衰弱的魔羅克 : 有本事就盡全力逃出我的世界吧！";
+	sleep 1500;
+	npctalk "衰弱的魔羅克 : 最後，你們會以最痛苦的方式學到什麼叫無能為力！";
+	sleep 1500;
+	npctalk "衰弱的魔羅克 : 而你們的靈魂都將歸我所有！哇哈哈！";
+	sleep 1500;
+	disablenpc instance_npcname("Weakened Morocc#RZ1");
+	sleep 1500;
+	enablenpc instance_npcname("#RZ Move_1");
+	enablenpc instance_npcname("#RZ Move_2");
+	enablenpc instance_npcname("#RZ Move_3");
+	enablenpc instance_npcname("#RZ Move_4");
+	enablenpc instance_npcname("#Battle_1RZ1");
+	enablenpc instance_npcname("#Battle_1RZ2");
+	end;
+OnTimer2000:
+	if (mobcount( 'map_rev$, instance_npcname("Weakened Morocc#RZ1") + "::OnMobDead" ) < 1) {
+		stopnpctimer;
+		enablenpc instance_npcname("Weakened Morocc#RZ1");
+		donpcevent instance_npcname("Weakened Morocc#RZ1") + "::OnTalk2";
+	}
+	end;
+OnTimer4000:
+	initnpctimer;
+	end;
+OnMobDead:
+	end;
+}
+
+
+// Event C1 - left side
+1@rev,35,119,0	script	#Battle_1RZ1	HIDDEN_WARP_NPC,10,10,{
+	end;
+OnTouch:
+	disablenpc instance_npcname("#Battle_1RZ1");
+	disablenpc instance_npcname("#RZ Move_30");
+	disablenpc instance_npcname("#RZ Move_31");
+	disablenpc instance_npcname("#RZ Move_32");
+	specialeffect EF_STORMGUST, AREA, instance_npcname("#RZ Memorial Effect 1");
+	mapannounce 'map_rev$, "魔羅克 : 被彼此分隔、身心受束縛的滋味如何？", bc_map,0x00EBFF;
+	setpcblock PCBLOCK_MOVE, true;
+	sleep2 2000;
+	mapannounce 'map_rev$, "魔羅克 : 你們擅闖禁地！你們這種渣滓沒資格待在這裡！", bc_map,0x00EBFF;
+	sleep2 2000;
+	mapannounce 'map_rev$, "魔羅克 : 你們的身體由我操縱！", bc_map,0x00EBFF;
+	sleep2 2000;
+	mapannounce 'map_rev$, "魔羅克 : 你們的靈魂是我復活的養分！", bc_map,0x00EBFF;
+	sleep2 2000;
+	setpcblock (PCBLOCK_NPC ^ PCBLOCK_MOVE), false;
+	mapannounce 'map_rev$, "魔羅克 : 我的士兵們，撕碎他們的軀體，把他們的靈魂帶來給我！", bc_map,0x00EBFF;
+	initnpctimer;
+	end;
+
+OnTimer4000:
+	callsub( S_Spawn );
+OnTimer25000:
+	callsub( S_Spawn );
+OnTimer45000:
+	if ('event_right == false)
+		mapannounce 'map_rev$, "魔羅克 : 我的士兵們，讓他們受苦！盡情啃食他們的軀體與靈魂！", bc_map,0x00EBFF;
+	callsub( S_Spawn );
+OnTimer65000:
+	callsub( S_Spawn );
+OnTimer85000:
+	if ('event_right == false)
+		mapannounce 'map_rev$, "魔羅克 : 還不夠。讓他們感受恐懼！", bc_map,0x00EBFF;
+	callsub( S_Spawn );
+OnTimer105000:
+	callsub( S_Spawn );
+OnTimer125000:
+	if ('event_right == false)
+		mapannounce 'map_rev$, "魔羅克 : 抵抗我吧！戰到最後一刻！", bc_map,0x00EBFF;
+	callsub( S_Spawn );
+OnTimer145000:
+	callsub( S_Spawn );
+OnTimer160000:
+	if ('event_right == false)
+		mapannounce 'map_rev$, "魔羅克 : 哇哈哈哈，我感覺到力量正在回來！", bc_map,0x00EBFF;
+	monster 'map_rev$,33,111,"魔羅克的射手骸骨",3003,1, instance_npcname("#Battle_1RZ1") + "::OnMobDead";// EP14_MORS_MOB3
+	callsub( S_Spawn );
+OnTimer170000:
+	monster 'map_rev$,32,128,"魔羅克的射手骸骨",3003,1, instance_npcname("#Battle_1RZ1") + "::OnMobDead";
+	callsub( S_Spawn );
+OnTimer180000:
+	if (mobcount( 'map_rev$, instance_npcname("#Battle_1RZ1") + "::OnMobDead") > 19) {
+		stopnpctimer;
+		stopnpctimer instance_npcname("#Battle_1RZ2");
+		donpcevent instance_npcname("Grim Reaper Ankou#RZ Event_3") + "::OnEnd";
+	}
+	end;
+OnTimer186000:
+	killmonster 'map_rev$, instance_npcname("#Battle_1RZ1") + "::OnMobDead";
+	end;
+OnTimer187000:
+	enablenpc instance_npcname("#Battle_2RZ1");
+	mapannounce 'map_rev$, "魔羅克 : 你們比我預想的更有韌性。", bc_map,0x00EBFF;
+	sleep 2000;
+	mapannounce 'map_rev$, "魔羅克 : 不過也差不多該結束了。", bc_map,0x00EBFF;
+	end;
+OnTimer193000:
+	enablenpc instance_npcname("#RZ Move_5");
+	enablenpc instance_npcname("#RZ Move_6");
+	enablenpc instance_npcname("#RZ Move_7");
+	enablenpc instance_npcname("#RZ Move_8");
+	enablenpc instance_npcname("#RZ Move_9");
+	enablenpc instance_npcname("#RZ Move_10");
+	enablenpc instance_npcname("#RZ Move_11");
+	enablenpc instance_npcname("#RZ Move_12");
+	stopnpctimer;
+	end;
+OnMobDead:
+	end;
+
+S_Spawn:
+	.@label$ = instance_npcname("#Battle_1RZ1") + "::OnMobDead";
+	monster 'map_rev$,33,128,"魔羅克的食屍鬼",3001,1, .@label$;// EP14_MORS_MOB1
+	monster 'map_rev$,42,120,"魔羅克的食屍鬼",3001,1, .@label$;
+	monster 'map_rev$,34,111,"魔羅克的食屍鬼",3001,1, .@label$;
+	monster 'map_rev$,25,119,"魔羅克的食屍鬼",3001,1, .@label$;
+	end;
+}
+
+// Event C2 - right side
+1@rev,112,126,0	script	#Battle_1RZ2	HIDDEN_WARP_NPC,10,10,{
+	end;
+OnTouch:
+	disablenpc instance_npcname("#RZ Move_30");
+	disablenpc instance_npcname("#RZ Move_31");
+	disablenpc instance_npcname("#RZ Move_32");
+	disablenpc instance_npcname("#Battle_1RZ2");
+	specialeffect EF_STORMGUST, AREA, instance_npcname("#RZ Memorial Effect 2");
+	setpcblock PCBLOCK_NPC, true;
+	sleep2 2000;
+	'event_right = true;
+	setpcblock (PCBLOCK_NPC ^ PCBLOCK_MOVE), false;
+	initnpctimer;
+	end;
+OnTimer4000:
+	callsub( S_Spawn );
+OnTimer25000:
+	mapannounce 'map_rev$, "魔羅克 : 我的士兵們，讓他們受苦！盡情啃食他們的軀體與靈魂！", bc_map,0x00EBFF;
+	callsub( S_Spawn );
+OnTimer45000:
+	callsub( S_Spawn );
+OnTimer65000:
+	mapannounce 'map_rev$, "魔羅克 : 還不夠。讓他們感受恐懼！", bc_map,0x00EBFF;
+	callsub( S_Spawn );
+OnTimer85000:
+	callsub( S_Spawn );
+OnTimer105000:
+	mapannounce 'map_rev$, "魔羅克 : 抵抗我吧！戰到最後一刻！", bc_map,0x00EBFF;
+	callsub( S_Spawn );
+OnTimer125000:
+	callsub( S_Spawn );
+OnTimer145000:
+	mapannounce 'map_rev$, "魔羅克 : 哇哈哈哈，我感覺到力量正在回來！", bc_map,0x00EBFF;
+	callsub( S_Spawn );
+OnTimer160000:
+	monster 'map_rev$,103,118, "魔羅克的射手骸骨", 3003,1, instance_npcname("#Battle_1RZ2") + "::OnMobDead";	// EP14_MORS_MOB3
+	callsub( S_Spawn );
+OnTimer170000:
+	monster 'map_rev$,120,117, "魔羅克的射手骸骨", 3003,1, instance_npcname("#Battle_1RZ2") + "::OnMobDead";
+	callsub( S_Spawn );
+OnTimer182000:
+	//if (mobcount( 'map_rev$, instance_npcname("#Battle_1RZ1") + "::OnMobDead") > 19) {	// Official script check Battle_1RZ1
+	if (mobcount( 'map_rev$, instance_npcname("#Battle_1RZ2") + "::OnMobDead") > 19) {
+		stopnpctimer;
+		stopnpctimer instance_npcname("#Battle_1RZ1");
+		donpcevent instance_npcname("Grim Reaper Ankou#RZ Event_3") + "::OnEnd";
+	}
+	end;
+OnTimer186000:
+	enablenpc instance_npcname("#Battle_2RZ1");
+	killmonster 'map_rev$, instance_npcname("#Battle_1RZ2") + "::OnMobDead";
+	end;
+OnTimer194000:
+	enablenpc instance_npcname("#RZ Move_5");
+	enablenpc instance_npcname("#RZ Move_6");
+	enablenpc instance_npcname("#RZ Move_7");
+	enablenpc instance_npcname("#RZ Move_8");
+	enablenpc instance_npcname("#RZ Move_9");
+	enablenpc instance_npcname("#RZ Move_10");
+	enablenpc instance_npcname("#RZ Move_11");
+	enablenpc instance_npcname("#RZ Move_12");
+	stopnpctimer;
+	end;
+OnMobDead:
+	end;
+
+S_Spawn:
+	.@label$ = instance_npcname("#Battle_1RZ2") + "::OnMobDead";
+	monster 'map_rev$,112,126, "魔羅克的食屍鬼", 3001,1, .@label$;	// EP14_MORS_MOB1
+	monster 'map_rev$,120,118, "魔羅克的食屍鬼", 3001,1, .@label$;
+	monster 'map_rev$,112,109, "魔羅克的食屍鬼", 3001,1, .@label$;
+	monster 'map_rev$,103,117, "魔羅克的食屍鬼", 3001,1, .@label$;
+	end;
+}
+
+// Event D
+1@rev,34,47,0	script	#Battle_2RZ1	HIDDEN_WARP_NPC,10,10,{
+	end;
+OnTouch:
+	disablenpc instance_npcname("#Battle_2RZ1");
+	specialeffect EF_STORMGUST, AREA, instance_npcname("#RZ Memorial Effect 3");
+	mapannounce 'map_rev$, "魔羅克 : 我的這個世界正在進化。", bc_map,0x00EBFF;
+	setpcblock PCBLOCK_NPC, true;
+	sleep2 1500;
+	mapannounce 'map_rev$, "魔羅克 : 我的力量正在恢復！", bc_map,0x00EBFF;
+	sleep2 1500;
+	mapannounce 'map_rev$, "魔羅克 : 你們的軀體和靈魂都聽我號令！", bc_map,0x00EBFF;
+	sleep2 1500;
+	setpcblock (PCBLOCK_NPC ^ PCBLOCK_MOVE), false;
+	mapannounce 'map_rev$, "魔羅克 : 我的士兵們，撕碎他們的軀體，把他們的靈魂帶來給我！", bc_map,0x00EBFF;
+	initnpctimer;
+	end;
+OnTimer4000:
+	.@label$ = callsub(S_Spawn);
+	monster 'map_rev$,27,53, "魔羅克的射手骸骨", 3003,1, .@label$;	// EP14_MORS_MOB3
+	monster 'map_rev$,27,41, "魔羅克的射手骸骨", 3003,1, .@label$;
+	mapannounce 'map_rev$, "魔羅克 : 這股力量！感覺真好！哇哈哈！", bc_map,0x00EBFF;
+	end;
+OnTimer30000:
+	.@label$ = callsub(S_Spawn);
+	monster 'map_rev$,40,41, "魔羅克的射手骸骨", 3003,1, .@label$;
+	monster 'map_rev$,40,54, "魔羅克的射手骸骨", 3003,1, .@label$;
+	mapannounce 'map_rev$, "魔羅克 : 對自己的身體失去控制權的滋味如何？（輕笑）", bc_map,0x00EBFF;
+	end;
+OnTimer55000:
+	.@label$ = callsub(S_Spawn);
+	monster 'map_rev$,40,41, "魔羅克的射手骸骨", 3003,1, .@label$;
+	monster 'map_rev$,40,54, "魔羅克的射手骸骨", 3003,1, .@label$;
+	monster 'map_rev$,27,53, "魔羅克的維里特", 3005,1, .@label$;	// EP14_MORS_MOB5
+	end;
+OnTimer80000:
+	.@label$ = callsub(S_Spawn);
+	monster 'map_rev$,40,41, "魔羅克的射手骸骨", 3003,1, .@label$;
+	monster 'map_rev$,40,54, "魔羅克的射手骸骨", 3003,1, .@label$;
+	monster 'map_rev$,27,53, "魔羅克的維里特", 3005,1, .@label$;
+	mapannounce 'map_rev$, "魔羅克 : 還要更多！我需要更多能量！", bc_map,0x00EBFF;
+	end;
+OnTimer105000:
+	.@label$ = callsub(S_Spawn);
+	monster 'map_rev$,40,41, "魔羅克的射手骸骨", 3003,1, .@label$;
+	monster 'map_rev$,40,54, "魔羅克的射手骸骨", 3003,1, .@label$;
+	monster 'map_rev$,27,53, "魔羅克的維里特", 3005,1, .@label$;
+	mapannounce 'map_rev$, "魔羅克 : 哇哈哈！畏懼我的軍團吧！再更用力掙扎！", bc_map,0x00EBFF;
+	end;
+OnTimer130000:
+	.@label$ = callsub(S_Spawn);
+	monster 'map_rev$,40,41, "魔羅克的射手骸骨", 3003,1, .@label$;
+	monster 'map_rev$,40,54, "魔羅克的射手骸骨", 3003,1, .@label$;
+	monster 'map_rev$,27,53, "魔羅克的維里特", 3005,1, .@label$;
+	end;
+OnTimer155000:
+	.@label$ = callsub(S_Spawn);
+	monster 'map_rev$,27,53, "魔羅克的射手骸骨", 3003,1, .@label$;
+	monster 'map_rev$,27,41, "魔羅克的射手骸骨", 3003,1, .@label$;
+	monster 'map_rev$,40,41, "魔羅克的維里特", 3005,1, .@label$;
+	monster 'map_rev$,40,54, "魔羅克的維里特", 3005,1, .@label$;
+	mapannounce 'map_rev$, "魔羅克 : 真沒用，還在為生存掙扎！", bc_map,0x00EBFF;
+	end;
+OnTimer170000:
+	.@label$ = callsub(S_Spawn);
+	monster 'map_rev$,40,41, "魔羅克的射手骸骨", 3003,1, .@label$;
+	monster 'map_rev$,40,54, "魔羅克的射手骸骨", 3003,1, .@label$;
+	monster 'map_rev$,27,53, "魔羅克的維里特", 3005,1, .@label$;
+	monster 'map_rev$,27,41, "魔羅克的維里特", 3005,1, .@label$;
+	end;
+OnTimer180000:
+	if (mobcount( 'map_rev$, instance_npcname("#Battle_2RZ1") + "::OnMobDead" ) > 19) {
+		stopnpctimer;
+		donpcevent instance_npcname("Grim Reaper Ankou#RZ Event_5") + "::OnEnd";
+	}
+	end;
+OnTimer185000:
+	killmonster 'map_rev$, instance_npcname("#Battle_2RZ1") + "::OnMobDead";
+	disablenpc instance_npcname("#RZ Debuff_9");
+	disablenpc instance_npcname("#RZ Debuff_10");
+	disablenpc instance_npcname("#RZ Debuff_11");
+	disablenpc instance_npcname("#RZ Debuff_12");
+	end;
+OnTimer186000:
+	mapannounce 'map_rev$, "魔羅克 : 沒想到你們能撐這麼久。謝謝你們幫我恢復了大部分力量。", bc_map,0x00EBFF;
+	end;
+OnTimer190000:
+	mapannounce 'map_rev$, "魔羅克 : 好，我感到重返青春了。", bc_map,0x00EBFF;
+	end;
+OnTimer192500:
+	enablenpc instance_npcname("#RZ Debuff Recovery_1");
+	enablenpc instance_npcname("#RZ Debuff Recovery_2");
+	enablenpc instance_npcname("#RZ Debuff Recovery_3");
+	enablenpc instance_npcname("#RZ Debuff Recovery_4");
+	end;
+OnTimer193000:
+	enablenpc instance_npcname("#RZ Move_13");
+	enablenpc instance_npcname("#RZ Move_14");
+	enablenpc instance_npcname("#RZ Move_15");
+	enablenpc instance_npcname("#RZ Move_16");
+	stopnpctimer;
+	end;
+S_Spawn:
+	.@label$ = instance_npcname("#Battle_2RZ1") + "::OnMobDead";
+	monster 'map_rev$,34,57, "魔羅克的食屍鬼", 3001,1, .@label$;	// EP14_MORS_MOB1
+	monster 'map_rev$,43,48, "魔羅克的食屍鬼", 3001,1, .@label$;
+	monster 'map_rev$,33,38, "魔羅克的食屍鬼", 3001,1, .@label$;
+	monster 'map_rev$,24,48, "魔羅克的食屍鬼", 3001,1, .@label$;
+	return .@label$;
+OnMobDead:
+	end;
+}
+
+// Event E - final
+1@rev,112,48,4	script	魔羅克死靈法師#RZ1::Morocc Necromancer#RZ1	4_GHOST_STAND,{
+	end;
+OnFinal:
+	.@ankou$ = instance_npcname("Grim Reaper Ankou#RZ Event_6");
+	'event_ended = true;
+	sleep 1500;
+	enablenpc .@ankou$;
+	npctalk "收割者安庫 : 唉，死靈法師，你怎麼死得這麼快？", .@ankou$;
+	sleep 1500;
+	npctalk "收割者安庫 : 別高興得太早！", .@ankou$;
+	sleep 1500;
+	npctalk "收割者安庫 : 魔羅克大人已完全恢復力量，你們等於死定了！", .@ankou$;
+	sleep 1500;
+	npctalk "收割者安庫 : 我們後會有期。（輕笑）", .@ankou$;
+	sleep 1500;
+	disablenpc .@ankou$;
+	enablenpc instance_npcname("#RZ Move_17a");
+	specialeffect EF_THUNDERSTORM, AREA, instance_npcname("#morocc_necromancer_dummy");
+	sleep 1000;
+	specialeffect EF_LORD, AREA, instance_npcname("#morocc_necromancer_dummy");
+	end;
+}
+1@rev,112,48,4	script	收割者安庫#RZ Event_6::Grim Reaper Ankou#RZ Event_6	3029,{ end; }
+
+// additionnal npc to display the effect on Morocc Necromancer#RZ1 coordinates without bothered the player
+1@rev,112,48,4	script	#morocc_necromancer_dummy	HIDDEN_WARP_NPC,{ end; }
+
+
+1@rev,104,47,0	script	#Battle_3RZ1	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch:
+	disablenpc instance_npcname("#Battle_3RZ1");
+	mapannounce 'map_rev$, "魔羅克 : 我不能讓你們毫髮無傷地離開！", bc_map,0x00EBFF;
+	sleep2 1500;
+	mapannounce 'map_rev$, "魔羅克 : 哈哈，我的死靈法師，就交給你了。", bc_map,0x00EBFF;
+	sleep2 1500;
+	mapannounce 'map_rev$, "魔羅克 : 忠誠的士兵，他們的性命就交給你了！", bc_map,0x00EBFF;
+	sleep2 1500;
+	killmonster 'map_rev$, instance_npcname("#RZ Memorial Start") + "::OnSoulDead";
+	.@necromancer$ = instance_npcname("Morocc Necromancer#RZ1");
+	enablenpc .@necromancer$;
+	sleep2 1500;
+	specialeffect EF_TWOHANDQUICKEN, AREA, .@necromancer$;
+	npctalk "魔羅克死靈法師 : 遵命，我的主人！", .@necromancer$;
+	sleep2 1500;
+	npctalk "魔羅克死靈法師 : （輕笑）你們還是搞不清楚狀況，對吧？", .@necromancer$;
+	sleep2 1500;
+	npctalk "魔羅克死靈法師 : 我藏在你們靈魂之中時，你們為保護我而產生的能量", .@necromancer$;
+	sleep2 1500;
+	npctalk "魔羅克死靈法師 : 在你們進入他這個世界的瞬間，就已轉化為魔羅克大人的治癒能量了！", .@necromancer$;
+	sleep2 1500;
+	npctalk "魔羅克死靈法師 : （輕笑）你們的愚蠢是我們的福氣。我們不再需要你們了。去死吧！", .@necromancer$;
+	specialeffect EF_BEGINSPELL2, AREA, .@necromancer$;
+	sleep2 1500;
+	disablenpc .@necromancer$;
+	monster 'map_rev$,112,48, "魔羅克死靈法師", 2999,1, instance_npcname("#Battle_3RZ1") + "::OnMobDead";	// EP14_MORS_BOSSA
+	'boss_id = $@mobid[0];
+	initnpctimer;
+	end;
+OnTimer2000:
+	if (unitexists('boss_id) == false || mobcount( 'map_rev$, instance_npcname("#Battle_3RZ1") + "::OnMobDead" ) < 1) {
+		stopnpctimer;
+		donpcevent instance_npcname("#Battle_3RZ2") + "::OnStart";
+	}
+	end;
+OnTimer4000:
+	initnpctimer;
+	end;
+OnMobDead:
+	end;
+}
+
+1@rev,106,57,0	script	#Battle_3RZ2	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	.@necromancer$ = instance_npcname("Morocc Necromancer#RZ1");
+	enablenpc .@necromancer$;
+	sleep 1500;
+	npctalk "魔羅克死靈法師 : 你們比外表看起來強嘛。", .@necromancer$;
+	sleep 1500;
+	npctalk "魔羅克死靈法師 : （咯咯笑）讓你們見識我真正的實力。", .@necromancer$;
+	sleep 1500;
+	npctalk "魔羅克死靈法師 : 求我饒你們一命吧！", .@necromancer$;
+	sleep 1500;
+	npctalk "魔羅克死靈法師 : （咯咯笑）", .@necromancer$;
+	sleep 1500;
+	disablenpc .@necromancer$;
+	monster 'map_rev$,112,48, "魔羅克死靈法師", 3000,1, instance_npcname("#Battle_3RZ2") + "::OnMobDead";	// EP14_MORS_BOSSB
+	'boss_id = $@mobid[0];
+	initnpctimer instance_npcname("#Battle_3RZ3");	// init monsters spawn
+	initnpctimer;
+	end;
+OnTimer1000:
+	if (mobcount( 'map_rev$, instance_npcname("#Battle_3RZ2") + "::OnMobDead" ) < 1 || unitexists('boss_id) == false) {
+		donpcevent instance_npcname("#Battle_3RZ3") + "::OnStop";
+		donpcevent instance_npcname("Morocc Necromancer#RZ1") + "::OnFinal";
+		donpcevent instance_npcname("#Battle_3RZ4") + "::OnStop";
+		donpcevent instance_npcname("#Battle_3RZ5") + "::OnStop";
+		donpcevent instance_npcname("#Battle_3RZ6") + "::OnStop";
+		donpcevent instance_npcname("#Battle_3RZ7") + "::OnStop";
+		stopnpctimer;
+		end;
+	}
+	'timer++;
+	if ('timer == 30) {
+		getunitdata 'boss_id, .@data;
+		if (.@data[UMOB_HP] < 3000000 && .@data[UMOB_HP] > 1) {
+			.@necromancer$ = instance_npcname("#morocc_necromancer_dummy");
+			setunitdata 'boss_id, UMOB_HP, 3000000;
+			specialeffect EF_HEAL, AREA, .@necromancer$;
+			specialeffect EF_HEAL2, AREA, .@necromancer$;
+			specialeffect EF_HEAL4, AREA, .@necromancer$;
+			specialeffect EF_HEAL3, AREA, .@necromancer$;
+			unittalk 'boss_id, "魔羅克死靈法師 : 你們殺不死我！";
+		}
+		'timer = 0;
+	}
+	initnpctimer;
+	end;
+OnMobDead:
+	// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+	.@su_iid = instance_id();
+	if (!playerattached()) {
+		.@su_n = getmapunits(BL_PC, 'map_rev$, .@su_pc);
+		if (.@su_n > 0) attachrid(.@su_pc[0]);
+	}
+	if (playerattached() && !getd("$@SUDONE_" + .@su_iid)) {
+		setd "$@SUDONE_" + .@su_iid, 1;
+		callfunc "F_InstanceReward", 3, 7, 60, "REV", 1;
+	}
+	end;
+}
+
+1@rev,120,54,0	script	#Battle_3RZ3	HIDDEN_WARP_NPC,{
+	end;
+OnStop:
+	stopnpctimer;
+	killmonster 'map_rev$, instance_npcname("#Battle_3RZ3") + "::OnMobDead";
+	end;
+OnTimer4500:
+	if ('event_ended == true) {
+		stopnpctimer;
+		end;
+	}
+	end;
+OnTimer7000:
+	if ('event_ended == true) {
+		stopnpctimer;
+		end;
+	}
+	.@count = mobcount( 'map_rev$, instance_npcname("#Battle_3RZ3") + "::OnMobDead" );
+	if (.@count > 39) {
+		if (unitexists('boss_id) == true)
+			unittalk 'boss_id, "魔羅克死靈法師 : 你們被重重包圍了！深陷其中！逃不掉的！嘿！";
+		end;
+	}
+	donpcevent instance_npcname("#Battle_3RZ4") + "::OnStop";
+	donpcevent instance_npcname("#Battle_3RZ5") + "::OnStop";
+	donpcevent instance_npcname("#Battle_3RZ6") + "::OnStop";
+	donpcevent instance_npcname("#Battle_3RZ7") + "::OnStop";
+	.@label$ = instance_npcname("#Battle_3RZ3") + "::OnMobDead";
+	if (.@count < 10) {
+		.@wRand = rand(1,100);
+		if (.@wRand < 11) {
+			.@string$ = "魔羅克死靈法師 : 我們魔羅克的士兵絕不留情！";
+			monster 'map_rev$,121,47, "魔羅克的食屍鬼", 3001,1, .@label$;			// EP14_MORS_MOB1
+			monster 'map_rev$,112,38, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,102,48, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,120,54, "魔羅克的射手骸骨", 3003,1, .@label$;	// EP14_MORS_MOB3
+			monster 'map_rev$,119,40, "魔羅克的維里特", 3005,1, .@label$;			// EP14_MORS_MOB5
+			monster 'map_rev$,104,40, "魔羅克的怨靈", 3004,1, .@label$;			// EP14_MORS_MOB4
+			donpcevent instance_npcname("#Battle_3RZ4") + "::OnStart";
+		}
+		else if (.@wRand < 21) {
+			.@string$ = "魔羅克死靈法師 : 你們目前表現不錯嘛。（咯咯笑）";
+			monster 'map_rev$,112,57, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,112,38, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,102,48, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,120,54, "魔羅克的射手骸骨", 3003,1, .@label$;
+			monster 'map_rev$,119,40, "魔羅克的維里特", 3005,1, .@label$;
+			monster 'map_rev$,104,40, "魔羅克的怨靈", 3004,1, .@label$;
+			donpcevent instance_npcname("#Battle_3RZ5") + "::OnStart";
+		}
+		else if (.@wRand < 31) {
+			.@string$ = "魔羅克死靈法師 : 不過我看你們快撐不住了。";
+			monster 'map_rev$,112,57, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,121,47, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,102,48, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,120,54, "魔羅克的射手骸骨", 3003,1, .@label$;
+			monster 'map_rev$,119,40, "魔羅克的維里特", 3005,1, .@label$;
+			monster 'map_rev$,104,40, "魔羅克的怨靈", 3004,1, .@label$;
+			donpcevent instance_npcname("#Battle_3RZ6") + "::OnStart";
+		}
+		else if (.@wRand < 41) {
+			.@string$ = "魔羅克死靈法師 : 感受他軍團的力量吧！";
+			monster 'map_rev$,112,57, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,121,47, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,112,38, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,120,54, "魔羅克的射手骸骨", 3003,1, .@label$;
+			monster 'map_rev$,119,40, "魔羅克的維里特", 3005,1, .@label$;
+			monster 'map_rev$,104,40, "魔羅克的怨靈", 3004,1, .@label$;
+			donpcevent instance_npcname("#Battle_3RZ7") + "::OnStart";
+		}
+		else if (.@wRand < 51) {
+			.@string$ = "魔羅克死靈法師 : 感受他軍團的力量吧！";
+			monster 'map_rev$,121,47, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,112,38, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,102,48, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,120,54, "魔羅克的射手骸骨", 3003,1, .@label$;
+			monster 'map_rev$,119,40, "魔羅克的射手骸骨", 3003,1, .@label$;
+			monster 'map_rev$,104,40, "魔羅克的怨靈", 3004,1, .@label$;
+			donpcevent instance_npcname("#Battle_3RZ4") + "::OnStart";
+		}
+		else if (.@wRand < 61) {
+			.@string$ = "魔羅克死靈法師 : 不過我看你們快撐不住了。";
+			monster 'map_rev$,121,47, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,112,38, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,102,48, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,120,54, "魔羅克的射手骸骨", 3003,1, .@label$;
+			monster 'map_rev$,119,40, "魔羅克的怨靈", 3004,1, .@label$;
+			monster 'map_rev$,104,40, "魔羅克的維里特", 3005,1, .@label$;
+			donpcevent instance_npcname("#Battle_3RZ4") + "::OnStart";
+		}
+		else if (.@wRand < 71) {
+			.@string$ = "魔羅克死靈法師 : 你們目前表現不錯嘛。（咯咯笑）";
+			monster 'map_rev$,112,57, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,112,38, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,102,48, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,120,54, "魔羅克的射手骸骨", 3003,1, .@label$;
+			monster 'map_rev$,119,40, "魔羅克的怨靈", 3004,1, .@label$;
+			monster 'map_rev$,104,40, "魔羅克的維里特", 3005,1, .@label$;
+			donpcevent instance_npcname("#Battle_3RZ5") + "::OnStart";
+		}
+		else if (.@wRand < 81) {
+			.@string$ = "魔羅克死靈法師 : 我們魔羅克的士兵絕不留情！";
+			monster 'map_rev$,112,57, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,121,47, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,102,48, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,120,54, "魔羅克的怨靈", 3004,1, .@label$;
+			monster 'map_rev$,119,40, "魔羅克的射手骸骨", 3003,1, .@label$;
+			monster 'map_rev$,104,40, "魔羅克的維里特", 3005,1, .@label$;
+			donpcevent instance_npcname("#Battle_3RZ6") + "::OnStart";
+		}
+		else if (.@wRand < 91) {
+			.@string$ = "魔羅克死靈法師 : 感受他軍團的力量吧！";
+			monster 'map_rev$,112,57, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,121,47, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,112,38, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,120,54, "魔羅克的維里特", 3005,1, .@label$;
+			monster 'map_rev$,119,40, "魔羅克的維里特", 3005,1, .@label$;
+			monster 'map_rev$,104,40, "魔羅克的怨靈", 3004,1, .@label$;
+			donpcevent instance_npcname("#Battle_3RZ7") + "::OnStart";
+		}
+		else if (.@wRand < 101) {
+			.@string$ = "魔羅克死靈法師 : 不過我看你們快撐不住了。";
+			monster 'map_rev$,121,47, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,112,38, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,102,48, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,120,54, "魔羅克的射手骸骨", 3003,1, .@label$;
+			monster 'map_rev$,119,40, "魔羅克的射手骸骨", 3003,1, .@label$;
+			monster 'map_rev$,104,40, "魔羅克的怨靈", 3004,1, .@label$;
+			donpcevent instance_npcname("#Battle_3RZ4") + "::OnStart";
+		}
+	}
+	else if (.@count < 15) {
+		.@wRand = rand(1,60);
+		if (.@wRand < 11) {
+			monster 'map_rev$,102,48, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,120,54, "魔羅克的射手骸骨", 3003,1, .@label$;
+			monster 'map_rev$,119,40, "魔羅克的維里特", 3005,1, .@label$;
+			monster 'map_rev$,104,40, "魔羅克的怨靈", 3004,1, .@label$;
+			donpcevent instance_npcname("#Battle_3RZ4") + "::OnStart";
+			donpcevent instance_npcname("#Battle_3RZ5") + "::OnStart";
+			.@string$ = "魔羅克死靈法師 : 下地獄吧！把他們送去地獄！";
+		}
+		else if (.@wRand < 21) {
+			monster 'map_rev$,102,48, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,120,54, "魔羅克的維里特", 3005,1, .@label$;
+			monster 'map_rev$,119,40, "魔羅克的射手骸骨", 3003,1, .@label$;
+			monster 'map_rev$,104,40, "魔羅克的怨靈", 3004,1, .@label$;
+			donpcevent instance_npcname("#Battle_3RZ4") + "::OnStart";
+			donpcevent instance_npcname("#Battle_3RZ6") + "::OnStart";
+			.@string$ = "魔羅克死靈法師 : 魔羅克的軍團絕不畏懼！";
+		}
+		else if (.@wRand < 31) {
+			monster 'map_rev$,112,38, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,120,54, "魔羅克的怨靈", 3004,1, .@label$;
+			monster 'map_rev$,119,40, "魔羅克的維里特", 3005,1, .@label$;
+			monster 'map_rev$,104,40, "魔羅克的射手骸骨", 3003,1, .@label$;
+			donpcevent instance_npcname("#Battle_3RZ4") + "::OnStart";
+			donpcevent instance_npcname("#Battle_3RZ7") + "::OnStart";
+			.@string$ = "魔羅克死靈法師 : 我的忠誠部下來了！過來吧！";
+		}
+		else if (.@wRand < 41) {
+			monster 'map_rev$,102,48, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,120,54, "魔羅克的射手骸骨", 3003,1, .@label$;
+			monster 'map_rev$,119,40, "魔羅克的維里特", 3005,1, .@label$;
+			monster 'map_rev$,104,40, "魔羅克的怨靈", 3004,1, .@label$;
+			donpcevent instance_npcname("#Battle_3RZ5") + "::OnStart";
+			donpcevent instance_npcname("#Battle_3RZ6") + "::OnStart";
+			.@string$ = "魔羅克死靈法師 : 為了魔羅克！！";
+		}
+		else if (.@wRand < 51) {
+			monster 'map_rev$,112,57, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,120,54, "魔羅克的維里特", 3005,1, .@label$;
+			monster 'map_rev$,119,40, "魔羅克的射手骸骨", 3003,1, .@label$;
+			monster 'map_rev$,104,40, "魔羅克的怨靈", 3004,1, .@label$;
+			donpcevent instance_npcname("#Battle_3RZ5") + "::OnStart";
+			donpcevent instance_npcname("#Battle_3RZ7") + "::OnStart";
+			.@string$ = "魔羅克死靈法師 : 為了魔羅克！！";
+		}
+		else {
+			monster 'map_rev$,121,47, "魔羅克的食屍鬼", 3001,1, .@label$;
+			monster 'map_rev$,120,54, "魔羅克的怨靈", 3004,1, .@label$;
+			monster 'map_rev$,119,40, "魔羅克的維里特", 3005,1, .@label$;
+			monster 'map_rev$,104,40, "魔羅克的射手骸骨", 3003,1, .@label$;
+			donpcevent instance_npcname("#Battle_3RZ6") + "::OnStart";
+			donpcevent instance_npcname("#Battle_3RZ7") + "::OnStart";
+			.@string$ = "魔羅克死靈法師 : 我的忠誠部下來了！過來吧！";
+		}
+	}
+	else if (.@count < 20) {
+		.@wRand = rand(1,40);
+		monster 'map_rev$,102,48, "魔羅克的食屍鬼", 3001,1, .@label$;
+		if (.@wRand < 11) {
+			monster 'map_rev$,120,54, "魔羅克的南瓜靈魂", 3006,1, .@label$;
+			donpcevent instance_npcname("#Battle_3RZ6") + "::OnStart";
+			.@string$ = "魔羅克死靈法師 : 你們還活著，但回不去了！";
+		}
+		else if (.@wRand < 21) {
+			monster 'map_rev$,119,40, "魔羅克的南瓜靈魂", 3006,1, .@label$;
+			donpcevent instance_npcname("#Battle_3RZ7") + "::OnStart";
+			.@string$ = "魔羅克死靈法師 : 你們還活著，但回不去了！";
+		}
+		else if (.@wRand < 31) {
+			monster 'map_rev$,104,40, "魔羅克的南瓜靈魂", 3006,1, .@label$;
+			donpcevent instance_npcname("#Battle_3RZ7") + "::OnStart";
+			.@string$ = "魔羅克死靈法師 : 你們正一步步邁向死亡！";
+		}
+		else {
+			monster 'map_rev$,104,54, "魔羅克的南瓜靈魂", 3006,1, .@label$;
+			donpcevent instance_npcname("#Battle_3RZ7") + "::OnStart";
+			.@string$ = "魔羅克死靈法師 : 讓我為你們即將到來的死亡祈禱吧！";
+		}
+	}
+	else {
+		.@wRand = rand(1,100);
+		if (.@wRand < 21) {
+			monster 'map_rev$,120,54, "魔羅克的怨靈", 3004,1, .@label$;
+			monster 'map_rev$,104,40, "魔羅克的怨靈", 3004,1, .@label$;
+			if (.@wRand < 11)
+				.@string$ = "魔羅克死靈法師 : 你們跟行屍走肉沒什麼兩樣！";
+			else
+				.@string$ = "魔羅克死靈法師 : 現在還能擋住我們算你們幸運！";
+		}
+		else if (.@wRand < 31) {
+			monster 'map_rev$,120,54, "魔羅克的怨靈", 3004,1, .@label$;
+			monster 'map_rev$,119,40, "魔羅克的怨靈", 3004,1, .@label$;
+			.@string$ = "魔羅克死靈法師 : 結果也不過如此！";
+		}
+		else if (.@wRand < 51) {
+			monster 'map_rev$,119,40, "魔羅克的怨靈", 3004,1, .@label$;
+			monster 'map_rev$,104,40, "魔羅克的怨靈", 3004,1, .@label$;
+			.@string$ = "魔羅克死靈法師 : 連我都應付不來，你們竟敢跟魔羅克作對！";
+		}
+		else {
+			monster 'map_rev$,119,40, "魔羅克的南瓜靈魂", 3006,1, .@label$;	// EP14_MORS_MOB6
+			monster 'map_rev$,104,40, "魔羅克的怨靈", 3004,1, .@label$;
+			monster 'map_rev$,104,54, "魔羅克的怨靈", 3004,1, .@label$;
+			if (.@wRand < 61)
+				.@string$ = "魔羅克死靈法師 : 結果也不過如此！";
+			else
+				.@string$ = "魔羅克死靈法師 : 現在還能擋住我們算你們幸運！";
+		}
+	}
+	if (unitexists('boss_id) == true)
+		unittalk 'boss_id, .@string$;
+	end;
+OnTimer24000:
+OnTimer24500:
+	if ('event_ended == true)
+		stopnpctimer;
+	end;
+OnTimer25000:
+	if ('event_ended == true) {
+		stopnpctimer;
+		end;
+	}
+	initnpctimer;
+	end;
+OnMobDead:
+	end;
+}
+
+1@rev,120,55,0	script	#Battle_3RZ4	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	sscanf( strnpcinfo(2), "Battle_3RZ%d", .@num );
+	if (.@num == 4) setarray .@xy[0],112,57;
+	else if (.@num == 5) setarray .@xy[0],121,47;
+	else if (.@num == 6) setarray .@xy[0],112,38;
+	else setarray .@xy[0],102,48;
+	monster 'map_rev$, .@xy[0], .@xy[1], "魔羅克的奧西里斯", 3002,1, instance_npcname( strnpcinfo(0) ) + "::OnMobDead";	// EP14_MORS_MOB2
+	'monster_id[.@num] = $mobid[0];
+	initnpctimer;
+	end;
+OnStop:
+	stopnpctimer;
+	killmonster 'map_rev$, instance_npcname( strnpcinfo(0) ) + "::OnMobDead";
+	end;
+OnTimer4500:
+	callsub S_Spawn;
+	end;
+OnTimer9000:
+	callsub S_Spawn;
+	initnpctimer;
+	end;
+OnMobDead:
+	end;
+S_Spawn:
+	if ('event_ended == true) {
+		donpcevent instance_npcname( strnpcinfo(0) ) + "::OnStop";
+		end;
+	}
+	sscanf( strnpcinfo(2), "Battle_3RZ%d", .@num );
+	if (unitexists('monster_id[.@num]) == true && mobcount( 'map_rev$, instance_npcname( strnpcinfo(0) ) + "::OnMobDead" ) > 0) {
+		getunitdata 'monster_id[.@num], .@data;
+		monster 'map_rev$, .@data[UMOB_X], .@data[UMOB_Y], "#Poison", 3008,1, instance_npcname( strnpcinfo(0) ) + "::OnMobDead";	// EP14_MORS_HIDDEN
+	}
+	return;
+}
+1@rev,120,56,0	duplicate(#Battle_3RZ4)	#Battle_3RZ5	HIDDEN_WARP_NPC
+1@rev,120,57,0	duplicate(#Battle_3RZ4)	#Battle_3RZ6	HIDDEN_WARP_NPC
+1@rev,120,58,0	duplicate(#Battle_3RZ4)	#Battle_3RZ7	HIDDEN_WARP_NPC
+
+
+// Warps
+// Entrance -> Weakened Morocc
+1@rev,63,181,0	warp2	#RZ Move_30	10,10,1@rev,103,177
+1@rev,47,181,0	warp2	#RZ Move_31	10,10,1@rev,103,177
+1@rev,31,181,0	warp2	#RZ Move_32	10,10,1@rev,103,177
+
+1@rev,106,183,0	script	#RZ Move_1	WARPNPC,10,10,{
+	end;
+OnTouch:
+	if (is_party_leader() == false)
+		end;
+	sscanf( strnpcinfo(2), "RZ Move_%d", .@num );
+
+	if (.@num < 5) {
+		setarray .@x[0],  33, 112,  36, 114,  36, 114,  34, 111,  31, 109,  31, 109;
+		setarray .@y[0], 117, 116, 118, 117, 121, 120, 122, 121, 121, 120, 118, 117;
+	}
+	else if (.@num < 13) {
+		setarray .@x[0], 31, 36, 37, 30, 29, 33, 38, 34, 32, 29, 35, 37;
+		setarray .@y[0], 50, 49, 45, 45, 47, 51, 49, 44, 44, 49, 51, 47;
+	}
+	else {
+		setarray .@x[0], 104, 104, 104, 104, 103, 103, 103, 103, 102, 102, 102, 102;
+		setarray .@y[0],  48,  47,  46,  49,  49,  48,  47,  46,  46,  47,  48,  49;
+	}
+	.@size = getarraysize(.@x);
+
+	getpartymember getcharid(1), 1, .@char_id;
+	getpartymember getcharid(1), 2, .@account_id;
+
+	for ( .@i = 0; .@i < $@partymembercount; .@i++ ) {
+		if (isloggedin(.@account_id[.@i],.@char_id[.@i]) == false)
+			continue;
+		if (strcharinfo(3,.@char_id[.@i]) == 'map_rev$) {
+			.@n = (.@index % .@size);
+			warp 'map_rev$, .@x[.@n], .@y[.@n], .@char_id[.@i];
+		}
+		.@index++;
+	}
+	end;
+}
+1@rev,106,172,0	duplicate(#RZ Move_1)	#RZ Move_2	WARPNPC,10,10
+1@rev,117,172,0	duplicate(#RZ Move_1)	#RZ Move_3	WARPNPC,10,10
+1@rev,117,183,0	duplicate(#RZ Move_1)	#RZ Move_4	WARPNPC,10,10
+1@rev,28,125,0	duplicate(#RZ Move_1)	#RZ Move_5	WARPNPC,10,10
+1@rev,28,114,0	duplicate(#RZ Move_1)	#RZ Move_6	WARPNPC,10,10
+1@rev,39,114,0	duplicate(#RZ Move_1)	#RZ Move_7	WARPNPC,10,10
+1@rev,39,125,0	duplicate(#RZ Move_1)	#RZ Move_8	WARPNPC,10,10
+1@rev,106,123,0	duplicate(#RZ Move_1)	#RZ Move_9	WARPNPC,10,10
+1@rev,106,112,0	duplicate(#RZ Move_1)	#RZ Move_10	WARPNPC,10,10
+1@rev,117,112,0	duplicate(#RZ Move_1)	#RZ Move_11	WARPNPC,10,10
+1@rev,117,123,0	duplicate(#RZ Move_1)	#RZ Move_12	WARPNPC,10,10
+1@rev,28,53,0	duplicate(#RZ Move_1)	#RZ Move_13	WARPNPC,10,10
+1@rev,28,42,0	duplicate(#RZ Move_1)	#RZ Move_14	WARPNPC,10,10
+1@rev,39,42,0	duplicate(#RZ Move_1)	#RZ Move_15	WARPNPC,10,10
+1@rev,39,53,0	duplicate(#RZ Move_1)	#RZ Move_16	WARPNPC,10,10
+
+1@rev,28,125,0	script	#RZ Move_5a	WARPNPC,10,10,{
+	end;
+OnTouch:
+	setpcblock PCBLOCK_MOVE, false;
+	warp "prontera",97,167;
+	end;
+}
+1@rev,28,114,0	duplicate(#RZ Move_5a)	#RZ Move_6a	WARPNPC,10,10
+1@rev,39,114,0	duplicate(#RZ Move_5a)	#RZ Move_7a	WARPNPC,10,10
+1@rev,39,125,0	duplicate(#RZ Move_5a)	#RZ Move_8a	WARPNPC,10,10
+1@rev,106,123,0	duplicate(#RZ Move_5a)	#RZ Move_9a	WARPNPC,10,10
+1@rev,106,112,0	duplicate(#RZ Move_5a)	#RZ Move_10a	WARPNPC,10,10
+1@rev,117,112,0	duplicate(#RZ Move_5a)	#RZ Move_11a	WARPNPC,10,10
+1@rev,117,123,0	duplicate(#RZ Move_5a)	#RZ Move_12a	WARPNPC,10,10
+1@rev,28,53,0	duplicate(#RZ Move_5a)	#RZ Move_13a	WARPNPC,10,10
+1@rev,28,42,0	duplicate(#RZ Move_5a)	#RZ Move_14a	WARPNPC,10,10
+1@rev,39,42,0	duplicate(#RZ Move_5a)	#RZ Move_15a	WARPNPC,10,10
+1@rev,39,53,0	duplicate(#RZ Move_5a)	#RZ Move_16a	WARPNPC,10,10
+
+1@rev,112,56,3	script	#RZ Move_17a	PORTAL,{
+	mes "要透過傳送門離開嗎？";
+	next;
+	switch( select( "離開並返回普隆德拉", "離開並返回火焰洞穴（moro_cav）", "留在副本內" ) ) {
+	case 1:
+		warp "prontera",65,44;
+		end;
+	case 2:
+		warp "moro_cav",59,63;
+		end;
+	default:
+		close;
+	}
+}
+
+// dummy npc
+// 1@rev,10,10,0	script	#RZ Move_18	WARPNPC,{ end; }
+
+1@rev,28,125,0	script	#RZ Debuff_1	HIDDEN_WARP_NPC,10,10,{
+	end;
+OnTouch:
+	setpcblock PCBLOCK_MOVE, true;
+	end;
+}
+1@rev,28,114,0	duplicate(#RZ Debuff_1)	#RZ Debuff_2	HIDDEN_WARP_NPC,10,10
+1@rev,39,114,0	duplicate(#RZ Debuff_1)	#RZ Debuff_3	HIDDEN_WARP_NPC,10,10
+1@rev,39,125,0	duplicate(#RZ Debuff_1)	#RZ Debuff_4	HIDDEN_WARP_NPC,10,10
+1@rev,106,123,0	duplicate(#RZ Debuff_1)	#RZ Debuff_5	HIDDEN_WARP_NPC,10,10
+1@rev,106,112,0	duplicate(#RZ Debuff_1)	#RZ Debuff_6	HIDDEN_WARP_NPC,10,10
+1@rev,117,112,0	duplicate(#RZ Debuff_1)	#RZ Debuff_7	HIDDEN_WARP_NPC,10,10
+1@rev,117,123,0	duplicate(#RZ Debuff_1)	#RZ Debuff_8	HIDDEN_WARP_NPC,10,10
+1@rev,28,53,0	duplicate(#RZ Debuff_1)	#RZ Debuff_9	HIDDEN_WARP_NPC,10,10
+1@rev,28,42,0	duplicate(#RZ Debuff_1)	#RZ Debuff_10	HIDDEN_WARP_NPC,10,10
+1@rev,39,42,0	duplicate(#RZ Debuff_1)	#RZ Debuff_11	HIDDEN_WARP_NPC,10,10
+1@rev,39,53,0	duplicate(#RZ Debuff_1)	#RZ Debuff_12	HIDDEN_WARP_NPC,10,10
+
+
+1@rev,28,53,0	script	#RZ Debuff Recovery_1	HIDDEN_WARP_NPC,10,10,{
+	end;
+OnTouch:
+	setpcblock PCBLOCK_MOVE, false;
+	end;
+}
+1@rev,28,42,0	duplicate(#RZ Debuff Recovery_1)	#RZ Debuff Recovery_2	HIDDEN_WARP_NPC,10,10
+1@rev,39,42,0	duplicate(#RZ Debuff Recovery_1)	#RZ Debuff Recovery_3	HIDDEN_WARP_NPC,10,10
+1@rev,39,53,0	duplicate(#RZ Debuff Recovery_1)	#RZ Debuff Recovery_4	HIDDEN_WARP_NPC,10,10
+
+// GM NPC
+sec_in02,20,20,6	script	死亡洞穴#a2::Death Cave#a2	4_M_KHKYEL,{
+	if (callfunc("F_GM_NPC",1854,0,1,9999) < 1)
+		end;
+	switch( select( "重置死亡洞穴", "設定變數", "取消" ) ) {
+	case 1:
+		mes "[死亡洞穴]";
+		mes "好，重置。";
+		next;
+		if (isbegin_quest(9318) > 0)
+			erasequest 9318;
+		if (isbegin_quest(9319) > 0)
+			erasequest 9319;
+		mes "[死亡洞穴]";
+		mes "完成！";
+		close;
+	case 2:
+		ep14_3_bios01 = 1;
+		mes "[死亡洞穴]";
+		mes "謝謝！";
+		close;
+	case 3:
+		mes "[死亡洞穴]";
+		mes "謝謝！";
+		close;
+	}
+}
+//============================================================
+// 普隆德拉快速入口：摩斯洞穴
+//============================================================
+prontera,70,54,4	script	摩斯洞穴	4_M_CRU_OLD,{
+	.@md_name$ = "Morse's Cave";
+	.@disp$ = "摩斯洞穴";
+	if (checkquest(9318, HUNTING) == 2) {
+		if (checkweight(6684, 1) == 0) {
+			mes "[資深追蹤者]";
+			mes "^FF0000背包負重或空間不足，請整理後再來領獎。^000000";
+			close;
+		}
+		erasequest 9318;
+		getitem 6684, 1;
+		if (ep14_3_mors01 == 0) ep14_3_mors01 = 1;
+		mes "[資深追蹤者]";
+		mes "討伐魔神亡靈辛苦了！這是給你的獎勵：^0000FF英雄勳章 ×1^000000。";
+		close;
+	}
+	mes "[資深追蹤者]";
+	mes "這裡是^0000FF" + .@disp$ + "^000000快速入口。";
+	mes "需求等級：Lv 160 以上｜無冷卻｜材料每帳號每日 1 次（04:00 重置）";
+	mes "首領：^FF0000魔神亡靈（MVP）^000000｜通關回此可領英雄勳章 ×1";
+	if (BaseLevel < 160) {
+		mes "^FF0000需要基本等級 160 以上才可挑戰。^000000";
+		close;
+	}
+	if (getcharid(1) < 1) {
+		mes "^FF0000請先組成隊伍（1 人亦可）再前來挑戰。^000000";
+		close;
+	}
+	.@reenter = callfunc("F_REInstCanReenter", .@md_name$);
+	if (checkquest(9319,PLAYTIME) >= 0) erasequest 9319; // FreeRO daily-count: no cooldown
+	.@pt = checkquest(9319, PLAYTIME);
+	if (.@pt == 2) {
+		erasequest 9319;
+		.@pt = -1;
+	}
+	if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+		mes "^FF0000你目前仍在冷卻時間中（每日 04:00 重置）。^000000";
+		close;
+	}
+	next;
+	.@menu$ = (is_party_leader() ? "開啟副本" : "") + ":進入副本:取消";
+	switch( select(.@menu$) ) {
+	case 1:
+		if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+			mes "[資深追蹤者]";
+			mes "^FF0000你目前仍在冷卻時間中。^000000";
+			close;
+		}
+		if (instance_create(.@md_name$) < 0) {
+			mes "[資深追蹤者]";
+			mes "^FF0000副本建立失敗，請確認隊伍尚未開啟其他副本。^000000";
+			close;
+		}
+		mes "[資深追蹤者]";
+		mes "副本已開啟！請選擇「進入副本」出發。";
+		close;
+	case 2:
+		switch( instance_enter(.@md_name$) ) {
+		case IE_NOMEMBER:
+			mes "[資深追蹤者]";
+			mes "^FF0000請先組成隊伍。^000000";
+			close;
+		case IE_NOINSTANCE:
+			mes "[資深追蹤者]";
+			mes "^FF0000隊伍尚未開啟此副本，請由隊長先開啟。^000000";
+			close;
+		case IE_OTHER:
+			mes "[資深追蹤者]";
+			mes "^FF0000發生未知錯誤，請稍後再試。^000000";
+			close;
+		case IE_OK:
+			if (!.@reenter) {
+				setquest 9319;
+				callfunc "F_REInstMarkEntered", .@md_name$;
+				if (isbegin_quest(9318) > 0)
+					erasequest 9318;
+				if (isbegin_quest(9318) == 0)
+					setquest 9318;
+			}
+			callfunc "F_REInstPullParty", .@md_name$, "prontera", 160, 9319, 9318, 9318, 0;
+			end;
+		}
+	default:
+		close;
+	}
+OnInit:
+	waitingroom "[T3] 摩斯洞穴",0;
+	end;
+}

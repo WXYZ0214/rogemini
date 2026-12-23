@@ -1,0 +1,29 @@
+//============================================================================
+//= Oneoff clear G7+G9 HOLD2 false-close (NOT G11 - already claimed 18:15)
+//= AID 2000316 / 2000502 ; mapreg G7/G9 only
+//= Flag: $RX_CLR_G79_1216b
+//============================================================================
+
+-	script	RxClrG79_1216b	-1,{
+OnInit:
+	if ($RX_CLR_G79_1216b) {
+		debugmes "RxClrG79_1216b: already done, skip";
+		end;
+	}
+	$FR_RX_HOLD2_G7 = 0;
+	$FR_RX_HOLD2_G9 = 0;
+	if (attachrid(2000316)) {
+		#FR_RX_HOLD2 = 0;
+		#FR_RX_HOLD2_CLR = 0;
+		detachrid;
+	}
+	if (attachrid(2000502)) {
+		#FR_RX_HOLD2 = 0;
+		#FR_RX_HOLD2_CLR = 0;
+		detachrid;
+	}
+	query_sql("DELETE FROM `acc_reg_num` WHERE `account_id` IN (2000316,2000502) AND `key` IN ('#FR_RX_HOLD2','#FR_RX_HOLD2_CLR')");
+	$RX_CLR_G79_1216b = 1;
+	debugmes "RxClrG79_1216b: DONE cleared G7/G9 only (G11 untouched)";
+	end;
+}

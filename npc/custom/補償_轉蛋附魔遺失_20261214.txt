@@ -1,0 +1,146 @@
+//============================================================
+// 2026-12-14 轉蛋 +12 裝備「附魔 2/3/4 洞後隨機附魔被洗掉」補償（方案A；主人拍板）
+// 事件：官方附魔 NPC（徘徊的邪念）舊版以 delequip+getitem2 重建頭具，丟掉轉蛋給的 5 條隨機附魔（12/13 已修 NPC）
+// 對象（僅此兩件，依 char_id＋道具ID＋unique_id 精確比對）：
+//   沈萬三   char_id 2000840  遠古司機頭帶(黃) 18974 +12  unique_id 8593542364530112
+//   緣投仔B  char_id 2000853  遠古魔石頭飾     18982 +12  unique_id 8593598199105243
+// 流程（登入時 OnPCLoginEvent；腳本載入時玩家若在線，OnInit 即時處理）：
+//   1) 在該角色背包找 unique_id 相同的舊件（nameid／+12／5 條附魔全 0 才算）；找不到＝不處理（只 debugmes）
+//   2) 先產生 5 條新隨機附魔（同 F_Gacha12Give：302/500 + 4 條不重複隨機），不足 5 條就中止、不刪舊件
+//   3) logmes 記錄舊件完整資料 -> delitemidx 刪舊件（含已穿戴）-> 立刻設旗標（永久防重複）
+//   4) 以腳本 mail（RODEX）寄同款 +12 新件：2~4 洞卡片取舊件目前所帶，附 5 條新附魔
+// 防重複：char 變數 COMP_ENCH_1214（刪舊件完成後設為 1）
+// 不給 Cash、不改 Zeny；不直接寫 mail 表
+//============================================================
+
+-	script	CompEnchLost20261214	-1,{
+OnInit:
+	setarray .cid[0], 2000840, 2000853;
+	setarray .nid[0], 18974, 18982;
+	setarray .uid$[0], "8593542364530112", "8593598199105243";
+	setarray .nm$[0], "遠古司機頭帶(黃)", "遠古魔石頭飾";
+	.sender$ = "自由仙境營運團隊";
+	.title$ = "轉蛋附魔補償";
+	if (attachrid(2000655)) {
+		callsub L_Do;
+		detachrid;
+	}
+	end;
+
+OnPCLoginEvent:
+	callsub L_Do;
+	end;
+
+L_Do:
+	.@k = inarray(.cid, getcharid(0));
+	if (.@k < 0)
+		return 0;
+	if (COMP_ENCH_1214)
+		return 0;
+	.@nid = .nid[.@k];
+
+	// 1) 找舊件（unique_id 精確比對）
+	getinventorylist;
+	.@idx = -1;
+	for (.@i = 0; .@i < @inventorylist_count; .@i++) {
+		if (@inventorylist_id[.@i] != .@nid)
+			continue;
+		.@x = @inventorylist_idx[.@i];
+		.@u$ = "" + getinventoryinfo(.@x, 11);
+		if (.@u$ != .uid$[.@k])
+			continue;
+		.@idx = .@x;
+		break;
+	}
+	if (.@idx < 0) {
+		debugmes "CompEnchLost20261214: old item not in inventory, skip cid=" + getcharid(0);
+		return 0;
+	}
+	if (getinventoryinfo(.@idx, 0) != .@nid || getinventoryinfo(.@idx, 1) != 1 || getinventoryinfo(.@idx, 3) != 12) {
+		debugmes "CompEnchLost20261214: old item mismatch (id/amount/refine), skip cid=" + getcharid(0);
+		return 0;
+	}
+	.@optsum = 0;
+	for (.@j = 12; .@j <= 16; .@j++)
+		.@optsum += getinventoryinfo(.@idx, .@j);
+	if (.@optsum != 0) {
+		debugmes "CompEnchLost20261214: old item already has random options, skip cid=" + getcharid(0);
+		return 0;
+	}
+	.@c0 = getinventoryinfo(.@idx, 6);
+	.@c1 = getinventoryinfo(.@idx, 7);
+	.@c2 = getinventoryinfo(.@idx, 8);
+	.@c3 = getinventoryinfo(.@idx, 9);
+	.@bound = getinventoryinfo(.@idx, 27);
+	.@ident = getinventoryinfo(.@idx, 4);
+
+	// 2) 先產生 5 條新隨機附魔（同 F_Gacha12Give）
+	.@group = callfunc("F_UpgOptGroup", .@nid, 1000);
+	setarray .@fid[0], 302, 0, 0, 0, 0;
+	setarray .@fval[0], 500, 0, 0, 0, 0;
+	setarray .@fpar[0], 0, 0, 0, 0, 0;
+	setarray .@ffam[0], 302;
+	.@ncnt = 1;
+	freeloop(1);
+	for (.@tries = 0; .@tries < 300 && .@ncnt < 5; .@tries++) {
+		randomoptgroup .@group;
+		for (.@o = 0; .@o < MAX_ITEM_RDM_OPT && .@ncnt < 5; .@o++) {
+			if (.@opt_id[.@o] <= 0)
+				continue;
+			.@fam = callfunc("F_EnchOptFam", .@opt_id[.@o]);
+			if (inarray(.@ffam, .@fam) >= 0)
+				continue;
+			.@ffam[.@ncnt] = .@fam;
+			.@fid[.@ncnt] = .@opt_id[.@o];
+			.@fval[.@ncnt] = .@opt_value[.@o];
+			.@fpar[.@ncnt] = .@opt_param[.@o];
+			.@ncnt++;
+		}
+	}
+	freeloop(0);
+	if (.@ncnt != 5 || .@fid[0] != 302 || .@fid[1] <= 0 || .@fid[2] <= 0 || .@fid[3] <= 0 || .@fid[4] <= 0) {
+		logmes "CompEnchLost20261214 ABORT option gen failed cid=" + getcharid(0) + " ncnt=" + .@ncnt;
+		debugmes "CompEnchLost20261214: option generation failed, old item NOT deleted, cid=" + getcharid(0);
+		return 0;
+	}
+
+	// 3) 記錄舊件完整資料 -> 刪舊件 -> 設旗標
+	logmes "CompEnchLost20261214 OLD cid=" + getcharid(0) + " nameid=" + .@nid + " refine=12 uid=" + .uid$[.@k] + " cards=" + .@c0 + "," + .@c1 + "," + .@c2 + "," + .@c3 + " bound=" + .@bound + " ident=" + .@ident;
+	if (!delitemidx(.@idx, 1)) {
+		logmes "CompEnchLost20261214 ABORT delitemidx failed cid=" + getcharid(0) + " idx=" + .@idx;
+		debugmes "CompEnchLost20261214: delete old item failed, no mail sent, cid=" + getcharid(0);
+		return 0;
+	}
+	COMP_ENCH_1214 = 1;
+
+	// 4) 寄新件（RODEX 腳本 mail）
+	setarray .@m_id[0], .@nid;
+	setarray .@m_amt[0], 1;
+	setarray .@m_ref[0], 12;
+	setarray .@m_bnd[0], .@bound;
+	setarray .@m_c0[0], .@c0;
+	setarray .@m_c1[0], .@c1;
+	setarray .@m_c2[0], .@c2;
+	setarray .@m_c3[0], .@c3;
+	setarray .@oi0[0], .@fid[0];
+	setarray .@ov0[0], .@fval[0];
+	setarray .@op0[0], .@fpar[0];
+	setarray .@oi1[0], .@fid[1];
+	setarray .@ov1[0], .@fval[1];
+	setarray .@op1[0], .@fpar[1];
+	setarray .@oi2[0], .@fid[2];
+	setarray .@ov2[0], .@fval[2];
+	setarray .@op2[0], .@fpar[2];
+	setarray .@oi3[0], .@fid[3];
+	setarray .@ov3[0], .@fval[3];
+	setarray .@op3[0], .@fpar[3];
+	setarray .@oi4[0], .@fid[4];
+	setarray .@ov4[0], .@fval[4];
+	setarray .@op4[0], .@fpar[4];
+	.@body$ = "您的「" + .nm$[.@k] + "」於官方NPC附魔時，轉蛋附贈的隨機附魔被誤洗掉，舊件已回收，特此補發同款+12新件（2~4洞卡片照原件，5條隨機附魔重新產生）。請至信箱領取附件，造成不便敬請見諒。自由仙境營運團隊 敬上";
+	mail getcharid(0), .sender$, .title$, .@body$, 0, .@m_id, .@m_amt, .@m_ref, .@m_bnd, .@m_c0, .@m_c1, .@m_c2, .@m_c3, .@oi0, .@ov0, .@op0, .@oi1, .@ov1, .@op1, .@oi2, .@ov2, .@op2, .@oi3, .@ov3, .@op3, .@oi4, .@ov4, .@op4;
+	logmes "CompEnchLost20261214 NEW mailed cid=" + getcharid(0) + " nameid=" + .@nid + " opts=" + .@fid[0] + "/" + .@fval[0] + "," + .@fid[1] + "/" + .@fval[1] + "," + .@fid[2] + "/" + .@fval[2] + "," + .@fid[3] + "/" + .@fval[3] + "," + .@fid[4] + "/" + .@fval[4];
+	debugmes "CompEnchLost20261214: compensated cid=" + getcharid(0);
+	dispbottom "【附魔補償】舊的裝備已回收，已寄出同款 +12 新件到信箱，請打開信箱領取附件。";
+	return 1;
+}

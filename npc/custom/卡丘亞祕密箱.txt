@@ -1,0 +1,122 @@
+//===== rAthena Script =======================================
+//= Dynamic NPC: Kachua's Secret Box（卡秋雅的秘密箱子）
+//===== Description: =========================================
+//- [Official conversion]
+//= Kachua's Secret Box is a Gachapon NPC.
+//= It lets the player exchange a Kachua's Secret Key for a random item.
+//= It also gives a Kachua's Mileage Coupon for each pull.
+//===== Changelogs: ==========================================
+//= 1.0 First version. [secretdataz]
+//= 自由仙境 2026-12-21 移植自 rAthena npc/re/other/kachua_key.txt：
+//=  - 獎池已定，鑰匙獲得管道未開放（獎池見 db/import/item_group_db.yml MAIN_LUCKY_BOX）：
+//=    本 NPC 不發 K_Secret_Key、無免費抽（原版亦無此路徑）。
+//=  - NPC 全名 "Kachua's Secret Box#bm" 不可改：
+//=    K_Secret_Key 道具 Script 用 duplicate_dynamic 以全名尋找本 NPC。
+//=  - 道具名改用中文固定字串（getitemname 會回傳英文名）。
+//=  - 每抽順序：檢查鑰匙／負重／空格 → progressbar → 再檢查 → 扣鑰匙 → 開箱。
+//=  - 每抽至少保留 2 格（獎池 SubGroup 0 固定附送里程券＋隨機獎品）。
+//=  - 2026-12-22 負重改合併檢查：里程券 1＋獎池最重項 Trident_Furious（重 850、1 格）；
+//=    獎池每項皆只佔 1 格，改獎池時要重新確認最重項。
+//=  - 2026-12-22 未開放鎖：.@open = 0 時只有 GM（getgmlevel() >= 99）可開箱，
+//=    其他人顯示尚未開放、不扣鑰匙。正式開放改成 .@open = 1。
+//=  - 10 連抽中途不足時改 break，已抽保留、未抽不扣，迴圈外統一 close。
+//============================================================
+
+sec_in02,126,178,3	script	Kachua's Secret Box#bm	4_TREASURE_BOX,{
+	.@key$ = "K_Secret_Key";
+	.@keyname$ = "卡秋雅的秘密鑰匙";
+	.@box$ = "Main_Lucky_Box";
+	.@boxname$ = "卡秋雅的秘密箱子";
+	.@coupon$ = "Cachua_Coupon";
+	.@heavy$ = "Trident_Furious";
+	.@open = 0;
+	if (!.@open && getgmlevel() < 99) {
+		mes "^FF0000" + .@boxname$ + "尚未開放。^000000";
+		close;
+	}
+	mes "一個沒有人知道裡面裝了什麼的秘密箱子。";
+	mes "^4d4dff消耗 " + mesitemlink( .@key$ ) + " 即可開啟這個箱子。^000000";
+	next;
+	switch(select("^4d4dff開啟箱子 1 次（" + .@keyname$ + " 1 把）^000000","^4d4dff開啟箱子 10 次（" + .@keyname$ + " 10 把）^000000")) {
+		case 1:
+			mes "^FF0000[注意]^000000";
+			mes "^FF0000以 1 把" + .@keyname$ + "換取 1 個隨機道具。^000000";
+			mes "^FF0000換得的道具無法退回，也不能換回" + .@keyname$ + "。^000000";
+			next;
+			if(select("繼續。","結束對話。") == 2) {
+				mes "你決定不打開箱子。";
+				close;
+			}
+			if (countitem(.@key$) < 1) {
+				mes mesitemlink( .@key$ ) + " 數量不足。";
+				close;
+			}
+			if (!checkweight(.@coupon$,1,.@heavy$,1) || ((MaxWeight - Weight) * 100 / MaxWeight) < 10) {
+				mes "^4d4dff請先確認背包有足夠的空格與負重。^000000";
+				close;
+			}
+			delitem(.@key$, 1);
+			consumeitem(.@box$);
+			mes .@boxname$ + "打開了！";
+			mes "運氣如何呢？";
+			specialeffect2 EF_VALLENTINE;
+			close;
+		case 2:
+			mes "^FF0000[注意]^000000";
+			mes "^FF0000以 10 把" + .@keyname$ + "換取 10 個隨機道具。^000000";
+			mes "^FF0000換得的道具無法退回，也不能換回" + .@keyname$ + "。^000000";
+			next;
+			if(select("繼續。","結束對話。") == 2) {
+				mes "你決定不打開箱子。";
+				close;
+			}
+			if (countitem(.@key$) < 10) {
+				mes mesitemlink( .@key$ ) + " 數量不足。";
+				close;
+			}
+			.@opened = 0;
+			.@stop = 0;
+			for (.@i = 1; .@i <= 10; ++.@i) {
+				// 進度條前先檢查，避免白跑進度條
+				if (countitem(.@key$) < 1) {
+					.@stop = 2;
+					break;
+				}
+				if (!checkweight(.@coupon$,1,.@heavy$,1) || ((MaxWeight - Weight) * 100 / MaxWeight) < 10) {
+					.@stop = 1;
+					break;
+				}
+				// 進度條被移動打斷時腳本直接結束：此時本抽尚未扣鑰匙
+				progressbar "4d4dff",2;
+				// 進度條期間背包可能變動，扣鑰匙前再檢查一次
+				if (countitem(.@key$) < 1) {
+					.@stop = 2;
+					break;
+				}
+				if (!checkweight(.@coupon$,1,.@heavy$,1) || ((MaxWeight - Weight) * 100 / MaxWeight) < 10) {
+					.@stop = 1;
+					break;
+				}
+				delitem(.@key$, 1);
+				consumeitem(.@box$);
+				.@opened++;
+				if (.@opened < 10)
+					dispbottom .@boxname$ + "已打開 " + .@opened + " 次，正在打開下一個。",0xFFFFFF;
+				specialeffect2 EF_VALLENTINE;
+			}
+			if (.@stop == 1) {
+				mes "^4d4dff請先確認背包有足夠的空格與負重。^000000";
+				mes "已打開 " + .@opened + " 次，剩下的鑰匙沒有扣除。";
+				close;
+			}
+			if (.@stop == 2) {
+				mes mesitemlink( .@key$ ) + " 數量不足。";
+				mes "已打開 " + .@opened + " 次。";
+				close;
+			}
+			mes .@boxname$ + "打開了 10 次！";
+			mes "運氣如何呢？";
+			close;
+	}
+	end;
+}

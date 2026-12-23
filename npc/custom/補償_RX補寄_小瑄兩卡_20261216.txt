@@ -1,0 +1,30 @@
+//============================================================
+//= RODEX：小瑄 (aid 2000326 / cid 2000411) 兩張卡片
+//= 27119 不祥烏龜將軍卡片 x1、4376 嗒妮小姐卡片 x1
+//= Flag: $RX_XM27119_1216；oneoff 用完 unload
+//= 禁止 INSERT mail；腳本 mail only
+//============================================================
+
+-	script	RxXmCards1216	-1,{
+OnInit:
+	if ($RX_XM27119_1216) {
+		debugmes "RxXmCards1216: already done, skip";
+		end;
+	}
+	.sender$ = "系統補償";
+	.title$ = "獎勵發放通知";
+	.body$ = "特此寄送卡片：不祥烏龜將軍卡片 x1、嗒妮小姐卡片 x1。請從信箱領取附件。自由仙境營運團隊 敬上";
+	deletearray .@items[0], 10;
+	deletearray .@qtys[0], 10;
+	setarray .@items[0], 27119, 4376;
+	setarray .@qtys[0], 1, 1;
+	mail 2000411, .sender$, .title$, .body$, 0, .@items, .@qtys;
+	if (attachrid(2000326)) {
+		if (getcharid(0) == 2000411)
+			dispbottom "【系統】兩張卡片已寄到信箱，請打開信箱領取。";
+		detachrid;
+	}
+	$RX_XM27119_1216 = 1;
+	debugmes "RxXmCards1216: DONE mail cid=2000411 27119x1 4376x1";
+	end;
+}

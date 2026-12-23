@@ -1,0 +1,3846 @@
+//===== rAthena Script =======================================
+//= Juno Monster Society
+//===== Description: =========================================
+//= [Walkthrough Conversion]
+//= NPCs that give hunting quests in exchange for experience.
+//===== Changelog: ===========================================
+//= 1.0 First version. [Capuche]
+//============================================================
+
+-	marketshop	market_soda	-1,1000374:50000:-1
+
+rachel,142,155,3	script	碳酸水販賣機#ra	4_VENDING_MACHINE2,{
+	.@item_name$ = "超低碳酸汽水";
+
+	mes "[碳酸水販賣機]";
+	mes "<font color = 2ECCFA>清爽</font>穿過你<font color = DF0101>擁擠</font>的胃，來一杯 <i>提神</i> 的 <b>" + .@item_name$ + "</b>！";
+	mes "對尿急、暴食和消化不良有 <b>絕佳效果</b>。";
+	next;
+	mes "[碳酸水販賣機]";
+	mes "<font size = 10, color = DF0101>注意：有報告指出，在疲勞累積狀態下因強烈碳酸效果而過量飲用，可能導致暫時性記憶喪失。</font>";
+	next;
+	callshop "market_soda";
+	end;
+}
+prontera,170,125,3	duplicate(碳酸水販賣機#ra)	碳酸水販賣機#prt	4_VENDING_MACHINE2
+alberta,127,59,3	duplicate(碳酸水販賣機#ra)	碳酸水販賣機#alb	4_VENDING_MACHINE2
+einbroch,249,186,3	duplicate(碳酸水販賣機#ra)	碳酸水販賣機#ein	4_VENDING_MACHINE2
+geffen,153,70,3	duplicate(碳酸水販賣機#ra)	碳酸水販賣機#gef	4_VENDING_MACHINE2
+yuno,177,182,3	duplicate(碳酸水販賣機#ra)	碳酸水販賣機#yu	4_VENDING_MACHINE2
+veins,218,122,3	duplicate(碳酸水販賣機#ra)	碳酸水販賣機#ve	4_VENDING_MACHINE2
+lighthalzen,173,108,3	duplicate(碳酸水販賣機#ra)	碳酸水販賣機#lig	4_VENDING_MACHINE2
+
+
+function	script	F_Brilliant_Soda	{
+	next;
+	switch( select( "Level 70-79", "Level 80-89", "Level 90+", "取消" ) ) {
+	case 1:
+		callsub( S_Menu,
+			70, "艾音布洛克東北方原野", "ein_fild06", 253,351,
+			71, "吉芬西北方原野", "gef_fild06",214,31,
+			71, "里希塔樂鎮北方原野", "lhz_fild01", 240,103,
+			75, "烏龜島", "tur_dun01",155,46,
+			75, "塔納托斯之塔前方", "hu_fild01", 137,157,
+			75, "星光珊瑚地帶", "mal_dun01",146,126,
+			76, "艾音布洛克西北方原野", "ein_fild03",135,50,
+			77, "里希塔樂鎮東方原野", "lhz_fild03", 167,340
+		);
+		return;
+	case 2:
+		// Official menu text seems wrong
+		callsub( S_Menu,
+			// 80, "Turtle Island Dungeon", "ra_fild08",164,47,
+			80, "拉赫東北方", "ra_fild08",164,47,
+			80, "冰洞穴", "ice_dun01",158,18,
+			// 80, "Rachel East Ida Plain", "ra_fild03",363,183,
+			80, "拉赫北方伊達平原", "ra_fild03",363,183,
+			85, "拉赫東北方平原", "ra_fild04", 269,69,
+			// 85, "Rachel Ice Cave 1st Floor", "ve_fild07",158,350,
+			85, "菲音斯南方", "ve_fild07",158,350,
+			86, "拉赫北方伊達平原", "ra_fild05", 53,356,
+			86, "拉赫東北北方奧杜姆拉草原", "ra_fild01", 229,319,
+			// 86, "Veins South Field", "ra_fild12", 54,219,
+			86, "拉赫東方原野", "ra_fild12", 54,219,
+			// 87, "Rachel North North East Audumla Grassland", "tur_dun03", 130,186,
+			// 88, "Rachel North East North Audumla Grassland", "tur_dun02", 146,256
+			87, "烏龜島地下城 2 層", "tur_dun03", 130,186,
+			88, "烏龜島地下城 3 層", "tur_dun02", 146,256
+		);
+		return;
+	case 3:
+		callsub( S_Menu,
+			// 90, "Rachel Southwest Field", "ve_fild01", 354,276,
+			90, "菲音斯北北方原野", "ve_fild01", 354,276,
+			90, "菲音斯北方原野", "ve_fild04", 52,247,
+			93, "里希塔樂鎮北方波多盧納", "ra_fild06", 287,39,
+			95, "托爾火山前方", "ve_fild03", 348,226
+		);
+		return;
+	case 4:
+		return;
+	}
+	end;
+
+S_Menu:
+	.@count = getargcount();
+	.@cancel_index = .@count / 5;
+
+	for ( .@i = 0; .@i < .@count; .@i += 5 )
+		.@menu$ += "[" + getarg(.@i) + "] " + getarg(.@i+1) + ":";
+	.@menu$ += "取消";
+
+	.@s = select(.@menu$) - 1;
+	if (.@s == .@cancel_index)	// cancel
+		return;
+	.@s = .@s * 5;
+	if (BaseLevel < getarg(.@s)) {
+		mes "- 僅限等級高於" + getarg(.@s) + " - ";
+		close;
+	}
+	delitem 1000374,1;	// Brilliant_Soda
+	warp getarg(.@s+2), getarg(.@s+3),getarg(.@s+4);
+	end;
+}
+
+rachel,142,152,5	script	Assistant Mumuz#ra	4_M_CRU_HEAD,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (isbegin_quest(16547) == 0) {
+		mes .@npc_name$;
+		mes "要參加朱諾魔物學會主辦的魔物討伐活動嗎？";
+		mes "我們會直接把你送到想去的地點！";
+		next;
+		mes .@npc_name$;
+		mes "我是朱諾魔物學會助理監督姆姆茲。";
+		mes "我來向你推廣魔物討伐活動。";
+		next;
+		select( "魔物討伐？", "朱諾魔物學會？" );	// note: same text
+		mes .@npc_name$;
+		mes "朱諾魔物學會顧名思義，就是以朱諾為據點研究魔物的學會。";
+		mes "最近有些地區的魔物變得過度兇暴，或數量很多。";
+		next;
+		mes .@npc_name$;
+		mes "所以我們派遣地圖調查員到各地去討伐魔物。";
+		next;
+		mes .@npc_name$;
+		mes "我的任務是在城裡協助地圖調查員推廣魔物學會，並管理" + .@item_name$ + "販賣機。";
+		mes "對，我可以帶你去調查員那裡";
+		setquest 16547;
+		completequest 16547;
+		next;
+	}
+	mes .@npc_name$;
+	mes "嘿，我是朱諾魔物學會助理姆姆茲。";
+	mes "有什麼我能幫忙的嗎？";
+	next;
+	if (select( "引導前往地圖調查員處。", "聽聽朱諾魔物學會的工作。" ) == 2) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會顧名思義，就是朱諾的魔物研究機構。";
+		next;
+		mes .@npc_name$;
+		mes "學會最近判定部分地區魔物已過度兇暴，或數量增加。";
+		mes "所以我們派遣地圖調查員到各地去討伐魔物。";
+		next;
+		mes .@npc_name$;
+		mes "我在城裡推廣魔物學會的工作，以協助地圖調查員……";
+		mes "我負責管理碳酸水販賣機，或引導你到調查員所在之處。";
+		close;
+	}
+	mes .@npc_name$;
+	mes "嗯，只是有點難……";
+	mes "對，如果你買一瓶" + .@item_name$ + "給我，我就清涼提神地把你傳送過去。";
+	next;
+	if (select( "給我一瓶" + .@item_name$ + ".", "我拒絕。" ) == 2) {
+		mes .@npc_name$;
+		mes "你不去？嘖，抱歉……";
+		close;
+	}
+	if (countitem(1000374) < 1) {
+		mes .@npc_name$;
+		mes "看來你已經喝完" + .@item_name$ + "?";
+		mes "哈哈，你可以再多買一些" + .@item_name$ + "，用我旁邊這台販賣機。";
+		close;
+	}
+	mes .@npc_name$;
+	mes "哇～～～～～～～～～～～～～～好清涼！";
+	mes "那麼，要帶你去哪？";
+	callfunc( "F_Brilliant_Soda" );
+	mes .@npc_name$;
+	mes "你不去？呃，那我把" + .@item_name$ + "還你。你還沒喝。";
+	close;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+	end;
+}
+
+alberta,124,59,5	script	Assistant Dunea#alb	4_M_CRU_HEAD,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (isbegin_quest(16547) == 0) {
+		mes .@npc_name$;
+		mes "要參加朱諾魔物學會主辦的魔物討伐活動嗎？";
+		mes "我們會直接把你送到想去的地點！";
+		next;
+		mes .@npc_name$;
+		mes "我是朱諾魔物學會助理監督杜妮亞。";
+		mes "我來向你推廣魔物討伐活動。";
+		next;
+		select( "魔物討伐？", "朱諾魔物學會？" );	// note: same text
+		mes .@npc_name$;
+		mes "朱諾魔物學會顧名思義，就是以朱諾為據點研究魔物的學會。";
+		mes "最近有些地區的魔物變得過度兇暴，或數量很多。";
+		next;
+		mes .@npc_name$;
+		mes "所以我們派遣地圖調查員到各地去討伐魔物。";
+		next;
+		mes .@npc_name$;
+		mes "我的任務是在城裡協助地圖調查員推廣魔物學會，並管理" + .@item_name$ + "販賣機。";
+		mes "對，我可以帶你去調查員那裡";
+		setquest 16547;
+		completequest 16547;
+		next;
+	}
+	mes .@npc_name$;
+	mes "我，杜妮亞，朱諾魔物學會的助理！";
+	mes "為了世界，我會協助冒險者。";
+	next;
+	if (select( "引導前往地圖調查員處。", "聽聽朱諾魔物學會的工作。" ) == 2) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會顧名思義，就是以朱諾為據點研究魔物的學會。";
+		mes "最近有些地區的魔物變得過度兇暴，或數量很多。";
+		next;
+		mes .@npc_name$;
+		mes "所以我們派遣地圖調查員到各地去討伐魔物。";
+		next;
+		mes .@npc_name$;
+		mes "我的任務是在城裡協助地圖調查員推廣魔物學會，並管理" + .@item_name$ + "販賣機。";
+		mes "對，我可以帶你去調查員那裡";
+		close;
+	}
+	mes .@npc_name$;
+	mes "嗯，想立刻接你走，但我有點提不起勁。";
+	mes "可以給我喝一瓶" + .@item_name$ + "?";
+	next;
+	if (select( "給我一瓶" + .@item_name$ + ".", "我拒絕。" ) == 2) {
+		mes .@npc_name$;
+		mes "為了世界，你不去嗎？";
+		close;
+	}
+	if (countitem(1000374) < 1) {
+		mes .@npc_name$;
+		mes "你沒有" + .@item_name$ + ".";
+		mes "這裡有蘇打水販賣機！可以在這裡補充！";
+		close;
+	}
+	mes .@npc_name$;
+	mes "光是拿到" + .@item_name$ + ".";
+	mes "能帶你去哪？";
+	callfunc( "F_Brilliant_Soda" );
+	mes .@npc_name$;
+	mes "為了世界，你不去嗎？";
+	mes "沒辦法。我把" + .@item_name$ + "還在這裡。";
+	close;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+	end;
+}
+
+einbroch,246,186,5	script	Assistant Remain#ein	4_M_CRU_HEAD,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (isbegin_quest(16547) == 0) {
+		mes .@npc_name$;
+		mes "要參加朱諾魔物學會主辦的魔物討伐活動嗎？";
+		mes "我們會直接把你送到想去的地點！";
+		next;
+		mes .@npc_name$;
+		mes "我是朱諾魔物學會助理監督雷曼。";
+		mes "我來向你推廣魔物討伐活動。";
+		next;
+		select( "魔物討伐？", "朱諾魔物學會？" );	// note: same text
+		mes .@npc_name$;
+		mes "朱諾魔物學會顧名思義，就是以朱諾為據點研究魔物的學會。";
+		mes "最近有些地區的魔物變得過度兇暴，或數量很多。";
+		next;
+		mes .@npc_name$;
+		mes "所以我們派遣地圖調查員到各地去討伐魔物。";
+		next;
+		mes .@npc_name$;
+		mes "我的任務是在城裡協助地圖調查員推廣魔物學會，並管理" + .@item_name$ + "販賣機。";
+		mes "對，我可以帶你去調查員那裡";
+		setquest 16547;
+		completequest 16547;
+		next;
+	}
+	mes .@npc_name$;
+	mes "我是朱諾魔物學會助理雷曼！";
+	mes "有什麼我能幫忙的嗎？";
+	next;
+	if (select( "引導前往地圖調查員處。", "聽聽朱諾魔物學會的工作。" ) == 2) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會顧名思義，就是朱諾的魔物研究機構。";
+		mes "根據最近調查，發現部分地區魔物已過度兇暴，或數量增加。";
+		next;
+		mes .@npc_name$;
+		mes "所以我們派地圖調查員到那些地區討伐魔物。";
+		mes "我是雷曼，地圖調查員的助理！";
+		next;
+		mes .@npc_name$;
+		mes "在城裡向像你這樣正直的人推廣朱諾魔物學會的工作……";
+		mes "我會推廣碳酸水販賣機，或引導你到調查員所在之處！";
+		close;
+	}
+	mes .@npc_name$;
+	mes "只是送過去有點難……我也拿不到錢。";
+	mes "對，給我一瓶" + .@item_name$ + "，我就提供傳送服務！";
+	next;
+	if (select( "給我一瓶" + .@item_name$ + ".", "我拒絕。" ) == 2) {
+		mes .@npc_name$;
+		mes "呃，你現在不去？那你就喝不到" + .@item_name$ + "了。抱歉。";
+		close;
+	}
+	if (countitem(1000374) < 1) {
+		mes .@npc_name$;
+		mes "" + .@item_name$ + "在這台看起來又酷又清涼的販賣機有賣。";
+		mes "你只要買些清涼的" + .@item_name$ + "給我就行。";
+		close;
+	}
+	mes .@npc_name$;
+	mes "哇！謝謝。這一瓶" + .@item_name$ + "會帶走你的疲勞。";
+	mes "那我們要帶你去哪？";
+	callfunc( "F_Brilliant_Soda" );
+	mes .@npc_name$;
+	mes "喔，你現在不去？那我把" + .@item_name$ + ".";
+	close;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+	end;
+}
+
+geffen,151,68,5	script	Assistant Kihana#gef	4_M_CRU_HEAD,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (isbegin_quest(16547) == 0) {
+		mes .@npc_name$;
+		mes "要參加朱諾魔物學會主辦的魔物討伐活動嗎？";
+		mes "我們會直接把你送到想去的地點！";
+		next;
+		mes .@npc_name$;
+		mes "我是朱諾魔物學會助理監督奇哈娜。";
+		mes "我來向你推廣魔物討伐活動。";
+		next;
+		select( "魔物討伐？", "朱諾魔物學會？" );	// note: same text
+		mes .@npc_name$;
+		mes "朱諾魔物學會顧名思義，就是以朱諾為據點研究魔物的學會。";
+		mes "最近有些地區的魔物變得過度兇暴，或數量很多。";
+		next;
+		mes .@npc_name$;
+		mes "所以我們派遣地圖調查員到各地去討伐魔物。";
+		next;
+		mes .@npc_name$;
+		mes "我的任務是在城裡協助地圖調查員推廣魔物學會，並管理" + .@item_name$ + "販賣機。";
+		mes "對，我可以帶你去調查員那裡";
+		setquest 16547;
+		completequest 16547;
+		next;
+	}
+	mes .@npc_name$;
+	mes "我，奇哈娜，朱諾魔物學會的助理！";
+	mes "很高興認識你。有什麼能幫你的？";
+	next;
+	if (select( "引導前往地圖調查員處。", "聽聽朱諾魔物學會的工作。" ) == 2) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會顧名思義，就是以朱諾為據點研究魔物的學會。";
+		mes "最近有些地區的魔物變得過度兇暴，或數量很多。";
+		next;
+		mes .@npc_name$;
+		mes "所以我們派遣地圖調查員到各地去討伐魔物。";
+		next;
+		mes .@npc_name$;
+		mes "我的任務是在城裡協助地圖調查員推廣魔物學會，並管理" + .@item_name$ + "販賣機。";
+		mes "對，我可以帶你去調查員那裡";
+		close;
+	}
+	mes .@npc_name$;
+	mes "哎呀，我不能就這樣送！";
+	mes "如果你給我一瓶" + .@item_name$ + "，我就提供傳送！";
+	next;
+	if (select( "給我一瓶" + .@item_name$ + ".", "我拒絕。" ) == 2) {
+		mes .@npc_name$;
+		mes "你是說不去？嗯，那沒辦法！";
+		close;
+	}
+	if (countitem(1000374) < 1) {
+		mes .@npc_name$;
+		mes "你沒有" + .@item_name$ + "在你背包裡！";
+		mes "請用我旁邊的碳酸水販賣機！";
+		close;
+	}
+	mes .@npc_name$;
+	mes "啊哈哈，一瓶" + .@item_name$ + "，收好了！";
+	mes "能帶你去哪？";
+	callfunc( "F_Brilliant_Soda" );
+	mes .@npc_name$;
+	mes "你是說不給我" + .@item_name$ + "?";
+	mes "嗯，那這個你不能拿！";
+	close;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+	end;
+}
+
+yuno,177,179,3	script	Assistant Avery#yu	4_M_CRU_HEAD,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (isbegin_quest(16547) == 0) {
+		mes .@npc_name$;
+		mes "要參加朱諾魔物學會主辦的魔物討伐活動嗎？";
+		mes "我們會直接把你送到想去的地點！";
+		next;
+		mes .@npc_name$;
+		mes "我是朱諾魔物學會助理監督艾弗里。";
+		mes "我來向你推廣魔物討伐活動。";
+		next;
+		select( "魔物討伐？", "朱諾魔物學會？" );	// note: same text
+		mes .@npc_name$;
+		mes "朱諾魔物學會顧名思義，就是以朱諾為據點研究魔物的學會。";
+		mes "最近有些地區的魔物變得過度兇暴，或數量很多。";
+		next;
+		mes .@npc_name$;
+		mes "所以我們派遣地圖調查員到各地去討伐魔物。";
+		next;
+		mes .@npc_name$;
+		mes "我的任務是在城裡協助地圖調查員推廣魔物學會，並管理" + .@item_name$ + "販賣機。";
+		mes "對，我可以帶你去調查員那裡";
+		setquest 16547;
+		completequest 16547;
+		next;
+	}
+	mes .@npc_name$;
+	mes "我是朱諾魔物學會助理艾弗里！";
+	mes "嘿，有什麼能幫你的？";
+	next;
+	if (select( "引導前往地圖調查員處。", "聽聽朱諾魔物學會的工作。" ) == 2) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會顧名思義，就是以朱諾為據點研究魔物的學會。";
+		mes "最近有些地區的魔物變得過度兇暴，或數量很多。";
+		next;
+		mes .@npc_name$;
+		mes "所以我們派遣地圖調查員到各地去討伐魔物。";
+		next;
+		mes .@npc_name$;
+		mes "我的任務是在城裡協助地圖調查員推廣魔物學會，並管理" + .@item_name$ + "販賣機。";
+		mes "對，我可以帶你去調查員那裡";
+		close;
+	}
+	mes .@npc_name$;
+	mes "喔，抱歉。不是免費的……";
+	mes "好，可以給我一瓶" + .@item_name$ + "嗎？那我就傳送你！";
+	next;
+	if (select( "給我一瓶" + .@item_name$ + ".", "我拒絕。" ) == 2) {
+		mes .@npc_name$;
+		mes "你不去嗎？這可是為了公益！";
+		close;
+	}
+	if (countitem(1000374) < 1) {
+		mes .@npc_name$;
+		mes "你沒有" + .@item_name$ + "在你背包裡。";
+		mes "若還需要，請用這裡清涼的碳酸水販賣機。";
+		close;
+	}
+	mes .@npc_name$;
+	mes "啊！清新又涼爽的" + .@item_name$ + "!";
+	mes "你該省著喝……呃，要帶我去哪？";
+	callfunc( "F_Brilliant_Soda" );
+	mes .@npc_name$;
+	mes "你不去嗎？這可是為了公益！";
+	mes "呃……我把" + .@item_name$ + "...";
+	close;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+	end;
+}
+
+veins,215,122,5	script	Assistant Eureka#ve	4_M_CRU_HEAD,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (isbegin_quest(16547) == 0) {
+		mes .@npc_name$;
+		mes "要參加朱諾魔物學會主辦的魔物討伐活動嗎？";
+		mes "我們會直接把你送到想去的地點！";
+		next;
+		mes .@npc_name$;
+		mes "我是朱諾魔物學會助理監督尤里卡。";
+		mes "我來向你推廣魔物討伐活動。";
+		next;
+		select( "魔物討伐？", "朱諾魔物學會？" );	// note: same text
+		mes .@npc_name$;
+		mes "朱諾魔物學會顧名思義，就是以朱諾為據點研究魔物的學會。";
+		mes "最近有些地區的魔物變得過度兇暴，或數量很多。";
+		next;
+		mes .@npc_name$;
+		mes "所以我們派遣地圖調查員到各地去討伐魔物。";
+		next;
+		mes .@npc_name$;
+		mes "我的任務是在城裡協助地圖調查員推廣魔物學會，並管理" + .@item_name$ + "販賣機。";
+		mes "對，我可以帶你去調查員那裡";
+		setquest 16547;
+		completequest 16547;
+		next;
+	}
+	mes .@npc_name$;
+	mes "我是朱諾魔物學會助理尤里卡。";
+	mes "有什麼我能幫忙的嗎？";
+	next;
+	if (select( "引導前往地圖調查員處。", "聽聽朱諾魔物學會的工作。" ) == 2) {
+		mes .@npc_name$;
+		mes "最近有些地方的魔物變得過度兇暴，或數量增加。";
+		mes "所以我們來到朱諾魔物學會協調這件事。";
+		next;
+		mes .@npc_name$;
+		mes "朱諾魔物學會是以朱諾為據點的魔物研究機構。";
+		mes "我們派遣地圖調查員到各地討伐魔物。";
+		next;
+		mes .@npc_name$;
+		mes "怎麼樣？有興趣嗎？";
+		mes "我負責推廣朱諾魔物學會的工作、管理" + .@item_name$ + "販賣機，並引導你到地圖調查員連接的地方。";
+		close;
+	}
+	mes .@npc_name$;
+	mes "只是送過去對我很難，而且我也拿不到錢……";
+	mes "好，可以給我一杯" + .@item_name$ + "嗎？我立刻傳送。";
+	next;
+	if (select( "給我一瓶" + .@item_name$ + ".", "我拒絕。" ) == 2) {
+		mes .@npc_name$;
+		mes "你不去嗎？";
+		close;
+	}
+	if (countitem(1000374) < 1) {
+		mes .@npc_name$;
+		mes "我管理" + .@item_name$ + "販賣機。";
+		mes "嗯，你可以用我旁邊的碳酸水販賣機想買多少買多少。";
+		close;
+	}
+	mes .@npc_name$;
+	mes "啊，真清涼、涼爽、很棒。";
+	mes "那麼，要帶你去哪？";
+	callfunc( "F_Brilliant_Soda" );
+	mes .@npc_name$;
+	mes "你不去嗎？那，" + .@item_name$ + "……來，我還你。";
+	close;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+	end;
+}
+
+lighthalzen,171,106,5	script	Assistant Staff#lig	4_M_CRU_HEAD,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (isbegin_quest(16547) == 0) {
+		mes .@npc_name$;
+		mes "要參加朱諾魔物學會主辦的魔物討伐活動嗎？";
+		mes "我們會直接把你送到想去的地點！";
+		next;
+		mes .@npc_name$;
+		mes "我是朱諾魔物學會助理監督史塔夫。";
+		mes "我來向你推廣魔物討伐活動。";
+		next;
+		select( "魔物討伐？", "朱諾魔物學會？" );	// note: same text
+		mes .@npc_name$;
+		mes "朱諾魔物學會顧名思義，就是以朱諾為據點研究魔物的學會。";
+		mes "最近有些地區的魔物變得過度兇暴，或數量很多。";
+		next;
+		mes .@npc_name$;
+		mes "所以我們派遣地圖調查員到各地去討伐魔物。";
+		next;
+		mes .@npc_name$;
+		mes "我的任務是在城裡協助地圖調查員推廣魔物學會，並管理" + .@item_name$ + "販賣機。";
+		mes "對，我可以帶你去調查員那裡";
+		setquest 16547;
+		completequest 16547;
+		next;
+	}
+	mes .@npc_name$;
+	mes "史塔夫，朱諾魔物學會的助理！！！";
+	mes "需要我幫忙嗎！！！";
+	next;
+	if (select( "引導前往地圖調查員處。", "聽聽朱諾魔物學會的工作。" ) == 2) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會顧名思義就是研究魔物的學會！！！";
+		mes "……而且在朱諾。";
+		next;
+		mes "最近有些地方的魔物變得過度兇暴，或數量增加！！！";
+		mes "所以派到各地的地圖調查員正在給冒險者魔物討伐任務！！！";
+		next;
+		mes .@npc_name$;
+		mes "我是你的助理，史塔夫！！";
+		next;
+		mes .@npc_name$;
+		mes "在城裡推廣魔物學會的工作、召集冒險者……";
+		mes "並且，把來的冒險者傳送到地圖調查員所在之處！！！";
+		close;
+	}
+	mes .@npc_name$;
+	mes "好！！！代價是一瓶" + .@item_name$ + "!!!";
+	mes "你該不會以為我會免費傳送吧！！！";
+	next;
+	if (select( "給我一瓶" + .@item_name$ + ".", "我拒絕。" ) == 2) {
+		mes .@npc_name$;
+		mes "什麼……？我不去討伐！！！";
+		close;
+	}
+	if (countitem(1000374) < 1) {
+		mes .@npc_name$;
+		mes "若需要" + .@item_name$ + "，面對我管理的這台販賣機！！！";
+		mes "付出代價然後贏！！！";
+		close;
+	}
+	mes .@npc_name$;
+	mes "你的" + .@item_name$ + "，我欣然收下！！！";
+	mes "現在，你想潛入哪裡討伐魔物！！！";
+	callfunc( "F_Brilliant_Soda" );
+	mes .@npc_name$;
+	mes "什麼……？我不去討伐！！！";
+	mes "別一張嘴說兩種話！！！……我把" + .@item_name$ + ".";
+	close;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+	end;
+}
+
+prontera,168,125,5	script	助理阿隆佐#prt	4_M_CRU_HEAD,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (isbegin_quest(16547) == 0) {
+		mes .@npc_name$;
+		mes "要參加朱諾魔物學會主辦的魔物討伐活動嗎？";
+		mes "我們會直接把你送到想去的地點！";
+		next;
+		mes .@npc_name$;
+		mes "我是朱諾魔物學會助理監督阿隆佐。";
+		mes "我來向你推廣魔物討伐活動。";
+		next;
+		select( "魔物討伐？", "朱諾魔物學會？" );	// note: same text
+		mes .@npc_name$;
+		mes "朱諾魔物學會顧名思義，就是以朱諾為據點研究魔物的學會。";
+		mes "最近有些地區的魔物變得過度兇暴，或數量很多。";
+		next;
+		mes .@npc_name$;
+		mes "所以我們派遣地圖調查員到各地去討伐魔物。";
+		next;
+		mes .@npc_name$;
+		mes "我的任務是在城裡協助地圖調查員推廣魔物學會，並管理" + .@item_name$ + "販賣機。";
+		mes "對，我可以帶你去調查員那裡";
+		setquest 16547;
+		completequest 16547;
+		next;
+	}
+	mes .@npc_name$;
+	mes "我是朱諾魔物學會助理阿隆佐！";
+	mes "有什麼我能幫忙的嗎？";
+	next;
+	if (select( "引導前往地圖調查員處。", "聽聽朱諾魔物學會的工作。" ) == 2) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會顧名思義，就是以朱諾為據點研究魔物的學會。";
+		mes "最近有些地區的魔物變得過度兇暴，或數量很多。";
+		next;
+		mes .@npc_name$;
+		mes "所以我們派遣地圖調查員到各地去討伐魔物。";
+		next;
+		mes .@npc_name$;
+		mes "我的任務是在城裡協助地圖調查員推廣魔物學會，並管理" + .@item_name$ + "販賣機。";
+		mes "對，我可以帶你去調查員那裡";
+		close;
+	}
+	mes .@npc_name$;
+	mes "只是送過去有點難。我也累了。";
+	mes "可以給我一瓶" + .@item_name$ + "嗎？那樣我才有力氣。";
+	next;
+	if (select( "給我一瓶" + .@item_name$ + ".", "我拒絕。" ) == 2) {
+		mes .@npc_name$;
+		mes "喔，你不去嗎？";
+		close;
+	}
+	if (countitem(1000374) < 1) {
+		mes .@npc_name$;
+		mes "若你沒有" + .@item_name$ + "，可以購買。";
+		mes "請用這裡的碳酸水販賣機。";
+		close;
+	}
+	mes .@npc_name$;
+	mes "好，" + .@item_name$ + "一定會給你力氣。";
+	mes "能帶你去哪？";
+	callfunc( "F_Brilliant_Soda" );
+	mes .@npc_name$;
+	mes "喔，你不去嗎？";
+	mes "那我把" + .@item_name$ + ".";
+	close;
+
+OnInit:
+	setunittitle getnpcid(0), "<朱諾魔物學會>";
+	end;
+}
+
+
+// Quests
+
+ein_fild06,257,351,4	script	Map Examiner Bast#yma	4_F_CHNDRESS1,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (BaseLevel < 70) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會正在進行討伐任務。但你看起來還有點弱，難勝任任務。";
+		close;
+	}
+	switch( checkquest(5917,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "BNP 因過勞而疲憊，請明天再來。討伐任務一天只能做一次。";
+		next;
+		switch( select( "你看起來累了。要喝一杯嗎？", "傳送到附近城鎮。" ) ) {
+		case 1:
+			if (countitem(1000374) < 3) {
+				mes .@npc_name$;
+				mes "那個" + .@item_name$ + "？哼——還不錯。我還以為能拿到大概三瓶。";
+				close;
+			}
+			delitem 1000374,3;	// Brilliant_Soda
+			erasequest 5917;
+			mes .@npc_name$;
+			mes "謝謝。我累了但解決了。";
+			next;
+			npctalk "咕嚕－咕嚕－", "", bc_self;
+			sleep2 500;
+			specialeffect EF_FLASHER;
+			mes .@npc_name$;
+			mes "咦？我一定睡著了。我有跟你說討伐任務嗎？嗯？能不能先叫醒我一點再跟我說話？";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "能幫我移到艾音布洛克嗎？給我一瓶" + mesitemlink( 1000374 ) + "，我就能傳送你。";
+			next;
+			select( "給我 1 瓶" + .@item_name$ + "." );
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "你沒有" + .@item_name$ + "，但為什麼朱諾魔物學會要你拿這個？只是飲料而已。";
+				close;
+			}
+			mes .@npc_name$;
+			mes "掰掰～下次見。";
+			close2;
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "einbroch",239,197;
+			end;
+		}
+		end;
+	case 2:
+		erasequest 5917;
+		mes .@npc_name$;
+		mes "你可以再次進行討伐任務。";
+		close;
+	}
+	switch( checkquest(5916,HUNTING) ) {
+	case -1:
+		mes .@npc_name$;
+		mes "你好～冒險者～我是朱諾魔物學會的 INPU。";
+		next;
+		switch( select( "領取討伐任務。", "討伐任務？", "傳送到附近城鎮。", "打招呼。" ) ) {
+		case 1:
+			setquest 5916;
+			mes .@npc_name$;
+			mes "哇！真的嗎？任務很簡單。就是在這裡的艾音布洛克原野抓 80 隻魔物。";
+			next;
+			mes .@npc_name$;
+			mes "你是冒險者的話應該輕鬆解決再回來吧？我很期待。";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "最近我們偵測到魔物聚落在擴張。";
+			next;
+			mes .@npc_name$;
+			mes "我想是因為魔物數量增加，也因為沒像以前那樣勤討伐。";
+			next;
+			mes .@npc_name$;
+			mes "為了防止魔物聚落進一步擴張，朱諾魔物學會正策劃大規模討伐。";
+			next;
+			mes .@npc_name$;
+			mes "若數量增加的聚落互相衝突，可能傷害附近居民。";
+			close;
+		case 3:
+			mes .@npc_name$;
+			mes "能幫我移到艾音布洛克嗎？給我一瓶" + mesitemlink( 1000374 ) + "，我就能傳送你。";
+			next;
+			select( "給我 1 瓶" + .@item_name$ + "." );
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "你沒有" + .@item_name$ + "，但為什麼朱諾魔物學會要你拿這個？只是飲料而已。";
+				close;
+			}
+			mes .@npc_name$;
+			mes "掰掰～下次見。";
+			close2;
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "einbroch",239,197;
+			end;
+		case 4:
+			mes .@npc_name$;
+			mes "很高興認識你。你覺得接下討伐任務會更愉快嗎？";
+			close;
+		}
+		end;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "你只要在這裡的艾音布洛克原野抓 80 隻魔物。全抓完後回來找我領獎勵。";
+		close;
+	case 2:
+		getexp 121320,110520;
+		erasequest 5916;
+		setquest 5917;
+		mes .@npc_name$;
+		mes "謝謝，辛苦了。";
+		mes "這些日子他們批評我表現不好。又累又難，還得出來這個荒涼地方。";
+		next;
+		mes .@npc_name$;
+		mes "抱歉。太感謝了，我抱怨了一會兒。若明天再幫我，我會加倍感謝，請多關照。";
+		close;
+	}
+	end;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+
+	questinfo( QTYPE_CLICKME, QMARK_YELLOW, "(checkquest(5917,PLAYTIME) == 0 || checkquest(5917,PLAYTIME) == 1) && countitem(1000374) > 2" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "BaseLevel >= 70 && checkquest(5916,HUNTING) == -1 && checkquest(5917,PLAYTIME) == -1" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(5916,HUNTING) == 2" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(5917,PLAYTIME) == 2" );
+	end;
+}
+
+gef_fild06,209,31,6	script	Map Examiner Gefil#yma	4_M_MIDDLE,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (BaseLevel < 71) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會正在進行討伐任務。但你看起來還有點弱，難勝任任務。";
+		close;
+	}
+	switch( checkquest(5921,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "明天可以再進行討伐任務。你一定累了，回城休息吧。";
+		next;
+		switch( select( "你看起來累了。要喝一杯嗎？", "傳送到附近城鎮。" ) ) {
+		case 1:
+			if (countitem(1000374) < 3) {
+				mes .@npc_name$;
+				mes "你沒有" + .@item_name$ + "。只要三瓶飲料。";
+				close;
+			}
+			delitem 1000374,3;	// Brilliant_Soda
+			erasequest 5921;
+			mes .@npc_name$;
+			mes "啊！這" + .@item_name$ + "最近很流行嗎？我會好好喝。";
+			next;
+			npctalk "咕嚕－咕嚕－", "", bc_self;
+			specialeffect EF_FLASHER;
+			mes .@npc_name$;
+			mes "咦？！你在哪？啊！睡著了嗎？你有客人。";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "給我 1 瓶" + mesitemlink( 1000374 ) + "，我就能把你傳送到吉芬。";
+			next;
+			select( "給我 1 瓶" + .@item_name$ + "." );
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "你沒有" + .@item_name$ + "。只是飲料而已。";
+				close;
+			}
+			mes .@npc_name$;
+			mes "下次見。一路順風……";
+			close2;
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "geffen",119,37;
+			end;
+		}
+	case 2:
+		erasequest 5921;
+		mes .@npc_name$;
+		mes "你可以再次進行討伐任務。";
+		close;
+	}
+	switch( checkquest(5920,HUNTING) ) {
+	case -1:
+		mes .@npc_name$;
+		mes "朱諾魔物學會在找人接討伐任務。";
+		next;
+		switch( select( "領取討伐任務。", "討伐任務？", "傳送到附近城鎮。", "你看起來還負擔得起？" ) ) {
+		case 1:
+			setquest 5920;
+			mes .@npc_name$;
+			mes "謝謝。你只要在這裡的吉芬原野抓 80 隻魔物。全抓完後請來跟我回報。";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "最近魔物數量在增加。";
+			next;
+			mes .@npc_name$;
+			mes "魔物變多、聚落擴張，若為了勢力衝突，人類可以避開。";
+			next;
+			mes .@npc_name$;
+			mes "這是事先預防的程度。";
+			close;
+		case 3:
+			mes .@npc_name$;
+			mes "給我 1 瓶" + mesitemlink( 1000374 ) + "，我就能把你傳送到吉芬。";
+			next;
+			select( "給我 1 瓶" + .@item_name$ + "." );
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "你沒有" + .@item_name$ + "。只是飲料而已。";
+				close;
+			}
+			mes .@npc_name$;
+			mes "下次見。一路順風……";
+			close2;
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "geffen",119,37;
+			end;
+		case 4:
+			mes .@npc_name$;
+			mes "啊！你看到了嗎？你是那種總是累的類型。也許是因為你放下一切、接受疲倦了？我到底在說什麼？";
+			next;
+			mes .@npc_name$;
+			mes "我太累了，什麼都說。";
+			close;
+		}
+		end;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "在這裡的吉芬原野抓 80 隻魔物，然後來跟我回報。";
+		close;
+	case 2:
+		getexp 64133,57253;
+		erasequest 5920;
+		setquest 5921;
+		mes .@npc_name$;
+		mes "辛苦了。我又鬆了一口氣。現在可以休息了。討伐任務明天又能做，有空請再過來。";
+		close;
+	}
+	end;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+
+	questinfo( QTYPE_CLICKME, QMARK_YELLOW, "(checkquest(5921,PLAYTIME) == 0 || checkquest(5921,PLAYTIME) == 1) && countitem(1000374) > 2" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "BaseLevel >= 71 && checkquest(5920,HUNTING) == -1 && checkquest(5921,PLAYTIME) == -1" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(5920,HUNTING) == 2" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(5921,PLAYTIME) == 2" );
+	end;
+}
+
+lhz_fild01,240,107,4	script	Map Examiner Lipiri#yma	4_M_HUBOY,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (BaseLevel < 71) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會正在進行討伐任務。但你看起來還有點弱，難勝任任務。";
+		close;
+	}
+	switch( checkquest(5919,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "明天可以再做里希塔樂鎮原野討伐任務。你一定累了，進去休息吧。我也有點累。";
+		next;
+		switch( select( "你看起來累了。要喝一杯嗎？", "傳送到附近城鎮。" ) ) {
+		case 1:
+			if (countitem(1000374) < 3) {
+				mes .@npc_name$;
+				mes "哇……我還是很累，別取笑我。喝三瓶應該會比較不累。";
+				close;
+			}
+			delitem 1000374,3;	// Brilliant_Soda
+			erasequest 5919;
+			mes .@npc_name$;
+			mes "真的？！我只聽過沒喝過，聽說效果很好。";
+			next;
+			npctalk "咕嚕－ ？？－ 呀～", "", bc_self;
+			sleep2 500;
+			specialeffect EF_FLASHER;
+			mes .@npc_name$;
+			mes "咦？！喔，對了。你在打工嗎？啊！是朱諾魔物學會。歡迎！";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "若是附近城鎮，就是里希塔樂鎮。給我一瓶" + mesitemlink( 1000374 ) + "，我就能傳送你。";
+			next;
+			select( "給我 1 瓶" + .@item_name$ + "." );
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "欸？那個" + .@item_name$ + "?";
+				close;
+			}
+			mes .@npc_name$;
+			mes "下次見～";
+			close2;
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "lighthalzen",192,314;
+			end;
+		}
+		end;
+	case 2:
+		erasequest 5919;
+		mes .@npc_name$;
+		mes "你可以再次進行討伐任務。";
+		close;
+	}
+	switch( checkquest(5918,HUNTING) ) {
+	case -1:
+		mes .@npc_name$;
+		mes "這裡是朱諾魔物學會。";
+		next;
+		switch( select( "領取討伐任務。", "討伐任務？", "傳送到附近城鎮。", "你為什麼這麼冷淡？" ) ) {
+		case 1:
+			setquest 5918;
+			mes .@npc_name$;
+			mes "你只要在這裡的里希塔樂鎮原野抓 80 隻魔物。";
+			next;
+			mes .@npc_name$;
+			mes "謝謝再謝謝。有效。";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "我也在打工。細節我不知道。";
+			next;
+			mes .@npc_name$;
+			mes "開始解說魔物聚落和個體數量時我聽過……";
+			next;
+			mes .@npc_name$;
+			mes "聽解說時我會有點想睡。講起來太難了。";
+			next;
+			mes .@npc_name$;
+			mes "在里希塔樂鎮原野抓魔物拿獎勵不是才重要嗎？";
+			close;
+		case 3:
+			mes .@npc_name$;
+			mes "若是附近城鎮，就是里希塔樂鎮。給我一瓶" + mesitemlink( 1000374 ) + "，我就能傳送你。";
+			next;
+			select( "給我 1 瓶" + .@item_name$ + "." );
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "欸？那個" + .@item_name$ + "?";
+				close;
+			}
+			mes .@npc_name$;
+			mes "下次見～";
+			close2;
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "lighthalzen",192,314;
+			end;
+		case 4:
+			mes .@npc_name$;
+			mes "抱歉。我太想睡了。因為薪水好才接這份打工";
+			next;
+			mes .@npc_name$;
+			mes "沒有替補……我得撐一整天……先穩定工作，辭職後再告你們。";
+			close;
+		}
+		end;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "你只要在里希塔樂鎮原野抓 80 隻魔物。全抓完後請我確認並領獎勵。";
+		close;
+	case 2:
+		getexp 81120,74560;
+		erasequest 5918;
+		setquest 5919;
+		mes .@npc_name$;
+		mes "辛苦了。呃……因為個體數量問題，討伐任務一天只能一次，所以明天才能再做。";
+		next;
+		mes .@npc_name$;
+		mes "喔，好累。真希望能有些替補……";
+		close;
+	}
+	end;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+
+	questinfo( QTYPE_CLICKME, QMARK_YELLOW, "(checkquest(5919,PLAYTIME) == 0 || checkquest(5919,PLAYTIME) == 1) && countitem(1000374) > 2" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "BaseLevel >= 71 && checkquest(5920,HUNTING) == -1 && checkquest(5921,PLAYTIME) == -1" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(5918,HUNTING) == 2" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(5919,PLAYTIME) == 2" );
+	end;
+}
+
+mal_dun01,141,126,4	script	Map Examiner Mother One#yma	4_F_TAEKWON,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (BaseLevel < 75) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會正在進行討伐任務。但你看起來還有點弱，難勝任任務。";
+		close;
+	}
+	switch( checkquest(5927,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "明天能做討伐任務嗎？我累了，請別跟我說話？";
+		next;
+		switch( select( "你看起來累了。要喝一杯嗎？", "傳送到附近城鎮。" ) ) {
+		case 1:
+			if (countitem(1000374) < 3) {
+				mes .@npc_name$;
+				mes "什麼？我的 3 瓶" + .@item_name$ + "跑哪去了？";
+				close;
+			}
+			delitem 1000374,3;	// Brilliant_Soda
+			erasequest 5927;
+			mes .@npc_name$;
+			mes "真的？之後沒別的要說？";
+			next;
+			npctalk "呃～好興奮……", "", bc_self;
+			sleep2 500;
+			specialeffect EF_FLASHER;
+			mes .@npc_name$;
+			mes "啊！她……她又說了。唉，你在說什麼？";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "綿綿島？想去的話給我一瓶" + .@item_name$ + "。不過從這裡走過去不是比較好？";
+			next;
+			select( "給我 1 瓶" + .@item_name$ + "." );
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "一瓶" + .@item_name$ + "。不過我建議直接走。";
+				close;
+			}
+			mes .@npc_name$;
+			mes "好！再見～下次見～";
+			close2;
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "malangdo",141,118;
+			end;
+		}
+	case 2:
+		erasequest 5927;
+		mes .@npc_name$;
+		mes "啊！我又能做討伐任務了。到我上班時間了嗎？";
+		close;
+	}
+	switch( checkquest(5926,HUNTING) ) {
+	case -1:
+		mes .@npc_name$;
+		mes "因為我現在很忙。只有想接討伐任務的人跟我說話。";
+		next;
+		switch( select( "領取討伐任務。", "討伐任務？", "傳送到附近城鎮。", "你在做什麼？" ) ) {
+		case 1:
+			setquest 5926;
+			mes .@npc_name$;
+			mes "你是客人？那該客氣點。";
+			mes "你只要在星光珊瑚地帶抓 80 隻魔物，因為就算抓貝類、螃蟹和艾絲特也不算！不必抓牠們。那麼，加油！！";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "啊？！你又這樣打擾我。你還可以當客人，客氣點。";
+			next;
+			mes .@npc_name$;
+			mes "這是在星光珊瑚控制個體數量、抓魔物的任務。";
+			next;
+			mes .@npc_name$;
+			mes "蛤蜊、螃蟹和艾絲特不必抓，因為不用控制數量。";
+			next;
+			mes .@npc_name$;
+			mes "別問為什麼。我打工的不清楚。客人！";
+			close;
+		case 3:
+			mes .@npc_name$;
+			mes "綿綿島？想去的話給我一瓶" + .@item_name$ + "。不過從這裡走過去不是比較好？";
+			next;
+			select( "給我 1 瓶" + .@item_name$ + "." );
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "一瓶" + .@item_name$ + "。不過我建議直接走。";
+				close;
+			}
+			mes .@npc_name$;
+			mes "好！再見～下次見～";
+			close2;
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "malangdo",141,118;
+			end;
+		case 4:
+			mes .@npc_name$;
+			mes "啊啊？！真的！！牠們好煩。你看到那邊站著的艾絲特嗎？明明會說話，我跟你說你卻不答？";
+			next;
+			mes .@npc_name$;
+			mes "明明看到路過冒險者時好像在聊天。害羞嗎？為什麼不跟我說話？";
+			close;
+		}
+		end;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "若在星光珊瑚地帶抓了 80 隻魔物，跟我說。";
+		next;
+		mes .@npc_name$;
+		mes "蛤蜊、螃蟹和艾絲特就算抓了也不算，別之後來問。";
+		close;
+	case 2:
+		getexp 90880,85440;
+		erasequest 5926;
+		setquest 5927;
+		mes .@npc_name$;
+		mes "喔！幹得好。討伐任務明天也能做。有空來不來隨便你。";
+		close;
+	}
+	end;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+
+	questinfo( QTYPE_CLICKME, QMARK_YELLOW, "(checkquest(5927,PLAYTIME) == 0 || checkquest(5927,PLAYTIME) == 1) && countitem(1000374) > 2" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "BaseLevel >= 75 && checkquest(5926,HUNTING) == -1 && checkquest(5927,PLAYTIME) == -1" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(5926,HUNTING) == 2" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(5927,PLAYTIME) == 2" );
+	end;
+}
+
+hu_fild01,133,157,6	script	Map Examiner Huf#yma	4_MAL_CAPTAIN,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (BaseLevel < 75) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會正在進行討伐任務。但你看起來還有點弱，難勝任任務。";
+		close;
+	}
+	switch( checkquest(5925,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "我一個人在這站了好幾天，希望明天有人來接替。";
+		next;
+		switch( select( "你看起來累了。要喝一杯嗎？", "傳送到附近城鎮。" ) ) {
+		case 1:
+			if (countitem(1000374) < 3) {
+				mes .@npc_name$;
+				mes "你不給我 3 瓶" + .@item_name$ + "?";
+				close;
+			}
+			delitem 1000374,3;	// Brilliant_Soda
+			erasequest 5925;
+			mes .@npc_name$;
+			mes "這是你第一次喝嗎？嚐新口味總是好玩。謝謝。";
+			next;
+			npctalk "哇——喔！挺好喝……", "", bc_self;
+			sleep2 500;
+			specialeffect EF_FLASHER;
+			mes .@npc_name$;
+			mes "咦？！一眨眼就來了客人。";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "要回家嗎？最近的城鎮是惠民特。我需要 1 個" + mesitemlink( 1000374 ) + ".";
+			next;
+			select( "給我 1 瓶" + .@item_name$ + "." );
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "附近城鎮需要 1 個" + .@item_name$ + ".";
+				close;
+			}
+			mes .@npc_name$;
+			mes "一路順風。";
+			close2;
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "hugel",97,154;
+			end;
+		}
+		end;
+	case 2:
+		erasequest 5925;
+		mes .@npc_name$;
+		mes "你可以再次進行討伐任務。";
+		close;
+	}
+	switch( checkquest(5924,HUNTING) ) {
+	case -1:
+		mes .@npc_name$;
+		mes "朱諾魔物學會正在進行討伐任務。";
+		next;
+		switch( select( "領取討伐任務。", "討伐任務？", "傳送到附近城鎮。", "你從馬來港來的嗎？" ) ) {
+		case 1:
+			setquest 5924;
+			mes .@npc_name$;
+			mes "你可以在這裡塔納托斯之塔前方原野抓 80 隻魔物。全抓完後向我回報。";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "這是減少塔納托斯前方魔物數量的討伐任務。";
+			next;
+			mes .@npc_name$;
+			mes "魔物數量可能增加並造成損害，所以似乎是打算事先減少數量。";
+			next;
+			mes .@npc_name$;
+			mes "打工前我以為魔物學會只是玩玩，看來是真的在做事。";
+			close;
+		case 3:
+			mes .@npc_name$;
+			mes "要回家嗎？最近的城鎮是惠民特。我需要 1 個" + mesitemlink( 1000374 ) + ".";
+			next;
+			select( "給我 1 瓶" + .@item_name$ + "." );
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "附近城鎮需要 1 個" + .@item_name$ + ".";
+				close;
+			}
+			mes .@npc_name$;
+			mes "一路順風。";
+			close2;
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "hugel",97,154;
+			end;
+		case 4:
+			mes .@npc_name$;
+			mes "哈哈哈……你知道馬來港嗎？很棒的地方。";
+			next;
+			mes .@npc_name$;
+			mes "以免誤會，我不是馬來港的船長。";
+			next;
+			mes .@npc_name$;
+			mes "這身船長裝太帥了，我想穿，但在那裡穿就成冒充。我只是離開家鄉才穿著。";
+			next;
+			mes .@npc_name$;
+			mes "啊……突然好想回家。媽媽離家時說會很辛苦，果然是真的。";
+			close;
+		}
+		end;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "在塔納托斯之塔前方抓 80 隻魔物並向我回報。";
+		close;
+	case 2:
+		getexp 110760,104040;
+		erasequest 5924;
+		setquest 5925;
+		mes .@npc_name$;
+		mes "辛苦了。討伐任務每天都能做，有空請再來。";
+		close;
+	}
+	end;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+
+	questinfo( QTYPE_CLICKME, QMARK_YELLOW, "(checkquest(5925,PLAYTIME) == 0 || checkquest(5925,PLAYTIME) == 1) && countitem(1000374) > 2" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "BaseLevel >= 75 && checkquest(5924,HUNTING) == -1 && checkquest(5925,PLAYTIME) == -1" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(5924,HUNTING) == 2" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(5925,PLAYTIME) == 2" );
+	end;
+}
+
+tur_dun01,159,46,4	script	Map Examiner Tural#yma	4_M_BRZ_MAN1,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (BaseLevel < 75) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會正在進行討伐任務。但你看起來還有點弱，難勝任任務。";
+		close;
+	}
+	switch( checkquest(5923,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "明天可以再做烏龜島討伐任務。我什麼時候才能回去當廚師？";
+		next;
+		switch( select( "你看起來累了。要喝一杯嗎？", "傳送到附近城鎮。" ) ) {
+		case 1:
+			if (countitem(1000374) < 3) {
+				mes .@npc_name$;
+				mes "你沒有" + .@item_name$ + "。要給我三瓶才有辦法恢復精神。";
+				close;
+			}
+			delitem 1000374,3;	// Brilliant_Soda
+			erasequest 5923;
+			mes .@npc_name$;
+			mes "喔！" + .@item_name$ + "？！聽說做這個的人賺了不少錢，我會好好喝的。";
+			next;
+			npctalk "哇……好刺激。", "", bc_self;
+			specialeffect EF_FLASHER;
+			mes .@npc_name$;
+			mes "呵呵……我還以為是魔物。你怎麼沒掛牌子就站在那？";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "給我一瓶" + mesitemlink( 1000374 ) + "，我就能把你傳送到艾爾貝塔。";
+			next;
+			select( "給我 1 瓶" + .@item_name$ + "." );
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "如果你給我" + .@item_name$ + "，我就把你傳送到艾爾貝塔。";
+				close;
+			}
+			mes .@npc_name$;
+			mes "我也想走了。那就再見。";
+			close2;
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "alberta",117,55;
+			end;
+		}
+	case 2:
+		erasequest 5923;
+		mes .@npc_name$;
+		mes "你可以再次進行烏龜島討伐任務。";
+		close;
+	}
+	switch( checkquest(5922,HUNTING) ) {
+	case -1:
+		mes .@npc_name$;
+		mes "嘿呵呵……我還以為是魔物。你是來接討伐任務的嗎？";
+		next;
+		switch( select( "領取討伐任務。", "討伐任務？", "傳送到附近城鎮。", "你不是廚師嗎？" ) ) {
+		case 1:
+			setquest 5922;
+			mes .@npc_name$;
+			mes "除了塔拉蛙以外，在烏龜島抓 80 隻魔物。全抓完就來找我領獎。";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "這是要你在烏龜島抓 80 隻魔物的任務。";
+			next;
+			mes .@npc_name$;
+			mes "啊！對了，就算抓了塔拉蛙也不算。你不碰它的話它很溫和，可以避開。";
+			close;
+		case 3:
+			mes .@npc_name$;
+			mes "給我一瓶" + mesitemlink( 1000374 ) + "，我就能把你傳送到艾爾貝塔。";
+			next;
+			select( "給我 1 瓶" + .@item_name$ + "." );
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "如果你給我" + .@item_name$ + "，我就把你傳送到艾爾貝塔。";
+				close;
+			}
+			mes .@npc_name$;
+			mes "我也想走了。那就再見。";
+			close2;
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "alberta",117,55;
+			end;
+		case 4:
+			mes .@npc_name$;
+			mes "對，我是廚師。現在做不習慣的工作累壞了，記不太清。";
+			next;
+			mes .@npc_name$;
+			mes "我記得文件上寫的是想找廚房助手打工。醒來後不知怎的，就在這裡當討伐用的地圖調查員了。";
+			next;
+			mes .@npc_name$;
+			mes "真的假的？這事可不能馬虎，我會很興奮的。";
+			close;
+		}
+		end;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "除了塔拉蛙以外，在烏龜島抓 80 隻魔物後回來找我領獎。";
+		close;
+	case 2:
+		getexp 86920,80660;
+		erasequest 5922;
+		setquest 5923;
+		mes .@npc_name$;
+		mes "這是說好的獎勵。討伐任務明天可以再接，有空請再來。";
+		close;
+	}
+	end;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+
+	questinfo( QTYPE_CLICKME, QMARK_YELLOW, "(checkquest(5925,PLAYTIME) == 0 || checkquest(5925,PLAYTIME) == 1) && countitem(1000374) > 2" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "BaseLevel >= 75 && checkquest(5922,HUNTING) == -1 && checkquest(5923,PLAYTIME) == -1" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(5922,HUNTING) == 2" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(5923,PLAYTIME) == 2" );
+	end;
+}
+
+// note: all mobs increase the hunt count
+ein_fild03,135,46,5	script	Map Examiner Tailing#tailing	1_M_YOUNGKNIGHT,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (BaseLevel < 76) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會正在進行討伐任務。但你看起來還有點弱，難勝任任務。";
+		close;
+	}
+	switch( checkquest(3472,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "啊，今天的討伐這樣就夠了！";
+		next;
+		mes .@npc_name$;
+		mes "如果明天再來幫忙討伐魔物，那就太感謝了！！";
+		next;
+		if (select( "送上" + .@item_name$ + ".", "不送。" ) == 2)
+			end;
+		if (countitem(1000374) < 3) {
+			mes "- 需要 3 瓶" + .@item_name$ + ". - ";
+			close;
+		}
+		delitem 1000374,3;	// Brilliant_Soda
+		erasequest 3472;
+		mes .@npc_name$;
+		mes "啊～！！太謝謝了～我那時超渴的～";
+		next;
+		mes .@npc_name$;
+		mes "咕嚕～咕嚕~~~";
+		next;
+		specialeffect EF_FLASHER;
+		mes .@npc_name$;
+		mes "呼……這味道好強烈……！";
+		next;
+		mes .@npc_name$;
+		mes "呃……你對我來說是新面孔，等一下。我也要再喝一點，能不能過一分鐘再跟我說話？";
+		close;
+	case 2:
+		erasequest 3472;
+		break;
+	}
+	switch( checkquest(3471,HUNTING) ) {
+	case -1:
+		mes .@npc_name$;
+		mes "你好！！你又來了！我是朱諾魔物學會的地圖調查員泰林！";
+		next;
+		switch( select( "領取討伐任務。", "傳送到附近城鎮。", "詢問討伐任務。", "下次再說。" ) ) {
+		case 1:
+			mes .@npc_name$;
+			mes "喔，想接委託嗎？";
+			next;
+			mes .@npc_name$;
+			mes "只要在我待的這片原野擊殺 80 隻魔物就行。";
+			next;
+			setquest 3471;
+			mes .@npc_name$;
+			mes "那我在這等你，希望你平安回來。";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "離這裡最近的城鎮是艾音布洛克！";
+			next;
+			mes .@npc_name$;
+			mes "如果你給我一瓶" + .@item_name$ + "，我立刻送你過去！";
+			next;
+			if (select( "移動", "不移動" ) == 2) {
+				mes .@npc_name$;
+				mes "好，需要傳送的話跟我說！！";
+				close;
+			}
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "欸，你沒有" + .@item_name$ + "~";
+				next;
+				mes .@npc_name$;
+				mes "傳送需要 1 瓶" + .@item_name$ + ".";
+				close;
+			}
+			mes .@npc_name$;
+			mes "好！那我們送你過去！！";
+			close2;
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "einbroch",146,49;
+			end;
+		case 3:
+			mes .@npc_name$;
+			mes "先前發現魔物聚落正在擴張。";
+			next;
+			mes .@npc_name$;
+			mes "曾經積極進行過討伐，但近來似乎有些鬆懈。";
+			next;
+			mes .@npc_name$;
+			mes "若此現象持續下去很危險，因此朱諾魔物學會決定展開全面討伐。";
+			next;
+			mes .@npc_name$;
+			mes "也就是在各需要討伐的地區配置地圖調查員來推進討伐！";
+			close;
+		case 4:
+			mes .@npc_name$;
+			mes "啊，你要去哪？";
+			close;
+		}
+		end;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "只要在這地區討伐任意種類的魔物 80 隻就行。";
+		next;
+		mes .@npc_name$;
+		mes "討伐完後回來找我領獎！！";
+		close;
+	case 2:
+		getexp 146520,131880;
+		erasequest 3471;
+		setquest 3472;
+		mes .@npc_name$;
+		mes "你平安回來了！";
+		next;
+		mes .@npc_name$;
+		mes "今天的目標總算勉強達成了……";
+		next;
+		mes .@npc_name$;
+		mes "明天若有餘力，請再過來！！";
+		close;
+	}
+	end;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "BaseLevel >= 76 && checkquest(3471,HUNTING) == -1" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(3471,HUNTING) == 2" );
+	end;
+}
+
+// note: all mobs increase the hunt count
+lhz_fild03,167,344,3	script	Map Examiner Modaka#madaka	4_F_JOB_KNIGHT,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (BaseLevel < 77) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會正在進行討伐任務。但你看起來還有點弱，難勝任任務。";
+		close;
+	}
+	switch( checkquest(3474,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "啊，今天的討伐這樣就夠了！";
+		next;
+		mes .@npc_name$;
+		mes "如果明天再來幫忙討伐魔物，那就太感謝了！！";
+		next;
+		if (select( "送上" + .@item_name$ + ".", "不送。" ) == 2)
+			end;
+		if (countitem(1000374) < 3) {
+			mes "- 需要 3 瓶" + .@item_name$ + ". - ";
+			close;
+		}
+		delitem 1000374,3;	// Brilliant_Soda
+		erasequest 3474;
+		mes .@npc_name$;
+		mes "嗯嗯，太謝謝了～這清涼的碳酸水～？";
+		next;
+		mes .@npc_name$;
+		mes "咕咕～啪嚓～";
+		next;
+		mes .@npc_name$;
+		mes "啊，好涼～！";
+		next;
+		mes .@npc_name$;
+		mes "喔，冒險者，等一下～讓我把這個纏到脖子上，過一會兒再跟我說話～";
+		close;
+	case 2:
+		erasequest 3474;
+		break;
+	}
+	switch( checkquest(3473,HUNTING) ) {
+	case -1:
+		mes .@npc_name$;
+		mes "你好！！你又來了！我是朱諾魔物學會派來的地圖調查員莫達卡！";
+		next;
+		switch( select( "領取討伐任務。", "傳送到附近城鎮。", "詢問討伐任務。", "下次再說。" ) ) {
+		case 1:
+			mes .@npc_name$;
+			mes "喔，想接任務嗎？";
+			next;
+			mes .@npc_name$;
+			mes "只要在我待的這片原野擊殺 80 隻魔物就行～";
+			next;
+			setquest 3473;
+			mes .@npc_name$;
+			mes "那我在這等你，請小心～！";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "離這裡最近的城鎮是里希塔樂鎮～";
+			next;
+			mes .@npc_name$;
+			mes "如果你給我一瓶" + .@item_name$ + "，我立刻送你過去！";
+			next;
+			if (select( "移動", "不移動" ) == 2) {
+				mes .@npc_name$;
+				mes "好，需要傳送的話跟我說！";
+				close;
+			}
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "欸，你沒有" + .@item_name$ + "~";
+				next;
+				mes .@npc_name$;
+				mes "傳送需要 1 瓶" + .@item_name$ + ".";
+				close;
+			}
+			mes .@npc_name$;
+			mes "好，那我送你過去！！";
+			close2;
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "lighthalzen",214,319;
+			end;
+		case 3:
+			mes .@npc_name$;
+			mes "先前發現魔物聚落正在擴張。";
+			next;
+			mes .@npc_name$;
+			mes "曾經積極進行過討伐，但近來似乎有些鬆懈。";
+			next;
+			mes .@npc_name$;
+			mes "若此現象持續下去很危險，因此朱諾魔物學會決定展開全面討伐。";
+			next;
+			mes .@npc_name$;
+			mes "也就是在各需要討伐的地區配置地圖調查員來推進討伐！";
+			close;
+		case 4:
+			mes .@npc_name$;
+			mes "啊，你要去哪？";
+			close;
+		}
+		end;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "只要在我負責的地區討伐任意種類的魔物 80 隻就行～";
+		next;
+		mes .@npc_name$;
+		mes "討伐完後請回到我這裡～";
+		close;
+	case 2:
+		getexp 148560,140040;
+		erasequest 3473;
+		setquest 3474;
+		mes .@npc_name$;
+		mes "你來了～";
+		next;
+		mes .@npc_name$;
+		mes "我想今天的目標達成了。謝謝你～";
+		next;
+		mes .@npc_name$;
+		mes "希望你明天也能再來！！！";
+		close;
+	}
+	end;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "BaseLevel >= 77 && checkquest(3473,HUNTING) == -1" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(3473,HUNTING) == 2" );
+	end;
+}
+
+tur_dun02,151,256,4	script	Map Examiner Tidun#yma	4_M_NINJA_BLUE,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (BaseLevel < 80) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會正在進行討伐任務。但你看起來還有點弱，難勝任任務。";
+		close;
+	}
+	switch( checkquest(5929,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "明天可以再做烏龜島地下城討伐任務。你一定累了，回城休息吧。";
+		next;
+		switch( select( "你看起來累了。要喝一杯嗎？", "傳送到附近城鎮。" ) ) {
+		case 1:
+			if (countitem(1000374) < 3) {
+				mes .@npc_name$;
+				mes "我好像聽說要給你 3 瓶" + .@item_name$ + "，大概是我聽錯了。";
+				close;
+			}
+			delitem 1000374,3;	// Brilliant_Soda
+			erasequest 5929;
+			mes .@npc_name$;
+			mes "喔！謝謝。你人真好。我喝了。";
+			next;
+			npctalk "感覺被一股清涼包圍。", "", bc_self;
+			specialeffect EF_FLASHER;
+			mes .@npc_name$;
+			mes "嗯！好像有客人來了。";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "如果你給我一瓶" + mesitemlink( 1000374 ) + "，我就能把你傳送到附近的城鎮艾爾貝塔。";
+			next;
+			select( "給我 1 瓶" + .@item_name$ + "." );
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "傳送到附近城鎮需要收取 1 瓶" + .@item_name$ + "，雖然想直接送你，但這是公定價格……";
+				close;
+			}
+			mes .@npc_name$;
+			mes "一路順風。";
+			close2;
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "alberta",117,55;
+			end;
+		}
+		end;
+	case 2:
+		erasequest 5929;
+		mes .@npc_name$;
+		mes "你可以再次進行烏龜島地下城討伐。";
+		close;
+	}
+	switch( checkquest(5928,HUNTING) ) {
+	case -1:
+		mes .@npc_name$;
+		mes "朱諾魔物學會準備了烏龜島地下城討伐任務。你有興趣嗎？";
+		next;
+		switch( select( "領取討伐任務。", "討伐任務？", "傳送到附近城鎮。", "為什麼要討伐？" ) ) {
+		case 1:
+			setquest 5928;
+			mes .@npc_name$;
+			mes "在烏龜島地下城抓 80 隻魔物後回來向我回報。祝你好運。";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "我在找安靜的地方，剛好看到合適的工作，就應徵成地圖調查員了。";
+			next;
+			mes .@npc_name$;
+			mes "問題是待的時間比預期還久。";
+			next;
+			mes .@npc_name$;
+			mes "好想快點回家……";
+			close;
+		case 3:
+			mes .@npc_name$;
+			mes "如果你給我一瓶" + mesitemlink( 1000374 ) + "，我就能把你傳送到附近的城鎮艾爾貝塔。";
+			next;
+			select( "給我 1 瓶" + .@item_name$ + "." );
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "傳送到附近城鎮需要收取 1 瓶" + .@item_name$ + "，雖然想直接送你，但這是公定價格……";
+				close;
+			}
+			mes .@npc_name$;
+			mes "一路順風。";
+			close2;
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "alberta",117,55;
+			end;
+		case 4:
+			mes .@npc_name$;
+			mes "聽說因為魔物數量增加，預測聚落之間會發生衝突。";
+			next;
+			mes .@npc_name$;
+			mes "若魔物聚落互相碰撞，人類不該事先減少數量嗎？";
+			close;
+		}
+		end;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "在烏龜島地下城抓 80 隻魔物後回來向我回報。我等你。";
+		close;
+	case 2:
+		getexp 95240,88580;
+		erasequest 5928;
+		setquest 5929;
+		mes .@npc_name$;
+		mes "解決得真快。太好了。這討伐任務明天可以再做，有空再見。";
+		close;
+	}
+	end;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+
+	questinfo( QTYPE_CLICKME, QMARK_YELLOW, "(checkquest(5929,PLAYTIME) == 0 || checkquest(5929,PLAYTIME) == 1) && countitem(1000374) > 2" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "BaseLevel >= 80 && checkquest(5928,HUNTING) == -1 && checkquest(5929,PLAYTIME) == -1" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(5929,PLAYTIME) == 2" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(5928,HUNTING) == 2" );
+	end;
+}
+
+tur_dun03,125,186,6	script	Map Examiner Tsensor#yma	4_M_SIT_NOVICE,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (BaseLevel < 80) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會正在進行討伐任務。但你看起來還有點弱，難勝任任務。";
+		close;
+	}
+	switch( checkquest(5931,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "你沒事做嗎？明天再來就好，幹嘛又跟我說話？";
+		next;
+		switch( select( "你看起來累了。要喝一杯嗎？", "傳送到附近城鎮。" ) ) {
+		case 1:
+			if (countitem(1000374) < 3) {
+				mes .@npc_name$;
+				mes "哈哈……" + .@item_name$ + "這麼貴，我可給不起你三瓶。";
+				close;
+			}
+			delitem 1000374,3;	// Brilliant_Soda
+			erasequest 5931;
+			mes .@npc_name$;
+			mes "喔，你懂的？我會好好喝。一直想試試，但太貴沒喝過。";
+			next;
+			npctalk "哇，原來是這種味道。", "", bc_self;
+			specialeffect EF_FLASHER;
+			mes .@npc_name$;
+			mes "咦？！朋友，我們見過面嗎？沒有吧？感覺像第一次見面……";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "艾爾貝塔特快車 1 瓶" + mesitemlink( 1000374 ) + "，立刻出發。";
+			next;
+			select( "給我 1 瓶" + .@item_name$ + "." );
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "抱歉。不給我一瓶" + .@item_name$ + "，我就不送。辛苦了。";
+				close;
+			}
+			mes .@npc_name$;
+			mes "艾爾貝塔特快車出發。辛苦了～";
+			close2;
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "alberta",117,55;
+			end;
+		}
+		end;
+	case 2:
+		erasequest 5931;
+		mes .@npc_name$;
+		mes "哇～我又能做討伐任務了。你有興趣嗎？";
+		close;
+	}
+	switch( checkquest(5930,HUNTING) ) {
+	case -1:
+		mes .@npc_name$;
+		mes "來啊！有打算討伐嗎？";
+		next;
+		switch( select( "領取討伐任務。", "討伐任務？", "傳送到附近城鎮。", "初心者？" ) ) {
+		case 1:
+			setquest 5930;
+			mes .@npc_name$;
+			mes "對！對！我叫你去這裡羊角村抓 80 隻魔物，全抓完就回來向我回報。";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "你在說什麼？就是抓魔物的任務而已。";
+			next;
+			mes .@npc_name$;
+			mes "可是你接了 20 隻果樹龜和 20 隻水靈龜的委託，果樹龜都抓完了，水靈龜還剩五隻？";
+			next;
+			mes .@npc_name$;
+			mes "乾脆把這附近魔物全清掉，不就不會發生這種事？對吧？";
+			close;
+		case 3:
+			mes .@npc_name$;
+			mes "艾爾貝塔特快車 1 瓶" + mesitemlink( 1000374 ) + "，立刻出發。";
+			next;
+			select( "給我 1 瓶" + .@item_name$ + "." );
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "抱歉。不給我一瓶" + .@item_name$ + "，我就不送。辛苦了。";
+				close;
+			}
+			mes .@npc_name$;
+			mes "艾爾貝塔特快車出發。辛苦了～";
+			close2;
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "alberta",117,55;
+			end;
+		case 4:
+			mes .@npc_name$;
+			mes "咦？你是第一次看初心者嗎？";
+			next;
+			mes .@npc_name$;
+			mes "我當初心者時，就算像活的地下城，我也說去就去。小意思。";
+			close;
+		}
+		end;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "你在做什麼？還不快去羊角村抓 80 隻魔物？";
+		close;
+	case 2:
+		getexp 102260,96700;
+		erasequest 5930;
+		setquest 5931;
+		mes .@npc_name$;
+		mes "嗯，我雖然沒那麼厲害，技術也還過得去。就算明天還想接討伐任務，我也會待在這裡。";
+		close;
+	}
+	end;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+
+	questinfo( QTYPE_CLICKME, QMARK_YELLOW, "(checkquest(5931,PLAYTIME) == 0 || checkquest(5931,PLAYTIME) == 1) && countitem(1000374) > 2" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "BaseLevel >= 80 && checkquest(5930,HUNTING) == -1 && checkquest(5931,PLAYTIME) == -1" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(5931,PLAYTIME) == 2" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(5930,HUNTING) == 2" );
+	end;
+}
+
+// note: all mobs increase the hunt count
+ra_fild12,50,219,1	script	Map Examiner Chakari#chakari	4_F_JOB_ASSASSIN,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (BaseLevel < 80) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會正在進行討伐任務。但你看起來還有點弱，難勝任任務。";
+		close;
+	}
+	switch( checkquest(3476,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "今天這樣就行了！！";
+		next;
+		mes .@npc_name$;
+		mes "想再討伐的話，請明天再來！！";
+		next;
+		if (select( "送上" + .@item_name$ + ".", "不送。" ) == 2)
+			end;
+		if (countitem(1000374) < 3) {
+			mes "- 需要 3 瓶" + .@item_name$ + ". - ";
+			close;
+		}
+		delitem 1000374,3;	// Brilliant_Soda
+		erasequest 3476;
+		mes .@npc_name$;
+		mes "要給我喝嗎～?? 我會好好喝！！";
+		next;
+		mes .@npc_name$;
+		mes "咕嚕～咕嚕~~~!!!!";
+		next;
+		specialeffect EF_FLASHER;
+		mes .@npc_name$;
+		mes "呃……?? 這微妙的味道是……";
+		next;
+		mes .@npc_name$;
+		mes "呃……我現在有點暈，能不能過一會兒再跟我說話??";
+		close;
+	case 2:
+		erasequest 3476;
+		break;
+	}
+	switch( checkquest(3475,HUNTING) ) {
+	case -1:
+		mes .@npc_name$;
+		mes "你好！我是朱諾魔物學會派來的地圖調查員查卡莉娜～！";
+		next;
+		switch( select( "領取討伐任務。", "傳送到附近城鎮。", "詢問討伐任務。", "下次再說。" ) ) {
+		case 1:
+			mes .@npc_name$;
+			mes "要接委託嗎？！";
+			next;
+			mes .@npc_name$;
+			mes "只要在我待的這片原野擊殺 80 隻魔物就行！";
+			next;
+			setquest 3475;
+			mes .@npc_name$;
+			mes "相信你會很快完成！！";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "離這裡最近的是拉赫！！";
+			next;
+			mes .@npc_name$;
+			mes "如果你給我一瓶" + .@item_name$ + "，我立刻送你過去！";
+			next;
+			if (select( "移動", "不移動" ) == 2) {
+				mes .@npc_name$;
+				mes "好，需要傳送的話跟我說！！";
+				close;
+			}
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "咦？你沒有" + .@item_name$ + "!!";
+				next;
+				mes .@npc_name$;
+				mes "你需要 1 個" + .@item_name$ + "就不能傳送！";
+				close;
+			}
+			mes .@npc_name$;
+			mes "好！那準備一下～！！";
+			close2;
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "rachel",130,30;
+			end;
+		case 3:
+			mes .@npc_name$;
+			mes "你聽過魔物聚落擴張嗎？";
+			next;
+			mes .@npc_name$;
+			mes "本來該持續討伐，但短暫中斷後似乎瀕臨危險。";
+			next;
+			mes .@npc_name$;
+			mes "所以朱諾魔物學會派出多位地圖調查員，我才會來到這裡。";
+			close;
+		case 4:
+			mes .@npc_name$;
+			mes "再見！！";
+			close;
+		}
+		end;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "只要在這地區討伐任意種類的魔物 80 隻就行。";
+		next;
+		mes .@npc_name$;
+		mes "討伐完回來，我會給你好獎勵～！！";
+		close;
+	case 2:
+		getexp 155040,146520;
+		erasequest 3475;
+		setquest 3476;
+		mes .@npc_name$;
+		mes "果然，你很快就完成回來了！！";
+		next;
+		mes .@npc_name$;
+		mes "只要有你這樣的冒險者，討伐應該就沒問題……";
+		next;
+		mes .@npc_name$;
+		mes "希望你明天也能來幫我……！";
+		close;
+	}
+	end;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+
+	// note: ! displayed when playtime ongoing
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "BaseLevel >= 80 && checkquest(3475,HUNTING) == -1" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(3475,HUNTING) == 2" );
+	end;
+}
+
+// note: all mobs increase the hunt count
+ice_dun01,161,13,3	script	Map Examiner Dove#dove123	8_F_GIRL,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (BaseLevel < 85) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會正在進行討伐任務。但你看起來還有點弱，難勝任任務。";
+		close;
+	}
+	switch( checkquest(3484,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "啊，今天的討伐這樣就夠了！";
+		next;
+		mes .@npc_name$;
+		mes "如果明天再來幫忙討伐魔物，那就太感謝了！！";
+		next;
+		if (select( "送上" + .@item_name$ + ".", "不送。" ) == 2)
+			end;
+		if (countitem(1000374) < 3) {
+			mes "- 需要 3 瓶" + .@item_name$ + ". - ";
+			close;
+		}
+		delitem 1000374,3;	// Brilliant_Soda
+		erasequest 3484;
+		mes .@npc_name$;
+		mes "啊～！！太謝謝了～我那時超渴的～";
+		next;
+		mes .@npc_name$;
+		mes "咕嚕～咕嚕~~~";
+		next;
+		specialeffect EF_FLASHER;
+		mes .@npc_name$;
+		mes "呼……這味道好強烈……！";
+		next;
+		mes .@npc_name$;
+		mes "呃……你對我來說是新面孔，等一下。我也要再喝一點，能不能過一分鐘再跟我說話？";
+		close;
+	case 2:
+		erasequest 3484;
+		break;
+	}
+	switch( checkquest(3483,HUNTING) ) {
+	case -1:
+		mes .@npc_name$;
+		mes "你好！！你又來了！我是朱諾魔物學會派來的地圖調查員朵芙！";
+		next;
+		switch( select( "領取討伐任務。", "傳送到附近城鎮。", "詢問討伐任務。", "下次再說。" ) ) {
+		case 1:
+			mes .@npc_name$;
+			mes "喔，想接委託嗎？";
+			next;
+			mes .@npc_name$;
+			mes "只要在我待的這片原野擊殺 80 隻魔物就行。";
+			next;
+			setquest 3483;
+			mes .@npc_name$;
+			mes "那我在這等你，希望你平安回來。";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "離這裡最近的城鎮是艾音布洛克！";
+			next;
+			mes .@npc_name$;
+			mes "如果你給我一瓶" + .@item_name$ + "，我立刻送你過去！";
+			next;
+			if (select( "移動", "不移動" ) == 2) {
+				mes .@npc_name$;
+				mes "好，需要傳送的話跟我說！！";
+				close;
+			}
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "欸，你沒有" + .@item_name$ + "~";
+				next;
+				mes .@npc_name$;
+				mes "傳送需要 1 瓶" + .@item_name$ + ".";
+				close;
+			}
+			mes .@npc_name$;
+			mes "好！那我們送你過去！！";
+			close2;
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "rachel",130,30;
+			end;
+		case 3:
+			mes .@npc_name$;
+			mes "先前發現魔物聚落正在擴張。";
+			next;
+			mes .@npc_name$;
+			mes "曾經積極進行過討伐，但近來似乎有些鬆懈。";
+			next;
+			mes .@npc_name$;
+			mes "若此現象持續下去很危險，因此朱諾魔物學會決定展開全面討伐。";
+			next;
+			mes .@npc_name$;
+			mes "也就是在各需要討伐的地區配置地圖調查員來推進討伐！";
+			close;
+		case 4:
+			mes .@npc_name$;
+			mes "啊，你要去哪？";
+			close;
+		}
+		end;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "只要在這地區討伐任意種類的魔物 80 隻就行。";
+		next;
+		mes .@npc_name$;
+		mes "討伐完後回來找我領獎！！";
+		close;
+	case 2:
+		getexp 140296,132912;
+		erasequest 3483;
+		setquest 3484;
+		mes .@npc_name$;
+		mes "你平安回來了！";
+		next;
+		mes .@npc_name$;
+		mes "今天的目標總算勉強達成了……";
+		next;
+		mes .@npc_name$;
+		mes "明天若有餘力，請再過來！！";
+		close;
+	}
+	end;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "BaseLevel >= 85 && checkquest(3483,HUNTING) == -1" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(3483,HUNTING) == 2" );
+	end;
+}
+
+// note: all mobs increase the hunt count
+ra_fild08,163,47,5	script	Map Examiner Lucia#rsia	4_F_04,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (BaseLevel < 85) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會正在進行討伐任務。但你看起來還有點弱，難勝任任務。";
+		close;
+	}
+	switch( checkquest(3480,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "今天到此為止。";
+		next;
+		mes .@npc_name$;
+		mes "請明天再來。";
+		next;
+		if (select( "送上" + .@item_name$ + ".", "不送。" ) == 2)
+			end;
+		if (countitem(1000374) < 3) {
+			mes "- 需要 3 瓶" + .@item_name$ + ". - ";
+			close;
+		}
+		delitem 1000374,3;	// Brilliant_Soda
+		erasequest 3480;
+		mes .@npc_name$;
+		mes "嗯……好渴……可以喝這個嗎？";
+		next;
+		mes .@npc_name$;
+		mes "啪嚓。";
+		next;
+		specialeffect EF_FLASHER;
+		mes .@npc_name$;
+		mes "嗯嗯……感覺好奇怪……！";
+		next;
+		mes "[地圖調查員露西亞]";
+		mes "嗯……你是來接委託的嗎？接到了嗎……？";
+		next;
+		mes .@npc_name$;
+		mes "我現在有點恍惚，請稍等一下再跟我說話。";
+		close;
+	case 2:
+		erasequest 3480;
+		break;
+	}
+	switch( checkquest(3479,HUNTING) ) {
+	case -1:
+		mes .@npc_name$;
+		mes "再見，我是朱諾魔物學會的露西亞。";
+		next;
+		switch( select( "領取討伐任務。", "傳送到附近城鎮。", "詢問討伐任務。", "下次再說。" ) ) {
+		case 1:
+			mes .@npc_name$;
+			mes "我正急需幫手。";
+			next;
+			mes .@npc_name$;
+			mes "請擊殺棲息在這片原野的 80 隻魔物。";
+			next;
+			setquest 3479;
+			mes .@npc_name$;
+			mes "希望你平安回來。";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "離這裡最近的是拉赫。";
+			next;
+			mes .@npc_name$;
+			mes "如果你給我一瓶" + .@item_name$ + "，我會幫忙。";
+			next;
+			if (select( "移動", "不移動" ) == 2) {
+				mes .@npc_name$;
+				mes "需要時再跟我說。";
+				close;
+			}
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "你似乎沒有" + .@item_name$ + ".";
+				next;
+				mes .@npc_name$;
+				mes "你需要 1 個" + .@item_name$ + "就不能傳送。";
+				close;
+			}
+			mes .@npc_name$;
+			mes "那就請準備一下。";
+			close2;
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "rachel",130,30;
+			end;
+		case 3:
+			mes .@npc_name$;
+			mes "不知從何時起……魔物數量一點一點增加，已經過了好一陣子。";
+			next;
+			mes .@npc_name$;
+			mes "現在已到了臨界程度。";
+			next;
+			mes .@npc_name$;
+			mes "朱諾魔物學會不得不採取行動。";
+			next;
+			mes .@npc_name$;
+			mes "於是我們派遣地圖調查員到各需要討伐的地區。";
+			close;
+		case 4:
+			mes .@npc_name$;
+			mes "再見";
+			close;
+		}
+		end;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "請擊殺棲息在這片原野的 80 隻魔物。";
+		next;
+		mes .@npc_name$;
+		mes "全部結束後請回到我這裡。";
+		close;
+	case 2:
+		getexp 166440,157920;
+		erasequest 3479;
+		setquest 3480;
+		mes .@npc_name$;
+		mes "很高興你平安回來。";
+		next;
+		mes .@npc_name$;
+		mes "我想暫時沒問題了。";
+		next;
+		mes .@npc_name$;
+		mes "希望你明天也能再來。";
+		close;
+	}
+	end;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "BaseLevel >= 85 && checkquest(3479,HUNTING) == -1" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(3479,HUNTING) == 2" );
+	end;
+}
+
+ra_fild04,274,69,5	script	Map Examiner Sukumari#85	4_M_MOC_SOLDIER,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (BaseLevel < 86) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會正在進行討伐任務。但你看起來還有點弱，難勝任任務。";
+		close;
+	}
+	switch( checkquest(8667,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		if (countitem(1000374) < 3) {
+			mes .@npc_name$;
+			mes "原則上討伐任務一天限一次。";
+			mes "今天先休息一下，下次……";
+			close;
+		}
+		mes .@npc_name$;
+		mes "原則上討伐任務一天限一次。";
+		mes "今天先休息一下，下次……";
+		next;
+		if (select( "我推薦" + .@item_name$ + "", "明天見" ) == 2) {
+			mes .@npc_name$;
+			mes "好！明天見。";
+			close;
+		}
+		delitem 1000374,3;	// Brilliant_Soda
+		erasequest 8667;
+		mes .@npc_name$;
+		mes "喔，這是我最愛的" + .@item_name$ + "!";
+		mes "我可以拿走嗎？謝謝！";
+		mes "喀喀喀……";
+		next;
+		specialeffect EF_FLASHER;
+		mes .@npc_name$;
+		mes "好清涼！";
+		mes "呀哈～……";
+		mes "...";
+		mes "啊！冒險者！";
+		next;
+		mes .@npc_name$;
+		.@skip = true;
+		break;
+	case 2:
+		mes .@npc_name$;
+		mes "你好。你今天來了！";
+		erasequest 8667;
+		break;
+	}
+	switch( checkquest(8668,HUNTING) ) {
+	case -1:
+		if (!.@skip) {
+			mes .@npc_name$;
+			mes "你好。你今天來了！";
+		}
+		mes "我正在向路過的冒險者發送魔物討伐調查委託，要不要試試？";
+		mes "另外，若你人在附近，我們也提供傳送服務。";
+		next;
+		switch( select( "討伐任務", "移動到附近城鎮", "停止" ) ) {
+		case 1:
+			mes .@npc_name$;
+			mes "若在這片奧杜姆拉草原、我視線所及的這片原野擊殺 80 隻魔物，學會會認可你的功績並給予經驗值。";
+			next;
+			if (select( "接受", "拒絕" ) == 2) {
+				mes .@npc_name$;
+				mes "明明互利，為什麼要拒絕……";
+				close;
+			}
+			setquest 8668;
+			mes .@npc_name$;
+			mes "好，好。";
+			mes "我會確認這裡的族群數量是否受到足夠控制。";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "離這裡最近的地方是 ^0033FF拉赫^000000，";
+			mes "如果你有" + .@item_name$ + "，請給我一瓶……我就傳送你。";
+			mes "哈～最近很受歡迎，但我沒辦法去買。";
+			next;
+			if (select( "給我 1 瓶" + .@item_name$ + "，拉赫", "否" ) == 2) {
+				mes .@npc_name$;
+				mes "啊……那我該怎麼辦？";
+				mes "什麼時候再試……";
+				close;
+			}
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "你似乎沒有" + .@item_name$ + "?";
+				mes "……抱歉。";
+				close;
+			}
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "rachel",113,136;
+			end;
+		case 3:
+			mes .@npc_name$;
+			mes "明明互利，為什麼要拒絕……";
+			close;
+		}
+		end;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "請擊殺這附近的 80 隻魔物。";
+		mes "……什麼？移動服務？";
+		next;
+		mes .@npc_name$;
+		mes "離這裡最近的地方是 ^0033FF拉赫^000000，";
+		mes "如果你有" + .@item_name$ + "，請給我一瓶……我就傳送你。";
+		mes "哈～最近很受歡迎，但我沒辦法去買。";
+		next;
+		if (select( "給我 1 瓶" + .@item_name$ + "，拉赫", "否" ) == 2) {
+			mes .@npc_name$;
+			mes "啊……那我該怎麼辦？";
+			mes "什麼時候再試……";
+			close;
+		}
+		if (countitem(1000374) < 1) {
+			mes .@npc_name$;
+			mes "你似乎沒有" + .@item_name$ + "?";
+			mes "……抱歉。";
+			close;
+		}
+		delitem 1000374,1;	// Brilliant_Soda
+		warp "rachel",113,136;
+		end;
+	case 2:
+		mes .@npc_name$;
+		mes "啊，冒險者！你的表現我看得很清楚。辛苦了。";
+		next;
+		mes .@npc_name$;
+		mes "無論什麼事，適量真的很重要，對吧？";
+		getexp 171420,162480;
+		erasequest 8668;
+		setquest 8667;
+		close;
+	}
+	end;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "BaseLevel >= 86 && checkquest(8668,HUNTING) == -1 && checkquest(8667,PLAYTIME) == -1" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(8667,PLAYTIME) == 2" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(8668,HUNTING) == 2" );
+
+	// (no questinfo when playtime ongoing)
+	end;
+}
+
+// note: all mobs increase the hunt count
+ve_fild07,158,354,3	script	Map Examiner Shevko#chevco	2_M_DYEINGER,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (BaseLevel < 86) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會正在進行討伐任務。但你看起來還有點弱，難勝任任務。";
+		close;
+	}
+	switch( checkquest(3478,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "今天的委託結束了。";
+		next;
+		mes .@npc_name$;
+		mes "明天再接，到時見。";
+		next;
+		if (select( "送上" + .@item_name$ + ".", "不送。" ) == 2)
+			end;
+		if (countitem(1000374) < 3) {
+			mes "- 需要 3 瓶" + .@item_name$ + ". - ";
+			close;
+		}
+		delitem 1000374,3;	// Brilliant_Soda
+		erasequest 3478;
+		mes .@npc_name$;
+		mes "嗯？這是什麼？我先喝了。";
+		next;
+		mes .@npc_name$;
+		mes "嗚喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔喔~~~";
+		next;
+		specialeffect EF_FLASHER;
+		mes .@npc_name$;
+		mes "嗯！！！味道很怪，可是這是……呃……";
+		next;
+		mes .@npc_name$;
+		mes ".........";
+		next;
+		mes .@npc_name$;
+		mes "抱歉，我打了個盹。應該很快就能清醒，請稍等一下。";
+		close;
+	case 2:
+		erasequest 3478;
+		break;
+	}
+	switch( checkquest(3477,HUNTING) ) {
+	case -1:
+		mes .@npc_name$;
+		mes "很高興認識你，我是朱諾魔物學會的地圖調查員謝夫科。";
+		next;
+		switch( select( "領取討伐任務。", "傳送到附近城鎮。", "詢問討伐任務。", "下次再說。" ) ) {
+		case 1:
+			mes .@npc_name$;
+			mes "要接討伐任務嗎？";
+			next;
+			mes .@npc_name$;
+			mes "只要在我們目前所在的這片原野擊殺 80 隻魔物就行。";
+			next;
+			setquest 3477;
+			mes .@npc_name$;
+			mes "那麼祝你好運。";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "離這裡最近的城鎮是菲音斯。";
+			next;
+			mes .@npc_name$;
+			mes "如果你給我 1 瓶" + .@item_name$ + "，我立刻送你過去。";
+			next;
+			if (select( "移動", "不移動" ) == 2) {
+				mes .@npc_name$;
+				mes "有需要的話跟我說。";
+				close;
+			}
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "你沒有" + .@item_name$ + ".";
+				next;
+				mes .@npc_name$;
+				mes "傳送需要 1 瓶" + .@item_name$ + ".";
+				close;
+			}
+			mes .@npc_name$;
+			mes "好，那我們出發。";
+			close2;
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "veins",146,32;
+			end;
+		case 3:
+			mes .@npc_name$;
+			mes "不知從何時起，各地原野棲息的魔物數量開始增加。";
+			next;
+			mes .@npc_name$;
+			mes "明知魔物數量逐漸增加，卻沒認真對待，才落得這個結果。";
+			next;
+			mes .@npc_name$;
+			mes "為了恢復以往狀態，朱諾魔物學會已派出地圖調查員到各地。";
+			next;
+			mes .@npc_name$;
+			mes "我就是其中一位地圖調查員，正等待勇敢冒險者來討伐。";
+			close;
+		case 4:
+			mes .@npc_name$;
+			mes "祝你有美好的一天";
+			close;
+		}
+		end;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "只要在這地區討伐任意種類的魔物 80 隻就行。";
+		next;
+		mes .@npc_name$;
+		mes "討伐完後請別忘了告訴我。";
+		close;
+	case 2:
+		getexp 148560,140040;
+		erasequest 3477;
+		setquest 3478;
+		mes .@npc_name$;
+		mes "你毫髮無傷地回來了……你一定很厲害。";
+		next;
+		mes .@npc_name$;
+		mes "多虧你，今天的討伐目標順利達成，謝謝。";
+		next;
+		mes .@npc_name$;
+		mes "若可以，希望明天再見到你。";
+		close;
+	}
+	end;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "BaseLevel >= 86 && checkquest(3477,HUNTING) == -1" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(3477,HUNTING) == 2" );
+	end;
+}
+
+ra_fild03,368,183,5	script	Map Examiner Lauren#85	4_M_MOC_SOLDIER,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (BaseLevel < 86) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會正在進行討伐任務。但你看起來還有點弱，難勝任任務。";
+		close;
+	}
+	switch( checkquest(8664,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		if (countitem(1000374) < 3) {
+			mes .@npc_name$;
+			mes "原則上討伐任務一天限一次。";
+			mes "今天先休息一下，下次……";
+			close;
+		}
+		mes .@npc_name$;
+		mes "原則上討伐任務一天限一次。";
+		mes "今天先休息一下，下次……";
+		next;
+		if (select( "我推薦" + .@item_name$ + "", "明天見" ) == 2) {
+			mes .@npc_name$;
+			mes "好！明天見。";
+			close;
+		}
+		delitem 1000374,3;	// Brilliant_Soda
+		erasequest 8664;
+		mes .@npc_name$;
+		mes "喔，這是我最愛的" + .@item_name$ + "!";
+		mes "我可以拿走嗎？謝謝！";
+		mes "喀喀喀……";
+		next;
+		specialeffect EF_FLASHER;
+		mes .@npc_name$;
+		mes "!";
+		mes "呀哈～……";
+		mes "...";
+		next;
+		mes .@npc_name$;
+		mes "啊，冒險者！我正在請求魔物討伐調查，要不要試試？";
+		.@skip = true;
+		break;
+	case 2:
+		erasequest 8664;
+		break;
+	}
+	switch( checkquest(8665,HUNTING) ) {
+	case -1:
+		if (!.@skip) {
+			mes .@npc_name$;
+			mes "你好。你今天來了！";
+			mes "我正在向路過的冒險者發送魔物討伐調查委託，要不要試試？";
+		}
+		mes "另外，若你人在附近，我們也提供傳送服務。";
+		next;
+		switch( select( "討伐任務", "移動到附近城鎮", "停止" ) ) {
+		case 1:
+			mes .@npc_name$;
+			mes "伊達平原，若在我視線所及的這片原野擊殺 80 隻魔物，學會會認可你的功績並給予經驗值。";
+			next;
+			if (select( "接受", "拒絕" ) == 2) {
+				mes .@npc_name$;
+				mes "如果做不到的話……";
+				close;
+			}
+			setquest 8665;
+			mes .@npc_name$;
+			mes "好，好。";
+			mes "我會確認這裡的族群數量是否受到足夠控制。";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "離這裡最近的地方是 ^0033FF拉赫^000000，";
+			mes "如果你有" + .@item_name$ + "，請給我一瓶……我就傳送你。";
+			mes "待在這裡是最令人難過的事。";
+			next;
+			if (select( "給我 1 瓶" + .@item_name$ + "，拉赫", "否" ) == 2) {
+				mes .@npc_name$;
+				mes "啊……那我該怎麼辦？";
+				close;
+			}
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "你似乎沒有" + .@item_name$ + "?";
+				close;
+			}
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "rachel",113,136;
+			end;
+		case 3:
+			mes .@npc_name$;
+			mes "明明互利，為什麼要拒絕……";
+			close;
+		}
+		end;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "請擊殺這附近的 80 隻魔物。";
+		mes "……什麼？移動服務？";
+		next;
+		mes .@npc_name$;
+		mes "離這裡最近的地方是 ^0033FF拉赫^000000，";
+		mes "如果你有" + .@item_name$ + "，請給我一瓶……我就傳送你。";
+		mes "哈～最近很受歡迎，但我沒辦法去買。";
+		next;
+		if (select( "給我 1 瓶" + .@item_name$ + "，拉赫", "否" ) == 2) {
+			mes .@npc_name$;
+			mes "啊……那我該怎麼辦？";
+			mes "什麼時候再試……";
+			close;
+		}
+		if (countitem(1000374) < 1) {
+			mes .@npc_name$;
+			mes "你似乎沒有" + .@item_name$ + "?";
+			close;
+		}
+		delitem 1000374,1;	// Brilliant_Soda
+		warp "rachel",113,136;
+		end;
+	case 2:
+		mes .@npc_name$;
+		mes "啊，冒險者！你的表現我看得很清楚。辛苦了。";
+		next;
+		mes .@npc_name$;
+		mes "無論什麼事，適量真的很重要，對吧？";
+		getexp 165480,156750;
+		erasequest 8665;
+		setquest 8664;
+		close;
+	}
+	end;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "BaseLevel >= 86 && checkquest(8665,HUNTING) == -1 && checkquest(8664,PLAYTIME) == -1" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(8664,PLAYTIME) == 2" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(8665,HUNTING) == 2" );
+
+	// (no questinfo when playtime ongoing)
+	end;
+}
+
+ra_fild05,48,356,5	script	Map Examiner Valenzela#85	4_M_MOC_SOLDIER,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (BaseLevel < 87) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會正在進行討伐任務。但你看起來還有點弱，難勝任任務。";
+		close;
+	}
+	switch( checkquest(8670,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		if (countitem(1000374) < 3) {
+			mes .@npc_name$;
+			mes "原則上討伐任務一天限一次。";
+			mes "今天先休息一下，下次……";
+			close;
+		}
+		mes .@npc_name$;
+		mes "原則上討伐任務一天限一次。";
+		mes "今天先休息一下，下次……";
+		next;
+		if (select( "我推薦" + .@item_name$ + "", "明天見" ) == 2) {
+			mes .@npc_name$;
+			mes "好！明天見。";
+			close;
+		}
+		delitem 1000374,3;	// Brilliant_Soda
+		erasequest 8670;
+		mes .@npc_name$;
+		mes "喔，這是我最愛的" + .@item_name$ + "!";
+		mes "我可以拿走嗎？謝謝！";
+		mes "喀喀喀……";
+		next;
+		specialeffect EF_FLASHER;
+		mes .@npc_name$;
+		mes "好清涼！";
+		mes "呀哈～……";
+		mes "...";
+		mes "啊！冒險者！";
+		next;
+		mes .@npc_name$;
+		.@skip = true;
+		break;
+	case 2:
+		erasequest 8670;
+		break;
+	}
+	switch( checkquest(8671,HUNTING) ) {
+	case -1:
+		if (!.@skip) {
+			mes .@npc_name$;
+			mes "你好。你今天來了！";
+		}
+		mes "我正在向路過的冒險者發送魔物討伐調查委託，要不要試試？";
+		mes "另外，若你人在附近，我們也提供傳送服務。";
+		next;
+		switch( select( "討伐任務", "移動到附近城鎮", "停止" ) ) {
+		case 1:
+			mes .@npc_name$;
+			mes "若在這片奧杜姆拉草原、我視線所及的這片原野擊殺 80 隻魔物，學會會認可你的功績並給予經驗值。";
+			next;
+			if (select( "接受", "拒絕" ) == 2) {
+				mes .@npc_name$;
+				mes "明明互利，為什麼要拒絕……";
+				close;
+			}
+			setquest 8671;
+			mes .@npc_name$;
+			mes "好，好。";
+			mes "我會確認這裡的族群數量是否受到足夠控制。";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "離這裡最近的地方是 ^0033FF拉赫^000000，";
+			mes "如果你有" + .@item_name$ + "，請給我一瓶……我就傳送你。";
+			mes "哈～最近很受歡迎，但我沒辦法去買。";
+			next;
+			if (select( "給我 1 瓶" + .@item_name$ + "，拉赫", "否" ) == 2) {
+				mes .@npc_name$;
+				mes "啊……那我該怎麼辦？";
+				mes "什麼時候再試……";
+				close;
+			}
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "你似乎沒有" + .@item_name$ + "?";
+				mes "……抱歉。";
+				close;
+			}
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "rachel",113,136;
+			end;
+		case 3:
+			mes .@npc_name$;
+			mes "明明互利，為什麼要拒絕……";
+			close;
+		}
+		end;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "請擊殺這附近的 80 隻魔物。";
+		mes "……什麼？移動服務？";
+		next;
+		mes .@npc_name$;
+		mes "離這裡最近的地方是 ^0033FF拉赫^000000，";
+		mes "如果你有" + .@item_name$ + "，請給我一瓶……我就傳送你。";
+		mes "哈～最近很受歡迎，但我沒辦法去買。";
+		next;
+		if (select( "給我 1 瓶" + .@item_name$ + "，拉赫", "否" ) == 2) {
+			mes .@npc_name$;
+			mes "啊……那我該怎麼辦？";
+			mes "什麼時候再試……";
+			close;
+		}
+		if (countitem(1000374) < 1) {
+			mes .@npc_name$;
+			mes "你似乎沒有" + .@item_name$ + "?";
+			mes "……抱歉。";
+			close;
+		}
+		delitem 1000374,1;	// Brilliant_Soda
+		warp "rachel",113,136;
+		end;
+	case 2:
+		mes .@npc_name$;
+		mes "啊，冒險者！你的表現我看得很清楚。辛苦了。";
+		next;
+		mes .@npc_name$;
+		mes "無論什麼事，適量真的很重要，對吧？";
+		getexp 187410,178020;
+		erasequest 8671;
+		setquest 8670;
+		close;
+	}
+	end;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "BaseLevel >= 87 && checkquest(8671,HUNTING) == -1 && checkquest(8670,PLAYTIME) == -1" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(8670,PLAYTIME) == 2" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(8671,HUNTING) == 2" );
+
+	// (no questinfo when playtime ongoing)
+	end;
+}
+
+ra_fild01,224,319,5	script	Map Examiner Ciara#85	4_M_MOC_SOLDIER,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (BaseLevel < 88) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會正在進行討伐任務。但你看起來還有點弱，難勝任任務。";
+		close;
+	}
+	switch( checkquest(8661,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		if (countitem(1000374) < 3) {
+			mes .@npc_name$;
+			mes "冒險者，這裡很危險。";
+			mes "我不知道自己的命還值不值得……";
+			close;
+		}
+		mes .@npc_name$;
+		mes "原則上討伐任務一天限一次。";
+		mes "今天先休息一下，下次……";
+		next;
+		if (select( "我推薦" + .@item_name$ + "", "明天見" ) == 2) {
+			mes .@npc_name$;
+			mes "好！明天見。";
+			close;
+		}
+		delitem 1000374,3;	// Brilliant_Soda
+		erasequest 8661;
+		mes .@npc_name$;
+		mes "喔，這是我最愛的" + .@item_name$ + "!";
+		mes "我可以拿走嗎？謝謝！";
+		mes "喀喀喀……";
+		next;
+		specialeffect EF_FLASHER;
+		mes .@npc_name$;
+		mes "好清涼！";
+		mes "呀哈～……";
+		mes "...";
+		mes "啊！冒險者！";
+		next;
+		mes .@npc_name$;
+		mes "太好了。我們正在請路過的冒險者調查魔物討伐，要不要試試？";
+		.@skip = true;
+		break;
+	case 2:
+		erasequest 8661;
+		break;
+	}
+	switch( checkquest(8662,HUNTING) ) {
+	case -1:
+		if (!.@skip) {
+			mes .@npc_name$;
+			mes "你好。你今天來了！";
+			mes "我正在向路過的冒險者發送魔物討伐調查委託，要不要試試？";
+		}
+		mes "另外，若你人在附近，我們也提供傳送服務。";
+		next;
+		switch( select( "討伐任務", "移動到附近城鎮", "停止" ) ) {
+		case 1:
+			mes .@npc_name$;
+			mes "若在這片奧杜姆拉草原、我視線所及的這片原野擊殺 80 隻魔物，學會會認可你的功績並給予經驗值。";
+			next;
+			if (select( "接受", "拒絕" ) == 2) {
+				mes .@npc_name$;
+				mes "明明互利，為什麼要拒絕……";
+				close;
+			}
+			setquest 8662;
+			mes .@npc_name$;
+			mes "好，好。";
+			mes "我會確認這裡的族群數量是否受到足夠控制。";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "離這裡最近的地方是 ^0033FF拉赫^000000，";
+			mes "如果你有" + .@item_name$ + "，請給我一瓶……我就傳送你。";
+			mes "哈～最近很受歡迎，但我沒辦法去買。";
+			next;
+			if (select( "給我 1 瓶" + .@item_name$ + "，拉赫", "否" ) == 2) {
+				mes .@npc_name$;
+				mes "喔……那我該怎麼辦呢。";
+				mes "什麼時候再試……";
+				close;
+			}
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "你似乎沒有" + .@item_name$ + "?";
+				mes "……抱歉。";
+				close;
+			}
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "rachel",113,136;
+			end;
+		case 3:
+			mes .@npc_name$;
+			mes "明明互利，為什麼要拒絕……";
+			close;
+		}
+		end;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "請擊殺這附近的 80 隻魔物。";
+		mes "……什麼？移動服務？";
+		next;
+		mes .@npc_name$;
+		mes "離這裡最近的地方是 ^0033FF拉赫^000000，";
+		mes "如果你有" + .@item_name$ + "，請給我一瓶……我就傳送你。";
+		mes "哈～最近很受歡迎，但我沒辦法去買。";
+		next;
+		if (select( "給我 1 瓶" + .@item_name$ + "，拉赫", "否" ) == 2) {
+			mes .@npc_name$;
+			mes "啊……那我該怎麼辦？";
+			mes "什麼時候再試……";
+			close;
+		}
+		if (countitem(1000374) < 1) {
+			mes .@npc_name$;
+			mes "你似乎沒有" + .@item_name$ + "?";
+			mes "……抱歉。";
+			close;
+		}
+		delitem 1000374,1;	// Brilliant_Soda
+		warp "rachel",113,136;
+		end;
+	case 2:
+		mes .@npc_name$;
+		mes "啊，冒險者！你的表現我看得很清楚。辛苦了。";
+		next;
+		mes .@npc_name$;
+		mes "無論什麼事，適量真的很重要，對吧？";
+		getexp 166760,157960;
+		erasequest 8662;
+		setquest 8661;
+		close;
+	}
+	end;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "BaseLevel >= 88 && checkquest(8662,HUNTING) == -1 && checkquest(8661,PLAYTIME) == -1" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(8661,PLAYTIME) == 2" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(8662,HUNTING) == 2" );
+
+	// (no questinfo when playtime ongoing)
+	end;
+}
+
+// note: all mobs increase the hunt count
+ve_fild01,354,280,3	script	Map Examiner Yirun Seo#suiroon	4_F_SISTER,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (BaseLevel < 90) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會正在進行討伐任務。但你看起來還有點弱，難勝任任務。";
+		close;
+	}
+	switch( checkquest(3482,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "啊，今天的討伐這樣就夠了！";
+		next;
+		mes .@npc_name$;
+		mes "如果明天再來幫忙討伐魔物，那就太感謝了！！";
+		next;
+		if (select( "送上" + .@item_name$ + ".", "不送。" ) == 2)
+			end;
+		if (countitem(1000374) < 3) {
+			mes "- 需要 3 瓶" + .@item_name$ + ". - ";
+			close;
+		}
+		delitem 1000374,3;	// Brilliant_Soda
+		erasequest 3482;
+		mes .@npc_name$;
+		mes "啊～！！太謝謝了～我那時超渴的～";
+		next;
+		mes .@npc_name$;
+		mes "咕嚕～咕嚕~~~";
+		next;
+		specialeffect EF_FLASHER;
+		mes .@npc_name$;
+		mes "呼……這味道好強烈……！";
+		next;
+		mes .@npc_name$;
+		mes "呃……你對我來說是新面孔，等一下。我也要再喝一點，能不能過一分鐘再跟我說話？";
+		close;
+	case 2:
+		erasequest 3482;
+		break;
+	}
+	switch( checkquest(3481,HUNTING) ) {
+	case -1:
+		mes .@npc_name$;
+		mes "你好！！我叫伊倫·徐，是朱諾魔物學會派來的地圖調查員！";
+		next;
+		switch( select( "領取討伐任務。", "傳送到附近城鎮。", "詢問討伐任務。", "下次再說。" ) ) {
+		case 1:
+			mes .@npc_name$;
+			mes "喔，想接委託嗎？";
+			next;
+			mes .@npc_name$;
+			mes "只要在我待的這片原野擊殺 80 隻魔物就行。";
+			next;
+			setquest 3481;
+			mes .@npc_name$;
+			mes "那我在這等你，希望你平安回來。";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "離這裡最近的城鎮是艾音布洛克！";
+			next;
+			mes .@npc_name$;
+			mes "如果你給我一瓶" + .@item_name$ + "，我立刻送你過去！";
+			next;
+			if (select( "移動", "不移動" ) == 2) {
+				mes .@npc_name$;
+				mes "好，需要傳送的話跟我說！！";
+				close;
+			}
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "欸，你沒有" + .@item_name$ + "~";
+				next;
+				mes .@npc_name$;
+				mes "傳送需要 1 瓶" + .@item_name$ + ".";
+				close;
+			}
+			mes .@npc_name$;
+			mes "好！那我們送你過去！！";
+			close2;
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "veins",146,32;
+			end;
+		case 3:
+			mes .@npc_name$;
+			mes "先前發現魔物聚落正在擴張。";
+			next;
+			mes .@npc_name$;
+			mes "曾經積極進行過討伐，但近來似乎有些鬆懈。";
+			next;
+			mes .@npc_name$;
+			mes "若此現象持續下去很危險，因此朱諾魔物學會決定展開全面討伐。";
+			next;
+			mes .@npc_name$;
+			mes "也就是在各需要討伐的地區配置地圖調查員來推進討伐！";
+			close;
+		case 4:
+			mes .@npc_name$;
+			mes "啊，你要去哪？";
+			close;
+		}
+		end;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "只要在這地區討伐任意種類的魔物 80 隻就行。";
+		next;
+		mes .@npc_name$;
+		mes "討伐完後回來找我領獎！！";
+		close;
+	case 2:
+		getexp 209440,157920;
+		erasequest 3481;
+		setquest 3482;
+		mes .@npc_name$;
+		mes "你平安回來了！";
+		next;
+		mes .@npc_name$;
+		mes "今天的目標總算勉強達成了……";
+		next;
+		mes .@npc_name$;
+		mes "明天若有餘力，請再過來！！";
+		close;
+	}
+	end;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "BaseLevel >= 90 && checkquest(3481,HUNTING) == -1 && checkquest(3482,PLAYTIME) == -1" );
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "checkquest(3482,PLAYTIME) == 2" );
+	questinfo( QTYPE_QUEST2, QMARK_YELLOW, "checkquest(3481,HUNTING) == 2" );
+
+	// (no questinfo when playtime ongoing)
+	end;
+}
+
+ve_fild04,52,242,5	script	Map Examiner Rana#85	4_M_MOC_SOLDIER,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (BaseLevel < 90) {
+		mes .@npc_name$;
+		mes "冒險者，這裡很危險。";
+		mes "我不知道自己的命還值不值得……";
+		close;
+	}
+	switch( checkquest(8676,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		if (countitem(1000374) < 3) {
+			mes .@npc_name$;
+			mes "原則上討伐任務一天限一次。";
+			mes "今天先休息一下，下次……";
+			close;
+		}
+		mes .@npc_name$;
+		mes "原則上討伐任務一天限一次。";
+		mes "今天先休息一下，下次……";
+		next;
+		if (select( "我推薦" + .@item_name$ + "", "明天見" ) == 2) {
+			mes .@npc_name$;
+			mes "好！明天見。";
+			close;
+		}
+		delitem 1000374,3;	// Brilliant_Soda
+		erasequest 8676;
+		mes .@npc_name$;
+		mes "喔，這是我最愛的" + .@item_name$ + "!";
+		mes "我可以拿走嗎？謝謝！";
+		mes "喀喀喀……";
+		next;
+		specialeffect EF_FLASHER;
+		mes .@npc_name$;
+		mes "好清涼！";
+		mes "...";
+		mes "啊！冒險者！";
+		next;
+		mes .@npc_name$;
+		mes "我正在向路過的冒險者發送魔物討伐調查委託，要不要試試？";
+		callsub( S_Quest, 8677, 2 );	// no text
+	case 2:
+		erasequest 8676;
+		break;
+	}
+	if (isbegin_quest(8675) < 2) {
+		switch( checkquest(8675,HUNTING) ) {	// first time
+		case -1:
+			callsub( S_Quest, 8675, 0 );
+		case 0:
+		case 1:
+			mes .@npc_name$;
+			mes "請擊殺這附近的 80 隻魔物。";
+			mes "……什麼？移動服務？";
+			next;
+			callsub( S_Warp );
+		case 2:
+			mes .@npc_name$;
+			mes "啊，冒險者！你的表現我看得很清楚。辛苦了。";
+			getexp 188600,173200;
+			completequest 8675;
+			setquest 8676;
+			close;
+		}
+	}
+	switch( checkquest(8677,HUNTING) ) {
+	case -1:
+		callsub( S_Quest, 8677, 1 );
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "請擊殺這附近的 80 隻魔物。";
+		mes "……什麼？移動服務？";
+		next;
+		callsub( S_Warp );
+	case 2:
+		mes .@npc_name$;
+		mes "啊，冒險者！你的表現我看得很清楚。辛苦了。";
+		getexp 188600,173200;
+		erasequest 8677;
+		setquest 8676;
+		close;
+	}
+	end;
+
+S_Quest:
+	.@quest_id = getarg(0);
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+
+	switch( getarg(1) ) {
+	case 0:	// quest 8675
+		mes .@npc_name$;
+		mes "你好。我是朱諾魔物學會的蘭雅。";
+		mes "我正在請冒險者調查魔物討伐，你覺得如何？";
+		break;
+	case 1:	// quest 8677
+		mes .@npc_name$;
+		mes "你好。你今天來了！";
+		mes "我正在向路過的冒險者請求魔物討伐調查。怎麼樣？";
+		break;
+	case 2:	// quest 8677 but no text
+		break;
+	}
+	mes "另外，若你人在附近，我們也提供傳送服務。";
+	next;
+	switch( select( "聽聽現況", "移動到附近城鎮", "停止" ) ) {
+	case 1:
+		if (.@quest_id == 8675) {
+			mes .@npc_name$;
+			mes "最近包含這附近在內，部分地區的魔物數量正在增加。";
+			mes "我想原因是來的人比以前少了……";
+			next;
+			mes .@npc_name$;
+			mes "這已經意味著無法自然控制對象。";
+			mes "為了防止聚落進一步擴張，我們朱諾魔物學會策劃了大規模討伐。";
+			next;
+			mes .@npc_name$;
+			mes "無論來多少冒險者，若蔓延到人居住的地方就大事了……";
+			mes "所以，可以請你幫忙討伐嗎？";
+			next;
+		}
+		mes .@npc_name$;
+		mes "若在這片菲音斯原野、我視線所及的這片原野擊殺 80 隻魔物，學會會認可你的功績並給予經驗值。";
+		next;
+		if (select( "接受", "拒絕" ) == 2) {
+			mes .@npc_name$;
+			mes "明明互利，為什麼要拒絕……";
+			close;
+		}
+		setquest .@quest_id;
+		mes .@npc_name$;
+		mes "好。我在這等你。";
+		close;
+	case 2:
+		callsub( S_Warp );
+	case 3:
+		mes .@npc_name$;
+		mes "明明互利，為什麼要拒絕……";
+		close;
+	}
+	end;
+
+S_Warp:
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	mes .@npc_name$;
+	mes "離這裡最近的地方是 ^0033FF菲音斯^000000，";
+	mes "如果你有" + .@item_name$ + "，請給我一瓶……我就傳送你。";
+	next;
+	if (select( "給我 1 瓶" + .@item_name$ + "前往菲音斯", "否" ) == 2) {
+		mes .@npc_name$;
+		mes "啊……那我該怎麼辦？";
+		close;
+	}
+	if (countitem(1000374) < 1) {
+		mes .@npc_name$;
+		mes "你似乎沒有" + .@item_name$ + "?";
+		close;
+	}
+	delitem 1000374,1;	// Brilliant_Soda
+	warp "veins",208,124;
+	end;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "BaseLevel >= 90 && checkquest(8675,HUNTING) == -1" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "isbegin_quest(8675) == 2 && checkquest(8677,HUNTING) == -1 && checkquest(8676,PLAYTIME) == -1" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(8676,PLAYTIME) == 2" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(8675,HUNTING) == 2" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(8677,HUNTING) == 2" );
+
+	// (no questinfo when playtime ongoing)
+	end;
+}
+
+ra_fild06,292,39,5	script	Map Examiner Kantu#85	4_M_MOC_SOLDIER,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (BaseLevel < 93) {
+		mes .@npc_name$;
+		mes "朱諾魔物學會正在進行討伐任務。但你看起來還有點弱，難勝任任務。";
+		close;
+	}
+	switch( checkquest(8673,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		if (countitem(1000374) < 3) {
+			mes .@npc_name$;
+			mes "原則上討伐任務一天限一次。";
+			mes "今天先休息一下，下次……";
+			close;
+		}
+		mes .@npc_name$;
+		mes "原則上討伐任務一天限一次。";
+		mes "今天先休息一下，下次……";
+		next;
+		if (select( "我推薦" + .@item_name$ + "", "明天見" ) == 2) {
+			mes .@npc_name$;
+			mes "好！明天見。";
+			close;
+		}
+		delitem 1000374,3;	// Brilliant_Soda
+		erasequest 8673;
+		mes .@npc_name$;
+		mes "喔，這是我最愛的" + .@item_name$ + "!";
+		mes "我可以拿走嗎？謝謝！";
+		next;
+		specialeffect EF_FLASHER;
+		mes .@npc_name$;
+		mes "好清涼！";
+		mes "呀哈～……";
+		next;
+		mes .@npc_name$;
+		mes "啊，冒險者。我今天在接魔物討伐調查委託，怎麼樣？";
+		.@skip = true;
+		break;
+	case 2:
+		erasequest 8673;
+		break;
+	}
+	if (isbegin_quest(8672) == 2)
+		.@quest_id = 8674;
+	else
+		.@quest_id = 8672;
+
+	switch( checkquest(.@quest_id,HUNTING) ) {
+	case -1:
+		if (!.@skip) {
+			mes .@npc_name$;
+			mes "你好，冒險者！我是朱諾魔物學會的坎圖。";
+			mes "我正在請冒險者調查魔物討伐，你覺得如何？";
+			next;
+			mes .@npc_name$;
+		}
+		mes "另外，若你人在附近，我們會支援傳送服務。";
+		next;
+		switch( select( "聽聽現況", "移動到附近城鎮", "停止" ) ) {
+		case 1:
+			if (.@quest_id == 8672) {
+				mes .@npc_name$;
+				mes "最近包含這附近在內，部分地區的魔物數量正在增加。";
+				mes "這已經意味著無法自然控制對象。";
+				next;
+				mes .@npc_name$;
+				mes "為了防止聚落進一步擴張，我們朱諾魔物學會策劃了大規模討伐。";
+				mes "無論來多少冒險者，若蔓延到人居住的地方就大事了……";
+				next;
+			}
+			mes .@npc_name$;
+			mes "所以，可以請你幫忙討伐嗎？";
+			mes "這波多盧納，若在我視線所及的這片原野擊殺 80 隻魔物，學會會認可你的功績並給予經驗值。";
+			next;
+			if (select( "接受", "拒絕" ) == 2) {
+				mes .@npc_name$;
+				mes "啊……你可以幫我們嗎？";
+				close;
+			}
+			setquest .@quest_id;
+			mes .@npc_name$;
+			mes "好，我已登錄！";
+			mes "我會確認這裡的族群是否受到抑制。";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "離這裡最近的地方是 ^0033FF拉赫^000000，";
+			mes "如果你有" + .@item_name$ + "，請給我一瓶……我就傳送你。";
+			mes "哈～最近很受歡迎，但我沒辦法去買。";
+			next;
+			if (select( "給我 1 瓶" + .@item_name$ + "，拉赫", "否" ) == 2) {
+				mes .@npc_name$;
+				mes "沒辦法。";
+				close;
+			}
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "你似乎沒有" + .@item_name$ + "?";
+				mes "……抱歉。";
+				close;
+			}
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "rachel",113,136;
+			end;
+		case 3:
+			mes .@npc_name$;
+			mes "啊……請幫幫我們……";
+			close;
+		}
+		end;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "請擊殺這附近的 80 隻魔物。";
+		mes "……什麼？移動服務？";
+		next;
+		mes .@npc_name$;
+		mes "離這裡最近的地方是 ^0033FF拉赫^000000，";
+		mes "如果你有" + .@item_name$ + "，請給我一瓶……我就傳送你。";
+		next;
+		if (select( "給我 1 瓶" + .@item_name$ + "，拉赫", "否" ) == 2) {
+			mes .@npc_name$;
+			mes "沒辦法。";
+			close;
+		}
+		if (countitem(1000374) < 1) {
+			mes .@npc_name$;
+			mes "你似乎沒有" + .@item_name$ + "?";
+			mes "……抱歉。";
+			close;
+		}
+		delitem 1000374,1;	// Brilliant_Soda
+		warp "rachel",113,136;
+		end;
+	case 2:
+		mes .@npc_name$;
+		mes "你好，冒險者！我是朱諾魔物學會的坎圖。";
+		mes "我正在請冒險者調查魔物討伐，你覺得如何？";
+		next;
+		getexp 194712,185136;
+		mes .@npc_name$;
+		mes "啊，冒險者！你的表現我看得很清楚。辛苦了。";
+		if (.@quest_id == 8672)
+			completequest 8672;
+		else
+			erasequest 8674;
+		setquest 8673;
+		close;
+	}
+	end;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "BaseLevel >= 93 && checkquest(8672,HUNTING) == -1 && checkquest(8673,PLAYTIME) == -1" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "isbegin_quest(8672) == 2 && checkquest(8674,HUNTING) == -1 && checkquest(8673,PLAYTIME) == -1" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(8673,PLAYTIME) == 2" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(8672,HUNTING) == 2" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(8674,HUNTING) == 2" );
+	end;
+}
+
+ve_fild03,348,230,5	script	Map Examiner Dew#85	4_M_MOC_SOLDIER,{
+	.@npc_name$ = "[" + strnpcinfo(1) + "]";
+	.@item_name$ = callfunc("F_ItemCn_All",1000374);
+
+	if (BaseLevel < 95) {
+		mes .@npc_name$;
+		mes "冒險者，這裡很危險。";
+		mes "我不知道自己的命還值不值得……";
+		close;
+	}
+	switch( checkquest(8679,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		if (countitem(1000374) < 3) {
+			mes .@npc_name$;
+			mes "原則上討伐任務一天限一次。";
+			mes "今天先休息一下，下次……";
+			close;
+		}
+		mes .@npc_name$;
+		mes "原則上討伐任務一天限一次。";
+		mes "今天先休息一下，下次……";
+		next;
+		if (select( "我推薦" + .@item_name$ + "", "明天見" ) == 2) {
+			mes .@npc_name$;
+			mes "好！明天見。";
+			close;
+		}
+		delitem 1000374,3;	// Brilliant_Soda
+		erasequest 8679;
+		mes .@npc_name$;
+		mes "喔，這是我最愛的" + .@item_name$ + "!";
+		mes "我可以拿走嗎？謝謝！";
+		mes "喀喀喀……";
+		next;
+		specialeffect EF_FLASHER;
+		mes .@npc_name$;
+		mes "好清涼！";
+		mes "呀哈～……";
+		next;
+		mes .@npc_name$;
+		mes "我正在請冒險者調查魔物討伐，你覺得如何？";
+		.@skip = true;
+		break;
+	case 2:
+		erasequest 8679;
+		break;
+	}
+	switch( checkquest(8680,HUNTING) ) {
+	case -1:
+		if (!.@skip) {
+			mes .@npc_name$;
+			mes "你好。你今天來了！";
+			mes "我正在向路過的冒險者發送魔物討伐調查委託，要不要試試？";
+		}
+		mes "另外，若你人在附近，我們也提供傳送服務。";
+		next;
+		switch( select( "討伐任務", "移動到附近城鎮", "停止" ) ) {
+		case 1:
+			mes .@npc_name$;
+			mes "若在這片菲音斯原野、我視線所及的這片原野擊殺 80 隻魔物，學會會認可你的功績並給予經驗值。";
+			next;
+			if (select( "接受", "拒絕" ) == 2) {
+				mes .@npc_name$;
+				mes "抱歉";
+				close;
+			}
+			setquest 8680;
+			mes .@npc_name$;
+			mes "好。";
+			mes "我會確認這裡的族群是否受到控制。";
+			close;
+		case 2:
+			mes .@npc_name$;
+			mes "離這裡最近的地方是 ^0033FF菲音斯^000000，";
+			mes "如果你有" + .@item_name$ + "，請給我一瓶……我就傳送你。";
+			next;
+			if (select( "給我 1 瓶" + .@item_name$ + "前往菲音斯", "否" ) == 2) {
+				mes .@npc_name$;
+				mes "啊……那我該怎麼辦？";
+				close;
+			}
+			if (countitem(1000374) < 1) {
+				mes .@npc_name$;
+				mes "你似乎沒有" + .@item_name$ + "?";
+				close;
+			}
+			delitem 1000374,1;	// Brilliant_Soda
+			warp "veins",208,124;
+			end;
+		case 3:
+			mes .@npc_name$;
+			mes "抱歉";
+			close;
+		}
+		end;
+	case 0:
+	case 1:
+		mes .@npc_name$;
+		mes "請擊殺這附近的 80 隻魔物。";
+		mes "……什麼？移動服務？";
+		next;
+		mes .@npc_name$;
+		mes "離這裡最近的地方是 ^0033FF菲音斯^000000，";
+		mes "如果你有" + .@item_name$ + "，請給我一瓶……我就傳送你。";
+		mes "哈～最近很受歡迎，但我沒辦法去買。";
+		next;
+		if (select( "給我 1 瓶" + .@item_name$ + "前往菲音斯", "否" ) == 2) {
+			mes .@npc_name$;
+			mes "啊……那我該怎麼辦？";
+			close;
+		}
+		if (countitem(1000374) < 1) {
+			mes .@npc_name$;
+			mes "你似乎沒有" + .@item_name$ + "?";
+			close;
+		}
+		delitem 1000374,1;	// Brilliant_Soda
+		warp "veins",208,124;
+		end;
+	case 2:
+		mes .@npc_name$;
+		mes "啊，冒險者！你的表現我看得很清楚。辛苦了。";
+		next;
+		mes .@npc_name$;
+		mes "無論什麼事，適量真的很重要，對吧？";
+		erasequest 8680;
+		setquest 8679;
+		getexp 209440,193440;
+		close;
+	}
+	end;
+
+OnInit:
+	setunittitle getnpcid(0), "<Juno Monster Society>";
+
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "BaseLevel >= 95 && checkquest(8680,HUNTING) == -1 && checkquest(8679,PLAYTIME) == -1" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(8679,PLAYTIME) == 2" );
+	questinfo( QTYPE_DAILYQUEST, QMARK_YELLOW, "checkquest(8680,HUNTING) == 2" );
+	end;
+}

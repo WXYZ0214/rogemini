@@ -1,0 +1,357 @@
+//===== 自由仙境 天工系統：核心 (R版三轉) ==========================
+//= 檔案：npc/custom/天工_核心.txt（Big5／CP950＋CRLF）
+//= 2026-12-19 R版三轉重構：
+//=   - 每日天工經驗上限 2,270（總計 102,300 → 最快 45 天滿 10 級）
+//=   - 5 格詞條：第 1 格煉器(420..429)、第 2 格陣法(400..409)、第 3～5 格鑄造(440..449)
+//=   - 4 大生活職業：TG_JOB (1煉器師/2陣法師/3符文師/4煉丹師)，TG_JOB_LV 0..10
+//==============================================================
+
+// 天工經驗：Lv n -> n+1 需要 100 << n（0->1 為 100，合計 102,300）
+// 每日上限 2,270 經驗（102,300 / 2,270 = 45.06 天，確保最少 45 天滿級）
+function	script	F_TG_AddExp	{
+	if (TG_LV >= 10)
+		return;
+	.@today = gettime(DT_YYYYMMDD);
+	if (TG_EXP_DAY != .@today) {
+		TG_EXP_DAY = .@today;
+		TG_EXP_TODAY = 0;
+	}
+	.@cap = 2270;
+	if (TG_EXP_TODAY >= .@cap) {
+		if (!@tg_cap_msg) {
+			@tg_cap_msg = 1;
+			dispbottom "【天工】今日天工經驗已達上限（" + .@cap + "），明天可繼續累積。", 0xFFCC00;
+		}
+		return;
+	}
+	.@add = getarg(0);
+	if (TG_EXP_TODAY + .@add > .@cap)
+		.@add = .@cap - TG_EXP_TODAY;
+	TG_EXP_TODAY += .@add;
+	TG_EXP += .@add;
+	while (TG_LV < 10 && TG_EXP >= (100 << TG_LV)) {
+		TG_EXP -= (100 << TG_LV);
+		TG_LV++;
+		specialeffect2 EF_ANGEL2;
+		dispbottom "【天工】天工等級提升到 " + TG_LV + " 級！", 0x00FFFF;
+		if (TG_LV >= 10) {
+			TG_EXP = 0;
+			announce "【天工】恭喜 " + strcharinfo(0) + " 的天工等級達到 10 級，成為一代天工宗師！", bc_all, 0x00FFFF;
+		}
+	}
+	if (TG_EXP_TODAY >= .@cap && !@tg_cap_msg) {
+		@tg_cap_msg = 1;
+		dispbottom "【天工】今日天工經驗已達上限（" + .@cap + "），明天可繼續累積。", 0xFFCC00;
+	}
+	return;
+}
+
+function	script	F_TG_JobName	{
+	.@j = getarg(0);
+	if (.@j == 1) return "煉器師";
+	if (.@j == 2) return "陣法師";
+	if (.@j == 3) return "符文師";
+	if (.@j == 4) return "煉丹師";
+	return "未就職";
+}
+
+function	script	F_TG_AddJobExp	{
+	if (TG_JOB <= 0 || TG_JOB_LV >= 10)
+		return;
+	TG_JOB_EXP += getarg(0);
+	while (TG_JOB_LV < 10 && TG_JOB_EXP >= (100 << TG_JOB_LV)) {
+		TG_JOB_EXP -= (100 << TG_JOB_LV);
+		TG_JOB_LV++;
+		specialeffect2 EF_ANGEL2;
+		dispbottom "【天工副職】" + callfunc("F_TG_JobName", TG_JOB) + "等級提升到 " + TG_JOB_LV + " 級！", 0x00FFAA;
+		if (TG_JOB_LV >= 10) {
+			TG_JOB_EXP = 0;
+			announce "【天工副職】恭喜 " + strcharinfo(0) + " 的「" + callfunc("F_TG_JobName", TG_JOB) + "」達到滿級 10 級！", bc_all, 0x00FFAA;
+		}
+	}
+	return;
+}
+
+// 精力上限：VIP（@vip_level >= 4）150，其餘 100
+function	script	F_TG_EnCap	{
+	if (@vip_level >= 4)
+		return 150;
+	return 100;
+}
+
+// 結算並回傳目前精力（每 360 秒 +1，只在低於上限時累積）
+function	script	F_TG_En	{
+	.@cap = callfunc("F_TG_EnCap");
+	.@now = gettimetick(2);
+	if (#TG_EN_T == 0) {
+		#TG_EN = .@cap;
+		#TG_EN_T = .@now;
+		return #TG_EN;
+	}
+	if (#TG_EN >= .@cap) {
+		#TG_EN_T = .@now;
+		return #TG_EN;
+	}
+	.@n = (.@now - #TG_EN_T) / 360;
+	if (.@n > 0) {
+		.@e = #TG_EN + .@n;
+		if (.@e >= .@cap) {
+			#TG_EN = .@cap;
+			#TG_EN_T = .@now;
+		} else {
+			#TG_EN = .@e;
+			#TG_EN_T += .@n * 360;
+		}
+	}
+	return #TG_EN;
+}
+
+// 扣精力：callfunc("F_TG_EnUse",<點數>) -> 1 已扣／0 不足（不足時不扣）
+function	script	F_TG_EnUse	{
+	if (callfunc("F_TG_En") < getarg(0))
+		return 0;
+	#TG_EN -= getarg(0);
+	return 1;
+}
+
+// 取得影子武器欄的對應工具
+function	script	F_TG_ToolIdx	{
+	.@cat = getarg(0);
+	.@idx = getequipidx(EQI_SHADOW_WEAPON);
+	if (.@idx < 0) {
+		dispbottom "【天工】請先把" + $@TG_TOOL$[.@cat] + "裝備在影子武器欄。", 0xFF6666;
+		return -1;
+	}
+	.@base = 39880 + (.@cat - 1) * 4;
+	.@nid = getinventoryinfo(.@idx, 0);
+	if (.@nid < .@base || .@nid > .@base + 3) {
+		dispbottom "【天工】影子武器欄的不是" + $@TG_TOOL$[.@cat] + "，無法" + $@TG_ACT$[.@cat] + "。", 0xFF6666;
+		return -1;
+	}
+	if (getinventoryinfo(.@idx, 12) != 303) {
+		dispbottom "【天工】這把工具沒有耐久資料，請向天工雜貨商或煉器師取得正規工具。", 0xFF6666;
+		return -1;
+	}
+	if (getinventoryinfo(.@idx, 17) < 1) {
+		dispbottom "【天工】這把工具耐久已歸零，請至普隆德拉 181,204 找天工雜貨商修復！", 0xFF6666;
+		return -1;
+	}
+	@tg_tooltier = .@nid - .@base;
+	return .@idx;
+}
+
+// 工具耐久 -1
+function	script	F_TG_Wear	{
+	.@idx = getarg(0);
+	.@nid = getinventoryinfo(.@idx, 0);
+	.@tier = (.@nid - 39880) % 4;
+	.@d = getinventoryinfo(.@idx, 17) - 1;
+	if (.@d <= 0) {
+		if (.@tier == 0) {
+			delitemidx .@idx, 1;
+			dispbottom "【天工】凡階工具耐久歸零，已經損壞！", 0xFF6666;
+		} else {
+			setinventoryinfo(.@idx, 17, 0, 3);
+			updateinventory;
+			dispbottom "【天工】高階工具耐久已歸零（工具保留），請至普隆德拉 181,204 修復！", 0xFFCC00;
+		}
+		return 0;
+	}
+	setinventoryinfo(.@idx, 17, .@d, 3);
+	if (.@d <= 10 || .@d % 5 == 0)
+		updateinventory;
+	if (.@d == 10)
+		dispbottom "【天工】工具耐久只剩 10，請準備替換！", 0xFFCC00;
+	return .@d;
+}
+
+// 抽結果：回傳 0 沒挖到／1 凡／2 靈／3 珍／4 絕
+function	script	F_TG_RollTier	{
+	.@lv = TG_LV;
+	if (.@lv < 0) .@lv = 0;
+	if (.@lv > 10) .@lv = 10;
+	.@is_mine = getarg(0, 0);
+	.@tt = @tg_tooltier;
+	.@miss = (40 - 3 * .@lv) * 10;
+	if (rand(1000) < .@miss)
+		return 0;
+	setarray .@lv0[1], 1000, 0, 0, 0;
+	setarray .@lv1[1], 880, 120, 0, 0;
+	setarray .@lv2[1], 780, 220, 0, 0;
+	setarray .@lv3[1], 680, 320, 0, 0;
+	setarray .@lv4[1], 560, 410, 30, 0;
+	setarray .@lv5[1], 480, 460, 60, 0;
+	setarray .@lv6[1], 400, 500, 100, 0;
+	setarray .@lv7[1], 320, 500, 170, 10;
+	setarray .@lv8[1], 250, 480, 250, 20;
+	setarray .@lv9[1], 180, 440, 340, 40;
+	setarray .@lv10[1], 120, 380, 420, 80;
+	copyarray .@p[1], getd(".@lv" + .@lv + "[1]"), 4;
+	if (.@tt == 1 && .@p[3] > 0) {
+		.@p[3] += 10; .@p[1] -= 10;
+	} else if (.@tt == 2 && .@p[3] > 0) {
+		.@p[3] += 20; .@p[1] -= 20;
+		if (.@p[4] > 0) { .@p[4] += 10; .@p[1] -= 10; }
+	} else if (.@tt == 3 && .@p[3] > 0) {
+		.@p[3] += 20; .@p[1] -= 20;
+		if (.@p[4] > 0) { .@p[4] += 20; .@p[1] -= 20; }
+	}
+	if (.@is_mine) {
+		.@d3 = .@p[3] - (.@p[3] / 2);
+		.@d4 = .@p[4];
+		.@p[3] /= 2;
+		.@p[4] = 0;
+		.@p[1] += .@d3 + .@d4;
+	}
+	.@r = rand(1000);
+	for (.@t = 1; .@t <= 4; .@t++) {
+		if (.@r < .@p[.@t])
+			return .@t;
+		.@r -= .@p[.@t];
+	}
+	return 1;
+}
+
+function	script	F_TG_Roll	{
+	@tg_tooltier = getarg(1, 0);
+	return callfunc("F_TG_RollTier", getarg(2, 0));
+}
+
+function	script	F_TG_PickId	{
+	setarray .@off[1], 0, 5, 11, 16;
+	setarray .@cnt[1], 5, 6, 5, 4;
+	return $@TG_BASE[getarg(0)] + .@off[getarg(1)] + rand(.@cnt[getarg(1)]);
+}
+
+function	script	F_TG_GainExp	{
+	setarray .@xp[0], 1, 2, 5, 10, 30;
+	callfunc "F_TG_AddExp", .@xp[getarg(0)];
+	return;
+}
+
+// 詞條文字：callfunc("F_TG_OptDesc",<詞條ID>,<數值>,<參數>)
+function	script	F_TG_OptDesc	{
+	.@id = getarg(0);
+	if (.@id <= 0)
+		return "（空）";
+	if (.@id >= 400 && .@id <= 409) {
+		.@k = .@id - 400;
+		.@sign$ = (.@k <= 3 || .@k == 8) ? "-" : "+";
+		return "陣法：" + $@TG_ZN$[.@k] + " " + .@sign$ + getarg(1) + $@TG_ZNU$[.@k] + "（" + getarg(2) + "級）";
+	}
+	if (.@id >= 420 && .@id <= 429) {
+		.@k = .@id - 420;
+		.@sign$ = (.@k == 9) ? "-" : "+";
+		return "煉器：" + $@TG_RN$[.@k] + " " + .@sign$ + getarg(1) + $@TG_RNU$[.@k] + "（" + getarg(2) + "級）";
+	}
+	if (.@id >= 440 && .@id <= 449) {
+		.@k = .@id - 440;
+		return "鑄造：" + $@TG_AN$[.@k] + " +" + getarg(1) + $@TG_ANU$[.@k] + "（" + getarg(2) + "級）";
+	}
+	return "其他詞條（" + .@id + "）";
+}
+
+function	script	F_TG_Info	{
+	.@en = callfunc("F_TG_En");
+	.@today = gettime(DT_YYYYMMDD);
+	.@texp = (TG_EXP_DAY == .@today) ? TG_EXP_TODAY : 0;
+	if (TG_LV >= 10)
+		dispbottom "【天工】天工等級 10（已滿級）", 0x00FFFF;
+	else
+		dispbottom "【天工】天工等級 " + TG_LV + "（經驗 " + TG_EXP + " / " + (100 << TG_LV) + "｜今日經驗 " + .@texp + " / 2270）", 0x00FFFF;
+	dispbottom "【天工】副職：" + callfunc("F_TG_JobName", TG_JOB) + (TG_JOB > 0 ? (TG_JOB_LV >= 10 ? " Lv.10（已滿級）" : " Lv." + TG_JOB_LV + "（經驗 " + TG_JOB_EXP + " / " + (100 << TG_JOB_LV) + "）") : ""), 0x00FFAA;
+	dispbottom "【天工】精力 " + .@en + " / " + callfunc("F_TG_EnCap") + "（每 6 分鐘回復 1 點）　鑄造祝福值 " + (TG_BLESS_LV > 0 ? TG_BLESS : 0) + " / 10" + (TG_BLESS > 0 && TG_BLESS_LV > 0 ? "（針對鑄造 Lv." + TG_BLESS_LV + "）" : ""), 0x00FFFF;
+	if (@tg_pill_bless > 0 || @tg_talisman > 0)
+		dispbottom "【天工】強化增益：" + (@tg_pill_bless > 0 ? "祝福丹+" + @tg_pill_bless + "% " : "") + (@tg_talisman > 0 ? "防退護符生效中" : ""), 0xFFCC00;
+	.@idx = getequipidx(EQI_SHADOW_WEAPON);
+	if (.@idx >= 0) {
+		.@nid = getinventoryinfo(.@idx, 0);
+		if (.@nid >= 39880 && .@nid <= 39907 && getinventoryinfo(.@idx, 12) == 303)
+			dispbottom "【天工】影子武器欄：" + $@TG_TIER$[(.@nid - 39880) % 4 + 1] + "階" + $@TG_TOOL$[(.@nid - 39880) / 4 + 1] + "，耐久 " + getinventoryinfo(.@idx, 17), 0x00FFFF;
+	}
+	.@cap = (@vip_level >= 4) ? 6 : 4;
+	.@now = gettimetick(2);
+	for (.@i = 0; .@i < 6; .@i++) {
+		if (TG_FS[.@i] > 0) {
+			if (TG_FT[.@i] <= .@now)
+				.@ripe++;
+			else
+				.@grow++;
+		}
+	}
+	dispbottom "【天工】靈田 " + .@cap + " 格：可收成 " + .@ripe + "、生長中 " + .@grow + "（普隆德拉 181,195）｜工坊 187,204｜委託台 187,201", 0x00FFFF;
+	return;
+}
+
+-	script	天工核心::TG_Core	-1,{
+	end;
+
+OnInit:
+	setarray $@TG_TOOL$[1], "礦鎬", "伐木斧", "藥鋤", "釣竿", "聚氣瓶", "考古鏟", "捕蟲網";
+	setarray $@TG_ACT$[1], "挖礦", "伐木", "採藥", "釣魚", "採露", "考古", "捕蟲";
+	setarray $@TG_TIER$[1], "凡", "靈", "珍", "絕";
+	setarray $@TG_BASE[1], 39700, 39780, 39760, 39740, 39800, 39820, 39860, 39840;
+	// 鑄造 440..449
+	setarray $@TG_AN$[0], "MaxHP", "MaxSP", "STR", "AGI", "VIT", "INT", "DEX", "LUK", "ATK%", "MATK%";
+	setarray $@TG_ANU$[0], "%", "%", "", "", "", "", "", "", "%", "%";
+	// 煉器 420..429
+	setarray $@TG_RN$[0], "ATK", "MATK", "物理對BOSS傷", "魔法對BOSS傷", "無視物理防禦", "無視魔法防禦", "暴擊傷害", "遠距離物傷", "全屬性魔傷", "變動詠唱";
+	setarray $@TG_RNU$[0], "", "", "%", "%", "%", "%", "%", "%", "%", "%";
+	// 陣法 400..409
+	setarray $@TG_ZN$[0], "受BOSS傷害", "受人形傷害", "受惡魔傷害", "受不死傷害", "DEF", "MDEF", "完全迴避", "治癒量", "SP消耗", "全屬性抗性";
+	setarray $@TG_ZNU$[0], "%", "%", "%", "%", "", "", "", "%", "%", "%";
+	// 材料中文名（index = 道具編號 - 39700）
+	setarray $@TG_NM$[20], "粗製野豬皮", "柔韌兔皮", "灰狼皮", "堅硬蛇蛻", "蠻牛生皮", "疾風豹皮", "烈焰狐皮", "寒冰熊皮", "鐵甲犀皮", "幽影蝙蝠膜", "雷紋獅皮", "千年靈鹿皮", "劇毒蠍甲片", "熔岩魔虎皮", "冰晶雪豹皮", "古代巨獸筋皮", "龍鱗軟皮", "鳳凰尾羽絨皮", "麒麟瑞獸皮", "虛空獸皮";
+	setarray $@TG_NM$[0], "青崗岩", "粗鐵原礦", "灰石英", "赤銅碎塊", "白石灰岩", "玄鐵礦石", "寒冰玉", "烈焰石", "青風晶", "黃土靈石", "秘銀原石", "紫雷晶石", "龍紋黑曜石", "幽冥陰鐵", "太陽真火石", "星辰砂", "虛空結晶", "天外隕鐵", "太初靈玉", "混沌原石";
+	setarray $@TG_NM$[60], "止血青草", "甘露葉", "野薄荷", "苦參根", "蒲公英絨", "凝血花", "紫雲草", "寒潭蓮子", "赤焰菇", "碧波藤", "百年黃精", "七彩靈芝", "龍涎草", "天山雪蓮", "幽冥彼岸花", "地心火蓮", "千年人參王", "涅槃鳳凰草", "九葉還魂草", "太初菩提葉";
+	setarray $@TG_NM$[80], "粗松原木", "柔韌柳枝", "硬橡樹幹", "青竹節", "白樺樹皮", "鐵力木", "紫檀木心", "寒冰冷杉", "炎陽火槐", "靈泉松脂", "幽暗藤蔓", "雷擊棗木", "千年銀杏木", "沉香靈木", "血龍木", "建木枝椏", "遠古琥珀", "世界樹嫩枝", "涅槃梧桐木", "混沌神木芯";
+	setarray $@TG_NM$[40], "溪流草魚", "銀鱗鯉魚", "河蚌", "泥鰍王", "水晶小蝦", "靈霧鰻魚", "赤甲靈蟹", "寒潭冰魚", "深海章魚墨囊", "碧眼龜殼", "發光水母膠質", "龍鯉", "蛟龍舊鱗", "水靈珠", "潮汐珍珠", "海淵獸血晶", "沉船生鏽寶箱", "古老防水殘卷", "定海神珠碎片", "龍王逆鱗";
+	setarray $@TG_NM$[100], "清晨草露", "靜水微汽", "微風之息", "凡土塵埃", "餘燼火星", "霜雪結晶", "炙熱地火", "沼澤瘴氣", "碧空雲氣", "陰冷墓霧", "朝陽紫氣", "太陰月華", "太陽真精", "九天雷精", "幽冥鬼火", "浩然正氣凝珠", "虛空星屑", "天劫餘雷", "混沌初氣", "時光之露";
+	setarray $@TG_NM$[120], "生鏽銅錢", "碎裂陶片", "褪色布帛", "磨損鐵鏃", "模糊石碑碎塊", "古舊斷劍", "殘缺陣盤", "古代玉簡", "獸骨占卜牌", "青銅殘片", "破損皮卷", "上古銘文拓片", "失落城邦鑰匙", "封印的青銅盒", "殘破神器胚體", "染血的古老日記", "未鑑定古董法寶", "失傳的陣法總綱", "創世石板碎片", "天機星盤殘件";
+	setarray $@TG_NM$[140], "靈米種子", "碧玉茶苗", "凡品草籽", "泥鰍魚苗", "白玉蘿蔔種", "紫雲草籽", "靈泉蓮藕", "龍牙米種", "赤血果核", "寒霜莓種", "銀鱗鯉魚苗", "蟠桃果核", "朱果種子", "悟道茶葉苗", "龍鯉魚苗", "菩提樹幼苗", "不死藥種", "世界樹種籽", "人參果核", "混沌青蓮蓮子";
+	setarray $@TG_NM$[160], "野蜂蜜", "普通蜂蠟", "桑蠶絲", "青色甲蟲殼", "螢火蟲尾粉", "百花靈蜜", "冰蠶絲", "鐵背蜈蚣殼", "赤尾毒蠍腺體", "幻影蝶翼粉", "黃金蜂皇漿", "天蠶銀絲", "嗜血魔蛛絲", "雷電螳螂鐮刃", "寒冰玉蜂針", "噬靈蟲甲殼", "虛空蝶翼", "九天玄蠶金絲", "蠱王心臟", "遠古聖甲蟲化石";
+	bindatcmd "tg", "TG_Core::OnAtTg", 0, 99;
+	bindatcmd "tgadmin", "TG_Core::OnAtTgAdmin", 99, 99;
+	end;
+
+OnPCStatCalcEvent:
+	for (.@i = 0; .@i < 10; .@i++) {
+		setd "@TG_FC_" + .@i, 0;
+		setd "@TG_RC_" + .@i, 0;
+		setd "@TG_AC_" + .@i, 0;
+	}
+	end;
+
+OnAtTg:
+	callfunc "F_TG_Info";
+	end;
+
+OnAtTgAdmin:
+	.@k$ = .@atcmd_parameters$[0];
+	.@v = atoi(.@atcmd_parameters$[1]);
+	if (.@k$ == "lv") {
+		if (.@v < 0) .@v = 0;
+		if (.@v > 10) .@v = 10;
+		TG_LV = .@v;
+		TG_EXP = 0;
+	} else if (.@k$ == "exp") {
+		callfunc "F_TG_AddExp", .@v;
+	} else if (.@k$ == "en") {
+		#TG_EN = .@v;
+		#TG_EN_T = gettimetick(2);
+	} else if (.@k$ == "bless") {
+		TG_BLESS = .@v;
+	} else if (.@k$ == "job") {
+		if (.@v >= 0 && .@v <= 4) TG_JOB = .@v;
+	} else if (.@k$ == "jlv") {
+		if (.@v < 0) .@v = 0;
+		if (.@v > 10) .@v = 10;
+		TG_JOB_LV = .@v;
+		TG_JOB_EXP = 0;
+	} else {
+		dispbottom "用法：@tgadmin lv|exp|en|bless|job|jlv <數值>";
+		end;
+	}
+	callfunc "F_TG_Info";
+	end;
+}

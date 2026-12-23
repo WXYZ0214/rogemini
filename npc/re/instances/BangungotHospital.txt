@@ -1,0 +1,1209 @@
+//===== rAthena Script ======================================= 
+//= 班古特 Hospital 2F
+//===== By: ================================================== 
+//= Euphy
+//===== Current Version: ===================================== 
+//= 1.3
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Save the hospital in Port Malaya from 班古特.
+//= Part of the "Nurse in Port Malaya" quest.
+//===== Additional Comments: ================================= 
+//= 1.0 First version. [Euphy]
+//= 1.1 Added GM management function. [Euphy]
+//= 1.2 Added VIP features. [Euphy]
+//= 1.3 Bugs fixed. [Capuche]
+//============================================================ 
+
+// Instance Creation :: ma_hos_enter
+//============================================================
+ma_dun01,147,10,5	script	護士梅內#ma_dun01::Nurse#ma_dun01	4_F_NURSE,{
+	if (BaseLevel < 100)
+		end;
+	.@party_id = getcharid(1);
+	cutin "malaya_nurseB",2;
+
+	if (checkquest(9223,PLAYTIME) >= 0) erasequest 9223; // FreeRO daily-count: no cooldown
+	switch( checkquest(9223,PLAYTIME) ) {// Will there be Peace at the Hospital?
+	case -1:
+		switch( isbegin_quest(9222) ) {// Get Rid of 班古特 from Hospital 2F
+		case 0:
+			if (.@party_id == 0) {
+				if (malaya_bang == 30) {
+					malaya_bang = 31;
+					changequest 11302,11303;
+					callsub S_Closed;
+				}
+				else if (malaya_bang == 31)
+					callsub S_Closed;
+				else
+					callsub S_NoParty;
+			}
+			if (checkquest(11309,HUNTING) == 2) {
+				mes "[護士梅內]";
+				mes "你打倒班古特了！";
+				mes "護士可能正在";
+				mes "醫院門前等你！";
+				close2;
+				cutin "",255;
+				end;
+			}
+			switch( checkquest(9224,PLAYTIME) ) {// Explore Hospital 2F
+			case -1:
+				if (malaya_bang == 30) {
+					malaya_bang = 31;
+					changequest 11302,11303;
+					callsub S_Closed;
+				}
+				else if (malaya_bang == 31)
+					callsub S_Closed;
+				else if (malaya_bang > 39)
+					callsub S_Enter, false;
+				else {
+					mes "[護士梅內]";
+					mes "…………";
+					close2;
+					cutin "",255;
+					end;
+				}
+			case 0:
+			case 1:
+				mes "[護士梅內]";
+				mes "現在通往二樓的";
+				mes "入口";
+				mes "已經關閉了。";
+				next;
+				mes "[護士梅內]";
+				mes "想再次";
+				mes "上二樓的話，";
+				mes "等過一段時間後";
+				mes "再來開啟大門。";
+				close2;
+				cutin "",255;
+				end;
+			case 2:
+				if (checkquest(11309,HUNTING) == -1)
+					callsub S_NoParty;
+				if (isbegin_quest(11309) == 1) {
+					mes "[護士梅內]";
+					mes "從二樓的班古特那裡";
+					mes "你平安回到了這裡！！";
+					next;
+					mes "[護士梅內]";
+					mes "想再次";
+					mes "上二樓的話，";
+					mes "請來找我。";
+					completequest 9224;
+					erasequest 9224;
+					close2;
+					cutin "",255;
+					end;
+				}
+				// isbegin_quest(11309) == 2, HUNTING == 0 or HUNTING == 1
+				if (malaya_bang > 39)
+					callsub S_Enter, true;
+				else {
+					mes "[護士梅內]";
+					mes "……";
+					close2;
+					cutin "",255;
+					end;
+				}
+			}
+		case 1:
+			if (.@party_id == 0)
+				callsub S_NoParty;
+			if (malaya_bang < 40) {
+				mes "[護士梅內]";
+				mes "……？";
+				mes "現在無法";
+				mes "上二樓。";
+				close2;
+				cutin "",255;
+				end;
+			}
+			if (checkquest(9222,HUNTING) == 0 || checkquest(9222,HUNTING) == 1) {
+				switch( checkquest(9224,PLAYTIME) ) {// Explore Hospital 2F
+				case -1:
+					mes "[護士梅內]";
+					mes "這是致命的狀況。";
+					mes "這就是無法上";
+					mes "二樓的原因。";
+					close2;
+					cutin "",255;
+					end;
+				case 0:
+				case 1:
+					mes "[護士梅內]";
+					mes "通往醫院二樓";
+					mes "要再次上二樓嗎？";
+					callsub S_Enter, false, false;
+				case 2:
+					callsub S_Enter, true;
+				}
+			}
+			// else
+			if (checkweight(607,11) == 0) {
+				mes "[護士梅內]";
+				mes "你攜帶的東西太多了。";
+				mes "請減少物品之後";
+				mes "再來找我。";
+				close2;
+				cutin "",255;
+				end;
+			}
+			if (checkweight(607,1) == 0) {
+				mes "[護士梅內]";
+				mes "太重了。";
+				mes "請減輕重量，然後";
+				mes "再來找我。";
+				close2;
+				cutin "",255;
+				end;
+			}
+			callsub S_Complete, true;
+			getexp 500000,0;
+			if (VIP_SCRIPT == 0 || vip_status(VIP_STATUS_ACTIVE))
+				getitem 6499,7;// Ancient_Grudge
+			else
+				getitem 6499,5;
+			close2;
+			cutin "",255;
+			end;
+		case 2:
+			callsub S_Complete, true;
+			close2;
+			cutin "",255;
+			end;
+		}
+	case 0:
+	case 1:
+		callsub S_Complete, false;
+		close2;
+		cutin "",255;
+		end;
+	case 2:
+		if (.@party_id == 0)
+			callsub S_NoParty;
+		else if (malaya_bang > 39)
+			callsub S_Enter, true;
+		else {
+			mes "[護士梅內]";
+			mes "……";
+			close2;
+			cutin "",255;
+			end;
+		}
+	}
+
+S_Closed:
+	mes "[護士梅內]";
+	mes "- 護士進來之後，通往一樓的門";
+	mes "就關上了？";
+	mes "我在後面叫她，";
+	mes "她卻沒有回應。 -";
+	close2;
+	cutin "",255;
+	end;
+
+S_Complete:
+	mes "[護士梅內]";
+	mes "你從二樓的班古特那裡平安回來了！！";
+	mes "然而，事情";
+	mes "還沒有真正結束。";
+	next;
+	mes "[護士梅內]";
+	mes "我很確定它";
+	mes "不會輕易消失。";
+	mes "我不知道班古特";
+	mes "之後會發生什麼，所以";
+	mes "過一段時間後";
+	mes "請回來找我。";
+	if (getarg(0) == true) {
+		completequest 9222;
+		erasequest 9222;
+		completequest 9224;
+		erasequest 9224;
+		setquest 9223;
+	}
+	return;
+
+S_NoParty:
+	mes "- 我想……";
+	mes "我沒辦法單獨跟他談。";
+	mes "組好隊伍登記之後";
+	mes "再讓我試著說說看。 -";
+	close2;
+	cutin "",255;
+	end;
+
+S_Enter:
+	.@md_name$ = "Bangungot Hospital 2F";
+	if (getarg(1,1) == true) {
+		if (is_party_leader() == true)
+			.@menu$ = "準備進入二樓。";
+		mes "[護士梅內]";
+		if (getarg(0) == false) {
+			mes "那個故事我已經聽過了，";
+			mes "所以大致都了解。";
+			mes "你打算怎麼做？";
+			mes "想要";
+			mes "上二樓嗎？";
+		}
+		else {
+			mes "你回來了……";
+			mes "有個壞消息。";
+			mes "我聽說";
+			mes "班古特";
+			mes "又出現了。";
+			next;
+			mes "[護士梅內]";
+			mes ""+ strcharinfo(0) +" 的協助，醫院已經開啟了。";
+			mes "又需要你了。";
+			mes "請你再";
+			mes "給我一次機會好嗎？";
+		}
+	}
+	next;
+	switch( select( .@menu$, "進入二樓。", "不進入。" ) ) {
+	case 1:
+		if (instance_create(.@md_name$) < 0) {
+			mes "[護士梅內]";
+			mes "發生了危急狀況。";
+			mes "你無法上二樓。";
+			break;
+		}
+		mes "[護士梅內]";
+		mes "我們正在準備";
+		mes "上二樓。";
+		mes "在二樓";
+		mes "流傳著一個亂七八糟的謠言：";
+		mes "死掉的人沒有死透。";
+		mes "請參考這個傳聞。";
+		next;
+		mes "[護士梅內]";
+		mes "當一切都結束時，";
+		mes "請再跟我說一次話。";
+		mes "真的非常感謝。";
+		break;
+	case 2:
+		switch( instance_enter(.@md_name$) ) {
+		case IE_OTHER:
+			mes "[護士梅內]";
+			mes "發生了危急狀況。";
+			mes "你無法上二樓。";
+			break;
+		case IE_NOINSTANCE:
+			mes "[護士梅內]";
+			mes "你現在無法";
+			mes "上二樓。";
+			break;
+		case IE_NOMEMBER:
+			mes "[護士梅內]";
+			mes "一個人";
+			mes "上二樓太危險了。";
+			mes "請帶著";
+			mes "幾個人一起過來。";
+			break;
+		case IE_OK:
+			mapannounce "ma_dun01", getpartyname(getcharid(1)) + " 隊伍的 " + strcharinfo(0) + " 成員進入了 " + .@md_name$ + ".",bc_map,"0x00ff99";
+			if (getarg(0) == true) {
+				if (checkquest(9223) > -1) {
+					completequest 9223;
+					erasequest 9223;
+				}
+				if (checkquest(9222) > -1)
+					erasequest 9222;
+				if (checkquest(9224) > -1)
+					erasequest 9224;
+				setquest 9222;
+			}
+			if (isbegin_quest(9224) == 0)
+				setquest 9224;
+			cutin "",255;
+			//warp "1@ma_h",40,157;
+			end;
+		}
+		break;
+	case 3:
+		mes "[護士梅內]";
+		mes "好吧。";
+		mes "如果你改變主意，就再過來吧。";
+		break;
+	}
+	close2;
+	cutin "",255;
+	end;
+}	
+
+// GM Management NPC :: ma_hos_enter_2
+//============================================================
+sec_in02,27,30,0	script	班古特之門::班古特 Gate	2_MONEMUS,{
+	mes "暗號";
+	next;
+	if (callfunc("F_GM_NPC","1854",1) == 0) {
+		mes "祝好運。";
+		close;
+	}
+	switch(select("領取 9222:領取 9223:刪除 9222:刪除 9223:領取 9224:刪除 9224:領取 malaya_bang 30:領取 malaya_bang 40:領取 11309:刪除 11309:取消")) {
+		case 1: setquest 9222; end;
+		case 2: setquest 9223; end;
+		case 3: erasequest 9222; end;
+		case 4: erasequest 9223; end;
+		case 5: setquest 9224; end;
+		case 6: erasequest 9224; end;
+		case 7: malaya_bang = 30; end;
+		case 8: malaya_bang = 40; end;
+		case 9: setquest 11309; end;
+		case 10: completequest 11309; end;
+		case 11: end;
+	}
+}
+
+// Instance Scripts :: ma_hos
+//============================================================
+1@ma_h,43,157,0	script	#Memorial Start	HIDDEN_WARP_NPC,2,2,{
+	end;
+OnTouch:
+	if ('disablenpc == 0) {
+		'disablenpc = 1;
+		mapannounce 'map_name$, "班古特 : 你這個愚蠢的 " + strcharinfo(0) + " ....",bc_map,"0xFF82FF";
+		mapannounce 'map_name$, "班古特 : 趁你還沒死，快逃出去……",bc_map,"0xFF82FF";
+		areamonster 'map_name$,44,156,46,158,"班古特的曼庫庫蘭",2339,1,instance_npcname("#Memorial Start") + "::OnMyMobDead";
+		donpcevent instance_npcname("#Memorial Start_time") + "::OnEnable";
+	}
+	end;
+OnMyMobDead:
+	initnpctimer;
+	end;
+OnTimer1000:
+	if (mobcount('map_name$,instance_npcname("#Memorial Start") + "::OnMyMobDead") < 1) {
+		donpcevent instance_npcname("#Ward1 Entry") + "::OnEnable1";
+		donpcevent instance_npcname("#Memorial Start_time") + "::OnDisable";
+		mapannounce 'map_name$, "班古特 : 這裡就是你的噩夢開始的地方……",bc_map,"0xFF82FF";
+		disablenpc instance_npcname("#Memorial Start");
+	}
+	stopnpctimer;
+	end;
+}
+
+1@ma_h,43,157,0	script	#Memorial Start_time	HIDDEN_WARP_NPC,{// 2,2
+	end;
+OnEnable:
+	specialeffect EF_BAT2,AREA,instance_npcname("#Memorial Start"); 
+	initnpctimer;
+	end;
+OnDisable:
+	stopnpctimer;
+	end;
+OnTimer5000:
+	mapannounce 'map_name$, "班古特 : 你救不了任何人……你贏不了我的。",bc_map,"0xFF82FF";
+	end;
+OnTimer10000:
+	mapannounce 'map_name$, "班古特 : 哈哈哈哈哈哈哈哈哈！！！",bc_map,"0xFF82FF";
+	stopnpctimer;
+	end;
+OnInstanceInit:
+	disablenpc instance_npcname("#Memorial Start_time");
+	end;
+}
+
+1@ma_h,46,165,0	script	#Ward1 Entry	HIDDEN_WARP_NPC,{ //3,3
+	end;
+OnEnable1:
+	.@npc_name$ = instance_npcname(strnpcinfo(0));
+	.@label$ = .@npc_name$ + "::OnMyMobDead";
+	enablenpc .@npc_name$;
+	specialeffect EF_BAT2;
+	switch(atoi(charat(strnpcinfo(2),4))) {
+	case 1:
+		areamonster 'map_name$,49,171,51,173,"班古特的曼庫庫蘭",2339,1,.@label$;
+		areamonster 'map_name$,51,171,53,173,"班古特的曼庫庫蘭",2339,1,.@label$;
+		end;
+	case 2:
+		areamonster 'map_name$,49,137,51,139,"班古特的曼庫庫蘭",2339,1,.@label$;
+		areamonster 'map_name$,51,137,53,139,"班古特的曼庫庫蘭",2339,1,.@label$;
+		end;
+	case 3:
+		areamonster 'map_name$,69,171,71,173,"班古特的曼庫庫蘭",2339,1,.@label$;
+		areamonster 'map_name$,71,171,73,173,"班古特的曼庫庫蘭",2339,1,.@label$;
+		areamonster 'map_name$,73,171,75,173,"班古特的曼庫庫蘭",2339,1,.@label$;
+		end;
+	case 4:
+		areamonster 'map_name$,71,139,73,141,"班古特的曼庫庫蘭",2339,1,.@label$;
+		areamonster 'map_name$,73,139,75,141,"班古特的曼庫庫蘭",2339,1,.@label$;
+		areamonster 'map_name$,75,139,77,141,"班古特的曼庫庫蘭",2339,1,.@label$;
+		end;
+	case 5:
+		areamonster 'map_name$,93,173,95,175,"班古特的曼庫庫蘭",2339,1,.@label$;
+		areamonster 'map_name$,95,173,97,175,"班古特的曼庫庫蘭",2339,1,.@label$;
+		areamonster 'map_name$,97,173,99,175,"班古特的曼庫庫蘭",2339,1,.@label$;
+		areamonster 'map_name$,93,175,95,177,"班古特的曼庫庫蘭",2339,1,.@label$;
+		end;
+	}
+	end;
+/*
+// Not called in official scripts.
+OnEnable2:
+	areamonster 'map_name$,140,38,142,40,"班古特的曼庫庫蘭",2339,1,instance_npcname("#Ward1 Entry") + "::OnMyMobDead";
+	end;
+*/
+OnEnable3:
+	.@i = atoi(charat(strnpcinfo(2),4))+1;
+	donpcevent instance_npcname("#Ward" + .@i + " Entry") + "::OnEnable1";
+	disablenpc();
+	end;
+OnMyMobDead:
+	initnpctimer;
+	end;
+OnTimer1000:
+	if (mobcount('map_name$,instance_npcname(strnpcinfo(0)) + "::OnMyMobDead") < 1) {
+		specialeffect EF_BAT2;
+		donpcevent instance_npcname(strnpcinfo(0)) + "::OnEnable3";
+		switch(atoi(charat(strnpcinfo(2),4))) {
+			case 1: .@string$ = "班古特 : 我要讓你親眼看看，痛苦和折磨是實際存在的……"; break;
+			case 2: .@string$ = "班古特 : 病魔的靈魂是我的能量來源，也是我的生命……"; break;
+			case 3: .@string$ = "班古特 : 再叫得更大聲……再大聲一點……你的痛苦……"; break;
+			case 4: .@string$ = "班古特 : 越陷越深的痛苦……"; break;
+			case 5: .@string$ = "班古特 : 顫抖吧……石化吧。"; break;
+		}
+		mapannounce 'map_name$, .@string$, bc_map,"0xFF82FF";
+	}
+	stopnpctimer;
+	end;
+OnInstanceInit:
+	disablenpc();
+	end;
+}
+1@ma_h,57,147,0	duplicate(#Ward1 Entry)	#Ward2 Entry	HIDDEN_WARP_NPC //3,3
+1@ma_h,67,165,0	duplicate(#Ward1 Entry)	#Ward3 Entry	HIDDEN_WARP_NPC //3,3
+1@ma_h,79,147,0	duplicate(#Ward1 Entry)	#Ward4 Entry	HIDDEN_WARP_NPC //3,3
+1@ma_h,90,165,0	duplicate(#Ward1 Entry)	#Ward5 Entry	HIDDEN_WARP_NPC //3,3
+
+1@ma_h,101,147,0	script	#Ward6 Entry	HIDDEN_WARP_NPC,{ //2,2
+	end;
+OnEnable1:
+	.@npc_name$ = instance_npcname("#Ward6 Entry");
+	.@label$ = .@npc_name$ + "::OnMyMobDead";
+	enablenpc .@npc_name$;
+	specialeffect EF_BAT2;
+	areamonster 'map_name$,93,137,95,139,"班古特的曼庫庫蘭",2339,1,.@label$;
+	areamonster 'map_name$,95,137,97,139,"班古特的曼庫庫蘭",2339,1,.@label$;
+	areamonster 'map_name$,97,137,99,139,"班古特的曼庫庫蘭",2339,1,.@label$;
+	areamonster 'map_name$,93,139,95,141,"班古特的曼庫庫蘭",2339,1,.@label$;
+	areamonster 'map_name$,95,139,97,141,"班古特的馬南安加爾",2338,1,.@label$;
+	end;
+/*
+// Not called in official scripts.
+OnEnable2:
+	areamonster 'map_name$,140,38,142,40,"班古特的曼庫庫蘭",2339,1,instance_npcname("#Ward6 Entry") + "::OnMyMobDead";
+	end;
+*/
+OnMyMobDead:
+	initnpctimer;
+	end;
+OnTimer3000:
+	if (mobcount('map_name$,instance_npcname("#Ward6 Entry") + "::OnMyMobDead") < 1) {
+		specialeffect EF_BAT2;
+		donpcevent instance_npcname("#Summon Boss") + "::OnEnable";
+		mapannounce 'map_name$, "班古特 : 進來是你自己的選擇，但你想走就沒那麼容易了……",bc_map,"0xFF82FF";
+	}
+	stopnpctimer;
+	end;
+OnInstanceInit:
+	disablenpc instance_npcname("#Ward6 Entry");
+	end;
+}
+
+1@ma_h,110,177,0	script	#Summon Boss	HIDDEN_WARP_NPC,{
+	end;
+OnEnable:
+	enablenpc instance_npcname("#Summon Boss");
+	monster 'map_name$,143,158,"班古特",2317,1,instance_npcname("#Summon Boss") + "::OnMyMobDead";
+	donpcevent instance_npcname("#Boss Room Entry") + "::OnEnableEntry";
+	donpcevent instance_npcname("#Boss Room Entry") + "::OnEnable";
+	end;
+OnMyMobDead:
+	initnpctimer;
+	end;
+OnTimer1000:
+	if (mobcount('map_name$,instance_npcname("#Summon Boss") + "::OnMyMobDead") < 1) {
+		donpcevent instance_npcname("#Summon Pillar") + "::OnEnable1";
+		mapannounce 'map_name$, "班古特 : 我……不能……就這樣……結束。",bc_map,"0xFF82FF";
+		disablenpc instance_npcname("#Summon Boss");
+	}
+	stopnpctimer;
+	end;
+OnInstanceInit:
+	disablenpc instance_npcname("#Summon Boss");
+	end;
+}
+
+1@ma_h,147,143,0	script	#Boss Room Entry	HIDDEN_WARP_NPC,10,10,{
+	end;
+OnTouch:
+	specialeffect EF_GHOST;
+	donpcevent instance_npcname("#Boss Room Entry") + "::OnDisableEntry";
+	donpcevent instance_npcname("#Boss Room Entry_time") + "::OnEnable";
+	end;
+OnEnable:
+	// enablenpc instance_npcname("#Boss Room Entry");
+	enablenpc instance_npcname("#Boss Room Door");
+	enablenpc instance_npcname("#Boss Room Door1");
+	end;
+OnSpawn:
+	areamonster 'map_name$,123,152,137,166,"班古特的馬南安加爾",2338,1,instance_npcname("#Boss Room Entry") + "::OnMyMobDead";
+	end;
+OnReset:
+	killmonster 'map_name$,instance_npcname("#Boss Room Entry") + "::OnMyMobDead";
+	end;
+OnMyMobDead:
+	initnpctimer;
+	end;
+OnTimer1000:
+	if (mobcount('map_name$,instance_npcname("#Boss Room Entry") + "::OnMyMobDead") < 1)
+		mapannounce 'map_name$, "班古特 : 哈哈哈……還不夠，我會變得更強……",bc_map,"0xFF82FF";
+	stopnpctimer;
+	end;
+
+// Unofficial labels (to avoid duplicating code).
+OnEnableEntry:
+	enablenpc instance_npcname("#Boss Room Entry");
+	enablenpc instance_npcname("#Boss Room Entry_a");
+	enablenpc instance_npcname("#Boss Room Entry_b");
+	enablenpc instance_npcname("#Boss Room Entry_c");
+	enablenpc instance_npcname("#Boss Room Entry_d");
+	enablenpc instance_npcname("#Boss Room Entry_e");
+	enablenpc instance_npcname("#Boss Room Entry_f");
+	enablenpc instance_npcname("#Boss Room Entry_g");
+	enablenpc instance_npcname("#Boss Room Entry_h");
+	end;
+OnDisableEntry:
+	disablenpc instance_npcname("#Boss Room Entry");
+	disablenpc instance_npcname("#Boss Room Entry_a");
+	disablenpc instance_npcname("#Boss Room Entry_b");
+	disablenpc instance_npcname("#Boss Room Entry_c");
+	disablenpc instance_npcname("#Boss Room Entry_d");
+	disablenpc instance_npcname("#Boss Room Entry_e");
+	disablenpc instance_npcname("#Boss Room Entry_f");
+	disablenpc instance_npcname("#Boss Room Entry_g");
+	disablenpc instance_npcname("#Boss Room Entry_h");
+	end;
+OnInstanceInit:
+	disablenpc instance_npcname("#Boss Room Entry");
+	end;
+}
+
+1@ma_h,147,143,0	script	#Boss Room Entry_time	HIDDEN_WARP_NPC,{ //10,10
+	end;
+OnEnable:
+	mapannounce 'map_name$, "班古特 : 可憐的小東西們。我邀請你們進入傳染病的世界……",bc_map,"0xFF82FF";
+	initnpctimer;
+	end;
+OnTimer25000:
+	mapannounce 'map_name$, "班古特 : 你們會知道那是什麼……",bc_map,"0xFF82FF";
+	for ( .@i = 10; .@i <= 22; ++.@i )
+		disablenpc instance_npcname("#Patternwarp" + .@i);
+	end;
+OnTimer35000:
+	mapannounce 'map_name$, "班古特 : 真正的痛苦！你會知道的！！",bc_map,"0xFF82FF";
+	for ( .@i = 25; .@i <= 33; ++.@i )
+		disablenpc instance_npcname("#Patternwarp" + .@i);
+	end;
+OnTimer45000:
+	mapannounce 'map_name$, "班古特 : 你聽過病人們的尖叫嗎？",bc_map,"0xFF82FF";
+	end;
+OnTimer55000:
+	mapannounce 'map_name$, "班古特 : 如果沒聽過，我就讓你聽聽！！",bc_map,"0xFF82FF";
+	enablenpc instance_npcname("#Summon Ward Mob");
+	donpcevent instance_npcname("#Summon Ward Mob") + "::OnEnable7";
+	end;
+OnTimer60000:
+	for ( .@i = 1; .@i <= 8; ++.@i )
+		enablenpc instance_npcname("#Patternwarp" + .@i);
+	for ( .@i = 34; .@i <= 38; ++.@i )
+		enablenpc instance_npcname("#Patternwarp" + .@i);
+	end;
+OnTimer60500:
+	for ( .@i = 41; .@i <= 49; ++.@i )
+		enablenpc instance_npcname("#Patternwarp" + .@i);
+	end;
+OnTimer90000:
+	mapannounce 'map_name$, "班古特 : 從痛苦中獲得的愉悅是我的養分。",bc_map,"0xFF82FF";
+	donpcevent instance_npcname("#Boss Room Entry") + "::OnSpawn";
+	end;
+OnTimer110000:
+	mapannounce 'map_name$, "班古特 : 留在這裡吧，被詛咒的疾病……",bc_map,"0xFF82FF";
+	donpcevent instance_npcname("#Boss Room Entry") + "::OnSpawn";
+	end;
+OnTimer125000:
+	mapannounce 'map_name$, "班古特 : 你想陪我玩玩嗎……？",bc_map,"0xFF82FF";
+	end;
+OnTimer128000:
+	for ( .@i = 1; .@i <= 8; ++.@i )
+		disablenpc instance_npcname("#Patternwarp" + .@i);
+	for ( .@i = 34; .@i <= 38; ++.@i )
+		disablenpc instance_npcname("#Patternwarp" + .@i);
+	end;
+OnTimer128500:
+	for ( .@i = 41; .@i <= 49; ++.@i )
+		disablenpc instance_npcname("#Patternwarp" + .@i);
+	end;
+OnTimer129000:
+	donpcevent instance_npcname("#Boss Room Entry") + "::OnEnableEntry";
+	end;
+OnTimer129500:
+	donpcevent instance_npcname("#Boss Room Entry") + "::OnSpawn";
+	for ( .@i = 10; .@i <= 22; ++.@i )
+		enablenpc instance_npcname("#Patternwarp" + .@i);
+	end;
+OnTimer130000:
+	for ( .@i = 25; .@i <= 33; ++.@i )
+		enablenpc instance_npcname("#Patternwarp" + .@i);
+	stopnpctimer;
+	end;
+OnStopTimer:
+	stopnpctimer;
+	end;
+OnInstanceInit:
+	disablenpc instance_npcname("#Boss Room Entry_time");
+	end;
+}
+
+1@ma_h,111,177,0	script	#Boss Room Entry_2	WARPNPC,{
+	end;
+OnEnable:
+	mapannounce 'map_name$, "班古特 : 你相當強啊……",bc_map,"0xFF82FF";
+	initnpctimer;
+	end;
+OnTimer3000:
+	mapannounce 'map_name$, "班古特 : 但你能……",bc_map,"0xFF82FF";
+	end;
+OnTimer6000:
+	mapannounce 'map_name$, "班古特 : ……再次打倒我嗎……？",bc_map,"0xFF82FF";
+	end;
+OnTimer9000:
+	for ( .@i = 1; .@i <= 8; ++.@i )
+		disablenpc instance_npcname("#Patternwarp" + .@i);
+	for ( .@i = 34; .@i <= 38; ++.@i )
+		disablenpc instance_npcname("#Patternwarp" + .@i);
+	end;
+OnTimer9500:
+	for ( .@i = 41; .@i <= 49; ++.@i )
+		disablenpc instance_npcname("#Patternwarp" + .@i);
+	end;
+OnTimer10000:
+	mapannounce 'map_name$, "班古特 : 你這個蠢貨……",bc_map,"0xFF82FF";
+	for ( .@i = 10; .@i <= 22; ++.@i )
+		enablenpc instance_npcname("#Patternwarp" + .@i);
+	end;
+OnTimer10500:
+	for ( .@i = 25; .@i <= 33; ++.@i )
+		enablenpc instance_npcname("#Patternwarp" + .@i);
+	stopnpctimer;
+	end;
+OnStopTimer:
+	stopnpctimer;
+	end;
+OnInstanceInit:
+	disablenpc instance_npcname("#Boss Room Entry_2");
+	end;
+}
+
+1@ma_h,118,63,0	script	#Summon Ward Mob	HIDDEN_WARP_NPC,4,4,{
+	end;
+OnTouch:
+	donpcevent instance_npcname("#Summon Ward Mob_time") + "::OnEnable";
+	specialeffect EF_CURSEATTACK;
+	end;
+OnEnable1:
+	.@label$ = instance_npcname("#Summon Ward Mob2") + "::OnMyMobDead";
+	areamonster 'map_name$,47,77,49,79,"班古特's Tiyanak",2340,1,.@label$;
+	areamonster 'map_name$,49,77,51,79,"班古特's Tiyanak",2340,1,.@label$;
+	areamonster 'map_name$,51,77,53,79,"班古特's Tiyanak",2340,1,.@label$;
+	areamonster 'map_name$,47,79,49,81,"班古特's Tiyanak",2340,1,.@label$;
+	areamonster 'map_name$,49,79,51,81,"班古特的曼庫庫蘭",2339,1,.@label$;
+	areamonster 'map_name$,47,81,49,83,"班古特's Tiyanak",2339,1,.@label$;
+	areamonster 'map_name$,49,81,51,83,"班古特's Tiyanak",2339,1,.@label$;
+	end;
+OnEnable2:
+	.@label$ = instance_npcname("#Summon Ward Mob2") + "::OnMyMobDead";
+	areamonster 'map_name$,51,45,53,47,"班古特's Tiyanak",2339,1,.@label$;
+	areamonster 'map_name$,53,45,55,47,"班古特's Tiyanak",2339,1,.@label$;
+	areamonster 'map_name$,49,47,51,49,"班古特的曼庫庫蘭",2339,1,.@label$;
+	areamonster 'map_name$,53,47,55,49,"班古特's Tiyanak",2340,1,.@label$;
+	areamonster 'map_name$,49,49,51,51,"班古特's Tiyanak",2340,1,.@label$;
+	areamonster 'map_name$,51,49,53,51,"班古特's Tiyanak",2340,1,.@label$;
+	areamonster 'map_name$,53,49,55,51,"班古特's Tiyanak",2340,1,.@label$;
+	end;
+OnEnable3:
+	.@label$ = instance_npcname("#Summon Ward Mob2") + "::OnMyMobDead";
+	areamonster 'map_name$,69,75,71,77,"班古特's Tiyanak",2340,1,.@label$;
+	areamonster 'map_name$,71,75,73,77,"班古特's Tiyanak",2340,1,.@label$;
+	areamonster 'map_name$,73,75,75,77,"班古特's Tiyanak",2340,1,.@label$;
+	areamonster 'map_name$,69,77,71,79,"班古特's Tiyanak",2340,1,.@label$;
+	areamonster 'map_name$,71,77,73,79,"班古特的曼庫庫蘭",2339,1,.@label$;
+	areamonster 'map_name$,69,79,71,81,"班古特's Tiyanak",2339,1,.@label$;
+	areamonster 'map_name$,71,79,73,81,"班古特's Tiyanak",2339,1,.@label$;
+	end;
+OnEnable4:
+	.@label$ = instance_npcname("#Summon Ward Mob2") + "::OnMyMobDead";
+	areamonster 'map_name$,73,45,75,47,"班古特's Tiyanak",2339,1,.@label$;
+	areamonster 'map_name$,75,45,77,47,"班古特's Tiyanak",2339,1,.@label$;
+	areamonster 'map_name$,71,47,73,49,"班古特的曼庫庫蘭",2339,1,.@label$;
+	areamonster 'map_name$,75,47,77,49,"班古特's Tiyanak",2340,1,.@label$;
+	areamonster 'map_name$,71,49,73,51,"班古特's Tiyanak",2340,1,.@label$;
+	areamonster 'map_name$,73,49,75,51,"班古特's Tiyanak",2340,1,.@label$;
+	areamonster 'map_name$,75,49,77,51,"班古特's Tiyanak",2340,1,.@label$;
+	end;
+OnEnable5:
+	.@label$ = instance_npcname("#Summon Ward Mob2") + "::OnMyMobDead";
+	areamonster 'map_name$,93,77,95,79,"班古特's Tiyanak",2340,1,.@label$;
+	areamonster 'map_name$,95,77,97,79,"班古特's Tiyanak",2340,1,.@label$;
+	areamonster 'map_name$,97,77,99,79,"班古特's Tiyanak",2340,1,.@label$;
+	areamonster 'map_name$,93,79,95,81,"班古特's Tiyanak",2340,1,.@label$;
+	areamonster 'map_name$,95,79,97,81,"班古特的曼庫庫蘭",2339,1,.@label$;
+	areamonster 'map_name$,93,81,95,83,"班古特's Tiyanak",2339,1,.@label$;
+	areamonster 'map_name$,95,81,97,83,"班古特's Tiyanak",2339,1,.@label$;
+	end;
+OnEnable6:
+	.@label$ = instance_npcname("#Summon Ward Mob2") + "::OnMyMobDead";
+	areamonster 'map_name$,93,43,95,45,"班古特's Tiyanak",2339,1,.@label$;
+	areamonster 'map_name$,95,43,97,45,"班古特's Tiyanak",2339,1,.@label$;
+	areamonster 'map_name$,91,45,93,47,"班古特的曼庫庫蘭",2339,1,.@label$;
+	areamonster 'map_name$,95,45,97,47,"班古特's Tiyanak",2340,1,.@label$;
+	areamonster 'map_name$,91,47,93,49,"班古特's Tiyanak",2340,1,.@label$;
+	areamonster 'map_name$,93,47,95,49,"班古特's Tiyanak",2340,1,.@label$;
+	areamonster 'map_name$,95,47,97,49,"班古特's Tiyanak",2340,1,.@label$;
+	end;
+OnEnable7:
+	killmonster 'map_name$,instance_npcname("#Summon Ward Mob2") + "::OnMyMobDead";
+	end;
+OnInstanceInit:
+	disablenpc instance_npcname("#Summon Ward Mob");
+	end;
+}
+
+1@ma_h,118,63,0	script	#Summon Ward Mob2	HIDDEN_WARP_NPC,{
+	end;
+OnMyMobDead:
+	initnpctimer;
+	end;
+OnTimer1000:
+	if (mobcount('map_name$,instance_npcname("#Summon Ward Mob2") + "::OnMyMobDead") < 1) {
+		donpcevent instance_npcname("#Boss Room Entry_2") + "::OnEnable";
+		donpcevent instance_npcname("#Boss Room Entry") + "::OnEnableEntry";
+		donpcevent instance_npcname("#Boss Room Entry_time") + "::OnStopTimer";
+	}
+	stopnpctimer;
+	end;
+}
+
+1@ma_h,118,64,0	script	#Summon Ward Mob_time	HIDDEN_WARP_NPC,{ //4,4
+	end;
+OnEnable:
+	initnpctimer;
+	disablenpc instance_npcname("#Summon Ward Mob");
+	end;
+OnTimer2000:
+	mapannounce 'map_name$, "班古特 : 我的靈魂將附在你被詛咒的身體上……",bc_map,"0xFF82FF";
+	end;
+OnTimer4000:
+	mapannounce 'map_name$, "班古特 : 我的手下們！！去！！去病房折磨那些病人！！",bc_map,"0xFF82FF";
+	end;
+OnTimer6000:
+	mapannounce 'map_name$, "- 班古特的手下正在騷擾病人！！如果不把牠們全部消滅，班古特就會變得更強。 -",bc_map,"0xFF8200";
+	end;
+OnTimer10000:
+	setarray .@npc$[1],
+		"呻吟的病人","尖叫的病人","痛苦的病人","昏迷的病人","陷入噩夢的病人","滿面病容的病人",
+		"驚恐的病人","悲傷的病人","受苦的病人","蠕動的病人","冒冷汗的病人","哀嚎的病人";
+	.@rand = rand(1,6);
+	donpcevent instance_npcname("#Summon Ward Mob") + "::OnEnable" + .@rand;
+	.@id = (.@rand*2)-rand(2);
+	donpcevent instance_npcname(.@npc$[.@id] + "#" + .@id) + "::OnEnable";
+	stopnpctimer;
+	end;
+OnStopTimer:
+	stopnpctimer;
+	end;
+OnInstanceInit:
+	disablenpc instance_npcname("#Summon Ward Mob_time");
+	end;
+}
+
+1@ma_h,112,177,0	script	#Summon Pillar	HIDDEN_WARP_NPC,{
+	end;
+OnEnable1:
+	enablenpc instance_npcname("#Summon Pillar");
+	donpcevent instance_npcname("#Boss Room Entry_time") + "::OnStopTimer";
+	donpcevent instance_npcname("#Summon Pillar_time") + "::OnEnable";
+	monster 'map_name$,131,157,"靈魂之柱",2327,1,instance_npcname("#Summon Pillar") + "::OnMyMobDead";
+	end;
+OnEnable3:
+	enablenpc instance_npcname("#Boss Room Exit");
+	disablenpc instance_npcname("#Summon Pillar");
+	end;
+OnReset:
+	killmonster 'map_name$,instance_npcname("#Summon Pillar") + "::OnMyMobDead";
+	end;
+OnMyMobDead:
+	initnpctimer;
+	end;
+OnTimer1000:
+	if (mobcount('map_name$,instance_npcname("#Summon Pillar") + "::OnMyMobDead") < 1) {
+		// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+		.@su_iid = instance_id();
+		if (!playerattached()) {
+			.@su_n = getmapunits(BL_PC, 'map_name$, .@su_pc);
+			if (.@su_n > 0) attachrid(.@su_pc[0]);
+		}
+		if (playerattached() && !getd("$@SUDONE_" + .@su_iid)) {
+			setd "$@SUDONE_" + .@su_iid, 1;
+			callfunc "F_InstanceReward", 1, 7, 34, "MA_H", 1;
+		}
+		donpcevent instance_npcname("#Summon Pillar_time") + "::OnStopTimer";
+		donpcevent instance_npcname("#Summon Pillar") + "::OnEnable3";
+		donpcevent instance_npcname("#Boss Room Entry") + "::OnReset";
+		mapannounce 'map_name$, "班古特 : 哦……真不敢相信我輸了……",bc_map,"0xFF4500";
+		mapannounce 'map_name$, "班古特 : 但別以為這樣就結束了！！",bc_map,"0xFF4500";
+		mapannounce 'map_name$, "班古特 : 我一定會回來的！！！！！",bc_map,"0xFF4500";
+	}
+	stopnpctimer;
+	end;
+OnInstanceInit:
+	disablenpc instance_npcname("#Summon Pillar");
+	end;
+}
+
+1@ma_h,112,178,0	script	#Summon Pillar_time	HIDDEN_WARP_NPC,{
+	end;
+OnEnable:
+	initnpctimer;
+	end;
+OnStopTimer:
+	stopnpctimer;
+	end;
+OnTimer1000:
+	mapannounce 'map_name$, "- 班古特的靈魂之柱正在治療班古特。現在不立刻消滅牠，牠就會完全恢復！！ -",bc_map,"0xFF8200";
+	specialeffect EF_MAPPILLAR2,AREA,instance_npcname("#Dummy_Patternwarp45");
+	end;
+OnTimer7000:
+	mapannounce 'map_name$, "班古特 : 我是不會死的！！！！",bc_map,"0xFF82FF";
+	specialeffect EF_MAPPILLAR2,AREA,instance_npcname("#Dummy_Patternwarp45");
+	end;
+OnTimer14000:
+	mapannounce 'map_name$, "班古特 : 有膽就殺了我！！我很快就會復活！！！",bc_map,"0xFF82FF";
+	specialeffect EF_MAPPILLAR2,AREA,instance_npcname("#Dummy_Patternwarp45");
+	end;
+OnTimer21000:
+	mapannounce 'map_name$, "班古特 : 我不能這樣死去……！！！！",bc_map,"0xFF82FF";
+	specialeffect EF_MAPPILLAR2,AREA,instance_npcname("#Dummy_Patternwarp45");
+	end;
+OnTimer60000:
+	donpcevent instance_npcname("#Summon Pillar") + "::OnReset";
+	end;
+OnTimer61000:
+	mapannounce 'map_name$, "班古特 : 哈哈哈哈哈！！我靠靈魂之柱的力量復活了！！！",bc_map,"0xFF82FF";
+	donpcevent instance_npcname("#Summon Pillar") + "::OnReset";
+	end;
+OnTimer66000:
+	donpcevent instance_npcname("#Summon Boss") + "::OnEnable";
+	stopnpctimer;
+	end;
+OnInstanceInit:
+	disablenpc instance_npcname("#Summon Pillar_time");
+	end;
+}
+
+1@ma_h,118,171,0	script	#Boss Room Entry_a	HIDDEN_WARP_NPC,10,10,{
+	end;
+OnTouch:
+	specialeffect EF_GHOST;
+	donpcevent instance_npcname("#Boss Room Entry") + "::OnDisableEntry";
+	donpcevent instance_npcname("#Boss Room Entry_time") + "::OnEnable";
+	end;
+OnInstanceInit:
+	disablenpc();
+	end;
+}
+1@ma_h,132,171,0	duplicate(#Boss Room Entry_a)	#Boss Room Entry_b	HIDDEN_WARP_NPC,10,10
+1@ma_h,147,171,0	duplicate(#Boss Room Entry_a)	#Boss Room Entry_c	HIDDEN_WARP_NPC,10,10
+1@ma_h,118,157,0	duplicate(#Boss Room Entry_a)	#Boss Room Entry_d	HIDDEN_WARP_NPC,10,10
+1@ma_h,132,157,0	duplicate(#Boss Room Entry_a)	#Boss Room Entry_e	HIDDEN_WARP_NPC,10,10
+1@ma_h,147,157,0	duplicate(#Boss Room Entry_a)	#Boss Room Entry_f	HIDDEN_WARP_NPC,10,10
+1@ma_h,118,143,0	duplicate(#Boss Room Entry_a)	#Boss Room Entry_g	HIDDEN_WARP_NPC,10,10
+1@ma_h,132,143,0	duplicate(#Boss Room Entry_a)	#Boss Room Entry_h	HIDDEN_WARP_NPC,10,10
+
+1@ma_h,131,62,0	script	#Boss Effect	HIDDEN_WARP_NPC,{ //4,4
+	end;
+OnTimer3000:
+	specialeffect EF_BARRIER;
+	stopnpctimer;
+	initnpctimer;
+	end;
+OnInstanceInit:
+	hideonnpc instance_npcname("#Boss Effect");
+	initnpctimer;
+	end;
+}
+
+1@ma_h,43,86,4	script	呻吟的病患#1::Moaning Patient#1	4_F_PATIENT,{
+	end;
+OnEnable:
+	mapannounce 'map_name$, "呻吟的病人：嗚……",bc_map,"0xFF0000";
+	initnpctimer;
+	end;
+OnTimer5000:
+OnTimer8000:
+OnTimer11000:
+OnTimer14000:
+OnTimer17000:
+OnTimer20000:
+OnTimer23000:
+OnTimer26000:
+	specialeffect EF_POTION_BERSERK;
+	specialeffect EF_CURSEATTACK;
+	end;
+OnTimer30000:
+	specialeffect EF_POTION_BERSERK;
+	specialeffect EF_CURSEATTACK;
+	stopnpctimer;
+	end;
+OnInstanceInit:
+	'disablenpc = 0;
+	'map_name$ = instance_mapname("1@ma_h");
+	monster 'map_name$,131,62,"班古特",2318,1;
+	end;
+}
+
+1@ma_h,60,87,4	script	尖叫的病患#2::Screaming Patient#2	4_M_PATIENT,{
+	end;
+OnEnable:
+	switch(atoi(strnpcinfo(2))) {
+		case 2: .@str$ = "尖叫的病人：啊啊啊！！"; break;
+		case 3: .@str$ = "痛苦的病人：嗚哇！！痛死我了！！！"; break;
+		case 4: .@str$ = "昏迷的病人：…………"; break;
+		case 5: .@str$ = "陷入噩夢的病人：救命～！！！救救我！！！"; break;
+		case 6: .@str$ = "滿面病容的病人：呼……啊……啊……"; break;
+		case 7: .@str$ = "驚恐的病人：走開！！拜託……"; break;
+		case 8: .@str$ = "悲傷的病人：哭啊哭啊……"; break;
+		case 9: .@str$ = "受苦的病人：停下……拜託……"; break;
+		case 10: .@str$ = "蠕動的病人：嗚……"; break;
+		case 11: .@str$ = "冒冷汗的病人：救命……救命……"; break;
+		case 12: .@str$ = "哀嚎的病人：啊啊啊啊啊啊！！"; break;
+	}
+	mapannounce 'map_name$,.@str$,bc_map,"0xFF0000";
+	initnpctimer;
+	end;
+OnTimer5000:
+OnTimer8000:
+OnTimer11000:
+OnTimer14000:
+OnTimer17000:
+OnTimer20000:
+OnTimer23000:
+OnTimer26000:
+	specialeffect EF_POTION_BERSERK;
+	specialeffect EF_CURSEATTACK;
+	end;
+OnTimer30000:
+	specialeffect EF_POTION_BERSERK;
+	specialeffect EF_CURSEATTACK;
+	stopnpctimer;
+	end;
+}
+1@ma_h,60,39,7	duplicate(Screaming Patient#2)	痛苦的病患#3::Patient in Pain#3	4_F_PATIENT
+1@ma_h,43,39,7	duplicate(Screaming Patient#2)	昏倒的病患#4::Passed Out Patient#4	4_M_PATIENT
+1@ma_h,77,86,4	duplicate(Screaming Patient#2)	做惡夢的病患#5::Patient with Nightmare#5	4_F_PATIENT
+1@ma_h,69,87,4	duplicate(Screaming Patient#2)	病懨懨的病患#6::Sick Looking Patient#6	4_M_PATIENT
+1@ma_h,73,39,7	duplicate(Screaming Patient#2)	驚恐的病患#7::Horrified Patient#7	4_F_PATIENT
+1@ma_h,65,51,7	duplicate(Screaming Patient#2)	悲傷的病患#8::Patient in Sorrow#8	4_M_PATIENT
+1@ma_h,87,86,4	duplicate(Screaming Patient#2)	受苦的病患#9::Suffering Patient#9	4_F_PATIENT
+1@ma_h,104,86,4	duplicate(Screaming Patient#2)	扭動的病患#10::Wriggling Patient#10	4_M_PATIENT
+1@ma_h,99,39,7	duplicate(Screaming Patient#2)	冒冷汗的病患#11::Patient in Cold Sweat#11	4_F_PATIENT
+1@ma_h,87,39,7	duplicate(Screaming Patient#2)	哀號的病患#12::Howling Patient#12	4_M_PATIENT
+
+1@ma_h,43,181,4	script	呻吟的病患#b::Moaning Patient#b	4_F_PATIENT,{ end; }
+1@ma_h,60,182,4	duplicate(Moaning Patient#b)	尖叫的病患#b::Screaming Patient#b	4_M_PATIENT
+1@ma_h,60,132,7	duplicate(Moaning Patient#b)	痛苦的病患#b::Patient in Pain#b	4_F_PATIENT
+1@ma_h,43,132,7	duplicate(Moaning Patient#b)	昏倒的病患#b::Passed Out Patient#b	4_M_PATIENT
+1@ma_h,77,182,4	duplicate(Moaning Patient#b)	做惡夢的病患#b::Patient with Nightmare#b	4_F_PATIENT
+1@ma_h,69,182,4	duplicate(Moaning Patient#b)	病懨懨的病患#b::Sick Looking Patient#b	4_M_PATIENT
+1@ma_h,73,132,7	duplicate(Moaning Patient#b)	驚恐的病患#b::Horrified Patient#b	4_F_PATIENT
+1@ma_h,65,144,7	duplicate(Moaning Patient#b)	悲傷的病患#b::Patient in Sorrow#b	4_M_PATIENT
+1@ma_h,87,181,4	duplicate(Moaning Patient#b)	受苦的病患#b::Suffering Patient#b	4_F_PATIENT
+1@ma_h,104,181,4	duplicate(Moaning Patient#b)	扭動的病患#b::Wriggling Patient#b	4_M_PATIENT
+1@ma_h,99,132,7	duplicate(Moaning Patient#b)	冒冷汗的病患#b::Patient in Cold Sweat#b	4_F_PATIENT
+1@ma_h,87,132,7	duplicate(Moaning Patient#b)	哀號的病患#b::Howling Patient#b	4_M_PATIENT
+1@ma_h,131,157,0	duplicate(Moaning Patient#b)	#Dummy_Patternwarp45	HIDDEN_WARP_NPC
+
+// Warp Portals
+//============================================================
+1@ma_h,35,156,0	script	#Boss Room Exit	WARPNPC,2,2,{
+	end;
+OnTouch:
+	mes "醫院二樓出口已開啟，要前往哪裡？";
+	next;
+	switch( select( "返回普隆德拉", "返回班古特醫院一樓（ma_dun01）", "留在副本內" ) ) {
+	case 1:
+		warp "prontera",180,50;
+		end;
+	case 2:
+		warp "ma_dun01",150,9;
+		end;
+	default:
+		close;
+	}
+}
+1@ma_h,105,157,0	warp2	#Boss Room Door	2,2,1@ma_h,116,157
+1@ma_h,112,157,0	warp2	#Boss Room Door1	2,2,1@ma_h,100,157
+1@ma_h,112,63,0	warp2	#Boss Room Door3	2,2,1@ma_h,100,63
+1@ma_h,104,63,0	warp2	#Boss Room Door2	2,2,1@ma_h,117,63
+1@ma_h,36,157,0	duplicate(#Boss Room Door2)	#Patternwarp1	7,7
+1@ma_h,46,157,0	duplicate(#Boss Room Door2)	#Patternwarp2	7,7
+1@ma_h,57,157,0	duplicate(#Boss Room Door2)	#Patternwarp3	7,7
+1@ma_h,67,157,0	duplicate(#Boss Room Door2)	#Patternwarp4	7,7
+1@ma_h,79,157,0	duplicate(#Boss Room Door2)	#Patternwarp5	7,7
+1@ma_h,89,157,0	duplicate(#Boss Room Door2)	#Patternwarp6	7,7
+1@ma_h,100,157,0	duplicate(#Boss Room Door2)	#Patternwarp7	7,7
+1@ma_h,51,173,0	duplicate(#Boss Room Door2)	#Patternwarp8	10,10
+1@ma_h,52,140,0	duplicate(#Boss Room Door2)	#Patternwarp34	10,10
+1@ma_h,73,173,0	duplicate(#Boss Room Door2)	#Patternwarp35	10,10
+1@ma_h,73,140,0	duplicate(#Boss Room Door2)	#Patternwarp36	10,10
+1@ma_h,95,173,0	duplicate(#Boss Room Door2)	#Patternwarp37	10,10
+1@ma_h,95,140,0	duplicate(#Boss Room Door2)	#Patternwarp38	10,10
+//1@ma_h,70,170,0	duplicate(#Boss Room Door2)	#Patternwarp39	10,10
+//1@ma_h,77,169,0	duplicate(#Boss Room Door2)	#Patternwarp40	10,10
+1@ma_h,117,171,0	duplicate(#Boss Room Door2)	#Patternwarp41	10,10
+1@ma_h,131,171,0	duplicate(#Boss Room Door2)	#Patternwarp42	10,10
+1@ma_h,146,171,0	duplicate(#Boss Room Door2)	#Patternwarp43	10,10
+1@ma_h,117,157,0	duplicate(#Boss Room Door2)	#Patternwarp44	10,10
+1@ma_h,131,157,0	duplicate(#Boss Room Door2)	#Patternwarp45	10,10
+1@ma_h,146,157,0	duplicate(#Boss Room Door2)	#Patternwarp46	10,10
+1@ma_h,117,143,0	duplicate(#Boss Room Door2)	#Patternwarp47	10,10
+1@ma_h,131,143,0	duplicate(#Boss Room Door2)	#Patternwarp48	10,10
+1@ma_h,146,143,0	duplicate(#Boss Room Door2)	#Patternwarp49	10,10
+
+1@ma_h,36,63,0	warp2	#Patternwarp10	7,7,1@ma_h,116,157
+1@ma_h,46,63,0	duplicate(#Patternwarp10)	#Patternwarp11	7,7
+1@ma_h,56,63,0	duplicate(#Patternwarp10)	#Patternwarp12	7,7
+1@ma_h,67,63,0	duplicate(#Patternwarp10)	#Patternwarp13	7,7
+1@ma_h,78,63,0	duplicate(#Patternwarp10)	#Patternwarp14	7,7
+1@ma_h,89,63,0	duplicate(#Patternwarp10)	#Patternwarp15	7,7
+1@ma_h,100,63,0	duplicate(#Patternwarp10)	#Patternwarp16	7,7
+1@ma_h,51,79,0	duplicate(#Patternwarp10)	#Patternwarp17	10,10
+1@ma_h,51,46,0	duplicate(#Patternwarp10)	#Patternwarp18	10,10
+1@ma_h,73,80,0	duplicate(#Patternwarp10)	#Patternwarp19	10,10
+1@ma_h,73,46,0	duplicate(#Patternwarp10)	#Patternwarp20	10,10
+1@ma_h,95,79,0	duplicate(#Patternwarp10)	#Patternwarp21	10,10
+1@ma_h,95,46,0	duplicate(#Patternwarp10)	#Patternwarp22	10,10
+//1@ma_h,193,82,0	duplicate(#Patternwarp10)	#Patternwarp23	7,7
+//1@ma_h,193,82,0	duplicate(#Patternwarp10)	#Patternwarp24	7,7
+1@ma_h,117,77,0	duplicate(#Patternwarp10)	#Patternwarp25	10,10
+1@ma_h,131,77,0	duplicate(#Patternwarp10)	#Patternwarp26	10,10
+1@ma_h,146,77,0	duplicate(#Patternwarp10)	#Patternwarp27	10,10
+1@ma_h,117,63,0	duplicate(#Patternwarp10)	#Patternwarp28	10,10
+1@ma_h,131,63,0	duplicate(#Patternwarp10)	#Patternwarp29	10,10
+1@ma_h,146,63,0	duplicate(#Patternwarp10)	#Patternwarp30	10,10
+1@ma_h,117,49,0	duplicate(#Patternwarp10)	#Patternwarp31	10,10
+1@ma_h,131,49,0	duplicate(#Patternwarp10)	#Patternwarp32	10,10
+1@ma_h,146,49,0	duplicate(#Patternwarp10)	#Patternwarp33	10,10
+
+// Disable select warps.
+// Custom, but saves processing and lines.
+1@ma_h,1,1,0	script	#ma_hos_warp_init	CLEAR_NPC,{
+	end;
+OnInstanceInit:
+	disablenpc instance_npcname("#Boss Room Exit");
+	disablenpc instance_npcname("#Boss Room Door");
+	disablenpc instance_npcname("#Boss Room Door1");
+	for ( .@i = 1; .@i <= 8; ++.@i )
+		disablenpc instance_npcname("#Patternwarp" + .@i);
+	for ( .@i = 34; .@i <= 38; ++.@i )
+		disablenpc instance_npcname("#Patternwarp" + .@i);
+	// Skip 39-40 since they're disabled in the official script.
+	for ( .@i = 41; .@i <= 49; ++.@i )
+		disablenpc instance_npcname("#Patternwarp" + .@i);
+	disablenpc instance_npcname("#ma_hos_warp_init");
+	end;
+}
+//============================================================
+// 普隆德拉快速入口：班古特醫院
+//============================================================
+prontera,76,62,4	script	班古特醫院	4_F_NURSE,{
+	.@md_name$ = "Bangungot Hospital 2F";
+	.@disp$ = "班古特醫院";
+	mes "[護士梅內]";
+	mes "這裡是^0000FF" + .@disp$ + "^000000快速入口。";
+	mes "需求等級：Lv 100 以上｜無冷卻｜材料每帳號每日 1 次（04:00 重置）";
+	mes "首領：^FF0000班古特（MVP）^000000｜班古特紋身核心材料本";
+	if (BaseLevel < 100) {
+		mes "^FF0000需要基本等級 100 以上才可挑戰。^000000";
+		close;
+	}
+	if (getcharid(1) < 1) {
+		mes "^FF0000請先組成隊伍（1 人亦可）再前來挑戰。^000000";
+		close;
+	}
+	.@reenter = callfunc("F_REInstCanReenter", .@md_name$);
+	if (checkquest(9223,PLAYTIME) >= 0) erasequest 9223; // FreeRO daily-count: no cooldown
+	.@pt = checkquest(9223, PLAYTIME);
+	if (.@pt == 2) {
+		erasequest 9223;
+		.@pt = -1;
+	}
+	if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+		mes "^FF0000你目前仍在冷卻時間中（每 7 天 04:00 重置）。^000000";
+		close;
+	}
+	next;
+	.@menu$ = (is_party_leader() ? "開啟副本" : "") + ":進入副本:取消";
+	switch( select(.@menu$) ) {
+	case 1:
+		if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+			mes "[護士梅內]";
+			mes "^FF0000你目前仍在冷卻時間中。^000000";
+			close;
+		}
+		if (instance_create(.@md_name$) < 0) {
+			mes "[護士梅內]";
+			mes "^FF0000副本建立失敗，請確認隊伍尚未開啟其他副本。^000000";
+			close;
+		}
+		mes "[護士梅內]";
+		mes "副本已開啟！請選擇「進入副本」出發。";
+		close;
+	case 2:
+		switch( instance_enter(.@md_name$) ) {
+		case IE_NOMEMBER:
+			mes "[護士梅內]";
+			mes "^FF0000請先組成隊伍。^000000";
+			close;
+		case IE_NOINSTANCE:
+			mes "[護士梅內]";
+			mes "^FF0000隊伍尚未開啟此副本，請由隊長先開啟。^000000";
+			close;
+		case IE_OTHER:
+			mes "[護士梅內]";
+			mes "^FF0000發生未知錯誤，請稍後再試。^000000";
+			close;
+		case IE_OK:
+			if (!.@reenter) {
+				setquest 9223;
+				callfunc "F_REInstMarkEntered", .@md_name$;
+				if (isbegin_quest(9222) == 0)
+					setquest 9222;
+			}
+			callfunc "F_REInstPullParty", .@md_name$, "prontera", 100, 9223, 9222, 0, 0;
+			end;
+		}
+	default:
+		close;
+	}
+OnInit:
+	waitingroom "[T1] 班古特醫院",0;
+	end;
+}

@@ -1,0 +1,37 @@
+// =============================================================
+// 【臨時、測完刪】天賦網頁前提驗證：NPC <URL> 標籤點了會不會開外部瀏覽器
+// 用法：prontera 153,185 點「天賦連結測試」，或 GM 輸入 @talenturltest
+// 測完請：從 npc/scripts_custom.conf 移除本檔條目 → 刪除本檔 → @reloadscript
+// =============================================================
+
+prontera,153,185,4	script	天賦連結測試#tmp	4_F_KAFRA1,{
+	callfunc "F_TalentUrlTest";
+	end;
+}
+
+-	script	TalentUrlTmp	-1,{
+	end;
+OnInit:
+	bindatcmd "talenturltest", "TalentUrlTmp::OnAtcmd", 60, 99;
+	end;
+OnAtcmd:
+	callfunc "F_TalentUrlTest";
+	end;
+}
+
+function	script	F_TalentUrlTest	{
+	dispbottom "[天賦測試] A: http://127.0.0.1/talent/ping.html";
+	dispbottom "[天賦測試] B: http://127.0.0.1/talent/ping.html?t=TEST1234abcd";
+	mes "[天賦連結測試]";
+	mes "臨時測試用，請依序點下面三條連結，";
+	mes "記下各自是開外部瀏覽器、遊戲內視窗、還是沒反應。";
+	mes "<URL>測試連結A 本機ping頁<INFO>http://127.0.0.1/talent/ping.html</INFO></URL>";
+	mes "<URL>測試連結B 帶t參數<INFO>http://127.0.0.1/talent/ping.html?t=TEST1234abcd</INFO></URL>";
+	mes "<URL>測試連結C 外部網站<INFO>https://www.google.com/</INFO></URL>";
+	next;
+	mes "[天賦連結測試]";
+	mes "若網頁有開：請看頁面上的「t 參數」是否顯示 TEST1234abcd。";
+	mes "若都沒反應：請先確認 XAMPP 的 Apache 已啟動，";
+	mes "再手動用瀏覽器開 http://127.0.0.1/talent/ping.html 比對。";
+	close;
+}

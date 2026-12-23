@@ -1,0 +1,969 @@
+prontera,64,62,5	script	汶巴拉長者	784,{
+	// 副本名稱
+	.@ins_name$ = "尼德霍格的巢穴";
+	// 最小挑戰等級
+	.@ins_MinLv = 99;
+	// 最大挑戰等級
+	.@ins_MaxLv = 275;
+	// 最小組隊人數
+	.@ins_Minplayer = 1;
+	// 最大組隊人數
+	.@ins_Maxplayer = 12;
+	// 挑戰時間
+	.@ins_time = 3600;
+	// 冷卻時間
+	.@ins_cooldown = 0;
+	// 冷卻編號
+	.@ins_collnum = 11;
+	// 消耗金錢
+	.@ins_zeny = 100;
+	// 展示資訊
+	F_instanceinfo(strnpcinfo(1),.@ins_name$,.@ins_MinLv,.@ins_MaxLv,.@ins_Minplayer,.@ins_Maxplayer,.@ins_time,.@ins_cooldown,.@ins_collnum,.@ins_zeny);
+	// 創建選單
+	switch(F_instancemenu(strnpcinfo(1),.@ins_name$)){
+		case 1:
+			// 創建副本 & 紀錄隊員訊息
+			F_instancecreat(strnpcinfo(1),.@ins_name$,.@ins_MinLv,.@ins_MaxLv,.@ins_Maxplayer);
+			end;
+		case 2:
+			// 進入副本 & 比對隊員訊息
+			F_instancenter(strnpcinfo(1),.@ins_name$,.@ins_MinLv,.@ins_MaxLv,.@ins_collnum,.@ins_cooldown,.@ins_zeny);
+			end;
+		case 3:
+			// 銷毀副本
+			F_instancedestroy;
+			end;
+		default:
+			break;
+		}
+	end;
+OnInit:
+	waitingroom "[T1] 尼德霍格 副本",0;
+	end;
+}
+
+// First floor（2026-10-08 起 instance_db 進場改為 2@nyd 首領區，1@nyd 不再複製，本段不會執行）
+//============================================================
+1@nyd,213,277,5	script	謀殺世界之樹#1F	4_F_FAIRYKID2,5,5,{
+	if ('ins_nyd2 == 0) {
+		mes "當微弱的光線進入你的視線, 一個聲音在你的腦中迴響.";
+		next;
+		mes "[世界之樹]";
+		mes "這一切都結束了......代理者的僕人...趕快離開這個地方.";
+		next;
+		while(1) {
+			switch(select("- 你是誰?:- 你想說什麼?")) {
+			case 1:
+				mes "[世界之樹]";
+				mes "我... 我是世界之樹, 僕人尼德霍格的守護者. 以及大祭司領導精靈的部落.";
+				next;
+				mes "[世界之樹]";
+				mes "所以,你是怎麼進來的? 算了, 沒有多餘時間讓你來回答了.";
+				next;
+				mes "[世界之樹]";
+				mes "快...趁還有時間, 趕快離開這個地方.";
+				next;
+				break;
+			case 2:
+				mes "[世界之樹]";
+				mes "代理者...變了樣的代理者. 我不知道應該如何形容.";
+				next;
+				mes "[世界之樹]";
+				mes "這... 這世界之樹不再是代理者的巢穴.";
+				next;
+				mes "[世界之樹]";
+				mes "代理者被黑暗入侵, 摧毀萬物......現在, 他已成為被詛咒的怪物.";
+				next;
+				mes "[世界之樹]";
+				mes "卑鄙的尼德霍格的影子在這裡肆虐...";
+				next;
+				mes "[世界之樹]";
+				mes "現在還為時不晚,趕緊滾出去......告訴精靈的關於此事...並告訴指揮官阿爾弗海姆,...";
+				next;
+				mes "[世界之樹]";
+				mes "我的靈魂......它已在這裡被困住. 你是我現在唯一可以信任的.";
+				next;
+				set .@exit,1;
+			}
+			if (.@exit) break;
+		}
+		select("尼德霍格?");
+		mes "[世界之樹]";
+		mes "代理者尼德霍格的影子... 他不在巢穴.";
+		next;
+		mes "[世界之樹]";
+		mes "他...出於某種原因放棄了自己的影子.";
+		next;
+		mes "[世界之樹]";
+		mes "所有剩下的, 是醜陋的影子和尼德霍格衛.";
+		next;
+		mes "[世界之樹]";
+		mes "影子則是將所有世界之樹的營養抽走, 他已經到了瘋狂的地步. 現在, 他無比渴望能夠得到這片土地.";
+		next;
+		mes "[世界之樹]";
+		mes "一旦醜陋的影子離開這裡, 並從世界之樹中偷走他世界的力量, 就將會有巨大的破壞. 整個世界將變成地獄.";
+		next;
+		mes "[世界之樹]";
+		mes "你必須......把這些告訴指揮官阿爾弗海姆, 並盡快擬定出應對的計劃...";
+		next;
+		select("還有沒有別的,我們可以做?");
+		mes "[世界之樹]";
+		mes "以我們目前的力量......是無法擊敗代理者的.";
+		next;
+		mes "[世界之樹]";
+		mes "不過代理者的影子......也許, 我們可以在這裡抓住他...";
+		next;
+		mes "[世界之樹]";
+		mes "你是否願意接受這個任務? 即使這將付出你的生命?";
+		next;
+		if(select("- 我願意.:- 或許我無法完成.") == 2)
+			close;
+		mes "[世界之樹]";
+		mes "我深深感謝您的決定.我會用我全部的力量為您開啟到代理者巢穴的道路.";
+		next;
+		mes "[世界之樹]";
+		if (getcharid(0) == getpartyleader(getcharid(1),2)) {
+			mes "他鳥巢位於你剛剛經過的世界之樹, 到北由世界樹大瀑布. 屆時他們的防禦機制將會啟動.";
+			next;
+			mes "[世界之樹]";
+			mes "擊敗的尼德霍格的影子代理者穿過瀑布入巢...並阻止尼德霍格的影子.";
+			next;
+			mes "[世界之樹]";
+			mes "傳送門即將打開. 去打敗所有的守護者...你必須在30分鐘內殺死他們...";
+			next;
+			mes "[世界之樹]";
+			mes "30分鐘... 這是我的力量的最大限制. 請趕緊.";
+			next;
+			mes "[世界之樹]";
+			mes "要小心...小心影子的力量.";
+			set 'ins_nyd2,1;
+			donpcevent instance_npcname("ins_nyd_1f_timer")+"::OnEnable";
+			donpcevent instance_npcname("nyd_call_mon_1")+"::OnEnable";
+			close;
+		} else {
+			mes "他鳥巢位於你剛剛經過的世界之樹, 到北由世界樹大瀑布. 屆時他們的防禦機制將會啟動.";
+			next;
+			mes "[世界之樹]";
+			mes "擊敗的尼德霍格的影子代理者穿過瀑布入巢...並阻止尼德霍格的影子.";
+			next;
+			mes "[世界之樹]";
+			mes "傳送門即將打開. 去打敗所有的守護者...你必須在30分鐘內殺死他們...";
+			next;
+			mes "[世界之樹]";
+			mes "30分鐘... 這是我的力量的最大限制. 請盡快.";
+			next;
+			mes "[世界之樹]";
+			mes "要小心...小心影子的力量.";
+			close;
+		}
+	} else if ('ins_nyd2 == 1) {
+		mes "[世界之樹]";
+		mes "他鳥巢位於你剛剛經過的世界之樹, 到北由世界樹大瀑布. 屆時他們的防禦機制將會啟動.";
+		next;
+		mes "[世界之樹]";
+		mes "擊敗的尼德霍格的影子代理者穿過瀑布入巢...並阻止尼德霍格的影子.";
+		next;
+		mes "[世界之樹]";
+		mes "傳送門即將打開. 去打敗所有的守護者...你必須在30分鐘內殺死他們.";
+		close;
+	} else if ('ins_nyd2 == 2) {
+		mes "[世界之樹]";
+		mes "代理者的巢穴位於, 你剛剛經過的世界之樹大瀑布北面.";
+		next;
+		mes "[世界之樹]";
+		mes "揮舞你的劍......摧毀邪惡的陰影..";
+		next;
+		mes "[世界之樹]";
+		mes "這是我全部能幫到你的了...";
+		close;
+	} else {
+		mes "[世界之樹]";
+		mes "那些想要玷污神聖的聖殿代理者...滾蛋.";
+		warp "1@nyd",195,315;
+	}
+	end;
+
+OnTouch:
+	if ('ins_nyd2 == 0) {
+		mes "你一個女人在精靈部落做什麼...";
+		next;
+		mes "這是怎麼回事呢? 讓我們去查查.";
+		close;
+	}
+	end;
+
+OnInstanceInit: // Temporary fix for @reloadscript.
+	set 'ins_nyd2,0;
+	end;
+}
+
+1@nyd,1,1,0	script	nyd_call_mon_1	-1,{
+OnInstanceInit:
+	enablenpc instance_npcname("nyd_call_mon_1");
+	end;
+
+OnEnable:
+	set .@map$, instance_mapname("1@nyd");
+	monster .@map$,220,250,"尼德霍格的護衛#1",2020,1,instance_npcname("nyd_call_mon_1")+"::OnMyMobDead";
+	monster .@map$,220,252,"尼德霍格的護衛#2",2020,1,instance_npcname("nyd_call_mon_1")+"::OnMyMobDead";
+	monster .@map$,240,270,"尼德霍格的護衛#3",2020,1,instance_npcname("nyd_call_mon_1")+"::OnMyMobDead";
+	monster .@map$,240,272,"尼德霍格的護衛#4",2020,1,instance_npcname("nyd_call_mon_1")+"::OnMyMobDead";
+	monster .@map$,200,200,"尼德霍格的護衛#5",2020,1,instance_npcname("nyd_call_mon_1")+"::OnMyMobDead";
+	monster .@map$,210,210,"尼德霍格的護衛#6",2020,1,instance_npcname("nyd_call_mon_1")+"::OnMyMobDead";
+	monster .@map$,225,265,"尼德霍格的護衛#7",2021,1,instance_npcname("nyd_call_mon_1")+"::OnMyMobDead";
+	monster .@map$,225,270,"尼德霍格的護衛#8",2021,1,instance_npcname("nyd_call_mon_1")+"::OnMyMobDead";
+	monster .@map$,245,235,"尼德霍格的護衛#9",2021,1,instance_npcname("nyd_call_mon_1")+"::OnMyMobDead";
+	monster .@map$,255,255,"尼德霍格的護衛#10",2021,1,instance_npcname("nyd_call_mon_1")+"::OnMyMobDead";
+	monster .@map$,225,245,"尼德霍格的護衛#11",2021,1,instance_npcname("nyd_call_mon_1")+"::OnMyMobDead";
+	monster .@map$,230,280,"尼德霍格的護衛#12",2021,1,instance_npcname("nyd_call_mon_1")+"::OnMyMobDead";
+	mapannounce .@map$, "尼德霍格的護衛 : 保護守衛者聖殿, 擺脫入侵者.",bc_map,"0x00ff99";
+	end;
+
+OnDisable:
+	killmonster instance_mapname("1@nyd"),instance_npcname("nyd_call_mon_1")+"::OnMyMobDead";
+	disablenpc instance_npcname("nyd_call_mon_1");
+	end;
+
+OnMyMobDead:
+	set .@map$, instance_mapname("1@nyd");
+	set .@mob_dead_num,mobcount(.@map$, instance_npcname("nyd_call_mon_1")+"::OnMyMobDead");
+	if (.@mob_dead_num < 1) {
+		mapannounce .@map$, "所有尼德霍格的守衛已被打敗!",bc_map,"0x00ff99";
+		donpcevent instance_npcname("ins_nyd_1f_timer")+"::OnDisable";
+		donpcevent instance_npcname("nyd_to2f_warp")+"::OnEnable";
+		set 'ins_nyd2,2;
+	}
+	end;
+}
+
+1@nyd,1,2,0	script	ins_nyd_1f_timer	-1,{
+OnInstanceInit:
+	disablenpc instance_npcname("ins_nyd_1f_timer");
+	end;
+
+OnEnable:
+	enablenpc instance_npcname("ins_nyd_1f_timer");
+	initnpctimer;
+	end;
+
+OnDisable:
+	disablenpc instance_npcname("ins_nyd_1f_timer");
+	stopnpctimer;
+	killmonsterall instance_mapname("1@nyd");
+	end;
+
+OnTimer900000:
+	mapannounce instance_mapname("1@nyd"), "世界之樹 : 所剩時間不多了. 請抓緊.",bc_map,"0xFFFF00";
+	end;
+
+OnTimer1200000:
+	mapannounce instance_mapname("1@nyd"), "世界之樹 : 我的力量也在慢慢消失. 請抓緊.",bc_map,"0xFFFF00";
+	end;
+
+OnTimer1500000:
+	mapannounce instance_mapname("1@nyd"), "世界之樹 : 我...幾乎到我的極限了...請快點.",bc_map,"0xFFFF00";
+	end;
+
+OnTimer1800000:
+	mapannounce instance_mapname("1@nyd"), "世界之樹 : 你已經失敗了......但我會我的力量會送你離開這裡.",bc_map,"0xFFFF00";
+	end;
+
+OnTimer1830000:
+	mapannounce instance_mapname("1@nyd"), "傳送門開啟失敗.",bc_map,"0xFFFF00";
+	end;
+
+OnTimer1850000:
+	donpcevent instance_npcname("ins_nyd_1f_timer")+"::OnDisable";
+	donpcevent instance_npcname("nyd_call_mon_1")+"::OnDisable";
+	instance_warpall "mid_camp",319,155;	// 2026-09-30 修正：原 310,150 在 map_cache 為不可行走格，改為最近的可行走格
+	stopnpctimer;
+	end;
+}
+
+1@nyd,195,320,0	script	nyd_to2f_warp	WARPNPC,5,5,{
+OnInstanceInit:
+OnDisable:
+	disablenpc instance_npcname("nyd_to2f_warp");
+	end;
+
+OnEnable:
+	enablenpc instance_npcname("nyd_to2f_warp");
+	end;
+
+OnTouch:
+	set 'ins_nyd2,3;
+	warp instance_mapname("2@nyd"),200,10;
+	end;
+}
+
+1@nyd,1,1,0	script	ins_nyd1_spawn_mobs	-1,{
+OnInstanceInit:
+	set .@map$, instance_mapname("1@nyd");
+	monster .@map$,0,0,"古樹",2019,40,instance_npcname("ins_nyd1_spawn_mobs")+"::OnMyTreeDead";
+	monster .@map$,0,0,"鉤籐",2020,30,instance_npcname("ins_nyd1_spawn_mobs")+"::OnMyRhynDead";
+	monster .@map$,0,0,"費爾拉",2021,30,instance_npcname("ins_nyd1_spawn_mobs")+"::OnMyPhyDead";
+	monster .@map$,0,0,"水元素",2016,30,instance_npcname("ins_nyd1_spawn_mobs")+"::OnMyAquaDead";
+	monster .@map$,0,0,"黑暗捕蟲堇",2015,30,instance_npcname("ins_nyd1_spawn_mobs")+"::OnMyPingDead";
+	end;
+
+OnMyTreeDead:
+	monster instance_mapname("1@nyd"),0,0,"古樹",2019,1,instance_npcname("ins_nyd1_spawn_mobs")+"::OnMyTreeDead";
+	end;
+
+OnMyRhynDead:
+	monster instance_mapname("1@nyd"),0,0,"鉤籐",2020,1,instance_npcname("ins_nyd1_spawn_mobs")+"::OnMyRhynDead";
+	end;
+
+OnMyPhyDead:
+	monster instance_mapname("1@nyd"),0,0,"費爾拉",2021,1,instance_npcname("ins_nyd1_spawn_mobs")+"::OnMyPhyDead";
+	end;
+
+OnMyAquaDead:
+	monster instance_mapname("1@nyd"),0,0,"水元素",2016,1,instance_npcname("ins_nyd1_spawn_mobs")+"::OnMyAquaDead";
+	end;
+
+OnMyPingDead:
+	monster instance_mapname("1@nyd"),0,0,"黑暗捕蟲堇",2015,1,instance_npcname("ins_nyd1_spawn_mobs")+"::OnMyPingDead";
+	end;
+}
+
+// Second Floor
+//============================================================
+2@nyd,200,14,0	script	nyd_2f_enter	-1,6,6,{
+OnTouch_:
+	donpcevent instance_npcname("nyd_2f_enter_broad")+"::OnEnable";
+	disablenpc instance_npcname("nyd_2f_enter");
+	end;
+}
+
+2@nyd,1,1,0	script	nyd_2f_enter_broad	-1,{
+OnInstanceInit:
+OnDisable:
+	disablenpc instance_npcname("nyd_2f_enter_broad");
+	end;
+
+OnEnable:
+	enablenpc instance_npcname("nyd_2f_enter_broad");
+	initnpctimer;
+	end;
+
+OnTimer12000:
+	mapannounce instance_mapname("2@nyd"), "尼德霍格的影子 : 沒有更多...我無法再忍受這些...",bc_map,"0xFFFF00";
+	end;
+
+OnTimer15000:
+	mapannounce instance_mapname("2@nyd"), "尼德霍格的影子 : 我要... 我需要世界之樹的力量...",bc_map,"0xFFFF00";
+	end;
+
+OnTimer18000:
+	mapannounce instance_mapname("2@nyd"), "尼德霍格的影子 : 毀滅... 所有一切...",bc_map,"0xFFFF00";
+	stopnpctimer;
+	disablenpc instance_npcname("nyd_2f_enter_broad");
+	end;
+}
+
+2@nyd,199,178,0	script	nyd_2f_ddr_control	-1,6,6,{
+OnTouch:
+	.@iid = instance_id();
+	.@map$ = instance_mapname("2@nyd", .@iid);
+	if (.@iid <= 0 || .@map$ == "") {
+		mes "副本已結束或不存在，無法進入王房。";
+		close;
+	}
+	specialeffect2 EF_HOLYHIT;
+	mes "從華麗的石頭下面, 形成了一股奇怪的微風.";
+	next;
+	mes "神奇的力量, 慢慢包圍你的身體.";
+	close2;
+	warp .@map$,199,255;
+	end;
+}
+
+2@nyd,199,268,0	script	nyd_2f_boss_enter	-1,16,16,{
+OnTouch:
+	.@iid = instance_id();
+	if (.@iid <= 0 || instance_mapname("2@nyd", .@iid) == "") {
+		dispbottom "副本已結束或不存在，無法進入王房。";
+		end;
+	}
+	if (getcharid(0) == getpartyleader(getcharid(1),2)) {
+		enablenpc instance_npcname("nyd_2f_boss_enter_call");
+		donpcevent instance_npcname("nyd_2f_boss_enter_call")+"::OnEnable";
+		disablenpc instance_npcname("nyd_2f_boss_enter");
+		end;
+	}
+	end;
+}
+
+2@nyd,2,2,0	script	nyd_2f_boss_enter_call	-1,{
+OnInstanceInit:
+	disablenpc instance_npcname("nyd_2f_boss_enter_call");
+	end;
+
+OnEnable:
+	if (instance_id() <= 0) end; // 20261025 nightfix: no instance attached
+	if ('nyd_boss_called) end;
+	'nyd_boss_called = 1;
+	disablenpc instance_npcname("nyd_2f_boss_enter");
+	enablenpc instance_npcname("nyd_2f_boss_enter_call");
+	set .@map$, instance_mapname("2@nyd");
+	monster .@map$,199,327,"尼德霍格的影子",2022,1,instance_npcname("nyd_2f_boss_enter_call")+"::OnMyMobDead";
+	mapannounce .@map$, "尼德霍格的影子 : 我將吞噬這一切......包括你和世界之樹.",bc_map,"0x00ff99";
+	//donpcevent instance_npcname("nyd_2f_boss_enter_call")+"::OnGo";
+	initnpctimer;
+	end;
+
+OnDisable:
+	killmonster instance_mapname("2@nyd"),instance_npcname("nyd_2f_boss_enter_call")+"::OnMyMobDead";
+	disablenpc instance_npcname("nyd_2f_boss_enter_call");
+	end;
+
+OnTimer180000:
+	stopnpctimer;
+OnWarpColor:
+	// 2026-11-12: instance_id()=NPC; instance_warpall default IM_PARTY (timer no player -> 0)
+	.@iid = instance_id();
+	if (.@iid <= 0) { stopnpctimer; end; }
+	set .@map$, instance_mapname("2@nyd", .@iid);
+	if (.@map$ == "") { stopnpctimer; end; }
+	switch(rand(1,4)) {
+	case 1:
+		mapannounce .@map$, "尼德霍格的影子 : 在這種情況下...你的血液,正是我所需要的.",bc_map,"0xFFFF00";
+		donpcevent instance_npcname("nyd_2f_white")+"::OnDisable";
+		donpcevent instance_npcname("nyd_2f_yellow")+"::OnDisable";
+		donpcevent instance_npcname("nyd_2f_green")+"::OnDisable";
+		donpcevent instance_npcname("nyd_2f_red")+"::OnEnable";
+		instance_warpall .@map$,115,278,.@iid;
+		end;
+	case 2:
+		mapannounce .@map$, "尼德霍格的影子 : 我會凍結你最後一滴血液.",bc_map,"0xFFFF00";
+		donpcevent instance_npcname("nyd_2f_red")+"::OnDisable";
+		donpcevent instance_npcname("nyd_2f_yellow")+"::OnDisable";
+		donpcevent instance_npcname("nyd_2f_green")+"::OnDisable";
+		donpcevent instance_npcname("nyd_2f_white")+"::OnEnable";
+		instance_warpall .@map$,115,373,.@iid;
+		end;
+	case 3:
+		mapannounce .@map$, "尼德霍格的影子 : 永遠沉睡在這個時空裡吧.",bc_map,"0xFFFF00";
+		donpcevent instance_npcname("nyd_2f_red")+"::OnDisable";
+		donpcevent instance_npcname("nyd_2f_white")+"::OnDisable";
+		donpcevent instance_npcname("nyd_2f_green")+"::OnDisable";
+		donpcevent instance_npcname("nyd_2f_yellow")+"::OnEnable";
+		instance_warpall .@map$,284,278,.@iid;
+		end;
+	case 4:
+		mapannounce .@map$, "尼德霍格的影子 : 我會讓你享受著痛苦慢慢死去.",bc_map,"0xFFFF00";
+		donpcevent instance_npcname("nyd_2f_red")+"::OnDisable";
+		donpcevent instance_npcname("nyd_2f_white")+"::OnDisable";
+		donpcevent instance_npcname("nyd_2f_yellow")+"::OnDisable";
+		donpcevent instance_npcname("nyd_2f_green")+"::OnEnable";
+		instance_warpall .@map$,284,374,.@iid;
+		end;
+	}
+	end;
+
+OnMyMobDead:
+	set .@map$, instance_mapname("2@nyd");
+	if (mobcount(.@map$,instance_npcname("nyd_2f_boss_enter_call")+"::OnMyMobDead") < 1) {
+		// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+		.@su_iid = instance_id();
+		if (!playerattached()) {
+			.@su_n = getmapunits(BL_PC, .@map$, .@su_pc);
+			if (.@su_n > 0) attachrid(.@su_pc[0]);
+		}
+		if (playerattached() && !getd("$@SUDONE_" + .@su_iid)) {
+			setd "$@SUDONE_" + .@su_iid, 1;
+			callfunc "F_InstanceReward", 1, 7, 34, "NYD", 1;
+		}
+		mapannounce .@map$, "尼德霍格的影子 : 世界之樹的監護人...他的力量正在慢慢消失...",bc_map,"0x00ff99";
+		donpcevent instance_npcname("世界之樹#2F")+"::OnEnable";
+	// 擊敗尼德霍格之影後開啟寶箱。
+	enablenpc instance_npcname("副本寶箱#2@nyd");
+		donpcevent instance_npcname("nyd_2f_boss_enter_call")+"::OnDisable";
+		donpcevent instance_npcname("nyd_2f_boss_enter_logic")+"::OnDisable";
+		donpcevent instance_npcname("nyd_2f_red_c")+"::OnDisable";
+		donpcevent instance_npcname("nyd_2f_white_c")+"::OnDisable";
+		donpcevent instance_npcname("nyd_2f_yellow_c")+"::OnDisable";
+		donpcevent instance_npcname("nyd_2f_green_c")+"::OnDisable";
+		set 'ins_nyd2,4;
+	}
+	end;
+}
+// 每名角色在同一次副本中可領取一次：套裝碎片 39118 ×1～5＋副本積分 10～20（2026-10-06 改；原為物品 607 ×1）。
+2@nyd,199,328,5	script	副本寶箱#2@nyd	10505,{
+	if ('ins_nyd2 != 4) end;
+	for (.@i = 0; .@i < 'nyd_reward_count; .@i++) {
+		if ('nyd_reward_char[.@i] == getcharid(0)) {
+			mes "你已經領取過這次副本的寶箱獎勵。";
+			close;
+		}
+	}
+	if (!checkweight(39118,5)) {
+		mes "背包空間或負重不足，請整理後再領取。";
+		close;
+	}
+	'nyd_reward_char['nyd_reward_count] = getcharid(0);
+	'nyd_reward_count++;
+	.@frag = rand(1,5);
+	.@pt = rand(10,20);
+	getitem 39118,.@frag;
+	#DUNGEON_POINT += .@pt;
+	// 2026-10-23 通關天賦點 +1（寫 talent_points；領獎角色當場讀回）
+	callfunc "F_TalentGrantPoints", 1;
+	callfunc "F_TalentLoad";
+	mes "獲得套裝碎片 × " + .@frag + "、副本積分 +" + .@pt + "（目前 " + #DUNGEON_POINT + "）、天賦點 +1（目前 " + TALENT_SP + " 點）。";
+	close;
+OnInstanceInit:
+	'nyd_reward_count = 0;
+	disablenpc instance_npcname(strnpcinfo(0));
+	end;
+}
+
+2@nyd,2,4,0	script	nyd_2f_boss_enter_logic	-1,{
+OnInstanceInit:
+	disablenpc instance_npcname("nyd_2f_boss_enter_logic");
+	end;
+
+OnEnable:
+	stopnpctimer;
+	initnpctimer;
+	end;
+
+OnDisable:
+	stopnpctimer;
+	disablenpc instance_npcname("nyd_2f_boss_enter_logic");
+	end;
+
+OnTimer180000:
+	stopnpctimer;
+	.@iid = instance_id();
+	if (.@iid <= 0 || instance_mapname("2@nyd", .@iid) == "") end;
+	donpcevent instance_npcname("nyd_2f_boss_enter_call")+"::OnWarpColor";
+	end;
+}
+
+2@nyd,202,324,5	script	世界之樹#2F	4_F_FAIRYKID2,3,3,{
+	if (getcharid(0) != getpartyleader(getcharid(1),2)) {
+		mes "[世界之樹]";
+		mes "^FF0000只有隊長才可以跟我對話！^000000";
+		close;
+	}
+	mes "[世界之樹]";
+	mes "謝謝. 您是人類和精靈族的救星.";
+	next;
+	mes "[世界之樹]";
+	mes "你已經擊敗尼德霍格的影子. 但是......這一切還遠未結束. 他的力量只是暫時被封印.";
+	next;
+	mes "[世界之樹]";
+	mes "但是,你已經為我們贏得了充裕而寶貴的時間. 這非常了不起.";
+	next;
+	mes "[世界之樹]";
+	mes "請到馬努克將結果報告給斯普萊迪德.";
+	next;
+	mes "[世界之樹]";
+	mes "正如你所看到的, 薩帕部落和精靈族對削弱世界之樹還是有錯的. 這一切都是因為監護人的影子...";
+	next;
+	mes "[世界之樹]";
+	mes "代理者的精神錯亂是我們未知的力量.....你必須告訴大家.";
+	next;
+	mes "[世界之樹]";
+	mes "現在...請允許我護送你回那詛咒的巢穴.";
+	next;
+	switch(select("- 帶全隊傳出（請先開寶箱）.:- 我想再四處看看.")) {
+	case 1:
+		if (getcharid(0) != getpartyleader(getcharid(1),2)) {
+			mes "[世界之樹]";
+			mes "^FF0000只有隊長可以帶全隊傳出！^000000";
+			close;
+		}
+		close2;
+		'time2 = gettimetick(2) - 'time;
+		'hour = 'time2 / 3600;
+		'min = 'time2 / 60;
+		'sec = 'time2 % 60;
+		announce "《系統公告》 由 [ "+'leadername$+" ] 帶領的隊伍 [ "+getpartyname('party)+" ] 完成了「尼德霍格的巢穴」挑戰時間「"+('hour<10?"0"+'hour:'hour)+":"+('min<10?"0"+'min:'min)+":"+('sec<10?"0"+'sec:'sec)+"」",15;
+		// 2026-10-06 停用舊通關點數（monsterpoint，只給隊長）；通關獎勵改由 副本寶箱#2@nyd 發放
+		//set .@rand1,rand(1,1);
+		//dispbottom " 獲得副本 [ " + .@rand1 + " ] 點數，目前已累積 [  " + set (monsterpoint,monsterpoint +.@rand1) + " ] 副本點數"; 
+		'map$ = instance_mapname("2@nyd");
+		instance_warpall "prontera",96,58;	// 2026-09-30 修正：原 "anger" 地圖不存在（此段 世界之樹#2F 目前未啟用）；改回入口 汶巴拉長者 旁
+		instance_destroy;
+		end;
+	case 2:
+		mes "[世界之樹]";
+		mes "是這樣的......如果你要離開,我就在附近.";
+		close;
+	}
+OnInstanceInit:
+	disablenpc instance_npcname("世界之樹#2F");
+	'time = gettimetick(2);
+	end;
+OnDisable:
+	disablenpc instance_npcname("世界之樹#2F");
+	end;
+
+OnEnable:
+	enablenpc instance_npcname("世界之樹#2F");
+	mapannounce instance_mapname("2@nyd"), "世界之樹 : 你做得很好. 所有人在中間集合, 準備開始破壞巢穴.",bc_map,"0x00ff99";
+	end;
+}
+
+2@nyd,115,278,0	script	nyd_2f_red	-1,5,5,{
+OnInstanceInit:
+	disablenpc instance_npcname(strnpcinfo(0));
+	end;
+
+OnEnable:
+	enablenpc instance_npcname(strnpcinfo(0));
+	donpcevent instance_npcname(strnpcinfo(0)+"_warp1")+"::OnEnable";
+	donpcevent instance_npcname(strnpcinfo(0)+"_warp2")+"::OnEnable";
+	donpcevent instance_npcname(strnpcinfo(0)+"_warp3")+"::OnEnable";
+	donpcevent instance_npcname(strnpcinfo(0)+"_c")+"::OnEnable";
+	initnpctimer;
+	end;
+
+OnDisable:
+	donpcevent instance_npcname(strnpcinfo(0)+"_warp1")+"::OnDisable";
+	donpcevent instance_npcname(strnpcinfo(0)+"_warp2")+"::OnDisable";
+	donpcevent instance_npcname(strnpcinfo(0)+"_warp3")+"::OnDisable";
+	disablenpc instance_npcname(strnpcinfo(0));
+	end;
+
+OnTouch:
+	if (compare(strnpcinfo(0),"red")) {
+		percentheal -50,0;
+		percentheal -30,0;
+		sc_start SC_BLOODING,60000,0;
+	} else if (compare(strnpcinfo(0),"white")) {
+		percentheal -50,0;
+		sc_start SC_FREEZE,20000,0;
+	} else if (compare(strnpcinfo(0),"yellow")) {
+		percentheal 0,-50;
+		sc_start SC_SLEEP,20000,0;
+		sc_start SC_CONFUSION,60000,0;
+	} else if (compare(strnpcinfo(0),"green")) {
+		percentheal -50,-50;
+		sc_start SC_POISON,60000,0;
+	}
+	end;
+
+OnTimer10000:
+	disablenpc instance_npcname(strnpcinfo(0));
+	stopnpctimer;
+	end;
+}
+
+2@nyd,6,6,0	script	nyd_2f_red_c	-1,{
+OnInstanceInit:
+	disablenpc instance_npcname(strnpcinfo(0));
+	end;
+
+OnEnable:
+	enablenpc instance_npcname(strnpcinfo(0));
+	initnpctimer;
+	set .@map$, instance_mapname("2@nyd");
+	set .@label$, instance_npcname(strnpcinfo(0))+"::OnMyMobDead";
+	if (compare(strnpcinfo(0),"red")) {
+		monster .@map$,120,285,"尼德霍格的護衛#1",2020,3,.@label$;
+		monster .@map$,119,286,"尼德霍格的護衛#2",2020,3,.@label$;
+		monster .@map$,120,270,"尼德霍格的護衛#3",2020,3,.@label$;
+		monster .@map$,119,269,"尼德霍格的護衛#4",2021,3,.@label$;
+		monster .@map$,118,270,"尼德霍格的護衛#5",2021,3,.@label$;
+	} else if (compare(strnpcinfo(0),"white")) {
+		monster .@map$,120,380,"尼德霍格的護衛#1",2020,3,.@label$;
+		monster .@map$,119,381,"尼德霍格的護衛#2",2020,3,.@label$;
+		monster .@map$,120,367,"尼德霍格的護衛#3",2020,3,.@label$;
+		monster .@map$,119,366,"尼德霍格的護衛#4",2021,3,.@label$;
+		monster .@map$,118,365,"尼德霍格的護衛#5",2021,3,.@label$;
+	} else if (compare(strnpcinfo(0),"yellow")) {
+		monster .@map$,282,284,"尼德霍格的護衛#1",2020,3,.@label$;
+		monster .@map$,283,283,"尼德霍格的護衛#2",2020,3,.@label$;
+		monster .@map$,280,275,"尼德霍格的護衛#3",2020,3,.@label$;
+		monster .@map$,281,276,"尼德霍格的護衛#4",2021,3,.@label$;
+		monster .@map$,281,277,"尼德霍格的護衛#5",2021,3,.@label$;
+	} else if (compare(strnpcinfo(0),"green")) {
+		monster .@map$,282,378,"尼德霍格的護衛#1",2020,3,.@label$;
+		monster .@map$,283,377,"尼德霍格的護衛#2",2020,3,.@label$;
+		monster .@map$,280,368,"尼德霍格的護衛#3",2020,3,.@label$;
+		monster .@map$,281,368,"尼德霍格的護衛#4",2021,3,.@label$;
+		monster .@map$,281,367,"尼德霍格的護衛#5",2021,3,.@label$;
+	}
+	end;
+
+OnMyMobDead:
+	set .@map$, instance_mapname("2@nyd");
+	if (mobcount(.@map$,instance_npcname(strnpcinfo(0))+"::OnMyMobDead") < 1) {
+		mapannounce .@map$, "尼德霍格的影子 : 你不是個壞人... 但是這次還是要面對我作為對手.",bc_map,"0x00ff99";
+		donpcevent instance_npcname("nyd_2f_boss_enter_logic")+"::OnEnable";
+		donpcevent instance_npcname(strnpcinfo(0))+"::OnDisable";
+		end;
+	}
+	end;
+
+/*
+OnReset:	// Label not called.
+	killmonster instance_mapname("2@nyd"),instance_npcname(strnpcinfo(0))+"::OnMyMobDead";
+	donpcevent instance_npcname(strnpcinfo(0))+"::OnDisable";
+	end;
+*/
+
+OnDisable:
+	stopnpctimer;
+	killmonster instance_mapname("2@nyd"),instance_npcname(strnpcinfo(0))+"::OnMyMobDead"; //custom
+	donpcevent instance_npcname(substr(strnpcinfo(0),0,getstrlen(strnpcinfo(0))-3))+"::OnDisable";
+	disablenpc instance_npcname(strnpcinfo(0));
+	end;
+
+OnTimer180000:
+	.@iid = instance_id();
+	if (.@iid <= 0 || instance_mapname("2@nyd", .@iid) == "") { stopnpctimer; end; }
+	killmonster instance_mapname("2@nyd", .@iid),instance_npcname(strnpcinfo(0))+"::OnMyMobDead";
+	stopnpctimer;
+	donpcevent instance_npcname("nyd_2f_boss_enter_call")+"::OnWarpColor";
+	end;
+}
+
+2@nyd,130,298,0	script	nyd_2f_red_warp1	-1,6,6,{
+OnInstanceInit:
+OnDisable:
+	disablenpc instance_npcname(strnpcinfo(0));
+	end;
+
+OnEnable:
+	enablenpc instance_npcname(strnpcinfo(0));
+	end;
+
+OnTouch:
+	.@iid = instance_id();
+	.@map$ = instance_mapname("2@nyd", .@iid);
+	if (.@iid <= 0 || .@map$ == "") {
+		dispbottom "副本已結束或不存在。";
+		end;
+	}
+	if (compare(strnpcinfo(0),"red"))
+		warp .@map$,115,278;
+	else if (compare(strnpcinfo(0),"white"))
+		warp .@map$,115,373;
+	else if (compare(strnpcinfo(0),"yellow"))
+		warp .@map$,284,278;
+	else if (compare(strnpcinfo(0),"green"))
+		warp .@map$,284,374;
+	end;
+}
+2@nyd,142,296,0	duplicate(nyd_2f_red_warp1)	nyd_2f_red_warp2	-1,6,6
+2@nyd,145,283,0	duplicate(nyd_2f_red_warp1)	nyd_2f_red_warp3	-1,6,6
+
+2@nyd,115,373,0	duplicate(nyd_2f_red)	nyd_2f_white	-1,5,5
+2@nyd,6,7,0	duplicate(nyd_2f_red_c)	nyd_2f_white_c	-1
+2@nyd,127,354,0	duplicate(nyd_2f_red_warp1)	nyd_2f_white_warp1	-1,6,6,
+2@nyd,140,357,0	duplicate(nyd_2f_red_warp1)	nyd_2f_white_warp2	-1,6,6
+2@nyd,145,367,0	duplicate(nyd_2f_red_warp1)	nyd_2f_white_warp3	-1,6,6
+
+2@nyd,284,278,0	duplicate(nyd_2f_red)	nyd_2f_yellow	-1,5,5
+2@nyd,6,8,0	duplicate(nyd_2f_red_c)	nyd_2f_yellow_c	-1
+2@nyd,255,285,0	duplicate(nyd_2f_red_warp1)	nyd_2f_yellow_warp1	-1,6,6
+2@nyd,257,296,0	duplicate(nyd_2f_red_warp1)	nyd_2f_yellow_warp2	-1,6,6
+2@nyd,268,300,0	duplicate(nyd_2f_red_warp1)	nyd_2f_yellow_warp3	-1,6,6
+
+2@nyd,284,374,0	duplicate(nyd_2f_red)	nyd_2f_green	-1,5,5
+2@nyd,6,9,0	duplicate(nyd_2f_red_c)	nyd_2f_green_c	-1
+2@nyd,274,356,0	duplicate(nyd_2f_red_warp1)	nyd_2f_green_warp1	-1,6,6
+2@nyd,260,356,0	duplicate(nyd_2f_red_warp1)	nyd_2f_green_warp2	-1,6,6
+2@nyd,258,368,0	duplicate(nyd_2f_red_warp1)	nyd_2f_green_warp3	-1,6,6
+
+2@nyd,1,1,0	script	ins_nyd2_spawn_mobs	-1,{
+OnInstanceInit:
+	// 2026-10-08 停用：進場直接在首領區，2F 前段（y 12～172）路上小怪不再生成
+	//set .@map$, instance_mapname("2@nyd");
+	//areamonster .@map$,20,12,380,172,"Rhyncho",2020,40,instance_npcname("ins_nyd2_spawn_mobs")+"::OnMyRhynDead";
+	//areamonster .@map$,20,12,380,172,"Phylla",2021,40,instance_npcname("ins_nyd2_spawn_mobs")+"::OnMyPhyDead";
+	//areamonster .@map$,20,12,380,172,"Dark Shadow",2023,40,instance_npcname("ins_nyd2_spawn_mobs")+"::OnMyDarkshaDead";
+	//areamonster .@map$,20,12,380,172,"Dark Pinguicula",2015,40,instance_npcname("ins_nyd2_spawn_mobs")+"::OnMyPingDead";
+	end;
+
+OnMyRhynDead:
+	areamonster instance_mapname("2@nyd"),20,12,380,172,"Rhyncho",2020,1,instance_npcname("ins_nyd2_spawn_mobs")+"::OnMyRhynDead";
+	end;
+
+OnMyPhyDead:
+	areamonster instance_mapname("2@nyd"),20,12,380,172,"Phylla",2021,1,instance_npcname("ins_nyd2_spawn_mobs")+"::OnMyPhyDead";
+	end;
+
+OnMyDarkshaDead:
+	areamonster instance_mapname("2@nyd"),20,12,380,172,"Dark Shadow",2023,1,instance_npcname("ins_nyd2_spawn_mobs")+"::OnMyDarkshaDead";
+	end;
+
+OnMyPingDead:
+	areamonster instance_mapname("2@nyd"),20,12,380,172,"Dark Pinguicula",2015,1,instance_npcname("ins_nyd2_spawn_mobs")+"::OnMyPingDead";
+	end;
+}
+
+
+// GM Management NPCs
+//============================================================
+sec_in02,36,167,3	script	尼德霍格管理員::Nidhoggur Manager	4_M_FAIRYSOLDIER,1,1,{
+	callfunc "F_GM_NPC";
+	mes "請輸入密碼。";
+	next;
+	if (callfunc("F_GM_NPC","1854",1) == 0) {
+		mes "密碼錯誤。";
+		close;
+	}
+	mes "你要做什麼？";
+	next;
+	switch(select("重設變數以允許進入尼德霍格:更改變數 'ins_nyd':移除 3 天計時 3135:確認變數數值")) {
+	case 1:
+		set ins_nyd,200;
+		set ins_nyd2,0;
+		erasequest 3135;
+		mes "ins_nyd 已設為 200，ins_nyd2 已設為 0";
+		mes "任務 3135 已清除。";
+		close;
+	case 2:
+		mes "你要更改哪個變數？";
+		next;
+		switch(select("ins_nyd:ins_nyd2")) {
+			case 1: set .@var$,"ins_nyd"; break;
+			case 2: set .@var$,"ins_nyd2"; break;
+		}
+		mes "請輸入變數數值";
+		next;
+		input .@input;
+		setd .@var$, .@input;
+		mes .@var$+" 已設定為 "+.@input+" .";
+		close;
+	case 3:
+		mes "關閉此對話框後將移除 3 天計時。";
+		next;
+		erasequest 3135;
+		mes "任務計時已移除完畢。";
+		close;
+	case 4:
+		mes "ins_nyd 目前為 "+ins_nyd+".";
+		mes "ins_nyd2 目前為 "+ins_nyd2+".";
+		close;
+	}
+}
+
+nyd_dun02,7,7,2	script	淨化管理員#nyd2::Purification Admin#nyd2	CLEAR_NPC,2,0,{
+	callfunc "F_GM_NPC";
+	mes "請輸入密碼";
+	set .@i, callfunc("F_GM_NPC","dragonslayer",1);
+	next;
+	if (.@i == 0) {
+		mes "請正確輸入密碼。";
+		close;
+	}
+	switch(select("產生淨化之石:移除淨化之石:關閉入口 NPC:開啟入口 NPC:取消")) {
+	case 1:
+		mes "淨化之石已產生，將持續存在 30 分鐘。";
+		donpcevent "Purification Stone#nyd2::OnEnable";
+		close;
+	case 2:
+		mes "淨化之石已被摧毀。";
+		donpcevent "Purification Stone#nyd2::OnDisable";
+		close;
+	case 3:
+		mes "入口 NPC 汶巴拉長者（prontera 96,61）已關閉。";
+		disablenpc "汶巴拉長者";	// 2026-09-30：官方 Yggdrasil Gatekeeper 已隨 NydhoggsNest.txt 停用，改控制自由版入口
+		close;
+	case 4:
+		mes "入口 NPC 汶巴拉長者（prontera 96,61）已開啟。";
+		enablenpc "汶巴拉長者";	// 2026-09-30：同上
+		close;
+	case 5:
+		close;
+	}
+}
+
+nyd_dun02,88,195,4	script	淨化之石#nyd2::Purification Stone#nyd2	2_MONEMUS,{
+	erasequest 3135;
+	erasequest 3136;
+	set ins_nyd,200;
+	set ins_nyd2,0;
+	mes "^0000FF尼德霍格巢穴的相關紀錄與後遺症已清除。你可以再次建立並進入副本。^000000";
+	close;
+OnInit:
+	disablenpc "Purification Stone#nyd2";
+	end;
+OnEnable:
+	initnpctimer;
+	end;
+OnDisable:
+	stopnpctimer;
+	disablenpc "Purification Stone#nyd2";
+	end;
+OnTimer1000:
+	enablenpc "Purification Stone#nyd2";
+	end;
+OnTimer1740000:
+	mapannounce "nyd_dun02","淨化之石將在一分鐘後被摧毀。",bc_map,"0x00FF99",FW_NORMAL,12;
+	end;
+OnTimer1800000:
+	disablenpc "Purification Stone#nyd2";
+	end;
+}
+
+
+//傳送之陣紀錄無效
+//--------------------
+nyd_dun02	mapflag	nomemo
+1@nyd	mapflag	nomemo
+2@nyd	mapflag	nomemo
+//--------------------
+//召喚魔物道具無效(枯樹枝、血跡樹枝、波利箱子)
+//--------------------
+//nyd_dun02	mapflag	nobranch	// 2026-09-30 停用：官方 npc/mapflag 未對公共地圖 nyd_dun02 設此旗標；官方副本已停用，公共地圖改依官方行為
+1@nyd	mapflag	nobranch
+2@nyd	mapflag	nobranch
+//--------------------
+//魔物瞬移不可
+//--------------------
+//nyd_dun02	mapflag	monster_noteleport	// 2026-09-30 停用：官方 npc/mapflag 未對公共地圖 nyd_dun02 設此旗標；官方副本已停用，公共地圖改依官方行為
+1@nyd	mapflag	monster_noteleport
+2@nyd	mapflag	monster_noteleport
+//--------------------
+//玩家瞬移不可
+//--------------------
+nyd_dun02	mapflag	noteleport
+1@nyd	mapflag	noteleport
+2@nyd	mapflag	noteleport
+//--------------------
+//不紀錄目前所在位置(登出後回儲存點)
+//--------------------
+//nyd_dun02	mapflag	nosave	SavePoint	// 2026-09-30 停用：官方 npc/mapflag 未對公共地圖 nyd_dun02 設此旗標；官方副本已停用，公共地圖改依官方行為
+1@nyd	mapflag	nosave	SavePoint
+2@nyd	mapflag	nosave	SavePoint
+//--------------------
+//冰刃之牆無效
+//--------------------
+//nyd_dun02	mapflag	noicewall	// 2026-09-30 停用：官方 npc/mapflag 未對公共地圖 nyd_dun02 設此旗標；官方副本已停用，公共地圖改依官方行為
+1@nyd	mapflag	noicewall
+2@nyd	mapflag	noicewall
+//--------------------
+//關閉PVP系統
+//--------------------
+//nyd_dun02	mapflag	pvp	off	// 2026-09-30 停用：官方 npc/mapflag 未對公共地圖 nyd_dun02 設此旗標；官方副本已停用，公共地圖改依官方行為
+1@nyd	mapflag	pvp	off
+2@nyd	mapflag	pvp	off
+//--------------------
+//禁用技能設定
+//--------------------
+//nyd_dun02	mapflag	restricted	6	// 2026-09-30 停用：官方 npc/mapflag 未對公共地圖 nyd_dun02 設此旗標；官方副本已停用，公共地圖改依官方行為
+1@nyd	mapflag	restricted	6
+2@nyd	mapflag	restricted	6
+
+//nyd_dun02	mapflag	noexp	// 2026-09-30 停用：官方 npc/mapflag 未對公共地圖 nyd_dun02 設此旗標；官方副本已停用，公共地圖改依官方行為
+1@nyd	mapflag	noexp
+2@nyd	mapflag	noexp
+
+// 進場直接打尼德霍格的影子：角色讀完 2@nyd 時召喚首領（nyd_2f_boss_enter_call 內有防重複）
+2@nyd	mapflag	loadevent
+-	script	尼德霍格入場#nydboss	-1,{
+OnPCLoadMapEvent:
+	.@iid = instance_id(IM_PARTY);
+	if (.@iid <= 0) end;
+	if (strcharinfo(3) != instance_mapname("2@nyd", .@iid)) end;
+	donpcevent instance_npcname("nyd_2f_boss_enter_call", .@iid)+"::OnEnable";
+	end;
+}

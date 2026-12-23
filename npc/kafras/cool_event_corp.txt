@@ -1,0 +1,203 @@
+//===== rAthena Script ======================================= 
+//= Cool Event Corp. Staff
+//===== By: ================================================== 
+//= Gepard
+//===== Current Version: ===================================== 
+//= 1.6
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= Cool Event Corp. Staff (Save, Storage & Pushcart Service)
+//= in Arunafeltz Region.
+//===== Additional Comments: ================================= 
+//= 1.0 First version, iRO Sakray X.4 [Gepard]
+//= 1.1 Optimized, fixed a conditional bug [Lupus]
+//= 1.1a Redo back. It wasn't a bug [Lupus]
+//= 1.2 Added Rachel Cool Event Corp. Staff [Playtester]
+//= 1.3 Added cutins, closed Kafra Password exploit
+//=     until we got a client/packet based password support [Lupus]
+//= 1.4 Added Veins Cool Event Corp. Staff. [L0ne_W0lf]
+//= 1.5 Cool Event Corp staff is now more iRO like. [L0ne_W0lf]
+//= 1.6 Wrote a basic function and added VIP features. [Euphy]
+//============================================================ 
+
+//callfunc "F_CoolEventCorp","<menu>","<location>","<save map>",<x>,<y>,"<warp map>";
+function	script	F_CoolEventCorp	{
+	cutin "zonda_01",2;
+	mes "[准它企劃公司職員]";
+	mes "歡迎光臨准它企劃公司。";
+	mes "我們的員工不斷努力，";
+	mes "只為了超越您對優質服務";
+	mes "的期待。那麼今天";
+	mes "有什麼可以為您服務的呢？";
+	next;
+	switch(select(getarg(0))) {
+	case 1:
+		mes "[准它企劃公司職員]";
+		mes "您的重生地點";
+		mes "已經記錄在";
+		mes getarg(1)+".";
+		mes "感謝您使用";
+		mes "准它企劃公司的服務～";
+		savepoint getarg(2),getarg(3),getarg(4),1,1;
+		close2;
+		break;
+	case 2:
+		mes "[准它企劃公司職員]";
+		if(!callfunc("F_CanOpenStorage")){
+			mes "非常抱歉，您";
+			mes "必須先學會初心者的";
+			mes "「基本技能」6 級，";
+			mes "才能使用倉庫服務。";
+			close2;
+			break;
+		}
+		if(Zeny < 40){
+			mes "非常抱歉，您的 Zeny";
+			mes "不足以使用倉庫服務。";
+			mes "本公司的倉庫";
+			mes "使用費為 40 Zeny。";
+			close2;
+			break;
+		}
+		set Zeny, Zeny - 40;
+		mes "馬上為您開啟";
+		mes "個人倉庫。";
+		mes "感謝您使用准它企劃公司";
+		mes "的服務，您的支持";
+		mes "是我們前進的動力，祝您愉快～";
+		callfunc("F_CheckKafCode");	//check your storage password, if set
+		close2;
+		openstorage;
+		break;
+	case 3:
+		mes "請選擇您要";
+		mes "前往的目的地。";
+		next;
+		if (VIP_SCRIPT && !vip_status(VIP_STATUS_ACTIVE))
+			set .@cost,4400;
+		else
+			set .@cost,2200;
+		.@destination$ = getarg(5);
+		if (select(.@destination$ +" -> "+ .@cost +" z:取消") == 1) {
+			if ((countitem(7060) != 0) || (Zeny >= .@cost)) {
+				if (countitem(7060) != 0) {
+					delitem 7060,1; //Warp_Free_Ticket
+				}
+				else {
+					set Zeny,Zeny-.@cost;
+				}
+				if (.@destination$ == "Veins") warp "veins",205,101;
+				else if (.@destination$ == "Rachel") warp "rachel",115,125;
+				cutin "",255;
+				end;
+			}
+			else {
+				mes "[准它企劃公司職員]";
+				mes "非常抱歉，您的 Zeny";
+				mes "不足以使用傳送服務。";
+				mes "費用如下：";
+				mes "前往 "+ .@destination$ +" 需要 "+.@cost+" Zeny。";
+			}
+		}
+		close2;
+		break;
+	case 4:
+		mes "[准它企劃公司職員]";
+		if(BaseClass != Job_Merchant){
+			mes "非常抱歉，手推車的";
+			mes "租借服務";
+			if (checkre(0))
+				mes "只提供給商人系職業使用。";
+			else {
+				mes "只提供給商人、鐵匠、";
+				mes "神工匠、鍊金術士";
+				mes "以及生命創造者使用。";
+			}
+			close2;
+			break;
+		}
+		if(getskilllv("MC_PUSHCART") == 0){
+			mes "您必須先學會手推車技能，";
+			mes "才能租借手推車。";
+			close2;
+			break;
+		}
+		if(checkcart() == 1){
+			mes "您已經裝備了";
+			mes "一台手推車。";
+			mes "很抱歉，每位客人";
+			mes "同一時間只能";
+			mes "租借一台手推車。";
+			close2;
+			break;
+		}
+		if(countitem(7061)){
+			delitem 7061,1; //Cart_Free_Ticket
+			setcart;
+			close2;
+			break;
+		}
+		mes "手推車的租借費用";
+		mes "是 800 Zeny，";
+		mes "您要租借手推車嗎？";
+		next;
+		if(select("租借手推車:取消") == 1){
+			if(Zeny < 800){
+				mes "[准它企劃公司職員]";
+				mes "非常抱歉，您";
+				mes "沒有足夠的 Zeny";
+				mes "支付手推車的租借費用";
+				mes "800 Zeny。";
+			} else {
+				set Zeny, Zeny - 800;
+				setcart;
+			}
+		}
+		close2;
+		break;
+	case 5:
+		callfunc("F_SetKafCode","[准它企劃公司職員]","准它企劃公司");
+		//the function closes msg and removes cutins
+	case 6:
+	default:
+		mes "[准它企劃公司職員]";
+		mes "准它企劃公司一直致力於";
+		mes "為顧客提供最好的";
+		mes "服務品質。";
+		mes "也請您不吝提供意見";
+		mes "與真實的感想，";
+		mes "幫助我們做得更好，謝謝您。";
+		close2;
+	}
+	cutin "", 255;
+	end;
+}
+
+lighthalzen,94,248,3	script	Cool Event Corp Staff::CoolEventCorpStaffLighthalzen	4_M_ZONDAMAN,{
+	callfunc "F_CoolEventCorp",
+		"記錄出生點:使用倉庫::租借手推車:倉庫密碼服務:取消",
+		"里希塔樂鎮。","lighthalzen",95,240;
+	end;
+}
+
+hugel,88,168,4	script	Cool Event Corp. Staff::CoolEventCorpStaffHugel	4_M_ZONDAMAN,{
+	callfunc "F_CoolEventCorp",
+		"記錄出生點:使用倉庫::租借手推車:倉庫密碼服務:取消",
+		"毀葛。","hugel",96,155;
+	end;
+}
+
+rachel,109,138,5	script	Cool Event Corp. Staff::CoolEventCorpStaffRachel	4_M_ZONDAMAN,{
+	callfunc "F_CoolEventCorp",
+		"記錄出生點:使用倉庫:傳送服務:租借手推車:倉庫密碼服務:取消",
+		"拉赫。","rachel",113,137,"Veins";
+	end;
+}
+
+veins,208,128,5	script	Cool Event Corp. Staff::CoolEventCorpStaffVeins	4_M_ZONDAMAN,{
+	callfunc "F_CoolEventCorp",
+		"記錄出生點:使用倉庫:傳送服務:租借手推車:倉庫密碼服務:取消",
+		"菲音斯。","veins",204,103,"Rachel";
+	end;
+}

@@ -1,0 +1,826 @@
+//===== rAthena Script ======================================= 
+//= Crusader Skills Quests
+//===== By: ================================================== 
+//= Lupus, Reddozen
+//===== Current Version: ===================================== 
+//= 1.4
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Quests for skills: Shrink
+//===== Additional Comments: ================================= 
+//= 1.4 Rescripted to Aegis 10.3 stadards. [L0ne_W0lf]
+//============================================================
+
+geffen,110,117,3	script	Ford#11	752,{
+	if (BaseJob == Job_Crusader) {
+		if (CRUS_SK == 8 && getskilllv("CR_SHRINK") == 0) {
+			mes "[福特]";
+			mes "嘿，好久不見～";
+			mes "而且你居然還成了聖騎士。";
+			mes "你一定忘了";
+			mes "縮盾這個技能怎麼施展，";
+			mes "我很快教你一次……";
+			mes "好了！";
+			set CRUS_SK,10;
+			skill "CR_SHRINK",1,SKILL_PERM;
+			close;
+		}
+
+		else if (CRUS_SK == 0) {
+			mes "[福特]";
+			mes "可惡！怎麼";
+			mes "拖了這麼久？";
+			mes "啊，你總算";
+			mes "到了！快，把你帶來的";
+			mes "^FF0000報告^000000 給我看！";
+			next;
+			mes "["+ strcharinfo(0) +"]";
+			mes "不好意思……？";
+			mes "喔，你一定是";
+			mes "把我認成";
+			mes "別人了。我真的不知道";
+			mes "你在說什麼。";
+			next;
+			mes "[福特]";
+			mes "什麼？！你不是駐守在";
+			mes "吉芬南方的";
+			mes "守衛？喔，這下糟了。";
+			mes "真是抱歉，";
+			mes "我只是看你穿得";
+			if (Upper == 1)
+				mes "像個聖騎士……";
+			else
+				mes "像個十字軍……";
+			next;
+			mes "["+ strcharinfo(0) +"]";
+			mes "很抱歉……";
+			mes "發生什麼事了？";
+			mes "出了什麼問題嗎？";
+			mes "我是個冒險者，";
+			mes "名字叫做"+ strcharinfo(0) +".";
+			next;
+			mes "[福特]";
+			mes "嗯，我是萊斯利．福特，";
+			mes "普隆德拉十字軍守護隊的";
+			mes "指揮官。我們的職責";
+			mes "是保護冒險者與市民，";
+			mes "不受邪惡魔物";
+			mes "的侵害。";
+			next;
+			mes "[福特]";
+			mes "最近哥布林毫無理由地";
+			mes "變得暴躁，";
+			mes "給我們惹了";
+			mes "不少麻煩。";
+			mes "我們的巡邏隊應該要";
+			mes "向我回報牠們的動向，";
+			next;
+			mes "[福特]";
+			mes "可是今天的報告";
+			mes "到現在還沒送到，";
+			mes "我開始擔心巡邏隊";
+			mes "是不是出事了。";
+			mes "可惜我的職務";
+			mes "不容許我離開崗位。";
+			next;
+			mes "[福特]";
+			mes "我已經走投無路，";
+			mes "只能";
+			mes "向外求援。";
+			mes "既然你同為十字軍，";
+			mes "我想請問你願不願意";
+			mes "助我一臂之力。";
+			next;
+			switch(select("好啊。:抱歉，我正好在忙……")) {
+			case 1:
+				mes "[福特]";
+				mes "太好了，非常感謝你！";
+				mes "現在，請去找";
+				mes "駐守在吉芬南方的";
+				mes "^0000FF史勞提^000000，";
+				mes "把他的報告帶回來給我。";
+				mes "有你幫忙我就放心多了……";
+				set CRUS_SK,1;
+				close;
+			case 2:
+				mes "[福特]";
+				mes "唔，我明白了。";
+				mes "我不知道你現在";
+				mes "有什麼要務在身，";
+				mes "但如果你手上的事";
+				mes "不算緊急，";
+				mes "請再考慮一下……";
+				close;
+			}
+			close;
+		}
+		else if (CRUS_SK == 1) {
+			mes "[福特]";
+			mes "請到吉芬南方一帶";
+			mes "尋找 ^0000FF史勞提^000000，";
+			mes "他應該會把";
+			mes "關於哥布林的巡邏報告";
+			mes "交給你，";
+			mes "再由你帶回來給我。";
+			close;
+		}
+		else if (CRUS_SK == 2) {
+			mes "[福特]";
+			mes "等等，你見到史勞提了，";
+			mes "卻沒拿到他的報告？";
+			mes "請回去找他，";
+			mes "把報告帶來給我，";
+			mes "我一定要讀到它！";
+			mes "啊，你回來了！";
+			close;
+		}
+		else if (CRUS_SK == 3) {
+			mes "[福特]";
+			mes "史勞提還好嗎？";
+			mes "一切都沒事吧？";
+			mes "喏，我盡快";
+			next;
+			mes "["+ strcharinfo(0) +"]";
+			mes "把這份報告帶來了！";
+			mes "你最好快點讀！";
+			mes "我離開的時候";
+			mes "情況看起來很糟……";
+			mes "天啊，紙上全是血！";
+			next;
+			mes "[福特]";
+			mes "我看看……";
+			mes "喔不，這是緊急狀況！";
+			mes "我得立刻向阿爾加大人回報，";
+			mes "並請求支援！";
+			mes "等等，史勞提那邊";
+			next;
+			mes "["+ strcharinfo(0) +"]";
+			mes "得想想辦法。";
+			mes "他被哥布林打傷了，";
+			mes "我想他的情況";
+			mes "非常危險。";
+			mes "哥布林……？";
+			next;
+			mes "[福特]";
+			mes "喔不，那些哥布林用的刀上有毒，";
+			mes "你需要向亞瑟神父";
+			mes "拿到特製的解毒劑，";
+			mes "才能治療";
+			mes "那種毒。";
+			mes "我去請求支援的期間，";
+			next;
+			mes "[福特]";
+			mes "請你到 ^0000FF普隆德拉教堂^000000，";
+			mes "向 ^0000FF亞瑟^000000 神父索取";
+			mes "哥布林之毒的解毒劑。";
+			mes "再不快點，";
+			mes "史勞提就來不及了——！";
+			mes "請盡快到 ^0000FF普隆德拉教堂^000000，";
+			set CRUS_SK,4;
+			close;
+		}
+		else if (CRUS_SK == 4) {
+			mes "[福特]";
+			mes "向 ^0000FF亞瑟神父^000000";
+			mes "取得哥布林之毒的";
+			mes "解毒劑。史勞提的性命";
+			mes "現在就靠你了。";
+			mes "你已經見過亞瑟神父了？";
+			close;
+		}
+		else if (CRUS_SK == 5) {
+			mes "[福特]";
+			mes "很好，那請你快點";
+			mes "向他拿到解毒劑。";
+			mes "沒有那個，史勞提會";
+			mes "在痛苦中慢慢";
+			mes "死去！";
+			mes "太好了，你從亞瑟神父那裡";
+			close;
+		}
+		else if (CRUS_SK == 6) {
+			mes "[福特]";
+			mes "很好，那請你快點";
+			mes "向他拿到解毒劑。";
+			mes "沒有那個，史勞提會";
+			mes "在痛苦中慢慢";
+			mes "死去！";
+			mes "太好了，你從亞瑟神父那裡";
+			close;
+		}
+		else if (CRUS_SK == 7) {
+			mes "[福特]";
+			mes "拿到解毒劑了！";
+			mes "現在快趕去吉芬南方，";
+			mes "把它給駐守在那裡的";
+			mes "史勞提。";
+			mes "快，分秒必爭！";
+			mes "我聽說你救了";
+			close;
+		}
+		else if (CRUS_SK == 8) {
+			mes "[福特]";
+			mes "史勞提。";
+			mes "為此我永遠";
+			mes "感激你。普隆德拉十字軍守護隊";
+			mes "真需要更多";
+			mes "像你這樣的人……";
+			mes "我知道你們冒險者";
+			next;
+			mes "[福特]";
+			mes "不太喜歡加入這類組織，";
+			mes "不過這裡永遠";
+			mes "歡迎你的協助。";
+			mes "希望有朝一日";
+			mes "能再見到你。";
+			mes "再次感謝你，";
+			next;
+			mes "[福特]";
+			mes "也希望你旅途平安。";
+			mes "就先在此";
+			mes "道別了，";
+			mes "你應該多來走走，"+ strcharinfo(0) +".";
+			close;
+			}
+		else if (CRUS_SK == 10) {
+			mes "[福特]";
+			mes "嘿，好久不見～";
+			mes "如果你真的有興趣，";
+			mes "也可以加入我的部隊。";
+			mes "我們真的很需要";
+			mes "像你這樣有本事的人。";
+			mes "像你這樣有本事的人。";
+			close;
+			}
+		else {
+			mes "[福特]";
+			mes "拿到解毒劑了！";
+			mes "現在快趕去吉芬南方，";
+			mes "把它給駐守在那裡的";
+			mes "史勞提。";
+			mes "快，分秒必爭！";
+			mes "我聽說你救了";
+			close;
+			}
+	}
+	else {
+		mes "[福特]";
+		mes "啊，你好。";
+		mes "很抱歉，冒險者，";
+		mes "我沒辦法協助你，";
+		mes "因為我手上有件";
+		mes "相當緊急的事要處理。";
+		mes "恕我失陪了……";
+		close;
+	}
+}
+
+gef_fild13,297,242,3	script	Soldier#277	751,{
+	if (BaseJob == Job_Crusader) {
+		if (Upper == 1 && getskilllv("CR_SHRINK")) {
+			if (CRUS_SK == 8) {
+				mes "[史勞提]";
+				mes "嘿，老兄，好久不見。";
+				mes "我還得養傷，";
+				mes "所以如果你想學縮盾，";
+				mes "就去找福特大人吧，";
+				mes "好嗎？";
+				mes "就去找福特大人吧，好嗎？";
+				close;
+			}
+			else if (CRUS_SK == 10) {
+				mes "[史勞提]";
+				mes "縮盾那個技能";
+				mes "用得還順手嗎？";
+				mes "希望它救過你的命，";
+				mes "就像救過我";
+				mes "好幾次一樣。總之，";
+				mes "有緣再見了，"+ strcharinfo(0) +"~";
+				close;
+			}
+		}
+		if (CRUS_SK == 1) {
+			mes "[士兵]";
+			mes "啊啊啊啊——！";
+			mes "我、我的腿！";
+			mes "搞什麼鬼";
+			mes "他們到底";
+			mes "對我的腿做了什麼？！";
+			next;
+			mes "["+ strcharinfo(0) +"]";
+			mes "發、發生什麼事了？";
+			mes "你被襲擊了嗎？";
+			next;
+			mes "[士兵]";
+			mes "對、對，我正要去";
+			mes "向福特大人回報";
+			mes "例行巡邏的狀況，";
+			mes "就被那些哥布林襲擊了！";
+			mes "我一定要警告上級！";
+			mes "牠們打算突襲吉芬！";
+			next;
+			mes "["+ strcharinfo(0) +"]";
+			mes "我剛剛才和";
+			mes "福特大人說過話！";
+			mes "你就是史勞提吧？他派我來";
+			mes "看看你出了什麼事！";
+			next;
+			mes "[史勞提]";
+			mes "太好了，時、時機正好！";
+			mes "聽好，你一定要把";
+			mes "這份報告送給他。裡、裡面有";
+			mes "我巡邏的詳細內容，";
+			mes "還有緊急支援的請求。";
+			mes "唔、唔！我們沒時間了！";
+			next;
+			mes "["+ strcharinfo(0) +"]";
+			mes "等等……！";
+			mes "可是你怎麼辦？";
+			mes "你受傷了……";
+			next;
+			mes "[史勞提]";
+			mes "要是因為我而耽誤了支援，";
+			mes "那我可就完蛋了！";
+			mes "你快點把那份報告";
+			mes "送到福特大人手上！快去！";
+			mes "好，只要我能把報告";
+			mes "從我的——嗚啊！不、不行……";
+			next;
+			mes "["+ strcharinfo(0) +"]";
+			mes "^333333（他痛得直打滾，";
+			mes "連報告都遞不出來。";
+			mes "我最好帶一瓶紅色藥水";
+			mes "給他，減輕";
+			mes "他的痛苦……）^000000";
+			set CRUS_SK,2;
+			close;
+		}
+		else if (CRUS_SK == 2) {
+			if (countitem(501) > 0) {
+				mes "["+ strcharinfo(0) +"]";
+				mes "來，請喝下";
+				mes "這瓶紅色藥水，";
+				mes "說不定有幫助……";
+				next;
+				mes "[史勞提]";
+				mes "喔，太好了！";
+				mes "啊啊啊！直接倒在傷口上！";
+				mes "好、好燙……";
+				mes "痛死了！那些哥布林";
+				mes "一定是用塗了毒的東西";
+				mes "割傷我的！";
+				next;
+				mes "[史勞提]";
+				mes "啊……啊啊……";
+				mes "血還沒止住，";
+				mes "不過至少好一點了。";
+				mes "喏，拿著這份報告，";
+				mes "快送到福特大人那裡。";
+				mes "快去！";
+				next;
+				mes "^3355FF你收到了史勞提的";
+				mes "巡邏報告。有幾頁";
+				mes "被他傷口的血";
+				mes "染得模糊不清。^000000";
+				delitem 501,1; //Red_Potion
+				set CRUS_SK,3;
+				close;
+			}
+			else {
+				mes "[史勞提]";
+				mes "快、快拿走這份";
+				mes "報告！我、我把它";
+				mes "遞給你，然後——";
+				mes "啊啊啊！我、我動不了！";
+				mes "實在……實在太痛了！";
+				next;
+				mes "["+ strcharinfo(0) +"]";
+				mes "^333333（我最好帶一瓶";
+				mes "紅色藥水給他，";
+				mes "不然根本沒辦法在不傷到他的情況下";
+				mes "拿到那份報告！）";
+				close;
+			}
+		}
+		else if (CRUS_SK == 3) {
+			mes "[史勞提]";
+			mes "我們快沒時間了！";
+			mes "盡你所能地";
+			mes "快點把我的報告";
+			mes "送到福特大人那裡！";
+			close;
+		}
+		else if (CRUS_SK == 4) {
+			mes "[史勞提]";
+			mes "咿啊啊——！";
+			mes "我的腿！全身";
+			mes "都開始痛起來了！";
+			next;
+			mes "^3355FF史勞提失去了意識，";
+			mes "看來他腿上的傷";
+			mes "讓他承受著";
+			mes "更劇烈的痛苦。^000000";
+			close;
+		}
+		else if (CRUS_SK == 5) {
+			mes "[史勞提]";
+			if (Upper == 1) {
+				mes "咿啊啊——！";
+				mes "我的腿！全身";
+				mes "都開始痛起來了！";
+				next;
+				mes "^3355FF史勞提失去了意識，";
+				mes "看來他腿上的傷";
+				mes "讓他承受著";
+				mes "更劇烈的痛苦。^000000";
+			}
+			else {
+				mes "........";
+				mes ".........";
+				next;
+				mes "^3355FF史勞提仍然";
+				mes "昏迷不醒。";
+				mes "如果不立刻治療傷勢，";
+				mes "他就會死。";
+				mes "你必須盡快";
+				mes "救他。^000000";
+			}
+			close;
+		}
+		else if (CRUS_SK == 6) {
+			mes "[史勞提]";
+			mes "........";
+			mes ".........";
+			next;
+			mes "^3355FF史勞提仍然";
+			mes "昏迷不醒。";
+			mes "如果不立刻治療傷勢，";
+			mes "他就會死。";
+			mes "你必須盡快";
+			mes "救他。^000000";
+			close;
+		}
+		else if (CRUS_SK == 7) {
+			set .@rand,rand(1,5);
+			if (.@rand == 1 || .@rand == 5) {
+				mes "^3355FF你小心地把";
+				mes "哥布林之毒的解毒劑";
+				mes "倒進史勞提的口中。";
+				mes "他的喉嚨艱難地";
+				mes "吞嚥著，總算";
+				mes "把解毒劑喝了下去。^000000";
+				next;
+				mes "^3355FF奇蹟似地，哥布林造成的";
+				mes "傷口開始";
+				mes "迅速癒合。^000000";
+				next;
+				mes "[史勞提]";
+				mes "喔，發、發生什麼事了？";
+				mes "我……我真的還活著嗎？";
+				mes "嘿，是你！一定是你";
+				mes "救了我的命！";
+				mes "我還以為我死定了！";
+				next;
+				mes "["+ strcharinfo(0) +"]";
+				mes "還好我趕上了。";
+				mes "福特大人要我去找";
+				mes "亞瑟神父製作解毒劑";
+				mes "來救你。";
+				mes "啊，你的報告";
+				mes "我也已經交給福特大人了。";
+				next;
+				mes "[史勞提]";
+				mes "太好了！那就讓我";
+				mes "報答你，教你一個";
+				mes "由普隆德拉十字軍守護隊開發的特殊技能。多虧這個技能，";
+				mes "我才能在那些哥布林的攻擊下";
+				mes "活下來。準備好要學了嗎？";
+				next;
+				mes "[史勞提]";
+				mes "這個技能叫做";
+				mes "『^0000FF縮盾^000000』，";
+				mes "只要你成功格擋";
+				mes "敵人的攻擊，";
+				mes "就能把敵人擊退。";
+				next;
+				mes "[史勞提]";
+				mes "現在仔細聽好……";
+				mes "要施展它，你必須";
+				mes "能夠集中精神，";
+				mes "以正確的架式與心態";
+				mes "把敵人彈開……";
+				next;
+				mes "[史勞提]";
+				mes "太好了！你學會這個技能了！";
+				mes "希望你能用這份能力";
+				mes "對抗邪惡、保護弱者。";
+				mes "啊，如果我又學到什麼新技能，";
+				mes "一定馬上教你。";
+				set CRUS_SK,8;
+				skill "CR_SHRINK",1,SKILL_PERM;
+				close;
+			}
+			mes "^3355FF你小心地把";
+			mes "哥布林之毒的解毒劑";
+			mes "倒進史勞提的口中。";
+			mes "他的喉嚨艱難地";
+			mes "吞嚥著，總算";
+			mes "把解毒劑喝了下去。^000000";
+			next;
+			mes "^3355FF可惜什麼事";
+			mes "都沒發生。解毒劑";
+			mes "大概已經失去效果";
+			mes "在你從亞瑟神父那裡";
+			mes "趕往史勞提的途中失效了。";
+			mes "你必須回去找亞瑟神父，";
+			mes "再製作一劑。^000000";
+			set CRUS_SK,9;
+			close;
+		}
+		else if (CRUS_SK == 8 || CRUS_SK == 10) {
+			mes "[史勞提]";
+			mes "嘿，是你啊～";
+			mes "最近過得如何？";
+			mes "如果你有空，";
+			mes "不妨過來坐坐，";
+			mes "說不定我們可以練練劍。";
+			close;
+		}
+		else if (CRUS_SK == 9) {
+			mes "^3355FF你剛才餵下的";
+			mes "解毒劑";
+			mes "沒有效果。你必須";
+			mes "回去找亞瑟神父，";
+			mes "為史勞提重新製作";
+			mes "一劑新的解毒劑。^000000";
+			close;
+		}
+		else {
+			mes "[史勞提]";
+			mes "在這一帶請多加小心。";
+			mes "哥布林向來會攻擊";
+			mes "遇上的任何人類，";
+			mes "而且最近牠們";
+			mes "變得更加暴力，請隨時保持警戒。";
+			close;
+		}
+	}
+	else {
+		mes "[史勞提]";
+		mes "在這一帶請多加小心。";
+		mes "哥布林向來會攻擊";
+		mes "遇上的任何人類，";
+		mes "而且最近牠們";
+		mes "變得更加暴力，請隨時保持警戒。";
+		close;
+	}
+}
+
+prt_church,87,127,3	script	Pastor#1011	755,{
+	if (BaseJob == Job_Crusader) {
+		if (Upper == 1 && getskilllv("CR_SHRINK")) {
+			if (CRUS_SK == 8) {
+				mes "[亞瑟神父]";
+				mes "喔，現在是聖騎士了啊？";
+				mes "啊，我真為你感到";
+				mes "驕傲。畢竟你還是";
+				mes "勇敢的十字軍時，";
+				mes "我就認識你了。";
+				next;
+				mes "[亞瑟神父]";
+				mes "希望你能繼續運用你的力量";
+				mes "對抗邪惡勢力、";
+				mes "保護弱者。";
+				mes "願你的心";
+				mes "指引你的行動。";
+				close;
+			}
+			else if (CRUS_SK == 10) {
+				mes "[亞瑟神父]";
+				mes "啊，你過得好嗎？";
+				mes "能在比較愉快的情況下";
+				mes "見到你真好。";
+				mes "不過，如果你覺得我幫得上忙，";
+				mes "請隨時告訴我。";
+				close;
+			}
+		}
+		if (CRUS_SK == 4) {
+			mes "[亞瑟神父]";
+			mes "你好。";
+			mes "今天有什麼";
+			mes "我能為你服務的嗎？";
+			next;
+			mes "["+ strcharinfo(0) +"]";
+			mes "有人被哥布林";
+			mes "弄傷了，福特大人說";
+			mes "只有你能製作";
+			mes "哥布林之毒的";
+			mes "解毒劑。";
+			next;
+			mes "[亞瑟神父]";
+			mes "願聖人護佑我們，";
+			mes "哥布林果真";
+			mes "殘忍又無情！";
+			mes "可惜哥布林之毒的解毒劑";
+			mes "剛好用完了，";
+			mes "必須從頭製作。";
+			next;
+			mes "["+ strcharinfo(0) +"]";
+			mes "告訴我製作需要什麼，";
+			mes "我馬上把所有材料";
+			mes "帶來給你！";
+			mes "啊，好的。請帶來";
+			next;
+			mes "[亞瑟神父]";
+			mes "^0000FF20 個粘稠液體^000000、";
+			mes "^0000FF3 個空瓶^000000、";
+			mes "^0000FF5 個傑勒比結晶^000000……";
+			mes "……^0000FF1 個煤礦^000000、";
+			next;
+			mes "[亞瑟神父]";
+			mes "^0000FF1 顆葡萄^000000、";
+			mes "^0000FF3 個賽依伐^000000 和";
+			mes "^0000FF1 顆青澀蘋果^000000。";
+			mes "快去，他中了毒";
+			mes "撐不了太久！";
+			mes "啊，你回來了。";
+			set CRUS_SK,5;
+			close;
+		}
+		else if (CRUS_SK == 5) {
+			if (countitem(514) > 0 && countitem(619) > 0 && countitem(1003) > 0 && countitem(7053) > 2 && countitem(713) > 2 && countitem(909) > 4 && countitem(938) > 19) {
+				mes "[亞瑟神父]";
+				mes "讓我檢查一下";
+				mes "你有沒有把製作解毒劑";
+				mes "需要的東西";
+				mes "都帶來。";
+				mes "很好、很好，看來";
+				next;
+				mes "[亞瑟神父]";
+				mes "一切都齊全了。";
+				mes "在我開始之前，我得先告訴你，";
+				mes "這種解毒劑的";
+				mes "效力是有時限的。";
+				mes "不過在你實際使用之前，";
+				next;
+				mes "[亞瑟神父]";
+				mes "沒有辦法準確預測";
+				mes "解毒劑什麼時候";
+				mes "會失效。";
+				mes "所以你可能得";
+				mes "回來找我再要一劑。";
+				mes "這些材料應該足夠";
+				next;
+				mes "[亞瑟神父]";
+				mes "這些材料應該足夠";
+				mes "製作好幾劑，";
+				mes "所以你不必擔心";
+				mes "還要再去收集材料。";
+				mes "那麼，請給我一點時間";
+				mes "很抱歉，";
+				delitem 938,20; //Sticky_Mucus
+				delitem 619,1; //Unripe_Apple
+				delitem 909,5; //Jellopy
+				delitem 514,1; //Grape
+				delitem 1003,1; //Coal
+				delitem 7053,3; //Cyfar
+				delitem 713,3; //Empty_Bottle
+				set CRUS_SK,6;
+				close;
+			}
+			else {
+				mes "[亞瑟神父]";
+				mes "把它蒸餾出來……";
+				mes "不足以讓我";
+				mes "蒸餾出解毒劑。";
+				mes "唔，需要的材料";
+				mes "是哪些來著？";
+				next;
+				mes "[亞瑟神父]";
+				mes "^0000FF20 個粘稠液體^000000、";
+				mes "^0000FF3 個空瓶^000000、";
+				mes "^0000FF5 個傑勒比結晶^000000……";
+				mes "……^0000FF1 個煤礦^000000、";
+				next;
+				mes "[亞瑟神父]";
+				mes "^0000FF1 顆葡萄^000000、";
+				mes "^0000FF3 個賽依伐^000000 和";
+				mes "^0000FF1 顆青澀蘋果^000000。";
+				mes "快去，他中了毒";
+				mes "撐不了太久！";
+				mes "啊，你回來了。";
+				close;
+			}
+		}
+		else if (CRUS_SK == 6) {
+			mes "[亞瑟神父]";
+			mes "你來得正是時候，";
+			mes "簡直像有神明指引：";
+			mes "我剛好完成了哥布林之毒的";
+			mes "解毒劑。現在請";
+			mes "非常仔細地聽我說……";
+			next;
+			mes "[亞瑟神父]";
+			mes "我不能保證這劑解毒劑";
+			mes "一定有效。如果它在你抵達前";
+			mes "就失效了，你就得";
+			mes "再回來拿";
+			mes "一劑新的。";
+			next;
+			mes "[亞瑟神父]";
+			mes "你必須盡快";
+			mes "趕到傷者身邊。";
+			mes "我一把它交給你，";
+			mes "你就得用最快的速度";
+			mes "跑過去：";
+			mes "拚命地跑：有條人命危在旦夕！";
+			next;
+			mes "[亞瑟神父]";
+			mes "喏，拿著";
+			mes "解毒劑。快去！";
+			mes "祝你一路順風，冒險者！";
+			set CRUS_SK,7;
+			close;
+		}
+		else if (CRUS_SK == 7) {
+			mes "[亞瑟神父]";
+			mes "你還沒出發？！";
+			mes "快趕到傷者身邊";
+			mes "餵下解毒劑！";
+			mes "要是太晚抵達，";
+			mes "你就得回來";
+			mes "再拿一劑新的！";
+			close;
+		}
+		else if (CRUS_SK == 8) {
+			mes "[亞瑟神父]";
+			mes "啊，所以解毒劑";
+			mes "生效了，那個人";
+			mes "可望完全康復？";
+			mes "太好了、太好了。聽到他好轉，";
+			mes "我心裡也踏實多了。";
+			close;
+		}
+		else if (CRUS_SK == 9) {
+			mes "[亞瑟神父]";
+			mes "解毒劑失效了？！";
+			mes "別無他法，";
+			mes "只能再試一次。來，";
+			mes "我馬上為你蒸餾";
+			mes "一劑新的。等等、等等……";
+			mes "啊！好了！完成了！";
+			next;
+			mes "[亞瑟神父]";
+			mes "拿著這劑新鮮的";
+			mes "解毒劑，用你最快的速度";
+			mes "跑到傷者身邊！";
+			mes "快去！";
+			set CRUS_SK,7;
+			close;
+		}
+		else if (CRUS_SK == 10) {
+			mes "[亞瑟神父]";
+			mes "啊，你過得好嗎？";
+			mes "能在比較愉快的情況下";
+			mes "見到你真好。";
+			mes "不過，如果你覺得我幫得上忙，";
+			mes "請隨時告訴我。";
+			close;
+		}
+		else {
+			mes "[亞瑟神父]";
+			mes "啊，你好呀～";
+			mes "歡迎來到普隆德拉教堂。";
+			mes "請在此放鬆，";
+			mes "享受這份寧靜，";
+			mes "讓心靈沉澱下來。";
+			close;
+		}
+	}
+	else {
+		mes "[亞瑟神父]";
+		mes "啊，你好呀～";
+		mes "歡迎來到普隆德拉教堂。";
+		mes "請在此放鬆，";
+		mes "享受這份寧靜，";
+		mes "讓心靈沉澱下來。";
+		close;
+	}
+}
+
+//============================================================ 
+// Old changelog
+//============================================================ 
+//= 1.0 for fully working skills only [Lupus]
+//= 1.1 Added more new skill quests for more classes [Lupus]
+//= Somehow eA engine doesn't let you keep learn't skill V_V'
+//= 1.2 Added to correct locations, correct NPC's, fixed
+//= some of the items required and made them into real
+//= quests. [Reddozen] 
+//= 1.3 Fixed bugs and minor typos. Optimized [Lupus]
+//= 1.3a fixed an item ID typo, thx 2Spiritual Kid
+//= 1.3b Splitted into different files [DracoRPG]
+//============================================================

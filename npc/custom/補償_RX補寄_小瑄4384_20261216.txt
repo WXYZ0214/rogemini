@@ -1,0 +1,30 @@
+//============================================================
+//= RODEX 補寄：小瑄 (aid 2000326 / cid 2000411) 4384×1
+//= 舊卡換幣 pending；原 $RX_HOLD2_MAIL_1216=1 但 mail 未入庫
+//= Flag: $RX_XM4384_1216（短名）；勿清選2旗
+//= 禁止 INSERT mail；腳本 mail only
+//============================================================
+
+-	script	RxXm4384Mail1216	-1,{
+OnInit:
+	if ($RX_XM4384_1216) {
+		debugmes "RxXm4384Mail1216: already done, skip";
+		end;
+	}
+	.sender$ = "系統補償";
+	.title$ = "獎勵發放通知";
+	.body$ = "因 RX 切卡兌換將 12/9 前持有之 MVP／BOSS 卡分解換幣，特此依紀錄 1:1 補回（4384×1）。本信獨立於清卡選2，請從信箱領取。自由仙境營運團隊 敬上";
+	deletearray .@items[0], 10;
+	deletearray .@qtys[0], 10;
+	setarray .@items[0], 4384;
+	setarray .@qtys[0], 1;
+	mail 2000411, .sender$, .title$, .body$, 0, .@items, .@qtys;
+	if (attachrid(2000326)) {
+		if (getcharid(0) == 2000411)
+			dispbottom "【系統補償】舊卡換幣補發已寄到信箱，請打開信箱領取。";
+		detachrid;
+	}
+	$RX_XM4384_1216 = 1;
+	debugmes "RxXm4384Mail1216: DONE mail cid=2000411 4384x1";
+	end;
+}

@@ -1,0 +1,69 @@
+//============================================================
+//= 《霜瀾江湖錄》第 8 章：斷潮夜襲｜amatsu｜稱號1073｜39617
+//============================================================
+
+amatsu,227,110,4	script	賀鐵舟#jh8	753,{
+	if (JH_Ch7 < 5) { mes "[賀鐵舟]"; mes "夜還未到。"; close; }
+	if (JH_Ch8 < 1) JH_Ch8 = 1;
+	if (JH_Ch8 >= 5) { mes "[賀鐵舟]"; mes "聯防結束。去江心沙洲做抉擇。"; close; }
+	if (JH_Ch8 == 1) {
+		mes "[賀鐵舟]"; mes "斷潮夜襲！印窖被掏。軍方下宵禁。"; next;
+		.@s = select("聯防（依門派傾向）:互疑分頭:潛行避軍");
+		if (.@s == 3) { JH_Ch8 = 2; mes "[賀鐵舟]"; mes "潛行線：少打架，去巷口找紅蘅接應。"; close; }
+		if (.@s == 1) {
+			if (#JH_SECT == 2) { mes "[賀鐵舟]"; mes "鐵砂領隊。"; }
+			else { mes "[賀鐵舟]"; mes "青瀾／無弦聯防。"; }
+		} else { mes "[賀鐵舟]"; mes "那就各搶各的——小心誤傷。"; }
+		JH_Ch8 = 2; JH_Ch8Kills = 0; close2;
+		donpcevent "霜瀾江湖錄_Ch8控制::OnSpawn"; end;
+	}
+	if (JH_Ch8 == 2) {
+		if (JH_Ch8Kills < 6 && mobcount("amatsu","霜瀾江湖錄_Ch8控制::OnDead") > 0) {
+			mes "[賀鐵舟]"; mes "影客還在！"+JH_Ch8Kills+"/6"; close;
+		}
+		if (JH_Ch8Kills < 6) {
+			close2; donpcevent "霜瀾江湖錄_Ch8控制::OnSpawn"; end;
+		}
+		mes "[賀鐵舟]"; mes "追回一枚失落印。軍士來了。"; JH_Ch8 = 3; close;
+	}
+	if (JH_Ch8 == 3) {
+		mes "[軍士]"; mes "破宵禁者一律拘。"; next;
+		.@c = select("出示邊書求放行:硬闖突圍");
+		if (.@c == 1 && countitem(39616)) { mes "[軍士]"; mes "邊書有效。"; }
+		else if (.@c == 1) { mes "[軍士]"; mes "無邊書……記過。"; #JH_COURT = 2; }
+		else { #JH_COURT = 2; getexp 20000,10000; mes "[軍士]"; mes "你突圍了，通緝單會寫名。"; }
+		#JH_SEAL_N += 1; JH_Ch8 = 4; close;
+	}
+	if (JH_Ch8 == 4) {
+		if (!callfunc("F_JH_CheckWeight",39617,1)) close;
+		getitem 39617,1; getexp 200000,100000; setchartitle 1073;
+		JH_Ch8 = 5; if (JH_Ch9 < 1) JH_Ch9 = 1;
+		callfunc "F_JH_AnnounceClear",8,"斷潮夜襲";
+		mes "[賀鐵舟]"; mes "稱號「夜巷同行」。第 9 章去 ama_fild01 江心沙洲。"; close;
+	}
+	close;
+}
+
+amatsu,218,116,3	script	紅蘅#jh8	91,{
+	if (JH_Ch8 != 2) { mes "[紅蘅]"; mes "情報：斷潮往沙洲撤。"; close; }
+	mes "[紅蘅]"; mes "潛行的話，我幫你指影客薄弱點——直接開打也行。"; close;
+}
+
+amatsu,233,108,5	script	梁戍#jh8	105,{
+	if (JH_Ch8 < 3) { mes "[梁戍]"; mes "宵禁時段，閃邊。"; close; }
+	mes "[梁戍]"; mes "夜襲之後，印的歸屬必須有個了斷。"; close;
+}
+
+-	script	霜瀾江湖錄_Ch8控制	-1,{
+OnSpawn:
+	if (mobcount("amatsu","霜瀾江湖錄_Ch8控制::OnDead") < 1)
+		monster "amatsu",238,120,"斷潮影客",1213,6,"霜瀾江湖錄_Ch8控制::OnDead";
+	end;
+OnDead:
+	if (playerattached() && JH_Ch8 == 2) {
+		JH_Ch8Kills += 1;
+		if (JH_Ch8Kills > 6) JH_Ch8Kills = 6;
+		dispbottom "[霜瀾] 影客 "+JH_Ch8Kills+"/6";
+	}
+	end;
+}

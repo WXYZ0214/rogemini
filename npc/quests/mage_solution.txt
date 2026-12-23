@@ -1,0 +1,57 @@
+//===== rAthena Script ======================================= 
+//= Mage Solutions
+//===== By: ================================================== 
+//= kobra_k88; L0ne_W0lf
+//===== Current Version: ===================================== 
+//= 1.0
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Traders for Morocc Solution and Payon Solution, used in
+//= the Sage skill quests and the Pre-Renewal Mage job quest.
+//===== Additional Comments: ================================= 
+//= 1.0 Split from Pre-Renewal Mage job quest. [Zopokx]
+//============================================================ 
+
+pay_arche,122,100,0	script	Dollshoi	88,{
+	mes "[魔法師公會成員]";
+	mes "你想要溶液嗎？唔，給我 50 Zeny 和至少 1 個空試管。";
+	next;
+	if (select("好啊，成交。:算了，不用了。") == 1) {
+		mes "[魔法師公會成員]";
+		if (Zeny < 50) {
+			mes "喂！你的錢不夠支付我 50 Zeny 的費用。";
+			close;
+		}
+		if (countitem(1092) == 0) {
+			mes "沒有瓶子怎麼帶溶液！去拿一個空試管來給我。";
+			close;
+		}
+		delitem 1092,1; //Empty_Cylinder
+		set Zeny, Zeny-50;
+		getitem 1089,1; //Payon_Potion
+	}
+	close;
+}
+
+moc_ruins,91,150,0	script	Ponka-Hontas	93,{
+	mes "[魔法師公會成員]";
+	mes "你想要溶液嗎？那請給我 50 Zeny 和至少 1 個空試管。";
+	next;
+	if (select("好啊，成交。:算了，不用了。") == 1) {
+		mes "[魔法師公會成員]";
+		if (Zeny < 50) {
+			mes "很抱歉，你的錢不夠支付 50 Zeny 的費用。";
+			close;
+		}
+		if (countitem(1092) == 0) {
+			mes "沒有瓶子就沒辦法攜帶液體。下次見面時記得帶空試管來。";
+			close;
+		}
+		delitem 1092,1; //Empty_Cylinder
+		set Zeny, Zeny-50;
+		getitem 1088,1; //Morocc_Potion
+	}
+	close;
+}

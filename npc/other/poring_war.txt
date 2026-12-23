@@ -1,0 +1,1771 @@
+//===== rAthena Script ======================================= 
+//= Poring War
+//===== By: ================================================== 
+//= Kisuka
+//===== Current Version: ===================================== 
+//= 1.2
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Join a team in battle between Angeling and Deviling.
+//===== Additional Comments: ================================= 
+//= 1.0 First version. [Kisuka][5511]
+//= 1.1 Fixed some typos/bugs. [CalciumKid]
+//= 1.1a Fixed Waiting rooms witht he default MAX_LEVEL [Slim]
+//= 1.1b Fixed incorrect label calls. [Euphy]
+//= 1.2 Added missing barrier resets, credits to Zopokx. [Euphy]
+//============================================================
+
+// Poring War Recruiter
+//============================================================
+prt_fild08,159,371,3	script	Poring War Recruiter#wop	909,{
+	mes "[波利]";
+	mes "!!!!!";
+	mes "哇——！是人類，波～！！";
+	mes "快躲起來、躲起來，波～！";
+	mes "他們拿傑勒比結晶引誘我們！別上當！";
+	next;
+	mes "[波利]";
+	mes "呀啊！！";
+	mes "波～波～你們這些人是怎樣……？";
+	mes "喂……喂，那邊的。人……人類……";
+	mes "波利……";
+	next;
+	mes "[波利]";
+	mes "我……我有個有趣的工作要給你……有興趣嗎？";
+	mes "我……我們波利需要很多很多勇敢的人類戰士，波～";
+	next;
+	switch(select("好啊，我加入！:那是什麼？:不理他")) {
+	case 1:
+		if (Zeny > 499) {
+			mes "[波利]";
+			mes "喔對了，入場費是 500 Zeny，波。";
+			mes "祝你玩得愉快，波。";
+			delitem 7773,countitem(7773);
+			set Zeny,Zeny-500;
+			close2;
+			warp "poring_w01",112,138;
+			end;
+		} else {
+			mes "[波利]";
+			mes "喔對了，入場費是 500 Zeny，波。";
+			mes "...........";
+			mes "喂，人生就是這樣嘛，波。我們也需要 Zeny 啊～";
+			close;
+		}
+	case 2:
+		mes "[波利]";
+		mes "那是因為……我們波利社會裡……起了一點小衝突……";
+		mes "所以我們得……用一場戰鬥來解決這個問題……";
+		mes "到了那裡你就知道了！";
+		close;
+	case 3:
+		mes "[波利]";
+		mes "嗚嗚嗚！人……人類真是又冷漠又殘忍！！！";
+		close;
+	}
+}
+
+// Poring Vending Machine
+//============================================================
+poring_w01,100,97,3	script	Poring Vending Machine#w	909,{
+	if (checkweight(714,3) == 0) {
+		mes "- 你身上的道具太多，沒辦法使用自動販賣機。 -";
+		close;
+	}
+	mes "這是一台自動販賣機，可以用波利硬幣購買東西。";
+	next;
+	if(select("購買。:閱讀商品說明。") == 1) {
+		mes "購買道具需要波利硬幣。";
+		mes "不能使用 Zeny。";
+		mes "道具名稱 - 價格（波利硬幣 P.Co）";
+		next;
+		switch(select("神奇勳章 - 4 P.Co:部族聯合像 - 20 P.Co:波利盒子 - 30 P.Co:下一頁")) {
+		case 1:
+			callsub S_PoringVending,7515,4;
+		case 2:
+			callsub S_PoringVending,658,20;
+		case 3:
+			callsub S_PoringVending,12109,30;
+		case 4:
+			mes "這是特別的道具。";
+			mes "道具名稱 - 波利硬幣（P.Co）";
+			next;
+			switch(select("野玫瑰 - 15 P.Co:分身魔 - 20 P.Co:艾格尼傑姆．瑟妮亞 - 20 P.Co:收藏品")) {
+			case 1:
+				callsub S_PoringVending,12300,15;
+			case 2:
+				callsub S_PoringVending,12301,20;
+			case 3:
+				callsub S_PoringVending,12302,20;
+			case 4:
+				mes "包含初心者在內的一轉職業公仔終於開賣了！";
+				mes "除了初心者以外的公仔都是 ^4d4dff角色綁定道具^000000。";
+				mes "購買前請務必留意～";
+				mes "道具名稱 - 波利硬幣（P.Co）";
+				next;
+				switch(select("初心者公仔 - 50 P.Co:劍士公仔 - 100 P.Co:盜賊公仔 - 100 P.Co:商人公仔 - 100 P.Co:服事公仔 - 100 P.Co:魔法師公仔 - 100 P.Co:弓箭手公仔 - 100 P.Co:隨機抽選 - 50 P.Co:取消")) {
+				case 1:
+					callsub S_PoringVending,2765,50;
+				case 2:
+					callsub S_PoringVending,2766,100;
+				case 3:
+					callsub S_PoringVending,2770,100;
+				case 4:
+					callsub S_PoringVending,2771,100;
+				case 5:
+					callsub S_PoringVending,2767,100;
+				case 6:
+					callsub S_PoringVending,2768,100;
+				case 7:
+					callsub S_PoringVending,2769,100;
+				case 8:
+					mes "你選擇了隨機抽選。";
+					mes "將從 7 種公仔中隨機抽出 1 種。";
+					next;
+					if(select("抽選:取消") == 1) {
+						if (countitem(7539) >= 50) {
+							mes "投入波利硬幣，拉下拉桿。";
+							mes "喀嚓～隨著一陣隆隆聲，道具從波利的嘴裡掉了出來。";
+							mes "會是什麼呢？";
+							next;
+							switch(rand(1,17)) {
+							case 5: set .@Random_Figure,2766; break; // Swordman_Figure
+							case 6: set .@Random_Figure,2767; break; // Acolyte_Figure
+							case 8: set .@Random_Figure,2770; break; // Thief_Figure
+							case 11: set .@Random_Figure,2771; break; // Merchant_Figure
+							case 13: set .@Random_Figure,2769; break; // Archer_Figure
+							case 14: set .@Random_Figure,2768; break; // Mage_Figure
+							default: set .@Random_Figure,2765; break; // Novice_Figure
+							}
+							mes "是很棒的 " + getitemname(.@Random_Figure) + ".";
+							delitem 7539,50; // Poring_Coin
+							getitem .@Random_Figure,1;
+							close;
+						} else {
+							mes "硬幣不夠。";
+							close;
+						}
+					}
+					mes "["+strcharinfo(0)+"]";
+					mes "……下次再說吧……";
+					close;
+				case 9:
+					mes "["+strcharinfo(0)+"]";
+					mes "……下次再說吧……";
+					close;
+				}
+			}
+		}
+	}
+	mes "販售道具清單";
+	mes "====================";
+	mes "[神奇勳章]";
+	mes " ：以只有毀葛才產出的特殊金屬打造的勳章。";
+	mes " ";
+	mes "[部族聯合像]";
+	mes " ：象徵部族緊密團結的雕像。人們相信凝視這座雕像真的能加深部族之間的關係。";
+	mes " ";
+	mes "[波利盒子]";
+	mes " ：用波利花紋包裝紙包起來的盒子，裡面裝著某些東西。";
+	mes " ";
+	mes "[野玫瑰]";
+	mes " ：你的朋友野玫瑰會前來幫助你。";
+	mes " ";
+	mes "[分身魔先生]";
+	mes " ：年輕的貴族分身魔會前來幫助你。";
+	mes " ";
+	mes "[艾格尼傑姆．瑟妮亞]";
+	mes " ：來自活體實驗研究所的美麗少女艾格尼傑姆．瑟妮亞會前來幫助你。";
+	mes " ";
+	mes "[初心者公仔]";
+	mes " ：做工精美的初心者公仔，可當成『^4d4dff飾品^000000』裝備。";
+	mes " HP + 70，由初心者裝備時額外 HP + 30。";
+	mes " ";
+	mes "[劍士公仔]";
+	mes " ：做工精美的劍士公仔，可當成『^4d4dff飾品^000000』裝備。";
+	mes " VIT + 1，由劍士系職業裝備時額外 DEF + 2。";
+	mes " ";
+	mes "[商人公仔]";
+	mes " ：做工精美的商人公仔，可當成『^4d4dff飾品^000000』裝備。";
+	mes " STR + 1，由商人系職業裝備時額外 CRI + 5。";
+	mes " ";
+	mes "[盜賊公仔]";
+	mes " ：做工精美的盜賊公仔，可當成『^4d4dff飾品^000000』裝備。";
+	mes " AGI + 1，由盜賊系職業裝備時額外 ASPD + 3%。";
+	mes " ";
+	mes "[魔法師公仔]";
+	mes " ：做工精美的魔法師公仔，可當成『^4d4dff飾品^000000』裝備。";
+	mes " INT + 1，由魔法師系職業裝備時額外 SP 回復量增加 5%。";
+	mes " ";
+	mes "[服事公仔]";
+	mes " ：做工精美的服事公仔，可當成『^4d4dff飾品^000000』裝備。";
+	mes " INT + 1，由服事系職業裝備時額外 SP + 50。";
+	mes " ";
+	mes "[弓箭手公仔]";
+	mes " ：做工精美的弓箭手公仔，可當成『^4d4dff飾品^000000』裝備。";
+	mes " DEX + 1，由弓箭手系職業裝備時額外 ATK + 10。";
+	close;
+	end;
+
+S_PoringVending:
+	if (countitem(7539) >= getarg(1)) {
+		mes "喀嚓～隨著一陣隆隆聲，道具從波利的嘴裡掉了出來。";
+		delitem 7539,getarg(1); // Poring_Coin
+		getitem getarg(0),1;
+	} else {
+		mes "硬幣不夠。";
+	}
+	close;
+}
+
+// Information
+//============================================================
+poring_w01,96,97,3	script	Sweet Devi#wop	738,{
+	if (MaxWeight-Weight < 2000 || checkweight(1201,1) == 0) {
+		mes "- 等一下！！ -";
+		mes "- 你現在身上的道具 -";
+		mes "- 實在太多了。 -";
+		mes "- 請減輕一些重量 -";
+		mes "- 之後再試一次。 -";
+		close;
+	}
+	mes "[小惡魔]";
+	mes "喔，又來了一個人類戰士！";
+	mes "最近怎麼這麼多人類想參加我們的波利大戰啊？";
+	next;
+	mes "[小惡魔]";
+	mes "算了，隨便啦，只要我能賺錢就好～";
+	mes "好啦，戰士們——！哈哈哈，我早就想這樣大喊一次了～！！";
+	next;
+	mes "[小惡魔]";
+	mes "勇敢的戰士啊，你準備好加入天使波利與惡魔波利的聖戰了嗎？";
+	next;
+	mes "[小惡魔]";
+	mes "嘿嘿嘿，我突然有點害羞了。";
+	mes "總之，人類，你要參加我們的波利大戰嗎？";
+	next;
+	switch(select("我有資格參加嗎？:要怎麼參加？:取消:拜託讓我離開這裡！")) {
+	case 1:
+		mes "[小惡魔]";
+		mes "我們不搞種族歧視！只要願意戰鬥，誰都可以參加。";
+		mes "不過奇怪的是，你們人類原本是我們最大的敵人，現在卻成了參賽者。";
+		next;
+		mes "[小惡魔]";
+		mes "如果你真的想參戰什麼的……招募員就在那邊。";
+		mes "另外，你要為哪一隊而戰，完全由你自己決定～";
+		close;
+	case 2:
+		mes "[小惡魔]";
+		mes "很簡單。看到那間隊伍招募室了嗎？";
+		mes "每隊由 5 個人組成，湊滿 5 人戰鬥就開始。";
+		mes "只要殺光對方隊伍的波利就獲勝。";
+		next;
+		mes "[小惡魔]";
+		mes "也就是說，一場戰鬥總共需要 10 個人。";
+		next;
+		mes "[小惡魔]";
+		mes "湊滿 10 人後，參賽者就可以選擇隊伍。每隊必須是同一個「隊伍」中的 5 名成員。";
+		next;
+		mes "[小惡魔]";
+		mes "最後，一半的人加入天使波利隊，";
+		mes "另一半加入惡魔波利隊。";
+		next;
+		mes "[小惡魔]";
+		mes "如果你是天使波利隊的成員，目標就是消滅對方基地的惡魔波利，反之亦然。";
+		next;
+		mes "[小惡魔]";
+		mes "每一隊都要設法殺掉敵方基地的兩隻波利。殺掉第一隻後，必須在限時內殺掉第二隻，否則先前殺掉的那隻會復活。";
+		next;
+		mes "[小惡魔]";
+		mes "有點像搶旗遊戲，只是把旗子換成波利。懂了嗎？";
+		mes "另外你也要清楚誰在哪一個隊伍裡。";
+		close;
+	case 3:
+		mes "[" + strcharinfo(0) + "]";
+		mes "嗯，我懂了。";
+		close;
+	case 4:
+		mes "[小惡魔]";
+		mes "喔，好吧，我可以幫忙。";
+		mes "我送你回記錄點。";
+		close2;
+		if (WoP_SaveMap$ != "") {
+			savepoint WoP_SaveMap$,WoP_SaveMap_X,WoP_SaveMap_Y,1,1;
+			set WoP_SaveMap$,"";
+			set WoP_SaveMap_X,0;
+			set WoP_SaveMap_Y,0;
+		}
+		warp getsavepoint(0), getsavepoint(1), getsavepoint(2);
+		end;
+	}
+
+OnPCLogoutEvent:
+	getmapxy .@map$,.@x,.@y;
+	if (.@map$ == "poring_w02") {
+		if (WoP_SaveMap$ != "") {
+			savepoint WoP_SaveMap$,WoP_SaveMap_X,WoP_SaveMap_Y,1,1;
+			set WoP_SaveMap$,"";
+			set WoP_SaveMap_X,0;
+			set WoP_SaveMap_Y,0;
+		}
+		delitem 7773,countitem(7773);
+		set wop_team,0;
+	}
+	end;
+
+OnPCDieEvent:
+	getmapxy .@map$,.@x,.@y;
+	if (.@map$ == "poring_w02" && wop_team) {
+		if (getsavepoint(0) != "poring_w02" && WoP_SaveMap$ == "") {
+			set WoP_SaveMap$,getsavepoint(0);
+			set WoP_SaveMap_X,getsavepoint(1);
+			set WoP_SaveMap_Y,getsavepoint(2);
+		}
+		if (wop_team == 1) {
+			savepoint "poring_w02",rand(44,51),rand(76,87);
+		}
+		if (wop_team == 2) {
+			savepoint "poring_w02",rand(146,153),rand(76,87);
+		}
+	}
+	end;
+
+OnPCKillEvent:
+	getmapxy .@map$,.@x,.@y;
+	if (.@map$ == "poring_w02" && wop_team) {
+		getnameditem 7773,rid2name(killedrid);
+	}
+	end;
+
+OnInit:
+	removemapflag "poring_w02",mf_partylock;
+	removemapflag "poring_w02",mf_pvp;
+	removemapflag "poring_w02",mf_pvp_noguild;
+	removemapflag "poring_w02",mf_pvp_nocalcrank;
+	set $@wop_teamcount,0;
+	set $@wop_deadcount_a,0;
+	set $@wop_deadcount_d,0;
+	set $@wop_team_a,0;
+	set $@wop_team_d,0;
+	set $@wop_doorcount_a,0;
+	set $@wop_doorcount_d,0;
+	end;
+}
+
+// Poring Registers
+//============================================================
+poring_w01,91,97,3	script	Poring#wop_door_all	1002,{
+	end;
+	
+OnInit:
+	waitingroom "[招募 10 名戰鬥參加者]",11,"Poring#wop_door_all::OnStartArena",10,500,9;
+	enablewaitingroomevent;
+	end;
+
+OnStartArena:
+	warpwaitingpc "poring_w01",101,70;
+	donpcevent "#wop_warp_rtry::OnReady";
+	disablewaitingroomevent;
+	end;
+
+OnEnable:
+	enablewaitingroomevent;
+	end;
+
+OnDisable:
+	disablewaitingroomevent;
+	end;
+}
+
+poring_w01,91,68,5	script	Poring#wop_door_a	1002,{
+	end;
+
+OnInit:
+	waitingroom "[天使波利隊招募員]",6,"Poring#wop_door_a::OnStartArena",5,0,9;
+	enablewaitingroomevent;
+	end;
+
+OnStartArena:
+	warpwaitingpc "poring_w02",26,175;
+	disablewaitingroomevent;
+	if ($@wop_teamcount == 0) {
+		set $@wop_teamcount,1;
+		donpcevent "Poring#wop_door_d::OnDevilingStart";
+		donpcevent "#wop_warp_rtry::OnStop";
+	}
+	else if ($@wop_teamcount == 1) {
+		donpcevent "#wop_master::OnStart";
+		donpcevent "Poring#wop_door_d::OnStop";
+		stopnpctimer;
+	}
+	end;
+
+OnEnable:
+	enablewaitingroomevent;
+	end;
+
+OnDisable:
+	disablewaitingroomevent;
+	end;
+
+OnAngelingStart:
+	initnpctimer;
+	end;
+
+OnStop:
+	stopnpctimer;
+	end;
+
+OnTimer1000:
+	mapannounce "poring_w01","史上最偉大的戰鬥，惡魔波利隊的招募已經結束了，波！",0,0xf08080;
+	end;
+
+OnTimer4000:
+	mapannounce "poring_w01","快加入擁有天使翅膀、驕傲的天使波利隊吧！！",0,0xf08080;
+	end;
+
+OnTimer8000:
+	mapannounce "poring_w01","你有 1 分鐘可以加入天使波利隊。1 分鐘內沒準備好，戰鬥就取消！！",0,0xf08080;
+	donpcevent "#wop_master::OnAngelingWarn";
+	end;
+
+OnTimer13000:
+	mapannounce "poring_w01","現在正是加入偉大天使波利隊的時候，波！",0,0xf08080;
+	end;
+
+OnTimer20000:
+	mapannounce "poring_w01","這場戰鬥是波利們的驕傲！波！快加入天使波利隊！！",0,0xf08080;
+	end;
+
+OnTimer30000:
+	mapannounce "poring_w01","時間不多了，波。別讓惡魔波利汙染了你！",0,0xf08080;
+	end;
+
+OnTimer40000:
+	mapannounce "poring_w01","來吧！加入我們！",0,0xf08080;
+	end;
+
+OnTimer50000:
+	mapannounce "poring_w01","真可惜！勇敢的戰士居然湊不齊！",0,0xf08080;
+	end;
+
+OnTimer55000:
+	mapannounce "poring_w01","惡魔波利：不能讓我們一直等下去！！戰鬥取消了，波！",0,0x33FF66;
+	end;
+
+OnTimer55100:
+	donpcevent "Poring#wop_door_a::OnDisable";
+	donpcevent "Poring#wop_door_d::OnDisable";
+	donpcevent "Poring#wop_door_all::OnDisable";
+	set $@wop_teamcount,0;
+	donpcevent "#wop_master::OnAngelingEnd";
+	donpcevent "#wop_warp_rtry::OnEnable";
+	end;
+
+OnTimer58000:
+	mapannounce "poring_w01","……沒辦法了，波……下次再加油吧，波。",0,0xf08080;
+	donpcevent "#wop_master::OnReset";
+	stopnpctimer;
+	end;
+}
+
+poring_w01,112,68,3	script	Poring#wop_door_d	1002,{
+	end;
+
+OnInit:
+	waitingroom "[惡魔波利隊招募員]",6,"Poring#wop_door_d::OnStartArena",5,0,9;
+	enablewaitingroomevent;
+	end;
+
+OnStartArena:
+	warpwaitingpc "poring_w02",170,175;
+	disablewaitingroomevent;
+	if ($@wop_teamcount == 0) {
+		set $@wop_teamcount,1;
+		donpcevent "Poring#wop_door_a::OnAngelingStart";
+		donpcevent "#wop_warp_rtry::OnStop";
+	}
+	else if ($@wop_teamcount == 1) {
+		donpcevent "#wop_master::OnStart";
+		donpcevent "Poring#wop_door_a::OnStop";
+		stopnpctimer;
+	}
+	end;
+
+OnEnable:
+	enablewaitingroomevent;
+	end;
+
+OnDisable:
+	disablewaitingroomevent;
+	end;
+
+OnDevilingStart:
+	initnpctimer;
+	end;
+
+OnStop:
+	stopnpctimer;
+	end;
+
+OnTimer1000:
+	mapannounce "poring_w01","沒有更多好手了，天使波利隊的招募已經結束，波！",0,0x33FF66;
+	end;
+
+OnTimer4000:
+	mapannounce "poring_w01","惡魔波利隊的好夥伴們！快集合，波！！",0,0x33FF66;
+	end;
+
+OnTimer8000:
+	mapannounce "poring_w01","1 分鐘內招不滿人，戰鬥就會取消！！",0,0x33FF66;
+	donpcevent "#wop_master::OnDevilingWarn";
+	end;
+
+OnTimer13000:
+	mapannounce "poring_w01","現在正是加入勇猛惡魔波利隊的時候，波！",0,0x33FF66;
+	end;
+
+OnTimer20000:
+	mapannounce "poring_w01","惡、魔、波、利！惡魔波利隊！快來加入我們！",0,0x33FF66;
+	end;
+
+OnTimer30000:
+	mapannounce "poring_w01","時間不多了，波！想成為惡魔波利隊的一員，就快來加入！",0,0x33FF66;
+	end;
+
+OnTimer40000:
+	mapannounce "poring_w01","惡、魔、波、利！惡魔波利隊！快來加入我們！！",0,0x33FF66;
+	end;
+
+OnTimer50000:
+	mapannounce "poring_w01","真可惜！人數居然不夠！",0,0x33FF66;
+	end;
+
+OnTimer55000:
+	mapannounce "poring_w01","天使波利：我們沒空等了，笨蛋惡魔波利！戰鬥取消了，波！",0,0xf08080;
+	end;
+
+OnTimer55100:
+	donpcevent "Poring#wop_door_a::OnDisable";
+	donpcevent "Poring#wop_door_d::OnDisable";
+	donpcevent "Poring#wop_door_all::OnDisable";
+
+	set $@wop_teamcount,0;
+	donpcevent "#wop_master::OnDevilingEnd";
+	donpcevent "#wop_warp_rtry::OnEnable";
+	end;
+
+OnTimer58000:
+	mapannounce "poring_w01","……嗚哇……騙我的吧，波！好吧，下一場準備好，波！！",0,0x33FF66;
+	donpcevent "#wop_master::OnReset";
+	stopnpctimer;
+	end;
+}
+
+poring_w01,103,70,0	script	#wop_warp_rtry	139,13,13,{
+	end;
+
+OnInit:
+	disablenpc "#wop_warp_rtry";
+	end;
+
+OnEnable:
+	enablenpc "#wop_warp_rtry";
+	end;
+
+OnDisable:
+	disablenpc "#wop_warp_rtry";
+	end;
+
+OnReady:
+	initnpctimer;
+	end;
+
+OnStop:
+	stopnpctimer;
+	end;
+
+OnTouch:
+	warp "poring_w01",112,138;
+	end;
+
+OnTimer3000:
+	mapannounce "poring_w01","波利們：給你們 1 分鐘，選好隊伍，波！",0,0xf08080;
+	end;
+
+OnTimer33000:
+	mapannounce "poring_w01","波利們：剩 30 秒了！快點選隊伍啊，波？！！",0,0xf08080;
+	end;
+
+OnTimer58000:
+	mapannounce "poring_w01","波利們：你們真的是戰士嗎？！！！真令人失望，波！",0,0xf08080;
+	end;
+
+OnTimer60000:
+	mapannounce "poring_w01","由於隊伍人數不足，戰鬥已取消！！",0,0xf08080;
+	end;
+
+OnTimer61000:
+	enablenpc "#wop_warp_rtry";
+	end;
+
+OnTimer65000:
+	disablenpc "#wop_warp_rtry";
+	donpcevent "#wop_master::OnReset";
+	stopnpctimer;
+	end;
+}
+
+// Mr. Doppel
+//============================================================
+poring_w02,26,181,3	script	Mr. Doppel#wop_team_a	739,{
+	if (checkweight(714,3) == 0) {
+		mes "- 等一下！！ -";
+		mes "- 你現在身上的道具 -";
+		mes "- 實在太多了。 -";
+		mes "- 請減輕一些重量 -";
+		mes "- 之後再試一次。 -";
+		close;
+	}
+	set .@a_tname$,getpartyname($@wop_team_a);
+	set .@pname$,getpartyname(getcharid(1));
+	if ($@wop_team_a != 0 && $@wop_team_a == getcharid(1)) {
+		mes "[分身魔先生]";
+		mes "所以，大家都加入隊伍了嗎？";
+		mes "隊伍名稱是……" + .@pname$ + "，對吧？";
+		mes "我把你送到戰鬥待命區。";
+		next;
+		switch(select("不！等等！:前往待命區。")) {
+		case 1:
+			mes "[分身魔先生]";
+			mes "又怎麼了？";
+			mes "你就不能多體諒一點嗎？";
+			mes "你的時間不多了，快決定！";
+			next;
+			mes "[分身魔先生]";
+			mes "要是沒能及時過去，你就趕不上戰鬥了。";
+			close;
+		case 2:
+			if (is_party_leader() == true) {
+				mes "[分身魔先生]";
+				mes "所以你是隊長。前往戰場之前，請先確認所有隊員。";
+				next;
+				switch(select("好，我最後再走。:我是最後一個，把我送去戰場。")) {
+				case 1:
+					mes "[分身魔先生]";
+					mes "首先，請確認所有成員都在你的隊伍裡。";
+					close;
+				case 2:
+					mes "[分身魔先生]";
+					mes "很好，你及時完成了所有事情。";
+					delitem 7773,countitem(7773);
+					close2;
+					set wop_team,0;
+					warp "poring_w02",44,82;
+					end;
+				}
+			}
+			else {
+				mes "[分身魔先生]";
+				mes "好，我把你送到戰鬥待命區。";
+				mes "在那裡等其他隊員吧。";
+				delitem 7773,countitem(7773);
+				close2;
+				set wop_team,0;
+				warp "poring_w02",44,82;
+				end;
+			}
+		}
+	}
+	else {
+		if (is_party_leader() == true) {
+			if ($@wop_team_a == 0) {
+				mes "[分身魔先生]";
+				mes "所以你是天使波利隊的隊長。";
+				mes "你確定所有成員都在隊伍裡了嗎？";
+				mes "先登記你的隊伍名稱，之後再確認成員。";
+				next;
+				mes "[分身魔先生]";
+				mes "我看看……隊伍名稱是……";
+				mes " ";
+				mes "^4d4dff " + .@pname$ + " ^000000";
+				mes " ";
+				mes "對嗎？這就是你要的名稱？";
+				next;
+				switch(select("不對！你搞錯了。:是的，我要登記這個名稱。:取消")) {
+				case 1:
+					mes "[分身魔先生]";
+					mes "喂，我可沒空陪你耗！快點決定並登記。";
+					mes "別忘了讓所有成員加入隊伍，只有已登記隊伍的成員才能參加戰鬥。";
+					close;
+				case 2:
+					mes "[分身魔先生]";
+					mes "那我就把你的隊伍名稱登記為 - " +.@pname$ + " -.";
+					mes "接著請通知你的 ^4d4dff隊員來確認隊伍^000000。";
+					mes "確認完隊伍後，我就會把你送到戰場。";
+					set $@wop_team_a,getcharid(1);
+					mapannounce "poring_w02","天使波利隊的登記已確認，隊員必須找分身魔先生確認隊伍。",0,0x33FF66;
+					close;
+				case 3:
+					mes "[分身魔先生]";
+					mes "時間一直在走，快點決定並登記。";
+					close;
+				}
+			}
+			else {
+				mes "[分身魔先生]";
+				mes "所以你是隊伍的隊長。";
+				mes "你還沒完成隊伍登記嗎？";
+				mes "你必須待在已登記的那個隊伍裡！";
+				next;
+				mes "[分身魔先生]";
+				mes "隊伍名稱是 ";
+				mes " " + .@a_tname$ + " ";
+				mes "請確認。";
+				close;
+			}
+		}
+		else {
+			mes "[分身魔先生]";
+			mes "如果你不是已登記隊伍的成員，就不能參加戰鬥。";
+			next;
+			mes "[分身魔先生]";
+			mes "我會再確認一次，隊伍名稱登記完成後，就會把你送到戰場。";
+			mes "這是團體戰，大家必須待在同一個隊伍裡，否則會出問題。";
+			close;
+		}
+	}
+
+OnInit:
+	disablenpc "Mr. Doppel#wop_team_a";
+	end;
+
+OnEnable:
+	enablenpc "Mr. Doppel#wop_team_a";
+	end;
+
+OnDisable:
+	disablenpc "Mr. Doppel#wop_team_a";
+	end;
+}
+
+poring_w02,170,181,3	script	Mr. Doppel#wop_team_d	739,{
+	if (checkweight(714,3) == 0) {
+		mes "- 等一下！！ -";
+		mes "- 你現在身上的道具 -";
+		mes "- 實在太多了。 -";
+		mes "- 請減輕一些重量 -";
+		mes "- 之後再試一次。 -";
+		close;
+	}
+	set .@d_tname$,getpartyname($@wop_team_d);
+	set .@pname$,getpartyname(getcharid(1));
+	if ($@wop_team_d != 0 && $@wop_team_d == getcharid(1)) {
+		mes "[分身魔先生]";
+		mes "所以，大家都加入隊伍了嗎？";
+		mes "隊伍名稱是……" + .@pname$ + "，對吧？";
+		mes "我把你送到戰鬥待命區。";
+		next;
+		switch(select("不！等等！:前往待命區。")) {
+		case 1:
+			mes "[分身魔先生]";
+			mes "又怎麼了？";
+			mes "你就不能多體諒一點嗎？";
+			mes "你的時間不多了，快決定！";
+			next;
+			mes "[分身魔先生]";
+			mes "要是沒能及時過去，你就趕不上戰鬥了。";
+			close;
+		case 2:
+			if (is_party_leader() == true) {
+				mes "[分身魔先生]";
+				mes "所以你是隊長。前往戰場之前，請先確認所有隊員。";
+				next;
+				switch(select("好，我最後再走。:我是最後一個，把我送去戰場。")) {
+				case 1:
+					mes "[分身魔先生]";
+					mes "首先，請確認所有成員都在你的隊伍裡。";
+					close;
+				case 2:
+					mes "[分身魔先生]";
+					mes "很好，你及時完成了所有事情。";
+					delitem 7773,countitem(7773);
+					close2;
+					set wop_team,0;
+					warp "poring_w02",153,82;
+					end;
+				}
+			} else {
+				mes "[分身魔先生]";
+				mes "好，我把你送到戰鬥待命區。";
+				mes "在那裡等其他隊員吧。";
+				delitem 7773,countitem(7773);
+				close2;
+				set wop_team,0;
+				warp "poring_w02",153,82;
+				end;
+			}
+		}
+	} else {
+		if (is_party_leader() == true) {
+			if ($@wop_team_d == 0) {
+				mes "[分身魔先生]";
+				mes "所以你是惡魔波利隊的隊長。";
+				mes "你確定所有成員都在隊伍裡了嗎？";
+				mes "先登記你的隊伍名稱，之後再確認成員。";
+				next;
+				mes "[分身魔先生]";
+				mes "我看看……隊伍名稱是……";
+				mes " ";
+				mes "^4d4dff " + .@pname$ + " ^000000";
+				mes " ";
+				mes "對嗎？這就是你要的名稱？";
+				next;
+				switch(select("不對！你搞錯了。:是的，我要登記這個名稱。:取消")) {
+				case 1:
+					mes "[分身魔先生]";
+					mes "喂，我可沒空陪你耗！快點決定並登記。";
+					mes "別忘了讓所有成員加入隊伍，只有已登記隊伍的成員才能參加戰鬥。";
+					close;
+				case 2:
+					mes "[分身魔先生]";
+					mes "那我就把你的隊伍名稱登記為 - " + .@pname$ + " -.";
+					mes "接著請通知你的 ^4d4dff隊員來確認隊伍^000000。";
+					mes "確認完隊伍後，我就會把你送到戰場。";
+					set $@wop_team_d,getcharid(1);
+					mapannounce "poring_w02","惡魔波利隊的登記已確認，隊員必須找分身魔先生確認隊伍。",0,0x33FF66;
+					close;
+				case 3:
+					mes "[分身魔先生]";
+					mes "時間一直在走，快點決定並登記。";
+					close;
+				}
+			} else {
+				mes "[分身魔先生]";
+				mes "所以你是隊伍的隊長。";
+				mes "你還沒完成隊伍登記嗎？";
+				mes "你必須待在已登記的那個隊伍裡！";
+				next;
+				mes "[分身魔先生]";
+				mes "隊伍名稱是 ";
+				mes " " + .@d_tname$ + " ";
+				mes "請確認。";
+				close;
+			}
+		} else {
+			mes "[分身魔先生]";
+			mes "如果你不是已登記隊伍的成員，就不能參加戰鬥。";
+			next;
+			mes "[分身魔先生]";
+			mes "我會再確認一次，隊伍名稱登記完成後，就會把你送到戰場。";
+			mes "這是團體戰，大家必須待在同一個隊伍裡，否則會出問題。";
+			close;
+		}
+	}
+
+OnInit:
+	disablenpc "Mr. Doppel#wop_team_d";
+	end;
+
+OnEnable:
+	enablenpc "Mr. Doppel#wop_team_d";
+	end;
+
+OnDisable:
+	disablenpc "Mr. Doppel#wop_team_d";
+	end;
+}
+
+poring_w02,1,1,0	script	#wop_master	-1,{
+	end;
+
+OnReset:
+	removemapflag "poring_w02",mf_partylock;
+	removemapflag "poring_w02",mf_pvp;
+	removemapflag "poring_w02",mf_pvp_noguild;
+	removemapflag "poring_w02",mf_pvp_nocalcrank;
+	mapwarp "poring_w02","poring_w01",112,138;
+	donpcevent "#wop_angellium1::OnReset";
+	donpcevent "#wop_angellium2::OnReset";
+	donpcevent "#wop_devillium1::OnReset";
+	donpcevent "#wop_devillium2::OnReset";
+	set $@wop_team_a,0;
+	set $@wop_team_d,0;
+	set $@wop_deadcount_a,0;
+	set $@wop_deadcount_d,0;
+	set $@wop_teamcount,0;
+	set $@wop_doorcount_a,0;
+	set $@wop_doorcount_d,0;
+	donpcevent "#wop_warp_a::OnDisable";
+	donpcevent "#wop_warp_d::OnDisable";
+	donpcevent "#wop_warp_rtry::OnDisable";
+	donpcevent "Poring#wop_door_a::OnEnable";
+	donpcevent "Poring#wop_door_d::OnEnable";
+	donpcevent "Poring#wop_door_all::OnEnable";
+	stopnpctimer;
+	end;
+
+OnStart:
+	initnpctimer;
+	end;
+
+OnAngelingWarn:
+	mapannounce "poring_w02","惡魔波利隊招募完成。若天使波利隊在 1 分鐘內沒準備好，戰鬥將自動取消。",0,0xf08080;
+	end;
+
+OnDevilingWarn:
+	mapannounce "poring_w02","天使波利隊招募完成。若惡魔波利隊在 1 分鐘內沒準備好，戰鬥將自動取消。",0,0xf08080;
+	end;
+
+OnDevilingEnd:
+	mapannounce "poring_w02","惡魔波利隊招募失敗，戰鬥即將取消。",0,0xf08080;
+	end;
+
+OnAngelingEnd:
+	mapannounce "poring_w02","天使波利隊招募失敗，戰鬥即將取消。",0,0xf08080;
+	end;
+
+OnStop:
+	stopnpctimer;
+	end;
+
+OnAngelingWin:
+	set .@i,1;
+OnDevilingWin:
+	removemapflag "poring_w02",mf_partylock;
+	removemapflag "poring_w02",mf_pvp;
+	removemapflag "poring_w02",mf_pvp_noguild;
+	removemapflag "poring_w02",mf_pvp_nocalcrank;
+	if (.@i)
+		mapannounce "poring_w02","分身魔先生：隊伍 " + getpartyname($@wop_team_a) + " 的天使波利隊獲勝！",0,0xf08080;
+	else
+		mapannounce "poring_w02","分身魔先生：隊伍 " + getpartyname($@wop_team_d) + " 的天使波利隊獲勝！",0,0xf08080;
+	donpcevent "Deviruchi#wop_endmaster::OnEnable";
+	stopnpctimer;
+	// Reset Barriers
+	donpcevent "#aroom_ingate_wop::OnDisable";
+	donpcevent "#aroom_outgate_wop::OnDisable";
+	donpcevent "#droom_ingate_wop::OnDisable";
+	donpcevent "#droom_outgate_wop::OnDisable";
+	end;
+
+OnTimer5000:
+	mapannounce "poring_w02","分身魔先生：歡迎所有前來參戰的戰士們。",0,0xf08080;
+	donpcevent "Mr. Doppel#wop_team_a::OnEnable";
+	donpcevent "Mr. Doppel#wop_team_d::OnEnable";
+	end;
+
+OnTimer8000:
+	mapannounce "poring_w02","分身魔先生：每位隊員都必須加入隊伍，並由隊長登記隊伍名稱。",0,0xf08080;
+	end;
+
+OnTimer12000:
+	mapannounce "poring_w02","分身魔先生：你們有 50 秒。加入隊伍、登記名稱，然後前往戰場。",0,0xf08080;
+	end;
+
+OnTimer32000:
+	mapannounce "poring_w02","分身魔先生：還有 30 秒。加入隊伍、登記名稱，然後前往戰場。",0,0xf08080;
+	end;
+
+OnTimer62000:
+	mapannounce "poring_w02","分身魔先生：時間到。戰鬥開始前會簡短說明規則。",0,0xf08080;
+	end;
+
+OnTimer70000:
+	mapannounce "poring_w02","分身魔先生：都準備好了嗎？我來說明戰鬥規則。",0,0xf08080;
+	end;
+
+OnTimer75000:
+	mapannounce "poring_w02","分身魔先生：天使波利隊要保護自己基地的 2 隻天使波利，同時消滅惡魔波利隊基地的惡魔波利，反之亦然。",0,0xf08080;
+	end;
+
+OnTimer80000:
+	mapannounce "poring_w02","分身魔先生：只要消滅敵隊的 2 隻魔物就獲勝，規則就這麼簡單。",0,0xf08080;
+	end;
+
+OnTimer85000:
+	mapannounce "poring_w02","分身魔先生：不過天使波利和惡魔波利過一段時間就會復活，所以殺掉第一隻之後，要盡快解決第二隻。",0,0xf08080;
+	end;
+
+OnTimer90000:
+	mapannounce "poring_w02","分身魔先生：另外要注意，那些波利正在氣頭上，不管你是哪一隊的都會攻擊。",0,0xf08080;
+	end;
+
+OnTimer95000:
+	mapannounce "poring_w02","分身魔先生：畢竟波利天生就是人類的敵人，就算同隊也免不了被攻擊。",0,0xf08080;
+	end;
+
+OnTimer100000:
+	mapannounce "poring_w02","分身魔先生：某些區域需要戰爭徽章，那是消滅敵隊成員後取得的。好了，開始吧！",0,0xf08080;
+	setmapflag "poring_w02",mf_partylock;
+	setmapflag "poring_w02",mf_pvp;
+	setmapflag "poring_w02",mf_pvp_noguild;
+	setmapflag "poring_w02",mf_pvp_nocalcrank;
+	donpcevent "#wop_warp_a::OnEnable";
+	donpcevent "#wop_warp_d::OnEnable";
+	donpcevent "#wop_angellium1::OnAngelingSpawn";
+	donpcevent "#wop_angellium2::OnAngelingSpawn";
+	donpcevent "#wop_devillium1::OnDevilingSpawn";
+	donpcevent "#wop_devillium2::OnDevilingSpawn";
+	end;
+
+OnTimer700000:
+	mapannounce "poring_w02","分身魔先生：時間到。稍後將把你們傳送到勝利者舞台。",0,0xf08080;
+	removemapflag "poring_w02",mf_partylock;
+	removemapflag "poring_w02",mf_pvp;
+	removemapflag "poring_w02",mf_pvp_noguild;
+	removemapflag "poring_w02",mf_pvp_nocalcrank;
+	donpcevent "#wop_angellium1::OnReset";
+	donpcevent "#wop_angellium2::OnReset";
+	donpcevent "#wop_devillium1::OnReset";
+	donpcevent "#wop_devillium2::OnReset";
+	end;
+
+OnTimer703000:
+	donpcevent "Deviruchi#wop_endmaster::OnEnable";
+	stopnpctimer;
+	end;
+}
+
+poring_w02,51,82,0	script	#wop_warp_a	139,1,1,{
+	end;
+
+OnInit:
+	disablenpc "#wop_warp_a";
+	end;
+
+OnEnable:
+	enablenpc "#wop_warp_a";
+	specialeffect EF_MAPPILLAR2,AREA,"#wop_warp_a";
+	end;
+
+OnDisable:
+	disablenpc "#wop_warp_a";
+	end;
+
+OnTouch_:
+	set wop_team,1;
+	warp "poring_w02",57,82;
+	end;
+}
+
+poring_w02,146,82,0	script	#wop_warp_d	139,1,1,{
+	end;
+
+OnInit:
+	disablenpc "#wop_warp_d";
+	end;
+
+OnEnable:
+	enablenpc "#wop_warp_d";
+	specialeffect EF_MAPPILLAR2,AREA,"#wop_warp_d";
+	end;
+
+OnDisable:
+	disablenpc "#wop_warp_d";
+	end;
+
+OnTouch_:
+	set wop_team,2;
+	warp "poring_w02",140,82;
+	end;
+}
+
+// Poring Spawn
+//============================================================
+poring_w02,80,82,0	script	#wop_angellium1	-1,{
+	end;
+
+OnReset:
+	killmonster "poring_w02","#wop_angellium1::OnMyMobDead";
+	stopnpctimer;
+	end;
+
+OnAngelingSpawn:
+	monster "poring_w02",80,82,"Angeling",1766,1,"#wop_angellium1::OnMyMobDead";
+	end;
+
+OnMyMobDead:
+	set $@wop_deadcount_a,$@wop_deadcount_a + 1;
+	if ($@wop_deadcount_a == 1) {
+		mapannounce "poring_w02","分身魔先生：第 1 基地的天使波利被擊殺！失去 1 分！！",0,0x00ff00;
+		initnpctimer;
+	}
+	else {
+		donpcevent "#wop_angellium1::OnReset";
+		donpcevent "#wop_angellium2::OnReset";
+		donpcevent "#wop_devillium1::OnReset";
+		donpcevent "#wop_devillium2::OnReset";
+		donpcevent "#wop_master::OnDevilingWin";
+	}
+	end;
+
+OnTimer120000:
+	set $@wop_deadcount_a,$@wop_deadcount_a - 1;
+	donpcevent "#wop_angellium1::OnAngelingSpawn";
+	mapannounce "poring_w02","分身魔先生：第 1 基地的天使波利復活了！獲得 1 分！！",0,0x00ff00;
+	stopnpctimer;
+}
+
+poring_w02,98,41,0	script	#wop_angellium2	-1,{
+	end;
+
+OnReset:
+	killmonster "poring_w02","#wop_angellium2::OnMyMobDead";
+	stopnpctimer;
+	end;
+
+OnAngelingSpawn:
+	monster "poring_w02",98,41,"Angeling",1766,1,"#wop_angellium2::OnMyMobDead";
+	end;
+
+OnMyMobDead:
+	set $@wop_deadcount_a,$@wop_deadcount_a + 1;
+	if ($@wop_deadcount_a == 1) {
+		mapannounce "poring_w02","分身魔先生：第 2 基地的天使波利被擊殺！失去 1 分！！",0,0x00ff00;
+		initnpctimer;
+	}
+	else {
+		donpcevent "#wop_angellium1::OnReset";
+		donpcevent "#wop_angellium2::OnReset";
+		donpcevent "#wop_devillium1::OnReset";
+		donpcevent "#wop_devillium2::OnReset";
+		donpcevent "#wop_master::OnDevilingWin";
+	}
+	end;
+
+OnTimer120000:
+	set $@wop_deadcount_a,$@wop_deadcount_a - 1;
+	donpcevent "#wop_angellium2::OnAngelingSpawn";
+	mapannounce "poring_w02","分身魔先生：第 2 基地的天使波利復活了！獲得 1 分！！",0,0x00ff00;
+	stopnpctimer;
+	end;
+}
+
+poring_w02,116,82,0	script	#wop_devillium1	-1,{
+	end;
+
+OnReset:
+	killmonster "poring_w02","#wop_devillium1::OnMyMobDead";
+	stopnpctimer;
+	end;
+
+OnDevilingSpawn:
+	monster "poring_w02",116,82,"Deviling",1767,1,"#wop_devillium1::OnMyMobDead";
+	end;
+
+OnMyMobDead:
+	set $@wop_deadcount_d,$@wop_deadcount_d + 1;
+	if ($@wop_deadcount_d == 1) {
+		mapannounce "poring_w02","分身魔先生：第 1 基地的惡魔波利被擊殺！失去 1 分！！",0,0x00ff00;
+		initnpctimer;
+	}
+	else {
+		donpcevent "#wop_devillium1::OnReset";
+		donpcevent "#wop_devillium2::OnReset";
+		donpcevent "#wop_devillium1::OnReset";
+		donpcevent "#wop_devillium2::OnReset";
+		donpcevent "#wop_master::OnAngelingWin";
+	}
+	end;
+
+OnTimer120000:
+	set $@wop_deadcount_d,$@wop_deadcount_d - 1;
+	donpcevent "#wop_devillium1::OndevilingSpawn";
+	mapannounce "poring_w02","分身魔先生：第 1 基地的惡魔波利復活了！獲得 1 分！！",0,0x00ff00;
+	stopnpctimer;
+	end;
+}
+
+poring_w02,98,124,0	script	#wop_devillium2	-1,{
+	end;
+
+OnReset:
+	killmonster "poring_w02","#wop_devillium2::OnMyMobDead";
+	stopnpctimer;
+	end;
+
+OndevilingSpawn:
+	monster "poring_w02",98,124,"Deviling",1767,1,"#wop_devillium2::OnMyMobDead";
+	end;
+
+OnMyMobDead:
+	set $@wop_deadcount_d,$@wop_deadcount_d + 1;
+	if ($@wop_deadcount_d == 1) {
+		mapannounce "poring_w02","分身魔先生：第 2 基地的惡魔波利被擊殺！失去 1 分！！",0,0x00ff00;
+		initnpctimer;
+	}
+	else {
+		donpcevent "#wop_devillium1::OnReset";
+		donpcevent "#wop_devillium2::OnReset";
+		donpcevent "#wop_devillium1::OnReset";
+		donpcevent "#wop_devillium2::OnReset";
+		donpcevent "#wop_master::OnAngelingWin";
+	}
+	end;
+
+OnTimer120000:
+	set $@wop_deadcount_d,$@wop_deadcount_d - 1;
+	donpcevent "#wop_devillium2::OndevilingSpawn";
+	mapannounce "poring_w02","分身魔先生：第 2 基地的惡魔波利復活了！獲得 1 分！！",0,0x00ff00;
+	stopnpctimer;
+}
+
+// Deviruchi
+//============================================================
+poring_w02,99,201,3	script	Deviruchi#wop_endmaster	738,{
+	if (MaxWeight-Weight < 2000 || checkweight(1201,1) == 0) {
+		mes "- 等一下！！ -";
+		mes "- 你現在身上的道具 -";
+		mes "- 實在太多了。 -";
+		mes "- 請減輕一些重量 -";
+		mes "- 之後再試一次。 -";
+		close;
+	}
+	set .@a_point,$@wop_deadcount_a;
+	set .@d_point,$@wop_deadcount_d;
+	if (getcharid(1) == $@wop_team_a) {
+		if (.@a_point < .@d_point) {
+			mes "[小惡魔]";
+			mes "做得好！";
+			mes "多虧有你，我們的勝算提高了。";
+			mes "請收下這些波利硬幣，聊表我們的謝意。";
+			next;
+			if (wop_team == 1) {
+				mes "[小惡魔]";
+				mes "再見了，我的人類朋友。";
+				close2;
+				getitem 7539,3; // Poring_Coin
+				warp "prt_fild08",150,370;
+				end;
+			}
+			else {
+				mes "[小惡魔]";
+				mes "等等，你看起來很可疑！！";
+				mes "啊，我知道了！你是惡魔波利那邊的吧？！";
+				mes "你在監視我們！";
+				mes "我絕不原諒你！";
+				close2;
+				percentheal 99,0;
+				warp "prt_fild08",150,370;
+				end;
+			}
+		}
+		else if (.@a_point == .@d_point) {
+			mes "[小惡魔]";
+			mes "你已經盡力了。";
+			mes "這場戰鬥平手，真是可惜……";
+			mes "即便如此，還是謝謝你為我們而戰。請收下這枚波利硬幣。";
+			next;
+			if (wop_team == 1) {
+				mes "[小惡魔]";
+				mes "再見了，我的人類朋友。";
+				close2;
+				getitem 7539,1; // Poring_Coin
+				warp "prt_fild08",150,370;
+				end;
+			}
+			else {
+				mes "[小惡魔]";
+				mes "等等，你看起來很可疑！！";
+				mes "啊，我知道了！你是惡魔波利那邊的吧？！";
+				mes "你在監視我們！";
+				mes "一定是你害我們打成平手的！！";
+				mes "我絕不原諒你！";
+				close2;
+				percentheal 99,0;
+				warp "prt_fild08",150,370;
+				end;
+			}
+		}
+		else {
+			if (wop_team == 1) {
+				mes "[小惡魔]";
+				mes "唉，看來是我們運氣不好……";
+				mes "我們輸了，什麼都給不了你……";
+				next;
+				mes "[小惡魔]";
+				mes "再見了，我的人類朋友。";
+				close2;
+				warp "prt_fild08",150,370;
+				end;
+			}
+			else {
+				mes "[小惡魔]";
+				mes "等一下……這裡有叛徒！";
+				mes "啊，我知道了！你是惡魔波利那邊的吧？！";
+				mes "你在替天使波利監視我們！";
+				next;
+				mes "[小惡魔]";
+				mes "你應該感到羞恥！";
+				close2;
+				percentheal 99,0;
+				warp "prt_fild08",150,370;
+				end;
+			}
+		}
+	}
+	else if (getcharid(1) == $@wop_team_d) {
+		if (.@a_point > .@d_point) {
+			mes "[小惡魔]";
+			mes "做得好！";
+			mes "多虧有你，我們的勝算提高了。";
+			mes "請收下這些波利硬幣，聊表我們的謝意。";
+			next;
+			if (wop_team == 2) {
+				mes "[小惡魔]";
+				mes "再見了，我的人類朋友。";
+				close2;
+				getitem 7539,3; // Poring_Coin
+				warp "prt_fild08",150,370;
+				end;
+			}
+			else {
+				mes "[小惡魔]";
+				mes "等等，你看起來很可疑！！";
+				mes "啊，我知道了！你是天使波利那邊的吧？！";
+				mes "你在監視我們！！";
+				mes "我絕不原諒你！";
+				close2;
+				percentheal 99,0;
+				warp "prt_fild08",150,370;
+				end;
+			}
+		}
+		else if (.@a_point == .@d_point) {
+			mes "[小惡魔]";
+			mes "你已經盡力了。";
+			mes "這場戰鬥平手，真是可惜……";
+			mes "即便如此，還是謝謝你為我們而戰。請收下這枚波利硬幣。";
+			next;
+			if (wop_team == 2) {
+				mes "[小惡魔]";
+				mes "再見了，我的人類朋友。";
+				close2;
+				getitem 7539,1; // Poring_Coin
+				warp "prt_fild08",150,370;
+				end;
+			}
+			else {
+				mes "[小惡魔]";
+				mes "等等，你看起來很可疑！！";
+				mes "啊，我知道了！你是天使波利那邊的吧？！";
+				mes "你在監視我們！";
+				mes "一定是你害我們打成平手的！！";
+				mes "我絕不原諒你！";
+				close2;
+				percentheal 99,0;
+				warp "prt_fild08",150,370;
+				end;
+			}
+		}
+		else {
+			if (wop_team == 2) {
+				mes "[小惡魔]";
+				mes "唉，看來是我們運氣不好……";
+				mes "我們輸了，什麼都給不了你……";
+				next;
+				mes "[小惡魔]";
+				mes "我就讓你回到人類的世界吧。";
+				close2;
+				warp "prt_fild08",150,370;
+				end;
+			}
+			else {
+				mes "[小惡魔]";
+				mes "等等，你看起來很可疑！！";
+				mes "啊，我知道了！你是天使波利那邊的吧？！";
+				mes "你在替惡魔波利監視我們！";
+				next;
+				mes "[小惡魔]";
+				mes "你應該感到羞恥！";
+				close2;
+				percentheal 99,0;
+				warp "prt_fild08",150,370;
+				end;
+			}
+		}
+	}
+	else {
+		mes "[小惡魔]";
+		mes "這就怪了……你的隊伍名稱沒有登記。";
+		mes "很抱歉，規則就是規則。隊伍沒登記我幫不了你。";
+		close;
+	}
+OnInit:
+	disablenpc "Deviruchi#wop_endmaster";
+	end;
+
+OnEnable:
+	enablenpc "Deviruchi#wop_endmaster";
+	initnpctimer;
+	end;
+
+OnDisable:
+	disablenpc "Deviruchi#wop_endmaster";
+	end;
+
+OnTimer3000:
+	mapwarp "poring_w02","poring_w02",99,196;
+	end;
+
+OnTimer5000:
+	mapannounce "poring_w02","分身魔先生：讓我送份紀念品給為波利英勇奮戰的人類！請找小惡魔對話。",0,0x00ff00;
+	end;
+
+OnTimer65000:
+	mapannounce "poring_w02","分身魔先生：時間到！我來傳送你。",0,0x00ff00;
+	end;
+
+OnTimer68000:
+	mapwarp "poring_w02","poring_w01",112,138;
+	end;
+
+OnTimer68100:
+	donpcevent "#wop_master::OnStop";
+	donpcevent "#wop_devillium1::OnReset";
+	donpcevent "#wop_devillium2::OnReset";
+	donpcevent "#wop_angellium1::OnReset";
+	donpcevent "#wop_angellium2::OnReset";
+	set $@wop_team_a,0;
+	set $@wop_team_d,0;
+	set $@wop_deadcount_a,0;
+	set $@wop_deadcount_d,0;
+	set $@wop_teamcount,0;
+	set $@wop_doorcount_a,0;
+	set $@wop_doorcount_d,0;
+	donpcevent "#wop_warp_a::OnDisable";
+	donpcevent "#wop_warp_d::OnDisable";
+	donpcevent "Mr. Doppel#wop_team_a::OnDisable";
+	donpcevent "Mr. Doppel#wop_team_d::OnDisable";
+	donpcevent "#wop_warp_rtry::OnDisable";
+	donpcevent "Poring#wop_door_a::OnEnable";
+	donpcevent "Poring#wop_door_d::OnEnable";
+	donpcevent "Poring#wop_door_all::OnEnable";
+	stopnpctimer;
+	end;
+}
+
+// Gate Guardian
+//============================================================
+poring_w02,99,52,0	script	Angeling Guardian#wop_da	111,{
+	cutin "wop_emb0" + $@wop_doorcount_a,1;
+	if ($@wop_doorcount_a < 4) {
+		if (wop_team == 2) {
+			mes "這裡有個可以裝設戰爭徽章的裝置。";
+			mes "可以看到裝設徽章用的空插槽。";
+			next;
+			switch(select("裝設戰爭徽章。:取消。")) {
+			case 1:
+				if (countitem(7773)) {
+					if ($@wop_doorcount_a < 4) {
+						mes "戰爭徽章已裝設。";
+						delitem 7773,1; // War_Badge
+						set $@wop_doorcount_a,$@wop_doorcount_a + 1;
+						cutin "wop_emb0" + $@wop_doorcount_a,1;
+						if ($@wop_doorcount_a == 4) {
+							next;
+							mes "閘門已啟動。";
+							donpcevent "#aroom_ingate_wop::OnEnable";
+							donpcevent "#aroom_outgate_wop::OnEnable";
+						}
+						close2;
+					}
+					else {
+						mes "所有戰爭徽章都已裝設。";
+						mes "不需要再裝設了。";
+						close2;
+					}
+				}
+				else {
+					mes "^4d4dff - 缺少戰爭徽章。擊殺敵隊成員即可取得戰爭徽章。 - ^000000";
+					close2;
+				}
+				break;
+			case 2:
+				mes "取消。";
+				close2;
+			}
+		}
+		else {
+			mes "這裡有個可以裝設戰爭徽章的裝置。";
+			mes "小心別讓敵人在這裡拿走並裝上你的戰爭徽章。";
+			close2;
+		}
+	}
+	else {
+		mes "所有戰爭徽章都已裝設完成。";
+		close2;
+	}
+	cutin "",255;
+	end;
+
+OnInit:
+	set $@wop_doorcount_a,0;
+	end;
+}
+
+poring_w02,103,52,0	script	#aroom_ingate_wop	139,1,1,{
+	end;
+
+OnInit:
+	disablenpc "#aroom_ingate_wop";
+	end;
+
+OnEnable:
+	enablenpc "#aroom_ingate_wop";
+	end;
+
+OnDisable:
+	disablenpc "#aroom_ingate_wop";
+	end;
+
+OnTouch_:
+	warp "poring_w02",99,49;
+	end;
+}
+
+poring_w02,93,51,0	script	#aroom_outgate_wop	139,1,1,{
+	end;
+
+OnInit:
+	disablenpc "#aroom_outgate_wop";
+	end;
+
+OnEnable:
+	enablenpc "#aroom_outgate_wop";
+	end;
+
+OnDisable:
+	disablenpc "#aroom_outgate_wop";
+	end;
+
+OnTouch_:
+	warp "poring_w02",99,54;
+	end;
+}
+
+poring_w02,98,113,0	script	Deviling Guardian#wop_dd	111,{
+	cutin "wop_emb0" + $@wop_doorcount_d,1;
+	if ($@wop_doorcount_d < 4) {
+		if (wop_team == 1) {
+			mes "這裡有個可以裝設戰爭徽章的裝置。";
+			mes "可以看到裝設徽章用的空插槽。";
+			next;
+			switch(select("裝設戰爭徽章。:取消。")) {
+			case 1:
+				if (countitem(7773)) {
+					if ($@wop_doorcount_d < 4) {
+						mes "戰爭徽章已裝設。";
+						delitem 7773,1; // War_Badge
+						set $@wop_doorcount_d,$@wop_doorcount_d + 1;
+						cutin "wop_emb0" + $@wop_doorcount_d,1;
+						if ($@wop_doorcount_d == 4) {
+							next;
+							mes "閘門已啟動。";
+							donpcevent "#droom_ingate_wop::OnEnable";
+							donpcevent "#droom_outgate_wop::OnEnable";
+						}
+						close2;
+					}
+					else {
+						mes "所有戰爭徽章都已裝設。";
+						mes "不需要再裝設了。";
+						close2;
+					}
+				}
+				else {
+					mes "^4d4dff - 缺少戰爭徽章。擊殺敵隊成員即可取得戰爭徽章。 - ^000000";
+					close2;
+				}
+				break;
+			case 2:
+				mes "取消。";
+				close2;
+			}
+		}
+		else {
+			mes "這裡有個可以裝設戰爭徽章的裝置。";
+			mes "小心別讓敵人在這裡拿走並裝上你的戰爭徽章。";
+			close2;
+		}
+	}
+	else {
+		mes "所有戰爭徽章都已裝設完成。";
+		close2;
+	}
+	cutin "",255;
+	end;
+
+OnInit:
+	set $@wop_doorcount_d,0;
+	end;
+}
+
+poring_w02,93,113,0	script	#droom_ingate_wop	139,1,1,{
+	end;
+
+OnInit:
+	disablenpc "#droom_ingate_wop";
+	end;
+
+OnEnable:
+	enablenpc "#droom_ingate_wop";
+	end;
+
+OnDisable:
+	disablenpc "#droom_ingate_wop";
+	end;
+
+OnTouch_:
+	warp "poring_w02",98,116;
+	end;
+}
+
+poring_w02,103,114,0	script	#droom_outgate_wop	139,1,1,{
+	end;
+
+OnInit:
+	disablenpc "#droom_outgate_wop";
+	end;
+
+OnEnable:
+	enablenpc "#droom_outgate_wop";
+	end;
+
+OnDisable:
+	disablenpc "#droom_outgate_wop";
+	end;
+
+OnTouch_:
+	warp "poring_w02",98,111;
+	end;
+}
+
+// Other NPCs
+//============================================================
+-	script	Angeling Side Poring#wpa	-1,{
+	end;
+}
+
+-	script	Deviling Side Marin#wpd	-1,{
+	end;
+}
+
+poring_w01,79,102,5	duplicate(Angeling Side Poring#wpa)	Angeling Side Poring#wa1	1002
+poring_w01,80,107,5	duplicate(Angeling Side Poring#wpa)	Angeling Side Poring#wa2	1002
+poring_w01,84,108,5	duplicate(Angeling Side Poring#wpa)	Angeling Side Poring#wa3	1002
+poring_w01,84,112,5	duplicate(Angeling Side Poring#wpa)	Angeling Side Poring#wa4	1002
+poring_w01,88,112,5	duplicate(Angeling Side Poring#wpa)	Angeling Side Poring#wa5	1002
+
+poring_w01,114,112,3	duplicate(Deviling Side Marin#wpd)	Deviling Side Marin#wd1	1242
+poring_w01,117,111,3	duplicate(Deviling Side Marin#wpd)	Deviling Side Marin#wd2	1242
+poring_w01,117,108,3	duplicate(Deviling Side Marin#wpd)	Deviling Side Marin#wd3	1242
+poring_w01,122,108,3	duplicate(Deviling Side Marin#wpd)	Deviling Side Marin#wd4	1242
+poring_w01,121,105,3	duplicate(Deviling Side Marin#wpd)	Deviling Side Marin#wd5	1242
+
+poring_w01,84,108,3	script	#wop_ex_1	139,3,3,{
+	end;
+
+OnTouch:
+	mes "[波利們]";
+	mes "波～喔喔喔喔——！！！";
+	mes "給他們一點顏色瞧瞧，波！";
+	mes "我們再也不要為了傑勒比結晶賭上性命了，波！！！";
+	next;
+	mes "[波利們]";
+	mes "上啊！戰鬥吧！贏、贏、贏！！！";
+	emotion ET_GO, getnpcid(0, "Angeling Side Poring#wa1");
+	emotion ET_GO, getnpcid(0, "Angeling Side Poring#wa2");
+	emotion ET_GO, getnpcid(0, "Angeling Side Poring#wa3");
+	emotion ET_GO, getnpcid(0, "Angeling Side Poring#wa4");
+	emotion ET_GO, getnpcid(0, "Angeling Side Poring#wa5");
+	next;
+	if (wop_team == 1) {
+		mes "[波利們]";
+		mes "喔喔喔，就是他，為我們而戰的戰士！！";
+		mes "我的天啊……太棒了，波！";
+		mes "波利～波利～波～喔喔～";
+		mes "天使波利隊～波波波，波利！";
+	}
+	else if (wop_team == 2) {
+		mes "[波利們]";
+		mes "等等，你！你不是惡魔波利那邊的嗎？！";
+		mes "快出去！滾開！！";
+		mes "噓～噓～噓～";
+		emotion ET_HUK, getnpcid(0, "Angeling Side Poring#wa1");
+		emotion ET_FRET, getnpcid(0, "Angeling Side Poring#wa2");
+		emotion ET_HUK, getnpcid(0, "Angeling Side Poring#wa3");
+		emotion ET_FRET, getnpcid(0, "Angeling Side Poring#wa4");
+		emotion ET_SURPRISE, getnpcid(0, "Angeling Side Poring#wa5");
+	}
+	else {
+		mes "[波利們]";
+		mes "喂，人類。要不要站在天使波利這邊，為我們波利而戰？？！";
+		emotion ET_HELP, getnpcid(0, "Angeling Side Poring#wa1");
+		emotion ET_GO, getnpcid(0, "Angeling Side Poring#wa2");
+		emotion ET_HELP, getnpcid(0, "Angeling Side Poring#wa3");
+		emotion ET_GO, getnpcid(0, "Angeling Side Poring#wa4");
+		emotion ET_GO, getnpcid(0, "Angeling Side Poring#wa5");
+	}
+	next;
+	mes "[波利們]";
+	mes "天使波利隊～波波波，波利！";
+	mes "勝利～勝利～波～喔喔喔～";
+	next;
+	mes "- 波利們正在為勝利歡呼。 -";
+	close;
+}
+
+poring_w01,119,107,3	script	#wop_ex_2	139,3,3,{
+	end;
+
+OnTouch:
+	mes "[水波利們]";
+	mes "哇啊啊啊啊啊！";
+	mes "終於到了教訓那些笨蛋的時候了！！";
+	mes "那些低級的波利全都是白痴！！";
+	next;
+	mes "[水波利們]";
+	mes "上啊！戰鬥吧！為勝利而戰！！！！";
+	emotion ET_GO, getnpcid(0, "Deviling Side Marin#wd1");
+	emotion ET_GO, getnpcid(0, "Deviling Side Marin#wd2");
+	emotion ET_GO, getnpcid(0, "Deviling Side Marin#wd3");
+	emotion ET_GO, getnpcid(0, "Deviling Side Marin#wd4");
+	emotion ET_GO, getnpcid(0, "Deviling Side Marin#wd5");
+	next;
+	if (wop_team == 2) {
+		mes "[水波利們]";
+		mes "喔喔喔……為我們而戰的戰士來了！！";
+		mes "太厲害了！";
+		mes "這證明人類承認我們才是真正的魔物！！";
+	}
+	else if (wop_team == 1) {
+		mes "[水波利們]";
+		mes "等等，你！你不是天使波利那邊的嗎？！";
+		mes "快出去！滾開！！";
+		mes "噓～噓～噓～";
+		emotion ET_HUK, getnpcid(0, "Deviling Side Marin#wd1");
+		emotion ET_FRET, getnpcid(0, "Deviling Side Marin#wd2");
+		emotion ET_HUK, getnpcid(0, "Deviling Side Marin#wd3");
+		emotion ET_FRET, getnpcid(0, "Deviling Side Marin#wd4");
+		emotion ET_SURPRISE, getnpcid(0, "Deviling Side Marin#wd5");
+	}
+	else {
+		mes "[水波利們]";
+		mes "喂，人類。不想為黑暗的貴族惡魔波利而戰嗎？你覺得如何？！";
+		emotion ET_HELP, getnpcid(0, "Deviling Side Marin#wd1");
+		emotion ET_GO, getnpcid(0, "Deviling Side Marin#wd2");
+		emotion ET_HELP, getnpcid(0, "Deviling Side Marin#wd3");
+		emotion ET_GO, getnpcid(0, "Deviling Side Marin#wd4");
+		emotion ET_GO, getnpcid(0, "Deviling Side Marin#wd5");
+	}
+	next;
+	mes "[水波利們]";
+	mes "世界第一的奇蹟波利！惡魔波利應有盡有！衝啊，惡魔波利，衝——！！";
+	next;
+	mes "- 水波利們正在為勝利歡呼。 -";
+	close;
+}

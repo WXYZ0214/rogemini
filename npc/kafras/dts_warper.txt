@@ -1,0 +1,1328 @@
+//===== rAthena Script ======================================= 
+//= 地下城傳送服務
+//===== By: ================================================== 
+//= Evera
+//===== Current Version: ===================================== 
+//= 2.9a
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: =========================================
+//= [官方轉換]
+//= 酷活動公司 NPC vs 卡普拉地下城傳送服務與投票系統。
+//= 這是官方伺服器上的特殊活動, 卡普拉公司與酷活動公司之間
+//= 有一場大型競爭, 用於傳送到特定地下城的指定樓層。
+//
+// 使用的全域變數:
+//	投票時間檢查:			$DTS_Time
+//	酷活動公司得票數:		$DTS_JondaVotes
+//	卡普拉得票數:			$DTS_KafraVotes
+//	勝利者:				$DTS_Result
+//	傳送服務期間檢查:		$DTS_PeriodCheck
+//	卡普拉積分:			$DTS_KafraWins
+//	酷活動公司積分:			$DTS_JondaWins
+//	投票次數檢查:			$DTS_VoteCount
+// 各變數的詳細說明請參閱
+// 檔案末尾的 "Vote Globalvar Girl#yuno" NPC。
+// 使用的角色變數: lhz_vote (玩家已投票次數, 防止重複投票。)
+//===== Additional Comments: ================================= 
+//= 1.0 初次發布 [Evera]
+//= 1.1 SVN 發布, 從主要城鎮移除 (研究後找到正確資訊),
+//=     增加更多 arg(2) 參數, 修正了一些錯誤 [Evera]
+//= 1.2 合併了一些變數, 做了一些優化 [Evera]
+//= 1.3 移除 selfconfig [Evera]
+//= 1.4 變更全域變數改為從 3 個全域變數讀取, 更新名稱,
+//=      修正陣列錯誤 [Evera]
+//= 1.5 將投票變數合併為 1 個變數。 [Evera]
+//= 1.6 移除重複項 [Silent]
+//= 1.7 修正 DTS_Admin 不會自行運作的錯誤 [Evera]
+//= 1.8 將需求等級改為 60 級 [Evera]
+//= 1.9 移除全域資格選項 [Evera]
+//= 2.0 修正 zeny 錯誤 [Evera]
+//= 2.1 修正標頭並更新為較新的資訊 [Evera]
+//= 2.2 將 dtseligible 2 改為 MISC_QUEST|128, 以清理變數使用。 [Evera]
+//=     同時在腳本中加入了 F_ClearGarbage 函式。 [Evera]
+//= 2.3 將 dtseligible 改為 $dtsday 對應 MISC_QUEST|128
+//=     新增 $dtsday 作為投票 session 計數器
+//=     修正兩個傳送者同時啟用的錯誤。 [Evera]
+//=     新的 $dtsday 系統與錯誤修正 [Evera]
+//= 2.3a 修正 2 個比較的錯誤 [Lupus]
+//= 2.3b 修正 Glast 傳送座標 [Lupus] 2.3c Bailand -> Bayalan
+//= 2.4 修正 NPC 名稱以符合適當的限制。 [L0ne_W0lf]
+//= 2.5 從 Aegis 檔案轉換。(11.3) [L0ne_W0lf]
+//= 2.6 將夢羅克 NPC 移至夢羅克廢墟。 [L0ne_W0lf]
+//= 2.7 修正一個錯字, 減號變成加號。不確定怎麼發生的。 [L0ne_w0lf]
+//= 2.8 修正另一個錯字, 這次是在變數中。
+//= 2.9 新增 GM 管理功能。 [Euphy]
+//= 2.9a 調整 NPC 圖像 & cutin 使用。 [Liam]
+//============================================================ 
+
+einbroch,246,70,0	script	Vote Timer#ein	-1,{
+OnInit:
+	if ($dts) {
+		set $dts,0;
+		set $dtsvote,0;
+		set $dtsday,0;
+	}
+	initnpctimer;
+	end;
+
+OnEnable:
+	initnpctimer;
+	end;
+
+OnTimer60000:
+	// 即使伺服器關機後也能保持相同狀態的部分
+	if ($DTS_Result == 1) {
+		if ($DTS_JondaWins == 0) {
+			donpcevent "Vote Timer2#ein::OnEnable";
+		}
+		else if ($DTS_JondaWins == 1) {
+			if ($DTS_KafraWins < 2) {
+				donpcevent "Vote Timer2#ein::OnEnable";
+			}
+			else {
+				donpcevent "Vote Timer3#ein::OnEnable";
+			}
+		}
+		else {
+			if ($DTS_KafraWins < 2) {
+				donpcevent "Vote Timer2#ein::OnEnable";
+			}
+			else {
+				donpcevent "Vote Timer3#ein::OnEnable";
+			}
+		}
+		stopnpctimer;
+	}
+	else if ($DTS_Result == 2) {
+		if ($DTS_JondaWins == 0) {
+			donpcevent "Vote Timer2#ein::OnEnable";
+		}
+		else if ($DTS_JondaWins == 1) {
+			if ($DTS_KafraWins < 2) {
+				donpcevent "Vote Timer2#ein::OnEnable";
+			}
+			else {
+				donpcevent "Vote Timer4#ein::OnEnable";
+			}
+		}
+		else {
+			if ($DTS_KafraWins < 2) {
+				donpcevent "Vote Timer2#ein::OnEnable";
+			}
+			else {
+				donpcevent "Vote Timer4#ein::OnEnable";
+			}
+		}
+		stopnpctimer;
+	}
+	else {
+		if ($DTS_Time == 1440) {
+			if (($DTS_JondaVotes >= 20) || ($DTS_KafraVotes >= 20)) {
+				if ($DTS_JondaVotes > $DTS_KafraVotes) {
+					if ($DTS_JondaWins == 0) {
+						if ($DTS_KafraWins < 2) {
+							set $DTS_KafraWins,$DTS_KafraWins+1;
+							set $DTS_Result,1;
+							set $DTS_Time,0;
+							donpcevent "監票協會#6::OnEnable";
+							donpcevent "Vote Timer2#ein::OnEnable";
+						}
+						else if ($DTS_KafraWins == 2) {
+							set $DTS_Result,1;
+							set $DTS_Time,0;
+							donpcevent "監票協會#6::OnEnable";
+							donpcevent "Vote Timer2#ein::OnEnable";
+						}
+					}
+					else if ($DTS_JondaWins == 1) {
+						if ($DTS_KafraWins < 2) {
+							set $DTS_KafraWins,$DTS_KafraWins+1;
+							set $DTS_Result,1;
+							set $DTS_Time,0;
+							donpcevent "監票協會#6::OnEnable";
+							donpcevent "Vote Timer2#ein::OnEnable";
+						}
+						else {
+							set $DTS_Time,0;
+							set $DTS_Result,1;
+							donpcevent "監票協會#6::OnEnable";
+							donpcevent "Vote Timer3#ein::OnEnable";
+						}
+					}
+					else {
+						if ($DTS_KafraWins < 2) {
+							set $DTS_KafraWins,$DTS_KafraWins+1;
+							set $DTS_Result,1;
+							set $DTS_Time,0;
+							donpcevent "監票協會#6::OnEnable";
+							donpcevent "Vote Timer2#ein::OnEnable";
+						}
+						else {
+							set $DTS_Result,1;
+							set $DTS_Time,0;
+							donpcevent "監票協會#6::OnEnable";
+							donpcevent "Vote Timer3#ein::OnEnable";
+						}
+					}
+				}
+				else {
+					if ($DTS_KafraWins == 0) {
+						if ($DTS_JondaWins < 2) {
+							set $DTS_JondaWins,$DTS_JondaWins+1;
+							set $DTS_Result,2;
+							set $DTS_Time,0;
+							donpcevent "監票協會#7::OnEnable";
+							donpcevent "Vote Timer2#ein::OnEnable";
+						}
+						else {
+							set $DTS_Result,2;
+							set $DTS_Time,0;
+							donpcevent "監票協會#7::OnEnable";
+							donpcevent "Vote Timer2#ein::OnEnable";
+						}
+					}
+					else if ($DTS_KafraWins == 1) {
+						if ($DTS_JondaWins < 2) {
+							set $DTS_JondaWins,$DTS_JondaWins+1;
+							set $DTS_Result,2;
+							set $DTS_Time,0;
+							donpcevent "監票協會#7::OnEnable";
+							donpcevent "Vote Timer2#ein::OnEnable";
+						}
+						else {
+							set $DTS_Result,2;
+							set $DTS_Time,0;
+							donpcevent "監票協會#7::OnEnable";
+							donpcevent "Vote Timer4#ein::OnEnable";
+						}
+					}
+					else {
+						if ($DTS_JondaWins < 2) {
+							set $DTS_JondaWins,$DTS_JondaWins+1;
+							set $DTS_Result,2;
+							set $DTS_Time,0;
+							donpcevent "監票協會#7::OnEnable";
+							donpcevent "Vote Timer2#ein::OnEnable";
+						}
+						else {
+							set $DTS_Result,2;
+							set $DTS_Time,0;
+							donpcevent "監票協會#7::OnEnable";
+							donpcevent "Vote Timer4#ein::OnEnable";
+						}
+					}
+				}
+			}
+			else {
+				set $DTS_Result,3;
+				set $DTS_Time,0;
+				donpcevent "Vote Timer#ein::OnEnable";
+			}
+		}
+		else {
+			set $DTS_Time,$DTS_Time+1;
+			donpcevent "Vote Timer#ein::OnEnable";
+		}
+	}
+	end;
+}
+
+einbroch,245,71,0	script	Vote Timer2#ein	-1,{
+OnEnable:
+	initnpctimer;
+	end;
+
+OnTimer60000:
+	stopnpctimer;
+	if ($DTS_PeriodCheck == 8640) {
+		set $DTS_PeriodCheck,0;
+		set $DTS_Result,0;
+		set $DTS_KafraVotes,0;
+		set $DTS_JondaVotes,0;
+		set $DTS_VoteCount,$DTS_VoteCount+1;
+		donpcevent "Vote Timer#ein::OnEnable";
+	}
+	else {
+		set $DTS_PeriodCheck,$DTS_PeriodCheck+1;
+		donpcevent "Vote Timer2#ein::OnEnable";
+	}
+	end;
+}
+
+einbroch,246,71,0	script	Vote Timer3#ein	-1,{
+OnEnable:
+	initnpctimer;
+	end;
+
+OnTimer60000:
+	stopnpctimer;
+	if ($DTS_PeriodCheck == 8640) {
+		set $DTS_PeriodCheck,0; //全域變數
+		set $DTS_Result,0; //全域變數
+		set $DTS_KafraVotes,0; //全域變數
+		set $DTS_JondaVotes,0; //全域變數
+		set $DTS_JondaWins,$DTS_JondaWins-1;
+		set $DTS_VoteCount,$DTS_VoteCount+1;
+		donpcevent "Vote Timer#ein::OnEnable";
+	}
+	else {
+		set $DTS_PeriodCheck,$DTS_PeriodCheck+1; //全域變數
+		donpcevent "Vote Timer3#ein::OnEnable";
+	}
+	end;
+}
+
+einbroch,247,71,0	script	Vote Timer4#ein	-1,{
+OnEnable:
+	initnpctimer;
+	end;
+
+OnTimer60000:
+	stopnpctimer;
+	if ($DTS_PeriodCheck == 8640) {
+		set $DTS_PeriodCheck,0; //全域變數
+		set $DTS_Result,0; //全域變數
+		set $DTS_KafraVotes,0; //全域變數
+		set $DTS_JondaVotes,0; //全域變數
+		set $DTS_KafraWins,$DTS_KafraWins-1;
+		set $DTS_VoteCount,$DTS_VoteCount+1;
+		donpcevent "Vote Timer#ein::OnEnable";
+	}
+	else {
+		set $DTS_PeriodCheck,$DTS_PeriodCheck+1; //全域變數
+		donpcevent "Vote Timer4#ein::OnEnable";
+	}
+	end;
+}
+
+// 投票所 NPC - 卡普拉與酷活動公司。
+// Cool Event Staff 實際上應該是 Cool Event Voting Staff
+// 名稱必須縮短以保持唯一性。
+function	script	F_VoteKafra	{
+	callfunc "F_ClearGarbage";				//清除過時、未使用的變數
+	switch(getarg(0)){
+	case 1: cutin "kafra_01",2; break;
+	case 2: cutin "kafra_02",2; break;
+	case 3: cutin "kafra_03",2; break;
+	case 4: cutin "kafra_04",2; break;
+	case 5: cutin "kafra_05",2; break;
+	case 6: cutin "kafra_06",2; break;
+	case 7: cutin "kafra_07",2; break;
+	case 8: cutin "kafra_08",2; break;
+	case 9: cutin "kafra_09",2; break;
+	}
+	mes "[卡普拉投票員]";
+	mes "您好, 冒險者。";
+	mes "如您所知, 我們正在";
+	mes "舉行選舉以決定由哪家公司";
+	mes "提供地下城傳送";
+	mes "服務。請問需要什麼幫助嗎?";
+	next;
+	switch(select("選舉原因:投票:使用傳送服務:取消")) {
+	case 1:
+		mes "[卡普拉投票員]";
+		mes "酷活動公司和";
+		mes "卡普拉公司都";
+		mes "計畫提供";
+		mes "地下城傳送服務。";
+		next;
+		mes "[卡普拉投票員]";
+		mes "但由於技術上的";
+		mes "限制, 一次只能有一家公司";
+		mes "擔任此地下城傳送服務的";
+		mes "提供者。因此, 兩家公司同意舉行特別選舉。";
+		next;
+		mes "[卡普拉投票員]";
+		mes "每家公司對於";
+		mes "地下城傳送服務都有";
+		mes "自己的政策和保證, 在這次選舉中,";
+		mes "顧客將最終決定並選擇對他們最好的方案。";
+		next;
+		mes "[卡普拉投票員]";
+		mes "目前, 地下城";
+		mes "傳送服務將以";
+		mes "一系列試用期的方式提供。這樣, 顧客可以";
+		mes "在最終決定前看到兩家公司的優點。";
+		next;
+		mes "[卡普拉投票員]";
+		mes "如果您符合資格,";
+		mes "請在每次選舉中投票";
+		mes "以決定由哪家公司";
+		mes "提供下一個試用期的";
+		mes "地下城傳送服務。感謝您的支持~";
+		break;
+	case 2:
+		//if (lhz_boss < 17) {
+		//	mes "[卡普拉投票員]";
+		//	mes "噢, 很抱歉, 您";
+		//	mes "目前不符合投票資格。";
+		//	mes "如需投票資格";
+		//	mes "相關資訊, 請前往";
+		//	mes "艾爾帕蘭卡普拉總部。";
+		//	mes "謝謝您, 祝您有美好的一天。";
+		//	close2;
+		//	cutin "",255;
+		//	end;
+		//}
+		//else {
+			if ($DTS_Result == 0) {
+				if (lhz_vote <= $DTS_VoteCount) {
+					mes "[卡普拉投票員]";
+					mes "我們卡普拉公司";
+					mes "計畫提供";
+					mes "地下城傳送服務";
+					mes "至以下地下城...";
+					next;
+					mes " ";
+					mes " ";
+					if ($DTS_KafraWins == 0) {
+						mes "^FF0000玩具工廠 2 樓^000000";
+					}
+					else if ($DTS_KafraWins == 1) {
+						mes "^FF0000玩具工廠 2 樓^000000";
+						mes "^FF0000艾爾帕蘭鐘塔 3 樓^000000";
+					}
+					else {
+						mes "^FF0000玩具工廠 2 樓^000000";
+						mes "^FF0000艾爾帕蘭鐘塔 3 樓 熔岩地下城 2 樓^000000";
+					}
+					next;
+					mes "[卡普拉投票員]";
+					mes "如果您對";
+					mes "此區域的傳送服務";
+					mes "感興趣, 請投票給";
+					mes "我們。您是否願意";
+					mes "投票給卡普拉公司?";
+					next;
+					switch(select("否:是")) {
+					case 1:
+						mes "[卡普拉投票員]";
+						mes "我了解。但如果您";
+						mes "改變心意的話,";
+						mes "歡迎隨時";
+						mes "回來。謝謝您,";
+						mes "祝您有美好的一天, 冒險者。";
+						break;
+					case 2:
+						set lhz_vote,$DTS_VoteCount+1;
+						set $DTS_KafraVotes,$DTS_KafraVotes+1;
+						mes "[卡普拉投票員]";
+						mes "感謝您的投票!";
+						mes "我們會繼續盡力";
+						mes "為顧客提供";
+						mes "最高品質的服務。祝";
+						mes "您有美好的一天, 請記住卡普拉服務永遠站在您這邊~";
+						break;
+					}
+				}
+				else {
+					mes "[卡普拉投票員]";
+					mes "很抱歉, 您已經";
+					mes "參與過本次";
+					mes "選舉。當下一次";
+					mes "選舉到來時, 您將";
+					mes "能再次投票。";
+					mes "感謝您的支持~";
+				}
+			}
+			else if ($DTS_Result == 3) {
+				if (lhz_vote <= $DTS_VoteCount) {
+					mes "[卡普拉投票員]";
+					mes "統計上次選舉的";
+					mes "票數後,";
+					mes "我們得出結論: 最低";
+					mes "投票人數";
+					mes "條件未達標。";
+					next;
+					mes "[卡普拉投票員]";
+					mes "因此, 將再舉行一次選舉";
+					mes "以決定由哪家公司";
+					mes "提供地下城";
+					mes "傳送服務。卡普拉";
+					mes "公司將傳送至";
+					mes "以下地下城...";
+					next;
+					mes " ";
+					mes " ";
+					if ($DTS_KafraWins == 0) {
+						mes "^FF0000玩具工廠 2 樓^000000";
+					}
+					else if ($DTS_KafraWins == 1) {
+						mes "^FF0000玩具工廠 2 樓^000000";
+						mes "^FF0000艾爾帕蘭鐘塔 3 樓^000000";
+					}
+					else {
+						mes "^FF0000玩具工廠 2 樓^000000";
+						mes "^FF0000艾爾帕蘭鐘塔 3 樓 熔岩地下城 2 樓^000000";
+					}
+					next;
+					mes "[卡普拉投票員]";
+					mes "如果您對";
+					mes "這些區域的傳送服務";
+					mes "感興趣, 請投票給";
+					mes "我們。您是否願意";
+					mes "投票給卡普拉公司?";
+					next;
+					switch(select("否:是")) {
+					case 1:
+						mes "[卡普拉投票員]";
+						mes "我了解。但如果您";
+						mes "改變心意的話,";
+						mes "歡迎隨時";
+						mes "回來。謝謝您,";
+						mes "祝您有美好的一天, 冒險者。";
+						break;
+					case 2:
+						set lhz_vote,$DTS_VoteCount+1;
+						set $DTS_KafraVotes,$DTS_KafraVotes+1;
+						mes "[卡普拉投票員]";
+						mes "感謝您的投票!";
+						mes "我們會繼續盡力";
+						mes "為顧客提供";
+						mes "最高品質的服務。祝";
+						mes "您有美好的一天, 請記住卡普拉服務永遠站在您這邊~";
+						break;
+					}
+				}
+				else {
+					mes "[卡普拉投票員]";
+					mes "統計上次選舉的";
+					mes "票數後,";
+					mes "我們得出結論: 最低";
+					mes "投票人數";
+					mes "條件未達標。";
+					next;
+					mes "[卡普拉投票員]";
+					mes "因此, 將再舉行一次選舉";
+					mes "以決定由哪家公司";
+					mes "提供地下城";
+					mes "傳送服務。但由於";
+					mes "您已經投過票了, 無法在本次選舉中再次投票。";
+					next;
+					mes "[卡普拉投票員]";
+					mes "非常感謝您參與";
+					mes "本次選舉,";
+					mes "我們鼓勵您在";
+					mes "下一次選舉時再次投票。";
+					mes "謝謝您, 祝您有美好的一天~";
+				}
+			}
+			else {
+				mes "[卡普拉投票員]";
+				mes "很抱歉, 目前";
+				mes "沒有正在進行的選舉。";
+				mes "當投票所";
+				mes "開放時, 我們鼓勵您";
+				mes "參與並表達您的意見。";
+				mes "感謝您的支持~";
+			}
+		//}
+		break;
+	case 3:
+		if ($DTS_Result == 2) {
+			mes "[卡普拉投票員]";
+			mes "感謝您選擇";
+			mes "地下城傳送服務。";
+			mes "請注意, 免費傳送券和卡普拉";
+			mes "特別儲備點數不適用";
+			mes "於此特別服務。";
+			next;
+			if ($DTS_KafraWins == 0) {
+				switch(select("玩具工廠 2 樓 -> 4,000 z:取消")) {
+				case 1:
+					if (Zeny >= 4000) {
+						cutin "",255;
+						set Zeny, Zeny-4000;
+						warp "xmas_dun02",130,123;
+						end;
+					}
+					else {
+						mes "[卡普拉投票員]";
+						mes "很抱歉, 您的";
+						mes "金錢不足以支付";
+						mes "4,000 zeny 的傳送費用";
+						mes "前往玩具工廠。請";
+						mes "再次確認您的資金。";
+					}
+					break;
+				case 2:
+					mes "[卡普拉投票員]";
+					mes "我們卡普拉公司";
+					mes "一直致力於為您提供最好的服務。希望我們能滿足您的冒險需求和卓越標準。";
+					break;
+				}
+			}
+			else if ($DTS_KafraWins == 1) {
+				switch(select("玩具工廠 2 樓 -> 4,000 z:鐘塔 3 樓 -> 4,000 z:取消")) {
+				case 1:
+					if (Zeny >= 4000) {
+						set Zeny, Zeny-4000;
+						cutin "kafra_09",255;
+						warp "xmas_dun02",130,123;
+						end;
+					}
+					else {
+						mes "[卡普拉投票員]";
+						mes "很抱歉, 您的";
+						mes "金錢不足以支付";
+						mes "4,000 zeny 的傳送費用";
+						mes "前往玩具工廠。請";
+						mes "再次確認您的資金。";
+					}
+					break;
+				case 2:
+					if (Zeny >= 4000) {
+						set Zeny, Zeny-4000;
+						cutin "kafra_09",255;
+						warp "alde_dun03",265,22;
+						end;
+					}
+					else {
+						mes "[卡普拉投票員]";
+						mes "很抱歉, 您的";
+						mes "金錢不足以支付";
+						mes "4,000 zeny 的傳送費用";
+						mes "前往鐘塔。請";
+						mes "再次確認您的資金。";
+					}
+					break;
+				case 3:
+					mes "[卡普拉投票員]";
+					mes "我們卡普拉公司";
+					mes "一直致力於為您提供最好的服務。希望我們能滿足您的冒險需求和卓越標準。";
+					break;
+				}
+			}
+			else {
+				switch(select("玩具工廠 2 樓 -> 4,000 z:鐘塔 3 樓 -> 4,000 z:熔岩地下城 2 樓 -> 4,000 z:取消")) {
+				case 1:
+					if (Zeny >= 4000) {
+						set Zeny, Zeny-4000;
+						cutin "kafra_09",255;
+						warp "xmas_dun02",130,123;
+						end;
+					}
+					else {
+						mes "[卡普拉投票員]";
+						mes "很抱歉, 您的";
+						mes "金錢不足以支付";
+						mes "4,000 zeny 的傳送費用";
+						mes "前往玩具工廠。請";
+						mes "再次確認您的資金。";
+					}
+					break;
+				case 2:
+					if (Zeny >= 4000) {
+						set Zeny, Zeny-4000;
+						cutin "kafra_09",255;
+						warp "alde_dun03",265,22;
+						end;
+					}
+					else {
+						mes "[卡普拉投票員]";
+						mes "很抱歉, 您的";
+						mes "金錢不足以支付";
+						mes "4,000 zeny 的傳送費用";
+						mes "前往鐘塔。請";
+						mes "再次確認您的資金。";
+					}
+					break;
+				case 3:
+					if (Zeny >= 4000) {
+						set Zeny, Zeny-4000;
+						cutin "kafra_09",255;
+						warp "mag_dun02",47,40;
+						end;
+					}
+					else {
+						mes "[卡普拉投票員]";
+						mes "很抱歉, 您的";
+						mes "金錢不足以支付";
+						mes "4,000 zeny 的傳送費用";
+						mes "前往熔岩地下城。請";
+						mes "再次確認您的資金。";
+					}
+					break;
+				case 4:
+					mes "[卡普拉投票員]";
+					mes "我們卡普拉公司";
+					mes "一直致力於為您提供最好的服務。希望我們能滿足您的冒險需求和卓越標準。";
+					break;
+				}
+			}
+		}
+		else if ($DTS_Result == 1) {
+			mes "[卡普拉投票員]";
+			mes "很抱歉, 由於";
+			mes "最近一次選舉的";
+			mes "結果, 酷活動公司";
+			mes "目前負責";
+			mes "地下城傳送服務。對此造成的不便我們深感抱歉。";
+		}
+		else {
+			mes "[卡普拉投票員]";
+			mes "很抱歉, 地下城";
+			mes "傳送服務在投票";
+			mes "期間不開放。一旦選舉";
+			mes "結束, 地下城";
+			mes "傳送服務將會開放。";
+		}
+		break;
+	case 4:
+		mes "[卡普拉投票員]";
+		mes "我們卡普拉公司";
+		mes "一直致力於為您提供最好的服務。希望我們能滿足您的冒險需求和卓越標準。";
+		break;
+	}
+	close2;
+	cutin "",255;
+	end;
+}
+
+yuno,162,191,4	script	卡普拉投票員#yuno	861,{
+	callfunc "F_VoteKafra",9;
+}
+//prontera,164,125,4	script	卡普拉投票員#prt	116,{
+//	callfunc "F_VoteKafra",2;
+//}
+moc_ruins,104,133,4	script	卡普拉投票員#moc	116,{
+	callfunc "F_VoteKafra",2;
+}
+geffen,122,37,4	script	卡普拉投票員#gef	116,{
+	callfunc "F_VoteKafra",2;
+}
+payon,158,182,4	script	卡普拉投票員#pay	116,{
+	callfunc "F_VoteKafra",2;
+}
+alberta,119,70,4	script	卡普拉投票員#alb	116,{
+	callfunc "F_VoteKafra",2;
+}
+aldebaran,145,102,4	script	卡普拉投票員#alde	116,{
+	callfunc "F_VoteKafra",2;
+}
+lighthalzen,163,60,4	script	卡普拉投票員#lght	861,{
+	callfunc "F_VoteKafra",9;
+}
+
+-	script	酷活動公司職員::VotingStaffCCE	874,{
+	callfunc "F_ClearGarbage";				//清除過時、未使用的變數
+	cutin "zonda_01",2;
+	mes "[酷活動公司投票員]";
+	mes "您好! 別忘記讓";
+	mes "您的聲音被聽見, 並且";
+	mes "務必在酷活動公司和";
+	mes "卡普拉公司之間的選舉中投票,";
+	mes "爭奪地下城傳送服務的經營權!";
+	next;
+	switch(select("選舉原因:投票:使用傳送服務:取消")) {
+	case 1:
+		mes "[酷活動公司投票員]";
+		mes "酷活動公司一直";
+		mes "計畫為客戶提供";
+		mes "新的地下城傳送服務,";
+		mes "這是卡普拉公司";
+		mes "尚未提供的服務。然而...";
+		next;
+		mes "[酷活動公司投票員]";
+		mes "已經壟斷大眾傳送";
+		mes "市場的卡普拉公司,";
+		mes "其實也計畫提供";
+		mes "類似的服務。";
+		next;
+		mes "[酷活動公司投票員]";
+		mes "由於技術上的";
+		mes "限制, 只能選擇一家公司";
+		mes "作為此地下城傳送服務的";
+		mes "提供者。因此, 我們將讓客戶";
+		mes "透過選舉來決定。";
+		next;
+		mes "[酷活動公司投票員]";
+		mes "將舉行多次選舉,";
+		mes "讓我們的客戶";
+		mes "能親自體驗各家公司的特殊服務。";
+		mes "但請記住, 您必須符合資格才能投票。";
+		next;
+		mes "[酷活動公司投票員]";
+		mes "關於投票資格的";
+		mes "詳細資訊, 請前往";
+		mes "我們位於";
+		mes "修瓦爾茲共和國";
+		mes "光明之都的總部。";
+		mes "感謝您的撥冗參與。";
+		break;
+	case 2:
+		//if (lhz_boss < 17) {
+		//	mes "[酷活動公司投票員]";
+		//	mes "很抱歉, 您目前";
+		//	mes "不符合投票資格。";
+		//	mes "請前往我們位於";
+		//	mes "光明之都的總部獲取";
+		//	mes "投票權的相關資訊。感謝您的撥冗參與。";
+		//	close2;
+		//	cutin "zonda_01",255;
+		//	end;
+		//}
+		//else {
+			if ($DTS_Result == 0) {
+				if (lhz_vote <= $DTS_VoteCount) {
+					mes "[酷活動公司投票員]";
+					mes "酷活動公司";
+					mes "若被選為提供";
+					mes "地下城傳送服務,";
+					mes "將傳送冒險者至";
+					mes "以下地下城...";
+					next;
+					mes " ";
+					mes " ";
+					if ($DTS_JondaWins == 0) {
+						mes "^FF0000巴蘭島地下城 3 樓^000000";
+					}
+					else if ($DTS_JondaWins == 1) {
+						mes "^FF0000巴蘭島地下城 3 樓^000000";
+						mes "^FF0000鐘塔 3 樓^000000";
+					}
+					else {
+						mes "^FF0000巴蘭島地下城 3 樓^000000";
+						mes "^FF0000鐘塔 3 樓^000000";
+						mes "^FF0000古城入口^000000";
+					}
+					next;
+					mes "[酷活動公司投票員]";
+					mes "如果您對";
+					mes "這些目的地感興趣,";
+					mes "那麼投票給我們";
+					mes "將符合您的利益。";
+					mes "您是否願意";
+					mes "投票給酷活動公司?";
+					next;
+					switch(select("否:是")) {
+					case 1:
+						mes "[酷活動公司投票員]";
+						mes "啊, 我明白了... 好吧, 如果您";
+						mes "改變心意的話,";
+						mes "歡迎隨時回來";
+						mes "投給酷活動";
+						mes "公司, 好嗎? 祝您有美好的一天~";
+						break;
+					case 2:
+						set lhz_vote,$DTS_VoteCount+1;
+						set $DTS_JondaVotes,$DTS_JondaVotes+1;
+						mes "[酷活動公司投票員]";
+						mes "感謝您的投票!";
+						mes "正是因為有像您這樣的客戶,";
+						mes "才能確保我們的成功與";
+						mes "您所期望的";
+						mes "優質服務。";
+						mes "感謝您, 祝您有美好的一天~";
+						break;
+					}
+				}
+				else {
+					mes "[酷活動公司投票員]";
+					mes "很抱歉, 您已經";
+					mes "在本次選舉中";
+					mes "投過票了。不過,";
+					mes "請不要因此放棄在下一次";
+					mes "選舉中投票給酷活動";
+					mes "公司~";
+				}
+			}
+			else if ($DTS_Result == 3) {
+				if (lhz_vote <= $DTS_VoteCount) {
+					mes "[酷活動公司投票員]";
+					mes "很遺憾地, 上次選舉的";
+					mes "投票人數不足,";
+					mes "所以我們將再舉行";
+					mes "一次選舉以決定";
+					mes "由哪家公司提供";
+					mes "地下城傳送服務。";
+					next;
+					mes "[酷活動公司投票員]";
+					mes "酷活動公司";
+					mes "若被選為提供";
+					mes "地下城傳送服務,";
+					mes "將傳送冒險者至";
+					mes "以下地下城...";
+					next;
+					mes " ";
+					mes " ";
+					if ($DTS_JondaWins == 0) {
+						mes "^FF0000巴蘭島地下城 3 樓^000000";
+					}
+					else if ($DTS_JondaWins == 1) {
+						mes "^FF0000巴蘭島地下城 3 樓^000000";
+						mes "^FF0000鐘塔 3 樓^000000";
+					}
+					else {
+						mes "^FF0000巴蘭島地下城 3 樓^000000";
+						mes "^FF0000鐘塔 3 樓^000000";
+						mes "^FF0000古城入口^000000";
+					}
+					next;
+					mes "[酷活動公司投票員]";
+					mes "如果您對";
+					mes "這些目的地感興趣,";
+					mes "那麼投票給我們";
+					mes "將符合您的利益。";
+					mes "您是否願意";
+					mes "投票給酷活動公司?";
+					next;
+					switch(select("否:是")) {
+					case 1:
+						mes "[酷活動公司投票員]";
+						mes "啊, 我明白了... 好吧, 如果您";
+						mes "改變心意的話,";
+						mes "歡迎隨時回來";
+						mes "投給酷活動";
+						mes "公司, 好嗎? 祝您有美好的一天~";
+						break;
+					case 2:
+						set lhz_vote,$DTS_VoteCount+1;
+						set $DTS_JondaVotes,$DTS_JondaVotes+1;
+						mes "[酷活動公司投票員]";
+						mes "感謝您的投票!";
+						mes "正是因為有像您這樣的客戶,";
+						mes "才能確保我們的成功與";
+						mes "您所期望的";
+						mes "優質服務。";
+						mes "感謝您, 祝您有美好的一天~";
+						break;
+					}
+				}
+				else {
+					mes "[酷活動公司投票員]";
+					mes "很遺憾地, 上次選舉的";
+					mes "投票人數不足,";
+					mes "所以我們將再舉行";
+					mes "一次選舉以決定";
+					mes "由哪家公司提供";
+					mes "地下城傳送服務。";
+					next;
+					mes "[酷活動公司投票員]";
+					mes "我們非常感謝您";
+					mes "已經參與了";
+					mes "本次第二次選舉並";
+					mes "投下您的一票。感謝";
+					mes "您的支持~";
+				}
+			}
+			else {
+				mes "[酷活動公司投票員]";
+				mes "很抱歉, 目前";
+				mes "沒有正在舉行的選舉。請在下一次選舉時前來投下您的";
+				mes "選票, 以決定由哪家公司提供";
+				mes "地下城傳送服務。";
+			}
+		//}
+		break;
+	case 3:
+		if ($DTS_Result == 1) {
+			mes "[酷活動公司投票員]";
+			mes "請記住, 我們";
+			mes "無法接受免費傳送券";
+			mes "或提供特別儲備點數";
+			mes "給此服務。現在, 請";
+			mes "選擇您的目的地。";
+			next;
+			if ($DTS_JondaWins == 0) {
+				switch(select("巴蘭島地下城 3 樓 -> 4,000 z:取消")) {
+				case 1:
+					if (Zeny >= 4000) {
+						set Zeny, Zeny-4000;
+						cutin "zonda_01",255;
+						warp "iz_dun02",234,206;
+						end;
+					}
+					else {
+						mes "[酷活動公司投票員]";
+						mes "很抱歉, 您的";
+						mes "zeny 不足以";
+						mes "傳送至此目的地。";
+						mes "傳送費用為 4,000 zeny。";
+					}
+					break;
+				case 2:
+					mes "[酷活動公司投票員]";
+					mes "請放心,";
+					mes "酷活動公司將盡";
+					mes "全力確保";
+					mes "客戶的滿意度,";
+					mes "無論老少";
+					mes "或大小客戶。感謝您~";
+					break;
+				}
+			}
+			else if ($DTS_JondaWins == 1) {
+				switch(select("巴蘭島地下城 3 樓 -> 4,000 z:鐘塔 3 樓 -> 4,000 z:取消")) {
+				case 1:
+					if (Zeny >= 4000) {
+						set Zeny, Zeny-4000;
+						cutin "zonda_01",255;
+						warp "iz_dun02",234,206;
+						end;
+					}
+					else {
+						mes "[酷活動公司投票員]";
+						mes "很抱歉, 您的";
+						mes "zeny 不足以";
+						mes "傳送至此目的地。";
+						mes "傳送費用為 4,000 zeny。";
+					}
+					break;
+				case 2:
+					if (Zeny >= 4000) {
+						set Zeny, Zeny-4000;
+						cutin "zonda_01",255;
+						warp "c_tower3",64,143;
+						end;
+					}
+					else {
+						mes "[酷活動公司投票員]";
+						mes "很抱歉, 您的";
+						mes "zeny 不足以";
+						mes "傳送至此目的地。";
+						mes "傳送費用為 4,000 zeny。";
+					}
+					break;
+				case 3:
+					mes "[酷活動公司投票員]";
+					mes "請放心,";
+					mes "酷活動公司將盡";
+					mes "全力確保";
+					mes "客戶的滿意度,";
+					mes "無論老少";
+					mes "或大小客戶。感謝您~";
+					break;
+				}
+			}
+			else {
+				mes "[酷活動公司投票員]";
+				mes "請記住, 我們";
+				mes "無法接受免費傳送券";
+				mes "或提供特別儲備點數";
+				mes "給此服務。現在, 請";
+				mes "選擇您的目的地。";
+				next;
+				switch(select("巴蘭島地下城 3 樓 -> 4,000 z:鐘塔 3 樓 -> 4,000 z:古城入口 -> 4,000 z:取消")) {
+				case 1:
+					if (Zeny >= 4000) {
+						set Zeny, Zeny-4000;
+						cutin "zonda_01",255;
+						warp "iz_dun02",234,206;
+						end;
+					}
+					else {
+						mes "[酷活動公司投票員]";
+						mes "很抱歉, 您的";
+						mes "zeny 不足以";
+						mes "傳送至此目的地。";
+						mes "傳送費用為 4,000 zeny。";
+					}
+					break;
+				case 2:
+					if (Zeny >= 4000) {
+						set Zeny, Zeny-4000;
+						cutin "zonda_01",255;
+						warp "c_tower3",64,143;
+						end;
+					}
+					else {
+						mes "[酷活動公司投票員]";
+						mes "很抱歉, 您的";
+						mes "zeny 不足以";
+						mes "傳送至此目的地。";
+						mes "傳送費用為 4,000 zeny。";
+					}
+					break;
+				case 3:
+					if (Zeny >= 4000) {
+						set Zeny, Zeny-4000;
+						cutin "zonda_01",255;
+						warp "glast_01",368,303;
+						end;
+					}
+					else {
+						mes "[酷活動公司投票員]";
+						mes "很抱歉, 您的";
+						mes "zeny 不足以";
+						mes "傳送至此目的地。";
+						mes "傳送費用為 4,000 zeny。";
+					}
+					break;
+				case 4:
+					mes "[酷活動公司投票員]";
+					mes "請放心,";
+					mes "酷活動公司將盡";
+					mes "全力確保";
+					mes "客戶的滿意度,";
+					mes "無論老少";
+					mes "或大小客戶。感謝您~";
+					break;
+				}
+			}
+		}
+		else if ($DTS_Result == 2) {
+			mes "[酷活動公司投票員]";
+			mes "很抱歉, 酷活動公司";
+			mes "目前不提供";
+			mes "地下城傳送服務,";
+			mes "由於上次選舉的";
+			mes "結果。請下次";
+			mes "投票給我們, 好嗎? 祝您有美好的一天~";
+		}
+		else {
+			mes "[酷活動公司投票員]";
+			mes "很抱歉, 地下城";
+			mes "傳送服務在選舉期間";
+			mes "無法使用,";
+			mes "將在選舉結果公布後重新開放。";
+			mes "感謝您, 祝您有美好的一天。";
+		}
+		break;
+	case 4:
+		mes "[酷活動公司投票員]";
+		mes "酷活動公司一直";
+		mes "努力確保不僅";
+		mes "讓客戶滿意,";
+		mes "更要超越您最高的標準。";
+		mes "感謝您, 祝您有美好的一天。";
+		break;
+	}
+	close2;
+	cutin "zonda_01",255;
+	end;
+}
+
+yuno,153,191,6	duplicate(VotingStaffCCE)	酷活動公司職員#yuno	874
+//prontera,147,125,6	duplicate(VotingStaffCCE)	酷活動公司職員#prt	874
+moc_ruins,97,133,6	duplicate(VotingStaffCCE)	酷活動公司職員#moc	874
+geffen,117,37,6	duplicate(VotingStaffCCE)	酷活動公司職員#gef	874
+payon,153,182,6	duplicate(VotingStaffCCE)	酷活動公司職員#pay	874
+alberta,114,70,6	duplicate(VotingStaffCCE)	酷活動公司職員#alb	874
+aldebaran,138,102,6	duplicate(VotingStaffCCE)	酷活動公司職員#alde	874
+lighthalzen,154,60,6	duplicate(VotingStaffCCE)	酷活動公司職員#lhz	874
+
+yuno,103,225,0	script	監票協會#5	-1,{
+OnInit:
+	initnpctimer;
+	end;
+
+OnEnable:
+	initnpctimer;
+	end;
+
+OnTimer7200000:
+	stopnpctimer;
+	if (($DTS_Result == 0) || ($DTS_Result == 3)) {
+		//announce "目前, 地下城傳送服務提供者選舉正在各大城市舉行中。歡迎您踴躍參與。",bc_all,"0x70dbdb";	// 2026-10-08 停用：主人要求移除此全服公告
+	}
+	donpcevent "監票協會#5::OnEnable";
+	end;
+}
+
+einbroch,248,71,0	script	監票協會#6	-1,{
+OnEnable:
+	initnpctimer;
+	end;
+
+OnTimer1000:
+	announce "地下城傳送服務提供者選舉的所有選票已接收並完成統計。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer5000:
+	announce "結果現在出爐...",bc_all,"0x70dbdb";
+	end;
+
+OnTimer10000:
+	announce "本次由酷活動公司擔任地下城傳送服務提供者。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer15000:
+	announce "非常感謝所有投票並給予支持的各位。",bc_all,"0x70dbdb";
+	stopnpctimer;
+	end;
+}
+
+einbroch,249,71,0	script	監票協會#7	-1,{
+OnEnable:
+	initnpctimer;
+	end;
+
+OnTimer1000:
+	announce "地下城傳送服務提供者選舉的所有選票已接收並完成統計。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer5000:
+	announce "結果現在出爐...",bc_all,"0x70dbdb";
+	end;
+
+OnTimer10000:
+	announce "本次由卡普拉公司擔任地下城傳送服務提供者。",bc_all,"0x70dbdb";
+	end;
+
+OnTimer15000:
+	announce "非常感謝所有投票並給予支持的各位。",bc_all,"0x70dbdb";
+	stopnpctimer;
+	end;
+}
+
+/*
+// 僅限 GM 使用的 NPC, 用於修改 DTS 系統相關的值。
+// 在官方腳本中已停用。
+sec_in02,17,160,4	script	Vote Globalvar Girl#yuno	864,{
+	callfunc "F_GM_NPC";
+	mes "[Christy 的女僕]";
+	mes "Christy 大人!";
+	next;
+	if (callfunc("F_GM_NPC",1854,0) == 1) {
+		mes "[Christy 的女僕]";
+		mes "我是 Christy 大人的女僕。";
+		next;
+		switch(select("全域變數檢查:歸零設定值:變更全域變數")) {
+		case 1:
+			mes "目前的全域變數為";
+			next;
+			mes "[Christy 的女僕]";
+			mes "全域 1 - 投票時間檢查 : "+$DTS_Time+"";
+			mes "全域 2 - 酷活動公司得票數 : "+$DTS_JondaVotes+"";
+			mes "全域 3 - 卡普拉得票數 : "+$DTS_KafraVotes+"";
+			mes "全域 4 - 勝利者 : "+$DTS_Result+"";
+			mes "全域 5 - 傳送服務期間檢查: "+$DTS_PeriodCheck+"";
+			mes "全域 6 - 卡普拉積分 : "+$DTS_KafraWins+"";
+			mes "全域 7 - 酷活動公司積分 : "+$DTS_JondaWins+"";
+			mes "全域 8 - 投票次數檢查 : "+$DTS_VoteCount+"";
+			next;
+			mes "[Christy 的女僕]";
+			mes "目前的設定值為 "+lhz_vote+"。";
+			close;
+		case 2:
+			set lhz_vote,0;
+			close;
+		case 3:
+			mes "[Christy 的女僕]";
+			mes "您想要變更哪個全域變數的值?";
+			next;
+			switch(select("1 - 投票時間:2 - 酷活動公司得票數:3 - 卡普拉得票數:4 - 勝利者:5 - 傳送服務期間:6 - 卡普拉傳送次數:7 - 酷活動公司傳送次數:8 - 設定值")) {
+			case 1:
+				mes "[Christy 的女僕]";
+				mes "請輸入 0 到 1000 之間的數字。";
+				next;
+				input .@input;
+				if ((.@input < 0) || (.@input > 1000)) {
+					mes "[Christy 的女僕]";
+					mes "數值不正確。";
+					close;
+				}
+				set $DTS_Time,.@input;
+				mes "[Christy 的女僕]";
+				mes "數值已修改。";
+				close;
+			case 2:
+				mes "[Christy 的女僕]";
+				mes "請輸入 0 到 1000 之間的數字。";
+				next;
+				input .@input;
+				if ((.@input < 0) || (.@input > 1000)) {
+					mes "[Christy 的女僕]";
+					mes "數值不正確。";
+					close;
+				}
+				set $DTS_JondaVotes,.@input;
+				mes "[Christy 的女僕]";
+				mes "數值已修改。";
+				close;
+			case 3:
+				mes "[Christy 的女僕]";
+				mes "請輸入 0 到 1000 之間的數字。";
+				next;
+				input .@input;
+				if ((.@input < 0) || (.@input > 1000)) {
+					mes "[Christy 的女僕]";
+					mes "數值不正確。";
+					close;
+				}
+				set $DTS_KafraVotes,.@input;
+				mes "[Christy 的女僕]";
+				mes "數值已修改。";
+				close;
+			case 4:
+				mes "[Christy 的女僕]";
+				mes "請輸入 0 到 3 之間的數字。";
+				next;
+				input .@input;
+				if ((.@input < 0) || (.@input > 3)) {
+					mes "[Christy 的女僕]";
+					mes "數值不正確。";
+					close;
+				}
+				set $DTS_Result,.@input;
+				mes "[Christy 的女僕]";
+				mes "數值已修改。";
+				close;
+			case 5:
+				mes "[Christy 的女僕]";
+				mes "請輸入 0 到 1000 之間的數字。";
+				next;
+				input .@input;
+				if ((.@input < 0) || (.@input > 1000)) {
+					mes "[Christy 的女僕]";
+					mes "數值不正確。";
+					close;
+				}
+				set $DTS_PeriodCheck,.@input;
+				mes "[Christy 的女僕]";
+				mes "數值已修改。";
+				close;
+			case 6:
+				mes "[Christy 的女僕]";
+				mes "請輸入 0 到 2 之間的數字。";
+				next;
+				input .@input;
+				if ((.@input < 0) || (.@input > 2)) {
+					mes "[Christy 的女僕]";
+					mes "數值不正確。";
+					close;
+				}
+				set $DTS_KafraWins,.@input;
+				mes "[Christy 的女僕]";
+				mes "數值已修改。";
+				close;
+			case 7:
+				mes "[Christy 的女僕]";
+				mes "請輸入 0 到 2 之間的數字。";
+				next;
+				input .@input;
+				if ((.@input < 0) || (.@input > 2)) {
+					mes "[Christy 的女僕]";
+					mes "數值不正確。";
+					close;
+				}
+				set $DTS_JondaWins,.@input;
+				mes "[Christy 的女僕]";
+				mes "數值已修改。";
+				close;
+			case 8:
+				mes "[Christy 的女僕]";
+				mes "請輸入 0 到 10000 之間的數字。";
+				next;
+				input .@input;
+				if ((.@input < 0) || (.@input > 10000)) {
+					mes "[Christy 的女僕]";
+					mes "數值不正確。";
+					close;
+				}
+				set $DTS_VoteCount,.@input;
+				mes "[Christy 的女僕]";
+				mes "數值已修改。";
+				close;
+			}
+		}
+	}
+	else {
+		mes "[Christy 的女僕]";
+		mes "Christy 大人...";
+		close;
+	}
+}
+*/

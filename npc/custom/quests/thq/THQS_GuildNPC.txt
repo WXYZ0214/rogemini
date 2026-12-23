@@ -1,0 +1,86 @@
+//===== rAthena Script =======================================
+//= 尋寶者任務
+//===== 作者： ==================================================
+//= Fredzilla
+//===== 目前版本： =====================================
+//= 1.0
+//===== 相容於： =====================================
+//= rAthena 專案
+//===== 描述： =========================================
+//= 尋寶者任務的起點
+//===== 額外註解： =================================
+//= Event_THQS - 用於檢查你是否已經註冊
+//= #Treasure_Token - 用於追蹤代幣數量
+//============================================================
+
+yuno_in01,124,164,6	script	Guild leader	108,{
+	mes "[Keegan]";
+	mes "什麼風把你吹來了？有什麼事要說嗎？";
+	next;
+	menu "我想成為尋寶者",-,"接取新任務。",N_NQuest,"帶我去官方商店。",N_OShop,"沒事。",N_NVM;
+	if(Event_THQS==1) goto N_AlreadyReg;
+	mes "[Keegan]";
+	mes "好吧 "+strcharinfo(0)+" 如果你想成為尋寶者，首先你必須。";
+	mes " ";
+	mes "^FF00001.^000000 你將被收取 ^FF000025,000z^000000 作為基礎訓練費和會員證明。";
+	mes " ";
+	mes "嗯...就這樣。哈哈哈。";
+	next;
+	menu "支付 ^FF000025,000z^000000。",-,"太貴了吧！！",N_HighPrice;
+	if (Zeny < 25000) goto N_NoZeny;
+	set Zeny,Zeny-25000;
+	//getitem 7950, 1;
+	//getitem 7951, 1;
+	set Event_THQS,1;
+	mes "[Keegan]";
+	mes "恭喜！";
+	emotion ET_CONGRATULATION;
+	next;
+	mes "[Keegan]";
+	mes "歡迎加入尋寶者公會。";
+	mes "你現在可以隨意接取尋寶任務了。";
+	close;
+N_NoZeny:
+	mes "[Keegan]";
+	mes "嗯...你似乎沒有 ^FF000025,000z^000000 "+strcharinfo(0)+"。等你湊夠了再來吧。";
+	close;
+N_HighPrice:
+	mes "[Keegan]";
+	mes "如果你連區區 ^FF000025,000z^000000 都付不起，那你還不夠格當尋寶者。";
+	close;
+N_AlreadyReg:
+	mes "[Keegan]";
+	mes "哈哈哈...你已經是會員了。";
+	close;
+N_NQuest:
+	if (Event_THQS!=1) goto A_NeedReg;
+	mes "[Keegan]";
+	mes "好吧 "+strcharinfo(0)+" 如果你想接任務，去隔壁房間跟那位尋寶者同伴談談吧。";
+	close;
+A_NeedReg:
+	mes "[Keegan]";
+	mes "抱歉，你必須是尋寶者公會的會員才能接取任務。";
+	mes " ";
+	mes "另外，既然你已經是會員了，歡迎隨時使用我們的商店。它們都在這一層樓。";
+	mes " ";
+	mes "我們還有一個僅限會員使用的商店，在那裡我們用稱為尋寶者代幣的小金屬鑽石來交換稀有物品。";
+	mes " ";
+	mes "你甚至可以進入我們專屬的私人地下城。";
+	close;
+N_OShop:
+	if (Event_THQS!=1) goto N_NeedMem;
+	mes "[Keegan]";
+	mes "好的 "+strcharinfo(0)+" 我馬上帶你去我們的商店！";
+	next;
+	warp "prt_in",166,171;
+	close;
+	end;
+N_NeedMem:
+	mes "[Keegan]";
+	mes "很抱歉，只有會員才能參觀我們的私人商店。";
+	close;
+N_NVM:
+	mes "[Keegan]";
+	mes "好的，等你有空再來吧。";
+	close;
+}

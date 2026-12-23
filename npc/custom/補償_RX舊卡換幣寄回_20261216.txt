@@ -1,0 +1,34 @@
+//============================================================
+//= RX 12/9前 MVP+BOSS 換幣分解寄回（達標14帳；1:1；腳本 mail）
+//= 已扣 2026-12-15 舊王卡 RODEX 重疊量；不占選2名額；清卡不碰 mail
+//= Flag $RX_HOLD2_MAIL_1216；backup/rx_hold2_flowb_20261216/mail_plan.csv
+//============================================================
+
+-	script	RxHold2Mail1216	-1,{
+OnInit:
+	if ($RX_HOLD2_MAIL_1216) {
+		debugmes "RxHold2Mail1216: already done, skip";
+		end;
+	}
+	.sender$ = "系統補償";
+	.title$ = "獎勵發放通知";
+	.body$ = "因 RX 切卡兌換將 12/9 前持有之 MVP／BOSS 卡分解換幣，特此依紀錄 1:1 補回。本信獨立於清卡選2，請從信箱領取。自由仙境營運團隊 敬上";
+	.@mails = 0;
+	.@cards = 0;
+	// 小瑄 aid=2000326 cid=2000411 part1
+	setarray .@i[0], 4384;
+	setarray .@a[0], 1;
+	mail 2000411, .sender$, .title$, .body$, 0, .@i, .@a;
+	.@mails++;
+	.@cards += 1;
+	if (attachrid(2000326)) {
+		if (getcharid(0) == 2000411)
+			dispbottom "【系統補償】舊卡換幣補發已寄到信箱，請打開信箱領取。";
+		detachrid;
+	}
+	debugmes "RxHold2Mail1216: mailed cid=2000411 kinds=1";
+	$RX_HOLD2_MAIL_1216 = 1;
+	debugmes "RxHold2Mail1216: DONE mails=" + .@mails + " cards=" + .@cards + " flag=1";
+	end;
+}
+

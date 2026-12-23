@@ -1,0 +1,202 @@
+//===== 連登里程碑＋老玩家歸來包 ================================
+//= 帳號變數：#LS_YMD #LS_STREAK #LS_CLAIM #LS_LAST_TS #LS_CB_TS #LS_CB_PENDING
+//= 里程碑 3/7/14/30；滿30清 claim；斷簽歸零
+//= 歸來：離線>=7天 且 距上次領包>=30天 → #LS_CB_PENDING=1
+//= 2026-12-11
+//============================================================
+
+function	script	F_LS_Today	{
+	return gettime(DT_YYYYMMDD);
+}
+
+function	script	F_LS_VipOk	{
+	.@v = callfunc("get_vip_level");
+	return (.@v >= 4);
+}
+
+function	script	F_LS_UpdateStreak	{
+	.@today = callfunc("F_LS_Today");
+	.@now = gettimetick(2);
+	if (#LS_YMD == .@today) {
+		#LS_LAST_TS = .@now;
+		return #LS_STREAK;
+	}
+	if (#LS_YMD <= 0) {
+		#LS_STREAK = 1;
+	} else {
+		.@prev = #LS_YMD;
+		.@ty = .@today / 10000; .@tm = .@today / 100 % 100; .@td = .@today % 100;
+		.@py = .@prev / 10000; .@pm = .@prev / 100 % 100; .@pd = .@prev % 100;
+		.@t$ = sprintf("%04d-%02d-%02d", .@ty, .@tm, .@td);
+		.@p$ = sprintf("%04d-%02d-%02d", .@py, .@pm, .@pd);
+		deletearray .@diff[0], getarraysize(.@diff);
+		query_sql "SELECT DATEDIFF('" + escape_sql(.@t$) + "', '" + escape_sql(.@p$) + "')", .@diff;
+		if (.@diff[0] == 1)
+			#LS_STREAK = #LS_STREAK + 1;
+		else
+			#LS_STREAK = 1;
+	}
+	#LS_YMD = .@today;
+	#LS_LAST_TS = .@now;
+	return #LS_STREAK;
+}
+
+function	script	F_LS_Bit	{
+	.@day = getarg(0);
+	if (.@day == 3) return 1;
+	if (.@day == 7) return 2;
+	if (.@day == 14) return 4;
+	if (.@day == 30) return 8;
+	return 0;
+}
+
+function	script	F_LS_Claimed	{
+	.@bit = callfunc("F_LS_Bit", getarg(0));
+	return ((#LS_CLAIM & .@bit) != 0);
+}
+
+function	script	F_LS_MarkClaim	{
+	.@day = getarg(0);
+	.@bit = callfunc("F_LS_Bit", .@day);
+	#LS_CLAIM = #LS_CLAIM | .@bit;
+	if (.@day == 30)
+		#LS_CLAIM = 0;
+	return;
+}
+
+-	script	LoginRetention#sys	-1,{
+OnPCLoginEvent:
+	.@now = gettimetick(2);
+	.@old_ts = #LS_LAST_TS;
+	if (.@old_ts > 0 && (.@now - .@old_ts) >= 604800) {
+		if (#LS_CB_TS <= 0 || (.@now - #LS_CB_TS) >= 2592000)
+			#LS_CB_PENDING = 1;
+	}
+	callfunc "F_LS_UpdateStreak";
+	.@st = #LS_STREAK;
+	dispbottom "[連登] 目前連續登入 " + .@st + " 天。可至普隆德拉「連登補給員」領獎。", 0x66CCFF;
+	if (.@st >= 3 && !callfunc("F_LS_Claimed", 3))
+		dispbottom "[連登] 3 天里程碑可領取。", 0x66FF66;
+	if (.@st >= 7 && !callfunc("F_LS_Claimed", 7))
+		dispbottom "[連登] 7 天里程碑可領取。", 0x66FF66;
+	if (.@st >= 14 && !callfunc("F_LS_Claimed", 14))
+		dispbottom "[連登] 14 天里程碑可領取。", 0x66FF66;
+	if (.@st >= 30 && !callfunc("F_LS_Claimed", 30))
+		dispbottom "[連登] 30 天里程碑可領取。", 0x66FF66;
+	if (#LS_CB_PENDING)
+		dispbottom "[歸來] 可至「連登補給員」領取老玩家歸來包。", 0xFFCC66;
+	end;
+}
+
+-	script	連登補給員	-1,{
+OnTalk:
+
+	callfunc "F_Welfare_LoginRetention";
+	end;
+
+
+OnInit:
+	// waitingroom "連登補給員(領獎)", 0;
+}
+
+function	script	F_Welfare_LoginRetention	{
+	callfunc "F_LS_UpdateStreak";
+	.@st = #LS_STREAK;
+	.@now = gettimetick(2);
+	mes "[連登補給員]";
+	mes "連續登入：^0000FF" + .@st + "^000000 天";
+	mes "里程碑 3／7／14／30 天各領一次；滿 30 進入下一輪；斷簽歸零。";
+	next;
+	.@menu$ = "領取里程碑獎勵:";
+	if (#LS_CB_PENDING)
+		.@menu$ = .@menu$ + "領取老玩家歸來包:";
+	else
+		.@menu$ = .@menu$ + "歸來包（目前不可領）:";
+	.@menu$ = .@menu$ + "說明:離開";
+	.@sel = select(.@menu$);
+	if (.@sel == 4) close;
+	if (.@sel == 3) {
+		mes "[連登補給員]";
+		mes "3天：星芒碎片 x20";
+		mes "7天：VIP卡(7天)x1（永久VIP改星芒x50）";
+		mes "14天：服飾抽獎券x2＋星芒x30";
+		mes "30天：掉寶糖x3＋星芒x50";
+		mes "歸來：離線>=7天且距上次領包>=30天。";
+		close;
+	}
+	if (.@sel == 2) {
+		if (!#LS_CB_PENDING) {
+			mes "目前不符合歸來包條件。";
+			close;
+		}
+		if (checkweight(607,20, 505,50, 12210,2, 39257,30) == 0) {
+			mes "負重或背包空間不足。";
+			close;
+		}
+		#LS_CB_PENDING = 0;
+		#LS_CB_TS = .@now;
+		getitem 607, 20;
+		getitem 505, 50;
+		getitem 12210, 2;
+		getitem 39257, 30;
+		autofarm_addtime 7200, getcharid(0);
+		dispbottom "[歸來] 已發放歸來包，掛機 +2 小時。", 0x66FF66;
+		mes "歸來包已發放，歡迎回歸！";
+		close;
+	}
+	mes "請選擇里程碑：";
+	next;
+	.@pick = select("3天:7天:14天:30天:取消");
+	if (.@pick == 5) close;
+	setarray .@need[1], 3, 7, 14, 30;
+	.@day = .@need[.@pick];
+	if (.@st < .@day) {
+		mes "目前 " + .@st + " 天，未達 " + .@day + " 天。";
+		close;
+	}
+	if (callfunc("F_LS_Claimed", .@day)) {
+		mes "本輪已領過 " + .@day + " 天獎勵。";
+		close;
+	}
+	if (.@day == 3) {
+		if (checkweight(39117,20) == 0) goto L_Heavy;
+		callfunc "F_LS_MarkClaim", 3;
+		getitem 39117, 20;
+		mes "已領：星芒碎片 x20";
+		close;
+	}
+	if (.@day == 7) {
+		if (callfunc("F_LS_VipOk")) {
+			if (checkweight(39117,50) == 0) goto L_Heavy;
+			callfunc "F_LS_MarkClaim", 7;
+			getitem 39117, 50;
+			mes "永久VIP，改發星芒 x50";
+			close;
+		}
+		if (checkweight(39095,1) == 0) goto L_Heavy;
+		callfunc "F_LS_MarkClaim", 7;
+		getitem 39095, 1;
+		mes "已領：VIP卡(7天) x1";
+		close;
+	}
+	if (.@day == 14) {
+		if (checkweight(39080,2, 39117,30) == 0) goto L_Heavy;
+		callfunc "F_LS_MarkClaim", 14;
+		getitem 39080, 2;
+		getitem 39117, 30;
+		mes "已領：服飾抽獎券x2、星芒x30";
+		close;
+	}
+	if (.@day == 30) {
+		if (checkweight(12210,3, 39117,50) == 0) goto L_Heavy;
+		callfunc "F_LS_MarkClaim", 30;
+		getitem 12210, 3;
+		getitem 39117, 50;
+		mes "已領：掉寶糖x3、星芒x50（下一輪）";
+		close;
+	}
+	close;
+L_Heavy:
+	mes "負重或背包空間不足。";
+	close;
+}

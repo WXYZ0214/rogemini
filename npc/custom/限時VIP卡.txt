@@ -1,0 +1,102 @@
+//===== 限時 VIP 卡 ===========================================
+//= 39092~39097：舊版 VIP 限時卡，含 3 天卡（可交易）
+//= 規則：限時等級須 > 終生；限時有效期內不可再使用限時卡；
+//= 到期後回到普通玩家；永久 VIP 不受限時卡影響
+//= DB：pandas_vip_level.vip_base_level / vip_expire
+//============================================================
+
+// getarg(0)=目標終生等級
+// 寫入終生；若無進行中限時、或終生已追上／超過限時等級，則同步 vip_level 並清 expire
+function	script	set_vip_lifetime	{
+	.@target = getarg(0);
+	if (.@target < 1) .@target = 1;
+	if (.@target > 5) .@target = 5;
+	.@aid = getcharid(3);
+	.@now = gettimetick(2);
+	.@ret = query_sql("SELECT `vip_level`, IFNULL(`vip_expire`,0) FROM `pandas_vip_level` WHERE `account_id` = " + .@aid, .@lv, .@exp);
+	.@cur = (.@ret > 0) ? .@lv[0] : 1;
+	.@expire = (.@ret > 0) ? .@exp[0] : 0;
+	.@has_temp = (.@expire > .@now);
+
+	if (.@has_temp && .@target < .@cur) {
+		query_sql("INSERT INTO `pandas_vip_level` (`account_id`, `vip_level`, `vip_base_level`, `vip_expire`) VALUES (" + .@aid + ", " + .@cur + ", " + .@target + ", " + .@expire + ") ON DUPLICATE KEY UPDATE `vip_base_level` = " + .@target);
+		return 1;
+	}
+
+	query_sql("INSERT INTO `pandas_vip_level` (`account_id`, `vip_level`, `vip_base_level`, `vip_expire`) VALUES (" + .@aid + ", " + .@target + ", " + .@target + ", NULL) ON DUPLICATE KEY UPDATE `vip_level` = " + .@target + ", `vip_base_level` = " + .@target + ", `vip_expire` = NULL");
+	@vip_level = .@target;
+	refresh_pandas_vip;
+	return 1;
+}
+
+// getarg(0)=道具ID, getarg(1)=舊卡資料用等級, getarg(2)=天數
+// Usable 進腳本前已扣道具；拒絕時退還
+function	script	vip_temp_card_use	{
+	.@itemid = getarg(0);
+	.@card_lv = getarg(1);
+	.@days = getarg(2);
+	.@aid = getcharid(3);
+	.@now = gettimetick(2);
+
+	.@ret = query_sql("SELECT `vip_level`, `vip_base_level`, IFNULL(`vip_expire`,0) FROM `pandas_vip_level` WHERE `account_id` = " + .@aid, .@lv, .@base, .@exp);
+	.@cur = (.@ret > 0) ? .@lv[0] : 1;
+	.@base_lv = (.@ret > 0) ? .@base[0] : .@cur;
+	.@expire = (.@ret > 0) ? .@exp[0] : 0;
+	if (.@base_lv < 1) .@base_lv = 1;
+	if (.@cur < 1) .@cur = 1;
+
+	if (.@expire > .@now) {
+		getitem .@itemid, 1;
+		dispbottom "[VIP] VIP 仍在有效期內，到期後才能再使用 VIP 卡；卡片已退還。";
+		end;
+	}
+	if (.@base_lv >= 4) {
+		getitem .@itemid, 1;
+		dispbottom "[VIP] 您已是永久 VIP，不需使用 VIP 卡；卡片已退還。";
+		end;
+	}
+
+	// 限時到期時還原基礎會員狀態，避免以過期 VIP 作為永久 VIP。
+	.@base_lv = (.@expire > 0 && .@expire <= .@now) ? .@base[0] : .@cur;
+	if (.@base_lv < 1) .@base_lv = 1;
+
+	if (.@base_lv >= .@card_lv) {
+		getitem .@itemid, 1;
+		dispbottom "[VIP] 此卡僅供一般玩家使用，無法啟用；卡片已退還。";
+		end;
+	}
+
+	.@new_expire = .@now + (.@days * 86400);
+	query_sql("INSERT INTO `pandas_vip_level` (`account_id`, `vip_level`, `vip_base_level`, `vip_expire`) VALUES (" + .@aid + ", " + .@card_lv + ", " + .@base_lv + ", " + .@new_expire + ") ON DUPLICATE KEY UPDATE `vip_level` = " + .@card_lv + ", `vip_base_level` = " + .@base_lv + ", `vip_expire` = " + .@new_expire);
+	@vip_level = .@card_lv;
+	refresh_pandas_vip;
+	dispbottom "[VIP] 已啟用 VIP（" + .@days + " 天），到期後回到一般玩家。";
+	dispbottom "[VIP] 數值／狀態加成已即時生效。";
+	end;
+}
+
+// 登入時若已到期：降回終生並提示（get_vip_level 也會還原，此處負責通知）
+-	script	限時VIP登入檢查	-1,{
+OnPCLoginEvent:
+	.@aid = getcharid(3);
+	.@now = gettimetick(2);
+	.@ret = query_sql("SELECT `vip_level`, `vip_base_level`, IFNULL(`vip_expire`,0) FROM `pandas_vip_level` WHERE `account_id` = " + .@aid, .@lv, .@base, .@exp);
+	if (.@ret <= 0) end;
+	.@expire = .@exp[0];
+	if (.@expire > 0 && .@expire <= .@now) {
+		.@restore = .@base[0];
+		if (.@restore < 1) .@restore = 1;
+		query_sql("UPDATE `pandas_vip_level` SET `vip_level` = " + .@restore + ", `vip_expire` = NULL WHERE `account_id` = " + .@aid);
+		@vip_level = .@restore;
+		refresh_pandas_vip;
+		dispbottom "[VIP] VIP 已到期，" + ((.@restore >= 4) ? "仍為永久 VIP。" : "回到一般玩家。");
+		dispbottom "[VIP] 數值加成已即時套用。";
+	} else if (.@expire > .@now) {
+		.@left = .@expire - .@now;
+		.@dh = .@left / 3600;
+		.@dd = .@dh / 24;
+		.@rh = .@dh % 24;
+		dispbottom "[VIP] 目前 VIP 剩餘約 " + .@dd + " 天 " + .@rh + " 小時，到期後回到一般玩家。";
+	}
+	end;
+}

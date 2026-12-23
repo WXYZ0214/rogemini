@@ -1,0 +1,506 @@
+//===== rAthena Documentation ================================
+//= rAthena Item Bonuses List
+//===== By: ==================================================
+//= rAthena Dev Team
+//===== Last Updated: ========================================
+//= 20151029
+//===== Description: =========================================
+//= List of script instructions used in 道具 bonuses.
+//============================================================
+
+Constants
+---------
+This list contains 全部 available constants referenced in the 'bonus' commands.
+
+* 狀態 effect (eff)
+	Eff_Bleeding, Eff_Blind, Eff_Burning, Eff_Confusion, Eff_Crystalize, Eff_Curse, Eff_DPoison,
+	Eff_Fear, Eff_Freeze, Eff_Poison, Eff_Silence, Eff_Sleep, Eff_Stone, Eff_Stun, Eff_Freezing,
+	Eff_Heat, Eff_Deepsleep, Eff_WhiteImprison, Eff_Hallucination
+
+* 屬性 (e)
+	Ele_Dark, Ele_Earth, Ele_Fire, Ele_Ghost, Ele_Holy, Ele_Neutral, Ele_Poison,
+	Ele_Undead, Ele_Water, Ele_Wind, Ele_All
+
+* Race (r)
+	RC_Angel, RC_Brute, RC_DemiHuman, RC_Demon, RC_Dragon, RC_Fish, RC_Formless,
+	RC_Insect, RC_Plant, RC_Player_Human (RC_Player deprecated), RC_Player_Doram, RC_Undead, RC_All
+
+* Monster Race (mr)
+	RC2_Goblin, RC2_Kobold, RC2_Orc, RC2_Golem, RC2_Guardian, RC2_Ninja, RC2_GVG, RC2_Battlefield,
+	RC2_Treasure, RC2_BioLab, RC2_Manuk, RC2_Splendide, RC2_Scaraba, RC2_OGH_ATK_DEF, RC2_OGH_Hidden,
+	RC2_Bio5_Swordman_Thief, RC2_Bio5_Acolyte_Merchant, RC2_Bio5_Mage_Archer, RC2_Bio5_MVP,
+	RC2_Clocktower, RC2_Thanatos, RC2_Faceworm, RC2_Hearthunter, RC2_Rockridge, RC2_Werner_Lab,
+	RC2_Temple_Demon, RC2_Illusion_Vampire, RC2_Malangdo, RC2_EP172ALPHA, RC2_EP172BETA, RC2_EP172BATH,
+	RC2_Illusion_Turtle, RC2_Rachel_Sanctuary, RC2_Illusion_Luanda
+
+* Class (c)
+	Class_Normal, Class_Boss, Class_Guardian, Class_All
+
+* Size (s)
+	Size_Small, Size_Medium, Size_Large, Size_All
+
+* Trigger criteria (bf)
+	BF_SHORT	= Trigger on melee attacks
+	BF_LONG		= Trigger on ranged attacks
+	(Default: BF_SHORT+BF_LONG)
+   
+	BF_WEAPON	= Trigger on 武器 技能 
+	BF_MAGIC	= Trigger on 魔法 技能 
+	BF_MISC		= Trigger on misc 技能
+	(Default: BF_WEAPON)
+   
+	BF_NORMAL	= Trigger on normal attacks
+	BF_SKILL	= Trigger on 技能
+	(Default: BF_SKILL 如果 type is BF_MISC 或 BF_MAGIC, BF_NORMAL 如果 type is BF_WEAPON)
+
+* Trigger criteria (atf)
+	Effect target: (Default: Attacked target)
+	ATF_SELF	= Trigger effect on self
+	ATF_TARGET	= Trigger effect on target
+	
+	攻擊 range criteria: (Default: All attacks)
+	ATF_SHORT	= Trigger on melee attacks
+	ATF_LONG	= Trigger on ranged attacks
+	
+	技能/攻擊 type criteria: (Default: Physical/武器)
+	ATF_SKILL	= Trigger on 魔法/misc 技能
+	ATF_WEAPON	= Trigger on 武器 技能 / physical attacks
+	ATF_MAGIC	= Trigger on 魔法 技能
+	ATF_MISC	= Trigger on misc 技能
+
+* Other values:
+	技能 (sk): 看到 'db/(pre-)re/skill_db.yml' (NOTE: Both 技能 IDs 和 names, in quotes, are supported.)
+	Monster id (mid): 看到 'db/(pre-)re/mob_db.yml'
+	Item id (iid): 看到 'db/item_db.yml'
+	Item group (ig): 看到 'db/(pre-)re/item_group_db.yml' 和 the constants in 'src/地圖/script_constants.hpp', prefixed with IG_*
+	Weapon type (w): 看到 'doc/item_db.txt' -> SubType
+
+
+Bonuses
+-------
+The format of bonuses listed in this file is as follows:
+	1. Basic Bonuses
+	2. Extended Bonuses
+	3. Group-specific Bonuses
+	4. 狀態-related Bonuses
+	5. AutoSpell Bonuses
+	6. Misc Bonuses
+
+====================
+| 1. Basic Bonuses |
+====================
+
+Base stats
+----------
+bonus bStr,n;      			STR + n
+bonus bAgi,n;      			AGI + n
+bonus bVit,n;      			VIT + n
+bonus bInt,n;      			INT + n
+bonus bDex,n;      			DEX + n
+bonus bLuk,n;      			LUK + n
+bonus bAllStats,n; 			STR + n, AGI + n, VIT + n, INT + n, DEX + n, LUK + n
+bonus bAgiVit,n;   			AGI + n, VIT + n
+bonus bAgiDexStr,n;			STR + n, AGI + n, DEX + n
+
+Trait Stats
+-----------
+bonus bPow,n;      			POW + n
+bonus bSta,n;      			STA + n
+bonus bWis,n;      			WIS + n
+bonus bSpl,n;      			SPL + n
+bonus bCon,n;      			CON + n
+bonus bCrt,n;      			CRT + n
+bonus bAllTraitStats,n; 		POW + n, STA + n, WIS + n, SPL + n, CON + n, CRT + n
+
+HP/SP/AP
+-----
+bonus bMaxHP,n;    			MaxHP + n
+bonus bMaxHPrate,n;			MaxHP + n% 
+bonus bMaxSP,n;    			MaxSP + n
+bonus bMaxSPrate,n;			MaxSP + n%
+bonus bMaxAP,n;    			MaxAP + n
+bonus bMaxAPrate,n;			MaxAP + n%
+
+Atk/Def
+-------
+bonus bBaseAtk,n;  			Basic 攻擊 力量 + n
+bonus bAtk,n;      			ATK + n (unofficial)
+bonus bAtk2,n;     			ATK2 + n
+bonus bAtkRate,n;  			ATK + n% that won't interfere with Damage modifier 和 SC_EDP (renewal mode 只有)
+bonus bWeaponAtkRate,n; 	Weapon ATK + n%
+bonus bMatk,n;     			Magical 攻擊 力量 + n
+bonus bMatkRate,n; 			Magical 攻擊 力量 + n%
+bonus bWeaponMatkRate,n;	Weapon Magical ATK + n% (renewal mode 只有)
+bonus bDef,n;      			裝備 DEF + n
+bonus bDefRate,n;  			裝備 DEF + n%
+bonus bDef2,n;     			VIT based DEF + n
+bonus bDef2Rate,n; 			VIT based DEF + n%
+bonus bMdef,n;     			裝備 MDEF + n
+bonus bMdefRate,n; 			裝備 MDEF + n%
+bonus bMdef2,n;    			INT based MDEF + n
+bonus bMdef2Rate,n;			INT based MDEF + n%
+
+Additional stats
+----------------
+bonus bHit,n;         			Hit + n
+bonus bHitRate,n;     			Hit + n%
+bonus bCritical,n;    			Critical + n
+bonus bCriticalLong,n;			Critical + n for normal long ranged 攻擊 (won't be shown in 狀態 window)
+bonus2 bCriticalAddRace,r,n;	Critical + n against enemies of race r
+bonus bCriticalRate,n;			Critical + n%
+bonus bFlee,n;        			Flee + n
+bonus bFleeRate,n;    			Flee + n%
+bonus bFlee2,n;       			Perfect Dodge + n
+bonus bFlee2Rate,n;   			Perfect Dodge + n%
+bonus bPerfectHitRate,n;		On-target impact 攻擊 probability n% (只有 the highest among 全部 is applied)
+bonus bPerfectHitAddRate,n;		On-target impact 攻擊 probability + n%
+bonus bSpeedRate,n;   			Movement speed + n% (只有 the highest among 全部 is applied, won't be stacked with SC_SPEEDUP0, SC_SPEEDUP1)
+bonus bSpeedAddRate,n;			Movement speed + n%
+bonus bAspd,n;        			攻擊 speed + n
+bonus bAspdRate,n;    			攻擊 speed + n%
+bonus bAtkRange,n;    			攻擊 range + n
+bonus bAddMaxWeight,n;			MaxWeight + n (in units of 0.1)
+bonus bPAtk,n;         			PAtk + n
+bonus bPAtkRate,n;     			PAtk + n%
+bonus bSMatk,n;         		SMatk + n
+bonus bSMatkRate,n;     		SMatk + n%
+bonus bRes,n;         			Res + n
+bonus bResRate,n;     			Res + n%
+bonus bMRes,n;         			MRes + n
+bonus bMResRate,n;     			MRes + n%
+bonus bHPlus,n;         		HPlus + n
+bonus bHPlusRate,n;     		HPlus + n%
+bonus bCRate,n;         		CRate + n
+bonus bCRateRate,n;     		CRate + n%
+
+=======================
+| 2. Extended Bonuses |
+=======================
+
+HP/SP
+-----
+bonus bHPrecovRate,n;   		Natural HP recovery ratio + n%
+bonus bSPrecovRate,n;   		Natural SP recovery ratio + n%
+bonus2 bHPRegenRate,n,t;		Gain n HP 每 t milliseconds
+bonus2 bHPLossRate,n,t; 		Lose n HP 每 t milliseconds
+bonus2 bSPRegenRate,n,t;		Gain n SP 每 t milliseconds
+bonus2 bSPLossRate,n,t; 		Lose n SP 每 t milliseconds
+bonus2 bRegenPercentHP,n,t;		Gain n% of max HP 每 t milliseconds
+bonus2 bRegenPercentSP,n,t;		Gain n% of max SP 每 t milliseconds
+bonus bNoRegen,x;       		Stops HP 或 SP regeneration (x: 1=HP, 2=SP)
+
+bonus bUseSPrate,n;         		SP consumption + n%
+bonus2 bSkillUseSP,sk,n;    		Decreases SP consumption of 技能 sk by n
+bonus2 bSkillUseSPrate,sk,n;		Decreases SP consumption of 技能 sk by n%
+
+Atk/Def
+-------
+bonus2 bSkillAtk,sk,n;    		Increases damage of 技能 sk by n%
+bonus bShortAtkRate,n;			Increases damage of short ranged attacks by n%
+bonus bLongAtkRate,n;     		Increases damage of long ranged attacks by n%
+bonus bCritAtkRate,n;     		Increases critical damage by +n%
+bonus bCritDefRate,n;			Decreases critical damage received by n%
+bonus bCriticalDef,n;     		Decreases the chance of being hit by critical hits by n%
+bonus2 bWeaponAtk,w,n;    		Adds n ATK 當 武器 of type w is equipped
+bonus2 bWeaponDamageRate,w,n;	Adds n% damage to normal attacks 當 武器 of type w is equipped
+
+bonus bNearAtkDef,n; 			Adds n% damage reduction against melee physical attacks
+bonus bLongAtkDef,n; 			Adds n% damage reduction against ranged physical attacks
+bonus bMagicAtkDef,n;			Adds n% damage reduction against 魔法的 attacks
+bonus bMiscAtkDef,n; 			Adds n% damage reduction against MISC attacks (traps, falcon, ...)
+
+bonus bNoWeaponDamage,n;		Adds n% reduction to received physical damage
+bonus bNoMagicDamage,n; 		Adds n% reduction to received 魔法的 effect (攻擊, healing, support spells are 全部 blocked)
+bonus bNoMiscDamage,n;  		Adds n% reduction to received misc damage
+
+Healing
+-------
+bonus bHealPower,n;						Increases heal amount of 全部 heal 技能 by n%
+bonus bHealPower2,n;					Increases heal amount 如果 you are healed by 任何 技能 by n%
+bonus2 bSkillHeal,sk,n;					Increases heal amount of 技能 sk by n%
+bonus2 bSkillHeal2,sk,n;				Increases heal amount 如果 you are healed by 技能 sk by n%
+bonus bAddItemHealRate,n;				Increases HP recovered by n% for healing 道具
+bonus2 bAddItemHealRate,iid,n;			Increases HP recovered by n% for 道具 iid
+bonus2 bAddItemGroupHealRate,ig,n;		Increases HP recovered by n% for 道具 of 道具 group ig
+bonus bAddItemSPHealRate,n;				Increases SP recovered by n% for healing 道具
+bonus2 bAddItemSPHealRate,iid,n;		Increases SP recovered by n% for 道具 iid
+bonus2 bAddItemGroupSPHealRate,ig,n;	Increases SP recovered by n% for 道具 of 道具 group ig
+
+Cast time/delay
+---------------
+bonus bCastrate,n;             		技能 cast time rate + n%. (If RENEWAL_CAST is defined, this bonus is equal to bVariableCastrate)
+bonus2 bCastrate,sk,n;         		Adjust casting time of 技能 sk by n%.(If RENEWAL_CAST is defined, this bonus is equal to bVariableCastrate)
+
+bonus bFixedCastrate,n;        		Increases fixed cast time of 全部 技能 by n% (有 effect in RENEWAL_CAST 只有)
+bonus2 bFixedCastrate,sk,n;    		Increases fixed cast time of 技能 sk by n% (有 effect in RENEWAL_CAST 只有)
+bonus bVariableCastrate,n;     		Increases variable cast time of 全部 技能 by n%. (If RENEWAL_CAST is NOT defined, this bonus is equal to bCastrate)
+bonus2 bVariableCastrate,sk,n; 		Increases variable cast time of 技能 sk by n% (If RENEWAL_CAST is NOT defined, this bonus is equal to bCastrate)
+
+bonus bFixedCast,t;            		Increases fixed cast time of 全部 技能 by t milliseconds (有 effect in RENEWAL_CAST 只有)
+bonus2 bSkillFixedCast,sk,t;   		Increases fixed cast time of 技能 sk by t milliseconds (有 effect in RENEWAL_CAST 只有)
+bonus bVariableCast,t;         		Increases variable cast time of 全部 技能 by t milliseconds
+bonus2 bSkillVariableCast,sk,t;		Increases variable cast time of 技能 sk by t milliseconds
+
+bonus bNoCastCancel; 			Prevents casting from being interrupted 當 hit (does 不 work in GvG)
+bonus bNoCastCancel2;			Prevents casting from being interrupted 當 hit (works 甚至 in GvG)
+
+bonus bDelayrate,n;        		Increases 技能 delay by n%
+bonus2 bSkillDelay,sk,t;		Increases delay of 技能 sk by t milliseconds
+bonus2 bSkillCooldown,sk,t;		Increases cooldown of 技能 sk by t milliseconds
+
+=============================
+| 3. Group-specific Bonuses |
+=============================
+
+Damage modifiers
+----------------
+bonus2 bAddEle,e,x;       		+x% physical damage against 屬性 e
+bonus3 bAddEle,e,x,bf;    		+x% physical damage against 屬性 e with trigger criteria bf
+bonus2 bMagicAddEle,e,x;  		+x% 魔法的 damage against 屬性 e
+bonus2 bSubEle,e,x;       		+x% damage reduction against 攻擊 屬性 e
+bonus3 bSubEle,e,x,bf;    		+x% damage reduction against 攻擊 屬性 e with trigger criteria bf
+bonus2 bSubDefEle,e,x;    		+x% physical damage reduction from 敵人 with defense 屬性 e
+bonus2 bMagicSubDefEle,e,x;		+x% 魔法 damage reduction from 敵人 with defense 屬性 e
+
+bonus2 bAddRace,r,x;      		+x% physical damage against race r
+bonus2 bMagicAddRace,r,x; 		+x% 魔法的 damage against race r
+bonus2 bSubRace,r,x;      		+x% damage reduction against race r
+bonus3 bSubRace,r,x,bf;    		+x% damage reduction against race r with trigger criteria bf 
+
+bonus2 bAddClass,c,x;     		+x% physical damage against class c
+bonus2 bMagicAddClass,c,x;		+x% 魔法的 damage against class c
+bonus2 bSubClass,c,x;     		+x% damage reduction against class c
+
+bonus2 bAddSize,s,x;      		+x% physical damage against size s
+bonus2 bMagicAddSize,s,x; 		+x% 魔法的 damage against size s
+bonus2 bSubSize,s,x;      		+x% damage reduction against size s
+bonus2 bWeaponSubSize,s,x;		+x% physical damage reduction against size s
+bonus2 bMagicSubSize,s,x;		+x% 魔法 damage reduction against size s
+bonus bNoSizeFix;       		Ignores the size modifier 當 calculating damage
+
+bonus2 bAddDamageClass,mid,x;     	+x% physical damage against 魔物 mid
+bonus2 bAddMagicDamageClass,mid,x;	+x% 魔法的 damage against 魔物 mid
+                                  	NOTE: Against players, mid is the player's job id.
+									LIMIT: Only 10 of these bonuses 能 be set. Those which exceed 10 are ignored.
+
+bonus2 bAddDefMonster,mid,x;      	+x% physical damage reduction against 魔物 mid
+bonus2 bAddMDefMonster,mid,x;     	+x% 魔法的 damage reduction against 魔物 mid
+                                  	NOTE: Against players, mid is the player's job id.
+
+bonus2 bAddRace2,mr,x;			+x% damage against 魔物 race mr
+bonus2 bSubRace2,mr,x;			+x% damage reduction against 魔物 race mr
+bonus2 bMagicAddRace2,mr,x;		+x% 魔法 damage against 魔物 race mr
+
+bonus2 bSubSkill,sk,n;  		Reduces n% damage received from 技能 sk
+
+bonus bAbsorbDmgMaxHP,n;		If the damage received is 更多 than n% of Max HP, the damage received is [TotalDamage] - [n% of MaxHP] (Doesn't stack, 會 use the highest value) (Legacy rAthena behavior)
+bonus bAbsorbDmgMaxHP2,n;		If the damage received is 更多 than n% of Max HP, the damage received is reduced to n% of MaxHP (Doesn't stack, 會 use the highest value) (Official behavior)
+
+Atk/Def
+-------
+bonus bAtkEle,e;          		Gives the player's attacks 屬性 e
+bonus bDefEle,e;          		Gives the player's defense 屬性 e
+
+bonus2 bMagicAtkEle,e,x;  		Increases damage of e 屬性 魔法 by x%
+
+bonus bDefRatioAtkRace,r; 		Deals 更多 damage to enemies of race r with higher defense
+bonus bDefRatioAtkEle,e;  		Deals 更多 damage to enemies of 屬性 e with higher defense
+bonus bDefRatioAtkClass,c;		Deals 更多 damage to enemies of class c with higher defense
+
+bonus4 bSetDefRace,r,n,t,y; 	Set DEF to y of an 敵人 of race r at n% for t milliseconds with normal 攻擊
+bonus4 bSetMDefRace,r,n,t,y;	Set MDEF to y of an 敵人 of race r at n% for t milliseconds with normal 攻擊
+
+Ignore Def
+----------
+bonus bIgnoreDefEle,e;  		Disregard DEF against enemies of 屬性 e
+bonus bIgnoreDefRace,r; 		Disregard DEF against enemies of race r
+bonus bIgnoreDefClass,c;		Disregard DEF against enemies of class c
+bonus bIgnoreMDefRace,r;		Disregard MDEF against enemies of race r
+bonus2 bIgnoreDefRaceRate,r,n; 	Disregard n% of the target's DEF 如果 the target belongs to race r
+bonus2 bIgnoreMdefRaceRate,r,n; 	Disregard n% of the target's MDEF 如果 the target belongs to race r
+bonus2 bIgnoreMdefRace2Rate,mr,n; 	Disregard n% of the target's MDEF 如果 the target belongs to 魔物 race mr
+bonus bIgnoreMDefEle,e; 		Disregard MDEF against enemies of 屬性 e
+bonus2 bIgnoreDefClassRate,c,n;	Disregard n% of the target's DEF 如果 the target belongs to class c
+bonus2 bIgnoreMdefClassRate,c,n;	Disregard n% of the target's MDEF 如果 the target belongs to class c
+
+Ignore Res
+----------
+bonus2 bIgnoreResRaceRate,r,n;		Disregard n% of the target's Res 如果 the target belongs to race r
+bonus2 bIgnoreMResRaceRate,r,n; 	Disregard n% of the target's MRes 如果 the target belongs to race r
+
+經驗
+----------
+bonus2 bExpAddRace,r,x; 		Increase exp gained by x% against enemies of race r
+bonus2 bExpAddClass,c,x;		Increase exp gained by x% against enemies of class c
+
+=============================
+| 4. 狀態-related Bonuses |
+=============================
+
+bonus2 bAddEff,eff,n;       		Adds a n/100% chance to cause 狀態 eff on the target 當 attacking
+bonus2 bAddEff2,eff,n;      		Adds a n/100% chance to cause 狀態 eff on self 當 attacking
+bonus2 bAddEffWhenHit,eff,n;		Adds a n/100% chance to cause 狀態 eff on the 敵人 當 being hit by physical damage
+bonus2 bResEff,eff,n;       		Adds a n/100% tolerance to 狀態 eff
+
+bonus3 bAddEff,eff,n,atf;       		Adds a n/100% chance to cause 狀態 eff on the target 當 attacking
+bonus4 bAddEff,eff,n,atf,t;     		Adds a n/100% chance to cause 狀態 eff for t milliseconds on the target 當 attacking
+bonus3 bAddEffWhenHit,eff,n,atf;		Adds a n/100% chance to cause 狀態 eff on the target 當 being hit by physical damage
+bonus4 bAddEffWhenHit,eff,n,atf,t;	Adds a n/100% chance to cause 狀態 eff for t milliseconds on the target 當 being hit by physical damage
+                              		atf is the trigger criteria:
+                              		 Effect target: (Default: Attacked target)
+                              		  ATF_SELF   = trigger effect on self
+                              		  ATF_TARGET = trigger effect on target
+                              		 攻擊 range criteria: (Default: All attacks)
+                              		  ATF_SHORT  = trigger on melee attacks
+                              		  ATF_LONG   = trigger on ranged attacks
+                              		 技能/攻擊 type criteria: (Default: Physical/武器)
+                             		  ATF_SKILL  = trigger on 魔法/misc 技能
+                              		  ATF_WEAPON = trigger on 武器 技能 / physical attacks
+                              		  ATF_MAGIC  = trigger on 魔法 技能
+                              		  ATF_MISC   = trigger on misc 技能
+
+bonus3 bAddEffOnSkill,sk,eff,n;   	Adds a n/100% chance to cause 狀態 eff on 敵人 當 using 技能 sk
+bonus4 bAddEffOnSkill,sk,eff,n,atf;	Adds a n/100% chance to cause 狀態 eff on the target 當 using 技能 sk
+bonus5 bAddEffOnSkill,sk,eff,n,atf,t;	Adds a n/100% chance to cause 狀態 eff for t milliseconds on the target 當 using 技能 sk
+                                 	atf is the trigger criteria:
+                                 	  ATF_SELF   = trigger effect on self
+                                 	  ATF_TARGET = trigger effect on target
+
+bonus2 bComaClass,c,n;      		Adds a n/100% chance to cause Coma 當 attacking a target of class c (regardless the type of 攻擊)
+bonus2 bComaRace,r,n;       		Adds a n/100% chance to cause Coma 當 attacking a target of race r (regardless the type of 攻擊)
+
+bonus2 bWeaponComaEle,e,n;  		Adds a n/100% chance to cause Coma 當 attacking a target of 屬性 e with a normal 攻擊
+bonus2 bWeaponComaClass,c,n;		Adds a n/100% chance to cause Coma 當 attacking a target of class c with a normal 攻擊
+bonus2 bWeaponComaRace,r,n; 		Adds a n/100% chance to cause Coma 當 attacking a target of race r with a normal 攻擊
+
+========================
+| 5. AutoSpell Bonuses |
+========================
+NOTES:
+  - For 全部 AutoSpell bonuses, target does 不 有 be within the spell's range to 去 off.
+  -- Enable conf/戰鬥/戰鬥.conf::autospell_check_range to force a range check.
+  - By default, AutoSpell 技能 are casted on target unless it is a self 或 support 技能 (inf = 4/16).
+
+bonus3 bAutoSpell,sk,y,n;       	Adds a n/10% chance to cast 技能 sk of 等級 y 當 attacking
+bonus3 bAutoSpellWhenHit,sk,y,n;	Adds a n/10% chance to cast 技能 sk of 等級 y 當 being hit by a direct 攻擊
+
+bonus4 bAutoSpell,sk,y,n,i;          	Adds a n/10% chance to cast 技能 sk of 等級 y 當 attacking
+bonus5 bAutoSpell,sk,y,n,bf,i;       	Adds a n/10% chance to cast 技能 sk of 等級 y 當 attacking with trigger criteria bf
+bonus4 bAutoSpellWhenHit,sk,y,n,i;   	Adds a n/10% chance to cast 技能 sk of 等級 y 當 being hit by a direct 攻擊
+bonus5 bAutoSpellWhenHit,sk,y,n,bf,i;	Adds a n/10% chance to cast 技能 sk of 等級 y 當 being hit by a direct 攻擊 with trigger criteria bf
+                                        i provides additional options (bitfield):
+                                          &0 = cast on self
+                                          &1 = cast on 敵人
+                                          &2 = use random 技能 等級 in [1..y]
+                                          &3 = 1+2 (random 等級 on 敵人)
+
+bonus4 bAutoSpellOnSkill,sk,x,y,n;  	Adds a n/10% chance to autospell 技能 x at 等級 y 當 using 技能 sk
+bonus5 bAutoSpellOnSkill,sk,x,y,n,i;	Adds a n/10% chance to autospell 技能 x at 等級 y 當 using 技能 sk
+                                    	i provides additional options (bitfield):
+                                    	  &1 = forces the 技能 to be casted on self, rather than on the target of 技能 sk
+                                    	  &2 = random 技能 等級 in [1..y] is chosen
+
+===================
+| 6. Misc Bonuses |
+===================
+
+HP/SP drain
+-----------
+bonus bHPDrainValue,n;        		Heals +n HP with a normal 攻擊
+bonus2 bHPDrainValueRace,r,n; 		Heals +n HP 當 attacking a 魔物 of race r with normal 攻擊
+bonus2 bHpDrainValueClass,c,n;		Heals +n HP 當 attacking a 魔物 of class c with normal 攻擊
+
+bonus bSPDrainValue,n;        		Heals +n SP with a normal 攻擊
+bonus2 bSPDrainValueRace,r,n; 		Heals +n SP 當 attacking a 魔物 of race r with normal 攻擊
+bonus2 bSpDrainValueClass,c,n;		Heals +n SP 當 attacking a 魔物 of class c with normal 攻擊
+
+bonus2 bHPDrainRate,x,n;		Adds a x/10% chance to drain n% HP from inflicted damage 當 attacking
+bonus2 bSPDrainRate,x,n;		Adds a x/10% chance to drain n% SP from inflicted damage 當 attacking
+
+HP/SP vanish
+------------
+bonus2 bHPVanishRate,x,n;		Add a x/10% chance of decreasing 敵人's HP amount by n% with a normal 攻擊
+bonus3 bHPVanishRaceRate,r,x,n;		Add a x/10% chance of decreasing 敵人's HP amount by n% 當 attacking, depends on 敵人 race r
+bonus3 bHPVanishRate,x,n,bf;	Add a x/10% chance of decreasing 敵人's HP amount by n% 當 attacking with trigger criteria bf
+
+bonus2 bSPVanishRate,x,n;		Add a x/10% chance of decreasing 敵人's SP amount by n% with a normal 攻擊
+bonus3 bSPVanishRaceRate,r,x,n;		Add a x/10% chance of decreasing 敵人's SP amount by n% 當 attacking, depends on 敵人 race r
+bonus3 bSPVanishRate,x,n,bf;	Add a x/10% chance of decreasing 敵人's SP amount by n% 當 attacking with trigger criteria bf
+
+bonus3 bStateNoRecoverRace,r,x,t;	Set a 否 recovery state of an 敵人 of race r at x/100% for t milliseconds with normal 攻擊.
+
+HP/SP gain
+------------
+bonus bHPGainValue,n;     		Heals +n HP 當 killing an 敵人 with a melee-physical 攻擊
+bonus bSPGainValue,n;     		Heals +n SP 當 killing an 敵人 with a melee-physical 攻擊
+bonus2 bSPGainRace,r,n;   		Heals +n SP 當 killing an 敵人 of race r with a melee-physical 攻擊
+bonus bLongHPGainValue,n;     		Heals +n HP 當 killing an 敵人 with a range-physical 攻擊
+bonus bLongSPGainValue,n;     		Heals +n SP 當 killing an 敵人 with a range-physical 攻擊
+bonus bMagicHPGainValue,n;		Heals +n HP 當 killing an 敵人 with a 魔法的 攻擊
+bonus bMagicSPGainValue,n;		Heals +n SP 當 killing an 敵人 with a 魔法的 攻擊
+
+Damage 返回
+-------------
+bonus bShortWeaponDamageReturn,n;	Reflects n% of received melee damage back to the 敵人 that caused it
+bonus bLongWeaponDamageReturn,n; 	Reflects n% of received ranged damage back to the 敵人 that caused it
+bonus bMagicDamageReturn,n;      	Adds a n% chance to reflect targetted 魔法 spells back to the 敵人 that caused it
+bonus bReduceDamageReturn,n;		Reduces reflected damage (melee/ranged/魔法) by n%
+
+Strip/Break 裝備
+---------------------
+bonus bUnstripableWeapon;		Weapon cannot be taken off via Strip 技能
+bonus bUnstripableArmor; 		Armor cannot be taken off via Strip 技能
+bonus bUnstripableHelm;  		Helm cannot be taken off via Strip 技能
+bonus bUnstripableShield;		盾牌 cannot be taken off via Strip 技能
+bonus bUnstripable;      		All 裝備 cannot be taken off via strip 技能
+
+bonus bUnbreakableGarment;		Garment cannot be damaged/broken by 任何 means
+bonus bUnbreakableWeapon; 		Weapon cannot be damaged/broken by 任何 means
+bonus bUnbreakableArmor;  		Armor cannot be damaged/broken by 任何 means
+bonus bUnbreakableHelm;   		Helm cannot be damaged/broken by 任何 means
+bonus bUnbreakableShield; 		盾牌 cannot be damaged/broken by 任何 means
+bonus bUnbreakableShoes;  		Shoes cannot be damaged/broken by 任何 means
+bonus bUnbreakable,n;       		Reduces the 打破 chance of 全部 equipped 裝備 by n%
+
+bonus bBreakWeaponRate,n;		Adds a n/100% chance to 打破 敵人's 武器 當…時 attacking (stacks with 其他 打破 chances)
+bonus bBreakArmorRate,n; 		Adds a n/100% chance to 打破 敵人's 防具 當…時 attacking (stacks with 其他 打破 chances)
+
+Monster drops
+-------------
+bonus2 bDropAddRace,r,x;	Adds x% to player's drop rate 當 killing a 魔物 with race r.
+bonus2 bDropAddClass,c,x;	Adds x% to player's drop rate 當 killing a 魔物 with class c.
+
+bonus3 bAddMonsterIdDropItem,iid,mid,n;	Adds a n/100% chance of dropping 道具 iid 當 killing 魔物 mid
+
+bonus2 bAddMonsterDropItem,iid,n;    	Adds a n/100% chance for 道具 iid to be dropped 當 killing a 魔物
+bonus3 bAddMonsterDropItem,iid,r,n;  	Adds a n/100% chance for 道具 iid to be dropped 當 killing a 魔物 of race r
+bonus3 bAddClassDropItem,iid,c,n;   	Adds a n/100% chance for 道具 iid to be dropped 當 killing a 魔物 of class c
+bonus2 bAddMonsterDropItemGroup,ig,n;	Adds a n/100% chance to 獲得 an 道具 of group type ig 當 killing a 魔物
+bonus3 bAddMonsterDropItemGroup,ig,r,n;	Adds a n/100% chance to 獲得 an 道具 of group type ig 當 killing a 魔物 of race r
+bonus3 bAddClassDropItemGroup,ig,c,n;	Adds a n/100% chance to 獲得 an 道具 of group type ig 當 killing a 魔物 of class c
+                                     	NOTE: If 'x' is negative value, then it's a part of formula:
+                                     	      chance = -n*(killed_mob_level/10)+1
+                                     	LIMIT: Only 10 of these bonuses 能 be set. Those which exceed 10 are ignored.
+
+bonus2 bGetZenyNum,x,n;   		Adds a n% chance of gaining 1~x zeny 當 killing a 魔物 (只有 the highest among 全部 is applied)
+bonus2 bAddGetZenyNum,x,n;		Adds a n% chance of gaining 1~x zeny 當 killing a 魔物
+                          		NOTE: If n < 0, the max zeny to gain is -x*魔物 等級.
+
+Misc effects
+------------
+bonus bDoubleRate,n;      		Double 攻擊 probability n% (works with 全部 weapons | 只有 the highest among 全部 is applied)
+bonus bDoubleAddRate,n;   		Double 攻擊 probability + n% (works with 全部 weapons)
+bonus bSplashRange,n;     		Splash 攻擊 radius + n (只有 the highest among 全部 is applied)
+bonus bSplashAddRange,n;  		Splash 攻擊 radius + n
+                          		NOTE: n=1 makes a 3*3 cells area, n=2 a 5*5 area, etc.
+bonus2 bAddSkillBlow,sk,n;		Knock back the target by n cells 當 using 技能 sk
+bonus bNoKnockback;     		Character is 不再 knocked back by 敵人 技能 with 這樣的 effect
+bonus bNoGemStone;      		技能 requiring Gemstones do 不 require them
+                          		NOTE: Hocus Pocus 仍然 requires 1 黃色寶石, Ganbantein requirements 不 reduced
+bonus bIntravision;     		Always 看到 Hiding 和 Cloaking players/mobs
+bonus bPerfectHide;     		Hidden/cloaked character is 不再 detected by 魔物 with 'detector' mode
+bonus bRestartFullRecover;	When reviving, HP 和 SP are fully healed
+bonus bClassChange,n;     		Gives a n/100% chance to 改變 the attacked 魔物's class with normal 攻擊
+bonus bAddStealRate,n;    		Increases success rate of Steal 技能 by n/100%
+bonus bNoMadoFuel;			Nullify 魔法 Gear Fuel requirement for 技能.
+bonus bNoWalkDelay;				Give infinite Endure.

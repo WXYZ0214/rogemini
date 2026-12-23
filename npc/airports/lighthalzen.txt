@@ -1,0 +1,85 @@
+//===== rAthena 腳本 =======================================
+//= 萊特海爾珍機場服務人員
+//===== 作者： ==================================================
+//= L0ne_W0lf, Muad_Dib
+//===== 目前版本： ============================================
+//= 1.0
+//===== 相容於： ==============================================
+//= rAthena 專案
+//===== 說明： ================================================
+//= 萊特海爾珍機場服務人員
+//===== 額外備註： ============================================
+//= 1.0 首個版本。
+//============================================================
+
+lhz_airport,143,43,5	script	Airport Staff#lhz_air1a::lhz_airport1	90,{
+	mes "[機場服務人員]";
+	mes "歡迎光臨";
+	mes "萊特海爾珍機場，";
+	mes "我們提供直飛";
+	mes "艾恩布魯克、朱諾與休格爾的航班。";
+	next;
+	if (select("搭乘飛行船。:取消。") == 1) {
+		mes "[機場服務人員]";
+		mes "搭乘費用為";
+		mes "1,200 zeny，但若是";
+		mes "使用免費飛行船票，";
+		mes "則可免除這筆費用。";
+		next;
+		if (select("是:否") == 1) {
+			if (countitem(7311) > 0) {
+				delitem 7311,1; //Free_Flying_Ship_Ticket
+				warp "lhz_airport",148,51;
+				end;
+			}
+			if (Zeny >= 1200) {
+				set Zeny, Zeny - 1200;
+				warp "lhz_airport",148,51;
+				end;
+			}
+			mes "[飛行船服務人員]";
+			mes "很抱歉，您沒有";
+			mes "1,200 zeny 來支付";
+			mes "搭乘費用。";
+			close;
+		}
+	}
+	mes "[機場服務人員]";
+	mes "謝謝您，";
+	mes "歡迎再次光臨。";
+	mes "祝您有美好的一天~";
+	close;
+}
+
+lhz_airport,158,43,5	duplicate(lhz_airport1)	Airship Staff#lhz_air1b	90
+lhz_airport,126,43,5	duplicate(lhz_airport1)	Airship Staff#lhz_air1c	90
+
+lhz_airport,143,49,3	script	Arrival Staff#lhz_air2a::lhz_airport2	90,{
+	mes "[抵達服務人員]";
+	mes "歡迎光臨萊特海爾珍機場。";
+	mes "若您是搭乘航班抵達，請讓";
+	mes "我引導您前往主航廈。否則，請";
+	mes "搭乘出發的飛行船前往您的目的地。";
+	next;
+	if (select("前往主航廈。:取消。") == 1) {
+		mes "[抵達服務人員]";
+		mes "進入主航廈後，您將需要再次支付費用";
+		mes "才能搭乘飛行船。您應該";
+		mes "只在萊特海爾珍是您的目的地時才離開。是否";
+		mes "前往主航廈？";
+		next;
+		if (select("是:否") == 1) {
+			warp "lhz_airport",142,40;
+			end;
+		}
+	}
+	mes "[抵達服務人員]";
+	mes "好的，謝謝您";
+	mes "的光顧，";
+	mes "祝您有個";
+	mes "愉快的旅程~";
+	close;
+}
+
+lhz_airport,126,51,3	duplicate(lhz_airport2)	Arrival Staff#lhz_air2b	90
+lhz_airport,158,50,3	duplicate(lhz_airport2)	Arrival Staff#lhz_air2c	90

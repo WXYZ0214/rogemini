@@ -1,0 +1,63 @@
+//============================================================
+//= 《霜瀾江湖錄》第 4 章：駁船劫印｜izlu2dun｜39612
+//============================================================
+
+izlu2dun,112,108,4	script	沈青瀾#jh4	727,{
+	if (JH_Ch3 < 5) { mes "[沈青瀾]"; mes "先完成測砂。"; close; }
+	if (JH_Ch4 < 1) JH_Ch4 = 1;
+	if (JH_Ch4 >= 5) { mes "[沈青瀾]"; mes "真印已安。無弦盟會所見。"; close; }
+	if (JH_Ch4 == 1) {
+		mes "[沈青瀾]"; mes "真印藏在駁船密艙。鐵砂怕連坐想先搶，軍方要封鎖。"; next;
+		mes "[沈青瀾]"; mes "你選？"; next;
+		.@s = select("聯防護商:搶先奪印給青瀾暫管:交給軍方暫管");
+		if (.@s == 1) { #JH_SECT = 1; JH_Ch4 = 2; mes "[沈青瀾]"; mes "好，清掉劫匪。"; }
+		else if (.@s == 2) { #JH_SECT = 1; JH_Ch4 = 2; mes "[沈青瀾]"; mes "快——密艙在深處。"; }
+		else { #JH_COURT = 1; JH_Ch4 = 2; mes "[沈青瀾]"; mes "……你選軍管。先打退劫匪再說。"; }
+		close2; donpcevent "霜瀾江湖錄_Ch4控制::OnSpawn"; end;
+	}
+	if (JH_Ch4 == 2) {
+		if (mobcount("izlu2dun","霜瀾江湖錄_Ch4控制::OnDead") > 0) {
+			mes "[沈青瀾]"; mes "劫匪未清！"; close;
+		}
+		if (JH_Ch4Kills < 4) {
+			mes "[沈青瀾]"; mes "再確認艙內……擊殺進度 "+JH_Ch4Kills+"/4。";
+			close2; donpcevent "霜瀾江湖錄_Ch4控制::OnSpawn"; end;
+		}
+		mes "[？？？]"; mes "（黑衣一閃）斷潮只取一枚……下次見。";
+		next; mes "[沈青瀾]"; mes "至少搶回一枚真印。";
+		getitem 39612,1; #JH_SEAL_N += 1; JH_Ch4 = 3; close;
+	}
+	if (JH_Ch4 == 3) {
+		mes "[軍士]"; mes "碼頭封鎖。可有誤傷平民？"; next;
+		.@c = select("堅持未誤傷:承認衝突中有風險");
+		if (.@c == 2 && #JH_COURT == 1) { /* keep */ }
+		else if (.@c == 2) { #JH_COURT = 2; }
+		JH_Ch4 = 4; mes "[沈青瀾]"; mes "回我這領材料獎。"; close;
+	}
+	if (JH_Ch4 == 4) {
+		getitem 984,2; getitem 985,1; getexp 100000,50000;
+		JH_Ch4 = 5; if (JH_Ch5 < 1) JH_Ch5 = 1;
+		callfunc "F_JH_AnnounceClear",4,"駁船劫印";
+		mes "[沈青瀾]"; mes "下一章：無弦盟會所（ayothaya）。"; close;
+	}
+	close;
+}
+
+izlu2dun,118,104,5	script	賀鐵舟#jh4	753,{
+	if (JH_Ch4 < 1 || JH_Ch4 >= 5) { mes "[賀鐵舟]"; mes "船班亂了。"; close; }
+	mes "[賀鐵舟]"; mes "我不是要叛，是怕全幫被扣。"; close;
+}
+
+-	script	霜瀾江湖錄_Ch4控制	-1,{
+OnSpawn:
+	if (mobcount("izlu2dun","霜瀾江湖錄_Ch4控制::OnDead") < 1)
+		monster "izlu2dun",100,90,"駁船劫匪",1068,4,"霜瀾江湖錄_Ch4控制::OnDead";
+	end;
+OnDead:
+	if (playerattached() && JH_Ch4 == 2) {
+		JH_Ch4Kills += 1;
+		if (JH_Ch4Kills > 4) JH_Ch4Kills = 4;
+		dispbottom "[霜瀾] 劫匪 "+JH_Ch4Kills+"/4";
+	}
+	end;
+}

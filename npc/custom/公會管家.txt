@@ -1,0 +1,304 @@
+//===== rAthena 腳本 =========================================
+//= 公會管家（開啟／關閉收人、加人密碼、無公會者申請加入）
+//= 持久化：$gb_gid[]／$gb_open[]／$gb_pass$[]（mapreg）
+//= 加人：guild_addmember（需 map-server 含此腳本指令）
+//= 僅會長可開關收人與設密碼
+//============================================================
+
+prontera,147,216,4	script	公會管家	746,{
+	mes "[公會管家]";
+	mes "你好，我是公會管家。";
+	mes "會長可在此開啟收人、設定加人密碼；";
+	mes "尚無公會者可瀏覽目前招收中的公會並申請加入。";
+	next;
+	// 開場必有 next 再 select，避免僅 mes 無按鈕；取消有 close
+	if (select("繼續:離開") == 2)
+		close;
+
+	if (getcharid(2) > 0) {
+		if (is_guild_leader())
+			callsub L_MasterMenu;
+		else {
+			mes "[公會管家]";
+			mes "你已有公會。";
+			mes "僅^0000FF會長^000000可設定收人與密碼；";
+			mes "一般成員請請會長前來操作。";
+			close;
+		}
+	} else {
+		callsub L_ApplicantMenu;
+	}
+	end;
+
+//===== 會長選單 =====
+L_MasterMenu:
+	.@gid = getcharid(2);
+	.@idx = callfunc("gb_find_index", .@gid);
+	// rAthena 三元兩邊都會算；.@idx==-1 時讀陣列會 getelementofarray 中斷對話
+	if (.@idx >= 0) {
+		.@open = $gb_open[.@idx];
+		.@pass$ = $gb_pass$[.@idx];
+	} else {
+		.@open = 0;
+		.@pass$ = "";
+	}
+
+	mes "[公會管家]";
+	mes "公會：^0000FF" + strcharinfo(2) + "^000000";
+	mes "收人狀態：" + (.@open ? "^00AA00開啟中^000000" : "^FF0000已關閉^000000");
+	if (.@open) {
+		if (.@pass$ == "")
+			mes "加人密碼：^777777無（可直接加入）^000000";
+		else
+			mes "加人密碼：^0000FF已設定^000000";
+	}
+	next;
+
+	switch (select("開啟收人:關閉收人:設定加人密碼:清除密碼:離開")) {
+	case 1:
+		mes "[公會管家]";
+		mes "是否設定加人密碼？";
+		next;
+		switch (select("不設密碼（任何人可加入）:設定密碼:取消")) {
+		case 1:
+			callfunc "gb_set_recruit", .@gid, 1, "";
+			mes "[公會管家]";
+			mes "已^00AA00開啟收人^000000，且不設密碼。";
+			close;
+		case 2:
+			mes "[公會管家]";
+			mes "請輸入加人密碼（最長 16 字；取消請留空後再選取消）。";
+			next;
+			input .@newpass$;
+			if (.@newpass$ == "") {
+				mes "[公會管家]";
+				mes "未輸入密碼，已取消。";
+				close;
+			}
+			if (getstrlen(.@newpass$) > 16) {
+				mes "[公會管家]";
+				mes "密碼過長，請改為 16 字以內。";
+				close;
+			}
+			callfunc "gb_set_recruit", .@gid, 1, .@newpass$;
+			mes "[公會管家]";
+			mes "已^00AA00開啟收人^000000，並設定加人密碼。";
+			close;
+		case 3:
+			close;
+		}
+		end;
+	case 2:
+		// 沿用上方已安全讀入的 .@pass$（勿用三元再讀 $gb_pass$[.負索引]）
+		callfunc "gb_set_recruit", .@gid, 0, .@pass$;
+		mes "[公會管家]";
+		mes "已^FF0000關閉收人^000000。";
+		mes "你的公會不會再出現在申請清單中。";
+		close;
+	case 3:
+		mes "[公會管家]";
+		mes "請輸入新的加人密碼（最長 16 字）。";
+		mes "^777777若目前未開啟收人，設定密碼後會一併開啟。^000000";
+		next;
+		input .@newpass$;
+		if (.@newpass$ == "") {
+			mes "[公會管家]";
+			mes "未輸入密碼，已取消。";
+			close;
+		}
+		if (getstrlen(.@newpass$) > 16) {
+			mes "[公會管家]";
+			mes "密碼過長，請改為 16 字以內。";
+			close;
+		}
+		callfunc "gb_set_recruit", .@gid, 1, .@newpass$;
+		mes "[公會管家]";
+		mes "加人密碼已更新，收人維持／改為^00AA00開啟^000000。";
+		close;
+	case 4:
+		if (.@idx < 0 || !.@open) {
+			mes "[公會管家]";
+			mes "目前未開啟收人，無需清除密碼。";
+			close;
+		}
+		callfunc "gb_set_recruit", .@gid, 1, "";
+		mes "[公會管家]";
+		mes "已清除密碼；收人仍開啟，申請者可直接加入。";
+		close;
+	case 5:
+		close;
+	}
+	end;
+
+//===== 無公會申請 =====
+L_ApplicantMenu:
+	callfunc "gb_prune_invalid";
+	.@n = getarraysize($gb_gid);
+	.@cnt = 0;
+	deletearray .@list_gid[0], 128;
+	deletearray .@list_name$[0], 128;
+	deletearray .@list_needpass[0], 128;
+
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (!$gb_open[.@i])
+			continue;
+		.@gid = $gb_gid[.@i];
+		.@name$ = getguildname(.@gid);
+		if (.@name$ == "" || .@name$ == "null") {
+			// map 未載入時改查 SQL 名稱
+			.@rows = query_sql("SELECT `name` FROM `guild` WHERE `guild_id` = " + .@gid + " LIMIT 1", .@sqlname$);
+			if (.@rows <= 0)
+				continue;
+			.@name$ = .@sqlname$;
+		}
+		.@list_gid[.@cnt] = .@gid;
+		.@list_name$[.@cnt] = .@name$;
+		.@list_needpass[.@cnt] = ($gb_pass$[.@i] != "") ? 1 : 0;
+		.@cnt++;
+		if (.@cnt >= 50)
+			break;
+	}
+
+	if (.@cnt <= 0) {
+		mes "[公會管家]";
+		mes "目前沒有公會開放收人。";
+		mes "請稍後再來，或請認識的會長前來開啟收人。";
+		close;
+	}
+
+	mes "[公會管家]";
+	mes "以下公會目前^00AA00開放收人^000000：";
+	mes "^777777標示[密]者需輸入正確密碼。^000000";
+	next;
+
+	.@menu$ = "";
+	for (.@i = 0; .@i < .@cnt; .@i++) {
+		.@label$ = .@list_name$[.@i];
+		// select 選單以 : 分隔，公會名若含冒號會壞掉
+		.@label$ = replacestr(.@label$, ":", "：");
+		if (.@list_needpass[.@i])
+			.@label$ = .@label$ + "[密]";
+		.@menu$ = .@menu$ + .@label$ + ":";
+	}
+	.@menu$ = .@menu$ + "取消";
+	.@sel = select(.@menu$);
+	if (.@sel > .@cnt)
+		close;
+
+	.@pick = .@sel - 1;
+	.@gid = .@list_gid[.@pick];
+	.@gname$ = .@list_name$[.@pick];
+	.@idx = callfunc("gb_find_index", .@gid);
+
+	// rAthena 的 || 兩邊都會求值，不可寫 !$gb_open[.@idx] 當 .@idx 可能 < 0
+	if (.@idx < 0) {
+		mes "[公會管家]";
+		mes "該公會已關閉收人，請重新整理清單。";
+		close;
+	}
+	if (!$gb_open[.@idx]) {
+		mes "[公會管家]";
+		mes "該公會已關閉收人，請重新整理清單。";
+		close;
+	}
+
+	if ($gb_pass$[.@idx] != "") {
+		mes "[公會管家]";
+		mes "公會 ^0000FF" + .@gname$ + "^000000 設有加人密碼。";
+		mes "請輸入密碼：";
+		next;
+		input .@try$;
+		if (.@try$ != $gb_pass$[.@idx]) {
+			mes "[公會管家]";
+			mes "密碼不正確。";
+			close;
+		}
+	}
+
+	mes "[公會管家]";
+	mes "確定要加入公會 ^0000FF" + .@gname$ + "^000000 嗎？";
+	next;
+	if (select("確定加入:取消") == 2)
+		close;
+
+	if (getcharid(2) > 0) {
+		mes "[公會管家]";
+		mes "你已經有公會了。";
+		close;
+	}
+
+	// 先關對話再 sleep／加人：避免空 mes、guild 封包打斷對話，
+	// 或 map 尚未含 guild_addmember 時 script error 卡死對話框
+	close2;
+
+	// 確保公會在 map 記憶體（加人指令需要）
+	if (getguildname(.@gid) == "" || getguildname(.@gid) == "null") {
+		requestguildinfo .@gid;
+		sleep2 800;
+	}
+	if (getguildname(.@gid) == "" || getguildname(.@gid) == "null") {
+		dispbottom "[公會管家] 暫時無法載入該公會資料。請請該公會任一員在線後再試。";
+		end;
+	}
+
+	.@ret = guild_addmember(.@gid, getcharid(0));
+	if (.@ret == 1) {
+		dispbottom "[公會管家] 已送出加入申請，請稍候確認公會狀態。";
+		dispbottom "[公會管家] （若未立即顯示，請重新開關公會視窗或小退再進。）";
+	} else if (.@ret == -2) {
+		dispbottom "[公會管家] 你已經有公會了。";
+	} else if (.@ret == -3) {
+		dispbottom "[公會管家] 找不到該公會資料，請稍後再試。";
+	} else if (.@ret == -4) {
+		dispbottom "[公會管家] 該公會人數已滿，無法加入。";
+	} else if (.@ret == -5) {
+		dispbottom "[公會管家] 你目前屬於氏族，無法加入公會。";
+	} else {
+		dispbottom "[公會管家] 加入失敗（城戰地圖、邀請進行中，或伺服器尚未支援加入指令）。錯誤碼：" + .@ret;
+	}
+	end;
+
+OnInit:
+	waitingroom "公會管家", 0;
+	end;
+}
+
+//===== 工具函式 =====
+function	script	gb_find_index	{
+	.@gid = getarg(0);
+	.@n = getarraysize($gb_gid);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if ($gb_gid[.@i] == .@gid)
+			return .@i;
+	}
+	return -1;
+}
+
+function	script	gb_set_recruit	{
+	.@gid = getarg(0);
+	.@open = getarg(1);
+	.@pass$ = getarg(2);
+	.@idx = callfunc("gb_find_index", .@gid);
+	if (.@idx < 0) {
+		.@idx = getarraysize($gb_gid);
+		setarray $gb_gid[.@idx], .@gid;
+	}
+	setarray $gb_open[.@idx], .@open;
+	setarray $gb_pass$[.@idx], .@pass$;
+	return;
+}
+
+// 清掉資料庫已不存在的公會紀錄
+function	script	gb_prune_invalid	{
+	.@n = getarraysize($gb_gid);
+	for (.@i = .@n - 1; .@i >= 0; .@i--) {
+		.@gid = $gb_gid[.@i];
+		.@rows = query_sql("SELECT 1 FROM `guild` WHERE `guild_id` = " + .@gid + " LIMIT 1", .@dummy);
+		if (.@rows <= 0) {
+			deletearray $gb_gid[.@i], 1;
+			deletearray $gb_open[.@i], 1;
+			deletearray $gb_pass$[.@i], 1;
+		}
+	}
+	return;
+}

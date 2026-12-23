@@ -1,0 +1,30 @@
+---
+description: 自由仙境更新登入器（v2／v3）發布、自我更新、DeleteList 規則
+alwaysApply: true
+---
+
+# 更新登入器（2026-12-21 主人定案）
+
+## 禁止同檔名換內容（最高優先）
+
+- **任何更新器 exe（v2 `自由仙境更新登入器_v2.exe`、v3 `自由仙境更新登入器_v3.exe`）禁止用同一個檔名在 filelist 換新內容讓舊更新器去下載覆蓋自己。**
+- 原因：Windows 執行中的 exe 不能覆蓋 → 更新器下載到自己時換檔失敗 → v2 會整批更新中止 → 全服玩家無法更新。
+- v2 內容維持不變、留在 filelist，**保留到主人決定退場**；v3 不刪 v2。
+- 2026-12-21 v354 已發布 v3.0.0（filelist 順序：v2 → v3 → DATA.INI 最後）；patch 根目錄 `DeleteList_v3.txt`（v3 讀 `<ServerURL>DeleteList_v3.txt`，不進 filelist）。
+
+## v3 自我更新
+
+- 新版只走 patch 根目錄 `launcher_v3.json`（version／file／md5 小寫／size）＋`launcher_v3/自由仙境更新登入器_v3_<版本>.exe`（每版不同檔名）。
+- v3 下載 `_new.exe` → 驗 MD5 → 自己改名 `.old` → 新檔改正式名 → 重啟；失敗繼續用舊版更新。filelist 裡的 v3 exe v3 自己會略過（v2 下載它不衝突，因 v3 沒在跑）。
+- 出新版：改 `updater/updater_v3.py` 的 `APP_VERSION` → `打包登入器_v3.bat` → 放 `launcher_v3/` → 更新 json；根目錄 v3 exe 換成同一版。
+
+## DeleteList_v3
+
+- 只用 `DeleteList_v3.txt`（UTF-8 無 BOM，**精確相對檔名**；無萬用字元／資料夾／`..`／絕對路徑）。舊 `DeleteList.txt` 給 `CleanWebSprites.bat`，v3 不讀。
+- v3 程式碼一定拒絕：本機 DATA.INI 列的 GRF、freero.exe、任何更新器、DATA.INI、設定檔、local_version.txt、`.exe/.dll/.ini/.conf/.cfg/.xml`、`System\`、`data\sprite\`；有 `KEEP_WEB_SPRITES.flag` 整個不刪。
+- 只在整批更新成功（DATA.INI 已換）後執行。
+
+## 發布
+
+- 打包／測試只在本機（`updater\dist\`）；**複製到 `htdocs\patch`、改發布腳本白名單、放 json／DeleteList_v3、公告，都須主人說「發布」**（同 `publish-only-on-request.mdc`）。
+- 細節：`客戶端更新.md` 第七章。

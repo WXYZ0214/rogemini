@@ -1,0 +1,108 @@
+//===== rAthena Script =======================================
+//= Kunai Merchant Kashin
+//===== By: ==================================================
+//= rAthena Dev Team
+//===== Current Version: =====================================
+//= 1.3a
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= Trades a few shurikens + ninja stones for elemental kunai.
+//===== Additional Comments: =================================
+//= 1.0 Added the npc. It uses a function that sends the item 
+//=     id of the 2 required items plus the amount. Can trade
+//=     up to 500 units (5,000 kunais) at once. [erKURITA]
+//= 1.1 Officialized script [Playtester]
+//= 1.2a Optimized/cleaned up a bit [ultramage]
+//= 1.3 Updated to match AEGIS script. [Kisuka]
+//= 1.3a Kagerou/Oboro support (BaseJob -> BaseClass) [Euphy]
+//============================================================
+
+que_ng,72,29,3	script	Kunai Merchant Kashin	83,{
+	if(BaseClass == Job_Ninja) {
+		mes "[卡辛]";
+		mes "我是卡辛，專門經銷";
+		mes "忍者用的苦無。";
+		mes "隨便看看，";
+		mes "對哪樣有興趣";
+		mes "再跟我說。";
+		next;
+		switch(select("猛毒苦無 10 個:冰柱苦無 10 個:疾風苦無 10 個:黑土苦無 10 個:熱波苦無 10 個:取消")) {
+		case 1: callfunc "Kunai_Trade",13250,20,7524,1,13259; break;
+		case 2: callfunc "Kunai_Trade",13251,8,7522,2,13255; break;
+		case 3: callfunc "Kunai_Trade",13252,4,7523,2,13257; break;
+		case 4: callfunc "Kunai_Trade",13253,2,7524,1,13256; break;
+		case 5: callfunc "Kunai_Trade",13254,1,7521,2,13258; break;
+		case 6:
+			mes "[卡辛]";
+			mes "那麼，感謝你";
+			mes "光顧我的店。";
+			mes "需要買苦無的時候";
+			mes "隨時來找我，";
+			mes "先這樣囉～";
+			close;
+		}
+	}
+	mes "[卡辛]";
+	mes "我是卡辛，專門經銷";
+	mes "忍者用的苦無。如果你";
+	mes "有忍者朋友，";
+	mes "不妨跟他們";
+	mes "介紹一下我。";
+	close;
+}
+
+function	script	Kunai_Trade	{
+	setarray .@item_req[0], getarg(0), getarg(2);
+	setarray .@req_amount[0], getarg(1), getarg(3);
+	.@item_id = getarg(4);
+
+	mes "[卡辛]";
+	mes "每 10 個一組，";
+	mes .@req_amount[0] +" "+ getitemname(.@item_req[0]) +" 和";
+	mes .@req_amount[1] +" "+ getitemname(.@item_req[1]) +" 就能換到";
+	mes "，需要 "+ getitemname(.@item_id) +".";
+	next;
+	mes "[卡辛]";
+	mes "我一次最多只能給你 500 組苦無。";
+	mes "想取消交易的話請輸入『0』。你要換";
+	mes "幾組苦無呢？";
+	next;
+	input .@amount;
+	if(.@amount < 1 || .@amount > 500) {
+		mes "[卡辛]";
+		mes "咦？很抱歉，";
+		mes "我沒辦法給你";
+		mes "那麼多組苦無，";
+		mes "請輸入小於 500 的數字。";
+		close;
+	}
+	if (countitem(.@item_req[0]) < .@amount*.@req_amount[0] || countitem(.@item_req[1]) < .@amount*.@req_amount[1]) {
+		mes "[卡辛]";
+		mes "嗯，你的材料";
+		mes "不夠交換苦無，";
+		mes "請再確認一下";
+		mes "你的道具。";
+		close;
+ 	}
+	if (checkweight(.@item_id, .@amount*10) == 0) {
+		mes "[卡辛]";
+		mes "嗯，看起來你的";
+		mes "道具欄空間不足，";
+		mes "沒辦法再放更多東西，";
+		mes "你最好先清出";
+		mes "一些空間。";
+		close;
+	}
+	mes "[卡辛]";
+	mes "很好，一切都沒問題，";
+	mes "那我們就";
+	mes "完成這筆交易吧。";
+	mes "我相信你一定會";
+	mes "很滿意這些";
+	mes "苦無的。";
+	delitem .@item_req[0],.@req_amount[0]*.@amount;
+	delitem .@item_req[1],.@req_amount[1]*.@amount;
+	getitem .@item_id,10*.@amount;
+	close;
+}

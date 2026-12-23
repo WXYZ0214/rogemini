@@ -1,0 +1,249 @@
+//===== 冒險手冊：每日3目標＋每週集章 ==========================
+//= 帳號變數：#ADV_YMD #ADV_Q1~Q3 #ADV_P1~P3 #ADV_CLAIM
+//=          #ADV_STAMP_DAY #ADV_WEEK #ADV_STAMPS #ADV_WEEK_GOT #ADV_SR_DATE #ADV_KILL
+//= 目標池(1~4)：打怪200／每日抽獎或福利／空間裂縫／掛機任務1次
+//= 擊殺計數：adv_book_onkill（僅由 autofarm_quest_board OnNPCKillEvent 呼叫）
+//= 2026-12-11
+//============================================================
+
+function	script	F_ADV_Today	{
+	return gettime(DT_YYYYMMDD);
+}
+
+function	script	F_ADV_WeekKey	{
+	// 週一為一週開始：用 YYYYMMDD 的「本週一」
+	.@today = callfunc("F_ADV_Today");
+	.@dow = gettime(DT_DAYOFWEEK); // 0=周日 ... 6=周六？ rAthena: Sunday=0
+	// 轉成距週一的天數：周一=1 ... 周日=0 → 距週一天數
+	// DT_DAYOFWEEK: Sunday=0, Monday=1, ... Saturday=6
+	if (.@dow == 0)
+		.@back = 6;
+	else
+		.@back = .@dow - 1;
+	.@y = .@today / 10000;
+	.@m = .@today / 100 % 100;
+	.@d = .@today % 100;
+	.@ds$ = sprintf("%04d-%02d-%02d", .@y, .@m, .@d);
+	deletearray .@wk[0], getarraysize(.@wk);
+	query_sql "SELECT DATE_FORMAT(DATE_SUB('" + escape_sql(.@ds$) + "', INTERVAL " + .@back + " DAY), '%Y%m%d')", .@wk;
+	return .@wk[0];
+}
+
+function	script	F_ADV_QName	{
+	switch (getarg(0)) {
+		case 1: return "擊殺任意魔物 200 隻";
+		case 2: return "領取每日抽獎或每日福利";
+		case 3: return "參加空間裂縫";
+		case 4: return "完成 1 次掛機任務看板";
+	}
+	return "未知目標";
+}
+
+function	script	F_ADV_QNeed	{
+	if (getarg(0) == 1) return 200;
+	return 1;
+}
+
+function	script	F_ADV_ResetDaily	{
+	.@today = callfunc("F_ADV_Today");
+	.@week = callfunc("F_ADV_WeekKey");
+	if (#ADV_WEEK != .@week) {
+		#ADV_WEEK = .@week;
+		#ADV_STAMPS = 0;
+		#ADV_WEEK_GOT = 0;
+	}
+	if (#ADV_YMD == .@today)
+		return;
+	#ADV_YMD = .@today;
+	#ADV_CLAIM = 0;
+	#ADV_STAMP_DAY = 0;
+	#ADV_KILL = 0;
+	#ADV_P1 = 0; #ADV_P2 = 0; #ADV_P3 = 0;
+	// 隨機 3 個不重複自 1~4
+	setarray .@pool[0], 1, 2, 3, 4;
+	.@n = 4;
+	for (.@i = 0; .@i < 3; .@i++) {
+		.@r = rand(.@n);
+		.@pick = .@pool[.@r];
+		.@pool[.@r] = .@pool[.@n - 1];
+		.@n--;
+		if (.@i == 0) #ADV_Q1 = .@pick;
+		else if (.@i == 1) #ADV_Q2 = .@pick;
+		else #ADV_Q3 = .@pick;
+	}
+	return;
+}
+
+function	script	F_ADV_GetQ	{
+	switch (getarg(0)) {
+		case 1: return #ADV_Q1;
+		case 2: return #ADV_Q2;
+		case 3: return #ADV_Q3;
+	}
+	return 0;
+}
+
+function	script	F_ADV_GetP	{
+	switch (getarg(0)) {
+		case 1: return #ADV_P1;
+		case 2: return #ADV_P2;
+		case 3: return #ADV_P3;
+	}
+	return 0;
+}
+
+function	script	F_ADV_SetP	{
+	.@slot = getarg(0);
+	.@val = getarg(1);
+	if (.@slot == 1) #ADV_P1 = .@val;
+	else if (.@slot == 2) #ADV_P2 = .@val;
+	else if (.@slot == 3) #ADV_P3 = .@val;
+	return;
+}
+
+function	script	F_ADV_SyncProgress	{
+	callfunc "F_ADV_ResetDaily";
+	callfunc "af_quest_daily_reset";
+	.@today = callfunc("F_ADV_Today");
+	.@ty = .@today / 10000; .@tm = .@today / 100 % 100; .@td = .@today % 100;
+	.@lot$ = sprintf("%04d-%02d-%02d", .@ty, .@tm, .@td);
+	for (.@s = 1; .@s <= 3; .@s++) {
+		.@q = callfunc("F_ADV_GetQ", .@s);
+		.@need = callfunc("F_ADV_QNeed", .@q);
+		.@p = callfunc("F_ADV_GetP", .@s);
+		if (.@p >= .@need) continue;
+		if (.@q == 1) {
+			.@p = #ADV_KILL;
+			if (.@p > .@need) .@p = .@need;
+		} else if (.@q == 2) {
+			if (#DAILY_BOOST_DATE == .@today || #LOTTERY_LAST_DATE$ == .@lot$)
+				.@p = 1;
+		} else if (.@q == 3) {
+			if (#ADV_SR_DATE == .@today)
+				.@p = 1;
+		} else if (.@q == 4) {
+			if (callfunc("af_quest_done_count") >= 1)
+				.@p = 1;
+		}
+		callfunc "F_ADV_SetP", .@s, .@p;
+	}
+	return;
+}
+
+function	script	adv_book_onkill	{
+	callfunc "F_ADV_ResetDaily";
+	#ADV_KILL = #ADV_KILL + 1;
+	if (#ADV_KILL > 200)
+		#ADV_KILL = 200;
+	return;
+}
+
+function	script	F_ADV_SlotDone	{
+	.@s = getarg(0);
+	.@q = callfunc("F_ADV_GetQ", .@s);
+	.@need = callfunc("F_ADV_QNeed", .@q);
+	return (callfunc("F_ADV_GetP", .@s) >= .@need);
+}
+
+function	script	F_ADV_ClaimBit	{
+	return (1 << (getarg(0) - 1));
+}
+
+function	script	adv_book_menu	{
+	callfunc "F_ADV_SyncProgress";
+	.@today = callfunc("F_ADV_Today");
+	mes "[冒險手冊]";
+	mes "今日目標（完成可領小獎；全解蓋週章）：";
+	for (.@s = 1; .@s <= 3; .@s++) {
+		.@q = callfunc("F_ADV_GetQ", .@s);
+		.@need = callfunc("F_ADV_QNeed", .@q);
+		.@p = callfunc("F_ADV_GetP", .@s);
+		.@st$ = "進行中";
+		if ((#ADV_CLAIM & callfunc("F_ADV_ClaimBit", .@s)) != 0)
+			.@st$ = "已領獎";
+		else if (.@p >= .@need)
+			.@st$ = "可領獎";
+		mes .@s + ". " + callfunc("F_ADV_QName", .@q);
+		mes "   進度 " + .@p + "/" + .@need + "（" + .@st$ + "）";
+	}
+	mes "本週章數：^0000FF" + #ADV_STAMPS + " / 5^000000";
+	next;
+	.@sel = select("領取單項獎勵:領取今日全解獎／蓋章:領取週大獎:關閉");
+	if (.@sel == 4) return;
+	if (.@sel == 1) {
+		mes "選哪個目標領獎？";
+		next;
+		.@s = select("目標1:目標2:目標3:取消");
+		if (.@s == 4) return;
+		if (!callfunc("F_ADV_SlotDone", .@s)) {
+			mes "此目標尚未完成。";
+			return;
+		}
+		if ((#ADV_CLAIM & callfunc("F_ADV_ClaimBit", .@s)) != 0) {
+			mes "此目標已領過獎。";
+			return;
+		}
+		if (checkweight(39117,5) == 0) {
+			mes "負重或背包不足。";
+			return;
+		}
+		#ADV_CLAIM = #ADV_CLAIM | callfunc("F_ADV_ClaimBit", .@s);
+		getitem 39117, 5;
+		dispbottom "[冒險手冊] 單項獎勵：星芒碎片 x5", 0x66FF66;
+		mes "已領取星芒碎片 x5。";
+		return;
+	}
+	if (.@sel == 2) {
+		if (!(callfunc("F_ADV_SlotDone",1) && callfunc("F_ADV_SlotDone",2) && callfunc("F_ADV_SlotDone",3))) {
+			mes "請先完成今日 3 個目標。";
+			return;
+		}
+		if (#ADV_STAMP_DAY == .@today) {
+			mes "今日全解獎／週章已領過。";
+			return;
+		}
+		if (checkweight(39117,15, 616,1) == 0) {
+			mes "負重或背包不足。";
+			return;
+		}
+		#ADV_STAMP_DAY = .@today;
+		if (#ADV_STAMPS < 5)
+			#ADV_STAMPS = #ADV_STAMPS + 1;
+		getitem 39117, 15;
+		getitem 616, 1;
+		dispbottom "[冒險手冊] 全解獎已發，本週章 " + #ADV_STAMPS + "/5", 0x66FF66;
+		mes "已領全解獎，本週章數 " + #ADV_STAMPS + " / 5。";
+		return;
+	}
+	if (.@sel == 3) {
+		if (#ADV_STAMPS < 5) {
+			mes "本週章數不足 5（目前 " + #ADV_STAMPS + "）。";
+			return;
+		}
+		if (#ADV_WEEK_GOT) {
+			mes "本週大獎已領過。";
+			return;
+		}
+		if (checkweight(39080,3, 39117,50) == 0) {
+			mes "負重或背包不足。";
+			return;
+		}
+		#ADV_WEEK_GOT = 1;
+		getitem 39080, 3;
+		getitem 39117, 50;
+		autofarm_addtime 3600, getcharid(0);
+		dispbottom "[冒險手冊] 週大獎已發，掛機 +1 小時", 0x66FF66;
+		mes "週大獎已發放！";
+		return;
+	}
+	return;
+}
+
+prontera,160,187,4	script	冒險手冊	4_BOARD3,{
+	callfunc "adv_book_menu";
+	close;
+
+OnInit:
+	waitingroom "冒險手冊", 0;
+	end;
+}

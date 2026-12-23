@@ -1,0 +1,476 @@
+//===== rAthena Documentation ================================
+//= Mapflag List
+//===== By: ==================================================
+//= rAthena Dev Team
+//===== Last Updated: ========================================
+//= 20130830
+//===== Description: =========================================
+//= List of available mapflags 和 their functions.
+//============================================================
+
+This file describes the functions of mapflags, which determine the behavior of a
+地圖 in 各種 situations. For instructions on setting a mapflag, refer to the
+documentation in '/doc/script_commands.txt'.
+
+To 搜尋 for a mapflag, write "*" 之前 its name.
+The format of this file is as follows:
+	1. Restrictions
+	2. 戰鬥-related
+	3. 地圖 Effects
+	4. Miscellaneous
+
+===================
+| 1. Restrictions |
+===================
+---------------------------------------
+
+*noreturn
+
+Disables usage of 地圖-warping 道具 on a 地圖:
+ - 蝴蝶翅膀 (ID 602)
+ - Yellow/Green/Red/Blue 蝴蝶翅膀 (IDs 14582-14585)
+ - Siege 瞬間移動 卷軸 (ID 14591)
+ - 地下迷宮 瞬間移動 卷軸 1/2/3 (IDs 14527, 14581, 12352)
+
+The 'warpparty' 和 'warpguild' script commands are 也 blocked for destinations outside the
+player's current 地圖.
+
+---------------------------------------
+
+*noteleport
+
+Disables 全部 means of teleportation within a 地圖:
+ - Items 蒼蠅翅膀 (ID 601) 和 Giant 蒼蠅翅膀 (ID 12212) are disabled.
+ - 技能 AL_TELEPORT, TK_HIGHJUMP, 和 SC_DIMENSIONDOOR are disabled.
+ - 技能 RG_INTIMIDATE, NPC_EXPULSION, 和 CG_TAROTCARD 會 不 teleport their intended targets.
+ - Script commands using "Random" as the destination 會 fail.
+ - Script command 'warpwaitingpc' 會 fail with "SavePoint" as the destination.
+ - Script command 'unitwarp' 會 fail for players.
+ - Atcommand @跳 is disabled.
+
+---------------------------------------
+
+*nowarp
+
+Disables warping from a 地圖:
+ - Script commands 'warpparty' 和 'warpguild' 會 不 warp players on 'nowarp' maps.
+ - Atcommands @warp, @去, @load, 和 @跳 are disabled.
+ - Atcommands @partyrecall, @guildrecall, 和 @recallall 會 不 warp players on 'nowarp' maps.
+ - 技能 GD_EMERGENCYCALL 會 不 warp players on 'nowarp' maps.
+ - Unit UNT_CALLFAMILY 會 不 warp players on 'nowarp' maps.
+
+---------------------------------------
+
+*nowarpto
+
+Disables warping to a 地圖:
+ - Atcommands @warp, @去, @load, 和 @跳 are disabled to the 'nowarpto' 地圖.
+ - Atcommands @partyrecall, @guildrecall, 和 @recallall are disabled.
+ - Command /memo is disabled.
+ - 技能 GD_EMERGENCYCALL is disabled 如果 flag 16 of 'emergency_call' is set in
+   '/conf/戰鬥/技能.conf'. This 會 不 work for 'gvg_castle' maps.
+
+---------------------------------------
+
+*nogo
+
+Disables usage of command @去 on a 地圖.
+
+---------------------------------------
+
+*nosave	<地圖 name>
+
+Disables auto-saving on a 地圖. Players who log off on the 地圖 會 be warped to <地圖 name> 當
+they next log in. "SavePoint", without quotes, is 也 valid for this field.
+
+---------------------------------------
+
+*nomemo
+
+Disables the /memo command to 拯救 a warp point on a 地圖, 和 也 disables usage of marriage
+技能 WE_CALLPARTNER, WE_CALLPARENT, 和 WE_CALLBABY.
+
+---------------------------------------
+
+*noitemconsumption
+
+Disables usage of 道具 on a 地圖.
+
+---------------------------------------
+
+*notrade
+
+Disables trading on a 地圖.
+
+---------------------------------------
+
+*nodrop
+
+Disables dropping 道具 on a 地圖.
+
+Note that 道具 可以 仍然 be dropped 如果 a player's inventory is full 和 'item_flooritem_check'
+is disabled in '/conf/戰鬥/道具.conf'.
+
+---------------------------------------
+
+*noloot
+*nomobloot
+*nomvploot
+
+Disables normal 魔物 和 MVPs from dropping 道具 on a 地圖. Looted 道具 會 總是 drop.
+'noloot' is the 相同 as 'nomobloot' 和 'nomvploot' combined.
+		
+---------------------------------------
+
+*noexp
+*nobaseexp
+*nojobexp
+
+Disables gaining base 和 job 經驗 from 魔物, including MVP bonuses, on a 地圖.
+'noexp' is the 相同 as 'nobaseexp' 和 'nojobexp' combined.
+
+---------------------------------------
+
+*nopenalty
+*noexppenalty
+*nozenypenalty
+
+Disables the loss of 經驗 和 Zeny upon death on a 地圖.
+'nopenalty' is the 相同 as 'noexppenalty' 和 'nozenypenalty' combined.
+
+Notes:
+'noexppenalty' 也 affects pets, 和 技能 PR_REDEMPTIO 和 LG_INSPIRATION 會 不 deduct EXP.
+'nozenypenalty' 只有 applies 如果 'zeny_penalty' is enabled in '/conf/戰鬥/exp.conf'.
+
+---------------------------------------
+
+*nochat
+
+Disables chatroom creation on a 地圖.
+
+---------------------------------------
+
+*novending
+
+Disables 商店 creation on a 地圖 from the MC_VENDING 技能.
+
+---------------------------------------
+
+*nobuyingstore
+
+Disables 商店 creation on a 地圖 from the ALL_BUYING_STORE 技能.
+
+---------------------------------------
+
+*nousecart
+
+Disables cart usage on a 地圖.
+
+---------------------------------------
+
+*noskill
+
+Disables 技能 usage on a 地圖.
+
+---------------------------------------
+
+*restricted	<zone>
+
+Disables 某個 道具 和 技能 on a 地圖 through a specified zone number. The zone databases are
+located in 'db/(pre-)re/item_noequip.txt' 和 'db/(pre-)re/skill_nocast_db.txt', both of which
+contain explanations 和 examples of how this mapflag is used.
+
+Restricted Zones:
+1 - 艾爾貝塔 Turbo Track
+2 - Jail
+3 - 伊斯魯德 戰鬥 競技場
+4 - WoE:SE Maps
+5 - Sealed Shrine
+6 - Instances: 無盡之塔, 獸人's Memory, Nidhoggr's Instance
+7 - Towns
+8 - WOE:TE Dungeons
+
+---------------------------------------
+
+*monster_noteleport
+
+Prevents 魔物 from teleporting on a 地圖, including through the 技能 RG_INTIMIDATE.
+
+---------------------------------------
+
+*nobranch
+
+Disables usage of 魔物-spawning 道具 on a 地圖:
+ - Dead Branch (ID 604)
+ - Bloody Branch (ID 12103)
+ - 波利 Box (ID 12109)
+ - Red Pouch (ID 12024)
+
+Items listed above 能 be modified under db/(pre-)re/item_flag.txt
+
+Note that 當 'mob_warp' is enabled in '/conf/戰鬥/魔物.conf' 和 flag 4 is set, this 會
+也 prevent mobs from being warped onto the 地圖 (except slave mobs).
+
+---------------------------------------
+
+*noicewall
+
+Disables 技能 WZ_ICEWALL on a 地圖.
+
+---------------------------------------
+
+*nosunmoonstarmiracle
+
+Disables 拳聖's "Solar, Lunar, 和 Stellar Miracle" from occurring on a 地圖.
+
+---------------------------------------
+
+*forcemineffect
+
+Forces simpler 技能 effects, 只是 喜歡 the command /mineffect.
+
+---------------------------------------
+
+*nolockon
+
+Disables attacking 另一個 player without holding shift 或 using /ns on a 地圖.
+
+---------------------------------------
+
+*nocommand	<group 等級>
+
+Disables everyone to use command on a 地圖. If group 等級 is specified, 只有 disables
+player who 有 group 等級 below it.
+
+---------------------------------------
+
+
+*nomapchannelautojoin
+
+Stops players from automatically joining the #地圖 channel on a 地圖.
+
+This 只有 applies 如果 地圖 channels are enabled 和 'map_local_channel_autojoin' is true
+in '/conf/channels.conf'.
+
+---------------------------------------
+
+*notomb
+
+Disables MVP tombs from appearing on a 地圖.
+
+---------------------------------------
+
+*nocostume
+
+Disables costume sprites on a 地圖.
+
+This 只有 disables the sprites 和 不 the effect of the 道具.
+If a player logs out on a nocostume 地圖 the costume sprites 會 也 不 be shown in the
+character server.
+
+---------------------------------------
+
+*norenewaldroppenalty
+
+Disable renewal drop rate penalty due to 等級 difference on a 地圖.
+
+---------------------------------------
+
+*norenewalexppenalty
+
+Disable renewal 經驗 penalty due to 等級 difference on a 地圖.
+
+---------------------------------------
+
+*nopetcapture
+
+Disable the ability to capture pets on a 地圖.
+
+---------------------------------------
+
+*nobank
+
+Disable Bank on a 地圖.
+
+---------------------------------------
+
+*norodex
+
+Disable RODex on a 地圖.
+
+---------------------------------------
+
+=====================
+| 2. 戰鬥-related |
+=====================
+---------------------------------------
+
+*pvp
+*pvp_noparty
+*pvp_noguild
+*pvp_nocalcrank
+
+Enables Player vs. Player mode on a 地圖 和 applies the corresponding damage adjustments.
+'pvp_noparty' 會 ignore 隊伍 alliances.
+'pvp_noguild' 會 ignore 公會 alliances.
+'pvp_nocalcrank' 會 disable calculation of PvP rankings.
+
+---------------------------------------
+
+*pvp_nightmaredrop	<id>,<type>,<rate>
+
+Causes players to drop 道具 upon death. This is 不 grouped with the 其他 PvP mapflags
+因為 it does 不 necessarily require PvP mode to be set.
+
+<id> determines what 會 drop. It 能 be either a specific 道具 ID 或 "random".
+<type> specifies where 道具 are dropped from. It 能 be "inventory", "equip", 或 "全部".
+<rate> is the chance that an 道具 會 drop (10000 = 100%).
+
+---------------------------------------
+
+*gvg
+*gvg_noparty
+*gvg_castle
+*gvg_dungeon
+*gvg_te
+*gvg_te_castle
+
+Enables 公會 vs. 公會 mode on a 地圖 和 applies the corresponding damage adjustments.
+'gvg_noparty' 會 ignore 隊伍 alliances.
+'gvg_castle' marks a 公會 城堡. GvG mode 會 be active 只有 during the 戰爭 of Emperium.
+'gvg_dungeon' marks a 公會 地下迷宮. Players 會 be warped out 之後 二 deaths.
+'gvg_te' 和 'gvg_te_castle' marks a WOE:TE area 和 special restrictions are applied.
+
+---------------------------------------
+
+*battleground	{<type>}
+
+Enables 戰場 on a 地圖 和 applies the corresponding damage adjustments.
+If <type> is 2, a scoreboard 會 be shown. The default is 1 (nothing).
+
+---------------------------------------
+
+*partylock
+*guildlock
+
+Prevents alteration of parties 和 guilds on a 地圖. This includes creating, leaving,
+inviting, expelling, breaking, 和 changing leaders.
+
+Notes:
+'partylock' 會 仍然 allow 隊伍 options to be changed.
+'guildlock' 會 也 block changes to 公會 alliances.
+
+---------------------------------------
+
+*skill_damage	{<skill_name>,<caster>,<SKILLDMG_PC>,{<SKILLDMG_MOB>,{<SKILLDMG_BOSS>,{<SKILLDMG_OTHER>}}}}
+
+Enables 技能 damage adjustment on a 地圖. All adjustments in 'db/skill_damage_db.txt'
+for '地圖' type 16 會 be applied.
+
+This mapflag 能 也 be used to adjust the damage of 一 技能 by a percentage:
+ - skill_name:
+	Name of the 技能 in 'db/(pre-)re/skill_db.yml' (ex. SM_BASH).
+	To adjust 全部 技能 damage, write "全部" (without quotes).
+ - caster: the groups for which the adjustment takes effect. (bitmask)
+	BL_PC = Player
+	BL_MOB = Monster
+	BL_PET = Pet
+	BL_HOM = Homunculus
+	BL_MER = Mercenary
+	BL_ELEM = Elemental
+ - damage: percent adjustment rate (between -100 和 100000).
+	SKILLDMG_PC = against player
+	SKILLDMG_MOB = against normal 魔物
+	SKILLDMG_BOSS = against boss 魔物
+	SKILLDMG_OTHER = against 其他 (homunculus, mercenary, pet, elemental)
+
+---------------------------------------
+
+*skill_duration	skill_name,percentage
+
+Sets 技能 (trap-type) time limit to n% of original duration.
+
+// Example:
+// Makes HT_ANKLESNARE's lifetime in the 城堡 4x longer than 其他 maps.
+prtg_cas01	mapflag	skill_duration	HT_ANKLESNARE,400
+
+---------------------------------------
+
+==================
+| 3. 地圖 Effects |
+==================
+---------------------------------------
+
+*clouds
+*clouds2
+*fireworks
+*fog
+*leaves
+*sakura
+*snow
+
+Displays a weather effect on a 地圖.
+
+---------------------------------------
+
+*nightenabled
+
+Displays night mode effects on a 地圖. This is used on 最多 outdoor maps.
+
+---------------------------------------
+
+====================
+| 4. Miscellaneous |
+====================
+---------------------------------------
+
+*城鎮
+
+Marks a 地圖 as a 城鎮. This allows players to access their mail 和 disables 殺死 stealing.
+
+---------------------------------------
+
+*reset
+
+Allows usage of 道具 記憶消除器 (ID 12213).
+
+---------------------------------------
+
+*bexp	<rate>
+*jexp	<rate>
+
+Changes the base 和 job 經驗 rates on a 地圖. Supports negative values to reduce EXP
+rates as well.
+<rate> is given as a percentage (i.e. 100 = 1x EXP). This takes into account the modifiers
+'base_exp_rate' 和 'job_exp_rate' in '/conf/戰鬥/exp.conf'.
+
+---------------------------------------
+
+*loadevent
+
+Triggers the label "OnPCLoadMapEvent" 當 players enter a 地圖 (this 也 includes
+teleporting within the 地圖). More details 能 be found in '/doc/script_commands.txt'.
+
+---------------------------------------
+
+*allowks
+
+Allows 殺死 stealing on a 地圖 (rendering the @noks command useless).
+
+---------------------------------------
+
+*autotrade
+
+Allows the @autotrade command on a 地圖.
+
+This 只有 applies 如果 'at_mapflag' is enabled in '/conf/戰鬥/misc.conf'. Otherwise, the
+atcommand is enabled on 全部 maps by default.
+
+---------------------------------------
+
+*hidemobhpbar
+
+Hides 魔物's HP bar on a 地圖.
+Ignores config value of 'monster_hp_bars_info'.
+
+---------------------------------------

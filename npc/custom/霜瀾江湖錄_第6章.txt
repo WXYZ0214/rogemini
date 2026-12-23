@@ -1,0 +1,56 @@
+//============================================================
+//= 《霜瀾江湖錄》第 6 章：督軍鐵令｜cmd_fild01｜稱號1072｜39616
+//============================================================
+
+cmd_fild01,141,121,4	script	督軍梁戍#jh6	105,{
+	if (JH_Ch5 < 5) { mes "[梁戍]"; mes "無弦約未立，不見。"; close; }
+	if (JH_Ch6 < 1) JH_Ch6 = 1;
+	if (JH_Ch6 >= 5) { mes "[梁戍]"; mes "印暫扣案未結，但你可走。去湊譜。"; close; }
+	if (JH_Ch6 == 1) {
+		mes "[梁戍]"; mes "星砂印暫扣。限時內交「非叛三證」：人證、譜證、商證。"; next;
+		mes "[梁戍]"; mes "先去營外救被封的門派據點聯絡人。"; JH_Ch6 = 2; close;
+	}
+	if (JH_Ch6 == 2) {
+		mes "[梁戍]"; mes "聯絡人回來了再談。"; close;
+	}
+	if (JH_Ch6 == 3) {
+		mes "[梁戍]"; mes "三證核對："; next;
+		.@ok = 0;
+		if (countitem(39611) || countitem(39613)) .@ok += 1;
+		if (countitem(39619)) .@ok += 1;
+		if (#JH_COURT > 0 || #JH_SECT > 0) .@ok += 1;
+		mes "[梁戍]"; mes "通過項："+.@ok+"/3。";
+		if (.@ok < 2) { mes "[梁戍]"; mes "不夠。去找沈青瀾／賈衡補證。"; close; }
+		next; mes "[冷硯]"; mes "密旨到了——全印上繳。"; next;
+		.@c = select("聯軍配合暫扣:拖延查偽:抗命潛逃護印");
+		if (.@c == 1) #JH_COURT = 1;
+		else if (.@c == 2) #JH_COURT = 3;
+		else #JH_COURT = 2;
+		JH_Ch6 = 4; mes "[梁戍]"; mes "你的選擇已入冊。領邊書。"; close;
+	}
+	if (JH_Ch6 == 4) {
+		if (!callfunc("F_JH_CheckWeight",39616,1)) close;
+		getitem 39616,1; getexp 150000,75000; setchartitle 1072;
+		JH_Ch6 = 5; if (JH_Ch7 < 1) JH_Ch7 = 1;
+		callfunc "F_JH_AnnounceClear",6,"督軍鐵令";
+		mes "[梁戍]"; mes "稱號「邊書行走」。第 7 章回雲篆觀湊譜。"; close;
+	}
+	close;
+}
+
+cmd_fild01,146,118,3	script	沈青瀾#jh6	727,{
+	if (JH_Ch6 != 2) { mes "[沈青瀾]"; mes "據點被貼封條……"; close; }
+	mes "[沈青瀾]"; mes "謝謝你來。人證我可做。商證找賈衡。"; next;
+	if (select("護送她回營:稍後") == 2) close;
+	JH_Ch6 = 3; warp "cmd_fild01",141,121; close;
+}
+
+cmd_fild01,148,119,5	script	賈衡#jh6	85,{
+	if (JH_Ch6 < 2) { mes "[賈衡]"; mes "商證在我身上。"; close; }
+	mes "[賈衡]"; mes "商盟擔保書你可引用——別讓船隊停運。"; close;
+}
+
+cmd_fild01,144,125,3	script	冷硯#jh6	100,{
+	if (JH_Ch6 < 3) { mes "[冷硯]"; mes "密旨未宣，我只旁觀。"; close; }
+	mes "[冷硯]"; mes "上繳或抗命，都要付代價。"; close;
+}

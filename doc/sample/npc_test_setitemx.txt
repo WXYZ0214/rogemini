@@ -1,0 +1,44 @@
+//===== rAthena Script =======================================
+//= Sample: Setiteminfo & Setitemscript
+//===== By: ==================================================
+//= Lupus
+//===== Last Updated: ========================================
+//= 20140208
+//===== Description: ========================================= 
+//= Demonstrates 'setiteminfo' 和 'setitemscript' commands.
+//============================================================
+
+prontera,164,161,5	script	Lupus	1013,{
+	mes "請 choose an option:";
+	next;
+	switch (select("Make 短劍[3] Edible", "Make 蘋果 Equippable", "Edible 短劍 = Full SP", "短劍 = Weapon + 3 Notes")) {
+	case 1:
+		mes "Ok. We made 短劍[3] edible.";
+		setiteminfo(短劍, 2, IT_HEALING); //type = 0 : 藥水
+		setitemscript(短劍, "{dispbottom \"* You used 短劍[3]\";}");
+		打破;
+	case 2:
+		mes "Ok. We made 蘋果 equippable.";
+		setiteminfo(蘋果, 2, IT_ARMOR); //道具 type -> headgear (type = 5 -> IT_ARMOR)
+		setiteminfo(蘋果, 5, 512); //where to equip to (equip = 512)
+		setiteminfo(蘋果, 11, 256); //set as headgear location (loc = 256)
+		setiteminfo(蘋果, 14, 85); //set Headgear Sprite ID (view id = 85)
+		setitemscript(蘋果, "{dispbottom \"* Other 道具's changed\";}", 0);
+		setitemscript(蘋果, "{dispbottom \"* Equipped\";}", 1);
+		setitemscript(蘋果, "{dispbottom \"* Unequipped\";}", 2);
+		打破;
+	case 3:
+		mes "Ok. Now edible 短劍[3] restores your SP.";
+		setitemscript(短劍, 2, 0);
+		setitemscript(短劍, "{dispbottom \"* You ate 短劍[3] + Full SP\"; percentheal 0,100;}");
+		打破;
+	case 4:
+		mes "Ok. We made 短劍 a 武器, 但 added 3 notes.";
+		setiteminfo(短劍, 2, IT_WEAPON); //type = 4 -> IT_WEAPON
+		setitemscript(短劍, "{dispbottom \"* 1 Used\";}", 0);
+		setitemscript(短劍, "{dispbottom \"* 2 Equipped\";}", 1);
+		setitemscript(短劍, "{dispbottom \"* 3 Unequipped\";}", 2);
+		打破;
+	}
+	關閉;
+}

@@ -1,0 +1,513 @@
+quiz_01	mapflag	nopenalty			//死亡無懲罰
+quiz_01	mapflag	noteleport			//無法瞬移
+quiz_01	mapflag	nodrop				//無法扔道具
+quiz_01	mapflag	nomemo				//無法記憶地圖
+quiz_01	mapflag	monster_noteleport	//魔物無法瞬移
+quiz_01	mapflag	nosave				//無法儲存位置
+quiz_01	mapflag	nobranch			//無法使用樹枝
+quiz_01	mapflag	nochat				//無法開聊天室
+quiz_01	mapflag	novending			//無法開露天商店
+quiz_01	mapflag	notoken				//禁止使用不死之證
+
+//遊戲地圖限制2
+quiz_01	mapflag	noicewall			//無法使用冰牆
+quiz_01	mapflag	noskill				//無法使用全部技能
+quiz_01	mapflag	nocostume			//無法觀看到服裝
+
+
+
+
+
+-	script	益智問答工作人員	-1,{
+OnTalk:
+
+	if ($@QuizeStart != 0) goto L_poat;
+	mes "[益智問答工作人員]";
+	mes "啊~~";
+	mes "難得有休息時間";
+	mes "如果你是想參加益智問答的人";
+	mes "那你錯過時間囉";
+	next;
+	mes "[益智問答工作人員]";
+	mes "每天只有一個場次";
+	mes "每天晚上8點";
+	close;
+L_poat:
+	if ($@QuizeStart != 1) goto L_GameStarting;
+	mes "[益智問答工作人員]";
+	mes "";
+	mes "請問你要參加機智問答嗎";
+	next;
+	menu "是",L_QuiseStart,"否",-;
+	mes "[益智問答工作人員]";
+	mes "再見";
+	close;
+L_QuiseStart:
+	if ($@QuizeStart != 1) goto L_GameStarting;
+	close2;
+	warp "quiz_01.gat",140,285;
+	end;
+L_GameStarting:
+	mes "[益智問答工作人員]";
+	mes "遊戲進行中";
+	mes "等下一次吧！";
+	close;
+
+// 2026-10-23 主人改：每天只開 20:00 一場（20:00 開放報名、20:15 開始）
+OnClock2000:
+	if ($@BRSTART != 0) end;
+	callfunc "SYSOXquizeStarter";
+	end;
+OnClock2130:
+	goto NUM_cleen;
+
+OnInit:
+	// waitingroom "機智問答",0;
+	end;
+
+	//機智問答場地座標
+	//起始座標
+NUM_cleen:
+	setarray $@QzStOXMp$[1],"","","","","","","","","","","","","";
+	setarray $@QzStOXPoX[1],0,0,0,0,0,0,0,0,0,0,0,0,0;
+	setarray $@QzStOXPoY[1],0,0,0,0,0,0,0,0,0,0,0,0,0;
+	//OX
+	setarray $@QuizoxOm$[1],"","","","","","","";
+	setarray $@QuizoxMm$[1],"","","","","","","";
+	setarray $@QuizoxXm$[1],"","","","","","","";
+	setarray $@QuizoxOXs[1],0,0,0,0,0,0,0;
+	setarray $@QuizoxMXs[1],0,0,0,0,0,0,0;
+	setarray $@QuizoxXXs[1],0,0,0,0,0,0,0;
+	setarray $@QuizoxOYs[1],0,0,0,0,0,0,0;
+	setarray $@QuizoxMYs[1],0,0,0,0,0,0,0;
+	setarray $@QuizoxXYs[1],0,0,0,0,0,0,0;
+	setarray $@QuizoxOXe[1],0,0,0,0,0,0,0;
+	setarray $@QuizoxMXe[1],0,0,0,0,0,0,0;
+	setarray $@QuizoxXXe[1],0,0,0,0,0,0,0;
+	setarray $@QuizoxOYe[1],0,0,0,0,0,0,0;
+	setarray $@QuizoxMYe[1],0,0,0,0,0,0,0;
+	setarray $@QuizoxXYe[1],0,0,0,0,0,0,0;
+	//1234
+	setarray $@QzizNmMpm$[8],"","","","","";
+	setarray $@QzizNmMn$[8],"","","","","";
+	setarray $@QzizNm1xs[8],0,0,0,0,0;
+	setarray $@QzizNm2xs[8],0,0,0,0,0;
+	setarray $@QzizNm3xs[8],0,0,0,0,0;
+	setarray $@QzizNm4xs[8],0,0,0,0,0;
+	setarray $@QzizNmM1xs[8],0,0,0,0,0;
+	setarray $@QzizNmM2xs[8],0,0,0,0,0;
+	setarray $@QzizNmM3xs[8],0,0,0,0,0;
+	setarray $@QzizNmM4xs[8],0,0,0,0,0;
+	setarray $@QzizNmM5xs[8],0,0,0,0,0;
+	setarray $@QzizNm1ys[8],0,0,0,0,0;
+	setarray $@QzizNm2ys[8],0,0,0,0,0;
+	setarray $@QzizNm3ys[8],0,0,0,0,0;
+	setarray $@QzizNm4ys[8],0,0,0,0,0;
+	setarray $@QzizNmM1ys[8],0,0,0,0,0;
+	setarray $@QzizNmM2ys[8],0,0,0,0,0;
+	setarray $@QzizNmM3ys[8],0,0,0,0,0;
+	setarray $@QzizNmM4ys[8],0,0,0,0,0;
+	setarray $@QzizNmM5ys[8],0,0,0,0,0;
+	setarray $@QzizNm1xe[8],0,0,0,0,0;
+	setarray $@QzizNm2xe[8],0,0,0,0,0;
+	setarray $@QzizNm3xe[8],0,0,0,0,0;
+	setarray $@QzizNm4xe[8],0,0,0,0,0;
+	setarray $@QzizNmM1xe[8],0,0,0,0,0;
+	setarray $@QzizNmM2xe[8],0,0,0,0,0;
+	setarray $@QzizNmM3xe[8],0,0,0,0,0;
+	setarray $@QzizNmM4xe[8],0,0,0,0,0;
+	setarray $@QzizNmM5xe[8],0,0,0,0,0;
+	setarray $@QzizNm1ye[8],0,0,0,0,0;
+	setarray $@QzizNm2ye[8],0,0,0,0,0;
+	setarray $@QzizNm3ye[8],0,0,0,0,0;
+	setarray $@QzizNm4ye[8],0,0,0,0,0;
+	setarray $@QzizNmM1ye[8],0,0,0,0,0;
+	setarray $@QzizNmM2ye[8],0,0,0,0,0;
+	setarray $@QzizNmM3ye[8],0,0,0,0,0;
+	setarray $@QzizNmM4ye[8],0,0,0,0,0;
+	setarray $@QzizNmM5ye[8],0,0,0,0,0;
+
+}
+
+prontera.gat,155,103,6	script	SYSquizeTimmerCher	-1,{
+
+OnTimer1000:
+	set $@QuizeStart,1;
+	announce "機智問答主持人：機智問答開始倒數15分鐘，請至普隆德拉 prontera 164,147 找時段活動總管報名。獎勵：道館轉蛋1～3＋遊戲積分+8（每日首次）",15;
+	end;
+//測試用快速開始
+OnTimer300000:
+	announce "機智問答主持人：機智問答開始倒數10分鐘，請至普隆德拉 prontera 164,147 找時段活動總管報名",15;
+	end;
+	
+OnTimer600000:
+	announce "機智問答主持人：機智問答開始倒數5分鐘，請至普隆德拉 prontera 164,147 找時段活動總管報名",15;
+	end;
+OnTimer900000:
+	if (getmapusers("quiz_01.gat") == 0) goto No_people;
+	announce "機智問答主持人：機智問答活動參加人數" + getmapusers("quiz_01.gat") + "人，現在開始。獎勵：道館轉蛋1～3＋遊戲積分+8（每日首次）",15;
+
+	//機智問答場地座標
+	//起始座標
+	setarray $@QzStOXMp$[1],"quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_00.gat";
+	setarray $@QzStOXPoX[1],140,64,230,322,42,42,138,335,56,334,204,236,66;
+	setarray $@QzStOXPoY[1],285,183,368,368,369,285,369,89,90,234,92,283,7;
+	//OX
+	setarray $@QuizoxOm$[1],"quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat";
+	setarray $@QuizoxMm$[1],"quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat";
+	setarray $@QuizoxXm$[1],"quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat";
+	setarray $@QuizoxOXs[1],125,45,217,309,23,23,123;
+	setarray $@QuizoxMXs[1],138,62,228,320,40,40,136;
+	setarray $@QuizoxXXs[1],143,67,233,325,45,45,141;
+	setarray $@QuizoxOYs[1],279,175,363,363,361,277,363;
+	setarray $@QuizoxMYs[1],283,181,366,366,367,283,367;
+	setarray $@QuizoxXYs[1],280,175,363,363,361,277,363;
+	setarray $@QuizoxOXe[1],137,61,227,319,39,39,135;
+	setarray $@QuizoxMXe[1],142,66,232,324,44,44,140;
+	setarray $@QuizoxXXe[1],155,83,243,335,61,61,153;
+	setarray $@QuizoxOYe[1],291,191,373,373,378,293,375;
+	setarray $@QuizoxMYe[1],287,185,370,370,371,287,371;
+	setarray $@QuizoxXYe[1],291,191,373,373,377,293,375;
+	//1234
+	setarray $@QzizNmMpm$[8],"quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat";
+	setarray $@QzizNmMn$[8],"quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat","quiz_01.gat";
+	setarray $@QzizNm1xs[8],313,33,313,183,221;
+	setarray $@QzizNm2xs[8],325,45,325,195,240;
+	setarray $@QzizNm3xs[8],337,57,337,207,221;
+	setarray $@QzizNm4xs[8],345,69,349,219,240;
+	setarray $@QzizNmM1xs[8],309,33,313,182,234;
+	setarray $@QzizNmM2xs[8],316,36,316,185,242;
+	setarray $@QzizNmM3xs[8],328,48,328,197,234;
+	setarray $@QzizNmM4xs[8],340,60,340,209,229;
+	setarray $@QzizNmM5xs[8],352,72,352,221,1;
+	setarray $@QzizNm1ys[8],59,59,207,59,280;
+	setarray $@QzizNm2ys[8],59,59,207,59,280;
+	setarray $@QzizNm3ys[8],59,59,207,59,261;
+	setarray $@QzizNm4ys[8],59,59,207,59,261;
+	setarray $@QzizNmM1ys[8],86,86,230,88,282;
+	setarray $@QzizNmM2ys[8],82,82,224,82,274;
+	setarray $@QzizNmM3ys[8],82,82,224,82,269;
+	setarray $@QzizNmM4ys[8],82,82,224,82,274;
+	setarray $@QzizNmM5ys[8],82,82,224,82,1;
+	setarray $@QzizNm1xe[8],321,41,321,191,233;
+	setarray $@QzizNm2xe[8],333,53,333,203,252;
+	setarray $@QzizNm3xe[8],345,65,345,215,233;
+	setarray $@QzizNm4xe[8],357,77,357,227,252;
+	setarray $@QzizNmM1xe[8],361,77,357,228,239;
+	setarray $@QzizNmM2xe[8],318,38,318,188,244;
+	setarray $@QzizNmM3xe[8],330,50,330,200,239;
+	setarray $@QzizNmM4xe[8],342,62,342,212,231;
+	setarray $@QzizNmM5xe[8],354,74,354,224,1;
+	setarray $@QzizNm1ye[8],81,81,223,81,292;
+	setarray $@QzizNm2ye[8],81,81,223,81,292;
+	setarray $@QzizNm3ye[8],81,81,223,81,273;
+	setarray $@QzizNm4ye[8],81,81,223,81,273;
+	setarray $@QzizNmM1ye[8],92,94,236,94,284;
+	setarray $@QzizNmM2ye[8],85,85,229,87,279;
+	setarray $@QzizNmM3ye[8],85,85,229,87,271;
+	setarray $@QzizNmM4ye[8],85,85,229,87,279;
+	setarray $@QzizNmM5ye[8],85,85,229,87,1;
+	end;
+OnTimer905000:
+	announce "機智問答主持人：這段時間之內請不要使用公共頻道發言，以避免影響遊戲進行。",15;
+	set $@OXActionQuiz,0;
+	set $@QuizeStart,2;
+	initnpctimer "SYSquizeOXAction";
+	goto SYS_EndTime;
+No_people:
+	announce "機智問答主持人：無人參加機智問答，活動取消",15;
+SYS_EndTimer:
+	set $@QuizeStart,0;
+SYS_EndTime:
+	stopnpctimer;
+	setnpctimer 0,"SYSquizeTimmerCher";
+	end;
+}
+quiz_01.gat,240,285,1	script	SYSquizeOXAction	-1,{
+OnTimer1000:
+	set $@OXActionQuiz,$@OXActionQuiz + 1;
+	MapAnnounce "quiz_01.gat","20秒後將進行第 " + $@OXActionQuiz + " 題，準備好了嗎？",17;
+	end;
+OnTimer11000:
+	MapAnnounce "quiz_01.gat","還有10秒，請做好準備。",17;
+	end;
+OnTimer21000:
+	callfunc "SYSoxquizeData";
+	MapAnnounce "quiz_01.gat","機智問答主持人：第" + $@OXActionQuiz + "題：" + $@GameQz$ + "",15;
+	end;
+OnTimer27000:
+	MapAnnounce "quiz_01.gat","你有10秒的思考時間。",17;
+	MapAnnounce "quiz_01.gat","[SYSquizeOXAction]：題庫ID：" + $@Quizrand + " 若出現問題請向gm報告此ID",17;
+	end;
+OnTimer32000:
+	MapAnnounce "quiz_01.gat","還有5秒的思考時間，決定好你的答案了嗎？",17;
+	end;
+OnTimer37000:
+	MapAnnounce "quiz_01.gat","機智問答主持人：現在公佈答案。",15;
+	end;
+OnTimer38000:
+	MapAnnounce "quiz_01.gat","機智問答主持人：答案是......。",15;
+	end;
+OnTimer38700:
+	if ($@GameAns == 0) MapAnnounce "quiz_01.gat","機智問答主持人：O",15;
+	if ($@GameAns == 1) MapAnnounce "quiz_01.gat","機智問答主持人：X",15;
+	end;
+OnTimer39000:
+	set $@OXM,$@OXActionQuiz + 1;
+	areawarp $@QuizoxMm$[$@OXActionQuiz],$@QuizoxMXs[$@OXActionQuiz],$@QuizoxMYs[$@OXActionQuiz],$@QuizoxMXe[$@OXActionQuiz],$@QuizoxMYe[$@OXActionQuiz],"prontera",152,179;
+	if ($@GameAns != 0) goto AnsIsX;
+	areawarp $@QuizoxOm$[$@OXActionQuiz],$@QuizoxOXs[$@OXActionQuiz],$@QuizoxOYs[$@OXActionQuiz],$@QuizoxOXe[$@OXActionQuiz],$@QuizoxOYe[$@OXActionQuiz],$@QzStOXMp$[$@OXM],$@QzStOXPoX[$@OXM],$@QzStOXPoY[$@OXM];
+	areawarp $@QuizoxXm$[$@OXActionQuiz],$@QuizoxXXs[$@OXActionQuiz],$@QuizoxXYs[$@OXActionQuiz],$@QuizoxXXe[$@OXActionQuiz],$@QuizoxXYe[$@OXActionQuiz],"prontera",152,179;
+	end;
+AnsIsX:
+	areawarp $@QuizoxOm$[$@OXActionQuiz],$@QuizoxOXs[$@OXActionQuiz],$@QuizoxOYs[$@OXActionQuiz],$@QuizoxOXe[$@OXActionQuiz],$@QuizoxOYe[$@OXActionQuiz],"prontera",152,179;
+	areawarp $@QuizoxXm$[$@OXActionQuiz],$@QuizoxXXs[$@OXActionQuiz],$@QuizoxXYs[$@OXActionQuiz],$@QuizoxXXe[$@OXActionQuiz],$@QuizoxXYe[$@OXActionQuiz],$@QzStOXMp$[$@OXM],$@QzStOXPoX[$@OXM],$@QzStOXPoY[$@OXM];
+	end;
+OnTimer42000:
+	if (getmapusers("quiz_01.gat") == 0) goto AllOut;
+	MapAnnounce "quiz_01.gat","機智問答主持人：機智問答進行至第" + $@OXActionQuiz + "題，目前場內剩下" + getmapusers("quiz_01.gat") + "人",15;
+	end;
+OnTimer46000:
+	if ($@OXActionQuiz == 7) end;
+	setnpctimer 0,"SYSquizeTimmerCher";
+	initnpctimer;
+	end;
+AllOut:
+	set $@GameQz$,"";
+	set $@QZnum,0;
+	set $@GameAns,0;
+	set $@QUNUM2,0;
+	announce "機智問答主持人：這次的機智問答最後的參加者在第 " + $@OXActionQuiz + " 題出局，無人獲勝。",15;
+	set $@QuizeStart,0;
+	setnpctimer 0,"SYSquizeTimmerCher";
+	stopnpctimer;
+	end;
+OnTimer50000:
+	MapAnnounce "quiz_01.gat","能進行到這裡，真是不簡單！",17;
+	end;
+OnTimer53000:
+	MapAnnounce "quiz_01.gat","接下來的題目都是選擇題，大家要加油喔！",17;
+	setnpctimer 0,"SYSquizeTimmerCher";
+	initnpctimer "SYSquize1234Action";
+	end;
+}
+
+quiz_01.gat,241,285,1	script	SYSquize1234Action	-1,{
+OnTimer1000:
+	set $@OXActionQuiz,$@OXActionQuiz + 1;
+	MapAnnounce "quiz_01.gat","20秒後將進行第 " + $@OXActionQuiz + " 題，準備好了嗎？",17;
+	end;
+OnTimer11000:
+	MapAnnounce "quiz_01.gat","還有10秒，請做好準備。",17;
+	end;
+OnTimer21000:
+	callfunc "SYS1234quizeData";
+	MapAnnounce "quiz_01.gat","第" + $@OXActionQuiz + "題：" + $@GameQz$ + "",15;
+	end;
+OnTimer22000:
+	MapAnnounce "quiz_01.gat","選項一：" + $@NumAns$[1] + "",15;
+	end;
+OnTimer23000:
+	MapAnnounce "quiz_01.gat","選項二：" + $@NumAns$[2] + "",15;
+	end;
+OnTimer24000:
+	MapAnnounce "quiz_01.gat","選項三：" + $@NumAns$[3] + "",15;
+	end;
+OnTimer25000:
+	MapAnnounce "quiz_01.gat","選項四：" + $@NumAns$[4] + "",15;
+	end;
+OnTimer29000:
+	MapAnnounce "quiz_01.gat","思考時間25秒，請仔細的思考你的答案。",17;
+	end;
+OnTimer34000:
+	MapAnnounce "quiz_01.gat","還有20秒，盡快做決定。",17;
+	end;
+OnTimer44000:
+	MapAnnounce "quiz_01.gat","10秒後公佈答案。",17;
+	end;
+OnTimer54000:
+	MapAnnounce "quiz_01.gat","機智問答主持人：現在公佈答案。",15;
+	end;
+OnTimer55000:
+	MapAnnounce "quiz_01.gat","機智問答主持人：答案是......。",15;
+	end;
+OnTimer56700:
+	MapAnnounce "quiz_01.gat","選項" + $@GameAns + "：" + $@NumAns$[$@GameAns] + "",15;
+	end;
+OnTimer57000:
+	//傳走M區
+	set $@OXM,$@OXActionQuiz + 1;
+	areawarp $@QzizNmMpm$[$@OXActionQuiz],$@QzizNmM1xs[$@OXActionQuiz],$@QzizNmM1ys[$@OXActionQuiz],$@QzizNmM1xe[$@OXActionQuiz],$@QzizNmM1ye[$@OXActionQuiz],"prontera",152,179;
+	areawarp $@QzizNmMpm$[$@OXActionQuiz],$@QzizNmM2xs[$@OXActionQuiz],$@QzizNmM2ys[$@OXActionQuiz],$@QzizNmM2xe[$@OXActionQuiz],$@QzizNmM2ye[$@OXActionQuiz],"prontera",152,179;
+	areawarp $@QzizNmMpm$[$@OXActionQuiz],$@QzizNmM3xs[$@OXActionQuiz],$@QzizNmM3ys[$@OXActionQuiz],$@QzizNmM3xe[$@OXActionQuiz],$@QzizNmM3ye[$@OXActionQuiz],"prontera",152,179;
+	areawarp $@QzizNmMpm$[$@OXActionQuiz],$@QzizNmM4xs[$@OXActionQuiz],$@QzizNmM4ys[$@OXActionQuiz],$@QzizNmM4xe[$@OXActionQuiz],$@QzizNmM4ye[$@OXActionQuiz],"prontera",152,179;
+	areawarp $@QzizNmMpm$[$@OXActionQuiz],$@QzizNmM5xs[$@OXActionQuiz],$@QzizNmM5ys[$@OXActionQuiz],$@QzizNmM5xe[$@OXActionQuiz],$@QzizNmM5ye[$@OXActionQuiz],"prontera",152,179;
+	if ($@GameAns != 1) goto Rura_2;
+	areawarp $@QzizNmMn$[$@OXActionQuiz],$@QzizNm1xs[$@OXActionQuiz],$@QzizNm1ys[$@OXActionQuiz],$@QzizNm1xe[$@OXActionQuiz],$@QzizNm1ye[$@OXActionQuiz],$@QzStOXMp$[$@OXM],$@QzStOXPoX[$@OXM],$@QzStOXPoY[$@OXM];
+	areawarp $@QzizNmMn$[$@OXActionQuiz],$@QzizNm2xs[$@OXActionQuiz],$@QzizNm2ys[$@OXActionQuiz],$@QzizNm2xe[$@OXActionQuiz],$@QzizNm2ye[$@OXActionQuiz],"prontera",152,179;
+	areawarp $@QzizNmMn$[$@OXActionQuiz],$@QzizNm3xs[$@OXActionQuiz],$@QzizNm3ys[$@OXActionQuiz],$@QzizNm3xe[$@OXActionQuiz],$@QzizNm3ye[$@OXActionQuiz],"prontera",152,179;
+	areawarp $@QzizNmMn$[$@OXActionQuiz],$@QzizNm4xs[$@OXActionQuiz],$@QzizNm4ys[$@OXActionQuiz],$@QzizNm4xe[$@OXActionQuiz],$@QzizNm4ye[$@OXActionQuiz],"prontera",152,179;
+Rura_2:	if ($@GameAns != 2) goto Rura_3;
+	areawarp $@QzizNmMn$[$@OXActionQuiz],$@QzizNm1xs[$@OXActionQuiz],$@QzizNm1ys[$@OXActionQuiz],$@QzizNm1xe[$@OXActionQuiz],$@QzizNm1ye[$@OXActionQuiz],"prontera",152,179;
+	areawarp $@QzizNmMn$[$@OXActionQuiz],$@QzizNm2xs[$@OXActionQuiz],$@QzizNm2ys[$@OXActionQuiz],$@QzizNm2xe[$@OXActionQuiz],$@QzizNm2ye[$@OXActionQuiz],$@QzStOXMp$[$@OXM],$@QzStOXPoX[$@OXM],$@QzStOXPoY[$@OXM];
+	areawarp $@QzizNmMn$[$@OXActionQuiz],$@QzizNm3xs[$@OXActionQuiz],$@QzizNm3ys[$@OXActionQuiz],$@QzizNm3xe[$@OXActionQuiz],$@QzizNm3ye[$@OXActionQuiz],"prontera",152,179;
+	areawarp $@QzizNmMn$[$@OXActionQuiz],$@QzizNm4xs[$@OXActionQuiz],$@QzizNm4ys[$@OXActionQuiz],$@QzizNm4xe[$@OXActionQuiz],$@QzizNm4ye[$@OXActionQuiz],"prontera",152,179;
+Rura_3:	if ($@GameAns != 3) goto Rura_4;
+	areawarp $@QzizNmMn$[$@OXActionQuiz],$@QzizNm1xs[$@OXActionQuiz],$@QzizNm1ys[$@OXActionQuiz],$@QzizNm1xe[$@OXActionQuiz],$@QzizNm1ye[$@OXActionQuiz],"prontera",152,179;
+	areawarp $@QzizNmMn$[$@OXActionQuiz],$@QzizNm2xs[$@OXActionQuiz],$@QzizNm2ys[$@OXActionQuiz],$@QzizNm2xe[$@OXActionQuiz],$@QzizNm2ye[$@OXActionQuiz],"prontera",152,179;
+	areawarp $@QzizNmMn$[$@OXActionQuiz],$@QzizNm3xs[$@OXActionQuiz],$@QzizNm3ys[$@OXActionQuiz],$@QzizNm3xe[$@OXActionQuiz],$@QzizNm3ye[$@OXActionQuiz],$@QzStOXMp$[$@OXM],$@QzStOXPoX[$@OXM],$@QzStOXPoY[$@OXM];
+	areawarp $@QzizNmMn$[$@OXActionQuiz],$@QzizNm4xs[$@OXActionQuiz],$@QzizNm4ys[$@OXActionQuiz],$@QzizNm4xe[$@OXActionQuiz],$@QzizNm4ye[$@OXActionQuiz],"prontera",152,179;
+Rura_4:	if ($@GameAns != 4) end;
+	areawarp $@QzizNmMn$[$@OXActionQuiz],$@QzizNm1xs[$@OXActionQuiz],$@QzizNm1ys[$@OXActionQuiz],$@QzizNm1xe[$@OXActionQuiz],$@QzizNm1ye[$@OXActionQuiz],"prontera",152,179;
+	areawarp $@QzizNmMn$[$@OXActionQuiz],$@QzizNm2xs[$@OXActionQuiz],$@QzizNm2ys[$@OXActionQuiz],$@QzizNm2xe[$@OXActionQuiz],$@QzizNm2ye[$@OXActionQuiz],"prontera",152,179;
+	areawarp $@QzizNmMn$[$@OXActionQuiz],$@QzizNm3xs[$@OXActionQuiz],$@QzizNm3ys[$@OXActionQuiz],$@QzizNm3xe[$@OXActionQuiz],$@QzizNm3ye[$@OXActionQuiz],"prontera",152,179;
+	areawarp $@QzizNmMn$[$@OXActionQuiz],$@QzizNm4xs[$@OXActionQuiz],$@QzizNm4ys[$@OXActionQuiz],$@QzizNm4xe[$@OXActionQuiz],$@QzizNm4ye[$@OXActionQuiz],$@QzStOXMp$[$@OXM],$@QzStOXPoX[$@OXM],$@QzStOXPoY[$@OXM];
+	end;
+OnTimer60000:
+	if ($@OXActionQuiz == 12) goto GameEnd;
+	if (getmapusers("quiz_01.gat") == 0) goto AllOut;
+	MapAnnounce "quiz_01.gat","機智問答主持人：機智問答進行至第" + $@OXActionQuiz + "題，目前場內剩下" + getmapusers("quiz_01.gat") + "人",15;
+	end;
+OnTimer64000:
+	setnpctimer 0,"SYSquizeTimmerCher";
+	initnpctimer;
+	end;
+AllOut:
+	set $@NumAns1$,"";
+	set $@NumAns2$,"";
+	set $@NumAns3$,"";
+	set $@NumAns4$,"";
+	set $@GameQz$,"";
+	set $@QZnum,0;
+	set $@GameAns,0;
+	set $@QUNUM2,0;
+	set $@QuizeStart,0;
+	announce "機智問答主持人：這次的機制問答最後的參加者在第 " + $@OXActionQuiz + " 題出局，無人獲勝。",15;
+	setnpctimer 0,"SYSquizeTimmerCher";
+	stopnpctimer;
+	end;
+GameEnd:
+	if (getmapusers("quiz_00.gat") == 0) goto AllOut;
+	if (getmapusers("quiz_01.gat") != 0) announce "ERROR!!，玩家仍留在場內",15;
+	announce "機智問答主持人：這次的機制問答已進結束，成功闖關人數有" + getmapusers("quiz_00.gat") + "人",15;
+	set $@QuizeStart,0;	//測試用
+	setnpctimer 0,"SYSquizeTimmerCher";
+	stopnpctimer;
+	end;
+}
+
+function	script	SYSOXquizeStarter	{
+	initnpctimer "SYSquizeTimmerCher";
+	return;
+}
+
+
+// 直接使用本檔內的自製題庫：100 題判斷、200 題四選一。
+// $@GameAns：判斷題 O=0/X=1；選擇題為畫面上的選項 1～4。
+function	script	SYSoxquizeData	{
+	if ($@QuizTFDrawn >= 100) {
+		deletearray $@QuizTFUsed[1],100;
+		set $@QuizTFDrawn,0;
+	}
+	for (.@try = 0; .@try < 200; .@try++) {
+		.@id = rand(1,100);
+		if (!$@QuizTFUsed[.@id]) break;
+	}
+	if (.@try >= 200) {
+		for (.@id = 1; .@id <= 100; .@id++)
+			if (!$@QuizTFUsed[.@id]) break;
+	}
+	set $@QuizTFUsed[.@id],1;
+	set $@QuizTFDrawn,$@QuizTFDrawn + 1;
+	set $@Quizrand,.@id;
+	set $@GameQz$,$@QuizTF_Q$[.@id];
+	set $@GameAns,$@QuizTF_A[.@id] - 1;
+	return;
+}
+
+function	script	SYS1234quizeData	{
+	if ($@QuizMCDrawn >= 200) {
+		deletearray $@QuizMCUsed[1],200;
+		set $@QuizMCDrawn,0;
+	}
+	for (.@try = 0; .@try < 400; .@try++) {
+		.@id = rand(1,200);
+		if (!$@QuizMCUsed[.@id]) break;
+	}
+	if (.@try >= 400) {
+		for (.@id = 1; .@id <= 200; .@id++)
+			if (!$@QuizMCUsed[.@id]) break;
+	}
+	set $@QuizMCUsed[.@id],1;
+	set $@QuizMCDrawn,$@QuizMCDrawn + 1;
+	set $@Quizrand,.@id;
+	set $@GameQz$,$@QuizMC_Q$[.@id];
+	setarray $@NumAns$[1],$@QuizMC_O1$[.@id],$@QuizMC_O2$[.@id],$@QuizMC_O3$[.@id],$@QuizMC_O4$[.@id];
+	set $@GameAns,$@QuizMC_A[.@id];
+	// 題目與答案配對不變，只隨機調換畫面選項位置。
+	for (.@i = 4; .@i > 1; .@i--) {
+		.@j = rand(1,.@i);
+		.@temp$ = $@NumAns$[.@i];
+		set $@NumAns$[.@i],$@NumAns$[.@j];
+		set $@NumAns$[.@j],.@temp$;
+		if ($@GameAns == .@i) set $@GameAns,.@j;
+		else if ($@GameAns == .@j) set $@GameAns,.@i;
+	}
+	return;
+}
+
+new_4-1	mapflag	nopenalty			//死亡無懲罰
+new_4-1	mapflag	noteleport			//無法瞬移
+new_4-1	mapflag	nodrop				//無法扔道具
+new_4-1	mapflag	nomemo				//無法記憶地圖
+new_4-1	mapflag	monster_noteleport	//魔物無法瞬移
+new_4-1	mapflag	nosave				//無法儲存位置
+new_4-1	mapflag	nobranch			//無法使用樹枝
+new_4-1	mapflag	nochat				//無法開聊天室
+new_4-1	mapflag	novending			//無法開露天商店
+new_4-1	mapflag	notoken				//禁止使用不死之證
+new_4-1	mapflag	noicewall			//無法使用冰牆
+new_4-1	mapflag	noskill				//無法使用全部技能
+
+
+
+quiz_00,67,31,4	script	益智問答發放人員	769,{
+	mes "[益智問答工作人員]";
+	mes "你很厲害！能打到這裡，讓我給你一些獎勵吧！";
+	percentheal 100,100;
+	next;
+	mes "[益智問答工作人員]";
+	mes "我是負責發放獎品的";
+	mes "你將會獲得 1～3 顆遊戲轉蛋";
+	mes "你確定你要選擇獎品嗎？";
+	next;
+	menu "對，我要領獎品！",go,
+			"不了，讓我在考慮一下！",cancel;
+	go:
+		.@n = rand(1, 3);
+		.@gp = 0;
+		if (QuizGPDay != gettime(DT_YYYYMMDD)) {
+			QuizGPDay = gettime(DT_YYYYMMDD);
+			.@gp = 8;
+			#GAME_POINT += .@gp;
+			dispbottom "益智問答：遊戲積分 +" + .@gp + "（目前 " + #GAME_POINT + "）", 0xFFCC00;
+		}
+		if (checkweight(39084, .@n)) {
+			getitem 39084, .@n;
+			dispbottom "益智問答獎勵：獲得 遊戲轉蛋 x" + .@n + "。";
+		} else {
+			setarray .@mi[0], 39084;
+			setarray .@ma[0], .@n;
+			mail getcharid(0), "遊戲區", "遊戲轉蛋獎勵", "益智問答闖關獎勵：遊戲轉蛋 x" + .@n + "。背包空間或負重不足，改以郵件寄送。", 0, .@mi, .@ma;
+			dispbottom "背包空間或負重不足，遊戲轉蛋 x" + .@n + " 已寄到 RODEX 信箱。";
+		}
+		
+		warp "prontera",150,180;
+		end;
+		
+	cancel:
+		mes "[益智問答工作人員]";
+		mes "??怎麼 成就感意猶未盡嗎?";
+		close;
+		
+}

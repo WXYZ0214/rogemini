@@ -1,0 +1,393 @@
+//===== rAthena Script =======================================
+//= 悠諾城
+//===== By: ==================================================
+//= KitsuneStarwind, kobra_k88, L0ne_W0lf
+//===== Current Version: =====================================
+//= 1.5
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= [官方轉換]
+//= 悠諾城鎮 NPC
+//===== Additional Comments: =================================
+//= Added additional npcs.  Added Metto quest. [kobra_k88]
+//= Moved item quest to quest folder. Re-edited a majority of the npcs. [kobra_k88]
+//=a Removed duplicate npcs already found in the sage quest.
+//= Fixed & Spellchecked [massdriller]
+//= 1.3 Started updating Juno NPCs based on iRO. 10% complete.
+//= 1.3.2 Started updating Juno NPCs based on iRO. 30% complete.
+//= 1.3.3 Removed Noyee NPC (it's implemented in sleipnir_seal.txt)
+//= 1.4 Updated to Aegis 10.3 standards. [L0ne_W0lf]
+//=     Added Juno Airship Representative.
+//= 1.4a Corrected a Typo error (bugreport:716) [Samuray22]
+//= 1.5 Added Renewal coordinates for Payon and Izlude. [Euphy]
+//=     Split Soldier NPCs into Pre-RE/RE (sprite change).
+//============================================================
+
+// Juno
+//============================================================
+yuno,184,173,4	script	Freidrich#juno	729,{
+	if (rand(1,5) == 1) {
+		mes "[弗萊德里希]";
+		mes "^3355FF悠諾^000000 是由一股古老而神秘的力量懸浮在空中的。";
+		next;
+		mes "[弗萊德里希]";
+		mes "據說這股力量來自一個叫做 ^3355FF丘佩羅斯^000000 的古代文明遺跡，這個文明在悠諾之前很久就存在於此。";
+		next;
+		mes "[弗萊德里希]";
+		mes "研究顯示，悠諾的能量來源基於 ^3355FF尤米爾之心碎片^000000。我聽說這個能量源就在丘佩羅斯曾經存在的地方。";
+		next;
+		mes "[弗萊德里希]";
+		mes "由於許多學者來到悠諾研究和探索這個能量源，我們的城市基本上是眾所周知的學者聖地。";
+		close;
+	}
+	else {
+		mes "[弗萊德里希]";
+		mes "賢者之城，";
+		mes "^3355FF悠諾^000000 是由";
+		mes "三座島嶼組成的。";
+		next;
+		mes "[弗萊德里希]";
+		mes "分別是代表榮譽的索羅門島、代表繁榮的米涅塔島，以及代表知識的斯諾托拉島。";
+		next;
+		mes "[弗萊德里希]";
+		mes "每座島嶼的位置分別是";
+		mes "西北方：索羅門";
+		mes "東北方：斯諾托拉";
+		mes "南方：米涅塔。";
+		close;
+	}
+}
+
+yuno,337,227,4	script	Juno Granny#juno	103,{
+	mes "[老婆婆]";
+	if (rand(1,50) == 1) {
+		if (Zeny > 999) {
+			mes "那麼，你喜歡糖果嗎？";
+			next;
+			mes "^3355FF老婆婆遞給你一些糖果^000000。";
+			next;
+			mes "[老婆婆]";
+			mes "你已經做出了選擇。你拿不拿這顆糖果都無所謂。那完全不重要。你必須理解為什麼會這樣。";
+			next;
+			mes "[老婆婆]";
+			mes "這裡是 ^3355FF1,000 Zeny^000000。";
+			mes "你接受嗎？";
+			next;
+			if (select("接受:不接受") == 1) {
+				mes "[老婆婆]";
+				mes "*呵呵*";
+				mes "拿去吧~";
+				set Zeny, Zeny-1000;
+				getitem 529,1; //Candy
+				next;
+				mes "[老婆婆]";
+				mes "*呵呵*";
+				mes "那麼……";
+				mes "再見了~";
+				close;
+			}
+			mes "[老婆婆]";
+			mes "是的，沒錯。現在你必須問自己，為什麼不接受我給的糖果。";
+			close;
+		}
+		else {
+			mes "*呵呵呵*";
+			mes "時候到了。";
+			mes "那麼……";
+			close;
+		}
+	}
+	else {
+		mes "我是一位能預見一切的賢者老婆婆……";
+		next;
+		mes "[老婆婆]";
+		mes "你聽說過一隻長期出沒於悠諾附近的王級魔物嗎？它只被稱為 ^FF3355死亡之王^000000。";
+		next;
+		mes "[老婆婆]";
+		mes "傳說它來自亡者之國。它帶領許多不死系魔物，意圖引導活人到它冰冷的世界。";
+		next;
+		mes "[老婆婆]";
+		mes "你已經做出了是否要挑戰死亡之王的選擇。你現在需要做的，只是理解你為什麼做出這個決定。";
+		close;
+	}
+}
+
+yuno,328,239,4	script	Juno Fighter#juno	732,{
+	mes "[塞吉歐夫]";
+	mes "我的名字是塞吉歐夫，";
+	mes "是服侍老婆婆的";
+	mes "戰士。";
+	next;
+	mes "[塞吉歐夫]";
+	mes "我要告訴你關於 ^3355FF大嘴鳥王^000000 的事，牠是一種高等級的大嘴鳥。大嘴鳥王比大嘴鳥更快，而且相當具有攻擊性。";
+	next;
+	mes "[塞吉歐夫]";
+	mes "牠用強壯的鳥嘴攻擊，並且有許多大嘴鳥跟隨牠。大嘴鳥和大嘴鳥王之間的實力差距相當大。";
+	close;
+}
+
+yuno,343,68,4	script	Juno Despot#juno	730,{
+	mes "[尼諾]";
+	if (rand(1,1000) == 1) {
+		mes "你很幸運能由我來告訴你這個故事。這只有 ^FF33551/1000 的機率^000000 才會發生。";
+		next;
+		mes "[尼諾]";
+		mes "你現在所經歷的這個世界其實是虛構的！是時候讓你看看現實的真相了！";
+		next;
+		mes "[尼諾]";
+		mes "睜開你的眼睛！不要再被虛擬現實操控了！";
+		close2;
+		warp "prontera",182,206;
+		end;
+	}
+	mes "你聽說過一位埃及國王嗎？他曾被認為是神之子。他的名字是 ^3355FF法老王^000000。";
+	next;
+	mes "[尼諾]";
+	mes "傳說他是一位高強的術士，利用自己的力量詛咒無辜的人。據說他至今仍然存在，繼續對人們施加詛咒。";
+	next;
+	mes "[尼諾]";
+	mes "作為一名冒險者，你在旅途中可能會遇到他。請小心……";
+	close;
+}
+
+yuno,165,111,4	script	Juno Sage#juno	123,,{
+	mes "[夢之賢者]";
+	if (rand(1,50) == 25) {
+		if (Zeny > 4999) {
+			mes "看看我手中。我拿著兩種不同的藥草。";
+			next;
+			mes "[夢之賢者]";
+			mes "一種是 ^3355FF藍色藥草^000000，會讓你忘記現實，讓你留在這個虛擬現實中^000000。";
+			next;
+			mes "[夢之賢者]";
+			mes "另一種是 ^FF3355紅色藥草^000000，會向你揭示什麼是真實的。";
+			next;
+			mes "[夢之賢者]";
+			mes "無論你選哪一個，你都必須花費 ^3355FF5,000 Zeny^000000。現在，請選一個吧。";
+			next;
+			if (select("選擇 ^FF3355紅色藥草^000000:選擇 ^3355FF藍色藥草^000000。") == 1) {
+				mes "[夢之賢者]";
+				mes "既然你做出了選擇，你將忘記一切，並留在這個虛擬現實中。";
+				set Zeny, Zeny-5000;
+				getitem 507,1; //Red_Herb
+				close2;
+				warp "prontera",182,206;
+				end;
+			}
+			mes "[夢之賢者]";
+			mes "你將看到真相。";
+			set Zeny, Zeny-5000;
+			getitem 510,1; //Blue_Herb
+			close2;
+			warp "pay_dun03",200,222;
+			end;
+		}
+		else {
+			mes "嗯。很遺憾你錯過了一個幸運的機會。不過，我看得出你沒有足夠的財富來實現這個機緣。";
+			close;
+		}
+	}
+	else {
+		mes "^3355FF天啟^000000……";
+		mes "那是一個很久以前守護悠諾的機器人的名字。";
+		next;
+		mes "[夢之賢者]";
+		mes "由於它的人工智慧經過多年已經腐化，它再也無法分辨敵我。可悲的是，那個機器人現在只不過是一個沒有意識的怪物。";
+		close;
+	}
+}
+
+yuno,157,205,4	script	Juno Artisan#juno	54,{
+	mes "[工匠]";
+	mes "*嘟嘟囔囔……*";
+	next;
+	mes "[工匠]";
+	mes "喔，你好啊。讓我自我介紹一下。我是一名工匠，致力於傳承悠諾物品製作者的權利和義務。";
+	next;
+	switch(select("關於強力裝備:關於特殊物品:關於道地美食:結束對話")) {
+	case 1:
+		mes "[工匠]";
+		mes "讓我推薦 ^3355FF聖光盾^000000 和 ^3355FF聖光劍^000000，這些是十字軍的專用裝備。";
+		next;
+		mes "[工匠]";
+		mes "這些裝備非常輕便，而且能力充足。它們還擁有神聖的力量。";
+		next;
+		mes "[工匠]";
+		mes "因此，這些裝備對某些魔物，例如幽靈系或不死系，具有更強的威力。";
+		next;
+		mes "[工匠]";
+		mes "然而，由於它們的稀有性，傳說只有少數被選中的十字軍才能獲得這些物品。";
+		close;
+	case 2:
+		mes "[工匠]";
+		mes "它看起來像一張畫著同心圓和星星的簡單卷軸。雖然 ^FF3355破舊的魔法卷軸^000000 非常古老，但許多賢者為了研究目的而想要它。";
+		next;
+		mes "[工匠]";
+		mes "看來你可以在詠唱高級魔法時使用那個物品。";
+		close;
+	case 3:
+		mes "[工匠]";
+		mes "^3355FF年糕^000000！是的，那是一種深受許多人喜愛的傳統美食。關於年糕有許多老式市場的懷舊回憶。";
+		next;
+		mes "[工匠]";
+		mes "啊~";
+		mes "我真希望現在能吃一點年糕。";
+		close;
+	case 4:
+		mes "[工匠]";
+		mes "雖然悠諾被稱為賢者之城，但希望你明白普通人也在這裡生活和繁榮。請享受悠諾獨特的氛圍吧。";
+		close;
+	}
+}
+
+-	script	::JunoSoldier1	-1,{
+	mes "[悠諾士兵]";
+	mes "歡迎來到悠諾，高尚之城。";
+	next;
+	mes "[悠諾士兵]";
+	mes "附近有一種叫做熔岩巨人的魔物。這個巨人是從一顆石頭心臟形成的，當它被熔岩沖刷時，其力量被魔法放大了。";
+	next;
+	mes "[悠諾士兵]";
+	mes "從它身上滴落的熔岩非常燙，可以熔化由高品質鋼鐵製成的盔甲和武器。";
+	next;
+	mes "[悠諾士兵]";
+	mes "你遇到這個魔物時最好小心。它會在轉眼間損壞你的盔甲和武器。";
+	close;
+}
+
+-	script	::JunoSoldier2	-1,{
+	mes "[悠諾士兵]";
+	mes "歡迎來到悠諾，高尚之城。";
+	next;
+	mes "[悠諾士兵]";
+	mes "花臉草……";
+	mes "那個魔物看起來像從地面綻放的花朵。";
+	next;
+	mes "[悠諾士兵]";
+	mes "奇怪的是，它可以將身體延伸很長的距離。即使你離它很遠，它仍然構成威脅。";
+	next;
+	mes "[悠諾士兵]";
+	mes "這個魔物的名字來自一個故事，一位可憐的地理學家不幸在專心研究時被這個魔物吃掉了。";
+	close;
+}
+
+-	script	::JunoSoldier3	-1,{
+	mes "[悠諾士兵]";
+	mes "歡迎來到悠諾，高尚之城。";
+	next;
+	mes "[悠諾士兵]";
+	mes "在悠諾附近，有一個名叫「偽天使」的墮落天使。它假裝無辜，假裝祝福冒險者，然後毫無預警地從背後捅他們一刀。";
+	next;
+	mes "[悠諾士兵]";
+	mes "不要被它的外表所欺騙，否則你會惹上麻煩的。";
+	close;
+}
+
+-	script	::JunoSoldier4	-1,{
+	mes "[悠諾士兵]";
+	mes "歡迎來到悠諾，高尚之城。";
+	next;
+	mes "[悠諾士兵]";
+	mes "「山羊」是一種原本生活在高山上的羚羊，不知怎地變成了魔物的魔物。";
+	next;
+	mes "[悠諾士兵]";
+	mes "即使你設法躲過它的角，你仍然需要提防它強壯的腿。";
+	next;
+	mes "[悠諾士兵]";
+	mes "山羊的腿非常強壯，因為它不忙著屠殺無辜者時，總是在攀爬懸崖。";
+	close;
+}
+
+-	script	::JunoSoldier5	-1,{
+	mes "[悠諾士兵]";
+	mes "歡迎來到悠諾，高尚之城。";
+	next;
+	mes "[悠諾士兵]";
+	mes "你有沒有";
+	mes "見過大型傑洛比？";
+	mes "那些東西超大的！";
+	next;
+	mes "[悠諾士兵]";
+	mes "真難相信";
+	mes "竟然存在這麼大、";
+	mes "這麼閃亮的傑洛比！";
+	close;
+}
+
+-	script	::JunoSoldier6	-1,{
+	mes "[悠諾士兵]";
+	mes "歡迎來到悠諾，高尚之城。";
+	next;
+	mes "[悠諾士兵]";
+	mes "在賢者的武器中，有一把「反擊短劍」。";
+	next;
+	mes "[悠諾士兵]";
+	mes "它的使用僅限於賢者職業，能增加暴擊攻擊的機率。因此，對賢者來說，那把短劍不僅非常實用，還能讓他們在戰鬥中看起來很時尚。";
+	close;
+}
+
+-	script	::JunoSoldier7	-1,{
+	mes "[悠諾士兵]";
+	mes "歡迎來到悠諾，高尚之城。";
+	next;
+	mes "[悠諾士兵]";
+	mes "有一面名為「神聖使命」的聖盾，只有十字軍才能使用。";
+	next;
+	mes "[悠諾士兵]";
+	mes "它是一面狹長的盾牌，正面中央刻有天使翅膀。對惡魔和不死系魔物，它特別強大。";
+	close;
+}
+
+yuno,142,183,5	script	Airship Representative	100,{
+	mes "[飛艇代表]";
+	mes "您好，我在此向您介紹";
+	mes "關於悠諾飛艇的事，";
+	mes "我們計劃在不久的將來開始營運。";
+	next;
+	mes "[飛艇代表]";
+	mes "不幸的是，它仍在";
+	mes "開發中，我們尚未";
+	mes "完成測試。不過，";
+	mes "我們覺得有必要讓";
+	mes "熱切的顧客了解我們的";
+	mes "進展。";
+	next;
+	mes "[飛艇代表]";
+	mes "我們正在開發的飛艇將為您提供前往任何城鎮的便捷旅行。您還可以在空中欣賞風景。各地區的特產也將提供給您。";
+	next;
+	mes "[飛艇代表]";
+	mes "我們承諾一旦飛艇";
+	mes "開始營運，將為顧客";
+	mes "提供一趟精彩的";
+	mes "旅行體驗。在此期間，";
+	mes "我們提供特別的";
+	mes "傳送服務。";
+	next;
+	mes "[飛艇代表]";
+	mes "傳送費用為 1,800 Zeny，無論你想去哪裡都一樣。請告訴我你想要前往的目的地。";
+	next;
+	switch(select("普隆德拉:伊斯魯德:吉芬:夢羅克:斐揚:艾爾帕蘭:克魔島:取消")) {
+		case 1: callsub S_Warp,"prontera",116,72;
+		case 2: if (checkre(0)) callsub S_Warp,"izlude",128,98; else callsub S_Warp,"izlude",94,103;
+		case 3: callsub S_Warp,"geffen",120,39;
+		case 4: callsub S_Warp,"morocc",156,46;
+		case 5: if (checkre(0)) callsub S_Warp,"payon",162,59; else callsub S_Warp,"payon",69,100;
+		case 6: callsub S_Warp,"alberta",117,56;
+		case 7: callsub S_Warp,"comodo",209,143;
+		case 8: close;
+	}
+
+S_Warp:
+	if (Zeny >= 1800) {
+		set Zeny, Zeny-1800;
+		warp getarg(0),getarg(1),getarg(2);
+		end;
+	}
+	else {
+		mes "[飛艇代表]";
+		mes "很遺憾，您身上的 Zeny 不足。";
+		mes "請確認您持有的 Zeny 數量。";
+		close;
+	}
+}

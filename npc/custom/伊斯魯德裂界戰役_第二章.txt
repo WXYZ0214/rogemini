@@ -1,0 +1,409 @@
+//===== 自由仙境 Script =======================================
+//= 伊斯魯德裂界戰役-第二章「思念體前線」（instance Id 17 / 1@lhz）
+//= 入口：izlude 125,168 騎士團密使；二四六 20:00～23:30；選單可「前往護王戰場」→gef_fild13 150,235
+//= 1～6 人隊伍；本週伺服器 135 勝 + 個人 #SIEGE_ARC_ATTEND
+//= instance_db Id17 須維持 NoNpc:true（1@lhz 另有官方 Wolfchev NPC，不可複製進本）
+//= 2026-11-24：控制器為 -1 腳本＋callfunc 刷怪；關卡推進改看 mobcount（不依賴 OnMobDead 的 instance_id）
+//============================================================
+
+1@lhz	mapflag	nomemo
+1@lhz	mapflag	nowarp
+1@lhz	mapflag	nowarpto
+1@lhz	mapflag	noteleport
+1@lhz	mapflag	monster_noteleport
+1@lhz	mapflag	nosave	SavePoint
+1@lhz	mapflag	nobranch
+
+izlude,125,168,4	script	騎士團密使#iz_arc2	4_M_CRU_KNT,{
+	mes "[騎士團密使]";
+	mes "伊斯魯德裂界戰役相關事宜皆可向我詢問。";
+	next;
+	switch (select("思念體前線（第二章）:前往護王戰場（第三章）:離開")) {
+	case 1:
+		callsub L_Ch2Entry;
+		end;
+	case 2:
+		callfunc "F_ArcCh3_FieldWarpMenu";
+		end;
+	default:
+		close;
+	}
+	end;
+
+L_Ch2Entry:
+	.@wd = gettime(DT_DAYOFWEEK);
+	.@hr = gettime(DT_HOUR);
+	if (.@wd != 2 && .@wd != 4 && .@wd != 6) {
+		mes "[騎士團密使]";
+		mes "秘密徵召僅在週二、週四、週六進行。";
+		close;
+	}
+	if (.@hr < 20 || .@hr > 23 || (.@hr == 23 && gettime(DT_MINUTE) > 30)) {
+		mes "[騎士團密使]";
+		mes "入口開放時段為 20:00～23:30。";
+		close;
+	}
+	if (!$SIEGE_WEEK_WIN) {
+		mes "[騎士團密使]";
+		mes "本週伊斯魯德守城尚未取得勝利，無法受理徵召。";
+		close;
+	}
+	if (#SIEGE_ARC_ATTEND != $SIEGE_ARC_WOY) {
+		mes "[騎士團密使]";
+		mes "僅限曾參與本週守城（累積傷害達標）的冒險者。";
+		close;
+	}
+	.@woy = atoi(gettimestr("%Y%W", 7));
+	if (#SIEGE_CH2_WEEK != .@woy) {
+		#SIEGE_CH2_WEEK = .@woy;
+		#SIEGE_CH2_WEEK_CNT = 0;
+	}
+	if (#SIEGE_CH2_WEEK_CNT >= 3) {
+		mes "[騎士團密使]";
+		mes "本帳號本週通關次數已達上限（3）。";
+		close;
+	}
+	if (#SIEGE_CH2_DAY != gettime(DT_DAYOFYEAR)) {
+		#SIEGE_CH2_DAY = gettime(DT_DAYOFYEAR);
+		#SIEGE_CH2_DAY_CNT = 0;
+	}
+	if (#SIEGE_CH2_DAY_CNT >= 2) {
+		mes "[騎士團密使]";
+		mes "今日已挑戰 2 次，請明日再來。";
+		close;
+	}
+	mes "[騎士團密使]";
+	mes "里希塔樂方向的思念體前線需要你們。靜默出發，別張揚。";
+	next;
+	if (select("組隊進入（1～6 人）:離開") == 2)
+		close;
+	if (!getcharid(1)) {
+		mes "請先組成隊伍。";
+		close;
+	}
+	.@pid = getcharid(1);
+	.@iid = instance_id(IM_PARTY);
+	if (.@iid > 0 && instance_live_info(ILI_NAME, .@iid) == "思念體前線") {
+		if (!getinstancevar('arc2_mob_ready, .@iid))
+			callfunc "F_Arc2MobInit", .@iid;
+		close2;
+		instance_enter("思念體前線");
+		end;
+	}
+	if (!is_party_leader()) {
+		mes "僅隊長可開啟副本；若隊長已開，請關閉對話後再按密使進場。";
+		close;
+	}
+	.@pc = getpartymember(.@pid, 1, .@tmp);
+	if (.@pc < 1 || .@pc > 6) {
+		mes "此任務需要 1～6 名在線隊員（人數越少怪血越高）。";
+		close;
+	}
+	.@iid = instance_create("思念體前線", IM_PARTY);
+	if (.@iid <= 0) {
+		mes "建立副本失敗（" + .@iid + "）。";
+		close;
+	}
+	close2;
+	callsub L_Ch2Pull, .@iid;
+	end;
+
+L_Ch2Pull:
+	.@iid = getarg(0);
+	.@me = getcharid(3);
+	.@pid = getcharid(1);
+	.@cnt = getpartymember(.@pid, 1, .@pc);
+	getpartymember .@pid, 2, .@pa;
+	.@ok = 0;
+	.@woy = atoi(gettimestr("%Y%W", 7));
+	.@doy = gettime(DT_DAYOFYEAR);
+	for (.@i = 0; .@i < .@cnt; .@i++) {
+		.@ma = .@pa[.@i];
+		.@mc = .@pc[.@i];
+		if (!isloggedin(.@ma, .@mc))
+			continue;
+		if (!attachrid(.@ma))
+			continue;
+		if (#SIEGE_ARC_ATTEND != $SIEGE_ARC_WOY) {
+			dispbottom "【思念體前線】未符合本週守城參戰資格，無法進場。", 0xFF6666;
+			continue;
+		}
+		if (#SIEGE_CH2_WEEK != .@woy) {
+			#SIEGE_CH2_WEEK = .@woy;
+			#SIEGE_CH2_WEEK_CNT = 0;
+		}
+		if (#SIEGE_CH2_WEEK_CNT >= 3) {
+			dispbottom "【思念體前線】本週通關次數已達上限（3），無法進場。", 0xFF6666;
+			continue;
+		}
+		if (#SIEGE_CH2_DAY != .@doy) {
+			#SIEGE_CH2_DAY = .@doy;
+			#SIEGE_CH2_DAY_CNT = 0;
+		}
+		if (#SIEGE_CH2_DAY_CNT >= 2) {
+			dispbottom "【思念體前線】今日挑戰次數已達上限（2），無法進場。", 0xFF6666;
+			continue;
+		}
+		.@pull[.@ok] = .@ma;
+		.@pullc[.@ok] = .@mc;
+		.@ok++;
+	}
+	if (.@ok < 1) {
+		if (attachrid(.@me))
+			dispbottom "【思念體前線】沒有符合資格的隊員（目前 " + .@ok + "），副本已取消。", 0xFF6666;
+		instance_destroy .@iid;
+		return;
+	}
+	setinstancevar('arc2_party_n, .@ok, .@iid);
+	// 人數越少怪血越高（％）：6=100、5=108、4=125、3=150、2=190、1=235
+	if (.@ok == 1)
+		.@sc = 235;
+	else if (.@ok == 2)
+		.@sc = 190;
+	else if (.@ok == 3)
+		.@sc = 150;
+	else if (.@ok == 4)
+		.@sc = 125;
+	else if (.@ok == 5)
+		.@sc = 108;
+	else
+		.@sc = 100;
+	setinstancevar('arc2_hp_scale, .@sc, .@iid);
+	callfunc "F_Arc2MobInit", .@iid;
+	for (.@i = 0; .@i < .@ok; .@i++) {
+		if (attachrid(.@pull[.@i])) {
+			if (instance_enter("思念體前線", -1, -1, .@pullc[.@i], .@iid) != IE_OK)
+				dispbottom "【思念體前線】進場失敗，請再與密使對話。", 0xFF6666;
+		}
+	}
+	if (attachrid(.@me))
+		dispbottom "【思念體前線】副本已開啟，符合資格隊友已嘗試拉入場。", 0x66FF66;
+	return;
+}
+
+function	script	F_Arc2Scale	{
+	.@gid = getarg(0);
+	.@iid = getarg(1);
+	if (.@gid <= 0 || .@iid <= 0)
+		return;
+	.@sc = getinstancevar('arc2_hp_scale, .@iid);
+	if (.@sc <= 0)
+		.@sc = 100;
+	getunitdata .@gid, .@d;
+	setunitdata .@gid, UMOB_MAXHP, .@d[UMOB_MAXHP] * .@sc / 100;
+	setunitdata .@gid, UMOB_HP, .@d[UMOB_MAXHP] * .@sc / 100;
+	return;
+}
+
+function	script	F_Arc2MobInit	{
+	.@iid = getarg(0);
+	if (.@iid <= 0)
+		return;
+	if (getinstancevar('arc2_mob_ready, .@iid))
+		return;
+	.@map$ = instance_mapname("1@lhz", .@iid);
+	if (.@map$ == "") {
+		debugmes "[Arc2] F_Arc2MobInit empty map iid=" + .@iid;
+		return;
+	}
+	setinstancevar('arc2_phase, 0, .@iid);
+	setinstancevar('arc2_kills, 0, .@iid);
+	setinstancevar('arc2_need, 12, .@iid);
+	setinstancevar('arc2_pen_deadline, 0, .@iid);
+	setinstancevar('arc2_boss_on, 0, .@iid);
+	setinstancevar('arc2_done, 0, .@iid);
+	setinstancevar('arc2_paid, 0, .@iid);
+	setinstancevar('arc2_pay_at, 0, .@iid);
+	if (getinstancevar('arc2_hp_scale, .@iid) <= 0)
+		setinstancevar('arc2_hp_scale, 100, .@iid);
+	for (.@i = 0; .@i < 12; .@i++) {
+		$@mobid[0] = 0;
+		areamonster .@map$, 120, 105, 155, 145, "思念體滲透者", 31041, 1, "思念體前線#ctrl::OnMobDead";
+		callfunc "F_Arc2Scale", $@mobid[0], .@iid;
+	}
+	.@n = mobcount(.@map$, "思念體前線#ctrl::OnMobDead");
+	debugmes "[Arc2] MobInit iid=" + .@iid + " map=" + .@map$ + " mobs=" + .@n;
+	if (.@n < 1)
+		return;
+	setinstancevar('arc2_mob_ready, 1, .@iid);
+	.@found = 0;
+	for (.@i = 0; .@i < getarraysize($@ARC2_list); .@i++) {
+		if ($@ARC2_list[.@i] == .@iid)
+			.@found = 1;
+	}
+	if (!.@found)
+		$@ARC2_list[getarraysize($@ARC2_list)] = .@iid;
+	mapannounce .@map$, "【思念體前線】清除走廊敵軍 85% 以推進。", bc_map, "0x66CCFF";
+	return;
+}
+
+-	script	思念體前線#ctrl	-1,{
+OnInit:
+	initnpctimer;
+	debugmes "[Arc2] controller loaded (NoNpc-safe, mobcount phases)";
+	end;
+OnMobDead:
+	// 計數僅備援；關卡推進以 L_Tick 的 mobcount 為準（-1 NPC 上 instance_id() 常為 0）
+	.@iid = 0;
+	if (playerattached()) {
+		.@iid = instance_id();
+		if (.@iid <= 0)
+			.@iid = instance_id(IM_PARTY);
+		if (.@iid <= 0) {
+			.@m$ = strcharinfo(3);
+			for (.@k = getarraysize($@ARC2_list) - 1; .@k >= 0; .@k--) {
+				.@id = $@ARC2_list[.@k];
+				if (instance_mapname("1@lhz", .@id) == .@m$) {
+					.@iid = .@id;
+					break;
+				}
+			}
+		}
+	}
+	if (.@iid > 0)
+		setinstancevar('arc2_kills, getinstancevar('arc2_kills, .@iid) + 1, .@iid);
+	end;
+OnBossDead:
+	.@iid = 0;
+	if (playerattached()) {
+		.@iid = instance_id();
+		if (.@iid <= 0)
+			.@iid = instance_id(IM_PARTY);
+		if (.@iid <= 0) {
+			.@m$ = strcharinfo(3);
+			for (.@k = getarraysize($@ARC2_list) - 1; .@k >= 0; .@k--) {
+				.@id = $@ARC2_list[.@k];
+				if (instance_mapname("1@lhz", .@id) == .@m$) {
+					.@iid = .@id;
+					break;
+				}
+			}
+		}
+	}
+	if (.@iid <= 0 || getinstancevar('arc2_done, .@iid))
+		end;
+	setinstancevar('arc2_done, 1, .@iid);
+	.@map$ = instance_mapname("1@lhz", .@iid);
+	mapannounce .@map$, "【思念體前線】任務完成，正在結算……", bc_map, "0x66FF66";
+	sleep 2000;
+	if (!getinstancevar('arc2_paid, .@iid)) {
+		setinstancevar('arc2_paid, 1, .@iid);
+		callsub L_RewardAll, .@iid;
+	}
+	instance_destroy .@iid;
+	callsub L_Clean, .@iid;
+	end;
+OnTimer1000:
+	initnpctimer;
+	freeloop(1);
+	for (.@k = getarraysize($@ARC2_list) - 1; .@k >= 0; .@k--) {
+		.@iid = $@ARC2_list[.@k];
+		if (instance_live_info(ILI_NAME, .@iid) != "思念體前線") {
+			callsub L_Clean, .@iid;
+			continue;
+		}
+		callsub L_Tick, .@iid;
+	}
+	freeloop(0);
+	end;
+L_Tick:
+	.@iid = getarg(0);
+	if (getinstancevar('arc2_done, .@iid) && getinstancevar('arc2_paid, .@iid))
+		return;
+	.@map$ = instance_mapname("1@lhz", .@iid);
+	if (.@map$ == "")
+		return;
+	.@phase = getinstancevar('arc2_phase, .@iid);
+	.@need = getinstancevar('arc2_need, .@iid);
+	if (.@need < 1)
+		.@need = 12;
+	.@alive = mobcount(.@map$, "思念體前線#ctrl::OnMobDead");
+	if (.@phase == 0) {
+		if (.@alive * 100 / .@need <= 15) {
+			setinstancevar('arc2_phase, 1, .@iid);
+			killmonster .@map$, "思念體前線#ctrl::OnMobDead";
+			mapannounce .@map$, "【思念體前線】第二區：90 秒內清除 12 隻滲透者！", bc_map, "0xFFCC00";
+			setinstancevar('arc2_pen_deadline, gettimetick(2) + 90, .@iid);
+			setinstancevar('arc2_kills, 0, .@iid);
+			setinstancevar('arc2_need, 12, .@iid);
+			for (.@i = 0; .@i < 12; .@i++) {
+				$@mobid[0] = 0;
+				areamonster .@map$, 120, 105, 155, 145, "思念體滲透者", 31042, 1, "思念體前線#ctrl::OnMobDead";
+				callfunc "F_Arc2Scale", $@mobid[0], .@iid;
+			}
+			debugmes "[Arc2] phase 0->1 iid=" + .@iid + " alive0=" + .@alive + " wave2=" + mobcount(.@map$, "思念體前線#ctrl::OnMobDead");
+		}
+	} else if (.@phase == 1) {
+		if (.@alive <= 0) {
+			setinstancevar('arc2_phase, 2, .@iid);
+			mapannounce .@map$, "【思念體前線】Boss 房：擊倒思念體統御者！", bc_map, "0xFF6666";
+			$@mobid[0] = 0;
+			monster .@map$, 137, 135, "思念體統御者", 31062, 1, "思念體前線#ctrl::OnBossDead";
+			callfunc "F_Arc2Scale", $@mobid[0], .@iid;
+			setinstancevar('arc2_boss_on, 1, .@iid);
+			debugmes "[Arc2] phase 1->2 iid=" + .@iid + " boss=" + mobcount(.@map$, "思念體前線#ctrl::OnBossDead");
+		} else if (gettimetick(2) >= getinstancevar('arc2_pen_deadline, .@iid)) {
+			.@n = getmapunits(BL_PC, .@map$, .@a);
+			for (.@i = 0; .@i < .@n; .@i++) {
+				if (attachrid(.@a[.@i])) {
+					dispbottom "思念侵蝕造成 8% 生命損失！", 0xFF6666;
+					percentheal -8, 0;
+				}
+			}
+			setinstancevar('arc2_pen_deadline, gettimetick(2) + 10, .@iid);
+		}
+	} else if (.@phase == 2) {
+		if (getinstancevar('arc2_boss_on, .@iid) && !getinstancevar('arc2_done, .@iid) && mobcount(.@map$, "思念體前線#ctrl::OnBossDead") <= 0) {
+			setinstancevar('arc2_done, 1, .@iid);
+			mapannounce .@map$, "【思念體前線】任務完成，正在結算……", bc_map, "0x66FF66";
+			setinstancevar('arc2_pay_at, gettimetick(2) + 2, .@iid);
+			debugmes "[Arc2] phase 2 clear iid=" + .@iid;
+		} else if (getinstancevar('arc2_done, .@iid) && !getinstancevar('arc2_paid, .@iid) && getinstancevar('arc2_pay_at, .@iid) && gettimetick(2) >= getinstancevar('arc2_pay_at, .@iid)) {
+			setinstancevar('arc2_paid, 1, .@iid);
+			callsub L_RewardAll, .@iid;
+			instance_destroy .@iid;
+			callsub L_Clean, .@iid;
+			debugmes "[Arc2] rewarded iid=" + .@iid;
+		}
+	}
+	return;
+L_RewardAll:
+	.@iid = getarg(0);
+	.@map$ = instance_mapname("1@lhz", .@iid);
+	.@n = getmapunits(BL_PC, .@map$, .@a);
+	.@woy = atoi(gettimestr("%Y%W", 7));
+	.@doy = gettime(DT_DAYOFYEAR);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (!attachrid(.@a[.@i]))
+			continue;
+		if (#SIEGE_CH2_WEEK != .@woy) {
+			#SIEGE_CH2_WEEK = .@woy;
+			#SIEGE_CH2_WEEK_CNT = 0;
+		}
+		if (#SIEGE_CH2_DAY != .@doy) {
+			#SIEGE_CH2_DAY = .@doy;
+			#SIEGE_CH2_DAY_CNT = 0;
+		}
+		if (#SIEGE_CH2_WEEK_CNT >= 3 || #SIEGE_CH2_DAY_CNT >= 2) {
+			dispbottom "【思念體前線】通關但不發獎：本週或今日次數已達上限。", 0xFF6666;
+			continue;
+		}
+		#SIEGE_CH2_CLEAR = 1;
+		#SIEGE_CH2_CLEAR_WOY = .@woy;
+		#SIEGE_CH2_WEEK_CNT++;
+		#SIEGE_CH2_DAY_CNT++;
+		#DUNGEON_POINT += 25;
+		getitem 39254, 1;
+		if (achievementexists(51060) == 0)
+			achievementcomplete(51060);
+		dispbottom "【思念體前線】通關：副本積分 +25、攻城掠地箱 x1。", 0x66FF66;
+	}
+	return;
+L_Clean:
+	.@iid = getarg(0);
+	for (.@i = getarraysize($@ARC2_list) - 1; .@i >= 0; .@i--) {
+		if ($@ARC2_list[.@i] == .@iid)
+			deletearray $@ARC2_list[.@i], 1;
+	}
+	return;
+}

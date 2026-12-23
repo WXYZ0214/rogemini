@@ -1,0 +1,208 @@
+//===== rAthena Script ======================================= 
+//= 自訂末巴拉語言任務
+//===== By: ================================================== 
+//= sabernet09
+//===== Current Version: ===================================== 
+//= 1.1
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= 1.1 從官方末巴拉任務中移除 [Lupus]
+//============================================================ 
+
+prontera,145,290,5	script	Mason	742,{
+	mes "[Mason]";
+	if(umb_lang==0) goto L_NOT_GOT_QUEST;
+	if(umb_lang==2 || umb_mason==1) goto L_AGAIN;
+
+	mes "嘿，我來到普隆德拉尋找一位能夠從裝備槴抽取卡片的老女士。你知道我可以在哪裡找到她嗎？";
+	menu "知道",- "不知道",M_NO;
+
+	mes "喔，可以告訴我她在哪裡嗎？我會非常感激的。";
+	menu "劍士協會",-,"聖殿",M_Boo1,"普隆德拉騎士團",M_Boo2,"交易站",M_Boo3,"藥品店",M_Boo4,"旅館",M_Boo5,"武器店",M_DONE,"圖書館",M_Boo6,"職業介紹所",M_Boo7,"普隆德拉城堡",M_Boo8,"市政廳",M_Boo9;
+
+	next;
+	mes "[Mason]";
+	mes "嗯...我不知道她為什麼會在那裡...我去看看吧。";
+	close;
+M_Boo1:
+	next;
+	mes "[Mason]";
+	mes "哇，我從來不知道她是個宗教人士...我會去找她的，謝謝。";
+	close;
+M_Boo2:
+	next;
+	mes "[Mason]";
+	mes "嗯....你確定嗎？";
+	close;
+M_Boo3:
+	next;
+	mes "[Mason]";
+	mes "她為什麼要去那裡？我覺得你可能搞錯了。";
+	close;
+M_Boo4:
+	next;
+	mes "[Mason]";
+	mes "她在藥品店唯一需要的就是風?藥。她可能早就離開那裡了。";
+	close;
+M_Boo5:
+	next;
+	mes "[Mason]";
+	mes "我不覺得她需要去那裡，她就住在普隆德拉。";
+	close;
+M_Boo6:
+	next;
+	mes "[Mason]";
+	mes "喔，我明白了，如果她在學習的話我就不打擾她了。還是謝謝你。";
+	close;
+M_Boo7:
+	next;
+	mes "[Mason]";
+	mes "職業介紹所？我不這麼認為。請不要帶我在普隆德拉繞圈子！她早就是這裡的老師了。";
+	close;
+M_Boo8:
+	next;
+	mes "[Mason]";
+	mes "城堡啊，我不想進去...那不是我的風格。我不喜歡那種貴族的自以為是的感覺。";
+	close;
+M_Boo9:
+	next;
+	mes "[Mason]";
+	mes "哇，她變成普隆德拉的重要人物了嗎？我覺得她太忙了，沒空見我。我之後再試試吧。";
+	close;
+M_DONE:
+	next;
+	mes "[Mason]";
+	mes "喔，我聽說她的課程就在那附近...非常感謝！這是一點小心意作為答謝。";
+	getitem 7117,1;//物品：Torn_Spell_Book,
+	set umb_mason,1;
+	close;
+
+L_AGAIN:
+	emotion ET_THANKS;
+	mes "太好了，我找到她了！非常感謝你的幫忙！";
+	close;
+
+L_NOT_GOT_QUEST:
+	mes "嗨！我來到普隆德拉尋找一位老女士...但是...";
+	close;
+M_NO:
+	mes "喔..好吧..還是謝謝你。";
+	close;
+}
+
+aldebaran,153,212,1	script	Mojo	740,{
+	mes "[Mojo]";
+	if(umb_lang!=1) goto L_NOT_GOT_QUEST;
+	mes "糟糕！我弄丟了老師的^FF0000古老魔法書^000000！";
+	mes "我該怎麼辦...那些笨蘿魔女...";
+	if(umb_lang==1) set umb_mojo,1;
+	close;
+L_NOT_GOT_QUEST:
+	emotion ET_QUESTION;
+	mes "我弄丟了老師的書！我該怎麼辦...";
+	close;
+}
+
+amatsu,267,189,4	script	Marie	744,{
+	mes "[Marie]";
+	if(umb_lang==0) goto L_NOT_GOT_QUEST;
+	if(umb_lang==2 || umb_marie==1) goto L_AGAIN;
+	if(countitem(9001)>0 && countitem(643)>0) goto L_DONE;//物品：Poring_Egg, Pet_Incubator,
+	mes "你好，有什麼事嗎？";
+	next;
+	menu "沒什麼事。",M_NO,"你的老師叫我來的。",-;
+
+	mes "[Marie]";
+	mes "他想從我這裡得到什麼？";
+	emotion ET_QUESTION;
+	next;
+	mes "[Marie]";
+	mes "喔等等，我明白了...他想要回他的參考捲軸對吧？嗯，我還有點在用它...但是如果你能給我一個波林蛋和一個寵物孵化器，我就還給他。那些東西真的太可愛了！";
+	close;
+
+L_NOT_GOT_QUEST:
+	emotion ET_QUESTION;
+	mes "嗨！你找我有什麼事？";
+	close;
+
+M_NO:
+	mes "[Marie]";
+	mes "嗯...好吧？那再見了..";
+	close;
+
+L_DONE:
+	mes "喔你好啊，你有波林蛋和配套的寵物孵化器！這些是給我的嗎？";
+	menu "是的！",- "抱歉，不是。",M_DOH;
+
+	mes "[Marie]";
+	if(countitem(9001)==0 && countitem(643)==0) goto M_DOH;//物品：Poring_Egg, Pet_Incubator,
+	mes "太棒了！這是一點小心意作為回禮。";
+	delitem 9001,1;//物品：Poring_Egg,
+	delitem 643,1;//物品：Pet_Incubator,
+	getitem 7118,1;//物品：Torn_Scroll,
+	set umb_marie,1; //獲得撕碎捲軸
+	close;
+
+M_DOH:
+	mes "喔..噓...厹氣...";
+	close;
+
+L_AGAIN:
+	emotion ET_THANKS;
+	mes "太好了！我愛死波林了！";
+	close;
+}
+
+yuno,157,366,2	script	Wise Man Fabius	743,{
+	mes "[Fabius]";
+	if(event_umbala >= 3) set umb_lang,2; //你已從末巴拉族長那裡學會了末巴拉語言。所以這個任務已禁用
+	if(umb_lang<2) goto L_QUEST;
+	mes "你說得一口流利的末巴拉語！所以你永遠不會忘記末巴拉人的語言！";
+	close;
+L_QUEST:
+	if((countitem(1006) < 1) || (countitem(7118) < 1) || (countitem(7117) < 1)) goto L_DONE;//物品：Old_Magic_Book, Torn_Scroll, Torn_Spell_Book,
+	delitem 1006,1;	//物品：Old_Magic_Book,
+	delitem 7118,1;	//物品：Torn_Scroll,
+	delitem 7117,1;//物品：Torn_Spell_Book,
+	emotion ET_THANKS;
+	mes "喔，你帶回我的參考資料了，做得好。這些文物記載著世界各地遺蹟的資訊，從燃燒地獄般的岩?洞穴，到詠異陰森的妙林木。";
+	next;
+	mes "[Fabius]";
+	mes "不過廢話少說，你只是急著想要獎勵對吧？听起來可能不起眼，但我給你的獎勵是知識...";
+	next;
+	mes "[Fabius]";
+	mes "其實是關於末巴拉人的知識。他們以某種特別的方式與這個米德加爾德世界相連，只是我們還無法證實。有一個理論是他們可能像精靈一樣守護著古老的妙林木。";
+	next;
+	mes "[Fabius]";
+	mes "而我，儒諾的偉大智者，將教你他們的語言！";
+	next;
+	mes "^0000FF 學會了末巴拉語言！ ^000000";
+	set umb_lang,2;
+	//清除子任務
+	set umb_marie,0;
+	set umb_mason,0;
+	set umb_mojo,0;
+	//讓你能理解末巴拉人
+	//這是學會末巴拉語言的另一種方法
+	if(event_umbala < 3) set event_umbala,3;
+	close;
+L_DONE:
+	set umb_lang,1; //接受任務
+	mes "可惡！我的三個學生帶著我的參考資料跑了！嘿你！你能幫我把它們拿回來嗎？我會很樂意獎勵你的。";
+	next;
+	mes "[Fabius]";
+	mes "據我所知，他們在不同的城鎮裡各自發展。";
+	if(umb_marie==0 && umb_mason==0 && umb_mojo==0) goto L_NOT_MET;
+	if(umb_marie==1) mes "喔...你在亞瑪找到了瑪麗。";
+	if(umb_mojo==1) mes "你在艾爾巴蘭見到了莫奎？";
+	if(umb_mason==1) mes "那...梅森現在在普隆德拉...嗯...";
+	if(umb_marie==0) mes "我想知道我們的海洋女孩瑪麗在哪裡？";
+	if(umb_mojo==0) mes "莫奎應該在水附近的某個地方...";
+	if(umb_mason==0) mes "梅森又跑去哪裡了呢...";
+	mes "對了，告訴他們是我叫你去的";
+	close;
+L_NOT_MET:
+	mes "對了，告訴他們是我叫你去的，他們的名字是瑪麗、梅森和莫奎。";
+	close;
+}

@@ -1,0 +1,194 @@
+//===== rAthena 腳本 =======================================
+//= 卡拉瓊活動（聖誕戒指任務）
+//===== 作者：================================================
+//= Lupus (1.0)
+//===== 目前版本：============================================
+//= 1.2
+//===== 相容於：==============================================
+//= rAthena 專案；SVN r4880+
+//===== 描述：================================================
+//= 自訂活動：卡拉瓊（從12月8日到1月8日），聖誕節，新年快樂
+//===== 額外備註：============================================
+//= 1.0 已測試，完全正常運作。1.0a 修正了幾個錯字
+//= 1.1 重新加入 Mdef +1 和 Luk +1 到聖誕帽 [Lupus]
+//= 1.2 修正了雙引號未跳脫的問題 [brianluau]
+//============================================================
+
+prontera,156,174,4	script	Snower	713,{
+	mes "[Snower]";
+	if (Q_XMSRINGS == 2) {
+		mes "喔...是真的嗎？你幫了我妹妹 Sneewy？謝謝你。";
+	} else if (Q_XMSRINGS == 3) {
+		mes "Snoowy 派了一隻鳥帶了訊息給我。她告訴了我你幫忙的事...";
+		mes "我來告訴你魔法戒指的秘密。";
+		emotion ET_BEST;
+		next;
+		mes "[Snower]";
+		mes "它們只有在12月8日到1月8日之間才有魔法力量。";
+		next;
+		mes "[Snower]";
+		mes "順帶一提，只要戴上聖誕帽就能發現它們真正的力量。";
+		next;
+		mes "[Snower]";
+		mes "如果你同時戴上兩枚戒指，它們的力量會加倍。";
+		mes "祝你有美好的一天！";
+		close;
+	} else {
+		mes "嗨！我和兩個妹妹正在為三個節日準備禮物呢！";
+	}
+	emotion ET_CRY;
+	next;
+	menu "你的妹妹們在哪裡？",-, "什麼節日？",M_PR,"什麼禮物？",M_WRAP,"我能幫忙嗎？",M_QUEST;
+
+	mes "[Snower]";
+	mes "我妹妹 Sneewy 去了一個很遠的地方，為那裡貧窮的孩子們準備禮物...我不知道在哪裡。你應該問我姊姊和她的鳥兒們。";
+	next;
+	mes "[Snower]";
+	mes "我姊姊？她叫 Snoowy。她航向了一個綠色的島嶼...她在說什麼要送禮物給海豚之類的...";
+	close;
+
+M_PR:
+	mes "[Snower]";
+	mes "三個節日嗎？它們一個接著一個到來！";
+	mes "^000080聖誕節^000000、^FF0000卡拉瓊^000000和^008000跨年夜^000000！";
+	next;
+	mes "[Snower]";
+	mes "^FF0000卡拉瓊^000000？呵...這是一個古老的異教徒節慶。你知道的，他們在新年和聖誕節出現之前就慶祝這個節日了。";
+	next;
+	goto M_QUEST;
+
+M_WRAP:
+	mes "[Snower]";
+	mes "我妹妹們說所有的禮物應該看起來一樣。不然有些孩子可能會為了漂亮的禮物打架！";
+	next;
+	mes "[Snower]";
+	mes "你想讓我用灰色的紙把你的精美禮盒包起來嗎？";
+	next;
+	menu "請幫我包裝！",-, "不用了，謝謝。",M_QUEST;
+
+	set @prizes, countitem(664)+countitem(665)+countitem(666)+countitem(667);
+	if (@prizes == 0) {
+		mes "[Snower]";
+		mes "我沒看到你身上有精美禮盒裝的禮物...";
+		if(countitem(644))mes "你只有灰色的盒子。";
+		close;
+	}
+	delitem 664,countitem(664);
+	delitem 665,countitem(665);
+	delitem 666,countitem(666);
+	delitem 667,countitem(667);
+	getitem 644,@prizes;
+
+	mes "[Snower]";
+	mes "*沙沙聲* 給你。";
+	next;
+
+M_QUEST:
+	mes "[Snower]";
+	mes "希望你能盡快找到我妹妹們...她們需要幫忙。";
+	if (Q_XMSRINGS == 0) set Q_XMSRINGS,1;
+	close;
+
+OnInit:
+//聖誕帽
+	setitemscript 2236,"{ bonus bMdef,1; bonus bLuk,1; if(isequipped(2636,2637)){if(@xmr == gettime(DT_MINUTE))end; set @xmr,gettime(DT_MINUTE); misceffect EF_RAINBOW; end;} if(isequipped(2636)){if(@xmr == gettime(DT_MINUTE))end; set @xmr,gettime(DT_MINUTE); misceffect EF_SPHERE;} if(isequipped(2637)){if(@xmr == gettime(DT_MINUTE))end; set @xmr,gettime(DT_MINUTE); misceffect EF_ANGEL2;}}";
+//金色聖誕戒指
+	setitemscript 2636,"{ bonus bLoseSPWhenUnequip,30; if(isequipped(2236)==0)end; if(getskilllv(\"AL_HEAL\")){skill \"TF_HIDING\",4+isequipped(2637);}else{skill \"AL_HEAL\",1+4*isequipped(2637);} }";
+//銀色聖誕戒指
+	setitemscript 2637,"{ bonus bDamageWhenUnequip,40; if(isequipped(2236)==0)end; if(getskilllv(\"AL_TELEPORT\")){skill \"MC_IDENTIFY\",1;}else{skill \"AL_TELEPORT\",1+isequipped(2636);} }";
+	end;
+}
+
+louyang,224,249,4	script	Sneewy	717,{
+	mes "[Sneewy]";
+	if (Q_XMSRINGS == 0) {
+		mes "嗨！我在等我姊姊的鳥兒帶信來...";
+		emotion ET_CRY;
+		close;
+	}
+	if (Q_XMSRINGS == 1) {
+		mes "真希望我還有4個灰色禮盒給當地的孩子們...";
+		emotion ET_CRY;
+		next;
+		mes "[Sneewy]";
+		mes "喔，你好。我哥哥 Snower 都告訴你了嗎？";
+		next;
+		menu "這是你要的4個禮盒",-, "我不認識什麼雪什麼的...",M_END;
+
+		mes "[Sneewy]";
+		if (countitem(644) < 4) {
+			mes "給我4個給貧窮孩子的禮物...等等，你身上沒有4個！";
+			emotion ET_SORRY;
+			close;
+		}
+		set Q_XMSRINGS,2;
+		delitem 644,4;
+		getnameditem 2637,strcharinfo(0);
+		emotion ET_CHUPCHUP;
+		mes "謝謝你！這是我給你的小小心意！";
+		next;
+		mes "[Sneewy]";
+		mes "順帶一提，如果你戴上2枚不同的戒指，假日期間練等會更輕鬆！";
+		close;
+	}
+	emotion ET_THANKS;
+	mes "再次感謝！沒有孩子會在沒有禮物的情況下迎接節日！";
+	close;
+
+M_END:
+	mes "[Sneewy]";
+	mes "真可惜...我有一枚魔法聖誕戒指...我願意用它換4個禮盒...";
+	emotion ET_SWEAT;
+	close;
+}
+
+izlu2dun,133,160,2	script	Snoowy	714,{
+	mes "[Snoowy]";
+	if (Q_XMSRINGS == 0) {
+		mes "哈囉！你認識我哥哥和妹妹嗎？怎麼會不認識？我哥哥 Snower 在普隆德拉很有名！！問那裡的任何一個孩子就知道了。";
+		emotion ET_SCRATCH;
+		close;
+	}
+	if (Q_XMSRINGS == 1) {
+		mes "可惡...貧窮的孩子怎麼會比海洋夥伴們更重要呢..我錯了嗎？";
+		next;
+		mes "[Snoowy]";
+		mes "呃。你好啊。我妹妹 Sneewy 派鳥兒送了訊息給我。信被弄濕了，我只能看到她地址結尾的幾個字母...";
+		next;
+		mes "[Snoowy]";
+		mes "你看，結尾好像是 'yang'...嗯...她一定是拼錯了 'Al Doo Boryang'...";
+		close;
+	}
+	if (Q_XMSRINGS == 2) {
+		mes "你幫了我妹妹？真是太好了！";
+		next;
+		mes "[Snoowy]";
+		mes "但我也需要3個禮物給我的海洋夥伴朋友們...";
+		next;
+		menu "拿著這些禮物！",-, "我需要一點回報",M_END;
+
+		mes "[Snoowy]";
+		if (countitem(644) < 3) {
+			mes "哎呀！！你身上沒有3個灰色禮盒。";
+			emotion ET_SORRY;
+			close;
+		}
+		set Q_XMSRINGS,3;
+		delitem 644,3;
+		getnameditem 2636,strcharinfo(0);
+		emotion ET_CHUP;
+		mes "謝謝你！拿著這枚魔法戒指！";
+		close;
+	}
+	emotion ET_THANKS;
+	mes "喔...所有的海洋夥伴都向你表達感謝！他們超愛禮物的！！！";
+	if (rand(2))
+		mes "你不知道聖誕帽能揭示戒指的真正力量嗎？";
+	close;
+
+M_END:
+	mes "[Snoowy]";
+	mes "我願意用一枚金色魔法戒指換3個禮盒...";
+	emotion ET_SWEAT;
+	close;
+}

@@ -1,0 +1,317 @@
+//===== rAthena Script ======================================= 
+//= Bossnia Warp NPCs
+//===== By: ================================================== 
+//= Masao
+//===== Current Version: ===================================== 
+//= 1.3
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= Bossnia MVP event.
+//===== Additional Comments: ================================= 
+//= 1.0 Converted from the official script.
+//= 1.1 Optimized. [Euphy]
+//= 1.2 Moved spawns and warps (by Masao) to this file. [Euphy]
+//= 1.3 Added VIP features. [Euphy]
+//============================================================ 
+
+// Entrance NPCs
+//============================================================
+prontera,132,125,4	script	波斯尼亞職員#1	908,{
+	mes "[里斯]";
+	mes "你好？";
+	mes "我找到一些美麗的地方";
+	mes "在我環遊世界時。";
+	mes "我是個冒險者。";
+	mes "哈哈~";
+	next;
+	mes "[里斯]";
+	mes "什麼？我的名字是...";
+	mes "'Bossnia人員'？？不不...";
+	mes "嗯，我的名字不重要。";
+	mes "有時你該大方些。";
+	mes "沒時間考慮那種小事";
+	mes "當你必須專注於更重要的事時。";
+	next;
+	mes "[里斯]";
+	mes "嗯... 總之我想說... 些什麼..";
+	mes "在我旅行經過一些地方時，";
+	mes "我找到一個真的很可怕的地方。";
+	next;
+	mes "[里斯]";
+	mes "大多數時候你到一個地方，";
+	mes "會有一隻強大可怕的怪物。";
+	mes "不是嗎？";
+	next;
+	mes "[里斯]";
+	mes "但... 但... 在那裡...";
+	mes "那裡有很多可怕強大的怪物...";
+	mes "那真的很可怕。";
+	next;
+	mes "[里斯]";
+	mes "如果我反應慢一點... 幾秒鐘...";
+	mes "我可能就被殺了。";
+	next;
+	mes "[里斯]";
+	mes "什麼？";
+	mes "你想進去？";
+	mes "噢~ 夥計~ 你不懂我。";
+	mes "在那裡.......";
+	next;
+	mes "[里斯]";
+	mes "呃... 你已經知道了？";
+	mes "雖然你知道那地方，你還是想進去...";
+	mes "好，我送你過去。";
+	mes "但你去了之後，別懷";
+
+	// If the VIP system is enabled, players pay a Reset Stone for 5 entrances (with a choice of warps).
+	// If it's disabled, players pay 5,000z per entrance.
+	if (VIP_SCRIPT) {
+		mes "恨我。1個重置石可進入5次。";
+		next;
+		mes "[里斯]";
+		if (bossnia_event > 0) {
+			set .@type,1;
+			mes "剩餘進入次數: "+bossnia_event;
+		} else if (countitem(6320)) {
+			set .@type,2;
+			mes "你想去嗎？";
+		} else {
+			mes "你現在沒有票.....";
+			mes "所以之後帶重置石再來找我。";
+			close;
+		}
+		next;
+		if(select("進入:離開") == 2)
+			close;
+		set .@i, select("第一:第二:第三:第四");
+		switch(select("傳送1:傳送2:傳送3:傳送4")) {
+			case 1: set .@x,31; set .@y,208; break;
+			case 2: set .@x,31; set .@y,31; break;
+			case 3: set .@x,208; set .@y,31; break;
+			case 4: set .@x,208; set .@y,208; break;
+		}
+		if (.@type == 1)
+			set bossnia_event, bossnia_event-1;
+		else {
+			delitem 6320,1; //Premium_Reset_Stone
+			set bossnia_event,4;
+		}
+		specialeffect2 EF_MAXPOWER;
+		warp "bossnia_0"+.@i,.@x,.@y;
+		close;
+	} else {
+		mes "恨我。另外收費5000 zeny。";
+		next;
+		if (Zeny > 4999) {
+			mes "[里斯]";
+			mes "你真的想挑戰嗎？";
+			mes "好，選擇路線吧。";
+			next;
+			set .@i, select("第一:第二:第三:第四");
+			mes "[里斯]";
+			mes "保重，夥計~";
+			mes "別懷恨我。";
+			close2;
+			set Zeny, Zeny - 5000;
+			warp "bossnia_0"+.@i,rand(202,204),rand(202,204);
+			end;
+		} else {
+			mes "[里斯]";
+			mes "你錢不夠...";
+			mes "至少有5000 zeny再來。";
+			close;
+		}
+	}
+}
+geffen,124,169,4	duplicate(波斯尼亞職員#1)	波斯尼亞職員#2	908
+payon,165,150,4	duplicate(波斯尼亞職員#1)	波斯尼亞職員#3	908
+morocc,142,100,4	duplicate(波斯尼亞職員#1)	波斯尼亞職員#4	908
+lighthalzen,203,140,4	duplicate(波斯尼亞職員#1)	波斯尼亞職員#5	908
+rachel,132,144,4	duplicate(波斯尼亞職員#1)	波斯尼亞職員#6	908
+
+// Warp Portals
+//============================================================
+bossnia_01,204,204,0	warp	bossnia01	1,1,prontera,155,180
+bossnia_02,204,204,0	warp	bossnia02	1,1,prontera,155,180
+bossnia_03,204,204,0	warp	bossnia03	1,1,prontera,155,180
+bossnia_04,204,204,0	warp	bossnia04	1,1,prontera,155,180
+
+// Monster Spawns
+//============================================================
+
+//----------------------------------------------------------------------------
+// bossnia_01 - Bossnia
+//----------------------------------------------------------------------------
+bossnia_01,0,0	monster	加姆	1252,5,7200000
+bossnia_01,0,0	monster	暗夜籠罩	1768,2,7200000
+bossnia_01,0,0	monster	黑暗領主	1272,3,7200000
+bossnia_01,0,0	monster	二重身	1046,10,7200000
+bossnia_01,0,0	monster	德古拉	1389,5,1800000
+bossnia_01,0,0	monster	德雷克	1112,10,1800000
+bossnia_01,0,0	monster	德塔勒	1719,2,7200000
+bossnia_01,0,0	monster	瑪雅	1147,10,1800000
+bossnia_01,0,0	monster	女王蜂	1059,1,1800000
+bossnia_01,0,0	monster	巴風特	1039,10,1800000
+bossnia_01,0,0	monster	艾格尼姆賽妮亞	1658,10,1800000
+bossnia_01,0,0	monster	亞蒙拉	1511,1,1800000
+bossnia_01,0,0	monster	亞特洛斯	1785,10,1800000
+bossnia_01,0,0	monster	維斯珀	1685,2,7200000
+bossnia_01,0,0	monster	艾吉歐	1115,1,1800000
+bossnia_01,0,0	monster	奧西里斯	1038,10,7200000
+bossnia_01,0,0	monster	獸人之王	1190,10,7200000
+bossnia_01,0,0	monster	獸人英雄	1087,2,1800000
+bossnia_01,0,0	monster	武士幽靈	1492,1,3600000
+bossnia_01,0,0	monster	月光花	1150,1,3600000
+bossnia_01,0,0	monster	死者之王	1373,1,3600000
+bossnia_01,0,0	monster	克圖拉努斯	1779,2,7200000
+bossnia_01,0,0	monster	Kiel D-01	1734,2,7200000
+bossnia_01,0,0	monster	達納托斯幻影	1708,2,7200000
+bossnia_01,0,0	monster	達妮小姐	1688,1,3600000
+bossnia_01,0,0	monster	陶古卡	1583,1,3600000
+bossnia_01,0,0	monster	龜將軍	1312,10,7200000
+bossnia_01,0,0	monster	法老王	1157,2,3600000
+bossnia_01,0,0	monster	暴風騎士	1251,2,3600000
+bossnia_01,0,0	monster	墮落主教	1871,5,7200000
+bossnia_01,0,0	monster	弗雷歐尼	1159,10,7200000
+bossnia_01,0,0	monster	黃金盜蟲	1086,10,3600000
+bossnia_01,0,0	monster	邪惡蛇王	1418,10,7200000
+bossnia_01,0,0	monster	RSX-0806	1623,5,7200000
+bossnia_01,0,0	monster	十字刺客艾勒梅斯	1647,1
+bossnia_01,137,118,1,1	monster	白鐵匠霍華德	1648,1
+bossnia_01,122,195,1,1	monster	別西卜	1873,1
+bossnia_01,45,118,1,1	monster	別西卜	1873,1
+bossnia_01,196,122,1,1	monster	女武神蘭德格里斯	1751,1
+bossnia_01,142,61,1,1	monster	伊夫里特	1832,1
+
+//----------------------------------------------------------------------------
+// bossnia_02 - Bossnia
+//----------------------------------------------------------------------------
+bossnia_02,0,0	monster	加姆	1252,5,7200000
+bossnia_02,0,0	monster	暗夜籠罩	1768,2,7200000
+bossnia_02,0,0	monster	黑暗領主	1272,3,7200000
+bossnia_02,0,0	monster	二重身	1046,10,7200000
+bossnia_02,0,0	monster	德古拉	1389,5,1800000
+bossnia_02,0,0	monster	德雷克	1112,10,1800000
+bossnia_02,0,0	monster	德塔勒	1719,2,7200000
+bossnia_02,0,0	monster	瑪雅	1147,10,1800000
+bossnia_02,0,0	monster	女王蜂	1059,1,1800000
+bossnia_02,0,0	monster	巴風特	1039,10,1800000
+bossnia_02,0,0	monster	艾格尼姆賽妮亞	1658,10,1800000
+bossnia_02,0,0	monster	亞蒙拉	1511,1,1800000
+bossnia_02,0,0	monster	亞特洛斯	1785,10,1800000
+bossnia_02,0,0	monster	維斯珀	1685,2,7200000
+bossnia_02,0,0	monster	艾吉歐	1115,1,1800000
+bossnia_02,0,0	monster	奧西里斯	1038,10,7200000
+bossnia_02,0,0	monster	獸人之王	1190,10,7200000
+bossnia_02,0,0	monster	獸人英雄	1087,2,1800000
+bossnia_02,0,0	monster	武士幽靈	1492,1,3600000
+bossnia_02,0,0	monster	月光花	1150,1,3600000
+bossnia_02,0,0	monster	死者之王	1373,1,3600000
+bossnia_02,0,0	monster	克圖拉努斯	1779,2,7200000
+bossnia_02,0,0	monster	Kiel D-01	1734,2,7200000
+bossnia_02,0,0	monster	達納托斯幻影	1708,2,7200000
+bossnia_02,0,0	monster	達妮小姐	1688,1,3600000
+bossnia_02,0,0	monster	陶古卡	1583,1,3600000
+bossnia_02,0,0	monster	龜將軍	1312,10,7200000
+bossnia_02,0,0	monster	法老王	1157,2,3600000
+bossnia_02,0,0	monster	暴風騎士	1251,2,3600000
+bossnia_02,0,0	monster	墮落主教	1871,5,7200000
+bossnia_02,0,0	monster	弗雷歐尼	1159,10,7200000
+bossnia_02,0,0	monster	黃金盜蟲	1086,10,3600000
+bossnia_02,0,0	monster	邪惡蛇王	1418,10,7200000
+bossnia_02,0,0	monster	RSX-0806	1623,5,7200000
+bossnia_02,0,0	monster	十字刺客艾勒梅斯	1647,1
+bossnia_02,137,118,1,1	monster	白鐵匠霍華德	1648,1
+bossnia_02,122,195,1,1	monster	別西卜	1873,1
+bossnia_02,45,118,1,1	monster	別西卜	1873,1
+bossnia_02,196,122,1,1	monster	女武神蘭德格里斯	1751,1
+bossnia_02,142,61,1,1	monster	伊夫里特	1832,1
+
+//----------------------------------------------------------------------------
+// bossnia_03 - Bossnia
+//----------------------------------------------------------------------------
+bossnia_03,0,0	monster	加姆	1252,5,7200000
+bossnia_03,0,0	monster	暗夜籠罩	1768,2,7200000
+bossnia_03,0,0	monster	黑暗領主	1272,3,7200000
+bossnia_03,0,0	monster	二重身	1046,10,7200000
+bossnia_03,0,0	monster	德古拉	1389,5,1800000
+bossnia_03,0,0	monster	德雷克	1112,10,1800000
+bossnia_03,0,0	monster	德塔勒	1719,2,7200000
+bossnia_03,0,0	monster	瑪雅	1147,10,1800000
+bossnia_03,0,0	monster	女王蜂	1059,1,1800000
+bossnia_03,0,0	monster	巴風特	1039,10,1800000
+bossnia_03,0,0	monster	艾格尼姆賽妮亞	1658,10,1800000
+bossnia_03,0,0	monster	亞蒙拉	1511,1,1800000
+bossnia_03,0,0	monster	亞特洛斯	1785,10,1800000
+bossnia_03,0,0	monster	維斯珀	1685,2,7200000
+bossnia_03,0,0	monster	艾吉歐	1115,1,1800000
+bossnia_03,0,0	monster	奧西里斯	1038,10,7200000
+bossnia_03,0,0	monster	獸人之王	1190,10,7200000
+bossnia_03,0,0	monster	獸人英雄	1087,2,1800000
+bossnia_03,0,0	monster	武士幽靈	1492,1,3600000
+bossnia_03,0,0	monster	月光花	1150,1,3600000
+bossnia_03,0,0	monster	死者之王	1373,1,3600000
+bossnia_03,0,0	monster	克圖拉努斯	1779,2,7200000
+bossnia_03,0,0	monster	Kiel D-01	1734,2,7200000
+bossnia_03,0,0	monster	達納托斯幻影	1708,2,7200000
+bossnia_03,0,0	monster	達妮小姐	1688,1,3600000
+bossnia_03,0,0	monster	陶古卡	1583,1,3600000
+bossnia_03,0,0	monster	龜將軍	1312,10,7200000
+bossnia_03,0,0	monster	法老王	1157,2,3600000
+bossnia_03,0,0	monster	暴風騎士	1251,2,3600000
+bossnia_03,0,0	monster	墮落主教	1871,5,7200000
+bossnia_03,0,0	monster	弗雷歐尼	1159,10,7200000
+bossnia_03,0,0	monster	黃金盜蟲	1086,10,3600000
+bossnia_03,0,0	monster	邪惡蛇王	1418,10,7200000
+bossnia_03,0,0	monster	RSX-0806	1623,5,7200000
+bossnia_03,0,0	monster	十字刺客艾勒梅斯	1647,1
+bossnia_03,137,118,1,1	monster	白鐵匠霍華德	1648,1
+bossnia_03,122,195,1,1	monster	別西卜	1873,1
+bossnia_03,45,118,1,1	monster	別西卜	1873,1
+bossnia_03,196,122,1,1	monster	女武神蘭德格里斯	1751,1
+bossnia_03,142,61,1,1	monster	伊夫里特	1832,1
+
+//----------------------------------------------------------------------------
+// bossnia_04 - Bossnia
+//----------------------------------------------------------------------------
+bossnia_04,0,0	monster	加姆	1252,5,7200000
+bossnia_04,0,0	monster	暗夜籠罩	1768,2,7200000
+bossnia_04,0,0	monster	黑暗領主	1272,3,7200000
+bossnia_04,0,0	monster	二重身	1046,10,7200000
+bossnia_04,0,0	monster	德古拉	1389,5,1800000
+bossnia_04,0,0	monster	德雷克	1112,10,1800000
+bossnia_04,0,0	monster	德塔勒	1719,2,7200000
+bossnia_04,0,0	monster	瑪雅	1147,10,1800000
+bossnia_04,0,0	monster	女王蜂	1059,1,1800000
+bossnia_04,0,0	monster	巴風特	1039,10,1800000
+bossnia_04,0,0	monster	艾格尼姆賽妮亞	1658,10,1800000
+bossnia_04,0,0	monster	亞蒙拉	1511,1,1800000
+bossnia_04,0,0	monster	亞特洛斯	1785,10,1800000
+bossnia_04,0,0	monster	維斯珀	1685,2,7200000
+bossnia_04,0,0	monster	艾吉歐	1115,1,1800000
+bossnia_04,0,0	monster	奧西里斯	1038,10,7200000
+bossnia_04,0,0	monster	獸人之王	1190,10,7200000
+bossnia_04,0,0	monster	獸人英雄	1087,2,1800000
+bossnia_04,0,0	monster	武士幽靈	1492,1,3600000
+bossnia_04,0,0	monster	月光花	1150,1,3600000
+bossnia_04,0,0	monster	死者之王	1373,1,3600000
+bossnia_04,0,0	monster	克圖拉努斯	1779,2,7200000
+bossnia_04,0,0	monster	Kiel D-01	1734,2,7200000
+bossnia_04,0,0	monster	達納托斯幻影	1708,2,7200000
+bossnia_04,0,0	monster	達妮小姐	1688,1,3600000
+bossnia_04,0,0	monster	陶古卡	1583,1,3600000
+bossnia_04,0,0	monster	龜將軍	1312,10,7200000
+bossnia_04,0,0	monster	法老王	1157,2,3600000
+bossnia_04,0,0	monster	暴風騎士	1251,2,3600000
+bossnia_04,0,0	monster	墮落主教	1871,5,7200000
+bossnia_04,0,0	monster	弗雷歐尼	1159,10,7200000
+bossnia_04,0,0	monster	黃金盜蟲	1086,10,3600000
+bossnia_04,0,0	monster	邪惡蛇王	1418,10,7200000
+bossnia_04,0,0	monster	RSX-0806	1623,5,7200000
+bossnia_04,0,0	monster	十字刺客艾勒梅斯	1647,1
+bossnia_04,137,118,1,1	monster	白鐵匠霍華德	1648,1
+bossnia_04,122,195,1,1	monster	別西卜	1873,1
+bossnia_04,45,118,1,1	monster	別西卜	1873,1
+bossnia_04,196,122,1,1	monster	女武神蘭德格里斯	1751,1
+bossnia_04,142,61,1,1	monster	伊夫里特	1832,1

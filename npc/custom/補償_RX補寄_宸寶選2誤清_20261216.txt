@@ -1,0 +1,31 @@
+//============================================================
+//= RODEX 補回：宸寶 (aid 2000008 / cid 2001022)
+//= 選2補償誤清：4128 黃金蟲卡片 ×1、4441 墮落大神官卡片 ×1
+//= Flag: $RX_CB_G1SEL2_1216（原長名超過 32 字元無法 set_reg）
+//= 勿清 #FR_RX_HOLD2／$FR_RX_HOLD2_G1 等結案旗
+//= 2026-12-16 09:52 已寄出 mail 10072；旗標於同日補設
+//============================================================
+
+-	script	RxChenbaoG1Sel2Mail1216	-1,{
+OnInit:
+	if ($RX_CB_G1SEL2_1216) {
+		debugmes "RxChenbaoG1Sel2Mail1216: already done, skip";
+		end;
+	}
+	.sender$ = "系統補償";
+	.title$ = "選2補償誤清補回";
+	.body$ = "選2補償卡（黃金蟲／墮落大神官）於離線清卡時誤清，特此透過信箱補回，請於信箱領取。自由仙境營運團隊 敬上";
+	deletearray .@items[0], 10;
+	deletearray .@qtys[0], 10;
+	setarray .@items[0], 4128, 4441;
+	setarray .@qtys[0], 1, 1;
+	mail 2001022, .sender$, .title$, .body$, 0, .@items, .@qtys;
+	if (attachrid(2000008)) {
+		if (getcharid(0) == 2001022)
+			dispbottom "【系統補償】選2誤清補回已寄到信箱，請打開信箱領取。";
+		detachrid;
+	}
+	$RX_CB_G1SEL2_1216 = 1;
+	debugmes "RxChenbaoG1Sel2Mail1216: DONE mail cid=2001022 4128x1 4441x1";
+	end;
+}

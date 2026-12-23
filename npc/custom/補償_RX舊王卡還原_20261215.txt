@@ -1,0 +1,147 @@
+//============================================================================
+// 2026-12-15 RX 舊王卡還原（NEW-first 可標約 27 張）RODEX 腳本 mail
+// 來源：backup/rx_decompose_oldking_20261215/REPORT.md + old_decompose_NEWFIRST.csv
+// 禁止 INSERT mail／mail_attachments；只走腳本 mail（離線可寄）
+// 防重寄：mapreg $RX_OLDKING_MAIL_1215（寄完設 1；重載不再寄）
+// 用法：正式 map 開著時 @loadnpc 本檔 → 看 debugmes → @unloadnpcfile
+// 技術人員 7 種卡拆兩封（MAIL_MAX_ITEM=5）
+//============================================================================
+
+-	script	RxOldKingMail1215	-1,{
+OnInit:
+	if ($RX_OLDKING_MAIL_1215) {
+		debugmes "RxOldKingMail1215: already done ($RX_OLDKING_MAIL_1215=1), skip";
+		end;
+	}
+
+	.sender$ = "系統補償";
+	.title$ = "獎勵發放通知";
+	.body$ = "因 RX 切卡兌換誤將 12/9 前舊王卡分解，特此依紀錄補回對應卡片，請從信箱附件領取。造成不便敬請見諒。自由仙境營運團隊 敬上";
+	.@sent = 0;
+	.@mails = 0;
+
+	// 1) 買巴辣 cid=2000593 aid=2000316：4391x4 4393x2 4306x1 4183x1 4300x1
+	setarray .@i1[0], 4391, 4393, 4306, 4183, 4300;
+	setarray .@a1[0], 4, 2, 1, 1, 1;
+	mail 2000593, .sender$, .title$, .body$, 0, .@i1, .@a1;
+	.@mails++;
+	.@sent += 9;
+	if (attachrid(2000316)) {
+		if (getcharid(0) == 2000593)
+			dispbottom "【系統補償】舊王卡補發已寄到信箱，請打開信箱領取。";
+		detachrid;
+	}
+	debugmes "RxOldKingMail1215: mailed 買巴辣 cid=2000593 cards=9";
+
+	// 2) 自由仙境技術人員 cid=2000046 aid=2000000：7 種 → 兩封
+	setarray .@i2a[0], 4123, 4168, 4318, 4374, 4560;
+	setarray .@a2a[0], 1, 1, 1, 1, 1;
+	mail 2000046, .sender$, .title$, .body$, 0, .@i2a, .@a2a;
+	.@mails++;
+	setarray .@i2b[0], 4564, 4636;
+	setarray .@a2b[0], 1, 1;
+	mail 2000046, .sender$, .title$, .body$, 0, .@i2b, .@a2b;
+	.@mails++;
+	.@sent += 7;
+	if (attachrid(2000000)) {
+		if (getcharid(0) == 2000046)
+			dispbottom "【系統補償】舊王卡補發已寄到信箱，請打開信箱領取。";
+		detachrid;
+	}
+	debugmes "RxOldKingMail1215: mailed 技術人員 cid=2000046 cards=7 (2 mails)";
+
+	// 3) 小瑄 cid=2000411 aid=2000326：4197x4 4163x1
+	setarray .@i3[0], 4197, 4163;
+	setarray .@a3[0], 4, 1;
+	mail 2000411, .sender$, .title$, .body$, 0, .@i3, .@a3;
+	.@mails++;
+	.@sent += 5;
+	if (attachrid(2000326)) {
+		if (getcharid(0) == 2000411)
+			dispbottom "【系統補償】舊王卡補發已寄到信箱，請打開信箱領取。";
+		detachrid;
+	}
+	debugmes "RxOldKingMail1215: mailed 小瑄 cid=2000411 cards=5";
+
+	// 4) 緣投仔B cid=2000853 aid=2000655：4391x1
+	setarray .@i4[0], 4391;
+	setarray .@a4[0], 1;
+	mail 2000853, .sender$, .title$, .body$, 0, .@i4, .@a4;
+	.@mails++;
+	.@sent += 1;
+	if (attachrid(2000655)) {
+		if (getcharid(0) == 2000853)
+			dispbottom "【系統補償】舊王卡補發已寄到信箱，請打開信箱領取。";
+		detachrid;
+	}
+	debugmes "RxOldKingMail1215: mailed 緣投仔B cid=2000853 cards=1";
+
+	// 5) 沈萬三 cid=2000840 aid=2000655：4367x1
+	setarray .@i5[0], 4367;
+	setarray .@a5[0], 1;
+	mail 2000840, .sender$, .title$, .body$, 0, .@i5, .@a5;
+	.@mails++;
+	.@sent += 1;
+	if (attachrid(2000655)) {
+		if (getcharid(0) == 2000840)
+			dispbottom "【系統補償】舊王卡補發已寄到信箱，請打開信箱領取。";
+		detachrid;
+	}
+	debugmes "RxOldKingMail1215: mailed 沈萬三 cid=2000840 cards=1";
+
+	// 6) 段譽 cid=2000468 aid=2000372：4074x1
+	setarray .@i6[0], 4074;
+	setarray .@a6[0], 1;
+	mail 2000468, .sender$, .title$, .body$, 0, .@i6, .@a6;
+	.@mails++;
+	.@sent += 1;
+	if (attachrid(2000372)) {
+		if (getcharid(0) == 2000468)
+			dispbottom "【系統補償】舊王卡補發已寄到信箱，請打開信箱領取。";
+		detachrid;
+	}
+	debugmes "RxOldKingMail1215: mailed 段譽 cid=2000468 cards=1";
+
+	// 7) 九示愛趴趴走 cid=2001074 aid=2000822：4266x1
+	setarray .@i7[0], 4266;
+	setarray .@a7[0], 1;
+	mail 2001074, .sender$, .title$, .body$, 0, .@i7, .@a7;
+	.@mails++;
+	.@sent += 1;
+	if (attachrid(2000822)) {
+		if (getcharid(0) == 2001074)
+			dispbottom "【系統補償】舊王卡補發已寄到信箱，請打開信箱領取。";
+		detachrid;
+	}
+	debugmes "RxOldKingMail1215: mailed 九示愛趴趴走 cid=2001074 cards=1";
+
+	// 8) 捨命奪君子 cid=2000531 aid=2000316：4393x1
+	setarray .@i8[0], 4393;
+	setarray .@a8[0], 1;
+	mail 2000531, .sender$, .title$, .body$, 0, .@i8, .@a8;
+	.@mails++;
+	.@sent += 1;
+	if (attachrid(2000316)) {
+		if (getcharid(0) == 2000531)
+			dispbottom "【系統補償】舊王卡補發已寄到信箱，請打開信箱領取。";
+		detachrid;
+	}
+	debugmes "RxOldKingMail1215: mailed 捨命奪君子 cid=2000531 cards=1";
+
+	// 9) 配藥水 cid=2000815 aid=2000502：4054x1
+	setarray .@i9[0], 4054;
+	setarray .@a9[0], 1;
+	mail 2000815, .sender$, .title$, .body$, 0, .@i9, .@a9;
+	.@mails++;
+	.@sent += 1;
+	if (attachrid(2000502)) {
+		if (getcharid(0) == 2000815)
+			dispbottom "【系統補償】舊王卡補發已寄到信箱，請打開信箱領取。";
+		detachrid;
+	}
+	debugmes "RxOldKingMail1215: mailed 配藥水 cid=2000815 cards=1";
+
+	$RX_OLDKING_MAIL_1215 = 1;
+	debugmes "RxOldKingMail1215: DONE mails=" + .@mails + " card_slots_sum=" + .@sent + " flag=$RX_OLDKING_MAIL_1215=1";
+	end;
+}

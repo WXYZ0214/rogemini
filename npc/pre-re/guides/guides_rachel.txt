@@ -1,0 +1,116 @@
+//===== rAthena Script =======================================
+//= Rachel Guide
+//===== By: ==================================================
+//= L0ne_W0lf
+//===== Current Version: =====================================
+//= 1.2b
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= [Official Conversion]
+//= Rachel City guide
+//===== Additional Comments: =================================
+//= 1.0 First version. [L0ne_W0lf]
+//= 1.1 Change the while loops a bit. [L0ne_W0lf]
+//= 1.2 Deleted an Unnecessary "next;" [Samuray22]
+//	-Thanks to $ephiroth.
+//= 1.2a Fixed some errors with the loop[Samuray22]
+//	-Thanks to $ephiroth.
+//= 1.2b Deleted a unnecessary "end". [Samuray22]
+//============================================================
+
+rachel,138,146,5	script	拉赫導覽員	934,{
+	mes "[拉赫導覽員]";
+	mes "歡迎來到";
+	mes "亞拉娜菲爾茲的首都拉赫，";
+	mes "弗蕾亞女神的溫暖氣息降臨之處。";
+	mes "如果您是第一次";
+	mes "使用導覽服務，何";
+	mes "不先看看\"公告\"選單呢？";
+	set .@loop1,1;
+	while(.@loop1) {
+		next;
+		switch(select("村莊導覽:移除小地圖標記:公告:取消")) {
+		case 1:
+			mes "[拉赫導覽員]";
+			mes "只要是在拉赫的建築物，我都能告訴您位置。";
+			mes "那麼您想去哪裡呢？";
+			if (.@compass_check == 0) {
+				mes "您要我";
+				mes "標記地點";
+				mes "到您的小地圖上嗎？";
+				next;
+				if (select("是:否") == 1) set .@compass_check,1;
+			}
+			set .@loop2,1;
+			while(.@loop2) {
+				if (.@wait_button_chk == 0) set .@wait_button_chk,1;
+				else next;
+
+				switch(select("切修姆尼爾:旅館:武器店:道具店:機場:取消")) {
+				case 1:
+					mes "[拉赫導覽員]";
+					mes "切修姆尼爾是弗蕾亞女神化身——教皇所居住的聖地。";
+					mes "往北走就能找到那棟建築。";
+					if (.@compass_check == 1) viewpoint 1,150,249,1,0xFF0000;
+					break;
+				case 2:
+					mes "[拉赫導覽員]";
+					mes "您可以在旅館中消除旅途的疲勞。";
+					mes "我左邊那棟建築就是旅館。";
+					if (.@compass_check == 1) viewpoint 1,115,149,2,0xFF00FF;
+					break;
+				case 3:
+					mes "[拉赫導覽員]";
+					mes "您想看看拉赫賣的武器嗎？";
+					mes "武器店位於西門附近。";
+					if (.@compass_check == 1) viewpoint 1,42,87,3,0x99FFFF;
+					break;
+				case 4:
+					mes "[拉赫導覽員]";
+					mes "拉赫道具店賣最高品質的藥水。";
+					mes "位於西門附近。";
+					if (.@compass_check == 1) viewpoint 1,83,78,4,0x0000FF;
+					break;
+				case 5:
+					mes "[拉赫導覽員]";
+					mes "機場位於東門外。";
+					if (.@compass_check == 1) viewpoint 1,273,125,5,0x00FF00;
+					break;
+				case 6:
+					mes "[拉赫導覽員]";
+					mes "如果您想清除小地圖上所有的標記，";
+					mes "只要再問我，選擇\"移除小地圖標記\"選單。";
+					set .@loop2,0;
+					break;
+				}
+			}
+			break;
+
+		case 2:
+			viewpoint 2,150,249,1,0xFF0000;
+			viewpoint 2,115,149,2,0xFF00FF;
+			viewpoint 2,42,87,3,0x99FFFF;
+			viewpoint 2,83,78,4,0x0000FF;
+			viewpoint 2,273,125,5,0x00FF00;
+			mes "[拉赫導覽員]";
+			mes "好了，標記都清除了。如果您還有更多地點要問，請告訴我。";
+			break;
+		case 3:
+			mes "[拉赫導覽員]";
+			mes "使用''村莊導覽''選單時，";
+			mes "建築物位置會標記在螢幕右上角的小地圖上。";
+			mes "如果看不到小地圖，請使用快捷鍵''ctrl+tab''或按基本資訊視窗中的''地圖''按鈕，好嗎？";
+			mes "如果看不到整個村莊地圖，也可以用''-''按鈕縮小地圖。";
+			break;
+		case 4:
+			mes "[拉赫導覽員]";
+			mes "祝您有一趟美好的旅程";
+			mes "在亞拉娜菲爾茲。";
+			close2;
+			set .@loop1,0;
+			break;
+		}
+	}
+	close;
+}

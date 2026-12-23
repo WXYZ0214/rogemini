@@ -1,0 +1,77 @@
+//============================================================
+// 維護倒數控制器（隨身管家 GM 功能呼叫）
+// 公告節奏：每 10 分鐘 → 最後 30 分每 5 分鐘 → 最後 5 分每 1 分鐘 → 最後 30 秒關鍵秒數
+// 維護內容由 GM 分段輸入（$maint_line1$～8$）；廣播用 maint_broadcast（flag=0 + 色碼字串）
+// 計時用 NPC initnpctimer（勿用 addtimer：donpcevent 無玩家 rid 會掛不上）
+//============================================================
+
+-	script	維護倒數控制器	-1,{
+OnInit:
+	// @reloadscript 後若維護仍排定中，恢復計時
+	if ($maint_active && !$maint_shutdown_done) {
+		stopnpctimer "維護倒數控制器";
+		initnpctimer "維護倒數控制器";
+	}
+	end;
+
+OnStart:
+	if (!$maint_active) end;
+	$maint_last_announced_min = -1;
+	$maint_last_announced_sec = -1;
+	stopnpctimer "維護倒數控制器";
+	initnpctimer "維護倒數控制器";
+	end;
+
+OnTimer1000:
+	if (!$maint_active) {
+		stopnpctimer "維護倒數控制器";
+		end;
+	}
+	.@left = $maint_shutdown_tick - gettimetick(2);
+	if (.@left <= 0) {
+		callsub S_DoShutdown;
+		end;
+	}
+	.@sched_time$ = $maint_sched_hour + ":" + sprintf("%02d", $maint_sched_min);
+	if (.@left <= 30) {
+		// 最後 30 秒：勿每秒廣播（客戶端 ZC_BROADCAST2 連發會錯位亂碼）
+		if (.@left == 30 || .@left == 20 || .@left == 15 || .@left == 10 ||
+			.@left == 5 || .@left == 4 || .@left == 3 || .@left == 2 || .@left == 1) {
+			if (.@left != $maint_last_announced_sec) {
+				$maint_last_announced_sec = .@left;
+				callfunc "maint_broadcast", "【系統公告】伺服器將於 " + .@left + " 秒後關閉進行維護！", 0xFF3333;
+			}
+		}
+	} else {
+		.@min_left = (.@left + 59) / 60;
+		if (.@left <= 300) {
+			// 最後 5 分鐘：每 1 分鐘
+			.@mark = .@min_left;
+		} else if (.@left <= 1800) {
+			// 最後 30 分鐘：每 5 分鐘
+			.@mark = (.@min_left / 5) * 5;
+		} else {
+			// 其餘時間：每 10 分鐘
+			.@mark = (.@min_left / 10) * 10;
+		}
+		if (.@mark > 0 && .@mark != $maint_last_announced_min) {
+			$maint_last_announced_min = .@mark;
+			callfunc "maint_announce_with_content", "伺服器將於 " + .@mark + " 分鐘後（" + .@sched_time$ + "）進行維護，預計維護 " + $maint_duration_min + " 分鐘。", 0xFF8800;
+		}
+	}
+	stopnpctimer "維護倒數控制器";
+	initnpctimer "維護倒數控制器";
+	end;
+
+S_DoShutdown:
+	if ($maint_shutdown_done) end;
+	$maint_shutdown_done = 1;
+	stopnpctimer "維護倒數控制器";
+	callfunc "maint_announce_with_content", "伺服器現在進入維護，感謝各位玩家遊玩！預計維護 " + $maint_duration_min + " 分鐘。", 0xFF0000;
+	sleep 2000;
+	atcommand "@kickall";
+	sleep 2000;
+	$maint_active = 0;
+	atcommand "@mapexit";
+	end;
+}

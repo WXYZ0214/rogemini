@@ -1,0 +1,818 @@
+//===== rAthena Script =======================================
+//= 第二次探查歐斯 Operation
+//===== Description: =========================================
+//= [Walkthrough Conversion]
+//= Episode 17.1 - 第二次探查歐斯 Operation
+//= 第二次探查歐斯
+//===== Changelog: ===========================================
+//= 1.0 Initial release [crazyarashi]
+//= 1.1 Optimizations and cleanup [Everade]
+//============================================================
+
+//============================================================
+// FreeRO: 普隆德拉副本區入口（免 EP17.1 主線直接挑戰日常刷王版 第二次探查歐斯）
+//============================================================
+prontera,64,58,5	script	第二次探查歐斯入口#os	4_M_ILYA,{
+	if (BaseLevel < 110) {
+		mes "[行動負責人]";
+		mes "第二次探查歐斯至少需要 110 級才能進入。";
+		close;
+	}
+	.@party_id = getcharid(1);
+	if (.@party_id < 1) {
+		mes "[行動負責人]";
+		mes "請先組成隊伍再進入第二次探查歐斯。";
+		close;
+	}
+	.@md_name$ = "第二次探查歐斯";
+	.@reenter = 0;
+	if (callfunc("F_REInstCanReenter", .@md_name$)) .@reenter = 1; else if (checkquest(12455,PLAYTIME) >= 0) erasequest 12455; // FreeRO daily-count: no cooldown
+	switch (checkquest(12455,PLAYTIME)) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		if (callfunc("F_REInstCanReenter", .@md_name$)) {
+			.@reenter = 1;
+			break;
+		}
+		mes "[行動負責人]";
+		mes "你目前在第二次探查歐斯的冷卻時間中，請稍後再試。";
+		close;
+	case 2:
+		erasequest 12455;
+		break;
+	}
+	mes "[行動負責人]";
+	if (.@reenter)
+		mes "你先前進入的「第二次探查歐斯」仍在進行中，要重新返回嗎？";
+	else
+		mes "準備好挑戰「第二次探查歐斯」（Lv110+，免主線直接開打米格爾）了嗎？";
+	switch (select((!.@reenter && is_party_leader() ? "建立第二次探查歐斯副本" : ""), (.@reenter ? "重新返回第二次探查歐斯" : "進入第二次探查歐斯"), "取消")) {
+	case 1:
+		if (instance_create(.@md_name$) < 1) {
+			dispbottom "副本「第二次探查歐斯」建立失敗（可能已有進行中的副本）。";
+			close;
+		}
+		mes "[行動負責人]";
+		mes "第二次探查歐斯已開啟，請直接點「進入第二次探查歐斯」（隊長進場將自動拉入同地圖隊員）。";
+		close;
+	case 2:
+		.@src_map$ = strcharinfo(3);
+		switch (instance_enter(.@md_name$)) {
+		case IE_OK:
+			if (!.@reenter) {
+				if (isbegin_quest(12454) > 0)
+					erasequest 12454;
+				setquest 12454;
+				setquest 12455;
+				callfunc "F_REInstMarkEntered", .@md_name$;
+			}
+			mapannounce "prontera", strcharinfo(0) + "（隊伍：" + getpartyname(.@party_id) + "）正在進入「第二次探查歐斯」。", bc_map, 0x00FF99;
+			callfunc "F_REInstPullParty", .@md_name$, .@src_map$, 110, 12455, 0, 0, 8;
+			end;
+		case IE_NOINSTANCE:
+			mes "[行動負責人]";
+			mes "隊伍尚未建立第二次探查歐斯副本，請由隊長先建立。";
+			close;
+		default:
+			mes "[行動負責人]";
+			mes "無法進入副本，請確認組隊狀態後再試。";
+			close;
+		}
+	case 3:
+		close;
+	}
+OnInit:
+	waitingroom "[T2] 第二次探查歐斯",0;
+	end;
+}
+
+1@os_a,1,1,0	script	#os_occupation_control	HIDDEN_WARP_NPC,{
+	end;
+
+OnInstanceInit:
+	'map$ = instance_mapname("1@os_a");
+	for (.@i = 1; .@i < 26; .@i++)
+		disablenpc instance_npcname("#ocp_rebel_" + .@i);
+	hideonnpc instance_npcname("艾絲特#171_ocp_0");
+	disablenpc instance_npcname("#171_ocp_dev_0");
+	disablenpc instance_npcname("#171_ocp_dev_1");
+	disablenpc instance_npcname("#171_ocp_wrp_0");
+	disablenpc instance_npcname("#171_ocp_wrp_1");
+	disablenpc instance_npcname("#171_ocp_wrp_2");
+	disablenpc instance_npcname("#171_ocp_miguel");
+	disablenpc instance_npcname("艾絲特#171_ocp_1");
+	disablenpc instance_npcname("行動負責人#171_osd");
+	end;
+
+OnStory01:
+	donpcevent instance_npcname("#171_ocp_mob") + "::OnPoisonStory";
+	for (.@i = 1; .@i < 26; .@i++)
+		enablenpc instance_npcname("#ocp_rebel_" + .@i);
+	enablenpc instance_npcname("#171_ocp_dev_0");
+	sleep2 1000;
+	hideoffnpc instance_npcname("艾絲特#171_ocp_0");
+	doevent instance_npcname("艾絲特#171_ocp_0") + "::OnEvent";
+	end;
+
+OnStory02:
+	for (.@i = 1; .@i < 26; .@i++)
+		hideonnpc instance_npcname("#ocp_rebel_" + .@i);
+	disablenpc instance_npcname("艾絲特#171_ocp_0");
+	sleep2 1500;
+	donpcevent instance_npcname("#171_ocp_mob") + "::OnSummonStory01";
+	doevent instance_npcname("#171_ocp_dev_0") + "::OnEvent01";
+	end;
+
+OnStory03:
+	enablenpc instance_npcname("#171_ocp_dev_1");
+	for (.@i = 1; .@i < 26; .@i++)
+		disablenpc instance_npcname("#ocp_rebel_" + .@i);
+	end;
+
+OnDaily01:
+	'osd = 1;
+	donpcevent instance_npcname("#171_ocp_mob") + "::OnSummon";
+	donpcevent instance_npcname("#171_ocp_mob") + "::OnPoisonDaily";
+	end;
+}
+
+1@os_a,30,352,0	script	#os_occupation_ev_0	HIDDEN_WARP_NPC,4,4,{
+	end;
+
+OnTouch:
+	if (!is_party_leader())
+		end;
+	disablenpc();
+	disablenpc instance_npcname("#os_occupation_ev_1");
+	doevent instance_npcname("#os_occupation_control") + "::OnStory01";
+	end;
+}
+
+1@os_a,335,34,0	script	#os_occupation_ev_1	HIDDEN_WARP_NPC,6,6,{
+	end;
+
+OnTouch:
+	if ('osd)
+		end;
+	disablenpc();
+	disablenpc instance_npcname("#os_occupation_ev_0");
+	doevent instance_npcname("#os_occupation_control") + "::OnDaily01";
+	disablenpc instance_npcname("艾絲特#171_ocp_0");
+	end;
+}
+
+1@os_a,30,360,3	script	艾絲特#171_ocp_0	4_F_ESTLOVELOY,{
+	cutin "ep162_est01",2;
+	mes "[艾絲特]";
+	mes "專心聽簡報。";
+	close3;
+
+OnEvent:
+	sleep2 1000;
+	npctalk "艾絲特：我確認前方有生化氣體擴散，目前正在處理。";
+	sleep2 2000;
+	npctalk "太靠近的話會立刻喪命，所以處理完成前不要移動……";
+	sleep2 2000;
+	npctalk "艾絲特：首先我們得在這裡建立據點。目前還不知道附近潛伏著多少敵人。";
+	sleep2 2000;
+	npctalk "艾絲特：情報不多，因此我們有責任去蒐集。接下來分成 3 組，開始清剿這個地方。";
+	sleep2 2000;
+	npctalk "艾絲特：阿爾法小隊，開始搜索南側水道附近。";
+	sleep2 2000;
+	npctalk "艾絲特：布拉沃小隊，和我一起清查東側邊界。";
+	sleep2 2000;
+	npctalk "艾絲特：回聲小隊負責支援，聽從" + strcharinfo(0) + "的指揮。你們要封鎖這裡，阻止敵人外逃。";
+	sleep2 2000;
+	npctalk "艾絲特：雖然應該不至於需要支援，但若發生狀況就會呼叫回聲小隊。";
+	sleep2 2000;
+	mapannounce 'map$,"化學處理單元：沼氣設施鎖定完成。殘餘氣體將持續數分鐘。",bc_map,0xFFCC00;
+	sleep2 2000;
+	npctalk "艾絲特：時間到了，出發。" + strcharinfo(0) + "的隊伍負責支援，留在這裡待命並回應通訊。";
+	sleep2 2000;
+	doevent instance_npcname("#os_occupation_control") + "::OnStory02";
+	end;
+}
+
+1@os_a,29,360,3	script	#171_ocp_dev_0	4_SCR_MT_ROBOTS,{
+	if ('ocp >= 5) {
+		mes "## 收到訊息 ##";
+		mes "## 阿爾法小隊最後一次通訊位置：奧斯卡 西拉 52 177 ##";
+		navigateto("1@os_a",52,177);
+		close;
+	}
+	switch ('ocp) {
+	case 1:
+		mes "## 輸入訊息 ##";
+		next;
+		setarray .@input$,
+		"Engaging with mutants on north.","Engaging with small mutants.","Ah~! I want to go home!";
+		.@menu$ = implode(.@input$,":");
+		.@s = select(.@menu$) - 1;
+		'ocp = 2;
+		mapannounce 'map$,strcharinfo(0) + " : " + .@input$[.@s],bc_map,0xEE66EE;
+		doevent instance_npcname(strnpcinfo(0)) + "::OnEvent02";
+		close;
+	case 3:
+		mes "## 輸入訊息 ##";
+		next;
+		setarray .@input$,
+		"Echo is fighting too. Requesting for support.","There was an engagement, but it's over.","Save me!";
+		.@menu$ = implode(.@input$,":");
+		.@s = select(.@menu$) - 1;
+		'ocp = 4;
+		mapannounce 'map$,strcharinfo(0) + " : " + .@input$[.@s],bc_map,0xEE66EE;
+		doevent instance_npcname(strnpcinfo(0)) + "::OnEvent03";
+		close;
+	default:
+		mes "## 無通訊狀態 ##";
+		close;
+	}
+	end;
+
+OnEvent01:
+	mapannounce 'map$,"阿爾法：阿爾法正在接近南方。發現數名突變體朝北方艾可前進。",bc_map,0xCCCC00;
+	sleep2 3000;
+	mapannounce 'map$,"艾絲特：接收靈敏度良好，艾可準備應變，有狀況立刻回報。",bc_map,0x00EEEE;
+	sleep2 3000;
+	mapannounce 'map$,"阿爾法：阿爾法在南方排水道發現數名突變體。我們準備交戰。",bc_map,0xCCCC00;
+	sleep2 4000;
+	mapannounce 'map$,"艾絲特：——收到。",bc_map,0x00EEEE;
+	sleep2 2000;
+	mapannounce 'map$,"艾絲特：阿爾法，交戰結束後發送通訊。",bc_map,0x00EEEE;
+	sleep2 3000;
+	mapannounce 'map$,"阿爾法：排水道的突變體已清除。確認有殘餘生物實驗體。正在準備第二次交戰。",bc_map,0xCCCC00;
+	sleep2 3000;
+	mapannounce 'map$,"艾絲特：阿爾法，收到。艾可，回報狀態。",bc_map,0x00EEEE;
+	sleep2 2000;
+	mapannounce 'map$,"艾絲特：" + strcharinfo(0) + "！！回報你們目前狀況！！",bc_map,0x00EEEE;
+	'ocp = 1;
+	specialeffect EF_BIG_PORTAL;
+	end;
+
+OnEvent02:
+	sleep2 2000;
+	mapannounce 'map$,"艾絲特：艾可的通訊不穩定。請重新發送訊息。",bc_map,0x00EEEE;
+	sleep2 4000;
+	mapannounce 'map$,"阿爾法：是埋伏！目前座標是奧斯卡‧西拉 9……@$%**！",bc_map,0xCCCC00;
+	sleep2 3000;
+	mapannounce 'map$,"艾絲特：阿爾法，重新發送座標。阿爾法！！！請回應！！",bc_map,0x00EEEE;
+	sleep2 3000;
+	mapannounce 'map$,"阿爾法：---- 滋滋滋滋 ----",bc_map,0xCCCC00;
+	sleep2 3000;
+	mapannounce 'map$,"艾絲特：該死！……艾可，確認能否對阿爾法的座標提供支援。",bc_map,0xCCCC00;
+	sleep2 2000;
+	mapannounce 'map$,"艾絲特：" + strcharinfo(0) + "！確認阿爾法的座標是否可用！",bc_map,0x00EEEE;
+	'ocp = 3;
+	specialeffect EF_BIG_PORTAL;
+	end;
+
+OnEvent03:
+	sleep2 3000;
+	mapannounce 'map$,"??????：這裡是狐步。地面砲火支援已準備就緒。請發送需要支援的座標。",bc_map,0x00FF44;
+	sleep2 3000;
+	mapannounce 'map$,"艾絲特：阿爾法失去回應。" + strcharinfo(0) + " 請支援他們。座標是奧斯卡‧西拉 32 356",bc_map,0x00EEEE;
+	sleep2 3000;
+	specialeffect EF_CLOUD4,AREA,instance_npcname("#ocp_rebel_5");
+	mapannounce 'map$,"??????：狐步回報，座標已收到。請注意只攻擊突變體。",bc_map,0x00FF44;
+	sleep2 3000;
+	mapannounce 'map$,"??????：3 秒後，將對艾可側發射僅針對突變體的地面砲火。",bc_map,0x00FF44;
+	sleep2 3000;
+	for (.@i = 1; .@i < 26; .@i++) {
+		specialeffect EF_METEORSTORM,AREA,instance_npcname("#ocp_rebel_" + .@i);
+		killmonster 'map$,instance_npcname("#171_ocp_mob")+"::OnStoryKill";
+		sleep2 300;
+	}
+	killmonster 'map$,instance_npcname("#171_ocp_mob")+"::OnPoisonKill";
+	sleep2 1000;
+	mapannounce 'map$,"??????：艾可座標的突變體砲火支援完成。",bc_map,0x00FF44;
+	sleep2 3000;
+	mapannounce 'map$,"艾絲特：我方交戰已結束。",bc_map,0x00EEEE;
+	sleep2 3000;
+	mapannounce 'map$,"艾絲特：我會用無線電發送他們最後接觸點的估計座標。收到無線電資訊後請前往支援。",bc_map,0x00EEEE;
+	sleep2 2000;
+	'ocp = 5;
+	specialeffect EF_BIG_PORTAL;
+	donpcevent instance_npcname("#os_occupation_control") + "::OnStory03";
+	end;
+}
+
+1@os_a,52,177,3	script	#171_ocp_dev_1	4_SCR_MT_ROBOTS,3,3,{
+	if ('ocp == 5) {
+		mes "## 傳送訊息 ##";
+		next;
+		select("沒有阿爾法小隊的蹤跡，只找到無線電。");
+		'ocp = 6;
+		mapannounce 'map$,strcharinfo(0) + "：沒有阿爾法的蹤跡。這裡只有無線電。",bc_map,0xEE66EE;
+		sleep2 1500;
+		mapannounce 'map$,"艾絲特：" + strcharinfo(0) + "。請四周查看是否還有痕跡。",bc_map,0x00EEEE;
+		sleep2 1500;
+		select("沒什麼特別的。");
+		mapannounce 'map$,strcharinfo(0) + "：沒什麼特別的。",bc_map,0xEE66EE;
+		sleep2 1500;
+		mapannounce 'map$,"艾絲特：布拉沃已完成東側搜索。",bc_map,0x00EEEE;
+		sleep2 1500;
+		mapannounce 'map$,"艾絲特：我們要往南移動。我會發送新座標。請做好交戰準備。",bc_map,0x00EEEE;
+		mes "## 收到座標 ##";
+		enablenpc instance_npcname("#171_ocp_wrp_0");
+		hideonnpc instance_npcname("#171_ocp_wrp_0");
+		donpcevent instance_npcname("#171_ocp_wrp_0") + "::OnMobSpawn";
+		initnpctimer instance_npcname("#171_ocp_wrp_0");
+	}
+	navigateto("1@os_a",84,256);
+	end;
+
+OnTouch:
+	if ('ocp == 5)
+		npctalk "艾絲特：" + strcharinfo(0) + "聽得到嗎？如果聽得到，請回答。";
+	end;
+}
+
+1@os_a,84,256,5	script	#171_ocp_wrp_0	4_ENERGY_BLUE,4,4,{
+	end;
+
+OnTouch:
+	.@event$ = instance_npcname(strnpcinfo(0)) + "::OnMobKill";
+	if (getd("'" + strnpcinfo(2)) && !mobcount('map$,.@event$)) {
+		disablenpc();
+		.@id = atoi(replacestr(strnpcinfo(2),"171_ocp_wrp_",""));
+		if (.@id < 2) {
+			enablenpc instance_npcname("#171_ocp_wrp_" + (.@id + 1));
+			hideonnpc instance_npcname("#171_ocp_wrp_" + (.@id + 1));
+			donpcevent instance_npcname("#171_ocp_wrp_" + (.@id + 1)) + "::OnSummon";
+		}else
+			donpcevent instance_npcname("#171_ocp_wrp_2") + "::OnBossSummon";
+		switch (.@id) {
+		case 0:
+			monster 'map$,144,275,"",2536,1,instance_npcname("#171_ocp_mob") + "::OnPoisonKill";
+			navigateto("1@os_a",163,266);
+			mapannounce 'map$,"艾絲特：" + strcharinfo(0) + "，聽得到嗎？",bc_map,0x00EEEE;
+			sleep2 1500;
+			mapannounce 'map$,"艾絲特：我已發送第二搜索座標。小心別弄丟紀錄。",bc_map,0x00EEEE;
+			sleep2 2000;
+			mapannounce 'map$,"艾絲特：" + strcharinfo(0) + "，確認附近是否有痕跡。",bc_map,0x00EEEE;
+			initnpctimer instance_npcname("#171_ocp_wrp_1");
+			sleep2 1500;
+			mapannounce 'map$,strcharinfo(0) + "：沿路發現一隊突變體。",bc_map,0xEE66EE;
+			sleep2 1500;
+			mapannounce 'map$,"艾絲特：若看到能溝通的突變體，立刻捕獲。其餘的……可以全部壓制。",bc_map,0x00EEEE;
+			break;
+		case 1:
+			navigateto("1@os_a",138,174);
+			initnpctimer instance_npcname("#171_ocp_wrp_2");
+			mapannounce 'map$,"艾絲特：" + strcharinfo(0) + "，還活著嗎？",bc_map,0x00EEEE;
+			sleep2 1500;
+			mapannounce 'map$,strcharinfo(0) + "：艾可小隊還活著。我們正往南方據點移動。",bc_map,0xEE66EE;
+			sleep2 1500;
+			mapannounce 'map$,"艾絲特：布拉沃也正往那裡移動，我們跳過東方據點。",bc_map,0x00EEEE;
+			sleep2 1500;
+			mapannounce 'map$,strcharinfo(0) + "：希望布拉沃能平安抵達。",bc_map,0xEE66EE;
+			sleep2 1500;
+			mapannounce 'map$,"艾絲特：也祝艾可小隊一樣平安。",bc_map,0x00EEEE;
+			break;
+		case 2:
+			navigateto("1@os_a",161,178);
+			mapannounce 'map$,"????：咕嚕……",bc_map,0xFF9999;
+		}
+	}
+	end;
+
+OnMobSpawn:
+	.@event$ = instance_npcname(strnpcinfo(0)) + "::OnMobKill";
+	setarray .@xy,63,214,20349,63,230,20349,63,218,20350,63,222,20350,63,226,20350,63,234,20350,63,238,20350,63,242,20350;
+	for (.@i = 0; .@i < getarraysize(.@xy); .@i += 3)
+		monster 'map$,.@xy[.@i],.@xy[.@i+1],"Incomplete " + getmonsterinfo(.@xy[.@i+2],MOB_NAME),.@xy[.@i+2],1,.@event$;
+	end;
+
+OnSummon:
+	.@event$ = instance_npcname(strnpcinfo(0)) + "::OnMobKill";
+	.@id = atoi(replacestr(strnpcinfo(2),"171_ocp_wrp_",""));
+	switch (.@id) {
+		case 1: setarray .@xy,146,266,20349,166,266,20349,170,266,20349,154,266,20349,126,266,20350,130,266,20350,134,266,20350,138,266,20350,142,266,20350,150,266,20350,158,266,20350,162,266,20350,174,266,20350; break;
+		case 2: setarray .@xy,151,243,20348,144,216,20349,141,213,20349,137,210,20349,132,207,20349,139,200,20349,146,199,20349,139,196,20349,146,216,20350,141,213,20350,135,213,20350,137,212,20350,143,203,20350,139,209,20350,134,199,20350;
+	}
+	for (.@i = 0; .@i < getarraysize(.@xy); .@i += 3)
+		monster 'map$,.@xy[.@i],.@xy[.@i+1],"Incomplete " + getmonsterinfo(.@xy[.@i+2],MOB_NAME),.@xy[.@i+2],1,.@event$;
+	end;
+
+OnMobKill:
+	end;
+
+OnBossSummon:
+	setarray .@xy,161,178,20347;
+	.@event$ = instance_npcname("#171_ocp_mob") + "::OnBossKillStory";
+	monster 'map$,.@xy[.@i],.@xy[.@i+1],"????",.@xy[.@i+2],1,.@event$;
+	getunitdata $@mobid[0],.@boss_data;
+	.@DAMAGE = (.@boss_data[UMOB_MAXHP]/10) * 9;
+	.@HP = (.@boss_data[UMOB_MAXHP] - .@DAMAGE)/2;
+	setunitdata $@mobid[0],UMOB_HP,.@HP;
+	end;
+
+OnTimer10000:
+	stopnpctimer;
+	.@event$ = instance_npcname(strnpcinfo(0)) + "::OnMobKill";
+	.@id = atoi(replacestr(strnpcinfo(2),"171_ocp_wrp_",""));
+	.@count = mobcount('map$,.@event$);
+	if (.@count) {
+		mapannounce 'map$,"剩餘突變體生還者 - " + .@count,bc_map,0xFFFF00;
+		initnpctimer;
+	} else {
+		mapannounce 'map$,"中繼點已確保。",bc_map,0xFFFF00;
+		setd("'" + strnpcinfo(2),1);
+		hideoffnpc();
+	}
+	end;
+}
+
+1@os_a,163,266,5	duplicate(#171_ocp_wrp_0)	#171_ocp_wrp_1	4_ENERGY_BLUE,4,4
+1@os_a,138,174,5	duplicate(#171_ocp_wrp_0)	#171_ocp_wrp_2	4_ENERGY_BLUE,4,4
+
+1@os_a,162,176,5	script	#171_ocp_miguel	4_EP17_MIGUEL_D,{
+	if (isbegin_quest(12452) == 1) {
+		mes "^0000FF我想他已經停止呼吸了。^000000";
+		close;
+	}
+	cutin "ep171_miguel01",0;
+	mes "[???]";
+	mes "咳咳……你應該不是雷根舒姆的人吧。讓開，我有話要對那個人說。";
+	next;
+	cutin "",255;
+	mes "^0000FF奄奄一息的變異體似乎想說些什麼。^000000";
+	close;
+}
+
+1@os_a,165,176,3	script	艾絲特#171_ocp_1	4_F_ESTLOVELOY,{
+	if (isbegin_quest(12452) == 1) {
+		if (select("跳過對話（直接領取）:觀看完整劇情") == 1) {
+			if (isbegin_quest(12452) != 1) { end; }
+			completequest 12452;
+			getitem 25668,1;
+			getitem 25723,8;
+			getexp 300000,300000;
+			mes "已跳過劇情。";
+			close2;
+			cutin "",255;
+			end;
+		}
+		cutin "ep162_est01",2;
+		mes "[艾絲特]";
+		mes strcharinfo(0) + "我沒想到還能活著再見到你。你很厲害。";
+		next;
+		select("詢問倒下的變異體。");
+		mes "[艾絲特]";
+		mes "嗯，就算你問我……這還是我第一次和變異體說話。";
+		emotion ET_SCRATCH;
+		next;
+		cutin "ep171_miguel03",0;
+		mes "[???]";
+		mes "……艾絲特？";
+		next;
+		cutin "ep162_est01",2;
+		mes "[艾絲特]";
+		mes "你怎麼知道我的名字？你是誰！我會讓你毫無痛苦地死去，快老實回答。";
+		emotion ET_SURPRISE;
+		next;
+		cutin "ep171_miguel03",0;
+		mes "[???]";
+		mes "艾絲特……叛亂者幽靈小隊……你還記得米格爾叔叔嗎？";
+		next;
+		cutin "ep162_est01",2;
+		mes "[艾絲特]";
+		mes "你怎麼會知道那個名字……";
+		next;
+		cutin "ep171_miguel03",0;
+		mes "[???]";
+		mes "哈……哈哈……你還記得啊。";
+		next;
+		mes "^0000FF變異體頸上的識別牌格外醒目。^000000";
+		next;
+		select("取下識別牌交給艾絲特。");
+		cutin "ep162_est01",2;
+		mes "[艾絲特]";
+		mes "米……格爾……？";
+		next;
+		cutin "ep171_miguel03",0;
+		mes "[米格爾]";
+		mes "……艾絲特，我臨終前看到的……是你的臉……真讓人安心。";
+		next;
+		cutin "ep162_est01",2;
+		mes "[艾絲特]";
+		mes "米格爾叔叔！？怎麼會變成這樣！";
+		next;
+		cutin "ep171_miguel03",0;
+		mes "[米格爾]";
+		mes "我一直希望死前能見到以前的同事……你實現了我的願望。";
+		next;
+		cutin "ep162_est01",2;
+		mes "[艾絲特]";
+		mes "叔叔！這是怎麼回事！你發生什麼事了？";
+		next;
+		cutin "ep171_miguel01",0;
+		mes "[米格爾]";
+		mes "呃……我剩下的時間不多了……艾絲特，仔細聽好。";
+		next;
+		mes "[米格爾]";
+		mes "雷根舒姆瘋狂研究的結果……應該就在這附近某處。";
+		next;
+		mes "[米格爾]";
+		mes "把一切都找出來……你就會知道我身上發生了什麼……也會看到這裡無法解釋的事情。";
+		next;
+		cutin "ep162_est01",2;
+		mes "[艾絲特]";
+		mes "叔叔！醒醒！！我們出去吧。只要出去，就能救你！";
+		next;
+		cutin "ep171_miguel02",0;
+		mes "[米格爾]";
+		mes  "艾絲特……你還是這麼善良……這份心意……我在戰場上……教過你……";
+		next;
+		cutin "ep162_est01",2;
+		mes "[艾絲特]";
+		mes "叔叔！叔叔！！";
+		next;
+		cutin "",255;
+		mes "[米格爾]";
+		mes "...";
+		if (isbegin_quest(12452) == 1)
+			completequest 12452;
+		getitem 25668,1;
+		getitem 25723,8;
+		getexp 300000,300000;
+		close;
+	}
+	select("詢問米格爾的事");
+	cutin "ep162_est01",2;
+	mes "[艾絲特]";
+	mes strcharinfo(0) +"，抱歉，我現在不想談他。";
+	next;
+	select("詢問紀錄的事。");
+	mes "[艾絲特]";
+	mes "我查看了東北區域，鐵道上方似乎有一座研究設施。";
+	next;
+	mes "[艾絲特]";
+	mes "也許米格爾提到的研究……就在裡面。我得立刻開始下一次行動。";
+	next;
+	mes "[艾絲特]";
+	mes "這裡應該沒有其他事要做了。";
+	next;
+	select("我想回去。");
+	warp "sp_cor",162,63;
+	end;
+}
+
+1@os_a,187,195,5	script	行動負責人#171_osd	4_M_ILYA,{
+	if (isbegin_quest(12454) == 1) {
+		mes "[行動負責人]";
+		mes "你獨自處理掉 CP7 變異體了……戰鬥順利嗎？";
+		next;
+		mes "[行動負責人]";
+		mes "這是提供給參與行動部隊的補給與經驗，收下吧。";
+		erasequest 12454;
+		getexp 150000,150000;
+		getitem 25669,50;
+		getitem 25723,23;
+		next;
+		mes "[行動負責人]";
+		mes "雖然是 CP7 等級的任務，抱歉沒辦法給你更多經驗。";
+		close;
+	}
+	mes "[行動負責人]";
+	mes "現在出去吧。請選擇要前往的地點。";
+	.@dest = select("返回普隆德拉副本區:前往科爾特別警備區(sp_cor):繼續查看");
+	if (.@dest == 3) {
+		mes "[行動負責人]";
+		mes "這樣啊。別拖太久。";
+		close;
+	}
+	close2;
+	if (.@dest == 1)
+		warp "prontera",79,58;
+	else
+		warp "sp_cor",162,63;
+	end;
+}
+
+1@os_a,1,1,0	script	#171_ocp_mob	HIDDEN_WARP_NPC,{
+	end;
+
+OnSummonStory01:
+	setarray .@mob,20348,20349,20350;
+	for (.@i = 0; .@i < 12; .@i++) { //Summons max 12 mobs randomly
+		if ('ocp >= 5)
+			break;
+		.@id = .@mob[rand(3)];
+		areamonster 'map$,26,349,37,357,"Incomplete " + getmonsterinfo(.@id,MOB_NAME),.@id,1,instance_npcname(strnpcinfo(0))+"::OnStoryKill";
+		sleep 5000;
+	}
+	end;
+
+OnStoryKill:
+	end;
+
+OnSummon:
+	.@id = 'osd;
+	.@event$ = instance_npcname(strnpcinfo(0)) + "::OnMobKill";
+	switch (.@id) {
+		case 1: setarray .@xy,334,66,20348,291,95,20348,287,97,20348,280,95,20348,272,91,20348,265,89,20349,265,93,20349,263,95,20349,267,92,20350; break;
+		case 2: setarray .@xy,252,82,20348,257,72,20348,260,70,20348,254,64,20348,263,83,20350,254,70,20350,259,66,20350; break;
+		case 3: setarray .@xy,205,90,20348,201,90,20348,208,79,20348,204,71,20348,203,81,20348,200,81,20348,211,80,20349,202,75,20349,210,88,20349,207,93,20349,200,77,20349,206,79,20349,207,78,20350,208,83,20350; break;
+		case 4: setarray .@xy,209,118,20348,208,129,20348,214,136,20348,222,131,20348,215,134,20348,204,137,20348,205,127,20349,222,127,20349,225,136,20349,221,132,20349,206,132,20349,217,132,20349,208,135,20350,216,129,20350,210,136,20350; break;
+		case 5: setarray .@xy,257,153,20348,263,156,20348,261,158,20348,256,161,20348,252,161,20348,246,156,20349,240,156,20349,248,157,20349,256,158,20349,243,156,20350,249,156,20350,237,153,20350,252,161,20350,253,161,20350; break;
+		case 6: setarray .@xy,200,190,20348,213,189,20348,227,190,20348,206,191,20348,201,189,20348,198,183,20348,200,170,20348,197,187,20349,200,191,20349,215,190,20349,207,190,20349,209,183,20349,218,184,20349,212,184,20349,229,185,20349,219,184,20350,199,183,20350,207,184,20350,206,182,20350,226,188,20350,203,187,20350,197,183,20350; break;
+		case 7: donpcevent instance_npcname(strnpcinfo(0)) + "::OnSummonBoss"; end;
+	}
+	if (.@id == 1) {
+		'osd = 2;
+		donpcevent instance_npcname(strnpcinfo(0)) + "::OnSummon";
+	}
+	if (.@id != 2)
+		donpcevent instance_npcname(strnpcinfo(0)) + "::OnEvent0" + .@id;
+	for (.@i = 0; .@i < getarraysize(.@xy); .@i += 3)
+		monster 'map$,.@xy[.@i],.@xy[.@i+1],"CP" + .@id + " " + getmonsterinfo(.@xy[.@i+2],MOB_NAME),.@xy[.@i+2],1,.@event$;
+	end;
+
+OnMobKill:
+	end;
+
+OnTimer10000:
+	stopnpctimer;
+	.@event$ = instance_npcname(strnpcinfo(0)) + "::OnMobKill";
+	.@count = mobcount('map$,.@event$);
+	if (.@count) {
+		mapannounce 'map$,"剩餘突變體生還者 - " + .@count,bc_map,0xFFFF00;
+		initnpctimer;
+	} else {
+		mapannounce 'map$,"區域 " + ('osd - 1) + " 已確保。",bc_map,0x00FF00;
+		.@id = 'osd + 1;
+		'osd = .@id;
+		if (.@id == 5)
+			killmonster 'map$,instance_npcname(strnpcinfo(0)) + "::OnPoisonKill";
+		donpcevent instance_npcname(strnpcinfo(0)) + "::OnSummon";
+	}
+	end;
+
+OnEvent01:
+	mapannounce 'map$,"作戰官：阿爾法小隊一感覺到附近有突變體反應，就應立刻準備戰鬥。",bc_map,0x00EEEE;
+	sleep 3000;
+	mapannounce 'map$,"作戰官：主要搜索區沒有平民，可安全壓制任何移動生物。",bc_map,0x00EEEE;
+	sleep 3000;
+	mapannounce 'map$,"作戰官：查理與三角洲小隊，若發生交戰，無需回報，立即投入戰鬥。",bc_map,0x00EEEE;
+	initnpctimer;
+	end;
+
+OnEvent03:
+	mapannounce 'map$,"作戰官：我們收到此區域的注意事項。",bc_map,0x00EEEE;
+	sleep 3000;
+	mapannounce 'map$,"作戰官：標示為 A013 的突變體是與基地無關的獨立突變體。",bc_map,0x00EEEE;
+	sleep 3000;
+	mapannounce 'map$,"作戰官：據說其戰鬥力比普通突變體更強，除非有把握，否則避免交戰。",bc_map,0x00EEEE;
+	initnpctimer;
+	end;
+
+OnEvent04:
+	mapannounce 'map$,"作戰官：對付 CP4 以上等級突變體時要小心。",bc_map,0x00EEEE;
+	sleep 3000;
+	mapannounce 'map$,"作戰官：它們與 CP1 同類，但破壞力隨等級上升。小心別被包圍。",bc_map,0x00EEEE;
+	initnpctimer;
+	end;
+
+OnEvent05:
+	mapannounce 'map$,"作戰官：據說第四區是機密文件存放室。",bc_map,0x00EEEE;
+	sleep 3000;
+	mapannounce 'map$,"作戰官：先遣隊已搜索過該區，沒什麼特別，專心戰鬥並小心別被包圍。",bc_map,0x00EEEE;
+	initnpctimer;
+	end;
+
+OnEvent06:
+	mapannounce 'map$,"作戰官：布拉沃小隊正與 CP6 突變體交戰。它們的攻擊非常猛烈。",bc_map,0x00EEEE;
+	sleep 3000;
+	mapannounce 'map$,"作戰官：阿爾法、查理、三角洲小隊也要小心。別被 CP6 級突變體包圍！",bc_map,0x00EEEE;
+	initnpctimer;
+	end;
+
+OnSummonBoss:
+	sleep 1500;
+	mapannounce 'map$,"作戰官：全體小隊。若發現 S 級突變體，請立即投入戰鬥。",bc_map,0x00EEEE;
+	sleep 1500;
+	mapannounce 'map$,"????：咕嚕……",bc_map,0xFF9999;
+	sleep 1500;
+	mapannounce 'map$,"作戰官：小心，高 CP 等級的突變體很難對付！",bc_map,0x00EEEE;
+	monster 'map$,205,188,"CP7 Miguel",20346,1,instance_npcname(strnpcinfo(0)) + "::OnBossKill";
+	'boss_gid = $@mobid[0];
+	donpcevent instance_npcname(strnpcinfo(0)) + "::OnBossSkill";
+	end;
+
+OnBossKillStory:
+	enablenpc instance_npcname("#171_ocp_miguel");
+	enablenpc instance_npcname("艾絲特#171_ocp_1");
+	end;
+
+OnBossKill:
+	// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+	.@su_iid = instance_id();
+	if (!playerattached()) {
+		.@su_n = getmapunits(BL_PC, 'map$, .@su_pc);
+		if (.@su_n > 0) attachrid(.@su_pc[0]);
+	}
+	if (playerattached() && !getd("$@SUDONE_" + .@su_iid)) {
+		setd "$@SUDONE_" + .@su_iid, 1;
+		callfunc "F_InstanceReward", 2, 7, 45, "OS_A", 1;
+	}
+	.@event$ = instance_npcname(strnpcinfo(0)) + "::OnSummonKill";
+	killmonster 'map$,.@event$;
+	mapannounce 'map$,"作戰官：看來我來晚了點！",bc_map,0x00EEEE;
+	enablenpc instance_npcname("行動負責人#171_osd");
+	end;
+
+OnBossSkill:
+	.@gid = 'boss_gid;
+	freeloop(true);
+	while(unitexists(.@gid)) {
+		if (unitexists(.@gid)) {
+			getunitdata .@gid,.@data;
+			if (.@data[UMOB_HP] <= ((.@data[UMOB_MAXHP]/10) * 7)) {
+				donpcevent instance_npcname(strnpcinfo(0)) + "::OnSummonSkill";
+				break;
+			}
+		}
+		sleep 100;
+	}
+	freeloop(false);
+	end;
+
+OnSummonSkill:
+	.@gid = 'boss_gid;
+	.@event$ = instance_npcname(strnpcinfo(0)) + "::OnSummonKill";
+	freeloop(true);
+	while(unitexists(.@gid)) {
+		sleep 100;
+		if(!unitexists(.@gid)) 
+			end;
+		getunitdata .@gid,.@data;
+		if (.@data[UMOB_HP] <= ((.@data[UMOB_MAXHP]/10) * 3) && 'skill == 0)
+			'skill = 1;
+		if (.@data[UMOB_X] == 'gid_x && .@data[UMOB_Y] == 'gid_y)
+			continue;
+		killmonster 'map$,.@event$;
+		if (unitexists(.@gid)) {
+			'gid_x = .@data[UMOB_X];
+			'gid_y = .@data[UMOB_Y];
+			monster 'map$,.@data[UMOB_X] - 7,.@data[UMOB_Y],"",20351,1,.@event$;
+			monster 'map$,.@data[UMOB_X] + 7,.@data[UMOB_Y],"",20351,1,.@event$;
+			monster 'map$,.@data[UMOB_X],.@data[UMOB_Y] - 7,"",20351,1,.@event$;
+			monster 'map$,.@data[UMOB_X],.@data[UMOB_Y] + 7,"",20351,1,.@event$;
+			if ('skill) {
+				monster 'map$,.@data[UMOB_X] - 5,.@data[UMOB_Y] + 5,"",20351,1,.@event$;
+				monster 'map$,.@data[UMOB_X] + 5,.@data[UMOB_Y] + 5,"",20351,1,.@event$;
+				monster 'map$,.@data[UMOB_X] - 5,.@data[UMOB_Y] - 5,"",20351,1,.@event$;
+				monster 'map$,.@data[UMOB_X] + 5,.@data[UMOB_Y] - 5,"",20351,1,.@event$;
+			}
+		} else
+			break;
+	}
+	freeloop(false);
+	end;
+
+OnSummonKill:
+	end;
+
+OnPoisonStory:
+	monster 'map$,44,340,"",2536,1,instance_npcname(strnpcinfo(0)) + "::OnPoisonKill";
+	monster 'map$,44,344,"",2536,1,instance_npcname(strnpcinfo(0)) + "::OnPoisonKill";
+	monster 'map$,43,360,"",2536,1,instance_npcname(strnpcinfo(0)) + "::OnPoisonKill";
+	end;
+
+OnPoisonDaily:
+	monster 'map$,252,107,"",2536,1,instance_npcname(strnpcinfo(0)) + "::OnPoisonKill";
+	monster 'map$,255,107,"",2536,1,instance_npcname(strnpcinfo(0)) + "::OnPoisonKill";
+	end;
+
+OnPoisonKill:
+	end;
+}
+
+1@os_a,26,345,7	duplicate(dummy_npc)	#ocp_rebel_1	4_M_GUNSLINGER3
+1@os_a,38,357,1	duplicate(dummy_npc)	#ocp_rebel_2	4_F_GUNSLINGER3
+1@os_a,29,348,7	duplicate(dummy_npc)	#ocp_rebel_3	4_M_REBELLION2
+1@os_a,29,351,7	duplicate(dummy_npc)	#ocp_rebel_4	4_M_REBELLION2
+1@os_a,32,351,7	duplicate(dummy_npc)	#ocp_rebel_5	4_M_REBELLION3
+1@os_a,29,345,7	duplicate(dummy_npc)	#ocp_rebel_6	4_M_REBELLION2
+1@os_a,26,348,7	duplicate(dummy_npc)	#ocp_rebel_7	4_M_REBELLION2
+1@os_a,29,357,7	duplicate(dummy_npc)	#ocp_rebel_8	4_M_REBELLION2
+1@os_a,38,348,1	duplicate(dummy_npc)	#ocp_rebel_9	4_F_GUNSLINGER3
+1@os_a,32,348,7	duplicate(dummy_npc)	#ocp_rebel_10	4_M_REBELLION3
+1@os_a,26,351,7	duplicate(dummy_npc)	#ocp_rebel_11	4_M_GUNSLINGER3
+1@os_a,35,345,1	duplicate(dummy_npc)	#ocp_rebel_12	4_F_GUNSLINGER2
+1@os_a,35,348,1	duplicate(dummy_npc)	#ocp_rebel_13	4_F_GUNSLINGER2
+1@os_a,26,357,7	duplicate(dummy_npc)	#ocp_rebel_14	4_M_GUNSLINGER3
+1@os_a,26,354,7	duplicate(dummy_npc)	#ocp_rebel_15	4_M_GUNSLINGER3
+1@os_a,32,354,7	duplicate(dummy_npc)	#ocp_rebel_16	4_M_REBELLION3
+1@os_a,29,354,7	duplicate(dummy_npc)	#ocp_rebel_17	4_M_REBELLION2
+1@os_a,35,351,1	duplicate(dummy_npc)	#ocp_rebel_18	4_F_GUNSLINGER2
+1@os_a,35,354,1	duplicate(dummy_npc)	#ocp_rebel_19	4_F_GUNSLINGER2
+1@os_a,32,345,7	duplicate(dummy_npc)	#ocp_rebel_20	4_M_REBELLION3
+1@os_a,38,351,1	duplicate(dummy_npc)	#ocp_rebel_21	4_F_GUNSLINGER3
+1@os_a,35,357,1	duplicate(dummy_npc)	#ocp_rebel_22	4_F_GUNSLINGER2
+1@os_a,38,354,1	duplicate(dummy_npc)	#ocp_rebel_23	4_F_GUNSLINGER3
+1@os_a,38,345,1	duplicate(dummy_npc)	#ocp_rebel_24	4_F_GUNSLINGER3
+1@os_a,32,357,7	duplicate(dummy_npc)	#ocp_rebel_25	4_M_REBELLION3

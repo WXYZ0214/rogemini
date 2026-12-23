@@ -1,0 +1,113 @@
+// God artifact "divine power" enchant (official-style pools in item_randomopt_group 2101-2112)
+// Third-option rate: edit .third_opt_rate on GodArtifactEnchantConf then @reloadnpcfile this file
+
+-	script	GodArtifactEnchantConf	-1,{
+OnInit:
+	// GM adjustable: 1~10000 (NOT official rate; placeholder 5000 = 50%)
+	.third_opt_rate = 5000;
+	end;
+}
+
+function	script	F_GodArt_ThirdRate	{
+	return getvariableofnpc(.third_opt_rate, "GodArtifactEnchantConf");
+}
+
+// Find artifact: prefer equipped (slot1/slot2), else first in inventory
+// Sets @godart_mode (1=equipped, 2=inventory), @godart_part, @godart_idx
+function	script	F_GodArt_FindTarget	{
+	.@art = getarg(0);
+	.@s1 = getarg(1, -1);
+	.@s2 = getarg(2, -1);
+	@godart_mode = 0;
+	@godart_part = 0;
+	@godart_idx = -1;
+	if (.@s1 >= 0 && getequipid(.@s1) == .@art) {
+		@godart_mode = 1;
+		@godart_part = .@s1;
+		return 1;
+	}
+	if (.@s2 >= 0 && getequipid(.@s2) == .@art) {
+		@godart_mode = 1;
+		@godart_part = .@s2;
+		return 1;
+	}
+	getinventorylist;
+	for (.@i = 0; .@i < @inventorylist_count; .@i++) {
+		if (@inventorylist_id[.@i] != .@art)
+			continue;
+		if (@inventorylist_equip[.@i]) {
+			@godart_mode = 1;
+			@godart_part = @inventorylist_equip[.@i];
+			return 1;
+		}
+	}
+	for (.@i = 0; .@i < @inventorylist_count; .@i++) {
+		if (@inventorylist_id[.@i] == .@art) {
+			@godart_mode = 2;
+			@godart_idx = @inventorylist_idx[.@i];
+			return 1;
+		}
+	}
+	return 0;
+}
+
+function	script	F_GodArt_ClearAllOpts	{
+	.@idx = @godart_idx;
+	if (@godart_mode == 1)
+		.@idx = getequipidx(@godart_part);
+	if (.@idx < 0)
+		return 0;
+	.@s = 0;
+	while (.@s < 5) {
+		setinventoryinfo .@idx, 12 + .@s, 0, 2;
+		.@s++;
+	}
+	return 1;
+}
+
+function	script	F_GodArt_SetOptSlot	{
+	.@slot = getarg(0);
+	.@oid = getarg(1);
+	.@oval = getarg(2);
+	.@opar = getarg(3);
+	if (!.@oid)
+		return 0;
+	if (@godart_mode == 1)
+		setrandomoption @godart_part, .@slot, .@oid, .@oval, .@opar;
+	else {
+		setinventoryinfo @godart_idx, 12 + .@slot, .@oid, 2;
+		setinventoryinfo @godart_idx, 17 + .@slot, .@oval, 2;
+		setinventoryinfo @godart_idx, 22 + .@slot, .@opar, 2;
+	}
+	return 1;
+}
+
+// getarg(0..2) = random option group id for slot 1/2/3 pools
+function	script	F_GodArt_RollEnchant	{
+	.@g1 = getarg(0);
+	.@g2 = getarg(1);
+	.@g3 = getarg(2);
+	callfunc "F_GodArt_ClearAllOpts";
+	deletearray .@opt_id[0], 5;
+	deletearray .@opt_value[0], 5;
+	deletearray .@opt_param[0], 5;
+	randomoptgroup .@g1;
+	callfunc "F_GodArt_SetOptSlot", 0, .@opt_id[0], .@opt_value[0], .@opt_param[0];
+	deletearray .@opt_id[0], 5;
+	deletearray .@opt_value[0], 5;
+	deletearray .@opt_param[0], 5;
+	randomoptgroup .@g2;
+	callfunc "F_GodArt_SetOptSlot", 1, .@opt_id[0], .@opt_value[0], .@opt_param[0];
+	if (rand(1, 10000) <= callfunc("F_GodArt_ThirdRate")) {
+		deletearray .@opt_id[0], 5;
+		deletearray .@opt_value[0], 5;
+		deletearray .@opt_param[0], 5;
+		randomoptgroup .@g3;
+		callfunc "F_GodArt_SetOptSlot", 2, .@opt_id[0], .@opt_value[0], .@opt_param[0];
+	}
+	if (@godart_mode == 2)
+		updateinventory;
+	if (@godart_mode == 1)
+		recalculatestat;
+	return 1;
+}

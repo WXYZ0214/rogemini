@@ -1,0 +1,175 @@
+//===== 膜拜雕像 NPC =====
+// 波妞：套用角色「波妞」外觀；雨天：套用角色「雨天」外觀
+// 膜拜：每 IP 對「每個雕像」每天一次 → 道具 603×1 + 10,000 Zeny
+// 自動問好：角色名稱「波妞」走過任意自製 NPC（OnTouch）→ [{NPC名}] 親愛的BUG之王波妞大人!!您好呀。
+//============================================================
+
+function	script	F_Rank_ApplyCharLook	{
+	.@npc$ = getarg(0);
+	.@cname$ = getarg(1);
+	.@display$ = getarg(2, .@cname$);
+
+	.@n = query_sql("SELECT `class`, `sex`, `hair`, `hair_color`, `clothes_color`, `weapon`, `shield`, `head_top`, `head_mid`, `head_bottom`, `robe`, `body` FROM `char` WHERE `name` = '" + escape_sql(.@cname$) + "' AND `delete_date` = 0 ORDER BY `online` DESC, `char_id` DESC LIMIT 1",
+		.@class, .@sex$, .@hair, .@hair_color, .@cloth, .@weapon, .@shield, .@top, .@mid, .@bottom, .@robe, .@body);
+	if (.@n < 1)
+		return 0;
+
+	.@id = getnpcid(0, .@npc$);
+	if (!.@id)
+		return 0;
+
+	setnpcdisplay .@npc$, .@display$;
+	setunitdata .@id, UNPC_CLASS, .@class;
+	if (.@sex$ == "F")
+		setunitdata .@id, UNPC_SEX, SEX_FEMALE;
+	else
+		setunitdata .@id, UNPC_SEX, SEX_MALE;
+	setunitdata .@id, UNPC_HAIRSTYLE, .@hair;
+	setunitdata .@id, UNPC_HAIRCOLOR, .@hair_color;
+	setunitdata .@id, UNPC_CLOTHCOLOR, .@cloth;
+	setunitdata .@id, UNPC_WEAPON, .@weapon;
+	setunitdata .@id, UNPC_SHIELD, .@shield;
+	setunitdata .@id, UNPC_HEADTOP, .@top;
+	setunitdata .@id, UNPC_HEADMIDDLE, .@mid;
+	setunitdata .@id, UNPC_HEADBOTTOM, .@bottom;
+	setunitdata .@id, UNPC_ROBE, .@robe;
+	setunitdata .@id, UNPC_BODY2, .@body;
+	return 1;
+}
+
+function	script	F_Rank_GreetOnTouch	{
+	if (strcharinfo(0) != "波妞")
+		return;
+	.@npc$ = strnpcinfo(1);
+	if (.@npc$ == "" || .@npc$ == "null")
+		.@npc$ = strnpcinfo(0);
+	if (.@npc$ == "" || .@npc$ == "null")
+		.@npc$ = "服務人員";
+	npctalk "[" + .@npc$ + "] 親愛的BUG之王波妞大人!!您好呀。", "", BC_SELF;
+	return;
+}
+
+// getarg(0)=npc 鍵（ponyo／rain）、getarg(1)=顯示名稱（對話用）
+function	script	F_Rank_TryWorship	{
+	.@key$ = getarg(0);
+	.@title$ = getarg(1);
+	.@ip$ = getcharip();
+	if (.@ip$ == "" || .@ip$ == "0.0.0.0") {
+		mes "無法取得你的連線資訊，暫時無法膜拜。";
+		return 0;
+	}
+	.@today = gettime(DT_YYYYMMDD);
+	.@n = query_sql("SELECT `worship_ymd` FROM `rank_worship` WHERE `ip` = '" + escape_sql(.@ip$) + "' AND `npc` = '" + escape_sql(.@key$) + "' LIMIT 1", .@ymd);
+	if (.@n > 0 && .@ymd == .@today) {
+		mes "此 IP 今天已經膜拜過 " + .@title$ + " 了。";
+		mes "每個 IP 每天對同一雕像只能膜拜一次喔。";
+		return 0;
+	}
+	// query_sql 對 INSERT/REPLACE 成功時回傳 0（無結果列），僅 -1 代表 SQL 失敗
+	if (query_sql("REPLACE INTO `rank_worship` (`ip`, `npc`, `worship_ymd`) VALUES ('" + escape_sql(.@ip$) + "', '" + escape_sql(.@key$) + "', " + .@today + ")") < 0) {
+		mes "紀錄膜拜失敗，請稍後再試。";
+		return 0;
+	}
+	if (checkweight(603, 1) == 0) {
+		if (.@n > 0)
+			query_sql("UPDATE `rank_worship` SET `worship_ymd` = " + .@ymd + " WHERE `ip` = '" + escape_sql(.@ip$) + "' AND `npc` = '" + escape_sql(.@key$) + "' LIMIT 1");
+		else
+			query_sql("DELETE FROM `rank_worship` WHERE `ip` = '" + escape_sql(.@ip$) + "' AND `npc` = '" + escape_sql(.@key$) + "' LIMIT 1");
+		mes "背包空間不足，請整理後再來膜拜。";
+		return 0;
+	}
+	getitem 603, 1;
+	set Zeny, Zeny + 10000;
+	mes "你虔誠地膜拜 " + .@title$ + "......";
+	mes "獲得了 ^0055FF神秘箱子^000000 ×1 與 ^FFD70010,000^000000 Zeny！";
+	return 1;
+}
+
+// 相容舊呼叫名稱
+function	script	F_Rank_TryWorshipPonyo	{
+	return callfunc("F_Rank_TryWorship", "ponyo", "BUG之王波妞");
+}
+
+/* 2026-10-08 停用：移除 BUG之王波妞、衝等冠軍雨天 兩座雕像（含控制器）；上方函式保留（autofarm_quest_board.txt 仍呼叫 F_Rank_GreetOnTouch）
+-	script	膜拜雕像控制器	-1,{
+OnInit:
+	sleep 3000;
+	donpcevent "波妞#bug_rank::OnRefreshLook";
+	donpcevent "雨天#lv_rank::OnRefreshLook";
+	end;
+
+OnHour:
+	donpcevent "波妞#bug_rank::OnRefreshLook";
+	donpcevent "雨天#lv_rank::OnRefreshLook";
+	end;
+}
+
+prontera,148,187,4	script	波妞#bug_rank	4_F_02,3,3,{
+	mes "[BUG之王波妞]";
+	mes "膜拜我可獲得 ^0055FF神秘箱子^000000 與 ^FFD70010,000^000000 Zeny。";
+	mes "每個 IP 每天僅能膜拜一次。";
+	next;
+	switch (select("膜拜:離開")) {
+	case 1:
+		callfunc "F_Rank_TryWorship", "ponyo", "BUG之王波妞";
+		close;
+	case 2:
+		mes "下次再來吧。";
+		close;
+	}
+
+OnTouch:
+	callfunc "F_Rank_GreetOnTouch";
+	end;
+
+OnInit:
+	callsub S_RefreshLook;
+	waitingroom "BUG之王波妞", 0;
+	end;
+
+OnRefreshLook:
+	callsub S_RefreshLook;
+	end;
+
+S_RefreshLook:
+	if (!callfunc("F_Rank_ApplyCharLook", "波妞#bug_rank", "波妞", "波妞"))
+		setnpcdisplay "波妞#bug_rank", "波妞", 4_F_02;
+	cloakoffnpc "波妞#bug_rank";
+	return;
+}
+
+// 衝等冠軍：套用玩家「雨天」造型；座標在波妞右側（可再調）
+prontera,164,187,4	script	雨天#lv_rank	4_F_02,3,3,{
+	mes "[衝等冠軍 雨天]";
+	mes "膜拜我可獲得 ^0055FF神秘箱子^000000 與 ^FFD70010,000^000000 Zeny。";
+	mes "每個 IP 每天僅能膜拜一次。";
+	next;
+	switch (select("膜拜:離開")) {
+	case 1:
+		callfunc "F_Rank_TryWorship", "rain", "衝等冠軍 雨天";
+		close;
+	case 2:
+		mes "下次再來吧。";
+		close;
+	}
+
+OnTouch:
+	callfunc "F_Rank_GreetOnTouch";
+	end;
+
+OnInit:
+	callsub S_RefreshLook;
+	waitingroom "衝等冠軍 雨天", 0;
+	end;
+
+OnRefreshLook:
+	callsub S_RefreshLook;
+	end;
+
+S_RefreshLook:
+	if (!callfunc("F_Rank_ApplyCharLook", "雨天#lv_rank", "雨天", "雨天"))
+		setnpcdisplay "雨天#lv_rank", "雨天", 4_F_02;
+	cloakoffnpc "雨天#lv_rank";
+	return;
+}
+*/

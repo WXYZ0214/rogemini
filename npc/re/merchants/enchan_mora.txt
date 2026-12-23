@@ -1,0 +1,1889 @@
+//===== rAthena Script ======================================= 
+//= Mora Enchants
+//===== By: ================================================== 
+//= Euphy
+//===== Current Version: ===================================== 
+//= 1.2
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Adds enchantments to various items in exchange for
+//= Mora coins.
+//===== Additional Comments: ================================= 
+//= 1.0 First Version. [Euphy]
+//= 1.1 Optimized. [Euphy]
+//= 1.1a Bug fixes. [Lemongrass]
+//= 1.2 Bug fixes (bugreport:7930) [DeadlySilence]
+//============================================================ 
+
+// Arch Bishop Enchants :: coin_arc
+//============================================================
+mora,88,89,5	script	Keeper of Secrets#pa082	495,{
+	if (checkweight(1201,1) == 0) {
+		mes "你身上的道具種類太多，無法進行。請丟掉一些後再試一次。";
+		close;
+	}
+	if (MaxWeight - Weight < 1000) {
+		mes "你攜帶的重量太重，無法進行。請減輕重量後再試一次。";
+		close;
+	}
+	disable_items;
+	if (countitem(6380) < 10) {
+		mes "[阿提菲斯]";
+		mes "大主教的遺物是用來防禦與支援的！";
+		next;
+		mes "[阿提菲斯]";
+		mes "和其他守護者一樣，遺物可以用硬幣交換，所以請多多收集穆拉硬幣！";
+		next;
+		mes "[阿提菲斯]";
+		mes "收集到 10 個以上的硬幣，就來找我交換吧！";
+		close;
+	}
+	mes "[阿提菲斯]";
+	mes "以光之名！你看起來已經準備好要取得我們的遺物了。";
+	next;
+	mes "[阿提菲斯]";
+	mes "戒指、戰靴、披巾、外袍、盾牌或武器。";
+	mes "請從六種遺物中選擇一種。";
+	next;
+	mes "[阿提菲斯]";
+	mes "我會看天氣和我的心情，隨機給你 2 種裝備中的其中一種。";
+	next;
+	mes "[阿提菲斯]";
+	mes "只要 10 個穆拉硬幣，我就給你一件遺物！";
+	next;
+	switch(select("我還沒準備好。:我準備好要交換穆拉硬幣了。:交換我的戒指。")) {
+	case 1:
+		mes "[阿提菲斯]";
+		mes "下次見！";
+		close;
+	case 2:
+		mes "[阿提菲斯]";
+		// What does this even mean? (custom dialogue below)
+		//mes "You influence what part are you?";
+		mes "你想要哪一種遺物？";
+		next;
+		switch(select("還沒準備好。:戒指:戰靴:披巾:外袍:盾牌:武器")) {
+		case 1:
+			mes "[阿提菲斯]";
+			mes "願光與你同在。";
+			close;
+		case 2:
+			if (countitem(2864) || countitem(2865) || countitem(2866)) {
+				mes "[阿提菲斯]";
+				mes "你已經擁有戒指，可以取得我們的遺物了！";
+				close;
+			}
+			if (Class == Job_Arch_Bishop || Class == Job_Arch_Bishop_T || Class == Job_Baby_Arch_Bishop) {
+				setarray .@items[0],2864,2865,2866; //Light_Of_Cure,Seal_Of_Cathedral,Ring_Of_Archbishop
+				break;
+			} else {
+				mes "[阿提菲斯]";
+				mes "我們只和大主教打交道。";
+				close;
+			}
+		case 3:
+			setarray .@items[0],2471,2472; //Shoes_Of_Affection,Shoes_Of_Judgement
+			break;
+		case 4:
+			setarray .@items[0],2569,2570; //Shawl_Of_Affection,Shawl_Of_Judgement
+			break;
+		case 5:
+			setarray .@items[0],15029,15030; //Robe_Of_Affection,Robe_Of_Judgement
+			break;
+		case 6:
+			setarray .@items[0],2156; //Bible_Of_Promise1
+			break;
+		case 7:
+			setarray .@items[0],1657,16013; //Wand_Of_Affection,Mace_Of_Judgement
+			break;
+		}
+		set .@item, .@items[rand(getarraysize(.@items))];
+		delitem 6380,10; //Mora_Coin
+		getitem .@item,1;
+		mes "[阿提菲斯]";
+		mes "你獲得了 ^aa00aa"+callfunc("F_Mora_ItemCn",.@item)+"^000000。願光之祝福與你同在。";
+		close;
+	case 3:
+		if (Class == Job_Arch_Bishop || Class == Job_Arch_Bishop_T || Class == Job_Baby_Arch_Bishop) {
+			mes "[阿提菲斯]";
+			mes "對於無法駕馭戒指的人，我們會把戒指換成硬幣。";
+			next;
+			mes "[阿提菲斯]";
+			mes "看來你有力量駕馭戒指，所以我不能把它換成硬幣。";
+			close;
+		}
+		     if (countitem(2864)) set .@item,2864; //Light_Of_Cure
+		else if (countitem(2865)) set .@item,2865; //Seal_Of_Cathedral
+		else if (countitem(2866)) set .@item,2866; //Ring_Of_Archbishop
+		else {
+			mes "[阿提菲斯]";
+			mes "你改變了什麼嗎？";
+			close;
+		}
+		mes "[阿提菲斯]";
+		mes "你有"+callfunc("F_Mora_ItemCn",.@item)+"。你真的要用它交換 10 個穆拉硬幣嗎？";
+		next;
+		switch(select("還沒準備好:交換我的"+callfunc("F_Mora_ItemCn",.@item))) {
+		case 1:
+			mes "[阿提菲斯]";
+			mes "如果你改變心意，請再來找我。";
+			close;
+		case 2:
+			delitem .@item,1;
+			getitem 6380,10; //Mora_Coin
+			mes "[阿提菲斯]";
+			mes "我想這是一筆公平的買賣。";
+			close;
+		}
+	}
+}
+
+mora,96,74,5	script	Master of Relics#pa0829	495,{
+	if (0) {
+OnInit:
+		if (compare(strnpcinfo(0), "#craft") || compare(strnpcinfo(0), "#bio5"))
+			waitingroom strnpcinfo(1), 0;
+		end;
+	}
+	if (checkweight(1201,1) == 0) {
+		mes "你身上的道具種類太多，無法進行。請丟掉一些後再試一次。";
+		close;
+	}
+	if (MaxWeight - Weight < 1000) {
+		mes "你攜帶的重量太重，無法進行。請減輕重量後再試一次。";
+		close;
+	}
+	disable_items;
+	mes "[瑞莉絲]";
+	mes "我負責強化神聖大主教使用的遺物。只要 2 個穆拉硬幣和該件遺物，我就會嘗試強化它。";
+	next;
+	switch(select("請說明得更詳細一點。:請強化我的遺物。")) {
+	case 1:
+		mes "[瑞莉絲]";
+		mes "我簡單說明一下。只要 2 個穆拉硬幣和該件遺物，我就能在遺物上賦予一個附魔。";
+		next;
+		mes "[瑞莉絲]";
+		mes "即使這件遺物已經附魔過，我們也不會檢查它的狀態，直接重新附魔。";
+		next;
+		mes "[瑞莉絲]";
+		mes "所以如果你有已經附魔好的遺物，請先把它存到安全的地方再來。";
+		next;
+		mes "[瑞莉絲]";
+		mes "啊，還有一件事！我有可能會失敗，一旦失敗，遺物就會永遠消失。";
+		close;
+	case 2:
+		mes "[瑞莉絲]";
+		mes "好吧，如果失敗了，你可以再向阿提菲斯取得新的遺物。";
+		next;
+		mes "[瑞莉絲]";
+		mes "如果你有招來好運的儀式，現在就用吧！";
+		next;
+		set .@select, select("等一下！:治癒之戒:聖堂之戒:大主教之戒:慈悲戰靴:審判戰靴:慈悲披巾:審判披巾:慈悲外袍:審判外袍:誓言之書一卷:慈悲法杖:審判鐵錘");
+		switch(.@select) {
+		case 1:
+			mes "[瑞莉絲]";
+			mes "沒問題。願光與你同在。";
+			close;
+		case 2:
+		case 3:
+		case 4:
+			setarray .@items[0],2864,2865,2866; //Light_Of_Cure,Seal_Of_Cathedral,Ring_Of_Archbishop
+			setarray .@special[0],4803,4804,4805; //Highness_Heal_3sec,Coluceo_Heal30,Heal_Amount2
+			set .@item, .@items[.@select-2];
+			set .@sp, .@special[.@select-2];
+			set .@enchant_type,1;
+			break;
+		case 5:
+		case 6:
+		case 7:
+		case 8:
+		case 9:
+		case 10:
+		case 11:
+			setarray .@items[0],2471,2472,2569,2570,15029,15030,2156; //Shoes_Of_Affection,Shoes_Of_Judgement,Shawl_Of_Affection,Shawl_Of_Judgement,Robe_Of_Affection,Robe_Of_Judgement,Bible_Of_Promise1
+			set .@item, .@items[.@select-5];
+			set .@enchant_type,2;
+			break;
+		case 12:
+			set .@item,1657; //Wand_Of_Affection
+			set .@enchant_type,3;
+			break;
+		case 13:
+			set .@item,16013; //Mace_Of_Judgement
+			set .@enchant_type,4;
+			break;
+		}
+		if (countitem(6380) < 2 || countitem(.@item) == 0) {
+			mes "[瑞莉絲]";
+			mes "只要 2 個穆拉硬幣，我就能用各種方式強化你帶來的遺物！";
+			close;
+		}
+		specialeffect2 EF_REPAIRWEAPON;
+		delitem 6380,2; //Mora_Coin
+		delitem .@item,1;
+		switch(.@enchant_type) {
+		case 1:
+			set .@i, rand(1,1487);
+			if (.@i <= 1024) {
+				// Basic combinations
+				// (raw: .@i increments by 16, 4 repeats)
+				setarray .@enchant_slot2[0],4711,4720,4721,4740; //Inteligence2,Dexterity1,Dexterity2,Vitality1
+				setarray .@enchant_slot3[0],.@sp,4799,4766,4788; //[sp],HP500,Atk2,Mdef6
+				setarray .@enchants[2],
+					.@enchant_slot2[rand(getarraysize(.@enchant_slot2))],
+					.@enchant_slot3[rand(getarraysize(.@enchant_slot3))];
+			}
+			else if (.@i <= 1040) setarray .@enchants[2],.@sp,.@sp; //[sp] [sp]
+			else if (.@i <= 1487) {
+				mes "[瑞莉絲]";
+				mes "有時候事情就是無法如願。希望你下次運氣好一點。在那之前，再見。";
+				close;
+			}
+			break;
+		case 2:
+			set .@i, rand(1,1487);
+			if (.@i <= 1024) {
+				// Basic combinations
+				// (raw: .@i increments by 16)
+				setarray .@enchant_slot1[0],4710,4711,4720,4721; //Inteligence1,Inteligence2,Dexterity1,Dexterity2
+				setarray .@enchant_slot2[0],4711,4720,4721,4740; //Inteligence2,Dexterity1,Dexterity2,Vitality1
+				setarray .@enchant_slot3[0],4764,4799,4766,4788; //Critical5,HP500,Atk2,Mdef6
+				setarray .@enchants[1],
+					.@enchant_slot1[rand(getarraysize(.@enchant_slot1))],
+					.@enchant_slot2[rand(getarraysize(.@enchant_slot2))],
+					.@enchant_slot3[rand(getarraysize(.@enchant_slot3))];
+			}
+			else if (.@i <= 1026) setarray .@enchants[1],4761,4761,4761; //Matk2 Matk2 Matk2
+			else if (.@i <= 1028) setarray .@enchants[1],4712,4713,4713; //Inteligence3 Inteligence4 Inteligence4
+			else if (.@i <= 1030) setarray .@enchants[1],4712,4761,4761; //Inteligence3 Matk2 Matk2
+			else if (.@i <= 1032) setarray .@enchants[1],4712,4713,4761; //Inteligence3 Inteligence4 Matk2
+			else if (.@i <= 1034) setarray .@enchants[1],4722,4723,4723; //Dexterity3 Dexterity4 Dexterity4
+			else if (.@i <= 1036) setarray .@enchants[1],4722,4703,4703; //Dexterity3 Strength4 Strength4
+			else if (.@i <= 1038) setarray .@enchants[1],4722,4767,4767; //Dexterity3 Atk3 Atk3
+			else if (.@i <= 1040) setarray .@enchants[1],4767,4767,4767; //Atk3 Atk3 Atk3
+			else if (.@i <= 1487) {
+				mes "[瑞莉絲]";
+				mes "有時候事情就是無法如願。希望你下次運氣好一點。在那之前，再見。";
+				close;
+			}
+			break;
+		case 3:
+			set .@i, rand(1,2852);
+			if (.@i <= 1984) {
+				// Basic combinations
+				// (raw: .@i increments by 31, 4 repeats)
+				setarray .@enchant_slot2[0],4720,4740,4741,4801; //Dexterity1,Vitality1,Vitality2,SP100
+				setarray .@enchant_slot3[0],4710,4711,4721,4760; //Inteligence1,Inteligence2,Dexterity2,Matk1
+				setarray .@enchants[2],
+					.@enchant_slot2[rand(getarraysize(.@enchant_slot2))],
+					.@enchant_slot3[rand(getarraysize(.@enchant_slot3))];
+			}
+			else if (.@i <= 1986) setarray .@enchants[2],4761,4761; //Matk2 Matk2
+			else if (.@i <= 1988) setarray .@enchants[2],4761,4723; //Matk2 Dexterity4
+			else if (.@i <= 1990) setarray .@enchants[2],4761,4714; //Matk2 Inteligence5
+			else if (.@i <= 1992) setarray .@enchants[2],4714,4714; //Inteligence5 Inteligence5
+			else if (.@i <= 1994) setarray .@enchants[2],4714,4723; //Inteligence5 Dexterity4
+			else if (.@i <= 1996) setarray .@enchants[2],4723,4723; //Dexterity4 Dexterity4
+			else if (.@i <= 2852) {
+				mes "[瑞莉絲]";
+				mes "有時候事情就是無法如願。希望你下次運氣好一點。在那之前，再見。";
+				close;
+			}
+			break;
+		case 4:
+			set .@i, rand(1,2852);
+			if (.@i <= 1984) {
+				// Basic combinations
+				// (raw: .@i increments by 31, 4 repeats)
+				setarray .@enchant_slot2[0],4720,4740,4741,4701; //Dexterity1,Vitality1,Vitality2,Strength2
+				setarray .@enchant_slot3[0],4700,4701,4721,4767; //Strength1,Strength2,Dexterity2,Atk3
+				setarray .@enchants[2],
+					.@enchant_slot2[rand(getarraysize(.@enchant_slot2))],
+					.@enchant_slot3[rand(getarraysize(.@enchant_slot3))];
+			}
+			else if (.@i <= 1986) setarray .@enchants[2],4767,4767; //Atk3 Atk3
+			else if (.@i <= 1988) setarray .@enchants[2],4767,4723; //Atk3 Dexterity4
+			else if (.@i <= 1990) setarray .@enchants[2],4767,4704; //Atk3 Strength5
+			else if (.@i <= 1992) setarray .@enchants[2],4704,4704; //Strength5 Strength5
+			else if (.@i <= 1994) setarray .@enchants[2],4704,4723; //Strength5 Dexterity4
+			else if (.@i <= 1996) setarray .@enchants[2],4723,4723; //Dexterity4 Dexterity4
+			else if (.@i <= 2852) {
+				mes "[瑞莉絲]";
+				mes "有時候事情就是無法如願。希望你下次運氣好一點。在那之前，再見。";
+				close;
+			}
+			break;
+		}
+		getitem2 .@item,1,1,0,0,0,.@enchants[1],.@enchants[2],.@enchants[3];
+		mes "[瑞莉絲]";
+		mes "強化成功了，你真幸運！";
+		close;
+	}
+}
+
+// Warlock Enchants :: coin_warrock
+//============================================================
+mora,104,76,4	script	Guardian of Artifacts#p	495,{
+	if (checkweight(1201,1) == 0) {
+		mes "你身上的道具種類太多，無法進行。請丟掉一些後再試一次。";
+		close;
+	}
+	if (MaxWeight - Weight < 1000) {
+		mes "你攜帶的重量太重，無法進行。請減輕重量後再試一次。";
+		close;
+	}
+	if (countitem(6380) < 10) {
+		mes "[神器守護者]";
+		mes "我的工作是守護咒術士的古代神器。";
+		next;
+		mes "[神器守護者]";
+		mes "嗯，其實也不是什麼大不了的事。只要幾個穆拉硬幣，我就會把神器交給配得上的人。";
+		next;
+		mes "[神器守護者]";
+		mes "當你有 10 個以上的硬幣時，就可以和我交易。回見。";
+		close;
+	}
+	mes "[神器守護者]";
+	mes "哇～看來你已經準備好要取得咒術士的古代神器了。";
+	next;
+	mes "[神器守護者]";
+	mes "你可以從四種道具中選擇：";
+	mes "魔杖、靈球、戰靴和外袍。";
+	next;
+	mes "[神器守護者]";
+	mes "每一種都有四個選項，不過每天能取得的道具都會隨我的心情而改變。";
+	next;
+	mes "[神器守護者]";
+	mes "你想用穆拉硬幣購買神器嗎？";
+	next;
+	if(select("以後再說……我還有事要忙。:是的，我要買。") == 1) {
+		mes "[神器守護者]";
+		mes "好，那就回見。";
+		close;
+	}
+	mes "[神器守護者]";
+	mes "你想買哪一種道具？";
+	next;
+	switch(select("取消:戰靴:靈球:外袍:魔杖")) {
+	case 1:
+		mes "[神器守護者]";
+		mes "好，那就回見。";
+		close;
+ 	case 2:
+		setarray .@items[0],2467,2468,2469,2470; //Golden_Rod_Shoes,Aqua_Shoes,Crimson_Shoes,Forest_Shoes
+		set .@plural,1;
+		break;
+	case 3:
+		setarray .@items[0],2859,2860,2861,2862; //Golden_Rod_Orb,Aqua_Orb,Crimson_Orb,Forest_Orb
+		break;
+	case 4:
+		setarray .@items[0],15025,15026,15027,15028; //Golden_Rod_Robe,Aqua_Robe,Crimson_Robe,Forest_Robe
+		break;
+	case 5:
+		setarray .@items[0],2007,2008,2009,2010; //Golden_Rod_Staff,Aqua_Staff,Crimson_Staff,Forest_Staff
+		break;
+	}
+	if (countitem(6380) < 10) {
+		mes "[神器守護者]";
+		mes "等你帶夠硬幣再來好嗎？";
+		close;
+	}
+	set .@item, .@items[rand(getarraysize(.@items))];
+	delitem 6380,10; //Mora_Coin
+	getitem .@item,1;
+	mes "[神器守護者]";
+	mes "我這裡有 ^aa00aa"+callfunc("F_Mora_ItemCn",.@item)+"^000000 今天可以給你。希望"+((.@plural)?"它們":"它")+"能派上用場……";
+	close;
+}
+
+mora,99,93,5	script	Artifact Crafter#pa0829	495,{
+	if (checkweight(1201,1) == 0) {
+		mes "你身上的道具種類太多，無法進行。請丟掉一些後再試一次。";
+		close;
+	}
+	if (MaxWeight - Weight < 1000) {
+		mes "你攜帶的重量太重，無法進行。請減輕重量後再試一次。";
+		close;
+	}
+	disable_items;
+	mes "[神器工匠]";
+	mes "我的工作是為神器注入新的力量。只要你有足夠的硬幣，就可以強化下列任一道具。";
+	next;
+	if(select("請說明得更詳細一點。:我想強化我的道具。") == 1) {
+		mes "[神器工匠]";
+		mes "我來說明。一次強化要花 2 個硬幣。";
+		next;
+		set .@info_only,1;
+	}
+	mes "[神器工匠]";
+	mes "而且，無論該道具是否已經強化過，我都會直接進行。";
+	next;
+	mes "[神器工匠]";
+	mes "所以如果你有已經強化到滿意的神器，請先把它存到安全的地方再來。";
+	next;
+	mes "[神器工匠]";
+	mes "還有一件事，強化失敗的話神器會損毀。請務必記住。";
+	if (.@info_only)
+		close;
+	next;
+	set .@select, select("下次再說。:鈦合金魔杖:水精靈魔杖:赤火焰魔杖:叢林王魔杖:鈦合金風靴:水精靈雨靴:赤火焰火靴:叢林王綠靴:鈦合金靈球:水精靈靈球:赤火焰靈球:叢林王靈球:鈦合金外袍:水精靈外袍:赤火焰外袍:叢林王外袍");
+	switch(.@select) {
+	case 1:
+		mes "[神器工匠]";
+		mes "如你所願。";
+		close;
+	case 2:
+	case 3:
+	case 4:
+	case 5:
+		setarray .@items[0],2007,2008,2009,2010; //Golden_Rod_Staff,Aqua_Staff,Crimson_Staff,Forest_Staff
+		set .@enchant_type,1;
+		break;
+	case 6:
+	case 7:
+	case 8:
+	case 9:
+		setarray .@items[0],2467,2468,2469,2470; //Golden_Rod_Shoes,Aqua_Shoes,Crimson_Shoes,Forest_Shoes
+		set .@enchant_type,2;
+		break;
+	case 10:
+	case 11:
+	case 12:
+	case 13:
+		setarray .@items[0],2859,2860,2861,2862; //Golden_Rod_Orb,Aqua_Orb,Crimson_Orb,Forest_Orb
+		set .@enchant_type,2;
+		break;
+	case 14:
+	case 15:
+	case 16:
+	case 17:
+		setarray .@items[0],15025,15026,15027,15028; //Golden_Rod_Robe,Aqua_Robe,Crimson_Robe,Forest_Robe
+		set .@enchant_type,2;
+		break;
+	}
+	set .@item, .@items[(.@select-2)%4];
+	if (countitem(6380) < 2 || countitem(.@item) == 0) {
+		mes "[神器工匠]";
+		mes "你必須帶著 2 個穆拉硬幣和要強化的道具，我才能開始工作。";
+		close;
+	}
+	specialeffect2 EF_REPAIRWEAPON;
+	delitem 6380,2; //Mora_Coin
+	delitem .@item,1;
+	switch(.@enchant_type) {
+	case 1:
+		set .@i, rand(1,2847);
+		if (.@i <= 1984) {
+			// Basic combinations
+			// (raw: .@i increments by 31, 4 repeats)
+			setarray .@enchant_slot2[0],4720,4796,4710,4801; //Dexterity1,HP200,Inteligence1,SP100
+			setarray .@enchant_slot3[0],4786,4760,4711,4721; //Mdef2,Matk1,Inteligence2,Dexterity2
+			setarray .@enchants[2],
+				.@enchant_slot2[rand(getarraysize(.@enchant_slot2))],
+				.@enchant_slot3[rand(getarraysize(.@enchant_slot3))];
+		}
+		else if (.@i <= 1986) setarray .@enchants[2],4713,4761; //Inteligence4 Matk2
+		else if (.@i <= 1988) setarray .@enchants[2],4713,4713; //Inteligence4 Inteligence4
+		else if (.@i <= 1990) setarray .@enchants[2],4761,4761; //Matk2 Matk2
+		else if (.@i <= 1992) setarray .@enchants[2],4761,4713; //Matk2 Inteligence4
+		else if (.@i <= 2847) {
+			mes "[神器工匠]";
+			mes "喔不……壞掉了……嗯，這種事難免。下次運氣好一點吧。";
+			close;
+		}
+		break;
+	case 2:
+		set .@i, rand(1,2858);
+		if (.@i <= 1984) {
+			// Basic combinations
+			// (raw: .@i increments by 31)
+			setarray .@enchant_slot1[0],4710,4711,4720,4721; //Inteligence1,Inteligence2,Dexterity1,Dexterity2
+			setarray .@enchant_slot2[0],4720,4796,4710,4801; //Dexterity1,HP200,Inteligence1,SP100
+			setarray .@enchant_slot3[0],4786,4760,4711,4721; //Mdef2,Matk1,Inteligence2,Dexterity2
+			setarray .@enchants[1],
+				.@enchant_slot1[rand(getarraysize(.@enchant_slot1))],
+				.@enchant_slot2[rand(getarraysize(.@enchant_slot2))],
+				.@enchant_slot3[rand(getarraysize(.@enchant_slot3))];
+		}
+		else if (.@i <= 1986) setarray .@enchants[1],4712,4713,4761; //Inteligence3 Inteligence4 Matk2
+		else if (.@i <= 1988) setarray .@enchants[1],4712,4713,4713; //Inteligence3 Inteligence4 Inteligence4
+		else if (.@i <= 1990) setarray .@enchants[1],4712,4761,4761; //Inteligence3 Matk2 Matk2
+		else if (.@i <= 1992) setarray .@enchants[1],4712,4761,4713; //Inteligence3 Matk2 Inteligence4
+		else if (.@i <= 1994) setarray .@enchants[1],4722,4713,4761; //Dexterity3 Inteligence4 Matk2
+		else if (.@i <= 1996) setarray .@enchants[1],4722,4713,4713; //Dexterity3 Inteligence4 Inteligence4
+		else if (.@i <= 1998) setarray .@enchants[1],4722,4761,4761; //Dexterity3 Matk2 Matk2
+		else if (.@i <= 2000) setarray .@enchants[1],4722,4761,4713; //Dexterity3 Matk2 Inteligence4
+		else if (.@i <= 2858) {
+			mes "[神器工匠]";
+			mes "喔不……壞掉了……嗯，這種事難免。下次運氣好一點吧。";
+			close;
+		}
+		break;
+	}
+	getitem2 .@item,1,1,0,0,0,.@enchants[1],.@enchants[2],.@enchants[3];
+	mes "[神器工匠]";
+	mes "看來我的努力成功了。";
+	close;
+}
+
+// Rune Knight, Guillotine Cross, & Ranger Enchants :: new_artifact
+//============================================================
+mora,152,97,5	script	Guardian of Power#pa082	515,{
+	if (0) {
+OnInit:
+		if (compare(strnpcinfo(0), "#craft") || compare(strnpcinfo(0), "#bio5"))
+			waitingroom strnpcinfo(1), 0;
+		end;
+	}
+	if (checkweight(1201,1) == 0) {
+		mes "繼續之前，請先減少背包裡的道具數量。";
+		close;
+	}
+	if (MaxWeight - Weight < 1000) {
+		mes "你背包裡的東西太多了。";
+		close;
+	}
+	if (countitem(6380) < 10) {
+		mes "[力量守護者]";
+		mes "需收集 ^0000FF10 個以上穆拉硬幣^000000 才可兌換盧恩騎士／十字斬首者／遊俠古代神器。";
+		close;
+	}
+	mes "[力量守護者]";
+	mes "請選擇要兌換古代神器的職業（^ff0000請謹慎選擇^000000）：";
+	next;
+	setarray .@jobs$[0],"盧恩騎士","十字斬首者","遊俠";
+	set .@job, select("取消:盧恩騎士:十字斬首者:遊俠")-2;
+	if (.@job == -1) {
+		mes "[力量守護者]";
+		mes "那麼以後再聊吧。";
+		close;
+	}
+	mes "[力量守護者]";
+	mes .@jobs$[.@job]+"?";
+	mes "你想要哪一件神器？";
+	next;
+	switch(.@job) {
+	case 0: // Rune Knight
+		setarray .@items[0],2475,2476,2574,2575;
+		set .@i, select("取消:烏魯戰靴（戰靴）:費歐茲戰靴（戰靴）:烏魯斗篷（披肩）:費歐茲斗篷（披肩）")-2;
+		break;
+	case 1: // Guillotine Cross
+		setarray .@items[0],2477,2478,2577,2578;
+		set .@i, select("取消:沙巴赫戰靴（戰靴）:納福戰靴（戰靴）:沙巴赫披風（披肩）:納福披風（披肩）")-2;
+		break;
+	case 2: // Ranger
+		setarray .@items[0],2479,2480,2580,2581;
+		set .@i, select("取消:天使羽翼戰靴（戰靴）:惡魔羽翼戰靴（戰靴）:天使羽翼斗篷（披肩）:惡魔羽翼斗篷（披肩）")-2;
+		break;
+	}
+	if (.@i == -1) {
+		mes "[力量守護者]";
+		mes "那麼以後再聊吧。";
+		close;
+	}
+	if (countitem(6380) < 10) {
+		mes "[力量守護者]";
+		mes "我不是說過要帶正確數量的穆拉硬幣嗎？";
+		close;
+	}
+	delitem 6380,10; //Mora_Coin
+	getitem .@items[.@i],1;
+	mes "[力量守護者]";
+	mes "感謝你的 10 個穆拉硬幣。這是給"+.@jobs$[.@job]+"的神器。拿到更多穆拉硬幣時，隨時再來。";
+	close;
+}
+
+mora,148,98,3	script	Artifact Researcher#new	521,{
+	if (0) {
+OnInit:
+		if (compare(strnpcinfo(0), "#craft") || compare(strnpcinfo(0), "#bio5"))
+			waitingroom strnpcinfo(1), 0;
+		end;
+	}
+	if (checkweight(1201,1) == 0) {
+		mes "繼續之前，請先減少背包裡的道具數量。";
+		close;
+	}
+	if (MaxWeight - Weight < 1000) {
+		mes "你背包裡的東西太多了。";
+		close;
+	}
+	disable_items;
+	mes "[神器研究者]";
+	mes "很高興認識你。";
+	mes "我在莫拉這裡研究古代遺物與神器。冒險者們的新發現讓這座村莊令我非常興奮。";
+	next;
+	switch(select("請說明得更詳細一點……:賦予神器能力。:重置強化能力。")) {
+	case 1:
+		mes "[神器研究者]";
+		mes "莫拉村這裡發現了新的神器，你沒聽說嗎？";
+		next;
+		mes "[神器研究者]";
+		mes "如果你偶然得到這些神器，就能從中萃取出隱藏的力量。";
+		next;
+		mes "[神器研究者]";
+		mes "我會繼續研究這些神器。我們研究者是以穆拉硬幣作為服務的報酬……";
+		next;
+		mes "[神器研究者]";
+		mes "我提供為神器賦予能力的服務，費用是 100,000 Zeny 和 1 個穆拉硬幣。";
+		next;
+		mes "[神器研究者]";
+		mes "我的服務最棒的地方是，神器上已有的強化都不會受到影響。";
+		close;
+	case 2:
+		set @mora_enchant_select,1;
+		break;
+	case 3:
+		set @mora_enchant_select,2;
+		break;
+	}
+	if (Zeny < 100000 || countitem(6380) == 0) {
+		mes "[神器研究者]";
+		mes "老兄，我可不是免費提供這些服務的。100,000 Zeny 和 1 個穆拉硬幣。這樣算過分嗎？";
+		close;
+	}
+	mes "[神器研究者]";
+	mes "好，那麼你準備好了嗎？在我開始之前，你想強化哪一種裝備？";
+	next;
+	set .@i, select("我沒有穿著該裝備:1. 武器:2. 戰靴:3. 披肩:4. 鎧甲:5. 飾品")-2;
+	if (.@i == -1) {
+		mes "[神器研究者]";
+		mes "請先確認你已經穿著該裝備。";
+		close;
+	}
+	setarray .@parts[0], EQI_HAND_R, EQI_SHOES, EQI_GARMENT, EQI_ARMOR, EQI_ACC_L;
+	set .@part, .@parts[.@i];
+	if (!getequipisequiped(.@part)) {
+		mes "[神器研究者]";
+		mes "請先確認你已經穿著該裝備。";
+		close;
+	}
+	set .@equip_id, getequipid(.@part);
+	set @mora_equip_part, .@part;
+
+	//callsub L_Socket,<enchant type>,<bonus enchant type>,<4-x enchants possible>;
+	// Enchant types:
+	//   [1]ATK [2]CRIT [3]EVA [4]Healer [5]Spell 1 [6]Assist 1 [7]Assist 2 [8]STR [9]Range [10]Physical [11]Spell 2
+	switch(.@part) {
+	case EQI_HAND_R:
+		switch(.@equip_id) {
+			case 1660: callsub L_Socket,4,5,1;  //Wand_Of_Affection2
+			case 2011: callsub L_Socket,5,11,1; //Golden_Rod_Staff2
+			case 2012: callsub L_Socket,5,11,1; //Aqua_Staff2
+			case 2013: callsub L_Socket,5,11,1; //Crimson_Staff2
+			case 2014: callsub L_Socket,5,11,1; //Forest_Staff2
+			case 16018: callsub L_Socket,1,5,1; //Mace_Of_Judgement2
+		}
+		break;
+	case EQI_SHOES:
+		switch(.@equip_id) {
+			case 2475: callsub L_Socket,6,8,1;  //Ur_Greave
+			case 2476: callsub L_Socket,6,10,1; //Peuz_Greave
+			case 2477: callsub L_Socket,6,2,1;  //Sabah_Shoes
+			case 2478: callsub L_Socket,6,1,1;  //Nab_Shoes
+			case 2479: callsub L_Socket,6,2,1;  //White_Wing_Boots
+			case 2480: callsub L_Socket,6,1,1;  //Black_Wing_Boots
+		}
+		break;
+	case EQI_GARMENT:
+		switch(.@equip_id) {
+			case 2574: callsub L_Socket,3,8,1; //Ur_Manteau
+			case 2575: callsub L_Socket,3,2,1; //Peuz_Manteau
+			case 2577: callsub L_Socket,3,2,1; //Sabah_Hood
+			case 2578: callsub L_Socket,3,2,1; //Nab_Hood
+			case 2580: callsub L_Socket,3,1,1; //White_Wing_Manteau
+			case 2581: callsub L_Socket,3,1,1; //Black_Wing_Manteau
+		}
+		break;
+	case EQI_ARMOR:
+		switch(.@equip_id) {
+			case 15036: callsub L_Socket,8,1,1;  //Ur_Plate
+			case 15037: callsub L_Socket,10,2,1; //Peuz_Plate
+			case 15038: callsub L_Socket,2,10,1; //Sabah_Cloth
+			case 15039: callsub L_Socket,1,2,1;  //Nab_Cloth
+			case 15042: callsub L_Socket,2,9,1;  //White_Wing_Suits
+			case 15043: callsub L_Socket,1,9,1;  //Black_Wing_Suits
+		}
+		break;
+	case EQI_ACC_L:
+		switch(.@equip_id) {
+			case 2883: callsub L_Socket,6,0,2; //Ur_Seal
+			case 2884: callsub L_Socket,6,0,2; //Peuz_Seal
+			case 2886: callsub L_Socket,6,0,2; //Sabah_Ring
+			case 2887: callsub L_Socket,6,0,2; //Nab_Ring
+			case 2890: callsub L_Socket,6,0,2; //White_Wing_Brooch
+			case 2891: callsub L_Socket,6,0,2; //Black_wing_Brooch
+		}
+		break;
+	}
+	mes "[神器研究者]";
+	mes "^990099"+getequipname(.@part)+"^000000？？";
+	mes "我真的很想研究這件裝備……";
+	set @mora_equip_part,0;
+	close;
+
+L_Socket:
+	set .@select, @mora_enchant_select;
+	set .@enchant_type, getarg(0);
+	.@bonus_enchant = getarg(1);
+	.@allowed_slot = getarg(2);
+	set .@part, @mora_equip_part;
+	set .@equip_id, getequipid(.@part);
+	set .@equip_name$, callfunc("F_Mora_ItemCn",.@equip_id);
+	set .@equip_refine, getequiprefinerycnt(.@part);
+	setarray .@equip_card[0], getequipcardid(.@part,0),getequipcardid(.@part,1),getequipcardid(.@part,2),getequipcardid(.@part,3);
+	set @mora_equip_part,0;
+	set @mora_enchant_select,0;
+
+	if (.@select == 1) {
+		// If refine is +9 or higher, unlock bonus enchant type.
+		if (.@equip_refine >= 9 && .@bonus_enchant > 0) {
+			if (.@enchant_type < 1 || .@enchant_type > 11 || .@bonus_enchant > 11) {
+				mes "[神器研究者]";
+				mes "嗯哼，有點不對勁。";
+				close;
+			}
+			setarray .@enchant_type$[1],"攻擊型","暴擊型","迴避型","治癒型","魔法能力 1","輔助能力 1","輔助能力 2","力量","遠距離型","物理型","魔法能力 2";
+			mes "[神器研究者]";
+			mes "這件裝備的強化程度相當高。在這種情況下可以賦予額外的強化。你想強化哪一種能力？";
+			next;
+			switch(select(.@enchant_type$[.@enchant_type],.@enchant_type$[.@bonus_enchant])) {
+			case 1:
+				break;
+			case 2:
+				set .@enchant_type, .@bonus_enchant;
+				break;
+			}
+		}
+		if (.@equip_card[3] == 0 && .@allowed_slot < 4) {
+			set .@slot,4;
+			mes "[神器研究者]";
+			mes "接下來要進一步強化能力。先前的強化不會受到影響。要繼續嗎？";
+		} else if (.@equip_card[2] == 0 && .@allowed_slot < 3) {
+			set .@slot,3;
+			mes "[神器研究者]";
+			mes "接下來要進行第二次強化。先前的強化不會受到影響。";
+			next;
+			mes "[神器研究者]";
+			mes "這次嘗試有可能會失敗。你要繼續嗎？";
+		} else if (.@equip_card[1] == 0 && .@allowed_slot < 2) {
+			set .@slot,2;
+			mes "[神器研究者]";
+			mes "讓我們開始第三次強化。這個階段可以賦予最好的能力，但請記住，^990000現在神器有可能會損毀，先前的強化也會被清除^000000。要繼續嗎？";
+		} else {
+			mes "[神器研究者]";
+			mes "這件神器已經強化到極限了。以目前的狀態無法再進一步強化。";
+			close;
+		}
+		next;
+		if(select("我以後再來。:請繼續！") == 1) {
+			mes "[神器研究者]";
+			mes "如果你改變心意，請再來。";
+			close;
+		}
+		switch(.@enchant_type) {
+		case 1: //Attack
+			     if (.@slot == 4) set .@i, rand(1,525);
+			else if (.@slot == 3) set .@i, rand(301,655);
+			else if (.@slot == 2) set .@i, rand(451,750);
+			else {
+				mes "[神器研究者]";
+				mes "發生了不明的錯誤。";
+				close;
+			}
+			     if (.@i < 101) set .@enchant,4700; //Strength1
+			else if (.@i < 201) set .@enchant,4811; //Fighting_Spirit1
+			else if (.@i < 301) set .@enchant,4819; //Atk1
+			else if (.@i < 351) set .@enchant,4701; //Strength2
+			else if (.@i < 401) set .@enchant,4810; //Fighting_Spirit2
+			else if (.@i < 451) set .@enchant,4766; //Atk2
+			else if (.@i < 476) set .@enchant,4702; //Strength3
+			else if (.@i < 501) set .@enchant,4809; //Fighting_Spirit3
+			else if (.@i < 526) set .@enchant,4767; //Atk3
+			else if (.@i < 626) set .@enchant,0;
+			else if (.@i < 641) set .@enchant,4703; //Strength4
+			else if (.@i < 656) set .@enchant,4808; //Fighting_Spirit4
+			else if (.@i < 661) set .@enchant,4704; //Strength5
+			else if (.@i < 666) set .@enchant,4820; //Fighting_Spirit5
+			else if (.@i < 668) set .@enchant,4705; //Strength6
+			else if (.@i < 670) set .@enchant,4821; //Fighting_Spirit6
+			else set .@enchant,9;
+			break;
+		case 2: //Critical
+			     if (.@slot == 4) set .@i, rand(1,470);
+			else if (.@slot == 3) set .@i, rand(201,610);
+			else if (.@slot == 2) set .@i, rand(381,750);
+			else {
+				mes "[神器研究者]";
+				mes "發生了不明的錯誤。";
+				close;
+			}
+			     if (.@i < 101) set .@enchant,4750; //Luck1
+			else if (.@i < 201) set .@enchant,4700; //Strength1
+			else if (.@i < 261) set .@enchant,4751; //Luck2
+			else if (.@i < 321) set .@enchant,4701; //Strength2
+			else if (.@i < 351) set .@enchant,4752; //Luck3
+			else if (.@i < 381) set .@enchant,4702; //Strength3
+			else if (.@i < 411) set .@enchant,4764; //Critical5
+			else if (.@i < 441) set .@enchant,4818; //Sharp1
+			else if (.@i < 471) set .@enchant,4752; //Luck3
+			else if (.@i < 571) set .@enchant,0;
+			else if (.@i < 586) set .@enchant,4753; //Luck4
+			else if (.@i < 601) set .@enchant,4754; //Luck5
+			else if (.@i < 606) set .@enchant,4765; //Critical7
+			else if (.@i < 611) set .@enchant,4817; //Sharp2
+			else if (.@i < 616) set .@enchant,4703; //Strength4
+			else if (.@i < 618) set .@enchant,4816; //Sharp3
+			else set .@enchant,9;
+			break;
+		case 3: //Evasion
+			     if (.@slot == 4) set .@i, rand(1,525);
+			else if (.@slot == 3) set .@i, rand(301,670);
+			else if (.@slot == 2) set .@i, rand(451,800);
+			else {
+				mes "[神器研究者]";
+				mes "發生了不明的錯誤。";
+				close;
+			}
+			     if (.@i < 101) set .@enchant,4859; //Evasion1
+			else if (.@i < 201) set .@enchant,4750; //Luck1
+			else if (.@i < 301) set .@enchant,4730; //Agility1
+			else if (.@i < 351) set .@enchant,4860; //Evasion3
+			else if (.@i < 401) set .@enchant,4751; //Luck2
+			else if (.@i < 451) set .@enchant,4731; //Agility2
+			else if (.@i < 476) set .@enchant,4731; //Agility2
+			else if (.@i < 501) set .@enchant,4752; //Luck3
+			else if (.@i < 526) set .@enchant,4732; //Agility3
+			else if (.@i < 626) set .@enchant,0;
+			else if (.@i < 641) set .@enchant,4762; //Evasion6
+			else if (.@i < 656) set .@enchant,4753; //Luck4
+			else if (.@i < 671) set .@enchant,4733; //Agility4
+			else if (.@i < 676) set .@enchant,4763; //Evasion12
+			else if (.@i < 681) set .@enchant,4754; //Luck5
+			else if (.@i < 683) set .@enchant,4734; //Agility5
+			else set .@enchant,9;
+			break;
+		case 4: //Healer
+			     if (.@slot == 4) set .@i, rand(1,375);
+			else if (.@slot == 3) set .@i, rand(201,535);
+			else if (.@slot == 2) set .@i, rand(301,650);
+			else {
+				mes "[神器研究者]";
+				mes "發生了不明的錯誤。";
+				close;
+			}
+			     if (.@i < 101) set .@enchant,4710; //Inteligence1
+			else if (.@i < 201) set .@enchant,4720; //Dexterity1
+			else if (.@i < 251) set .@enchant,4711; //Inteligence2
+			else if (.@i < 301) set .@enchant,4721; //Dexterity2
+			else if (.@i < 326) set .@enchant,4805; //Heal_Amount2
+			else if (.@i < 351) set .@enchant,4712; //Inteligence3
+			else if (.@i < 376) set .@enchant,4722; //Dexterity3
+			else if (.@i < 476) set .@enchant,0;
+			else if (.@i < 491) set .@enchant,4760; //Matk1
+			else if (.@i < 506) set .@enchant,4850; //Heal_Amount3
+			else if (.@i < 521) set .@enchant,4713; //Inteligence4
+			else if (.@i < 536) set .@enchant,4723; //Dexterity4
+			else if (.@i < 541) set .@enchant,4761; //Matk2
+			else if (.@i < 546) set .@enchant,4851; //Heal_Amount4
+			else if (.@i < 548) set .@enchant,4806; //Matk3
+			else if (.@i < 550) set .@enchant,4852; //Heal_Amount5
+			else set .@enchant,9;
+			break;
+		case 5: //Spell 1
+			     if (.@slot == 4) set .@i, rand(1,600);
+			else if (.@slot == 3) set .@i, rand(401,760);
+			else if (.@slot == 2) set .@i, rand(401,766);
+			else {
+				mes "[神器研究者]";
+				mes "發生了不明的錯誤。";
+				close;
+			}
+			     if (.@i < 101) set .@enchant,4710; //Inteligence1
+			else if (.@i < 201) set .@enchant,4720; //Dexterity1
+			else if (.@i < 301) set .@enchant,4795; //HP100
+			else if (.@i < 401) set .@enchant,4815; //Spell1
+			else if (.@i < 451) set .@enchant,4711; //Inteligence2
+			else if (.@i < 501) set .@enchant,4721; //Dexterity2
+			else if (.@i < 551) set .@enchant,4796; //HP200
+			else if (.@i < 601) set .@enchant,4814; //Spell2
+			else if (.@i < 701) set .@enchant,0;
+			else if (.@i < 716) set .@enchant,4712; //Inteligence3
+			else if (.@i < 731) set .@enchant,4722; //Dexterity3
+			else if (.@i < 746) set .@enchant,4797; //HP300
+			else if (.@i < 761) set .@enchant,4813; //Spell3
+			else if (.@i < 763) set .@enchant,4713; //Inteligence4
+			else if (.@i < 765) set .@enchant,4723; //Dexterity4
+			else if (.@i < 767) set .@enchant,4812; //Spell4
+			else set .@enchant,9;
+			break;
+		case 6: //Assist 1
+			     if (.@slot == 4) set .@i, rand(1,520);
+			else if (.@slot == 3) set .@i, rand(321,720);
+			else if (.@slot == 2) set .@i, rand(521,850);
+			else {
+				mes "[神器研究者]";
+				mes "發生了不明的錯誤。";
+				close;
+			}
+			     if (.@i < 81)  set .@enchant,4792; //Def6
+			else if (.@i < 161) set .@enchant,4787; //Mdef4
+			else if (.@i < 241) set .@enchant,4801; //SP100
+			else if (.@i < 321) set .@enchant,4796; //HP200
+			else if (.@i < 371) set .@enchant,4700; //Strength1
+			else if (.@i < 421) set .@enchant,4720; //Dexterity1
+			else if (.@i < 471) set .@enchant,4730; //Agility1
+			else if (.@i < 521) set .@enchant,4740; //Vitality1
+			else if (.@i < 621) set .@enchant,0;
+			else if (.@i < 646) set .@enchant,4793; //Def9
+			else if (.@i < 671) set .@enchant,4788; //Mdef6
+			else if (.@i < 696) set .@enchant,4802; //SP150
+			else if (.@i < 721) set .@enchant,4797; //HP300
+			else if (.@i < 731) set .@enchant,4701; //Strength2
+			else if (.@i < 741) set .@enchant,4721; //Dexterity2
+			else if (.@i < 751) set .@enchant,4731; //Agility2
+			else set .@enchant,9;
+			break;
+		case 7: //Assist 2
+			     if (.@slot == 4) set .@i, rand(1,520);
+			else if (.@slot == 3) set .@i, rand(321,720);
+			else if (.@slot == 2) set .@i, rand(521,850);
+			else {
+				mes "[神器研究者]";
+				mes "發生了不明的錯誤。";
+				close;
+			}
+			     if (.@i < 81)  set .@enchant,4792; //Def6
+			else if (.@i < 161) set .@enchant,4787; //Mdef4
+			else if (.@i < 241) set .@enchant,4801; //SP100
+			else if (.@i < 321) set .@enchant,4796; //HP200
+			else if (.@i < 371) set .@enchant,4710; //Inteligence1
+			else if (.@i < 421) set .@enchant,4720; //Dexterity1
+			else if (.@i < 471) set .@enchant,4730; //Agility1
+			else if (.@i < 521) set .@enchant,4740; //Vitality1
+			else if (.@i < 621) set .@enchant,0;
+			else if (.@i < 646) set .@enchant,4793; //Def9
+			else if (.@i < 671) set .@enchant,4788; //Mdef6
+			else if (.@i < 696) set .@enchant,4802; //SP150
+			else if (.@i < 721) set .@enchant,4797; //HP300
+			else if (.@i < 731) set .@enchant,4711; //Inteligence2
+			else if (.@i < 741) set .@enchant,4721; //Dexterity2
+			else if (.@i < 751) set .@enchant,4741; //Vitality2
+			else set .@enchant,9;
+			break;
+		case 8: //Strength
+			     if (.@slot == 4) set .@i, rand(1,525);
+			else if (.@slot == 3) set .@i, rand(301,685);
+			else if (.@slot == 2) set .@i, rand(451,800);
+			else {
+				mes "[神器研究者]";
+				mes "發生了不明的錯誤。";
+				close;
+			}
+			     if (.@i < 101) set .@enchant,4740; //Vitality1
+			else if (.@i < 201) set .@enchant,4797; //HP300
+			else if (.@i < 301) set .@enchant,4791; //Def3
+			else if (.@i < 351) set .@enchant,4741; //Vitality2
+			else if (.@i < 401) set .@enchant,4798; //HP400
+			else if (.@i < 451) set .@enchant,4792; //Def6
+			else if (.@i < 476) set .@enchant,4742; //Vitality3
+			else if (.@i < 501) set .@enchant,4793; //Def9
+			else if (.@i < 526) set .@enchant,4799; //HP500
+			else if (.@i < 626) set .@enchant,0;
+			else if (.@i < 641) set .@enchant,4742; //Vitality3
+			else if (.@i < 656) set .@enchant,4743; //Vitality4
+			else if (.@i < 671) set .@enchant,4794; //Def12
+			//else if (.@i < 686) set .@enchant,01; // ??
+			else if (.@i < 688) set .@enchant,4744; //Vitality5
+			//else if (.@i < 690) set .@enchant,02; // ??
+			else set .@enchant,9;
+			break;
+		case 9: //Range
+			     if (.@slot == 4) set .@i, rand(1,470);
+			else if (.@slot == 3) set .@i, rand(201,610);
+			else if (.@slot == 2) set .@i, rand(321,750);
+			else {
+				mes "[神器研究者]";
+				mes "發生了不明的錯誤。";
+				close;
+			}
+			     if (.@i < 101) set .@enchant,4750; //Luck1
+			else if (.@i < 201) set .@enchant,4720; //Dexterity1
+			else if (.@i < 261) set .@enchant,4751; //Luck2
+			else if (.@i < 321) set .@enchant,4721; //Dexterity2
+			else if (.@i < 351) set .@enchant,4752; //Luck3
+			else if (.@i < 381) set .@enchant,4722; //Dexterity3
+			else if (.@i < 411) set .@enchant,4764; //Critical5
+			else if (.@i < 441) set .@enchant,4832; //Expert_Archer1
+			else if (.@i < 471) set .@enchant,4753; //Luck4
+			else if (.@i < 571) set .@enchant,0;
+			else if (.@i < 586) set .@enchant,4723; //Dexterity4
+			else if (.@i < 601) set .@enchant,4833; //Expert_Archer2
+			else if (.@i < 606) set .@enchant,4765; //Critical7
+			else if (.@i < 611) set .@enchant,4834; //Expert_Archer3
+			else if (.@i < 616) set .@enchant,4724; //Dexterity5
+			else if (.@i < 618) set .@enchant,4835; //Expert_Archer4
+			else set .@enchant,9;
+			break;
+		case 10: //Physical
+			     if (.@slot == 4) set .@i, rand(1,600);
+			else if (.@slot == 3) set .@i, rand(401,800);
+			else if (.@slot == 2) set .@i, rand(601,930);
+			else {
+				mes "[神器研究者]";
+				mes "發生了不明的錯誤。";
+				close;
+			}
+			     if (.@i < 101) set .@enchant,4791; //Def3
+			else if (.@i < 201) set .@enchant,4730; //Agility1
+			else if (.@i < 301) set .@enchant,4750; //Luck1
+			else if (.@i < 401) set .@enchant,4795; //HP100
+			else if (.@i < 451) set .@enchant,4792; //Def6
+			else if (.@i < 501) set .@enchant,4731; //Agility2
+			else if (.@i < 551) set .@enchant,4751; //Luck2
+			else if (.@i < 601) set .@enchant,4796; //HP200
+			else if (.@i < 701) set .@enchant,0;
+			else if (.@i < 726) set .@enchant,4793; //Def9
+			else if (.@i < 751) set .@enchant,4732; //Agility3
+			else if (.@i < 776) set .@enchant,4752; //Luck3
+			else if (.@i < 801) set .@enchant,4797; //HP300
+			else if (.@i < 816) set .@enchant,4733; //Agility4
+			else if (.@i < 831) set .@enchant,4753; //Luck4
+			else if (.@i < 833) set .@enchant,4807; //Atk_Speed1
+			else set .@enchant,9;
+			break;
+		case 11: //Spell 2
+			     if (.@slot == 4) set .@i, rand(1,600);
+			else if (.@slot == 3) set .@i, rand(401,760);
+			else if (.@slot == 2) set .@i, rand(401,766);
+			else {
+				mes "[神器研究者]";
+				mes "發生了不明的錯誤。";
+				close;
+			}
+			     if (.@i < 101) set .@enchant,4711; //Inteligence2
+			else if (.@i < 201) set .@enchant,4721; //Dexterity2
+			else if (.@i < 301) set .@enchant,4796; //HP200
+			else if (.@i < 401) set .@enchant,4814; //Spell2
+			else if (.@i < 451) set .@enchant,4712; //Inteligence3
+			else if (.@i < 501) set .@enchant,4722; //Dexterity3
+			else if (.@i < 551) set .@enchant,4760; //Matk1
+			else if (.@i < 601) set .@enchant,4813; //Spell3
+			else if (.@i < 701) set .@enchant,0;
+			else if (.@i < 716) set .@enchant,4713; //Inteligence4
+			else if (.@i < 731) set .@enchant,4723; //Dexterity4
+			else if (.@i < 746) set .@enchant,4761; //Matk2
+			else if (.@i < 761) set .@enchant,4812; //Spell4
+			else if (.@i < 763) set .@enchant,4714; //Inteligence5
+			else if (.@i < 765) set .@enchant,4724; //Dexterity5
+			else if (.@i < 767) set .@enchant,4806; //Matk3
+			else set .@enchant,9;
+			break;
+		default:
+			mes "[神器研究者]";
+			mes "嗯，看來是我錯了……";
+			close;
+		}
+
+		// anti-hack
+		if (callfunc("F_IsEquipIDHack", .@part, .@equip_id) ||
+		    callfunc("F_IsEquipRefineHack", .@part, .@equip_refine) ||
+		    callfunc("F_IsEquipCardHack", .@part, .@equip_card[0], .@equip_card[1], .@equip_card[2], .@equip_card[3]))
+			close;
+
+		if (.@equip_card[3] == 0 && .@allowed_slot < 4) {
+			set .@equip_card[3],.@enchant;
+		} else if (.@equip_card[2] == 0 && .@allowed_slot < 3) {
+			set .@equip_card[2],.@enchant;
+			if (.@enchant == 0) {
+				set .@equip_card[3],0;
+			}
+		} else if (.@equip_card[1] == 0 && .@allowed_slot < 2) {
+			set .@equip_card[1],.@enchant;
+			if (.@enchant == 0) {
+				set .@equip_card[2],0;
+				set .@equip_card[3],0;
+			}
+		} else {
+			mes "[神器研究者]";
+			mes "我想神器應該有強化的上限。";
+			close;
+		}
+		if (Zeny < 100000 || countitem(6380) == 0) {
+			mes "[神器研究者]";
+			mes "除非你付費，否則我不會進行這項工作。";
+			close;
+		}
+		delitem 6380,1; //Mora_Coin
+		set Zeny, Zeny-100000;
+		if (.@enchant == 9) {
+			delequip .@part;
+			specialeffect2 EF_SUI_EXPLOSION;
+			mes "[神器研究者]";
+			mes "就是這個！";
+ 			mes "我……我很抱歉，裝備已經損毀了。";
+			close;
+		}
+		if (.@enchant == 0) {
+			specialeffect2 EF_SHIELDCHARGE;
+			mes "[神器研究者]";
+			mes "由於力量的平衡不相符，原本賦予的能力已經被破壞了。很遺憾，但請下次再試一次。";
+		} else {
+			specialeffect2 EF_REPAIRWEAPON;
+			mes "[神器研究者]";
+			// Replacing original dialogue since it doesn't make sense.
+			//mes "The artifact ^990000"+.@slot+" will have the first enhancement retained.";
+			mes "我已經成功強化神器 ^990000"+.@equip_name$+"^000000 的第"+.@slot+"。";
+		}
+
+//		GetNonSlotItemSock2 .@equip_refine .@equip_id .@equip_card[0] .@equip_card[1] .@equip_card[2] .@equip_card[3]
+		// 2026-12-13 enchant_keep2: edit card slots in place (old delequip+getitem2 wiped random options/bound/grade/unique id)
+		.@ek_ix = getequipidx(.@part);
+		if (.@ek_ix < 0 || getequipid(.@part) != .@equip_id) {
+			mes "裝備已變更，請聯絡 GM。";
+			close;
+		}
+		unequipidx .@ek_ix;
+		setarray .@ek_c[0], .@equip_card[0], .@equip_card[1], .@equip_card[2], .@equip_card[3];
+		for (.@ek_k = 0; .@ek_k < 4; ++.@ek_k) {
+			if (getinventoryinfo(.@ek_ix, 6 + .@ek_k) != .@ek_c[.@ek_k]) {
+				if (setinventoryinfo(.@ek_ix, 6 + .@ek_k, .@ek_c[.@ek_k], 4) != 1)
+					logmes "enchant_keep2 FAIL idx=" + .@ek_ix + " slot=" + .@ek_k + " card=" + .@ek_c[.@ek_k];
+			}
+		}
+
+		close;
+	} else if (.@select == 2) {
+		if (Zeny < 100000 || countitem(6380) == 0) {
+			mes "[神器研究者]";
+			mes "想要服務的話就得付費。";
+			close;
+		}
+		specialeffect2 EF_REPAIRWEAPON;
+		mes "[神器研究者]";
+		mes "強化的能力保留了。";
+		delitem 6380,1; //Mora_Coin
+		set Zeny, Zeny-100000;
+
+		// anti-hack
+		if (callfunc("F_IsEquipIDHack", .@part, .@equip_id) || callfunc("F_IsEquipCardHack", .@part, .@equip_card[0], .@equip_card[1], .@equip_card[2], .@equip_card[3]) || callfunc("F_IsEquipRefineHack", .@part, .@equip_refine))
+			close;
+
+
+//		GetNonSlotItemSock2 .@equip_refine .@equip_id .@equip_card[0] .@equip_card[1] .@equip_card[2] .@equip_card[3]
+		for ( .@i = getiteminfo(.@equip_id, ITEMINFO_SLOT); .@i < MAX_SLOTS; .@i++ ) {
+			if (getiteminfo(.@equip_card[.@i], ITEMINFO_SUBTYPE) == CARD_ENCHANT)
+				.@equip_card[.@i] = 0;// Armor Enchant System
+		}
+		// 2026-12-13 enchant_keep2: edit card slots in place (old delequip+getitem2 wiped random options/bound/grade/unique id)
+		.@ek_ix = getequipidx(.@part);
+		if (.@ek_ix < 0 || getequipid(.@part) != .@equip_id) {
+			mes "裝備已變更，請聯絡 GM。";
+			close;
+		}
+		unequipidx .@ek_ix;
+		setarray .@ek_c[0], .@equip_card[0], .@equip_card[1], .@equip_card[2], .@equip_card[3];
+		for (.@ek_k = 0; .@ek_k < 4; ++.@ek_k) {
+			if (getinventoryinfo(.@ek_ix, 6 + .@ek_k) != .@ek_c[.@ek_k]) {
+				if (setinventoryinfo(.@ek_ix, 6 + .@ek_k, .@ek_c[.@ek_k], 4) != 1)
+					logmes "enchant_keep2 FAIL idx=" + .@ek_ix + " slot=" + .@ek_k + " card=" + .@ek_c[.@ek_k];
+			}
+		}
+
+		close;
+	}
+}
+
+// Arch Bishop & Warlock Empowering :: relic_change
+//============================================================
+mora,124,82,4	script	Artifact Collector#blan	522,{
+	if (checkweight(1201,1) == 0) {
+		mes "繼續之前，請先減少背包裡的道具數量。";
+		close;
+	}
+	if (MaxWeight - Weight < 1000) {
+		mes "你背包裡的東西太多了。";
+		close;
+	}
+	disable_items;
+	emotion ET_DELIGHT;
+	mes "那些莫拉神器看起來真是完美！";
+	mes "但我知道你一定希望它們更好！";
+	next;
+	mes "[神器收藏家]";
+	mes "你好，冒險者。等我告訴你如何強化你的神器之後，我們馬上就會成為好朋友！";
+	next;
+	switch(select("開始吧！:強化神器？:不，我不需要！")) {
+	case 1:
+		break;
+	case 2:
+		emotion ET_OK;
+		mes "[神器收藏家]";
+		mes "你看起來很會看人。";
+		next;
+		mes "[神器收藏家]";
+		mes "我在莫拉這裡和神器打交道已經超過 200 年了。一直為了打造出完美的 +9 而辛苦工作！";
+		next;
+		select("咕嚕……+9？！");
+		emotion ET_HUK, playerattached();
+		mes "[神器收藏家]";
+		mes "我的工作就是收集古老的神器，並把它們精煉成精華！";
+		next;
+		emotion ET_CRY;
+		mes "[神器收藏家]";
+		mes "找到能讓我做實驗的完美神器，是我一生的志業。";
+		mes "而且能見識到我們祖先留下來的奇妙遺產，也令人欣慰。";
+		next;
+		select("聽起來確實很有趣。");
+		emotion ET_GOODBOY;
+		mes "[神器收藏家]";
+		mes "謝謝你，人類。";
+		next;
+		mes "[神器收藏家]";
+		mes "我做這一行超過 200 年了，老實說，現成的貨源已經沒了，阿提菲斯和神器工匠也不再和我交易……";
+		next;
+		emotion ET_THINK;
+		mes "[神器收藏家]";
+		mes "不過，也許最近開始造訪的人類能帶來一些新貨！";
+		next;
+		select("人類……貨？");
+		emotion ET_QUESTION, playerattached();
+		mes "[神器收藏家]";
+		mes "沒錯！如果人類能帶新的神器給我，我就能完成我的終極成就！";
+		next;
+		select("終極成就？");
+		emotion ET_QUESTION, playerattached();
+		emotion ET_OK;
+		mes "[神器收藏家]";
+		mes "別急，我們馬上就會說到……";
+		next;
+		mes "[神器收藏家]";
+		mes "我的本行是收藏家，但我最偉大的成就是讓某些神器獲得更強大的力量！";
+		mes "到目前為止，我只對少數幾種神器磨練出完美的能力。";
+		next;
+		mes "[神器收藏家]";
+		mes "說不定你就是能幫我完成計畫的人類。";
+		next;
+		emotion ET_OTL;
+		mes "[神器收藏家]";
+		mes "喔，有時候命運的安排真是奇妙……";
+		next;
+		mes "[神器收藏家]";
+		mes "+1、+2、+3、+4、+5、+6 這些精煉度還不夠強，無法用來進行我的工藝。";
+		next;
+		emotion ET_OTL;
+		mes "[神器收藏家]";
+		mes "但是 +7！+7 很稀有，而且剛好夠強，可以讓我嘗試製作。";
+		next;
+		select("我又要被壓榨了……");
+		emotion ET_SCRATCH, playerattached();
+		mes "[神器收藏家]";
+		mes "說得沒錯！我知道你們人類很自然地會幫助朋友，就算朋友沒開口也一樣……";
+		next;
+		select("我不確定……");
+		emotion ET_QUESTION, playerattached();
+		mes "[神器收藏家]";
+		mes "我當然接受你的幫助！去幫我找……";
+		next;
+		mes "- 鈦合金魔杖 -";
+		mes "- 水精靈魔杖 -";
+		mes "- 赤火焰魔杖 -";
+		mes "- 叢林王魔杖 -";
+		mes "- 慈悲法杖 -";
+		mes "- 審判鐵錘 -";
+		next;
+		select("還有別的事嗎？");
+		emotion ET_QUESTION, playerattached();
+		mes "[神器收藏家]";
+		mes "嗯，除了 +7 之外，神器上還必須有非常特定的附魔，才能幫助催化這個過程。";
+		next;
+		mes "[神器收藏家]";
+		mes "如果缺少 +7 或特定的附魔，我就無法進行。";
+		next;
+		select("所以精煉度會保留下來嗎？");
+		emotion ET_HUK, playerattached();
+		emotion ET_FRET;
+		mes "[神器收藏家]";
+		mes "不會，但你拿回來的東西會好得多！";
+		next;
+		mes "[神器收藏家]";
+		mes "現在你一定更想知道我在找什麼神器了吧？";
+		next;
+		emotion ET_QUESTION;
+		mes "[神器收藏家]";
+		mes "儘管問吧！";
+		next;
+		setarray .@artifacts[0],1657,16013,2007,2008,2009,2010;
+		setarray .@empowered[0],1660,16018,2011,2012,2013,2014;
+		while(1) {
+			set .@i, select("我沒興趣:慈悲法杖:審判鐵錘:鈦合金魔杖:水精靈魔杖:赤火焰魔杖:叢林王魔杖")-2;
+			if (.@i == -1) {
+				emotion ET_QUESTION;
+				mes "[神器收藏家]";
+				mes "好吧，也許有一天你會有興趣。";
+				close;
+			}
+			mes "[神器收藏家]";
+			mes callfunc("F_Mora_ItemCn",.@artifacts[.@i])+"必須精煉到 +7 以上，我才能將它萃取出附魔。";
+			next;
+			switch(.@i) {
+			case 0:
+				setarray .@enchants[0],4761,4723,4714;
+				set .@str$, "MATK+2%, DEX+4, INT+5";
+				break;
+			case 1:
+				setarray .@enchants[0],4767,4723,4704;
+				set .@str$, "ATK+3%, DEX+4, STR+5";
+				break;
+			default:
+				setarray .@enchants[0],4761,4713;
+				set .@str$, "MATK+2%, INT+4";
+				break;
+			}
+			mes "[神器收藏家]";
+			mes "而且必須帶有下列任一附魔："+.@str$+"，我才能進行製作。";
+			next;
+			select(callfunc("F_Mora_ItemCn",.@empowered[.@i])+"的屬性？");
+			callsub L_ShowInfo, .@empowered[.@i];
+			mes "[神器收藏家]";
+			mes "不過如果你真的弄到一件，請務必讓我來處理，我求求你。";
+			next;
+		}
+	case 3:
+		mes "[神器收藏家]";
+		mes "祝你今天愉快。再見～";
+		close;
+	}
+	emotion ET_SPARK;
+	mes "[神器收藏家]";
+	mes "讓我看看你帶來了什麼。";
+	next;
+	if (!getequipisequiped(EQI_HAND_R)) {
+		emotion ET_FRET;
+		mes "[神器收藏家]";
+		mes "我不知道你想做什麼……你沒有的東西我沒辦法強化。";
+		close;
+	}
+	set .@equip_id, getequipid(EQI_HAND_R);
+	.@equip_refine = getequiprefinerycnt(EQI_HAND_R);
+	setarray .@equip_card[0], getequipcardid(EQI_HAND_R,0), getequipcardid(EQI_HAND_R,1), getequipcardid(EQI_HAND_R,2),getequipcardid(EQI_HAND_R,3);
+	switch(.@equip_id) {
+	case 2007: //Golden_Rod_Staff
+	case 2008: //Aqua_Staff
+	case 2009: //Crimson_Staff
+	case 2010: //Forest_Staff
+		if (.@equip_card[2] == 4761 || .@equip_card[3] == 4761 || //Matk2
+		    .@equip_card[2] == 4713 || .@equip_card[3] == 4713)   //Inteligence4
+			set .@empowered,.@equip_id+4; //Golden_Rod_Staff2,Aqua_Staff2,Crimson_Staff2,Forest_Staff2
+		break;
+	case 1657: //Wand_Of_Affection
+		if (.@equip_card[2] == 4761 || .@equip_card[3] == 4761 || //Matk2
+		    .@equip_card[2] == 4714 || .@equip_card[3] == 4714 || //Inteligence5
+		    .@equip_card[2] == 4723 || .@equip_card[3] == 4723)   //Dexterity4
+			set .@empowered,1660; //Wand_Of_Affection2
+		break;
+	case 16013: //Mace_Of_Judgement
+		if (.@equip_card[2] == 4723 || .@equip_card[3] == 4723 || //Dexterity4
+		    .@equip_card[2] == 4704 || .@equip_card[3] == 4704 || //Strength5
+		    .@equip_card[2] == 4767 || .@equip_card[3] == 4767)   //Atk3
+			set .@empowered,16018; //Mace_Of_Judgement2
+		break;
+	default:
+		emotion ET_FRET;
+		mes "[神器收藏家]";
+		mes "你帶來的武器不是我能處理的神器。";
+		close;
+	}
+	if (.@equip_refine < 7) {
+		emotion ET_FRET;
+		mes "[神器收藏家]";
+		mes "我堅持神器至少要有 +7 的精煉度！";
+		close;
+	}
+	if (!.@empowered) {
+		emotion ET_FRET;
+		mes "[神器收藏家]";
+		mes "這些屬性不適合我的研究過程，請重新隨機一次試試。";
+		close;
+	}
+	emotion ET_SEXY;
+	mes "[神器收藏家]";
+	mes "我興奮得全身發麻！";
+	mes "你把我需要的全都帶來了！！";
+	next;
+	emotion ET_OK;
+	mes "[神器收藏家]";
+	mes "如果你準備好了，我這就讓你看看我能對你的 +" + .@equip_refine + "神器做什麼！";
+	next;
+	mes "[神器收藏家]";
+	mes "我要拿走你的 ^FF0000"+getequipname(EQI_HAND_R)+"^000000 並進行交換，你準備好了嗎？";
+	next;
+	switch(select("不——！:是的，我準備好了！:之後會變成什麼？")) {
+	case 1:
+		emotion ET_FRET;
+		mes "[神器收藏家]";
+		mes "你在開玩笑吧……讓我白高興了一場……";
+		close;
+	case 2:
+		break;
+	case 3:
+		callsub L_ShowInfo, .@empowered;
+		mes "[神器收藏家]";
+		mes "你真的不想繼續嗎？";
+		next;
+		if(select("不，我不想。:好，動手吧！") == 1) {
+			emotion ET_FRET;
+			mes "[神器收藏家]";
+			mes "你在開玩笑吧……讓我白高興了一場……";
+			close;
+		}
+		break;
+	}
+	emotion ET_SMILE;
+
+	// anti-hack
+	if (callfunc("F_IsEquipIDHack", EQI_HAND_R, .@equip_id) || callfunc("F_IsEquipCardHack", EQI_HAND_R, .@equip_card[0], .@equip_card[1], .@equip_card[2], .@equip_card[3]) || callfunc("F_IsEquipRefineHack", EQI_HAND_R, .@equip_refine))
+		close;
+
+	delequip EQI_HAND_R;
+	getitem .@empowered,1;
+	mes "[神器收藏家]";
+	mes "完成得非常完美，你一定會很滿意的！再見，朋友～";
+	close;
+
+L_ShowInfo:
+	mes "[神器收藏家]";
+	mes callfunc("F_Mora_ItemCn",getarg(0));
+	switch(getarg(0)) {
+	case 1660: //Wand_Of_Affection2
+		mes "單手杖 / 攻擊：30";
+		mes "重量：50 / 不限性別";
+		mes "大主教專用";
+		mes "武器等級：4 / ^ff0000需求等級：130^000000";
+		mes "魔法攻擊 +180、INT +4。";
+		mes "治癒量增加 20%。";
+		mes "與慈悲外袍、慈悲戰靴、慈悲披巾同時裝備時，治癒量額外增加 45%，「治癒術」的 SP 消耗量增加 50。";
+		mes "受到近距離物理攻擊時，有一定機率自動施展 Lv.1 靜寂。";
+		mes "施展解除、折枝讚頌、羔羊歌頌後，延遲減少 3 秒。";
+		break;
+	case 16018: //Mace_Of_Judgement2
+		mes "鈍器 / 攻擊：170";
+		mes "重量：120 / 不限性別";
+		mes "大主教專用";
+		mes "武器等級：4 / ^ff0000需求等級：130^000000";
+		mes "魔法攻擊 +180、STR +2、INT +2。";
+		mes "物理與魔法攻擊時，有一定機率對惡魔型怪物的傷害增加 40%，持續 7 秒。";
+		mes "與審判手套、審判戰靴、審判披巾同時裝備時，對不死型怪物的傷害增加 30%。";
+		mes "謳歌的傷害增加 200%，謳歌的 SP 消耗量增加 30。";
+		break;
+	case 2011: //Golden_Rod_Staff2
+		mes "杖 / 攻擊：30";
+		mes "重量：90 / 不限性別";
+		mes "咒術士專用";
+		mes "武器等級：4 / ^ff0000需求等級：130^000000";
+		mes "INT +5、魔法攻擊 +270。";
+		mes "雷擊術的傷害增加 30%。";
+		mes "與鈦合金外袍、鈦合金風靴、鈦合金靈球同時裝備時，風屬性魔法傷害增加 60%。";
+		mes "地屬性魔法傷害減少 60%，對地屬性的抗性減少 50%。";
+		break;
+	case 2012: //Aqua_Staff2
+		mes "杖 / 攻擊：30";
+		mes "重量：90 / 不限性別";
+		mes "咒術士專用";
+		mes "武器等級：4 / ^ff0000需求等級：130^000000";
+		mes "INT +5、魔法攻擊 +270。";
+		mes "冰箭術與冰凍術的傷害增加 30%。";
+		mes "與水精靈外袍、水精靈雨靴、水精靈靈球同時裝備時，水屬性魔法傷害增加 60%。";
+		mes "風屬性魔法傷害減少 60%，對風屬性的抗性減少 50%。";
+		break;
+	case 2013: //Crimson_Staff2
+		mes "杖 / 攻擊：30";
+		mes "重量：90 / 不限性別";
+		mes "咒術士專用";
+		mes "武器等級：4 / ^ff0000需求等級：130^000000";
+		mes "INT +5、魔法攻擊 +270。";
+		mes "火箭術與火球術的傷害增加 30%。";
+		mes "與赤火焰外袍、赤火焰火靴、赤火焰靈球同時裝備時，火屬性魔法傷害增加 60%。";
+		mes "水屬性魔法傷害減少 60%，對水屬性的抗性減少 50%。";
+		break;
+	case 2014: //Forest_Staff2
+		mes "杖 / 攻擊：30";
+		mes "重量：90 / 不限性別";
+		mes "咒術士專用";
+		mes "武器等級：4 / ^ff0000需求等級：130^000000";
+		mes "INT +5、魔法攻擊 +270。";
+		mes "地震術與崩裂術的傷害增加 30%。";
+		mes "與叢林王外袍、叢林王綠靴、叢林王靈球同時裝備時，地屬性魔法傷害增加 60%。";
+		mes "火屬性魔法傷害減少 60%，對火屬性的抗性減少 50%。";
+		break;
+	}
+	next;
+	return;
+}
+
+// Other Enchants :: sangjo
+//============================================================
+function	script	F_Mora_Enchant	{
+	specialeffect2 EF_REPAIRWEAPON;
+	progressbar "ffff00",3;
+	delitem 6380,5; //Mora_Coin
+	if (countitem(getarg(0)) < 1)
+		return 0;
+	delitem getarg(0),1;
+	set .@i, rand(1,4568);
+	if (.@i <= 3168) {
+		// Basic combinations
+		// (raw: .@i increments by 11)
+		setarray .@enchant_slot1[0],4766,4767,4764,4765,4762,4763,4760,4761; //Atk2,Atk3,Critical5,Critical7,Evasion6,Evasion12,Matk1,Matk2
+		setarray .@enchant_slot2[0],4720,4721,4710,4711,4750,4751; //Dexterity1,Dexterity2,Inteligence1,Inteligence2,Luck1,Luck2
+		setarray .@enchant_slot3[0],4700,4701,4730,4731,4740,4741; //Strength1,Strength2,Agility1,Agility2,Vitality1,Vitality2
+		setarray .@enchants[1],
+			.@enchant_slot1[rand(getarraysize(.@enchant_slot1))],
+			.@enchant_slot2[rand(getarraysize(.@enchant_slot2))],
+			.@enchant_slot3[rand(getarraysize(.@enchant_slot3))];
+	}
+	else if (.@i <= 3179) setarray .@enchants[1],4761,4720,4700; //Matk2 Dexterity1 Strength1
+	else if (.@i <= 3181) setarray .@enchants[1],4761,4712,4712; //Matk2 Inteligence3 Inteligence3
+	else if (.@i <= 3183) setarray .@enchants[1],4765,4732,4732; //Critical7 Agility3 Agility3
+	else if (.@i <= 3185) setarray .@enchants[1],4763,4752,4753; //Evasion12 Luck3 Luck4
+	else if (.@i <= 3187) setarray .@enchants[1],4763,4742,4742; //Evasion12 Vitality3 Vitality3
+	else if (.@i <= 3189) setarray .@enchants[1],4763,4722,4722; //Evasion12 Dexterity3 Dexterity3
+	else if (.@i <= 3191) setarray .@enchants[1],4742,4742,4742; //Vitality3 Vitality3 Vitality3
+	else if (.@i <= 3193) setarray .@enchants[1],4761,4722,4722; //Matk2 Dexterity3 Dexterity3
+	else if (.@i <= 3195) setarray .@enchants[1],4767,4702,4702; //Atk3 Strength3 Strength3
+	else if (.@i <= 3197) setarray .@enchants[1],4763,4732,4732; //Evasion12 Agility3 Agility3
+	else if (.@i <= 4568) return 0;
+
+	getitem2 getarg(0),1,1,0,0,0,.@enchants[1],.@enchants[2],.@enchants[3];
+	return 1;
+}
+mora,105,176,4	script	Master Tailor#pa0829	509,{
+	disable_items;
+	if (checkweight(1201,1) == 0) {
+		mes "你身上的道具種類太多，無法進行。請丟掉一些後再試一次。";
+		close;
+	}
+	if (MaxWeight - Weight < 1000) {
+		mes "你攜帶的重量太重，無法進行。請減輕重量後再試一次。";
+		close;
+	}
+	if (countitem(6380) < 5 || countitem(15024) < 1) {
+		mes "[裁縫大師]";
+		mes "只要經過我的巧手，普通的喬治紗外套也能變成一件藝術品。我是裁縫大師凱伊，專門用喬治紗外套創作藝術。";
+		next;
+		mes "[裁縫大師]";
+		mes "嗯，名字不重要吧？只要你帶來^ff00005 個穆拉硬幣和一件喬治紗外套^000000，我就能把它變成藝術品。";
+		if (countitem(6380)) {
+			next;
+			mes "[裁縫大師]";
+			mes "我剛好有幾件喬治紗外套現貨。你要買一件嗎？價格只要 1 個穆拉硬幣。很便宜吧。";
+			next;
+			switch(select("下次再說。:我現在要買一件。")) {
+	 		case 1:
+				mes "[裁縫大師]";
+				mes "好，我了解。";
+				mes "如果你改變心意，再來買吧。";
+				close;
+			case 2:
+				delitem 6380,1; //Mora_Coin
+				getitem 15024,1; //Army_Padding
+				mes "[裁縫大師]";
+				mes "這就是你要的。";
+				mes "它既漂亮又蓬鬆。歡迎再來。";
+				close;
+			}
+		}
+		close;
+	}
+	mes "[裁縫大師]";
+	mes "你是來為你的喬治紗外套增添藝術的嗎？";
+	next;
+	switch(select("請說明得更詳細一點。:是的。")) {
+	case 1:
+		mes "[裁縫大師]";
+		mes "普通的喬治紗外套不夠保暖，摸起來粗糙，賣相也不好。至於藝術價值？幾乎是零。";
+		next;
+		mes "[裁縫大師]";
+		mes "不過，我會用絲絨線在上面刺繡，並加上三個選項。";
+		next;
+		mes "[裁縫大師]";
+		mes "帶來^8888005 個穆拉硬幣^000000和一件喬治紗外套，我們就能一起增添一些藝術！";
+		close;
+	case 2:
+		mes "[裁縫大師]";
+		mes "先跟你說一聲——無論你的喬治紗外套是全新的還是以前修補過的，我都會照我的方式處理。";
+		next;
+		mes "[裁縫大師]";
+		mes "所以如果你有已經修補到滿意的喬治紗外套，請先存到安全的地方再來。";
+		next;
+		mes "[裁縫大師]";
+		mes "還有一件事——一旦我添加藝術失敗，它就會無法使用……到時候你得再買一件新的。";
+		next;
+		switch(select("別急嘛，幹嘛那麼趕？:好！我們開始吧！！")) {
+		case 1:
+			mes "[裁縫大師]";
+			mes "你怎麼了？";
+			mes "村裡的人已經讓我夠忙了。";
+			close;
+		case 2:
+			if (countitem(6380) < 5 || countitem(15024) == 0) {
+				mes "[裁縫大師]";
+				mes "看來你沒有帶齊需要的東西。";
+				next;
+				mes "[裁縫大師]";
+				mes "你必須帶著 5 個穆拉硬幣和一件喬治紗外套，我才能開始工作。";
+				close;
+			}
+			if (callfunc("F_Mora_Enchant",15024) == 0) {
+				mes "[裁縫大師]";
+				mes "喔……";
+				mes "真不敢相信我搞砸了。";
+				next;
+				mes "[裁縫大師]";
+				mes "我想一個人靜一靜。走開！";
+				close;
+			}
+			mes "[裁縫大師]";
+			mes "我的藝術看起來很棒。";
+			close;
+		}
+	}
+}
+
+mora,123,177,6	script	Pendant Crafter#pa0829	509,{
+	disable_items;
+	if (checkweight(1201,1) == 0) {
+		mes "你身上的道具種類太多，無法進行。請丟掉一些後再試一次。";
+		close;
+	}
+	if (MaxWeight - Weight < 1000) {
+		mes "你攜帶的重量太重，無法進行。請減輕重量後再試一次。";
+		close;
+	}
+	if (countitem(6380) < 5 || countitem(2858) == 0) {
+		mes "[墜飾工匠]";
+		mes "我的工作是磨亮守護者墜飾上的寶石，然後在上面刻上帶有特殊力量的符號。";
+		next;
+		mes "[墜飾工匠]";
+		mes "這個過程會讓守護者墜飾比一般飾品擁有更強的力量。";
+		next;
+		mes "[墜飾工匠]";
+		mes "如果你有興趣，只要^ff00005 個穆拉硬幣^000000，我就能處理你的墜飾。當然，你必須先有一個守護者墜飾，我才能和你一起進行。";
+		close;
+	}
+	mes "[墜飾工匠]";
+	mes "你是來升級守護者墜飾的嗎？";
+	next;
+	switch(select("請說明得更詳細一點。:是的。")) {
+	case 1:
+		mes "[墜飾工匠]";
+		mes "我的工作是磨亮守護者墜飾上的寶石，然後在上面刻上帶有特殊力量的符號。";
+		next;
+		mes "[墜飾工匠]";
+		mes "這個過程會讓守護者墜飾比一般飾品擁有更強的力量。";
+		next;
+		mes "[墜飾工匠]";
+		mes "如果你有興趣，只要^ff00005 個穆拉硬幣^000000，我就能處理你的墜飾。當然，你必須先有一個守護者墜飾，我才能和你一起進行。";
+		close;
+	case 2:
+		mes "[墜飾工匠]";
+		mes "先跟你說一聲——";
+		mes "如果我處理的是已經升級過的守護者墜飾，它會失去原本的力量。";
+		next;
+		mes "[墜飾工匠]";
+		mes "更糟的是，它可能會失去所有力量，變成普通的墜飾。當然，寶石不像布料那麼容易受損，所以墜飾本身不會消失。";
+		next;
+		switch(select("別急嘛，幹嘛那麼趕？:好！我們開始吧！！")) {
+		case 1:
+			mes "[墜飾工匠]";
+			mes "等你不忙的時候再來吧。我隨時都有很多時間。";
+			close;
+		case 2:
+			if (countitem(6380) < 5 || countitem(2858) == 0) {
+				mes "[墜飾工匠]";
+				mes "看來你沒有帶齊需要的東西。";
+				next;
+				mes "[墜飾工匠]";
+				mes "你必須帶著 5 個穆拉硬幣和一個守護者墜飾，我才能開始工作。";
+				close;
+			}
+			if (callfunc("F_Mora_Enchant",2858) == 0) {
+				getitem 2858,1; //Pendant_Of_Guardian
+				mes "[墜飾工匠]";
+				mes "什麼～！！";
+				mes "它到底是怎麼回事！！";
+				close;
+			}
+			mes "[墜飾工匠]";
+			mes "看來我成功了！";
+			close;
+		}
+	}
+}
+
+mora,134,166,4	script	Bulberry Westhood#pa0829	509,{
+	disable_items;
+	if (checkweight(1201,1) == 0) {
+		mes "你身上的道具種類太多，無法進行。請丟掉一些後再試一次。";
+		close;
+	}
+	if (MaxWeight - Weight < 1000) {
+		mes "你攜帶的重量太重，無法進行。請減輕重量後再試一次。";
+		close;
+	}
+	if (countitem(6380) < 5 || countitem(2568) == 0) {
+		mes "[布爾貝瑞·威斯特胡德]";
+		mes "我是布爾貝瑞·威斯特胡德，維護著優質兜帽的傳統。";
+		next;
+		mes "[布爾貝瑞·威斯特胡德]";
+		mes "我只經手優質商品——不是市集上隨便買來的圍巾。";
+		next;
+		mes "[布爾貝瑞·威斯特胡德]";
+		mes "如果你手上有自認為品質夠好的東西，請帶著^ff00005 個穆拉硬幣^000000來找我。";
+		next;
+		mes "[布爾貝瑞·威斯特胡德]";
+		mes "我能用我的雙手讓它的品質更上一層樓。";
+		close;
+	}
+	mes "[布爾貝瑞·威斯特胡德]";
+	mes "喔，你有一條洛奇的圍巾 1042 特別版。你真的很有眼光。我可以馬上開始處理嗎？";
+	next;
+	switch(select("我聽不懂。:好的，麻煩你。")) {
+	case 1:
+		mes "[布爾貝瑞·威斯特胡德]";
+		mes "就像我說的，我只經手優質商品——不是市集上隨便買來的圍巾。";
+		next;
+		mes "[布爾貝瑞·威斯特胡德]";
+		mes "你這條洛奇的圍巾太棒了。這是印有洛奇紋章的限量版商品！";
+		next;
+		mes "[布爾貝瑞·威斯特胡德]";
+		mes "我的專長是激發隱藏的力量，而代價只要……";
+		mes "5 個穆拉硬幣。";
+		next;
+		mes "[布爾貝瑞·威斯特胡德]";
+		mes "如果你改變心意，再來找我。";
+		close;
+	case 2:
+		mes "[布爾貝瑞·威斯特胡德]";
+		mes "先跟你說一聲——";
+		mes "如果我處理的是已經升級過的洛奇的圍巾，它會失去原本的力量。";
+		next;
+		mes "[布爾貝瑞·威斯特胡德]";
+		mes "更糟的是，它可能會失去所有力量，變成普通的圍巾。";
+		next;
+		mes "[布爾貝瑞·威斯特胡德]";
+		mes "當然，洛奇的圍巾是優質商品，所以過程中圍巾本身不會消失。";
+		next;
+		switch(select("先生，也許以後再說……:我想擁有優質商品！")) {
+		case 1:
+			mes "[布爾貝瑞·威斯特胡德]";
+			mes "哈……！";
+			mes "明明馬上就能擁有最好的優質商品，你卻說「以後再說」？好吧，隨你便。";
+			close;
+		case 2:
+			if (countitem(6380) < 5 || countitem(2568) == 0) {
+				mes "[布爾貝瑞·威斯特胡德]";
+				mes "看來你沒有帶齊需要的東西。";
+				next;
+				mes "[布爾貝瑞·威斯特胡德]";
+				mes "你必須帶著 5 個穆拉硬幣和一條洛奇的圍巾，才能擁有最好的優質商品。";
+				close;
+			}
+			if (callfunc("F_Mora_Enchant",2568) == 0) {
+				getitem 2568,1; //Muffler_Of_Roki
+				mes "[布爾貝瑞·威斯特胡德]";
+				mes "啊啊啊，這不可能！";
+				mes "我的！我的洛奇的圍巾！……";
+				next;
+				mes "[布爾貝瑞·威斯特胡德]";
+				mes "喔，我為我失態的舉動道歉。我太激動了。";
+				next;
+				mes "[布爾貝瑞·威斯特胡德]";
+				mes "幸好，它還保持著我開始處理前的原狀。沒有破損，也沒有變形。畢竟是優質商品。喔呵呵～";
+				close;
+			}
+			mes "[布爾貝瑞·威斯特胡德]";
+			mes "哇～任務完成！";
+			close;
+		}
+	}
+}
+
+// ---- 道具名稱繁體化對照（本服修改）：道具ID→客戶端中文名，查不到退回 getitemname ----
+function	script	F_Mora_ItemCn	{
+	.@id = getarg(0);
+	switch (.@id) {
+	case 1657: return "慈悲法杖";
+	case 1660: return "慈悲法杖Ⅱ";
+	case 1984: return "植物梗鞭";
+	case 1986: return "P.鞭子Ⅰ";
+	case 1988: return "塔諾斯鞭刃";
+	case 1990: return "傳奇舞孃玫瑰麥克風[2]";
+	case 1994: return "無限皮鞭";
+	case 1996: return "邪惡鐵鞭";
+	case 2000: return "破壞之杖";
+	case 2007: return "鈦合金魔杖";
+	case 2008: return "水精靈魔杖";
+	case 2009: return "赤火焰魔杖";
+	case 2010: return "叢林王魔杖";
+	case 2011: return "鈦合金魔杖Ⅱ";
+	case 2012: return "水精靈魔杖Ⅱ";
+	case 2013: return "赤火焰魔杖Ⅱ";
+	case 2014: return "叢林王魔杖Ⅱ";
+	case 2156: return "誓言之書(壹)";
+	case 2467: return "鈦合金風靴";
+	case 2468: return "水精靈雨靴";
+	case 2469: return "赤火焰火靴";
+	case 2470: return "叢林王綠靴";
+	case 2471: return "慈悲戰靴";
+	case 2472: return "審判戰靴";
+	case 2475: return "烏魯戰靴";
+	case 2476: return "費歐茲戰靴";
+	case 2477: return "沙巴赫戰靴";
+	case 2478: return "納福戰靴";
+	case 2479: return "天使羽翼戰靴";
+	case 2480: return "惡魔羽翼戰靴";
+	case 2568: return "洛奇的圍巾";
+	case 2569: return "慈悲披巾";
+	case 2570: return "審判披巾";
+	case 2574: return "烏魯斗篷";
+	case 2575: return "費歐茲斗篷";
+	case 2577: return "沙巴赫披風";
+	case 2578: return "納福披風";
+	case 2580: return "天使羽翼斗篷";
+	case 2581: return "惡魔羽翼斗篷";
+	case 2858: return "守護者墜子";
+	case 2859: return "鈦合金靈球";
+	case 2860: return "水精靈靈球";
+	case 2861: return "赤火焰靈球";
+	case 2862: return "叢林王靈球";
+	case 2864: return "治癒之戒";
+	case 2865: return "聖堂之戒";
+	case 2866: return "大主教之戒";
+	case 2883: return "烏魯印鑑";
+	case 2884: return "費歐茲印鑑";
+	case 2886: return "沙巴赫魔戒";
+	case 2887: return "納福魔戒";
+	case 2890: return "天使羽翼胸針";
+	case 2891: return "惡魔羽翼胸針";
+	case 6380: return "穆拉村硬幣";
+	case 15024: return "喬治紗外套";
+	case 15025: return "鈦合金外袍";
+	case 15026: return "水精靈外袍";
+	case 15027: return "赤火焰外袍";
+	case 15028: return "叢林王外袍";
+	case 15029: return "慈悲外袍";
+	case 15030: return "審判外袍";
+	case 15036: return "烏魯鎧甲";
+	case 15037: return "費歐茲鎧甲";
+	case 15038: return "沙巴赫風衣";
+	case 15039: return "納福風衣";
+	case 15042: return "天使羽翼戰袍";
+	case 15043: return "惡魔羽翼戰袍";
+	case 16013: return "審判鐵錘";
+	case 16018: return "審判鐵錘Ⅱ";
+	}
+	return getitemname(.@id);
+}

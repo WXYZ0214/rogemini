@@ -1,0 +1,127 @@
+//===== rAthena Script =======================================
+//= White Day Event Script
+//===== By: ==================================================
+//= 1.0a Muad_Dib (Prometheus Project)
+//===== Current Version: =====================================
+//= 1.0a
+//===== Compatible With: =====================================
+//= rAthena Project; RO Episode 6+
+//===== Description: =========================================
+//= Sells candy, candy cane and well baked cookie.
+//===== Additional Comments: =================================
+//= 07/06/05 : Added 1st Version. [Muad_Dib]
+//= Converted to rAthena format by Dr.Evil
+//============================================================
+
+alberta,188,64,4	script	舒嘉	91,{
+	set @maplenum,0;
+	set @mapleItemID,0;
+	set @maplePrice,0;
+	set @maplePriceT,0;
+	mes "[舒嘉]";
+	mes "歡迎光臨！";
+	mes "甜點有多美味呢？";
+	mes "我的老師.........";
+	mes "艾爾貝塔的甜點師傅";
+	mes "有用心製作的甜點。";
+	next;
+	mes "[舒嘉]";
+	mes "這是心愛的人贈送的。";
+	mes "作為回禮....";
+	mes "誠摯地";
+	mes "某種程度上像禮物一樣甜蜜。";
+	next;
+	menu "請給我！",-,"我不需要。",M_END,"老師。",M_L1;
+
+	mes "[舒嘉]";
+	mes "好的！";
+	mes "從這裡的選單選擇。";
+	mes "由於數量有限";
+	mes "不超過^ff0000 5個^000000。";
+	mes "可以帶走嗎？";
+	next;
+	menu "糖果",-,"拐杖糖",L0_2,"烤好的餅乾",L0_3;
+
+	set @maplePrice,3000;
+	set @mapleItemID,529;
+	mes "[舒嘉]";
+	mes "這是糖果，價格是";
+	mes "每個3000 Zeny。";
+	mes "你想買多少？";
+	next;
+	goto L_INPUT;
+L0_2:
+	set @maplePrice,4000;
+	set @mapleItemID,530;
+	mes "[舒嘉]";
+	mes "這是拐杖糖，價格是";
+	mes "每個4000 Zeny。";
+	mes "你想買多少？";
+	next;
+	goto L_INPUT;
+L0_3:
+	set @maplePrice,2000;
+	set @mapleItemID,538; 
+	mes "[舒嘉]";
+	mes "這是烤好的餅乾，價格是";
+	mes "每個2000 Zeny。";
+	mes "你想買多少？";
+	next;
+
+L_INPUT:
+	input @maplenum;
+	if (@maplenum > 5) goto L_ERROR;
+	if (@maplenum == 0) goto M_END;
+	set @maplePriceT,@maplePrice*@maplenum;
+	if (Zeny < @maplePriceT) goto L_ERROR2;
+	set Zeny,Zeny- @maplePriceT;
+	getitem @mapleItemID,@maplenum;
+	mes "[舒嘉]";
+	mes "謝謝你！！！";
+	mes "這些甜點真的很好吃。";
+	mes "因為我的甜點老師是世界第一！";
+	mes "雖然你可以自己吃";
+	mes "別吃太多否則會變胖。";
+	mes "請保重！！！";
+	close;
+
+M_L1:
+	mes "[舒嘉]";
+	mes "是的";
+	mes "我的老師";
+	mes "是庫貝魯先生，一位甜點師傅。";
+	mes "在兩人之下製作甜點。";
+	mes "被允許自我訓練。";
+	next;
+	mes "[舒嘉]";
+	mes "雖然似乎在進行販售....";
+	mes "他現在在哪？";
+	mes "我不知道。";
+	close;
+
+L_ERROR:
+	mes "[舒嘉]";
+	mes "???";
+	mes "你似乎聽力有問題。";
+	mes "我再說一次？";
+	mes "你只能購買";
+	mes "^ff0000 5個^000000。";
+	next;
+	goto L_INPUT;
+
+L_ERROR2:
+	mes "[舒嘉]";
+	mes "???";
+	mes "嗯，看來你錢不夠";
+	mes "買這個。";
+	mes "請先確認你的錢。";
+	close;
+
+M_END:
+	mes "[舒嘉]";
+	mes "真的.... 你可能會後悔..";
+	mes "如果你改變主意。";
+	mes "我就在這裡。";
+	mes "祝你有美好的一天！";
+	close;
+}

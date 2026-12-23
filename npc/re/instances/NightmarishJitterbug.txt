@@ -1,0 +1,4753 @@
+//===== rAthena Script =======================================
+//= Nightmarish Jitterbug
+//===== Description: =========================================
+//= [Walkthrough Conversion]
+//= Nightmarish Jitterbug Instance
+//===== Changelogs: ==========================================
+//= 1.0 First version. [Capuche]
+//= 1.0.1 Fix Cutin Aigu. [mazvi]
+//============================================================
+
+moc_para01,26,95,5	script	洛艾爾#sara::Roel#sara	4_M_ROEL,{
+	cutin "roel01",0;
+	if (BaseLevel < 120) {
+		mes "[洛艾爾]";
+		mes "我們正在尋找能加入全新冒險的冒險者。如果你的等級足以承接 IGU 的任務，那你就符合資格。";
+		close3;
+	}
+	switch( isbegin_quest(13183) ) {// Nightmarish Jitterbug: Completed
+	case 0:
+		switch( isbegin_quest(13181) ) {// Nightmarish Jitterbug
+		case 0:
+			mes "[洛艾爾]";
+			mes "我是洛艾爾，白翼公會的新成員。羅特要我到處搜尋紐沃茲的下落，而我找到了一些線索。";
+			next;
+			mes "[洛艾爾]";
+			mes "招募公會新生力！加入我們一起尋找前團長紐沃茲！有興趣嗎？";
+			next;
+			if (select( "好。", "沒有。" ) == 1) {
+				cutin "roel02",0;
+				mes "[洛艾爾]";
+				mes "真是件苦差事。我從世界這頭找到那頭，卻連他的影子都沒找到。";
+				next;
+				cutin "roel01",0;
+				mes "[洛艾爾]";
+				mes "我試著追查他的蹤跡，但一無所獲。";
+				next;
+				mes "[洛艾爾]";
+				mes "紐沃茲是個熱衷冒險的人，從不在一個地方久留；很多人聲稱見過他，卻沒有人記得他去了哪裡。";
+				next;
+				mes "[洛艾爾]";
+				mes "過了一陣子，我不得不放棄追查。這只是在浪費時間。";
+				next;
+				mes "[洛艾爾]";
+				mes "我把目光轉向異世界，在那裡遇到了幾位目擊者。他們帶我到了最後有人見過紐沃茲的地方。";
+				next;
+				mes "[洛艾爾]";
+				mes "整個過程非常辛苦。如果不是露奈恩，我們根本無法記錄下他最後的位置，也無法脫身。";
+				next;
+				mes "[洛艾爾]";
+				mes "如果你有興趣加入我們，請去找露奈恩談談。精彩的冒險就在前方等著我們。";
+				setquest 13181;// Nightmarish Jitterbug
+			}
+			close3;
+		case 1:
+			mes "[洛艾爾]";
+			mes "如果你有興趣加入我們，請去找露奈恩談談。";
+			close3;
+		case 2:
+			cutin "roel03",0;
+			mes "[洛艾爾]";
+			mes "那是我成為白翼成員後的第一次冒險。我等不及下一次了！";
+			erasequest 13181;
+			setquest 13183;// Nightmarish Jitterbug: Completed
+			completequest 13183;
+			getexp 1500000,500000;
+			close3;
+		}
+		end;
+	case 1:
+	case 2:
+		switch( isbegin_quest(13181) ) {
+		case 0:
+			mes "[洛艾爾]";
+			mes "你覺得莎洛希現在在哪裡？我們遇見莎洛希的那個空間被困在時間迴圈裡，一遍又一遍地重複著同樣的事件。";
+			next;
+			mes "[洛艾爾]";
+			mes "明敏認為這個現象與次元裂縫和莎洛希的能力有關。";
+			next;
+			mes "[洛艾爾]";
+			mes "我不太懂她的意思，但露奈恩說，通往她所記錄之處的傳送門是以時間而非空間為基準。";
+			next;
+			mes "[洛艾爾]";
+			mes "如果你願意，可以回到過去，重新經歷同樣的事件。你想再次踏上冒險嗎？";
+			next;
+			if (select( "好。", "沒有。" ) == 1) {
+				mes "[洛艾爾]";
+				mes "在這個充滿難解謎團的地方，這次你可能會有不同的體驗。請露奈恩為你開啟傳送門吧。";
+				next;
+				mes "[洛艾爾]";
+				mes "這一次，說不定你不必再離開莎洛希了。";
+				setquest 13181;// Nightmarish Jitterbug
+			}
+			close3;
+		case 1:
+			mes "[洛艾爾]";
+			mes "準備好了嗎？沒有自信的話，放棄也沒關係。";
+			next;
+			if (select( "沒有。", "放棄。" ) == 1) {
+				mes "[洛艾爾]";
+				mes "這就對了！";
+				close3;
+			}
+			erasequest 13181;
+			close3;
+		case 2:
+			cutin "roel03",0;
+			mes "[洛艾爾]";
+			mes "冒險總是充滿樂趣。要成為出色的冒險者喔，好嗎？";
+			erasequest 13181;
+			getexp 1500000,500000;
+			close3;
+		}
+	}
+}
+
+moc_para01,29,95,5	script	露奈恩#sara::Runane#sara	4_F_RUNAIN,{
+	cutin "lunain01",0;
+	if (BaseLevel < 120) {
+		mes "[露奈恩]";
+		mes "^ff0000你必須達到等級 120。^000000";
+		close3;
+	}
+	if (isbegin_quest(13181) != 1) {
+		mes "[露奈恩]";
+		mes "^ff0000如果想使用我的次元傳送門，得先去找洛艾爾談過。傳送門並非對所有人開放。^000000";
+		close3;
+	}
+	.@party_id = getcharid(1);
+	.@md_name$ = "Nightmarish Jitterbug";
+	if (.@party_id < 1) {
+		mes "[露奈恩]";
+		mes "^ff0000你必須先組成或加入至少 1 人的隊伍才能進入這個副本。^000000";
+		close3;
+	}
+	if (checkquest(13182,PLAYTIME) >= 0) erasequest 13182; // FreeRO daily-count: no cooldown
+	switch( checkquest(13182,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes "[露奈恩]";
+		mes "^ff0000上次使用後的 20 小時內，無法再使用這個次元傳送門。^000000";
+		close3;
+	case 2:
+		mes "[露奈恩]";
+		mes "傳送門現在可以使用。";
+		erasequest 13182;// Nightmarish Jitterbug: Waiting
+		close3;
+	}
+	if (is_party_leader() == true)
+		.@menu$ = "開啟次元傳送門。";
+	switch( select( .@menu$, "進入 " + .@md_name$ + "。", "取消。" ) ) {
+	case 1:
+		if (instance_create(.@md_name$) < 0) {
+			mes "隊伍名稱：" + getpartyname( getcharid(1) );
+			mes "隊伍隊長：" + strcharinfo(0);
+			mes "^0000ff" + .@md_name$ + " ^000000- 預約失敗！";
+			close3;
+		}
+		mes "[露奈恩]";
+		mes "^ff0000正在準備次元傳送門……^000000";
+		mes "^ff0000請稍候。^000000";
+		close3;
+	case 2:
+		switch( instance_enter(.@md_name$) ) {
+		case IE_NOMEMBER:
+			close3;
+		case IE_NOINSTANCE:
+			if (is_party_leader() == false) {
+				mes "[露奈恩]";
+				mes "傳送中……";
+				next;
+				mes "[露奈恩]";
+				mes "^ff0000請注意，上次使用後的 23 小時內，無法再使用這個傳送門。^000000";
+				next;
+			}
+			mes "[露奈恩]";
+			mes "^ff0000你的隊長尚未開啟時間裂縫。^000000";
+			close3;
+		case IE_OTHER:
+			mes "發生未知錯誤。";
+			close3;
+		case IE_OK:
+			setquest 13182;// Nightmarish Jitterbug: Waiting
+			mapannounce "moc_para01", "" + strcharinfo(0) + " 的隊伍，" + getpartyname( getcharid(1) ) + " 正在進入 " + .@md_name$ + "。", bc_map, 0xFF99;
+			specialeffect2 EF_READYPORTAL2;
+			specialeffect2 EF_PORTAL2;
+			// warp "1@jtb",16,17;
+			end;
+		}
+	case 3:
+		cutin "",255;
+		end;
+	}
+}
+
+// Warps
+1@jtb,45,47,0	warp	1 Door 1	3,3,1@jtb,100,14
+1@jtb,135,17,0	warp	2 Door 1	3,3,1@jtb,184,17
+1@jtb,220,23,0	warp	3 Door 1	3,3,1@jtb,270,13
+1@jtb,306,47,0	warp	4 Door 1	3,3,1@jtb,11,102
+
+1@jtb,39,133,0	warp	6 Door 1	3,3,1@jtb,96,100
+1@jtb,133,106,0	warp	7 Door 1	3,3,1@jtb,183,128
+1@jtb,209,133,0	warp	8 Door 1	3,3,1@jtb,277,95
+1@jtb,307,122,0	warp	9 Door 1	3,3,1@jtb,359,97
+1@jtb,386,133,0	warp	10 Door 1	3,3,1@jtb,13,214
+1@jtb,49,196,0	warp	11 Door 1	3,3,1@jtb,95,201
+1@jtb,133,197,0	warp	12 Door 1	3,3,1@jtb,181,198
+1@jtb,218,203,0	warp	13 Door 1	3,3,1@jtb,269,206
+1@jtb,307,195,0	warp	14 Door 1	3,3,1@jtb,355,214
+1@jtb,388,182,0	warp	15 Door 1	3,3,1@jtb,13,274
+1@jtb,47,302,0	warp	16 Door 1	3,3,1@jtb,99,298
+1@jtb,134,275,0	warp	17 Door 1	3,3,1@jtb,200,271
+1@jtb,199,305,0	warp	18 Door 1	3,3,1@jtb,13,384
+1@jtb,49,365,0	warp	19 Door 1	3,3,1@jtb,107,389
+1@jtb,111,352,0	warp	20 Door 1	3,3,1@jtb,184,385
+1@jtb,220,359,0	warp	21 Door 1	3,3,1@jtb,287,355
+1@jtb,311,358,0	warp	22 Door 1	3,3,1@jtb,335,320
+1@jtb,325,325,0	warp	23 Door 1	10,10,1@jtb,360,23
+
+1@jtb,391,30,0	script	24 Door 1	WARPNPC,3,3,{
+	end;
+OnTouch_:
+	if (isbegin_quest(13181) == 1)
+		completequest 13181;
+	mes "已抵達夢魘吉特巴出口，要前往哪裡？";
+	next;
+	switch( select( "返回普隆德拉", "返回伊甸園（moc_para01）", "留在副本內" ) ) {
+	case 1:
+		warp "prontera",56,59;
+		end;
+	case 2:
+		warp "moc_para01",30,88;
+		end;
+	default:
+		close;
+	}
+}
+
+
+// Room 1 : Entrance
+1@jtb,28,30,5	script	紐沃茲#01::Newoz#01	4_M_NEWOZ,{
+	if ('room != 1 || is_party_leader() == false) {
+		cutin "nines02",0;
+		mes "[紐沃茲]";
+		mes "冒險都還沒開始，我就已經餓了。";
+		close3;
+	}
+	if (select( "跳過對話（直接推進）", "觀看完整劇情" ) == 1) {
+		if ('room != 1 || is_party_leader() == false) {
+			end;
+		}
+		donpcevent 'jitterbug_main$ + "::OnNextIs2";
+		disablenpc instance_npcname("Aigu#01");
+		disablenpc instance_npcname("Runane#01");
+		disablenpc instance_npcname("Roter#01");
+		disablenpc instance_npcname("Gelka#01");
+		disablenpc instance_npcname("Lagi#01");
+		disablenpc instance_npcname("Roel#01");
+		disablenpc instance_npcname("Arang#01");
+		disablenpc instance_npcname("Mingmin#01");
+		mes "已跳過劇情。";
+		close2;
+		disablenpc instance_npcname("Newoz#01");
+		end;
+	}
+	.@roel$ = instance_npcname("Roel#01");
+	.@melody$ = instance_npcname("Melody-Jack#01");
+	.@arang$ = instance_npcname("Arang#01");
+	.@lagi$ = instance_npcname("Lagi#01");
+	.@aigu$ = instance_npcname("Aigu#01");
+	.@mingmin$ = instance_npcname("Mingmin#01");
+	.@runane$ = instance_npcname("Runane#01");
+	.@gelka$ = instance_npcname("Gelka#01");
+	.@roter$ = instance_npcname("Roter#01");
+
+	cutin "nines02",0;
+	mes "[紐沃茲]";
+	mes "大家好像都到齊了。";
+	npctalk "紐沃茲 : 大家好像都到齊了。";
+	emotion ET_DELIGHT;
+	next;
+	cutin "rote03",0;
+	mes "[羅特]";
+	mes "我早就說過了，紐沃茲。這件事不能就這樣算了。";
+	npctalk "羅特 : 我早就說過了，紐沃茲。這件事不能就這樣算了。", .@roter$;
+	emotion ET_FRET, getnpcid(0,.@roter$);
+	next;
+	if ('room == 1 && is_party_leader() == true)
+		donpcevent 'jitterbug_main$ + "::OnNextIs2";
+	cutin "min02",0;
+	mes "[明敏]";
+	mes "算算我們在你身上浪費的時間和金錢，你該被餵上一整籃毒蘑菇才對。";
+	npctalk "明敏 : 算算我們在你身上浪費的時間和金錢，你該被餵上一整籃毒蘑菇才對。", .@mingmin$;
+	next;
+	cutin "nines04",0;
+	emotion ET_DELIGHT;
+	mes "[紐沃茲]";
+	mes "我會把一切都說清楚。毒蘑菇也夠了吧。我根本不能吃蘑菇。";
+	npctalk "紐沃茲 : 我會把一切都說清楚。毒蘑菇也夠了吧。我根本不能吃蘑菇。";
+	next;
+	cutin "igu05",2;
+	mes "[艾古]";
+	mes "紐沃茲，你除了肉什麼都不吃。唉，很高興你平安無事。";
+	npctalk "艾古 : 紐沃茲，你除了肉什麼都不吃。唉，很高興你平安無事。", .@aigu$;
+	next;
+	cutin "gelca03",0;
+	mes "[葛爾卡]";
+	mes "你就是大名鼎鼎的紐沃茲！初次見面。我家主人跟我說過很多你的英勇事蹟……";
+	npctalk "葛爾卡 : 你就是大名鼎鼎的紐沃茲！初次見面。我家主人跟我說過很多你的英勇事蹟……", .@gelka$;
+	next;
+	cutin "rote03",0;
+	mes "[羅特]";
+	mes "夠了。他只是個沒方向感的笨蛋。";
+	npctalk "羅特 : 夠了。他只是個沒方向感的笨蛋。", .@roter$;
+	next;
+	cutin "arang02",2;
+	mes "[阿朗]";
+	mes "哇，紐沃茲！你的眼睛腫得比以前更厲害了。";
+	npctalk "阿朗 : 哇，紐沃茲！你的眼睛腫得比以前更厲害了。", .@arang$;
+	next;
+	cutin "nines02",0;
+	mes "[紐沃茲]";
+	mes "嘿，阿朗。阿里郎最近如何？呵。你怎麼會來這裡？";
+	npctalk "紐沃茲 : 嘿，阿朗。阿里郎最近如何？呵。你怎麼會來這裡？";
+	next;
+	cutin "rote03",0;
+	mes "[羅特]";
+	mes "紐沃茲，你知道你失蹤多久了嗎？我們甚至為了找你招募了新公會成員，結果……";
+	npctalk "羅特 : 紐沃茲，你知道你失蹤多久了嗎？我們甚至為了找你招募了新公會成員，結果……", .@roter$;
+	next;
+	cutin "lunain01",0;
+	mes "[露奈恩]";
+	mes "嗨，初次見面。能親自見到大名鼎鼎的紐沃茲，真是榮幸。";
+	npctalk "露奈恩 : 嗨，初次見面。能親自見到大名鼎鼎的紐沃茲，真是榮幸。", .@runane$;
+	next;
+	cutin "roel01",2;
+	mes "[洛艾爾]";
+	mes "你、你好，我是洛艾爾。我和露奈恩是一起加入公會的。請多指教。";
+	npctalk "洛艾爾 : 你、你好，我是洛艾爾。我和露奈恩是一起加入公會的。請多指教。", .@roel$;
+	next;
+	cutin "rote02",0;
+	mes "[羅特]";
+	mes "根據公會章程第 8 條，我現在是這個公會的團長，而你只是個成員。";
+	npctalk "羅特 : 根據公會章程第 8 條，我現在是這個公會的團長，而你只是個成員。", .@roter$;
+	next;
+	cutin "nines02",0;
+	mes "[紐沃茲]";
+	mes "哦，恭喜你啊，團長。";
+	npctalk "紐沃茲 : 哦，恭喜你啊，團長。";
+	next;
+	cutin "rote01",0;
+	emotion ET_THINK, getnpcid(0,.@roter$);
+	mes "[羅特]";
+	mes "……這跟我預想的不一樣。你完全不介意嗎？";
+	npctalk "羅特 : ……這跟我預想的不一樣。你完全不介意嗎？", .@roter$;
+	next;
+	cutin "",255;
+	emotion ET_THINK, getnpcid(0,.@melody$);
+	mes "[旋律傑克]";
+	mes "你還期望什麼？他腦子裡只有冒險、怪物和寶物。";
+	npctalk "旋律傑克 : 你還期望什麼？他腦子裡只有冒險、怪物和寶物。", .@melody$;
+	next;
+	cutin "nines01",0;
+	mes "[紐沃茲]";
+	mes "哇啊，有鬼嗎？還是我聽錯了？";
+	npctalk "紐沃茲 : 哇啊，有鬼嗎？還是我聽錯了？";
+	next;
+	emotion ET_THINK, getnpcid(0,.@melody$);
+	cutin "",255;
+	mes "[旋律傑克]";
+	mes "……";
+	npctalk "旋律傑克 : ……", .@melody$;
+	next;
+	cutin "nines01",0;
+	mes "[紐沃茲]";
+	mes "呼，是你啊傑克。大家好久不見。";
+	npctalk "紐沃茲 : 呼，是你啊傑克。大家好久不見。";
+	next;
+	emotion ET_THINK, getnpcid(0,.@melody$);
+	cutin "",255;
+	mes "[旋律傑克]";
+	mes "現在不是閒聊的時候。你站的這片地板、還有我藏身的這片地板，都讓我感覺到什麼東西。";
+	npctalk "旋律傑克 : 現在不是閒聊的時候。你站的這片地板、還有我藏身的這片地板，都讓我感覺到什麼東西。", .@melody$;
+	next;
+	cutin "arang03",2;
+	mes "[阿朗]";
+	mes "傑克，你就是因為這樣才像個膽小鬼一樣躲起來？";
+	npctalk "阿朗 : 傑克，你就是因為這樣才像個膽小鬼一樣躲起來？", .@arang$;
+	next;
+	emotion ET_THINK, getnpcid(0,.@melody$);
+	cutin "",255;
+	mes "[旋律傑克]";
+	mes "對我這種老練的盜賊來說，藏在可能有敵人的地盤裡是本能。";
+	npctalk "旋律傑克 : 對我這種老練的盜賊來說，藏在可能有敵人的地盤裡是本能。", .@melody$;
+	next;
+	mes "[旋律傑克]";
+	mes "我才不是因為我的圖還沒畫好才躲起來的！";
+	npctalk "旋律傑克 : 我才不是因為我的圖還沒畫好才躲起來的！", .@melody$;
+	next;
+	cutin "min02",0;
+	mes "[明敏]";
+	mes "我同意傑克的說法。這個地方的一切——從空氣到土壤——都透著不自然。";
+	npctalk "明敏 : 我同意傑克的說法。這個地方的一切——從空氣到土壤——都透著不自然。", .@mingmin$;
+	next;
+	cutin "ragi01",2;
+	mes "[拉吉]";
+	mes "難道是超自然現象？";
+	npctalk "拉吉 : 難道是超自然現象？", .@lagi$;
+	next;
+	cutin "nines01",0;
+	mes "[紐沃茲]";
+	mes "或者是異世界的東西。";
+	npctalk "紐沃茲 : 或者是異世界的東西。";
+	next;
+	cutin "min02",0;
+	mes "[明敏]";
+	mes "……";
+	npctalk "明敏 : ……", .@mingmin$;
+	next;
+	cutin "nines01",0;
+	mes "[紐沃茲]";
+	mes "你是拉吉對吧？我喜歡你的思考方式。真想找機會跟你合作。";
+	npctalk "紐沃茲 : 你是拉吉對吧？我喜歡你的思考方式。真想找機會跟你合作。";
+	next;
+	cutin "lunain02",0;
+	mes "[露奈恩]";
+	mes "我是為了見你才加入公會的，紐沃茲。你有女朋友嗎？";
+	npctalk "露奈恩 : 我是為了見你才加入公會的，紐沃茲。你有女朋友嗎？", .@runane$;
+	next;
+	cutin "igu05",2;
+	mes "[艾古]";
+	mes "你敢——他可是我先看上的！";
+	npctalk "艾古 : 你敢——他可是我先看上的！", .@aigu$;
+	next;
+	cutin "lunain03",0;
+	mes "[露奈恩]";
+	mes "他本人應該不知道吧。你說呢，紐沃茲？";
+	npctalk "露奈恩 : 他本人應該不知道吧。你說呢，紐沃茲？", .@runane$;
+	next;
+	cutin "igu04",2;
+	mes "[艾古]";
+	mes "呃，我沒有……";
+	npctalk "艾古 : 呃，我沒有……", .@aigu$;
+	next;
+	cutin "lunain01",0;
+	mes "[露奈恩]";
+	mes "哼哼，那他就是自由競爭了！";
+	npctalk "露奈恩 : 哼哼，那他就是自由競爭了！", .@runane$;
+	next;
+	cutin "gelca02",0;
+	mes "[葛爾卡]";
+	mes "呃，話題好像不知不覺跑掉了……";
+	npctalk "葛爾卡 : 呃，話題好像不知不覺跑掉了……", .@gelka$;
+	next;
+	cutin "ragi03",2;
+	mes "[拉吉]";
+	mes "她轉換話題的速度，比阿克勞斯施放敏捷增加還快。";
+	npctalk "拉吉 : 她轉換話題的速度，比阿克勞斯施放敏捷增加還快。", .@lagi$;
+	next;
+	cutin "arang02",0;
+	mes "[阿朗]";
+	mes "她們在搶紐沃茲嗎？我也要加入！";
+	npctalk "阿朗 : 她們在搶紐沃茲嗎？我也要加入！", .@arang$;
+	next;
+	cutin "min02",0;
+	mes "[明敏]";
+	mes "……抱歉打斷你們，但我覺得那邊好像有什麼東西。";
+	npctalk "明敏 : ……抱歉打斷你們，但我覺得那邊好像有什麼東西。", .@mingmin$;
+	next;
+	cutin "roel01",2;
+	mes "[洛艾爾]";
+	mes "搞不好是怪物。要我去查看一下嗎？";
+	npctalk "洛艾爾 : 搞不好是怪物。要我去查看一下嗎？", .@roel$;
+	next;
+	cutin "lunain04",0;
+	mes "[露奈恩]";
+	mes "你在這裡待著，小鬼。我去。";
+	npctalk "露奈恩 : 你在這裡待著，小鬼。我去。", .@runane$;
+	next;
+	cutin "igu05",2;
+	mes "[艾古]";
+	mes "等等，我們還沒說完呢！";
+	npctalk "艾古 : 等等，我們還沒說完呢！", .@aigu$;
+	next;
+	cutin "ragi01",0;
+	mes "[拉吉]";
+	mes "哦，兩個人都走了。";
+	npctalk "拉吉 : 哦，兩個人都走了。", .@lagi$;
+	next;
+	disablenpc .@aigu$;
+	disablenpc .@runane$;
+	cutin "rote01",0;
+	mes "[羅特]";
+	mes "紐沃茲，你就像瘋狂磁鐵一樣。";
+	npctalk "羅特 : 紐沃茲，你就像瘋狂磁鐵一樣。", .@roter$;
+	next;
+	cutin "gelca02",0;
+	mes "[葛爾卡]";
+	mes "我明白您為什麼變得這麼暴躁了，師父。";
+	npctalk "葛爾卡 : 我明白您為什麼變得這麼暴躁了，師父。", .@gelka$;
+	next;
+	cutin "min02",0;
+	mes "[明敏]";
+	mes "他天生就暴躁。";
+	npctalk "明敏 : 他天生就暴躁。", .@mingmin$;
+	next;
+	cutin "arang01",0;
+	mes "[阿朗]";
+	mes "同意。他又粗暴又髒……";
+	npctalk "阿朗 : 同意。他又粗暴又髒……", .@arang$;
+	next;
+	cutin "rote01",0;
+	mes "[羅特]";
+	mes "喂，你們兩個都閉嘴！";
+	npctalk "羅特 : 喂，你們兩個都閉嘴！", .@roter$;
+	next;
+	cutin "nines03",0;
+	mes "[紐沃茲]";
+	mes "這讓我想起羅特年輕的時候……";
+	npctalk "紐沃茲 : 這讓我想起羅特年輕的時候……";
+	next;
+	cutin "gelca04",0;
+	mes "[葛爾卡]";
+	mes "羅特？這是他的暱稱嗎，師父？你們倆是朋友？";
+	npctalk "葛爾卡 : 羅特？這是他的暱稱嗎，師父？你們倆是朋友？", .@gelka$;
+	next;
+	cutin "rote01",0;
+	mes "[羅特]";
+	mes "受夠了！我要走了！";
+	npctalk "羅特 : 受夠了！我要走了！", .@roter$;
+	next;
+	cutin "min02",0;
+	mes "[明敏]";
+	mes "那個裂縫——或者你們所謂的入口——已經消失了。如果真想離開，就跟著艾古走。";
+	npctalk "明敏 : 那個裂縫——或者你們所謂的入口——已經消失了。如果真想離開，就跟著艾古走。", .@mingmin$;
+	next;
+	cutin "rote01",0;
+	mes "[羅特]";
+	mes "別假裝關心我了！我自己能照顧自己！";
+	npctalk "羅特 : 別假裝關心我了！我自己能照顧自己！", .@roter$;
+	next;
+	cutin "gelca04",0;
+	mes "[葛爾卡]";
+	mes "師父，跟我來！";
+	npctalk "葛爾卡 : 師父，跟我來！", .@gelka$;
+	next;
+	cutin "min02",0;
+	mes "[明敏]";
+	mes "哦，來了新成員啊？太好了，正好有幾種蘑菇我想試吃看看……";
+	npctalk "明敏 : 哦，來了新成員啊？太好了，正好有幾種蘑菇我想試吃看看……", .@mingmin$;
+	next;
+	disablenpc .@roter$;
+	disablenpc .@gelka$;
+	cutin "ragi02",2;
+	mes "[拉吉]";
+	mes "洛艾爾，我想我們也該動身了。";
+	npctalk "拉吉 : 洛艾爾，我想我們也該動身了。", .@lagi$;
+	next;
+	cutin "roel01",2;
+	mes "[洛艾爾]";
+	mes "走吧。";
+	npctalk "洛艾爾 : 走吧。", .@roel$;
+	next;
+	cutin "nines01",0;
+	mes "[紐沃茲]";
+	mes "阿朗，走了。冒險的時刻到了！";
+	npctalk "紐沃茲 : 阿朗，走了。冒險的時刻到了！";
+	next;
+	disablenpc .@lagi$;
+	disablenpc .@roel$;
+	cutin "arang02",0;
+	mes "[阿朗]";
+	mes "好耶！";
+	npctalk "阿朗 : 好耶！", .@arang$;
+	next;
+	cutin "min02",0;
+	mes "[明敏]";
+	mes "希望能有很多值得研究的東西。";
+	npctalk "明敏 : 希望能有很多值得研究的東西。", .@mingmin$;
+	next;
+	cutin "",255;
+	disablenpc instance_npcname("Newoz#01");
+	mes "[" + strcharinfo(0) + "]";
+	mes "……";
+	next;
+	disablenpc .@arang$;
+	disablenpc .@mingmin$;
+	emotion ET_THINK, getnpcid(0,.@melody$);
+	mes "[旋律傑克]";
+	mes "……";
+	npctalk "旋律傑克 : ……", .@melody$;
+	next;
+	mes "[" + strcharinfo(0) + "]";
+	mes "……";
+	next;
+	emotion ET_THINK, getnpcid(0,.@melody$);
+	mes "[旋律傑克]";
+	mes "……";
+	npctalk "旋律傑克 : ……", .@melody$;
+	next;
+	mes "[旋律傑克]";
+	mes "趁他們忘了我們之前，趕快走吧。";
+	npctalk "旋律傑克 : 趁他們忘了我們之前，趕快走吧。", .@melody$;
+	close3;
+}
+
+1@jtb,34,22,4	script	洛艾爾#01::Roel#01	4_M_ROEL,{
+	cutin "roel01",0;
+	mes "[洛艾爾]";
+	mes "我是洛艾爾，新公會成員。請多指教。";
+	close3;
+}
+
+1@jtb,28,21,5	script	旋律傑克#01::Melody-Jack#01	CLEAR_NPC,{
+	mes "[旋律傑克]";
+	mes "別吵我。沒看到我正在躲著嗎？！";
+	close;
+}
+
+1@jtb,31,24,4	script	阿朗#01::Arang#01	4_F_TAEKWON,{
+	cutin "arang01",2;
+	mes "[阿朗]";
+	mes "嘿！";
+	close3;
+}
+
+1@jtb,33,26,4	script	拉吉#01::Lagi#01	4_M_RAGI,{
+	cutin "ragi01",2;
+	mes "[拉吉]";
+	mes "我跟著艾古一路來到這裡。";
+	close3;
+}
+
+1@jtb,31,28,4	script	艾古#01::Aigu#01	4_F_IU,{
+	cutin "igu04",2;
+	mes "[艾古]";
+	mes "你看起來是這裡的新面孔。初次見面啦！";
+	close3;
+}
+
+1@jtb,25,24,5	script	明敏#01::Mingmin#01	4_F_GENETIC,{
+	cutin "min02",0;
+	mes "[明敏]";
+	mes "他是個麻煩人物。走到哪裡，麻煩就跟到哪裡。";
+	close3;
+}
+
+1@jtb,23,22,5	script	露奈恩#01::Runane#01	4_F_RUNAIN,{
+	mes "[露奈恩]";
+	mes "哦，他就是大名鼎鼎的紐沃茲嗎？";
+	close;
+}
+
+1@jtb,23,26,5	script	葛爾卡#01::Gelka#01	4_F_GELKA,{
+	cutin "gelca01",0;
+	mes "[葛爾卡]";
+	mes "這個地方讓我毛骨悚然。";
+	close3;
+}
+
+1@jtb,25,28,5	script	羅特#01::Roter#01	4_M_ROTERT,{
+	cutin "rote01",0;
+	mes "[羅特]";
+	mes "……紐沃茲，我們終於見面了！";
+	close3;
+}
+
+
+// Room 2
+1@jtb,123,45,4	script	露奈恩#02::Runane#02	4_F_RUNAIN,{
+	if ('room != 2 || is_party_leader() == false) {
+		cutin "lunain01",2;
+		mes "[露奈恩]";
+		mes "拜託，別再有任何驚嚇了。";
+		close3;
+	}
+	if (select( "跳過對話（直接推進）", "觀看完整劇情" ) == 1) {
+		if ('room != 2 || is_party_leader() == false) {
+			end;
+		}
+		donpcevent 'jitterbug_main$ + "::OnNextIs3";
+		mes "已跳過劇情。";
+		close2;
+		disablenpc instance_npcname("Runane#02");
+		disablenpc instance_npcname("Aigu#02");
+		disablenpc instance_npcname("???#02");
+		end;
+	}
+	.@shaloshi$ = instance_npcname("???#02");
+	.@aigu$ = instance_npcname("Aigu#02");
+
+	cutin "lunain01",2;
+	mes "[露奈恩]";
+	mes "呃，我總覺得會有什麼東西突然跳出來攻擊我們。";
+	npctalk "露奈恩 : 呃，我總覺得會有什麼東西突然跳出來攻擊我們。";
+	next;
+	if ('room == 2 && is_party_leader() == true)
+		donpcevent 'jitterbug_main$ + "::OnNextIs3";
+	cutin "shaloshi01",0;
+	mes "[？？？]";
+	mes "怎麼了？";
+	npctalk "？？？ : 怎麼了？", .@shaloshi$;
+	next;
+	enablenpc .@shaloshi$;
+	cutin "lunain04",2;
+	mes "[露奈恩]";
+	mes "*尖叫*";
+	npctalk "露奈恩 : *尖叫*";
+	emotion ET_HUK;
+	next;
+	cutin "igu03",0;
+	mes "[艾古]";
+	mes "怪物——！……呃，只是個女人。";
+	npctalk "艾古 : 怪物——！……呃，只是個女人。", .@aigu$;
+	emotion ET_HUK, getnpcid(0,.@aigu$);
+	next;
+	cutin "lunain04",0;
+	mes "[露奈恩]";
+	mes "有東西！有東西！";
+	npctalk "露奈恩 : 有東西！有東西！";
+	next;
+	cutin "igu01",0;
+	mes "[艾古]";
+	mes "冷靜點。只是個女人。";
+	npctalk "艾古 : 冷靜點。只是個女人。", .@aigu$;
+	next;
+	cutin "shaloshi01",0;
+	mes "[？？？]";
+	mes "女人的聲音……";
+	npctalk "？？？ : 男人的聲音……", .@shaloshi$;
+	emotion ET_QUESTION, getnpcid(0,.@shaloshi$);
+	next;
+	cutin "igu01",0;
+	mes "[艾古]";
+	mes "你問我們是怎麼進來的？";
+	npctalk "艾古 : 你問我們是怎麼進來的？", .@aigu$;
+	next;
+	cutin "shaloshi01",0;
+	mes "[？？？]";
+	mes "不知道。你們是怎麼進來的？";
+	npctalk "？？？ : 不知道。你們是怎麼進來的？", .@shaloshi$;
+	next;
+	cutin "lunain03",2;
+	mes "[露奈恩]";
+	mes "我們迷路了，現在被困在時空裂縫裡。怎麼會這樣？";
+	npctalk "露奈恩 : 我們迷路了，現在被困在時空裂縫裡。怎麼會這樣？";
+	next;
+	cutin "igu04",0;
+	mes "[艾古]";
+	mes "要不是某人，我們根本不用來這裡。";
+	npctalk "艾古 : 要不是某人，我們根本不用來這裡。", .@aigu$;
+	emotion ET_PROFUSELY_SWAT, getnpcid(0,.@aigu$);
+	next;
+	cutin "shaloshi01",0;
+	mes "[？？？]";
+	mes "那個唱歌的人。";
+	npctalk "？？？ : 那個唱歌的人。", .@shaloshi$;
+	next;
+	cutin "lunain01",2;
+	mes "[露奈恩]";
+	mes "你認識紐沃茲嗎？我們帶他離開這裡。";
+	npctalk "露奈恩 : 你認識紐沃茲嗎？我們帶他離開這裡。";
+	next;
+	cutin "igu03",0;
+	mes "[艾古]";
+	mes "好。牽我的手。";
+	npctalk "艾古 : 好。牽我的手。", .@aigu$;
+	next;
+	cutin "shaloshi01",0;
+	mes "[？？？]";
+	mes "你的手……好溫暖。";
+	npctalk "？？？ : 你的手……好溫暖。", .@shaloshi$;
+	next;
+	cutin "igu02",0;
+	mes "[艾古]";
+	mes "因為我常跳舞，所以長繭了。呵呵。";
+	npctalk "艾古 : 因為我常跳舞，所以長繭了。呵呵。", .@aigu$;
+	next;
+	cutin "shaloshi01",0;
+	mes "[？？？]";
+	mes "跳舞……";
+	npctalk "？？？ : 跳舞……", .@shaloshi$;
+	next;
+	cutin "lunain01",2;
+	mes "[露奈恩]";
+	mes "大家都去哪了？跑去別的地方了嗎？我們往那個方向走吧。";
+	npctalk "露奈恩 : 大家都去哪了？跑去別的地方了嗎？我們往那個方向走吧。";
+	close2;
+	cutin "",255;
+	disablenpc instance_npcname("Runane#02");
+	disablenpc .@aigu$;
+	disablenpc .@shaloshi$;
+	end;
+}
+
+1@jtb,121,47,4	script	？？？#02::???#02	4_F_SHALOSH,{ end; }
+
+1@jtb,118,45,5	script	艾古#02::Aigu#02	4_F_IU,{
+	cutin "igu03",0;
+	mes "[艾古]";
+	mes "充滿謎團的地方。";
+	close3;
+}
+
+
+// Room 3
+1@jtb,198,31,5	script	羅特#03::Roter#03	4_M_ROTERT,{
+	if ('room != 3 || is_party_leader() == false) {
+		cutin "rote01",0;
+		mes "[羅特]";
+		mes "這些怪物好無聊。";
+		close3;
+	}
+	if (select( "跳過對話（直接推進）", "觀看完整劇情" ) == 1)
+		mes "邊趕路邊回想一下吧。";
+	else {
+		.@gelka$ = instance_npcname("Gelka#03");
+		cutin "gelca01",2;
+		mes "[葛爾卡]";
+		mes "前方偵測到電磁波。至少是 E 級怪物。";
+		npctalk "葛爾卡 : 前方偵測到電磁波。至少是 E 級怪物。", .@gelka$;
+		next;
+		emotion ET_SWEAT;
+		cutin "rote01",0;
+		mes "[羅特]";
+		mes "嘿，你最近都在看什麼書？";
+		npctalk "羅特 : 嘿，你最近都在看什麼書？";
+		next;
+		cutin "gelca03",2;
+		mes "[葛爾卡]";
+		mes "呵，科幻小說。裡面有個很管用的機械裝置……";
+		npctalk "葛爾卡 : 呵，科幻小說。裡面有個很管用的機械裝置……", .@gelka$;
+		next;
+		emotion ET_OHNO;
+		cutin "rote01",0;
+		mes "[羅特]";
+		mes "別說話了，準備施展你的特殊技能吧。";
+		npctalk "羅特 : 別說話了，準備施展你的特殊技能吧。";
+		next;
+		cutin "gelca03",2;
+		mes "[葛爾卡]";
+		mes "喔，這簡直就像重演書裡怪物橫行的場景。";
+		npctalk "葛爾卡 : 喔，這簡直就像重演書裡怪物橫行的場景。", .@gelka$;
+		next;
+		cutin "rote01",0;
+		mes "[羅特]";
+		mes "葛爾卡，超必殺技第 8 號：狂野之舞！";
+		npctalk "羅特 : 葛爾卡，超必殺技第 8 號：狂野之舞！";
+		next;
+		emotion ET_SURPRISE, getnpcid(0,.@gelka$);
+		cutin "gelca01",2;
+		mes "[葛爾卡]";
+		mes "！！";
+		npctalk "葛爾卡 : ！！", .@gelka$;
+		next;
+		mes "[葛爾卡]";
+		mes "要上囉！";
+		npctalk "葛爾卡 : 要上囉！", .@gelka$;
+		next;
+		cutin "rote01",0;
+		mes "[羅特]";
+		mes "精緻閃光燈，流明·迪普萊！";
+		npctalk "羅特 : 精緻閃光燈，流明·迪普萊！";
+		specialeffect EF_LEXAETERNA;
+		specialeffect EF_POTION_BERSERK;
+		specialeffect EF_SIGNUM;
+		next;
+		cutin "gelca01",2;
+		mes "[葛爾卡]";
+		mes "破滅十二天網！";
+		npctalk "葛爾卡 : 破滅十二天網！";
+		specialeffect EF_HITLINE,AREA, .@gelka$;
+		specialeffect EF_BASH3D2,AREA, .@gelka$;
+		specialeffect EF_GUMGANG,AREA, .@gelka$;
+		next;
+		emotion ET_SPARK;
+		emotion ET_SPARK, getnpcid(0,.@gelka$);
+		mes "[葛爾卡/羅特]";
+		mes "交錯！！！";
+		npctalk "羅特 : 交錯！！！";
+		npctalk "葛爾卡 : 交錯！！！", .@gelka$;
+		specialeffect EF_GRANDCROSS;
+		specialeffect EF_GRANDCROSS,AREA, .@gelka$;
+		next;
+		cutin "rote01",0;
+		mes "[葛爾卡/羅特]";
+		mes "散開——千道閃光！";
+		npctalk "葛爾卡 : 散開——千道閃光！", .@gelka$;
+		npctalk "羅特 : 散開——千道閃光！";
+		specialeffect EF_LEXAETERNA;
+		specialeffect EF_LEXAETERNA,AREA, .@gelka$;
+		sleep2 300;
+		specialeffect EF_LORD;
+		specialeffect EF_LORD,AREA, .@gelka$;
+		specialeffect EF_LORD;
+		specialeffect EF_LORD,AREA, .@gelka$;
+		sleep2 300;
+		specialeffect EF_SUI_EXPLOSION;
+		specialeffect EF_SUI_EXPLOSION,AREA, .@gelka$;
+		specialeffect EF_BEGINASURA;
+		specialeffect EF_BEGINASURA,AREA, .@gelka$;
+		next;
+		cutin "gelca01",2;
+		mes "[葛爾卡]";
+		mes "……呼。";
+		npctalk "葛爾卡 : ……呼。", .@gelka$;
+		next;
+		cutin "rote01",0;
+		mes "[羅特]";
+		mes "嗯，還不夠好，葛爾卡。別讓公會的雜務妨礙你練習。";
+		npctalk "羅特 : 嗯，還不夠好，葛爾卡。別讓公會的雜務妨礙你練習。";
+		next;
+		cutin "gelca03",2;
+		mes "[葛爾卡]";
+		mes "是，師父！";
+		npctalk "葛爾卡 : 是，師父！", .@gelka$;
+		next;
+		cutin "rote01",0;
+		mes "[羅特]";
+		mes "其他人呢？這裡絕對不是普通的洞穴。";
+		npctalk "羅特 : 其他人呢？這裡絕對不是普通的洞穴。";
+	}
+	if ('room == 3 && is_party_leader() == true)
+		donpcevent 'jitterbug_main$ + "::OnNextIs4";
+	close3;
+}
+
+1@jtb,205,31,4	script	葛爾卡#03::Gelka#03	4_F_GELKA,{
+	cutin "gelca04",2;
+	mes "[葛爾卡]";
+	mes "說不定會有東西撲向我們！";
+	close3;
+}
+
+
+// Room 4
+1@jtb,292,22,4	script	？？？#04::???#04	4_F_SHALOSH,{
+	if ('room != 4 || is_party_leader() == false) {
+		cutin "shaloshi01",2;
+		mes "[？？？]";
+		mes "……";
+		close3;
+	}
+	if (select( "跳過對話（直接推進）", "觀看完整劇情" ) == 1)
+		mes "邊趕路邊回想一下吧。";
+	else {
+		cutin "shaloshi01",2;
+		mes "[？？？]";
+		mes "……";
+		npctalk "？？？ : …………";
+		next;
+		select("你又自己迷路了嗎？");
+		mes "[？？？]";
+		mes "我不是一個人。";
+		npctalk "？？？ : 我不是一個人。";
+		next;
+		mes "[？？？]";
+		mes "艾古和露奈恩人很好。";
+		npctalk "？？？ : 艾古和露奈恩人很好。";
+		next;
+		mes "[？？？]";
+		mes "問了很多問題。";
+		npctalk "？？？ : 問了很多問題。";
+		next;
+		mes "[？？？]";
+		mes "無法回答。";
+		npctalk "？？？ : 無法回答。";
+		next;
+		mes "[？？？]";
+		mes "什麼都想不起來。";
+		npctalk "？？？ : 什麼都想不起來。";
+		next;
+		mes "[？？？]";
+		mes "但我不是一個人。";
+		npctalk "？？？ : 但我不是一個人。";
+		next;
+		if (select( "丟下他。", "太危險了，帶他一起走吧。" ) == 1) {
+			mes "[？？？]";
+			mes "我沒事。不是第一次了。";
+			npctalk "？？？ : 我沒事。不是第一次了。";
+		}
+		else {
+			mes "[？？？]";
+			mes "很溫柔。";
+			npctalk "？？？ : 很溫柔。";
+		}
+		cutin "shaloshi03",2;
+		next;
+		mes "[？？？]";
+		mes "……";
+		npctalk "？？？ : ……";
+	}
+	if ('room == 4 && is_party_leader() == true)
+		donpcevent 'jitterbug_main$ + "::OnNextIs6";
+	close3;
+}
+
+// Room 5 (final room)
+
+// Room 6
+1@jtb,20,108,5	script	紐沃茲#06::Newoz#06	4_M_NEWOZ,{
+	if ('room != 6 || is_party_leader() == false) {
+		cutin "nines01",0;
+		mes "[紐沃茲]";
+		mes "我等等再唱一次。";
+		close3;
+	}
+	if (select( "跳過對話（直接推進）", "觀看完整劇情" ) == 1)
+		mes "邊趕路邊回想一下吧。";
+	else {
+		.@aigu$ = instance_npcname("Aigu#06");
+		.@arang$ = instance_npcname("Arang#06");
+		.@shaloshi$ = instance_npcname("Shaloshi#06");
+
+		cutin "igu05",2;
+		mes "[艾古]";
+		mes "紐沃茲！這次你又跑哪去了？";
+		npctalk "艾古 : 紐沃茲！這次你又跑哪去了？", .@aigu$;
+		next;
+		cutin "nines04",0;
+		mes "[紐沃茲]";
+		mes "抱歉。";
+		mes "這地方像個迷宮。岔路和空地多到數不清。";
+		npctalk "紐沃茲 : 抱歉。這地方像個迷宮。岔路和空地多到數不清。";
+		next;
+		cutin "arang01",2;
+		mes "[阿朗]";
+		mes "哼，你在普隆德拉下水道也是這麼說的。";
+		npctalk "阿朗 : 哼，你在普隆德拉下水道也是這麼說的。", .@arang$;
+		next;
+		cutin "igu04",2;
+		mes "[艾古]";
+		mes "你在說什麼啊？你為什麼不跟著我們？露奈恩呢？我剛剛還看到她在我旁邊。";
+		npctalk "艾古 : 你在說什麼啊？你為什麼不跟著我們？露奈恩呢？我剛剛還看到她在我旁邊。", .@aigu$;
+		next;
+		cutin "shaloshi01",2;
+		mes "[？？？]";
+		mes "唱歌的男人。";
+		npctalk "？？？ : 唱歌的男人。", .@shaloshi$;
+		next;
+		cutin "nines02",0;
+		mes "[紐沃茲]";
+		mes "哦，你好。請問你是哪位，小姑娘？";
+		npctalk "紐沃茲 : 哦，你好。請問你是哪位，小姑娘？";
+		next;
+		cutin "shaloshi01",2;
+		mes "[莎洛希]";
+		mes "我是莎洛希。唱給我聽。";
+		npctalk "莎洛希 : 我是莎洛希。唱給我聽。", .@shaloshi$;
+		next;
+		cutin "nines03",0;
+		mes "[紐沃茲]";
+		mes "哈哈，你真可愛。我等等再唱給妳聽。";
+		npctalk "紐沃茲 : 哈哈，你真可愛。我等等再唱給妳聽。";
+		next;
+		cutin "shaloshi01",2;
+		mes "[莎洛希]";
+		mes "你答應了。你很溫柔。";
+		npctalk "莎洛希 : 你答應了。你很溫柔。", .@shaloshi$;
+		next;
+		cutin "igu03",2;
+		mes "[艾古]";
+		mes "怪物開始出現了，數量還快速增加。";
+		npctalk "艾古 : 怪物開始出現了，數量還快速增加。", .@aigu$;
+		next;
+		cutin "arang02",2;
+		mes "[阿朗]";
+		mes "只要跟緊我們就沒事，艾古……咦，大家呢？";
+		npctalk "阿朗 : 只要跟緊我們就沒事，艾古……咦，大家呢？", .@arang$;
+		next;
+		cutin "nines01",0;
+		mes "[紐沃茲]";
+		mes "哈哈，別擔心，小姑娘們。我會保護你們。";
+		npctalk "紐沃茲 : 哈哈，別擔心，小姑娘們。我會保護你們。";
+		next;
+		cutin "arang03",2;
+		mes "[阿朗]";
+		mes "紐沃茲，我愛你！";
+		npctalk "阿朗 : 紐沃茲，我愛你！", .@arang$;
+		next;
+		cutin "shaloshi01",2;
+		mes "[莎洛希]";
+		mes "你保護了我。你很溫柔。";
+		npctalk "莎洛希 : 你保護了我。你很溫柔。", .@shaloshi$;
+		next;
+		cutin "igu05",2;
+		mes "[艾古]";
+		mes "這裡面你跑得比誰都快。好吧，我們不能一直待在這裡，繼續前進。";
+		npctalk "艾古 : 這裡面你跑得比誰都快。好吧，我們不能一直待在這裡，繼續前進。", .@aigu$;
+	}
+	if ('room == 6 && is_party_leader() == true)
+		donpcevent 'jitterbug_main$ + "::OnNextIs7";
+	close3;
+}
+
+1@jtb,25,110,4	script	艾古#06::Aigu#06	4_F_IU,{
+	cutin "igu01",0;
+	mes "[艾古]";
+	mes "怪物開始出現了，數量還快速增加。";
+	close3;
+}
+
+1@jtb,27,108,4	script	莎洛希#06::Shaloshi#06	4_F_SHALOSH,{
+	cutin "shaloshi01",2;
+	mes "[莎洛希]";
+	mes "……";
+	close3;
+}
+
+1@jtb,25,104,4	script	阿朗#06::Arang#06	4_F_TAEKWON,{
+	cutin "arang03",0;
+	mes "[阿朗]";
+	mes "我才沒有害怕！";
+	close3;
+}
+
+
+// Room 7
+1@jtb,111,115,5	script	洛艾爾#07::Roel#07	4_M_ROEL,{
+	if ('room != 7 || is_party_leader() == false) {
+		cutin "roel01",0;
+		mes "[洛艾爾]";
+		mes "我這是怎麼了？心跳個不停。";
+		close3;
+	}
+	if (select( "跳過對話（直接推進）", "觀看完整劇情" ) == 1)
+		mes "邊趕路邊回想一下吧。";
+	else {
+		.@aigu$ = instance_npcname("Aigu#07");
+		.@runane$ = instance_npcname("Runane#07");
+
+		cutin "lunain01",2;
+		mes "[露奈恩]";
+		mes "霧散了。";
+		npctalk "露奈恩 : 霧散了。", .@runane$;
+		next;
+		cutin "roel01",0;
+		mes "[洛艾爾]";
+		mes "但它散得夠慢，足夠讓我們彼此走散。";
+		npctalk "洛艾爾 : 但它散得夠慢，足夠讓我們彼此走散。";
+		next;
+		cutin "igu05",2;
+		mes "[艾古]";
+		mes "前一秒莎洛希的手還握在我手裡，下一秒她就消失了。";
+		npctalk "艾古 : 前一秒莎洛希的手還握在我手裡，下一秒她就消失了。", .@aigu$;
+		next;
+		cutin "lunain01",2;
+		mes "[露奈恩]";
+		mes "她叫莎洛希？我問了她好幾次，她都不告訴我。";
+		npctalk "露奈恩 : 她叫莎洛希？我問了她好幾次，她都不告訴我。", .@runane$;
+		next;
+		cutin "igu01",2;
+		mes "[艾古]";
+		mes "真奇怪。她一開始就直接告訴紐沃茲了。";
+		npctalk "艾古 : 真奇怪。她一開始就直接告訴紐沃茲了。", .@aigu$;
+		next;
+		cutin "lunain04",2;
+		mes "[露奈恩]";
+		mes "哼，我討厭女孩子。總覺得接下來會遇到更多怪物。";
+		npctalk "露奈恩 : 哼，我討厭女孩子。總覺得接下來會遇到更多怪物。", .@runane$;
+		next;
+		cutin "roel01",0;
+		mes "[洛艾爾]";
+		mes "放心——我會保護妳！";
+		npctalk "洛艾爾 : 放心——我會保護妳！";
+		next;
+		cutin "igu04",2;
+		mes "[艾古]";
+		mes "你最好比某個我認識的人可靠一點。";
+		npctalk "艾古 : 你最好比某個我認識的人可靠一點。", .@aigu$;
+		next;
+		cutin "lunain03",2;
+		mes "[露奈恩]";
+		mes "別太相信這小子。我最好去找找紐沃茲。";
+		npctalk "露奈恩 : 別太相信這小子。我最好去找找紐沃茲。", .@runane$;
+		next;
+		cutin "roel01",0;
+		mes "[洛艾爾]";
+		mes "……";
+		npctalk "洛艾爾 : ……";
+		next;
+		cutin "roel03",0;
+		mes "[洛艾爾]";
+		mes "(她正是我的菜！)";
+		npctalk "洛艾爾 : (她正是我的菜！)";
+	}
+	if ('room == 7 && is_party_leader() == true)
+		donpcevent 'jitterbug_main$ + "::OnNextIs8";
+	close3;
+}
+
+1@jtb,116,117,4	script	露奈恩#07::Runane#07	4_F_RUNAIN,{
+	cutin "lunain01",2;
+	mes "[露奈恩]";
+	mes "你猜紐沃茲這次跑到哪了？";
+	close3;
+}
+
+1@jtb,115,113,4	script	艾古#07::Aigu#07	4_F_IU,{
+	cutin "igu01",0;
+	mes "[艾古]";
+	mes "感覺真棒——這是我負責照顧冒險者以來，好久沒有的第一次冒險。而且我還見到了偶像紐沃茲！";
+	close3;
+}
+
+
+// Room 8
+1@jtb,206,107,5	script	明敏#08::Mingmin#08	4_F_GENETIC,{
+	if ('room != 8 || is_party_leader() == false) {
+		mes "[明敏]";
+		mes "她的一切都透著可疑。";
+		close;
+	}
+	if (select( "跳過對話（直接推進）", "觀看完整劇情" ) == 1) {
+		if ('room != 8 || is_party_leader() == false) {
+			end;
+		}
+		donpcevent 'jitterbug_main$ + "::OnNextIs9";
+		mes "已跳過劇情。";
+		close2;
+		disablenpc instance_npcname("Newoz#08");
+		disablenpc instance_npcname("Shaloshi#08");
+		disablenpc instance_npcname("Mingmin#08");
+		end;
+	}
+	.@shaloshi$ = instance_npcname("Shaloshi#08");
+	.@newoz$ = instance_npcname("Newoz#08");
+
+	cutin "min02",2;
+	mes "[明敏]";
+	mes "紐沃茲！";
+	npctalk "明敏 : 紐沃茲！";
+	next;
+	cutin "nines01",0;
+	mes "[紐沃茲]";
+	mes "嗯？怎麼了？";
+	npctalk "紐沃茲 : 嗯？怎麼了？", .@newoz$;
+	next;
+	if ('room == 8 && is_party_leader() == true)
+		donpcevent 'jitterbug_main$ + "::OnNextIs9";
+	cutin "min03",2;
+	emotion ET_HUK;
+	mes "[明敏]";
+	mes "還用問嗎？那女孩是誰？是你的嗎？";
+	npctalk "明敏 : 還用問嗎？那女孩是誰？是你的嗎？";
+	next;
+	cutin "nines04",0;
+	emotion ET_HUK, getnpcid(0,.@newoz$);
+	mes "[紐沃茲]";
+	mes "什、什麼……？！別鬧了。我才剛找到她的。";
+	npctalk "紐沃茲 : 什、什麼……？！別鬧了。我才剛找到她的。", .@newoz$;
+	next;
+	cutin "min02",2;
+	mes "[明敏]";
+	mes "一個小女孩獨自在這種奇怪的地方？嗯，你不覺得可疑嗎？";
+	npctalk "明敏 : 一個小女孩獨自在這種奇怪的地方？嗯，你不覺得可疑嗎？";
+	next;
+	cutin "shaloshi01",0;
+	mes "[莎洛希]";
+	mes "你才奇怪。";
+	npctalk "莎洛希 : 你才奇怪。", .@shaloshi$;
+	next;
+	emotion ET_STARE;
+	cutin "min01",2;
+	mes "[明敏]";
+	mes "我才不奇怪！小姑娘，你不想惹我生氣吧。";
+	npctalk "明敏 : 我才不奇怪！小姑娘，你不想惹我生氣吧。";
+	emotion ET_FRET;
+	next;
+	emotion ET_THINK, getnpcid(0,.@shaloshi$);
+	cutin "shaloshi01",0;
+	mes "[莎洛希]";
+	mes "它們來了……";
+	npctalk "莎洛希 : 它們來了……", .@shaloshi$;
+	next;
+	cutin "nines04",0;
+	mes "[紐沃茲]";
+	mes "這些怪物一波接一波。但那些巨大、稀有又漂亮的都跑哪去了？";
+	npctalk "紐沃茲 : 這些怪物一波接一波。但那些巨大、稀有又漂亮的都跑哪去了？", .@newoz$;
+	next;
+	cutin "min02",2;
+	mes "[明敏]";
+	mes "小姑娘，我等等得好好研究妳。";
+	npctalk "明敏 : 小姑娘，我等等得好好研究妳。";
+	next;
+	cutin "shaloshi01",0;
+	mes "[莎洛希]";
+	mes "……";
+	npctalk "莎洛希 : ……", .@shaloshi$;
+	close2;
+	cutin "",255;
+	disablenpc .@newoz$;
+	disablenpc .@shaloshi$;
+	disablenpc instance_npcname("Mingmin#08");
+	end;
+}
+
+1@jtb,206,114,5	script	莎洛希#08::Shaloshi#08	4_F_SHALOSH,{
+	cutin "shaloshi01",0;
+	mes "[莎洛希]";
+	mes "紐沃茲的手……好燙。";
+	close3;
+}
+
+1@jtb,203,112,5	script	紐沃茲#08::Newoz#08	4_M_NEWOZ,{
+	cutin "nines03",0;
+	mes "[紐沃茲]";
+	mes "真想知道這條通道的盡頭有什麼在等我們。期待得要命！";
+	close3;
+}
+
+
+// Room 9 (menu affects the boss encounter in the next room)
+1@jtb,285,114,5	script	紐沃茲#09::Newoz#09	4_M_NEWOZ,{
+	if ('room != 9 || is_party_leader() == false) {
+		cutin "nines01",0;
+		mes "[紐沃茲]";
+		mes "我一直都好愛唱歌。";
+		close3;
+	}
+	if (select( "跳過對話（直接推進）", "觀看完整劇情" ) == 1) {
+		mes "邊趕路邊回想一下吧。";
+		if ('room == 9 && is_party_leader() == true) {
+			donpcevent 'jitterbug_main$ + "::OnNextIs10";
+			if (jitterbug_options & 1)
+				areamonster 'map_jtb$,351,131,389,96, "--ja--", 3108,1;	// no label
+			disablenpc instance_npcname("Newoz#09");
+			disablenpc instance_npcname("Shaloshi#09");
+			disablenpc instance_npcname("Lagi#09");
+		}
+		close3;
+	}
+	.@shaloshi$ = instance_npcname("Shaloshi#09");
+	.@lagi$ = instance_npcname("Lagi#09");
+
+	cutin "nines01",0;
+	mes "[紐沃茲]";
+	mes "我一直跟大家走散。他們明明就在我眼前。";
+	npctalk "紐沃茲 : 我一直跟大家走散。他們明明就在我眼前。";
+	next;
+	cutin "ragi01",0;
+	mes "[拉吉]";
+	mes "我們又見面了。";
+	npctalk "拉吉 : 我們又見面了。", .@lagi$;
+	next;
+	cutin "nines03",0;
+	mes "[紐沃茲]";
+	mes "你品味真好。這是我剛剛想到的，聽吧。";
+	npctalk "紐沃茲 : 你品味真好。這是我剛剛想到的，聽吧。";
+	next;
+	if ('room == 9 && is_party_leader() == true)
+		donpcevent 'jitterbug_main$ + "::OnNextIs10";
+	cutin "nines02",0;
+	emotion ET_DELIGHT;
+	mes "[紐沃茲]";
+	mes "季節又一次更迭～我卻還沒能用鳳仙花染上指甲～";
+	npctalk "紐沃茲 : 季節又一次更迭～我卻還沒能用鳳仙花染上指甲～";
+	next;
+	cutin "ragi02",0;
+	emotion ET_DELIGHT, getnpcid(0,.@lagi$);
+	mes "[拉吉]";
+	mes "等待著雪～";
+	npctalk "拉吉 : 等待著雪～", .@lagi$;
+	next;
+	cutin "nines01",0;
+	emotion ET_BEST;
+	mes "[紐沃茲]";
+	mes "你很棒。將來一定能成為出色的吉普賽和漫遊詩人。";
+	npctalk "紐沃茲 : 你很棒。將來一定能成為出色的吉普賽和漫遊詩人。";
+	next;
+	cutin "ragi01",0;
+	mes "[拉吉]";
+	mes "我想再當一陣子吟遊詩人。";
+	npctalk "拉吉 : 我想再當一陣子吟遊詩人。", .@lagi$;
+	next;
+	cutin "nines01",0;
+	mes "[紐沃茲]";
+	mes "只要能唱歌演奏，職業什麼的無所謂吧？";
+	npctalk "紐沃茲 : 只要能唱歌演奏，職業什麼的無所謂吧？";
+	next;
+	cutin "shaloshi01",0;
+	mes "[莎洛希]";
+	mes "好喜歡你的歌。";
+	npctalk "莎洛希 : 好喜歡你的歌。", .@shaloshi$;
+	next;
+	cutin "nines02",0;
+	mes "[紐沃茲]";
+	mes "莎洛希，你有喜歡的歌嗎？";
+	npctalk "紐沃茲 : 莎洛希，你有喜歡的歌嗎？";
+	next;
+	cutin "shaloshi01",0;
+	emotion ET_DELIGHT, getnpcid(0,.@shaloshi$);
+	mes "[莎洛希]";
+	mes "露奈恩很會唱歌，連口哨也吹得很好。";
+	npctalk "莎洛希 : 露奈恩很會唱歌，連口哨也吹得很好。", .@shaloshi$;
+	next;
+	cutin "",255;
+	mes "- 莎洛希噘起嘴唇想吹口哨，卻失敗了。 -";
+	next;
+	cutin "ragi01",0;
+	mes "[拉吉]";
+	mes "呃，妳是在試著吹口哨嗎？";
+	npctalk "拉吉 : 呃，妳是在試著吹口哨嗎？", .@lagi$;
+	next;
+	cutin "nines01",0;
+	mes "[紐沃茲]";
+	mes "哈哈，莎洛希，我等等再教妳怎麼吹。";
+	npctalk "紐沃茲 : 哈哈，莎洛希，我等等再教妳怎麼吹。";
+	next;
+	mes "[紐沃茲]";
+	mes "" + strcharinfo(0) + "，你有喜歡的歌嗎？";
+	npctalk "紐沃茲 : " + strcharinfo(0) + "，你有喜歡的歌嗎？";
+	next;
+	switch( select("艾古的出道曲——迷路的波利", "艾古的單曲——只有我不知道卡冊的事", "紐沃茲的紅色藥水（feat. 木卡）", "拉吉的自創曲——意外的月光" ) ) {
+	case 1:
+		jitterbug_options &= ~1;
+		unittalk getcharid(3), "" + strcharinfo(0) + " : 我喜歡艾古的出道曲《迷路的波利》。";
+		mes "[紐沃茲]";
+		mes "你連她的出道曲都知道。你是她的歌迷吧？";
+		npctalk "紐沃茲 : 你連她的出道曲都知道。你是她的歌迷吧？";
+		break;
+	case 2:
+		jitterbug_options &= ~1;
+		unittalk getcharid(3), "" + strcharinfo(0) + " : 我喜歡艾古的單曲《只有我不知道卡冊的事》。";
+		mes "[紐沃茲]";
+		mes "艾古可是現在盧恩·米德加茲最紅的歌手！";
+		npctalk "紐沃茲 : 艾古可是現在盧恩·米德加茲最紅的歌手！";
+		break;
+	case 3:
+		jitterbug_options |= 1;
+		areamonster 'map_jtb$,351,131,389,96, "--ja--", 3108,1;	// no label
+		unittalk getcharid(3), "" + strcharinfo(0) + " : 我喜歡紐沃茲的《紅色藥水（feat. 木卡）》。";
+		mes "[紐沃茲]";
+		mes "哈哈，雖然有點不好意思，但還是謝謝。";
+		npctalk "紐沃茲 : 哈哈，雖然有點不好意思，但還是謝謝。";
+		break;
+	case 4:
+		jitterbug_options &= ~1;
+		unittalk getcharid(3), "" + strcharinfo(0) + " : 我喜歡拉吉的自創曲《意外的月光》。";
+		mes "[拉吉]";
+		mes "可是怎麼會……？！這首歌還沒發行啊。";
+		npctalk "拉吉 : 可是怎麼會……？！這首歌還沒發行啊。";
+		break;
+	}
+	next;
+	cutin "nines01",0;
+	mes "[紐沃茲]";
+	mes "嗯，人各有所好嘛。";
+	npctalk "紐沃茲 : 嗯，人各有所好嘛。";
+	next;
+	cutin "ragi01",0;
+	emotion ET_SURPRISE, getnpcid(0,.@lagi$);
+	mes "[拉吉]";
+	mes "好像又出現別的東西了。";
+	npctalk "拉吉 : 好像又出現別的東西了。", .@lagi$;
+	next;
+	cutin "nines04",0;
+	mes "[紐沃茲]";
+	mes "啊，肚子餓了。怪物要怎樣隨它們。莎洛希，走吧！";
+	npctalk "紐沃茲 : 啊，肚子餓了。怪物要怎樣隨它們。莎洛希，走吧！";
+	next;
+	cutin "shaloshi01",0;
+	mes "[莎洛希]";
+	mes "好。";
+	npctalk "莎洛希 : 好。", .@shaloshi$;
+	next;
+	cutin "ragi01",0;
+	mes "[拉吉]";
+	mes "嘿，跟我來！";
+	npctalk "拉吉 : 嘿，跟我來！", .@lagi$;
+	sleep2 1000;
+	disablenpc instance_npcname("Newoz#09");
+	disablenpc .@shaloshi$;
+	disablenpc .@lagi$;
+	close3;
+}
+
+1@jtb,290,114,4	script	拉吉#09::Lagi#09	4_M_RAGI,{
+	cutin "ragi01",0;
+	mes "[拉吉]";
+	mes "我雖然沒什麼冒險經驗，但還蠻好玩的。";
+	close3;
+}
+
+1@jtb,286,117,5	script	莎洛希#09::Shaloshi#09	4_F_SHALOSH,{
+	cutin "shaloshi01",0;
+	mes "[莎洛希]";
+	mes "(試著吹口哨) 吹不出來。";
+	close3;
+}
+
+// Room 10
+1@jtb,375,117,4	script	紐沃茲#10::Newoz#10	4_M_NEWOZ,{
+	if ('room != 10 || is_party_leader() == false) {
+		cutin "nines01",2;
+		mes "[紐沃茲]";
+		mes "這些傢伙不太一樣。牠們好像懂音樂……大概吧。";
+		close3;
+	}
+	if (select( "跳過對話（直接推進）", "觀看完整劇情" ) == 1)
+		mes "邊趕路邊回想一下吧。";
+	else {
+		.@runane$ = instance_npcname("Runane#10");
+		.@shaloshi$ = instance_npcname("Shaloshi#10");
+		.@roel$ = instance_npcname("Roel#10");
+
+		emotion ET_DELIGHT;
+		cutin "nines01",2;
+		mes "[紐沃茲]";
+		mes "你們已經收拾完牠們了？我還想參一腳呢！";
+		npctalk "紐沃茲 : 你們已經收拾完牠們了？我還想參一腳呢！";
+		next;
+		cutin "roel01",0;
+		mes "[洛艾爾]";
+		mes "牠們看起來可愛，其實很兇猛。";
+		npctalk "洛艾爾 : 牠們看起來可愛，其實很兇猛。", .@roel$;
+		next;
+		cutin "shaloshi01",2;
+		mes "[莎洛希]";
+		mes "小小的朋友跟著我們。不可愛。";
+		npctalk "莎洛希 : 小小的朋友跟著我們。不可愛。", .@shaloshi$;
+		next;
+		cutin "lunain01",0;
+		mes "[露奈恩]";
+		mes "牠們是怪物，不是你的朋友。小心點。";
+		npctalk "露奈恩 : 牠們是怪物，不是你的朋友。小心點。", .@runane$;
+		next;
+		cutin "shaloshi01",2;
+		mes "[莎洛希]";
+		mes "怪物……";
+		npctalk "莎洛希 : 怪物……", .@shaloshi$;
+		next;
+		cutin "roel01",0;
+		mes "[洛艾爾]";
+		mes "她該不會失憶了？她好像不了解什麼是危險。";
+		npctalk "洛艾爾 : 她該不會失憶了？她好像不了解什麼是危險。", .@roel$;
+		next;
+		cutin "shaloshi01",2;
+		mes "[莎洛希]";
+		mes "危險，沒有。";
+		npctalk "莎洛希 : 危險，沒有。", .@shaloshi$;
+		next;
+		cutin "lunain02",0;
+		mes "[露奈恩]";
+		mes "我看她就是。";
+		npctalk "露奈恩 : 我看她就是。", .@runane$;
+		next;
+		cutin "shaloshi01",2;
+		mes "[莎洛希]";
+		mes "……";
+		npctalk "莎洛希 : ……", .@shaloshi$;
+	}
+	if ('room == 10 && is_party_leader() == true)
+		donpcevent 'jitterbug_main$ + "::OnNextIs11";
+	close3;
+}
+
+1@jtb,374,110,4	script	莎洛希#10::Shaloshi#10	4_F_SHALOSH,{
+	cutin "shaloshi01",2;
+	mes "[莎洛希]";
+	mes "這裡不危險，別擔心。";
+	close3;
+}
+
+1@jtb,369,117,5	script	洛艾爾#10::Roel#10	4_M_ROEL,{
+	cutin "roel01",0;
+	mes "[洛艾爾]";
+	mes "我已經訓練夠了。我可以派上用場。";
+	close3;
+}
+
+1@jtb,368,111,5	script	露奈恩#10::Runane#10	4_F_RUNAIN,{
+	cutin "lunain01",0;
+	mes "[露奈恩]";
+	mes "探險時絕不能鬆懈，不然會受傷的。";
+	close3;
+}
+
+
+// Room 11
+1@jtb,26,201,5	script	露奈恩#11::Runane#11	4_F_RUNAIN,{
+	if ('room != 11 || is_party_leader() == false) {
+		cutin "lunain04",0;
+		mes "[露奈恩]";
+		mes "阿朗，你怎麼不喝？";
+		close3;
+	}
+	if (select( "跳過對話（直接推進）", "觀看完整劇情" ) == 1) {
+		mes "邊趕路邊回想一下吧。";
+		if ('room == 11 && is_party_leader() == true)
+			disablenpc instance_npcname("Roel#11");
+	}
+	else {
+		.@roel$ = instance_npcname("Roel#11");
+		.@aigu$ = instance_npcname("Aigu#11");
+		.@arang$ = instance_npcname("Arang#11");
+		.@mingmin$ = instance_npcname("Mingmin#11");
+
+		cutin "lunain01",0;
+		emotion ET_DELIGHT;
+		mes "[露奈恩]";
+		mes "推～推～";
+		npctalk "露奈恩 : 推～推～";
+		next;
+		cutin "min01",0;
+		emotion ET_DELIGHT, getnpcid(0,.@mingmin$);
+		mes "[明敏]";
+		mes "推～推～";
+		npctalk "明敏 : 推～推～", .@mingmin$;
+		next;
+		cutin "igu02",0;
+		emotion ET_DELIGHT, getnpcid(0,.@aigu$);
+		mes "[艾古]";
+		mes "我還要搖多久肩膀～";
+		npctalk "艾古 : 我還要搖多久肩膀～", .@aigu$;
+		next;
+		cutin "lunain01",0;
+		mes "[露奈恩]";
+		mes "碰碰碰～";
+		npctalk "露奈恩 : 碰碰碰～";
+		next;
+		cutin "min02",0;
+		mes "[明敏]";
+		mes "奇卡奇卡～";
+		npctalk "明敏 : 奇卡奇卡～", .@mingmin$;
+		next;
+		cutin "igu02",0;
+		mes "[艾古]";
+		mes "碰碰碰碰～";
+		npctalk "艾古 : 碰碰碰碰～", .@aigu$;
+		next;
+		cutin "lunain01",0;
+		mes "[露奈恩]";
+		mes "*吹奏*";
+		npctalk "露奈恩 : *吹奏*";
+		next;
+		cutin "arang01",2;
+		mes "[阿朗]";
+		mes "嗚，我不想喝這個！";
+		npctalk "阿朗 : 嗚，我不想喝這個！", .@arang$;
+		next;
+		cutin "min03",0;
+		mes "[明敏]";
+		mes "相信我，喝下去就對了！";
+		npctalk "明敏 : 相信我，喝下去就對了！", .@mingmin$;
+		next;
+		cutin "roel01",2;
+		emotion ET_SURPRISE, getnpcid(0,.@roel$);
+		mes "[洛艾爾]";
+		mes "你們想餵這孩子喝什麼？這個綠色瓶子裡裝的是什麼？……不會吧……";
+		npctalk "洛艾爾 : 你們想餵這孩子喝什麼？這個綠色瓶子裡裝的是什麼？……不會吧……", .@roel$;
+		next;
+		cutin "min02",0;
+		mes "[明敏]";
+		mes "綠色藥水";
+		npctalk "明敏 : 綠色藥水", .@mingmin$;
+		next;
+		cutin "roel01",2;
+		mes "[洛艾爾]";
+		mes "綠色藥水超苦……欸，你剛剛說綠色藥水？";
+		npctalk "洛艾爾 : 綠色藥水超苦……欸，你剛剛說綠色藥水？", .@roel$;
+		next;
+		cutin "igu03",0;
+		mes "[艾古]";
+		mes "綠色藥水!";
+		npctalk "艾古 : 綠色藥水！", .@aigu$;
+		next;
+		cutin "roel01",2;
+		mes "[洛艾爾]";
+		mes "綠色藥水?";
+		npctalk "洛艾爾 : 綠色藥水？", .@roel$;
+		next;
+		cutin "lunain04",0;
+		mes "[露奈恩]";
+		mes "我說的是綠色藥水！";
+		npctalk "露奈恩 : 我說的是綠色藥水！";
+		next;
+		cutin "roel01",2;
+		mes "[洛艾爾]";
+		mes "但你唱的是奇怪的歌，然後……綠色藥水？";
+		npctalk "洛艾爾 : 但你唱的是奇怪的歌，然後……綠色藥水？", .@roel$;
+		next;
+		cutin "igu03",0;
+		mes "[艾古]";
+		mes "我有一瓶快過期的綠色藥水，所以我們決定玩剪刀石頭布，輸的人喝掉它。";
+		npctalk "艾古 : 我有一瓶快過期的綠色藥水，所以我們決定玩剪刀石頭布，輸的人喝掉它。", .@aigu$;
+		next;
+		cutin "min02",0;
+		mes "[明敏]";
+		mes "沒中毒的話喝了也沒用。我們只是不想浪費好藥水而已。";
+		npctalk "明敏 : 沒中毒的話喝了也沒用。我們只是不想浪費好藥水而已。", .@mingmin$;
+		next;
+		cutin "arang01",0;
+		mes "[阿朗]";
+		mes "但這苦得要命。";
+		npctalk "阿朗 : 但這苦得要命。", .@arang$;
+		next;
+		cutin "lunain04",0;
+		mes "[露奈恩]";
+		mes "你到底喝了沒？";
+		npctalk "露奈恩 : 你到底喝了沒？";
+		next;
+		cutin "igu02",0;
+		mes "[艾古]";
+		mes "喝！快喝！";
+		npctalk "艾古 : 喝！快喝！", .@aigu$;
+		next;
+		cutin "min01",0;
+		mes "[明敏]";
+		mes "喝！快喝！";
+		npctalk "明敏 : 喝！快喝！", .@mingmin$;
+		next;
+		cutin "arang02",2;
+		mes "[阿朗]";
+		mes "洛艾爾，你不能替你妹妹喝嗎？";
+		npctalk "阿朗 : 洛艾爾，你不能替你妹妹喝嗎？", .@arang$;
+		next;
+		cutin "roel01",2;
+		mes "[洛艾爾]";
+		mes "讓我去查看有沒有潛在威脅。";
+		npctalk "洛艾爾 : 讓我去查看有沒有潛在威脅。", .@roel$;
+		disablenpc instance_npcname("Roel#11");
+	}
+	if ('room == 11 && is_party_leader() == true)
+		donpcevent 'jitterbug_main$ + "::OnNextIs12";
+	close3;
+}
+
+1@jtb,32,198,4	script	洛艾爾#11::Roel#11	4_M_ROEL,{
+	cutin "roel01",2;
+	mes "[洛艾爾]";
+	mes "有水流開始湧出。";
+	close3;
+}
+
+1@jtb,28,197,4	script	阿朗#11::Arang#11	4_F_TAEKWON,{
+	cutin "arang01",2;
+	mes "[阿朗]";
+	mes "討厭綠色藥水～";
+	close3;
+}
+
+1@jtb,25,196,5	script	艾古#11::Aigu#11	4_F_IU,{
+	cutin "igu01",0;
+	mes "[艾古]";
+	mes "我還要搖多久肩膀～";
+	close3;
+}
+
+1@jtb,23,200,5	script	明敏#11::Mingmin#11	4_F_GENETIC,{
+	cutin "min02",0;
+	mes "[明敏]";
+	mes "嗯，這裡變得挺尷尬的。";
+	close3;
+}
+
+
+// Room 12
+1@jtb,106,198,5	script	明敏#12::Mingmin#12	4_F_GENETIC,{
+	if (is_party_leader() == false) {
+		mes "[明敏]";
+		mes "已經有學者證實，波利卡片的掉落率是百分之……幾。";
+		close;
+	}
+	if ('room != 12) {
+		cutin "min02",0;
+		mes "[明敏]";
+		mes "幸好這蘑菇沒有毒。";
+		close3;
+	}
+	if (select( "跳過對話（直接推進）", "觀看完整劇情" ) == 1)
+		mes "邊趕路邊回想一下吧。";
+	else {
+		cutin "min02",0;
+		mes "[明敏]";
+		mes "裡面原本像森林，後來卻變成了洞穴。真奇怪。";
+		npctalk "明敏 : 裡面原本像森林，後來卻變成了洞穴。真奇怪。";
+		next;
+		mes "[明敏]";
+		mes "奇怪的地形上長著更奇怪的植物。一切看起來都不搭調。";
+		npctalk "明敏 : 奇怪的地形上長著更奇怪的植物。一切看起來都不搭調。";
+		next;
+		mes "[明敏]";
+		mes "我採了幾朵蘑菇來嚐嚐。";
+		npctalk "明敏 : 我採了幾朵蘑菇來嚐嚐。";
+		next;
+		cutin "min01",0;
+		mes "[明敏]";
+		mes "這蘑菇有毒，但不會致命。要不要來一口？";
+		npctalk "明敏 : 這蘑菇有毒，但不會致命。要不要來一口？";
+		next;
+		if (select( "婉拒。", "來一口。" ) == 1) {
+			cutin "min03",0;
+			mes "[明敏]";
+			mes "我可不接受拒絕喔！";
+			npctalk "明敏 : 我可不接受拒絕喔！";
+			next;
+			mes "- 明敏把蘑菇塞進你嘴裡。 -";
+			next;
+			cutin "min02",0;
+			mes "[明敏]";
+			mes "嗯？";
+			npctalk "明敏 : 嗯？";
+			next;
+			mes "[明敏]";
+			mes "你沒有反應。搞不好這蘑菇根本沒毒。那我應該自己試一朵……";
+			npctalk "明敏 : 你沒有反應。搞不好這蘑菇根本沒毒。那我應該自己試一朵……";
+			next;
+			mes "[明敏]";
+			mes "嗯……";
+			npctalk "明敏 : 嗯……";
+			next;
+			mes "[明敏]";
+			mes "幾乎沒有味道。";
+			npctalk "明敏 : 幾乎沒有味道。";
+			next;
+			mes "[明敏]";
+			mes "唉，真是浪費時間。你們先走，我還想再看個東西。";
+			npctalk "明敏 : 唉，真是浪費時間。你們先走，我還想再看個東西。";
+		}
+		else {
+			mes "[明敏]";
+			mes "你比我以為的還大膽。";
+			npctalk "明敏 : 你比我以為的還大膽。";
+			next;
+			mes "- 你覺得心情舒暢，可能是吃蘑菇的副作用。 -";
+			next;
+			mes "[明敏]";
+			mes "我也該試一朵。";
+			npctalk "明敏 : 我也該試一朵。";
+			next;
+			mes "[明敏]";
+			mes "嗯……";
+			npctalk "明敏 : 嗯……";
+			next;
+			mes "[明敏]";
+			mes "幾乎沒有味道。";
+			npctalk "明敏 : 幾乎沒有味道。";
+			next;
+			mes "[明敏]";
+			mes "唉，真是浪費時間。你們先走，我還想再看個東西。";
+			npctalk "明敏 : 唉，真是浪費時間。你們先走，我還想再看個東西。";
+		}
+	}
+	if ('room == 12 && is_party_leader() == true)
+		donpcevent 'jitterbug_main$ + "::OnNextIs13";
+	close3;
+}
+
+// Room 13
+1@jtb,195,206,4	script	紐沃茲#13::Newoz#13	4_M_NEWOZ,{
+	if (is_party_leader() == false) {
+		cutin "nines01",2;
+		mes "[紐沃茲]";
+		mes "突然好想吃肉。早知道就帶一整箱肉來了！";
+		close3;
+	}
+	if ('room != 13) {
+		cutin "nines01",2;
+		mes "[紐沃茲]";
+		mes "明明一句『互相幫忙』就能帶過，你卻說得這麼難。";
+		close3;
+	}
+	if (select( "跳過對話（直接推進）", "觀看完整劇情" ) == 1) {
+		mes "邊趕路邊回想一下吧。";
+		if ('room == 13 && is_party_leader() == true)
+			donpcevent 'jitterbug_main$ + "::OnNextIs14";
+		close3;
+	}
+	.@melody$ = instance_npcname("Melody-Jack#13");
+	cutin "nines04",2;
+	mes "[紐沃茲]";
+	mes "呃，我怎麼又跟大家走散了？";
+	npctalk "紐沃茲 : 呃，我怎麼又跟大家走散了？";
+	next;
+	cutin "",255;
+	emotion ET_THINK, getnpcid(0,.@melody$);
+	mes "[旋律傑克]";
+	mes "紐沃茲。";
+	npctalk "旋律傑克 : 紐沃茲。", .@melody$;
+	next;
+	cutin "nines01",2;
+	mes "[紐沃茲]";
+	mes "哇！嚇死我了！";
+	npctalk "紐沃茲 : 哇！嚇死我了！";
+	next;
+	cutin "",255;
+	emotion ET_THINK, getnpcid(0,.@melody$);
+	mes "[旋律傑克]";
+	mes "我還以為你早就習慣我隱形待在旁邊了。";
+	npctalk "旋律傑克 : 我還以為你早就習慣我隱形待在旁邊了。", .@melody$;
+	next;
+	cutin "nines01",2;
+	mes "[紐沃茲]";
+	mes "我們還有危險嗎？";
+	npctalk "紐沃茲 : 我們還有危險嗎？";
+	next;
+	cutin "",255;
+	emotion ET_THINK, getnpcid(0,.@melody$);
+	mes "[旋律傑克]";
+	mes "應該有吧。對了，我們一直在繞同一個地方打轉。";
+	npctalk "旋律傑克 : 應該有吧。對了，我們一直在繞同一個地方打轉。", .@melody$;
+	next;
+	cutin "nines04",2;
+	mes "[紐沃茲]";
+	mes "所以我說對了吧，這地方就像迷宮。唉，我又餓了。";
+	npctalk "紐沃茲 : 所以我說對了吧，這地方就像迷宮。唉，我又餓了。";
+	next;
+	cutin "",255;
+	emotion ET_THINK, getnpcid(0,.@melody$);
+	mes "[旋律傑克]";
+	mes "我等你，是因為有事想談。";
+	npctalk "旋律傑克 : 我等你，是因為有事想談。", .@melody$;
+	next;
+	mes "[旋律傑克]";
+	mes "紐沃茲，你回到公會的那一刻，契約就到期了。";
+	npctalk "旋律傑克 : 紐沃茲，你回到公會的那一刻，契約就到期了。", .@melody$;
+	next;
+	cutin "nines01",2;
+	mes "[紐沃茲]";
+	mes "哦，對喔。我已經不是團長了，契約自然就失效了。";
+	npctalk "紐沃茲 : 哦，對喔。我已經不是團長了，契約自然就失效了。";
+	next;
+	cutin "",255;
+	emotion ET_THINK, getnpcid(0,.@melody$);
+	mes "[旋律傑克]";
+	mes "不過看在現在的情況，我對你的承諾依然有效。";
+	npctalk "旋律傑克 : 不過看在現在的情況，我對你的承諾依然有效。", .@melody$;
+	next;
+	cutin "nines01",2;
+	mes "[紐沃茲]";
+	mes "謝啦。幸好我的後備計畫還管用。";
+	npctalk "紐沃茲 : 謝啦。幸好我的後備計畫還管用。";
+	next;
+	cutin "",255;
+	emotion ET_THINK, getnpcid(0,.@melody$);
+	mes "[旋律傑克]";
+	mes "哼，記住，我守約只是因為你手上有我想要的東西。";
+	npctalk "旋律傑克 : 哼，記住，我守約只是因為你手上有我想要的東西。", .@melody$;
+	next;
+	cutin "nines02",2;
+	mes "[紐沃茲]";
+	mes "哦，你是說這把烏克麗麗？";
+	npctalk "紐沃茲 : 哦，你是說這把烏克麗麗？";
+	next;
+	cutin "",255;
+	emotion ET_MERONG, getnpcid(0,.@melody$);
+	mes "[旋律傑克]";
+	mes "白痴，那東西一文不值。你的契約是到期了，但承諾就是承諾，我打算遵守。";
+	npctalk "旋律傑克 : 白痴，那東西一文不值。你的契約是到期了，但承諾就是承諾，我打算遵守。", .@melody$;
+	next;
+	cutin "nines01",2;
+	mes "[紐沃茲]";
+	mes "謝啦。";
+	npctalk "紐沃茲 : 謝啦。";
+	close2;
+	cutin "",255;
+	if ('room == 13 && is_party_leader() == true)
+		donpcevent 'jitterbug_main$ + "::OnNextIs14";
+	end;
+}
+
+1@jtb,191,206,5	script	旋律傑克#13::Melody-Jack#13	CLEAR_NPC,{
+	mes "[旋律傑克]";
+	mes "請不要跟我說話——我躲起來是有原因的。";
+	close;
+}
+
+
+// Room 14 (menu affects the boss encounter in the next room)
+1@jtb,282,194,5	script	紐沃茲#14::Newoz#14	4_M_NEWOZ,{
+	if ('room != 14 || is_party_leader() == false) {
+		cutin "nines01",0;
+		mes "[紐沃茲]";
+		mes "這裡說不定還有其他人。";
+		close3;
+	}
+	if (select( "跳過對話（直接推進）", "觀看完整劇情" ) == 1) {
+		mes "邊趕路邊回想一下吧。";
+		if ('room == 14 && is_party_leader() == true) {
+			donpcevent 'jitterbug_main$ + "::OnNextIs15";
+			if (jitterbug_options & 2)
+				areamonster 'map_jtb$,358,212,388,182, "--ja--", 3108,1;	// no label
+		}
+		close3;
+	}
+	.@lagi$ = instance_npcname("Lagi#14");
+	.@aigu$ = instance_npcname("Aigu#14");
+	.@shaloshi$ = instance_npcname("Shaloshi#14");
+	.@mingmin$ = instance_npcname("Mingmin#14");
+	.@roel$ = instance_npcname("Roel#14");
+
+	cutin "shaloshi01",0;
+	mes "[莎洛希]";
+	mes "我想起了幾件事。";
+	npctalk "莎洛希 : 我想起了幾件事。", .@shaloshi$;
+	next;
+	cutin "igu04",2;
+	mes "[艾古]";
+	mes "是喔？";
+	npctalk "艾古 : 是喔？", .@aigu$;
+	next;
+	cutin "ragi03",2;
+	emotion ET_DELIGHT, getnpcid(0,.@lagi$);
+	mes "[拉吉]";
+	mes "她是這麼說的。";
+	npctalk "拉吉 : 她是這麼說的。", .@lagi$;
+	next;
+	cutin "nines03",0;
+	emotion ET_DELIGHT;
+	mes "[紐沃茲]";
+	mes "對，她是這麼說的。";
+	npctalk "紐沃茲 : 對，她是這麼說的。";
+	next;
+	cutin "ragi01",2;
+	emotion ET_SURPRISE;
+	emotion ET_SURPRISE, getnpcid(0,.@lagi$);
+	mes "[拉吉 & 紐沃茲]";
+	mes "！！！";
+	npctalk "紐沃茲 : ！！！";
+	npctalk "拉吉 : ！！！", .@lagi$;
+	next;
+	cutin "nines01",0;
+	mes "[拉吉 & 紐沃茲]";
+	mes "來擊掌！";
+	npctalk "紐沃茲 : 來擊掌！";
+	npctalk "拉吉 : 來擊掌！", .@lagi$;
+	next;
+	cutin "",255;
+	mes "- *啪* -";
+	next;
+	emotion ET_KEK;
+	emotion ET_KEK, getnpcid(0,.@lagi$);
+	emotion ET_HNG, getnpcid(0,.@aigu$);
+	emotion ET_HNG, getnpcid(0,.@mingmin$);
+	specialeffect EF_HIT5;
+	specialeffect EF_HIT5,AREA, .@lagi$;
+	mes "- 在兩人互相擊掌之前，艾古和明敏拍了拍他們的背。 -";
+	next;
+	cutin "igu03",2;
+	mes "[艾古]";
+	mes "別鬧了。莎洛希，跟我們說說。";
+	npctalk "艾古 : 別鬧了。莎洛希，跟我們說說。", .@aigu$;
+	next;
+	cutin "shaloshi01",0;
+	mes "[莎洛希]";
+	mes "在一片漆黑中，我聽到一個聲音。很低沉，但持續迴響了好一陣子。";
+	npctalk "莎洛希 : 在一片漆黑中，我聽到一個聲音。很低沉，但持續迴響了好一陣子。", .@shaloshi$;
+	next;
+	mes "[莎洛希]";
+	mes "後來我聽到紐沃茲等朋友時唱的歌。他的歌聲溫暖了我。";
+	npctalk "莎洛希 : 後來我聽到紐沃茲等朋友時唱的歌。他的歌聲溫暖了我。", .@shaloshi$;
+	next;
+	cutin "min02",0;
+	mes "[明敏]";
+	mes "你現在說話像個大人了，流暢又清晰。";
+	npctalk "明敏 : 你現在說話像個大人了，流暢又清晰。", .@mingmin$;
+	next;
+	cutin "roel01",2;
+	mes "[洛艾爾]";
+	mes "她當時可能嚇壞了。";
+	npctalk "洛艾爾 : 她當時可能嚇壞了。", .@roel$;
+	next;
+	cutin "shaloshi01",0;
+	mes "[莎洛希]";
+	mes "我不懂朋友是什麼意思，但聽起來很不錯。我想要。";
+	npctalk "莎洛希 : 我不懂朋友是什麼意思，但聽起來很不錯。我想要。", .@shaloshi$;
+	next;
+	mes "[莎洛希]";
+	mes "艾古和露奈恩出現了。";
+	npctalk "莎洛希 : 艾古和露奈恩出現了。", .@shaloshi$;
+	next;
+	mes "[莎洛希]";
+	mes "我以為有人實現了我的願望。";
+	npctalk "莎洛希 : 我以為有人實現了我的願望。", .@shaloshi$;
+	next;
+	cutin "nines01",0;
+	emotion ET_QUESTION;
+	mes "[紐沃茲]";
+	mes "一片漆黑……其他的事你都記不得了嗎？";
+	npctalk "紐沃茲 : 一片漆黑……其他的事你都記不得了嗎？";
+	next;
+	cutin "shaloshi01",0;
+	mes "[莎洛希]";
+	mes "沒有。";
+	npctalk "莎洛希 : 沒有。", .@shaloshi$;
+	next;
+	cutin "roel01",2;
+	mes "[洛艾爾]";
+	mes "她可能只是閉著眼睛。說不定是在睡覺。";
+	npctalk "洛艾爾 : 她可能只是閉著眼睛。說不定是在睡覺。", .@roel$;
+	next;
+	cutin "nines01",0;
+	mes "[紐沃茲]";
+	mes "一片漆黑……這洞窟除了霧以外明明到處都很亮。";
+	npctalk "紐沃茲 : 一片漆黑……這洞窟除了霧以外明明到處都很亮。";
+	next;
+	if ('room == 14 && is_party_leader() == true)
+		donpcevent 'jitterbug_main$ + "::OnNextIs15";
+	cutin "min02",0;
+	mes "[明敏]";
+	mes "夢。夢中的低語。什麼樣的夢？";
+	npctalk "明敏 : 夢。夢中的低語。什麼樣的夢？", .@mingmin$;
+	next;
+	if (select( "她聽到了自己的心聲。", "她在跟某人說話。" ) == 1) {
+		jitterbug_options &= ~2;
+		unittalk getcharid(3), "" + strcharinfo(0) + " : 說不定她聽到了自己的心聲。";
+	}
+	else {
+		jitterbug_options |= 2;
+		areamonster 'map_jtb$,358,212,388,182, "--ja--", 3108,1;	// no label
+		unittalk getcharid(3), "" + strcharinfo(0) + " : 說不定她在跟某人說話。";
+	}
+	cutin "shaloshi01",0;
+	mes "[莎洛希]";
+	mes "……";
+	npctalk "莎洛希 : …… ", .@shaloshi$;
+	next;
+	cutin "igu04",0;
+	mes "[艾古]";
+	mes "她雖然沒有全部想起來，但已經是進步了。等她準備好多說一點吧。";
+	npctalk "艾古 : 她雖然沒有全部想起來，但已經是進步了。等她準備好多說一點吧。", .@aigu$;
+	next;
+	cutin "nines01",0;
+	mes "[紐沃茲]";
+	mes "我唱歌之前的那個聲音。這裡說不定還有其他人。";
+	npctalk "紐沃茲 : 我唱歌之前的那個聲音。這裡說不定還有其他人。";
+	next;
+	cutin "min02",0;
+	mes "[明敏]";
+	mes "很快就會知道了。";
+	npctalk "明敏 : 很快就會知道了。", .@mingmin$;
+	close3;
+}
+
+1@jtb,285,191,1	script	莎洛希#14::Shaloshi#14	4_F_SHALOSH,{
+	cutin "shaloshi01",2;
+	mes "[莎洛希]";
+	mes "我覺得有人實現了我的願望。";
+	close3;
+}
+
+1@jtb,285,195,4	script	拉吉#14::Lagi#14	4_M_RAGI,{
+	cutin "ragi02",0;
+	mes "[拉吉]";
+	mes "如果你覺得我的笑話好笑，別憋著，盡量笑。";
+	close3;
+}
+
+1@jtb,287,194,4	script	艾古#14::Aigu#14	4_F_IU,{
+	cutin "igu04",0;
+	mes "[艾古]";
+	mes "別聽他的。他的冷笑話不需要人捧場。";
+	close3;
+}
+
+1@jtb,289,191,4	script	洛艾爾#14::Roel#14	4_M_ROEL,{
+	cutin "roel01",2;
+	mes "[洛艾爾]";
+	mes "希望莎洛希能早日恢復記憶。";
+	close3;
+}
+
+1@jtb,280,191,8	script	明敏#14::Mingmin#14	4_F_GENETIC,{
+	cutin "min02",0;
+	mes "[明敏]";
+	mes "唉，累死了。整天看著這些新成員本身就是一份工作。";
+	close3;
+}
+
+
+// Room 15
+1@jtb,380,219,5	script	紐沃茲#15::Newoz#15	4_M_NEWOZ,{
+	if (is_party_leader() == false) {
+		cutin "nines02",0;
+		mes "[紐沃茲]";
+		mes "好懷念那道牛肉與橡實的美味組合——畢弗羅斯特烤牛肉。";
+		close3;
+	}
+	if ('room != 15) {
+		cutin "nines02",0;
+		mes "[紐沃茲]";
+		mes "別擔心。孩子就是這樣打打鬧鬧長大的。";
+		close3;
+	}
+	if (select( "跳過對話（直接推進）", "觀看完整劇情" ) == 1)
+		mes "邊趕路邊回想一下吧。";
+	else {
+		.@roel$ = instance_npcname("Roel#15");
+		.@runane$ = instance_npcname("Runane#15");
+		.@shaloshi$ = instance_npcname("Shaloshi#15");
+		.@roter$ = instance_npcname("Roter#15");
+		.@gelka$ = instance_npcname("Gelka#15");
+		.@mingmin$ = instance_npcname("Mingmin#15");
+		.@arang$ = instance_npcname("Arang#15");
+
+		cutin "nines01",0;
+		mes "[紐沃茲]";
+		mes "阿朗！莎洛希！";
+		npctalk "紐沃茲 : 阿朗！莎洛希！";
+		next;
+		cutin "arang01",2;
+		mes "[阿朗]";
+		mes "什麼？";
+		npctalk "阿朗 : 什麼？", .@arang$;
+		next;
+		cutin "nines01",0;
+		mes "[紐沃茲]";
+		mes "你們不是遇到危險了嗎？";
+		npctalk "紐沃茲 : 你們不是遇到危險了嗎？";
+		next;
+		cutin "arang02",2;
+		mes "[阿朗]";
+		mes "你跑哪去了？這裡剛出現了一隻超棒的怪物耶！";
+		npctalk "阿朗 : 你跑哪去了？這裡剛出現了一隻超棒的怪物耶！", .@arang$;
+		next;
+		cutin "nines02",0;
+		mes "[紐沃茲]";
+		mes "呵，我的直覺告訴我前方有危險，要我放慢腳步。";
+		npctalk "紐沃茲 : 呵，我的直覺告訴我前方有危險，要我放慢腳步。";
+		next;
+		cutin "gelca01",0;
+		mes "[葛爾卡]";
+		mes "哦，這就是大冒險家的直覺！";
+		npctalk "葛爾卡 : 哦，這就是大冒險家的直覺！", .@gelka$;
+		next;
+		cutin "arang01",2;
+		mes "[阿朗]";
+		mes "才不是，他的冒險直覺早就生鏽了。";
+		npctalk "阿朗 : 才不是，他的冒險直覺早就生鏽了。", .@arang$;
+		next;
+		cutin "rote01",0;
+		mes "[羅特]";
+		mes "他只是懶而已。他才沒那麼弱。";
+		npctalk "羅特 : 他只是懶而已。他才沒那麼弱。", .@roter$;
+		next;
+		cutin "shaloshi01",2;
+		mes "[莎洛希]";
+		mes "我的直覺剛剛告訴我，紐沃茲不強。";
+		npctalk "莎洛希 : 我的直覺剛剛告訴我，紐沃茲不強。", .@shaloshi$;
+		next;
+		mes "[莎洛希]";
+		mes "紐沃茲，你是不是心想除了羅特以外，其他人都是平庸之輩？";
+		npctalk "莎洛希 : 紐沃茲，你是不是心想除了羅特以外，其他人都是平庸之輩？", .@shaloshi$;
+		next;
+		cutin "min02",2;
+		mes "[明敏]";
+		mes "會說話，還能聽見別人心裡的話。真有你的。";
+		npctalk "明敏 : 會說話，還能聽見別人心裡的話。真有你的。", .@mingmin$;
+		next;
+		cutin "lunain04",2;
+		mes "[露奈恩]";
+		mes "夠了！不准對紐沃茲無禮！";
+		npctalk "露奈恩 : 夠了！不准對紐沃茲無禮！", .@runane$;
+		next;
+		cutin "roel01",0;
+		mes "[洛艾爾]";
+		mes "同伴不該互相爭吵。";
+		npctalk "洛艾爾 : 同伴不該互相爭吵。", .@roel$;
+		next;
+		cutin "shaloshi01",2;
+		mes "[莎洛希]";
+		mes "同伴不該互相爭吵。知道了。";
+		npctalk "莎洛希 : 同伴不該互相爭吵。知道了。", .@shaloshi$;
+		next;
+		cutin "lunain03",2;
+		mes "[露奈恩]";
+		mes "同伴？我們只是一群拼命想救出迷路小女孩的陌生人罷了！";
+		npctalk "露奈恩 : 同伴？我們只是一群拼命想救出迷路小女孩的陌生人罷了！", .@runane$;
+		next;
+		cutin "roel03",0;
+		mes "[洛艾爾]";
+		mes "(她生氣的時候真辣！)";
+		npctalk "洛艾爾 : (她生氣的時候真辣！)", .@roel$;
+		next;
+		emotion ET_FRET, getnpcid(0,.@mingmin$);
+		cutin "min02",0;
+		mes "[明敏]";
+		mes "等我們離開這裡再繼續聊。";
+		npctalk "明敏 : 等我們離開這裡再繼續聊。", .@mingmin$;
+	}
+	if ('room == 15 && is_party_leader() == true)
+		donpcevent 'jitterbug_main$ + "::OnNextIs16";
+	close3;
+}
+
+1@jtb,382,211,4	script	明敏#15::Mingmin#15	4_F_GENETIC,{
+	cutin "min02",0;
+	mes "[明敏]";
+	mes "無所謂。";
+	close3;
+}
+
+1@jtb,378,211,5	script	葛爾卡#15::Gelka#15	4_F_GELKA,{
+	cutin "gelca01",0;
+	mes "[葛爾卡]";
+	mes "我從不鬆懈修練。";
+	close3;
+}
+
+1@jtb,385,214,4	script	莎洛希#15::Shaloshi#15	4_F_SHALOSH,{
+	cutin "shaloshi02",2;
+	mes "[莎洛希]";
+	mes "你聽不見別人心裡在想什麼嗎？";
+	close3;
+}
+
+1@jtb,383,216,5	script	阿朗#15::Arang#15	4_F_TAEKWON,{
+	cutin "arang01",0;
+	mes "[阿朗]";
+	mes "汪！汪！";
+	close3;
+}
+
+1@jtb,384,218,4	script	露奈恩#15::Runane#15	4_F_RUNAIN,{
+	cutin "lunain02",2;
+	mes "[露奈恩]";
+	mes "我閒暇時會做料理和編織。我很持家的。呵呵呵！";
+	close3;
+}
+
+1@jtb,375,214,5	script	羅特#15::Roter#15	4_M_ROTERT,{
+	cutin "rote01",0;
+	mes "[羅特]";
+	mes "我最強這是事實。";
+	close3;
+}
+
+1@jtb,376,218,5	script	洛艾爾#15::Roel#15	4_M_ROEL,{
+	cutin "roel01",0;
+	mes "[洛艾爾]";
+	mes "同伴就該是最好的朋友！";
+	close3;
+}
+
+
+// Room 16
+1@jtb,25,280,5	script	紐沃茲#16::Newoz#16	4_M_NEWOZ,{
+	if ('room != 16 || is_party_leader() == false) {
+		cutin "nines01",0;
+		mes "[紐沃茲]";
+		mes "等等，我收集了一些楓葉和藍色卡片，想送給其他朋友當紀念品。那些到哪去了？";
+		close3;
+	}
+	if (select( "跳過對話（直接推進）", "觀看完整劇情" ) == 1)
+		mes "邊趕路邊回想一下吧。";
+	else {
+		.@mingmin$ = instance_npcname("Mingmin#16");
+		.@roter$ = instance_npcname("Roter#16");
+
+		cutin "nines02",0;
+		emotion ET_DELIGHT;
+		mes "[紐沃茲]";
+		mes "你們倆在我身邊，讓我想起好多往事。";
+		npctalk "紐沃茲 : 你們倆在我身邊，讓我想起好多往事。";
+		next;
+		cutin "rote01",2;
+		mes "[羅特]";
+		mes "我當時固執得像頭騾子，還忙著假裝自己很懂。";
+		npctalk "羅特 : 我當時固執得像頭騾子，還忙著假裝自己很懂。", .@roter$;
+		next;
+		cutin "min01",0;
+		emotion ET_QUESTION, getnpcid(0,.@mingmin$);
+		mes "[明敏]";
+		mes "還記得你們倆在普隆德拉南門為了那個花店姑娘大打出手嗎？還有在東門被娃娃商人教訓，因為你們吵個不停還趕跑了客人？";
+		npctalk "明敏 : 還記得你們倆在普隆德拉南門為了那個花店姑娘大打出手嗎？還有在東門被娃娃商人教訓，因為你們吵個不停還趕跑了客人？", .@mingmin$;
+		next;
+		cutin "rote01",2;
+		mes "[羅特]";
+		mes "我們就沒有留下任何美好的回憶嗎？";
+		npctalk "羅特 : 我們就沒有留下任何美好的回憶嗎？", .@roter$;
+		next;
+		cutin "nines03",0;
+		emotion ET_DELIGHT;
+		mes "[紐沃茲]";
+		mes "哦，我想起來了！啊，真是美好的時光！";
+		npctalk "紐沃茲 : 哦，我想起來了！啊，真是美好的時光！";
+		next;
+		cutin "rote01",0;
+		emotion ET_THINK, getnpcid(0,.@roter$);
+		mes "[羅特]";
+		mes "只有我一個人對這話題開心不起來嗎？";
+		npctalk "羅特 : 只有我一個人對這話題開心不起來嗎？", .@roter$;
+		next;
+		cutin "min03",2;
+		emotion ET_MERONG, getnpcid(0,.@mingmin$);
+		mes "[明敏]";
+		mes "那你玩朽木枝玩到掛掉的事呢？還有你和賢者同好們玩千變萬化玩到自取滅亡的事呢？";
+		npctalk "明敏 : 那你玩朽木枝玩到掛掉的事呢？還有你和賢者同好們玩千變萬化玩到自取滅亡的事呢？", .@mingmin$;
+		next;
+		cutin "rote01",0;
+		emotion ET_OHNO, getnpcid(0,.@roter$);
+		mes "[羅特]";
+		mes "你就想不出一件美好的回憶嗎？";
+		npctalk "羅特 : 你就想不出一件美好的回憶嗎？", .@roter$;
+		next;
+		cutin "nines02",2;
+		emotion ET_OK;
+		mes "[紐沃茲]";
+		mes "我想得到！明敏喝了我路上撿到的毒瓶然後掛了；我只說過那瓶子很貴，可沒說它對身體有益。";
+		npctalk "紐沃茲 : 我想得到！明敏喝了我路上撿到的毒瓶然後掛了；我只說過那瓶子很貴，可沒說它對身體有益。";
+		next;
+		cutin "min03",0;
+		emotion ET_SMILE, getnpcid(0,.@mingmin$);
+		mes "[明敏]";
+		mes "哦，我想起來了！那次好好笑！";
+		npctalk "明敏 : 哦，我想起來了！那次好好笑！", .@mingmin$;
+		next;
+		emotion ET_KEK, getnpcid(0,.@roter$);
+		cutin "rote01",2;
+		mes "[羅特]";
+		mes "啊啊！";
+		npctalk "羅特 : 啊啊！", .@roter$;
+	}
+	if ('room == 16 && is_party_leader() == true)
+		donpcevent 'jitterbug_main$ + "::OnNextIs17";
+	close3;
+}
+
+1@jtb,30,279,4	script	明敏#16::Mingmin#16	4_F_GENETIC,{
+	cutin "min02",0;
+	mes "[明敏]";
+	mes "嘖嘖，這裡每個人幾乎都是我帶大的，現在卻為了團長之位吵得不可開交。";
+	close3;
+}
+
+1@jtb,30,284,4	script	羅特#16::Roter#16	4_M_ROTERT,{
+	cutin "rote01",0;
+	mes "[羅特]";
+	mes "別被謠言迷惑！我可是南門之雄鹿，驅魔史上最強的主教！";
+	close3;
+}
+
+
+// Room 17 (menu affects the boss encounter in the next room)
+1@jtb,110,281,5	script	莎洛希#17::Shaloshi#17	4_F_SHALOSH,{
+	if ('room != 17 || is_party_leader() == false) {
+		cutin "shaloshi01",2;
+		mes "[莎洛希]";
+		mes "朋友……勁敵……同伴……";
+		close3;
+	}
+	if (select( "跳過對話（直接推進）", "觀看完整劇情" ) == 1) {
+		mes "邊趕路邊回想一下吧。";
+		if ('room == 17 && is_party_leader() == true) {
+			donpcevent 'jitterbug_main$ + "::OnNextIs18";
+			if (jitterbug_options & 4)
+				areamonster 'map_jtb$,183,301,220,272, "--ja--", 3108,1;	// no label
+		}
+		close3;
+	}
+	.@runane$ = instance_npcname("Runane#17");
+	.@aigu$ = instance_npcname("Aigu#17");
+
+	cutin "lunain02",2;
+	mes "[露奈恩]";
+	mes "說不定紐沃茲對交往沒興趣。";
+	npctalk "露奈恩 : 說不定紐沃茲對交往沒興趣。", .@runane$;
+	next;
+	cutin "igu05",0;
+	mes "[艾古]";
+	mes "講點我不知道的事吧。";
+	npctalk "艾古 : 講點我不知道的事吧。", .@aigu$;
+	next;
+	cutin "lunain01",2;
+	mes "[露奈恩]";
+	mes "但妳根本沒試著跟他聊過。我是說認真的，有嗎？";
+	npctalk "露奈恩 : 但妳根本沒試著跟他聊過。我是說認真的，有嗎？", .@runane$;
+	next;
+	cutin "igu04",0;
+	mes "[艾古]";
+	mes "妳今天就見過他了，除非妳是笨蛋，不然應該知道。";
+	npctalk "艾古 : 妳今天就見過他了，除非妳是笨蛋，不然應該知道。", .@aigu$;
+	next;
+	cutin "lunain02",2;
+	mes "[露奈恩]";
+	mes "我知道——我約他的話他一定會拒絕。";
+	npctalk "露奈恩 : 我知道——我約他的話他一定會拒絕。", .@runane$;
+	next;
+	cutin "igu05",0;
+	mes "[艾古]";
+	mes "那個笨蛋只對冒險有興趣。";
+	npctalk "艾古 : 那個笨蛋只對冒險有興趣。", .@aigu$;
+	next;
+	cutin "lunain04",2;
+	mes "[露奈恩]";
+	mes "不准那樣說我的偶像！……但我同意妳的說法。";
+	npctalk "露奈恩 : 不准那樣說我的偶像！……但我同意妳的說法。", .@runane$;
+	next;
+	cutin "igu03",0;
+	mes "[艾古]";
+	mes "妳好像滿喜歡洛艾爾的。";
+	npctalk "艾古 : 妳好像滿喜歡洛艾爾的。", .@aigu$;
+	next;
+	cutin "lunain03",2;
+	mes "[露奈恩]";
+	mes "我對那小子沒興趣。";
+	npctalk "露奈恩 : 我對那小子沒興趣。", .@runane$;
+	next;
+	if ('room == 17 && is_party_leader() == true)
+		donpcevent 'jitterbug_main$ + "::OnNextIs18";
+	cutin "igu03",0;
+	mes "[艾古]";
+	mes "那你呢，冒險者？你和另一半過得如何？";
+	npctalk "艾古 : 那你呢，冒險者？你和另一半過得如何？", .@aigu$;
+	next;
+	switch( select( "你連我有沒有另一半都不知道。", "我的愛是單戀。", "我們很幸福。" ) ) {
+	case 1:
+		jitterbug_options &= ~4;
+		unittalk getcharid(3), "" + strcharinfo(0) + " : 你連我有沒有另一半都不知道。";
+		cutin "igu05",0;
+		mes "[艾古]";
+		mes "哦，抱歉，但我快要哭出來了。";
+		npctalk "艾古 : 哦，抱歉，但我快要哭出來了。", .@aigu$;
+		break;
+	case 2:
+		jitterbug_options &= ~4;
+		unittalk getcharid(3), "" + strcharinfo(0) + " : 我的愛是單戀。";
+		cutin "igu01",0;
+		mes "[艾古]";
+		mes "單戀很痛苦。最好在崩潰之前放手。";
+		npctalk "艾古 : 單戀很痛苦。最好在崩潰之前放手。", .@aigu$;
+		break;
+	case 3:
+		jitterbug_options |= 4;
+		areamonster 'map_jtb$,183,301,220,272, "--ja--", 3108,1;	// no label
+		unittalk getcharid(3), "" + strcharinfo(0) + " : 我們很幸福。";
+		mes "[艾古]";
+		mes "認真的嗎？連你這種人都找到愛情了。那我呢？！";
+		npctalk "艾古 : 認真的嗎？連你這種人都找到愛情了。那我呢？！", .@aigu$;
+		break;
+	}
+	next;
+	cutin "igu01",0;
+	mes "[艾古]";
+	mes "良性競爭我不介意，但我更喜歡友誼，無論能持續多久。";
+	npctalk "艾古 : 良性競爭我不介意，但我更喜歡友誼，無論能持續多久。", .@aigu$;
+	next;
+	cutin "",255;
+	mes "[露奈恩]";
+	mes "我們暫時休戰吧。但別搞錯——一旦讓我抓到紐沃茲的弱點，他就是我的了。";
+	npctalk "露奈恩 : 我們暫時休戰吧。但別搞錯——一旦讓我抓到紐沃茲的弱點，他就是我的了。", .@runane$;
+	next;
+	cutin "shaloshi03",0;
+	mes "[莎洛希]";
+	mes "(朋友……勁敵……)";
+	npctalk "莎洛希 : (朋友……勁敵……)";
+	next;
+	cutin "igu01",0;
+	mes "[艾古]";
+	mes "除非我死！";
+	npctalk "艾古 : 除非我死！", .@aigu$;
+	close3;
+}
+
+1@jtb,113,285,4	script	露奈恩#17::Runane#17	4_F_RUNAIN,{
+	cutin "lunain01",2;
+	mes "[露奈恩]";
+	mes "我們暫時休戰吧。但別搞錯——一旦讓我抓到紐沃茲的弱點，他就是我的了。";
+	close3;
+}
+
+1@jtb,108,285,5	script	艾古#17::Aigu#17	4_F_IU,{
+	cutin "igu03",0;
+	mes "[艾古]";
+	mes "良性競爭我不介意，但我更喜歡友誼，無論能持續多久。";
+	close3;
+}
+
+
+// Room 18
+1@jtb,198,282,5	script	莎洛希#18::Shaloshi#18	4_F_SHALOSH,{
+	if ('room != 18 || is_party_leader() == false) {
+		cutin "shaloshi01",0;
+		mes "[莎洛希]";
+		mes "菲爾們不會咬我。";
+		close3;
+	}
+	if (select( "跳過對話（直接推進）", "觀看完整劇情" ) == 1)
+		mes "邊趕路邊回想一下吧。";
+	else {
+		.@runane$ = instance_npcname("Runane#18");
+		.@roel$ = instance_npcname("Roel#18");
+
+		emotion ET_THINK;
+		cutin "shaloshi01",0;
+		mes "[莎洛希]";
+		mes "洛艾爾和露奈恩受傷了。";
+		npctalk "莎洛希 : 洛艾爾和露奈恩受傷了。";
+		next;
+		cutin "lunain04",2;
+		mes "[露奈恩]";
+		mes "我沒事。叫你要小心，小鬼！";
+		npctalk "露奈恩 : 我沒事。叫你要小心，小鬼！", .@runane$;
+		next;
+		cutin "roel04",0;
+		emotion ET_SORRY, getnpcid(0,.@roel$);
+		mes "[洛艾爾]";
+		mes "抱歉。我不會再讓您失望了。";
+		npctalk "洛艾爾 : 抱歉。我不會再讓您失望了。", .@roel$;
+		next;
+		cutin "shaloshi01",0;
+		mes "[莎洛希]";
+		mes "她對他不滿，卻還是對他很好。";
+		npctalk "莎洛希 : 她對他不滿，卻還是對他很好。";
+		next;
+		emotion ET_THROB, getnpcid(0,.@roel$);
+		cutin "roel03",0;
+		mes "[洛艾爾]";
+		mes "(她人真好！)";
+		npctalk "洛艾爾 : (她人真好！)", .@roel$;
+		next;
+		cutin "lunain02",2;
+		mes "[露奈恩]";
+		mes "別把這件事想得太美——這不過是帶小孩而已！";
+		npctalk "露奈恩 : 別把這件事想得太美——這不過是帶小孩而已！", .@runane$;
+		next;
+		emotion ET_THINK;
+		cutin "shaloshi01",0;
+		mes "[莎洛希]";
+		mes "她臉紅了。";
+		npctalk "莎洛希 : 她臉紅了。";
+		next;
+		cutin "lunain01",2;
+		mes "[露奈恩]";
+		mes "你沒有任何一點讓我喜歡。";
+		npctalk "露奈恩 : 你沒有任何一點讓我喜歡。", .@runane$;
+		next;
+		cutin "shaloshi01",0;
+		mes "[莎洛希]";
+		mes "在艾古和露奈恩之前，";
+		npctalk "莎洛希 : 在艾古和露奈恩之前，";
+		next;
+		mes "[莎洛希]";
+		mes "最先出現的是菲爾們。";
+		npctalk "莎洛希 : 最先出現的是菲爾們。";
+		next;
+		cutin "roel01",0;
+		mes "[洛艾爾]";
+		mes "菲爾？";
+		npctalk "洛艾爾 : 菲爾？", .@roel$;
+		next;
+		cutin "shaloshi01",0;
+		mes "[莎洛希]";
+		mes "牠們會發出『菲爾、菲爾』的叫聲，所以我叫牠們菲爾。";
+		npctalk "莎洛希 : 牠們會發出『菲爾、菲爾』的叫聲，所以我叫牠們菲爾。";
+		next;
+		mes "[莎洛希]";
+		mes "牠們什麼都不做，只會呱呱叫。";
+		npctalk "莎洛希 : 牠們什麼都不做，只會呱呱叫。";
+		next;
+		mes "[莎洛希]";
+		mes "牠們是我的朋友。不會咬我，也不會傷害我。";
+		npctalk "莎洛希 : 牠們是我的朋友。不會咬我，也不會傷害我。";
+		next;
+		cutin "roel01",0;
+		mes "[洛艾爾]";
+		mes "但現在……";
+		npctalk "洛艾爾 : 但現在……", .@roel$;
+		next;
+		cutin "lunain04",2;
+		emotion ET_HNG, getnpcid(0,.@runane$);
+		mes "[露奈恩]";
+		mes "聽著，人類和怪物不可能做朋友。至少我是這麼認為。";
+		npctalk "露奈恩 : 聽著，人類和怪物不可能做朋友。至少我是這麼認為。", .@runane$;
+		next;
+		cutin "shaloshi01",0;
+		mes "[莎洛希]";
+		mes "不能做朋友。";
+		npctalk "莎洛希 : 不能做朋友。";
+		next;
+		cutin "lunain03",2;
+		mes "[露奈恩]";
+		mes "這就對了。你聽話的時候我比較喜歡你。";
+		npctalk "露奈恩 : 這就對了。你聽話的時候我比較喜歡你。", .@runane$;
+		next;
+		cutin "roel03",0;
+		mes "[洛艾爾]";
+		mes "那我當你的朋友如何？";
+		npctalk "洛艾爾 : 那我當你的朋友如何？", .@roel$;
+		next;
+		emotion ET_SCRATCH, getnpcid(0,.@runane$);
+		cutin "lunain02",2;
+		mes "[露奈恩]";
+		mes "別把氣氛弄得太尷尬！我們年紀差不多，早就已經是朋友了。";
+		npctalk "露奈恩 : 別把氣氛弄得太尷尬！我們年紀差不多，早就已經是朋友了。", .@runane$;
+		next;
+		cutin "shaloshi03",0;
+		mes "[莎洛希]";
+		mes "(不能做朋友。)";
+		npctalk "莎洛希 : (不能做朋友。)";
+	}
+	if ('room == 18 && is_party_leader() == true)
+		donpcevent 'jitterbug_main$ + "::OnNextIs19";
+	close3;
+}
+
+1@jtb,203,281,4	script	露奈恩#18::Runane#18	4_F_RUNAIN,{
+	cutin "lunain02",2;
+	mes "[露奈恩]";
+	mes "真正的朋友不需要宣告彼此的友誼；他們會在不知不覺間成為朋友。";
+	close3;
+}
+
+1@jtb,199,278,8	script	洛艾爾#18::Roel#18	4_M_ROEL,{
+	cutin "roel03",0;
+	mes "[洛艾爾]";
+	mes "我沒事。至少我能保護莎洛希。想守護某個人的感覺真好。";
+	close3;
+}
+
+
+// Room 19
+1@jtb,28,377,5	script	紐沃茲#19::Newoz#19	4_M_NEWOZ,{
+	if ('room != 19 || is_party_leader() == false) {
+		cutin "nines01",0;
+		mes "[紐沃茲]";
+		mes "我們該找到她。";
+		close3;
+	}
+	if (select( "跳過對話（直接推進）", "觀看完整劇情" ) == 1)
+		mes "邊趕路邊回想一下吧。";
+	else {
+		.@aigu$ = instance_npcname("Aigu#19");
+		.@mingmin$ = instance_npcname("Mingmin#19");
+		.@roter$ = instance_npcname("Roter#19");
+		.@melody$ = instance_npcname("Melody-Jack#19");
+		.@arang$ = instance_npcname("Arang#19");
+
+		cutin "nines01",0;
+		emotion ET_THINK;
+		mes "[紐沃茲]";
+		mes "奇怪……氛圍變了。";
+		npctalk "紐沃茲 : 奇怪……氛圍變了。";
+		next;
+		cutin "min02",0;
+		mes "[明敏]";
+		mes "空氣的味道不一樣了，東西看起來也變得……模糊不清。";
+		npctalk "明敏 : 空氣的味道不一樣了，東西看起來也變得模糊不清。", .@mingmin$;
+		next;
+		cutin "rote01",2;
+		mes "[羅特]";
+		mes "感覺像是待在水底，但我卻沒有那種感覺。";
+		npctalk "羅特 : 感覺像是待在水底，但我卻沒有那種感覺。", .@roter$;
+		next;
+		emotion ET_HUM, getnpcid(0,.@melody$);
+		cutin "",255;
+		mes "[旋律傑克]";
+		mes "我跟你們說，我們一直在繞同一個地方打轉。";
+		npctalk "旋律傑克 : 我跟你們說，我們一直在繞同一個地方打轉。", .@melody$;
+		next;
+		cutin "min02",0;
+		mes "[明敏]";
+		mes "我同意。而且這片空地說小不小，說大也不大。";
+		npctalk "明敏 : 我同意。而且這片空地說小不小，說大也不大。", .@mingmin$;
+		next;
+		cutin "nines01",0;
+		mes "[紐沃茲]";
+		mes "你覺得我們再深入下去沒有意義嗎？";
+		npctalk "紐沃茲 : 你覺得我們再深入下去沒有意義嗎？";
+		next;
+		cutin "min02",0;
+		mes "[明敏]";
+		mes "不。我只是說環境變化太劇烈，簡直像躁鬱症患者的情緒起伏。";
+		npctalk "明敏 : 不。我只是說環境變化太劇烈，簡直像躁鬱症患者的情緒起伏。", .@mingmin$;
+		next;
+		mes "[明敏]";
+		mes "不知道為什麼，萬物的輪廓正在消失，好像要淡化成一無所有。";
+		npctalk "明敏 : 不知道為什麼，萬物的輪廓正在消失，好像要淡化成一無所有。", .@mingmin$;
+		next;
+		emotion ET_THINK, getnpcid(0,.@melody$);
+		cutin "",255;
+		mes "[旋律傑克]";
+		mes "從頭到尾，我一直感應到的異樣能量正越來越強。不妙。";
+		npctalk "旋律傑克 : 從頭到尾，我一直感應到的異樣能量正越來越強。不妙。", .@melody$;
+		next;
+		cutin "min02",0;
+		mes "[明敏]";
+		mes "我總覺得會有什麼東西砰地一聲出現在我們眼前。";
+		npctalk "明敏 : 我總覺得會有什麼東西砰地一聲出現在我們眼前。", .@mingmin$;
+		next;
+		cutin "arang02",0;
+		mes "[阿朗]";
+		mes "希望是隻強到不行的怪物！";
+		npctalk "阿朗 : 希望是隻強到不行的怪物！", .@arang$;
+		next;
+		emotion ET_X, getnpcid(0,.@aigu$);
+		cutin "igu01",0;
+		mes "[艾古]";
+		mes "希望你是錯的。";
+		npctalk "艾古 : 希望你是錯的。", .@aigu$;
+		next;
+		cutin "ragi02",2;
+		mes "[拉吉]";
+		mes "那我就把你們留給……";
+		npctalk "拉吉 : 那我就把你們留給……", instance_npcname("Lagi#19");
+		next;
+		cutin "nines02",0;
+		mes "[紐沃茲]";
+		mes "怪物？";
+		npctalk "紐沃茲 : 怪物？";
+		next;
+		cutin "rote01",2;
+		mes "[羅特]";
+		mes "怪物動手之前，我先宰了你們兩個。";
+		npctalk "羅特 : 怪物動手之前，我先宰了你們兩個。", .@roter$;
+		next;
+		cutin "gelca04",2;
+		mes "[葛爾卡]";
+		mes "師父，拜託！";
+		npctalk "葛爾卡 : 師父，拜託！", instance_npcname("Gelka#19");
+		next;
+		cutin "arang02",0;
+		mes "[阿朗]";
+		mes "你們有看到莎洛希嗎？她在哪裡？";
+		npctalk "阿朗 : 你們有看到莎洛希嗎？她在哪裡？", .@arang$;
+		next;
+		cutin "igu04",0;
+		mes "[艾古]";
+		mes "哦，你說得對！";
+		npctalk "艾古 : 哦，你說得對！", .@aigu$;
+		next;
+		cutin "min02",0;
+		mes "[明敏]";
+		mes "……";
+		npctalk "明敏 : ……", .@mingmin$;
+		next;
+		emotion ET_THINK, getnpcid(0,.@melody$);
+		cutin "",255;
+		mes "[旋律傑克]";
+		mes "……";
+		npctalk "旋律傑克 : ……", .@melody$;
+		next;
+		cutin "nines03",0;
+		mes "[紐沃茲]";
+		mes "我們該找到她。";
+		npctalk "紐沃茲 : 我們該找到她。";
+	}
+	if ('room == 19 && is_party_leader() == true)
+		donpcevent 'jitterbug_main$ + "::OnNextIs20";
+	close3;
+}
+
+1@jtb,30,377,5	script	旋律傑克#19::Melody-Jack#19	CLEAR_NPC,{
+	mes "[旋律傑克]";
+	mes "紐沃茲說話從不拐彎抹角。";
+	close;
+}
+
+1@jtb,30,373,4	script	羅特#19::Roter#19	4_M_ROTERT,{
+	cutin "rote01",0;
+	mes "[羅特]";
+	mes "我總覺得紐沃茲在搞什麼鬼。";
+	close3;
+}
+
+1@jtb,25,373,5	script	明敏#19::Mingmin#19	4_F_GENETIC,{
+	cutin "min02",0;
+	mes "[明敏]";
+	mes "最好趁事情失控之前先找出口。";
+	close3;
+}
+
+1@jtb,24,376,5	script	艾古#19::Aigu#19	4_F_IU,{
+	cutin "igu05",0;
+	mes "[艾古]";
+	mes "紐沃茲的冒險熱忱又過頭了。話雖如此，倒也不討厭他這一點。";
+	close3;
+}
+
+1@jtb,26,380,5	script	阿朗#19::Arang#19	4_F_TAEKWON,{
+	cutin "arang03",0;
+	mes "[阿朗]";
+	mes "真希望這些怪物能像拳聖任務裡的波利一樣又可愛又無害。";
+	close3;
+}
+
+1@jtb,31,380,4	script	拉吉#19::Lagi#19	4_M_RAGI,{
+	cutin "ragi01",0;
+	mes "[拉吉]";
+	mes "他們整天鬥嘴，但看起來感情很好。不是嗎？";
+	close3;
+}
+
+1@jtb,33,376,4	script	葛爾卡#19::Gelka#19	4_F_GELKA,{
+	cutin "gelca01",0;
+	mes "[葛爾卡]";
+	mes "我努力修練，才能在危難時刻發光發熱。";
+	close3;
+}
+
+
+// Room 20 (menu affects the boss encounter in the next room)
+1@jtb,105,377,5	script	洛艾爾#20::Roel#20	4_M_ROEL,{
+	if ('room != 20 || is_party_leader() == false) {
+		cutin "roel01",0;
+		mes "[洛艾爾]";
+		mes "我有個朋友曾經幫我在伊斯魯德安排相親。";
+		next;
+		mes "[洛艾爾]";
+		mes "我們互通了幾封信，第一封是自我介紹，第二封則是約見面。";
+		next;
+		cutin "roel04",0;
+		mes "[洛艾爾]";
+		mes "她沒有回我第二封信。我不知道為什麼。";
+		close3;
+	}
+	if (select( "跳過對話（直接推進）", "觀看完整劇情" ) == 1) {
+		mes "邊趕路邊回想一下吧。";
+		if ('room == 20 && is_party_leader() == true) {
+			donpcevent 'jitterbug_main$ + "::OnNextIs21";
+			if (jitterbug_options & 8)
+				areamonster 'map_jtb$,182,387,219,354, "--ja--", 3108,1;	// no label
+		}
+		close3;
+	}
+	.@gelka$ = instance_npcname("Gelka#20");
+	cutin "gelca01",2;
+	mes "[葛爾卡]";
+	mes "場景 8：英雄被大群敵人包圍。洛艾爾，我們來排練今天練的東西吧，如何？";
+	npctalk "葛爾卡 : 場景 8：英雄被大群敵人包圍。洛艾爾，我們來排練今天練的東西吧，如何？", .@gelka$;
+	next;
+	cutin "roel01",0;
+	emotion ET_SURPRISE;
+	mes "[洛艾爾]";
+	mes "葛爾卡，準備好！";
+	npctalk "洛艾爾 : 葛爾卡，準備好！";
+	next;
+	emotion ET_COMEON, getnpcid(0,.@gelka$);
+	cutin "gelca01",2;
+	mes "[葛爾卡]";
+	mes "葛爾卡式精神力！鋼鐵體魄！";
+	npctalk "葛爾卡 : 葛爾卡式精神力！鋼鐵體魄！", .@gelka$;
+	specialeffect EF_GUMGANG,AREA, .@gelka$;
+	next;
+	emotion ET_COMEON;
+	cutin "roel02",0;
+	mes "[洛艾爾]";
+	mes "固若金湯的防禦！洛艾爾式護衛！";
+	npctalk "洛艾爾 : 固若金湯的防禦！洛艾爾式護衛！";
+	specialeffect EF_KEEPING;
+	next;
+	cutin "gelca01",2;
+	mes "[洛艾爾 & 葛爾卡]";
+	mes "交錯！！！";
+	npctalk "葛爾卡 : 交錯！！！", .@gelka$;
+	npctalk "洛艾爾 : 交錯！！！";
+	specialeffect EF_POTION_BERSERK;
+	specialeffect EF_POTION_BERSERK,AREA, .@gelka$;
+	next;
+	cutin "roel03",0;
+	mes "[洛艾爾 & 葛爾卡]";
+	mes "最後堡壘！";
+	npctalk "洛艾爾 : 最後堡壘！";
+	npctalk "葛爾卡 : 最後堡壘！", .@gelka$;
+	specialeffect EF_SHIELDBOOMERANG;
+	specialeffect EF_BOTTOM_BASILICA,AREA, .@gelka$;
+	specialeffect EF_SHIELDCHARGE;
+	specialeffect EF_GLASSWALL,AREA, .@gelka$;
+	specialeffect EF_GLASSWALL;
+	specialeffect EF_GUARD;
+	specialeffect EF_ANGELUS,AREA, .@gelka$;
+	specialeffect EF_ANGELUS;
+	next;
+	cutin "roel03",0;
+	mes "[洛艾爾]";
+	mes "諸神在上，葛爾卡，你太厲害了！";
+	npctalk "洛艾爾 : 諸神在上，葛爾卡，你太厲害了！";
+	if ('room == 20 && is_party_leader() == true)
+		donpcevent 'jitterbug_main$ + "::OnNextIs21";
+	next;
+	cutin "gelca01",2;
+	if (select( "的確了不起！", "那些話根本是你為了耍帥現編的！" ) == 1) {
+		jitterbug_options &= ~8;
+		unittalk getcharid(3), "" + strcharinfo(0) + " : 的確了不起！";
+		cutin "gelca03",2;
+		mes "[葛爾卡]";
+		mes "我可是跟最強的人學的。";
+		npctalk "葛爾卡 : 我可是跟最強的人學的。", .@gelka$;
+		next;
+		cutin "roel02",0;
+		mes "[洛艾爾]";
+		mes "羅特，也希望你能教教我。";
+		npctalk "洛艾爾 : 羅特，也希望你能教教我。";
+		next;
+		cutin "gelca01",2;
+		mes "[葛爾卡]";
+		mes "特殊技能講究的就是名號。喊出響亮的名字就足以威嚇敵人了。";
+		npctalk "葛爾卡 : 特殊技能講究的就是名號。喊出響亮的名字就足以威嚇敵人了。", .@gelka$;
+	}
+	else {
+		jitterbug_options |= 8;
+		areamonster 'map_jtb$,182,387,219,354, "--ja--", 3108,1;	// no label
+		unittalk getcharid(3), "" + strcharinfo(0) + " : 那些話根本是你為了耍帥現編的！";
+		cutin "gelca02",2;
+		mes "[葛爾卡]";
+		mes "你真是掃興，知道嗎？";
+		npctalk "葛爾卡 : 你真是掃興，知道嗎？", .@gelka$;
+		next;
+		cutin "roel04",0;
+		mes "[洛艾爾]";
+		mes "我們練得很認真。";
+		npctalk "洛艾爾 : 我們練得很認真。";
+		next;
+	}
+	next;
+	cutin "",255;
+	mes "- 他們聊新特殊技能聊得入了迷。 -";
+	close3;
+}
+
+1@jtb,110,377,4	script	葛爾卡#20::Gelka#20	4_F_GELKA,{
+	cutin "gelca01",0;
+	mes "[葛爾卡]";
+	mes "戰鬥是冒險者修練不可或缺的一環。各個擊破！";
+	close3;
+}
+
+
+// Room 21 (menu affects the boss encounter in the next room)
+1@jtb,198,369,5	script	紐沃茲#21::Newoz#21	4_M_NEWOZ,{
+	if ('room != 21 || is_party_leader() == false) {
+		mes "[紐沃茲]";
+		mes "莎洛希……";
+		close;
+	}
+	if (select( "跳過對話（直接推進）", "觀看完整劇情" ) == 1) {
+		mes "邊趕路邊回想一下吧。";
+		if ('room == 21 && is_party_leader() == true) {
+			disablenpc instance_npcname("Shaloshi#21");
+			disablenpc instance_npcname("Aigu#21");
+			disablenpc instance_npcname("Newoz#21");
+			donpcevent 'jitterbug_main$ + "::OnNextIs22";
+		}
+		close3;
+	}
+	.@aigu$ = instance_npcname("Aigu#21");
+	.@mingmin$ = instance_npcname("Mingmin#21");
+	.@roter$ = instance_npcname("Roter#21");
+	.@runane$ = instance_npcname("Runane#21");
+	.@shaloshi$ = instance_npcname("Shaloshi#21");
+	.@melody$ = instance_npcname("Melody-Jack#21");
+
+	cutin "shaloshi03",0;
+	mes "[莎洛希]";
+	mes "……";
+	npctalk "莎洛希 : ……", .@shaloshi$;
+	next;
+	cutin "",255;
+	mes "[旋律傑克]";
+	mes "恐怕這個地方就要在我們周圍崩塌了。";
+	npctalk "旋律傑克 : 恐怕這個地方就要在我們周圍崩塌了。", .@melody$;
+	next;
+	cutin "shaloshi03",0;
+	mes "[莎洛希]";
+	mes "菲爾們生氣了。";
+	npctalk "莎洛希 : 菲爾們生氣了。", .@shaloshi$;
+	next;
+	cutin "min02",2;
+	mes "[明敏]";
+	mes "哇，妳連怪物在想什麼都聽得到？";
+	npctalk "明敏 : 哇，妳連怪物在想什麼都聽得到？", .@mingmin$;
+	next;
+	if ('room == 21 && is_party_leader() == true)
+		donpcevent 'jitterbug_main$ + "::OnNextIs22";
+	cutin "shaloshi03",0;
+	mes "[莎洛希]";
+	mes "牠們是我的朋友。";
+	npctalk "莎洛希 : 牠們是我的朋友。", .@shaloshi$;
+	next;
+	cutin "lunain04",0;
+	mes "[露奈恩]";
+	mes "才不是。朋友不會互相攻擊！";
+	npctalk "露奈恩 : 才不是。朋友不會互相攻擊！", .@runane$;
+	next;
+	cutin "shaloshi01",0;
+	mes "[莎洛希]";
+	mes "牠們只是想保護我。";
+	npctalk "莎洛希 : 牠們只是想保護我。", .@shaloshi$;
+	next;
+	cutin "rote01",2;
+	mes "[羅特]";
+	mes "保護妳什麼？";
+	npctalk "羅特 : 保護妳什麼？", .@roter$;
+	next;
+	cutin "shaloshi01",0;
+	mes "[莎洛希]";
+	mes "防範羅特心裡想的東西。";
+	npctalk "莎洛希 : 防範羅特心裡想的東西。", .@shaloshi$;
+	next;
+	cutin "",255;
+	emotion ET_THINK, getnpcid(0,.@melody$);
+	mes "[旋律傑克]";
+	mes "……";
+	npctalk "旋律傑克 : ……", .@melody$;
+	next;
+	cutin "shaloshi01",0;
+	mes "[莎洛希]";
+	mes "菲爾？";
+	npctalk "莎洛希 : 菲爾？", .@shaloshi$;
+	next;
+	enablenpc instance_npcname("Ferre#21");
+	enablenpc instance_npcname("Ferre#22");
+	cutin "",255;
+	emotion ET_FRET, getnpcid(0,instance_npcname("Ferre#21"));
+	mes "[菲爾]";
+	mes "菲爾，菲爾！";
+	npctalk "菲爾 : 菲爾，菲爾！", instance_npcname("Ferre#21");
+	next;
+	emotion ET_FRET, getnpcid(0,instance_npcname("Ferre#22"));
+	mes "[菲爾]";
+	mes "菲爾，菲爾，菲爾！";
+	npctalk "菲爾 : 菲爾，菲爾，菲爾！", instance_npcname("Ferre#21");
+	specialeffect EF_READYPORTAL2,AREA, .@shaloshi$;
+	specialeffect EF_PORTAL2,AREA, .@shaloshi$;
+	next;
+	cutin "nines01",0;
+	mes "[紐沃茲]";
+	mes "！！！";
+	npctalk "紐沃茲 : ！！！";
+	next;
+	disablenpc .@shaloshi$;
+	disablenpc instance_npcname("Ferre#21");
+	disablenpc instance_npcname("Ferre#22");
+	cutin "rote01",2;
+	mes "[羅特]";
+	mes "我們會被埋在這裡的。找出口吧。";
+	npctalk "羅特 : 我們會被埋在這裡的。找出口吧。", .@roter$;
+	next;
+	cutin "nines01",0;
+	mes "[紐沃茲]";
+	mes "我們得找到莎洛希！";
+	npctalk "紐沃茲 : 我們得找到莎洛希！";
+	next;
+	emotion ET_THINK, getnpcid(0,.@melody$);
+	cutin "",255;
+	mes "[旋律傑克]";
+	mes "紐沃茲，我早知道你腦袋有問題，但她也……";
+	npctalk "旋律傑克 : 紐沃茲，我早知道你腦袋有問題，但她也……", .@melody$;
+	next;
+	cutin "nines04",0;
+	mes "[紐沃茲]";
+	mes "我知道。不用你提醒。";
+	npctalk "紐沃茲 : 我知道。不用你提醒。";
+	next;
+	cutin "min02",2;
+	mes "[明敏]";
+	mes "那我們快離開這裡。現在情況非常危險。";
+	npctalk "明敏 : 那我們快離開這裡。現在情況非常危險。", .@mingmin$;
+	next;
+	cutin "nines01",0;
+	mes "[紐沃茲]";
+	mes "我必須找到她。我必須跟她談談。";
+	npctalk "紐沃茲 : 我必須找到她。我必須跟她談談。";
+	next;
+	cutin "rote01",2;
+	mes "[羅特]";
+	mes "紐沃茲！";
+	npctalk "羅特 : 紐沃茲！", .@roter$;
+	next;
+	cutin "nines01",0;
+	mes "[紐沃茲]";
+	mes "我已經不是你師父了。你不必跟著我。";
+	npctalk "紐沃茲 : 我已經不是你師父了。你不必跟著我。";
+	next;
+	cutin "lunain01",0;
+	mes "[露奈恩]";
+	mes "！！！";
+	npctalk "露奈恩 : ！！！", .@runane$;
+	next;
+	disablenpc instance_npcname("Newoz#21");
+	cutin "igu05",0;
+	mes "[艾古]";
+	mes "紐沃茲，我跟你一起去！";
+	npctalk "艾古 : 紐沃茲，我跟你一起去！", .@aigu$;
+	next;
+	cutin "min02",0;
+	mes "[明敏]";
+	mes "由你決定，新團長。";
+	npctalk "明敏 : 由你決定，新團長。", .@mingmin$;
+	next;
+	disablenpc .@aigu$;
+	cutin "gelca04",2;
+	mes "[葛爾卡]";
+	mes "師父！";
+	npctalk "葛爾卡 : 師父！", instance_npcname("Gelka#21");
+	next;
+	cutin "rote01",2;
+	mes "[羅特]";
+	mes "……";
+	npctalk "羅特 : ……", .@roter$;
+	next;
+	cutin "rote01",2;
+	mes "[羅特]";
+	mes "我們會找到紐沃茲和莎洛希。等找到的時候，我要親手宰了他們兩個。";
+	npctalk "羅特 : 我們會找到紐沃茲和莎洛希。等找到的時候，我要親手宰了他們兩個。", .@roter$;
+	next;
+	cutin "roel04",0;
+	mes "[洛艾爾]";
+	mes "紐沃茲，你早就知道會這樣嗎？有這麼好的朋友，你真是幸運。";
+	npctalk "洛艾爾 : 紐沃茲，你早就知道會這樣嗎？有這麼好的朋友，你真是幸運。", instance_npcname("Roel#21");
+	next;
+	emotion ET_THINK, getnpcid(0,.@melody$);
+	cutin "",255;
+	mes "[旋律傑克]";
+	mes "他不會知道，因為他從來不動腦。";
+	npctalk "旋律傑克 : 他不會知道，因為他從來不動腦。", .@melody$;
+	next;
+	cutin "arang01",2;
+	mes "[阿朗]";
+	mes "太棒了！出發！";
+	npctalk "阿朗 : 太棒了！出發！", instance_npcname("Arang#21");
+	next;
+	cutin "rote01",2;
+	mes "[羅特]";
+	mes "我們分成兩隊。小心別在迷宮般的岔路裡迷路。";
+	npctalk "羅特 : 我們分成兩隊。小心別在迷宮般的岔路裡迷路。", .@roter$;
+	next;
+	if (select( "跟著羅特和葛爾卡。", "自己搜尋。" ) == 1)
+		jitterbug_options &= ~16;
+	else
+		jitterbug_options |= 16;
+	cutin "min02",0;
+	mes "[明敏]";
+	mes "準備好了嗎？出發！";
+	npctalk "明敏 : 準備好了嗎？出發！", .@mingmin$;
+	close3;
+}
+
+1@jtb,202,367,5	script	旋律傑克#21::Melody-Jack#21	CLEAR_NPC,{
+	mes "[旋律傑克]";
+	mes "我早就知道會這樣，艾古就是不聽我的！";
+	close;
+}
+
+1@jtb,204,366,4	script	阿朗#21::Arang#21	4_F_TAEKWON,{
+	cutin "arang01",0;
+	mes "[阿朗]";
+	mes "喝啊！";
+	close3;
+}
+
+1@jtb,201,365,4	script	葛爾卡#21::Gelka#21	4_F_GELKA,{
+	cutin "gelca04",2;
+	mes "[葛爾卡]";
+	mes "我相信你，師父！";
+	close3;
+}
+
+1@jtb,202,363,4	script	明敏#21::Mingmin#21	4_F_GENETIC,{
+	cutin "min02",0;
+	mes "[明敏]";
+	mes "*悶哼* 我為什麼要攪進這趟渾水？";
+	close3;
+}
+
+1@jtb,195,365,5	script	露奈恩#21::Runane#21	4_F_RUNAIN,{
+	cutin "lunain01",0;
+	mes "[露奈恩]";
+	mes "我們應該先找到紐沃茲和莎洛希。";
+	close3;
+}
+
+1@jtb,194,363,5	script	洛艾爾#21::Roel#21	4_M_ROEL,{
+	cutin "roel01",0;
+	mes "[洛艾爾]";
+	mes "就算到世界盡頭，我也會跟著你們。";
+	close3;
+}
+
+1@jtb,194,367,5	script	拉吉#21::Lagi#21	4_M_RAGI,{
+	cutin "ragi02",0;
+	mes "[拉吉]";
+	mes "希望今天不會是我演奏的最後一天……";
+	close3;
+}
+
+1@jtb,195,368,5	script	艾古#21::Aigu#21	4_F_IU,{
+	cutin "igu05",0;
+	mes "[艾古]";
+	mes "我跟著紐沃茲走。";
+	close3;
+}
+
+1@jtb,201,369,4	script	羅特#21::Roter#21	4_M_ROTERT,{
+	cutin "rote01",0;
+	mes "[羅特]";
+	mes "就讓你們見識我這個團長魅力十足的領導力！";
+	close3;
+}
+
+1@jtb,197,363,5	duplicate(???#02)	菲爾#21::Ferre#21	4_F_PERE01
+1@jtb,198,363,5	duplicate(???#02)	莎洛希#21::Shaloshi#21	4_F_SHALOSH
+1@jtb,199,363,5	duplicate(???#02)	菲爾#22::Ferre#22	4_F_PERE01
+
+
+// Room 22
+// 1@jtb,318,358,5	duplicate(???#02)	Newoz#22	4_M_NEWOZ
+
+
+// Room 23 (Boss Room entrance)
+1@jtb,320,323,5	script	紐沃茲#23::Newoz#23	4_M_NEWOZ,{
+	if ('room != 23 || is_party_leader() == false) {
+		cutin "nines01",0;
+		mes "[紐沃茲]";
+		mes "*喘氣* 幸好你沒跑太遠。";
+		close3;
+	}
+	.@shaloshi$ = instance_npcname("Shaloshi#23");
+	.@ferre_23$ = instance_npcname("Ferre#23");
+	.@ferre_24$ = instance_npcname("Ferre#24");
+	if (select( "跳過對話（直接開戰）", "觀看完整劇情" ) == 1) {
+		if ('room != 23 || is_party_leader() == false) {
+			end;
+		}
+		disablenpc .@ferre_23$;
+		enablenpc .@ferre_24$;
+		mes "已跳過劇情。";
+		close2;
+		'party_id = getcharid(1);
+		donpcevent 'jitterbug_main$ + "::OnNextIs23";
+		if (jitterbug_options & 16)
+			monster 'map_jtb$,327,331, "--ja--", 3108,2;	// JITTERBUG1 - no label
+		end;
+	}
+	cutin "nines04",0;
+	mes "[紐沃茲]";
+	mes "*喘氣* 我找到妳了，莎洛希。";
+	npctalk "紐沃茲 : *喘氣* 我找到妳了，莎洛希。";
+	next;
+	cutin "shaloshi01",2;
+	mes "[莎洛希]";
+	mes "紐沃茲……";
+	npctalk "莎洛希 : 紐沃茲……", .@shaloshi$;
+	next;
+	cutin "nines04",0;
+	mes "[紐沃茲]";
+	mes "*喘氣* 幸好你沒跑太遠。";
+	npctalk "紐沃茲 : *喘氣* 幸好你沒跑太遠。";
+	next;
+	cutin "",255;
+	mes "[菲爾]";
+	mes "菲爾，菲爾，菲——！";
+	npctalk "菲爾 : 菲爾，菲爾，菲——！", .@ferre_23$;
+	next;
+	cutin "shaloshi01",2;
+	mes "[莎洛希]";
+	mes "菲爾生氣了。";
+	npctalk "莎洛希 : 菲爾生氣了。", .@shaloshi$;
+	next;
+	cutin "nines01",0;
+	mes "[紐沃茲]";
+	mes "你不用生氣。我不是來把你的朋友帶走的。我只是想……";
+	npctalk "紐沃茲 : 你不用生氣。我不是來把你的朋友帶走的。我只是想……";
+	next;
+	cutin "",255;
+	mes "[菲爾]";
+	mes "菲爾，菲爾，菲爾！";
+	npctalk "菲爾 : 菲爾，菲爾，菲爾！", .@ferre_23$;
+	next;
+	cutin "shaloshi01",2;
+	mes "[莎洛希]";
+	mes "菲爾真的生氣了。";
+	npctalk "莎洛希 : 菲爾真的生氣了。", .@shaloshi$;
+	next;
+	cutin "nines01",0;
+	mes "[紐沃茲]";
+	mes "是啊，不用你說我也知道。";
+	npctalk "紐沃茲 : 是啊，不用你說我也知道。";
+	next;
+	cutin "shaloshi01",2;
+	mes "[莎洛希]";
+	mes "情況不妙。菲爾……";
+	npctalk "莎洛希 : 情況不妙。菲爾……", .@shaloshi$;
+	next;
+	mes "[莎洛希]";
+	mes "不，不行！";
+	npctalk "莎洛希 : 不，不行！", .@shaloshi$;
+	next;
+	cutin "",255;
+	mes "[菲爾]";
+	mes "菲爾，菲爾，菲爾，菲爾——！";
+	npctalk "菲爾 : 菲爾，菲爾，菲爾，菲爾——！", .@ferre_23$;
+	next;
+	sleep2 400;
+	disablenpc .@ferre_23$;
+	enablenpc .@ferre_24$;
+	disablenpc .@ferre_24$;
+	enablenpc .@ferre_23$;
+	sleep2 800;
+	disablenpc .@ferre_23$;
+	enablenpc .@ferre_24$;
+	disablenpc .@ferre_24$;
+	enablenpc .@ferre_23$;
+	disablenpc .@ferre_23$;
+	enablenpc .@ferre_24$;
+	disablenpc .@ferre_24$;
+	enablenpc .@ferre_23$;
+	disablenpc .@ferre_23$;
+	enablenpc .@ferre_24$;
+	sleep2 700;
+	specialeffect EF_LORD,AREA, .@ferre_24$;
+	specialeffect EF_SUI_EXPLOSION,AREA, .@ferre_24$;
+	cutin "shaloshi01",2;
+	mes "[莎洛希]";
+	mes "菲爾變回了真身！";
+	npctalk "莎洛希 : 菲爾變回了真身！", .@shaloshi$;
+	next;
+	cutin "",255;
+	mes "^FF0000強大的敵人出現了！^000000";
+	next;
+	mes "[菲爾]";
+	mes "菲爾——菲爾——菲爾——菲爾——！！";
+	npctalk "菲爾 : 菲爾——菲爾——菲爾——菲爾——！！", .@ferre_24$;
+	next;
+	cutin "shaloshi01",2;
+	mes "[莎洛希]";
+	mes "菲爾，你不必這麼做！";
+	npctalk "莎洛希 : 菲爾，你不必這麼做！", .@shaloshi$;
+	next;
+	cutin "nines03",0;
+	mes "[紐沃茲]";
+	mes "好吧，既然勸不動牠，那就只能硬碰硬了。";
+	npctalk "紐沃茲 : 好吧，既然勸不動牠，那就只能硬碰硬了。";
+	next;
+	mes "[紐沃茲]";
+	mes "其他人呢？嘿，新來的，來搭把手。那隻菲爾看起來拳頭很硬。";
+	npctalk "紐沃茲 : 其他人呢？嘿，新來的，來搭把手。那隻菲爾看起來拳頭很硬。";
+	next;
+	cutin "",255;
+	mes "[菲爾]";
+	mes "菲爾，菲爾，菲爾——！";
+	npctalk "菲爾 : 菲爾，菲爾，菲爾——！", .@ferre_24$;
+	next;
+	cutin "nines02",0;
+	mes "[紐沃茲]";
+	mes "開始吧！";
+	npctalk "紐沃茲 : 開始吧！";
+	close2;
+	cutin "",255;
+	if ('room == 23 && is_party_leader() == true) {
+		'party_id = getcharid(1);
+		donpcevent 'jitterbug_main$ + "::OnNextIs23";
+		if (jitterbug_options & 16)
+			monster 'map_jtb$,327,331, "--ja--", 3108,2;	// JITTERBUG1 - no label
+	}
+	end;
+}
+
+1@jtb,324,327,4	duplicate(???#02)	菲爾#23::Ferre#23	4_F_PERE01
+1@jtb,324,327,4	duplicate(???#02)	菲爾#24::Ferre#24	4_JITTERBUG
+1@jtb,326,329,4	duplicate(???#02)	莎洛希#23::Shaloshi#23	4_F_SHALOSH
+
+// 1@jtb,323,337,5	script	Boss#23	HIDDEN_WARP_NPC
+
+1@jtb,320,323,5	script	紐沃茲#boss::Newoz#boss	4_M_NEWOZ,{
+	end;
+OnStart:
+	enablenpc instance_npcname("Newoz#boss");
+	npctalk "紐沃茲 : 別擔心。我來幫你！";
+	initnpctimer;
+	end;
+OnTimer30000:
+	.@r = rand(5);
+	if (.@r == 0)
+		npctalk "紐沃茲 : 愛管閒事的辣椒會幹嘛？管起墨西哥辣椒的閒事！";
+	else if (.@r == 1)
+		npctalk "紐沃茲 : 香蕉為什麼要塗防曬乳？因為牠們怕一曬傷就脫皮！";
+	else if (.@r == 2)
+		npctalk "魚類音樂家要怎麼稱呼？鋼琴鮪魚。";
+	else if (.@r == 3)
+		npctalk "呃，等一下。烏克麗麗的弦斷了一根。不如我改唱歌？";
+	else
+		npctalk "紐沃茲 : 農夫對綠色南瓜說了什麼？你怎麼還不『橙』熟？";
+	emotion ET_DELIGHT;
+	initnpctimer;
+	if ('boss_id) {
+		getunitdata 'boss_id, .@data;
+		npcskilleffect "WZ_STORMGUST",1,.@data[UMOB_X],.@data[UMOB_Y];
+		unittalk 'boss_id, "菲爾！菲爾！";
+
+		getpartymember 'party_id, 1, .@char_id;
+		getpartymember 'party_id, 2, .@account_id;
+		for ( .@i = 0; .@i < $@partymembercount; .@i++ ) {
+			if (isloggedin(.@account_id[.@i],.@char_id[.@i]) == true) {
+				getmapxy .@map$,.@x,.@y, BL_PC, .@account_id[.@i];
+				if (.@map$ == 'map_jtb$ && distance(.@x,.@y,323,324) < 10)
+					sc_start SC_FREEZE,15000,0,10000,0, .@account_id[.@i];
+			}
+		}
+	}
+	end;
+OnStop:
+	stopnpctimer;
+	disablenpc instance_npcname("Newoz#boss");
+	end;
+}
+
+// Room 23 - After Boss dead
+1@jtb,320,323,5	script	紐沃茲#24::Newoz#24	4_M_NEWOZ,{
+	if ('room != 24 || is_party_leader() == false) {
+		cutin "nines01",0;
+		mes "[紐沃茲]";
+		mes "莎洛希……";
+		close3;
+	}
+	.@aigu$ = instance_npcname("Aigu#24");
+	.@roel$ = instance_npcname("Roel#24");
+	.@ferre$ = instance_npcname("Ferre#25");
+	.@arang$ = instance_npcname("Arang#24");
+	.@runane$ = instance_npcname("Runane#24");
+	.@roter$ = instance_npcname("Roter#24");
+	.@melody$ = instance_npcname("Melody-Jack#24");
+	.@mingmin$ = instance_npcname("Mingmin#24");
+	.@shaloshi$ = instance_npcname("Shaloshi#24");
+
+	if (select( "跳過對話（直接推進）", "觀看完整劇情" ) == 1) {
+		if ('room != 24 || is_party_leader() == false) {
+			end;
+		}
+		enablenpc .@roter$;
+		enablenpc instance_npcname("Gelka#24");
+		enablenpc .@aigu$;
+		enablenpc instance_npcname("Lagi#24");
+		enablenpc .@melody$;
+		enablenpc .@mingmin$;
+		enablenpc .@arang$;
+		enablenpc .@runane$;
+		enablenpc .@roel$;
+		disablenpc .@shaloshi$;
+		disablenpc .@ferre$;
+		mes "已跳過劇情。";
+		close2;
+		donpcevent 'jitterbug_main$ + "::OnNextIs5";
+		end;
+	}
+	cutin "nines01",0;
+	mes "[紐沃茲]";
+	mes "我欣賞他的鬥志，但看得出他快累了。";
+	npctalk "紐沃茲 : 我欣賞他的鬥志，但看得出他快累了。";
+	next;
+	cutin "",255;
+	mes "[菲爾]";
+	mes "菲爾……";
+	npctalk "菲爾 : 菲爾……", .@ferre$;
+	next;
+	enablenpc .@roter$;
+	enablenpc instance_npcname("Gelka#24");
+	cutin "rote01",2;
+	mes "[羅特]";
+	mes "紐沃茲，你還活著！很好，因為我要宰了……";
+	npctalk "羅特 : 紐沃茲，你還活著！很好，因為我要宰了……", .@roter$;
+	next;
+	enablenpc .@aigu$;
+	enablenpc instance_npcname("Lagi#24");
+	cutin "igu05",0;
+	mes "[艾古]";
+	mes "紐沃茲，你沒事吧？";
+	npctalk "艾古 : 紐沃茲，你沒事吧？", .@aigu$;
+	next;
+	cutin "nines01",0;
+	mes "[紐沃茲]";
+	mes "我沒事。羅特，你是在擔心我嗎？";
+	npctalk "紐沃茲 : 我沒事。羅特，你是在擔心我嗎？";
+	next;
+	enablenpc .@melody$;
+	enablenpc .@mingmin$;
+	enablenpc .@arang$;
+	enablenpc .@runane$;
+	enablenpc .@roel$;
+	sleep2 500;
+	emotion ET_FRET, getnpcid(0,.@roter$);
+	emotion ET_THINK, getnpcid(0,.@melody$);
+	cutin "",255;
+	mes "[旋律傑克]";
+	mes "哇，這地方快撐不住了——你看地面搖得多劇烈！我們得馬上撤離，紐沃茲。";
+	npctalk "旋律傑克 : 哇，這地方快撐不住了——你看地面搖得多劇烈！我們得馬上撤離，紐沃茲。", .@melody$;
+	next;
+	mes "[菲爾]";
+	mes "菲爾……";
+	npctalk "菲爾 : 菲爾……", .@ferre$;
+	next;
+	cutin "rote01",2;
+	mes "[羅特]";
+	mes "他沒死。各位，我知道你們是新來的，但不能犯這種錯。";
+	npctalk "羅特 : 他沒死。各位，我知道你們是新來的，但不能犯這種錯。", .@roter$;
+	next;
+	cutin "",255;
+	emotion ET_THINK, getnpcid(0,.@melody$);
+	mes "[旋律傑克]";
+	mes "最好快點解決掉他。";
+	npctalk "旋律傑克 : 最好快點解決掉他。", .@melody$;
+	next;
+	cutin "shaloshi01",2;
+	mes "[莎洛希]";
+	mes "不要！牠是我的朋友！";
+	npctalk "莎洛希 : 不要！牠是我的朋友！", .@shaloshi$;
+	next;
+	mes "[莎洛希]";
+	mes "菲爾在裂縫裡為我創造了這個空間。如果牠發瘋或死亡，這個空間會連同其中的一切一起消失。";
+	npctalk "莎洛希 : 菲爾在裂縫裡為我創造了這個空間。如果牠發瘋或死亡，這個空間會連同其中的一切一起消失。", .@shaloshi$;
+	next;
+	cutin "min02",2;
+	mes "[明敏]";
+	mes "你是說，除了你之外。";
+	npctalk "明敏 : 你是說，除了你之外。", .@mingmin$;
+	next;
+	emotion ET_DELIGHT, getnpcid(0,instance_npcname("Newoz#24"));
+	npctalk "紐沃茲 : 農夫對綠色南瓜說了什麼？你怎麼還不『橙』熟？", instance_npcname("Newoz#24");
+	cutin "shaloshi01",2;
+	mes "[莎洛希]";
+	mes "……";
+	npctalk "莎洛希 : ……", .@shaloshi$;
+	next;
+	cutin "rote01",2;
+	mes "[羅特]";
+	mes "在那之前我時間充裕，足夠先收拾你。就讓你見識一下，我為什麼被叫做驅魔界的壞小子。";
+	npctalk "羅特 : 在那之前我時間充裕，足夠先收拾你。就讓你見識一下，我為什麼被叫做驅魔界的壞小子。", .@roter$;
+	next;
+	cutin "shaloshi01",2;
+	mes "[莎洛希]";
+	mes "如果我帶著菲爾去另一個空間，鬆動的時空裂縫裡就會出現好幾個出口。";
+	npctalk "莎洛希 : 如果我帶著菲爾去另一個空間，鬆動的時空裂縫裡就會出現好幾個出口。", .@shaloshi$;
+	next;
+	cutin "",255;
+	emotion ET_THINK, getnpcid(0,.@melody$);
+	mes "[旋律傑克]";
+	mes "妳很聰明，又有瞬間移動的能力。羅特，我們不能放她走。";
+	npctalk "旋律傑克 : 妳很聰明，又有瞬間移動的能力。羅特，我們不能放她走。", .@melody$;
+	next;
+	cutin "shaloshi01",2;
+	mes "[莎洛希]";
+	mes "我不該把你們帶到這裡來的，但我真的很想要朋友。";
+	npctalk "莎洛希 : 我不該把你們帶到這裡來的，但我真的很想要朋友。", .@shaloshi$;
+	next;
+	cutin "nines03",0;
+	mes "[紐沃茲]";
+	mes "而妳已經有了。就是我們。";
+	npctalk "紐沃茲 : 而妳已經有了。就是我們。";
+	next;
+	cutin "shaloshi01",2;
+	mes "[莎洛希]";
+	mes "……謝謝你。";
+	npctalk "莎洛希 : ……謝謝你。", .@shaloshi$;
+	next;
+	mes "[莎洛希]";
+	mes "現在我該對你們坦白。我全都想起來了。讓我重新自我介紹一次。";
+	npctalk "莎洛希 : 現在我該對你們坦白。我全都想起來了。讓我重新自我介紹一次。", .@shaloshi$;
+	next;
+	mes "[莎洛希]";
+	mes "我是莎洛希，能讀心的惡魔，魔羅克的第三號手下。";
+	npctalk "莎洛希 : 我是莎洛希，能讀心的惡魔，魔羅克的第三號手下。", .@shaloshi$;
+	next;
+	cutin "rote01",2;
+	mes "[羅特]";
+	mes "魔羅克？！";
+	npctalk "羅特 : 魔羅克？！", .@roter$;
+	next;
+	cutin "shaloshi01",2;
+	mes "[莎洛希]";
+	mes "……我現在自由了，但這不會改變我的身份：我是惡魔。";
+	npctalk "莎洛希 : ……我現在自由了，但這不會改變我的身份：我是惡魔。", .@shaloshi$;
+	next;
+	mes "[莎洛希]";
+	mes "和你們相伴很開心。如果我們再見……我們會變成敵人嗎？";
+	npctalk "莎洛希 : 和你們相伴很開心。如果我們再見……我們會變成敵人嗎？", .@shaloshi$;
+	next;
+	cutin "nines03",0;
+	mes "[紐沃茲]";
+	mes "不，莎洛希。從今天起，你就是紐沃茲的白翼公會新成員。";
+	npctalk "紐沃茲 : 不，莎洛希。從今天起，你就是紐沃茲的白翼公會新成員。";
+	next;
+	cutin "rote01",2;
+	mes "[羅特]";
+	mes "誰准你邀她入會的？我可不要收留惡魔！";
+	npctalk "羅特 : 誰准你邀她入會的？我可不要收留惡魔！", .@roter$;
+	next;
+	cutin "arang02",2;
+	mes "[阿朗]";
+	mes "公會成員之間可以鬥嘴，但我們仍是一家人。";
+	npctalk "阿朗 : 公會成員之間可以鬥嘴，但我們仍是一家人。", .@arang$;
+	next;
+	cutin "shaloshi01",2;
+	mes "[莎洛希]";
+	mes "……謝謝你，紐沃茲冒險者。如果我發現有趣的地方，可以邀你一起去嗎？";
+	npctalk "莎洛希 : ……謝謝你，紐沃茲冒險者。如果我發現有趣的地方，可以邀你一起去嗎？", .@shaloshi$;
+	next;
+	mes "[莎洛希]";
+	mes "我想我有能力帶著人跟我一起走，無論去哪裡。不然你們也不會跟到這裡。";
+	npctalk "莎洛希 : 我想我有能力帶著人跟我一起走，無論去哪裡。不然你們也不會跟到這裡。", .@shaloshi$;
+	next;
+	cutin "lunain04",0;
+	mes "[露奈恩]";
+	mes "你敢搶走我的紐沃茲試試！";
+	npctalk "露奈恩 : 你敢搶走我的紐沃茲試試！", .@runane$;
+	next;
+	cutin "shaloshi01",2;
+	mes "[莎洛希]";
+	mes "你剛剛心裡想的是『也帶我走！』";
+	npctalk "莎洛希 : 你剛剛心裡想的是『也帶我走！』", .@shaloshi$;
+	next;
+	cutin "igu03",0;
+	mes "[艾古]";
+	mes "哎呀，露奈恩。妳真可愛！";
+	npctalk "艾古 : 哎呀，露奈恩。妳真可愛！", .@aigu$;
+	next;
+	cutin "roel04",2;
+	mes "[洛艾爾]";
+	mes "莎洛希，我不在乎你是誰。你是我的朋友，我也是你的。";
+	npctalk "洛艾爾 : 莎洛希，我不在乎你是誰。你是我的朋友，我也是你的。", .@roel$;
+	next;
+	cutin "shaloshi01",2;
+	mes "[莎洛希]";
+	mes "謝謝你。要是我知道怎麼表達自己的心情就好了……";
+	npctalk "莎洛希 : 謝謝你。要是我知道怎麼表達自己的心情就好了……", .@shaloshi$;
+	next;
+	cutin "igu05",0;
+	mes "[艾古]";
+	mes "很簡單。微笑就好。";
+	npctalk "艾古 : 很簡單。微笑就好。", .@aigu$;
+	next;
+	cutin "shaloshi04",2;
+	mes "[莎洛希]";
+	mes "再見了，朋友們。希望我們很快能再見面。";
+	npctalk "莎洛希 : 再見了，朋友們。希望我們很快能再見面。", .@shaloshi$;
+	next;
+	specialeffect EF_PORTAL2,AREA, .@shaloshi$;
+	specialeffect EF_PORTAL2,AREA, .@ferre$;
+	disablenpc .@shaloshi$;
+	disablenpc .@ferre$;
+	cutin "nines01",0;
+	mes "[紐沃茲]";
+	mes "再見。";
+	npctalk "紐沃茲 : 再見。";
+	next;
+	cutin "rote01",2;
+	mes "[羅特]";
+	mes "別看我。那邊是不是有出口？";
+	npctalk "羅特 : 別看我。那邊是不是有出口？", .@roter$;
+	close2;
+	cutin "",255;
+	if ('room == 24 && is_party_leader() == true)
+		donpcevent 'jitterbug_main$ + "::OnNextIs5";
+	end;
+}
+
+1@jtb,326,329,4	duplicate(???#02)	莎洛希#24::Shaloshi#24	4_F_SHALOSH
+1@jtb,324,327,4	duplicate(???#02)	菲爾#25::Ferre#25	4_F_PERE01
+
+1@jtb,328,326,4	duplicate(???#02)	羅特#24::Roter#24	4_M_ROTERT
+1@jtb,330,328,4	duplicate(???#02)	葛爾卡#24::Gelka#24	4_F_GELKA
+1@jtb,328,324,4	duplicate(???#02)	明敏#24::Mingmin#24	4_F_GENETIC
+1@jtb,317,325,5	duplicate(???#02)	艾古#24::Aigu#24	4_F_IU
+1@jtb,316,322,5	duplicate(???#02)	拉吉#24::Lagi#24	4_M_RAGI
+1@jtb,319,320,5	duplicate(???#02)	阿朗#24::Arang#24	4_F_TAEKWON
+1@jtb,321,318,4	duplicate(???#02)	露奈恩#24::Runane#24	4_F_RUNAIN
+1@jtb,326,319,4	duplicate(???#02)	洛艾爾#24::Roel#24	4_M_ROEL
+1@jtb,325,322,4	duplicate(???#02)	旋律傑克#24::Melody-Jack#24	CLEAR_NPC
+
+
+// Room 5 (Exit)
+1@jtb,379,31,4	script	紐沃茲#05::Newoz#05	4_M_NEWOZ,{
+	if ('room != 25 || is_party_leader() == false) {
+		cutin "nines01",2;
+		mes "[紐沃茲]";
+		mes "好久沒玩得這麼開心了。";
+		if ('room >= 25 && isbegin_quest(13181) == 1)	// officially, complete the quest for members
+			completequest 13181;
+		close3;
+	}
+	.@aigu$ = instance_npcname("Aigu#05");
+	.@roter$ = instance_npcname("Roter#05");
+	.@runane$ = instance_npcname("Runane#05");
+	.@melody$ = instance_npcname("Melody-Jack#05");
+	.@mingmin$ = instance_npcname("Mingmin#05");
+
+	if (select( "跳過對話（開啟出口）", "觀看完整劇情" ) == 1) {
+		completequest 13181;
+		if ('room == 25) {
+			'room = 26;
+			enablenpc instance_npcname("24 Door 1");
+		}
+		mes "已跳過劇情。";
+		close2;
+		end;
+	}
+	cutin "nines02",2;
+	emotion ET_DELIGHT;
+	mes "[紐沃茲]";
+	mes "這是好長一段時間以來，第一次和老朋友們一起冒險。希望很快能再來一次。";
+	npctalk "紐沃茲 : 這是好長一段時間以來，第一次和老朋友們一起冒險。希望很快能再來一次。";
+	next;
+	cutin "rote01",0;
+	emotion ET_STARE, getnpcid(0,.@roter$);
+	mes "[羅特]";
+	mes "紐沃茲。需要我提醒你嗎，這個公會已經不再叫紐沃茲的白翼了。";
+	npctalk "羅特 : 紐沃茲。需要我提醒你嗎，這個公會已經不再叫紐沃茲的白翼了。", .@roter$;
+	next;
+	cutin "nines04",2;
+	mes "[紐沃茲]";
+	mes "什麼？你把公會改名了？";
+	npctalk "紐沃茲 : 什麼？你把公會改名了？";
+	next;
+	cutin "rote01",0;
+	emotion ET_HNG, getnpcid(0,.@roter$);
+	mes "[羅特]";
+	mes "當然！現在叫做……嗯……";
+	npctalk "羅特 : 當然！現在叫做……嗯……", .@roter$;
+	next;
+	emotion ET_OHNO, getnpcid(0,.@mingmin$);
+	cutin "min02",0;
+	mes "[明敏]";
+	mes "別想了，直接沿用舊名字吧。";
+	npctalk "明敏 : 別想了，直接沿用舊名字吧。", .@mingmin$;
+	emotion ET_SCRATCH, getnpcid(0,.@mingmin$);
+	next;
+	emotion ET_SPARK, getnpcid(0,.@roter$);
+	cutin "rote01",0;
+	mes "[羅特]";
+	mes "不，我要把它叫做羅特的超級暴擊公會！";
+	npctalk "羅特 : 不，我要把它叫做羅特的超級暴擊公會！", .@roter$;
+	emotion ET_SHY, getnpcid(0,.@roter$);
+	next;
+	emotion ET_OTL, getnpcid(0,.@aigu$);
+	cutin "igu05",2;
+	mes "[艾古]";
+	mes "……";
+	npctalk "艾古 : ……", .@aigu$;
+	next;
+	mes "[艾古]";
+	mes "聽起來好遜。";
+	npctalk "艾古 : 聽起來好遜。", .@aigu$;
+	next;
+	cutin "roel04",2;
+	mes "[洛艾爾]";
+	mes "我不太喜歡。";
+	npctalk "洛艾爾 : 我不太喜歡。", instance_npcname("Roel#05");
+	next;
+	cutin "lunain04",0;
+	mes "[露奈恩]";
+	mes "好遜。";
+	npctalk "露奈恩 : 好遜。", .@runane$;
+	next;
+	cutin "rote01",0;
+	emotion ET_STARE, getnpcid(0,.@roter$);
+	mes "[羅特]";
+	mes "我是團長！我想叫什麼就叫什麼！";
+	npctalk "羅特 : 我是團長！我想叫什麼就叫什麼！", .@roter$;
+	next;
+	cutin "arang01",2;
+	mes "[阿朗]";
+	mes "不酷。";
+	npctalk "阿朗 : 不酷。", instance_npcname("Arang#05");
+	next;
+	emotion ET_KIK, getnpcid(0,.@mingmin$);
+	cutin "min02",0;
+	mes "[明敏]";
+	mes "你們留著這名字吧。我先走了。";
+	npctalk "明敏 : 你們留著這名字吧。我先走了。", .@mingmin$;
+	next;
+	emotion ET_HUK, getnpcid(0,.@roter$);
+	cutin "rote01",0;
+	mes "[羅特]";
+	mes "你們不能這樣！";
+	npctalk "羅特 : 你們不能這樣！", .@roter$;
+	next;
+	cutin "",255;
+	mes "[旋律傑克]";
+	mes "我不是成員，但要我說的話，那個名字……";
+	npctalk "旋律傑克 : 我不是成員，但要我說的話，那個名字……", .@melody$;
+	emotion ET_THINK, getnpcid(0,.@melody$);
+	next;
+	cutin "ragi01",0;
+	mes "[拉吉]";
+	mes "那個名字我永遠說不出口。艾古，你確定要跟著這些人嗎？";
+	npctalk "拉吉 : 那個名字我永遠說不出口。艾古，你確定要跟著這些人嗎？", instance_npcname("Lagi#05");
+	next;
+	cutin "igu02",2;
+	mes "[艾古]";
+	mes "無所謂。我要跟著紐沃茲。";
+	npctalk "艾古 : 無所謂。我要跟著紐沃茲。", .@aigu$;
+	emotion ET_BIGTHROB, getnpcid(0,.@aigu$);
+	next;
+	cutin "lunain04",0;
+	mes "[露奈恩]";
+	mes "我就是不喜歡那個名字。";
+	npctalk "露奈恩 : 我就是不喜歡那個名字。", .@runane$;
+	next;
+	cutin "rote01",0;
+	mes "[羅特]";
+	mes "噓！今天折騰夠了。全體解散！羅特的超級暴擊公會冒險記，到此結束！";
+	npctalk "羅特 : 噓！今天折騰夠了。全體解散！羅特的超級暴擊公會冒險記，到此結束！", .@roter$;
+	completequest 13181;
+	if ('room == 25) {
+		'room = 26;
+		enablenpc instance_npcname("24 Door 1");
+	}
+	close3;
+}
+
+1@jtb,363,11,5	script	旋律傑克#05::Melody-Jack#05	CLEAR_NPC,{
+	mes "[旋律傑克]";
+	mes "交易完成了。讓我想想我要什麼回報……";
+	close;
+}
+
+1@jtb,358,25,5	script	葛爾卡#05::Gelka#05	4_F_GELKA,{
+	cutin "gelca01",0;
+	mes "[葛爾卡]";
+	mes "我會的！我也會更努力修練！";
+	close3;
+}
+
+1@jtb,385,20,5	script	露奈恩#05::Runane#05	4_F_RUNAIN,{
+	cutin "lunain03",0;
+	mes "[露奈恩]";
+	mes "我想回家。好想洗個澡，再吃個麵包。";
+	close3;
+}
+
+1@jtb,375,31,5	script	羅特#05::Roter#05	4_M_ROTERT,{
+	cutin "rote01",0;
+	mes "[羅特]";
+	mes "你現在只是個候補。為公會好好幹，說不定哪天我會提拔你。";
+	close3;
+}
+
+1@jtb,380,28,4	script	艾古#05::Aigu#05	4_F_IU,{
+	cutin "igu03",2;
+	mes "[艾古]";
+	mes "紐沃茲，我再也不會讓你離開了！";
+	close3;
+}
+
+1@jtb,359,43,5	script	拉吉#05::Lagi#05	4_M_RAGI,{
+	cutin "ragi01",0;
+	mes "[拉吉]";
+	mes "這趟冒險給了我好多靈感。希望能寫出幾首好歌。";
+	close3;
+}
+
+1@jtb,378,47,5	script	阿朗#05::Arang#05	4_F_TAEKWON,{
+	cutin "arang03",0;
+	mes "[阿朗]";
+	mes "我和洛艾爾現在是朋友了。呵呵。";
+	close3;
+}
+
+1@jtb,381,47,4	script	洛艾爾#05::Roel#05	4_M_ROEL,{
+	cutin "roel03",2;
+	mes "[洛艾爾]";
+	mes "我想跳得跟艾古一樣好。";
+	close3;
+}
+
+// Exchange npc
+1@jtb,375,28,5	script	明敏#05::Mingmin#05	4_F_GENETIC,{
+	disable_items;
+	if (!checkweight(18122,1) || (MaxWeight - Weight) < 1000) {// custom - officially no check of the weight
+		mes "- 等一下！！ -";
+		mes "- 目前你身上 -";
+		mes "- 攜帶的道具太多了。 -";
+		mes "- 請減輕重量後 -";
+		mes "- 再試一次。 -";
+		close;
+	}
+	cutin "min02",0;
+	mes "[明敏]";
+	mes "我偷了莎洛希的幾根頭髮，想著說不定哪天派得上用場。雖然我早就知道結果，還是想分析一下。";
+	next;
+	switch( select( "奇怪的吊墜", "吉特巴的牙齒", "離開。" ) ) {
+	case 1:
+		mes "[明敏]";
+		mes "你有看過這個吊墜嗎？";
+		next;
+		mes "[明敏]";
+		mes "我覺得可以把調和之墜與混沌之墜合在一起。";
+		next;
+		mes "[明敏]";
+		mes "合起來的效果一定會很驚人！";
+		next;
+		mes "[明敏]";
+		mes "ATK +6%、MATK +6%、全屬性 +1。";
+		mes "受到敵人的魔法攻擊時，自動施放 1 級的自動念咒「大漩渦」。";
+		mes "DEF: 0　重量: 10　需求等級: 130";
+		mes "洞數: 1";
+		next;
+		mes "[明敏]";
+		mes "如果我對合成結果的描述讓你覺得莫名眼熟，我可不知道為什麼。反正我就是這麼想的。如果你找到那兩個吊墜，就帶來給我吧，好嗎？";
+		next;
+		if ((countitem(2990) - isequippedcnt(2990)) > 0 && (countitem(2991) - isequippedcnt(2991)) > 0) {
+			mes "[明敏]";
+			mes "喔喔，你拿到了不錯的吊墜。要合成嗎？保證萬無一失。";
+			next;
+			if (select( "離開。", "合成。" ) == 2) {
+				mes "[明敏]";
+				mes "合成過程超簡單。我只要把調和之墜放在地上，然後把混沌之墜丟過去……就像這樣！";
+				next;
+				specialeffect EF_PHARMACY_FAIL;
+				mes "[明敏]";
+				mes "哦，我失敗了嗎？";
+				next;
+				mes "[明敏]";
+				mes "*輕笑* 騙你的——辦到了！";
+				if (countitem(2990) < 1 || countitem(2991) < 1) { mes "材料不足。"; close; }
+				delitem	2990,1;// Pendant_Of_Harmony
+				delitem	2991,1;// Pendant_Of_Chaos
+				getitem 2992,1;// Pendant_Of_Maelstorm
+				next;
+				mes "[明敏]";
+				mes "啊，合成道具真好玩。";
+				next;
+			}
+		}
+		break;
+	case 2:
+		mes "[明敏]";
+		mes "你有吉特巴的牙齒嗎？";
+		next;
+		mes "[明敏]";
+		mes "現在還不能告訴你，但那些對我很有用。拿來給我，我就用紐沃茲囤積的寶物跟你交換。";
+		next;
+		mes "[明敏]";
+		mes "我到底端出什麼好康？巨型長弓、風暴之弓，還有^FF0000在這個空間裡找到的其他貴重物品。^000000想要的話，帶至少 50 顆吉特巴的牙齒來給我。";
+		next;
+		mes "[明敏]";
+		mes "我會用 50 顆吉特巴的牙齒跟^FF0000一件隨機物品^000000交換。";
+		next;
+		if (select( "離開。", "交換 50 個。" ) == 2) {
+			if (countitem(6719) < 50) {// Tooth_Of_Jitterbug
+				mes "[明敏]";
+				mes "少於 50 顆吉特巴的牙齒我一律不收。";
+			}
+			else {
+				mes "[明敏]";
+				mes "好！讓我想想該給你什麼……";
+				next;
+				if (countitem(6719) < 50) { mes "吉特巴的牙齒數量不足。"; close; }
+				delitem 6719,50;// Tooth_Of_Jitterbug
+				.@item_id = F_Rand(
+					616,	// Old_Card_Album
+					1935,	// Ukulele_Of_Newoz
+					1990,	// Floral_Mic_Of_Igu
+					2988,	// Winged_Ring_Of_Newoz
+					2989,	// Floral_Bracelet_Of_Igu
+					2990,	// Pendant_Of_Harmony
+					2991,	// Pendant_Of_Chaos
+					12246,	// Magic_Card_Album
+					15100,	// Frozen_Breastplate
+					15101,	// Harden_Breastplate
+					18122,	// Gigantic_Bow
+					18123	// Bow_Of_Storm
+				 );
+				getitem .@item_id,1;
+				mes "[明敏]";
+				mes "物品請笑納。還想要更多東西，就再帶更多吉特巴的牙齒來。";
+			}
+			next;
+		}
+		break;
+	case 3:
+		break;
+	}
+	mes "[明敏]";
+	mes "這個地方還是充滿了值得研究的東西。";
+	close3;
+}
+
+
+1@jtb,1,1,0	script	#jitterbug_main	-1,{
+	end;
+OnNextIs2:
+	'room = 2;
+	enablenpc instance_npcname("1 Door 1");
+	areamonster 'map_jtb$,100,13,133,46, "--ja--", 3069,10, 'jitterbug_main$ + "::OnMobDead2";// PERE1
+	end;
+OnMobDead2:
+	if (mobcount('map_jtb$, 'jitterbug_main$ + "::OnMobDead2") == 0) {
+		sleep 1000;
+		enablenpc instance_npcname("Aigu#02");
+		enablenpc instance_npcname("Runane#02");
+	}
+	end;
+
+OnNextIs3:
+	'room = 3;
+	enablenpc instance_npcname("2 Door 1");
+	areamonster 'map_jtb$,180,12,220,46, "--ja--", 3069,10, 'jitterbug_main$ + "::OnMobDead3";// PERE1
+	end;
+OnMobDead3:
+	if (mobcount('map_jtb$, 'jitterbug_main$ + "::OnMobDead3") == 0) {
+		sleep 1000;
+		enablenpc instance_npcname("Roter#03");
+		enablenpc instance_npcname("Gelka#03");
+	}
+	end;
+
+OnNextIs4:
+	'room = 4;
+	enablenpc instance_npcname("3 Door 1");
+	areamonster 'map_jtb$,268,14,305,46, "--ja--", 3069,20, 'jitterbug_main$ + "::OnMobDead4";// PERE1
+	end;
+OnMobDead4:
+	if (mobcount('map_jtb$, 'jitterbug_main$ + "::OnMobDead4") == 0) {
+		sleep 1000;
+		enablenpc instance_npcname("???#04");
+	}
+	end;
+
+OnNextIs6:
+	'room = 6;
+	enablenpc instance_npcname("4 Door 1");
+	areamonster 'map_jtb$,11,97,47,130, "--ja--", 3069,20, 'jitterbug_main$ + "::OnMobDead6";// PERE1
+	end;
+OnMobDead6:
+	if (mobcount('map_jtb$, 'jitterbug_main$ + "::OnMobDead6") == 0) {
+		sleep 1000;
+		enablenpc instance_npcname("Newoz#06");
+		enablenpc instance_npcname("Aigu#06");
+		enablenpc instance_npcname("Shaloshi#06");
+		enablenpc instance_npcname("Arang#06");
+	}
+	end;
+
+OnNextIs7:
+	'room = 7;
+	enablenpc instance_npcname("6 Door 1");
+	areamonster 'map_jtb$,94,96,131,131, "--ja--", 3069,10, 'jitterbug_main$ + "::OnMobDead7";// PERE1
+	areamonster 'map_jtb$,94,96,131,131, "--ja--", 3070,5,  'jitterbug_main$ + "::OnMobDead7";// PERE2
+	end;
+OnMobDead7:
+	if (mobcount('map_jtb$, 'jitterbug_main$ + "::OnMobDead7") == 0) {
+		sleep 1000;
+		enablenpc instance_npcname("Roel#07");
+		enablenpc instance_npcname("Runane#07");
+		enablenpc instance_npcname("Aigu#07");
+	}
+	end;
+
+OnNextIs8:
+	'room = 8;
+	enablenpc instance_npcname("7 Door 1");
+	areamonster 'map_jtb$,182,95,219,131, "--ja--", 3069,15, 'jitterbug_main$ + "::OnMobDead8";// PERE1
+	areamonster 'map_jtb$,182,95,219,131, "--ja--", 3070,5,  'jitterbug_main$ + "::OnMobDead8";// PERE2
+	end;
+OnMobDead8:
+	if (mobcount('map_jtb$, 'jitterbug_main$ + "::OnMobDead8") == 0) {
+		sleep 1000;
+		enablenpc instance_npcname("Mingmin#08");
+		enablenpc instance_npcname("Shaloshi#08");
+		enablenpc instance_npcname("Newoz#08");
+	}
+	end;
+
+OnNextIs9:
+	'room = 9;
+	enablenpc instance_npcname("8 Door 1");
+	areamonster 'map_jtb$,268,131,306,95, "--ja--", 3069,22, 'jitterbug_main$ + "::OnMobDead9";// PERE1
+	areamonster 'map_jtb$,268,131,306,95, "--ja--", 3070,5,  'jitterbug_main$ + "::OnMobDead9";// PERE2
+	end;
+OnMobDead9:
+	if (mobcount('map_jtb$, 'jitterbug_main$ + "::OnMobDead9") == 0) {
+		sleep 1000;
+		enablenpc instance_npcname("Newoz#09");
+		enablenpc instance_npcname("Lagi#09");
+		enablenpc instance_npcname("Shaloshi#09");
+	}
+	end;
+
+OnNextIs10:
+	'room = 10;
+	enablenpc instance_npcname("9 Door 1");
+	.@label$ = 'jitterbug_main$ + "::OnMobDead10";
+	areamonster 'map_jtb$,351,131,389,96, "--ja--", 3069,10, .@label$;// PERE1
+	areamonster 'map_jtb$,351,131,389,96, "--ja--", 3071,5,  .@label$;// PERE3
+	areamonster 'map_jtb$,351,131,389,96, "--ja--", 3108,1,  .@label$;// JITTERBUG1
+	end;
+OnMobDead10:
+	if (mobcount('map_jtb$, 'jitterbug_main$ + "::OnMobDead10") == 0) {
+		sleep 1000;
+		enablenpc instance_npcname("Newoz#10");
+		enablenpc instance_npcname("Shaloshi#10");
+		enablenpc instance_npcname("Roel#10");
+		enablenpc instance_npcname("Runane#10");
+	}
+	end;
+
+OnNextIs11:
+	'room = 11;
+	enablenpc instance_npcname("10 Door 1");
+	areamonster 'map_jtb$,11,218,48,182, "--ja--", 3069,10, 'jitterbug_main$ + "::OnMobDead11";// PERE1
+	areamonster 'map_jtb$,11,218,48,182, "--ja--", 3070,5,  'jitterbug_main$ + "::OnMobDead11";// PERE2
+	end;
+OnMobDead11:
+	if (mobcount('map_jtb$, 'jitterbug_main$ + "::OnMobDead11") == 0) {
+		sleep 1000;
+		enablenpc instance_npcname("Runane#11");
+		enablenpc instance_npcname("Roel#11");
+		enablenpc instance_npcname("Arang#11");
+		enablenpc instance_npcname("Aigu#11");
+		enablenpc instance_npcname("Mingmin#11");
+	}
+	end;
+
+OnNextIs12:
+	'room = 12;
+	enablenpc instance_npcname("11 Door 1");
+	areamonster 'map_jtb$,94,218,132,182, "--ja--", 3069,10, 'jitterbug_main$ + "::OnMobDead12";// PERE1
+	end;
+OnMobDead12:
+	if (mobcount('map_jtb$, 'jitterbug_main$ + "::OnMobDead12") == 0) {
+		sleep 1000;
+		enablenpc instance_npcname("Mingmin#12");
+	}
+	end;
+
+OnNextIs13:
+	'room = 13;
+	enablenpc instance_npcname("12 Door 1");
+	areamonster 'map_jtb$,180,217,218,182, "--ja--", 3069,15, 'jitterbug_main$ + "::OnMobDead13";// PERE1
+	areamonster 'map_jtb$,180,217,218,182, "--ja--", 3070,5,  'jitterbug_main$ + "::OnMobDead13";// PERE2
+	end;
+OnMobDead13:
+	if (mobcount('map_jtb$, 'jitterbug_main$ + "::OnMobDead13") == 0) {
+		sleep 1000;
+		enablenpc instance_npcname("Newoz#13");
+		enablenpc instance_npcname("Melody-Jack#13");
+	}
+	end;
+
+OnNextIs14:
+	'room = 14;
+	disablenpc instance_npcname("Melody-Jack#13");
+	enablenpc instance_npcname("13 Door 1");
+	.@label$ = 'jitterbug_main$ + "::OnMobDead14";
+	areamonster 'map_jtb$,268,216,305,181, "--ja--", 3069,15, .@label$;// PERE1
+	areamonster 'map_jtb$,268,216,305,181, "--ja--", 3070,5,  .@label$;// PERE2
+	areamonster 'map_jtb$,268,216,305,181, "--ja--", 3071,5,  .@label$;// PERE3
+	end;
+OnMobDead14:
+	if (mobcount('map_jtb$, 'jitterbug_main$ + "::OnMobDead14") == 0) {
+		sleep 1000;
+		enablenpc instance_npcname("Newoz#14");
+		enablenpc instance_npcname("Shaloshi#14");
+		enablenpc instance_npcname("Lagi#14");
+		enablenpc instance_npcname("Aigu#14");
+		enablenpc instance_npcname("Roel#14");
+		enablenpc instance_npcname("Mingmin#14");
+	}
+	end;
+
+OnNextIs15:
+	'room = 15;
+	enablenpc instance_npcname("14 Door 1");
+	.@label$ = 'jitterbug_main$ + "::OnMobDead15";
+	areamonster 'map_jtb$,358,212,388,182, "--ja--", 3069,20, .@label$;// PERE1
+	areamonster 'map_jtb$,358,212,388,182, "--ja--", 3070,10, .@label$;// PERE2
+	areamonster 'map_jtb$,358,212,388,182, "--ja--", 3109,1,  .@label$;// JITTERBUG2
+	end;
+OnMobDead15:
+	if (mobcount('map_jtb$, 'jitterbug_main$ + "::OnMobDead15") == 0) {
+		sleep 1000;
+		enablenpc instance_npcname("Newoz#15");
+		enablenpc instance_npcname("Mingmin#15");
+		enablenpc instance_npcname("Gelka#15");
+		enablenpc instance_npcname("Shaloshi#15");
+		enablenpc instance_npcname("Arang#15");
+		enablenpc instance_npcname("Runane#15");
+		enablenpc instance_npcname("Roter#15");
+		enablenpc instance_npcname("Roel#15");
+	}
+	end;
+
+OnNextIs16:
+	'room = 16;
+	enablenpc instance_npcname("15 Door 1");
+	.@label$ = 'jitterbug_main$ + "::OnMobDead16";
+	areamonster 'map_jtb$,13,300,47,267, "--ja--", 3069,10, .@label$;// PERE1
+	areamonster 'map_jtb$,13,300,47,267, "--ja--", 3070,10, .@label$;// PERE2
+	areamonster 'map_jtb$,13,300,47,267, "--ja--", 3071,10, .@label$;// PERE3
+	areamonster 'map_jtb$,13,300,47,267, "--ja--", 3072,5,  .@label$;// PERE4
+	end;
+OnMobDead16:
+	if (mobcount('map_jtb$, 'jitterbug_main$ + "::OnMobDead16") == 0) {
+		sleep 1000;
+		enablenpc instance_npcname("Newoz#16");
+		enablenpc instance_npcname("Mingmin#16");
+		enablenpc instance_npcname("Roter#16");
+	}
+	end;
+
+OnNextIs17:
+	'room = 17;
+	enablenpc instance_npcname("16 Door 1");
+	.@label$ = 'jitterbug_main$ + "::OnMobDead17";
+	areamonster 'map_jtb$,104,297,132,268, "--ja--", 3069,8, .@label$;// PERE1
+	areamonster 'map_jtb$,104,297,132,268, "--ja--", 3070,10,.@label$;// PERE2
+	areamonster 'map_jtb$,104,297,132,268, "--ja--", 3071,5, .@label$;// PERE3
+	areamonster 'map_jtb$,104,297,132,268, "--ja--", 3072,7, .@label$;// PERE4
+	end;
+OnMobDead17:
+	if (mobcount('map_jtb$, 'jitterbug_main$ + "::OnMobDead17") == 0) {
+		sleep 1000;
+		enablenpc instance_npcname("Shaloshi#17");
+		enablenpc instance_npcname("Runane#17");
+		enablenpc instance_npcname("Aigu#17");
+	}
+	end;
+
+OnNextIs18:
+	'room = 18;
+	enablenpc instance_npcname("17 Door 1");
+	.@label$ = 'jitterbug_main$ + "::OnMobDead18";
+	monster 'map_jtb$, 210, 272, "--ja--", 3069,1, .@label$;// PERE1
+	monster 'map_jtb$, 211, 273, "--ja--", 3071,1, .@label$;// PERE3
+	monster 'map_jtb$, 212, 272, "--ja--", 3072,1, .@label$;// PERE4
+	monster 'map_jtb$, 209, 273, "--ja--", 3072,1, .@label$;
+	monster 'map_jtb$, 213, 273, "--ja--", 3070,1, .@label$;// PERE2
+	monster 'map_jtb$, 211, 274, "--ja--", 3070,1, .@label$;
+	monster 'map_jtb$, 212, 275, "--ja--", 3070,1, .@label$;
+	monster 'map_jtb$, 213, 275, "--ja--", 3070,1, .@label$;
+	monster 'map_jtb$, 213, 276, "--ja--", 3070,1, .@label$;
+
+	areamonster 'map_jtb$,183,301,220,272, "--ja--", 3069,5, .@label$;// PERE1
+	areamonster 'map_jtb$,183,301,220,272, "--ja--", 3070,8, .@label$;// PERE2
+	areamonster 'map_jtb$,183,301,220,272, "--ja--", 3071,5, .@label$;// PERE3
+	areamonster 'map_jtb$,183,301,220,272, "--ja--", 3072,5, .@label$;// PERE4
+	areamonster 'map_jtb$,183,301,220,272, "--ja--", 3108,1, .@label$;// JITTERBUG1
+	end;
+OnMobDead18:
+	if (mobcount('map_jtb$, 'jitterbug_main$ + "::OnMobDead18") == 0) {
+		sleep 1000;
+		enablenpc instance_npcname("Shaloshi#18");
+		enablenpc instance_npcname("Runane#18");
+		enablenpc instance_npcname("Roel#18");
+	}
+	end;
+
+OnNextIs19:
+	'room = 19;
+	enablenpc instance_npcname("18 Door 1");
+	.@label$ = 'jitterbug_main$ + "::OnMobDead19";
+	areamonster 'map_jtb$,13,389,45,355, "--ja--", 3069,5, .@label$;// PERE1
+	areamonster 'map_jtb$,13,389,45,355, "--ja--", 3070,9, .@label$;// PERE2
+	areamonster 'map_jtb$,13,389,45,355, "--ja--", 3071,9, .@label$;// PERE3
+	areamonster 'map_jtb$,13,389,45,355, "--ja--", 3072,9, .@label$;// PERE4
+	end;
+OnMobDead19:
+	if (mobcount('map_jtb$, 'jitterbug_main$ + "::OnMobDead19") == 0) {
+		sleep 1000;
+		enablenpc instance_npcname("Newoz#19");
+		enablenpc instance_npcname("Melody-Jack#19");
+		enablenpc instance_npcname("Roter#19");
+		enablenpc instance_npcname("Mingmin#19");
+		enablenpc instance_npcname("Aigu#19");
+		enablenpc instance_npcname("Arang#19");
+		enablenpc instance_npcname("Lagi#19");
+		enablenpc instance_npcname("Gelka#19");
+	}
+	end;
+
+OnNextIs20:
+	'room = 20;
+	enablenpc instance_npcname("19 Door 1");
+	.@label$ = 'jitterbug_main$ + "::OnMobDead20";
+	areamonster 'map_jtb$,95,387,133,352, "--ja--", 3069,3, .@label$;// PERE1
+	areamonster 'map_jtb$,95,387,133,352, "--ja--", 3070,10, .@label$;// PERE2
+	areamonster 'map_jtb$,95,387,133,352, "--ja--", 3072,6, .@label$;// PERE4
+	end;
+OnMobDead20:
+	if (mobcount('map_jtb$, 'jitterbug_main$ + "::OnMobDead20") == 0) {
+		sleep 1000;
+		enablenpc instance_npcname("Roel#20");
+		enablenpc instance_npcname("Gelka#20");
+	}
+	end;
+
+OnNextIs21:
+	'room = 21;
+	enablenpc instance_npcname("20 Door 1");
+	.@label$ = 'jitterbug_main$ + "::OnMobDead21";
+	areamonster 'map_jtb$,182,387,219,354, "--ja--", 3069,10, .@label$;// PERE1
+	areamonster 'map_jtb$,182,387,219,354, "--ja--", 3070,10, .@label$;// PERE2
+	areamonster 'map_jtb$,182,387,219,354, "--ja--", 3071,10, .@label$;// PERE3
+	areamonster 'map_jtb$,182,387,219,354, "--ja--", 3072,10, .@label$;// PERE4
+	areamonster 'map_jtb$,182,387,219,354, "--ja--", 3109,1,  .@label$;// JITTERBUG2
+	end;
+OnMobDead21:
+	if (mobcount('map_jtb$, 'jitterbug_main$ + "::OnMobDead21") == 0) {
+		sleep 1000;
+		enablenpc instance_npcname("Newoz#21");
+		enablenpc instance_npcname("Melody-Jack#21");
+		enablenpc instance_npcname("Arang#21");
+		enablenpc instance_npcname("Gelka#21");
+		enablenpc instance_npcname("Mingmin#21");
+		enablenpc instance_npcname("Runane#21");
+		enablenpc instance_npcname("Roel#21");
+		enablenpc instance_npcname("Lagi#21");
+		enablenpc instance_npcname("Aigu#21");
+		enablenpc instance_npcname("Roter#21");
+		enablenpc instance_npcname("Shaloshi#21");
+	}
+	end;
+
+OnNextIs22:
+	'room = 22;
+	enablenpc instance_npcname("21 Door 1");
+	.@label$ = 'jitterbug_main$ + "::OnMobDead22";
+	monster 'map_jtb$, 288, 339, "--ja--", 3069,1, .@label$;// PERE1
+	monster 'map_jtb$, 288, 319, "--ja--", 3069,1, .@label$;
+	monster 'map_jtb$, 288, 309, "--ja--", 3069,1, .@label$;
+	monster 'map_jtb$, 287, 296, "--ja--", 3069,1, .@label$;
+	monster 'map_jtb$, 299, 295, "--ja--", 3069,1, .@label$;
+	monster 'map_jtb$, 310, 294, "--ja--", 3069,1, .@label$;
+	monster 'map_jtb$, 323, 295, "--ja--", 3069,1, .@label$;
+	monster 'map_jtb$, 334, 295, "--ja--", 3069,1, .@label$;
+	monster 'map_jtb$, 344, 295, "--ja--", 3069,1, .@label$;
+	monster 'map_jtb$, 353, 294, "--ja--", 3069,1, .@label$;
+	monster 'map_jtb$, 357, 300, "--ja--", 3069,1, .@label$;
+	monster 'map_jtb$, 357, 307, "--ja--", 3069,1, .@label$;
+	monster 'map_jtb$, 358, 317, "--ja--", 3069,1, .@label$;
+	monster 'map_jtb$, 358, 325, "--ja--", 3069,1, .@label$;
+	monster 'map_jtb$, 358, 338, "--ja--", 3069,1, .@label$;
+	end;
+OnMobDead22:
+	if (mobcount('map_jtb$, 'jitterbug_main$ + "::OnMobDead22") == 0) {
+		sleep 1000;
+		if ('room == 22) {
+			'room = 23;
+			enablenpc instance_npcname("22 Door 1");
+			enablenpc instance_npcname("Ferre#23");
+			enablenpc instance_npcname("Shaloshi#23");
+			enablenpc instance_npcname("Newoz#23");
+		}
+	}
+	end;
+
+OnNextIs23:
+	'room = 24;
+	disablenpc instance_npcname("22 Door 1");	// can't enter in the boss room anymore
+	disablenpc instance_npcname("Ferre#24");
+	disablenpc instance_npcname("Newoz#23");
+	disablenpc instance_npcname("Shaloshi#23");
+	donpcevent instance_npcname("Newoz#boss") + "::OnStart";
+
+	.@label$ = 'jitterbug_main$ + "::OnMobDead23";
+	for ( .@id = 3069; .@id < 3072; .@id++ ) {
+		monster 'map_jtb$,323,315, "--ja--", .@id, 1;// no label
+		monster 'map_jtb$,331,324, "--ja--", .@id, 1;
+		monster 'map_jtb$,322,338, "--ja--", .@id, 1;
+		monster 'map_jtb$,314,325, "--ja--", .@id, 1;
+	}
+	monster 'map_jtb$,322,335, "覺醒的菲爾", 3073,1, .@label$;	// GRAND_PERE
+	'boss_id = $@mobid[0];
+	end;
+OnMobDead23:
+	if (mobcount('map_jtb$, 'jitterbug_main$ + "::OnMobDead23") == 0) {
+		// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+		.@su_iid = instance_id();
+		if (!playerattached()) {
+			.@su_n = getmapunits(BL_PC, 'map_jtb$, .@su_pc);
+			if (.@su_n > 0) attachrid(.@su_pc[0]);
+		}
+		if (playerattached() && !getd("$@SUDONE_" + .@su_iid)) {
+			setd "$@SUDONE_" + .@su_iid, 1;
+			callfunc "F_InstanceReward", 2, 7, 45, "JTB", 1;
+		}
+		sleep 1000;
+		donpcevent instance_npcname("Newoz#boss") + "::OnStop";
+		enablenpc instance_npcname("Newoz#24");
+		enablenpc instance_npcname("Shaloshi#24");
+		enablenpc instance_npcname("Ferre#25");
+		'boss_id = 0;
+	}
+	end;
+
+OnNextIs5:
+	'room = 25;
+	enablenpc instance_npcname("23 Door 1");// note: dead players are not warped
+	enablenpc instance_npcname("Newoz#05");
+	enablenpc instance_npcname("Melody-Jack#05");
+	enablenpc instance_npcname("Gelka#05");
+	enablenpc instance_npcname("Runane#05");
+	enablenpc instance_npcname("Roter#05");
+	enablenpc instance_npcname("Aigu#05");
+	enablenpc instance_npcname("Lagi#05");
+	enablenpc instance_npcname("Arang#05");
+	enablenpc instance_npcname("Roel#05");
+	enablenpc instance_npcname("Mingmin#05");
+	end;
+
+
+OnInstanceInit:
+	// false: some npcs are not disabled when choosing 'Hurry' (official)
+	// true: disable the npcs
+	'additionnal_option = false;
+
+	'room = 1;
+	'boss_id = 0;
+	'map_jtb$ = instance_mapname("1@jtb");
+	'jitterbug_main$ = instance_npcname("#jitterbug_main");
+
+	// warps
+	disablenpc instance_npcname("1 Door 1");
+	disablenpc instance_npcname("2 Door 1");
+	disablenpc instance_npcname("3 Door 1");
+	disablenpc instance_npcname("4 Door 1");
+	disablenpc instance_npcname("6 Door 1");
+	disablenpc instance_npcname("7 Door 1");
+	disablenpc instance_npcname("8 Door 1");
+	disablenpc instance_npcname("9 Door 1");
+	disablenpc instance_npcname("10 Door 1");
+	disablenpc instance_npcname("11 Door 1");
+	disablenpc instance_npcname("12 Door 1");
+	disablenpc instance_npcname("13 Door 1");
+	disablenpc instance_npcname("14 Door 1");
+	disablenpc instance_npcname("15 Door 1");
+	disablenpc instance_npcname("16 Door 1");
+	disablenpc instance_npcname("17 Door 1");
+	disablenpc instance_npcname("18 Door 1");
+	disablenpc instance_npcname("19 Door 1");
+	disablenpc instance_npcname("20 Door 1");
+	disablenpc instance_npcname("21 Door 1");
+	disablenpc instance_npcname("22 Door 1");
+	disablenpc instance_npcname("23 Door 1");
+	disablenpc instance_npcname("24 Door 1");
+
+	// Room 2
+	disablenpc instance_npcname("Aigu#02");
+	disablenpc instance_npcname("???#02");
+	disablenpc instance_npcname("Runane#02");
+
+	// Room 3
+	disablenpc instance_npcname("Roter#03");
+	disablenpc instance_npcname("Gelka#03");
+
+	// Room 4
+	disablenpc instance_npcname("???#04");
+
+	// Room 6
+	disablenpc instance_npcname("Newoz#06");
+	disablenpc instance_npcname("Aigu#06");
+	disablenpc instance_npcname("Shaloshi#06");
+	disablenpc instance_npcname("Arang#06");
+
+	// Room 7
+	disablenpc instance_npcname("Roel#07");
+	disablenpc instance_npcname("Runane#07");
+	disablenpc instance_npcname("Aigu#07");
+
+	// Room 8
+	disablenpc instance_npcname("Mingmin#08");
+	disablenpc instance_npcname("Shaloshi#08");
+	disablenpc instance_npcname("Newoz#08");
+
+	// Room 9 (menu affects the boss encounter in the next room)
+	disablenpc instance_npcname("Newoz#09");
+	disablenpc instance_npcname("Lagi#09");
+	disablenpc instance_npcname("Shaloshi#09");
+
+	// Room 10
+	disablenpc instance_npcname("Newoz#10");
+	disablenpc instance_npcname("Shaloshi#10");
+	disablenpc instance_npcname("Roel#10");
+	disablenpc instance_npcname("Runane#10");
+
+	// Room 11
+	disablenpc instance_npcname("Runane#11");
+	disablenpc instance_npcname("Roel#11");
+	disablenpc instance_npcname("Arang#11");
+	disablenpc instance_npcname("Aigu#11");
+	disablenpc instance_npcname("Mingmin#11");
+
+	// Room 12
+	disablenpc instance_npcname("Mingmin#12");
+
+	// Room 13
+	disablenpc instance_npcname("Newoz#13");
+	disablenpc instance_npcname("Melody-Jack#13");
+
+	// Room 14 (menu affects the boss encounter in the next room)
+	disablenpc instance_npcname("Newoz#14");
+	disablenpc instance_npcname("Shaloshi#14");
+	disablenpc instance_npcname("Lagi#14");
+	disablenpc instance_npcname("Aigu#14");
+	disablenpc instance_npcname("Roel#14");
+	disablenpc instance_npcname("Mingmin#14");
+
+	// Room 15
+	disablenpc instance_npcname("Newoz#15");
+	disablenpc instance_npcname("Mingmin#15");
+	disablenpc instance_npcname("Gelka#15");
+	disablenpc instance_npcname("Shaloshi#15");
+	disablenpc instance_npcname("Arang#15");
+	disablenpc instance_npcname("Runane#15");
+	disablenpc instance_npcname("Roter#15");
+	disablenpc instance_npcname("Roel#15");
+
+	// Room 16
+	disablenpc instance_npcname("Newoz#16");
+	disablenpc instance_npcname("Mingmin#16");
+	disablenpc instance_npcname("Roter#16");
+
+	// Room 17 (menu affects the boss encounter in the next room)
+	disablenpc instance_npcname("Shaloshi#17");
+	disablenpc instance_npcname("Runane#17");
+	disablenpc instance_npcname("Aigu#17");
+
+	// Room 18
+	disablenpc instance_npcname("Shaloshi#18");
+	disablenpc instance_npcname("Runane#18");
+	disablenpc instance_npcname("Roel#18");
+
+	// Room 19
+	disablenpc instance_npcname("Newoz#19");
+	disablenpc instance_npcname("Melody-Jack#19");
+	disablenpc instance_npcname("Roter#19");
+	disablenpc instance_npcname("Mingmin#19");
+	disablenpc instance_npcname("Aigu#19");
+	disablenpc instance_npcname("Arang#19");
+	disablenpc instance_npcname("Lagi#19");
+	disablenpc instance_npcname("Gelka#19");
+
+	// Room 20 (menu affects the boss encounter in the next room)
+	disablenpc instance_npcname("Roel#20");
+	disablenpc instance_npcname("Gelka#20");
+
+	// Room 21 (menu affects the boss encounter in the boss room)
+	disablenpc instance_npcname("Newoz#21");
+	disablenpc instance_npcname("Melody-Jack#21");
+	disablenpc instance_npcname("Arang#21");
+	disablenpc instance_npcname("Gelka#21");
+	disablenpc instance_npcname("Mingmin#21");
+	disablenpc instance_npcname("Runane#21");
+	disablenpc instance_npcname("Roel#21");
+	disablenpc instance_npcname("Lagi#21");
+	disablenpc instance_npcname("Aigu#21");
+	disablenpc instance_npcname("Roter#21");
+	disablenpc instance_npcname("Shaloshi#21");
+	disablenpc instance_npcname("Ferre#21");
+	disablenpc instance_npcname("Ferre#22");
+
+	// Boss room entrance
+	disablenpc instance_npcname("Ferre#23");
+	disablenpc instance_npcname("Ferre#24");
+	disablenpc instance_npcname("Shaloshi#23");
+	disablenpc instance_npcname("Newoz#23");
+	disablenpc instance_npcname("Newoz#boss");
+
+	// Boss room - boss dead
+	disablenpc instance_npcname("Newoz#24");
+	disablenpc instance_npcname("Shaloshi#24");
+	disablenpc instance_npcname("Roter#24");
+	disablenpc instance_npcname("Gelka#24");
+	disablenpc instance_npcname("Mingmin#24");
+	disablenpc instance_npcname("Aigu#24");
+	disablenpc instance_npcname("Lagi#24");
+	disablenpc instance_npcname("Arang#24");
+	disablenpc instance_npcname("Runane#24");
+	disablenpc instance_npcname("Roel#24");
+	disablenpc instance_npcname("Melody-Jack#24");
+	disablenpc instance_npcname("Ferre#25");
+
+	// Exit
+	disablenpc instance_npcname("Newoz#05");
+	disablenpc instance_npcname("Melody-Jack#05");
+	disablenpc instance_npcname("Gelka#05");
+	disablenpc instance_npcname("Runane#05");
+	disablenpc instance_npcname("Roter#05");
+	disablenpc instance_npcname("Aigu#05");
+	disablenpc instance_npcname("Lagi#05");
+	disablenpc instance_npcname("Arang#05");
+	disablenpc instance_npcname("Roel#05");
+	disablenpc instance_npcname("Mingmin#05");
+	end;
+}
+//============================================================
+// 普隆德拉快速入口：夢魘吉特巴
+//============================================================
+prontera,70,58,4	script	夢魘吉特巴	4_F_IU,{
+	.@md_name$ = "Nightmarish Jitterbug";
+	.@disp$ = "夢魘吉特巴";
+	mes "[明敏]";
+	mes "這裡是^0000FF" + .@disp$ + "^000000快速入口。";
+	mes "需求等級：Lv 120 以上｜無冷卻｜材料每帳號每日 1 次（04:00 重置）";
+	mes "產出吉特巴的牙齒、音樂飾品與覺醒吉特巴卡片";
+	if (BaseLevel < 120) {
+		mes "^FF0000需要基本等級 120 以上才可挑戰。^000000";
+		close;
+	}
+	if (getcharid(1) < 1) {
+		mes "^FF0000請先組成隊伍（1 人亦可）再前來挑戰。^000000";
+		close;
+	}
+	.@reenter = callfunc("F_REInstCanReenter", .@md_name$);
+	if (checkquest(13182,PLAYTIME) >= 0) erasequest 13182; // FreeRO daily-count: no cooldown
+	.@pt = checkquest(13182, PLAYTIME);
+	if (.@pt == 2) {
+		erasequest 13182;
+		.@pt = -1;
+	}
+	if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+		mes "^FF0000你目前仍在冷卻時間中（每日 04:00 重置）。^000000";
+		close;
+	}
+	next;
+	.@menu$ = (is_party_leader() ? "開啟副本" : "") + ":進入副本:取消";
+	switch( select(.@menu$) ) {
+	case 1:
+		if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+			mes "[明敏]";
+			mes "^FF0000你目前仍在冷卻時間中。^000000";
+			close;
+		}
+		if (instance_create(.@md_name$) < 0) {
+			mes "[明敏]";
+			mes "^FF0000副本建立失敗，請確認隊伍尚未開啟其他副本。^000000";
+			close;
+		}
+		mes "[明敏]";
+		mes "副本已開啟！請選擇「進入副本」出發。";
+		close;
+	case 2:
+		switch( instance_enter(.@md_name$) ) {
+		case IE_NOMEMBER:
+			mes "[明敏]";
+			mes "^FF0000請先組成隊伍。^000000";
+			close;
+		case IE_NOINSTANCE:
+			mes "[明敏]";
+			mes "^FF0000隊伍尚未開啟此副本，請由隊長先開啟。^000000";
+			close;
+		case IE_OTHER:
+			mes "[明敏]";
+			mes "^FF0000發生未知錯誤，請稍後再試。^000000";
+			close;
+		case IE_OK:
+			if (!.@reenter) {
+				setquest 13182;
+				callfunc "F_REInstMarkEntered", .@md_name$;
+			}
+			callfunc "F_REInstPullParty", .@md_name$, "prontera", 120, 13182, 0, 0, 0;
+			end;
+		}
+	default:
+		close;
+	}
+OnInit:
+	waitingroom "[T2] 夢魘吉特巴",0;
+	end;
+}

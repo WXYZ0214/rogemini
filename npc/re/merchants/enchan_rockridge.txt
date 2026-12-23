@@ -1,0 +1,533 @@
+//===== rAthena Script =======================================
+//= Rock Ridge npcs
+//===== Description: =========================================
+//= [Official Conversion]
+//= Enchant npcs on Rockridge.
+//===== Changelogs: ==========================================
+//= 1.0 First version. [Capuche]
+//============================================================
+
+// enchant npc
+har_in01,17,74,7	script	Contraband Processor#pa	4_DR_SOLDIER,{
+	if (checkweight(1201,1) == 0) {
+		mes "我身上的道具種類太多了。得先減輕背包才行。";
+		close;
+	}
+	if ((MaxWeight - Weight) < 10000) {
+		mes "我負重過重了。最好先減輕背包。";
+		close;
+	}
+	disable_items;
+	mes "[違禁品加工師]";
+	mes "你試過用岩石嶺硬幣購買違禁品道具嗎？我可以讓你的違禁品道具變得更好。";
+	next;
+	.@reset = select( "變得更好？怎麼做？", "為違禁品道具附魔。", "重置違禁品道具的附魔等級。" ) - 2;
+	if (.@reset == -1) {
+		mes "[違禁品加工師]";
+		mes "啊，我們以前見過嗎？我每天遇到太多人，記不住每個人的臉。讓我幫你跟上狀況。";
+		next;
+		mes "[違禁品加工師]";
+		mes "我可以為你用岩石嶺硬幣購買的裝備附魔：鎧甲和披肩最多 3 個插槽，飾品最多 2 個插槽。";
+		next;
+		mes "[違禁品加工師]";
+		mes "附魔和重置都是每個插槽收 2 枚岩石嶺硬幣。";
+		next;
+		mes "[違禁品加工師]";
+		mes "喔，還要注意這些違禁品道具很容易損毀，重置的時候尤其如此。";
+		close;
+	}
+	switch( select( "取消", "鎧甲", "披肩", "飾品（右邊插槽）" ) ) {
+	case 1:
+		mes "[違禁品加工師]";
+		mes "你真傻。";
+		close;
+	case 2:
+		.@part = EQI_ARMOR;
+		break;
+	case 3:
+		.@part = EQI_GARMENT;
+		break;
+	case 4:
+		.@part = EQI_ACC_R;
+		break;
+	}
+	.@equip_id = getequipid(.@part);
+	switch( .@equip_id ) {
+	case 15176:	// Vigilante_Suit
+	case 15177:	// Elemental_Robe
+	case 15178:	// Golden_Ninja_Suit
+	case 15179:	// Mine_Worker's_Vest
+	case 15180:	// Hippie Clothes
+
+	case 20820:	// Elemental_Cape
+	case 20821:	// Golden_Scarf
+	case 20822:	// Mine_Worker's_Backpack
+
+	case 28441:	// Vigilante_Badge
+	case 28442:	// Hippie_Feather
+		break;
+	case -1:
+		mes "[違禁品加工師]";
+		mes "為什麼要浪費我的時間？先去把裝備穿上。";
+		close;
+	default:
+		mes "[違禁品加工師]";
+		mes "這種道具我不處理。";
+		close;
+	}
+	.@refine = getequiprefinerycnt(.@part);
+	setarray .@card[0], getequipcardid(.@part,0), getequipcardid(.@part,1), getequipcardid(.@part,2), getequipcardid(.@part,3);
+	copyarray .@tmp_card[0], .@card[0], 4;
+	if ((.@card[1] && getiteminfo(.@card[1], ITEMINFO_SUBTYPE) == CARD_NORMAL) || (.@card[2] && getiteminfo(.@card[2], ITEMINFO_SUBTYPE) == CARD_NORMAL) || (.@card[3] && getiteminfo(.@card[3], ITEMINFO_SUBTYPE) == CARD_NORMAL)) {// armor enchant system custom check
+		mes "[違禁品加工師]";
+		mes "發生了異常狀況。";
+		close;
+	}
+	switch( .@reset ) {
+	case TRUE:
+		if (.@card[3] == 0) {
+			mes "[違禁品加工師]";
+			mes "這件還沒附魔。你要我重置什麼？";
+			close;
+		}
+		mes "[違禁品加工師]";
+		mes "喔，你真的要重置嗎？就像我之前說的，違禁品「巡守隊徽章」很容易損毀。";
+		if (select( "我晚點再來。", "來吧。" ) == 1) {
+			mes "[違禁品加工師]";
+			mes "好吧，改變主意的話再來。";
+			close;
+		}
+		if (.@part == EQI_ACC_R)
+			.@chance_of_breaking_on_reset = 45;
+		else
+			.@chance_of_breaking_on_reset = 30;
+		.@card[1] = .@card[2] = .@card[3] = 0;
+		break;
+	case FALSE:
+		switch( .@part ) {
+		case EQI_ARMOR:
+		case EQI_GARMENT:
+			if (.@card[1] > 0) {
+				mes "[違禁品加工師]";
+				mes "這件已經附魔到上限了。也許你該重置它。";
+				close;
+			}
+			if (.@card[3] == 0)
+				.@enchant_slot = 3;
+			else if (.@card[2] == 0)
+				.@enchant_slot = 2;
+			else
+				.@enchant_slot = 1;
+			if (.@refine >= 9) {
+				.@r = rand(1,215);
+				if (.@r < 16) .@card[.@enchant_slot] = getiteminfo("Agility2", ITEMINFO_ID);
+				else if (.@r < 31) .@card[.@enchant_slot] = getiteminfo("Dexterity2", ITEMINFO_ID);
+				else if (.@r < 46) .@card[.@enchant_slot] = getiteminfo("Strength2", ITEMINFO_ID);
+				else if (.@r < 61) .@card[.@enchant_slot] = getiteminfo("Inteligence2", ITEMINFO_ID);
+				else if (.@r < 76) .@card[.@enchant_slot] = getiteminfo("Def20", ITEMINFO_ID);
+				else if (.@r < 91) .@card[.@enchant_slot] = getiteminfo("Mdef5", ITEMINFO_ID);
+				else if (.@r < 106) .@card[.@enchant_slot] = getiteminfo("Critical3", ITEMINFO_ID);
+				else if (.@r < 121) .@card[.@enchant_slot] = getiteminfo("Evasion6", ITEMINFO_ID);
+				else if (.@r < 135) .@card[.@enchant_slot] = getiteminfo("Expert_Archer1", ITEMINFO_ID);
+				else if (.@r < 149) .@card[.@enchant_slot] = getiteminfo("Fatal1", ITEMINFO_ID);
+				else if (.@r < 163) .@card[.@enchant_slot] = getiteminfo("Spell1", ITEMINFO_ID);
+				else if (.@r < 173) .@card[.@enchant_slot] = getiteminfo("Expert_Archer2", ITEMINFO_ID);
+				else if (.@r < 183) .@card[.@enchant_slot] = getiteminfo("Fatal2", ITEMINFO_ID);
+				else if (.@r < 193) .@card[.@enchant_slot] = getiteminfo("Spell2", ITEMINFO_ID);
+				else if (.@r < 197) .@card[.@enchant_slot] = getiteminfo("Expert_Archer3", ITEMINFO_ID);
+				else if (.@r < 201) .@card[.@enchant_slot] = getiteminfo("Fatal3", ITEMINFO_ID);
+				else if (.@r < 205) .@card[.@enchant_slot] = getiteminfo("Spell3", ITEMINFO_ID);
+				else if (.@r < 209) .@card[.@enchant_slot] = getiteminfo("Attack_Delay_1", ITEMINFO_ID);
+				else if (.@r < 210) .@card[.@enchant_slot] = getiteminfo("Expert_Archer4", ITEMINFO_ID);
+				else if (.@r < 211) .@card[.@enchant_slot] = getiteminfo("Fatal4", ITEMINFO_ID);
+				else if (.@r < 212) .@card[.@enchant_slot] = getiteminfo("Spell4", ITEMINFO_ID);
+				else .@card[.@enchant_slot] = getiteminfo("Attack_Delay_2", ITEMINFO_ID);
+			}
+			else {
+				.@r = rand(1,206);
+				if (.@r < 14) .@card[.@enchant_slot] = getiteminfo("Agility1", ITEMINFO_ID);
+				else if (.@r < 27) .@card[.@enchant_slot] = getiteminfo("Dexterity1", ITEMINFO_ID);
+				else if (.@r < 40) .@card[.@enchant_slot] = getiteminfo("Strength1", ITEMINFO_ID);
+				else if (.@r < 53) .@card[.@enchant_slot] = getiteminfo("Inteligence1", ITEMINFO_ID);
+				else if (.@r < 66) .@card[.@enchant_slot] = getiteminfo("Def15", ITEMINFO_ID);
+				else if (.@r < 79) .@card[.@enchant_slot] = getiteminfo("Mdef2", ITEMINFO_ID);
+				else if (.@r < 92) .@card[.@enchant_slot] = getiteminfo("Critical1", ITEMINFO_ID);
+				else if (.@r < 105) .@card[.@enchant_slot] = getiteminfo("Evasion3", ITEMINFO_ID);
+				else if (.@r < 114) .@card[.@enchant_slot] = getiteminfo("Agility2", ITEMINFO_ID);
+				else if (.@r < 123) .@card[.@enchant_slot] = getiteminfo("Dexterity2", ITEMINFO_ID);
+				else if (.@r < 132) .@card[.@enchant_slot] = getiteminfo("Strength2", ITEMINFO_ID);
+				else if (.@r < 141) .@card[.@enchant_slot] = getiteminfo("Inteligence2", ITEMINFO_ID);
+				else if (.@r < 150) .@card[.@enchant_slot] = getiteminfo("Def20", ITEMINFO_ID);
+				else if (.@r < 159) .@card[.@enchant_slot] = getiteminfo("Mdef5", ITEMINFO_ID);
+				else if (.@r < 168) .@card[.@enchant_slot] = getiteminfo("Critical3", ITEMINFO_ID);
+				else if (.@r < 177) .@card[.@enchant_slot] = getiteminfo("Evasion6", ITEMINFO_ID);
+				else if (.@r < 184) .@card[.@enchant_slot] = getiteminfo("Expert_Archer1", ITEMINFO_ID);
+				else if (.@r < 191) .@card[.@enchant_slot] = getiteminfo("Fatal1", ITEMINFO_ID);
+				else if (.@r < 198) .@card[.@enchant_slot] = getiteminfo("Spell1", ITEMINFO_ID);
+				else if (.@r < 201) .@card[.@enchant_slot] = getiteminfo("Expert_Archer2", ITEMINFO_ID);
+				else if (.@r < 204) .@card[.@enchant_slot] = getiteminfo("Fatal2", ITEMINFO_ID);
+				else .@card[.@enchant_slot] = getiteminfo("Spell2", ITEMINFO_ID);
+			}
+			break;
+		case EQI_ACC_R:
+			if (.@card[2] > 0) {
+				mes "[違禁品加工師]";
+				mes "這件已經附魔到上限了。也許你該重置它。";
+				close;
+			}
+			if (.@card[3] == 0)
+				.@enchant_slot = 3;
+			else
+				.@enchant_slot = 2;
+			.@r = rand(1,236);
+			if (.@r < 16) .@card[.@enchant_slot] = getiteminfo("Agility1", ITEMINFO_ID);
+			else if (.@r < 31) .@card[.@enchant_slot] = getiteminfo("Dexterity1", ITEMINFO_ID);
+			else if (.@r < 46) .@card[.@enchant_slot] = getiteminfo("Strength1", ITEMINFO_ID);
+			else if (.@r < 61) .@card[.@enchant_slot] = getiteminfo("Inteligence1", ITEMINFO_ID);
+			else if (.@r < 76) .@card[.@enchant_slot] = getiteminfo("Vitality1", ITEMINFO_ID);
+			else if (.@r < 91) .@card[.@enchant_slot] = getiteminfo("Luck1", ITEMINFO_ID);
+			else if (.@r < 106) .@card[.@enchant_slot] = getiteminfo("HP100", ITEMINFO_ID);
+			else if (.@r < 121) .@card[.@enchant_slot] = getiteminfo("SP50", ITEMINFO_ID);
+			else if (.@r < 131) .@card[.@enchant_slot] = getiteminfo("Agility2", ITEMINFO_ID);
+			else if (.@r < 141) .@card[.@enchant_slot] = getiteminfo("Dexterity2", ITEMINFO_ID);
+			else if (.@r < 151) .@card[.@enchant_slot] = getiteminfo("Strength2", ITEMINFO_ID);
+			else if (.@r < 161) .@card[.@enchant_slot] = getiteminfo("Inteligence2", ITEMINFO_ID);
+			else if (.@r < 171) .@card[.@enchant_slot] = getiteminfo("Vitality2", ITEMINFO_ID);
+			else if (.@r < 181) .@card[.@enchant_slot] = getiteminfo("Luck2", ITEMINFO_ID);
+			else if (.@r < 191) .@card[.@enchant_slot] = getiteminfo("HP200", ITEMINFO_ID);
+			else if (.@r < 201) .@card[.@enchant_slot] = getiteminfo("SP100", ITEMINFO_ID);
+			else if (.@r < 208) .@card[.@enchant_slot] = getiteminfo("Expert_Archer1", ITEMINFO_ID);
+			else if (.@r < 215) .@card[.@enchant_slot] = getiteminfo("Spell1", ITEMINFO_ID);
+			else if (.@r < 222) .@card[.@enchant_slot] = getiteminfo("Fighting_Spirit1", ITEMINFO_ID);
+			else if (.@r < 229) .@card[.@enchant_slot] = getiteminfo("Attack_Delay_1", ITEMINFO_ID);
+			else if (.@r < 236) .@card[.@enchant_slot] = getiteminfo("Fatal1", ITEMINFO_ID);
+			else .@card[.@enchant_slot] = getiteminfo("Atk_Speed1", ITEMINFO_ID);
+			break;
+		default:
+			mes "[違禁品加工師]";
+			mes "你剛才是不是想換裝備？";
+			close;
+		}
+		break;
+	}
+	if (countitem(25250) < 2) {
+		mes "[違禁品加工師]";
+		mes "這項服務我要收 2 枚岩石嶺硬幣。帶來給我。";
+		close;
+	}
+	delitem 25250,2;// Rock_Ridge_Coin
+
+	// anti-hack
+	if (callfunc("F_IsEquipIDHack", .@part, .@equip_id) || callfunc("F_IsEquipRefineHack", .@part, .@refine) || callfunc("F_IsEquipCardHack", .@part, .@tmp_card[0], .@tmp_card[1], .@tmp_card[2], .@tmp_card[3]))
+		close;
+
+	if (rand(100) < .@chance_of_breaking_on_reset) {
+		delequip .@part;
+		specialeffect2 EF_LORD;
+		mes "[違禁品加工師]";
+		mes "啊，結果不太順利。";
+		mes "唉，算我倒楣。";
+		close;
+	}
+	specialeffect2 EF_REPAIRWEAPON;
+	// 2026-12-13 enchant_keep2: edit card slots in place (old delequip+getitem2 wiped random options/bound/grade/unique id)
+	.@ek_ix = getequipidx(.@part);
+	if (.@ek_ix < 0 || getequipid(.@part) != .@equip_id) {
+		mes "裝備已變更，請聯絡 GM。";
+		close;
+	}
+	unequipidx .@ek_ix;
+	setarray .@ek_c[0], .@card[0], .@card[1], .@card[2], .@card[3];
+	for (.@ek_k = 0; .@ek_k < 4; ++.@ek_k) {
+		if (getinventoryinfo(.@ek_ix, 6 + .@ek_k) != .@ek_c[.@ek_k]) {
+			if (setinventoryinfo(.@ek_ix, 6 + .@ek_k, .@ek_c[.@ek_k], 4) != 1)
+				logmes "enchant_keep2 FAIL idx=" + .@ek_ix + " slot=" + .@ek_k + " card=" + .@ek_c[.@ek_k];
+		}
+	}
+	mes "[違禁品加工師]";
+	mes "完成了。確認看看吧。";
+	close;
+}
+
+
+har_in01,24,69,3	script	Affable Lady#rockridge0	1_F_MERCHANT_02,{
+	if (checkweight(1301,3) == 0) {
+		mes "[和藹的女士]";
+		mes "你能帶這麼多東西，一定很強壯。";
+		next;
+		mes "[和藹的女士]";
+		mes "如果你想減輕背包，往警長辦公室的方向有卡普拉職員。";
+		close;
+	}
+	mes "[和藹的女士]";
+	mes "你是冒險者。我喜歡像你這樣有熱情的人。";
+	mes "那麼，你是為了^0000CD那個^000000來的嗎？";
+	next;
+	if (select( "為了什麼？", "是的。" ) == 1) {
+		mes "[和藹的女士]";
+		mes "哼，別裝作不知道。我說的是在岩石嶺可以買到的特殊裝備。";
+		next;
+		mes "[和藹的女士]";
+		mes "鎧甲商人每週五都會進新貨，而且每次一進貨就幾乎賣光。";
+		close;
+	}
+	mes "[和藹的女士]";
+	mes "*呵呵*你想要哪一種：^0000CD肩膀^000000用的，還是^0000CD脖子或胸前^000000用的？";
+	next;
+	switch( select( "嗯……隨便。", "我要肩膀用的", "我要脖子或胸前用的" ) ) {
+	case 1:
+		mes "[和藹的女士]";
+		mes "*呵呵*當然，年輕人不管穿什麼都好看。";
+		mes "不過如果你想要特別一點的東西，去鎧甲商店看看吧。";
+		close;
+	case 2:
+		mes "[和藹的女士]";
+		mes "挑一個你喜歡的，我來跟你介紹。";
+		mes "所有裝備不分種類，一律是^0000CD3,000,000 Zeny^000000。";
+		next;
+		.@cost = 3000000;
+		setarray .@item_id[0],20820,20821,20822;
+		setarray .@item_name$[0], "元素披肩", "黃金圍巾", "礦工背包";
+		.@s = select( "元素披肩", "黃金圍巾", "礦工背包", "我不知道你在說什麼。" ) - 1;
+		break;
+	case 3:
+		mes "[和藹的女士]";
+		mes "挑一個你喜歡的，我來跟你介紹。";
+		mes "所有裝備不分種類，一律是^0000CD1,500,000 Zeny^000000。";
+		next;
+		.@cost = 1500000;
+		setarray .@item_id[0],28441,28442;
+		setarray .@item_name$[0], "巡守隊徽章", "嬉皮羽毛手鐲";
+		.@s = select( "巡守隊徽章", "嬉皮羽毛手鐲", "我不知道你在說什麼。" ) - 1;
+		break;
+	}
+	if (.@item_id[.@s] == 0) {
+		mes "[和藹的女士]";
+		mes "哎呀，看來你太單純了，聽不懂我剛才說的話。";
+		mes "為了你自己好，還是忘了吧。";
+		close;
+	}
+	mes "[和藹的女士]";
+	mes "啊，你對";
+	mes "[" + mesitemlink( .@item_id[.@s], false, .@item_name$[.@s] ) + "].";
+	mes "點擊名稱可以查看詳細說明。";
+	mes "就像我說的，是^0000CD3,000,000 Zeny^000000。要買嗎？";
+	next;
+	if (select( "是。", "否。" ) == 2) {
+		mes "[和藹的女士]";
+		mes "哼。原來我對一個不想買的人白費唇舌了。";
+		mes "每一件裝備都有它的故事，如果你不帶走它，說不定它會記恨喔。";
+		next;
+		mes "[和藹的女士]";
+		mes "我建議你別把這件事告訴別人，";
+		mes "並答應我你會再回來。我會替你保留這件裝備。";
+		close;
+	}
+	if (Zeny < .@cost) {
+		mes "[和藹的女士]";
+		mes "哎呀，你的錢不夠買這個。";
+		mes "不如晚點再來？我隨時都在。";
+		close;
+	}
+	mes "[和藹的女士]";
+	mes "好的。這是你的" + .@item_name$[.@s] + ".";
+	Zeny = Zeny - .@cost;
+	getitem .@item_id[.@s],1;
+	next;
+	mes "[和藹的女士]";
+	mes "人們常常被先入為主的觀念誤導。大多數人都想不到像我這樣的老婆婆會賣這麼特別的道具。";
+	mes "還想要更多裝備的話再來吧。我隨時都在。*呵呵*";
+	close;
+}
+
+har_in01,34,81,5	script	Howard#rr	4_M_TATIO,{
+	if (checkweight(1301,1) == 0) {
+		mes "[霍華德]";
+		mes "呃，你帶的東西真多。";
+		mes "你不如先";
+		mes "減輕背包吧？";
+		close;
+	}
+	mes "[霍華德]";
+	mes "您好。今天需要什麼幫忙？";
+	next;
+	if (countitem(25250) < 1) {
+		mes "[霍華德]";
+		mes "嗯，你沒有硬幣。";
+		mes "你不如先去收集一些？";
+		close;
+	}
+	mes "[霍華德]";
+	mes "啊，你有硬幣。";
+	mes "感謝你對岩石嶺的幫忙。";
+	mes "隨便看看有沒有想要的東西。";
+	next;
+	mes "[霍華德]";
+	mes "你想要什麼？";
+	next;
+	setarray .@data$[0],
+		 24, 15176, "巡守隊服裝",	// <cost>, <item ID>, <item name>
+		 24, 15177, "元素長袍",
+		 24, 15178, "黃金忍者服",
+		 24, 15179, "礦工背心",
+		 24, 15180, "嬉皮服裝",
+		150, 20834, "流浪者披肩",
+		150, 22131, "馬刺長靴",
+		180, 16060, "酒瓶",
+		300, 26107, "長老手杖",
+		100, 31140, "(服飾)黑色荒野之帽",
+		100, 31141, "(服飾)仙人掌胸花";
+
+	.@size = getarraysize(.@data$);
+	for ( .@i = 0; .@i < .@size; .@i += 3 )
+		.@menu$ += .@data$[.@i+2] + ":";
+	.@s = ( select(.@menu$) - 1 ) * 3;
+
+	mes "[霍華德]";
+	mes mesitemlink( atoi( .@data$[.@s+1] ), false, .@data$[.@s+2] ) + "，了解了。";
+	mes "這樣是" + .@data$[.@s] + "枚岩石嶺硬幣。";
+	mes "你確定要這個道具嗎？";
+	next;
+	if (select( "是。", "否。" ) == 2) {
+		mes "[霍華德]";
+		mes "如果你已經決定了，請再跟我說一次。";
+		close;
+	}
+	if (countitem(25250) < atoi(.@data$[.@s])) {
+		mes "[霍華德]";
+		mes "你的硬幣不夠。";
+		mes "請多帶一些來。";
+		close;
+	}
+	mes "[霍華德]";
+	mes "拿去吧。好好享受！";
+	delitem 25250, atoi(.@data$[.@s]);// Rock Ridge Coin
+	getitem atoi(.@data$[.@s+1]),1;
+	close;
+}
+
+-	shop	shotguns_rockridge	-1,13154:-1,13155:-1,13192:-1,13193:-1,13194:-1
+-	shop	revolvers_rockridge	-1,13102:-1,13120:-1,13122:-1
+-	shop	bullets_rockridge	-1,13200:-1,13221:-1,13222:-1,13228:-1,13229:-1,13230:-1,13231:-1,13232:-1
+
+har_in01,19,86,4	script	Weapon Dealer#rockridge01	1_F_02,{
+	if (checkweight(1301,3) == 0) {
+		mes "[武器商人]";
+		mes "你帶的東西太多，沒辦法買武器。";
+		mes "請先去減輕背包。";
+		close;
+	}
+	mes "[武器商人]";
+	mes "我賣霰彈槍、左輪手槍和子彈。";
+	mes "告訴我你想要哪一種道具，我給你看清單。";
+	next;
+	switch( select( "霰彈槍", "左輪手槍", "子彈", "賣東西。", "取消。" ) ) {
+	case 1:
+		mes "[武器商人]";
+		mes "想看霰彈槍？好的。";
+		mes "讓我給你看幾款不錯的型號。";
+		close2;
+		callshop "shotguns_rockridge", 1;
+		end;
+	case 2:
+		mes "[武器商人]";
+		mes "想看左輪手槍？好的。";
+		mes "我剛進了幾款不錯的型號。";
+		close2;
+		callshop "revolvers_rockridge", 1;
+		end;
+	case 3:
+		mes "[武器商人]";
+		mes "想要子彈，好的。";
+		mes "我的子彈品質都是最好的。";
+		close2;
+		callshop "bullets_rockridge", 1;
+		end;
+	case 4:
+		mes "[武器商人]";
+		mes "沒問題，只要你有我能賣的東西。";
+		mes "讓我看看你有哪些。";
+		close2;
+		callshop "bullets_rockridge", 2;
+		end;
+	case 5:
+		mes "[武器商人]";
+		mes "歡迎再來。";
+		close;
+	}
+}
+
+-	marketshop	armor_rockridge_1	-1,2247:500000:10,2248:500000:10,5018:700000:10
+-	marketshop	armor_rockridge_2	-1,5067:700000:10,5071:700000:10,5075:700000:10
+-	marketshop	armor_rockridge_3	-1,2267:100000:10,2268:500000:10,2241:5000:10
+-	marketshop	armor_rockridge_4	-1,5067:700000:10,5071:700000:10,5075:700000:10,31144:1500000:3
+
+har_in01,16,86,4	script	Armor Dealer#rockridge02	1_M_04,{
+	if (checkweight(1301,3) == 0) {
+		mes "[鎧甲商人]";
+		mes "你帶的東西太多，沒辦法買任何東西。";
+		mes "請先去減輕背包。";
+		close;
+	}
+	.@day = gettime(DT_DAYOFWEEK);
+	if (.@day == SUNDAY) {
+		mes "[鎧甲商人]";
+		mes "我今天公休。";
+		mes "每週有一天，我會關店休息，感謝自己所擁有的一切。";
+		next;
+		mes "[鎧甲商人]";
+		mes "……而且那一天也不會有貨送來。";
+		close;
+	}
+	if (.@day == MONDAY)
+		.@string$ = "浪漫紳士、西部風采與羽毛帽";
+	else if (.@day == TUESDAY)
+		.@string$ = "墨西哥帽、印地安頭帶與牛仔帽";
+	else if (.@day == WEDNESDAY)
+		.@string$ = "香菸、菸斗與爺爺鬍";
+	else if (.@day == THURSDAY)
+		.@string$ = "浪漫紳士、西部風采與羽毛帽";
+	else if (.@day == FRIDAY)
+		.@string$ = "墨西哥帽、印地安頭帶、牛仔帽與印地安羽毛頭帶——每週限量供應的稀有服飾最後一批，";
+	else
+		.@string$ = "香菸、菸斗與爺爺鬍";
+	mes "[鎧甲商人]";
+	mes "您好，歡迎光臨岩石嶺鎧甲商店。";
+	mes "今天有" +.@string$ + "到貨。";
+	next;
+	mes "[鎧甲商人]";
+	mes "鎧甲比武器占空間，所以每週只能配送固定數量的商品。";
+	mes "我給你看有庫存的商品清單。^0000CD如果是一片空白，就表示全部賣完了^000000。";
+	next;
+	mes "[鎧甲商人]";
+	mes "也因為這個原因，我沒辦法提供^0000CD特別折扣^000000。";
+	mes "不過^0000CD我的商品在別的地方都很難找到^000000。不看看嗎？";
+	close2;
+	if (.@day == MONDAY || .@day == THURSDAY)
+		callshop "armor_rockridge_1", 1;
+	else if (.@day == TUESDAY)
+		callshop "armor_rockridge_2", 1;
+	else if (.@day == WEDNESDAY || .@day == SATURDAY)
+		callshop "armor_rockridge_3", 1;
+	else if (.@day == FRIDAY)
+		callshop "armor_rockridge_4", 1;
+	end;
+	
+OnSun0000:	// custom restock, no official info
+	npcshopupdate "armor_rockridge_1",2247,0,10;
+	npcshopupdate "armor_rockridge_1",2248,0,10;
+	npcshopupdate "armor_rockridge_1",5018,0,10;
+	npcshopupdate "armor_rockridge_2",5067,0,10;
+	npcshopupdate "armor_rockridge_2",5071,0,10;
+	npcshopupdate "armor_rockridge_2",5075,0,10;
+	npcshopupdate "armor_rockridge_3",2267,0,10;
+	npcshopupdate "armor_rockridge_3",2268,0,10;
+	npcshopupdate "armor_rockridge_3",2241,0,10;
+	npcshopupdate "armor_rockridge_4",5067,0,10;
+	npcshopupdate "armor_rockridge_4",5071,0,10;
+	npcshopupdate "armor_rockridge_4",5075,0,10;
+	npcshopupdate "armor_rockridge_4",31144,0,3;
+	end;
+}
+
+har_in01,34,84,3	shop	Tool Dealer#rockridge00	1_F_03,611:-1,645:-1,656:-1,601:-1,602:-1,1065:-1,610:-1

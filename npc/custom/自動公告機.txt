@@ -1,0 +1,187 @@
+//===== 自由仙境 Custom =======================================
+//= 自動公告機（僅 GM）
+//= 位置：prt_in 38,104　外觀：837（看板）
+//= 間隔：mapreg $auto_ann_interval（分鐘；0＝暫停）
+//= 內容：SQL 表 auto_announce（msg=VARBINARY；見 sql-files/auto_announce.sql）
+//= 廣播：announce flag=0 + 色碼字串（同 maint_broadcast，避免亂碼）
+//= 注意：勿用 latin1/utf8 存中文——連線 big5 寫入會變 '?'；舊 '?' 列請刪後重加
+//============================================================
+
+prt_in,38,104,4	script	自動公告機	837,{
+	if (getgmlevel() < 1) {
+		mes "[自動公告機]";
+		mes "此功能僅限 ^FF0000GM^000000 使用。";
+		close;
+	}
+
+	.@cnt = query_sql("SELECT COUNT(*) FROM `auto_announce`", .@c);
+	if (.@cnt < 1)
+		.@c = 0;
+
+	mes "[自動公告機]";
+	mes "間隔：^0055FF" + $auto_ann_interval + "^000000 分鐘（0＝暫停）";
+	mes "已存公告：^0055FF" + .@c + "^000000 筆";
+	mes "空清單時不會發送公告。";
+	next;
+
+	switch (select("設定幾分鐘發一次:新增公告內容:刪除選擇的內容:離開")) {
+	case 1:
+		mes "[自動公告機]";
+		mes "請輸入間隔（分鐘）。";
+		mes "範圍 0～1440；^7777770＝暫停輪播^000000。";
+		next;
+		input .@min, 0, 1440;
+		$auto_ann_interval = .@min;
+		.tick = 0;
+		mes "[自動公告機]";
+		if (.@min < 1)
+			mes "已設為 ^FF0000暫停^000000（不再自動公告）。";
+		else
+			mes "已設定每 ^0055FF" + .@min + "^000000 分鐘發一次。";
+		close;
+
+	case 2:
+		mes "[自動公告機]";
+		mes "請輸入公告內容（最多約 200 字）。";
+		mes "留空則取消。";
+		next;
+		input .@msg$;
+		if (.@msg$ == "" || getstrlen(.@msg$) < 1) {
+			mes "[自動公告機]";
+			mes "已取消新增。";
+			close;
+		}
+		if (getstrlen(.@msg$) > 200) {
+			mes "[自動公告機]";
+			mes "內容過長，請縮短至 200 字以內。";
+			close;
+		}
+		.@n = query_sql("SELECT COUNT(*) FROM `auto_announce`", .@total);
+		if (.@n > 0 && .@total >= 30) {
+			mes "[自動公告機]";
+			mes "最多保存 ^FF000030^000000 筆，請先刪除舊公告。";
+			close;
+		}
+		query_sql("INSERT INTO `auto_announce` (`msg`) VALUES ('" + escape_sql(.@msg$) + "')");
+		mes "[自動公告機]";
+		mes "已新增公告。";
+		close;
+
+	case 3:
+		.@n = query_sql("SELECT `id`, `msg` FROM `auto_announce` ORDER BY `id` ASC", .@ids, .@msgs$);
+		if (.@n < 1) {
+			mes "[自動公告機]";
+			mes "目前沒有可刪除的公告。";
+			close;
+		}
+		// 勿把公告全文塞進 select()：內容若含 ASCII「:」（如 10:00）會被當成選項分隔
+		// 改為：mes 列清單 + 輸入 id；選單僅作快捷且選項只有 #id（不含內文）
+		mes "[自動公告機]";
+		mes "清單（請記住要刪的 ^0055FF編號^000000）：";
+		for (.@i = 0; .@i < .@n; .@i++) {
+			mes "^0055FF#" + .@ids[.@i] + "^000000 " + .@msgs$[.@i];
+		}
+		next;
+		.@menu$ = "";
+		for (.@i = 0; .@i < .@n; .@i++)
+			.@menu$ = .@menu$ + "#" + .@ids[.@i] + ":";
+		.@menu$ = .@menu$ + "改輸入編號:返回（不刪除）";
+		.@sel = select(.@menu$);
+		if (.@sel == .@n + 2) {
+			mes "[自動公告機]";
+			mes "已返回，^FF0000沒有刪除^000000任何公告。";
+			close;
+		}
+		if (.@sel == .@n + 1) {
+			mes "[自動公告機]";
+			mes "請輸入要刪除的編號（# 後面的數字）。";
+			mes "輸入 ^7777770^000000 ＝返回、不刪除。";
+			next;
+			input .@del_id, 0, 2147483647;
+			if (.@del_id < 1) {
+				mes "[自動公告機]";
+				mes "已返回，^FF0000沒有刪除^000000任何公告。";
+				close;
+			}
+			.@found = 0;
+			for (.@i = 0; .@i < .@n; .@i++) {
+				if (.@ids[.@i] == .@del_id) {
+					.@found = 1;
+					.@msg_show$ = .@msgs$[.@i];
+					break;
+				}
+			}
+			if (.@found < 1) {
+				mes "[自動公告機]";
+				mes "找不到編號 ^FF0000#" + .@del_id + "^000000，未刪除。";
+				close;
+			}
+		} else {
+			.@del_id = .@ids[.@sel - 1];
+			.@msg_show$ = .@msgs$[.@sel - 1];
+		}
+		mes "[自動公告機]";
+		mes "確定刪除 ^0055FF#" + .@del_id + "^000000 ？";
+		mes "^777777" + .@msg_show$ + "^000000";
+		next;
+		if (select("確定刪除:返回（不刪除）") == 2) {
+			mes "[自動公告機]";
+			mes "已返回，^FF0000沒有刪除^000000任何公告。";
+			close;
+		}
+		query_sql("DELETE FROM `auto_announce` WHERE `id` = " + .@del_id);
+		.@left = query_sql("SELECT `id` FROM `auto_announce` WHERE `id` = " + .@del_id, .@chk);
+		if (.@left > 0) {
+			mes "[自動公告機]";
+			mes "刪除失敗（資料仍在），請再試一次。";
+			close;
+		}
+		.idx = 0;
+		mes "[自動公告機]";
+		mes "已刪除 ^0055FF#" + .@del_id + "^000000。";
+		mes "清單與輪播已不會再出現此則。";
+		close;
+
+	case 4:
+		close;
+	}
+	end;
+
+OnInit:
+	.tick = 0;
+	.idx = 0;
+	waitingroom "自動公告(GM)", 0;
+	initnpctimer;
+	end;
+
+OnTimer60000:
+	stopnpctimer;
+	if ($auto_ann_interval > 0) {
+		.tick++;
+		if (.tick >= $auto_ann_interval) {
+			.tick = 0;
+			callsub S_DoAnnounce;
+		}
+	} else {
+		.tick = 0;
+	}
+	initnpctimer;
+	end;
+
+S_DoAnnounce:
+	.@n = query_sql("SELECT `id`, `msg` FROM `auto_announce` ORDER BY `id` ASC", .@ids, .@msgs$);
+	if (.@n < 1)
+		return;
+	if (.idx < 0 || .idx >= .@n)
+		.idx = 0;
+	.@text$ = .@msgs$[.idx];
+	.idx++;
+	if (.idx >= .@n)
+		.idx = 0;
+	if (.@text$ == "" || getstrlen(.@text$) < 1)
+		return;
+	// flag=0 + 色碼字串；前綴為腳本 Big5，內容為 input／DB 同編碼
+	// trail ASCII space (same workaround as code event; rootfix needs strlen+1 compile)
+	announce "【自動公告】" + .@text$ + " ", 0, "0xFFD700", FW_NORMAL, 12;
+	return;
+}

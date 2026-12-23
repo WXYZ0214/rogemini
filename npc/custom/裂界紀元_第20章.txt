@@ -1,0 +1,141 @@
+//============================================================
+//= 《裂界紀元》第 20 章：現世回歸者
+//=   sp_cor = 中央裂谷外圍    mid_camp = 終章匯合營
+//=   Rift_Ch20 0~5   Rift_Ch20Kills
+//= 稱號 1029 現世回歸者
+//= 39060 四界盟約披風    39075 識之眼（劇情）
+//============================================================
+
+sp_cor,160,170,4	script	賽蓮娜#rift_ch20a	101,{
+	if (Rift_Ch19 < 5) {
+		mes "[賽蓮娜]";
+		mes "震心未平。先完成第 19 章。";
+		close;
+	}
+	if (Rift_Ch20 < 1) Rift_Ch20 = 1;
+	if (Rift_Ch20 == 1) {
+		mes "[賽蓮娜]";
+		mes "你回來了。現世已過數日--灰燼村、落櫻島、廢鐵鎮都在告急。";
+		mes "虛淵者將於中央裂谷降臨。我們要在七日內把六柱遺物齊聚。";
+		next;
+		mes "[賽蓮娜]";
+		mes "先去 ^0000FFmid_camp^000000 匯合。把識之原核與識之遺物......融成完整的識之眼。";
+		mes "卡普拉·艾莉絲在營地 ^0000FF186,238^000000 附近等你。";
+		next;
+		Rift_Ch20 = 2;
+		warp "mid_camp",180,240;
+		close;
+	}
+	if (Rift_Ch20 < 5) {
+		mes "[賽蓮娜]";
+		mes "前線在 mid_camp。";
+		next;
+		if (select("前往匯合營:離開") == 1)
+			warp "mid_camp",180,240;
+		close;
+	}
+	mes "[賽蓮娜]";
+	mes "識之眼已成形。下一章先回識之圖書館找絮語。";
+	next;
+	.@s = select("前往識之圖書館:前往匯合營:重設稱號現世回歸者:離開");
+	if (.@s == 1) {
+		warp "ba_lib",115,100;
+		end;
+	}
+	if (.@s == 2) {
+		warp "mid_camp",180,240;
+		end;
+	}
+	if (.@s == 3)
+		setchartitle 1029;
+	close;
+}
+
+mid_camp,186,238,4	script	卡普拉·艾莉絲#rift_ch20b	861,{
+	if (Rift_Ch20 < 2) {
+		mes "[艾莉絲]";
+		mes "請先由裂谷外圍（sp_cor）報到。";
+		close;
+	}
+	if (Rift_Ch20 == 2) {
+		mes "[艾莉絲]";
+		mes "歡迎回來，時空旅客。";
+		mes "融合前，請清掉營外 ^FF00005 隻裂界餘影^000000--它們會干擾校準。";
+		next;
+		mes "[艾莉絲]";
+		mes "（你握著識之原核與識之遺物......兩道光開始對齊，像眼睛慢慢睜開。）";
+		next;
+		Rift_Ch20 = 3;
+		Rift_Ch20Kills = 0;
+		close2;
+		donpcevent "裂界紀元_Ch20控制::OnShade";
+		end;
+	}
+	if (Rift_Ch20 == 3) {
+		if (Rift_Ch20Kills < 5) {
+			mes "[艾莉絲]";
+			mes "餘影 " + Rift_Ch20Kills + " / 5。校準尚未穩定。";
+			next;
+			if (select("再佈署餘影:離開") == 1)
+				donpcevent "裂界紀元_Ch20控制::OnShade";
+			close;
+		}
+		mes "[艾莉絲]";
+		mes "好了--識之原核與識之遺物重合。";
+		mes "（胸口一熱：識之眼在掌心成形，像有人替你看穿裂縫。）";
+		next;
+		getitem 39075,1;
+		getitem 39060,1;
+		setchartitle 1029;
+		Rift_Ch20 = 5;
+		announce "[裂界紀元] " + strcharinfo(0) + " 完成第 20 章「現世回歸者」。", 0, "0x99CCFF", FW_NORMAL, 12;
+		mes "稱號「現世回歸者」、裝備「四界盟約披風」、劇情道具「識之眼」。";
+		mes "下一章：先到識之圖書館 ^0000FFba_lib^000000（115,100）找絮語。";
+		next;
+		if (select("前往識之圖書館:回裂谷外圍") == 1) {
+			close2;
+			warp "ba_lib",115,100;
+			end;
+		}
+		close2;
+		warp "sp_cor",160,170;
+		end;
+	}
+	mes "[艾莉絲]";
+	mes "終章準備已掛上任務板。請先回識之圖書館找絮語（ba_lib 115,100）。";
+	next;
+	.@s = select("前往識之圖書館:重設稱號現世回歸者:離開");
+	if (.@s == 1) {
+		warp "ba_lib",115,100;
+		end;
+	}
+	if (.@s == 2)
+		setchartitle 1029;
+	close;
+}
+
+-	script	裂界紀元_Ch20控制	-1,{
+OnInit:
+	bindatcmd "riftch20", strnpcinfo(0) + "::OnGM", 60, 60;
+	end;
+OnGM:
+	dispbottom "[Ch20] Rift_Ch20=" + Rift_Ch20 + " Kills=" + Rift_Ch20Kills;
+	end;
+
+OnShade:
+	killmonster "mid_camp", "裂界紀元_Ch20控制::OnSDead";
+	monster "mid_camp",170,230,"裂界餘影",31005,1,"裂界紀元_Ch20控制::OnSDead";
+	monster "mid_camp",190,230,"裂界餘影",31005,1,"裂界紀元_Ch20控制::OnSDead";
+	monster "mid_camp",170,250,"裂界餘影",31005,1,"裂界紀元_Ch20控制::OnSDead";
+	monster "mid_camp",190,250,"裂界餘影",31005,1,"裂界紀元_Ch20控制::OnSDead";
+	monster "mid_camp",180,225,"裂界餘影",31005,1,"裂界紀元_Ch20控制::OnSDead";
+	mapannounce "mid_camp", "[裂界紀元] 裂界餘影侵擾匯合營！", bc_map, "0xFF9966";
+	end;
+OnSDead:
+	if (playerattached() && Rift_Ch20 == 3) {
+		Rift_Ch20Kills += 1;
+		if (Rift_Ch20Kills > 5) Rift_Ch20Kills = 5;
+		dispbottom "[裂界紀元] 餘影 " + Rift_Ch20Kills + " / 5";
+	}
+	end;
+}

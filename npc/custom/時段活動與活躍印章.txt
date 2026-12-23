@@ -1,0 +1,594 @@
+//= 自由仙境 5大時段活動與每日活躍印章系統
+//= 地點：prontera,164,148,4「時段活動總管」
+//= 時段 1：08:00-11:00 早安補給巡邏（每日1次，連簽7天加碼）
+//= 時段 2：12:30 / 13:30 黃金商隊護衛戰（guild_vs3，15分鐘）
+//= 時段 3：18:00-20:00 每30分 裂隙異變‧限時懸賞（野圖異變首領）
+//= 時段 4：21:00-21:30 暗影祭壇保衛戰（guild_vs2，8波+MVP）
+//= 時段 5：23:30-02:00 午夜秘寶尋蹤（野圖秘寶怪，每日最多3次抽獎）
+//= 跨時段：每日活躍印章（當日任參加2場可領）＋ 週常5天大獎 ＋ 印章兌換（含 39693 影子魔力拳套裝箱）
+
+prontera,164,147,4	script	時段活動總管#hub	4_F_VALKYRIE2,{
+	.@today = atoi(gettimestr("%Y%m%d", 9));
+	.@week = atoi(gettimestr("%Y%W", 7));
+	.@hm = gettime(DT_HOUR) * 100 + gettime(DT_MINUTE);
+	if (#ACT_DAY != .@today) {
+		#ACT_DAY = .@today;
+		#ACT_MASK = 0;
+		#ACT_DAILY_CLAIMED = 0;
+	}
+	if (#ACT_WEEK != .@week) {
+		#ACT_WEEK = .@week;
+		#ACT_WEEK_DAYS = 0;
+		#ACT_WEEK_CLAIMED = 0;
+	}
+	.@done_cnt = ((#ACT_MASK & 1) ? 1 : 0) + ((#ACT_MASK & 2) ? 1 : 0) + ((#ACT_MASK & 4) ? 1 : 0) + ((#ACT_MASK & 8) ? 1 : 0) + ((#ACT_MASK & 16) ? 1 : 0);
+
+	mes "[時段活動總管]";
+	mes "歡迎來到自由仙境時段活動中心！";
+	mes "今日已參與時段數：^00AA00" + .@done_cnt + " / 5^000000 場";
+	mes "本週活躍天數：^1A66FF" + #ACT_WEEK_DAYS + " / 5^000000 天";
+	mes "目前持有活躍印章：^FF8800" + #DAILY_STAMP_PTS + "^000000 枚";
+	next;
+
+	.@sel = select(
+		"1. 早安補給巡邏 (08：00-11：00)" + ((#ACT_MASK & 1) ? " [今日已完成]" : ""),
+		"2. 黃金商隊護衛戰 (12：30 / 13：30)" + ($E2_OPEN ? " [^FF0000進行中^000000]" : ""),
+		"3. 裂隙異變‧限時懸賞 (18：00-20：00)" + ($E3_ACTIVE ? " [^FF0000已出現^000000]" : ""),
+		"4. 暗影祭壇保衛戰 (21：00-21：30)" + ($E4_OPEN ? " [^FF0000進行中^000000]" : ""),
+		"5. 午夜秘寶尋蹤 (23：30-02：00)" + ((.@hm >= 2330 || .@hm < 200) ? " [^00AA00開放中^000000]" : ""),
+		"領取今日活躍禮包 (需參加任意2場)",
+		"領取本週常駐大獎 (需本週活躍5天)",
+		"活躍印章兌換商店 (影子魔力拳套裝箱)",
+		"離開"
+	);
+
+	switch (.@sel) {
+	case 1:
+		callsub L_Event1, .@today, .@hm;
+		break;
+	case 2:
+		callsub L_Event2;
+		break;
+	case 3:
+		callsub L_Event3;
+		break;
+	case 4:
+		callsub L_Event4;
+		break;
+	case 5:
+		callsub L_Event5, .@today, .@hm;
+		break;
+	case 6:
+		callsub L_ClaimDaily, .@done_cnt;
+		break;
+	case 7:
+		callsub L_ClaimWeekly;
+		break;
+	case 8:
+		callsub L_StampShop;
+		break;
+	default:
+		close;
+	}
+	end;
+
+//--------------------------------------------------------------
+// 工具子程式：標記今日完成某活動 (#ACT_MASK bit)
+//--------------------------------------------------------------
+S_MarkDone:
+	.@bit = getarg(0);
+	.@today = atoi(gettimestr("%Y%m%d", 9));
+	if (#ACT_DAY != .@today) {
+		#ACT_DAY = .@today;
+		#ACT_MASK = 0;
+		#ACT_DAILY_CLAIMED = 0;
+	}
+	#ACT_MASK |= .@bit;
+	return;
+
+//--------------------------------------------------------------
+// 1. 早安補給巡邏 (08:00-11:00)
+//--------------------------------------------------------------
+L_Event1:
+	.@today = getarg(0);
+	.@hm = getarg(1);
+	if (.@hm < 800 || .@hm >= 1100) {
+		mes "[早安補給巡邏]";
+		mes "本活動每日 ^00AA0008:00 ～ 11:00^000000 開放。";
+		mes "現在非開放時段，請於早安時段再來承接！";
+		close;
+	}
+	if (#ACT_MASK & 1) {
+		mes "[早安補給巡邏]";
+		mes "您今天已經完成早安補給巡邏了！";
+		mes "目前連續早鳥天數：^1A66FF" + #E1_STREAK + " / 7^000000 天。";
+		close;
+	}
+	if (#E1_KILL_DAY != .@today) {
+		#E1_KILL_DAY = .@today;
+		#E1_KILLS = 0;
+	}
+	if (#E1_KILLS >= 15) {
+		if (!checkweight(39252, 1) || !checkweight(12210, 1)) {
+			mes "[早安補給巡邏]";
+			mes "背包負重或格數不足，請清理後再領獎！";
+			close;
+		}
+		getitem 39252, 1; // 打卡轉蛋
+		getitem 12210, 1; // 掉寶率倍增糖
+		#E1_STREAK += 1;
+		callsub S_MarkDone, 1;
+		mes "[早安補給巡邏]";
+		mes "巡邏完成！已發放：打卡轉蛋×1、掉寶率倍增糖×1。";
+		if (#E1_STREAK >= 7) {
+			if (checkweight(39488, 1)) {
+				getitem 39488, 1; // 天賦點數券(綁)
+				#E1_STREAK = 0;
+				mes "^FF8800達成連續 7 天早安巡邏！額外獲贈天賦點數券(綁)×1！^000000";
+			} else {
+				mes "^FF0000背包空間不足領取 7 天額外獎勵，請清空後下次再領。^000000";
+			}
+		}
+		close;
+	}
+	mes "[早安補給巡邏]";
+	mes "請協助清除普隆德拉南門外（^1A66FFprt_fild08^000000）的巡邏擾民怪 ^FF000015 隻^000000！";
+	mes "目前進度：^00AA00" + #E1_KILLS + " / 15^000000";
+	next;
+	if (select("傳送至 prt_fild08 巡邏", "取消") == 1) {
+		close2;
+		warp "prt_fild08", 170, 350;
+		end;
+	}
+	close;
+
+OnClock0800:
+	killmonster "prt_fild08", strnpcinfo(3) + "::OnE1MobDead";
+	monster "prt_fild08", 0, 0, "早安擾民波利", 1002, 20, strnpcinfo(3) + "::OnE1MobDead";
+	monster "prt_fild08", 0, 0, "早安偷糧瘋兔", 1063, 20, strnpcinfo(3) + "::OnE1MobDead";
+	announce "【時段活動】早安補給巡邏（08:00-11:00）已開啟！請至普隆德拉 prontera 164,147 找時段活動總管承接任務（狩獵地 prt_fild08）！獎勵：打卡轉蛋／掉寶糖／活躍印章。", bc_all, "0x66FFCC";
+	end;
+
+OnClock1100:
+	killmonster "prt_fild08", strnpcinfo(3) + "::OnE1MobDead";
+	end;
+
+OnE1MobDead:
+	if (playerattached()) {
+		.@today = atoi(gettimestr("%Y%m%d", 9));
+		if (#E1_KILL_DAY != .@today) {
+			#E1_KILL_DAY = .@today;
+			#E1_KILLS = 0;
+		}
+		if (#E1_KILLS < 15) {
+			#E1_KILLS += 1;
+			dispbottom "[早安巡邏] 進度：" + #E1_KILLS + " / 15", 0x66FFCC;
+		}
+	}
+	.@hm = gettime(DT_HOUR) * 100 + gettime(DT_MINUTE);
+	if (.@hm >= 800 && .@hm < 1100)
+		monster "prt_fild08", 0, 0, "早安擾民波利", 1002, 1, strnpcinfo(3) + "::OnE1MobDead";
+	end;
+
+//--------------------------------------------------------------
+// 2. 黃金商隊護衛戰 (12:30 / 13:30, 15分鐘)
+//--------------------------------------------------------------
+L_Event2:
+	if (!$E2_OPEN) {
+		mes "[黃金商隊護衛戰]";
+		mes "開放時間：每日 ^00AA0012:30^000000 與 ^00AA0013:30^000000（每場 15 分鐘）。";
+		mes "場內不分尾刀，只要參與護衛即可獲得星芒碎片×15 與超黏掉寶糖×1！";
+		close;
+	}
+	mes "[黃金商隊護衛戰]";
+	mes "商隊護衛戰正在 ^1A66FFguild_vs3^000000 進行中！確定進入嗎？";
+	next;
+	if (select("立即進入戰場", "取消") == 1) {
+		.@today = atoi(gettimestr("%Y%m%d", 9));
+		#E2_JOIN_DAY = .@today;
+		#E2_JOIN_ROUND = $E2_ROUND;
+		close2;
+		warp "guild_vs3", 50, 50;
+		end;
+	}
+	close;
+
+OnClock1230:
+OnClock1330:
+	callsub S_StartE2;
+	end;
+
+S_StartE2:
+	$E2_OPEN = 1;
+	$E2_ROUND += 1;
+	$E2_WAVE = 1;
+	killmonsterall "guild_vs3";
+	announce "【時段活動】「黃金商隊護衛戰」已開啟（限時15分鐘）！請至普隆德拉 prontera 164,147 找時段活動總管入場！獎勵：星芒碎片／超黏掉寶糖／鐵匠的祝福等。", bc_all, "0xFFD700";
+	monster "guild_vs3", 50, 50, "商隊劫匪小兵", 1188, 12, strnpcinfo(3) + "::OnE2MobDead";
+	initnpctimer;
+	return;
+
+OnE2MobDead:
+	if (!$E2_OPEN) end;
+	if (mobcount("guild_vs3", strnpcinfo(3) + "::OnE2MobDead") > 0) end;
+	if ($E2_WAVE == 1) {
+		$E2_WAVE = 2;
+		mapannounce "guild_vs3", "第 2 波劫匪來襲！", bc_map, "0xFFD700";
+		monster "guild_vs3", 50, 50, "商隊劫匪頭目", 1268, 10, strnpcinfo(3) + "::OnE2MobDead";
+	} else if ($E2_WAVE == 2) {
+		$E2_WAVE = 3;
+		mapannounce "guild_vs3", "最後首領「荒漠掠奪者」出現！擊敗即可結算獎勵！", bc_map, "0xFF6600";
+		monster("guild_vs3", 50, 50, "荒漠掠奪者", 1159, 1, strnpcinfo(3) + "::OnE2MobDead");
+		.@gid = $@mobid[0];
+		setunitdata .@gid, UMOB_MAXHP, 15000000;
+		setunitdata .@gid, UMOB_HP, 15000000;
+	} else {
+		callsub S_FinishE2, 1;
+	}
+	end;
+
+OnTimer900000:
+	if ($E2_OPEN)
+		callsub S_FinishE2, 0;
+	end;
+
+S_FinishE2:
+	detachrid;
+	.@win = getarg(0);
+	$E2_OPEN = 0;
+	stopnpctimer;
+	killmonsterall "guild_vs3";
+	if (.@win)
+		announce "【時段活動】「黃金商隊護衛戰」圓滿護衛成功！", bc_all, "0x66FF66";
+	else
+		announce "【時段活動】「黃金商隊護衛戰」時間結束。", bc_all, "0xAAAAAA";
+	.@cnt = getmapunits(BL_PC, "guild_vs3", .@aids);
+	.@today = atoi(gettimestr("%Y%m%d", 9));
+	for (.@i = 0; .@i < .@cnt; .@i++) {
+		if (!attachrid(.@aids[.@i])) continue;
+		if (.@win) {
+			if (checkweight(39117, 15) && checkweight(12412, 1)) {
+				getitem 39117, 15; // 星芒碎片
+				getitem 12412, 1;  // 超黏掉寶糖
+				if (rand(100) < 35 && checkweight(39080, 1))
+					getitem 39080, 1; // 服飾抽獎券
+				if (rand(100) < 10 && checkweight(6635, 1))
+					getitem 6635, 1;  // 鐵匠的祝福(嚴格上限1)
+			} else {
+				dispbottom "[黃金商隊] 背包負重不足，未能領取獎勵。", 0xFF6666;
+			}
+			callsub S_MarkDone, 2;
+		}
+		warp "prontera", 156, 191;
+		detachrid;
+	}
+	return;
+
+//--------------------------------------------------------------
+// 3. 裂隙異變‧限時懸賞 (18:00-20:00 每30分)
+//--------------------------------------------------------------
+L_Event3:
+	mes "[裂隙異變‧限時懸賞]";
+	mes "開放時段：每日 ^00AA0018:00 ～ 20:00^000000（18:00 / 18:30 / 19:00 / 19:30 準時刷新）。";
+	if ($E3_ACTIVE && $E3_MAP$ != "") {
+		mes "目前異變首領正在 ^FF0000" + $E3_MAP$ + "^000000 出沒！";
+		next;
+		if (select("前往該地圖討伐", "離開") == 1) {
+			close2;
+			warp $E3_MAP$, 0, 0;
+			end;
+		}
+		close;
+	}
+	mes "目前尚無活躍的異變首領，請留意整點與半點廣播。";
+	close;
+
+OnClock1800:
+OnClock1830:
+OnClock1900:
+OnClock1930:
+	if ($E3_ACTIVE && $E3_MAP$ != "")
+		killmonster $E3_MAP$, strnpcinfo(3) + "::OnE3BossDead";
+	setarray .@maps$[0], "prt_fild06", "pay_fild09", "gef_fild10", "mjolnir_04";
+	$E3_MAP$ = .@maps$[rand(getarraysize(.@maps$))];
+	$E3_ACTIVE = 1;
+	monster($E3_MAP$, 0, 0, "裂隙異變首領", 1039, 1, strnpcinfo(3) + "::OnE3BossDead");
+	.@gid = $@mobid[0];
+	setunitdata .@gid, UMOB_MAXHP, 30000000;
+	setunitdata .@gid, UMOB_HP, 30000000;
+	announce "【裂隙異變】強大的異變首領出現在「" + $E3_MAP$ + "」！請直接前往該地圖討伐（詳情可至普隆德拉 prontera 164,147 找時段活動總管）！擊殺周圍參與玩家皆可獲獎！獎勵：星芒碎片／鐵匠的祝福／老舊收集冊。", bc_all, "0xFF66CC";
+	end;
+
+OnClock2000:
+	if ($E3_ACTIVE && $E3_MAP$ != "")
+		killmonster $E3_MAP$, strnpcinfo(3) + "::OnE3BossDead";
+	$E3_ACTIVE = 0;
+	end;
+
+OnE3BossDead:
+	detachrid;
+	$E3_ACTIVE = 0;
+	.@m$ = $E3_MAP$;
+	if (.@m$ == "") .@m$ = "prt_fild06";
+	announce "【裂隙異變】「" + .@m$ + "」的異變首領已被成功討伐！", bc_all, "0x66FF66";
+	.@cnt = getmapunits(BL_PC, .@m$, .@aids);
+	for (.@i = 0; .@i < .@cnt; .@i++) {
+		if (!attachrid(.@aids[.@i])) continue;
+		if (BaseLevel < 99) { detachrid; continue; }
+		if (checkweight(39117, 20)) {
+			getitem 39117, 20; // 星芒碎片
+			.@r = rand(100);
+			if (.@r < 12 && checkweight(6635, 1))
+				getitem 6635, 1; // 鐵匠的祝福(嚴格上限1)
+			else if (.@r < 30 && checkweight(616, 1))
+				getitem 616, 1;  // 老舊收集冊
+		}
+		callsub S_MarkDone, 4;
+		dispbottom "[裂隙異變] 討伐獎勵已發放！", 0x66FF66;
+		detachrid;
+	}
+	end;
+
+//--------------------------------------------------------------
+// 4. 暗影祭壇保衛戰 (21:00-21:30, 8波+MVP)
+//--------------------------------------------------------------
+L_Event4:
+	if (!$E4_OPEN) {
+		mes "[暗影祭壇保衛戰]";
+		mes "開放時間：每日 ^00AA0021:00 ～ 21:30^000000。";
+		mes "通關 8 波並擊敗最終 MVP，全場參與者固定獲得 ^FF8800鐵匠的祝福×1^000000 與服飾抽獎券×2！";
+		close;
+	}
+	mes "[暗影祭壇保衛戰]";
+	mes "暗影祭壇保衛戰（第 " + $E4_WAVE + " / 8 波）正在 ^1A66FFguild_vs2^000000 進行中！";
+	next;
+	if (select("傳送進入祭壇防線", "取消") == 1) {
+		close2;
+		warp "guild_vs2", 50, 50;
+		end;
+	}
+	close;
+
+OnClock2100:
+	$E4_OPEN = 1;
+	$E4_WAVE = 1;
+	killmonsterall "guild_vs2";
+	announce "【黃金夜戰】「暗影祭壇保衛戰」正式開戰（21:00-21:30）！請至普隆德拉 prontera 164,147 找時段活動總管入場！通關贈鐵匠的祝福×1、服飾抽獎券×2等！", bc_all, "0xFF5555";
+	monster "guild_vs2", 50, 50, "暗影前鋒", 1191, 15, strnpcinfo(3) + "::OnE4MobDead";
+	end;
+
+OnClock2130:
+	detachrid;
+	if ($E4_OPEN) {
+		$E4_OPEN = 0;
+		killmonsterall "guild_vs2";
+		announce "【黃金夜戰】「暗影祭壇保衛戰」時間結束。", bc_all, "0xAAAAAA";
+		.@cnt = getmapunits(BL_PC, "guild_vs2", .@aids);
+		for (.@i = 0; .@i < .@cnt; .@i++) {
+			if (!attachrid(.@aids[.@i])) continue;
+			warp "prontera", 156, 191;
+			detachrid;
+		}
+	}
+	end;
+
+OnE4MobDead:
+	if (!$E4_OPEN) end;
+	if (mobcount("guild_vs2", strnpcinfo(3) + "::OnE4MobDead") > 0) end;
+	if ($E4_WAVE < 7) {
+		$E4_WAVE += 1;
+		mapannounce "guild_vs2", "第 " + $E4_WAVE + " 波暗影軍團來襲！", bc_map, "0xFF8800";
+		monster "guild_vs2", 50, 50, "暗影精銳", 1295, 12 + $E4_WAVE * 2, strnpcinfo(3) + "::OnE4MobDead";
+	} else if ($E4_WAVE == 7) {
+		$E4_WAVE = 8;
+		mapannounce "guild_vs2", "最終第 8 波！暗影統領 MVP 降臨！", bc_map, "0xFF2222";
+		monster("guild_vs2", 50, 50, "暗影統領‧魔皇", 1646, 1, strnpcinfo(3) + "::OnE4MobDead");
+		.@gid = $@mobid[0];
+		setunitdata .@gid, UMOB_MAXHP, 60000000;
+		setunitdata .@gid, UMOB_HP, 60000000;
+	} else {
+		detachrid;
+		$E4_OPEN = 0;
+		killmonsterall "guild_vs2";
+		announce "【黃金夜戰】「暗影祭壇保衛戰」守衛成功！全場勇士獲得結算大獎！", bc_all, "0x66FF66";
+		.@cnt = getmapunits(BL_PC, "guild_vs2", .@aids);
+		for (.@i = 0; .@i < .@cnt; .@i++) {
+			if (!attachrid(.@aids[.@i])) continue;
+			if (BaseLevel < 99) { warp "prontera", 156, 191; detachrid; continue; }
+			if (checkweight(6635, 1) && checkweight(39080, 2)) {
+				getitem 6635, 1;  // 鐵匠的祝福(嚴格上限1)
+				getitem 39080, 2; // 服飾抽獎券
+				.@r = rand(1000);
+				if (.@r < 5 && checkweight(12246, 1))
+					getitem 12246, 1; // 魔力卡冊
+				else if (.@r < 80 && checkweight(39253, 1))
+					getitem 39253, 1; // 隨機職業套裝箱
+			}
+			callsub S_MarkDone, 8;
+			warp "prontera", 156, 191;
+			detachrid;
+		}
+	}
+	end;
+
+//--------------------------------------------------------------
+// 5. 午夜秘寶尋蹤 (23:30-02:00, 每日最多3次)
+//--------------------------------------------------------------
+L_Event5:
+	.@today = getarg(0);
+	.@hm = getarg(1);
+	if (#E5_DAY != .@today) {
+		#E5_DAY = .@today;
+		#E5_DRAW = 0;
+	}
+	mes "[午夜秘寶尋蹤]";
+	mes "開放時段：每日 ^00AA0023:30 ～ 02:00^000000。";
+	mes "活動期間擊殺各地圖出現的「午夜秘寶靈」累計 10 隻可抽獎 1 次（每日上限 3 次）。";
+	mes "今日已抽獎：^1A66FF" + #E5_DRAW + " / 3^000000 次｜目前擊殺進度：^00AA00" + #E5_KILLS + " / 10^000000";
+	next;
+	if (#E5_DRAW < 3 && #E5_KILLS >= 10) {
+		if (!checkweight(39117, 10) || !checkweight(39252, 1)) {
+			mes "[午夜秘寶尋蹤]";
+			mes "請確保背包至少有足夠負重與空間後再抽獎！";
+			close;
+		}
+		#E5_KILLS -= 10;
+		#E5_DRAW += 1;
+		callsub S_MarkDone, 16;
+		.@r = rand(100);
+		if (.@r < 8 && checkweight(6635, 1)) {
+			getitem 6635, 1; // 鐵匠的祝福(嚴格上限1)
+			mes "恭喜抽中：^FF8800鐵匠的祝福×1^000000！";
+		} else if (.@r < 35) {
+			getitem 39252, 1;
+			mes "恭喜抽中：^00AA00打卡轉蛋×1^000000！";
+		} else if (.@r < 65) {
+			getitem 39489, 2;
+			getitem 39492, 2;
+			mes "恭喜抽中：九轉還魂丹(小)×2 ＋ 大還丹(小)×2！";
+		} else {
+			getitem 39117, 10;
+			mes "獲得：星芒碎片×10！";
+		}
+		close;
+	}
+	if (.@hm >= 2330 || .@hm < 200) {
+		if (select("傳送至 pay_fild08 尋找午夜秘寶靈", "離開") == 1) {
+			close2;
+			warp "pay_fild08", 0, 0;
+			end;
+		}
+	}
+	close;
+
+OnClock2330:
+	killmonster "pay_fild08", strnpcinfo(3) + "::OnE5MobDead";
+	monster "pay_fild08", 0, 0, "午夜秘寶靈", 1324, 25, strnpcinfo(3) + "::OnE5MobDead";
+	announce "【深夜活動】「午夜秘寶尋蹤」（23:30-02:00）已開始！請至斐揚原野 pay_fild08 狩獵午夜秘寶靈（詳情可至普隆德拉 prontera 164,147 找時段活動總管）！獎勵：鐵匠的祝福／打卡轉蛋／星芒碎片等。", bc_all, "0x99CCFF";
+	end;
+
+OnClock0200:
+	killmonster "pay_fild08", strnpcinfo(3) + "::OnE5MobDead";
+	end;
+
+OnE5MobDead:
+	if (playerattached()) {
+		#E5_KILLS += 1;
+		dispbottom "[午夜秘寶] 目前累計擊殺：" + #E5_KILLS + " 隻（每 10 隻可回總管抽獎）", 0x99CCFF;
+	}
+	.@hm = gettime(DT_HOUR) * 100 + gettime(DT_MINUTE);
+	if (.@hm >= 2330 || .@hm < 200)
+		monster "pay_fild08", 0, 0, "午夜秘寶靈", 1324, 1, strnpcinfo(3) + "::OnE5MobDead";
+	end;
+
+//--------------------------------------------------------------
+// 每日活躍禮包 & 週常大獎 & 活躍印章商店
+//--------------------------------------------------------------
+L_ClaimDaily:
+	.@done_cnt = getarg(0);
+	if (#ACT_DAILY_CLAIMED) {
+		mes "[每日活躍印章]";
+		mes "您今天已經領過每日活躍禮包了！";
+		close;
+	}
+	if (.@done_cnt < 2) {
+		mes "[每日活躍印章]";
+		mes "今日須至少參加 ^FF00002 場^000000 不同時段活動才可領取（目前 " + .@done_cnt + " 場）。";
+		close;
+	}
+	if (!checkweight(39117, 15) || !checkweight(12210, 1)) {
+		mes "[每日活躍印章]";
+		mes "背包負重或格數不足，請先清理！";
+		close;
+	}
+	#ACT_DAILY_CLAIMED = 1;
+	#ACT_WEEK_DAYS += 1;
+	#DAILY_STAMP_PTS += 1;
+	getitem 39117, 15;
+	getitem 12210, 1;
+	mes "[每日活躍印章]";
+	mes "領取成功！獲得星芒碎片×15、掉寶率倍增糖×1、^FF8800活躍印章×1^000000！";
+	close;
+
+L_ClaimWeekly:
+	if (#ACT_WEEK_CLAIMED) {
+		mes "[週常活躍大獎]";
+		mes "您本週已經領過週常大獎了！";
+		close;
+	}
+	if (#ACT_WEEK_DAYS < 5) {
+		mes "[週常活躍大獎]";
+		mes "本週須累計 ^FF00005 天^000000 完成每日活躍（目前 " + #ACT_WEEK_DAYS + " / 5 天）。";
+		close;
+	}
+	if (!checkweight(6635, 1) || !checkweight(39488, 1)) {
+		mes "[週常活躍大獎]";
+		mes "背包負重或格數不足，請先清理！";
+		close;
+	}
+	#ACT_WEEK_CLAIMED = 1;
+	getitem 6635, 1;  // 鐵匠的祝福(嚴格上限1)
+	getitem 39488, 1; // 天賦點數券(綁)
+	mes "[週常活躍大獎]";
+	mes "恭喜達成每週活躍目標！獲得 ^FF8800鐵匠的祝福×1^000000、天賦點數券(綁)×1！";
+	close;
+
+L_StampShop:
+	mes "[活躍印章兌換]";
+	mes "目前持有活躍印章：^FF8800" + #DAILY_STAMP_PTS + "^000000 枚";
+	next;
+	.@c = select(
+		"影子魔力拳套裝箱 (39693) - 5 印章",
+		"天賦點數券(綁) (39488) - 3 印章",
+		"鐵匠的祝福 (6635) x1 - 4 印章",
+		"服飾抽獎券 (39080) x1 - 1 印章",
+		"返回"
+	);
+	if (.@c == 5) close;
+	setarray .@ids[1], 39693, 39488, 6635, 39080;
+	setarray .@cost[1], 5, 3, 4, 1;
+	.@id = .@ids[.@c];
+	.@need = .@cost[.@c];
+	if (#DAILY_STAMP_PTS < .@need) {
+		mes "[活躍印章兌換]";
+		mes "活躍印章不足（需要 " + .@need + " 枚）。";
+		close;
+	}
+	if (!checkweight(.@id, 1)) {
+		mes "[活躍印章兌換]";
+		mes "背包負重或空間不足，請先清理！";
+		close;
+	}
+	#DAILY_STAMP_PTS -= .@need;
+	getitem .@id, 1;
+	mes "[活躍印章兌換]";
+	mes "兌換完成！請檢查背包。";
+	close;
+
+OnInit:
+	waitingroom "每日時段活動/活躍印章", 0;
+	if ($E4_OPEN) {
+		killmonsterall "guild_vs2";
+		$E4_WAVE = 1;
+		monster "guild_vs2", 50, 50, "暗影前鋒", 1191, 15, strnpcinfo(3) + "::OnE4MobDead";
+		announce "【系統】暗影祭壇地圖已修正為 guild_vs2，請至時段活動總管重新入場！", bc_all, "0xFF5555";
+	}
+	end;
+}
+
+// 戰場地圖旗標（確保不卡死與無懲罰）
+guild_vs3	mapflag	nowarp
+guild_vs3	mapflag	nowarpto
+guild_vs3	mapflag	noteleport
+guild_vs3	mapflag	nosave	SavePoint
+guild_vs3	mapflag	nomemo
+guild_vs3	mapflag	nobranch
+guild_vs3	mapflag	nopenalty
+
+guild_vs2	mapflag	nowarp
+guild_vs2	mapflag	nowarpto
+guild_vs2	mapflag	noteleport
+guild_vs2	mapflag	nosave	SavePoint
+guild_vs2	mapflag	nomemo
+guild_vs2	mapflag	nobranch
+guild_vs2	mapflag	nopenalty

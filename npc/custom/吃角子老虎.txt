@@ -1,0 +1,144 @@
+//============================================================
+// ¦Y¨¤¤l¦Ñªê NPC
+// ¥\¯à: ¤TÂà½ü³Â¥J¥x¡A¤T­Ó¤@¼Ë¤j¼ú¡A¨â­Ó¤@¼Ë¤p¼ú
+// ¦ì¸m: prontera,244,53
+//============================================================
+
+prontera,244,53,4	script	¦Y¨¤¤l¦Ñªê	876,{
+OnStart:
+	mes "[¦Y¨¤¤l¦Ñªê]";
+	mes "Åwªï¨Ó¨ì¦Y¨¤¤l¦Ñªê¡I";
+	mes "§A¥Ø«e¦³ ^0000FF" + callfunc("F_InsertComma", Zeny) + "^000000 Zeny";
+	mes "³Ì§C¤Uª` ^FF0000100,000^000000 Zeny";
+	next;
+	if (Zeny < 100000) {
+		mes "[¦Y¨¤¤l¦Ñªê]";
+		mes "§Aªº¿ú¤£°÷¡A³Ì¤Ö­n 100,000 Zeny ¤~¯àª±¡I";
+		close;
+	}
+	mes "[¦Y¨¤¤l¦Ñªê]";
+	mes "===== ½ß²vªí =====";
+	mes "^FFD700¤T­Ó¤@¼Ë (7-7-7) = ½ß 20 ­¿^000000";
+	mes "^00BB00¨â­Ó¤@¼Ë (3-3-5) = ½ß 2 ­¿^000000";
+	mes "^FF0000¥ş³¡¤£¦P = ¿é^000000";
+	mes " ";
+	mes "­n¶}©l¶Ü¡H";
+	next;
+	set .@start, select("¶}©lª±","¬d¬İ³W«h","Â÷¶}");
+	if (.@start == 3) {
+		mes "[¦Y¨¤¤l¦Ñªê]";
+		mes "Åwªï¦A¨Óª±¡I";
+		close;
+	}
+	if (.@start == 2) goto L_Rules;
+
+L_Bet:
+	mes "[¦Y¨¤¤l¦Ñªê]";
+	mes "¿é¤J¤Uª`ª÷ÃB¡G";
+	mes "§A¥Ø«e¦³ " + callfunc("F_InsertComma", Zeny) + " Zeny";
+	next;
+	input .@bet;
+	if (.@bet < 100000) {
+		mes "[¦Y¨¤¤l¦Ñªê]";
+		mes "³Ì§C¤Uª` 100,000 Zeny¡I";
+		close;
+	}
+	if (.@bet > Zeny) {
+		mes "[¦Y¨¤¤l¦Ñªê]";
+		mes "§A¨S¦³¨º»ò¦h¿ú¡I";
+		close;
+	}
+	Zeny -= .@bet;
+
+	// Âà½ü°Êµe
+	mes "[¦Y¨¤¤l¦Ñªê]";
+	mes "Âà½ü±Ò°Ê¤¤...";
+	mes " ";
+	mes "  ^888888[ ? ]  [ ? ]  [ ? ]^000000";
+	next;
+	progressbar "0xFFFF00", 1;
+	mes "[¦Y¨¤¤l¦Ñªê]";
+	mes "²Ä¤@­ÓÂà½ü°±¤U¤F...";
+	set .@r1, rand(1, 9);
+	mes "  ^FF6600[ " + .@r1 + " ]^000000  ^888888[ ? ]  [ ? ]^000000";
+	next;
+	progressbar "0xFFFF00", 1;
+	mes "[¦Y¨¤¤l¦Ñªê]";
+	mes "²Ä¤G­ÓÂà½ü°±¤U¤F...";
+	set .@r2, rand(1, 9);
+	mes "  ^FF6600[ " + .@r1 + " ]  [ " + .@r2 + " ]^000000  ^888888[ ? ]^000000";
+	next;
+	progressbar "0xFFFF00", 1;
+	mes "[¦Y¨¤¤l¦Ñªê]";
+	mes "²Ä¤T­ÓÂà½ü°±¤U¤F...";
+	set .@r3, rand(1, 9);
+	specialeffect EF_BEGINSPELL;
+	mes "  ^FF6600[ " + .@r1 + " ]  [ " + .@r2 + " ]  [ " + .@r3 + " ]^000000";
+	next;
+
+	// §PÂ_µ²ªG
+	if (.@r1 == .@r2 && .@r2 == .@r3) {
+		// ¤T­Ó¤@¼Ë - ¤j¼ú
+		mes "[¦Y¨¤¤l¦Ñªê]";
+		mes "^FFD700¡¹ ¡¹ ¡¹ ¤T­Ó¤@¼Ë¡I¤j¼ú¡I ¡¹ ¡¹ ¡¹^000000";
+		specialeffect EF_LEVELUP;
+		specialeffect EF_COIN;
+		specialeffect EF_BEGINSPELL2;
+		set .@win, .@bet * 20;
+		Zeny += .@win;
+		mes "Àò±o ^FFD700" + callfunc("F_InsertComma", .@win) + "^000000 Zeny";
+		announce "[åƒè§’å­è€è™] " + strcharinfo(0) + " æ‹‰ä¸­ " + .@r1 + "-" + .@r2 + "-" + .@r3 + " ä¸‰å€‹ä¸€æ¨£è´äº† " + callfunc("F_InsertComma", .@win) + " Zenyï¼ï¼ï¼", bc_all, 0xFFD700;
+		next;
+		goto OnStart;
+	}
+
+	if (.@r1 == .@r2 || .@r1 == .@r3 || .@r2 == .@r3) {
+		// ¨â­Ó¤@¼Ë - ¤p¼ú
+		mes "[¦Y¨¤¤l¦Ñªê]";
+		mes "^00BB00¨â­Ó¤@¼Ë¡I¤p¼ú¡I^000000";
+		specialeffect EF_COIN;
+		set .@win, .@bet * 2;
+		Zeny += .@win;
+		mes "Àò±o ^00BB00" + callfunc("F_InsertComma", .@win) + "^000000 Zeny";
+		if (.@bet >= 10000000) {
+			announce "[åƒè§’å­è€è™] " + strcharinfo(0) + " æ‹‰ä¸­å…©å€‹ä¸€æ¨£è´äº† " + callfunc("F_InsertComma", .@win) + " Zenyï¼", bc_all, 0x00FF00;
+		}
+		next;
+		goto OnStart;
+	}
+
+	// ¥ş³¡¤£¦P - ¿é
+	mes "[¦Y¨¤¤l¦Ñªê]";
+	mes "^FF0000¥ş³¡¤£¦P¡A§A¿é¤F¡I^000000";
+	specialeffect EF_SIGH;
+	mes "·l¥¢ " + callfunc("F_InsertComma", .@bet) + " Zeny";
+	mes "¦A¸Õ¤@¦¸¶Ü¡H";
+	next;
+	set .@retry, select("¦Aª±¤@¦¸","Â÷¶}");
+	if (.@retry == 1) goto OnStart;
+	mes "[¦Y¨¤¤l¦Ñªê]";
+	mes "Åwªï¦A¨Óª±¡I";
+	close;
+
+L_Rules:
+	mes "[¦Y¨¤¤l¦Ñªê]";
+	mes "===== ¦Y¨¤¤l¦Ñªê³W«h =====";
+	mes "¤T­ÓÂà½ü¡A¨C­ÓÂà½ü¼Æ¦r 1~9";
+	mes " ";
+	mes "^FFD700¤T­Ó¤@¼Ë (¨Ò¦p 7-7-7)^000000";
+	mes "  ½ß²v 20 ­¿";
+	mes " ";
+	mes "^00BB00¨â­Ó¤@¼Ë (¨Ò¦p 3-3-5)^000000";
+	mes "  ½ß²v 2 ­¿";
+	mes " ";
+	mes "^FF0000¥ş³¡¤£¦P^000000";
+	mes "  ¿é±¼¤Uª`ª÷ÃB";
+	mes " ";
+	mes "³Ì§C¤Uª`¡G100,000 Zeny";
+	mes "¤Uª`¶W¹L1000¸U·|¥şªA¼s¼½¡I";
+	next;
+	goto OnStart;
+	OnInit:
+		waitingroom "¦Y¨¤¤l¦Ñªê", 0;
+		end;
+}

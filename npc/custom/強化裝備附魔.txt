@@ -1,0 +1,790 @@
+//===== rAthena Script ========================================
+//= 強化裝備附魔（僅強化系列／固定 5 條／補償重附一次）
+//= 作者: adi / Auto
+//= 版本: 1.0
+//= 說明: 只服務 Upg_* 強化武器／防具／飾品（含打洞版 S2／S3）。
+//=       消耗 10 x 技能學習石(39022)，不收 Zeny；固定剛好 5 條 random option。
+//=       詞綴池／選組與裝備附魔師相同（group 1000～1014）。
+//=       未附魔：可首附一次成 5 條。
+//=       已有屬性（改版前舊裝）：可補償重附一次成 5 條（同樣 10 石）。
+//=       防刷：成功後以 getequipuniqueid 寫入帳號 #FR_UPG_REOPT 清單，該 UID 不可再洗。
+//= 2026-10-22（10.21 需求）新增「重置附魔」（已有附魔的強化裝，可重複）：
+//=       A. 1000 萬 Zeny：5 條全部重抽（屬性與數值都換）
+//=       B. 300 商城點（#CASHPOINTS）：保留原本屬性種類，只重骰數值
+//============================================================
+
+amatsu,109,140,4	script	強化裝備附魔師	85,{
+	disable_items;
+	.@stone_id = 39022;
+	.@stone_need = 10;
+	.@zeny_need = 0;
+	.@force_count = 5;
+	.@base_group = 1000;
+
+	mes "[強化裝備附魔師]";
+	mes "我只替 ^0000FF強化系列^000000 裝備附魔。";
+	mes "每次固定剛好 ^0000FF5^000000 條屬性，";
+	mes "消耗 ^0000FF" + .@stone_need + "^000000 個" + callfunc("F_ItemCn_All",.@stone_id) + "（不收 Zeny）。";
+	next;
+	mes "[強化裝備附魔師]";
+	mes "^0000FF未附魔^000000：可做第一次附魔。";
+	mes "^FF0000改版前已有屬性^000000：可 ^FF0000限一次補償重附^000000 刷成五條。";
+	mes "無論首附或補償，成功後該件都不能再洗。";
+	mes "一般裝備請找旁邊的裝備附魔師。";
+	next;
+	.@top = select("首附／補償重附（10 石）:重置附魔（" + callfunc("F_InsertComma", .reset_zeny) + " Zeny，全部重抽）:重骰數值（" + .reset_cash + " 商城點，保留屬性）:鎖定 1 條重洗其餘 4 條（100鋁+100神金+100石+100萬Z）:鎖定 2 條重洗其餘 3 條（200鋁+200神金+200石+500萬Z）:離開");
+	if (.@top == 6)
+		close;
+	if (.@top == 2 || .@top == 3) {
+		.@rmode = .@top - 1;	// 1＝Zeny 全重抽、2＝商城點只重骰數值
+		goto L_Reset;
+	}
+	if (.@top == 4 || .@top == 5) {
+		.@lock_count = (.@top == 4 ? 1 : 2);
+		goto L_LockReroll;
+	}
+
+	if (countitem(.@stone_id) < .@stone_need) {
+		mes "[強化裝備附魔師]";
+		mes "你的 ^0000FF" + callfunc("F_ItemCn_All",.@stone_id) + "^000000 不夠。";
+		mes "需要 " + .@stone_need + " 個，目前只有 " + countitem(.@stone_id) + " 個。";
+		close;
+	}
+
+	mes "[強化裝備附魔師]";
+	mes "請選擇要附魔的強化裝備。";
+	mes "^777777（請先穿上要附魔的強化裝）^000000";
+	next;
+
+	setarray .@indices[1], EQI_HEAD_TOP, EQI_ARMOR, EQI_HAND_L, EQI_HAND_R, EQI_GARMENT, EQI_SHOES, EQI_ACC_L, EQI_ACC_R, EQI_HEAD_MID, EQI_HEAD_LOW;
+	.@menu$ = "";
+	.@equipped = 0;
+	for (.@i = 1; .@i < getarraysize(.@indices); .@i++) {
+		if (getequipisequiped(.@indices[.@i])) {
+			.@menu$ = .@menu$ + F_getpositionname(.@indices[.@i]) + "-[" + getequipname(.@indices[.@i]) + "]";
+			.@equipped = 1;
+		}
+		.@menu$ = .@menu$ + ":";
+	}
+	if (!.@equipped) {
+		mes "[強化裝備附魔師]";
+		mes "你身上沒有穿著可附魔的裝備。";
+		close;
+	}
+	.@part = .@indices[select(.@menu$)];
+
+	if (!getequipisequiped(.@part)) {
+		mes "[強化裝備附魔師]";
+		mes "該部位沒有裝備，請穿好再來。";
+		close;
+	}
+
+	.@item_id = getequipid(.@part);
+	if (inarray(.upg_ids, .@item_id) < 0) {
+		mes "[強化裝備附魔師]";
+		mes "這件 ^0000FF" + getequipname(.@part) + "^000000 不是強化系列。";
+		mes "請找旁邊的 ^0000FF裝備附魔師^000000。";
+		close;
+	}
+
+	.@itype = getiteminfo(.@item_id, ITEMINFO_TYPE);
+	if (.@itype != IT_WEAPON && .@itype != IT_ARMOR) {
+		mes "[強化裝備附魔師]";
+		mes "這件不是可附魔的武器或防具。";
+		close;
+	}
+
+	.@uid$ = getequipuniqueid(.@part);
+	if (.@uid$ == "" || .@uid$ == "0") {
+		mes "[強化裝備附魔師]";
+		mes "無法辨識這件裝備的唯一編號。";
+		mes "請重登後再試，或聯繫 GM。";
+		close;
+	}
+
+	.@has_opt = 0;
+	for (.@i = 0; .@i < MAX_ITEM_RDM_OPT; .@i++) {
+		if (getequiprandomoption(.@part, .@i, ROA_ID) > 0) {
+			.@has_opt = 1;
+			break;
+		}
+	}
+
+	.@used = 0;
+	freeloop(1);
+	for (.@i = 1; .@i <= #FR_UPG_REOPT; .@i++) {
+		if (getd("#FR_UPG_RU" + .@i + "$") == .@uid$) {
+			.@used = 1;
+			break;
+		}
+	}
+	freeloop(0);
+
+	if (.@used) {
+		mes "[強化裝備附魔師]";
+		mes "這件 ^0000FF" + getequipname(.@part) + "^000000 已經附魔過／補償重附用過。";
+		mes "每件強化裝只能處理一次，無法再洗。";
+		close;
+	}
+
+	if (.@has_opt)
+		.@mode = 2; // 補償重附
+	else
+		.@mode = 1; // 首附
+
+	// 選組（對齊 mob_setdropitem_option／裝備附魔師）
+	.@subtype = getiteminfo(.@item_id, ITEMINFO_SUBTYPE);
+	.@eloc = getiteminfo(.@item_id, ITEMINFO_LOCATIONS);
+	.@group = .@base_group;
+	if (.@itype == IT_WEAPON) {
+		switch (.@subtype) {
+		case W_STAFF:
+		case W_2HSTAFF:
+			.@group = .@base_group + 2;
+			break;
+		case W_BOOK:
+			.@group = .@base_group + 13;
+			break;
+		case W_MACE:
+		case W_2HMACE:
+			.@group = .@base_group + 12;
+			break;
+		case W_BOW:
+			.@group = .@base_group + 3;
+			break;
+		case W_KNUCKLE:
+			.@group = .@base_group + 14;
+			break;
+		case W_MUSICAL:
+		case W_WHIP:
+			.@group = .@base_group + 4;
+			break;
+		case W_REVOLVER:
+		case W_RIFLE:
+		case W_GATLING:
+		case W_SHOTGUN:
+		case W_GRENADE:
+			.@group = .@base_group + 5;
+			break;
+		case W_HUUMA:
+			.@group = .@base_group + 6;
+			break;
+		default:
+			.@group = .@base_group;
+			break;
+		}
+	} else {
+		if (.@eloc & EQP_SHOES)
+			.@group = .@base_group + 1;
+		else if ((.@eloc & EQP_HEAD_TOP) || (.@eloc & EQP_HEAD_MID) || (.@eloc & EQP_HEAD_LOW))
+			.@group = .@base_group + 7;
+		else if (.@eloc & EQP_ARMOR)
+			.@group = .@base_group + 8;
+		else if (.@eloc & EQP_HAND_L)
+			.@group = .@base_group + 9;
+		else if (.@eloc & EQP_GARMENT)
+			.@group = .@base_group + 10;
+		else if ((.@eloc & EQP_ACC_R) || (.@eloc & EQP_ACC_L))
+			.@group = .@base_group + 11;
+	}
+
+	mes "[強化裝備附魔師]";
+	mes "準備替 ^0000FF" + getequipname(.@part) + "^000000 附魔。";
+	mes "將消耗 ^0000FF" + .@stone_need + " 個" + callfunc("F_ItemCn_All",.@stone_id) + "^000000（不收 Zeny）。";
+	mes "強制剛好 ^0000FF" + .@force_count + "^000000 條屬性。";
+	if (.@mode == 2) {
+		mes "^FF0000此為限一次補償重附^000000（改寫舊屬性→五條）。";
+		mes "完成後不能再洗。";
+	} else {
+		mes "此為第一次附魔；完成後不能再洗。";
+	}
+	next;
+	if (select("確定附魔:取消") == 2) {
+		mes "[強化裝備附魔師]";
+		mes "好的，下次再來。";
+		close;
+	}
+
+	if (!getequipisequiped(.@part) || getequipid(.@part) != .@item_id || getequipuniqueid(.@part) != .@uid$) {
+		mes "[強化裝備附魔師]";
+		mes "裝備狀態已改變，請重新操作。";
+		close;
+	}
+	.@has_opt2 = 0;
+	for (.@i = 0; .@i < MAX_ITEM_RDM_OPT; .@i++) {
+		if (getequiprandomoption(.@part, .@i, ROA_ID) > 0) {
+			.@has_opt2 = 1;
+			break;
+		}
+	}
+	if (.@mode == 1 && .@has_opt2) {
+		mes "[強化裝備附魔師]";
+		mes "這件裝備現在已有附魔，無法當首附處理。";
+		close;
+	}
+	if (.@mode == 2 && !.@has_opt2) {
+		mes "[強化裝備附魔師]";
+		mes "這件裝備現在沒有舊屬性，請改走首附流程。";
+		close;
+	}
+	.@used = 0;
+	freeloop(1);
+	for (.@i = 1; .@i <= #FR_UPG_REOPT; .@i++) {
+		if (getd("#FR_UPG_RU" + .@i + "$") == .@uid$) {
+			.@used = 1;
+			break;
+		}
+	}
+	freeloop(0);
+	if (.@used) {
+		mes "[強化裝備附魔師]";
+		mes "這件裝備已在清單中，無法再附魔。";
+		close;
+	}
+	if (countitem(.@stone_id) < .@stone_need) {
+		mes "[強化裝備附魔師]";
+		mes callfunc("F_ItemCn_All",.@stone_id) + " 不夠，需要 " + .@stone_need + " 個。";
+		close;
+	}
+
+	delitem .@stone_id, .@stone_need;
+
+	// 2026-10-24 附魔不重複：同一件裝備每種能力最多一條（同類視為重複，見 F_EnchOptFam）
+	// 依序收集多次 randomoptgroup 的結果，已出現過的能力種類跳過，直到湊滿 5 條
+	.@target = .@force_count;
+	.@ncnt = 0;
+	deletearray .@fid; deletearray .@fval; deletearray .@fpar; deletearray .@ffam;
+	freeloop(1);
+	for (.@tries = 0; .@tries < 300 && .@ncnt < .@target; .@tries++) {
+		randomoptgroup .@group;
+		if (.@target == 0) {
+			// 一般附魔：條數沿用第一次抽到的條數（機率分布不變）
+			for (.@i = 0; .@i < MAX_ITEM_RDM_OPT; .@i++)
+				if (.@opt_id[.@i] > 0) .@target++;
+			if (.@target == 0) continue;
+		}
+		for (.@i = 0; .@i < MAX_ITEM_RDM_OPT && .@ncnt < .@target; .@i++) {
+			if (.@opt_id[.@i] <= 0) continue;
+			.@fam = callfunc("F_EnchOptFam", .@opt_id[.@i]);
+			if (inarray(.@ffam, .@fam) >= 0) continue;
+			.@ffam[.@ncnt] = .@fam;
+			.@fid[.@ncnt] = .@opt_id[.@i];
+			.@fval[.@ncnt] = .@opt_value[.@i];
+			.@fpar[.@ncnt] = .@opt_param[.@i];
+			.@ncnt++;
+		}
+	}
+	freeloop(0);
+	for (.@i = 0; .@i < MAX_ITEM_RDM_OPT; .@i++) {
+		.@opt_id[.@i] = .@fid[.@i];
+		.@opt_value[.@i] = .@fval[.@i];
+		.@opt_param[.@i] = .@fpar[.@i];
+	}
+	.@opt_ok = (.@ncnt == .@target);
+
+	if (!.@opt_ok) {
+		getitem .@stone_id, .@stone_need;
+		mes "[強化裝備附魔師]";
+		mes "附魔過程不穩，沒有寫入屬性。";
+		mes "已退還你的石頭，請稍後再試。";
+		close;
+	}
+
+	for (.@i = 0; .@i < MAX_ITEM_RDM_OPT; .@i++) {
+		if (.@opt_id[.@i] > 0)
+			setrandomoption .@part, .@i, .@opt_id[.@i], .@opt_value[.@i], .@opt_param[.@i];
+	}
+
+	// 成功後標記 UID（首附與補償都記），防再洗
+	#FR_UPG_REOPT++;
+	setd "#FR_UPG_RU" + #FR_UPG_REOPT + "$", .@uid$;
+
+	mes "[強化裝備附魔師]";
+	mes "完成了！";
+	mes "^0000FF" + getequipname(.@part) + "^000000 已附上剛好 " + .@force_count + " 條屬性。";
+	if (.@mode == 2)
+		mes "^FF0000補償重附已用完^000000，此件不能再洗。";
+	else
+		mes "此件已完成首次附魔，不能再洗。";
+	mes "請打開裝備視窗確認結果。";
+	close;
+
+// ===== 2026-10-22 重置附魔 =====
+L_Reset:
+	mes "[強化裝備附魔師]";
+	if (.@rmode == 1) {
+		mes "重置附魔：花 ^0000FF" + callfunc("F_InsertComma", .reset_zeny) + " Zeny^000000，";
+		mes "把 5 條屬性 ^FF0000全部重新抽^000000（種類、數值都會換）。";
+	} else {
+		mes "重骰數值：花 ^0000FF" + .reset_cash + " 商城點^000000（目前 " + #CASHPOINTS + "），";
+		mes "^0000FF保留原本的屬性種類^000000，只重骰每條的數值。";
+	}
+	mes "只限已經有附魔的強化裝，可以重複使用。";
+	mes "^777777（請先穿上要重置的強化裝）^000000";
+	next;
+	setarray .@rp[1], EQI_HEAD_TOP, EQI_ARMOR, EQI_HAND_L, EQI_HAND_R, EQI_GARMENT, EQI_SHOES, EQI_ACC_L, EQI_ACC_R, EQI_HEAD_MID, EQI_HEAD_LOW;
+	.@rmenu$ = "";
+	for (.@i = 1; .@i < getarraysize(.@rp); .@i++) {
+		if (getequipisequiped(.@rp[.@i]))
+			.@rmenu$ = .@rmenu$ + F_getpositionname(.@rp[.@i]) + "-[" + getequipname(.@rp[.@i]) + "]";
+		.@rmenu$ = .@rmenu$ + ":";
+	}
+	.@part = .@rp[select(.@rmenu$)];
+	if (!getequipisequiped(.@part)) {
+		mes "[強化裝備附魔師]";
+		mes "該部位沒有裝備。";
+		close;
+	}
+	.@item_id = getequipid(.@part);
+	if (inarray(.upg_ids, .@item_id) < 0) {
+		mes "[強化裝備附魔師]";
+		mes "這件不是強化系列，不能在這裡重置。";
+		close;
+	}
+	.@uid$ = getequipuniqueid(.@part);
+	.@ocnt = 0;
+	for (.@i = 0; .@i < MAX_ITEM_RDM_OPT; .@i++) {
+		.@oid[.@i] = getequiprandomoption(.@part, .@i, ROA_ID);
+		.@oval[.@i] = getequiprandomoption(.@part, .@i, ROA_VALUE);
+		.@opar[.@i] = getequiprandomoption(.@part, .@i, ROA_PARAM);
+		if (.@oid[.@i] > 0)
+			.@ocnt++;
+	}
+	if (.@ocnt == 0) {
+		mes "[強化裝備附魔師]";
+		mes "這件還沒有附魔，請先做首附。";
+		close;
+	}
+	.@group = callfunc("F_UpgOptGroup", .@item_id, 1000);
+	mes "[強化裝備附魔師]";
+	mes "對象：^0000FF" + getequipname(.@part) + "^000000（目前 " + .@ocnt + " 條）";
+	if (.@rmode == 1)
+		mes "費用：" + callfunc("F_InsertComma", .reset_zeny) + " Zeny（持有 " + callfunc("F_InsertComma", Zeny) + "）";
+	else
+		mes "費用：" + .reset_cash + " 商城點（持有 " + #CASHPOINTS + "）";
+	mes "^FF0000原本的數值不會保留，確定嗎？^000000";
+	next;
+	if (select("確定:取消") == 2)
+		close;
+	if (!getequipisequiped(.@part) || getequipid(.@part) != .@item_id || getequipuniqueid(.@part) != .@uid$) {
+		mes "[強化裝備附魔師]";
+		mes "裝備狀態已改變，請重新操作。";
+		close;
+	}
+	if (.@rmode == 1 && Zeny < .reset_zeny) {
+		mes "[強化裝備附魔師]";
+		mes "Zeny 不足。";
+		close;
+	}
+	if (.@rmode == 2 && #CASHPOINTS < .reset_cash) {
+		mes "[強化裝備附魔師]";
+		mes "商城點數不足。";
+		close;
+	}
+	freeloop(1);
+	.@ok = 0;
+	if (.@rmode == 1) {
+		// 全部重抽：和首附相同，固定剛好 5 條
+		// 2026-10-24 附魔不重複：同一件裝備每種能力最多一條（同類視為重複，見 F_EnchOptFam）
+		// 依序收集多次 randomoptgroup 的結果，已出現過的能力種類跳過，直到湊滿 5 條
+		.@target = 5;
+		.@ncnt = 0;
+		deletearray .@fid; deletearray .@fval; deletearray .@fpar; deletearray .@ffam;
+		freeloop(1);
+		for (.@tries = 0; .@tries < 300 && .@ncnt < .@target; .@tries++) {
+			randomoptgroup .@group;
+			if (.@target == 0) {
+				// 一般附魔：條數沿用第一次抽到的條數（機率分布不變）
+				for (.@i = 0; .@i < MAX_ITEM_RDM_OPT; .@i++)
+					if (.@opt_id[.@i] > 0) .@target++;
+				if (.@target == 0) continue;
+			}
+			for (.@i = 0; .@i < MAX_ITEM_RDM_OPT && .@ncnt < .@target; .@i++) {
+				if (.@opt_id[.@i] <= 0) continue;
+				.@fam = callfunc("F_EnchOptFam", .@opt_id[.@i]);
+				if (inarray(.@ffam, .@fam) >= 0) continue;
+				.@ffam[.@ncnt] = .@fam;
+				.@fid[.@ncnt] = .@opt_id[.@i];
+				.@fval[.@ncnt] = .@opt_value[.@i];
+				.@fpar[.@ncnt] = .@opt_param[.@i];
+				.@ncnt++;
+			}
+		}
+		freeloop(0);
+		for (.@i = 0; .@i < MAX_ITEM_RDM_OPT; .@i++) {
+			.@opt_id[.@i] = .@fid[.@i];
+			.@opt_value[.@i] = .@fval[.@i];
+			.@opt_param[.@i] = .@fpar[.@i];
+		}
+		.@ok = (.@ncnt == 5);
+		if (.@ok) {
+			for (.@i = 0; .@i < MAX_ITEM_RDM_OPT; .@i++) {
+				.@nid[.@i] = .@opt_id[.@i];
+				.@nval[.@i] = .@opt_value[.@i];
+				.@npar[.@i] = .@opt_param[.@i];
+			}
+		}
+	} else {
+		// 只重骰數值：同一組（group）一直抽，抽到同種類屬性就拿它的新數值
+		.@need = .@ocnt;
+		for (.@i = 0; .@i < MAX_ITEM_RDM_OPT; .@i++) {
+			.@nid[.@i] = .@oid[.@i];
+			.@npar[.@i] = .@opar[.@i];
+			.@got[.@i] = (.@oid[.@i] > 0 ? 0 : 1);
+		}
+		for (.@tries = 0; .@tries < 500 && .@need > 0; .@tries++) {
+			randomoptgroup .@group;
+			for (.@j = 0; .@j < MAX_ITEM_RDM_OPT; .@j++) {
+				if (.@opt_id[.@j] <= 0)
+					continue;
+				for (.@i = 0; .@i < MAX_ITEM_RDM_OPT; .@i++) {
+					if (!.@got[.@i] && .@oid[.@i] == .@opt_id[.@j]) {
+						.@nval[.@i] = .@opt_value[.@j];
+						.@got[.@i] = 1;
+						.@need--;
+						break;
+					}
+				}
+			}
+		}
+		.@ok = (.@need == 0);
+	}
+	freeloop(0);
+	if (!.@ok) {
+		mes "[強化裝備附魔師]";
+		mes "這次附魔不穩，沒有扣費、裝備沒變，請再試一次。";
+		close;
+	}
+	if (.@rmode == 1)
+		Zeny -= .reset_zeny;
+	else
+		#CASHPOINTS -= .reset_cash;
+	for (.@i = 0; .@i < MAX_ITEM_RDM_OPT; .@i++) {
+		if (.@nid[.@i] > 0)
+			setrandomoption .@part, .@i, .@nid[.@i], .@nval[.@i], .@npar[.@i];
+	}
+	logmes "[強化裝備附魔] 重置 mode=" + .@rmode + " item=" + .@item_id + " uid=" + .@uid$;
+	mes "[強化裝備附魔師]";
+	mes "完成了！請打開裝備視窗確認新的屬性。";
+	close;
+
+// ===== 2026-12-07 鎖定 1 或 2 條詞條重洗其餘（鎖1: 100料+100萬Z；鎖2: 200料+500萬Z）=====
+L_LockReroll:
+	.@mat_need = (.@lock_count == 1 ? 100 : 200);
+	.@zeny_need = (.@lock_count == 1 ? 1000000 : 5000000);
+	mes "[強化裝備附魔師]";
+	mes "^0000FF鎖定 " + .@lock_count + " 條詞條，重洗其餘 " + (5 - .@lock_count) + " 條^000000：";
+	mes "可保留你最想要的 " + .@lock_count + " 條屬性，其餘依該部位附魔池重新抽取不重複詞條。";
+	mes "費用：^0000FF鋁 ×" + .@mat_need + " ＋ 神之金屬 ×" + .@mat_need + " ＋ 技能學習石 ×" + .@mat_need + " ＋ " + callfunc("F_InsertComma", .@zeny_need) + " Zeny^000000";
+	mes "^777777（請先穿上要洗詞條的已附魔裝備）^000000";
+	next;
+	setarray .@lp[1], EQI_HEAD_TOP, EQI_ARMOR, EQI_HAND_L, EQI_HAND_R, EQI_GARMENT, EQI_SHOES, EQI_ACC_L, EQI_ACC_R, EQI_HEAD_MID, EQI_HEAD_LOW;
+	.@lmenu$ = "";
+	.@lhas = 0;
+	for (.@i = 1; .@i < getarraysize(.@lp); .@i++) {
+		if (getequipisequiped(.@lp[.@i])) {
+			.@lmenu$ = .@lmenu$ + F_getpositionname(.@lp[.@i]) + "-[" + getequipname(.@lp[.@i]) + "]";
+			.@lhas = 1;
+		}
+		.@lmenu$ = .@lmenu$ + ":";
+	}
+	if (!.@lhas) {
+		mes "[強化裝備附魔師]";
+		mes "你身上沒有穿著可重洗的裝備。";
+		close;
+	}
+	.@part = .@lp[select(.@lmenu$)];
+	if (!getequipisequiped(.@part)) {
+		mes "[強化裝備附魔師]";
+		mes "該部位沒有裝備。";
+		close;
+	}
+	.@item_id = getequipid(.@part);
+	.@itype = getiteminfo(.@item_id, ITEMINFO_TYPE);
+	if (.@itype != IT_WEAPON && .@itype != IT_ARMOR) {
+		mes "[強化裝備附魔師]";
+		mes "這件不是可附魔的武器或防具。";
+		close;
+	}
+	.@uid$ = getequipuniqueid(.@part);
+	.@ocnt = 0;
+	for (.@i = 0; .@i < MAX_ITEM_RDM_OPT; .@i++) {
+		.@oid[.@i] = getequiprandomoption(.@part, .@i, ROA_ID);
+		.@oval[.@i] = getequiprandomoption(.@part, .@i, ROA_VALUE);
+		.@opar[.@i] = getequiprandomoption(.@part, .@i, ROA_PARAM);
+		if (.@oid[.@i] > 0) .@ocnt++;
+	}
+	if (.@ocnt < .@lock_count) {
+		mes "[強化裝備附魔師]";
+		mes "這件裝備目前只有 " + .@ocnt + " 條附魔，不足以鎖定 " + .@lock_count + " 條。";
+		close;
+	}
+	mes "[強化裝備附魔師]";
+	mes "請選擇要^0000FF鎖定保留的第 1 條^000000詞條：";
+	next;
+	.@smenu$ = "";
+	for (.@i = 0; .@i < MAX_ITEM_RDM_OPT; .@i++) {
+		if (.@oid[.@i] > 0)
+			.@smenu$ = .@smenu$ + "第 " + (.@i + 1) + " 條：" + callfunc("F_OptLabel", .@oid[.@i], .@oval[.@i]) + ":";
+		else
+			.@smenu$ = .@smenu$ + "第 " + (.@i + 1) + " 條：（空）:";
+	}
+	.@smenu$ = .@smenu$ + "取消";
+	.@lock_slot1 = select(.@smenu$) - 1;
+	if (.@lock_slot1 >= MAX_ITEM_RDM_OPT)
+		close;
+	if (.@oid[.@lock_slot1] <= 0) {
+		mes "[強化裝備附魔師]";
+		mes "不能鎖定空白詞條。";
+		close;
+	}
+	.@lock_slot2 = -1;
+	if (.@lock_count == 2) {
+		mes "[強化裝備附魔師]";
+		mes "已選第 1 條：^006400" + callfunc("F_OptLabel", .@oid[.@lock_slot1], .@oval[.@lock_slot1]) + "^000000";
+		mes "請選擇要^0000FF鎖定保留的第 2 條^000000詞條：";
+		next;
+		.@smenu2$ = "";
+		for (.@i = 0; .@i < MAX_ITEM_RDM_OPT; .@i++) {
+			if (.@i == .@lock_slot1)
+				.@smenu2$ = .@smenu2$ + "第 " + (.@i + 1) + " 條：（已鎖定第1條）:";
+			else if (.@oid[.@i] > 0)
+				.@smenu2$ = .@smenu2$ + "第 " + (.@i + 1) + " 條：" + callfunc("F_OptLabel", .@oid[.@i], .@oval[.@i]) + ":";
+			else
+				.@smenu2$ = .@smenu2$ + "第 " + (.@i + 1) + " 條：（空）:";
+		}
+		.@smenu2$ = .@smenu2$ + "取消";
+		.@lock_slot2 = select(.@smenu2$) - 1;
+		if (.@lock_slot2 >= MAX_ITEM_RDM_OPT)
+			close;
+		if (.@lock_slot2 == .@lock_slot1 || .@oid[.@lock_slot2] <= 0) {
+			mes "[強化裝備附魔師]";
+			mes "請選擇另一條有效的詞條。";
+			close;
+		}
+	}
+	mes "[強化裝備附魔師]";
+	mes "對象：^0000FF" + getequipname(.@part) + "^000000";
+	mes "鎖定 1：^006400" + callfunc("F_OptLabel", .@oid[.@lock_slot1], .@oval[.@lock_slot1]) + "^000000";
+	if (.@lock_count == 2)
+		mes "鎖定 2：^006400" + callfunc("F_OptLabel", .@oid[.@lock_slot2], .@oval[.@lock_slot2]) + "^000000";
+	mes "消耗：鋁 ×" + .@mat_need + "（持有 " + countitem(985) + "）、神之金屬 ×" + .@mat_need + "（持有 " + countitem(984) + "）、技能學習石 ×" + .@mat_need + "（持有 " + countitem(39022) + "）、" + callfunc("F_InsertComma", .@zeny_need) + " Zeny";
+	mes "^FF0000確定要重洗其餘 " + (5 - .@lock_count) + " 條嗎？^000000";
+	next;
+	if (select("確定:取消") == 2)
+		close;
+	if (!getequipisequiped(.@part) || getequipid(.@part) != .@item_id || getequipuniqueid(.@part) != .@uid$) {
+		mes "[強化裝備附魔師]";
+		mes "裝備狀態已改變，請重新操作。";
+		close;
+	}
+	if (countitem(985) < .@mat_need || countitem(984) < .@mat_need || countitem(39022) < .@mat_need) {
+		mes "[強化裝備附魔師]";
+		mes "材料不足！需要鋁 ×" + .@mat_need + "、神之金屬 ×" + .@mat_need + "、技能學習石 ×" + .@mat_need + "。";
+		close;
+	}
+	if (Zeny < .@zeny_need) {
+		mes "[強化裝備附魔師]";
+		mes "Zeny 不足（需要 " + callfunc("F_InsertComma", .@zeny_need) + " Zeny）。";
+		close;
+	}
+	.@group = callfunc("F_UpgOptGroup", .@item_id, 1000);
+	setarray .@fid[0], .@oid[.@lock_slot1], 0, 0, 0, 0;
+	setarray .@fval[0], .@oval[.@lock_slot1], 0, 0, 0, 0;
+	setarray .@fpar[0], .@opar[.@lock_slot1], 0, 0, 0, 0;
+	setarray .@ffam[0], callfunc("F_EnchOptFam", .@oid[.@lock_slot1]);
+	.@ncnt = 1;
+	if (.@lock_count == 2) {
+		.@fid[1] = .@oid[.@lock_slot2];
+		.@fval[1] = .@oval[.@lock_slot2];
+		.@fpar[1] = .@opar[.@lock_slot2];
+		.@ffam[1] = callfunc("F_EnchOptFam", .@oid[.@lock_slot2]);
+		.@ncnt = 2;
+	}
+	freeloop(1);
+	for (.@tries = 0; .@tries < 300 && .@ncnt < 5; .@tries++) {
+		randomoptgroup .@group;
+		for (.@i = 0; .@i < MAX_ITEM_RDM_OPT && .@ncnt < 5; .@i++) {
+			if (.@opt_id[.@i] <= 0) continue;
+			.@fam = callfunc("F_EnchOptFam", .@opt_id[.@i]);
+			if (inarray(.@ffam, .@fam) >= 0) continue;
+			.@ffam[.@ncnt] = .@fam;
+			.@fid[.@ncnt] = .@opt_id[.@i];
+			.@fval[.@ncnt] = .@opt_value[.@i];
+			.@fpar[.@ncnt] = .@opt_param[.@i];
+			.@ncnt++;
+		}
+	}
+	freeloop(0);
+	if (.@ncnt < 5) {
+		mes "[強化裝備附魔師]";
+		mes "附魔過程不穩，未扣除任何材料，請稍後再試。";
+		close;
+	}
+	delitem 985, .@mat_need;
+	delitem 984, .@mat_need;
+	delitem 39022, .@mat_need;
+	Zeny -= .@zeny_need;
+	for (.@i = 0; .@i < MAX_ITEM_RDM_OPT; .@i++)
+		setrandomoption .@part, .@i, .@fid[.@i], .@fval[.@i], .@fpar[.@i];
+	mes "[強化裝備附魔師]";
+	mes "鎖定重洗完成！";
+	mes "已保留「^006400" + callfunc("F_OptLabel", .@fid[0], .@fval[0]) + "^000000」" + (.@lock_count == 2 ? "與「^006400" + callfunc("F_OptLabel", .@fid[1], .@fval[1]) + "^000000」" : "") + "，其餘已重新附魔。";
+	close;
+OnInit:
+	.reset_zeny = 10000000;	// 2026-10-22 重置附魔（全部重抽）
+	.reset_cash = 300;		// 2026-10-22 重骰數值（保留屬性）
+	setarray .upg_ids[0],
+		1292,1394,1491,1585,2015,
+		2149,2150,2151,
+		2459,2460,2461,
+		2561,2562,2563,2576,
+		2828,
+		13071,13115,
+		15015,15016,15017,15018,15019,15020,15021,
+		16019,18112,21000,
+		39320,39321,39322,39323,39324,39325,39326,39327,39328,39329,
+		39330,39331,39332,39333,39334,39335,39336,39337,39338,39339,
+		39451,39452,39453,39454,39455,39456,39457,39458,39459,39460,39461,39462,39463,39464,39465,39466,39467,39468,39642,39660,39661;
+	waitingroom "強化五屬附魔", 0;
+	end;
+}
+
+
+// 2026-10-22：強化裝附魔選組（與上方首附相同規則；重置附魔用）
+function	script	F_UpgOptGroup	{
+	.@item_id = getarg(0);
+	.@b = getarg(1);
+	.@itype = getiteminfo(.@item_id, ITEMINFO_TYPE);
+	.@subtype = getiteminfo(.@item_id, ITEMINFO_SUBTYPE);
+	.@eloc = getiteminfo(.@item_id, ITEMINFO_LOCATIONS);
+	if (.@itype == IT_WEAPON) {
+		switch (.@subtype) {
+		case W_STAFF:
+		case W_2HSTAFF:
+			return .@b + 2;
+		case W_BOOK:
+			return .@b + 13;
+		case W_MACE:
+		case W_2HMACE:
+			return .@b + 12;
+		case W_BOW:
+			return .@b + 3;
+		case W_KNUCKLE:
+			return .@b + 14;
+		case W_MUSICAL:
+		case W_WHIP:
+			return .@b + 4;
+		case W_REVOLVER:
+		case W_RIFLE:
+		case W_GATLING:
+		case W_SHOTGUN:
+		case W_GRENADE:
+			return .@b + 5;
+		case W_HUUMA:
+			return .@b + 6;
+		}
+		return .@b;
+	}
+	if (.@eloc & EQP_SHOES)
+		return .@b + 1;
+	if ((.@eloc & EQP_HEAD_TOP) || (.@eloc & EQP_HEAD_MID) || (.@eloc & EQP_HEAD_LOW))
+		return .@b + 7;
+	if (.@eloc & EQP_ARMOR)
+		return .@b + 8;
+	if (.@eloc & EQP_HAND_L)
+		return .@b + 9;
+	if (.@eloc & EQP_GARMENT)
+		return .@b + 10;
+	if ((.@eloc & EQP_ACC_R) || (.@eloc & EQP_ACC_L))
+		return .@b + 11;
+	return .@b;
+}
+
+// 2026-10-24 附魔不重複：能力種類分組（同一組視為同一種能力，一件裝備只能出現一次）
+// 回傳值相同＝同種能力。沒列到的選項以自己的 ID 當一組。
+function	script	F_EnchOptFam	{
+	.@id = getarg(0);
+	switch (.@id) {
+	case 1: case 9:		return 1;	// MaxHP / MaxHP%
+	case 2: case 263:	return 2;	// MaxSP / MaxSP%
+	case 15: case 16:	return 15;	// ASPD / ASPD%
+	case 13:	return 13;	// ATK%
+	case 166:	return 166;	// long ATK% coexist
+	case 22: case 23:	return 22;	// 迴避 / 完全迴避
+	}
+	if (.@id >= 176 && .@id <= 184)
+		return 176;	// 武器屬性（水地火風毒聖暗念不死）只能一種
+	return .@id;
+}
+
+//===== 轉蛋 +12 裝備強制附魔（第 1 條固定為減固詠 0.5 秒＋4 條不重複隨機屬性，共 5 條）=====
+function	script	F_Gacha12Give	{
+	.@eid = getarg(0);
+	.@ref = getarg(1);
+	if (.@ref != 12) {
+		getitem2 .@eid, 1, 1, .@ref, 0, 0, 0, 0, 0;
+		return;
+	}
+	.@group = callfunc("F_UpgOptGroup", .@eid, 1000);
+	setarray .@fid[0], 302, 0, 0, 0, 0;
+	setarray .@fval[0], 500, 0, 0, 0, 0;
+	setarray .@fpar[0], 0, 0, 0, 0, 0;
+	setarray .@ffam[0], 302;
+	.@ncnt = 1;
+	freeloop(1);
+	for (.@tries = 0; .@tries < 300 && .@ncnt < 5; .@tries++) {
+		randomoptgroup .@group;
+		for (.@i = 0; .@i < MAX_ITEM_RDM_OPT && .@ncnt < 5; .@i++) {
+			if (.@opt_id[.@i] <= 0) continue;
+			.@fam = callfunc("F_EnchOptFam", .@opt_id[.@i]);
+			if (inarray(.@ffam, .@fam) >= 0) continue;
+			.@ffam[.@ncnt] = .@fam;
+			.@fid[.@ncnt] = .@opt_id[.@i];
+			.@fval[.@ncnt] = .@opt_value[.@i];
+			.@fpar[.@ncnt] = .@opt_param[.@i];
+			.@ncnt++;
+		}
+	}
+	freeloop(0);
+	getitem3 .@eid, 1, 1, 12, 0, 0, 0, 0, 0, .@fid, .@fval, .@fpar;
+	return;
+}
+
+function	script	F_OptLabel	{
+	.@id = getarg(0);
+	.@val = getarg(1);
+	switch (.@id) {
+	case 302: return "固定詠唱時間 -" + (.@val / 1000) + "." + ((.@val % 1000) / 100) + " 秒 (-" + .@val + "ms)";
+	case 301: return "減固定詠唱 -" + .@val + "%";
+	case 300: return "全屬性 -" + .@val + "%";
+	case 1: return "MaxHP +" + .@val;
+	case 2: return "MaxSP +" + .@val;
+	case 3: return "STR +" + .@val;
+	case 4: return "AGI +" + .@val;
+	case 5: return "VIT +" + .@val;
+	case 6: return "INT +" + .@val;
+	case 7: return "DEX +" + .@val;
+	case 8: return "LUK +" + .@val;
+	case 9: return "MaxHP +" + .@val + "%";
+	case 13: return "ATK +" + .@val + "%";
+	case 14: return "MATK +" + .@val + "%";
+	case 15: return "ASPD +" + .@val;
+	case 16: return "ASPD +" + .@val + "%";
+	case 17: return "ATK +" + .@val;
+	case 18: return "HIT +" + .@val;
+	case 19: return "MATK +" + .@val;
+	case 20: return "DEF +" + .@val;
+	case 21: return "MDEF +" + .@val;
+	case 22: return "FLEE +" + .@val;
+	case 23: return "完全迴避 +" + .@val;
+	case 162: return "技能後延遲 -" + .@val + "%";
+	case 163: return "變動詠唱 -" + .@val + "%";
+	case 166: return "遠距離物傷 +" + .@val + "%";
+	case 255: return "爆擊傷害 +" + .@val + "%";
+	case 260: return "物理忽視防禦 +" + .@val + "%";
+	case 262: return "魔法忽視魔防 +" + .@val + "%";
+	case 263: return "MaxSP +" + .@val + "%";
+	}
+	return "詞條#" + .@id + " (+" + .@val + ")";
+}

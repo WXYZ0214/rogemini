@@ -1,0 +1,107 @@
+//===== rAthena 腳本 =======================================
+//= 艾恩布魯克機場服務人員
+//===== 作者： ==================================================
+//= L0ne_W0lf, Muad_Dib
+//===== 目前版本： ============================================
+//= 1.0
+//===== 相容於： ==============================================
+//= rAthena 專案
+//===== 說明： ================================================
+//= 艾恩布魯克機場服務人員
+//===== 額外備註： ============================================
+//= 1.0 首個版本。
+//============================================================
+
+airport,143,43,5	script	Airport Staff#airport1a::airport1	90,{
+	mes "[機場服務人員]";
+	mes "歡迎光臨";
+	mes "艾恩布魯克機場，";
+	mes "我們提供直飛";
+	mes "朱諾、萊特海爾珍與休格爾的航班。";
+	next;
+	if (select("搭乘飛行船:取消") == 1) {
+		mes "[機場服務人員]";
+		mes "飛行船搭乘費用";
+		mes "為 1,200 zeny，但若是您";
+		mes "持有免費飛行船票，";
+		mes "則可免除費用。您是否";
+		mes "要搭乘飛行船？";
+		next;
+		if (select("是:否") == 1) {
+			if (countitem(7311) > 0) {
+				delitem 7311,1; //Free_Flying_Ship_Ticket
+				warp "airport",148,51;
+				end;
+			}
+			if (Zeny >= 1200) {
+				set Zeny, Zeny - 1200;
+				warp "airport",148,51;
+				end;
+			}
+			mes "[機場服務人員]";
+			mes "很抱歉，您沒有";
+			mes "免費飛行船票，";
+			mes "且您的 zeny 不足以";
+			mes "支付搭乘飛行船的費用。";
+			mes "請記住，搭乘費用";
+			mes "為 1,200 zeny。";
+			close;
+		}
+	}
+	mes "[機場服務人員]";
+	mes "謝謝您，";
+	mes "祝您有美好的一天。";
+	close;
+}
+
+airport,158,43,5	duplicate(airport1)	Airport Staff#airport1b	90
+airport,126,43,5	duplicate(airport1)	Airport Staff#airport1c	90
+
+airport,143,49,3	script	Arrival Staff#airport2a::airport2	90,{
+	mes "[抵達服務人員]";
+	mes "歡迎光臨艾恩布魯克機場。";
+	mes "若您是搭乘航班抵達，請讓";
+	mes "我引導您前往主航廈。否則，請搭乘飛行船前往";
+	mes "朱諾、萊特海爾珍與休格爾。";
+	next;
+	if (select("前往主航廈。:取消。") == 1) {
+		mes "[抵達服務人員]";
+		mes "進入主航廈後，您將需要再次支付費用";
+		mes "才能搭乘飛行船。您應該";
+		mes "只在艾恩布魯克是您的";
+		mes "目的地時才離開。";
+		mes "是否前往主航廈？";
+		next;
+		if (select("是:否") == 1) {
+			warp "airport",142,40;
+			end;
+		}
+	}
+	mes "[抵達服務人員]";
+	mes "好的，謝謝您";
+	mes "的光顧，";
+	mes "祝您有個";
+	mes "愉快的旅程~";
+	close;
+}
+
+airport,126,51,3	duplicate(airport2)	Arrival Staff#airport2b	90
+airport,158,50,3	duplicate(airport2)	Arrival Staff#airport2c	90
+
+einbroch,94,267,3	script	Airship Staff#ein01	91,{
+	mes "[飛行船服務人員]";
+	mes "歡迎光臨";
+	mes "艾恩布魯克機場。";
+	mes "請由此門搭乘";
+	mes "停靠修瓦爾茲共和國境內";
+	mes "朱諾、萊特海爾珍與";
+	mes "休格爾的飛行船。";
+	next;
+	mes "[飛行船服務人員]";
+	mes "另外，若艾恩布魯克";
+	mes "是您的目的地，";
+	mes "請下樓並請抵達服務人員";
+	mes "引導您前往主航廈。謝謝";
+	mes "您，祝您旅途愉快。";
+	close;
+}

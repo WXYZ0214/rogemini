@@ -1,0 +1,269 @@
+//===== rAthena Script =======================================
+//= iRO Halloween (2008)
+//===== By: ==================================================
+//= Kisuka
+//===== Current Version: =====================================
+//= 1.1
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= iRO Halloween (2008)
+//= Run away from the zombies for tickets.
+//= Redeem tickets for prizes.
+//===== Notes: ===============================================
+//= You must enable the event monsters in mob_db2.
+//===== Additional Comments: =================================
+//= 1.0 First version. [Kisuka]
+//= 1.1 Some small changes. [Kisuka]
+//============================================================
+
+payon,162,176,4	script	萬聖節魔術師#iRO08	704,{
+	if (Hallow08 < 1) {
+		mes "[萬聖節魔術師]";
+		mes "喀喀喀喀喀！";
+		mes "今年萬聖節我有個測試運氣和敏捷的特殊活動。";
+		mes "你有興趣嗎？";
+		next;
+		mes "[萬聖節魔術師]";
+		mes "來吧！別當膽小鬼！";
+		mes "如果你收集足夠的票券就能得到好獎品！";
+		mes "你怎麼說？";
+		next;
+		goto MainMenu;
+	}
+	if (Hallow08Kill == 1) {
+		mes "[萬聖節魔術師]";
+		mes "你是膽小鬼嗎？！";
+		mes "你知道你想再試一次...";
+		mes "你知道規則嗎？";
+		next;
+		set Hallow08Kill,0;
+		if(select("是的，我知道。:不，我不知道。") == 2) {
+			goto Rules;
+		}
+		goto Participate;
+	}
+	if (Hallow08Kill == 2) {
+		mes "[萬聖節魔術師]";
+		mes "噢，做得好！你真行！";
+		mes "和殭屍一起玩不是很有趣嗎？？";
+		mes "你知道嗎，殭屍也曾經是人！";
+		mes "哈！";
+		mes "喀喀喀喀。";
+		next;
+		getitem 7941,1;
+		set Hallow08Kill,0;
+		mes "[萬聖節魔術師]";
+		mes "如我所承諾的";
+		mes "你可以用萬聖節票券換取酷炫物品。";
+		close;
+	}
+	if (Hallow08 > 0) {
+		mes "[萬聖節魔術師]";
+		mes "那麼，你想再聽一次規則，還是直接開始...";
+		next;
+		goto MainMenu2;
+	}
+
+		Rules:
+			mes "[萬聖節魔術師]";
+			mes "這個村莊就像虛擬的斐揚。";
+			mes "有殭屍和食屍鬼四處遊蕩，南邊有三個出口，但只有一個能用。";
+			mes "這要你自己去發現。";
+			next;
+			mes "[萬聖節魔術師]";
+			mes "你不能用任何技能殺死食屍鬼或殭屍。";
+			mes "還有一件事...";
+			mes "你不該忘記...";
+			next;
+			mes "[萬聖節魔術師]";
+			mes "所有參與者都不能裝備任何東西。";
+			mes "把所有物品放進倉庫，等重量為'0'時再回來。";
+			next;
+			mes "[萬聖節魔術師]";
+			mes "噢還有一件事！";
+			mes "你不能騎大嘴鳥或推手推車。";
+			mes "如果有的話，我會在你進入前移除。";
+			mes "明白了嗎？";
+			next;
+			mes "[萬聖節魔術師]";
+			mes "記住，有三個出口但只有一個隨機能用，殭屍和食屍鬼殺不死，而且你不能裝備任何東西。";
+			next;
+			if (Hallow08 > 0) {
+				mes "[萬聖節魔術師]";
+				mes "嘿...";
+				mes "準備好再回來。";
+				close;
+			} else {
+				goto MainMenu;
+			}
+
+		Participate:
+			mes "[萬聖節魔術師]";
+			mes "好，你準備好了。";
+			mes "讓我檢查你的重量。";
+			next;
+			if (Weight > 0) {
+				mes "[萬聖節魔術師]";
+				mes "天啊！";
+				mes "到處都有害群之馬。";
+				next;
+				mes "[萬聖節魔術師]";
+				mes "你以為我不會注意到你的重量超過'0'嗎？";
+				mes "你超重了...";
+				close;
+			} else {
+				mes "[萬聖節魔術師]";
+				mes "你似乎可以出發了，重量剛好。";
+				next;
+				mes "[萬聖節魔術師]";
+				mes "我工作很忙，累壞了。";
+				next;
+				mes "[萬聖節魔術師]";
+				mes "我有時會忘記送你過去...";
+				next;
+				mes "[萬聖節魔術師]";
+				mes "希望你平安回來。";
+				close2;
+				if (Hallow08 < 1) {
+					set Hallow08,1;
+				}
+				set Hallow08Kill,1;
+				set @Hallow08Warp, rand(1,3);
+				percentheal -98,0;
+				setriding 0;
+				setcart 0;
+				warp "evt_zombie",155,246;
+				end;
+			}
+
+		TicketExchange:
+			mes "[萬聖節魔術師]";
+			mes "你想用票券換獎品嗎？";
+			mes "做得好！喀喀喀！";
+			next;
+			mes "[萬聖節魔術師]";
+			mes "讓我告訴你能換什麼物品。";
+			next;
+			mes "[萬聖節魔術師]";
+			mes "5張票換南瓜派。";
+			mes "20張票換南瓜頭。";
+			mes "50張票換老舊藍色箱子。";
+			mes "70張票換老舊紫色箱子。";
+			mes "200張票換老舊卡片冊。";
+			next;
+			mes "[萬聖節魔術師]";
+			mes "你想換什麼？";
+			next;
+			switch(select("南瓜派:南瓜頭:老舊藍色箱子:老舊紫色箱子:老舊卡片冊")) {
+			case 1:
+				if (countitem(7941) < 5) {
+					goto NotEnough;
+				} else {
+					delitem 7941,5;
+					getitem 12192,1;
+					goto Enough;
+				}
+				break;
+			case 2:
+				if (countitem(7941) < 20) {
+					goto NotEnough;
+				} else {
+					delitem 7941,20;
+					getitem 5134,1;
+					goto Enough;
+				}
+				break;
+			case 3:
+				if (countitem(7941) < 50) {
+					goto NotEnough;
+				} else {
+					delitem 7941,50;
+					getitem 603,1;
+					goto Enough;
+				}
+				break;
+			case 4:
+				if (countitem(7941) < 70) {
+					goto NotEnough;
+				} else {
+					delitem 7941,70;
+					getitem 617,1;
+					goto Enough;
+				}
+				break;
+			case 5:
+				if (countitem(7941) < 200) {
+					goto NotEnough;
+				} else {
+					delitem 7941,200;
+					getitem 616,1;
+					goto Enough;
+				}
+			}
+
+		NextTime:
+			mes "[萬聖節魔術師]";
+			mes "好吧，到時見。";
+			mes "喀喀喀喀喀。";
+			close;
+
+	MainMenu:
+		menu "向我解釋。",Rules,"我想參加。",Participate,"我想用票券換獎品。",TicketExchange,"我下次再來。",NextTime;
+
+	MainMenu2:
+		menu "馬上送我過去！",Participate,"請告訴我規則",Rules,"我想用票券換獎品。",TicketExchange,"我下次再來。",NextTime;
+
+	NotEnough:
+		mes "[萬聖節魔術師]";
+		mes "你的票券不夠！";
+		mes "你連數數都不會嗎？";
+		mes "請帶足夠數量的票券再來。";
+		close;
+
+	Enough:
+		mes "[萬聖節魔術師]";
+		mes "給你。";
+		mes "你需要...";
+		mes "其他東西嗎？";
+		next;
+		if (Hallow08 == 1) {
+			goto MainMenu2;
+		} else {
+			goto MainMenu;
+		}
+}
+
+evt_zombie,16,142,1	script	zombiewarp001	45,2,2,{
+OnTouch:
+	if (@Hallow08Warp == 1) {
+		set Hallow08Kill,2;
+		specialeffect EF_BASH;
+		warp "payon",28,142;
+	}
+	end;
+}
+
+evt_zombie,122,27,1	script	zombiewarp002	45,2,2,{
+OnTouch:
+	if (@Hallow08Warp == 2) {
+		set Hallow08Kill,2;
+		specialeffect EF_BASH;
+		warp "payon",121,40;
+	}
+	end;
+}
+
+evt_zombie,267,89,1	script	zombiewarp003	45,2,2,{
+OnTouch:
+	if (@Hallow08Warp == 3) {
+		set Hallow08Kill,2;
+		specialeffect EF_BASH;
+		warp "payon",253,95;
+	}
+	end;
+}
+
+evt_zombie,0,0	monster	殭屍	3000,150
+evt_zombie,0,0	monster	食屍鬼	3001,80
+evt_zombie,0,0	monster	殭屍王	3002,20

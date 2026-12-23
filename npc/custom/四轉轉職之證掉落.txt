@@ -1,0 +1,48 @@
+// 四轉轉職之證 39503 掉落（2026-12-20）
+// 規則：Lv>=170 非 MVP 強怪（EP17/18、幻影迷宮、戰死者之墓、奧丁4F、龍巢3F、夢魘古城等）0.01%
+// 機率：rand(1,10000) <= 1（比照三轉轉職之證）
+// 掛載：autofarm_quest_board OnNPCKillEvent -> job4th_cert_onkill
+
+-	script	Job4thCertDrop#ctrl	-1,{
+OnInit:
+	.item_id = 39503;
+	.drop_den = 10000;
+	.drop_num = 1;	// 0.01%
+	.min_lv = 170;
+	end;
+}
+
+function	script	job4th_cert_onkill	{
+	if (killedrid <= 0)
+		return;
+	if (killedgid > 0 && unitexists(killedgid)) {
+		getunitdata killedgid, .@ud;
+		if (.@ud[UMOB_MASTERAID] > 0)
+			return;
+	}
+	.@mode = getmonsterinfo(killedrid, MOB_MODE);
+	if ((.@mode & MD_MVP) || getmonsterinfo(killedrid, MOB_MVPEXP) > 0)
+		return;
+	.@lv = getmonsterinfo(killedrid, MOB_LV);
+	.@minlv = getvariableofnpc(.min_lv, "Job4thCertDrop#ctrl");
+	if (.@minlv < 1)
+		.@minlv = 170;
+	if (.@lv < .@minlv)
+		return;
+	.@den = getvariableofnpc(.drop_den, "Job4thCertDrop#ctrl");
+	.@num = getvariableofnpc(.drop_num, "Job4thCertDrop#ctrl");
+	if (.@den < 1) .@den = 10000;
+	if (.@num < 1) .@num = 1;
+	if (rand(1, .@den) > .@num)
+		return;
+	.@id = getvariableofnpc(.item_id, "Job4thCertDrop#ctrl");
+	if (.@id <= 0) .@id = 39503;
+	if (!checkweight(.@id, 1)) {
+		dispbottom "[四轉轉職之證] 負重或空格不足，與掉落擦肩而過…";
+		return;
+	}
+	getitem .@id, 1;
+	dispbottom "[四轉轉職之證] 擊殺 " + getmonsterinfo(killedrid, MOB_NAME) + " 獲得了 " + getitemname(.@id) + "！";
+	announce "[四轉轉職之證] " + strcharinfo(0) + " 擊殺 " + getmonsterinfo(killedrid, MOB_NAME) + " 獲得了 " + getitemname(.@id) + "！", bc_all, 0x66CCFF;
+	return;
+}

@@ -1,0 +1,213 @@
+//============================================================
+//= 綜合福利使者（整合每日福利／每日抽獎／連登補給／新人獎勵／推文／引薦禮）
+//= 地點：prontera,164,185,4
+//============================================================
+
+//============================================================
+//= 伊甸園裝備／套裝箱清理（2026-12-22）
+//= 只掃描背包「未裝備」的伊甸園套裝箱、普通／高級伊甸園裝備、伊甸園影子裝備
+//= 刪除前列出名稱與數量並二次確認；確認後重新掃描、比對同一格才刪（delitemidx）
+//============================================================
+function	script	F_Welfare_EdenClean	{
+	// 套裝箱 39643～39646、39656／普通伊甸園／高級伊甸園／伊甸園影子 24687～24692
+	setarray .@ids[0],39643,39644,39645,39646,39656,400137,400138,450183,450184,480103,480104,470067,470068,490122,490123,490124,490125,500032,510035,520010,550032,550033,590025,700036,800004,400139,400140,450185,450186,480105,480106,470069,470093,490126,490127,490128,490129,24687,24688,24689,24690,24691,24692;
+
+	getinventorylist();
+	.@n = 0;
+	.@eq = 0;
+	freeloop(1);
+	for (.@i = 0; .@i < @inventorylist_count; .@i++) {
+		if (inarray(.@ids[0], @inventorylist_id[.@i]) < 0)
+			continue;
+		if (@inventorylist_equip[.@i]) {
+			.@eq++;
+			continue;
+		}
+		.@c_idx[.@n] = @inventorylist_idx[.@i];
+		.@c_id[.@n] = @inventorylist_id[.@i];
+		.@c_amt[.@n] = @inventorylist_amount[.@i];
+		.@c_ref[.@n] = @inventorylist_refine[.@i];
+		.@c_c1[.@n] = @inventorylist_card1[.@i];
+		.@c_c2[.@n] = @inventorylist_card2[.@i];
+		.@c_c3[.@n] = @inventorylist_card3[.@i];
+		.@c_c4[.@n] = @inventorylist_card4[.@i];
+		.@c_exp[.@n] = @inventorylist_expire[.@i];
+		.@nm$ = getitemname(.@c_id[.@n]);
+		if (.@c_ref[.@n] > 0)
+			.@nm$ = "+" + .@c_ref[.@n] + " " + .@nm$;
+		if (.@c_c1[.@n] || .@c_c2[.@n] || .@c_c3[.@n] || .@c_c4[.@n])
+			.@nm$ = .@nm$ + "(有卡片)";
+		if (.@c_exp[.@n] > 0)
+			.@nm$ = .@nm$ + "(限時)";
+		.@c_nm$[.@n] = .@nm$;
+		.@n++;
+	}
+	freeloop(0);
+
+	mes "[綜合福利使者]";
+	if (.@n == 0) {
+		mes "背包內沒有可清理的伊甸園套裝箱／伊甸園裝備／伊甸園影子裝備。";
+		if (.@eq)
+			mes "^777777另有 " + .@eq + " 件正在裝備中，不列入清理；要清理請先卸下。^000000";
+		close;
+	}
+	mes "背包內可清理的伊甸園物品共 ^0055FF" + .@n + "^000000 項（只列未裝備）。";
+	if (.@eq)
+		mes "^777777另有 " + .@eq + " 件正在裝備中，不會列出也不會刪除；要清理請先卸下。^000000";
+	mes "^FF0000刪除後無法復原，請小心選擇。^000000";
+	next;
+	.@mode = select("單件選擇刪除:一鍵全部刪除:取消");
+	if (.@mode != 1 && .@mode != 2) {
+		mes "[綜合福利使者]";
+		mes "已取消，未刪除任何物品。";
+		close;
+	}
+
+	if (.@mode == 1) {
+		.@menu$ = "";
+		for (.@i = 0; .@i < .@n; .@i++)
+			.@menu$ = .@menu$ + .@c_nm$[.@i] + " x" + .@c_amt[.@i] + ":";
+		.@menu$ = .@menu$ + "取消";
+		.@s = select(.@menu$) - 1;
+		if (.@s < 0 || .@s >= .@n) {
+			mes "[綜合福利使者]";
+			mes "已取消，未刪除任何物品。";
+			close;
+		}
+		.@q = .@c_amt[.@s];
+		if (.@q > 1) {
+			mes "[綜合福利使者]";
+			mes "「" + .@c_nm$[.@s] + "」共有 " + .@q + " 個。";
+			mes "請輸入要刪除的數量（1～" + .@q + "）。";
+			next;
+			if (input(.@q2, 1, .@q) != 0 || .@q2 < 1 || .@q2 > .@q) {
+				mes "[綜合福利使者]";
+				mes "數量不正確，已取消，未刪除任何物品。";
+				close;
+			}
+			.@q = .@q2;
+		}
+		mes "[綜合福利使者]";
+		mes "即將刪除以下物品：";
+		mes "^FF0000" + .@c_nm$[.@s] + " x" + .@q + "^000000";
+		next;
+		if (select("確認刪除:取消") != 1) {
+			mes "[綜合福利使者]";
+			mes "已取消，未刪除任何物品。";
+			close;
+		}
+		mes "[綜合福利使者]";
+		mes "^FF0000最後確認^000000：刪除「" + .@c_nm$[.@s] + " x" + .@q + "」後無法復原，確定嗎？";
+		next;
+		if (select("是，永久刪除:否，取消") != 1) {
+			mes "[綜合福利使者]";
+			mes "已取消，未刪除任何物品。";
+			close;
+		}
+		mes "[綜合福利使者]";
+		mes "處理中，請稍候…";
+		close2;
+		getinventorylist();
+		.@ok = 0;
+		freeloop(1);
+		for (.@i = 0; .@i < @inventorylist_count; .@i++) {
+			if (@inventorylist_idx[.@i] != .@c_idx[.@s])
+				continue;
+			if (@inventorylist_id[.@i] == .@c_id[.@s] && !@inventorylist_equip[.@i] && @inventorylist_refine[.@i] == .@c_ref[.@s] && @inventorylist_card1[.@i] == .@c_c1[.@s] && @inventorylist_card2[.@i] == .@c_c2[.@s] && @inventorylist_card3[.@i] == .@c_c3[.@s] && @inventorylist_card4[.@i] == .@c_c4[.@s] && @inventorylist_expire[.@i] == .@c_exp[.@s] && @inventorylist_amount[.@i] >= .@q)
+				.@ok = 1;
+			break;
+		}
+		freeloop(0);
+		if (!.@ok) {
+			dispbottom "[綜合福利使者] 背包內容已變動（物品被移動、穿上或到期），本次未刪除任何物品，請重新操作。";
+			end;
+		}
+		if (delitemidx(.@c_idx[.@s], .@q))
+			dispbottom "[綜合福利使者] 已刪除：" + .@c_nm$[.@s] + " x" + .@q;
+		else
+			dispbottom "[綜合福利使者] 刪除失敗，未刪除物品，請重新操作。";
+		end;
+	}
+
+	// 一鍵全部刪除
+	mes "[綜合福利使者]";
+	mes "即將刪除以下 ^FF0000" + .@n + "^000000 項（背包內未裝備）：";
+	for (.@i = 0; .@i < .@n; .@i++)
+		mes "‧" + .@c_nm$[.@i] + " x" + .@c_amt[.@i];
+	next;
+	if (select("確認全部刪除:取消") != 1) {
+		mes "[綜合福利使者]";
+		mes "已取消，未刪除任何物品。";
+		close;
+	}
+	mes "[綜合福利使者]";
+	mes "^FF0000最後確認^000000：以上 " + .@n + " 項將全部刪除且無法復原，確定嗎？";
+	next;
+	if (select("是，全部永久刪除:否，取消") != 1) {
+		mes "[綜合福利使者]";
+		mes "已取消，未刪除任何物品。";
+		close;
+	}
+	mes "[綜合福利使者]";
+	mes "處理中，請稍候…";
+	close2;
+	getinventorylist();
+	freeloop(1);
+	for (.@i = 0; .@i < @inventorylist_count; .@i++)
+		.@pos[@inventorylist_idx[.@i]] = .@i + 1;
+	for (.@k = 0; .@k < .@n; .@k++) {
+		.@i = .@pos[.@c_idx[.@k]] - 1;
+		.@bad = 1;
+		if (.@i >= 0) {
+			if (!(@inventorylist_id[.@i] != .@c_id[.@k] || @inventorylist_equip[.@i] || @inventorylist_refine[.@i] != .@c_ref[.@k] || @inventorylist_card1[.@i] != .@c_c1[.@k] || @inventorylist_card2[.@i] != .@c_c2[.@k] || @inventorylist_card3[.@i] != .@c_c3[.@k] || @inventorylist_card4[.@i] != .@c_c4[.@k] || @inventorylist_expire[.@i] != .@c_exp[.@k] || @inventorylist_amount[.@i] != .@c_amt[.@k]))
+				.@bad = 0;
+		}
+		if (.@bad) {
+			freeloop(0);
+			dispbottom "[綜合福利使者] 背包內容已變動（物品被移動、穿上或到期），本次未刪除任何物品，請重新操作。";
+			end;
+		}
+	}
+	.@del = 0;
+	.@fail = 0;
+	for (.@k = 0; .@k < .@n; .@k++) {
+		if (delitemidx(.@c_idx[.@k], .@c_amt[.@k]))
+			.@del++;
+		else
+			.@fail++;
+	}
+	freeloop(0);
+	if (.@fail)
+		dispbottom "[綜合福利使者] 已刪除伊甸園物品 " + .@del + " 項，" + .@fail + " 項刪除失敗，請重新掃描。";
+	else
+		dispbottom "[綜合福利使者] 已刪除伊甸園物品 " + .@del + " 項。";
+	end;
+}
+
+prontera,164,185,4	script	綜合福利使者	4_F_KAFRA1,{
+	mes "[綜合福利使者]";
+	mes "歡迎來到自由仙境！這裡整合了各項福利與獎勵領取服務，請問您要辦理哪一項？";
+	.@sel = select(
+		"每日免費福利領取",
+		"每日抽獎領獎",
+		"連續登入補給",
+		"新人獎勵領取",
+		"推文獎勵管理",
+		"介紹獎勵／引薦禮",
+		"伊甸園裝備／套裝箱清理",
+		"取消"
+	);
+	switch (.@sel) {
+	case 1: callfunc "F_Welfare_DailyFree"; end;
+	case 2: callfunc "F_Welfare_DailyLottery"; end;
+	case 3: callfunc "F_Welfare_LoginRetention"; end;
+	case 4: callfunc "F_Welfare_Newbie"; end;
+	case 5: callfunc "F_Welfare_Promo"; end;
+	case 6: callfunc "F_Welfare_Referral"; end;
+	case 7: callfunc "F_Welfare_EdenClean"; end;
+	default: close;
+	}
+OnInit:
+	waitingroom "綜合福利／新人／連登／推文", 0;
+	end;
+}

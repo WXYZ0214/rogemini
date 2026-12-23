@@ -1,0 +1,28 @@
+//============================================================================
+// 2026-12-15 purge2 誤清裝備插槽（purge1 keep）單次 RODEX 還原
+// 證據：backup/rx_scriptcard_purge2_20261215_212256/delete_actions.csv
+// $RX_SLOT_FIX_1215
+//============================================================================
+-	script	RxSlotFix1215	-1,{
+OnInit:
+	if ($RX_SLOT_FIX_1215) {
+		debugmes "RxSlotFix1215: skip flag=1";
+		end;
+	}
+	.sender$ = "系統補償";
+	.title$ = "獎勵發放通知";
+	.body$ = "經查 purge 保留卡誤清裝備插槽，特此補回 1 張，請從附件領取。造成不便敬請見諒。自由仙境營運團隊";
+	// 配藥水 cid=2000815：黃金蟲 4128（purge1 keep、purge2 clear_slot）
+	setarray .@i1[0], 4128;
+	setarray .@a1[0], 1;
+	mail 2000815, .sender$, .title$, .body$, 0, .@i1, .@a1;
+	debugmes "RxSlotFix1215: mail 配藥水 4128";
+	// LiYa cid=2000758：闇●基因學者普拉梅姆 4681
+	setarray .@i2[0], 4681;
+	setarray .@a2[0], 1;
+	mail 2000758, .sender$, .title$, .body$, 0, .@i2, .@a2;
+	debugmes "RxSlotFix1215: mail LiYa 4681";
+	$RX_SLOT_FIX_1215 = 1;
+	debugmes "RxSlotFix1215: DONE flag=1";
+	end;
+}

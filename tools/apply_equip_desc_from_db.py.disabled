@@ -1,0 +1,942 @@
+# -*- coding: utf-8 -*-
+"""
+依本服 Pre-Re＋import 裝備 DB，重寫 iteminfo_sak.lub 的 identifiedDescriptionName。
+- Latin1 1:1 保留資源名 bytes
+- 寫入前／後驗證：ATK／DEF／重量／洞數與 DB 一致；ResourceName 不變
+"""
+from __future__ import annotations
+
+import csv
+import re
+import shutil
+from datetime import datetime
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(r"C:\Users\adi\Desktop\Pandas-1.2.4")
+OUT = ROOT / "tools" / "_itemdb_diff_out"
+ITEMINFO = Path(r"C:\Users\adi\Desktop") / "自由仙境" / "System" / "iteminfo_sak.lub"
+PATCH_ITEMINFO = Path(r"C:\xampp\htdocs\patch\System\iteminfo_sak.lub")
+
+EQUIP_TYPES = {"Weapon", "Armor", "Shadowgear", "Ammo", "Petarmor"}
+
+JOB_ZH = {
+    "All": "全職業",
+    "Novice": "初心者",
+    "SuperNovice": "超級初心者",
+    "Swordman": "劍士",
+    "Knight": "騎士",
+    "Crusader": "十字軍",
+    "Merchant": "商人",
+    "Blacksmith": "鐵匠",
+    "Alchemist": "鍊金術士",
+    "Thief": "盜賊",
+    "Assassin": "刺客",
+    "Rogue": "流氓",
+    "Archer": "弓箭手",
+    "Hunter": "獵人",
+    "Bard": "吟遊詩人",
+    "Dancer": "舞者",
+    "Mage": "法師",
+    "Wizard": "巫師",
+    "Sage": "賢者",
+    "Acolyte": "服事",
+    "Priest": "祭司",
+    "Monk": "武僧",
+    "Ninja": "忍者",
+    "Gunslinger": "槍手",
+    "Taekwon": "跆拳少年",
+    "StarGladiator": "拳聖",
+    "SoulLinker": "靈媒",
+}
+
+ELE_ZH = {
+    "Ele_Neutral": "無",
+    "Ele_Water": "水",
+    "Ele_Earth": "地",
+    "Ele_Fire": "火",
+    "Ele_Wind": "風",
+    "Ele_Poison": "毒",
+    "Ele_Holy": "聖",
+    "Ele_Dark": "暗",
+    "Ele_Ghost": "念",
+    "Ele_Undead": "不死",
+    "Ele_All": "全",
+    "Ele_Weapon": "武器",
+}
+
+RACE_ZH = {
+    "RC_Formless": "無形",
+    "RC_Undead": "不死",
+    "RC_Brute": "動物",
+    "RC_Plant": "植物",
+    "RC_Insect": "昆蟲",
+    "RC_Fish": "魚貝",
+    "RC_Demon": "惡魔",
+    "RC_DemiHuman": "人形",
+    "RC_Angel": "天使",
+    "RC_Dragon": "龍族",
+    "RC_Player_Human": "玩家",
+    "RC_Player_Doram": "達拉蒙",
+    "RC_All": "全種族",
+    "RC_NonBoss": "非首領",
+    "RC_Boss": "首領",
+}
+
+SIZE_ZH = {
+    "Size_Small": "小型",
+    "Size_Medium": "中型",
+    "Size_Large": "大型",
+    "Size_All": "全體型",
+}
+
+CLASS_ZH = {
+    "Class_Normal": "一般怪",
+    "Class_Boss": "首領",
+    "Class_Guardian": "守護者",
+    "Class_All": "全部類型",
+}
+
+SUBTYPE_ZH = {
+    "1hSword": "單手劍",
+    "2hSword": "雙手劍",
+    "1hSpear": "單手槍",
+    "2hSpear": "雙手槍",
+    "1hAxe": "單手斧",
+    "2hAxe": "雙手斧",
+    "Mace": "鈍器",
+    "Staff": "杖",
+    "Bow": "弓",
+    "Knuckle": "拳套",
+    "Musical": "樂器",
+    "Whip": "鞭",
+    "Book": "書",
+    "Katar": "拳刃",
+    "Revolver": "左輪",
+    "Rifle": "來福槍",
+    "Gatling": "格林機槍",
+    "Shotgun": "散彈槍",
+    "Grenade": "榴彈槍",
+    "Shuriken": "手裏劍",
+    "Huuma": "風魔手裏劍",
+    "Arrow": "箭矢",
+    "Dagger": "短劍",
+    "Cannonball": "砲彈",
+    "ThrowWeapon": "投擲武器",
+}
+
+LOC_ZH = {
+    "Head_Top": "上段",
+    "Head_Mid": "中段",
+    "Head_Low": "下段",
+    "Armor": "鎧甲",
+    "Garment": "肩飾",
+    "Shoes": "鞋子",
+    "Right_Hand": "右手",
+    "Left_Hand": "左手",
+    "Both_Hand": "雙手",
+    "Right_Accessory": "右飾品",
+    "Left_Accessory": "左飾品",
+    "Both_Accessory": "飾品",
+    "Ammo": "彈藥",
+    "Shadow_Armor": "影子鎧甲",
+    "Shadow_Weapon": "影子武器",
+    "Shadow_Shield": "影子盾",
+    "Shadow_Shoes": "影子鞋",
+    "Shadow_Right_Accessory": "影子右飾",
+    "Shadow_Left_Accessory": "影子左飾",
+    "Costume_Head_Top": "時裝上段",
+    "Costume_Head_Mid": "時裝中段",
+    "Costume_Head_Low": "時裝下段",
+    "Costume_Garment": "時裝外套",
+}
+
+TYPE_ZH = {
+    "Weapon": "武器",
+    "Armor": "防具",
+    "Shadowgear": "影子裝備",
+    "Ammo": "彈藥",
+    "Petarmor": "寵物裝",
+}
+
+BONUS_ZH = {
+    "bStr": "力量",
+    "bAgi": "敏捷",
+    "bVit": "體力",
+    "bInt": "智力",
+    "bDex": "靈巧",
+    "bLuk": "幸運",
+    "bAllStats": "全能力",
+    "bMaxHP": "最大HP",
+    "bMaxSP": "最大SP",
+    "bMaxHPrate": "最大HP",
+    "bMaxSPrate": "最大SP",
+    "bBaseAtk": "物理攻擊",
+    "bAtk": "物理攻擊",
+    "bAtkRate": "物理攻擊",
+    "bMatk": "魔法攻擊",
+    "bMatkRate": "魔法攻擊",
+    "bDef": "防禦",
+    "bDef2": "防禦",
+    "bMdef": "魔法防禦",
+    "bMdef2": "魔法防禦",
+    "bHit": "命中",
+    "bFlee": "迴避",
+    "bFlee2": "完全迴避",
+    "bCritical": "暴擊",
+    "bCritAtkRate": "暴擊傷害",
+    "bAspd": "攻擊速度",
+    "bAspdRate": "攻擊速度",
+    "bCastrate": "變詠時間",
+    "bVariableCastrate": "變詠時間",
+    "bUseSPrate": "SP消耗",
+    "bHPrecovRate": "HP自然恢復",
+    "bSPrecovRate": "SP自然恢復",
+    "bHealPower": "治癒量",
+    "bAddItemHealRate": "道具恢復量",
+    "bSpeedRate": "移動速度",
+    "bLongAtkRate": "遠距傷害",
+    "bShortAtkRate": "近戰傷害",
+    "bCritDefRate": "暴擊抗性",
+    "bNearAtkDef": "近戰減傷",
+    "bLongAtkDef": "遠距減傷",
+    "bMagicAtkDef": "魔法減傷",
+    "bPerfectHitAddRate": "完全命中",
+    "bUnbreakableWeapon": "武器不會損壞",
+    "bUnbreakableArmor": "防具不會損壞",
+    "bBreakWeaponRate": "破壞武器機率",
+    "bBreakArmorRate": "破壞防具機率",
+    "bIgnoreDefRace": "無視體防",
+    "bIgnoreMdefRace": "無視魔防",
+    "bAtkEle": "攻擊屬性",
+    "bDefEle": "防禦屬性",
+    "bAddEle": "對屬性傷害",
+    "bSubEle": "屬性減傷",
+    "bAddRace": "對種族傷害",
+    "bSubRace": "種族減傷",
+    "bAddSize": "對體型傷害",
+    "bSubSize": "體型減傷",
+    "bAddClass": "對類型傷害",
+    "bSubClass": "類型減傷",
+    "bAddSkillDamageRate": "技能傷害",
+    "bSkillAtk": "技能攻擊",
+}
+
+# 百分比類 bonus（顯示時加 %）
+PERCENT_BONUS = {
+    "bMaxHPrate",
+    "bMaxSPrate",
+    "bAtkRate",
+    "bMatkRate",
+    "bAspdRate",
+    "bCastrate",
+    "bVariableCastrate",
+    "bUseSPrate",
+    "bHPrecovRate",
+    "bSPrecovRate",
+    "bHealPower",
+    "bAddItemHealRate",
+    "bSpeedRate",
+    "bLongAtkRate",
+    "bShortAtkRate",
+    "bCritAtkRate",
+    "bCritDefRate",
+    "bNearAtkDef",
+    "bLongAtkDef",
+    "bMagicAtkDef",
+    "bPerfectHitAddRate",
+    "bBreakWeaponRate",
+    "bBreakArmorRate",
+    "bAddEle",
+    "bSubEle",
+    "bAddRace",
+    "bSubRace",
+    "bAddSize",
+    "bSubSize",
+    "bAddClass",
+    "bSubClass",
+    "bAddSkillDamageRate",
+    "bSkillAtk",
+}
+
+_SKILL_NAME_TO_ZH: dict[str, str] | None = None
+
+
+def load_skill_zh() -> dict[str, str]:
+    """Aegis 技能名 → 繁中。"""
+    global _SKILL_NAME_TO_ZH
+    if _SKILL_NAME_TO_ZH is not None:
+        return _SKILL_NAME_TO_ZH
+    id_zh: dict[int, str] = {}
+    zh_path = ROOT / "tools/python/db/zh-tw/skillname.txt"
+    if zh_path.exists():
+        for line in zh_path.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = line.strip()
+            if not line or "," not in line:
+                continue
+            a, b = line.split(",", 1)
+            if a.isdigit():
+                id_zh[int(a)] = b.strip()
+    name_zh: dict[str, str] = {}
+    for p in (
+        ROOT / "db/pre-re/skill_db.yml",
+        ROOT / "db/re/skill_db.yml",
+        ROOT / "db/import/skill_db.yml",
+    ):
+        if not p.exists():
+            continue
+        try:
+            data = yaml.safe_load(read_yaml_text(p))
+        except Exception:
+            continue
+        for it in data.get("Body") or []:
+            if not isinstance(it, dict):
+                continue
+            sid, sname = it.get("Id"), it.get("Name")
+            if sid in id_zh and sname:
+                name_zh[str(sname)] = id_zh[int(sid)]
+    _SKILL_NAME_TO_ZH = name_zh
+    print(f"skill zh map: {len(name_zh)}")
+    return name_zh
+
+
+def tr_const(token: str) -> str:
+    token = token.strip().strip('"').strip("'")
+    if token in ELE_ZH:
+        return ELE_ZH[token]
+    if token in RACE_ZH:
+        return RACE_ZH[token]
+    if token in SIZE_ZH:
+        return SIZE_ZH[token]
+    if token in CLASS_ZH:
+        return CLASS_ZH[token]
+    sk = load_skill_zh().get(token)
+    if sk:
+        return sk
+    # 去掉 Ele_/RC_ 等前綴硬翻失敗時仍避免整段英文堆疊
+    for prefix in ("Ele_", "RC_", "Size_", "Class_"):
+        if token.startswith(prefix):
+            return token[len(prefix) :]
+    return token
+
+
+def fmt_signed(n: str, as_percent: bool = False) -> str:
+    if re.fullmatch(r"-?\d+", n):
+        v = int(n)
+        s = f"{v:+d}" if v != 0 else "0"
+        return s + ("%" if as_percent else "")
+    return n + ("%" if as_percent else "")
+
+
+def _strip_arg_token(p: str) -> str:
+    p = p.strip()
+    if len(p) >= 2 and ((p[0] == p[-1] == '"') or (p[0] == p[-1] == "'")):
+        p = p[1:-1]
+    return p.strip()
+
+
+def _fmt_bonus_args(key: str, args: str) -> str:
+    """回傳已含中文的「完整效果句」後段，或空字串表示只有標題。"""
+    parts = [_strip_arg_token(p) for p in args.split(",")]
+    parts = [p for p in parts if p != ""]
+    pct = key in PERCENT_BONUS
+
+    if key in ("bUnbreakableWeapon", "bUnbreakableArmor"):
+        return ""
+    if key in ("bAtkEle", "bDefEle") and parts:
+        return tr_const(parts[0])
+    if key == "bSubEle" and len(parts) >= 2:
+        return f"{tr_const(parts[0])}屬性減傷 {fmt_signed(parts[1], True)}"
+    if key == "bAddEle" and len(parts) >= 2:
+        return f"對{tr_const(parts[0])}屬性傷害 {fmt_signed(parts[1], True)}"
+    if key == "bSubRace" and len(parts) >= 2:
+        return f"{tr_const(parts[0])}減傷 {fmt_signed(parts[1], True)}"
+    if key == "bAddRace" and len(parts) >= 2:
+        return f"對{tr_const(parts[0])}傷害 {fmt_signed(parts[1], True)}"
+    if key == "bSubSize" and len(parts) >= 2:
+        return f"{tr_const(parts[0])}減傷 {fmt_signed(parts[1], True)}"
+    if key == "bAddSize" and len(parts) >= 2:
+        return f"對{tr_const(parts[0])}傷害 {fmt_signed(parts[1], True)}"
+    if key == "bSubClass" and len(parts) >= 2:
+        return f"{tr_const(parts[0])}減傷 {fmt_signed(parts[1], True)}"
+    if key == "bAddClass" and len(parts) >= 2:
+        return f"對{tr_const(parts[0])}傷害 {fmt_signed(parts[1], True)}"
+    if key in ("bIgnoreDefRace", "bIgnoreMdefRace") and parts:
+        return tr_const(parts[0])
+    if key in ("bSkillAtk", "bAddSkillDamageRate") and len(parts) >= 2:
+        return f"{tr_const(parts[0])} {fmt_signed(parts[1], True)}"
+    if len(parts) == 1 and re.fullmatch(r"-?\d+", parts[0]):
+        return fmt_signed(parts[0], pct)
+    return " ".join(tr_const(p) if not re.fullmatch(r"-?\d+", p) else p for p in parts)
+
+
+def script_lines(script: str | None) -> list[str]:
+    if not script:
+        return []
+    s = str(script).replace("\r", "")
+    lines: list[str] = []
+
+    for m in re.finditer(r"\bbonus2?\s+(b[A-Za-z0-9_]+)\s*,\s*([^;]+);", s):
+        key, args = m.group(1), m.group(2)
+        zh = BONUS_ZH.get(key, key)
+        # 屬性／種族等已在 _fmt 產出完整句
+        if key in (
+            "bSubEle",
+            "bAddEle",
+            "bSubRace",
+            "bAddRace",
+            "bSubSize",
+            "bAddSize",
+            "bSubClass",
+            "bAddClass",
+        ):
+            full = _fmt_bonus_args(key, args)
+            if full:
+                lines.append(full)
+            continue
+        arg_txt = _fmt_bonus_args(key, args)
+        if not arg_txt:
+            lines.append(zh)
+        elif key in ("bAtkEle", "bDefEle"):
+            lines.append(f"{zh}：{arg_txt}")
+        elif key in ("bIgnoreDefRace", "bIgnoreMdefRace"):
+            lines.append(f"{zh}（{arg_txt}）")
+        elif key in ("bSkillAtk", "bAddSkillDamageRate"):
+            lines.append(f"{zh} {arg_txt}")
+        else:
+            lines.append(f"{zh} {arg_txt}")
+
+    for m in re.finditer(r"\bskill\s+\"?([A-Za-z0-9_]+)\"?\s*,\s*(\d+)", s):
+        lines.append(f"賦予技能 {tr_const(m.group(1))} Lv.{m.group(2)}")
+
+    for m in re.finditer(
+        r"\bbonus3\s+bAutoSpell(?:WhenHit)?\s*,\s*\"?([A-Za-z0-9_]+)\"?\s*,\s*(\d+)\s*,\s*(\d+)",
+        s,
+    ):
+        lines.append(f"自動施放 {tr_const(m.group(1))} Lv.{m.group(2)}（機率 {m.group(3)}）")
+
+    if "getrefine()" in s:
+        lines.append("（另含精煉相關效果，以實際伺服器為準）")
+
+    if not lines and s.strip():
+        compact = re.sub(r"\s+", " ", s.strip()).replace('"', "'")
+        lines.append(f"特殊效果（原文）：{compact[:100]}{'…' if len(compact) > 100 else ''}")
+
+    seen = set()
+    out = []
+    for x in lines:
+        x = sanitize_desc_line(x)
+        if x not in seen:
+            seen.add(x)
+            out.append(x)
+    return out
+
+
+
+def read_yaml_text(p: Path) -> str:
+    raw = p.read_bytes()
+    if raw.startswith(b"\xef\xbb\xbf"):
+        raw = raw[3:]
+    text = raw.decode("utf-8", errors="replace")
+    return "".join(
+        ch if (ch in "\n\t\r" or (ord(ch) >= 32 and not (0x7F <= ord(ch) <= 0x9F))) else "?"
+        for ch in text
+    )
+
+
+def load_body(paths: list[Path]) -> dict[int, dict]:
+    items: dict[int, dict] = {}
+    for p in paths:
+        if not p.exists():
+            continue
+        data = yaml.safe_load(read_yaml_text(p))
+        for it in data.get("Body") or []:
+            if isinstance(it, dict) and "Id" in it:
+                items[int(it["Id"])] = it
+    return items
+
+
+def load_applied() -> dict[int, dict]:
+    applied = load_body(
+        [
+            ROOT / "db/pre-re/item_db_usable.yml",
+            ROOT / "db/pre-re/item_db_equip.yml",
+            ROOT / "db/pre-re/item_db_etc.yml",
+        ]
+    )
+    applied.update(load_body([ROOT / "db/import/item_db.yml"]))
+    return applied
+
+
+def fmt_num(n) -> str:
+    if isinstance(n, float) and n.is_integer():
+        return str(int(n))
+    return str(n)
+
+
+def weight_display(w: int) -> str:
+    # rAthena Weight 以 0.1 為單位
+    return fmt_num(w / 10)
+
+
+def jobs_text(it: dict) -> str:
+    jobs = it.get("Jobs") or {}
+    if not jobs or jobs.get("All"):
+        return "全職業"
+    names = []
+    for k, v in jobs.items():
+        if v and k != "All":
+            names.append(JOB_ZH.get(k, k))
+    return "/".join(names) if names else "全職業"
+
+
+def locs_text(it: dict) -> str:
+    loc = it.get("Locations") or {}
+    names = [LOC_ZH.get(k, k) for k, v in loc.items() if v]
+    return "/".join(names) if names else ""
+
+
+def sanitize_desc_line(s: str) -> str:
+    """說明字串內禁止雙引號／反斜線，避免弄破 Lua。"""
+    s = s.replace("\r", " ").replace("\n", " ")
+    s = s.replace("\\", "＼")
+    s = s.replace('"', "'")
+    s = s.replace("`", "'")
+    return s
+
+
+def encode_desc_lua(lines: list[str]) -> str:
+    """UTF-8 說明 → Big5 bytes → Latin1 字串（供塞進 iteminfo）。"""
+    parts = []
+    for line in lines:
+        line = sanitize_desc_line(line)
+        if '"' in line or "\\" in line:
+            raise RuntimeError(f"unsafe desc line: {line!r}")
+        b = line.encode("big5", errors="replace").replace(b'"', b"'").replace(b"\\", b"/")
+        parts.append('"' + b.decode("latin-1") + '"')
+    return "{" + ", ".join(parts) + "}"
+
+
+def assert_desc_lua_safe(desc_lua: str) -> None:
+    if re.search(r'% "[A-Za-z0-9_]+"', desc_lua):
+        raise RuntimeError(f"unsafe skill-quote in desc: {desc_lua[:240]}")
+    if re.search(r'[^\\]%\s+"', desc_lua):
+        raise RuntimeError(f"unsafe percent-quote in desc: {desc_lua[:240]}")
+
+
+def build_desc(it: dict) -> list[str]:
+    name = it.get("Name") or it.get("AegisName") or str(it["Id"])
+    lines = [f"^FF8800{name}^000000"]
+    t = it.get("Type") or ""
+    st = it.get("SubType")
+    st_zh = SUBTYPE_ZH.get(str(st), str(st)) if st else ""
+    type_zh = TYPE_ZH.get(t, t)
+
+    if t == "Weapon":
+        lines.append(f"類型: ^777777{type_zh}{(' / ' + st_zh) if st_zh else ''}^000000")
+        if "Attack" in it:
+            lines.append(f"攻擊: ^777777{it['Attack']}^000000")
+        if it.get("MagicAttack"):
+            lines.append(f"魔法攻擊: ^777777{it['MagicAttack']}^000000")
+        if "Range" in it:
+            lines.append(f"攻擊距離: ^777777{it['Range']}^000000")
+        if "WeaponLevel" in it:
+            lines.append(f"武器等級: ^777777{it['WeaponLevel']}^000000")
+    elif t == "Armor":
+        lines.append(f"類型: ^777777{type_zh}^000000")
+        loc = locs_text(it)
+        if loc:
+            lines.append(f"裝備位置: ^777777{loc}^000000")
+        if "Defense" in it:
+            lines.append(f"防禦: ^777777{it['Defense']}^000000")
+        if "ArmorLevel" in it:
+            lines.append(f"防具等級: ^777777{it['ArmorLevel']}^000000")
+    else:
+        lines.append(f"類型: ^777777{type_zh}{(' / ' + st_zh) if st_zh else ''}^000000")
+        if "Attack" in it:
+            lines.append(f"攻擊: ^777777{it['Attack']}^000000")
+        if "Defense" in it:
+            lines.append(f"防禦: ^777777{it['Defense']}^000000")
+
+    if "Weight" in it:
+        lines.append(f"重量: ^777777{weight_display(it['Weight'])}^000000")
+    if "EquipLevelMin" in it:
+        lines.append(f"需求等級: ^777777{it['EquipLevelMin']}^000000")
+    if it.get("Slots"):
+        lines.append(f"插槽: ^777777{it['Slots']}^000000")
+    lines.append(f"職業: ^777777{jobs_text(it)}^000000")
+    if it.get("Refineable") is False:
+        lines.append("^777777不可精煉^000000")
+
+    for src_key, title in (
+        ("Script", "裝備效果"),
+        ("EquipScript", "穿戴效果"),
+        ("UnEquipScript", "卸下效果"),
+    ):
+        eff = script_lines(it.get(src_key))
+        if eff:
+            lines.append(f"^0055FF{title}^000000")
+            lines.extend(eff)
+
+    lines.append("^0000FF說明已對齊本服數值^000000")
+    return [sanitize_desc_line(x) for x in lines]
+
+
+def extract_field(block: str, key: str) -> str | None:
+    m = re.search(rf'{re.escape(key)} = "((?:\\.|[^"\\])*)"', block)
+    return m.group(1) if m else None
+
+
+def extract_slot(block: str) -> int | None:
+    m = re.search(r"slotCount\s*=\s*(\d+)", block)
+    return int(m.group(1)) if m else None
+
+
+def verify_desc_vs_db(desc_lines: list[str], it: dict) -> list[str]:
+    """回傳錯誤列表；空=通過。"""
+    errs = []
+    text = "\n".join(desc_lines)
+
+    def need(label: str, val) -> None:
+        nonlocal errs
+        if val is None:
+            return
+        # 在說明中找「標籤: ^777777值^000000」
+        pat = rf"{re.escape(label)}: \^777777{re.escape(str(val))}\^000000"
+        if not re.search(pat, text):
+            errs.append(f"missing/mismatch {label}={val}")
+
+    if it.get("Type") == "Weapon" and "Attack" in it:
+        need("攻擊", it["Attack"])
+    if it.get("Type") == "Armor" and "Defense" in it:
+        need("防禦", it["Defense"])
+    if "Weight" in it:
+        need("重量", weight_display(it["Weight"]))
+    if it.get("Slots"):
+        need("插槽", it["Slots"])
+    if "EquipLevelMin" in it:
+        need("需求等級", it["EquipLevelMin"])
+    if it.get("Type") == "Weapon" and "WeaponLevel" in it:
+        need("武器等級", it["WeaponLevel"])
+    return errs
+
+
+def split_iteminfo(text: str) -> tuple[str, list[tuple[int, str]], str]:
+    """
+    拆成 header + [(id, full_entry_including_brackets)] + footer
+    entry 形如: [1101] = { ... },
+    """
+    # 找 tbl_ItemInfo / ItemInfo 等 table 起點較難，改掃所有 [id] = {
+    pattern = re.compile(r"\[(\d+)\]\s*=\s*\{")
+    matches = list(pattern.finditer(text))
+    if not matches:
+        raise RuntimeError("no item entries found")
+
+    header = text[: matches[0].start()]
+    entries: list[tuple[int, str]] = []
+    for i, m in enumerate(matches):
+        start = m.start()
+        end = matches[i + 1].start() if i + 1 < len(matches) else None
+        chunk = text[start:] if end is None else text[start:end]
+        # 若是最後一段，截到最後一個完整 entry（下一個非 entry 的結尾）
+        if end is None:
+            # 保留到檔案尾；稍後再切 footer
+            entries.append((int(m.group(1)), chunk))
+        else:
+            entries.append((int(m.group(1)), chunk))
+
+    # 最後一筆可能含 table 結尾；把最後 entry 裁到該 entry 的結束
+    last_id, last_chunk = entries[-1]
+    eq = last_chunk.find("{")
+    if eq < 0:
+        raise RuntimeError("last entry has no {")
+    try:
+        cut = find_lua_table_end(last_chunk, eq)
+    except ValueError as e:
+        raise RuntimeError(f"cannot find end of last entry: {e}") from e
+    while cut < len(last_chunk) and last_chunk[cut] in " \t\r\n":
+        cut += 1
+    if cut < len(last_chunk) and last_chunk[cut] == ",":
+        cut += 1
+    while cut < len(last_chunk) and last_chunk[cut] in " \t\r\n":
+        cut += 1
+    footer = last_chunk[cut:]
+    entries[-1] = (last_id, last_chunk[:cut])
+    return header, entries, footer
+
+
+def find_lua_table_end(s: str, open_brace_idx: int) -> int:
+    """
+    從 s[open_brace_idx]=='{' 起，回傳配對 '}' 的下一個 index（exclusive）。
+    忽略字串內的 { }（Big5 位元組可能是 0x7B/0x7D，但在 \"...\" 內要當字面值）。
+    假設 table 內容主要是 "字串" 陣列。
+    """
+    if open_brace_idx >= len(s) or s[open_brace_idx] != "{":
+        raise ValueError("not on {")
+    i = open_brace_idx + 1
+    depth = 1
+    in_str = False
+    while i < len(s):
+        ch = s[i]
+        if in_str:
+            if ch == "\\" and i + 1 < len(s):
+                i += 2
+                continue
+            if ch == '"':
+                in_str = False
+            i += 1
+            continue
+        if ch == '"':
+            in_str = True
+            i += 1
+            continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return i + 1
+        i += 1
+    raise ValueError("unclosed table")
+
+
+def find_identified_desc_span(entry: str) -> tuple[int, int, int]:
+    """
+    回傳 (prefix_start, brace_start, brace_end_exclusive)。
+    prefix_start 指向 ', identifiedDescriptionName = ' 或同等前綴起點。
+    """
+    # 找所有 identifiedDescriptionName，跳過 unidentified
+    for m in re.finditer(r"identifiedDescriptionName\s*=\s*\{", entry):
+        start_key = m.start()
+        if start_key >= 2 and entry[start_key - 2 : start_key] == "un":
+            continue
+        if start_key >= 12 and "unidentifiedDescriptionName" in entry[max(0, start_key - 14) : start_key + 5]:
+            # 更穩：若此 match 其實是 unidentified 的尾部
+            window = entry[max(0, start_key - 14) : start_key]
+            if window.endswith("un"):
+                continue
+        # 往前含逗號／空白／換行
+        pre = start_key
+        while pre > 0 and entry[pre - 1] in " \t":
+            pre -= 1
+        if pre > 0 and entry[pre - 1] == ",":
+            pre -= 1
+        brace_start = m.end() - 1  # points to {
+        brace_end = find_lua_table_end(entry, brace_start)
+        return pre, brace_start, brace_end
+    raise RuntimeError("identifiedDescriptionName not found")
+
+
+def replace_identified_desc(entry: str, new_desc_lua: str) -> str:
+    pre, brace_start, brace_end = find_identified_desc_span(entry)
+    prefix = entry[pre:brace_start]
+    if "identifiedDescriptionName" not in prefix:
+        prefix = ", identifiedDescriptionName = "
+    return entry[:pre] + prefix + new_desc_lua + entry[brace_end:]
+
+
+def extract_identified_desc_strings(entry: str) -> list[str]:
+    try:
+        _, brace_start, brace_end = find_identified_desc_span(entry)
+    except RuntimeError:
+        return []
+    body = entry[brace_start + 1 : brace_end - 1]
+    return re.findall(r'"((?:\\.|[^"\\])*)"', body)
+
+
+def maybe_fix_slot(entry: str, slots: int | None) -> str:
+    if slots is None:
+        return entry
+    return re.sub(r"slotCount\s*=\s*\d+", f"slotCount = {int(slots)}", entry, count=1)
+
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    applied = load_applied()
+    equips = {i: it for i, it in applied.items() if it.get("Type") in EQUIP_TYPES}
+    print(f"applied equips: {len(equips)}")
+
+    # 先驗證所有產生說明與 DB 欄位一致
+    gen: dict[int, list[str]] = {}
+    verify_fail = []
+    for iid, it in equips.items():
+        desc = build_desc(it)
+        errs = verify_desc_vs_db(desc, it)
+        if errs:
+            verify_fail.append((iid, errs))
+        gen[iid] = desc
+    if verify_fail:
+        fail_path = OUT / "equip_desc_verify_fail.txt"
+        fail_path.write_text(
+            "\n".join(f"{i}: {e}" for i, e in verify_fail[:200]), encoding="utf-8"
+        )
+        raise SystemExit(f"VERIFY FAIL {len(verify_fail)} items, see {fail_path}")
+    print("DB↔generated desc field check: OK")
+
+    if not ITEMINFO.exists():
+        raise SystemExit(f"missing {ITEMINFO}")
+
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    backup = Path(str(ITEMINFO) + f".backup_equipdesc_{stamp}")
+    shutil.copy2(ITEMINFO, backup)
+    print(f"backup: {backup}")
+
+    raw = ITEMINFO.read_bytes()
+    text = raw.decode("latin-1")
+    header, entries, footer = split_iteminfo(text)
+    print(f"iteminfo entries: {len(entries)}")
+
+    updated = 0
+    skipped_no_entry = 0
+    skipped_no_desc = 0
+    errors: list[str] = []
+    res_mismatch = []
+
+    new_entries: list[str] = []
+    equip_ids = set(equips)
+    present_ids = {i for i, _ in entries}
+    missing_in_client = sorted(equip_ids - present_ids)
+
+    for iid, entry in entries:
+        if iid not in equips:
+            new_entries.append(entry)
+            continue
+        it = equips[iid]
+        old_res = extract_field(entry, "identifiedResourceName")
+        old_unres = extract_field(entry, "unidentifiedResourceName")
+        try:
+            desc_lua = encode_desc_lua(gen[iid])
+            assert_desc_lua_safe(desc_lua)
+            new_entry = replace_identified_desc(entry, desc_lua)
+            # slot 以 DB 為準（沒有 Slots 則 0）
+            slots = int(it["Slots"]) if it.get("Slots") else 0
+            new_entry = maybe_fix_slot(new_entry, slots)
+        except Exception as e:
+            errors.append(f"{iid}: {e}")
+            new_entries.append(entry)
+            skipped_no_desc += 1
+            continue
+
+        new_res = extract_field(new_entry, "identifiedResourceName")
+        new_unres = extract_field(new_entry, "unidentifiedResourceName")
+        if old_res != new_res or old_unres != new_unres:
+            res_mismatch.append(iid)
+            new_entries.append(entry)  # 還原，不套用壞改
+            continue
+
+        # 再從寫入結果抽出說明數字驗證（Big5 roundtrip）
+        # 檢查 slotCount
+        sc = extract_slot(new_entry)
+        expect_slots = int(it["Slots"]) if it.get("Slots") else 0
+        if sc is not None and sc != expect_slots:
+            errors.append(f"{iid}: slotCount {sc} != DB {expect_slots}")
+            new_entries.append(entry)
+            continue
+
+        new_entries.append(new_entry)
+        updated += 1
+
+    if res_mismatch:
+        print(f"ABORT resource mismatch count={len(res_mismatch)} sample={res_mismatch[:10]}")
+        raise SystemExit(1)
+    if errors and updated == 0:
+        raise SystemExit("no updates; errors:\n" + "\n".join(errors[:20]))
+
+    out_text = header + "".join(new_entries) + footer
+    out_bytes = out_text.encode("latin-1")
+
+    # 長度健全性：不應暴跌
+    if len(out_bytes) < len(raw) * 0.5:
+        raise SystemExit(f"output too small {len(out_bytes)} vs {len(raw)}")
+
+    # 全檔粗檢：不應再出現 %"SM_BASH" 這類破 Lua 寫法
+    bad = re.findall(r'% "[A-Za-z0-9_]+"', out_text)
+    if bad:
+        shutil.copy2(backup, ITEMINFO)
+        raise SystemExit(f"unsafe patterns in output, restored. sample={bad[:5]}")
+
+    ITEMINFO.write_bytes(out_bytes)
+    print(f"updated: {updated}")
+    print(f"errors kept old: {len(errors)}")
+    print(f"missing in client iteminfo: {len(missing_in_client)}")
+
+    # 寫報告
+    report = OUT / "equip_desc_apply_report.txt"
+    lines = [
+        f"backup={backup}",
+        f"updated={updated}",
+        f"errors={len(errors)}",
+        f"missing_in_client={len(missing_in_client)}",
+        "publish=NO (本機自由仙境 only；主人說發布才出更新檔)",
+        "",
+        "errors:",
+        *errors[:100],
+        "",
+        "missing sample:",
+        *[str(x) for x in missing_in_client[:50]],
+    ]
+    report.write_text("\n".join(lines), encoding="utf-8")
+
+    # 抽樣驗證：讀回比對 DB
+    text2 = ITEMINFO.read_bytes().decode("latin-1")
+    _, entries2, _ = split_iteminfo(text2)
+    by_id: dict[int, str] = {}
+    for iid, entry in entries2:
+        by_id[iid] = entry  # 同 ID 多筆時取最後一筆
+
+    sample_ids = [1101, 1107, 1231, 2301, 2357, 5420, 1201, 1701, 2401, 2501]
+    # 再抽 40 個有腳本的裝備
+    import random
+
+    random.seed(20260827)
+    scripted = [i for i, it in equips.items() if it.get("Script") and i in by_id]
+    sample_ids += random.sample(scripted, min(40, len(scripted)))
+    # unique preserve order
+    seen = set()
+    sample_ids = [i for i in sample_ids if not (i in seen or seen.add(i))]
+    sample_ids = [i for i in sample_ids if i in equips]
+    ok = 0
+    bak_text = backup.read_bytes().decode("latin-1")
+    _, bak_entries, _ = split_iteminfo(bak_text)
+    bak_by = {i: e for i, e in bak_entries}
+
+    for iid in sample_ids:
+        block = by_id.get(iid)
+        if not block:
+            print(f"sample {iid}: not found after write")
+            continue
+        parts = extract_identified_desc_strings(block)
+        decoded = [p.encode("latin-1").decode("big5", errors="replace") for p in parts]
+        errs = verify_desc_vs_db(decoded, equips[iid])
+        sc = extract_slot(block)
+        expect_slots = int(equips[iid]["Slots"]) if equips[iid].get("Slots") else 0
+        if sc != expect_slots:
+            errs.append(f"slot {sc}!={expect_slots}")
+        res1 = extract_field(block, "identifiedResourceName")
+        if iid in bak_by:
+            if extract_field(bak_by[iid], "identifiedResourceName") != res1:
+                errs.append("resource changed")
+            if extract_field(bak_by[iid], "unidentifiedResourceName") != extract_field(
+                block, "unidentifiedResourceName"
+            ):
+                errs.append("unidentified resource changed")
+        if errs:
+            print(f"sample {iid} FAIL {errs}")
+            print("  desc:", decoded[:8])
+        else:
+            print(f"sample {iid} OK")
+            ok += 1
+
+    print(f"sample ok {ok}/{len(sample_ids)}")
+    if ok != len(sample_ids):
+        # 自動還原
+        shutil.copy2(backup, ITEMINFO)
+        print("RESTORED from backup due to sample failure")
+        raise SystemExit("sample verification failed")
+
+    print("OK: wrote local 自由仙境 only — 不發布。測試沒問題後再說「發布」。")
+
+
+if __name__ == "__main__":
+    main()

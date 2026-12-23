@@ -1,0 +1,611 @@
+/* ===============================
+ *
+ * 2023/11/30 14:45
+ * - [ OK ] 帳號限制每日領獎次數
+ * - [ OK ] 通關全服公告秒數
+ * - [ OK ] 時間會記錄排行榜
+ *
+ * -----------------------------*/
+
+
+prontera,90,67,5	script	排名道館 	413,{
+	set .@MaxWimdows,3;
+{
+           query_sql("SELECT last_ip FROM `login` WHERE account_id = "+getcharid(3)+"", .@LastIp$);
+              //檢查同IP帳號
+              query_sql("SELECT account_id FROM `login` WHERE last_ip = '"+.@LastIp$+"'", .@AccountId);
+                 set .@aidtemp,getcharid(3,strcharinfo(0));
+               //檢查同IP在線人數
+                  for(set .@i ,0;.@i<getarraysize(.@AccountId);set .@i,.@i+1)
+                   {
+                             if(attachrid(.@AccountId[.@i]))
+                                  {
+if ( compare(strcharinfo(3),"@") || compare(strcharinfo(3),"#")  && !checkvending() ) set .@j,.@j+1;//設定限制地圖
+                                      }
+                                 detachrid;
+                         }
+                        attachrid .@aidtemp;
+                        if(.@j >= .@MaxWimdows)
+                          {           
+                             dispbottom "相同IP不可超過3個角色進入副本";
+                             end;
+                          }
+
+        }
+	mes "=========道館挑戰========";
+	mes "- ^F75000歡迎參加排名道館挑戰^000000";
+	mes "- ^984AAC入場費用 : "+callfunc("F_InsertComma",.MD_Zeny)+" z（只扣隊長）^000000";
+	mes "=========================";
+	switch ( select ( "申請 "+.MD_Name$+" ",
+					  "查看獎勵",
+					  "查看本周排行",
+	(getgmlevel() >= 90)?"GM設定選單":"",
+	"領取週排名獎勵"
+
+		))
+	{
+		case 1:
+				clear;
+				.@mode = select("進階二轉道館 200萬:三轉道館 500萬:四轉道館 1000萬:取消");
+				if (.@mode == 4) close;
+				.@tier = .@mode;
+				if (.@mode == 1) {
+					.@iname$ = "普通道館";
+					.@fee = 2000000;
+				} else if (.@mode == 2) {
+					.@iname$ = "進階道館";
+					.@fee = 5000000;
+				} else {
+					.@iname$ = "進階道館";
+					.@fee = 10000000;
+				}
+				if ( !getcharid(1) ) {
+					mes "=========道館挑戰========";
+					mes "- ^C63131請先創建或加入隊伍!^000000";
+					mes "=========================";
+					close;
+				}
+				// 2026-10-11 入場費只由隊長支付，隊員不用付
+				if( getpartyleader(getcharid(1),2) == getcharid(0) && Zeny < .@fee ) {
+					mes "=========道館挑戰========";
+					mes "- ^C63131隊長 Zeny 不足（需 "+callfunc("F_InsertComma",.@fee)+" z）^000000";
+					mes "=========================";
+					close;
+				}
+				if ( instance_check_party(getcharid(1),1,.MD_Min_Level) ) {
+					if (getpartyleader(getcharid(1),2) == getcharid(0)) {
+						.@new_iid = instance_create(.@iname$);
+						if (.@new_iid < 0)  {	
+							mes "=========道館挑戰========";
+							mes "- ^C63131挑戰中無法進入!^000000";
+							mes "=========================";	
+							close;
+						}
+						setinstancevar('dojo_tier, .@tier, .@new_iid);
+						set Zeny,Zeny-.@fee;
+						instance_enter(.@iname$);
+						warpparty "Leader",50,50,getcharid(1);
+						close;
+					}
+					mes "=========道館挑戰========";
+					mes "- ^C63131請隊長與我談話^000000";
+					mes "=========================";
+					close;
+				} else {
+					mes "=========道館挑戰========";
+					mes "- ^C63131很抱歉，隊伍中有成員等級不足。^000000";
+					mes "- ^C63131挑戰等級為 Lv."+.MD_Min_Level+" 以上。^000000";
+					mes "=========================";
+					close;
+				}
+				close;
+				
+		case 2:
+			next;
+			mes "[排名道館]";
+			mes "通關結算獎勵（每帳號每日 "+$@MD_Count_1+" 次）：";
+			mes mesitemlink(39399)+" ×1～5（隨機）";
+			mes "每週排名獎勵（前 3 名隊伍的每位成員、每帳號一份）：";
+			mes "^FF00001 名^000000：" + .RW_Txt$[1];
+			mes "^FF00002 名^000000：" + .RW_Txt$[2];
+			mes "^FF00003 名^000000：" + .RW_Txt$[3];
+			mes "排行每週日 23:59 結算並重置；結算時在線者直接入帳，離線者下次登入自動入帳，也可向我選「領取週排名獎勵」。";
+			close;
+			
+		case 3:
+				clear;
+				// 2026-10-11 同一隊伍只列最佳成績（與週結算一致）
+				.@count = query_sql("SELECT `time`,`party`,`member_1` FROM `MDRANK_1` ORDER BY `time` ASC, `id` ASC LIMIT 100", .@time, .@party$, .@member_1);
+		
+				if ( !.@count ) {
+					mes "本周無隊伍上榜";
+					close;
+				}
+				mes "排名道館排名";
+				.@shown = 0;
+				for ( set .@i,0; .@i<.@count && .@shown<10; set .@i,.@i+1 ) {
+					.@dup = 0;
+					for (.@k = 0; .@k < .@shown; .@k++) {
+						if (.@seen$[.@k] == .@party$[.@i]) { .@dup = 1; break; }
+					}
+					if (.@dup) continue;
+					.@seen$[.@shown] = .@party$[.@i];
+					.@shown++;
+					.@name$ = "";
+					query_sql "SELECT name	FROM `char` where `char_id` = '"+.@member_1[.@i]+"'" , .@name$ ;
+					mes "名次: ^FF0000"+.@shown+"^000000  隊長: "+.@name$+" ";
+					mes "隊伍名稱: "+.@party$[.@i]+" ";
+					mes "使用時間: "+.@time[.@i]+" ";
+					mes "----------------------------------";
+				}
+				close;
+		case 4:
+				menu "清空全服領獎次數",-;
+				goto OnClock0000;
+				end;
+		// 2026-10-27 週排名獎勵補領（結算時背包空間／負重不足、或離線者，可在此領取）
+		case 5:
+				clear;
+				.@got = callsub(L_GymClaim);
+				mes "[排名道館]";
+				if (.@got > 0)
+					mes "已領取 " + .@got + " 筆週排名獎勵。";
+				else
+					mes "目前沒有可領取的週排名獎勵（或背包空間／負重不足，請清出空間後再來）。";
+				close;
+	}
+	end;
+
+// 2026-10-11 週排名：每週日 23:59 為結算點；伺服器沒開而錯過時，開機（OnInit）或隔日 00:00 自動補發
+// 已結算週次記在 SQL 表 gym_rank_settle（測服／正式共用 DB，同一週只會有一台搶到結算）
+// 點數先寫入 gym_rank_reward，結算當下在線者直接入帳，其餘下次登入（OnPCLoginEvent）自動入帳
+OnWeekEnd:
+OnClock2359:
+OnClock0000:
+	callsub L_GymSettle;
+	end;
+
+OnPCLoginEvent:
+	callsub L_GymClaim;
+	end;
+
+L_GymSettle:
+	.@back = gettime(DT_DAYOFWEEK);
+	if (.@back == 0 && (gettime(DT_HOUR) * 100 + gettime(DT_MINUTE)) < 2359)
+		.@back = 7;
+	.@week = atoi(gettimestr("%Y%m%d", 9, gettimetick(2) - .@back * 86400));
+	if (.@week < .GYM_FirstWeek)
+		return;
+	.@done = 0;
+	query_sql("SELECT COUNT(*) FROM `gym_rank_settle` WHERE `week_key` = " + .@week, .@done);
+	if (.@done)
+		return;
+	.@tok$ = "" + gettimetick(2) + "-" + rand(1000000) + "-" + rand(1000000);
+	query_sql("INSERT IGNORE INTO `gym_rank_settle` (`week_key`,`token`,`settled_at`) VALUES (" + .@week + ",'" + .@tok$ + "'," + gettimetick(2) + ")");
+	.@owner$ = "";
+	query_sql("SELECT `token` FROM `gym_rank_settle` WHERE `week_key` = " + .@week, .@owner$);
+	if (.@owner$ != .@tok$)
+		return;
+	.@late = (.@back != 0);
+	.@count = query_sql("SELECT `time`,`party`,`member_1`,`member_2`,`member_3`,`member_4`,`member_5`,`member_6`,`member_7`,`member_8`,`member_9`,`member_10`,`member_11`,`member_12` FROM `MDRANK_1` ORDER BY `time` ASC, `id` ASC LIMIT 100", .@time, .@party$, .@member_1, .@member_2, .@member_3, .@member_4, .@member_5, .@member_6, .@member_7, .@member_8, .@member_9, .@member_10, .@member_11, .@member_12);
+	if (!.@count) {
+		if (!.@late)
+			announce "[排名道館!] 本周無隊伍通關",15;
+		return;
+	}
+	.@rank = 0;
+	.@np = 0;
+	for ( set .@i,0; .@i<.@count && .@rank<.MD_Rank; set .@i,.@i+1 ) {
+		.@dup = 0;
+		for (.@k = 0; .@k < .@rank; .@k++) {
+			if (.@done$[.@k] == .@party$[.@i]) { .@dup = 1; break; }
+		}
+		if (.@dup) continue;
+		.@done$[.@rank] = .@party$[.@i];
+		.@rank++;
+		// 2026-10-27（10.26 需求）：週排名改發道具＋天賦點；cash 欄位固定寫 0
+		// 2026-11-20：領取時不再發 P 點（舊制 cash>0 未領列改發當前道具獎勵，不改資料表）
+		.@cash = 0;
+		for ( .@j=1; .@j<=12; .@j++ ) {
+			.@cid = getd(".@member_"+.@j+"["+.@i+"]");
+			if (!.@cid) continue;
+			.@aid = 0;
+			.@cname$ = "";
+			query_sql("SELECT `account_id`,`name` FROM `char` WHERE `char_id` = " + .@cid + " LIMIT 1", .@aid, .@cname$);
+			if (!.@aid) continue;
+			.@dupa = 0;
+			for (.@k = 0; .@k < .@np; .@k++) {
+				if (.@paid_aid[.@k] == .@aid) { .@dupa = 1; break; }
+			}
+			if (.@dupa) continue;
+			.@paid_aid[.@np] = .@aid;
+			.@np++;
+			query_sql("INSERT IGNORE INTO `gym_rank_reward` (`week_key`,`account_id`,`char_id`,`rank`,`cash`,`party`,`time`) VALUES (" + .@week + "," + .@aid + "," + .@cid + "," + .@rank + "," + .@cash + ",'" + escape_sql(.@party$[.@i]) + "'," + .@time[.@i] + ")");
+			query_sql("INSERT INTO `gm_tool_log` (`account_id`,`char_id`,`char_name`,`item_id`,`action`,`detail`,`ip`,`created_at`) VALUES (" + .@aid + "," + .@cid + ",'" + escape_sql(.@cname$) + "',0,'gym_rank_item','" + escape_sql("week=" + .@week + ";rank=" + .@rank + ";cash=" + .@cash + ";late=" + .@late + ";time=" + .@time[.@i] + ";party=" + .@party$[.@i]) + "',''," + gettimetick(2) + ")");
+			mail .@cid, "排名道館", "道館週排行第"+.@rank+"名", "週排行（"+.@week+" 結算）通關 "+.@time[.@i]+" 秒。\n獎勵：" + .RW_Txt$[.@rank] + "（同帳號一份；結算時在線直接入帳，離線或背包空間／負重不足者，請登入後向排名道館 NPC 選「領取週排名獎勵」）。";
+		}
+		if (.@late)
+			announce "[排名道館!] 補發上週排名：第 "+.@rank+" 名隊伍 "+.@party$[.@i]+"（"+.@time[.@i]+" 秒），成員各得週排名獎勵（職業碎片等，見信件）",15;
+		else
+			announce "[排名道館!] 恭喜 第 "+.@rank+" 名的隊伍 "+.@party$[.@i]+" 以 "+.@time[.@i]+" 秒獲勝，成員各得週排名獎勵（職業碎片等，見信件）",15;
+	}
+	query_sql "TRUNCATE TABLE `MDRANK_1`";
+	announce "排名道館排行已重置",bc_all,0xFF0000;
+	for (.@k = 0; .@k < .@np; .@k++) {
+		if (isloggedin(.@paid_aid[.@k]) && attachrid(.@paid_aid[.@k])) {
+			callsub L_GymClaim;
+			detachrid;
+		}
+	}
+	return;
+
+// 領取尚未入帳的週排名獎勵（需附著玩家；每筆用 token 搶佔，避免測服／正式重複入帳）
+L_GymClaim:
+	.@c_aid = getcharid(3);
+	if (!.@c_aid)
+		return 0;
+	.@c_got = 0;
+	.@c_n = query_sql("SELECT `id`,`cash`,`rank`,`week_key` FROM `gym_rank_reward` WHERE `account_id` = " + .@c_aid + " AND `claim_token` = '' LIMIT 20", .@c_id, .@c_cash, .@c_rank, .@c_week);
+	for (.@c_i = 0; .@c_i < .@c_n; .@c_i++) {
+		// 2026-11-20 老闆：不再發 P 點（含舊制 cash>0 未領列）。一律檢查負重／空間後發道具／天賦點；不足就留著不領。不改資料表 cash 欄位。
+		if (!callsub(L_GymItems, .@c_rank[.@c_i], 0)) {
+			dispbottom "【排名道館】週排行第 " + .@c_rank[.@c_i] + " 名獎勵尚未領取：背包空間或負重不足，請清出空間後向排名道館 NPC 選「領取週排名獎勵」。", 0xFFCC66;
+			continue;
+		}
+		.@c_tok$ = "" + gettimetick(2) + "-" + rand(1000000) + "-" + .@c_i;
+		query_sql("UPDATE `gym_rank_reward` SET `claim_token` = '" + .@c_tok$ + "', `claimed_at` = " + gettimetick(2) + ", `claim_char_id` = " + getcharid(0) + " WHERE `id` = " + .@c_id[.@c_i] + " AND `claim_token` = ''");
+		.@c_chk$ = "";
+		query_sql("SELECT `claim_token` FROM `gym_rank_reward` WHERE `id` = " + .@c_id[.@c_i], .@c_chk$);
+		if (.@c_chk$ != .@c_tok$)
+			continue;
+		callsub L_GymItems, .@c_rank[.@c_i], 1;
+		dispbottom "【排名道館】週排行（" + .@c_week[.@c_i] + " 結算）第 " + .@c_rank[.@c_i] + " 名獎勵已領取：" + .RW_Txt$[.@c_rank[.@c_i]] + "。", 0x66FF66;
+		.@c_got++;
+		query_sql("INSERT INTO `gm_tool_log` (`account_id`,`char_id`,`char_name`,`item_id`,`action`,`detail`,`ip`,`created_at`) VALUES (" + .@c_aid + "," + getcharid(0) + ",'" + escape_sql(strcharinfo(0)) + "',0,'gym_rank_claim','" + escape_sql("week=" + .@c_week[.@c_i] + ";rank=" + .@c_rank[.@c_i] + ";cash=" + .@c_cash[.@c_i] + ";id=" + .@c_id[.@c_i]) + "',''," + gettimetick(2) + ")");
+	}
+	return .@c_got;
+
+// 2026-10-27 週排名道具獎勵：mode 0＝只檢查負重／空間（回傳 1 可領、0 不足）；mode 1＝實際發放（getitembound／getitem＋天賦點）
+// 內容表在 OnInit 的 .RW_id1~3／.RW_n1~3／.RW_b1~3／.RW_tp1~3；id<=0 的格子（例如尚未建立的技能書隨機箱）會略過
+L_GymItems:
+	.@r = getarg(0);
+	.@mode = getarg(1);
+	.@k = 0;
+	for (.@i = 0; .@i < .RW_cnt; .@i++) {
+		.@id = getd(".RW_id" + .@r + "[" + .@i + "]");
+		if (.@id <= 0) continue;
+		.@gi[.@k] = .@id;
+		.@ga[.@k] = getd(".RW_n" + .@r + "[" + .@i + "]");
+		.@gb[.@k] = getd(".RW_b" + .@r + "[" + .@i + "]");
+		.@k++;
+	}
+	if (.@mode == 0)
+		return checkweight2(.@gi, .@ga);
+	for (.@i = 0; .@i < .@k; .@i++) {
+		if (.@gb[.@i])
+			getitembound .@gi[.@i], .@ga[.@i], BOUND_ACCOUNT;
+		else
+			getitem .@gi[.@i], .@ga[.@i];
+	}
+	.@tp = getd(".RW_tp" + .@r);
+	if (.@tp > 0) {
+		callfunc "F_TalentGrantPoints", .@tp, getcharid(0), 1;
+		callfunc "F_TalentLoad";
+	}
+	return .@k;
+
+OnInit:
+	waitingroom "道館 進二/三轉/四轉",0;
+	.MD_Name$ = "排名道館";				// 道館名稱
+	.MD_Zeny = 30000000; 					// 挑戰金額（只扣隊長）
+	.MD_Min_Level = 50;					// 最小入場等級
+	// .MD_Max_Level 已取消上限（2026-12-06）
+	$@MD_Count_1 = 3;					// 每日通關次數
+	
+	// 每週排行名額
+	.MD_Rank = 3;
+	// 2026-10-11 第1～3名隊伍每位成員（每帳號一份）商城點數
+	// 2026-10-26 老闆：活動不再發P點；原 100,50,20
+	// 2026-11-20：L_GymClaim 已移除 #CASHPOINTS 入帳（含舊未領列）
+	setarray .MD_Cash[1],0,0,0;
+	// 新制週結算從這週（週日 YYYYMMDD）開始；之前的週次不補（10/11 起由新腳本結算）
+	.GYM_FirstWeek = 20261011;
+	// 2026-10-27（10.26 需求）週排名獎勵（前 3 名每位成員、每帳號一份）：
+	//   39118 套裝碎片(＝職業碎片)、12246 魔卡冊(具有魔力的卡片冊子)、616 卡冊(老舊收集冊)、39080 服飾抽獎券、39257 星芒碎片(綁定)
+	//   自創技能書隨機箱(綁定)：目前資料庫沒有這個道具，.BOX_ID 先設 0（發獎時略過）；建立後把 ID 填進來即可
+	.BOX_ID = 39481;
+	.RW_cnt = 6;
+	// 格子：0 職業碎片、1 技能書隨機箱(綁)、2 魔卡冊、3 卡冊、4 服飾抽獎券、5 星芒碎片(綁)
+	setarray .RW_id1[0], 39118, .BOX_ID, 12246, 616, 39080, 39257;
+	setarray .RW_n1[0],  50, 3, 1, 3, 3, 100;
+	setarray .RW_b1[0],  0, 1, 0, 0, 0, 1;
+	.RW_tp1 = 5;
+	setarray .RW_id2[0], 39118, .BOX_ID, 0, 616, 39080, 39257;
+	setarray .RW_n2[0],  30, 2, 0, 2, 2, 80;
+	setarray .RW_b2[0],  0, 1, 0, 0, 0, 1;
+	.RW_tp2 = 3;
+	setarray .RW_id3[0], 39118, .BOX_ID, 0, 616, 39080, 39257;
+	setarray .RW_n3[0],  10, 1, 0, 1, 1, 50;
+	setarray .RW_b3[0],  0, 1, 0, 0, 0, 1;
+	.RW_tp3 = 1;
+	.RW_Txt$[1] = "職業碎片×50、自創技能書隨機箱(綁定)×3、魔卡冊×1、卡冊×3、服飾抽獎券×3、星芒碎片(綁定)×100、天賦點×5";
+	.RW_Txt$[2] = "職業碎片×30、自創技能書隨機箱(綁定)×2、卡冊×2、服飾抽獎券×2、星芒碎片(綁定)×80、天賦點×3";
+	.RW_Txt$[3] = "職業碎片×10、自創技能書隨機箱(綁定)×1、卡冊×1、服飾抽獎券×1、星芒碎片(綁定)×50、天賦點×1";
+	if (!.BOX_ID) debugmes "[排名道館] 自創技能書隨機箱 .BOX_ID 尚未設定：週排名獎勵會略過該項";
+	
+	query_sql "CREATE TABLE IF NOT EXISTS MDRANK_1 ( `id` bigint(20) unsigned NOT NULL auto_increment , `party` varchar(100) NOT NULL , `time` int(11) NOT NULL , `member_1` int(11) NOT NULL , `member_2` int(11) NOT NULL , `member_3` int(11) NOT NULL , `member_4` int(11) NOT NULL , `member_5` int(11) NOT NULL , `member_6` int(11) NOT NULL , `member_7` int(11) NOT NULL , `member_8` int(11) NOT NULL , `member_9` int(11) NOT NULL , `member_10` int(11) NOT NULL , `member_11` int(11) NOT NULL , `member_12` int(11) NOT NULL , PRIMARY KEY (`id`)) ENGINE=MyISAM ";
+	query_sql "CREATE TABLE IF NOT EXISTS `gym_rank_settle` ( `week_key` int(11) NOT NULL, `token` varchar(40) NOT NULL DEFAULT '', `settled_at` int(11) NOT NULL DEFAULT 0, PRIMARY KEY (`week_key`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+	query_sql "CREATE TABLE IF NOT EXISTS `gym_rank_reward` ( `id` int(10) unsigned NOT NULL AUTO_INCREMENT, `week_key` int(11) NOT NULL, `account_id` int(11) NOT NULL, `char_id` int(11) NOT NULL DEFAULT 0, `rank` tinyint(3) unsigned NOT NULL DEFAULT 0, `cash` int(11) NOT NULL DEFAULT 0, `party` varchar(100) NOT NULL DEFAULT '', `time` int(11) NOT NULL DEFAULT 0, `claim_token` varchar(40) NOT NULL DEFAULT '', `claimed_at` int(11) NOT NULL DEFAULT 0, `claim_char_id` int(11) NOT NULL DEFAULT 0, PRIMARY KEY (`id`), UNIQUE KEY `week_account` (`week_key`,`account_id`), KEY `account_claim` (`account_id`,`claim_token`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+	// 開機／重載時檢查上週是否漏結算（維護錯過補發）
+	callsub L_GymSettle;
+	end;
+
+}
+
+1@rank,50,49,5	script	道館裁判#Start_1	470,{
+
+	//====================================================================================
+	.@tier = 'dojo_tier;
+	if (.@tier < 1 || .@tier > 3) .@tier = (instance_live_info(ILI_NAME) == "進階道館") ? 2 : 1;
+	'dojo_tier = .@tier;
+	if (.@tier == 3) {
+		setarray 'mobkid[1],1646,1647,1648,1649,1650,1651,2235,2236,2237,2238,2239,2240,2241,2476,2022,1917,1874,1832;
+		setarray 'minkid[0],20929,20930,20931,20932,20933,20935,21300,21302,21303,21305,21306,21307,21308;
+	} else if (.@tier == 2) {
+		setarray 'mobkid[1],1038,1039,1087,1157,1190,1272,1511,1623,1685,1688,1719,1734,1751,1768,1785,1832,1871,1917;
+		setarray 'minkid[0],1634,1635,1636,1637,1638,1639,2221,2222,2223,2224,2225,2226,2227,2083,2084,2085,2086;
+	} else {
+		setarray 'mobkid[1],1046,1059,1086,1112,1115,1147,1150,1159,1251,1252,1312,1389,1418,1492,1583,1630,1658,1885;
+		setarray 'minkid[0],1713,1714,1716,1717,1752,1753,1670,1671,1672,1673;
+	}
+
+	setarray 'mobknum[1],1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1;	//每關幾隻(關卡回合數)
+	deletearray 'round[0];	// 取消強制休息，一氣呵成出王
+	//====================================================================================		
+	
+	if ( getcharid(0) != getpartyleader(getcharid(1),2) ) {
+		mes "[道館裁判]";
+		mes "只有隊長有權力開起挑戰";
+		close;
+	}
+	mes "[道館裁判]";
+	mes "請問要開始挑戰了嗎？";
+	next;
+	switch(select("開始挑戰！","不小心點到！")){
+		case 1:
+				if ( !'Start ) {
+					initnpctimer;
+					'Start = 1;
+				}
+				doevent instance_npcname ("#RankStart_1")+"::OnMobstart";
+				disablenpc instance_npcname(strnpcinfo(0));
+				close;
+		case 2:
+				mes "[道館裁判]";
+				mes "沒事!";
+				close;
+	}
+}
+
+1@rank,0,0,0	script	#RankStart_1	-1,{
+
+OnMobstart:
+	'Checkpoint++;
+
+	// 隨機從 'mobkid[] 清單中抽一隻
+	.@list_size = getarraysize('mobkid) - 1; // 扣掉 index 0
+	.@pick = rand(1, .@list_size);
+	.@mob_id = 'mobkid[.@pick];
+	.@mob_num = 'mobknum[.@pick];
+
+	// 2026-12-22 三階道館強化：進階二轉 / 三轉 / 四轉（每關 1 MVP＋同級距小怪）
+	.@tier = 'dojo_tier;
+	if (.@tier < 1 || .@tier > 3) .@tier = (instance_live_info(ILI_NAME) == "進階道館") ? 2 : 1;
+	if (.@tier == 3) {
+		.@hp_r = 1500; .@atk_r = 260; .@def_add = 350; .@mdef_add = 120;
+		.@min_cnt = 10; .@m_hp_r = 300; .@m_atk_r = 160; .@m_def_add = 150;
+	} else if (.@tier == 2) {
+		.@hp_r = 800; .@atk_r = 220; .@def_add = 250; .@mdef_add = 80;
+		.@min_cnt = 8; .@m_hp_r = 250; .@m_atk_r = 150; .@m_def_add = 100;
+	} else {
+		.@hp_r = 400; .@atk_r = 160; .@def_add = 150; .@mdef_add = 40;
+		.@min_cnt = 6; .@m_hp_r = 150; .@m_atk_r = 120; .@m_def_add = 50;
+	}
+	for ( .@n=1; .@n<=.@mob_num; .@n++ ) {
+		.@g = areamonster(strnpcinfo(4),45,45,55,55,"--ja--",.@mob_id,1,instance_npcname(strnpcinfo(0))+"::OnMobDead");
+		if (.@g > 0 && unitexists(.@g)) {
+			getunitdata .@g, .@d;
+			.@hp = .@d[UMOB_MAXHP] / 10 * .@hp_r / 10;
+			setunitdata .@g, UMOB_MAXHP, .@hp;
+			setunitdata .@g, UMOB_HP, .@hp;
+			setunitdata .@g, UMOB_ATKMIN, max(1, .@d[UMOB_ATKMIN] * .@atk_r / 100);
+			setunitdata .@g, UMOB_ATKMAX, max(1, .@d[UMOB_ATKMAX] * .@atk_r / 100);
+			setunitdata .@g, UMOB_DEF, min(450, .@d[UMOB_DEF] + .@def_add);
+			setunitdata .@g, UMOB_MDEF, min(160, .@d[UMOB_MDEF] + .@mdef_add);
+			if (.@tier == 3) callfunc "F_FR_BossScale", .@g, 6;
+		}
+	}
+	for (.@m = 0; .@m < .@min_cnt; .@m++) {
+		.@mid = 'minkid[rand(getarraysize('minkid))];
+		.@mg = areamonster(strnpcinfo(4),42,42,58,58,"--ja--",.@mid,1,instance_npcname(strnpcinfo(0))+"::OnMobDead");
+		if (.@mg > 0 && unitexists(.@mg)) {
+			getunitdata .@mg, .@md;
+			.@mhp = min(2000000000, max(1, .@md[UMOB_MAXHP] / 10 * .@m_hp_r / 10));
+			setunitdata .@mg, UMOB_MAXHP, .@mhp;
+			setunitdata .@mg, UMOB_HP, .@mhp;
+			setunitdata .@mg, UMOB_ATKMIN, max(1, .@md[UMOB_ATKMIN] * .@m_atk_r / 100);
+			setunitdata .@mg, UMOB_ATKMAX, max(1, .@md[UMOB_ATKMAX] * .@m_atk_r / 100);
+			setunitdata .@mg, UMOB_DEF, min(400, .@md[UMOB_DEF] + .@m_def_add);
+		}
+	}
+	end;
+
+	
+OnMobDead:
+	set .@mobcount,mobcount(strnpcinfo(4),instance_npcname(strnpcinfo(0))+"::OnMobDead");
+	if( .@mobcount > 0 ) {
+		mapannounce strnpcinfo(4), "道館裁判 : 還剩下 ["+.@mobcount+"] 隻怪物", bc_map;
+		end;
+	}
+	if ( 'Checkpoint ==  getarraysize('mobknum)-1 ) {
+		if (!playerattached()) {
+			.@n = getmapunits(BL_PC, strnpcinfo(4), .@aids);
+			if (.@n > 0) attachrid .@aids[0];
+		}
+		if (!playerattached()) end;
+		.@Time = (getnpctimer(0,instance_npcname("道館裁判#Start_1",instance_id()))/1000);
+		.@H = .@Time / 3600;
+		.@M = .@Time / 60 % 60;
+		.@S = .@Time % 60;
+		announce "[排名道館] 隊伍 [ "+getpartyname(getcharid(1))+" ] 挑戰成功 花費 "+(.@H<10?"0"+.@H:.@H)+":"+(.@M<10?"0"+.@M:.@M)+":"+(.@S<10?"0"+.@S:.@S)+" 通關",bc_all,0xFF0000;
+		
+		getpartymember getcharid(1),1;
+		for ( .@i = 0; .@i < $@partymembercount; .@i++ ) {
+			setd(".@member_"+(.@i+1)),$@partymembercid[.@i];
+		}
+		if ('dojo_tier == 3) query_sql "INSERT `MDRANK_1` values ( NULL , '"+escape_sql(getpartyname(getcharid(1)))+"' , '"+.@Time+"' , '"+.@member_1+"' , '"+.@member_2+"' , '"+.@member_3+"' , '"+.@member_4+"' , '"+.@member_5+"' , '"+.@member_6+"' , '"+.@member_7+"' , '"+.@member_8+"' , '"+.@member_9+"' , '"+.@member_10+"' , '"+.@member_11+"' , '"+.@member_12+"' )";	
+		'win = 1;
+		enablenpc instance_npcname("道館裁判#End_1");
+		end;
+	}
+	if ( 'Checkpoint ==  getarraysize('mobknum)-2 ){
+		mapannounce strnpcinfo(4), "道館裁判 : 恭喜第 ["+'Checkpoint+"] 關挑戰成功，最後一關挑戰將開始，請繼續努力！", bc_map;
+	}else{
+		mapannounce strnpcinfo(4), "道館裁判 : 恭喜第 ["+'Checkpoint+"] 關挑戰成功！", bc_map;
+	}
+	for( .@n=1; .@n<getarraysize('round); .@n++ ){
+		if ( 'Checkpoint ==  'round[.@n] ){
+			enablenpc  instance_npcname("道館裁判#Start_1");
+			end;
+		}
+	}
+	sleep 300;
+	donpcevent instance_npcname(strnpcinfo(0))+"::OnMobstart";
+	end;
+}
+
+
+1@rank,50,49,6	script	道館裁判#End_1	470,{
+
+	if('win == 0) {
+		disablenpc instance_npcname(strnpcinfo(0));
+		end;
+	}
+	
+	mes "[道館裁判]";
+	mes "挑戰成功了！竟然能擊倒MVP怪物，";
+	mes "給您一些獎勵吧！";
+	mes "您確定您要領取獎品嗎？";
+	// 2026-10-11 每日次數換日歸零（原本只累加不重置）
+	if (#RankCount_1_Day != gettime(DT_YYYYMMDD)) {
+		#RankCount_1_Day = gettime(DT_YYYYMMDD);
+		#RankCount_1 = 0;
+	}
+	mes "今日還可以領 "+($@MD_Count_1 - #RankCount_1)+" 次獎勵";
+	next;
+	if (select( "我確定要領取！","讓我好好考慮一下！" ) ==2 ) { close; }
+	
+	if (#RankCount_1_Day != gettime(DT_YYYYMMDD)) {
+		#RankCount_1_Day = gettime(DT_YYYYMMDD);
+		#RankCount_1 = 0;
+	}
+	if ( #RankCount_1 < $@MD_Count_1 ) {
+		#RankCount_1++;
+		.@tier = 'dojo_tier;
+		if (.@tier < 1 || .@tier > 3) .@tier = (instance_live_info(ILI_NAME) == "進階道館") ? 2 : 1;
+		if (.@tier == 3) {
+			.@n = 8; .@pt = 35; .@st = 80; .@su = 50;
+		} else if (.@tier == 2) {
+			.@n = 5; .@pt = 20; .@st = 50; .@su = 30;
+		} else {
+			.@n = 3; .@pt = 10; .@st = 30; .@su = 10;
+		}
+		#DUNGEON_POINT += .@pt;
+		if (checkweight(39399,.@n,39257,.@st,39471,.@su)) {
+			getitem 39399,.@n;
+			getitem 39257,.@st;
+			getitem 39471,.@su;
+		} else {
+			setarray .@mi[0],39399,39257,39471;
+			setarray .@ma[0],.@n,.@st,.@su;
+			mail getcharid(0),"排名道館","道館通關獎勵","道館通關獎勵已改郵件寄送。",0,.@mi,.@ma;
+		}
+		dispbottom "【道館】通關獎勵已發放。";
+
+	} else {
+		mes "今日可領取次數已用完。";
+		close;
+	}
+	warp "Save",0,0;
+	end;
+
+OnInstanceInit:
+	disablenpc instance_npcname(strnpcinfo(0));
+	end;
+}
+
+// 2026-12-02: 事件標籤(OnPCLoadMapEvent/OnPCUseItemFilter)是全域事件，放在副本來源圖 NPC 上會在每個副本複本重複匯出而被忽略(警告)。
+// 拆成：#RankMapRule(1@rank，只負責 OnInstanceInit 設 mapflag) ＋ #RankMapRuleEvt(浮動 NPC，單一份事件)。
+1@rank,0,0,0	script	#RankMapRule	-1,{
+OnInstanceInit:
+	.@map$ = instance_mapname("1@rank");
+	setmapflag .@map$, mf_noteleport;
+	setmapflag .@map$, mf_nowarp;
+	setmapflag .@map$, mf_nowarpto;
+	setmapflag .@map$, mf_noreturn;
+	setmapflag .@map$, mf_loadevent;
+	end;
+}
+
+-	script	#RankMapRuleEvt	-1,{
+OnInit:
+	.healhalf$ = "{ bonus bAddItemHealRate,-50; bonus bAddItemSPHealRate,-50; }";
+	end;
+
+OnPCLoadMapEvent:
+	// 副本實例圖名稱是 "NNNN#NNNNNN"，不能直接比對 "1@rank"（2026-11-22 修）
+	if (callsub(L_InRank)) {
+		.@c = bonus_script_getid(.healhalf$, .@ids, getcharid(0));
+		if (!.@c)
+			bonus_script .healhalf$, 2147483647, 0, 0, -1;
+		recalculatestat;
+		end;
+	}
+	.@c = bonus_script_getid(.healhalf$, .@ids, getcharid(0));
+	for (.@j = 0; .@j < .@c; .@j++)
+		bonus_script_remove .@ids[.@j], getcharid(0);
+	if (.@c) recalculatestat;
+	end;
+
+OnPCUseItemFilter:
+	// 39004／12212 由 instance_noteleport.txt 統一擋（2026-11-22）
+	switch (@useitem_nameid) {
+	case 601:
+	case 602:
+	case 39005:
+	case 12323:
+	case 12324:
+		if (!callsub(L_InRank)) end;
+		dispbottom "【道館】此處禁止使用蒼蠅翅膀與蝴蝶翅膀。";
+		processhalt;
+		end;
+	}
+	end;
+
+L_InRank:
+	.@m$ = strcharinfo(3);
+	.@n = instance_list("1@rank");
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (instance_mapname("1@rank", .@instance_list[.@i]) == .@m$)
+			return 1;
+	}
+	return 0;
+}
+
+1@rank	mapflag	nobranch
+1@rank	mapflag	noteleport
+1@rank	mapflag	nosave	SavePoint
+1@rank	mapflag	nopenalty
+1@rank	mapflag	nomemo
+1@rank	mapflag	noloot
+1@rank	mapflag	noexp

@@ -1,0 +1,54 @@
+//===== rAthena Script =======================================
+//= Sample Random Option Script
+//===== Description: =========================================
+//= 附魔 a 武器 with a random 屬性 option 
+//= to a 武器 with 否 random option.
+//===== Changelogs: ==========================================
+//= 1.0 First version. [Secretdataz]
+//============================================================
+
+prontera,162,195,4	script	Elemental 大師	1_M_WIZARD,{
+	disable_items;
+	mes "[Elemental 大師]";
+	mes "我可以 enchant your 武器 with an 屬性.";
+	mes "Are you interested?";
+	next;
+	如果(select("是, 我是 interested in that.") == 1){
+		.@id = getequipid(EQI_HAND_R);
+		for(.@i = 0; .@i < .sz; ++.@i){
+			如果(.@id == .alloweditems[.@i])
+				.@allowed = 1;
+		}
+		mes "[Elemental 大師]";
+		如果(.@id == -1) {
+			mes "You are 不 holding anything in your hand.";
+			關閉;
+		} 其他 如果(!.@allowed){
+			mes "Your 道具 能't be enchanted.";
+			關閉;
+		} 其他 如果(getequiprandomoption(EQI_HAND_R,0,ROA_ID)){
+			mes "Your 武器 有 已經 been enchanted.";
+			關閉;
+		}
+		mes "你想要嗎 to enchant your " + getitemname(.@id) + " with a random 屬性?";
+		next;
+		如果(select("是, proceed.") == 1){
+			mes "[Elemental 大師]";
+			mes "*mumble mumble*";
+			progressbar "#00FF00",2;
+			next;
+			setrandomoption(EQI_HAND_R,0,RDMOPT_WEAPON_ATTR_NOTHING + rand(10),0,0);
+			mes "[Elemental 大師]";
+			mes "Here's your 武器";
+			關閉;
+		}
+		關閉;
+	}
+	其他{
+		關閉;
+	}
+	
+OnInit:
+	setarray .alloweditems[0],1201,1202; // Add 更多 道具 ids here
+	.sz = getarraysize(.alloweditems);
+}

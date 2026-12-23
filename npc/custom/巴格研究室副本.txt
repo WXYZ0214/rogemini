@@ -1,0 +1,134 @@
+//=============================================================================
+// 自由仙境 T5 進階副本：巴格研究室／依溫巡邏隊（Iwin Patrol，instance_db Id 76）
+// 編碼：Big5 / CP950 + CRLF
+// 門檻：四轉且 Base Lv.200 以上，24 小時冷卻（86400 秒）
+// 獎勵：擊敗最終王呼叫 F_InstanceReward(5, 23, 35) → T5 雪花結晶(40426)
+//=============================================================================
+
+prontera,70,50,4	script	巴格引導員#iwp76	4_M_REPAIR,{
+	.@cd_left = 0;
+	mes "[巴格引導員]";
+	mes "此處通往 ^0066CCT5 進階副本「巴格研究室」^000000。";
+	mes "入場門檻：四轉且 ^FF6600Base Lv.200^000000 以上。";
+	mes "無冷卻｜材料每帳號每日 ^0066CC1 次^000000（04:00 重置；打倒最終王才扣次數，每次 40426 雪花結晶 20～60 個）。";
+	if (.@cd_left > 0) {
+		.@hh = .@cd_left / 3600;
+		.@mm = (.@cd_left % 3600) / 60;
+		mes "剩餘冷卻：^FF0000" + .@hh + " 小時 " + .@mm + " 分鐘^000000";
+	} else {
+		mes "冷卻狀態：^009900可挑戰^000000";
+	}
+	next;
+	switch (select("開啟巴格研究室（隊長）", "進入巴格研究室", "離開")) {
+	case 1:
+		if (BaseLevel < 200 || !(eaclass() & EAJL_FOURTH)) {
+			mes "[巴格引導員]"; mes "^FF0000需要四轉且 Base Lv.200 以上。^000000"; close;
+		}
+		if (.@cd_left > 0) {
+			mes "[巴格引導員]"; mes "^FF0000冷卻尚未結束！^000000"; close;
+		}
+		.@pid = getcharid(1);
+		if (!.@pid) {
+			mes "[巴格引導員]"; mes "^FF0000請先組成隊伍！^000000"; close;
+		}
+		if (getpartyleader(.@pid, 2) != getcharid(0)) {
+			mes "[巴格引導員]"; mes "^FF0000只有隊長可以開啟副本！^000000"; close;
+		}
+		.@res = instance_create("Iwin Patrol");
+		if (.@res < 0) {
+			mes "[巴格引導員]"; mes "^FF0000副本建立失敗^000000（代碼：" + .@res + "）。"; close;
+		}
+		mes "[巴格引導員]"; mes "^009900巴格研究室已開啟！^000000請選擇「進入巴格研究室」。"; close;
+	case 2:
+		if (BaseLevel < 200 || !(eaclass() & EAJL_FOURTH)) {
+			mes "[巴格引導員]"; mes "^FF0000需要四轉且 Base Lv.200 以上。^000000"; close;
+		}
+		if (.@cd_left > 0) {
+			mes "[巴格引導員]"; mes "^FF0000冷卻尚未結束！^000000"; close;
+		}
+		if (instance_enter("Iwin Patrol") == IE_OK) {
+			end;
+		}
+		mes "[巴格引導員]"; mes "無法進入副本，請確認已開啟。"; close;
+	default:
+		close;
+	}
+
+OnInit:
+	waitingroom "[T5] 巴格研究室", 0;
+	end;
+}
+
+1@iwp,1,1,0	script	#iwp76_ctrl	-1,{
+	end;
+OnInstanceInit:
+	'iwp76_step = 0;
+	'iwp76_left = 0;
+	'iwp76_map$ = instance_mapname("1@iwp");
+	end;
+}
+
+1@iwp,380,234,4	script	研究室終端#iwp76_start	4_ENERGY_BLUE,{
+	if ('iwp76_step == 0) {
+		mes "[研究室終端]";
+		mes "偵測到異常實驗反應，是否啟動模擬戰鬥清除程序？";
+		next;
+		if (select("啟動清除程序", "離開副本") == 2) {
+			warp "prontera", 70, 48; end;
+		}
+		if ('iwp76_step != 0) close;
+		'iwp76_step = 1;
+		'iwp76_left = 12;
+		mapannounce 'iwp76_map$, "[巴格研究室] 第 1 階段：清除 12 隻防衛實驗體！", bc_map, "0xFFFF00";
+		.@ev$ = instance_npcname("#iwp76_ev") + "::OnWave1Dead";
+		areamonster 'iwp76_map$, 370, 222, 389, 240, "防衛實驗體", 20622, 6, .@ev$;
+		areamonster 'iwp76_map$, 370, 222, 389, 240, "失控巡邏兵", 20631, 6, .@ev$;
+		close;
+	}
+	if ('iwp76_step == 3) {
+		mes "[研究室終端]"; mes "^009900實驗室已淨空！^000000要返回普隆德拉嗎？";
+		next;
+		if (select("返回普隆德拉", "留在副本內") == 1) warp "prontera", 70, 48;
+		close;
+	}
+	mes "[研究室終端]"; mes "清除進度：階段 " + 'iwp76_step + " / 2，剩餘：" + 'iwp76_left;
+	next;
+	if (select("繼續戰鬥", "退出副本") == 2) warp "prontera", 70, 48;
+	close;
+}
+
+1@iwp,1,2,0	script	#iwp76_ev	-1,{
+	end;
+OnWave1Dead:
+	if ('iwp76_step != 1) end;
+	'iwp76_left--;
+	if ('iwp76_left > 0) {
+		mapannounce 'iwp76_map$, "[巴格研究室] 剩餘防衛實驗體：" + 'iwp76_left + " 隻", bc_map, "0x00CCFF";
+		end;
+	}
+	'iwp76_step = 2;
+	'iwp76_left = 1;
+	mapannounce 'iwp76_map$, "[巴格研究室] 最終階段：巴格終極實驗體現身！", bc_map, "0xFF3333";
+	monster 'iwp76_map$, 380, 229, "巴格終極實驗體", 20340, 1, instance_npcname("#iwp76_ev") + "::OnBossDead";
+	.@gid = $@mobid[0];
+	if (.@gid > 0 && unitexists(.@gid)) {
+		getunitdata .@gid, .@d;
+		.@hp = min(2000000000, max(.@d[UMOB_MAXHP] * 2, 30000000));
+		setunitdata .@gid, UMOB_MAXHP, .@hp;
+		setunitdata .@gid, UMOB_HP, .@hp;
+		callfunc "F_FR_BossScale", .@gid, 5;	// FreeRO 2026-12-22：T5 強度下限
+	}
+	end;
+OnBossDead:
+	if ('iwp76_step != 2) end;
+	'iwp76_step = 3;
+	'iwp76_left = 0;
+	mapannounce 'iwp76_map$, "[巴格研究室] 恭喜通關！正在發放 T5 雪花結晶獎勵……", bc_map, "0x33FF66";
+	if (!playerattached()) {
+		.@n = getmapunits(BL_PC, 'iwp76_map$, .@pc);
+		if (.@n > 0) attachrid(.@pc[0]);
+	}
+	if (playerattached())
+		callfunc "F_InstanceReward", 5, 20, 60, "IWP", 1;
+	end;
+}

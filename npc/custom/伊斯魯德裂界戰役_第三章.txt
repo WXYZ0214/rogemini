@@ -1,0 +1,383 @@
+//===== 自由仙境 Script =======================================
+//= 伊斯魯德裂界戰役-第三章護王野戰（測服 guild_vs5；正式改 .prod_map$）
+//= 週日 20:30～21:25；共 10 波，每清完一波國王推進一段（三轉強度＋隨機減傷）
+//============================================================
+
+-	script	IzludeArcCh3	-1,{
+OnInit:
+	.running = 0;
+	.use_test_map = 0;	// 1=guild_vs5 測路徑；0=gef_fild13 正式
+	.prod_map$ = "gef_fild13";
+	.test_map$ = "guild_vs5";
+	.map$ = (.use_test_map ? .test_map$ : .prod_map$);
+	.max_wave = 10;
+	.king_maxhp = 8000000;
+	.duration = 2700;
+	.king_mob = 31030;
+	.rush_mob = 31035;
+	.king_x = 40;
+	.king_y = 50;
+	.exit_x = 68;
+	.exit_y = 50;
+	bindatcmd "arcch3", strnpcinfo(3) + "::OnAtcmd", 99, 99;
+	end;
+OnAtcmd:
+	.@cmd$ = .@atcmd_parameters$[0];
+	if (.@cmd$ == "start") {
+		if (.running) { dispbottom "【裂界第三章】已在進行中。"; end; }
+		callsub L_Start;
+		dispbottom "【裂界第三章】護王測試已開始。";
+		end;
+	}
+	if (.@cmd$ == "stop") {
+		if (!.running) { dispbottom "【裂界第三章】未在進行。"; end; }
+		callsub L_End, 0;
+		dispbottom "【裂界第三章】已強制結束。";
+		end;
+	}
+	dispbottom "【裂界第三章】@arcch3 start|stop（GM99）";
+	end;
+OnScheduledWarn:
+	announce "【裂界戰役】30 分鐘後大軍護衛伊斯魯德國王突圍！請於 " + .map$ + " 集合。", bc_all, "0xFFCC00";
+	end;
+OnScheduledStart:
+	if (.running)
+		end;
+	callsub L_Start;
+	end;
+OnScheduledEnd:
+	if (!.running)
+		end;
+	callsub L_End, 0;
+	end;
+OnTimer1500:
+	if (!.running)
+		end;
+	initnpctimer;
+	callsub L_Tick;
+	if (!.running)
+		stopnpctimer;
+	end;
+L_Start:
+	.running = 1;
+	.start = gettimetick(2);
+	.wave = 1;
+	.king_gid = 0;
+	.king_advancing = 0;
+	.king_walking = 0;
+	.king_stuck = 0;
+	.map$ = (.use_test_map ? .test_map$ : .prod_map$);
+	killmonster .map$, strnpcinfo(3) + "::OnCh3MobDead";
+	killmonster .map$, strnpcinfo(3) + "::OnKingDead";
+	if (.use_test_map) {
+		.king_x = 40;
+		.king_y = 50;
+		.exit_x = 68;
+		.exit_y = 50;
+	} else {
+		.king_x = 150;
+		.king_y = 235;
+		.exit_x = 320;
+		.exit_y = 235;
+	}
+	announce "【裂界戰役】護王行動開始！共 10 波強敵，清光每波敵軍即可護送伊斯魯德國王向前推進！", bc_all, "0x66FF66";
+	monster .map$, .king_x, .king_y, "護衛國王", .king_mob, 1, strnpcinfo(3) + "::OnKingDead", 0, AI_ATTACK;
+	.king_gid = $@mobid[0];
+	setunitdata .king_gid, UMOB_MAXHP, .king_maxhp;
+	setunitdata .king_gid, UMOB_HP, .king_maxhp;
+	setunitdata .king_gid, UMOB_SPEED, 250;
+	// 待機時關閉 MD_CANMOVE，避免原生 AI 隨機漫步繞圈；僅於推進階段開啟
+	getunitdata .king_gid, .@kd;
+	.base_mode = .@kd[UMOB_MODE] & ~MD_CANMOVE;
+	setunitdata .king_gid, UMOB_MODE, .base_mode;
+	.king_lx = .king_x;
+	.king_ly = .king_y;
+	.stage_x = .king_x;
+	.stage_y = .king_y;
+	deletearray .p_aid;
+	deletearray .p_cid;
+	callsub L_RegMap;
+	callsub L_SpawnWave;
+	initnpctimer;
+	end;
+L_End:
+	.@win = getarg(0);
+	.running = 0;
+	.king_advancing = 0;
+	.king_walking = 0;
+	stopnpctimer;
+	killmonster .map$, strnpcinfo(3) + "::OnCh3MobDead";
+	if (.king_gid && unitexists(.king_gid, 1))
+		mobremove .king_gid;
+	.king_gid = 0;
+	if (.@win)
+		announce "【裂界戰役】國王成功撤離！", bc_all, "0x66FF66";
+	else
+		announce "【裂界戰役】護衛失敗，國王撤回安全線。", bc_all, "0xFF6666";
+	callsub L_RegMap;
+	.@n = getarraysize(.p_aid);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (!attachrid(.p_aid[.@i], 0))
+			continue;
+		if (#SIEGE_ARC_ATTEND != $SIEGE_ARC_WOY) {
+			detachrid;
+			continue;
+		}
+		#SIEGE_CH3_WEEK = atoi(gettimestr("%Y%W", 7));
+		if (.@win && #SIEGE_CH2_CLEAR_WOY == $SIEGE_ARC_WOY) {
+			getitem 39254, 2;
+			if (achievementexists(51061) == 0)
+				achievementcomplete(51061);
+		} else
+			getitem 39254, 1;
+		getitem 6635, 3;
+		if (#SIEGE_CH2_CLEAR_WOY == $SIEGE_ARC_WOY && $SIEGE_WEEK_WIN && achievementexists(51062) == 0)
+			achievementcomplete(51062);
+		dispbottom "【裂界戰役】護王結算已發放。", 0x66FF66;
+		detachrid;
+	}
+	deletearray .p_aid;
+	deletearray .p_cid;
+	return;
+L_Tick:
+	callsub L_RegMap;
+	.@now = gettimetick(2);
+	if (.@now - .start >= .duration) {
+		callsub L_End, 0;
+		end;
+	}
+	if (!unitexists(.king_gid, 1)) {
+		callsub L_End, 0;
+		end;
+	}
+	if (.king_advancing) {
+		callsub L_KingAdvanceStep;
+		return;
+	}
+	if (mobcount(.map$, strnpcinfo(3) + "::OnCh3MobDead") <= 0)
+		callsub L_StartAdvance;
+	return;
+L_StartAdvance:
+	if (!.running || .king_advancing)
+		return;
+	.king_advancing = 1;
+	.king_walking = 0;
+	.king_stuck = 0;
+	.stage_x = .king_x + (.exit_x - .king_x) * .wave / .max_wave;
+	.stage_y = .king_y + (.exit_y - .king_y) * .wave / .max_wave;
+	setunitdata .king_gid, UMOB_MODE, .base_mode | MD_CANMOVE;
+	getunitdata .king_gid, .@k;
+	.king_lx = .@k[UMOB_X];
+	.king_ly = .@k[UMOB_Y];
+	if (.wave >= .max_wave)
+		mapannounce .map$, "【裂界戰役】全數 10 波敵軍已殲滅！護送國王前往最後撤離點！", bc_map, "0x66FF66";
+	else
+		mapannounce .map$, "【裂界戰役】第 " + .wave + " 波敵軍已殲滅！國王正在向前推進！", bc_map, "0x66FF66";
+	return;
+L_KingAdvanceStep:
+	getunitdata .king_gid, .@k;
+	.@cx = .@k[UMOB_X];
+	.@cy = .@k[UMOB_Y];
+	if (distance(.@cx, .@cy, .stage_x, .stage_y) <= 3) {
+		unitstopwalk .king_gid, USW_FORCE_STOP;
+		setunitdata .king_gid, UMOB_MODE, .base_mode;
+		.king_advancing = 0;
+		.king_walking = 0;
+		.king_stuck = 0;
+		if (.wave >= .max_wave) {
+			callsub L_End, 1;
+			end;
+		}
+		.wave++;
+		callsub L_SpawnWave;
+		return;
+	}
+	if (.king_walking) {
+		if (.@cx != .king_lx || .@cy != .king_ly) {
+			.king_lx = .@cx;
+			.king_ly = .@cy;
+			.king_stuck = 0;
+			return;
+		}
+		unitstopwalk .king_gid, USW_FORCE_STOP;
+		.king_walking = 0;
+		.king_stuck++;
+	}
+	.@dx = .stage_x - .@cx;
+	.@dy = .stage_y - .@cy;
+	.@step = 9;
+	if (.@dx > .@step) .@nx = .@cx + .@step;
+	else if (.@dx < -.@step) .@nx = .@cx - .@step;
+	else .@nx = .stage_x;
+	if (.@dy > .@step) .@ny = .@cy + .@step;
+	else if (.@dy < -.@step) .@ny = .@cy - .@step;
+	else .@ny = .stage_y;
+	.@wx = -1;
+	.@wy = -1;
+	for (.@r = 0; .@r <= 5 && .@wx < 0; .@r++) {
+		for (.@ox = -.@r; .@ox <= .@r && .@wx < 0; .@ox++) {
+			for (.@oy = -.@r; .@oy <= .@r && .@wx < 0; .@oy++) {
+				if (.@r > 0 && .@ox > -.@r && .@ox < .@r && .@oy > -.@r && .@oy < .@r)
+					continue;
+				if (checkcell(.map$, .@nx + .@ox, .@ny + .@oy, CELL_CHKPASS)) {
+					.@wx = .@nx + .@ox;
+					.@wy = .@ny + .@oy;
+				}
+			}
+		}
+	}
+	if (.@wx < 0 || (.@wx == .@cx && .@wy == .@cy)) {
+		.king_stuck++;
+		if (.king_stuck >= 3) {
+			unitstopwalk .king_gid, USW_FORCE_STOP;
+			unitwarp .king_gid, .map$, .stage_x, .stage_y;
+			setunitdata .king_gid, UMOB_MODE, .base_mode;
+			.king_advancing = 0;
+			.king_walking = 0;
+			.king_stuck = 0;
+			if (.wave >= .max_wave) {
+				callsub L_End, 1;
+				end;
+			}
+			.wave++;
+			callsub L_SpawnWave;
+		}
+		return;
+	}
+	if (.king_stuck >= 3) {
+		unitstopwalk .king_gid, USW_FORCE_STOP;
+		unitwarp .king_gid, .map$, .@wx, .@wy;
+		.king_walking = 0;
+		.king_stuck = 0;
+		.king_lx = .@wx;
+		.king_ly = .@wy;
+		return;
+	}
+	.@ok = unitwalk(.king_gid, .@wx, .@wy, strnpcinfo(3) + "::OnKingWalkDone");
+	if (.@ok) {
+		.king_walking = 1;
+		.king_tx = .@wx;
+		.king_ty = .@wy;
+	} else
+		.king_stuck++;
+	.king_lx = .@cx;
+	.king_ly = .@cy;
+	return;
+L_ScaleMob:
+	// arg(0)=gid, arg(1)=is_elite (0=裂界追兵, 1=挾王近衛)
+	.@gid = getarg(0);
+	.@elite = getarg(1);
+	if (!.@gid || !unitexists(.@gid, 1))
+		return;
+	getunitdata .@gid, .@d;
+	if (.@elite) {
+		.@hp = 12000000 + .wave * 2500000;
+		.@rate = 250 + .wave * 20;
+		setunitdata .@gid, UMOB_LEVEL, 180 + .wave * 2;
+		setunitdata .@gid, UMOB_MAXHP, .@hp;
+		setunitdata .@gid, UMOB_HP, .@hp;
+		setunitdata .@gid, UMOB_ATKMIN, max(1, .@d[UMOB_ATKMIN] * .@rate / 100);
+		setunitdata .@gid, UMOB_ATKMAX, max(1, .@d[UMOB_ATKMAX] * .@rate / 100);
+		setunitdata .@gid, UMOB_MATKMIN, max(1, .@d[UMOB_MATKMIN] * .@rate / 100);
+		setunitdata .@gid, UMOB_MATKMAX, max(1, .@d[UMOB_MATKMAX] * .@rate / 100);
+		setunitdata .@gid, UMOB_DEF, 420;
+		setunitdata .@gid, UMOB_MDEF, 140;
+		setunitdata .@gid, UMOB_HIT, 520;
+		setunitdata .@gid, UMOB_FLEE, 430;
+		// 精英怪必附隨機減傷狀態
+		switch (rand(1, 5)) {
+		case 1: sc_start SC_ASSUMPTIO, 300000, 5, .@gid; break;
+		case 2: sc_start SC_DEFENDER, 300000, 5, .@gid; break;
+		case 3: sc_start SC_AUTOGUARD, 300000, 5, .@gid; break;
+		case 4: sc_start SC_KYRIE, 300000, 10, .@gid; break;
+		case 5: sc_start SC_STEELBODY, 30000, 1, .@gid; break;
+		}
+	} else {
+		.@hp = 1800000 + .wave * 350000;
+		.@rate = 220 + .wave * 18;
+		setunitdata .@gid, UMOB_LEVEL, 165 + .wave * 3;
+		setunitdata .@gid, UMOB_MAXHP, .@hp;
+		setunitdata .@gid, UMOB_HP, .@hp;
+		setunitdata .@gid, UMOB_ATKMIN, max(1, .@d[UMOB_ATKMIN] * .@rate / 100);
+		setunitdata .@gid, UMOB_ATKMAX, max(1, .@d[UMOB_ATKMAX] * .@rate / 100);
+		setunitdata .@gid, UMOB_MATKMIN, max(1, .@d[UMOB_MATKMIN] * .@rate / 100);
+		setunitdata .@gid, UMOB_MATKMAX, max(1, .@d[UMOB_MATKMAX] * .@rate / 100);
+		setunitdata .@gid, UMOB_DEF, 280 + .wave * 12;
+		setunitdata .@gid, UMOB_MDEF, 80 + .wave * 5;
+		setunitdata .@gid, UMOB_HIT, 460;
+		setunitdata .@gid, UMOB_FLEE, 380;
+		// 一般怪約 35% 機率隨機附上減傷狀態
+		if (rand(100) < 35) {
+			switch (rand(1, 5)) {
+			case 1: sc_start SC_ASSUMPTIO, 300000, 5, .@gid; break;
+			case 2: sc_start SC_DEFENDER, 300000, 5, .@gid; break;
+			case 3: sc_start SC_AUTOGUARD, 300000, 5, .@gid; break;
+			case 4: sc_start SC_KYRIE, 300000, 10, .@gid; break;
+			case 5: sc_start SC_ANGELUS, 300000, 10, .@gid; break;
+			}
+		}
+	}
+	return;
+L_SpawnWave:
+	getunitdata .king_gid, .@k;
+	.@kx = .@k[UMOB_X];
+	.@ky = .@k[UMOB_Y];
+	.@add = 14 + .wave;
+	for (.@i = 0; .@i < .@add; .@i++) {
+		.@sx = .@kx;
+		.@sy = .@ky;
+		for (.@t = 0; .@t < 15; .@t++) {
+			.@tx = .@kx + rand(-14, 14);
+			.@ty = .@ky + rand(-10, 10);
+			if (checkcell(.map$, .@tx, .@ty, CELL_CHKPASS)) {
+				.@sx = .@tx;
+				.@sy = .@ty;
+				break;
+			}
+		}
+		monster .map$, .@sx, .@sy, "裂界追兵", 31041, 1, strnpcinfo(3) + "::OnCh3MobDead";
+		callsub L_ScaleMob, $@mobid[0], 0;
+	}
+	if (.wave == 3 || .wave == 6 || .wave == 9 || .wave == .max_wave) {
+		.@ec = (.wave == .max_wave) ? 2 : 1;
+		for (.@j = 0; .@j < .@ec; .@j++) {
+			monster .map$, .@kx, .@ky, "挾王近衛", .rush_mob, 1, strnpcinfo(3) + "::OnCh3MobDead";
+			callsub L_ScaleMob, $@mobid[0], 1;
+		}
+	}
+	mapannounce .map$, "【裂界戰役】第 " + .wave + " / " + .max_wave + " 波強敵來襲！清光敵軍即可護送國王前進！", bc_map, "0xFFCC00";
+	return;
+L_RegMap:
+	.@n = getmapunits(BL_PC, .map$, .@a);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@aid = .@a[.@i];
+		if (inarray(.p_aid, .@aid) >= 0)
+			continue;
+		if (!attachrid(.@aid, 0))
+			continue;
+		if (#SIEGE_ARC_ATTEND != $SIEGE_ARC_WOY) {
+			detachrid;
+			continue;
+		}
+		.@k = getarraysize(.p_aid);
+		.p_aid[.@k] = .@aid;
+		.p_cid[.@k] = getcharid(0);
+		detachrid;
+	}
+	return;
+OnKingWalkDone:
+	.king_walking = 0;
+	.king_stuck = 0;
+	end;
+OnKingDead:
+	callsub L_End, 0;
+	end;
+OnCh3MobDead:
+	if (.running && !.king_advancing && mobcount(.map$, strnpcinfo(3) + "::OnCh3MobDead") <= 0)
+		callsub L_StartAdvance;
+	end;
+}
+
+guild_vs5	mapflag	nomemo
+guild_vs5	mapflag	nowarp
+gef_fild13	mapflag	nomemo

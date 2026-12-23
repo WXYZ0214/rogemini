@@ -1,0 +1,21 @@
+---
+description: GRF 操作一律用 GrfCL（主人 2026-12-21 定案）
+alwaysApply: true
+---
+
+# GRF 工具：GrfCL（2026-12-21 主人定案）
+
+凡需要**打包／解包／合併／比對／查看／改名** GRF，一律優先用 GrfCL：
+
+- 路徑：`C:\Users\adi\Desktop\GrfCL\GrfCL.exe`（GRF Editor 命令列版 1.0.2.1373，免安裝）
+- 同目錄的 `.bat` 是用法範例（`Make a GRF from a data folder.bat`、`Make a GRF from specific files.bat`、`Merge two GRFs together.bat`、`Create a patch from two GRFs.bat`、`Extract a GRF to the current folder.bat`、`Displays info about a GRF or a file.bat`、`Rename a file in the GRF.bat`）；參數不確定先讀這些 bat 與 `Readme.txt`。
+- 舊的 `tools\grf_packer.py`／`grf_reader.py`／npm `grf-extractor` 只當備援（GrfCL 失敗或不支援時）。
+
+## 注意
+
+- 輸出先寫 `<名>.new` 或暫存名 → 驗證（列檔數、抽檔比對 MD5）→ 再改名；舊 GRF 改名保留。
+- 被 `freero.exe` 鎖住的 GRF 依 `auto-close-client.mdc` 可自動關客戶端。
+- 低優先權執行（`start /belownormal` 或 `Start-Process -Priority`），避免卡遊戲。
+- `freero.exe` 只讀 `DATA.INI` key `0`～`9`（最多 10 支 GRF；2026-12-22 合併為 `freero_mix.grf` 後現用 `0`～`7`，剩 2 格）；發布仍須主人說「發布」。
+- GrfCL 輸出不可重導到檔案（進度列會報「控制代碼無效」）；用 `Start-Process -WindowStyle Minimized` 開獨立視窗執行。
+- 不要改動或刪除 `GrfCL` 資料夾內的檔案；暫存放 `%TEMP%`。

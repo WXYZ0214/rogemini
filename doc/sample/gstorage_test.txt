@@ -1,0 +1,51 @@
+//===== rAthena Script =======================================
+//= Sample: 公會 倉庫 Test
+//===== By: ==================================================
+//= rAthena Dev Team
+//===== Last Updated: ========================================
+//= 20180906
+//===== Description: ========================================= 
+//= Contains commands needed for a 公會 warehouse NPC.
+//============================================================
+
+prontera,165,188,4	script	公會 Warehouse	112,{
+	cutin "kafra_06",2;
+
+	mes "[公會 Warehouse Coupler]";
+	mes "This is the 公會 warehouse coupler service."; 
+	mes "You 會 不 receive zeny for this is a test.";
+	next;
+	如果 (select("Access 公會 Warehouse","離開") != 1) {
+		mes "[公會 Warehouser]";
+		mes "Come back whenever you 想要.";
+		cutin "kafra_06", 255;
+		關閉;
+	}
+
+	switch(guildopenstorage()){
+		case GSTORAGE_STORAGE_ALREADY_OPEN:
+			mes "[公會 Warehouse]";
+			mes "you are using your storage.";
+			mes "請稍等 a 當…時, then 來 back.";
+			打破;
+		case GSTORAGE_ALREADY_OPEN:
+			mes "[公會 Warehouse]";
+			mes "The 公會 warehouse is being used right 現在.";
+			mes "請稍等 a 當…時, then 來 back.";
+			打破;
+		case GSTORAGE_NO_GUILD:
+			mes "[公會 Warehouse]";
+			mes "You 能't use this service 如果 you're 不 in a 公會!";
+			打破;
+		case GSTORAGE_NO_STORAGE:
+			mes "[公會 Warehouse]";
+			mes "The 公會 does 不 有 a 公會 storage.";
+			打破;
+		case GSTORAGE_NO_PERMISSION:
+			mes "[公會 Warehouse]";
+			mes "You don't 有 permission to use the 公會 storage!";
+			打破;
+	}
+	cutin "kafra_06",255;
+	關閉;
+}

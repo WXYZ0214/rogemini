@@ -1,0 +1,507 @@
+//= 2026 自由仙境 聖誕節主題活動《薑餅城‧聖誕奇蹟祭》
+//= 活動期間：即刻起 ～ 2026/12/25 23:59（12/26 00:00 起活動與無商店 NPC 全數移除）
+//= 商店保留：聖誕老人#xmas26 雪花結晶商店保留至 2026/12/30 23:59（12/31 00:00 移除）
+//= 1. 每日任務「聖誕老人的遺失禮物」：xmas_fild01 清 15 隻禮物波利（累計 5/10 天里程碑）
+//= 2. 全服整點討伐「暴走聖誕波利王來襲！」：每日 19:30 & 22:30 於 xmas_fild01
+//=    獎勵：全圖參與者(Lv99+) 100% 鐵匠的祝福 x1（20% 機率升級為 x3）+ 雪花結晶 x15 + 超黏掉寶糖 x1
+//= 3. 平安夜／聖誕夜限定許願（12/24 - 12/25）：每日領鐵匠的祝福 x1 + 服飾抽獎券 x2 + 還魂／大還丹
+//= 4. 「掛上聖誕襪」抽獎：玩具工廠 xmas_dun01 / xmas_dun02 刷聖誕襪精靈或雪花結晶抽獎
+//= 5. 聖誕雪花商店：6 款聖誕限定服飾 / 天賦券 / 魔力卡冊 / 服飾券 / 打卡轉蛋（不含 39693）
+
+prontera,164,153,4	script	聖誕活動傳送員#xmas26	4_M_SANTA,{
+	.@today = atoi(gettimestr("%Y%m%d", 9));
+	if (.@today > 20261225) {
+		mes "[聖誕活動傳送員]";
+		mes "2026 聖誕節活動已於 12/25 圓滿結束。";
+		mes "尚未兌換雪花結晶的冒險者，請自行前往薑餅城（xmas 147,140）聖誕老人處兌換（保留至 12/30）。";
+		close;
+	}
+	mes "[聖誕活動傳送員]";
+	mes "叮叮噹～歡迎來到 ^FF00002026 薑餅城‧聖誕奇蹟祭^000000（至 12/25）！";
+	mes "薑餅城正在舉辦每日任務、19:30／22:30 暴走聖誕波利王討伐、12/24～25 許願與聖誕襪抽獎喔！";
+	next;
+	if (select("傳送至薑餅城活動會場 (xmas)", "離開") == 1) {
+		close2;
+		warp "xmas", 147, 136;
+		end;
+	}
+	close;
+
+OnInit:
+	if (atoi(gettimestr("%Y%m%d", 9)) >= 20261226) {
+		disablenpc strnpcinfo(3);
+		end;
+	}
+	waitingroom "2026聖誕奇蹟祭(至12/25)", 0;
+	end;
+}
+
+xmas,147,140,4	script	聖誕老人#xmas26	4_M_SANTA,{
+	.@today = atoi(gettimestr("%Y%m%d", 9));
+	if (.@today >= 20261231) {
+		mes "[聖誕老人]";
+		mes "活動與兌換期間已結束，感謝您的參與！";
+		close;
+	}
+	if (.@today >= 20261226) {
+		mes "[聖誕老人]";
+		mes "聖誕活動已於 12/25 結束！";
+		mes "雪花結晶兌換商店將保留至 ^FF000012/30 23:59^000000，請把握時間兌換剩餘結晶。";
+		next;
+		callsub L_Shop;
+		end;
+	}
+	if (#XMAS26_DAY != .@today) {
+		#XMAS26_DAY = .@today;
+		#XMAS26_Q1_DONE = 0;
+		#XMAS26_Q1_KILLS = 0;
+	}
+
+	mes "[聖誕老人]";
+	mes "呵呵呵～歡迎來到 ^FF0000薑餅城‧聖誕奇蹟祭^000000（至 12/25）！";
+	mes "目前持有聖誕雪花結晶：^1A66FF" + #XMAS_2026_PTS + "^000000 顆";
+	mes "每日任務累計完成：^00AA00" + #XMAS26_DAYS + "^000000 天";
+	next;
+
+	.@sel = select(
+		"1. 每日任務：遺失禮物 (" + (#XMAS26_Q1_DONE ? "今日已完成" : (#XMAS26_Q1_KILLS + "/15")) + ")",
+		"2. 領取累計 5 天／10 天里程碑大獎",
+		"3. 整點討伐情報 (19：30 & 22：30)" + ($XMAS26_BOSS_ON ? " [^FF0000進行中^000000]" : ""),
+		"4. 掛上聖誕襪抽獎 (刷怪進度 " + #XMAS26_SOCK_KILLS + "/10)",
+		"5. 聖誕雪花結晶兌換商店 (保留至12/30)",
+		"離開"
+	);
+
+	switch (.@sel) {
+	case 1:
+		callsub L_DailyQuest;
+		break;
+	case 2:
+		callsub L_Milestone;
+		break;
+	case 3:
+		callsub L_BossInfo;
+		break;
+	case 4:
+		callsub L_SockLottery;
+		break;
+	case 5:
+		callsub L_Shop;
+		break;
+	default:
+		close;
+	}
+	end;
+
+//--------------------------------------------------------------
+// 1. 每日任務：聖誕老人的遺失禮物
+//--------------------------------------------------------------
+L_DailyQuest:
+	if (#XMAS26_Q1_DONE) {
+		mes "[聖誕老人]";
+		mes "你今天已經幫忙找回遺失的禮物了，明天再來吧！";
+		close;
+	}
+	if (#XMAS26_Q1_KILLS >= 15) {
+		if (!checkweight(39117, 15) || !checkweight(39252, 1)) {
+			mes "[聖誕老人]";
+			mes "背包負重或格數不足，請先清理後再領獎！";
+			close;
+		}
+		#XMAS26_Q1_DONE = 1;
+		#XMAS26_DAYS += 1;
+		#XMAS_2026_PTS += 10;
+		getitem 39117, 15; // 星芒碎片
+		getitem 39252, 1;  // 打卡轉蛋
+		mes "[聖誕老人]";
+		mes "太感謝你了！這是給你的聖誕謝禮：";
+		mes "聖誕雪花結晶 +10、星芒碎片×15、打卡轉蛋×1！";
+		mes "（累計完成天數：" + #XMAS26_DAYS + " 天）";
+		close;
+	}
+	mes "[聖誕老人]";
+	mes "調皮的怪物把我的禮物偷走了！請前往 ^1A66FFxmas_fild01^000000 擊殺 ^FF000015 隻^000000 遺失禮物波利！";
+	mes "目前進度：^00AA00" + #XMAS26_Q1_KILLS + " / 15^000000";
+	next;
+	if (select("傳送前往 xmas_fild01", "取消") == 1) {
+		close2;
+		warp "xmas_fild01", 0, 0;
+		end;
+	}
+	close;
+
+OnInit:
+	callsub L_CheckSchedule;
+	end;
+
+OnClock0000:
+	callsub L_CheckSchedule;
+	end;
+
+L_CheckSchedule:
+	.@today = atoi(gettimestr("%Y%m%d", 9));
+	killmonster "xmas_fild01", strnpcinfo(3) + "::OnQ1MobDead";
+	killmonster "xmas_fild01", strnpcinfo(3) + "::OnXmasBossDead";
+	killmonster "xmas_fild01", strnpcinfo(3) + "::OnXmasGuardDead";
+	killmonster "xmas_dun01", strnpcinfo(3) + "::OnSockMobDead1";
+	killmonster "xmas_dun02", strnpcinfo(3) + "::OnSockMobDead2";
+	$XMAS26_BOSS_ON = 0;
+
+	if (.@today >= 20261231) {
+		delwaitingroom;
+		disablenpc "聖誕活動傳送員#xmas26";
+		disablenpc "許願聖誕樹#xmas26";
+		disablenpc strnpcinfo(3);
+		return;
+	}
+	if (.@today >= 20261226) {
+		disablenpc "聖誕活動傳送員#xmas26";
+		disablenpc "許願聖誕樹#xmas26";
+		delwaitingroom;
+		waitingroom "雪花商店(至12/30)", 0;
+		return;
+	}
+	delwaitingroom;
+	waitingroom "聖誕任務/雪花商店", 0;
+	monster "xmas_fild01", 0, 0, "遺失禮物波利", 1062, 25, strnpcinfo(3) + "::OnQ1MobDead";
+	monster "xmas_dun01", 0, 0, "聖誕襪精靈", 1245, 20, strnpcinfo(3) + "::OnSockMobDead1";
+	monster "xmas_dun02", 0, 0, "聖誕襪精靈", 1246, 20, strnpcinfo(3) + "::OnSockMobDead2";
+	return;
+
+OnQ1MobDead:
+	.@today = atoi(gettimestr("%Y%m%d", 9));
+	if (playerattached()) {
+		if (#XMAS26_DAY != .@today) {
+			#XMAS26_DAY = .@today;
+			#XMAS26_Q1_DONE = 0;
+			#XMAS26_Q1_KILLS = 0;
+		}
+		if (.@today <= 20261225 && !#XMAS26_Q1_DONE && #XMAS26_Q1_KILLS < 15) {
+			#XMAS26_Q1_KILLS += 1;
+			dispbottom "[聖誕任務] 遺失禮物進度：" + #XMAS26_Q1_KILLS + " / 15", 0x66FFCC;
+		}
+	}
+	if (.@today <= 20261225)
+		monster "xmas_fild01", 0, 0, "遺失禮物波利", 1062, 1, strnpcinfo(3) + "::OnQ1MobDead";
+	end;
+
+//--------------------------------------------------------------
+// 2. 累計 5 天 / 10 天里程碑獎勵
+//--------------------------------------------------------------
+L_Milestone:
+	mes "[聖誕里程碑]";
+	mes "目前已累計完成每日任務：^00AA00" + #XMAS26_DAYS + "^000000 天";
+	mes "‧累計 5 天：任選 1 件聖誕限定服飾";
+	mes "‧累計 10 天：天賦點數券(綁)×1 ＋ 鐵匠的祝福×1";
+	next;
+	.@m = select("領取 5 天獎勵" + (#XMAS26_M5 ? " [已領]" : ""), "領取 10 天獎勵" + (#XMAS26_M10 ? " [已領]" : ""), "返回");
+	if (.@m == 1) {
+		if (#XMAS26_M5) {
+			mes "[聖誕里程碑]";
+			mes "你已經領過 5 天里程碑獎勵了。";
+			close;
+		}
+		if (#XMAS26_DAYS < 5) {
+			mes "[聖誕里程碑]";
+			mes "尚未達 5 天（目前 " + #XMAS26_DAYS + " / 5 天）。";
+			close;
+		}
+		mes "[聖誕里程碑]";
+		mes "請選擇想領取的聖誕限定服飾：";
+		next;
+		.@pick = select("聖誕波利帽", "閃耀聖誕波利帽", "聖誕髮圈", "魯道夫聖誕帽", "貓咪聖誕帽", "聖誕鬍子", "返回");
+		if (.@pick == 7) close;
+		setarray .@hats[1], 19682, 19685, 19686, 19697, 19976, 19981;
+		.@hid = .@hats[.@pick];
+		if (!checkweight(.@hid, 1)) {
+			mes "[聖誕里程碑]";
+			mes "背包負重或空間不足，請先清理！";
+			close;
+		}
+		#XMAS26_M5 = 1;
+		getitem .@hid, 1;
+		mes "[聖誕里程碑]";
+		mes "已發放聖誕限定服飾，祝你聖誕快樂！";
+		close;
+	} else if (.@m == 2) {
+		if (#XMAS26_M10) {
+			mes "[聖誕里程碑]";
+			mes "你已經領過 10 天里程碑獎勵了。";
+			close;
+		}
+		if (#XMAS26_DAYS < 10) {
+			mes "[聖誕里程碑]";
+			mes "尚未達 10 天（目前 " + #XMAS26_DAYS + " / 10 天）。";
+			close;
+		}
+		if (!checkweight(39488, 1) || !checkweight(6635, 1)) {
+			mes "[聖誕里程碑]";
+			mes "背包負重或空間不足，請先清理！";
+			close;
+		}
+		#XMAS26_M10 = 1;
+		getitem 39488, 1; // 天賦點數券(綁)
+		getitem 6635, 1;  // 鐵匠的祝福
+		mes "[聖誕里程碑]";
+		mes "恭喜完成 10 天里程碑！已發放天賦點數券(綁)×1、鐵匠的祝福×1！";
+		close;
+	}
+	close;
+
+//--------------------------------------------------------------
+// 3. 全服整點討伐：暴走聖誕波利王來襲！(19:30 & 22:30)
+//--------------------------------------------------------------
+L_BossInfo:
+	mes "[暴走聖誕波利王討伐]";
+	mes "每日 ^FF000019:30^000000 與 ^FF000022:30^000000 會在 ^1A66FFxmas_fild01^000000 出現（至 12/25）！";
+	mes "同地圖參與討伐皆可領獎（Lv99+）：";
+	mes "‧^FF8800100% 獲得 鐵匠的祝福×1（20% 機率升級為 3 個！）^000000";
+	mes "‧聖誕雪花結晶×15 ＋ 超黏掉寶糖×1";
+	if ($XMAS26_BOSS_ON) {
+		next;
+		if (select("立即傳送至 xmas_fild01 討伐", "離開") == 1) {
+			close2;
+			warp "xmas_fild01", 0, 0;
+			end;
+		}
+	}
+	close;
+
+OnClock1930:
+OnClock2230:
+	if (atoi(gettimestr("%Y%m%d", 9)) > 20261225)
+		end;
+	killmonster "xmas_fild01", strnpcinfo(3) + "::OnXmasBossDead";
+	killmonster "xmas_fild01", strnpcinfo(3) + "::OnXmasGuardDead";
+	$XMAS26_BOSS_ON = 1;
+	$@mobid[0] = 0;
+	monster "xmas_fild01", 0, 0, "暴走聖誕波利王", 1062, 1, strnpcinfo(3) + "::OnXmasBossDead";
+	.@gid = $@mobid[0];
+	if (.@gid > 0 && unitexists(.@gid)) {
+		setunitdata .@gid, UMOB_LEVEL, 180;
+		setunitdata .@gid, UMOB_SIZE, 2;
+		setunitdata .@gid, UMOB_HIT, 550;
+		setunitdata .@gid, UMOB_FLEE, 300;
+		setunitdata .@gid, UMOB_MAXHP, 50000000;
+		setunitdata .@gid, UMOB_HP, 50000000;
+		setunitdata .@gid, UMOB_ATKMIN, 4500;
+		setunitdata .@gid, UMOB_ATKMAX, 7000;
+		setunitdata .@gid, UMOB_DEF, 350;
+		setunitdata .@gid, UMOB_MDEF, 150;
+		monster "xmas_fild01", 0, 0, "聖誕護衛哥布靈", 1245, 8, strnpcinfo(3) + "::OnXmasGuardDead";
+		announce "【聖誕活動】「暴走聖誕波利王」已出現！請至薑餅城外 xmas_fild01 討伐（可先至普隆德拉 prontera 164,153 找聖誕活動傳送員前往薑餅城）。討伐全圖 100% 得鐵匠的祝福×1（機率 3 個）！", bc_all, "0xFF5555";
+	} else {
+		$XMAS26_BOSS_ON = 0;
+		debugmes "[xmas26] boss gid invalid, skip setunitdata";
+	}
+	end;
+
+OnXmasGuardDead:
+	end;
+
+OnXmasBossDead:
+	$XMAS26_BOSS_ON = 0;
+	announce "【聖誕活動】「暴走聖誕波利王」已被成功討伐！正在發放全圖參與獎勵！", bc_all, "0x66FF66";
+	.@cnt = getmapunits(BL_PC, "xmas_fild01", .@aids);
+	for (.@i = 0; .@i < .@cnt; .@i++) {
+		if (!attachrid(.@aids[.@i], 1)) continue;
+		if (BaseLevel < 99) {
+			dispbottom "[聖誕討伐] 等級未達 Lv99 無法領取討伐獎勵。", 0xFF6666;
+			detachrid;
+			continue;
+		}
+		#XMAS_2026_PTS += 15;
+		if (checkweight(6635, 3) && checkweight(12412, 1)) {
+			getitem 12412, 1; // 超黏掉寶糖
+			if (rand(100) < 20) {
+				getitem 6635, 3; // 20% 機率獲得 3 個
+				dispbottom "[聖誕討伐] 幸運大爆發！獲得 鐵匠的祝福×3、超黏掉寶糖×1、雪花結晶+15！", 0xFFD700;
+			} else {
+				getitem 6635, 1; // 100% 至少獲得 1 個
+				dispbottom "[聖誕討伐] 討伐成功！獲得 鐵匠的祝福×1、超黏掉寶糖×1、雪花結晶+15！", 0x66FF66;
+			}
+			.@r = rand(100);
+			if (.@r < 25 && checkweight(39080, 1))
+				getitem 39080, 1;
+			else if (.@r < 40 && checkweight(616, 1))
+				getitem 616, 1;
+		} else {
+			dispbottom "[聖誕討伐] 背包負重不足，僅發放雪花結晶+15。", 0xFF6666;
+		}
+		detachrid;
+	}
+	end;
+
+//--------------------------------------------------------------
+// 4. 掛上聖誕襪抽獎 (刷玩具工廠或花費 10 雪花結晶)
+//--------------------------------------------------------------
+OnSockMobDead1:
+	if (playerattached() && atoi(gettimestr("%Y%m%d", 9)) <= 20261225) {
+		#XMAS26_SOCK_KILLS += 1;
+		dispbottom "[聖誕襪] 累計擊殺聖誕襪精靈：" + #XMAS26_SOCK_KILLS + " 隻（每 10 隻可回薑餅城抽獎）", 0x99CCFF;
+	}
+	if (atoi(gettimestr("%Y%m%d", 9)) <= 20261225)
+		monster "xmas_dun01", 0, 0, "聖誕襪精靈", 1245, 1, strnpcinfo(3) + "::OnSockMobDead1";
+	end;
+
+OnSockMobDead2:
+	if (playerattached() && atoi(gettimestr("%Y%m%d", 9)) <= 20261225) {
+		#XMAS26_SOCK_KILLS += 1;
+		dispbottom "[聖誕襪] 累計擊殺聖誕襪精靈：" + #XMAS26_SOCK_KILLS + " 隻（每 10 隻可回薑餅城抽獎）", 0x99CCFF;
+	}
+	if (atoi(gettimestr("%Y%m%d", 9)) <= 20261225)
+		monster "xmas_dun02", 0, 0, "聖誕襪精靈", 1246, 1, strnpcinfo(3) + "::OnSockMobDead2";
+	end;
+
+L_SockLottery:
+	mes "[掛上聖誕襪抽獎]";
+	mes "在玩具工廠（xmas_dun01 / xmas_dun02）擊殺 10 隻聖誕襪精靈，或花費 10 顆雪花結晶即可抽獎 1 次！";
+	mes "目前刷怪數：^00AA00" + #XMAS26_SOCK_KILLS + "^000000｜雪花結晶：^1A66FF" + #XMAS_2026_PTS + "^000000";
+	next;
+	.@c = select("用 10 隻刷怪進度抽獎", "用 10 顆雪花結晶抽獎", "傳送前往玩具工廠 1F", "返回");
+	if (.@c == 3) {
+		close2;
+		warp "xmas_dun01", 0, 0;
+		end;
+	}
+	if (.@c == 4) close;
+	if (.@c == 1) {
+		if (#XMAS26_SOCK_KILLS < 10) {
+			mes "[掛上聖誕襪抽獎]";
+			mes "刷怪進度不足 10 隻！";
+			close;
+		}
+	} else {
+		if (#XMAS_2026_PTS < 10) {
+			mes "[掛上聖誕襪抽獎]";
+			mes "聖誕雪花結晶不足 10 顆！";
+			close;
+		}
+	}
+	if (!checkweight(39117, 15, 19682, 1)) {
+		mes "[掛上聖誕襪抽獎]";
+		mes "背包負重或格數不足，請先清理！";
+		close;
+	}
+	if (.@c == 1)
+		#XMAS26_SOCK_KILLS -= 10;
+	else
+		#XMAS_2026_PTS -= 10;
+
+	.@r = rand(1000);
+	if (.@r < 60) {
+		setarray .@hats[0], 19682, 19685, 19686, 19697, 19976, 19981;
+		.@win = .@hats[rand(6)];
+		getitem .@win, 1;
+		announce "【聖誕襪奇蹟】恭喜 " + strcharinfo(0) + " 從聖誕襪抽中限定聖誕服飾！", bc_all, "0xFFD700";
+		mes "恭喜抽中：^FF8800聖誕限定服飾^000000！";
+	} else if (.@r < 250) {
+		getitem 39252, 1;
+		mes "抽中：打卡轉蛋×1！";
+	} else if (.@r < 420) {
+		getitem 39080, 1;
+		mes "抽中：服飾抽獎券×1！";
+	} else if (.@r < 700) {
+		getitem 12210, 2;
+		mes "抽中：掉寶率倍增糖×2！";
+	} else {
+		getitem 39117, 15;
+		mes "抽中：星芒碎片×15！";
+	}
+	close;
+
+//--------------------------------------------------------------
+// 5. 聖誕雪花結晶兌換商店（保留至 12/30 23:59；不含 39693）
+//--------------------------------------------------------------
+L_Shop:
+	mes "[聖誕雪花商店]";
+	mes "目前持有聖誕雪花結晶：^1A66FF" + #XMAS_2026_PTS + "^000000 顆";
+	mes "（兌換商店開放至 ^FF000012/30 23:59^000000）";
+	next;
+	.@s = select(
+		"聖誕波利帽 (19682) - 40 結晶",
+		"閃耀聖誕波利帽 (19685) - 40 結晶",
+		"聖誕髮圈 (19686) - 40 結晶",
+		"魯道夫聖誕帽 (19697) - 40 結晶",
+		"貓咪聖誕帽 (19976) - 40 結晶",
+		"聖誕鬍子 (19981) - 40 結晶",
+		"天賦點數券(綁) (39488) - 35 結晶 [限2次 " + #XMAS26_B_TALENT + "/2]",
+		"具有魔力的卡片冊子 (12246) - 80 結晶 [限1次 " + #XMAS26_B_MCA + "/1]",
+		"服飾抽獎券 (39080) - 15 結晶",
+		"打卡轉蛋 (39252) - 10 結晶",
+		"返回"
+	);
+	if (.@s == 11) close;
+	setarray .@ids[1], 19682, 19685, 19686, 19697, 19976, 19981, 39488, 12246, 39080, 39252;
+	setarray .@cost[1], 40, 40, 40, 40, 40, 40, 35, 80, 15, 10;
+	.@id = .@ids[.@s];
+	.@need = .@cost[.@s];
+
+	if (.@s == 7 && #XMAS26_B_TALENT >= 2) {
+		mes "[聖誕雪花商店]";
+		mes "天賦點數券(綁)已達兌換上限！";
+		close;
+	}
+	if (.@s == 8 && #XMAS26_B_MCA >= 1) {
+		mes "[聖誕雪花商店]";
+		mes "具有魔力的卡片冊子已達兌換上限！";
+		close;
+	}
+	if (#XMAS_2026_PTS < .@need) {
+		mes "[聖誕雪花商店]";
+		mes "聖誕雪花結晶不足（需要 " + .@need + " 顆）。";
+		close;
+	}
+	if (!checkweight(.@id, 1)) {
+		mes "[聖誕雪花商店]";
+		mes "背包負重或格數不足，請先清理！";
+		close;
+	}
+	#XMAS_2026_PTS -= .@need;
+	if (.@s == 7) #XMAS26_B_TALENT += 1;
+	if (.@s == 8) #XMAS26_B_MCA += 1;
+	getitem .@id, 1;
+	mes "[聖誕雪花商店]";
+	mes "兌換成功！祝您聖誕節愉快！";
+	close;
+}
+
+//--------------------------------------------------------------
+// 平安夜＆聖誕夜限定許願樹（12/24 - 12/25，12/26 00:00 移除）
+//--------------------------------------------------------------
+xmas,149,140,4	script	許願聖誕樹#xmas26	4_ENERGY_BLUE,{
+	.@m = gettime(DT_MONTH);
+	.@d = gettime(DT_DAYOFMONTH);
+	.@today = atoi(gettimestr("%Y%m%d", 9));
+
+	mes "[許願聖誕樹]";
+	if (.@m != 12 || .@d < 24 || .@d > 25) {
+		mes "平安夜＆聖誕夜限定許願將於 ^FF000012/24 ～ 12/25^000000 開放！";
+		mes "屆時每天可許願領取「鐵匠的祝福×1＋服飾抽獎券×2＋還魂／大還丹補給」！";
+		close;
+	}
+	if (#XMAS26_WISH_DAY == .@today) {
+		mes "你今天已經向聖誕樹許過願了，明天再來吧！";
+		close;
+	}
+	if (!checkweight(6635, 1) || !checkweight(39080, 2) || !checkweight(39490, 2) || !checkweight(39493, 2)) {
+		mes "背包負重或格數不足，請清理後再許願！";
+		close;
+	}
+	#XMAS26_WISH_DAY = .@today;
+	getitem 6635, 1;  // 鐵匠的祝福
+	getitem 39080, 2; // 服飾抽獎券
+	getitem 39490, 2; // 九轉還魂丹(中)
+	getitem 39493, 2; // 大還丹(中)
+	announce "【聖誕許願】" + strcharinfo(0) + " 在薑餅城聖誕樹許下了心願，祝大家聖誕快樂！", bc_all, "0x99FF99";
+	mes "許願成功！聖誕樹賜予了你祝福禮物，祝你聖誕快樂！";
+	close;
+
+OnInit:
+	if (atoi(gettimestr("%Y%m%d", 9)) >= 20261226) {
+		disablenpc strnpcinfo(3);
+		end;
+	}
+	waitingroom "12/24-25聖誕許願", 0;
+	end;
+}

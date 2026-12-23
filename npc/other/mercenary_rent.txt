@@ -1,0 +1,332 @@
+//===== rAthena Script ======================================= 
+//= Mercenary related NPCs
+//===== By: ================================================== 
+//= L0ne_W0lf
+//===== Current Version: ===================================== 
+//= 1.5
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Sells Lancer, Sword, and Archer mercenaries,
+//= along with related mercenary items.
+//===== Additional Comments: ================================= 
+//= 1.0 First version. [L0ne_W0lf]
+//= 1.1 Optimization. [Zephyrus]
+//= 1.2 Removed redundent input. [L0ne_W0lf]
+//= 1.3 Duplicates now spawned from floating NPCs. [L0ne_W0lf]
+//= 1.4 Optimized and fixed wrong item id. [Joseph]
+//= 1.5 Added Mercenary Guild Switch & fixed a bug
+//=		in izlude duplicate. [Capuche]
+//= 1.5a Change to F_GM_NPC function in Mercenary Guild Switch
+//============================================================ 
+
+-	script	Mercenary Manager#main	-1,{
+	setarray .@name$, 	"Spear", 			"Sword", 			"Bow";
+	setarray .@faith$, 	"SPEAR_MERC_GUILD",	"SWORD_MERC_GUILD",	"ARCH_MERC_GUILD";
+	setarray .@item, 	12182,				12172,				12162;
+	.@npc$ = strnpcinfo(2);
+	for (.@size = getarraysize(.@name$); .@type < .@size; .@type++)
+		if( compare( .@npc$,.@name$[.@type] ) ) break;
+	.@faith_merc = mercenary_get_faith(getd(.@faith$[.@type]));
+	mes "[傭兵管理員]";
+	mes "歡迎來到";
+	mes .@name$[.@type] + "傭兵公會。";
+	mes "有什麼需要為你服務的嗎？";
+	next;
+	switch(select("僱用傭兵:傭兵說明:沒事:第 10 級傭兵")) {
+		case 1:
+			mes "[傭兵管理員]";
+			mes "你想僱用";
+			mes .@name$[.@type] + "傭兵嗎？";
+			mes "你想僱用";
+			mes "哪一個等級的呢？";
+			next;
+			for (.@i = 1; .@i <= 9; .@i++)
+				.@menu$ = .@menu$ + callfunc("F_GetNumSuffix",.@i) + " Grade " + .@name$[.@type] + " Mercenary:";
+			.@Grade = select(.@menu$);
+			.@BaseLevel = 5 + (.@Grade * 10);
+			.@BaseLevel = (.@val > 90)? 90 : .@BaseLevel;
+			.@ZenyCost = 7 * .@Grade;
+			setarray .@FaithCost[7], 50,100,300;
+			.@FaithCost = .@FaithCost[.@Grade];
+			mes "[傭兵管理員]";
+			mes "所以你想僱用第 " + callfunc("F_GetNumSuffix",.@Grade);
+			mes "級 " + .@name$[.@type] + "傭兵嗎？";
+			mes "你必須達到";
+			mes "基本等級 " + .@BaseLevel + " 以上，";
+			mes "並支付 " + .@ZenyCost + ",000 Zeny 的費用。";
+			next;
+			if(select("是:否") == 2) {
+				mes "[傭兵管理員]";
+				mes "喔，是嗎？也許現在";
+				mes "不是僱用傭兵的";
+				mes "好時機，";
+				mes "不過等你有需要時";
+				mes "歡迎隨時回來，";
+				mes "謝謝你～";
+			}
+			else if(.@FaithCost && .@faith_merc < .@FaithCost) {
+				mes "[傭兵管理員]";
+				mes "喔……你在";
+				mes "" + .@name$[.@type] + "傭兵公會的忠誠度";
+				mes "還不足以僱用這名傭兵。";
+				mes "請等忠誠度達到 ";
+				mes "";
+				mes "" + .@FaithCost + " 以上之後再回來。";
+			}
+			else if (BaseLevel < .@BaseLevel) {
+				mes "[傭兵管理員]";
+				mes "很抱歉，你的基本等級";
+				mes "還不足以僱用";
+				mes "這名傭兵。";
+				mes "請等你達到基本等級 ";
+				mes "" + .@BaseLevel + ".";
+			}
+			else if (Zeny < .@ZenyCost * 1000) {
+				mes "[傭兵管理員]";
+				mes "很抱歉，你";
+				mes "的 Zeny 不夠。";
+				mes "這名傭兵。";
+				mes "僱用費用是 " + .@ZenyCost + ",000 Zeny。";
+			}
+			else {
+				mes "[傭兵管理員]";
+				mes "太好了！我們的傭兵";
+				mes "都很忠誠，會盡心";
+				mes "保護僱主。";
+				mes "召喚出來的傭兵會";
+				mes "支援你 30 分鐘。";
+				mes "請多保重。";
+				Zeny = Zeny - (.@ZenyCost * 1000);
+				getitem .@item[.@type] - 10 + .@Grade, 1;
+			}
+			close;
+		case 2:
+			mes "[傭兵管理員]";
+			mes "傭兵是會在戰場上";
+			mes "與你並肩作戰的士兵，";
+			mes "不過要僱用他們";
+			mes "得符合一些條件。";
+			mes " ";
+			next;
+			mes "[傭兵管理員]";
+			mes "你必須達到等級條件，";
+			mes "並支付 Zeny 費用";
+			mes "才能僱用傭兵。";
+			mes "更高等級的傭兵";
+			mes "還會要求你";
+			mes "累積對本公會的忠誠度。";
+			next;
+			mes "[傭兵管理員]";
+			mes "傭兵契約不能";
+			mes "轉讓給他人，";
+			mes "而且傭兵與僱主的基本等級差距";
+			mes "最多只能差 5 級，所以你沒辦法僱用比自己強太多的傭兵。";
+			next;
+			mes "[傭兵管理員]";
+			mes "詳細內容等你實際";
+			mes "與我們的傭兵簽約、";
+			mes "拿到召喚卷軸時";
+			mes "就會明白了，";
+			mes "那張卷軸能把傭兵";
+			mes "召喚到你身邊。";
+			next;
+			mes "[傭兵管理員]";
+			mes "這張卷軸不能給別人，";
+			mes "而且傭兵";
+			mes "召喚出來後";
+			mes "只會待在你身邊";
+			mes "30 分鐘。別忘了";
+			mes "這個時間限制喔。";
+			close;
+		case 3:
+			mes "[傭兵管理員]";
+			mes "不用嗎？你不需要幫忙？";
+			mes "好吧，關於傭兵的事";
+			mes "有任何問題";
+			mes "都可以問我。";
+			close;
+		case 4:
+			mes "[傭兵管理員]";
+			mes "第 10 級傭兵是我們";
+			mes "最頂級的傭兵，";
+			mes "僱用條件";
+			mes "也和其他等級不同。";
+			mes "不需要 Zeny 費用，";
+			mes "但你必須擁有 500 忠誠度。";
+			next;
+			mes "[傭兵管理員]";
+			mes "一旦與第 10 級傭兵";
+			mes "簽下契約，";
+			mes "你的忠誠度會";
+			mes "減少 400。換句話說，";
+			mes "僱用第 10 級傭兵";
+			mes "要付出 400 忠誠度。";
+			next;
+			mes "[傭兵管理員]";
+			mes "另外你的基本等級";
+			mes "也必須達到 90 以上";
+			mes "才能僱用第 10 級傭兵。";
+			mes "你還是想";
+			mes "簽下這份契約嗎？";
+			next;
+			if (select("是:否") == 2) {
+				mes "[傭兵管理員]";
+				mes "我明白……光是要走到";
+				mes "能僱用第 10 級傭兵";
+				mes "這一步，就得付出";
+				mes "很多努力和犧牲。";
+				mes "要不要考慮僱用";
+				mes "等級低一點的傭兵呢？";
+			}
+			else if (.@faith_merc < 500) {
+				mes "[傭兵管理員]";
+				mes "很抱歉，你的忠誠度";
+				mes "太低，無法僱用";
+				mes "第 10 級傭兵。";
+				mes "必須擁有 500 以上的忠誠度";
+				mes "才能與他們";
+				mes "簽約。";
+			}
+			else if (BaseLevel < 90) {
+				mes "[傭兵管理員]";
+				mes "很抱歉，基本等級";
+				mes "必須達到 90 以上";
+				mes "才能與第 10 級傭兵";
+				mes "簽約。";
+			}
+			else {
+				mes "[傭兵管理員]";
+				mes "恭喜！看來你打算";
+				mes "去做些相當危險的工作，";
+				mes "才會僱用第 10 級傭兵。";
+				mes "祝你和他";
+				mes "一切順利，";
+				mes "好運相隨。";
+				mercenary_set_faith getd(.@faith$[.@type]),-400;
+				getitem .@item[.@type],1;
+			}
+			close;
+	}
+}
+//prontera,41,337,5	duplicate(Mercenary Manager#main)	Mercenary Manager#Spear	8W_SOLDIER
+pay_arche,99,167,4	duplicate(Mercenary Manager#main)	Mercenary Manager#Bow	4_M_JOB_HUNTER
+
+// Mercenary Merchant NPCs
+//============================================================
+-	script	Mercenary Merchant#dummy::MercMerchant	-1,{
+	mes "[傭兵用品商人]";
+	mes "你好，我專賣傭兵";
+	mes "可以使用的物品。";
+	mes "有沒有什麼";
+	mes "特別想找的";
+	mes "東西呢？";
+	next;
+	setarray .@item, 12184,	12185,	12241,	12242,	12243;
+	setarray .@cost, 1750,	3000,	560,	1050,	2100;
+	for (.@size = getarraysize(.@item); .@i < .@size; .@i++)
+		.@menu$ = .@menu$ + callfunc("F_ItemCn_All",.@item[.@i]) + ":";
+	.@m = select(.@menu$)-1;
+	.@str$ = .@cost[.@m] + "";
+	.@len = getstrlen(.@str$);
+	.@str_cost$ = (.@len <= 3)? .@str$ : insertchar(.@str$,",",.@len-3);
+	mes "[傭兵用品商人]";
+	mes callfunc("F_ItemCn_All",.@item[.@m]);
+	mes "每個 " + .@str_cost$ + " Zeny。";
+	mes "你要買幾個？";
+	next;
+	input .@input;
+	if (!.@input) {
+		mes "[傭兵用品商人]";
+		mes "改變主意了嗎？";
+		mes "好的，想買傭兵藥水的話";
+		mes "隨時歡迎";
+		mes "回來找我。";
+		close;
+	}
+	else if (.@input < 0 || .@input > 10000) {
+		mes "[傭兵用品商人]";
+		mes "很抱歉，你";
+		mes "一次最多只能買";
+		mes "10,000 瓶藥水，";
+		mes "請輸入 1 到 10,000";
+		mes "之間的數字。";
+		close;
+	}
+	else if (set(.@total_po, .@input * .@cost[.@m]) > Zeny) {
+		mes "[傭兵用品商人]";
+		mes "很抱歉，你的";
+		mes "的 Zeny 不夠買這麼多藥水。";
+		mes "等你準備好要";
+		mes "為傭兵添購用品時，";
+		mes "我都會在這裡";
+		mes "等你。";
+		close;
+	}
+	else if (!checkweight(.@item[.@m], .@input)) {
+		mes "[傭兵用品商人]";
+		mes "要是給你那麼多藥水，";
+		mes "你根本帶不走。";
+		mes " ";
+		mes "請先";
+		mes "請先清出一些";
+		mes "道具欄空間。";
+		close;
+	}
+	mes "[傭兵用品商人]";
+	if (.@input == 1) 
+		mes "這是你的 " + callfunc("F_ItemCn_All",.@item[.@m]) + ".";
+	else {
+		mes "拿去吧，這正好是";
+		mes callfunc("F_InsertPlural",.@input,callfunc("F_ItemCn_All",.@item[.@m])) + ".";
+	}
+	mes "謝謝你，需要更多傭兵藥水時";
+	mes "歡迎";
+	mes "再來。";
+	Zeny = Zeny - .@total_po;
+	getitem .@item[.@m], .@input;
+	close;
+}
+//prontera,30,337,4	duplicate(MercMerchant)	Mercenary Merchant#Spear	8_F_GIRL
+pay_arche,102,167,5	duplicate(MercMerchant)	Mercenary Merchant#Bow	4_F_CAPEGIRL
+
+// Mercenary Switch NPCs
+//============================================================
+-	script	Mercenary_Switch	-1,{
+
+	setarray .@name$, "Spear","Sword","Bow";
+	.@npc$ = strnpcinfo(2);
+	for (.@size = getarraysize(.@name$); .@type < .@size; .@type++)
+		if (.@npc$ == .@name$[.@type]) break;
+
+	mes "[檢查員]";
+	mes "請輸入密碼。";
+	next;
+	.@i = callfunc("F_GM_NPC",1854,0,0,10000);
+	mes "[檢查員]";
+	if (.@i == -2)
+		mes "錯誤。";
+	else if (.@i == 0)
+		mes "數字錯誤";
+	else if (.@i == 1) {
+		mes "請選擇。";
+		next;
+		switch( select( "關閉傭兵 NPC","開啟傭兵 NPC" ) ) {
+		case 1:
+			mes "NPC 已關閉。";
+			disablenpc "Mercenary Manager#" + .@name$[.@type];
+			disablenpc "Mercenary Merchant#" + .@name$[.@type];
+			break;
+		case 2:
+			mes "NPC 已開啟。";
+			enablenpc "Mercenary Manager#" + .@name$[.@type];
+			enablenpc "Mercenary Merchant#" + .@name$[.@type];
+			break;
+		}
+	}
+	close;
+}
+//prontera,299,379,5	duplicate(Mercenary_Switch)	Mercenary Switch#Spear	8W_SOLDIER
+pay_arche,170,185,5	duplicate(Mercenary_Switch)	Mercenary Switch#Bow	4_F_CAPEGIRL
+izlude,245,250,4	duplicate(Mercenary_Switch)	Mercenary Switch#Sword	4_F_HUWOMAN

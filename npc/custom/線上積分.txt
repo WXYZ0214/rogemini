@@ -1,0 +1,276 @@
+//============================================================================
+// 積分中心＋線上積分系統（2026-11-28 整併）
+// 規則：在線每 10 分鐘 +1；離線不計時（登出保留）
+// 門檻：BaseLv>=85 才可獲得；已轉生（Upper==1）不受限
+//       未滿 85 且未轉生：計時掛著，但不給點
+// 變數：#ONLINE_POINT／#DUNGEON_POINT／#GAME_POINT（帳號永久，同帳共用）
+// 可見 NPC：prontera 164,165「積分中心」（三種積分查詢／兌換入口）
+// GM：@opoint／@onlinepoint（本檔）；@dpoint／@gpoint 見 積分專員.txt（隱藏腳本）
+// 隱藏 NPC 用 ASCII 名 OnlinePointSys，避免 addtimer 事件名編碼問題
+//
+// 線上兌換商店（pointshop #ONLINE_POINT）：
+//   39007 無限覺醒藥水 = 399
+//   39008 無限波色克藥水 = 599
+//   39116 線上積分轉蛋 = 60
+//   12213 技能重置棒 = 60
+//   39119 強酸火煙瓶組合包 = 20；39120 一箱毒藥瓶 = 50
+//   6046 服裝染色兌換券 = 10
+//
+// 轉蛋機率（39116 Usable Script；rand 1..10000）：
+//   每個套裝系列合計 0.5%（6 件：前 5 件各 0.08%、耳環 0.1%）
+//   金錢味 39100-04＋39134：合計 0.5%
+//   嗜血     39105-09＋39135：合計 0.5%
+//   巫毒     39111-15＋39136：合計 0.5%
+//   游隼裝   39137-42：合計 0.5%
+//   星芒碎片 39117：13%（含 2026-11-20 關閉 P點後改撥之 5%）
+//   套裝碎片 39118：3%
+//   P點 +1（#CASHPOINTS）：已關閉
+//   補給品：66.5%（紅/橘/黃/白/藍藥、翅、集中/覺醒/波色克、天芽/天果、蜂蜜、瑪絲黛拉果實、萬能藥）
+//   料理：15.5%（含萬能年糕 12883；六屬性料理／常見料理／糕餅／BBQ）
+//============================================================================
+
+-	script	OnlinePointSys	-1,{
+OnInit:
+	bindatcmd "opoint", "OnlinePointSys::OnAtcmd", 60, 99;
+	bindatcmd "onlinepoint", "OnlinePointSys::OnAtcmd", 60, 99;
+	end;
+
+OnPCLoginEvent:
+	if (ONLINE_POINT > 0) {
+		#ONLINE_POINT += ONLINE_POINT;
+		ONLINE_POINT = 0;
+	}
+	deltimer "線上積分系統::OnOnlinePointTick";
+	deltimer "OnlinePointSys::OnOnlinePointTick";
+	addtimer 600000, "OnlinePointSys::OnOnlinePointTick";
+	if (Upper == 1 || BaseLevel >= 85)
+		dispbottom "[線上積分] 計時已開始：在線每 10 分鐘 +1 點（離線會暫停計時，在線積分保留）。";
+	else
+		dispbottom "[線上積分] 計時已掛上；未滿 Lv85 且未轉生不可獲得積分（目前 Lv"+BaseLevel+"）。";
+	end;
+
+OnPCLogoutEvent:
+	deltimer "線上積分系統::OnOnlinePointTick";
+	deltimer "OnlinePointSys::OnOnlinePointTick";
+	end;
+
+OnOnlinePointTick:
+	if (ONLINE_POINT > 0) {
+		#ONLINE_POINT += ONLINE_POINT;
+		ONLINE_POINT = 0;
+	}
+	// 未轉生且未滿 85：不給點，但續掛 timer（升級／轉生於下一輪才開始給）
+	if (Upper != 1 && BaseLevel < 85) {
+		addtimer 600000, "OnlinePointSys::OnOnlinePointTick";
+		end;
+	}
+	#ONLINE_POINT += 1;
+	dispbottom "[線上積分] 獲得 1 點，目前共 "+#ONLINE_POINT+" 點。";
+	addtimer 600000, "OnlinePointSys::OnOnlinePointTick";
+	end;
+
+OnAtcmd:
+	if (ONLINE_POINT > 0) {
+		#ONLINE_POINT += ONLINE_POINT;
+		ONLINE_POINT = 0;
+	}
+	.@n = getarraysize(.@atcmd_parameters$);
+	if (.@n == 0) {
+		dispbottom "[線上積分] 帳號目前 "+#ONLINE_POINT+" 點。";
+		dispbottom "用法：@opoint | @opoint add <量> | @opoint sub <量> | @opoint set <量>";
+		end;
+	}
+	.@act$ = .@atcmd_parameters$[0];
+	if (.@n < 2) {
+		dispbottom "[線上積分] 請指定數量。例：@opoint add 10";
+		end;
+	}
+	.@amt = atoi(.@atcmd_parameters$[1]);
+	if (.@act$ == "add") {
+		// 2026-10-10 線上積分可換含 P點的轉蛋 39116，禁止 GM 增加
+		dispbottom "[線上積分] GM 不可增加線上積分（指令已停用）。";
+		end;
+		#ONLINE_POINT += .@amt;
+		dispbottom "[線上積分] 已增加 "+.@amt+"，目前 "+#ONLINE_POINT+" 點。";
+		end;
+	}
+	if (.@act$ == "sub") {
+		#ONLINE_POINT -= .@amt;
+		if (#ONLINE_POINT < 0)
+			#ONLINE_POINT = 0;
+		dispbottom "[線上積分] 已扣除 "+.@amt+"，目前 "+#ONLINE_POINT+" 點。";
+		end;
+	}
+	if (.@act$ == "set") {
+		if (.@amt < 0)
+			.@amt = 0;
+		if (.@amt > #ONLINE_POINT) {
+			dispbottom "[線上積分] GM 不可調高線上積分（只能調低）。";
+			end;
+		}
+		#ONLINE_POINT = .@amt;
+		dispbottom "[線上積分] 已設為 "+#ONLINE_POINT+" 點。";
+		end;
+	}
+	dispbottom "[線上積分] 未知動作。可用：add / sub / set";
+	end;
+}
+
+// 隱藏 pointshop：以線上積分兌換（開啟方式同一般商店 callshop）
+-	pointshop	online_point_shop	-1,#ONLINE_POINT,39007:399,39008:599,39116:60,12213:60,616:300,12246:1200,12214:60,12221:10,39117:30,39488:190,39119:20,39120:50,6046:10,39686:300
+
+// 積分中心：三種積分單一入口（原 線上／副本／遊戲／積分專員 可見 NPC 整併）
+prontera,164,170,4	script	積分中心	833,{
+	if (ONLINE_POINT > 0) {
+		#ONLINE_POINT += ONLINE_POINT;
+		ONLINE_POINT = 0;
+	}
+	deltimer "線上積分系統::OnOnlinePointTick";
+	deltimer "OnlinePointSys::OnOnlinePointTick";
+	addtimer 600000, "OnlinePointSys::OnOnlinePointTick";
+
+L_Main:
+	mes "[積分中心]";
+	mes "三種積分皆為^FF0000帳號共用^000000（同帳角色共用）。";
+	mes "線上積分：^0000FF"+#ONLINE_POINT+"^000000";
+	mes "副本積分：^0000FF"+#DUNGEON_POINT+"^000000";
+	mes "遊戲積分：^0000FF"+#GAME_POINT+"^000000";
+	if ($STORY_ACTIVE) {
+		mes " ";
+		mes "^666666【結界監測】指數 ^1A66FF"+$STORY_STABILITY+"^666666／100";
+		if ($STORY_DAY_END == 1)
+			mes "^666666結局：^009900穩定^666666｜故事日 "+$STORY_YMD+"^000000";
+		else if ($STORY_DAY_END == 2)
+			mes "^666666結局：^FF6600外溢^666666｜故事日 "+$STORY_YMD+"^000000";
+		else if ($STORY_DAY_END == 3)
+			mes "^666666結局：^CC66FF臨界^666666｜故事日 "+$STORY_YMD+"^000000";
+		else if ($STORY_PHASE >= 1 && $STORY_PHASE <= 4)
+			mes "^666666第 "+$STORY_PHASE+" 監測窗進行中。^000000";
+		else
+			mes "^666666今日尚未結算或監測未開。^000000";
+	}
+	next;
+	switch (select("線上積分:副本積分:遊戲積分:取消")) {
+	case 1:
+		goto L_Online;
+	case 2:
+		goto L_Dungeon;
+	case 3:
+		goto L_Game;
+	}
+	close;
+
+L_Online:
+	mes "[線上積分]";
+	mes "您目前的線上積分：^0000FF"+#ONLINE_POINT+"^000000 點。";
+	if (Upper == 1 || BaseLevel >= 85)
+		mes "狀態：^009900可累積^000000（已開始計時，每 10 分鐘 +1）";
+	else
+		mes "狀態：^FF0000不可獲得^000000（未滿 Lv85 且未轉生；目前 Lv"+BaseLevel+"）";
+	next;
+	switch (select("開啟兌換商店:轉蛋說明:積分規則:返回主選單:取消")) {
+	case 1:
+		mes "[線上積分]";
+		mes "即將開啟兌換商店。";
+		mes "消耗幣別：^0000FF線上積分（#ONLINE_POINT）^000000";
+		next;
+		close2;
+		callshop "online_point_shop", 1;
+		end;
+	case 2:
+		mes "[線上積分轉蛋]";
+		mes "商店可兌換 ^0000FF線上積分轉蛋^000000（39116），";
+		mes "單顆 ^FF000060^000000 點；背包雙擊開啟。";
+		mes " ";
+		mes "^0055FF機率表（每抽獨立）：^000000";
+		mes "- 金錢味套（6件）合計 ^FF00000.5%^000000";
+		mes "- 嗜血套（6件）合計 ^FF00000.5%^000000";
+		mes "- 巫毒套（6件）合計 ^FF00000.5%^000000";
+		mes "- 游隼裝（6件）合計 ^FF00000.5%^000000";
+		mes "  （前5件各 0.08%、耳環 0.1%）";
+		mes "- 星芒碎片 ^0000FF13%^000000";
+		mes "- 套裝碎片 ^0000FF3%^000000";
+		mes "- 補給品 ^0000FF66.5%^000000";
+		mes "- 料理（含萬能年糕） ^0000FF15.5%^000000";
+		next;
+		mes "[線上積分轉蛋]";
+		mes "星芒碎片、套裝碎片皆可交易／丟棄／存倉，";
+		mes "不可販賣；用途日後開放。";
+		close;
+	case 3:
+		mes "[線上積分]";
+		mes "規則摘要：";
+		mes "- 在線每 ^0000FF10 分鐘^000000 獲得 ^0000FF1^000000 點";
+		mes "- ^FF0000未滿 Lv85 不可獲得積分^000000（已轉生不受限）";
+		mes "- 登出/斷線後，下一點的計時從零起";
+		mes "- 已獲得的積分會保留（綁定帳號，同帳共用）";
+		mes "- @reloadscript 後請重登或再點一次本 NPC 以重掛計時";
+		close;
+	case 4:
+		goto L_Main;
+	}
+	close;
+
+L_Dungeon:
+	mes "[副本積分]";
+	mes "您目前的副本積分：^0000FF"+#DUNGEON_POINT+"^000000 點。";
+	mes "（帳號共用）";
+	next;
+	switch (select("開啟兌換商店:商品說明:返回主選單:取消")) {
+	case 1:
+		mes "[副本積分]";
+		mes "即將開啟兌換商店。";
+		mes "消耗：^0000FF副本積分（#DUNGEON_POINT）^000000";
+		next;
+		close2;
+		callshop "dungeon_point_shop", 1;
+		end;
+	case 2:
+		mes "[副本積分商店]";
+		mes "- 波士尼亞入場券 ^FF0000200^000000 點";
+		mes "- 道館入場券（健身房會員券） ^FF0000100^000000 點";
+		mes "- 寶物轉蛋 ^FF0000100^000000 點（雙擊開獎）";
+		mes " ";
+		mes "獲得方式：副本／活動通關發放（見積分系統說明）。";
+		close;
+	case 3:
+		goto L_Main;
+	}
+	close;
+
+L_Game:
+	mes "[遊戲積分]";
+	mes "您目前的遊戲積分：^0000FF"+#GAME_POINT+"^000000 點。";
+	mes "（帳號共用）";
+	next;
+	switch (select("開啟兌換商店:商品說明:返回主選單:取消")) {
+	case 1:
+		mes "[遊戲積分]";
+		mes "即將開啟兌換商店。";
+		mes "消耗：^0000FF遊戲積分（#GAME_POINT）^000000";
+		next;
+		close2;
+		callshop "game_point_shop", 1;
+		end;
+	case 2:
+		mes "[遊戲積分商店]";
+		mes "- 蒟蒻果凍 ^FF000010^000000 點";
+		mes "- 服飾抽獎券 ^FF000030^000000 點";
+		mes "- 藍色藥水 ^FF000010^000000 點";
+		mes "- 火 肯貝特 ^FF000020^000000 點";
+		mes "- 水 肯貝特 ^FF000020^000000 點";
+		mes "- 地 肯貝特 ^FF000020^000000 點";
+		mes "- 風 肯貝特 ^FF000020^000000 點";
+		mes "- 暗水 ^FF000030^000000 點";
+		mes " ";
+		mes "獲得方式：小遊戲／轉蛋發放（見積分系統說明）。";
+		close;
+	case 3:
+		goto L_Main;
+	}
+	close;
+
+OnInit:
+	waitingroom "積分中心",0;
+	end;
+}

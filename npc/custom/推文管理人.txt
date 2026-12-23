@@ -1,0 +1,298 @@
+/* ===============================
+ * 推廣任務回報／審核／兌換
+ * 審核通過獎勵：39250 推廣寶石 ×1／次（郵件）
+ * 憑證兌換：barter promo_ticket_barter（1 憑證→推廣寶石；5 憑證→VIP卡7天）
+ * 推廣寶石兌換：barter promo_gem_barter（db/import/barters.yml）
+ * 2026/11/17 - 憑證店改 barter，避免 itemshop 顯示「卡普拉點數不足」
+ *
+ * 2021/09/08 - 修復 mail 寄信
+ * 2021/12/02 - 修復取消審核／一鍵審核
+ * 2026/09/02 - 匯入本服；修正論壇選單索引、取消審核 input；座標 161,180
+ * 2026/09/02 - 曾改直接 mail 39081、移除兌換
+ * 2026/09/03 - 還原憑證 mail＋兌換；比例改 1→39081、7→39011
+ * 2026/09/30 - 五種論壇改為單一「回報完成推廣任務」；樓層改填任務日期 MMDD（自動檢查）；
+ *              每帳號每任務日期限回報 1 次；20:00 起可預填明天；獎勵改推廣寶石；新增推廣寶石兌換
+ * 2026/12/10 - 晚 20:00 後可回報明天日期；#PROMO_REPORT_DATE 存任務日 YYYYMMDD（與抽獎連動）
+ * 2026/12/22 - 新增 GM「逐一審核」；回報流程列出 4 個推文網站
+ * 2026/11/16 - VIP經驗退場：憑證店改 1→39250、5→39095；寶石店補 1→VIP卡(7天)
+ * -----------------------------*/
+
+-	script	推文管理人	-1,{
+OnTalk:
+
+	callfunc "F_Welfare_Promo";
+	end;
+
+
+OnInit:
+	// waitingroom "推文登記審核處", 0;
+	end;
+}
+
+function	script	F_Welfare_Promo	{
+	setarray .@selectbbs$[4],"巴哈姆特","168論壇","棒棒糖論壇","北歐論壇","仙境廣場論壇";
+	setarray .@ChestItem[0],39250;
+	setarray .@ChestCou[0],1;
+	.@ticket_id = 39089;
+	.@gem_id = 39250;
+
+	if(getgroupid() == 80 || getgroupid() == 99) switch(select("審核推廣:回報推廣任務:憑證兌換:推廣寶石兌換:離開")){
+		case 1:
+			repaly:
+			set .@check,0;
+			for( .@k=1; .@k<=$gift; .@k++ ) {
+				if( getd("$giftcheck_"+.@k)==1 )
+					set .@check,.@check+1;
+			}
+			if( .@check ) {
+				setarray .@checkmenu$[1],"取消審核資格","一鍵審核通過","逐一審核";
+			} else {
+				setarray .@checkmenu$[1],"","","";
+			}
+			mes "[推文管理人]";
+			mes "總申請人數: "+$gift;
+			mes "待審查人數: "+.@check;
+			next;
+			for( .@k=1; .@k<=$gift; .@k++ ){
+				if( getd("$giftcheck_"+.@k)==1 ){
+					mes "第 ^0000ff"+.@k+"^000000 位,玩家: ^FF0000"+getd("$giftname_"+.@k+"$")+"^000000";
+					if( getd("$giftbbs_"+.@k) >= 4 )
+						mes "在 ^00bb00"+.@selectbbs$[getd("$giftbbs_"+.@k)]+"^000000 ^0000ff"+getd("$giftacc_"+.@k)+"^000000 樓推文";
+					else
+						mes "推廣任務 回報日期 ^0000ff"+getd("$giftacc_"+.@k)+"^000000";
+				}
+			}
+			set .@aumzz,prompt(.@checkmenu$[1]+":"+.@checkmenu$[2]+":"+.@checkmenu$[3]+":離開");
+			if(.@aumzz==1){
+				next;
+				mes "[推文管理人]";
+				mes "請輸入想取消 ^0000ff第幾位^000000 審核資格.";
+				input .@cancel_idx;
+				next;
+				if(.@cancel_idx < 1 || .@cancel_idx > $gift || !getd("$giftcheck_"+.@cancel_idx)){
+					mes "[推文管理人]";
+					mes "第 ^0000ff"+.@cancel_idx+"^000000 位無需審核";
+					next;
+					goto repaly;
+				}
+				mes "[推文管理人]";
+				mes "取消,第 ^0000ff"+.@cancel_idx+"^000000 位,玩家: ^FF0000"+getd("$giftname_"+.@cancel_idx+"$")+"^000000";
+				if( getd("$giftbbs_"+.@cancel_idx) >= 4 )
+					mes "在 ^00bb00"+.@selectbbs$[getd("$giftbbs_"+.@cancel_idx)]+"^000000 ^0000ff"+getd("$giftacc_"+.@cancel_idx)+"^000000 樓推文";
+				else
+					mes "推廣任務 回報日期 ^0000ff"+getd("$giftacc_"+.@cancel_idx)+"^000000";
+				mes "審核資格 ?";
+				if(select("確定","我確認一下")==2) goto ending1;
+				setd "$giftcheck_"+.@cancel_idx,0;
+				mail getd("$giftcid_"+.@cancel_idx),"推廣獎勵","推廣任務審查未通過","※推廣任務審查未通過,有任何問題請找GM,信件請勿刪除以佐證. 回報日期 "+getd("$giftacc_"+.@cancel_idx);
+				mes "已取消資格.";
+				next;
+				goto repaly;
+			}
+			if(.@aumzz==3){
+				next;
+				.@done = 0;
+				.@rej = 0;
+				for( .@k=1; .@k<=$gift; .@k++ ){
+					if( getd("$giftcheck_"+.@k)!=1 )
+						continue;
+					mes "[推文管理人]";
+					mes "第 ^0000ff"+.@k+"^000000 位,玩家: ^FF0000"+getd("$giftname_"+.@k+"$")+"^000000";
+					mes "推廣任務 回報日期 ^0000ff"+getd("$giftacc_"+.@k)+"^000000";
+					mes "通過獎勵："+mesitemlink(.@gem_id)+" ×1";
+					.@rv = prompt("審核通過:不通過:先跳過:結束逐一審核");
+					if( .@rv == 4 || .@rv == 255 )
+						break;
+					if( .@rv == 3 ){
+						next;
+						continue;
+					}
+					if( getd("$giftcheck_"+.@k)!=1 ){
+						mes "^ff0000這筆已由其他管理員處理^000000";
+						next;
+						continue;
+					}
+					setd "$giftcheck_"+.@k,0;
+					if( .@rv == 1 ){
+						mail getd("$giftcid_"+.@k),"推廣獎勵","推廣任務 "+getd("$giftacc_"+.@k)+" 審查通過","推廣任務 回報日期 "+getd("$giftacc_"+.@k)+",【審核通過】獎勵：推廣寶石 ×1.", 0, .@ChestItem, .@ChestCou;
+						mes "^00bb00已通過^000000，獎勵已寄到對方信箱";
+						.@done++;
+					} else {
+						mail getd("$giftcid_"+.@k),"推廣獎勵","推廣任務審查未通過","※推廣任務審查未通過,有任何問題請找GM,信件請勿刪除以佐證. 回報日期 "+getd("$giftacc_"+.@k);
+						mes "^ff0000不通過^000000，已寄信通知對方";
+						.@rej++;
+					}
+					next;
+				}
+				.@left = 0;
+				for( .@k=1; .@k<=$gift; .@k++ ){
+					if( getd("$giftcheck_"+.@k)==1 )
+						.@left++;
+				}
+				if( !.@left )
+					$gift = 0;
+				mes "[推文管理人]";
+				mes "本次通過 ^00bb00"+.@done+"^000000 位、不通過 ^ff0000"+.@rej+"^000000 位";
+				mes "剩餘待審 ^0000ff"+.@left+"^000000 位";
+				close;
+			}
+			if(.@aumzz==2){
+				next;
+				mes "[推文管理人]";
+				mes "以上審核名單都確認過?";
+				mes "此系統是一次全部發放唷!";
+				mes "通過獎勵："+mesitemlink(.@gem_id)+" ×1／次";
+				next;
+				if(select("確定","我確認一下")==2) goto ending1;
+				set .@check2,0;
+				for( .@k=1; .@k<=$gift; .@k++ ){
+					if( getd("$giftcheck_"+.@k)==1 ){
+						set .@check2,.@check2+1;
+						setd "$giftcheck_"+.@k,0;
+						mail getd("$giftcid_"+.@k),"推廣獎勵","推廣任務 "+getd("$giftacc_"+.@k)+" 審查通過","推廣任務 回報日期 "+getd("$giftacc_"+.@k)+",【審核通過】獎勵：推廣寶石 ×1.", 0, .@ChestItem, .@ChestCou;
+					}
+				}
+				$gift = 0;
+				mes "[推文管理人]";
+				mes .@check2+" 位 全數審核完畢";
+			}
+			end;
+		case 2:
+			goto read;
+		case 3:
+			callshop "promo_ticket_barter",1;
+			end;
+		case 4:
+			callshop "promo_gem_barter",1;
+			end;
+		case 5:
+		ending1:
+			end;
+	}
+
+	switch(select("^F75000 - 回報完成推廣任務:^0000E3 - 憑證兌換(需論壇憑證):^0000E3 - 推廣寶石兌換(需推廣寶石)^000000:離開")){
+		case 1:
+read:
+			mes "[推文管理人]";
+			mes "完成推廣任務後來這裡回報";
+			mes "審核通過會自動將獎勵寄信給您^000000";
+			mes "一份獎勵＝1個"+mesitemlink(.@gem_id);
+			mes "推廣寶石可在「推廣寶石兌換」換取獎勵";
+			next;
+			mes "[推文管理人]";
+			mes "推文網站共 ^FF0000 4 個^000000，網址如下：";
+			mes "1. ^0000ffhttps://aigame178.com/games/a59db85087^000000";
+			mes "2. ^0000ffhttps://87ms.net/forum/s/86^000000";
+			mes "3. ^0000ffhttps://bhmtsff.com/thread-41668-1-1.html^000000";
+			mes "4. ^0000ffhttps://www.lollipop168.com/thread-34786-1-1.html^000000";
+			mes "^ff0000請確認 4 個網站都推文後再回報^000000";
+			next;
+			mes "[推文管理人]";
+			mes "每個帳號每個任務日期限回報 1 次";
+			mes "20:00 起可預先回報隔天的推廣任務";
+			mes "-請勿浪費力氣試圖多開洗獎勵";
+			mes "-禁止沒完成任務就亂回報者";
+			mes "^ff0000違反規定者查證屬實凍結7日^000000";
+			next;
+			.@today_ymd = gettime(DT_YYYYMMDD);
+			.@today_mmdd$ = sprintf("%02d%02d", gettime(DT_MONTH), gettime(DT_DAYOFMONTH));
+			.@hour = gettime(DT_HOUR);
+			.@tomorrow_ymd = 0;
+			if (#PROMO_REPORT_DATE == .@today_ymd) {
+				mes "[推文管理人]";
+				mes "您今天（"+.@today_mmdd$+"）的推廣任務已回報過了";
+				mes "請改天再來.";
+				close;
+			}
+			if (.@hour >= 20) {
+				.@tomorrow_ymd = atoi(gettimestr("%Y%m%d", 10, gettimetick(2) + 86400));
+				.@tomorrow_mmdd$ = gettimestr("%m%d", 5, gettimetick(2) + 86400);
+				if (#PROMO_REPORT_DATE == .@tomorrow_ymd) {
+					mes "[推文管理人]";
+					mes "您明天（"+.@tomorrow_mmdd$+"）的推廣任務已預先回報過了";
+					close;
+				}
+			}
+			mes "[推文管理人]";
+			if (.@hour >= 20) {
+				mes "請輸入 ^0000ff任務日期^000000（月日 4 碼）";
+				mes "可填 ^0000ff今天^000000 或 ^0000ff明天^000000";
+				mes "例如今天請填 ^0000ff"+.@today_mmdd$+"^000000";
+				mes "晚班可預填明天 ^0000ff"+.@tomorrow_mmdd$+"^000000";
+			} else {
+				mes "請輸入 ^0000ff當天日期^000000（月日 4 碼）";
+				mes "例如 9月30日 請填 ^0000ff0930^000000";
+			}
+			input .@temp$;
+			next;
+			.@target_ymd = 0;
+			if (.@temp$ == .@today_mmdd$)
+				.@target_ymd = .@today_ymd;
+			if (.@hour >= 20) {
+				if (.@tomorrow_ymd <= 0)
+					.@tomorrow_ymd = atoi(gettimestr("%Y%m%d", 10, gettimetick(2) + 86400));
+				.@tomorrow_mmdd$ = gettimestr("%m%d", 5, gettimetick(2) + 86400);
+				if (.@temp$ == .@tomorrow_mmdd$)
+					.@target_ymd = .@tomorrow_ymd;
+			}
+			if (.@target_ymd <= 0) {
+				mes "[推文管理人]";
+				mes "日期 ^ff0000"+.@temp$+"^000000 不正確";
+				if (.@hour >= 20)
+					mes "請填今天（"+.@today_mmdd$+"）或明天（"+.@tomorrow_mmdd$+"）的 4 碼月日";
+				mes "^ff0000不予登記^000000，請確認後重新回報.";
+				close;
+			}
+			mes "[推文管理人]";
+			mes "確定回報完成 ^0000ff"+.@temp$+"^000000 的推廣任務?";
+			next;
+			if(select("確定","等等,我確認一下")==2) goto ending;
+			if (#PROMO_REPORT_DATE == .@target_ymd) {
+				mes "[推文管理人]";
+				mes "此任務日期的推廣任務已回報過了";
+				close;
+			}
+			#PROMO_REPORT_DATE = .@target_ymd;
+			set $gift,$gift+1;
+			setd "$giftname_"+$gift+"$",strcharinfo(0);
+			setd "$giftcid_"+$gift,getcharid(0);
+			setd "$giftcheck_"+$gift,1;
+			setd "$giftacc_"+$gift,.@target_ymd;
+			setd "$giftbbs_"+$gift,0;
+			mes "[推文管理人]";
+			mes "推廣任務 ^0000ff"+.@temp$+"^000000";
+			mes "回報登記^00bb00完成^000000";
+			mes "管理員審核通過會發放到郵遞筒內";
+			mes "自 ^0000ff12/4^000000 起：當日回報後可用 Discord／每日抽獎報名當晚場。";
+			mes "^ff0000如果使用上有任何不便請與管理員建議^000000.";
+			close;
+		case 2:
+			mes "[推文管理人]";
+			mes "舊 VIP 經驗已停用，請用「論壇憑證」兌換：";
+			mes "1 憑證 → 推廣寶石×1";
+			mes "5 憑證 → VIP卡(7天)×1";
+			mes "若要用「推廣寶石」換獎勵，請選「推廣寶石兌換」。";
+			mes "若仍持有舊箱子，請直接使用即可換成新獎勵。";
+			close2;
+			callshop "promo_ticket_barter",1;
+			end;
+		case 3:
+			mes "[推文管理人]";
+			mes "請用背包中的「推廣寶石」兌換獎勵。";
+			mes "（倉庫／最愛／裝備中的不算）";
+			close2;
+			callshop "promo_gem_barter",1;
+			end;
+		case 4:
+		ending:
+			mes "[推文管理人]";
+			mes "每個帳號每個任務日期限回報 1 次";
+			mes "20:00 起可預先回報隔天任務";
+			mes "推文網站共 ^FF0000 4 個^000000（回報時會列出網址）";
+			mes "-請勿浪費力氣試圖多開洗獎勵";
+			mes "-禁止沒完成任務就亂回報者";
+			mes "推廣寶石可在「推廣寶石兌換」換取獎勵";
+			mes "^ff0000違反規定者查證屬實凍結7日^000000";
+			close;
+	}
+}

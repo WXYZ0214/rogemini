@@ -1,0 +1,43 @@
+//===== rAthena Documentation ================================
+//= Mob Item Ratio Database Structure
+//===== By: ==================================================
+//= rAthena Dev Team
+//===== Last Updated: ========================================
+//= 20210624
+//===== Description: =========================================
+//= Explanation of the mob_item_ratio.yml file 和 structure.
+//============================================================
+
+Item base drop rates defined in mob_db.yml 會 不 獲得 multiplied by global item_rate* values (aka drop rates) from
+conf/戰鬥/drops.conf 和 instead, Ratio 會 be used (100 = 1x).
+If 否 Mob is specified, 全部 魔物 會 be affected, otherwise 只有 the ones listed.
+
+Examples:
+Jellopies from 魔物 會 drop with 1x drop rate regardless of global drop rate
+Body:
+ - Item: 果凿
+   Ratio: 100
+
+Jellopies from 魔物 會 drop with 10x drop rate regardless of global drop rate
+Body:
+ - Item: 果凿
+   Ratio: 1000
+
+Removes Jellopies from 魔物 drop
+Body:
+ - Item: 果凿
+   Ratio: 0
+
+Jellopies from Porings 會 drop with 1x drop rate. Other 魔物 that drop Jellopies are unaffected (use global drop rate).
+Body:
+ - Item: 果凿
+   Ratio: 100
+   List:
+     PORING: true
+
+Notes:
+- Does 不 override item_drop_*_min/max settings.
+- Does 不 affect 卡片/道具-granted drops. To adjust 卡片/道具-granted drops, edit them in item_db.
+- Does affect MVP prizes 和 Treasure Boxes.
+- You 能 add 只有 ONE Ratio per Item. If you 需要 各種 ratios for 不同 魔物, override drop rate with Ratio=100 和 edit base drop rates in mob_db.
+- This file is reloaded by @reloadmobdb.

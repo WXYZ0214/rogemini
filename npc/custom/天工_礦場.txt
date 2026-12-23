@@ -1,0 +1,256 @@
+//===== 自由仙境 天工系統：天工礦場（自動挖礦） ====================
+//= 檔案：npc/custom/天工_礦場.txt（Big5／CP950＋CRLF）；函式在 天工_核心.txt
+//= 2026-12-19 第一版
+//= 地圖：silk_lair（原本無任何 NPC／怪物使用）；入口 198,177
+//= 普隆德拉 182,195 引路人進場；礦場 204,193 管理員離場
+//= 點礦脈開始自動挖礦：每 30 秒（個人 addtimer，只在線上）扣 1 精力＋1 礦鎬耐久
+//= 自動挖礦：珍機率減半、不出絕；每 60 分鐘一題驗證（prompt，取消或答錯即停止）
+//= 離開礦場／卸下或換掉礦鎬／精力、耐久、負重不足／下線 → 自動停止，不留計時器
+//==============================================================
+silk_lair	mapflag	nosave	SavePoint
+silk_lair	mapflag	nomemo
+silk_lair	mapflag	noteleport
+silk_lair	mapflag	nowarpto
+silk_lair	mapflag	nobranch
+silk_lair	mapflag	novending
+silk_lair	mapflag	nochat
+silk_lair	mapflag	nopenalty
+
+prontera,181,201,4	script	天工引路人#tg	4_M_DWARF,{
+	mes "[天工引路人]";
+	mes "想去哪個天工採集地圖呢？我可以免費送你過去。";
+	mes "在^0000FF天工礦場^000000點擊礦脈可自動挖礦（每 30 秒耗 1 精力／1 耐久），";
+	mes "野外七大採集點則需在^0000FF影子武器欄^000000裝備對應工具。";
+	next;
+	switch (select("前往天工礦場（自動挖礦）:傳送至野外採集點（7 大地圖）:天工系統說明:查看天工資訊:領取天工入門禮包（限1次）:離開")) {
+	case 1:
+		mes "[天工引路人]";
+		mes "記得先把^0000FF礦鎬^000000裝在影子武器欄，路上小心！";
+		close2;
+		warp "silk_lair", 198, 177;
+		end;
+	case 2:
+		.@w = select("挖礦：天工礦脈 (prt_fild10):伐木：天工靈木 (prt_fild00):採藥：天工靈草 (prt_fild09):釣魚：天工釣點 (prt_fild05):採露：天工靈露 (prt_fild01):考古：天工遺跡 (moc_fild01):捕蟲：天工花叢 (pay_fild01):返回");
+		if (.@w == 8) close;
+		setarray .@wm$[1], "prt_fild10", "prt_fild00", "prt_fild09", "prt_fild05", "prt_fild01", "moc_fild01", "pay_fild01";
+		setarray .@wx[1], 200, 100, 140, 152, 221, 122, 189;
+		setarray .@wy[1], 220, 220, 300, 235, 106, 142, 297;
+		close2;
+		warp .@wm$[.@w], .@wx[.@w], .@wy[.@w];
+		end;
+	case 3:
+		mes "[天工引路人]";
+		mes "^0000FF七大野外採集點^000000：";
+		mes "　prt_fild10 天工礦脈（礦鎬）｜prt_fild00 天工靈木（伐木斧）";
+		mes "　prt_fild09 天工靈草（藥鋤）｜prt_fild05 天工釣點（釣竿）";
+		mes "　prt_fild01 天工靈露（聚氣瓶）｜moc_fild01 天工遺跡（考古鏟）";
+		mes "　pay_fild01 天工花叢（捕蟲網）";
+		next;
+		mes "[天工引路人]";
+		mes "採集會累積^0000FF天工經驗^000000（最高 10 級，每日上限 2,270），";
+		mes "材料可於^0000FF天工鑄造台^000000合成鑄造石強化詞條，";
+		mes "或至^0000FF天工副職總管／委託台^000000打造煉器、陣法與丹藥卷軸。";
+		mes "輸入 ^0000FF@tg^000000 可隨時查看天工資訊。";
+		close;
+	case 4:
+		close2;
+		callfunc "F_TG_Info";
+		end;
+	case 5:
+		mes "[天工引路人]";
+		if (TG_STARTER || #TG_STARTER) {
+			mes "你已經領取過天工入門禮包囉！";
+			close;
+		}
+		if (!checkweight(39880, 1, 39915, 1)) {
+			mes "背包空間或負重不足，請先整理背包。";
+			close;
+		}
+		TG_STARTER = 1;
+		#TG_STARTER = 1;
+		setarray .@oid[0], 303;
+		setarray .@ov[0], 50;
+		setarray .@op[0], 0;
+		getitem3 39880, 1, 1, 0, 0, 0, 0, 0, 0, .@oid, .@ov, .@op;
+		getitem 39915, 1;
+		mes "已贈送「^0000FF凡階礦鎬（耐久50）x1 ＋ 天工精力丹 x1^000000」！";
+		mes "請打開裝備欄 → 切換到「影子裝備」→ 把礦鎬裝在^0000FF影子武器欄^000000，就能前往天工礦場挖礦囉！";
+		close;
+	}
+	close;
+
+OnInit:
+	waitingroom "天工引路人", 0;
+	end;
+}
+
+silk_lair,204,193,4	script	礦場管理員#tg	4_M_DWARF,{
+	mes "[礦場管理員]";
+	mes "歡迎來到天工礦場。";
+	mes "點擊礦脈就能開始自動挖礦，";
+	mes "影子武器欄要裝著^0000FF礦鎬^000000喔。";
+	next;
+	switch (select("返回普隆德拉:停止自動挖礦:查看天工資訊:離開")) {
+	case 1:
+		@tg_auto = 0;
+		deltimer "TG_MineCtl::OnAutoTick";
+		mes "[礦場管理員]";
+		mes "辛苦了，下次再來！";
+		close2;
+		warp "prontera", 179, 193;
+		end;
+	case 2:
+		@tg_auto = 0;
+		deltimer "TG_MineCtl::OnAutoTick";
+		mes "[礦場管理員]";
+		mes "已經幫你停止自動挖礦。";
+		close;
+	case 3:
+		close2;
+		callfunc "F_TG_Info";
+		end;
+	}
+	close;
+
+OnInit:
+	waitingroom "礦場管理員", 0;
+	end;
+}
+
+-	script	天工礦場礦脈::TG_VeinTpl	-1,{
+	mes "[天工礦脈]";
+	if (@tg_auto && gettimetick(2) - @tg_auto_last < 90) {
+		mes "你正在自動挖礦中。";
+		mes "目前精力：" + callfunc("F_TG_En") + " / " + callfunc("F_TG_EnCap");
+		next;
+		if (select("停止自動挖礦:繼續挖礦") == 1) {
+			@tg_auto = 0;
+			deltimer "TG_MineCtl::OnAutoTick";
+			mes "[天工礦脈]";
+			mes "已停止自動挖礦。";
+		}
+		close;
+	}
+	mes "一條豐富的礦脈。";
+	mes "影子武器欄裝著^0000FF礦鎬^000000就能在這裡自動挖礦：";
+	mes "每 30 秒挖一次，消耗 1 點精力與 1 點耐久。";
+	mes "自動挖礦挖不到「絕」，「珍」的機率減半。";
+	next;
+	switch (select("開始自動挖礦:查看天工資訊:離開")) {
+	case 1:
+		.@idx = callfunc("F_TG_ToolIdx", 1);
+		mes "[天工礦脈]";
+		if (.@idx < 0) {
+			mes "影子武器欄沒有可用的礦鎬。";
+			close;
+		}
+		if (callfunc("F_TG_En") < 1) {
+			mes "精力不足，每 6 分鐘回復 1 點。";
+			close;
+		}
+		if (!checkweight(39716, 1)) {
+			mes "負重或背包空格不足，請先整理。";
+			close;
+		}
+		.@now = gettimetick(2);
+		@tg_auto = 1;
+		@tg_auto_uid = getinventoryinfo(.@idx, 11);
+		@tg_auto_last = .@now;
+		if (@tg_auto_q < .@now)
+			@tg_auto_q = .@now + 3600;
+		deltimer "TG_MineCtl::OnAutoTick";
+		addtimer 30000, "TG_MineCtl::OnAutoTick";
+		mes "開始自動挖礦！每 30 秒挖一次。";
+		mes "離開礦場、卸下礦鎬、精力或耐久用完都會自動停止。";
+		close;
+	case 2:
+		close2;
+		callfunc "F_TG_Info";
+		end;
+	}
+	close;
+}
+
+silk_lair,201,165,4	duplicate(TG_VeinTpl)	天工礦脈#tgk1::TG_k1	1614
+silk_lair,208,182,4	duplicate(TG_VeinTpl)	天工礦脈#tgk2::TG_k2	1614
+silk_lair,216,178,4	duplicate(TG_VeinTpl)	天工礦脈#tgk3::TG_k3	1614
+silk_lair,183,183,4	duplicate(TG_VeinTpl)	天工礦脈#tgk4::TG_k4	1614
+silk_lair,211,195,4	duplicate(TG_VeinTpl)	天工礦脈#tgk5::TG_k5	1614
+silk_lair,192,200,4	duplicate(TG_VeinTpl)	天工礦脈#tgk6::TG_k6	1614
+silk_lair,208,203,4	duplicate(TG_VeinTpl)	天工礦脈#tgk7::TG_k7	1614
+silk_lair,180,183,4	duplicate(TG_VeinTpl)	天工礦脈#tgk8::TG_k8	1614
+
+// 自動挖礦計時事件（玩家個人 addtimer 觸發，RID 已附著）
+-	script	天工礦場控制::TG_MineCtl	-1,{
+	end;
+
+OnAutoTick:
+	if (!@tg_auto)
+		end;
+	getmapxy(.@m$, .@x, .@y, BL_PC);
+	if (.@m$ != "silk_lair")
+		callsub L_Stop, "你已離開天工礦場";
+	if (Hp < 1)
+		callsub L_Stop, "角色已倒下";
+	if (gettimetick(2) >= @tg_auto_q) {
+		.@a = rand(10, 49);
+		.@b = rand(1, 9);
+		.@pos = rand(1, 4);
+		for (.@i = 1; .@i <= 4; .@i++) {
+			if (.@i > 1)
+				.@menu$ += ":";
+			.@menu$ += "" + (.@a + .@b + (.@i - .@pos) * 3);
+		}
+		mes "[天工礦場]";
+		mes "自動挖礦已經持續一段時間，請回答驗證題：";
+		mes "^0000FF" + .@a + " + " + .@b + " = ?^000000";
+		mes "（取消或答錯會停止自動挖礦）";
+		.@s = prompt(.@menu$);
+		if (.@s != .@pos) {
+			@tg_auto = 0;
+			mes "[天工礦場]";
+			mes "驗證未通過，自動挖礦已停止。";
+			mes "回到礦脈點一下就能重新開始。";
+			close;
+		}
+		@tg_auto_q = gettimetick(2) + 3600;
+		mes "[天工礦場]";
+		mes "驗證通過，繼續自動挖礦。";
+		close2;
+		if (!@tg_auto)
+			end;
+		getmapxy(.@m$, .@x, .@y, BL_PC);
+		if (.@m$ != "silk_lair")
+			callsub L_Stop, "你已離開天工礦場";
+	}
+	.@idx = getequipidx(EQI_SHADOW_WEAPON);
+	if (.@idx < 0 || getinventoryinfo(.@idx, 11) != @tg_auto_uid)
+		callsub L_Stop, "影子武器欄的礦鎬已卸下或更換";
+	.@nid = getinventoryinfo(.@idx, 0);
+	if (.@nid < 39880 || .@nid > 39883 || getinventoryinfo(.@idx, 12) != 303 || getinventoryinfo(.@idx, 17) < 1)
+		callsub L_Stop, "礦鎬已無法使用";
+	if (!checkweight(39716, 1))
+		callsub L_Stop, "負重或背包空格不足";
+	if (!callfunc("F_TG_EnUse", 1))
+		callsub L_Stop, "精力用完了（每 6 分鐘回復 1 點）";
+	.@t = callfunc("F_TG_Roll", TG_LV, .@nid - 39880, 1);
+	if (.@t > 0) {
+		.@id = callfunc("F_TG_PickId", 1, .@t);
+		getitem .@id, 1;
+		dispbottom "【天工礦場】挖到「" + $@TG_TIER$[.@t] + "」" + $@TG_NM$[.@id - 39700] + " x1（精力 " + #TG_EN + "）", (.@t >= 3) ? 0xFFCC00 : 0x00FF00;
+	} else {
+		dispbottom "【天工礦場】這次什麼都沒挖到……（精力 " + #TG_EN + "）", 0xCCCCCC;
+	}
+	callfunc "F_TG_GainExp", .@t;
+	if (callfunc("F_TG_Wear", .@idx) <= 0)
+		callsub L_Stop, "礦鎬損壞了";
+	@tg_auto_last = gettimetick(2);
+	deltimer strnpcinfo(3) + "::OnAutoTick";
+	addtimer 30000, strnpcinfo(3) + "::OnAutoTick";
+	end;
+
+L_Stop:
+	@tg_auto = 0;
+	dispbottom "【天工礦場】" + getarg(0) + "，自動挖礦停止。", 0xFF6666;
+	end;
+}

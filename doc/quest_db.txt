@@ -1,0 +1,76 @@
+//===== rAthena Documentation ================================
+//= 任務 Database Structure
+//===== By: ==================================================
+//= rAthena Dev Team
+//===== Last Updated: ========================================
+//= 20220629
+//===== Description: =========================================
+//= Explanation of the quest_db.yml file 和 structure.
+//============================================================
+
+---------------------------------------
+
+Id: 任務 ID.
+
+---------------------------------------
+
+Title: 任務 title.
+
+---------------------------------------
+
+TimeLimit: Amount of time 之前 the 任務 expires.
+
+Specifying with "+" 會 mark how long until the 任務 expires.
+Use a number followed by "d" for day(s), "h" for hour(s), "mn" for minute(s), 和 "s" for 第二(s).
+Format: "d" (optional), [0-23]"h" (optional), [0-59]"mn" (optional), [0-59]"s" (optional).
+
+Example:
+  - Id: 2069
+    Title: Tierra Gorge 戰鬥
+    # The 任務 expires 5 minutes 之後 being taken.
+    TimeLimit: +5mn
+
+Specifying without "+" 會 mark the exact time the 任務 expires.
+Use a number followed by "d" for day(s) to shift the exact timer to the given day(s) 或 use the days of the week to set the expiration day,
+和 "h" for hour(s), "mn" for minute(s), 和 "s" for 第二(s).
+Format: [days of the week] 或 "d" (optionals), [0-23]"h" (optional), [0-59]"mn" (optional), [0-59]"s" (optional).
+
+Examples:
+  - Id: 9419
+    Title: 攻擊 Sky Fortress Invading 普隆德拉
+    # The 任務 expires 3 days 之後 being taken at 4am.
+    TimeLimit: 3d 4h
+  - Id: 5965
+    Title: "[Standby] 魔鬼's Special"
+    # The 任務 expires Monday at 4am.
+    TimeLimit: Monday 4h
+
+---------------------------------------
+
+Targets: 任務 objective target.
+
+The target 能 be a combination of Mob/Count 或 of Id/Count 和 其他 fields.
+If Mob is supplied, Count is required 和 the 其他 fields are ignored.
+If Id is supplied, Count is required for 每個 新的 entry.
+
+  - Mob                Name of 魔物 to 殺死 (aegis 魔物 name).
+    Count              Amount of 魔物 to 殺死. Set to 0 to skip the target on import.
+    Id                 Unique target index for the 任務 Id. Requires a positive number.
+    Race               Monster race target. (Default: All). Valid races are 天使, Brute, DemiHuman, 惡魔, 龍, Fish, Formless, Insect, Plant, Undead, All.
+    Size               Monster size target. (Default: All). Valid sizes are Small, Medium, Large, All.
+    屬性            Monster 屬性 target. (Default: All). Valid elements are Dark, 地, 火, 幽靈, 神聖的, Neutral, 毒, Undead, 水, 風, All.
+    MinLevel           Minimum 魔物 等級 target. If 不 supplied 但 MaxLevel defined, MinLevel is 1. Set to 0 to ignore MinLevel on import.
+    MaxLevel           Maximum 魔物 等級 target. Set to 0 to ignore MaxLevel on import.
+    Location           地圖 name where kills are counted.
+    MapName            Displayed 地圖 name in 任務 UI.
+    MapMobTargets      List of 魔物 names. Only names in the list 會 increase the 殺死 counter. Only active 當 Id is used.
+      <name>: <bool>   Monster name 和 whether the 魔物 is added 或 removed from the list.
+
+---------------------------------------
+
+土波利: 任務 道具 drop targets.
+
+  - Mob              Monster to 殺死. 0 會 apply to 全部 魔物.
+    Item             Item to drop (aegis 道具 name).
+    Count            Amount of 道具 that 會 drop. Non-stackable 道具 default to 1.
+    Rate             Item drop rate. (10000 = 100%)

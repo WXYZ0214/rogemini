@@ -1,0 +1,1506 @@
+//===== rAthena Script ======================================= 
+//= Sealed Shrine
+//===== By: ================================================== 
+//= L0ne_W0lf
+//===== Current Version: ===================================== 
+//= 2.3
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Seal away the Great Demon Baphomet.
+//===== Additional Comments: ================================= 
+//= 1.0 First version. [L0ne_W0lf]
+//= 1.1 Added setquest for instance cooldown. [L0ne_W0lf]
+//= 1.2 Fixed Torch#12 not being disabled. (bugreport:4044) [L0ne_w0lf]
+//= 1.3 Fixed cutins not being removed. (bugreport:4117) [L0ne_w0lf]
+//= 1.4 Fixed some typos. [Gepard]
+//= 1.5 Fixed not being able to enter dungeon for the first two hours.
+//= 1.6 Players should be able to re-take the quest after 12 hours now.
+//=     Changed quest 3046 to 3040. This is the correct quest id.
+//=     Removed checking quest 3045, unofficial check.
+//= 1.7 Fixed a checkquest condition never setting quest. [L0ne_W0lf]
+//= 1.8 Added 'instance_check_party' command to the script for proper checking if
+//=     the invoking party meets the requirements to join the Memorial Dungeon.
+//= 1.9 Fixed broken else/if chaining. [Joseph]
+//= 2.0 Some optimization. [Euphy]
+//= 2.1 Fixed quest being removed before the 12 hours cool down. [Joseph]
+//= 2.2 Removed extra setquest (quest id:3040).	[Joseph]
+//= 2.3 Instance system rewrite. [Euphy]
+//============================================================ 
+
+// Sealed Catacomb Entrance
+//============================================================
+monk_test,309,146,3	script	修道士 派翠克#edq::Friar Patrick#edq	412,{
+	cutin "ins_cata_pri_n",2;
+	mes "[修道士 派翠克]";
+	mes "這世界的和平無法永遠持續……邪惡之手正再度伸向這個世界……";
+	next;
+	mes "[修道士 派翠克]";
+	mes "是什麼風把你吹來這裡的？";
+	next;
+	if (countitem(6004) > 0) {
+		set .@doll,1;
+		set .@selection,select("這裡是什麼地方？:我想進去。:關於被詛咒的巴風特娃娃。:取消。");
+	}
+	else {
+		set .@selection,select("這裡是什麼地方？:我想進去。:取消。");
+	}
+	switch(.@selection) {
+	case 1:
+		mes "[修道士 派翠克]";
+		mes "呵……你不知道嗎？這裡是聖卡比托利納修道院，是立志成為修士的弟兄們修行與祈禱的地方。";
+		next;
+		mes "[修道士 派翠克]";
+		mes "而這個地方是……該怎麼說呢……對了，是惡魔的墳墓。墳墓……";
+		next;
+		mes "[修道士 派翠克]";
+		mes "就是那位曾經毀滅這個世界的大惡魔沉睡之地。";
+		next;
+		switch(select("再多說一些。:別說了。")) {
+		case 1:
+			cutin "ins_cata_pri_n",2;
+			mes "[修道士 派翠克]";
+			mes "巴風特……那是惡魔的名字……我想你應該聽過。";
+			next;
+			mes "[修道士 派翠克]";
+			mes "無數勇者與弟兄曾在這座修道院裡修行……";
+			next;
+			mes "[修道士 派翠克]";
+			mes "在你眼前的這塊墓碑之下……巴風特就被封印在那裡。";
+			next;
+			mes "[修道士 派翠克]";
+			mes "但是……就在此刻，撒旦摩洛克正集結他強大的魔力，企圖影響這片大陸上的一切生命。";
+			next;
+			mes "[修道士 派翠克]";
+			mes "巴風特也……已經甦醒，正藉著撒旦摩洛克的力量削弱封印，準備重返這個世界……";
+			next;
+			mes "[修道士 派翠克]";
+			mes "現在……我正在尋找足夠勇敢的人，能像我們多年前那樣，再次把巴風特封印在神殿中……";
+			next;
+			mes "[修道士 派翠克]";
+			mes "任何為正義而戰的人，內心深處都會明白，邪惡正威脅著要征服這個世界……";
+			next;
+			mes "[修道士 派翠克]";
+			mes "繼續鍛鍊，用你的力量保護這個世界，抵抗逼近的邪惡……";
+			break;
+		case 2:
+			cutin "ins_cata_pri_n",2;
+			mes "[修道士 派翠克]";
+			mes "任何為正義而戰的人，內心深處都會明白，邪惡正威脅著要征服這個世界……";
+			next;
+			mes "[修道士 派翠克]";
+			mes "繼續鍛鍊，用你的力量保護這個世界，抵抗逼近的邪惡……";
+			break;
+		}
+		break;
+	case 2:
+		if (BaseLevel >= 75) {
+
+			set .@party_id,getcharid(1);
+
+			mes "[修道士 派翠克]";
+			mes "你的意思是，你願意前往神殿再次封印巴風特嗎？";
+			next;
+
+			// 12 hour cooldown
+			if (checkquest(3040,PLAYTIME) >= 0) erasequest 3040; // FreeRO daily-count: no cooldown
+			set .@ins_bapho_check,checkquest(3040,PLAYTIME);
+			// Two hour play limit
+			//set .@ins_bapho_check2,checkquest(3045,PLAYTIME);
+
+			if (.@ins_bapho_check == -1) {
+				if (is_party_leader(.@party_id) == true && instance_check_party(.@party_id,2,75)) {
+					mes "[修道士 派翠克]";
+					mes "隊伍名稱是 "+getpartyname(.@party_id)+"...";
+					mes "隊長的名字是 "+strcharinfo(0)+"...";
+					if (instance_create("Sealed Catacomb") < 0) {
+						mes "唔……不過這裡好像有點問題……我馬上確認一下，請稍候。";
+					}
+					else {
+						mes "好的……我會調整神殿的封印，讓你和你的隊伍能夠進入。";
+						next;
+						mes "[修道士 派翠克]";
+						mes "封印破除時會出現徵兆，請等到徵兆出現為止……";
+						next;
+						mes "[修道士 派翠克]";
+						mes "看到徵兆之後，把手放在墓碑上……你就能進入裡面了。";
+						next;
+						mes "[修道士 派翠克]";
+						mes "有件事你必須記住……凡是進入這座神殿的人都會被巴風特詛咒，在詛咒解除前無法進入或離開。";
+						next;
+						mes "[修道士 派翠克]";
+						mes "還有一件事……在這片被詛咒的區域裡，某些藉由外在物理力量保護自身的技能，會因封印的效果而被禁止。";
+						next;
+						mes "[修道士 派翠克]";
+						mes "例如 ^0000FF移動之壁與心靈之火^000000 這類技能……所以進入神殿前最好先做好準備。";
+					}
+				}
+				else {
+					mes "[修道士 派翠克]";
+					mes "唔……我認可你的勇氣，但必須由^0000FF隊長^000000來申請，而且隊伍中至少要有 ^0000FF2 名 Lv75 以上^000000的隊員在線。";
+					next;
+					mes "[修道士 派翠克]";
+					mes "隊長申請成功之後，其餘隊員再觸碰墓碑就能進入。這是本修道院的規矩，還請見諒。";
+				}
+			}
+			else if (.@ins_bapho_check == 0 || .@ins_bapho_check == 1) {
+				mes "[修道士 派翠克]";
+				mes "看來你最近進入過這座神殿……由於巴風特的詛咒仍未消除，你無法再次進入。巴風特的詛咒必須經過一段時間才會消失。";
+			}
+			else if (.@ins_bapho_check == 2) {
+				mes "[修道士 派翠克]";
+				mes "唔……看來巴風特的詛咒已經減弱，我現在可以幫你解除了。";
+				next;
+				mes "[修道士 派翠克]";
+				mes "哈啊啊啊啊——！霍克斯波克斯，溫嘉迪恩，阿布拉卡達布拉！！！！！";
+				next;
+				erasequest 3040;
+				if (checkquest(3041)>=0) erasequest 3041;
+				if (checkquest(3045)>=0) erasequest 3045;
+				mes "[修道士 派翠克]";
+				mes "呼……結束了。我已經解除巴風特的詛咒，你可以再次進入了。";
+			}
+		}
+		else {
+			mes "[修道士 派翠克]";
+			mes "唔……你還需要更多鍛鍊才能進入這麼危險的地方……至少要達到 75 級才行。";
+			next;
+			mes "[修道士 派翠克]";
+			mes "請多加鍛鍊，之後再來吧。";
+		}
+		break;
+	case 3:
+		if (.@doll == 1) {
+			mes "[修道士 派翠克]";
+			mes "那個……你手上拿的那個邪惡娃娃……讓我看看。";
+			next;
+			mes "[修道士 派翠克]";
+			mes "... ... ...";
+			next;
+			mes "[修道士 派翠克]";
+			mes "沒錯……我能感受到裡面有巴風特的邪氣……那麼，你打算怎麼處理這個娃娃？";
+			next;
+			mes "[修道士 派翠克]";
+			mes "如果什麼都不做，它就只是個危險又無用的東西……我來介紹一個能幫你的人吧……你要見他嗎？";
+			next;
+			mes "[修道士 派翠克]";
+			mes "去找修道院主建築附近的 ^0000FF鏽手 拉斯特^000000 吧……他會把這個娃娃變成對你有用的東西。";
+			setquest 3042;
+			break;
+		}
+	case 4:
+		mes "[修道士 派翠克]";
+		mes "任何為正義而戰的人，內心深處都會明白，邪惡正威脅著要征服這個世界……";
+		next;
+		mes "[修道士 派翠克]";
+		mes "繼續鍛鍊，用你的力量保護這個世界，抵抗逼近的邪惡……";
+		break;
+	}
+	close2;
+	cutin "",255;
+	end;
+OnInit:
+	waitingroom "[T1] 封印神殿",0;
+	end;
+}
+
+monk_test,306,151,3	script	Grave of Baphomet#edq	111,{
+	if (countitem(6002)) delitem 6002,countitem(6002); //Token_Of_Apostle
+	mes "這塊墓碑上刻著一隻長著巨大犄角的邪惡惡魔，散發出不祥的氣息。";
+	next;
+	if(select("觸摸石碑。:退後。") == 2)
+		close;
+
+	// 12 hour cooldown
+	if (checkquest(3040,PLAYTIME) >= 0) erasequest 3040; // FreeRO daily-count: no cooldown
+	set .@ins_bapho_check,checkquest(3040,PLAYTIME);
+	// Two hour play limit
+	//set .@ins_bapho_check2,checkquest(3045,PLAYTIME);
+
+	if (.@ins_bapho_check == -1) {
+		switch(instance_enter("Sealed Catacomb")) {
+		case IE_OTHER:
+		case IE_NOINSTANCE:
+			mes "摸起來冰冷，沒有任何反應。";
+			close;
+		case IE_NOMEMBER:
+			mes "[修道士 派翠克]";
+			mes "要進入這麼危險的地方不能單獨行動，請先加入隊伍再來。";
+			close;
+		case IE_OK:
+			mapannounce "monk_test","隊伍 [" + getpartyname(getcharid(1)) + "] 的成員 [" + strcharinfo(0) + "] 已經進入封印的神殿。",bc_map,"0x00ff99";
+			setquest 3040;
+			//warp "1@cata",100,224;
+			close;
+		}
+	} else if (.@ins_bapho_check == 0 || .@ins_bapho_check == 1) {
+		mes "[修道士 派翠克]";
+		mes "看來你最近進入過這座神殿……由於巴風特的詛咒仍未消除，你無法再次進入。";
+		mes "巴風特的詛咒會在你進入之後經過一段時間才消失。";
+		close;
+	} else if (.@ins_bapho_check == 2) {
+		mes "[修道士 派翠克]";
+		mes "唔……看來巴風特的詛咒已經減弱，我來為你清除這個邪惡的詛咒。";
+		next;
+		mes "[修道士 派翠克]";
+		mes "哈啊啊啊啊——！溫嘉迪恩，勒維奧薩，疾疾護法現身！！！！！";
+		specialeffect2 EF_HOLYHIT;
+		erasequest 3040;
+		if (checkquest(3041)>=0) erasequest 3041;
+		if (checkquest(3045)>=0) erasequest 3045;
+		next;
+		mes "[修道士 派翠克]";
+		mes "呼……結束了。我已經解除你身上所有的詛咒，你可以再次進入了。";
+		close;
+	}
+}
+
+prt_monk,261,91,3	script	鏽手 拉斯特#edq::Rust Blackhand#edq	826,{
+	set .@new_maje,checkquest(3043);
+	mes "[鏽手 拉斯特]";
+	mes "你是誰？找我做什麼？";
+	next;
+	mes "[鏽手 拉斯特]";
+	mes "你不是修士，那你到底想要什麼？";
+	next;
+	if (.@new_maje == 0 || .@new_maje == 1) {
+		mes "[鏽手 拉斯特]";
+		mes "材料都帶來了嗎？";
+		next;
+		if ((countitem(6004) > 0) && (countitem(2256) > 0) && (countitem(7799) > 29) && (countitem(7798) > 49) && (Zeny > 990000)) {
+			mes "[鏽手 拉斯特]";
+			mes "呵呵呵……材料準備得不錯。放在那邊等一下吧。";
+			next;
+			mes "[鏽手 拉斯特]";
+			mes "唔……好久沒看到這種邪惡的犄角了……呵呵呵……那我開始囉……";
+			next;
+			mes "...";
+			next;
+			mes "... ...";
+			next;
+			mes "... ... ...";
+			next;
+			delitem 6004,1; //Bapho_Doll
+			delitem 2256,1; //Magestic_Goat
+			delitem 7799,30; //Dark_Crystal
+			delitem 7798,50; //Dark_Debris
+			set Zeny, Zeny-990000;
+			completequest 3043;
+			getitem 5374,1; //L_Magestic_Goat
+			mes "[鏽手 拉斯特]";
+			mes "完成了。你當然會很興奮，我明白……";
+			next;
+			mes "[鏽手 拉斯特]";
+			mes "我不接受客訴也不提供售後服務，好好愛惜使用。我先走了……";
+			close;
+		}
+		else {
+			mes "[鏽手 拉斯特]";
+			mes "呼……你沒聽懂我說的話。用這些材料什麼都做不出來。";
+			next;
+			mes "[鏽手 拉斯特]";
+			mes "我再說一次材料，請你好好收集齊全。";
+			next;
+			mes "[鏽手 拉斯特]";
+			mes "^0000FF被詛咒的巴風特娃娃、魔王之角、暗之結晶 30 個、暗之碎片 50 個^000000，還有最重要的，製作費 ^0000FF990000^000000 Zeny。";
+			close;
+		}
+	}
+	else if ((.@new_maje == -1) && (countitem(6004) > 0)) {
+		switch(select("關於被詛咒的巴風特娃娃:別說了。")) {
+		case 1:
+			mes "[鏽手 拉斯特]";
+			mes "什麼？……唔……你拿到那個娃娃了？看不出來，你還挺行的嘛……";
+			next;
+			mes "[鏽手 拉斯特]";
+			mes "我看看……不用說，一定是派翠克叫你來處理這個娃娃的吧？";
+			next;
+			mes "[鏽手 拉斯特]";
+			mes "不錯……我來幫你把這個邪惡的娃娃變得有用。什麼？我能做什麼？";
+			next;
+			mes "[鏽手 拉斯特]";
+			mes "我可以為你打造邪惡惡魔巴風特那對強悍巨大的犄角——一頂蘊含他龐大力量的頭盔。";
+			next;
+			mes "[鏽手 拉斯特]";
+			mes "它叫做 ^4d4dff巨大魔王之角^000000。你會發現你熟悉的那個魔王之角根本不能比。";
+			next;
+			mes "[鏽手 拉斯特]";
+			mes "被詛咒的巴風特娃娃是最重要的材料……只要你想要我就幫你做。你打算怎麼做？";
+			next;
+			switch(select("我要做一個！:我不需要。")) {
+			case 1:
+				mes "[鏽手 拉斯特]";
+				mes "呵呵呵……沒錯，聰明人懂得把握機會。我來告訴你需要哪些材料，別忘了，全部帶來。";
+				next;
+				mes "[鏽手 拉斯特]";
+				mes "^0000FF被詛咒的巴風特娃娃、魔王之角、暗之結晶 30 個、暗之碎片 50 個^000000，還有最重要的，製作費 ^0000FF990000^000000 Zeny。";
+				next;
+				mes "[鏽手 拉斯特]";
+				mes "魔王之角可以從迷路的森林裡較弱的巴風特身上取得，暗之結晶與暗之碎片則來自摩洛克的化身。";
+				next;
+				mes "[鏽手 拉斯特]";
+				mes "既然你連真正的巴風特都封印了，那些材料一定弄得到吧？呵呵呵……";
+				next;
+				mes "[鏽手 拉斯特]";
+				mes "不親手拿到這頂帽子，你永遠不會知道它有多棒。聽懂了就快去收集材料吧。";
+				if (isbegin_quest(3042))
+					changequest 3042,3043;
+				else
+					setquest 3043;
+				close;
+			case 2:
+				mes "[鏽手 拉斯特]";
+				mes "哼……是嗎？隨你便……你真的要白白放過這個機會嗎？";
+				next;
+				mes "[鏽手 拉斯特]";
+				mes "嘖嘖……就算那個邪惡娃娃隨時威脅你的性命，我也不管囉！";
+				close;
+			}
+		case 2:
+			mes "[鏽手 拉斯特]";
+			mes "真是個無趣的小子……哼……";
+			close;
+		}
+	}
+	else if ((.@new_maje == -1) && (countitem(6004) == 0)) {
+		mes "[鏽手 拉斯特]";
+		mes "沒事的話就走開！你也看到了，我是替修道院的弟兄們打造裝備，不是為你這種冒險者服務的，懂嗎？";
+		close;
+	}
+	else if ((.@new_maje == 2) && (countitem(6004) > 0)) {
+		switch(select("關於被詛咒的巴風特娃娃:別說了。")) {
+		case 1:
+			mes "[鏽手 拉斯特]";
+			mes "什麼？……又是你？這次又想幹嘛？";
+			next;
+			mes "[鏽手 拉斯特]";
+			mes "什麼？你又從那邪惡惡魔身上拿到一個娃娃？唔……你比我想的還厲害嘛……";
+			next;
+			mes "[鏽手 拉斯特]";
+			mes "好吧……我再幫你一次。";
+			next;
+			mes "[鏽手 拉斯特]";
+			mes "如果你想再把娃娃做成 ^4d4dff巨大魔王之角^000000，我可以再幫你做一頂。";
+			next;
+			mes "[鏽手 拉斯特]";
+			mes "我再把材料說一次。那麼，你要做嗎？";
+			next;
+			switch(select("我要。:不，我不要。")) {
+			case 1:
+				mes "[鏽手 拉斯特]";
+				mes "呵呵呵……沒錯，聰明人懂得把握機會。我來告訴你需要哪些材料，別忘了，全部帶來。";
+				next;
+				mes "[鏽手 拉斯特]";
+				mes "^0000FF被詛咒的巴風特娃娃、魔王之角、暗之結晶 30 個、暗之碎片 50 個^000000，還有最重要的，製作費 ^0000FF990000^000000 Zeny。";
+				next;
+				mes "[鏽手 拉斯特]";
+				mes "魔王之角可以從迷路的森林裡較弱的巴風特身上取得，暗之結晶與暗之碎片則來自摩洛克的化身。";
+				next;
+				mes "[鏽手 拉斯特]";
+				mes "既然你連真正的巴風特都封印了，那些材料一定弄得到吧？呵呵呵……";
+				next;
+				mes "[鏽手 拉斯特]";
+				mes "不親手拿到這頂帽子，你永遠不會知道它有多棒。聽懂了就快去收集材料吧。";
+				//recall_completequest 3043
+				if (isbegin_quest(3042))
+					changequest 3042,3043;
+				else {
+					erasequest 3043;
+					setquest 3043;
+				}
+				close;
+			case 2:
+				mes "[鏽手 拉斯特]";
+				mes "哼……是嗎？隨你便……你真的要白白放過這個機會嗎？";
+				next;
+				mes "[鏽手 拉斯特]";
+				mes "嘖嘖……就算那個邪惡娃娃隨時威脅你的性命，我也不管囉！";
+				close;
+			}
+		case 2:
+			mes "[鏽手 拉斯特]";
+			mes "真是個無趣的小子……哼……";
+			close;
+		}
+	}
+	else if ((.@new_maje == 2) && (countitem(6004) == 0)) {
+		mes "[鏽手 拉斯特]";
+		mes "你在這裡晃來晃去做什麼？不想要 ^4d4dff巨大魔王之角^000000 就快走開。";
+		close;
+	}
+}
+
+// Sealed Shrine Interior
+//============================================================
+1@cata,1,2,0	script	ins_baphomet_lotto	-1,{
+OnInstanceInit:
+	// Pick one "true" Gravestone and 12 "false" Gravestones.
+	set .@true, rand(1,13);
+	for(set .@i,1; .@i<=13; set .@i,.@i+1) {
+		disablenpc instance_npcname("Gravestone#1F_"+.@i+((.@i == .@true)?"T":"F"));
+	}
+	disablenpc instance_npcname("ins_baphomet_lotto");
+	end;
+}
+
+1@cata,3,2,0	script	ins_baphomet_lotto2	-1,{
+OnEnable:
+	for(set .@i,1; .@i<=12; set .@i,.@i+1)
+		enablenpc instance_npcname("Bobbing Torch#"+.@i);
+	end;
+}
+
+1@cata,4,2,0	script	ins_baphomet_lotto3	-1,{
+OnEnable:
+	set .@label$, instance_npcname("ins_baphomet_lotto3")+"::OnMyMobDead";
+	set .@map$, instance_mapname("1@cata");
+	monster .@map$,0,0,"Apostle of Baphomet",1869,1,.@label$;
+	monster .@map$,0,0,"Apostle of Baphomet",1291,1,.@label$;
+	monster .@map$,0,0,"Apostle of Baphomet",1869,1,.@label$;
+	monster .@map$,0,0,"Apostle of Baphomet",1291,1,.@label$;
+	monster .@map$,0,0,"Apostle of Baphomet",1869,1,.@label$;
+	monster .@map$,0,0,"Apostle of Baphomet",1291,1,.@label$;
+	monster .@map$,0,0,"Apostle of Baphomet",1869,1,.@label$;
+	monster .@map$,0,0,"Apostle of Baphomet",1132,1,.@label$;
+	monster .@map$,0,0,"Apostle of Baphomet",1117,1,.@label$;
+	monster .@map$,0,0,"Apostle of Baphomet",1132,1,.@label$;
+	monster .@map$,0,0,"Apostle of Baphomet",1117,1,.@label$;
+	monster .@map$,0,0,"Apostle of Baphomet",1132,1,.@label$;
+	monster .@map$,0,0,"Apostle of Baphomet",1291,1,.@label$;
+	monster .@map$,0,0,"Apostle of Baphomet",1117,1,.@label$;
+	monster .@map$,0,0,"Apostle of Baphomet",1869,1,.@label$;
+	end;
+
+OnDisable:
+	killmonster instance_mapname("1@cata"),instance_npcname("ins_baphomet_lotto3")+"::OnMyMobDead";
+	end;
+
+OnMyMobDead:
+	set .@map$, instance_mapname("1@cata");
+	if (mobcount(.@map$,instance_npcname("ins_baphomet_lotto3")+"::OnMyMobDead") < 1) {
+		mapannounce .@map$, "巴風特的使徒全都死了！",bc_map,"0x00ff99";
+	}
+	getitem 6002,1; //Token_Of_Apostle
+	end;
+}
+
+// Soul of hero near the north grave
+//============================================================
+1@cata,141,221,0	script	墓碑#::Gravestone#	844,3,3,{
+	set .@party_id,getcharid(1);
+	if ('ins_baphomet == 0) {
+		mes "墓碑正在震動……";
+		next;
+		mes "碰觸墓碑時，我聽見了一個聲音。";
+		next;
+		specialeffect2 EF_CONE;
+		mes "[墓碑的聲音]";
+		mes "我等了又等，就是在等像你這樣勇敢的冒險者再度來到這裡……";
+		next;
+		while(1) {
+			switch(select("你是誰？:等我？:取消。")) {
+			case 1:
+				mes "[墓碑的聲音]";
+				mes "我曾和你一樣，是阻止巴風特的戰士之一。如今我已死去，只剩下靈魂……";
+				next;
+				mes "[墓碑的聲音]";
+				mes "如你所知……我們沒有太多時間。光靠你們自己是阻止不了巴風特的，這些年來惡魔的力量已經增強了。";
+				next;
+				mes "[墓碑的聲音]";
+				mes "過去，我和同伴們在地下 2 樓的祭壇封印了巴風特，並封鎖了入口。";
+				next;
+				mes "[墓碑的聲音]";
+				mes "我把靈魂的本質移入我的墜飾，才得以留在這個世界，從此成為這座墳墓的守護者。";
+				next;
+				break;
+			case 2:
+				mes "[墓碑的聲音]";
+				mes "巴風特的力量即將衝破我們設下的封印。如果你們不重新啟動封印……巴風特的復活只是遲早的事。";
+				next;
+				mes "[墓碑的聲音]";
+				mes "要打開入口，你必須讓我的靈魂實體化。實體化之後，我就能打開入口並重新啟動衰弱的封印。";
+				next;
+				mes "[墓碑的聲音]";
+				mes "要讓我的靈魂實體化，你得找到我的墜飾。你可以在這裡的某座墳墓附近找到我的遺體。";
+				next;
+				mes "[墓碑的聲音]";
+				mes "只要你的 ^0000FF隊長^000000 把墜飾帶來給我，我的靈魂就能實體化。所以，快一點。";
+				set 'ins_baphomet,1;
+				close;
+			case 3:
+				mes "我能感覺到那個聲音正在變得微弱。";
+				close;
+			}
+		}
+	}
+	else if ('ins_baphomet == 1) {
+		mes "[墓碑的聲音]";
+		mes "要打開入口，你必須讓我的靈魂實體化。實體化之後，我就能打開入口並重新啟動衰弱的封印。";
+		next;
+		mes "[墓碑的聲音]";
+		mes "要讓我的靈魂實體化，你得找到我的墜飾。你可以在這裡的某座墳墓附近找到我的遺體。";
+		next;
+		mes "[墓碑的聲音]";
+		mes "只要你的 ^0000FF隊長^000000 把墜飾帶來給我，我的靈魂就能實體化。所以，快一點。";
+		close;
+	}
+	else if (('ins_baphomet == 2) && is_party_leader(.@party_id) == true) {
+		mes "[墓碑的聲音]";
+		mes "你找到墜飾了嗎？";
+		next;
+		if (countitem(6003) > 0) {
+			specialeffect EF_MAPPILLAR;
+			mes "[墓碑的聲音]";
+			mes "是的……這就是……我的墜飾……";
+			next;
+			delitem 6003,1; //Soul_Pendant
+			enablenpc instance_npcname("Ancient Hero's Soul#1F");
+			disablenpc instance_npcname("Gravestone#");
+			mes "[墓碑的聲音]";
+			mes "現在我可以讓靈魂實體化了。我會在這座墳墓中央的火之祭壇前等你，我們在那裡見。";
+			next;
+			mapannounce instance_mapname("1@cata"), "古代英雄之魂：我會在這座墳墓中央的火之祭壇前等你",bc_map,"0xFFFF00";
+			mes "我能感覺到那個聲音正在變得微弱。";
+			close;
+		}
+		else {
+			mes "[墓碑的聲音]";
+			mes "你還在那裡嗎？請盡快把我的墜飾帶回來。";
+			next;
+			mes "[墓碑的聲音]";
+			mes "你可以在這裡的某座墳墓附近找到我的遺體，去那裡取回我的墜飾吧。";
+			close;
+		}
+	}
+	else {
+		mes "[墓碑的聲音]";
+		mes "我想和 ^0000FF你們隊伍的代表^000000 談談，其他人請在這裡等候。";
+		close;
+	}
+	end;
+
+OnTouch:
+	if ('ins_baphomet == 0) {
+		mes "『喀啦啦……喀啦啦……』";
+		next;
+		mes "我在這座墳墓感覺到某種異樣，就像有人在無聲地呼喚……";
+		close;
+	}
+	end;
+
+OnInstanceInit: // Temporary fix for @reloadscript.
+	set 'ins_baphomet,0;
+	end;
+}
+
+1@cata,176,119,4	script	古代英雄之魂#1F::Ancient Hero's Soul#1F	411,{
+	set .@party_id,getcharid(1);
+	cutin "ins_cata_champ_n",2;
+	if ('ins_baphomet == 2) {
+		mes "[古代英雄之魂]";
+		mes "多虧你的幫助，我的靈魂才能實體化。我還想多聊聊，但我們的時間不夠……";
+		next;
+		mes "[古代英雄之魂]";
+		mes "我必須在一小時內完成實體化。想抵達地下的主祭壇，你們必須協助我進行開啟各個封印的儀式。";
+		next;
+		mes "[古代英雄之魂]";
+		mes "現在我告訴你們該做什麼。首先，從墳墓上的火炬收集 ^0000FF火之精髓^000000……";
+		next;
+		mes "[古代英雄之魂]";
+		mes "其次，所有要進入地下的成員都必須攜帶一種象徵物，稱為使徒之證。";
+		next;
+		while(1) {
+			cutin "ins_cata_champ_n",2;
+			switch(select("什麼是火之精髓？:什麼是使徒之證？:我該做什麼？:我準備好了。")) {
+			case 1:
+				set .@ins_baphomet_1f_1,.@ins_baphomet_1f_1+1;
+				mes "[古代英雄之魂]";
+				mes "你可以看到四處都有火炬。這些火炬是雷神索爾的精髓，是先人們為了阻止巴風特的黑暗而傳承下來的……";
+				next;
+				mes "[古代英雄之魂]";
+				mes "要打開地下的封印之門，我必須以帶有索爾之力的 ^0000FF火之精髓^000000 淨化。請從火炬收集 ^0000FF10 個火之精髓^000000。";
+				next;
+				mes "[古代英雄之魂]";
+				mes "有一件事你必須記住……^0000FF火之精髓^000000 只有信仰的繼承者才能收集。";
+				next;
+				mes "[古代英雄之魂]";
+				mes "我會把信仰繼承者的證印交給隊長，只有隊長能收集 ^0000FF火之精髓^000000。";
+				next;
+				break;
+			case 2:
+				set .@ins_baphomet_1f_2,.@ins_baphomet_1f_2+1;
+				mes "[古代英雄之魂]";
+				mes "當年單靠我們自己是不可能消滅惡魔巴風特的。在無數英雄犧牲性命之後，我們才勉強把他封印在這座修道院底下。";
+				next;
+				mes "[古代英雄之魂]";
+				mes "然而巴風特從未放棄，他不斷增強自己的力量，而那份力量為這座神殿帶來了新的生命。";
+				next;
+				mes "[古代英雄之魂]";
+				mes "這些魔物之中有些擁有魔力，巴風特稱他們為「使徒」。";
+				next;
+				mes "[古代英雄之魂]";
+				mes "使徒們不斷自我複製，用邪惡的能量填滿這座神殿。牠們就是這座地下墓穴裡的魔物。";
+				next;
+				mes "[古代英雄之魂]";
+				mes "去擊殺使徒。他們與分身唯一的區別，就是身上帶有 ^0000FF使徒之證^000000……";
+				next;
+				mes "[古代英雄之魂]";
+				mes "只要每位隊員都持有 ^0000FF使徒之證^000000，巴風特就無法察覺你們進入地下的主祭壇。";
+				next;
+				mes "[古代英雄之魂]";
+				mes "如果通過封印之門時被巴風特察覺，他可能會釋放龐大的魔力，這座修道院就會被摧毀。";
+				next;
+				mes "[古代英雄之魂]";
+				mes "擊殺使徒，取得 ^0000FF使徒之證^000000 吧。";
+				next;
+				break;
+			case 3:
+				set .@ins_baphomet_1f_3,.@ins_baphomet_1f_3+1;
+				if (is_party_leader(.@party_id) == true) {
+					mes "[古代英雄之魂]";
+					mes "你看起來就是這支隊伍的隊長。你必須去火炬那裡取得 ^0000FF10 個火之精髓^000000。";
+					next;
+					mes "[古代英雄之魂]";
+					mes "現在我要為你刻上代表信仰繼承者的符號。請注意，隊伍中除了你以外，沒有人能收集火之精髓。";
+					next;
+					specialeffect2 EF_HOLYHIT;
+					mes "[古代英雄之魂]";
+					mes "你也必須持有 ^0000FF使徒之證^000000，所以也去幫自己找一個吧。";
+					next;
+					mes "[古代英雄之魂]";
+					mes "等你們全部準備好就告訴我，我會為你們打開封印之門。";
+					next;
+				}
+				else {
+					mes "[古代英雄之魂]";
+					mes "請確認你們的隊長已經聽過我的說明，知道你和同伴們該做些什麼。";
+					next;
+					mes "[古代英雄之魂]";
+					mes "擊殺巴風特的使徒，找出他們的 ^0000FF使徒之證^000000。";
+					next;
+					mes "[古代英雄之魂]";
+					mes "既然無法從外表分辨他們和分身，或許全部擊殺會比較保險。";
+					next;
+					mes "[古代英雄之魂]";
+					mes "準備好了嗎？";
+					mes "在說出你準備好之前，請先確認你已經聽完我要說的一切。";
+					next;
+				}
+				break;
+			case 4:
+				if ((.@ins_baphomet_1f_1 > 0) && (.@ins_baphomet_1f_2 > 0) && (.@ins_baphomet_1f_3 > 0)) {
+					cutin "ins_cata_champ_n",2;
+					mes "[古代英雄之魂]";
+					mes "你們準備好了嗎？那我現在就打開這道封印之門。";
+					next;
+					set .@exitloop,1;
+				}
+				else {
+					cutin "ins_cata_champ_a",2;
+					mes "[古代英雄之魂]";
+					mes "這或許會很艱難，但願你們能勇闖這座地下墓穴的危險。";
+					next;
+					mes "[古代英雄之魂]";
+					mes "再提醒一次，你們必須從火炬收集 ^0000FF10 個火之精髓^000000，並從巴風特的使徒身上取得 ^0000FF使徒之證^000000。";
+					next;
+				}
+				break;
+			}
+			if (.@exitloop) break;
+		}
+		if (is_party_leader(.@party_id) == true) {
+			mes "[古代英雄之魂]";
+			mes "再提醒一次，我必須在接下來的一小時內完成實體化。所以各位，請在時間內完成任務！";
+			set 'ins_baphomet,3;
+			donpcevent instance_npcname("ins_baphomet_1f_timer")+"::OnEnable";
+			donpcevent instance_npcname("ins_baphomet_lotto2")+"::OnEnable";
+			donpcevent instance_npcname("ins_baphomet_lotto3")+"::OnEnable";
+		}
+		else {
+			mes "[古代英雄之魂]";
+			mes "再提醒一次，我只能維持實體化一小時。所以各位，請在時間內完成任務。";
+			//set 'ins_baphomet,3;
+		}
+		close2;
+		cutin "",255;
+		end;
+	}
+	else if (('ins_baphomet == 3) && is_party_leader(.@party_id) == true) {
+		cutin "ins_cata_champ_n",2;
+		mes "[古代英雄之魂]";
+		mes "你拿到 10 個 ^0000FF火之精髓^000000 和 ^0000FF使徒之證^000000 了嗎？";
+		next;
+		if ((countitem(6001) > 9) && (countitem(6002) > 0)) {
+			delitem 6001,countitem(6001); //Essence_Of_Fire
+			set 'ins_baphomet,4;
+			mes "[古代英雄之魂]";
+			mes "很好，你已經完成自己的任務。現在去確認同伴的狀況，等大家都完成後再告訴我。";
+		}
+		else {
+			mes "[古代英雄之魂]";
+			mes "還沒準備好嗎？你必須準備 10 個 ^0000FF火之精髓^000000 和 ^0000FF使徒之證^000000。";
+		}
+		close2;
+		cutin "",255;
+		end;
+	}
+	else if ('ins_baphomet == 3) {
+		cutin "ins_cata_champ_n",2;
+		mes "[古代英雄之魂]";
+		mes "你身上有 ^0000FF使徒之證^000000 嗎？";
+		next;
+		if (countitem(6002) > 0) {
+			set 'ins_baphomet,4;
+			mes "[古代英雄之魂]";
+			mes "很好，你已經完成自己的任務。請告訴你們的代表確認同伴狀況，等大家都完成後再來找我。";
+		}
+		else {
+			mes "[古代英雄之魂]";
+			mes "還沒準備好嗎？你必須先準備 ^0000FF使徒之證^000000。";
+		}
+		close2;
+		cutin "",255;
+		end;
+	}
+	else if (('ins_baphomet == 4) && is_party_leader(.@party_id) == true) {
+		cutin "ins_cata_champ_n",2;
+		mes "[古代英雄之魂]";
+		mes "準備好了嗎？我已經打開封印之門。要通過這道門，你必須持有 ^0000FF使徒之證^000000。";
+		next;
+		set 'ins_baphomet,5;
+		specialeffect EF_TELEPORTATION;
+		enablenpc instance_npcname("ins_bapho_to_2f");
+		donpcevent instance_npcname("ins_baphomet_1f_timer")+"::OnDisable";
+		mes "[古代英雄之魂]";
+		mes "現在你們可以前往主祭壇了，它位在這一層的右下角。";
+		next;
+		mes "[古代英雄之魂]";
+		mes "你們真正的戰鬥即將開始……我隨後就到，並設法協助你們。";
+		next;
+		mes "[古代英雄之魂]";
+		mes "去吧，戰士們。";
+		cutin "",255;
+		mapannounce instance_mapname("1@cata"), "古代英雄之魂：現在你們可以前往主祭壇之門了，它位在東南方",bc_map,"0xFFFF00";
+		close;
+	}
+	else if ('ins_baphomet == 4) {
+		cutin "ins_cata_champ_n",2;
+		mes "[古代英雄之魂]";
+		mes "準備好了嗎？我已經打開封印之門。要通過這道門，你必須持有 ^0000FF使徒之證^000000。";
+		next;
+		mes "[古代英雄之魂]";
+		mes "等你們的代表告訴我準備完成，我就會完成封印之門的開啟。";
+		cutin "",255;
+		close;
+	}
+	else if ('ins_baphomet == 5) {
+		cutin "ins_cata_champ_n",2;
+		mes "[古代英雄之魂]";
+		mes "你在做什麼？主祭壇的入口已經開了，快去戰鬥！入口就在這一層的右下方。";
+		cutin "",255;
+		close;
+	}
+	else {
+		cutin "ins_cata_champ_n",2;
+		mes "[古代英雄之魂]";
+		mes "我沒有什麼要對你說的……";
+		cutin "",255;
+		close;
+	}
+
+OnInstanceInit:
+	disablenpc instance_npcname("Ancient Hero's Soul#1F");
+	end;
+}
+
+// To 2F Warp
+//============================================================
+1@cata,281,12,0	script	ins_bapho_to_2f	45,1,1,{
+OnTouch:
+	if (countitem(6002) > 0) {
+		delitem 6002,countitem(6002); //Token_Of_Apostle
+		set 'ins_baphomet,5;
+		warp instance_mapname("2@cata"),80,144;
+		end;
+	}
+	else {
+		mes "[古代英雄之魂]";
+		mes "你的使徒之證呢？我說過要通過這道門必須持有使徒之證。";
+		close;
+	}
+
+OnInstanceInit:
+	disablenpc instance_npcname("ins_bapho_to_2f");
+	end;
+}
+
+// Gravestones
+//============================================================
+-	script	Gravestone#SS1	-1,{
+	if ('ins_baphomet == 1) {
+		getitem 6003,1; //Soul_Pendant
+		set 'ins_baphomet,2;
+		mes "一座傾斜的墳墓下，有個小東西正閃著光。";
+		next;
+		mes "[" + strcharinfo(0) + "]";
+		mes "我想這就是那個墜飾了……";
+		close;
+	}
+	else {
+		mes "從這塊墓碑上，我只感覺得到陰鬱。";
+		close;
+	}
+}
+1@cata,86,214,0	duplicate(Gravestone#SS1)	墓碑#1F_1T::Gravestone#1F_1T	844
+1@cata,200,209,0	duplicate(Gravestone#SS1)	墓碑#1F_2T::Gravestone#1F_2T	844
+1@cata,230,195,0	duplicate(Gravestone#SS1)	墓碑#1F_3T::Gravestone#1F_3T	844
+1@cata,118,182,0	duplicate(Gravestone#SS1)	墓碑#1F_4T::Gravestone#1F_4T	844
+1@cata,193,182,0	duplicate(Gravestone#SS1)	墓碑#1F_5T::Gravestone#1F_5T	844
+1@cata,253,156,0	duplicate(Gravestone#SS1)	墓碑#1F_6T::Gravestone#1F_6T	844
+1@cata,88,154,0	duplicate(Gravestone#SS1)	墓碑#1F_7T::Gravestone#1F_7T	844
+1@cata,127,116,0	duplicate(Gravestone#SS1)	墓碑#1F_8T::Gravestone#1F_8T	844
+1@cata,90,98,0	duplicate(Gravestone#SS1)	墓碑#1F_9T::Gravestone#1F_9T	844
+1@cata,188,84,0	duplicate(Gravestone#SS1)	墓碑#1F_10T::Gravestone#1F_10T	844
+1@cata,244,42,0	duplicate(Gravestone#SS1)	墓碑#1F_11T::Gravestone#1F_11T	844
+1@cata,127,32,0	duplicate(Gravestone#SS1)	墓碑#1F_12T::Gravestone#1F_12T	844
+1@cata,267,30,0	duplicate(Gravestone#SS1)	墓碑#1F_13T::Gravestone#1F_13T	844
+
+-	script	Gravestone#SS2	-1,{
+	mes "從這塊墓碑上，我只感覺得到陰鬱。";
+	close;
+}
+1@cata,86,214,0	duplicate(Gravestone#SS2)	墓碑#1F_1F::Gravestone#1F_1F	844
+1@cata,200,209,0	duplicate(Gravestone#SS2)	墓碑#1F_2F::Gravestone#1F_2F	844
+1@cata,230,195,0	duplicate(Gravestone#SS2)	墓碑#1F_3F::Gravestone#1F_3F	844
+1@cata,118,182,0	duplicate(Gravestone#SS2)	墓碑#1F_4F::Gravestone#1F_4F	844
+1@cata,193,182,0	duplicate(Gravestone#SS2)	墓碑#1F_5F::Gravestone#1F_5F	844
+1@cata,253,156,0	duplicate(Gravestone#SS2)	墓碑#1F_6F::Gravestone#1F_6F	844
+1@cata,88,154,0	duplicate(Gravestone#SS2)	墓碑#1F_7F::Gravestone#1F_7F	844
+1@cata,127,116,0	duplicate(Gravestone#SS2)	墓碑#1F_8F::Gravestone#1F_8F	844
+1@cata,90,98,0	duplicate(Gravestone#SS2)	墓碑#1F_9F::Gravestone#1F_9F	844
+1@cata,188,84,0	duplicate(Gravestone#SS2)	墓碑#1F_10F::Gravestone#1F_10F	844
+1@cata,244,42,0	duplicate(Gravestone#SS2)	墓碑#1F_11F::Gravestone#1F_11F	844
+1@cata,127,32,0	duplicate(Gravestone#SS2)	墓碑#1F_12F::Gravestone#1F_12F	844
+1@cata,267,30,0	duplicate(Gravestone#SS2)	墓碑#1F_13F::Gravestone#1F_13F	844
+
+// Bobbing Torches
+//============================================================
+-	script	Bobbing Torch#SS	-1,{
+	if (is_party_leader() == true) {
+		if (('ins_baphomet == 3) && (countitem(6001) < 11)) {
+			mes "一支彷彿能燒盡一切的巨大火炬，正在我眼前上下搖曳。";
+			next;
+			mes "火焰的宏偉與熱度讓我不禁後退……但我鼓起勇氣，伸手去取那火炬。";
+			next;
+			specialeffect2 EF_HOLYHIT;
+			getitem 6001,1; //Essence_Of_Fire
+			mes "繼承者的符號閃閃發光，接著一顆小小的結晶從火炬落入我的手中。";
+			disablenpc();
+			close;
+		}
+		else if (('ins_baphomet == 3) && (countitem(6001) > 10)) {
+			mes "你已經有 10 個火之精髓了，不需要再收集。";
+			close;
+		}
+		else {
+			mes "你不需要再收集火之精髓了。";
+			close;
+		}
+	}
+	else {
+		mes "一支彷彿能燒盡一切的巨大火炬，正在我眼前上下搖曳……";
+		next;
+		mes "[不明的聲音]";
+		mes "你不是信仰的繼承者。別用你不敬的雙手玷汙火之精髓。";
+		specialeffect2 EF_FIRESPLASHHIT;
+		percentheal -50,0;
+		close;
+	}
+
+OnInstanceInit:
+	disablenpc();
+	end;
+}
+1@cata,267,210,0	duplicate(Bobbing Torch#SS)	搖曳的火炬#1::Bobbing Torch#1	844
+1@cata,85,182,0	duplicate(Bobbing Torch#SS)	搖曳的火炬#2::Bobbing Torch#2	844
+1@cata,267,154,0	duplicate(Bobbing Torch#SS)	搖曳的火炬#3::Bobbing Torch#3	844
+1@cata,157,139,0	duplicate(Bobbing Torch#SS)	搖曳的火炬#4::Bobbing Torch#4	844
+1@cata,193,138,0	duplicate(Bobbing Torch#SS)	搖曳的火炬#5::Bobbing Torch#5	844
+1@cata,193,102,0	duplicate(Bobbing Torch#SS)	搖曳的火炬#6::Bobbing Torch#6	844
+1@cata,157,102,0	duplicate(Bobbing Torch#SS)	搖曳的火炬#7::Bobbing Torch#7	844
+1@cata,113,112,0	duplicate(Bobbing Torch#SS)	搖曳的火炬#8::Bobbing Torch#8	844
+1@cata,253,56,0	duplicate(Bobbing Torch#SS)	搖曳的火炬#9::Bobbing Torch#9	844
+1@cata,239,56,0	duplicate(Bobbing Torch#SS)	搖曳的火炬#10::Bobbing Torch#10	844
+1@cata,71,42,0	duplicate(Bobbing Torch#SS)	搖曳的火炬#11::Bobbing Torch#11	844
+1@cata,155,14,0	duplicate(Bobbing Torch#SS)	搖曳的火炬#12::Bobbing Torch#12	844
+
+1@cata,1,1,0	script	ins_baphomet_1f_timer	-1,{
+OnInstanceInit:
+	disablenpc instance_npcname("ins_baphomet_1f_timer");
+	end;
+
+OnEnable:
+	enablenpc instance_npcname("ins_baphomet_1f_timer");
+	initnpctimer;
+	end;
+
+OnDisable:
+	disablenpc instance_npcname("ins_baphomet_1f_timer");
+	stopnpctimer;
+	end;
+
+OnTimer1800000:
+	mapannounce instance_mapname("1@cata"), "古代英雄之魂：我們的時間不夠了！快一點！",bc_map,"0xFFFF00";
+	end;
+
+OnTimer2400000:
+	mapannounce instance_mapname("1@cata"), "古代英雄之魂：我的身體正在消失……快一點！",bc_map,"0xFFFF00";
+	end;
+
+OnTimer3000000:
+	mapannounce instance_mapname("1@cata"), "古代英雄之魂：一切都結束了……只能等待下一次機會了……",bc_map,"0xFFFF00";
+	end;
+
+OnTimer3050000:
+	mapannounce instance_mapname("1@cata"), "古代英雄之魂：我們失敗了……不過……我們還有機會。希望你們能持續鍛鍊，直到那一刻到來。",bc_map,"0xFFFF00";
+	end;
+
+OnTimer3100000:
+	mapannounce instance_mapname("1@cata"), "你們沒能打開主祭壇的封印。",bc_map,"0xFFFF00";
+	end;
+
+OnTimer3500000:
+	instance_warpall "monk_test",310,150, instance_id();
+	stopnpctimer;
+	end;
+}
+
+2@cata,80,144,0	script	ins_2f_enter	-1,3,3,{
+OnTouch_:
+	donpcevent instance_npcname("ins_2f_enter_broad")+"::OnEnable";
+	disablenpc instance_npcname("ins_2f_enter");
+	end;
+}
+
+2@cata,1,1,0	script	ins_2f_enter_broad	-1,{
+OnInstanceInit:
+OnDisable:
+	disablenpc instance_npcname("ins_2f_enter_broad");
+	end;
+
+OnEnable:
+	enablenpc instance_npcname("ins_2f_enter_broad");
+	initnpctimer;
+	end;
+
+OnTimer10000:
+	mapannounce instance_mapname("2@cata"), "巴風特：人類……又來礙事了……",bc_map,"0xdb7093";
+	end;
+
+OnTimer13000:
+	mapannounce instance_mapname("2@cata"), "巴風特的使徒：人類！有人類入侵我們的聖域！",bc_map,"0xFFFF00";
+	end;
+
+OnTimer16000:
+	mapannounce instance_mapname("2@cata"), "巴風特的使徒：殺了那些人類！別讓他們妨礙主人的復活！",bc_map,"0xFFFF00";
+	end;
+
+OnTimer18000:
+	mapannounce instance_mapname("2@cata"), "巴風特的使徒：快解開祭壇的封印！主人就要回歸了！",bc_map,"0xFFFF00";
+	stopnpctimer;
+	disablenpc instance_npcname("ins_2f_enter_broad");
+	end;
+}
+
+2@cata,50,67,0	script	slave_left	-1,5,5,{
+OnTouch_:
+	set .@map$, instance_mapname("2@cata");
+	mapannounce .@map$, "巴風特的使徒：殺了那些人類！別讓他們打斷主人的復活！",bc_map,"0xFFFF00";
+	monster .@map$,55,67,"Apostle of Baphomet",1869,1;
+	monster .@map$,51,67,"Apostle of Baphomet",1291,1;
+	monster .@map$,58,67,"Apostle of Baphomet",1292,1;
+	monster .@map$,53,67,"Apostle of Baphomet",1291,1;
+	monster .@map$,54,67,"Apostle of Baphomet",1869,1;
+	monster .@map$,55,67,"Apostle of Baphomet",1291,1;
+	monster .@map$,56,67,"Apostle of Baphomet",1117,1;
+	monster .@map$,58,66,"Apostle of Baphomet",1869,1;
+	monster .@map$,56,66,"Apostle of Baphomet",1117,1;
+	monster .@map$,60,66,"Apostle of Baphomet",1132,1;
+	monster .@map$,59,66,"Apostle of Baphomet",1117,1;
+	monster .@map$,54,66,"Apostle of Baphomet",1132,1;
+	monster .@map$,55,66,"Apostle of Baphomet",1292,1;
+	monster .@map$,56,66,"Apostle of Baphomet",1132,1;
+	monster .@map$,50,65,"Apostle of Baphomet",1867,1;
+	monster .@map$,61,65,"Apostle of Baphomet",1292,1;
+	disablenpc instance_npcname("slave_left");
+	end;
+}
+
+2@cata,109,67,0	script	slave_right	-1,5,5,{
+OnTouch_:
+	set .@map$, instance_mapname("2@cata");
+	mapannounce .@map$, "巴風特的使徒：殺了那些人類！別讓他們打斷主人的復活！",bc_map,"0xFFFF00";
+	monster .@map$,105,67,"Apostle of Baphomet",1869,1;
+	monster .@map$,104,67,"Apostle of Baphomet",1291,1;
+	monster .@map$,107,67,"Apostle of Baphomet",1869,1;
+	monster .@map$,106,67,"Apostle of Baphomet",1291,1;
+	monster .@map$,102,67,"Apostle of Baphomet",1869,1;
+	monster .@map$,103,67,"Apostle of Baphomet",1291,1;
+	monster .@map$,103,67,"Apostle of Baphomet",1117,1;
+	monster .@map$,109,66,"Apostle of Baphomet",1117,1;
+	monster .@map$,108,66,"Apostle of Baphomet",1132,1;
+	monster .@map$,101,66,"Apostle of Baphomet",1117,1;
+	monster .@map$,106,66,"Apostle of Baphomet",1292,1;
+	monster .@map$,102,66,"Apostle of Baphomet",1132,1;
+	monster .@map$,104,66,"Apostle of Baphomet",1292,1;
+	monster .@map$,103,66,"Apostle of Baphomet",1132,1;
+	monster .@map$,109,65,"Apostle of Baphomet",1867,1;
+	monster .@map$,108,65,"Apostle of Baphomet",1292,1;
+	disablenpc instance_npcname("slave_right");
+	end;
+}
+
+2@cata,79,39,0	script	slave_down	-1,5,5,{
+OnTouch_:
+	set .@map$, instance_mapname("2@cata");
+	mapannounce .@map$, "巴風特的使徒：殺了那些人類！別讓他們打斷主人的復活！",bc_map,"0xFFFF00";
+	monster .@map$,78,41,"Apostle of Baphomet",1869,1;
+	monster .@map$,79,42,"Apostle of Baphomet",1291,1;
+	monster .@map$,78,46,"Apostle of Baphomet",1869,1;
+	monster .@map$,81,41,"Apostle of Baphomet",1291,1;
+	monster .@map$,81,42,"Apostle of Baphomet",1869,1;
+	monster .@map$,79,43,"Apostle of Baphomet",1291,1;
+	monster .@map$,77,40,"Apostle of Baphomet",1117,1;
+	monster .@map$,79,41,"Apostle of Baphomet",1132,1;
+	monster .@map$,79,42,"Apostle of Baphomet",1117,1;
+	monster .@map$,79,43,"Apostle of Baphomet",1132,1;
+	monster .@map$,79,48,"Apostle of Baphomet",1117,1;
+	monster .@map$,78,49,"Apostle of Baphomet",1132,1;
+	monster .@map$,78,41,"Apostle of Baphomet",1292,1;
+	monster .@map$,74,42,"Apostle of Baphomet",1292,1;
+	monster .@map$,72,48,"Apostle of Baphomet",1867,1;
+	monster .@map$,72,38,"Apostle of Baphomet",1292,1;
+	disablenpc instance_npcname("slave_down");
+	end;
+}
+
+// Magical Seals
+//============================================================
+-	script	Magical Seal#SS	-1,{
+	set .@seal_check,checkquest(3041,PLAYTIME);
+	if (.@seal_check == 0 || .@seal_check == 1) {
+		specialeffect2 EF_SILENCEATTACK;
+		percentheal -50,0;
+		sc_start SC_Stone,30000,0;
+		mes "你的 SP 還沒恢復。你在祭壇上消耗了 SP，不過看來封印的力量已經回來了。";
+		close;
+	}
+	if (.@seal_check == 2) erasequest 3041;
+	specialeffect EF_LEXDIVINA;
+	disablenpc();
+	set .@map$, instance_mapname("2@cata");
+	if (strnpcinfo(2) == "0") areamobuseskill .@map$,79,81,10,1929,"NPC_INVINCIBLEOFF",1,0,0,ET_HELP,0;
+	else if (strnpcinfo(2) == "2") areamobuseskill .@map$,123,109,10,1929,"NPC_INVINCIBLEOFF",1,0,0,ET_HELP,0;
+	else if (strnpcinfo(2) == "4") areamobuseskill .@map$,123,22,10,1929,"NPC_INVINCIBLEOFF",1,0,0,ET_HELP,0;
+	else if (strnpcinfo(2) == "8") areamobuseskill .@map$,35,21,10,1929,"NPC_INVINCIBLEOFF",1,0,0,ET_HELP,0;
+	else if (strnpcinfo(2) == "10") areamobuseskill .@map$,35,109,10,1929,"NPC_INVINCIBLEOFF",1,0,0,ET_HELP,0;
+	percentheal -50,0;
+	sc_start SC_Stone,20000,0;
+	setquest 3041;
+	mapannounce .@map$, "把魔力注入祭壇後，封印啟動了。",bc_map,"0x87ceeb";
+	mes "注入魔力後，我能感覺到祭壇的力量回來了。";
+	next;
+	mes "不過因為你在祭壇上消耗了 SP，接下來 3 分鐘無法使用魔法。";
+	close;
+
+OnInstanceInit:
+	disablenpc();
+	end;
+}
+2@cata,79,81,0	duplicate(Magical Seal#SS)	魔法封印#0::Magical Seal#0	844
+2@cata,123,109,0	duplicate(Magical Seal#SS)	魔法封印#2::Magical Seal#2	844
+2@cata,123,22,0	duplicate(Magical Seal#SS)	魔法封印#4::Magical Seal#4	844
+2@cata,35,21,0	duplicate(Magical Seal#SS)	魔法封印#8::Magical Seal#8	844
+2@cata,35,109,0	duplicate(Magical Seal#SS)	魔法封印#10::Magical Seal#10	844
+
+2@cata,79,65,0	script	主祭壇#ss::The Main Altar#ss	844,{
+	if (('ins_baphomet == 5) && is_party_leader() == true) {
+		mes "巨大的祭壇之下，潛藏著難以形容的邪惡力量，散發著紫色的光芒。";
+		next;
+		mes "複雜的魔法符文急速閃爍，試圖壓制其中那股可怕的力量。";
+		next;
+		mes "主祭壇底部劇烈震動。";
+		next;
+		specialeffect EF_METEORSTORM;
+		specialeffect EF_METEORSTORM;
+		mes "[" + strcharinfo(0) + "]";
+		mes "小心！有……有什麼東西要來了。";
+		set 'ins_baphomet,6;
+		donpcevent instance_npcname("ins_2f_hero_broad")+"::OnEnable";
+		disablenpc instance_npcname("The Main Altar#ss");
+		close;
+	}
+	else {
+		mes "巨大的祭壇之下，潛藏著難以形容的邪惡力量，散發著紫色的光芒。";
+		next;
+		mes "複雜的魔法符文急速閃爍，試圖壓制其中那股可怕的力量。";
+		close;
+	}
+	end;
+}
+
+2@cata,80,63,4	script	古代英雄之魂#2F::Ancient Hero's Soul#2F	411,{
+	cutin "ins_cata_champ_s",2;
+	if (checkquest(3041)>=0) erasequest 3041;
+	mes "[古代英雄之魂]";
+	mes "做得好，我的後繼者們……你們完成了我與弟兄們未能達成的宿願。";
+	next;
+	mes "[古代英雄之魂]";
+	mes "我真心感謝你們的幫助。";
+	mes "我們的靈魂終於可以安息了……";
+	next;
+	mes "[古代英雄之魂]";
+	mes "這世界為和平而戰的路永遠不會結束。但是……有你們這樣勇敢的英雄在，我在這裡的任務終於完成了。";
+	next;
+	switch(select("讓我離開神殿。:別說了。")) {
+	case 1:
+		mes "[古代英雄之魂]";
+		mes "好的，我會讓你和你的隊伍平安離開這裡。";
+		next;
+		mes "[古代英雄之魂]";
+		mes "離開之後，請代我向派翠克問好。";
+		cutin "",255;
+		set 'ins_baphomet,0;
+		warp "monk_test",310,150;
+		close;
+	case 2:
+		mes "[古代英雄之魂]";
+		mes "你還有什麼事要在這裡做嗎？如果都完成了，我就送你們平安離開……";
+		cutin "",255;
+		close;
+	}
+
+OnInstanceInit:
+	disablenpc instance_npcname("Ancient Hero's Soul#2F");
+	end;
+}
+
+2@cata,1,2,0	script	ins_2f_hero_broad	-1,{
+OnEnable:
+	enablenpc instance_npcname("ins_2f_hero_broad");
+	initnpctimer;
+	end;
+
+OnDisable:
+	disablenpc instance_npcname("ins_2f_hero_broad");
+	end;
+
+OnTimer3000:
+	mapannounce instance_mapname("2@cata"), "古代英雄之魂：我的天！主祭壇的封印正在減弱！",bc_map,"0xFFFF00";
+	end;
+
+OnTimer6000:
+	mapannounce instance_mapname("2@cata"), "古代英雄之魂：我的後繼者們……仔細聽好我接下來要說的話。",bc_map,"0xFFFF00";
+	end;
+
+OnTimer9000:
+	mapannounce instance_mapname("2@cata"), "古代英雄之魂：控制主祭壇力量的祭壇，位在這個房間的東北、東南、西南與西北角。",bc_map,"0xFFFF00";
+	end;
+
+OnTimer12000:
+	mapannounce instance_mapname("2@cata"), "古代英雄之魂：在巴風特復活之前，找到這些祭壇並啟動它們的封印。",bc_map,"0xFFFF00";
+	end;
+
+OnTimer15000:
+	mapannounce instance_mapname("2@cata"), "巴風特：太遲了，弱者們……現在，你們將嚐到死亡的絕望！",bc_map,"0xdb7093";
+	end;
+
+OnTimer17000:
+	mapannounce instance_mapname("2@cata"), "巴風特：在這裡沒有人能傷得了我。你就當我的第一份祭品吧。",bc_map,"0xdb7093";
+	donpcevent instance_npcname("control_baphomet")+"::OnEnable";
+	donpcevent instance_npcname("ins_2f_hero_broad2")+"::OnEnable";
+	stopnpctimer;
+	disablenpc instance_npcname("ins_2f_hero_broad");
+	end;
+}
+
+2@cata,3,3,0	script	control_baphomet	-1,{
+OnInstanceInit:
+OnDisable:
+	disablenpc instance_npcname("control_baphomet");
+	end;
+
+OnEnable:
+	enablenpc instance_npcname("control_baphomet");
+	donpcevent instance_npcname("2f_callmon_pattern_c")+"::OnEnable";
+	monster instance_mapname("2@cata"),79,64,"Baphomet#",1929,1,instance_npcname("control_baphomet")+"::OnMyMobDead";
+	end;
+
+OnMyMobDead:
+	set .@map$, instance_mapname("2@cata");
+	if (mobcount(.@map$,instance_npcname("control_baphomet")+"::OnMyMobDead") < 1) {
+		// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+		.@su_iid = instance_id();
+		if (!playerattached()) {
+			.@su_n = getmapunits(BL_PC, .@map$, .@su_pc);
+			if (.@su_n > 0) attachrid(.@su_pc[0]);
+		}
+		if (playerattached() && !getd("$@SUDONE_" + .@su_iid)) {
+			setd "$@SUDONE_" + .@su_iid, 1;
+			callfunc "F_InstanceReward", 1, 7, 34, "CATA", 1;
+		}
+		set 'ins_baphomet,7;
+		if (isbegin_quest(3041))
+			erasequest 3041;
+		mapannounce .@map$, "巴風特：不！不不不！這些弱者怎麼可能打敗我！……不！！……",bc_map,"0xdb7093";
+		enablenpc instance_npcname("Ancient Hero's Soul#2F");
+		disablenpc instance_npcname("slave_down");
+		disablenpc instance_npcname("slave_left");
+		disablenpc instance_npcname("slave_right");
+		donpcevent instance_npcname("ins_2f_hero_broad")+"::OnDisable";
+		donpcevent instance_npcname("ins_2f_hero_broad2")+"::OnDisable";
+		donpcevent instance_npcname("ins_2f_hero_pattern_c")+"::OnDisable";
+		donpcevent instance_npcname("2f_callmon_pattern_c")+"::OnDisable";
+		donpcevent instance_npcname("2f_callmon_pattern")+"::OnDisable";
+		donpcevent instance_npcname("ins_2f_hero_pattern")+"::OnDisable";
+		donpcevent instance_npcname("ins_2f_enter_broad")+"::OnDisable";
+		donpcevent instance_npcname("control_baphomet")+"::OnDisable";
+		disablenpc instance_npcname("control_baphomet");
+	}
+	end;
+}
+
+2@cata,2,2,0	script	ins_2f_hero_broad2	-1,{
+OnInstanceInit:
+OnDisable:
+	disablenpc instance_npcname("ins_2f_hero_broad2");
+	end;
+
+OnEnable:
+	enablenpc instance_npcname("ins_2f_hero_broad2");
+	initnpctimer;
+	end;
+
+OnTimer8000:
+	mapannounce instance_mapname("2@cata"), "古代英雄之魂：別氣餒，巴風特還是有辦法打倒的！",bc_map,"0xFFFF00";
+	end;
+
+OnTimer11000:
+	mapannounce instance_mapname("2@cata"), "古代英雄之魂：快去祭壇啟動它們的封印。",bc_map,"0xFFFF00";
+	end;
+
+OnTimer13000:
+	mapannounce instance_mapname("2@cata"), "古代英雄之魂：只要封印恢復力量，巴風特就會出現破綻。",bc_map,"0xFFFF00";
+	end;
+
+OnTimer16000:
+	mapannounce instance_mapname("2@cata"), "古代英雄之魂：你們必須把巴風特引到已解除封印的祭壇，否則一切努力都會白費。",bc_map,"0xFFFF00";
+	end;
+
+OnTimer19000:
+	mapannounce instance_mapname("2@cata"), "古代英雄之魂：我們只有 1 小時可以阻止巴風特。時間一到，封印的力量就沒用了。",bc_map,"0xFFFF00";
+	end;
+
+OnTimer22000:
+	mapannounce instance_mapname("2@cata"), "巴風特：沒用的。儘管多做幾個封印吧，我會把它們全部粉碎。你們一個也活不了！",bc_map,"0xdb7093";
+	end;
+
+OnTimer26000:
+	mapannounce instance_mapname("2@cata"), "古代英雄之魂：中央封印的魔力快耗盡了，快去中央封印注入魔力。",bc_map,"0xFFFF00";
+	enablenpc instance_npcname("Magical Seal#0");
+	disablenpc instance_npcname("Magical Seal#2");
+	disablenpc instance_npcname("Magical Seal#4");
+	disablenpc instance_npcname("Magical Seal#8");
+	disablenpc instance_npcname("Magical Seal#10");
+	donpcevent instance_npcname("ins_2f_hero_pattern_c")+"::OnEnable";
+	stopnpctimer;
+	disablenpc instance_npcname("ins_2f_hero_broad2");
+	end;
+}
+
+2@cata,4,1,0	script	2f_callmon_pattern_c	-1,{
+OnInstanceInit:
+	disablenpc instance_npcname("2f_callmon_pattern_c");
+	end;
+
+OnEnable:
+	enablenpc instance_npcname("2f_callmon_pattern_c");
+	initnpctimer;
+	donpcevent instance_npcname("2f_callmon_pattern_c")+"::Ongo";
+	end;
+
+OnDisable:
+	stopnpctimer;
+	disablenpc instance_npcname("2f_callmon_pattern_c");
+	end;
+
+Ongo:
+	donpcevent instance_npcname("2f_callmon_pattern")+"::OnEnable";
+	end;
+
+OnTimer3600000:
+	donpcevent instance_npcname("2f_callmon_pattern_c")+"::OnDisable";
+	end;
+}
+
+2@cata,4,2,0	script	2f_callmon_pattern	-1,{
+OnInstanceInit:
+	disablenpc instance_npcname("2f_callmon_pattern");
+	end;
+
+OnEnable:
+	enablenpc instance_npcname("2f_callmon_pattern");
+	stopnpctimer;
+	initnpctimer;
+	end;
+
+OnDisable:
+	disablenpc instance_npcname("2f_callmon_pattern");
+	stopnpctimer;
+	end;
+
+OnTimer300000:
+	enablenpc instance_npcname("slave_down");
+	enablenpc instance_npcname("slave_left");
+	enablenpc instance_npcname("slave_right");
+	donpcevent instance_npcname("2f_callmon_pattern_c")+"::Ongo";
+	end;
+}
+
+2@cata,3,1,0	script	ins_2f_hero_pattern_c	-1,{
+OnInstanceInit:
+	disablenpc instance_npcname("ins_2f_hero_pattern_c");
+	end;
+
+OnEnable:
+	enablenpc instance_npcname("ins_2f_hero_pattern_c");
+	initnpctimer;
+	donpcevent instance_npcname("ins_2f_hero_pattern_c")+"::Ongo";
+	end;
+
+Ongo:
+	donpcevent instance_npcname("ins_2f_hero_pattern")+"::OnEnable";
+	end;
+
+OnDisable:
+	stopnpctimer;
+	disablenpc instance_npcname("Magical Seal#0");
+	disablenpc instance_npcname("Magical Seal#2");
+	disablenpc instance_npcname("Magical Seal#4");
+	disablenpc instance_npcname("Magical Seal#8");
+	disablenpc instance_npcname("Magical Seal#10");
+	donpcevent instance_npcname("ins_2f_hero_pattern")+"::OnDisable";
+	disablenpc instance_npcname("ins_2f_hero_pattern_c");
+	end;
+
+OnTimer3600000:
+	mapannounce instance_mapname("2@cata"), "巴風特：喀啦啦……現在你們用封印也擋不住我了。你們能做的只有等死！",bc_map,"0xdb7093";
+	end;
+
+OnTimer3605000:
+	mapannounce instance_mapname("2@cata"), "古代英雄之魂：我們已經無法用封印的魔力阻止巴風特了。現在一切只能仰賴神明……",bc_map,"0xFFFF00";
+	donpcevent instance_npcname("ins_2f_hero_pattern_c")+"::OnDisable";
+	end;
+}
+
+2@cata,3,2,0	script	ins_2f_hero_pattern	-1,{
+OnInstanceInit:
+	disablenpc instance_npcname("ins_2f_hero_pattern");
+	end;
+
+OnEnable:
+	enablenpc instance_npcname("ins_2f_hero_pattern");
+	initnpctimer;
+	end;
+
+OnDisable:
+	disablenpc instance_npcname("ins_2f_hero_pattern");
+	stopnpctimer;
+	end;
+
+OnTimer70000:
+	switch(rand(1,5)) {
+	case 1:
+		mapannounce instance_mapname("2@cata"), "古代英雄之魂：主祭壇的封印快耗盡了，快去強化主祭壇的封印！",bc_map,"0xFFFF00";
+		enablenpc instance_npcname("Magical Seal#0");
+		disablenpc instance_npcname("Magical Seal#2");
+		disablenpc instance_npcname("Magical Seal#4");
+		disablenpc instance_npcname("Magical Seal#8");
+		disablenpc instance_npcname("Magical Seal#10");
+		break;
+	case 2:
+		mapannounce instance_mapname("2@cata"), "古代英雄之魂：2 點鐘方向封印的魔力快耗盡了，快去 2 點鐘方向為封印注入魔力。",bc_map,"0xFFFF00";
+		disablenpc instance_npcname("Magical Seal#0");
+		enablenpc instance_npcname("Magical Seal#2");
+		disablenpc instance_npcname("Magical Seal#4");
+		disablenpc instance_npcname("Magical Seal#8");
+		disablenpc instance_npcname("Magical Seal#10");
+		break;
+	case 3:
+		mapannounce instance_mapname("2@cata"), "古代英雄之魂：4 點鐘方向封印的魔力快耗盡了，快去 4 點鐘方向為封印注入魔力。",bc_map,"0xFFFF00";
+		disablenpc instance_npcname("Magical Seal#0");
+		disablenpc instance_npcname("Magical Seal#2");
+		enablenpc instance_npcname("Magical Seal#4");
+		disablenpc instance_npcname("Magical Seal#8");
+		disablenpc instance_npcname("Magical Seal#10");
+		break;
+	case 4:
+		mapannounce instance_mapname("2@cata"), "古代英雄之魂：8 點鐘方向封印的魔力快耗盡了，快去 8 點鐘方向為封印注入魔力。",bc_map,"0xFFFF00";
+		disablenpc instance_npcname("Magical Seal#0");
+		disablenpc instance_npcname("Magical Seal#2");
+		disablenpc instance_npcname("Magical Seal#4");
+		enablenpc instance_npcname("Magical Seal#8");
+		disablenpc instance_npcname("Magical Seal#10");
+		break;
+	case 5:
+		mapannounce instance_mapname("2@cata"), "古代英雄之魂：10 點鐘方向封印的魔力快耗盡了，快去 10 點鐘方向為封印注入魔力。",bc_map,"0xFFFF00";
+		disablenpc instance_npcname("Magical Seal#0");
+		disablenpc instance_npcname("Magical Seal#2");
+		disablenpc instance_npcname("Magical Seal#4");
+		disablenpc instance_npcname("Magical Seal#8");
+		enablenpc instance_npcname("Magical Seal#10");
+	}
+	stopnpctimer;
+	donpcevent instance_npcname("ins_2f_hero_pattern_c")+"::Ongo";
+	end;
+}
+
+
+1@cata,1,1,0	script	ins_1f_spawn_mobs	-1,{
+OnInstanceInit:
+	set .@map$, instance_mapname("1@cata");
+	monster .@map$,0,0,"Zombie Master",1298,10;
+	monster .@map$,0,0,"Wraith Dead",1291,10;
+	//monster .@map$,0,0,"Ancient Mimic",1699,10;
+	monster .@map$,0,0,"Flame Skull",1869,10;
+	monster .@map$,0,0,"Skeleton General",1290,10;
+	monster .@map$,0,0,"Zombie Master",1298,10;
+	monster .@map$,0,0,"Skeleton General",1290,10;
+	monster .@map$,0,0,"Flame Skull",1869,10;
+	monster .@map$,0,0,"Wraith Dead",1291,10;
+	monster .@map$,0,0,"Wraith Dead",1291,10;
+	monster .@map$,0,0,"Khalitzburg",1132,10;
+	monster .@map$,0,0,"Khalitzburg",1132,10;
+	monster .@map$,0,0,"Flame Skull",1869,10;
+	monster .@map$,0,0,"Flame Skull",1869,10;
+	monster .@map$,0,0,"Ancient Mimic",1699,10;
+	monster .@map$,0,0,"Zombie Master",1298,10;
+	monster .@map$,0,0,"Ancient Mimic",1699,10;
+	monster .@map$,0,0,"Zombie Master",1298,10;
+	monster .@map$,0,0,"Wraith Dead",1291,10;
+	monster .@map$,0,0,"Skeleton General",1290,10;
+	monster .@map$,0,0,"Skeleton General",1290,10;
+	monster .@map$,0,0,"Wind Ghost",1263,10;
+	monster .@map$,0,0,"Wind Ghost",1263,10;
+	monster .@map$,0,0,"Wind Ghost",1263,10;
+	monster .@map$,0,0,"Lude",1509,10;
+	monster .@map$,0,0,"Lude",1509,10;
+	monster .@map$,0,0,"Evil Druid",1117,10;
+	monster .@map$,0,0,"Evil Druid",1117,10;
+	monster .@map$,0,0,"Evil Druid",1117,10;
+	monster .@map$,0,0,"Banshee",1867,10;
+	monster .@map$,0,0,"Dark Illusion",1302,1;
+	disablenpc instance_npcname("ins_1f_spawn_mobs");
+	end;
+}

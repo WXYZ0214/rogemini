@@ -1,0 +1,48 @@
+//===== 每日免費領取（掉寶率倍增＋經驗值倍增 1 小時）==========================
+//= 2026-10-27（10.26 需求，僅測服）
+//= NPC：prontera 164,185「每日福利領取員」
+//= 內容：每帳號每天可免費領一次，直接套用狀態（不給道具）：
+//=   SC_ITEMBOOST（掉寶率倍增，等同「掉寶率倍增糖」12210 的效果）+100%，1 小時
+//=   SC_EXPBOOST（經驗值倍增）+100%，1 小時
+//= 限制：帳號變數 #DAILY_BOOST_DATE 存領取日期（YYYYMMDD），同一天（00:00 換日）第二次不能領
+//= 調整：改 OnInit 的 .boost_ms（毫秒）／.item_rate／.exp_rate 即可
+//============================================================
+
+-	script	每日福利領取員	-1,{
+OnTalk:
+
+	callfunc "F_Welfare_DailyFree";
+	end;
+
+
+OnInit:
+	.boost_ms = 3600000;	// 持續時間：1 小時
+	.item_rate = 100;	// 掉寶率倍增 +100%
+	.exp_rate = 100;	// 經驗值倍增 +100%
+	// waitingroom "每日免費福利領取", 0;
+	end;
+}
+
+function	script	F_Welfare_DailyFree	{
+	.@today = gettime(DT_YYYYMMDD);
+	mes "[每日福利領取員]";
+	mes "每天可以免費領取一次：";
+	mes "^0000FF掉寶率倍增效果 +" + getvariableofnpc(.item_rate, "每日福利領取員") + "%（" + (getvariableofnpc(.boost_ms, "每日福利領取員") / 60000) + " 分鐘）^000000";
+	mes "^0000FF經驗值倍增效果 +" + getvariableofnpc(.exp_rate, "每日福利領取員") + "%（" + (getvariableofnpc(.boost_ms, "每日福利領取員") / 60000) + " 分鐘）^000000";
+	mes "每個帳號每天限領 1 次（每天 00:00 換日）。";
+	mes "領取後效果直接套用，不會給道具。";
+	next;
+	if (select("我要領取:離開") != 1) close;
+	if (#DAILY_BOOST_DATE == .@today) {
+		mes "[每日福利領取員]";
+		mes "今天已經領過了喔，明天 00:00 之後再來吧！";
+		close;
+	}
+	#DAILY_BOOST_DATE = .@today;
+	sc_start SC_ITEMBOOST, getvariableofnpc(.boost_ms, "每日福利領取員"), getvariableofnpc(.item_rate, "每日福利領取員");
+	sc_start SC_EXPBOOST, getvariableofnpc(.boost_ms, "每日福利領取員"), getvariableofnpc(.exp_rate, "每日福利領取員");
+	dispbottom "【每日福利】已領取：掉寶率 +" + getvariableofnpc(.item_rate, "每日福利領取員") + "%、經驗值 +" + getvariableofnpc(.exp_rate, "每日福利領取員") + "%，持續 " + (getvariableofnpc(.boost_ms, "每日福利領取員") / 60000) + " 分鐘。", 0x66FF66;
+	mes "[每日福利領取員]";
+	mes "領取完成！祝你今天滿載而歸。";
+	close;
+}

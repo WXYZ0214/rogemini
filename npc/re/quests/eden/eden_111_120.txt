@@ -1,0 +1,1151 @@
+//===== rAthena Script =======================================
+//= Eden Group Quests - Mission [111-120]
+//===== By: ==================================================
+//= Capuche
+//===== Current Version: =====================================
+//= 1.2
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= [Official Conversion]
+//= Repeatable quests for players between BaseLevel 111 - 120.
+//===== Additional Comments: =================================
+//= 1.0 First version.
+//= 1.1 Added support to Para_Team_Mark_ in Eden Group. [Ragno]
+//= 1.2 Added use of F_HasEdenGroupMark function. [Ragno]
+//============================================================
+
+moc_para01,17,95,5	script	Mingmin#1	4_F_GENETIC,{
+	mes "[明敏]";
+	if (!callfunc("F_HasEdenGroupMark")) {
+		cutin "min02",0;
+		mes "陌生人。這裡應該只給伊甸園成員進出。";
+		mes "我需要基礎等級 ^FF0000111 - 120^000000 的冒險者協助我的研究。";
+	}
+	else if (para_110lv01 == 0) {
+		cutin "min02",0;
+		mes "......";
+		emotion ET_THINK;
+		next;
+		mes "[明敏]";
+		mes "（哇……）";
+		next;
+		mes "基因學者正喃喃自語。";
+		next;
+		mes "[明敏]";
+		mes "...";
+		next;
+		mes "[明敏]";
+		mes "......";
+		next;
+		mes "[明敏]";
+		mes "^0000ff提問：你是我的僕人嗎？^000000";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "（這位女士在說什麼？）";
+		emotion ET_THINK, playerattached();
+		next;
+		mes "[明敏]";
+		mes "回答我！";
+		mes "你是我的僕人嗎？";
+		emotion ET_THINK;
+		next;
+		select( "我不是。", "你是不是搞錯了？" );
+		mes "[明敏]";
+		mes "你不是？很好……因為我認定我的僕人應該更有尊嚴。";
+		emotion ET_OHNO;
+		next;
+		mes "[明敏]";
+		mes "那麼，非僕人……你來這裡找什麼？";
+		next;
+		if (select( "沒什麼特別的。", "委託！你是誰？" ) == 1) {
+			mes "[明敏]";
+			mes "那也可以，希望你找到想找的東西。";
+			emotion ET_OK;
+		}
+		else {
+			mes "[明敏]";
+			mes "喔，我嗎？我是 ^E51BD8布薩納·明敏^000000，受伊甸園委託研究魔物。";
+			next;
+			mes "[明敏]";
+			mes "我以前獨自在山上的實驗室收集真菌與黴菌。後來加入一個尋找新魔物的團體……";
+			next;
+			mes "[明敏]";
+			mes "憑我的經驗，他們居然讓我在伊甸園當上教授。";
+			next;
+			mes "[明敏]";
+			mes "總之，我有件急事要處理，請容我失陪一下。";
+			para_110lv01 = 1;
+		}
+	}
+	else if (para_110lv01 == 1) {
+		cutin "min02",0;
+		mes "^0C0CF2突擊提問：你是我的僕人嗎？^000000";
+		next;
+		select("不～我是"+ strcharinfo(0) +"，記得嗎？");
+		mes "[明敏]";
+		mes "喔，我見過你。住在滿是真菌的房子裡似乎會害我失憶。";
+		emotion ET_SURPRISE;
+		next;
+		mes "[明敏]";
+		mes "你再說一次你是誰？";
+		emotion ET_QUESTION;
+		next;
+		select("伊甸園委託與研究");
+		mes "[明敏]";
+		mes "啊，這個我記得。";
+		next;
+		mes "[明敏]";
+		mes "我正在為伊甸園蒐集米德加爾特動植物的資訊。";
+		next;
+		mes "[明敏]";
+		mes "目的是用科學方式編目、條列世上的危險。我個人並不喜歡這個主意。";
+		next;
+		mes "[明敏]";
+		mes "在這個世界上，光靠理論是不夠的。";
+		next;
+		mes "[明敏]";
+		mes "再說，曾踏出盧恩－米德加爾特之外的冒險者，應該已有足夠經驗認識自己。";
+		next;
+		mes "[明敏]";
+		mes "這只是 ^ff0000我的意見^000000，你不必放在心上。";
+		next;
+		mes "[明敏]";
+		mes "話說這麼多，我得休息一下。腳好痠。";
+		emotion ET_SLEEPY;
+		para_110lv01 = 2;
+	}
+	else if (para_110lv01 == 2) {
+		cutin "min02",0;
+		mes "喔，"+ strcharinfo(0) +"是你……你回來真好，我正無聊著呢。";
+		next;
+		mes "[明敏]";
+		mes "我說到哪了？剛講完伊甸園有義務保護他人免於危險。";
+		next;
+		mes "[明敏]";
+		mes "為了保護更多人，我認為需要有親身經歷過的冒險者。";
+		next;
+		mes "[明敏]";
+		mes "所以我們需要夠勇敢、或夠莽撞、願意到現場蒐集情報的人。";
+		next;
+		select("聽起來很危險……我什麼時候可以開始？");
+		mes "[明敏]";
+		mes "再跟我談一次，我們就開始。";
+		emotion ET_SLEEPY;
+		para_110lv01 = 3;
+	}
+	else if (para_110lv01 == 3) {
+		cutin "min02",0;
+		mes "問一下"+ strcharinfo(0) +"！我在練習，因為新僕人很快就要來了。";
+		next;
+		select("什麼叫新僕人？");
+		mes "[明敏]";
+		mes "喔……抱歉，我是說侍從……";
+		mes "我是說冒險者……";
+		emotion ET_SURPRISE;
+		next;
+		mes "[明敏]";
+		mes "抱歉，我家的真菌最近太猖獗了。";
+		next;
+		mes "[明敏]";
+		mes "我帶著伊甸園的委託來到這裡時，發現羅特爾特也在這工作。";
+		next;
+		if (para_100lv02 > 100) {
+			mes "[明敏]";
+			mes "你以前見過他？我跟他確實有段淵源。";
+		}
+		else {
+			mes "[明敏]";
+			mes "入口那邊白頭髮的那位。若有興趣可以去找他，他負責等級 100-110 的冒險者。";
+		}
+		next;
+		mes "[明敏]";
+		mes "總之，他在這工作比較久，比我懂。我只是來請教意見。";
+		next;
+		mes "[明敏]";
+		mes "那倒沒那麼難……";
+		next;
+		cutin "min01",0;
+		mes "[明敏]";
+		mes "傻呼呼的冒險者會跑來問我，^ff0000「女王啊，把我當調皮僕人對待吧！」^000000";
+		next;
+		select("……呃……");
+		cutin "min02",0;
+		mes "[明敏]";
+		mes "不知為何，願意協助我的人還排不出隊來。";
+		emotion ET_THINK, playerattached();
+		next;
+		mes "[明敏]";
+		mes "我覺得接下新委託需要 ^ff0000勇氣^000000。";
+		next;
+		mes "[明敏]";
+		mes "別再拖了，我想跟真正渴望冒險的人簽約。";
+		next;
+		mes "[明敏]";
+		mes "也許"+ strcharinfo(0) +"若你有興趣做這件伊甸園研究委託，我可以讓你當我的僕人。";
+		para_110lv01 = 4;
+	}
+	else if (para_110lv01 > 3) {
+		cutin "min01",0;
+		if (para_110lv01 == 5)
+			mes "歡迎！"+ strcharinfo(0) +"...";
+		else
+			mes "你好"+ strcharinfo(0) +".";
+			next;
+		switch( select( "魔物研究委託", "閒聊" ) ) {
+			mes "[明敏]";
+		case 1:
+			if (BaseLevel < 111) {
+				cutin "min02",0;
+				mes "我想我已經說過，魔物研究需要更有經驗的冒險者。";
+				next;
+				mes "[明敏]";
+				mes "因為這項任務有非常危險的委託。";
+				next;
+				mes "[明敏]";
+				mes "我看看。若你能處理完那邊羅特爾特的所有委託，我就再考慮。";
+				next;
+				mes "[明敏]";
+				mes "等你基礎等級到 111，我再重新考慮。";
+			}
+			else if (BaseLevel < 121) {
+				if (para_110lv01 == 4) {
+					cutin "min02",0;
+					mes "喔，你想幫我做研究？";
+					next;
+					mes "她似乎在等一個 ^FF0000特殊訊號。^000000 你想怎麼做？";
+					next;
+					while(select( "用雙手比出愛心。", "像瘋子一樣跳舞", "對她眨眼", "對她吹口哨。" ) != 2) {
+						mes "[明敏]";
+						mes "那是幹嘛？";
+						emotion ET_SCRATCH;
+						next;
+						mes "嗯，她沒吃這套。";
+						next;
+					}
+					mes "[明敏]";
+					mes "這個訊號！？";
+					emotion ET_SPARK;
+					next;
+					cutin "min01",0;
+					mes "[明敏]";
+					mes "^FF0000………………現在？^000000";
+					emotion ET_SPARK;
+					next;
+					select("什麼都不說，點頭……");
+					mes "[明敏]";
+					mes "......";
+					next;
+					mes "[明敏]";
+					mes "提問……！你是我的僕人嗎？";
+					next;
+					select("是的，我的主上……");
+					cutin "min02",0;
+					mes "[明敏]";
+					mes "............";
+					next;
+					cutin "min01",0;
+					mes "[明敏]";
+					mes "那麼就這麼定了！你得在這份表格上簽名。";
+					next;
+					mes "[契約]";
+					mes "A - 冒險者不得頂撞布薩納·明敏，且在任何情況下不得抱怨。";
+					next;
+					mes "[契約]";
+					mes "B - 冒險者須盡人力所及，盡速完成布薩納·明敏的委託。";
+					next;
+					mes "[契約]";
+					mes "C - 本契約於冒險者完成該項委託之日終止。";
+					next;
+					cutin "min02",0;
+					mes "[契約]";
+					mes "D - 本契約除冒險者與明敏以外一律保密，違者處以 ^FF0000死刑。^000000";
+					next;
+					mes "[明敏]";
+					mes "別太擔心。公會規定就是這樣。在虛線上簽名就好。";
+					next;
+					if (select( "簽下契約。", "再考慮一下。" ) == 2) {
+						mes "[明敏]";
+						mes "你可以慢慢想……";
+					}
+					else {
+						cutin "min01",0;
+						mes "[明敏]";
+						mes "簽好了嗎？";
+						next;
+						mes "[明敏]";
+						mes "............";
+						next;
+						cutin "min03",0;
+						mes "[明敏]";
+						mes "哈哈！我現在舒服多了。";
+						emotion ET_BLABLA;
+						next;
+						mes "[明敏]";
+						mes "謝謝你接受這份奇怪的契約。期待與你共事。";
+						next;
+						mes "[明敏]";
+						mes "公開委託我一向謹慎，因為得對冒險者客氣。";
+						next;
+						mes "[明敏]";
+						mes "我試過客氣。但那根本不合我的個性。";
+						next;
+						cutin "min02",0;
+						mes "[明敏]";
+						mes "你可得小心……有沒有注意到簽名用的筆？上面沾了 ^FF0000橘色香菇孢子^000000。";
+						next;
+						mes "[明敏]";
+						mes "若孢子進入血液，可能在你體內長出蘑菇。";
+						next;
+						mes "[明敏]";
+						mes "這要花相當長的時間，所以好好幹。表現得好，我也許會給你解毒劑。";
+						next;
+						cutin "min03",0;
+						mes "[明敏]";
+						mes "好了，我們已經夠熟了。那麼，開始工作吧？";
+						para_110lv01 = 5;
+					}
+				}
+				else if (para_110lv01 > 4) {
+					cutin "min01",0;
+					mes "我們需要以下魔物的更多資訊。請選。";
+					next;
+					switch( select( "克雷斯特漢姆相關委託", "塔納托斯之塔相關委託", "灰燼虛空相關委託", "明敏的私人委託" ) ) {
+						mes "[明敏]";
+					case 1:
+						mes "聽說克雷斯特漢姆有事發生。魔物在蠢動。";
+						next;
+						switch( select( "幽靈劍士研究", "卡利斯格研究", "邪骸浪人研究" ) ) {
+							mes "[明敏]";
+						case 1:
+							if (checkquest(13068,PLAYTIME) == 0)
+								mes "幽靈劍士的研究進展順利。樣本越多越好！";
+							else if (checkquest(13067,HUNTING) == 1) {
+								cutin "??????",3;  //daydric_card
+								mes "幽靈劍士可在克雷斯特漢姆西門或二樓找到。";
+								next;
+								mes "[明敏]";
+								mes "無論如何我都需要情報與紀錄。處理完 ^FF000030 隻幽靈劍士^000000 再回來找我。";
+								next;
+								cutin "min01",0;
+								mes "[明敏]";
+								mes "與魔物戰鬥學到的經驗，也會是很好的研究紀錄！";
+							}
+							else if (checkquest(13067,HUNTING) == 2) {
+								cutin "min03",0;
+								mes "對付強敵感覺如何？好紀錄，對你也是好經驗。";
+								callsub S_Quest,13067,13068,700000,200000;
+							}
+							else {
+								cutin "??????",3;  //daydric_card
+								mes "克雷斯特漢姆出事了。而線索就在幽靈劍士身上——這是我掌握的情報。";
+								next;
+								mes "[明敏]";
+								mes "無論如何我都需要情報與紀錄。處理完 ^FF000030 隻幽靈劍士^000000 再回來找我。";
+								next;
+								cutin "min01",0;
+								if (select( "接受委託。", "放棄" ) == 1) {
+									mes "[明敏]";
+									mes "處理完魔物再回來找我。你的經歷我都要寫進文件。";
+									callsub S_Quest,13068,13067;
+								}
+							}
+							break;
+						case 2:
+							if (checkquest(13070,PLAYTIME) == 0)
+								mes "卡利斯格的研究進展順利。樣本越多越好！";
+							else if (checkquest(13069,HUNTING) == 1) {
+								cutin "???????",3;  //skullknight_card
+								mes "卡利斯格可在克雷斯特漢姆西門找到。";
+								next;
+								mes "[明敏]";
+								mes "無論如何我都需要情報與紀錄。處理完 ^FF000030 隻卡利斯格^000000 再回來找我";
+								next;
+								cutin "min01",0;
+								mes "[明敏]";
+								mes "與魔物戰鬥學到的經驗，也會是很好的研究紀錄！";
+							}
+							else if (checkquest(13069,HUNTING) == 2) {
+								cutin "min03",0;
+								mes "對付強敵感覺如何？好紀錄，對你也是好經驗。";
+								callsub S_Quest,13069,13070,700000,200000;
+							}
+							else {
+								cutin "???????",3;  //skullknight_card
+								mes "也許卡利斯格跟克雷斯特漢姆發生的事有關，我們來研究它。";
+								next;
+								mes "[明敏]";
+								mes "無論如何我都需要情報與紀錄。處理完 ^FF000030 隻卡利斯格^000000 再回來找我";
+								next;
+								cutin "min01",0;
+								if (select( "接受委託。", "放棄" ) == 1) {
+									mes "[明敏]";
+									mes "請一一處理完後把經歷告訴我。它們會成為重要文件……";
+									callsub S_Quest,13070,13069;
+								}
+							}
+							break;
+						case 3:
+							if (checkquest(13072,PLAYTIME) == 0)
+								mes "邪骸浪人的研究進展順利。樣本越多越好！";
+							else if (checkquest(13071,HUNTING) == 1) {
+								cutin "???????",3;  //wander_man_card
+								mes "從克雷斯特漢姆北門進入，沿路走到中間的大門，就能找到邪骸浪人。";
+								next;
+								mes "[明敏]";
+								mes "無論如何我都需要情報與紀錄。去處理 ^FF000030 隻邪骸浪人^000000 如何。";
+								next;
+								cutin "min01",0;
+								mes "[明敏]";
+								mes "與魔物戰鬥學到的經驗，也會是很好的研究紀錄！";
+							}
+							else if (checkquest(13071,HUNTING) == 2) {
+								cutin "min03",0;
+								mes "對付強敵感覺如何？好紀錄，對你也是好經驗。";
+								callsub S_Quest,13071,13072,700000,200000;
+							}
+							else {
+								cutin "???????",3;  //wander_man_card
+								mes "邪骸浪人是克雷斯特漢姆的代表。危險，但很帥！";
+								next;
+								mes "[明敏]";
+								mes "這會是很好的研究。處理完 ^FF000030 隻邪骸浪人^000000 再回來。";
+								next;
+								cutin "min01",0;
+								if (select( "接受委託。", "放棄" ) == 1) {
+									mes "[明敏]";
+									mes "請一一處理完後把經歷告訴我。它們會成為重要文件……";
+									emotion ET_BEST;
+									callsub S_Quest,13072,13071;
+								}
+							}
+						}
+						break;
+					case 2:
+						mes "我們需要研究塔納托斯之塔的魔物。";
+						next;
+						switch( select( "狂暴邪惡箱研究", "死亡魔書研究", "鴞裊男爵研究", "血跡書頁研究" ) ) {
+							mes "[明敏]";
+						case 1:
+							if (checkquest(13074,PLAYTIME) == 0)
+								mes "狂暴邪惡箱的研究進展順利。樣本越多越好！";
+							else if (checkquest(13073,HUNTING) == 1) {
+								cutin "??????",3;  //ancient_mimic_card
+								mes "從朱諾或惠民特前往塔納托斯或深淵湖並不遠。";
+								next;
+								mes "[明敏]";
+								mes "別抱怨！對你會是很好的經驗！";
+								next;
+								cutin "min01",0;
+								mes "[明敏]";
+								mes "與魔物戰鬥學到的經驗，也會是很好的研究紀錄！";
+							}
+							else if (checkquest(13073,HUNTING) == 2) {
+								cutin "min02",0;
+								mes "你今天表現得很好！";
+								callsub S_Quest,13073,13074,700000,300000;
+							}
+							else {
+								cutin "??????",3;  //ancient_mimic_card
+								mes "在塔納托斯之塔或深淵湖常會遇到它們。掉落不算大方，但對完成委託並不重要。";
+								next;
+								mes "[明敏]";
+								mes "我找不到兩地之間的關聯，但它們不斷出現，值得研究。處理完 ^FF000030 隻狂暴邪惡箱^000000 再回來。";
+								next;
+								cutin "min01",0;
+								if (select( "接受委託。", "放棄" ) == 1) {
+									mes "[明敏]";
+									mes "若你剛好從它們身上拿到好掉落，你懂的吧？別忘了我！";
+									emotion ET_SPARK;
+									callsub S_Quest,13074,13073;
+								}
+							}
+							break;
+						case 2:
+							if (checkquest(13076,PLAYTIME) == 0)
+								mes "死亡魔書的研究進展順利。樣本越多越好！";
+							else if (checkquest(13075,HUNTING) == 1) {
+								mes "塔納托斯之塔會比你想的更危險。去之前最好組隊。";
+								next;
+								mes "[明敏]";
+								mes "我想研究這個，請接下委託！";
+								next;
+								mes "[明敏]";
+								mes "我會給你報酬……";
+							}
+							else if (checkquest(13075,HUNTING) == 2) {
+								cutin "min03",0;
+								mes "太謝謝你了。這會是很棒的研究。";
+								callsub S_Quest,13075,13076,700000,300000;
+							}
+							else {
+								mes "這就是我選塔納托斯之塔做研究的原因。別驚訝。這是變成魔物的古書！";
+								next;
+								mes "[明敏]";
+								mes "我想研究那些生物的背景。請確認 ^FF000030 隻死亡魔書^000000。";
+								next;
+								cutin "min01",0;
+								if (select( "接受委託。", "放棄" ) == 1) {
+									mes "[明敏]";
+									mes "請一一處理它們。那些書承載米德加爾特珍貴歷史，我想研究它們。";
+									callsub S_Quest,13076,13075;
+								}
+							}
+							break;
+						case 3:
+							if (checkquest(13078,PLAYTIME) == 0)
+								mes "鴞裊男爵的研究進展順利。樣本越多越好！";
+							else if (checkquest(13077,HUNTING) == 1) {
+								cutin "??????",3;  //owl_baron_card
+								mes "依傳聞，爬塔就能遇到。至於我嘛，我從沒上去過。";
+								next;
+								mes "[明敏]";
+								mes "那個戴藍帽子的傢伙爬到頂端，但我懶得跟。";
+								next;
+								mes "[明敏]";
+								mes "總之，報酬一定夠。";
+								cutin "min01",0;
+							}
+							else if (checkquest(13077,HUNTING) == 2) {
+								cutin "min03",0;
+								mes "平安回來！？伊甸園會很高興。";
+								callsub S_Quest,13077,13078,700000,300000;
+							}
+							else {
+								cutin "??????",3;  //owl_baron_card
+								mes "我個人對這魔物沒興趣，但這是伊甸園的委託。";
+								next;
+								mes "[明敏]";
+								mes "請處理 ^FF000020 隻鴞裊男爵^000000。這會幫助其他冒險者探索塔納托斯之塔。";
+								next;
+								cutin "min01",0;
+								if (select( "接受委託。", "放棄" ) == 1) {
+									mes "[明敏]";
+									mes "並不表示我不打算研究它們。文件越多，研究越好。";
+									callsub S_Quest,13078,13077;
+								}
+							}
+							break;
+						case 4:
+							if (checkquest(13080,PLAYTIME) == 0) {
+								cutin "min03",0;
+								mes "我喜歡古書！好，我要分析這個。血跡書頁！明天或後天再多帶點來，隨時都行！";
+							}
+							else if (isbegin_quest(13079) == 1) {
+								if (countitem(7449) > 19) {// Bloody_Page
+									cutin "min03",0;
+									mes "哇。好好奇。好興奮！";
+									delitem 7449,20;
+									callsub S_Quest,13079,13080,700000,300000;
+								}
+								else {
+									cutin "????",3;  //deathword_card
+									mes "塔納托斯三樓的死亡魔書會掉這些血跡書頁。";
+									next;
+									mes "[明敏]";
+									mes "我想若你收集 20 張，就夠我研究了。很野蠻，但這是工作！";
+									next;
+									mes "[明敏]";
+									mes "報酬一定夠。";
+									cutin "min01",0;
+								}
+							}
+							else {
+								cutin "????",3;  //deathword_card
+								mes "我決定去塔納托斯是有原因的。哈哈，聽說能從死亡魔書身上拿到血跡書頁。";
+								next;
+								mes "[明敏]";
+								mes "我知道它們又髒又血腥，但想像一下那些書頁裡保存了幾百年的故事……";
+								next;
+								mes "[明敏]";
+								mes "可以請你幫我拿 20 張 ^FF0000血跡書頁^000000 嗎？若帶回時能湊出一個有用的書架，我會很高興。";
+								next;
+								cutin "min01",0;
+								if (select( "接受委託。", "放棄" ) == 1) {
+									mes "[明敏]";
+									mes "拜託，我真的很想研究這個。";
+									callsub S_Quest,13080,13079;
+								}
+							}
+						}
+						break;
+					case 3:
+						mes "灰燼虛空的研究才剛開始。所以還有很多東西要學！";
+						next;
+						switch( select( "黑暗捕蟲堇妖研究", "豬籠草研究", "那迦研究", "變異蜈蚣幼蟲研究", "獨角飛馬研究", "我們知道那天看到的角有魔力。" ) ) {
+							mes "[明敏]";
+						case 1:
+							if (checkquest(13082,PLAYTIME) == 0)
+								mes "黑暗捕蟲堇妖的研究仍在進行。請下次再來找我！";
+							else if (checkquest(13081,HUNTING) == 1) {
+								cutin "????????",3;  //pinguicula_dark_card
+								mes "我覺得這項研究很簡單。依初步報告，它們不太危險。";
+								next;
+								mes "[明敏]";
+								mes "在聯合軍營地西北方。不算遠，快點去。";
+								cutin "min01",0;
+							}
+							else if (checkquest(13081,HUNTING) == 2) {
+								cutin "min03",0;
+								mes "幹得好！繼續協助我的研究。我還有好多事要做。";
+								callsub S_Quest,13081,13082,700000,180000;
+							}
+							else {
+								cutin "????????",3;  //pinguicula_dark_card
+								mes "那是住在聯合軍營地西北方的魔物。我沒興趣親自去，但委託費已付，順便研究一下也好。";
+								next;
+								mes "[明敏]";
+								mes "狩獵 ^FF000030 隻黑暗捕蟲堇妖^000000。戰鬥能提供不錯的研究素材。";
+								next;
+								cutin "min01",0;
+								if (select( "接受委託。", "放棄" ) == 1) {
+									mes "[明敏]";
+									mes "小心、平安。";
+									callsub S_Quest,13082,13081;
+								}
+							}
+							break;
+						case 2:
+							if (checkquest(13084,PLAYTIME) == 0)
+								mes "豬籠草的研究仍在進行。請下次再來找我！";
+							else if (checkquest(13083,HUNTING) == 1) {
+								cutin "??????",3;  //nepenthes_card
+								mes "這可能是簡單委託，也可能很難。有麻煩就找朋友。那也是冒險！";
+								next;
+								mes "[明敏]";
+								mes "在聯合軍營地東方。不算遠，快點去。";
+								cutin "min01",0;
+							}
+							else if (checkquest(13083,HUNTING) == 2) {
+								cutin "min03",0;
+								mes "幹得好！繼續協助我的研究。我還有好多事要做。";
+								callsub S_Quest,13083,13084,700000,180000;
+							}
+							else {
+								cutin "??????",3;  //nepenthes_card
+								mes "你知道叫曼陀羅魔草的魔物嗎？探險隊駐地東方有類似的魔物。我確信跟魔物研究有關。";
+								next;
+								mes "[明敏]";
+								mes "去狩獵 30 隻 ^FF0000豬籠草^000000 如何？它們的藤蔓到處爬，小心點。";
+								next;
+								cutin "min01",0;
+								if (select( "接受委託。", "放棄" ) == 1) {
+									mes "[明敏]";
+									mes "這種委託能讓我和伊甸園都滿意。不過還是要小心。";
+									callsub S_Quest,13084,13083;
+								}
+							}
+							break;
+						case 3:
+							if (checkquest(13086,PLAYTIME) == 0)
+								mes "那迦的研究仍在進行。請下次再來找我。";
+							else if (checkquest(13085,HUNTING) == 1) {
+								cutin "????",3;  //naga_card
+								mes "那些沉迷魔力的東西交給你處理，我沒興趣。";
+								next;
+								mes "[明敏]";
+								mes "請在探險隊駐地西北方處理 30 隻那迦。";
+								cutin "min01",0;
+							}
+							else if (checkquest(13085,HUNTING) == 2) {
+								cutin "min03",0;
+								mes "很好。繼續協助我的研究。我要檢查的東西太多了。";
+								callsub S_Quest,13085,13086,700000,180000;
+							}
+							else {
+								cutin "????",3;  //naga_card
+								mes "請在探險隊駐地西北方處理 30 隻 ^FF0000那迦^000000。";
+								next;
+								mes "[明敏]";
+								mes "我對它沒興趣，但它耽誤我研究真正想研究的魔物。所以希望數量減少。";
+								next;
+								cutin "min01",0;
+								if (select( "接受委託。", "放棄" ) == 1) {
+									mes "[明敏]";
+									mes "請盡力。這項委託對解鎖後續研究也很重要。";
+									callsub S_Quest,13086,13085;
+								}
+							}
+							break;
+						case 4:
+							if (checkquest(13088,PLAYTIME) == 0)
+								mes "我還在研究變異蜈蚣幼蟲。請下次再來幫忙。";
+							else if (checkquest(13087,HUNTING) == 1) {
+								cutin "????????",3;  //centipede_larva_card
+								mes "喔……不，先深呼吸。就我來說，研究上我想消滅超過 20 隻。";
+								next;
+								emotion ET_CRY;
+								mes "[明敏]";
+								mes "小心。它們在探險隊駐地東方。";
+								cutin "min02",0;
+							}
+							else if (checkquest(13087,HUNTING) == 2) {
+								cutin "min02",0;
+								mes "喔。好。你不必解釋。";
+								emotion ET_OTL;
+								callsub S_Quest,13087,13088,700000,180000;
+							}
+							else {
+								cutin "????????",3;  //centipede_larva_card
+								mes "噁！好噁心。看看我。太可怕了。我本來因為對豬籠草有興趣才想調查，但我討厭腳很多的蟲子……";
+								next;
+								mes "[明敏]";
+								mes "消滅 20 隻 ^FF0000變異蜈蚣幼蟲^000000 再回來。能想像它們長多大嗎？光想就起雞皮疙瘩。";
+								next;
+								cutin "min02",0;
+								if (select( "接受委託。", "放棄" ) == 1) {
+									mes "[明敏]";
+									mes "抱歉沒親自去做。我不羞於承認那對我來說太噁心了。";
+									callsub S_Quest,13088,13087;
+								}
+							}
+							break;
+						case 5:
+							if (checkquest(13090,PLAYTIME) == 0)
+								mes "獨角飛馬的研究仍在進行。請為其他冒險者做研究。";
+							else if (checkquest(13089,HUNTING) == 1) {
+								cutin "??????",3;  //cornus_card
+								mes "我需要研究那些飛馬生物，請幫我。";
+								next;
+								mes "[明敏]";
+								mes "當然，某種程度上也會幫到你們冒險者吧。";
+								cutin "min01",0;
+							}
+							else if (checkquest(13089,HUNTING) == 2) {
+								cutin "min03",0;
+								mes "怎麼樣？那種魔物對冒險者好對付嗎？";
+								callsub S_Quest,13089,13090,700000,180000;
+							}
+							else {
+								cutin "??????",3;  //cornus_card
+								mes "我找到一種既滿足研究需求、又能讓伊甸園冒險者練等的魔物。既不太弱也不太兇。";
+								next;
+								mes "[明敏]";
+								mes "我相信未來冒險者會常對付獨角飛馬，所以去處理 ^FF000030 隻獨角飛馬^000000，讓我研究其可行性。";
+								next;
+								cutin "min01",0;
+								if (select( "接受委託。", "放棄" ) == 1) {
+									mes "[明敏]";
+									mes "這對伊甸園冒險者可能是一場革命。請對這項委託保持正面態度。";
+									callsub S_Quest,13090,13089;
+								}
+							}
+							break;
+						case 6:
+							if (checkquest(13092,PLAYTIME) == 0)
+								mes "我還在研究你帶來的魔力長角。相當有趣。我很快就能贏過藍帽子了。";
+							else if (isbegin_quest(13091) == 1) {
+								if (countitem(6023) > 19) {// Mystic_Horn
+									cutin "min03",0;
+									mes "對，就是這個！值得做。謝謝你接下這項委託。";
+									emotion ET_THANKS;
+									delitem 6023,20;
+									callsub S_Quest,13091,13092,700000,180000;
+								}
+								else {
+									cutin "??????",3;  //cornus_card
+									mes "我還在研究，但希望能從帶魔力的東西中抽出魔力。";
+									next;
+									mes "[明敏]";
+									mes "對我跟冒險者都會有用，對吧？";
+									cutin "min01",0;
+								}
+							}
+							else {
+								cutin "??????",3;  //cornus_card
+								mes "這就是我接下伊甸園這項委託的原因。從獨角飛馬身上找 20 個 ^FF0000魔力長角^000000。";
+								next;
+								mes "[明敏]";
+								mes "我想我能好好利用這角。不難取得。之後再告訴你。";
+								next;
+								cutin "min01",0;
+								if (select( "接受委託。", "放棄" ) == 1) {
+									mes "[明敏]";
+									mes "你獲得經驗，我獲得研究素材。好交易對吧？太棒了！";
+									callsub S_Quest,13092,13091;
+								}
+							}
+						}
+						break;
+					case 4:
+						mes "這是我的私人研究委託。我為伊甸園研究，他們也支援我僱用協助研究的人。";
+						next;
+						switch( select( "狂暴木乃伊研究", "葛斐尼亞調查", "朱佩羅斯調查", "未知的碎片與生鏽的螺絲收集。" ) ) {
+							mes "[明敏]";
+						case 1:
+							if (checkquest(13094,PLAYTIME) == 0)
+								mes "狂暴木乃伊的研究仍在進行。";
+							else if (checkquest(13093,HUNTING) == 1) {
+								cutin "?????????",3;  //ancient_mummy_card
+								mes "研究一完成，我第一件事就是吃十年陳的草莓布丁……";
+								next;
+								mes "[明敏]";
+								mes "為了完成研究，我需要你狩獵一些狂暴木乃伊。";
+								cutin "min01",0;
+							}
+							else if (checkquest(13093,HUNTING) == 2) {
+								cutin "min03",0;
+								mes "幹得好。完美的草莓布丁可不好做。相信我。改天一定讓你嚐嚐。";
+								callsub S_Quest,13093,13094,700000,200000;
+							}
+							else {
+								cutin "?????????",3;  //ancient_mummy_card
+								mes "東西本來就會壞。大多如此，但人們想長久保存食物。";
+								next;
+								mes "[明敏]";
+								mes "你看過狂暴木乃伊纏的繃帶嗎？甚至能撐上幾個世紀。";
+								next;
+								mes "[明敏]";
+								mes "我想雖然腐爛，但研究順利的話能賺大錢。防腐劑能做出不會隨時間壞掉的草莓布丁。";
+								next;
+								cutin "min01",0;
+								if (select( "接受委託。", "放棄" ) == 1) {
+									mes "[明敏]";
+									mes "這項研究很必要，好讓我做出草莓布丁。";
+									callsub S_Quest,13094,13093;
+								}
+							}
+							break;
+						case 2:
+							if (checkquest(13096,PLAYTIME) == 0)
+								mes "葛斐尼亞的研究才剛開始。起步階段，慢慢來。開始研究吧。";
+							else if (checkquest(13095,HUNTING) == 1) {
+								cutin "??????",3;  //succubus_card
+								mes "我不期待太多，因為非常危險、也不容易進入。";
+								next;
+								mes "[明敏]";
+								mes "這項委託是給曾經享受其中的冒險者嘗試的。簡單！好玩！值得的經驗！";
+								cutin "min01",0;
+							}
+							else if (checkquest(13095,HUNTING) == 2) {
+								cutin "min03",0;
+								mes "你比我想的更有天分。若你找到竅門，下次也會再委託你。這研究就靠你了。";
+								callsub S_Quest,13095,13096,700000,200000;
+							}
+							else {
+								cutin "??????",3;  //incubus_card
+								mes "這是珍貴研究的前置調查，因為葛斐尼亞其實不難進入。";
+								next;
+								mes "[明敏]";
+								mes "委託從如何找到入口開始。請先看看裡面有什麼魔物。首先，狩獵 ^FF000010^000000 隻惡魔侍者、惡魔女僕與薇歐莉。細節之後再研究。";
+								next;
+								cutin "min01",0;
+								if (select( "接受委託。", "放棄" ) == 1) {
+									mes "[明敏]";
+									mes "若想知道更多，試著從吉芬噴水池開始。";
+									callsub S_Quest,13096,13095;
+								}
+							}
+							break;
+						case 3:
+							if (checkquest(13098,PLAYTIME) == 0)
+								mes "對我來說它們看起來都一樣。	我該更努力研究。";
+							else if (checkquest(13097,HUNTING) == 1) {
+								cutin "???",3;  //venatu_card
+								mes "很多冒險者被派去朱佩羅斯還有另一個原因，那才是我真正的委託。";
+								next;
+								mes "[明敏]";
+								mes "你若去朱佩羅斯？希望你接下關於 ^FF0000凡娜圖^000000 的委託。";
+								cutin "min01",0;
+							}
+							else if (checkquest(13097,HUNTING) == 2) {
+								cutin "min03",0;
+								mes "你沒搞混吧？我自己也還沒搞清楚。差別在哪？總之幹得好。";
+								emotion ET_BLABLA;
+								callsub S_Quest,13097,13098,700000,300000;
+							}
+							else {
+								cutin "???",3;  //venatu_card
+								mes "古代遺跡朱佩羅斯很神秘。有很多 ^FF0000秘密^000000。但這又是單純的魔物研究調查。";
+								next;
+								mes "[明敏]";
+								mes "朱佩羅斯的魔物 ^FF0000凡娜圖^000000 有 4 種顏色。也就是有四種魔物。";
+								next;
+								mes "[明敏]";
+								mes "我以為它們長得一樣就是同一種。只有我這樣想嗎？我分不出來。為了保險，綠、橙、藍各獵 30 隻。";
+								next;
+								cutin "min01",0;
+								if (select( "接受委託。", "放棄" ) == 1) {
+									mes "[明敏]";
+									mes "獨自一人不會容易。但為冒險尋找同伴，正是冒險者該做的事。";
+									callsub S_Quest,13098,13097;
+								}
+							}
+							break;
+						case 4:
+							if (checkquest(13100,PLAYTIME) == 0)
+								mes "我會做出超乎你想像的東西。";
+							else if (isbegin_quest(13099) == 1) {
+								if (countitem(7094) > 9 && countitem(7317) > 19) {
+									cutin "min03",0;
+									mes "謝謝你。等我研究完成，你會感謝我的。";
+									emotion ET_BLABLA;
+									delitem 7094,10;// Mystery_Piece
+									delitem 7317,20;// Screw
+									callsub S_Quest,13099,13100,700000,200000;
+								}
+								else {
+									cutin "???",3;  //venatu_card
+									mes "在朱佩羅斯到處都能找到 ^FF0000未知的碎片與生鏽的螺絲^000000。大多數魔物都有。";
+									next;
+									mes "[明敏]";
+									mes "我知道不容易，但仍希望你接下這項委託。拜託。";
+									cutin "min01",0;
+								}
+							}
+							else {
+								cutin "???",3;  //venatu_card
+								mes "朱佩羅斯強烈又神秘。當他出現時，簡直不像米德加爾特。";
+								next;
+								mes "[明敏]";
+								mes "這是核心研究。我必須知道他是誰。那會很驚人。可以幫我帶 10 個 ^FF0000未知的碎片^000000 和 20 個 ^FF0000生鏽的螺絲^000000 嗎？";
+								next;
+								cutin "min01",0;
+								if (select( "接受委託。", "放棄" ) == 1) {
+									mes "[明敏]";
+									mes "我不知道你能帶多少掉落，但我要越多越好。可以請你帶 10 個 ^FF0000未知的碎片^000000 和 20 個 ^FF0000生鏽的螺絲^000000 嗎？";
+									callsub S_Quest,13100,13099;
+								}
+							}
+						}
+					}
+				}
+			}
+			else if (para_110lv01 < 5) {
+				mes "魔物研究委託對你似乎太簡單了。";
+				next;
+				mes "[明敏]";
+				mes "我無能為力，因為這是伊甸園的規定。";
+				next;
+				mes "[明敏]";
+				mes "有人強烈希望你解決你的委託。";
+			}
+			else {
+				cutin "min01",0;
+				mes "契約已終止。"+ strcharinfo(0) +"完成研究的報酬。^FF0000我會把未完成的研究從你的任務清單刪除。^000000";
+				para_110lv01 = 6;
+				next;
+				callsub S_Hunting,
+					13067,200000,"幽靈劍士",
+					13069,200000,"卡利斯格",
+					13071,200000,"邪骸浪人",
+					13073,300000,"狂暴邪惡箱",
+					13075,300000,"死亡魔書",
+					13077,300000,"鴞裊男爵";
+				callsub S_Gathering,13079,300000,"血跡書頁",7449,20;
+				callsub S_Hunting,
+					13081,180000,"黑暗捕蟲堇妖",
+					13083,180000,"豬籠草",
+					13085,180000,"那迦",
+					13087,180000,"變異蜈蚣幼蟲",
+					13089,180000,"獨角飛馬";
+				callsub S_Gathering,13091,180000,"魔力長角",6023,20;
+				callsub S_Hunting,
+					13093,200000,"狂暴木乃伊",
+					13095,200000,"葛斐尼亞探險",
+					13097,300000,"朱佩羅斯";
+				callsub S_Gathering,13099,200000,"未知的碎片與生鏽的螺絲",7094,10,7317,20;
+				mes "[明敏]";
+				mes "有點不方便。我會在公開場合 ^FF0000再次^000000 客氣地讀給你聽。";
+				next;
+				mes "[明敏]";
+				mes "總之"+ strcharinfo(0) +"謝謝你幫我開始研究。";
+				next;
+				cutin "min03",0;
+				mes "[明敏]";
+				mes "別擔心，若我們在伊甸園外見面，或你跟人說我對你好，我會把你當奴隸對待。";
+				emotion ET_BLABLA;
+				next;
+				cutin "min01",0;
+				mes "[明敏]";
+				mes "現在對你好，不代表我們自動變成朋友。";
+			}
+			break;
+		case 2:
+			if (para_110lv01 == 5)
+				mes "你想知道什麼嗎？我忙著研究。";
+			else
+				mes "適合研究的好日子。跟夠聰明的人說話總是有趣。";
+			while(1) {
+				next;
+				switch( select( "^0000ff朋友^000000 的故事", "想研究的東西", "橘色鬍鬚黏黏菇……", "結束對話" ) ) {
+					mes "[明敏]";
+				case 1:
+					if (para_110lv01 < 5) {
+						cutin "min02",0;
+						mes "我帶著這項委託來到伊甸園後，看到一張熟悉的臉。就是 ^ff0000羅特爾特^000000。";
+						next;
+						mes "[明敏]";
+						mes "我以前加入過研究稀有魔物的社團。聽說後來變成公會，總之我在那遇見他。";
+						next;
+						mes "[明敏]";
+						mes "我看起來比較年輕，但我像他姊姊。那個社團發生過好多事。不過不該一直講下去。有空再告訴你。";
+					}
+					else if (para_110lv01 == 5) {
+						cutin "min03",0;
+						mes "我帶著這項委託來到伊甸園後，看到一張熟悉的臉。看到入口附近白頭髮的 ^FF0000羅特爾特^000000 了嗎？";
+						next;
+						mes "[明敏]";
+						mes "現在他長大了……以前老跟著我叫姊姊。對了，那個老是黏著他的藍帽子傢伙去哪了？他們吵架了嗎？";
+						next;
+						mes "[明敏]";
+						mes "那個藍帽子……在社團時就很煩。再見到我可能會揍他……";
+					}
+					else {
+						cutin "min02",0;
+						mes "研究時我偶爾會跟羅特爾特聊天。自從我離開公會後，有好多話想說。";
+						next;
+						mes "[明敏]";
+						mes "我想公會應該還在，畢竟我在時成員就很多。";
+						next;
+						mes "[明敏]";
+						mes "我甚至聽說藍帽子那傢伙當上公會長了。想像那個傻瓜當會長，呵呵呵呵。";
+					}
+					continue;
+				case 2:
+					if (para_110lv01 < 5) {
+						cutin "min01",0;
+						mes "我研究魔物。尤其是特徵、個性、脾臟、出沒地，以及與其他魔物的關係等等。";
+					}
+					else if (para_110lv01 == 5) {
+						cutin "min03",0;
+						mes "研究這些魔法物品，遠不只是擁有它們而已。";
+						next;
+						mes "[明敏]";
+						mes "目前計畫是這樣。從魔力長角抽出的魔力，用碎片與螺絲壓縮。再輸入血跡書頁寫下的古代資訊。";
+						next;
+						mes "[明敏]";
+						mes "我希望做出某種可手持的小型儲存裝置。";
+						next;
+						mes "[明敏]";
+						mes "研究完成我就發財了！我確定。";
+					}
+					else {
+						cutin "min01",0;
+						mes "還記得我提過的私人研究嗎？即使我努力開發也不容易……";
+						next;
+						mes "[明敏]";
+						mes "我試著做出能握在手中的魔法裝置。";
+						next;
+						mes "[明敏]";
+						mes "不。我不能為此放棄。我一定會做出來。";
+					}
+					continue;
+				case 3:
+					if (para_110lv01 < 5) {
+						cutin "min02",0;
+						mes "橘色蘑菇？我不知道。";
+					}
+					else if (para_110lv01 == 5) {
+						cutin "min01",0;
+						mes "別擔心。好吧，也許該擔心，因為蘑菇可能在你體內生長。你若幫我研究，我就幫你除掉。拖太久會很危險。";
+					}
+					else {
+						cutin "min02",0;
+						mes "……橘色香菇黏黏菇？";
+						next;
+						mes "[明敏]";
+						mes "讓我看看。可能有危險。";
+						next;
+						mes "[明敏]";
+						mes "你幫我研究，我也幫你！我會除掉你的蘑菇孢子感染。";
+						next;
+						mes "[明敏]";
+						mes "......";
+						next;
+						cutin "min03",0;
+						mes "[明敏]";
+						mes "……嘻嘻……";
+						emotion ET_SMILE;
+						next;
+						mes "[明敏]";
+						mes "哼，你太天真了。你真信了？黏糊糊……某種蘑菇在你體內長？哈哈哈";
+						next;
+						mes "[明敏]";
+						mes "只是玩笑。朋友之間的小玩笑。";
+						next;
+						mes "[明敏]";
+						mes "若你生氣了我抱歉。你太好騙了……";
+						next;
+						emotion ET_SMILE;
+						mes "[明敏]";
+						mes "你比我想的更好玩。別擔心。那種蘑菇根本不存在。";
+					}
+					continue;
+				case 4:
+					if (para_110lv01 == 5) {
+						cutin "min01",0;
+						mes "請幫我，要研究的東西好多。";
+					}
+					else {
+						cutin "min02",0;
+						mes "希望你玩得開心";
+					}
+				}
+				break;
+			}
+		}
+	}
+	close2;
+	cutin "",255;
+	end;
+
+S_Quest:
+	if (isbegin_quest(getarg(0)))
+		erasequest getarg(0);
+	setquest getarg(1);
+	if (getarg(2,0))
+		getexp getarg(2),getarg(3);
+	return;
+S_Hunting:
+	.@total = getargcount();
+	for ( .@i = 0; .@i < .@total; .@i += 3 ) {
+		.@quest_id = getarg(.@i);
+		switch( checkquest(.@quest_id,HUNTING) ) {
+		case -1:
+			if (checkquest(.@quest_id+1) > -1)
+				erasequest (.@quest_id+1);
+			continue;
+		case 2:
+			mes "[明敏]";
+			mes "你已完成關於"+ getarg(.@i+2) +"。謝謝。";
+			getexp 700000,getarg(.@i+1);
+			break;
+		case 0:
+		case 1:
+			mes "[明敏]";
+			mes "我會把"+ getarg(.@i+2) +"的研究從委託清單移除。";
+		}
+		erasequest .@quest_id;
+		next;
+	}
+	return;
+S_Gathering:
+	.@quest_id = getarg(0);
+	if (isbegin_quest(.@quest_id) > 0) {
+		if (getarg(5,0))
+			.@count_item2 = countitem(getarg(5));
+		mes "[明敏]";
+		if (countitem(getarg(3)) >= getarg(4) && .@count_item2 >= getarg(6,0)) {
+			if (.@count_item2)
+				mes "你已完成關於"+ callfunc("F_ItemCn_All",getarg(3)) +"和"+ callfunc("F_ItemCn_All",getarg(5)) +"。謝謝。";
+			else
+				mes "你已完成關於"+ callfunc("F_ItemCn_All",getarg(3)) +"。謝謝。";
+			delitem getarg(3),getarg(4);
+			if (getarg(5,0))
+				delitem getarg(5),getarg(6);
+			getexp 700000,getarg(1);
+		}
+		else {
+			if (getarg(5,0))
+				mes "我會把"+  callfunc("F_ItemCn_All",getarg(3)) +"和"+ callfunc("F_ItemCn_All",getarg(5)) +"的研究從委託清單移除。";
+			else
+				mes "我會把"+  callfunc("F_ItemCn_All",getarg(3)) +"的研究從委託清單移除。";
+		}
+		erasequest .@quest_id;
+		next;
+	}
+	else if (isbegin_quest(.@quest_id+1) > 0)
+		erasequest (.@quest_id+1);
+	return;
+}

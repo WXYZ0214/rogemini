@@ -1,0 +1,650 @@
+//===== 掛機任務看板 ==========================================
+//= VIP 每日任務：五選一抽任務，依難度 +1／+2 小時掛機（每日最多 20 次）
+//= 總剩餘掛機時間上限 12 小時（伺服器硬上限 + 腳本檢查）
+//= 掛機剩餘時間：帳號共用（#autofarm_remain_sec），同帳號任一角完成任務皆加同一池
+//= 與 VIP 經驗每日任務 (vip_daily_quest.txt) 分開
+//============================================================
+
+// 每日重置帳號任務變數
+function	script	af_quest_daily_reset	{
+	.@today = gettime(DT_YYYYMMDD);
+	if (#af_quest_ymd != .@today) {
+		#af_quest_ymd = .@today;
+		#af_quest_done_cnt = 0;
+		#af_quest_done_mask = 0;
+		#af_quest_active_id = 0;
+		#af_quest_progress = 0;
+		#af_quest_kill_target = 0;
+		#af_quest_visit_ok = 0;
+		#af_quest_reward_sec = 0;
+	}
+	return;
+}
+
+function	script	af_quest_is_done	{
+	.@id = getarg(0);
+	if (.@id < 1 || .@id > 30) return 1;
+	return ((#af_quest_done_mask >> (.@id - 1)) & 1);
+}
+
+function	script	af_quest_mark_done	{
+	.@id = getarg(0);
+	if (.@id < 1 || .@id > 30) return;
+	#af_quest_done_mask = #af_quest_done_mask | (1 << (.@id - 1));
+	return;	// 2026-11-22 must return (falling off end of a function ends the caller script)
+}
+
+// 今日完成題數：直接數完成紀錄位元（取代 #af_quest_done_cnt，2026-10-24）
+function	script	af_quest_done_count	{
+	.@c = 0;
+	for (.@i = 1; .@i <= 30; .@i++)
+		if ((#af_quest_done_mask >> (.@i - 1)) & 1) .@c++;
+	return .@c;
+}
+
+function	script	af_quest_get_name	{
+	switch (getarg(0)) {
+		case 1: return "雜貨店補貨";
+		case 2: return "旅館補給";
+		case 3: return "空瓶回收";
+		case 4: return "廚房備料";
+		case 5: return "果凍訂單";
+		case 6: return "拜訪卡普拉";
+		case 7: return "南門巡邏";
+		case 8: return "西門傳令";
+		case 9: return "廣場傳話";
+		case 10: return "裝備店問候";
+		case 11: return "波利驅逐";
+		case 12: return "小雞牧場";
+		case 13: return "瓢蟲狩獵";
+		case 14: return "綠蒼蠅清剿";
+		case 15: return "殭屍墓園";
+		case 16: return "螃蟹灘";
+		case 17: return "海葵淺灘";
+		case 18: return "邪惡浣熊";
+		case 19: return "魔術螳螂";
+		case 20: return "獸人戰士";
+		case 21: return "艾爾瑪湖妖";
+		case 22: return "小惡魔林";
+		case 23: return "波利蘋果";
+		case 24: return "果凍材料";
+		case 25: return "空瓶收集";
+		case 26: return "胡蘿蔔籃";
+		case 27: return "蛋殼收集";
+		case 28: return "絨毛回收";
+		case 29: return "蘑菇採集";
+		case 30: return "毒魔菇孢";
+	}
+	return "未知任務";
+}
+
+function	script	af_quest_get_type	{
+	switch (getarg(0)) {
+		case 1: case 2: case 3: case 4: case 5: return 1;
+		case 6: case 7: case 8: case 9: case 10: return 3;
+		case 11: case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19: case 20: case 21: case 22: return 2;
+		case 23: case 24: case 25: case 26: case 27: case 28: case 29: case 30: return 1;
+	}
+	return 0;
+}
+
+function	script	af_quest_get_target	{
+	switch (getarg(0)) {
+		case 1: case 2: return 501;
+		case 3: case 25: return 713;
+		case 4: case 26: return 515;
+		case 5: case 24: return 909;
+		case 11: return 1002;
+		case 12: return 1008;
+		case 13: return 1049;
+		case 14: return 1001;
+		case 15: return 1015;
+		case 16: return 1074;
+		case 17: return 1068;
+		case 18: return 1057;
+		case 19: return 1139;
+		case 20: return 1028;
+		case 21: return 1140;
+		case 22: return 1155;
+		case 23: return 529;
+		case 27: return 935;
+		case 28: return 914;
+		case 29: return 921;
+		case 30: return 932;
+	}
+	return 0;
+}
+
+function	script	af_quest_get_amount	{
+	switch (getarg(0)) {
+		case 1: return 5;
+		case 2: return 10;
+		case 3: case 25: return 8;
+		case 4: case 26: return 10;
+		case 5: case 23: case 24: case 27: return 10;
+		case 28: case 29: return 8;
+		case 30: return 6;
+		case 11: case 12: case 13: case 14: return 15;
+		case 15: case 16: case 17: case 18: return 12;
+		case 19: case 20: case 21: case 22: return 10;
+	}
+	return 0;
+}
+
+function	script	af_quest_get_minbl	{
+	switch (getarg(0)) {
+		case 11: case 12: case 13: return 1;
+		case 14: case 15: return 21;
+		case 16: case 17: case 18: return 41;
+		case 19: case 20: case 22: return 61;
+		case 21: return 81;
+	}
+	return 1;
+}
+
+function	script	af_quest_get_maxbl	{
+	switch (getarg(0)) {
+		case 11: case 12: case 13: return 25;
+		case 14: case 15: return 40;
+		case 16: case 17: case 18: return 60;
+		case 19: case 20: case 22: return 80;
+		case 21: return 999;
+	}
+	return 999;
+}
+
+// 獎勵秒數：簡單 +1 小時，費時/較難 +2 小時
+function	script	af_quest_get_reward_sec	{
+	switch (getarg(0)) {
+		case 2: case 5: case 14: case 15: case 16: case 17: case 18:
+		case 19: case 20: case 21: case 22: case 26: case 27: case 30:
+			return 7200;
+	}
+	return 3600;
+}
+
+function	script	af_quest_reward_label	{
+	.@sec = callfunc("af_quest_get_reward_sec", getarg(0));
+	if (.@sec >= 7200) return "+2小時";
+	return "+1小時";
+}
+
+function	script	af_quest_diff_label	{
+	.@sec = callfunc("af_quest_get_reward_sec", getarg(0));
+	if (.@sec >= 7200) return "費時";
+	return "簡單";
+}
+
+function	script	af_quest_reward_text	{
+	.@sec = getarg(0, 3600);
+	if (.@sec >= 7200) return "2 小時";
+	return "1 小時";
+}
+
+function	script	af_quest_desc	{
+	.@id = getarg(0);
+	.@type = callfunc("af_quest_get_type", .@id);
+	.@target = callfunc("af_quest_get_target", .@id);
+	.@amt = callfunc("af_quest_get_amount", .@id);
+	if (.@type == 1) {
+		.@name$ = getitemname(.@target);
+		if (.@name$ == "null" || .@name$ == "") .@name$ = "道具(" + .@target + ")";
+		return "繳交 " + .@amt + " 個 " + .@name$;
+	}
+	if (.@type == 2) {
+		.@mob$ = getmonsterinfo(.@target, MOB_NAME);
+		return "擊殺 " + .@amt + " 隻 " + .@mob$;
+	}
+	if (.@type == 3) {
+		switch (.@id) {
+			case 6: return "前往北門卡普拉（城門北側，卡普拉職員旁，約 151,326）踩點";
+			case 7: return "前往南門出口（城門南側，約 156,22）踩點";
+			case 8: return "前往西門出口（城門西側，約 22,203）踩點";
+			case 9: return "前往中央廣場（普隆德拉中央，約 155,183）踩點";
+			case 10: return "前往武器店區（裝備店一帶，約 175,220）踩點";
+		}
+	}
+	return "";
+}
+
+function	script	af_quest_can_level	{
+	.@id = getarg(0);
+	.@bl = BaseLevel;
+	if (.@bl < callfunc("af_quest_get_minbl", .@id)) return 0;
+	// 81 等以上忽略等級上限（2026-10-24）
+	if (.@bl < 81 && .@bl > callfunc("af_quest_get_maxbl", .@id)) return 0;
+	return 1;
+}
+
+function	script	af_quest_clear_active	{
+	#af_quest_active_id = 0;
+	#af_quest_progress = 0;
+	#af_quest_kill_target = 0;
+	#af_quest_visit_ok = 0;
+	#af_quest_reward_sec = 0;
+	return;
+}
+
+// 交任務邏輯（僅回傳狀態碼，不在 callfunc 內 mes/next，避免對話卡住）
+// 0=成功加時 1=成功但已滿12h -1=無進行中 -2=今日已完成 -3=資料異常 -4=今日20次滿
+// -5=道具設定異常 -6=道具不足 -7=擊殺設定異常 -8=擊殺不足 -9=尚未踩點 -10=加時失敗
+function	script	af_quest_try_complete	{
+	callfunc "af_quest_daily_reset";
+	.@id = getarg(0);
+	if (.@id <= 0)
+		.@id = #af_quest_active_id;
+	if (.@id <= 0 || #af_quest_active_id != .@id)
+		return -1;
+	if (callfunc("af_quest_is_done", .@id)) {
+		callfunc "af_quest_clear_active";
+		return -2;
+	}
+	.@type = callfunc("af_quest_get_type", .@id);
+	.@target = callfunc("af_quest_get_target", .@id);
+	.@need = callfunc("af_quest_get_amount", .@id);
+	if (.@type <= 0)
+		return -3;
+
+	if (callfunc("af_quest_done_count") >= 20)
+		return -4;
+
+	if (.@type == 1) {
+		if (.@need <= 0 || .@target <= 0)
+			return -5;
+		if (countitem(.@target) < .@need)
+			return -6;
+	}
+	else if (.@type == 2) {
+		if (.@need <= 0 || .@target <= 0)
+			return -7;
+		if (#af_quest_progress < .@need)
+			return -8;
+	}
+	else if (.@type == 3) {
+		if (#af_quest_visit_ok != .@id)
+			return -9;
+	}
+
+	.@reward = #af_quest_reward_sec;
+	if (.@reward <= 0)
+		.@reward = callfunc("af_quest_get_reward_sec", .@id);
+
+	.@remain = autofarm_remaintime(getcharid(0));
+	// VIP 每日不限時時 remaintime=-1，改看帳號池 #autofarm_remain_sec（硬上限 12h）
+	.@pool = #autofarm_remain_sec;
+	if (.@pool < 0) .@pool = 0;
+	if ((.@remain >= 0 && .@remain >= 43200) || .@pool >= 43200) {
+		if (.@type == 1)
+			delitem .@target, .@need;
+		callfunc "af_quest_clear_active";
+		callfunc "af_quest_mark_done", .@id;
+		#af_quest_done_cnt = #af_quest_done_cnt + 1;
+		@af_qc_reward = 0;
+		return 1;
+	}
+
+	if (.@type == 1)
+		delitem .@target, .@need;
+
+	.@pool_before = #autofarm_remain_sec;
+	.@ok = autofarm_addtime(.@reward, getcharid(0));
+	.@pool_after = #autofarm_remain_sec;
+	if (!.@ok || .@pool_after <= .@pool_before) {
+		@af_qc_reward = 0;
+		return -10;
+	}
+
+	callfunc "af_quest_mark_done", .@id;
+	#af_quest_done_cnt = #af_quest_done_cnt + 1;
+	callfunc "af_quest_clear_active";
+	@af_qc_reward = .@reward;
+	return 0;
+}
+
+function	script	af_quest_set_pick	{
+	switch (getarg(0)) {
+		case 1: #af_quest_pick1 = getarg(1); return;
+		case 2: #af_quest_pick2 = getarg(1); return;
+		case 3: #af_quest_pick3 = getarg(1); return;
+		case 4: #af_quest_pick4 = getarg(1); return;
+		case 5: #af_quest_pick5 = getarg(1); return;
+	}
+	return;
+}
+
+function	script	af_quest_get_pick	{
+	switch (getarg(0)) {
+		case 1: return #af_quest_pick1;
+		case 2: return #af_quest_pick2;
+		case 3: return #af_quest_pick3;
+		case 4: return #af_quest_pick4;
+		case 5: return #af_quest_pick5;
+	}
+	return 0;
+}
+
+function	script	af_quest_pick_five	{
+	.@pool_cnt = 0;
+	for (.@i = 1; .@i <= 30; .@i++) {
+		if (callfunc("af_quest_is_done", .@i)) continue;
+		if (!callfunc("af_quest_can_level", .@i)) continue;
+		.@pool_cnt = .@pool_cnt + 1;
+		.@pool[.@pool_cnt] = .@i;
+	}
+	if (.@pool_cnt <= 0) return 0;
+
+	.@pick_cnt = .@pool_cnt;
+	if (.@pick_cnt > 5)
+		.@pick_cnt = 5;
+
+	for (.@p = 1; .@p <= .@pick_cnt; .@p++) {
+		if (.@pool_cnt > 1)
+			.@idx = rand(1, .@pool_cnt);
+		else
+			.@idx = 1;
+		.@qid = .@pool[.@idx];
+		callfunc "af_quest_set_pick", .@p, .@qid;
+		.@pool[.@idx] = .@pool[.@pool_cnt];
+		.@pool_cnt = .@pool_cnt - 1;
+	}
+	return .@pick_cnt;
+}
+
+prontera,143,165,4	script	掛機任務看板	874,{
+	callfunc "F_Rank_GreetOnTouch";
+	callsub S_BoardMenu;
+	close;
+
+OnInit:
+	waitingroom "掛機任務看板", 0;
+	end;
+
+// 選單必須在 NPC 本體 callsub 執行；放在 function script + callfunc 會間歇性 mes/next/select 失效
+S_BoardMenu:
+	callfunc "af_quest_daily_reset";
+	.@vip = callfunc("get_vip_level");
+	if (.@vip < 1) {
+		mes "[掛機任務看板]";
+		mes "僅 VIP 會員可使用。";
+		next;
+		return;
+	}
+
+	while (true) {
+		.@has_active = (#af_quest_active_id > 0);
+		.@remain$ = callfunc("autofarm_time_text", autofarm_remaintime(getcharid(0)));
+		mes "[掛機任務看板]";
+		mes "會員狀態：" + (.@vip >= 4 ? "VIP" : "普通玩家");
+		mes "掛機剩餘（帳號共用）：" + .@remain$;
+		mes "今日任務：" + callfunc("af_quest_done_count") + " / 20 次";
+		mes "^777777簡單任務 +1 小時／費時或較難 +2 小時^000000";
+		mes "總上限：12 小時";
+		if (.@has_active) {
+			.@reward = #af_quest_reward_sec;
+			if (.@reward <= 0)
+				.@reward = callfunc("af_quest_get_reward_sec", #af_quest_active_id);
+			mes "^FF8800進行中：^000000" + callfunc("af_quest_get_name", #af_quest_active_id);
+			mes callfunc("af_quest_desc", #af_quest_active_id);
+			mes "獎勵：掛機 +" + callfunc("af_quest_reward_text", .@reward);
+			if (callfunc("af_quest_get_type", #af_quest_active_id) == 2)
+				mes "進度：" + #af_quest_progress + " / " + callfunc("af_quest_get_amount", #af_quest_active_id);
+			else if (callfunc("af_quest_get_type", #af_quest_active_id) == 3) {
+				if (#af_quest_visit_ok == #af_quest_active_id)
+					mes "^00AA00已踩點，可在此交任務。^000000";
+				else
+					mes "^777777尚未踩點，請依說明前往目標地點。^000000";
+			}
+		}
+		next;
+
+		if (.@has_active) {
+			.@sel = select(
+				"完成當前任務",
+				"放棄當前任務",
+				"離開"
+			);
+			if (.@sel == 1) {
+				.@qid = #af_quest_active_id;
+				// rAthena 正規流程：先 close2 關閉對話框，再 delitem／加時（否則背包刷新會打掉按鈕）
+				// 交完後 mes → next → select 重開對話，不可 close2 後只 dispbottom 就 continue
+				close2;
+				.@rc = callfunc("af_quest_try_complete", .@qid);
+				mes "[掛機任務看板]";
+				switch (.@rc) {
+				case 0:
+					mes "^00AA00任務完成！^000000";
+					mes "掛機時間 +" + callfunc("af_quest_reward_text", @af_qc_reward);
+					.@rm = autofarm_remaintime(getcharid(0));
+					if (.@rm < 0)
+						mes "今日已完成：" + callfunc("af_quest_done_count") + " / 20 次｜帳號池 " + (#autofarm_remain_sec / 3600) + " 小時（上限12）";
+					else
+						mes "今日已完成：" + callfunc("af_quest_done_count") + " / 20 次｜剩餘：" + callfunc("autofarm_time_text", .@rm);
+					break;
+				case 1:
+					mes "任務已結算（已達 12 小時上限，無法再加時）。";
+					mes "今日進度 +1。";
+					break;
+				case -1:
+					mes "目前沒有進行中的任務。";
+					break;
+				case -2:
+					mes "此任務今日已完成，無法重複領獎。";
+					break;
+				case -3:
+					mes "任務資料異常，請放棄後重新抽取。";
+					break;
+				case -4:
+					mes "今日獎勵次數已滿（20/20）。";
+					break;
+				case -5:
+				case -7:
+					mes "任務設定異常，請聯絡 GM。";
+					break;
+				case -6:
+					mes "道具不足，無法完成。";
+					break;
+				case -8:
+					mes "擊殺進度不足（" + #af_quest_progress + " / " + callfunc("af_quest_get_amount", .@qid) + "）。";
+					break;
+				case -9:
+					mes "尚未踩點，請依說明前往目標地點。";
+					break;
+				case -10:
+					mes "加時失敗，任務未結算，請再試一次或聯絡 GM。";
+					break;
+				default:
+					mes "交任務時發生未知錯誤。";
+					break;
+				}
+				next;
+				if (select("繼續", "離開") == 2)
+					return;
+				continue;
+			}
+			if (.@sel == 2) {
+				callfunc "af_quest_clear_active";
+				mes "[掛機任務看板]";
+				mes "已放棄當前任務。";
+				next;
+				continue;
+			}
+			return;
+		}
+
+		if (callfunc("af_quest_done_count") >= 20) {
+			mes "[掛機任務看板]";
+			mes "今日任務獎勵次數已滿，明天再來吧！";
+			close;
+		}
+
+		.@sel = select(
+			"抽選任務（五選一）",
+			"離開"
+		);
+		if (.@sel == 2) return;
+
+		.@n = callfunc("af_quest_pick_five");
+		if (.@n <= 0) {
+			mes "[掛機任務看板]";
+			mes "今天沒有可接的任務了（可能都已完成或等級不符）。";
+			next;
+			continue;
+		}
+
+		.@menu$ = "";
+		for (.@p = 1; .@p <= .@n; .@p++) {
+			.@qid = callfunc("af_quest_get_pick", .@p);
+			if (.@qid <= 0) continue;
+			.@menu$ = .@menu$ + "[" + callfunc("af_quest_diff_label", .@qid) + "] "
+				+ callfunc("af_quest_get_name", .@qid)
+				+ " (" + callfunc("af_quest_reward_label", .@qid) + "):";
+		}
+		.@menu$ = .@menu$ + "重新抽選:離開";
+		.@pick = select(.@menu$);
+
+		if (.@pick > .@n + 1) return;
+		if (.@pick == .@n + 1) continue;
+
+		.@qid = callfunc("af_quest_get_pick", .@pick);
+		if (.@qid <= 0 || callfunc("af_quest_is_done", .@qid)) {
+			mes "[掛機任務看板]";
+			mes "任務選項已失效，請重新抽選。";
+			next;
+			continue;
+		}
+
+		mes "[掛機任務看板]";
+		mes "^0055FF" + callfunc("af_quest_get_name", .@qid) + "^000000";
+		mes callfunc("af_quest_desc", .@qid);
+		mes "難度：" + callfunc("af_quest_diff_label", .@qid);
+		mes "獎勵：掛機 +" + callfunc("af_quest_reward_text", callfunc("af_quest_get_reward_sec", .@qid));
+		next;
+		if (select("接取此任務:返回") == 2) continue;
+
+		#af_quest_active_id = .@qid;
+		#af_quest_progress = 0;
+		#af_quest_visit_ok = 0;
+		#af_quest_reward_sec = callfunc("af_quest_get_reward_sec", .@qid);
+		if (callfunc("af_quest_get_type", .@qid) == 2)
+			#af_quest_kill_target = callfunc("af_quest_get_target", .@qid);
+		else
+			#af_quest_kill_target = 0;
+
+		mes "[掛機任務看板]";
+		mes "任務已接取！完成後回來領取掛機時間。";
+		if (callfunc("af_quest_get_type", .@qid) == 3) {
+			mes "^777777提示：走近目標地點會自動提示踩點成功。^000000";
+			mes callfunc("af_quest_desc", .@qid);
+		}
+		close;
+	}
+	return;
+
+S_BoardLeave:
+	return;
+}
+
+// 拜訪任務踩點（3×3 觸發區；踩到會 dispbottom 提示）
+function	script	af_quest_visit_touch	{
+	callfunc "af_quest_daily_reset";
+	.@id = getarg(0);
+	if (#af_quest_active_id != .@id)
+		return;
+	if (#af_quest_visit_ok == .@id)
+		return;
+	#af_quest_visit_ok = .@id;
+	switch (.@id) {
+		case 6: .@hint$ = "北門卡普拉（151,326）"; break;
+		case 7: .@hint$ = "南門出口（156,22）"; break;
+		case 8: .@hint$ = "西門出口（22,203）"; break;
+		case 9: .@hint$ = "中央廣場（155,183）"; break;
+		case 10: .@hint$ = "武器店區（175,220）"; break;
+		default: .@hint$ = callfunc("af_quest_get_name", .@id); break;
+	}
+	dispbottom "掛機任務：已到達「" + .@hint$ + "」，請回任務看板（普隆德拉 139,166）交任務。";
+	return;
+}
+
+prontera,151,326,0	script	AFQuestVisit#kafra	-1,3,3,{
+OnTouch:
+	callfunc "af_quest_visit_touch", 6;
+	end;
+}
+
+prontera,156,22,0	script	AFQuestVisit#south	-1,3,3,{
+OnTouch:
+	callfunc "af_quest_visit_touch", 7;
+	end;
+}
+
+prontera,22,203,0	script	AFQuestVisit#west	-1,3,3,{
+OnTouch:
+	callfunc "af_quest_visit_touch", 8;
+	end;
+}
+
+prontera,155,183,0	script	AFQuestVisit#square	-1,3,3,{
+OnTouch:
+	callfunc "af_quest_visit_touch", 9;
+	end;
+}
+
+prontera,175,220,0	script	AFQuestVisit#weapon	-1,3,3,{
+OnTouch:
+	callfunc "af_quest_visit_touch", 10;
+	end;
+}
+
+// 活動_怪物Zeny加成／月圓中秋 暫撤時 stub（恢復 scripts_custom 載入該檔時須刪除本段）
+function	script	event_zeny_bonus_onkill	{
+	return;
+}
+function	script	midautumn_onkill	{
+	return;
+}
+// midautumn event unloaded: keep call sites from Function not found
+function	script	midautumn_event_active	{
+	return 0;
+}
+function	script	midautumn_donate_extra	{
+	return 0;
+}
+
+// 全服唯一 OnNPCKillEvent 入口（VIP每日／掛機看板／活動Zeny 一併處理，避免佇列滿）
+-	script	掛機任務擊殺計數	-1,{
+OnNPCKillEvent:
+	callfunc "adv_book_onkill";
+	callfunc "vip_daily_quest_onkill";
+	callfunc "event_zeny_bonus_onkill";
+	callfunc "midautumn_onkill";
+	callfunc "suit_boss_drop_onkill";
+	callfunc "sr_rift_drop_onkill";
+	callfunc "dsm_medal_onkill";
+	callfunc "job3rd_cert_onkill";
+	callfunc "job4th_cert_onkill";
+	callfunc "story_rift_onkill";
+	callfunc "F_MobBook_OnKill";
+	callfunc "soul_quest_onkill";
+
+	.@vip = callfunc("get_vip_level");
+	if (.@vip < 1) end;
+	callfunc "af_quest_daily_reset";
+	if (#af_quest_active_id <= 0) end;
+	if (callfunc("af_quest_get_type", #af_quest_active_id) != 2) end;
+	if (#af_quest_kill_target <= 0) end;
+	if (killedrid != #af_quest_kill_target) end;
+
+	.@need = callfunc("af_quest_get_amount", #af_quest_active_id);
+	if (#af_quest_progress >= .@need) end;
+
+	#af_quest_progress = #af_quest_progress + 1;
+	if (#af_quest_progress >= .@need) {
+		.@reward = #af_quest_reward_sec;
+		if (.@reward <= 0)
+			.@reward = callfunc("af_quest_get_reward_sec", #af_quest_active_id);
+		dispbottom "掛機任務達成！回任務看板領取 +" + callfunc("af_quest_reward_text", .@reward) + " 掛機時間。";
+	} else {
+		dispbottom "掛機任務進度：" + #af_quest_progress + "/" + .@need;
+	}
+	end;
+}

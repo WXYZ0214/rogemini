@@ -1,0 +1,77 @@
+//============================================================
+// 無限道具登入補發 + 升級獎勵
+// 功能1: 玩家登入時檢查身上是否有無限翅膀／無限集中藥水／無限紅水, 沒有就補發
+// 功能2: 等級達到60級時, 可用無限紅水(39001)換無限赤水(39002)
+// 道具: 39001 無限紅水, 39002 無限赤水, 39004 無限蒼蠅翅膀, 39005 無限蝴蝶翅膀
+//       39006 無限集中藥水（每人一支；新建角 start_items＋登入補發）
+// 註: 無限白水(39003)由商城販售；39007／39008 覺醒／波色克僅建檔，任務稍後掛
+//============================================================
+
+-	script	無限道具登入補發	-1,{
+OnPCLoginEvent:
+	// 無限翅膀 + 無限集中藥水（每人一支，遺失則補）
+	setarray .@items[0], 39004, 39005, 39006;
+	.@count = getarraysize(.@items);
+	.@given = 0;
+
+	for (.@i = 0; .@i < .@count; .@i++) {
+		.@itemid = .@items[.@i];
+		// 檢查身上是否沒有此道具
+		if (countitem(.@itemid) == 0) {
+			// 檢查背包空間
+			if (checkweight(.@itemid, 1)) {
+				getitem .@itemid, 1;
+				.@given++;
+			}
+		}
+	}
+
+	// 補發無限紅水(39001): 只補發給等級未達60且尚未領過赤水獎勵的玩家
+	if (BaseLevel < 60 && infinite_orange_reward == 0 && countitem(39001) == 0) {
+		if (checkweight(39001, 1)) {
+			getitem 39001, 1;
+			.@given++;
+		}
+	}
+
+	// 登入時檢查: 等級已達60但尚未領過赤水獎勵, 直接補發
+	// 額外檢查: 已領過但身上沒有赤水也沒有紅水時, 補發赤水(防遺失)
+	if (BaseLevel >= 60 && (infinite_orange_reward == 0 || countitem(39002) == 0)) {
+		// 先刪除身上的無限紅色藥水, 騰出空間和重量
+		if (countitem(39001) > 0)
+			delitem 39001, countitem(39001);
+		// 刪除後再檢查背包空間
+		if (checkweight(39002, 1)) {
+			getitem 39002, 1;
+			infinite_orange_reward = 1;
+			.@given++;
+			dispbottom "已達60級，自動兌換升級獎勵：無限赤色藥水";
+		} else {
+			dispbottom "背包已滿，請清出空間後重新登入領取60級升級獎勵";
+		}
+	}
+
+	// 如果有補發道具, 提示玩家
+	if (.@given > 0) {
+		dispbottom "已補發 " + .@given + " 個無限道具";
+	}
+	end;
+
+OnPCBaseLvUpEvent:
+	// 等級達到60級時, 發放升級獎勵: 無限赤色藥水, 並刪除無限紅色藥水
+	// 用 >= 60 避免跳級(59->61)時錯過事件
+	if (BaseLevel >= 60 && infinite_orange_reward == 0) {
+		// 先刪除身上的無限紅色藥水, 騰出空間和重量
+		if (countitem(39001) > 0)
+			delitem 39001, countitem(39001);
+		// 刪除後再檢查背包空間
+		if (checkweight(39002, 1)) {
+			getitem 39002, 1;
+			infinite_orange_reward = 1;
+			dispbottom "恭喜達到60級！獲得升級獎勵：無限赤色藥水";
+		} else {
+			dispbottom "背包已滿，請清出空間後重新登入領取60級升級獎勵";
+		}
+	}
+	end;
+}

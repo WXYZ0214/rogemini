@@ -1,0 +1,40 @@
+//===== rAthena Script =======================================
+//= Sample: Getiteminfo
+//===== By: ==================================================
+//= Lupus
+//===== Last Updated: ========================================
+//= 20140208
+//===== Description: ========================================= 
+//= Demonstrates the 'getiteminfo' command.
+//============================================================
+
+prontera,156,179,6	script	test_getiteminfo	117,{
+	switch( select( "道具 ID", "aegis 道具 name", "english 道具 name" ) ) {
+	case 1:
+		mes "請 enter an 道具 ID.";
+		input .@value;
+
+		// This line uses an INTERNAL function of your client to show 道具 name by its ID!
+		// ^nItemID^XXXX -> Item Name
+		mes "Item ID: " + .@value + " ^nItemID^" + .@value;
+
+		mes "Current 道具 info:";
+		for(.@id = 0; .@id <= 18; .@id++)
+			mes " getiteminfo(" + .@value + "," + .@id + ") = " + getiteminfo(.@value,.@id);
+		關閉;
+	case 2:
+		mes "請 enter an english 道具 name.";
+		input .@value$;
+		mes "english 道具 name: " + .@value$;
+		打破;
+	case 3:
+		mes "請 enter an aegis 道具 name.";
+		input .@value$;
+		mes "aegis 道具 name: " + .@value$;
+		打破;
+	}
+	mes "Current 道具 info:";
+	for(.@id = 0; .@id <= 18; .@id++)
+		mes " getiteminfo(" + .@value$ + "," + .@id + ") = " + getiteminfo(.@value$,.@id);
+	關閉;
+}

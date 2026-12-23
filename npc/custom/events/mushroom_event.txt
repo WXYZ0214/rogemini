@@ -1,0 +1,91 @@
+//===== rAthena 腳本 ========================================= 
+//= 尋找蘑菇
+//===== 作者: ================================================== 
+//= Mysterious
+//===== 目前版本: ============================================= 
+//= 3.6a
+//===== 相容於: =============================================== 
+//= rAthena 專案
+//===== 說明: ================================================= 
+//= 尋找蘑菇 - 隨機數量的蘑菇會在隨機地圖中出現。
+//= 玩家需要找到這些蘑菇並擊殺它們來獲得獎品！
+//===== 額外說明: =============================================
+//= 3.0 完全功能，重寫腳本。[Mysterious]
+//= 3.6a 稍微編輯。[Euphy]
+//============================================================ 
+
+-	script	尋找蘑菇#mush	-1,{
+OnTalk:
+	mes "[ 尋找蘑菇 ]";
+	if (.status == 1) {
+		.@count = mobcount( .event_map$, strnpcinfo(0) + "::OnMobKilled" );
+		if (.@count > 0) {
+			mes "在 " + .event_map$ + " 還有 " + .@count + " 個蘑菇！";
+			mes "找到並擊殺蘑菇來獲得 " + getitemname(.prize) + "！";
+			close;
+		}
+		.event_map$ = "";
+		.status = 0;
+		stopnpctimer;
+		mes "所有蘑菇都被擊殺了？";
+	}
+	mes "目前沒有活動！";
+	if (.status || getgmlevel() < .GM) close;
+	mes "開始活動？";
+	next;
+	if (select("- 否:- 是") == 1) close;
+	donpcevent strnpcinfo(0) + "::OnClock0930";
+	mes "[ 尋找蘑菇 ]";
+	mes "活動已開始！";
+	close;
+
+OnInit:
+	.prize = 39117;	// 獎勵物品 ID（星芒碎片）
+	.amount = 3;	// 獎勵物品數量
+	.GM = 60;		// 存取 NPC 所需的 GM 等級
+	setarray .maps_list$[0],"izlude","geffen","morocc","prontera"; // 可能的地圖
+	end;
+
+OnClock0930:
+OnClock1930:
+	if (.status) end;
+	.status = 1;
+	initnpctimer;	// 計時 1 小時，到期自動結束（OnTimer3600000）
+	.@spawn = rand(1,10);	// 要生成多少蘑菇？
+	.event_map$ = .maps_list$[ rand(getarraysize(.maps_list$)) ];
+	.@label$ = strnpcinfo(0) + "::OnMobKilled";
+	killmonster .event_map$, .@label$;
+	monster .event_map$,0,0,"請不要殺我！",1084,.@spawn, .@label$;
+	announce "尋找蘑菇：總共 " + .@spawn + " 個蘑菇已在 " + .event_map$ + " 出現！請直接前往該地圖獵殺（可至普隆德拉 prontera 164,147 找時段活動總管查詢）！擊殺獎勵：星芒碎片＋遊戲積分+2！",0;
+	sleep 2500;
+	announce "尋找蘑菇：每擊殺一個蘑菇將獲得 " + getitemname(.prize) + "！",0;
+	end;
+
+OnMobKilled:
+	if (playerattached() == 0)
+		end;
+	getitem .prize, .amount;
+	.@gp = 2;
+	#GAME_POINT += .@gp;
+	dispbottom "尋找蘑菇：遊戲積分 +" + .@gp + "（目前 " + #GAME_POINT + "）", 0xFFCC00;
+	.@spawn = mobcount( .event_map$, strnpcinfo(0) + "::OnMobKilled" );
+	if (.@spawn > 0)
+		announce "[ " + strcharinfo(0) + " ] 擊殺了一個蘑菇。現在還剩 " + .@spawn + " 個蘑菇。",bc_map;
+	else {
+		announce "尋找蘑菇活動已結束。所有蘑菇都已被擊殺。",0;
+		.status = 0;
+		.event_map$ = "";
+		stopnpctimer;
+	}
+	end;
+
+OnTimer3600000:
+	stopnpctimer;
+	if (.status != 1) end;
+	// killmonster 依標籤清除，不會觸發 OnMobKilled（不發獎）
+	killmonster .event_map$, strnpcinfo(0) + "::OnMobKilled";
+	announce "尋找蘑菇活動時間已到，剩餘的蘑菇已消失。",0;
+	.status = 0;
+	.event_map$ = "";
+	end;
+}

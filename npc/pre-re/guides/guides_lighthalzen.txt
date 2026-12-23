@@ -1,0 +1,227 @@
+//===== rAthena Script =======================================
+//= Lighthalzen Guides
+//===== By: ==================================================
+//= MasterOfMuppets; L0ne_W0lf
+//===== Current Version: =====================================
+//= 1.2
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= [Official Conversion]
+//= Guides for the City of Lighthalzen
+//===== Additional Comments: =================================
+//= 1.0 First Version [MasterOfMuppets]
+//= 1.1 Removed Duplicates [Silent]
+//= 1.2 Rescripted to official 10.3 standards. [L0ne_W0lf]
+//============================================================
+
+lighthalzen,207,310,5	script	Guide#lhz::LhzGuide	852,{
+	cutin "ein_soldier",2;
+	mes "[萊特海姆導覽員]";
+	mes "歡迎來到 萊特海姆，";
+	mes "企業城邦。";
+	mes "如果您需要任何";
+	mes "城市導覽，請隨時";
+	mes "問我，我會";
+	mes "盡力協助您。";
+	set .@loop1,1;
+	while (.@loop1) {
+		next;
+		switch(select("城市導覽:移除小地圖標記:公告.:取消")) {
+		case 1:
+			mes "[萊特海姆導覽員]";
+			mes "請注意我";
+			mes "負責提供";
+			mes "關於萊特海姆";
+			mes "西區的資訊。現在，請";
+			mes "選擇您想";
+			mes "了解更多的地方。";
+			if (.@compass_check == 0) {
+				next;
+				mes "[萊特海姆導覽員]";
+				mes "但在那之前，";
+				mes "您要我";
+				mes "標記地點";
+				mes "到您的小地圖上嗎？";
+				next;
+				if (select("是。:否。") == 1) set .@compass_check,1;
+			}
+			set .@loop2,1;
+			while(.@loop2) {
+				if (.@wait_button_chk == 0) set .@wait_button_chk,1;
+				else next;
+				switch(select("^FF0000雷肯貝爾企業^000000:火車站:警察局:銀行:飯店:機場:商人公會:珠寶店:武器店:百貨公司:取消")) {
+				case 1:
+					mes "[萊特海姆導覽員]";
+					mes "雷肯貝爾企業，";
+					mes "修瓦爾茲共和國";
+					mes "最大的公司，";
+					mes "城市的";
+					mes "萊特海姆西北方。您不會錯過";
+					mes "那棟總部大樓的。";
+					if (.@compass_check)
+						viewpoint 1,102,247,2,0xFF0000;
+					break;
+				case 2:
+					mes "[萊特海姆導覽員]";
+					mes "火車站位於";
+					mes "城市的";
+					mes "那裡有";
+					mes "直達艾因布羅克的鐵路。";
+					if (.@compass_check)
+						viewpoint 1,233,164,3,0xFF00FF;
+					break;
+				case 3:
+					mes "[萊特海姆導覽員]";
+					mes "我們的警察局就在";
+					mes "城市中心北方。";
+					mes "請隨時";
+					mes "舉報任何可疑";
+					mes "人物和";
+					mes "活動，或任何問題。";
+					if (.@compass_check)
+						viewpoint 1,236,276,4,0x99FFFF;
+					break;
+				case 4:
+					mes "[萊特海姆導覽員]";
+					mes "銀行位於";
+					mes "就在";
+					mes "萊特海姆警察局對面，";
+					mes "仔細想想，";
+					mes "這是個不錯的主意。^FFFFFFspacer^000000";
+					if (.@compass_check)
+						viewpoint 1,198,257,5,0x0000FF;
+					break;
+				case 5:
+					mes "[萊特海姆導覽員]";
+					mes "我們的飯店位於";
+					mes "南廣場中央。";
+					mes "由於其優質的服務和";
+					mes "豪華的住宿，";
+					mes "這家飯店非常受歡迎。";
+					if (.@compass_check)
+						viewpoint 1,159,133,6,0x00FF00;
+					break;
+				case 6:
+					mes "[萊特海姆導覽員]";
+					mes "機場在";
+					mes "中央大道的西邊。";
+					mes "您可以搭乘飛艇";
+					mes "前往修瓦爾茲共和國";
+					mes "境內的任何地方。";
+					if (.@compass_check)
+						viewpoint 1,267,75,7,0x00FF00;
+					break;
+				case 7:
+					mes "[萊特海姆導覽員]";
+					mes "商人公會在";
+					mes "萊特海姆的";
+					mes "西南部。";
+					if (.@compass_check)
+						viewpoint 1,74,53,8,0xFF99FF;
+					break;
+				case 8:
+					mes "[萊特海姆導覽員]";
+					mes "珠寶店";
+					mes "位於";
+					mes "南廣場的西邊。";
+					if (.@compass_check)
+						viewpoint 1,93,110,9,0xFF9900;
+					break;
+				case 9:
+					mes "[萊特海姆導覽員]";
+					mes "武器店";
+					mes "位於";
+					mes "中央大道的盡頭。";
+					mes "如果您認真";
+					mes "在這裡冒險的話，";
+					mes "至少值得一看。";
+					if (.@compass_check)
+						viewpoint 1,196,46,10,0x330033;
+					break;
+				case 10:
+					mes "[萊特海姆導覽員]";
+					mes "百貨公司";
+					mes "位於";
+					mes "萊特海姆中央，是最大";
+					mes "且最方便的";
+					mes "購物場所，幾乎什麼都有。";
+					if (.@compass_check)
+						viewpoint 1,199,163,11,0xFFFF00;
+					break;
+				case 11:
+					mes "[萊特海姆導覽員]";
+					mes "請要求我''移除";
+					mes "小地圖標記''如果您";
+					mes "不再希望顯示";
+					mes "地點標記";
+					mes "在您的小地圖上。";
+					set .@loop2,0;
+				}
+			}
+			break;
+		case 2:
+			viewpoint 2,102,247,2,0xFF0000;
+			viewpoint 2,233,164,3,0xFF00FF;
+			viewpoint 2,236,276,4,0x99FFFF;
+			viewpoint 2,198,257,5,0x0000FF;
+			viewpoint 2,159,133,6,0x00FF00;
+			viewpoint 2,267,75,7,0x00FF00;
+			viewpoint 2,74,53,8,0xFF99FF;
+			viewpoint 2,93,110,9,0xFF9900;
+			viewpoint 2,196,46,10,0x330033;
+			viewpoint 2,199,163,11,0xFFFF00;
+			set .@compass_check,0;
+			break;
+		case 3:
+			mes "[萊特海姆導覽員]";
+			mes "魔法和科技的";
+			mes "進步讓我們能夠";
+			mes "更新我們的資訊";
+			mes "系統，可以在";
+			mes "您的小地圖上標記地點";
+			mes "方便導航。";
+			next;
+			mes "[萊特海姆導覽員]";
+			mes "您的小地圖位於";
+			mes "螢幕右上角";
+			mes "。如果您看不到";
+			mes "請按 Ctrl + Tab";
+			mes "鍵或點擊基本資訊視窗中的''地圖''按鈕。";
+			next;
+			mes "[萊特海姆導覽員]";
+			mes "在小地圖上，";
+			mes "點擊''+''和''-''";
+			mes "符號來放大和";
+			mes "縮小您的小地圖。我們";
+			mes "希望您享受";
+			mes "在萊特海姆。";
+			break;
+		case 4:
+			mes "[萊特海姆導覽員]";
+			mes "萊特海姆被";
+			mes "一條貫穿中央的";
+			mes "鐵路分為";
+			mes "東區和西區。";
+			mes "總是有守衛";
+			mes "在監視以保護治安。";
+			next;
+			mes "[萊特海姆導覽員]";
+			mes "請隨時";
+			mes "舉報任何可疑";
+			mes "活動或人物。";
+			mes "我們希望您享受";
+			mes "我們美麗的城市，冒險者。";
+			close2;
+			set .@loop1,0;
+		}
+	}
+	cutin "ein_soldier",255;
+	end;
+}
+
+lighthalzen,220,311,3	duplicate(LhzGuide)	導覽員#2lhz	852
+
+lighthalzen,154,100,5	duplicate(LhzGuide)	導覽員#3lhz	852
+
+lighthalzen,307,224,3	duplicate(LhzGuide)	導覽員#4lhz	852

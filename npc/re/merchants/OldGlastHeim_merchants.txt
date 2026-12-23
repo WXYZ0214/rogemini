@@ -1,0 +1,657 @@
+//===== rAthena Script =======================================
+//= Enchants NPCs.
+//===== Description: =========================================
+//= Temporal Boots enchants NPCs.
+//===== Changelogs: ==========================================
+//= 1.0 First Version merged from idathena.
+//=     Credit exneval. [Capuche]
+//============================================================
+
+// Merchant
+//============================================================
+glast_01,210,273,5	script	Hugin's Butler#pa0829	1_F_04,{
+	if (0) {
+OnInit:
+		if (compare(strnpcinfo(0), "#craft") || compare(strnpcinfo(0), "#bio5"))
+			waitingroom strnpcinfo(1), 0;
+		end;
+	}
+	disable_items;
+	if (MaxWeight - Weight < 1000) {
+		mes "你的背包太重了。減輕一些負重再回來。";
+		close;
+	}
+	mes "[胡金的管家]";
+	mes "用時光結晶可以換各種時光戰靴。挑一件你想要的吧。";
+	next;
+	switch( select( "取消", "購買時光戰靴（需要 1 個時光結晶）", "升級時光戰靴（需要 5 個時光結晶）", "升級改造戰靴（需要 5 個時光結晶）" ) ) {
+	case 1:
+		mes "[胡金的管家]";
+		mes "想回來隨時都可以。";
+		close;
+	case 2:
+		if (countitem(6607) > 0) {
+			mes "[胡金的管家]";
+			mes "拿好這雙時光戰靴。用 5 個時光結晶就能升級時光戰靴。";
+			delitem 6607,1;// Temporal_Crystal
+			getitem 2499,1;// Temporal_Boots
+			close;
+		}
+		mes "[胡金的管家]";
+		mes "你的時光結晶不夠。到舊古拉旅行時多收集一些再回來。";
+		close;
+	case 3:
+		setarray .@equip_type[0],
+			22000,	// Temporal_STR_Boots
+			22001,	// Temporal_INT_Boots
+			22002,	// Temporal_AGI_Boots
+			22003,	// Temporal_VIT_Boots
+			22004,	// Temporal_DEX_Boots
+			22005;	// Temporal_LUK_Boots
+		break;
+	case 4:
+		setarray .@equip_type[0],
+			22107,	// Modified_STR_Boots
+			22108,	// Modified_INT_Boots
+			22109,	// Modified_AGI_Boots
+			22110,	// Modified_VIT_Boots
+			22111,	// Modified_DEX_Boots
+			22112;	// Modified_LUK_Boots
+		break;
+	}
+	if (!getequipisequiped(EQI_SHOES)) {
+		mes "[胡金的管家]";
+		mes "只能升級你正在穿著的道具。";
+		mes "請穿上想升級的^0000FF時光戰靴^000000，然後再跟我說話。";
+		close;
+	}
+	if (getequipid(EQI_SHOES) != 2499) {
+		mes "[胡金的管家]";
+		mes "你沒有穿著時光戰靴。穿好之後再來找我。";
+		close;
+	}
+	if (countitem(6607) < 5) {
+		mes "[胡金的管家]";
+		mes "時光結晶不足。升級需要 5 個時光結晶。";
+		close;
+	}
+	mes "[胡金的管家]";
+	mes "你可以用^0000FF1 雙時光戰靴和 5 個時光結晶^000000換下列道具之一。^FF0000新道具不會保留原本的精煉等級^000000。";
+	next;
+	.@s = select( "取消", "力量戰靴", "智力戰靴", "敏捷戰靴", "體力戰靴", "靈巧戰靴", "幸運戰靴" ) - 2;
+	if (.@s == -1) {
+		mes "[胡金的管家]";
+		mes "想回來隨時都可以。";
+		close;
+	}
+	setarray .@type$[0], "力量", "智力", "敏捷", "體力", "靈巧", "幸運";
+	mes "[胡金的管家]";
+	mes "你確定要購買時光^FF0000" + .@type$[.@s] + "^000000戰靴嗎？售出概不退換。";
+	next;
+	if (select( "再想一想", "是的，我確定。" ) == 1) {
+		mes "[胡金的管家]";
+		mes "好，確定之後再回來。";
+		close;
+	}
+	mes "[胡金的管家]";
+	mes "戰靴已依你的要求完成升級。";
+	if (getequipid(EQI_SHOES) == 2499) {
+		delequip EQI_SHOES;
+		delitem 6607,5;// Temporal_Crystal
+		getitem .@equip_type[.@s],1;
+	}
+	close;
+}
+
+// Enchant and Socket NPC
+//============================================================
+glast_01,212,273,4	script	Hugin's Magician#pa0829	1_F_01,{
+	if (0) {
+OnInit:
+		if (compare(strnpcinfo(0), "#craft") || compare(strnpcinfo(0), "#bio5"))
+			waitingroom strnpcinfo(1), 0;
+		end;
+	}
+	disable_items;
+	if (MaxWeight - Weight < 1000) {
+		mes "你的背包太重了。減輕一些負重再回來。";
+		close;
+	}
+	mes "[胡金的魔法師]";
+	mes "你是來為時光戰靴附魔的。注意：有插槽的戰靴無法附魔，而且只能對你正在穿著的戰靴進行。";
+	next;
+	if (select( "附魔是怎麼運作的？", "為我的時光戰靴賦予效果" ) == 1) {
+		mes "[胡金的魔法師]";
+		mes "在時光旅行中你可以持續取得^0000FF凝結的魔力^000000。";
+		next;
+		mes "[胡金的魔法師]";
+		mes "我可以依你持有的數量，為時光戰靴附魔。^0000FF一般型戰靴不行^000000。只有那 6 種擴充版戰靴可以。";
+		next;
+		mes "[胡金的魔法師]";
+		mes "不過，一旦為道具打洞，就無法再附魔。務必記住。";
+		next;
+		mes "[胡金的魔法師]";
+		mes "我不會隨機給效果。你可以自己選想要的效果。";
+		next;
+		mes "[胡金的魔法師]";
+		mes "當然只限第 4 個插槽。一開始效果較弱，之後可以再加強。";
+		next;
+		mes "[胡金的魔法師]";
+		mes "要做到最終選項強化，會需要更多凝結的魔力。別忘了。";
+		next;
+		mes "[胡金的魔法師]";
+		mes "當第 4 槽完成最佳選項後，可以用……某種代價～為第 3 槽加上隨機加成效果。";
+		next;
+		mes "[胡金的魔法師]";
+		mes "另外，就算附魔失敗也不會失去道具，卡片和精煉也保證保留。但我們無法初始化附魔。";
+		next;
+		mes "[胡金的魔法師]";
+		mes "呼……";
+		mes "總之，基本附魔說明就到這裡。接下來你自己試試吧。";
+		close;
+	}
+	if (!getequipisequiped(EQI_SHOES)) {
+		mes "[胡金的魔法師]";
+		mes "你有穿著那件道具嗎？";
+		close;
+	}
+	.@equip_id = getequipid(EQI_SHOES);
+
+	setarray .@enchant_1[0],4808,4832,4814,4741,4869,4752;// Fighting_Spirit4	Expert_Archer1	Spell2	Vitality2	DelayafterAttack1Lv	Luck3
+	setarray .@enchant_2[0],4820,4833,4813,4742,4872,4753;// Fighting_Spirit5	Expert_Archer2	Spell3	Vitality3	DelayafterAttack2Lv	Luck4
+	setarray .@enchant_3[0],4821,4834,4812,4861,4873,4754;// Fighting_Spirit6	Expert_Archer3	Spell4	MHP1		DelayafterAttack3Lv	Luck5
+	setarray .@enchant_4[0],4822,4835,4826,4862,4881,4755;// Fighting_Spirit7	Expert_Archer4	Spell5	MHP2		DelayafterAttack4Lv	Luck6
+	setarray .@enchant_cost[0],1,4,15,30,10;
+
+	switch(.@equip_id) {
+	case 22000:	// Temporal_STR_Boots
+	case 22001:	// Temporal_INT_Boots
+	case 22002:	// Temporal_AGI_Boots
+	case 22003:	// Temporal_VIT_Boots
+	case 22004:	// Temporal_DEX_Boots
+	case 22005:	// Temporal_LUK_Boots
+
+	case 22107:	// Modified_STR_Boots
+	case 22108:	// Modified_INT_Boots
+	case 22109:	// Modified_AGI_Boots
+	case 22110:	// Modified_VIT_Boots
+	case 22111:	// Modified_DEX_Boots
+	case 22112:	// Modified_LUK_Boots
+		.@equip_name$ = getequipname(EQI_SHOES);
+		setarray .@card[0],
+			getequipcardid(EQI_SHOES,0),
+			getequipcardid(EQI_SHOES,1),
+			getequipcardid(EQI_SHOES,2),
+			getequipcardid(EQI_SHOES,3);
+		copyarray .@equip_card[0], .@card[0], 4;	// for final check
+		.@equip_refine = getequiprefinerycnt(EQI_SHOES);
+
+		if (.@card[2] > 0) {
+			mes "[胡金的魔法師]";
+			mes "這雙戰靴已超過附魔上限。無法再附魔了。";
+			close;
+		}
+		if (.@card[3] == 0) {// 4th slot 1st try enchanting
+			.@cost = .@enchant_cost[0];
+			mes "[胡金的魔法師]";
+			mes "想為^0000FF" + .@equip_name$ + "^000000?";
+			mes "第一次附魔需要^0000FF" + .@cost + "^000000個凝結的魔力。";
+			next;
+			.@s = select( "放棄", "鬥志", "射擊", "魔法", "體力", "攻擊速度", "幸運" ) - 2;
+			if (.@s == -1) {
+				mes "[胡金的魔法師]";
+				mes "好，準備好再回來。";
+				close;
+			}
+			.@card[3] = .@enchant_1[.@s];
+			.@string$ = "enchant number ^6300001^000000.";
+		}
+		else {
+			for ( .@enchant_num = 1; .@enchant_num < 5; .@enchant_num++ ) {
+				for ( .@enchant_type = 0; .@enchant_type < 6 && .@card[3] != getd( ".@enchant_" + .@enchant_num + "[" + .@enchant_type + "]" ); .@enchant_type++ )
+					continue;
+				if (.@enchant_type < 6)
+					break;
+			}
+			if (.@enchant_num == 5) {
+				mes "[胡金的魔法師]";
+				mes "發生了異常狀況。";
+				close;
+			}
+			.@cost = .@enchant_cost[.@enchant_num];
+
+			mes "[胡金的魔法師]";
+			if (.@enchant_num == 4) {
+				.@card[2] = callfunc("F_Rand",4875,4876,4877,4878,4879,4880);// Bear's_Power, Runaway_Magic, Speed_Of_Light, Muscle_Fool, Hawkeye, Lucky_Day
+				.@string$ = "^990000Bonus effect ^000000 upgrade.";
+				mes "第 4 槽已強化到最終選項。要為第 3 槽加上隨機加成嗎？需要^0000ff" + .@cost + "^000000個凝結的魔力。";
+			}
+			else {
+				.@number = .@enchant_num + 1;
+				.@card[3] = getd( ".@enchant_" + (.@enchant_num+1) + "[" + .@enchant_type + "]" );
+				.@string$ = "enchant number ^630000" + .@number + "^000000.";
+				mes "將^0000FF" + .@equip_name$ + "^000000的第 4 槽附魔為^0000FF" + .@number + "^000000等級效果。需要^0000FF" + .@cost + "^000000個凝結的魔力。";
+			}
+			next;
+			if (select("放棄","效果強化！") == 1) {
+				mes "[胡金的魔法師]";
+				mes "好，準備好再回來。";
+				close;
+			}
+		}
+		if (countitem(6608) < .@cost) {
+			mes "[胡金的魔法師]";
+			mes "嗯，你還少" + (.@cost - countitem(6608)) + "個凝結的魔力。多收集一些，我們再談更多附魔。";
+			close;
+		}
+		specialeffect2 EF_REPAIRWEAPON;
+		delitem 6608,.@cost;// Coagulated_Spell
+
+		// anti-hack
+		if (callfunc("F_IsEquipIDHack", EQI_SHOES, .@equip_id) || callfunc("F_IsEquipCardHack", EQI_SHOES, .@equip_card[0], .@equip_card[1], .@equip_card[2], .@equip_card[3]) || callfunc("F_IsEquipRefineHack", EQI_SHOES, .@equip_refine))
+			close;
+
+		mes "[胡金的魔法師]";
+		mes "嘗試" + .@string$;
+		// 2026-12-13 enchant_keep3: edit card slots in place (old delequip+getitem2 wiped random options/bound/grade/unique id)
+		.@ek_ix = getequipidx(EQI_SHOES);
+		if (.@ek_ix < 0 || getequipid(EQI_SHOES) != .@equip_id) {
+			mes "裝備已變更，請聯絡 GM。";
+			close;
+		}
+		unequipidx .@ek_ix;
+		.@ek_fail = 0;
+		setarray .@ek_c[0], .@card[0], .@card[1], .@card[2], .@card[3];
+		for (.@ek_k = 0; .@ek_k < 4; ++.@ek_k) {
+			if (getinventoryinfo(.@ek_ix, 6 + .@ek_k) != .@ek_c[.@ek_k]) {
+				if (setinventoryinfo(.@ek_ix, 6 + .@ek_k, .@ek_c[.@ek_k], 4) != 1) {
+					.@ek_fail = 1;
+					logmes "enchant_keep3 FAIL idx=" + .@ek_ix + " slot=" + .@ek_k + " card=" + .@ek_c[.@ek_k];
+				}
+			}
+		}
+		if (.@ek_fail)
+			mes "部分卡槽寫入失敗，請聯絡 GM（已記錄）。";
+		close;
+	default:
+		mes "[胡金的魔法師]";
+		mes "這件道具不適合這種附魔。";
+		mes "記住，只有那 6 種時光戰靴可以附魔。";
+		close;
+	}
+}
+
+glast_01,210,270,0	script	Hugin's Craftsman#pa0829	4_F_JOB_BLACKSMITH,{
+	if (0) {
+OnInit:
+		if (compare(strnpcinfo(0), "#craft") || compare(strnpcinfo(0), "#bio5"))
+			waitingroom strnpcinfo(1), 0;
+		end;
+	}
+	disable_items;
+	if (MaxWeight - Weight < 1000) {
+		mes "你的背包太重了。減輕一些負重再回來。";
+		close;
+	}
+	mes "[胡金的工匠]";
+	mes "準備 ^0000FF5 個時光結晶^000000 即可為穿戴中的進階時光戰靴打洞（^FF0000有機率失敗並損壞道具^000000）。要試試嗎？";
+	next;
+	if (select( "取消", "賭一把，試著打洞" ) == 1) {
+		mes "[胡金的工匠]";
+		mes "好，想回來隨時都可以。";
+		close;
+	}
+	if (!getequipisequiped(EQI_SHOES)) {
+		mes "[胡金的工匠]";
+		mes "你確定有穿著那件道具嗎？";
+		close;
+	}
+	.@equip_id = getequipid(EQI_SHOES);
+	switch(.@equip_id) {
+	case 22000:	callsub( S_Slot,22006 );	// Temporal_STR_Boots
+	case 22001:	callsub( S_Slot,22009 );	// Temporal_INT_Boots
+	case 22002:	callsub( S_Slot,22010 );	// Temporal_AGI_Boots
+	case 22003:	callsub( S_Slot,22007 );	// Temporal_VIT_Boots
+	case 22004:	callsub( S_Slot,22008 );	// Temporal_DEX_Boots
+	case 22005:	callsub( S_Slot,22011 );	// Temporal_LUK_Boots
+
+	case 22107:	callsub( S_Slot,22113 );	// Modified_STR_Boots
+	case 22108:	callsub( S_Slot,22114 );	// Modified_INT_Boots
+	case 22109:	callsub( S_Slot,22115 );	// Modified_AGI_Boots
+	case 22110:	callsub( S_Slot,22116 );	// Modified_VIT_Boots
+	case 22111:	callsub( S_Slot,22117 );	// Modified_DEX_Boots
+	case 22112:	callsub( S_Slot,22118 );	// Modified_LUK_Boots
+	default:
+		mes "[胡金的工匠]";
+		mes "不對！我們需要^0000FF進階時光戰靴^000000！要有^0000FF屬性效果且尚未打洞^000000的那種！";
+		close;
+	}
+
+S_Slot:
+	.@equip_id = getequipid(EQI_SHOES);
+	mes "[胡金的工匠]";
+	mes "而且^FF0000一旦失敗，所有附魔或精煉都會消失。^000000";
+	mes "還是要冒險嗎？";
+	next;
+	if (select( "取消", "我可以接受！" ) == 1) {
+		mes "[胡金的工匠]";
+		mes "好，想回來隨時都可以。";
+		close;
+	}
+	mes "[胡金的工匠]";
+	mes "再說一次，^FF0000那個魔法師不會為已打洞的道具附魔。^000000";
+	mes "還是要繼續嗎？";
+	next;
+	if (select( "取消", "我明白了。試著打洞吧。" ) == 1) {
+		mes "[胡金的工匠]";
+		mes "好，想回來隨時都可以。";
+		close;
+	}
+	if (countitem(6607) < 5) {
+		mes "[胡金的工匠]";
+		mes "你必須帶^0000FF5 個時光結晶^000000來。天下沒有白吃的午餐……";
+		close;
+	}
+	delitem 6607,5;// Temporal_Crystal
+	if (getequipid(EQI_SHOES) == .@equip_id) {
+		delequip EQI_SHOES;
+		if (rand(1,100) < 50) {
+			mes "[胡金的工匠]";
+			mes "啊啊啊，失敗了。下次加油。";
+			specialeffect2 EF_PHARMACY_FAIL;
+			close;
+		}
+		mes "[胡金的工匠]";
+		mes "成功了！拿去吧。";
+		specialeffect2 EF_MAXPOWER;
+		getitem getarg(0),1;
+	}
+	close;
+}
+
+// Temporal shoes slotted - npc enchant
+glast_01,184,283,4	script	Dark magic master#pa082	1_F_01,{
+	disable_items;
+	if ((MaxWeight - Weight) < 1000) {
+		mes "你的背包太重了。減輕一些負重再回來。";
+		close;
+	}
+	if (checkweight(1201,1) == 0) {
+		mes "你好像帶太多東西了。先放一些進倉庫再回來。";
+		close;
+	}
+	// requirements
+	.@coagulated_id = 6608;// Coagulated_Spell
+	.@polluted_id = 6755;// Polluted_Spell
+	.@cost_zeny = 100000;
+
+	mes "[黑暗魔法大師]";
+	mes "我只處理有插槽的時光戰靴。";
+	next;
+	if (select( "附魔是怎麼運作的？", "為我的時光戰靴賦予效果" ) == 1) {
+		mes "[黑暗魔法大師]";
+		mes "基本問題去問胡金的魔法大師。我想談更深的附魔話題。";
+		next;
+		mes "[黑暗魔法大師]";
+		mes "我需要 4 樣東西。^0000ff" + callfunc("F_InsertComma",.@cost_zeny) + ", " + callfunc("F_OGH_ItemCn",.@polluted_id) + ", " + callfunc("F_OGH_ItemCn",.@coagulated_id) + "、時光戰靴（插槽）系列^000000。若你一樣都沒有，我也幫不了你。";
+		next;
+		mes "[黑暗魔法大師]";
+		mes "這是我的小嗜好……用受污染與凝結的魔力，為有插槽的時光戰靴附魔。";
+		next;
+		mes "[黑暗魔法大師]";
+		mes "當然，你想一次又一次附魔時，必須承受更高的損毀風險。";
+		next;
+		mes "[黑暗魔法大師]";
+		mes "附魔順序與胡金魔法大師相同。請參考他的說明。";
+		close;
+	}
+	.@equip_id = getequipid(EQI_SHOES);
+
+	switch(.@equip_id) {
+	case 22006:	// Temporal_Str_Boots_
+	case 22007:	// Temporal_Vit_Boots_
+	case 22008:	// Temporal_Dex_Boots_
+	case 22009:	// Temporal_Int_Boots_
+	case 22010:	// Temporal_Agi_Boots_
+	case 22011:	// Temporal_Luk_Boots_
+	case 22113:	// Modified_Str_Boots_
+	case 22114:	// Modified_Int_Boots_
+	case 22115:	// Modified_Agi_Boots_
+	case 22116:	// Modified_Vit_Boots_
+	case 22117:	// Modified_Dex_Boots_
+	case 22118:	// Modified_Luk_Boots_
+		break;
+	case -1:
+		mes "[黑暗魔法大師]";
+		mes "你有穿著那件道具嗎？";
+		close;
+	default:
+		mes "[黑暗魔法大師]";
+		mes "這件道具不適合這種附魔。記住，只有那 6 種有插槽的時光戰靴可以做隱藏附魔……";
+		close;
+	}
+	// enchants ID
+	setarray .@enchant_1[0],4808,4832,4814,4741,4869,4752;// Fighting_Spirit4	Expert_Archer1	Spell2	Vitality2	DelayafterAttack1Lv	Luck3
+	setarray .@enchant_2[0],4820,4833,4813,4742,4872,4753;// Fighting_Spirit5	Expert_Archer2	Spell3	Vitality3	DelayafterAttack2Lv	Luck4
+	setarray .@enchant_3[0],4821,4834,4812,4861,4873,4754;// Fighting_Spirit6	Expert_Archer3	Spell4	MHP1		DelayafterAttack3Lv	Luck5
+	setarray .@enchant_4[0],4822,4835,4826,4862,4881,4755;// Fighting_Spirit7	Expert_Archer4	Spell5	MHP2		DelayafterAttack4Lv	Luck6
+
+	// requirements amount
+	setarray .@en_amount_coag[0],3,10,20,40,50;
+	setarray .@en_amount_polluted[0],1,2,4,7,10;
+
+	// (custom) chances of success (official value unknown)
+	setarray .@chances[0],100,70,70,70,70;
+
+	// data of item equipped
+	.@equip_name$ = getequipname(EQI_SHOES);
+	setarray .@card[0],
+		getequipcardid(EQI_SHOES,0),
+		getequipcardid(EQI_SHOES,1),
+		getequipcardid(EQI_SHOES,2),
+		getequipcardid(EQI_SHOES,3);
+	copyarray .@equip_card[0], .@card[0], 4;
+	.@equip_refine = getequiprefinerycnt(EQI_SHOES);
+
+	if (.@card[2] > 0) {
+		mes "[黑暗魔法大師]";
+		mes "這雙戰靴已超過附魔上限。無法再附魔了。";
+		close;
+	}
+	if (.@card[3] == 0) {// 4th slot 1st try enchanting
+		.@amount_coag = .@en_amount_coag[0];
+		.@amount_poll = .@en_amount_polluted[0];
+
+		mes "[黑暗魔法大師]";
+		mes "想為^0000ff" + .@equip_name$ + "（插槽）^000000附魔嗎？第一次附魔需要^0000ff" + .@amount_poll + " " + callfunc("F_OGH_ItemCn",.@polluted_id) + ", " + .@amount_coag + " " + callfunc("F_OGH_ItemCn",.@coagulated_id) + "，以及" + callfunc("F_InsertComma",.@cost_zeny) + " zeny^000000.";
+		mes "有失敗的風險……";
+		next;
+		.@s = select( "放棄", "鬥志", "射擊", "魔法", "體力", "攻擊速度", "幸運" ) - 2;
+		if (.@s == -1) {
+			mes "[黑暗魔法大師]";
+			mes "好，準備好再回來。";
+			close;
+		}
+		.@card[3] = .@enchant_1[.@s];
+		.@string$ = "enchant number ^6300001^000000.";
+		.@num = 0;
+	}
+	else {
+		for ( .@num = 1; .@num < 5; .@num++ ) {
+			for ( .@type = 0; .@type < 6 && .@card[3] != getd( ".@enchant_" + .@num + "[" + .@type + "]" ); .@type++ )
+				continue;
+			if (.@type < 6)
+				break;
+		}
+		if (.@num == 5) {
+			mes "[黑暗魔法大師]";
+			mes "發生了異常狀況。";
+			close;
+		}
+		.@amount_coag = .@en_amount_coag[.@num];
+		.@amount_poll = .@en_amount_polluted[.@num];
+
+		mes "[黑暗魔法大師]";
+		if (.@num == 4) {
+			.@card[2] = callfunc("F_Rand",4875,4876,4877,4878,4879,4880);// Bear's_Power, Runaway_Magic, Speed_Of_Light, Muscle_Fool, Hawkeye, Lucky_Day
+			.@string$ = "^990000 Bonus effect ^000000 upgrade.";
+			mes "要為第 3 槽加上隨機加成嗎？需要^0000ff" + .@amount_poll + " " + callfunc("F_OGH_ItemCn",.@polluted_id) + ", " + .@amount_coag + " " + callfunc("F_OGH_ItemCn",.@coagulated_id) + "，以及" + callfunc("F_InsertComma",.@cost_zeny) + "Zeny^000000。但失敗風險很高……";
+		}
+		else {
+			.@level = .@num + 1;
+			.@card[3] = getd( ".@enchant_" + (.@num+1) + "[" + .@type + "]" );
+			.@string$ = "enchant number ^990000" + .@level + "^000000.";
+			mes "將^0000ff" + .@equip_name$ + "（插槽）^000000的第 4 槽附魔為^0000ff" + .@level + "^000000等級效果。需要^0000ff" + .@amount_poll + " " + callfunc("F_OGH_ItemCn",.@polluted_id) + ", " + .@amount_coag + " " + callfunc("F_OGH_ItemCn",.@coagulated_id) + "，以及" + callfunc("F_InsertComma",.@cost_zeny) + "Zeny^000000。有失敗的風險……";
+		}
+		next;
+		if (select( "放棄", "效果強化！" ) == 1) {
+			mes "[黑暗魔法大師]";
+			mes "好，準備好再回來。";
+			close;
+		}
+	}
+	if (countitem(.@coagulated_id) < .@amount_coag) {
+		mes "[黑暗魔法大師]";
+		mes "嗯，你還少" + (.@amount_coag - countitem(.@coagulated_id)) + " " + callfunc("F_OGH_ItemCn",.@coagulated_id) + "個。多收集一些，我們再談更多附魔。";
+		close;
+	}
+	if (countitem(.@polluted_id) < .@amount_poll) {
+		mes "[黑暗魔法大師]";
+		mes "嗯，你還少" + (.@amount_poll - countitem(.@polluted_id)) + " " + callfunc("F_OGH_ItemCn",.@polluted_id) + "個。多收集一些，我們再談更多附魔。";
+		close;
+	}
+	if (Zeny < .@cost_zeny) {
+		mes "[黑暗魔法大師]";
+		mes "你必須帶^0000ff" + callfunc("F_InsertComma",.@cost_zeny) + "Zeny^000000。天下沒有白吃的午餐……";
+		close;
+	}
+	delitem .@coagulated_id, .@amount_coag;
+	delitem .@polluted_id, .@amount_poll;
+	Zeny -= .@cost_zeny;
+
+	// anti-hack
+	if (callfunc("F_IsEquipIDHack", EQI_SHOES, .@equip_id) || callfunc("F_IsEquipCardHack", EQI_SHOES, .@equip_card[0], .@equip_card[1], .@equip_card[2], .@equip_card[3]) || callfunc("F_IsEquipRefineHack", EQI_SHOES, .@equip_refine))
+		close;
+
+	if (.@chances[.@num] < rand(1,100)) {
+		delequip EQI_SHOES;
+		specialeffect2 EF_LORD;
+		mes "[黑暗魔法大師]";
+		mes "啊啊啊，失敗了。下次加油。";
+		close;
+	}
+	specialeffect2 EF_REPAIRWEAPON;
+	mes "[胡金的魔法師]";
+	mes "嘗試" + .@string$;
+	// 2026-12-13 enchant_keep3: edit card slots in place (old delequip+getitem2 wiped random options/bound/grade/unique id)
+	.@ek_ix = getequipidx(EQI_SHOES);
+	if (.@ek_ix < 0 || getequipid(EQI_SHOES) != .@equip_id) {
+		mes "裝備已變更，請聯絡 GM。";
+		close;
+	}
+	unequipidx .@ek_ix;
+	.@ek_fail = 0;
+	setarray .@ek_c[0], .@card[0], .@card[1], .@card[2], .@card[3];
+	for (.@ek_k = 0; .@ek_k < 4; ++.@ek_k) {
+		if (getinventoryinfo(.@ek_ix, 6 + .@ek_k) != .@ek_c[.@ek_k]) {
+			if (setinventoryinfo(.@ek_ix, 6 + .@ek_k, .@ek_c[.@ek_k], 4) != 1) {
+				.@ek_fail = 1;
+				logmes "enchant_keep3 FAIL idx=" + .@ek_ix + " slot=" + .@ek_k + " card=" + .@ek_c[.@ek_k];
+			}
+		}
+	}
+	if (.@ek_fail)
+		mes "部分卡槽寫入失敗，請聯絡 GM（已記錄）。";
+	close;
+}
+
+// Items exchange for card
+glast_01,216,292,5	script	Portrait collector#0002	4_M_OILMAN,{
+	disable_items;
+	if ((MaxWeight - Weight) < 1000) {
+		mes "你的背包太重了。減輕一些負重再回來。";
+		close;
+	}
+	if (checkweight(1201,1) == 0) {
+		mes "你好像帶太多東西了。先放一些進倉庫再回來。";
+		close;
+	}
+	.@coagulated_id = 6608;		// Coagulated_Spell
+	.@polluted_id = 6755;		// Polluted_Spell
+	.@white_card = 4608;		// White_Knightage_Card
+	.@khalitzburg_card = 4609;	// Khaliz_Knightage_Card
+
+	mes "[肖像收集家]";
+	mes "我已經收集肖像一年了。現在是時候讓大家看看我的收藏。";
+	next;
+	mes "[肖像收集家]";
+	mes "嘿，你有很多" + callfunc("F_OGH_ItemCn",.@polluted_id) + "或" + callfunc("F_OGH_ItemCn",.@coagulated_id) + "嗎？若有的話，要不要跟我換一張漂亮的肖像？";
+	next;
+	switch( select( "取消", "兌換成" + callfunc("F_OGH_ItemCn",.@white_card), "兌換成" + callfunc("F_OGH_ItemCn",.@khalitzburg_card) ) ) {
+	case 1:
+		mes "[肖像收集家]";
+		mes "好吧。準備好再回來。";
+		close;
+	case 2:
+		.@reward_id = .@white_card;
+		.@amount_coag = 3000;
+		.@amount_polluted = 70;
+		break;
+	case 3:
+		.@reward_id = .@khalitzburg_card;
+		.@amount_coag = 5000;
+		.@amount_polluted = 100;
+		break;
+	}
+	mes "[肖像收集家]";
+	mes "你想用" + callfunc("F_OGH_ItemCn",.@reward_id) + "?";
+	next;
+	if (countitem(.@coagulated_id) < .@amount_coag)
+		.@color$[0] = "^666666";
+	if (countitem(.@polluted_id) < .@amount_polluted)
+		.@color$[1] = "^666666";
+	switch( select( "取消", sprintf("%s%s %s^000000", .@color$[0], callfunc("F_InsertComma",.@amount_coag), callfunc("F_OGH_ItemCn",.@coagulated_id)), sprintf("%s%s %s^000000", .@color$[1], callfunc("F_InsertComma",.@amount_polluted), callfunc("F_OGH_ItemCn",.@polluted_id)) ) ) {
+	case 1:
+		mes "[肖像收集家]";
+		mes "好吧。準備好再回來。";
+		close;
+	case 2:
+		.@id = .@coagulated_id;
+		.@amount = .@amount_coag;
+		break;
+	case 3:
+		.@id = .@polluted_id;
+		.@amount = .@amount_polluted;
+		break;
+	}
+	if (countitem(.@id) < .@amount) {
+		mes "[肖像收集家]";
+		mes "嗯，你現在的咒文不夠。多收集一些再來。";
+		close;
+	}
+	mes "[肖像收集家]";
+	mes "你確定不會後悔嗎？";
+	next;
+	if (select( "取消", "確定" ) == 1) {
+		mes "[肖像收集家]";
+		mes "好吧。準備好再回來。";
+		close;
+	}
+	mes "[肖像收集家]";
+	mes "酷，那就成交。";
+	delitem .@id, .@amount;
+	getitem .@reward_id,1;
+	close;
+}
+
+// ---- 道具名稱繁體化對照（本服修改）：道具ID→客戶端中文名，查不到退回 getitemname ----
+function	script	F_OGH_ItemCn	{
+	.@id = getarg(0);
+	switch (.@id) {
+	case 4608: return "白色騎士團卡片";
+	case 4609: return "卡利斯格騎士團卡片";
+	case 6608: return "凝結的魔力";
+	case 6755: return "受汙染的魔力";
+	}
+	return getitemname(.@id);
+}

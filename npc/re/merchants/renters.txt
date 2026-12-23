@@ -1,0 +1,149 @@
+//===== rAthena Script =======================================
+//= Renters
+//===== Description: =========================================
+//= [Official Conversion]
+//= Renewal-specific breeder NPCs.
+//===== Changelogs: ==========================================
+//= 2.1 Moved some renters to a separate renewal file. [Daegaladh]
+//= 2.2 Updated to match the official scripts. [Euphy]
+//= 2.3 Added fourth class support. [Emistry]
+//============================================================
+
+// Dragon Breeder :: dragon
+//============================================================
+job3_rune01,88,62,5	script	Dragon Breeder	105,{
+	mes "[龍族飼養員]";
+	if ((eaclass()&EAJ_THIRDMASK)==EAJ_RUNE_KNIGHT) {
+		mes "歡迎光臨。你想租一隻龍嗎？";
+		next;
+		switch(select("是:否")) {
+		case 1:
+			//if (!getskilllv("RK_DRAGONTRAINING")) {
+			if (!getskilllv("KN_RIDING")) {
+				mes "[龍族飼養員]";
+				mes "請先學會如何騎乘龍。";
+				close;
+			}
+			else if (checkdragon()) {
+				mes "[龍族飼養員]";
+				mes "你已經有一隻龍了。";
+				close;
+			}
+			else if (ismounting()) {
+				mes "[龍族飼養員]";
+				mes "請先解除你的商城坐騎。";
+				close;
+			}
+			setdragon;
+			close;
+		case 2:
+			mes "[龍族飼養員]";
+			mes "這樣啊，那麼祝你今天愉快。";
+			close;
+		}
+	}
+	mes "你在這裡做什麼？";
+	mes "只有盧恩騎士可以租龍。";
+	close;
+}
+
+// Dragon/Gryphon Master :: dragon
+//============================================================
+prontera,130,213,5	script	Riding Creature Master	105,{
+	mes "[坐騎管理員]";
+	if ((eaclass()&EAJ_THIRDMASK)==EAJ_RUNE_KNIGHT) {
+		mes "歡迎光臨。你想租一隻龍嗎？";
+		next;
+		switch(select("是:否")) {
+		case 1:
+			//if (!getskilllv("RK_DRAGONTRAINING")) {
+			if (!getskilllv("KN_RIDING")) {
+				mes "[坐騎管理員]";
+				mes "請先學會如何騎乘龍。";
+				close;
+			}
+			else if (checkdragon()) {
+				mes "[坐騎管理員]";
+				mes "你已經有一隻龍了。";
+				close;
+			}
+			else if (ismounting()) {
+				mes "[坐騎管理員]";
+				mes "請先解除你的商城坐騎。";
+				close;
+			}
+			setdragon;
+			close;
+		case 2:
+			mes "[坐騎管理員]";
+			mes "這樣啊，那麼祝你今天愉快。";
+			close;
+		}
+	}
+	if ((eaclass()&EAJ_THIRDMASK)==EAJ_ROYAL_GUARD) {
+		mes "歡迎光臨。你想租一隻獅鷲嗎？";
+		next;
+		switch(select("是:否")) {
+		case 1:
+			if (!getskilllv("KN_RIDING")) {
+				mes "[坐騎管理員]";
+				mes "請先學會如何騎乘獅鷲。";
+				close;
+			}
+			else if (checkriding()) {
+				mes "[坐騎管理員]";
+				mes "你已經有一隻獅鷲了。";
+				close;
+			}
+			else if (ismounting()) {
+				mes "[坐騎管理員]";
+				mes "請先解除你的商城坐騎。";
+				close;
+			}
+			setriding;
+			close;
+		case 2:
+			mes "[坐騎管理員]";
+			mes "這樣啊，那麼祝你今天愉快。";
+			close;
+		}
+	}
+	mes "我負責提供盧恩騎士和皇家衛士坐騎。";
+	close;
+}
+geffen,100,55,3	duplicate(Riding Creature Master)	Riding Creature Master#2	105
+payon,166,102,5	duplicate(Riding Creature Master)	Riding Creature Master#3	105
+aldebaran,133,109,5	duplicate(Riding Creature Master)	Riding Creature Master#4	105
+yuno,171,187,3	duplicate(Riding Creature Master)	Riding Creature Master#5	105
+rachel,106,130,5	duplicate(Riding Creature Master)	Riding Creature Master#6	105
+
+// Peco removing NPC :: dragon
+//============================================================
+prontera,125,208,5	script	Peco Peco Remover	105,{
+	mes "[士兵]";
+	mes "如果你因為不明原因無法從大嘴鳥";
+	mes "身上下來，";
+	mes "歡迎隨時使用我的服務。";
+	if (checkriding()) {
+		next;
+		mes "[士兵]";
+		mes "你正在騎乘大嘴鳥。";
+		mes "要下來嗎？";
+		next;
+		switch(select("是:否")) {
+		case 1:
+			setriding 0;
+			mes "[士兵]";
+			mes "喂，再次用自己的";
+			mes "雙腳踩在地面上，";
+			mes "感覺如何？";
+			close;
+		case 2:
+			mes "[士兵]";
+			mes "這樣啊。如果改變主意的話，";
+			mes "歡迎隨時來找我。";
+			close;
+		}
+	}
+	close;
+}

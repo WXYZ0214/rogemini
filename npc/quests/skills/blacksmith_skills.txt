@@ -1,0 +1,669 @@
+//===== rAthena Script ======================================= 
+//= Blacksmith Skills Quests
+//===== By: ================================================== 
+//= Lupus, Reddozen, Samuray22
+//===== Current Version: ===================================== 
+//= 1.6
+//===== Compatible With: ===================================== 
+//= rAthena Project
+//===== Description: ========================================= 
+//= [Official Conversion]
+//= Quests for skills: Dubious Salesmanship, Greed
+//===== Additional Comments: ================================= 
+//= 1.6 Rescripted to Aegis 10.3 stadards. [L0ne_W0lf]
+//============================================================
+
+geffen,178,72,3	script	Akkie#qsk_bs	726,{
+	if (BaseJob != Job_Blacksmith) {
+		mes "[阿琪]";
+		mes "啊，今天真是";
+		mes "最適合鍛造的日子。";
+		mes "我好想跑到漂亮的瀑布後面，";
+		mes "弄些高品質的材料，";
+		mes "然後就這樣";
+		mes "一直敲打東西。";
+		close;
+	}
+	if (Upper == 1) {
+		if (BLACK_SK == 7) {
+			mes "[阿琪]";
+			mes "看得出來你已經";
+			mes "自從上次見面之後";
+			mes "你已經轉生了呢。喔……";
+			mes "你一定把我教過的東西";
+			mes "全都忘光了吧。";
+			mes "好吧，我再教你一次～";
+			next;
+			mes "[阿琪]";
+			mes "其實，讓我用上次";
+			mes "我們一起做的這些";
+			mes "假 Zeny 幫你喚醒記憶吧。你還記得";
+			mes "奸商該怎麼施展嗎？";
+			mes "你現在應該可以使用了……";
+			BLACK_SK = 8;
+			if (getskilllv("BS_UNFAIRLYTRICK") == 0)
+				skill "BS_UNFAIRLYTRICK",1,SKILL_PERM;
+			close;
+		}
+		if (BLACK_SK == 8) {
+			mes "[阿琪]";
+			mes "又見面啦～";
+			mes "鍛造得還順利嗎？";
+			mes "總之，你能順道過來";
+			mes "跟我聊聊真是太好了～";
+			mes "一直教鐵匠和神工匠";
+			next;
+			mes "[阿琪]";
+			mes "奸商這個技能，";
+			mes "其實有點無聊，但總得有人";
+			mes "替公會做這份工作。";
+			mes "那麼，再見了，旅途上要平安喔。";
+			if (getskilllv("BS_UNFAIRLYTRICK") == 0)	// debug
+				skill "BS_UNFAIRLYTRICK",1,SKILL_PERM;
+			close;
+		}
+	}
+	if (JobLevel < 30) {
+		mes "[阿琪]";
+		if (Upper == 1) {
+			mes "你好，"+ strcharinfo(0) +",";
+			mes "我是代表鐵匠公會";
+			mes "來教你新技能的。";
+			mes "不過你現在的職業等級";
+			mes "還有點低，";
+			mes "我沒辦法教你任何東西……";
+			next;
+			mes "[阿琪]";
+			mes "不過只要你再多練習鍛造，";
+			mes "等你達到條件，";
+			mes "我一定會把我的技能";
+			mes "教給你！";
+			mes "再見，祝你好運～";
+		}
+		else {
+			mes "你好，我是鐵匠公會的";
+			mes "阿琪。我是來把這個新技能";
+			mes "教給所有有興趣的鐵匠";
+			mes "與神工匠的，";
+			mes "不過看來你的職業等級";
+			mes "太低了……";
+			next;
+			mes "[阿琪]";
+			mes "很抱歉，"+ strcharinfo(0) +",";
+			mes "不過只要你提升職業等級，";
+			mes "就符合學習";
+			mes "我這個技能的資格了。";
+			mes "在那之前，";
+			mes "請繼續鍛鍊，好嗎？";
+		}
+		close;
+	}
+	if (BLACK_SK == 0) {
+		mes "[阿琪]";
+		mes "你好呀～";
+		mes "今天的天氣";
+		mes "是不是很棒？";
+		mes "最適合狩獵了！";
+		next;
+		mes "[阿琪]";
+		mes "嗯，讓我自我介紹一下。";
+		mes "我是阿琪，鐵匠公會派來的代表，";
+		mes "負責把奸商這個技能";
+		mes "教給鐵匠";
+		mes "與";
+		mes "神工匠。";
+		next;
+		mes "[阿琪]";
+		mes "這個額外的職業技能，";
+		mes "能讓你施放金錢投擲時";
+		mes "消耗的 Zeny";
+		mes "減少 10%。";
+		mes "這個被動技能對你";
+		mes "應該會很有幫助，"+ strcharinfo(0) +".";
+		next;
+		mes "[阿琪]";
+		mes "雖然我還是個新手，";
+		mes "你願意讓我";
+		mes "教你";
+		mes "奸商嗎？";
+		next;
+		if (select("好啊。:不了，謝謝。") == 1) {
+			mes "["+ strcharinfo(0) +"]";
+			mes "好啊，我來學學這個新技能。";
+			mes "說不定";
+			mes "真的很有用呢。";
+			next;
+			mes "[阿琪]";
+			mes "喔，太好了！";
+			mes "你不會後悔的！";
+			mes "那麼，讓我說明這個技能";
+			mes "是怎麼運作的。嗯，";
+			mes "我把那個放到哪去了——啊，";
+			mes "讓我照著這份說明唸。";
+			next;
+			mes "[阿琪]";
+			mes "使用奸商時，";
+			mes "我們會偽造假 Zeny 來施放技能，";
+			mes "藉此把金錢投擲的";
+			mes "Zeny 消耗減少 10%。";
+			mes "反正是用在敵人身上，";
+			mes "偽造這點小事就睜一隻眼閉一隻眼吧。";
+			next;
+			mes "[阿琪]";
+			mes "現在，我需要你帶一些材料來，";
+			mes "好讓我示範";
+			mes "偽造假 Zeny 的過程。";
+			mes "請幫我帶 1 個鋼鐵、5 個煤礦、";
+			mes "1 個鋼鐵錘子，還有……還有……";
+			mes "嗯，可以給我一點時間";
+			next;
+			mes "[阿琪]";
+			mes "讓我查一下";
+			mes "資料嗎？";
+			mes "真、真是抱歉……";
+			mes "^333333（我記得手冊上有畫重點的，";
+			mes "到底在哪裡啊？）^000000";
+			mes "喔！喔，找到了！";
+			next;
+			mes "[阿琪]";
+			mes "讓、讓我";
+			mes "從頭再說一次。呃……";
+			mes "^0000FF1 個鋼鐵^000000、";
+			next;
+			mes "["+ strcharinfo(0) +"]";
+			mes "............";
+			next;
+			mes "[阿琪]";
+			mes "^0000FF5 個煤礦^000000、";
+			mes "^0000FF1 個鋼鐵錘子^000000、";
+			mes "^0000FF500 Zeny^000000，還有";
+			mes "^0000FF1 瓶帝特立米藥水^000000。";
+			mes "可以請你帶來嗎？";
+			mes "好啊、好啊。";
+			next;
+			mes "["+ strcharinfo(0) +"]";
+			mes "不過你真的";
+			mes "教得了我這個技能嗎？";
+			mes "我是說……";
+			mes "喔不，我就知道會這樣！";
+			next;
+			mes "[阿琪]";
+			mes "我是說，呃，沒問題的！";
+			mes "我在這裡已經工作 3 個月了，而、而且——";
+			mes "你只要把材料帶來，";
+			mes "我就證明給你看，你可以輕、輕鬆學會的！";
+			mes "你一定要相信我！";
+			mes "我保證你不會失望的！";
+			next;
+			mes "[阿琪]";
+			mes "這個技能超～有用的！";
+			mes "所以拜託快點把那些材料";
+			mes "帶來給我，好嗎？";
+			mes "什、什麼？！為什麼不要？";
+			mes "我、我是不是不夠好？";
+			BLACK_SK = 1;
+			close;
+		}
+		mes "[阿琪]";
+		mes "拜託，我保證會";
+		mes "盡我所能地教你。";
+		mes "而且，我還得達成";
+		mes "公會給的業績……";
+		mes "喔，你回來啦～";
+		mes "讓我看看你有沒有把";
+		close;
+	}
+	if (BLACK_SK == 1) {
+		if (countitem(999) < 1 || countitem(1003) < 5 || countitem(971) < 1 || countitem(613) < 1) {
+			mes "[阿琪]";
+			mes "製作假 Zeny 需要的東西";
+			mes "都帶來，這樣我才能";
+			mes "教你奸商。";
+			mes "唔，你還缺";
+			mes "幾樣東西。";
+			mes "讓我再說一次你需要帶來的材料，";
+			next;
+			mes "[阿琪]";
+			mes "這樣我們就能";
+			mes "馬上開始";
+			mes "訓練你這個技能。";
+			mes "^0000FF1 瓶帝特立米藥水^000000。";
+			mes "別忘了，好嗎？";
+			mes "唔，鍛造材料你都有了，";
+			next;
+			mes "[阿琪]";
+			mes "^0000FF5 個煤礦^000000、";
+			mes "^0000FF1 個鋼鐵錘子^000000、";
+			mes "^0000FF500 Zeny^000000，還有";
+			mes "^0000FF1 瓶帝特立米藥水^000000。";
+			mes "不過我還需要 500 Zeny。";
+			mes "我們需要那些 Zeny 來仿製，";
+			close;
+		}
+		if (Zeny < 500) {
+			mes "[阿琪]";
+			mes "否則做不出";
+			mes "夠逼真的假鈔。";
+			mes "做得好，看來需要的東西";
+			mes "你都帶齊了。";
+			mes "好的，我來把這些材料";
+			mes "準備好開始鍛造，";
+			close;
+		}
+		mes "[阿琪]";
+		mes "製作假 Zeny 需要的東西";
+		mes "都帶來，這樣我才能";
+		mes "教你奸商。";
+		mes "唔，你還缺";
+		mes "幾樣東西。";
+		mes "讓我再說一次你需要帶來的材料，";
+		next;
+		mes "[阿琪]";
+		mes "請稍等一下，好嗎？";
+		mes "啊、啊！你回來得";
+		mes "比我想的";
+		mes "還快。呃，天啊。";
+		mes "唔，這該";
+		delitem 1003,5; //Coal
+		delitem 999,1; //Steel
+		delitem 971,1; //Detrimindexta
+		delitem 613,1; //Iron_Hammer
+		Zeny -= 500;
+		BLACK_SK = 2;
+		close;
+	}
+	if (BLACK_SK == 2) {
+		mes "[阿琪]";
+		mes "怎麼跟你說呢……";
+		mes "真的很抱歉！我在製作";
+		mes "假鈔樣本的時候";
+		mes "搞砸了！";
+		mes "真的很抱歉，拜、拜託別跟";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "...";
+		mes "......";
+		mes ".........";
+		next;
+		mes "[阿琪]";
+		mes "鐵匠公會告狀！";
+		mes "再給我一次機會！";
+		mes "我保證下次";
+		mes "絕對不會出錯！我只需要";
+		mes "1 個鋼鐵和 3 個煤礦！";
+		mes "拜、拜託別生我的氣，";
+		next;
+		mes "[阿琪]";
+		mes "那真的只是個意外！";
+		mes "好吧、好吧……";
+		mes "你確定";
+		mes "就只需要這些嗎？";
+		mes "是的、是的！喔，";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "謝謝你這麼寬宏大量！";
+		mes "只要幫我帶 ^FF00001 個鋼鐵^000000 和";
+		mes "^FF00003 個煤礦^000000，我們就再試一次！";
+		next;
+		mes "[阿琪]";
+		mes "我需要你做的";
+		mes "就只是帶 1 個鋼鐵和";
+		mes "3 個煤礦來。這樣我應該";
+		mes "就能教你";
+		BLACK_SK = 3;
+		close;
+	}
+	if (BLACK_SK == 3) {
+		if (countitem(999) < 1 || countitem(1003) < 3) {
+			mes "[阿琪]";
+			mes "奸商這個技能了～";
+			mes "喔，真是太感謝你";
+			mes "把這些帶來了";
+			mes "就能教你";
+			mes "奸商這個技能了～";
+			close;
+		}
+		mes "[阿琪]";
+		mes "喔，真是太感謝你";
+		mes "把這些材料";
+		mes "帶來了。好，這次我會";
+		mes "非常努力";
+		mes "把它做成功。";
+		mes "給我一點時間準備……";
+		delitem 999,1; //Steel
+		delitem 1003,3; //Coal
+		BLACK_SK = 4;
+		close;
+	}
+	if (BLACK_SK == 4) {
+		mes "[阿琪]";
+		mes "......";
+		mes ".........";
+		mes "............";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "...?";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "糟了……";
+		mes "你……你是不是……";
+		mes "是不是發生什麼事了？";
+		next;
+		mes "[阿琪]";
+		mes "*吸鼻子* 我把你給我的";
+		mes "鋼鐵錘子……弄壞了！";
+		mes "沒有錘子我沒辦法";
+		mes "完成鍛造啊！哇啊～";
+		next;
+		mes "["+ strcharinfo(0) +"]";
+		mes "^333333（看來我真的得再幫她";
+		mes "弄一把新的";
+		mes "^FF0000鋼鐵錘子^333333，";
+		mes "不然永遠學不會這個技能！）^000000";
+		BLACK_SK = 5;
+		close;
+	}
+	if (BLACK_SK == 5) {
+		if (countitem(613) < 1) {
+			mes "[阿琪]";
+			mes "哇啊～！我居然";
+			mes "把鋼鐵錘子弄壞了！";
+			mes "可以請你再幫我帶一把來嗎？";
+			mes "這樣我才能完成這些假 Zeny，";
+			mes "把奸商教給你啊。";
+			close;
+		}
+		mes "[阿琪]";
+		mes "^333333*吸鼻子*^000000 你真的";
+		mes "幫我把鋼鐵錘子";
+		mes "帶來了嗎？";
+		mes "謝、謝謝你這麼有耐心";
+		mes "包容我的失誤……";
+		next;
+		mes "[阿琪]";
+		mes "好的，可以再";
+		mes "給我一點時間嗎？";
+		mes "我要再";
+		mes "試一次。";
+		delitem 613,1; //Iron_Hammer
+		BLACK_SK = 6;
+		close;
+	}
+	if (BLACK_SK == 6) {
+		mes "[阿琪]";
+		mes "喔，你回來了！";
+		mes "耶～我終於成功了！";
+		mes "我做出了假 Zeny 的樣本，";
+		mes "甚至還用金錢投擲";
+		mes "測試過了！";
+		next;
+		mes "[阿琪]";
+		mes "喔，在你學我的技能之前，";
+		mes "我應該要告訴你，我的同事";
+		mes "古德曼，可以教你另一個";
+		mes "叫做貪婪的附加技能。";
+		mes "你之後不妨去找他。";
+		next;
+		mes "[阿琪]";
+		mes "好，學習奸商的第一步，";
+		mes "就是製作這種假 Zeny。";
+		mes "看好這個……很簡單吧？當然，";
+		mes "這只能在戰鬥中使用，";
+		mes "用來減少金錢投擲的 Zeny 消耗……";
+		if (Upper == 1)
+			BLACK_SK = 9;	// note: official script is using another variable when a transcendent character is doing the quest for the first time
+		else
+			BLACK_SK = 7;
+		skill "BS_UNFAIRLYTRICK",1,SKILL_PERM;
+		next;
+		mes "[阿琪]";
+		mes "另外，金錢投擲的花費";
+		mes "必須有 90% 是真的 Zeny，";
+		mes "否則技能效果";
+		mes "會開始下降。好，";
+		mes "課程就到這裡。現在你可以使用奸商了！";
+		next;
+		mes "[阿琪]";
+		mes "再次謝謝你";
+		mes "容忍我的失誤，";
+		mes "我知道那一定";
+		mes "很煩人。總之，希望這個技能";
+		mes "真的對你有幫助。";
+		mes "有空再來坐坐，好嗎？";
+		close;
+	}
+	if (rand(1,2) == 1) {
+		mes "[阿琪]";
+		mes "喔，你和艾音布羅克的";
+		mes "古德曼談過了嗎？";
+		mes "他是鐵匠公會";
+		mes "負責教授";
+		mes "貪婪技能的代表。";
+		next;
+		mes "[阿琪]";
+		mes "如果你認真想鍛造好東西，";
+		mes "貪婪這個技能";
+		mes "會非常方便。";
+		mes "不過我得說，";
+		mes "這技能的名字有點……嗯，";
+		mes "唔……聽起來實在不太好～";
+		if (getskilllv("BS_UNFAIRLYTRICK") == 0)	// debug
+			skill "BS_UNFAIRLYTRICK",1,SKILL_PERM;
+		close;
+	}
+	mes "[阿琪]";
+	mes "又見面啦～";
+	mes "鍛造得還順利嗎？";
+	mes "總之，你能順道過來";
+	mes "跟我聊聊真是太好了～";
+	mes "一直教鐵匠和神工匠";
+	next;
+	mes "[阿琪]";
+	mes "奸商這個技能，";
+	mes "其實有點無聊，但總得有人";
+	mes "給鐵匠、神工匠與機械工，但總得有人替公會做這份工作。";
+	mes "那麼，再見了，旅途上要平安喔。";
+	if (getskilllv("BS_UNFAIRLYTRICK") == 0)	// debug
+		skill "BS_UNFAIRLYTRICK",1,SKILL_PERM;
+	close;
+}
+
+geffen,172,52,1	script	Goodman#qsk_bs	826,{
+	if (BaseJob != Job_Blacksmith) {
+		mes "[古德曼]";
+		mes "我很想去山裡探險，";
+		mes "尋找稀有又有趣的";
+		mes "材料來鍛造。";
+		mes "對我來說，那就是";
+		mes "當鐵匠最大的";
+		mes "樂趣。";
+		close;
+	}
+	if (Upper == 1) {
+		if (BLACK_SK2 == 2) {
+			mes "[古德曼]";
+			mes "啊，我看得出來你已經轉生了。";
+			mes "看到鐵匠為了精進手藝";
+			mes "而成為神工匠，";
+			mes "真是令人";
+			mes "高興。";
+			next;
+			mes "[古德曼]";
+			mes "嗯？你忘了貪婪這個技能？";
+			mes "現在你應該想起來";
+			mes "怎麼用了吧：";
+			mes "光是看著我，";
+			mes "應該就足以喚起你";
+			mes "再次使用這個技能所需的記憶～";
+			if (getskilllv("BS_GREED") == 0)
+				skill "BS_GREED",1,SKILL_PERM;
+			BLACK_SK2 = 3;
+			close;
+		}
+		if (BLACK_SK2 == 3) {
+			mes "[古德曼]";
+			mes "你的鍛造技術";
+			mes "進展得如何？";
+			mes "當手藝讓你感到挫折時，";
+			mes "旅行會是個放鬆、思考";
+			mes "並收集材料的";
+			mes "好機會。";
+			if (getskilllv("BS_GREED") == 0)	// debug
+				skill "BS_GREED",1,SKILL_PERM;
+			close;
+		}
+	}
+	if (BLACK_SK2 == 0) {
+		mes "[古德曼]";
+		mes "嘿，我是鐵匠公會派來的";
+		mes "鐵匠技能大師。";
+		mes "大家都叫我古德曼。";
+		mes "你是神工匠，";
+		if (Upper == 1)
+			mes "對吧？";
+		else
+			mes "你是鐵匠，對吧？";
+		mes "噗，這問題根本不用問。";
+		next;
+		mes "[古德曼]";
+		mes "好消息。我負責教授";
+		mes "由鐵匠公會與商人公會";
+		mes "共同開發的技能，";
+		mes "名叫 ^FF0000貪婪^000000。";
+		mes "要不要學由你決定，";
+		mes "不過我推薦你學。";
+		next;
+		mes "[古德曼]";
+		mes "如果你願意，我現在就可以";
+		mes "開始教你貪婪";
+		mes "這個技能。小子，";
+		mes "你覺得如何？";
+		next;
+		if (select("聽起來不錯！:之後再說～") == 1) {
+			mes "[古德曼]";
+			mes "嘿！好選擇。那麼，";
+			mes "貪婪這個技能會自動";
+			mes "撿取施術者周圍 5*5";
+			mes "範圍內的所有道具，";
+			mes "很適合用來一次撿起魔物掉落的大量物品。";
+			next;
+			mes "[古德曼]";
+			mes "先來第一件事。我需要測試你，";
+			mes "看看你有沒有資格";
+			mes "學這個技能。去把你的道具欄";
+			mes "塞滿任何道具，";
+			mes "塞到連 500 重量的東西";
+			next;
+			mes "[古德曼]";
+			mes "都放不進去為止。";
+			mes "完成之後，";
+			mes "再回來";
+			mes "找我。那麼，";
+			BLACK_SK2 = 1;
+			close;
+		}
+		mes "[古德曼]";
+		mes "祝你好運～";
+		mes "我明白了。忙別的事情";
+		mes "是好事，";
+		mes "不過要記住時間也是一種";
+		mes "資源，你應該永遠";
+		mes "把它花在最";
+		close;
+	}
+	if (BLACK_SK2 == 1) {
+		if (MaxWeight - Weight >= 5000) {
+			mes "[古德曼]";
+			mes "值得的事情上。懂嗎？";
+			mes "唔，你回來得太早了，";
+			mes "而且你也沒完成";
+			mes "我交代的";
+			next;
+			mes "[古德曼]";
+			mes "任務。仔細聽好。";
+			mes "去把你的道具欄";
+			mes "塞滿任何道具，";
+			mes "塞到連 500 重量的東西";
+			mes "都放不進去為止。";
+			mes "完成這個任務之後，";
+			close;
+		}
+		mes "[古德曼]";
+		mes "再回來向我回報。";
+		mes "這麼快就回來啦？";
+		mes "好，讓我檢查一下";
+		mes "你身上帶的東西。";
+		next;
+		mes "[古德曼]";
+		mes "我看看，道具欄、道具欄……";
+		mes "做得好，你通過了。";
+		mes "現在你明白了嗎？收集這些道具";
+		mes "所花費的時間與經驗，";
+		mes "遠比它們的";
+		next;
+		mes "[古德曼]";
+		if (Upper == 1)
+			mes "Zeny 售價更有價值。";
+		else
+			mes "我認為神工匠";
+		mes "我認為鐵匠";
+		mes "首先應該是";
+		mes "工匠。名利";
+		if (Upper == 1)
+			mes "不過是隨之而來的副產品罷了。";
+		else
+			mes "可敬的神工匠明白，價值在於工藝……";
+		next;
+		if (Upper == 1) {
+			mes "[古德曼]";
+			mes "可敬的鐵匠明白，價值在於工藝……";
+			mes "現在，只要你不再過度看重";
+			mes "一件道具值多少 Zeny，";
+			mes "你就能更輕易地";
+			mes "放手。";
+			mes "看我做一次。";
+			next;
+		}
+		mes "[古德曼]";
+		mes "你學會的技能叫做貪婪，";
+		mes "但我希望你使用它的方式，";
+		mes "能和這個名字不一樣。";
+		mes "別忘了這一點，";
+		mes "也希望你能打造出";
+		mes "真正的傑作。";
+		skill "BS_GREED",1,SKILL_PERM;
+		if (Upper == 1)
+			BLACK_SK2 = 4;	// note: official script is using another variable when a transcendent character is doing the quest for the first time
+		else
+			BLACK_SK2 = 2;
+		close;
+	}
+	mes "[古德曼]";
+	mes "你用貪婪這個技能";
+	mes "用得如何？希望它";
+	mes "能讓你更方便地";
+	mes "為所有夥伴";
+	mes "鍛造出品質";
+	mes "更好的裝備。";
+	if (getskilllv("BS_GREED") == 0)	// debug
+		skill "BS_GREED",1,SKILL_PERM;
+	close;
+}
+
+//============================================================ 
+// Old changelog
+//============================================================ 
+//= 1.0 for fully working skills only [Lupus]
+//= 1.1 Added more new skill quests for more classes [Lupus]
+//=     Somehow eA engine doesn't let you keep learn't skill V_V'
+//= 1.2 Added to correct locations, correct NPC's, fixed
+//=     some of the items required and made them into real
+//=     quests. [Reddozen] 
+//= 1.3 Fixed bugs and minor typos. Optimized [Lupus]
+//= 1.3a fixed an item ID typo, thx 2Spiritual Kid
+//= 1.3b Splitted into different files [DracoRPG]
+//= 1.3c Inverted the weight check for Greed [DracoRPG]
+//= 1.4 Updated to the official One [Samuray22]
+//= 1.5 replaced item "names" with item id. Fixed a bug with
+//=     item deletion [Lupus]
+//============================================================

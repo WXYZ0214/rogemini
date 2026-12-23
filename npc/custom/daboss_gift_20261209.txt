@@ -1,0 +1,110 @@
+//============================================================
+// 大佬B的饋贈箱 發放（只在 2026-12-09 21:00 執行一次）
+// 道具：39684 大佬B的饋贈箱 x30／角色
+// 條件：21:00 當下在線、BaseLevel >= 99、身上至少穿一件服飾（頭上／頭中／頭下／披肩）
+// 排除：離線掛機（@suspend 離線／@afk 離開／login 普通掛機，checksuspend != 0）、離線擺攤／收購（checkvending & 2）
+// 每角色一次：角色變數 DABOX1209_GOT（1=直接給背包、2=背包不夠改寄信箱），永久保存，重載不會重發
+// 全服旗標：$DABOX1209_DONE（發完才寫入）、$DABOX1209_N／_MAIL／_SKIP_* 統計
+// 記錄：主控台 debugmes，每人一行＋最後統計；之後也可查 char_reg_num key=DABOX1209_GOT
+// 載入時不會自己執行；OnDryRun 只印名單不發（試跑用）。不發全服公告。
+//============================================================
+
+-	script	DaBossBoxGift20261209	-1,{
+OnInit:
+	.item = 39684;
+	.amt = 30;
+	.minlv = 99;
+	.ymd = 20261209;
+	.sender$ = "自由仙境營運團隊";
+	.title$ = "大佬B的饋贈箱";
+	.body$ = "恭喜大B哥第一個擊敗世界王獲得神器！附件為 30 個大佬B的饋贈箱，請從附件領取。";
+	.msg$ = "恭喜大B哥第一個擊敗世界王獲得神器！你獲得了 30 個大佬B的饋贈箱";
+	.allow_normal = 1;
+	end;
+
+OnClock2100:
+	if (gettime(DT_YEAR) * 10000 + gettime(DT_MONTH) * 100 + gettime(DT_DAYOFMONTH) != .ymd)
+		end;
+	if ($DABOX1209_DONE) {
+		debugmes "[大佬B饋贈箱] 已發放過，略過。";
+		end;
+	}
+	callsub L_Run, 0;
+	end;
+
+OnTestRun:
+	callsub L_Run, 0;
+	end;
+
+OnDryRun:
+	callsub L_Run, 1;
+	end;
+
+L_Run:
+	.@dry = getarg(0);
+	.@got = 0; .@mail = 0; .@s_off = 0; .@s_shop = 0; .@s_lv = 0; .@s_cos = 0; .@s_done = 0;
+	freeloop(1);
+	.@n = getunits(BL_PC, .@aids);
+	debugmes "[大佬B饋贈箱] " + (.@dry ? "試跑（不發）" : "開始發放") + " 在線單位=" + .@n;
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (!attachrid(.@aids[.@i]))
+			continue;
+		.@cid = getcharid(0);
+		.@name$ = strcharinfo(0);
+		.@mode = checksuspend();
+		if (.@mode != SUSPEND_MODE_NONE && !(.allow_normal && .@mode == SUSPEND_MODE_NORMAL))
+			.@s_off++;
+		else if (checkvending() & 2)
+			.@s_shop++;
+		else if (BaseLevel < .minlv)
+			.@s_lv++;
+		else if (callsub(L_HasCostume) == 0)
+			.@s_cos++;
+		else if (DABOX1209_GOT)
+			.@s_done++;
+		else if (.@dry) {
+			.@got++;
+			debugmes "[大佬B饋贈箱][試跑] 符合 角色=" + .@name$ + " CID=" + .@cid + " Lv" + BaseLevel;
+		}
+		else {
+			.@before = countitem(.item);
+			.@how = 1;
+			if (checkweight(.item, .amt)) {
+				DABOX1209_GOT = 1;
+				getitem .item, .amt;
+			}
+			if (countitem(.item) - .@before < .amt) {
+				// 背包／負重不夠（或沒拿齊）：補寄差額到信箱
+				.@need = .amt - (countitem(.item) - .@before);
+				setarray .@mi[0], .item;
+				setarray .@ma[0], .@need;
+				DABOX1209_GOT = 2;
+				mail .@cid, .sender$, .title$, .body$, 0, .@mi, .@ma;
+				.@how = 2;
+			}
+			if (.@how == 1)
+				.@got++;
+			else
+				.@mail++;
+			dispbottom .msg$ + (.@how == 2 ? "（背包放不下，已寄到信箱，請領取附件）" : "");
+			debugmes "[大佬B饋贈箱] 已發 角色=" + .@name$ + " CID=" + .@cid + " AID=" + getcharid(3) + " Lv" + BaseLevel + " 方式=" + (.@how == 1 ? "背包" : "信箱");
+		}
+		detachrid;
+	}
+	freeloop(0);
+	debugmes "[大佬B饋贈箱] " + (.@dry ? "試跑結果" : "發放完成") + "：符合/已發=" + (.@got + .@mail) + "（背包 " + .@got + "、信箱 " + .@mail + "）；略過：離線掛機/離線店 " + (.@s_off + .@s_shop) + "、等級不足 " + .@s_lv + "、沒穿服飾 " + .@s_cos + "、已領過 " + .@s_done;
+	if (!.@dry) {
+		$DABOX1209_N = .@got + .@mail;
+		$DABOX1209_MAIL = .@mail;
+		$DABOX1209_SKIP_OFFLINE = .@s_off + .@s_shop;
+		$DABOX1209_SKIP_LV = .@s_lv;
+		$DABOX1209_SKIP_COSTUME = .@s_cos;
+		$DABOX1209_DONE = gettimetick(2);
+	}
+	return;
+
+L_HasCostume:
+	if (getequipid(EQI_COSTUME_HEAD_TOP) > 0 || getequipid(EQI_COSTUME_HEAD_MID) > 0 || getequipid(EQI_COSTUME_HEAD_LOW) > 0 || getequipid(EQI_COSTUME_GARMENT) > 0)
+		return 1;
+	return 0;
+}

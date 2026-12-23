@@ -1,0 +1,115 @@
+//===== rAthena Script =======================================
+//= Sample: inarray
+//===== By: ==================================================
+//= rAthena Dev Team
+//===== Last Updated: ========================================
+//= 20180424
+//===== Description: ========================================= 
+//= Demonstrates the 'inarray' 和 'countinarray' commands.
+//============================================================
+
+prontera,160,190,3	script	inarray sample	847,{
+	switch(select("inarray:countinarray")){
+		case 1:	//inarray command test
+			mes "[inarray Test]";
+			setarray .@array1[0],100,200,300,400,500,600,700;
+			setarray .@array2$[0],"One Hundred","Two Hundred","Three Hundred","Four Hundred","Five Hundred","Six Hundred","Seven Hundred";
+			
+			mes .@array2$[inarray(.@array1,100)];	//返回 One Hundred
+			mes .@array2$[inarray(.@array1,300)];	//返回 Three Hundred
+			
+			//mes .@array2$[inarray(.@array1,800)];	//this 會 返回 with an error
+				//800 is 不 an 屬性 of the array .@array1
+				
+			mes "" + inarray(.@array1,800);	//this 返回 -1
+				//800 is 不 an 屬性 of the array .@array1
+			
+			關閉;
+		case 2:	//countinarray command test
+			switch(select("Basic:Advanced")){
+				case 1:
+					mes "[countinarray Basic Test]";
+					setarray .@array$[0],"rathena","ragnarok","poring","script";
+					mes "the array elements: ";
+					for(.@i=0;.@i<getarraysize(.@array$);.@i++)
+						mes .@array$[.@i];
+					
+					input .@屬性$;
+					clear;
+					
+					//也 in this example we are using normal variable instead of an array
+					//arrays are variables 但 with 更多 than 一 index
+					//所以 you 能 use array 或 variable
+					
+					//using countinarray command
+					mes "[countinarray Basic Test]";
+					如果(countinarray(.@array$[0], .@屬性$) == 1)
+						mes "we found " + .@屬性$ + " inside the array";
+					其他
+						mes .@屬性$ + " is 不 an 屬性 of the array";
+					/*
+					without using countinarray command
+					------------------------------------------
+					for(.@i=0;.@i<getarraysize(.@array$);.@i++){
+						如果(.@array$[.@i] == .@屬性$){
+							.@count ++;
+						}
+					}
+					如果(.@count == 1)
+						mes "we found " + .@屬性$ + " inside the array";
+					其他
+						mes .@屬性$ + " is 不 an 屬性 of the array";
+					------------------------------------------
+					*/
+					關閉;
+					
+				case 2:
+					mes "[countinarray Advanced Test]";
+					setarray .@array[0],50,40,80,90,70,500,60,400,700,1,2,2,2,2;
+					mes "打開 the script 和 read to 知道 what's going on";
+					mes " ";
+					
+					//50 和 70 are elements of the array
+					//we 製作 新的 array that 有 the values 50 和 70
+					//you 會 看到 this 全部 over the sample
+					setarray .@array2[0],50,70;
+					//2 cases true, 所以 the command returns 2
+					mes "searching for 50 和 70";
+					mes "返回 " + countinarray(.@array[0], .@array2[0]);
+					mes " ";
+					
+					//50 is an 屬性 of the array
+					//100 is 不 an 屬性 of the array
+					setarray .@array3[0],50,100;
+					//1 case true, 所以 the command returns 1
+					mes "searching for 50 和 100";
+					mes "返回 " + countinarray(.@array[0], .@array3[0]);
+					mes " ";
+					
+					//586 和 100 are 不 elements of the array
+					setarray .@array4[0],586,100;
+					//0 case true, 所以 the command returns 0
+					mes "searching for 586 和 100";
+					mes "返回 " + countinarray(.@array[0], .@array4[0]);
+					mes " ";
+					
+					//1 和 1 are elements of the array
+					setarray .@array5[0],1,1;
+					//2 cases true, 所以 the command returns 2
+					mes "searching for 1 和 1";
+					mes "返回 " + countinarray(.@array[0], .@array5[0]);
+					mes " ";
+					
+					//2 is an 屬性 of the array, 但 it's in 四 indexes
+					//the command 會 返回 the number valid cases
+					//所以 here the command returns 4
+					//this 能 be used to 知道 the count of an 屬性 inside an array
+					.@variable = 2;
+					
+					mes "searching for 2";
+					mes "返回 " + countinarray(.@array[0], .@variable);
+					
+					關閉;
+			}
+	}
+}

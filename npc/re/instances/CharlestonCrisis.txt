@@ -1,0 +1,2212 @@
+//===== rAthena Script =======================================
+//= 危難中的查理斯頓
+//===== Description: =========================================
+//= [Official Conversion]
+//= 危難中的查理斯頓 Instance
+//===== Changelogs: ==========================================
+//= 1.0 First version. [Capuche]
+//============================================================
+
+verus04,75,114,5	script	查理斯頓#mcd	4_F_CHARLESTON02,{
+	cutin "nale01.bmp",0;
+	if (BaseLevel < 130) {
+		mes "[查理斯頓]";
+		mes "我正在找至少 130 級、身體健康、沒有慢性病且未服用處方藥的冒險者。";
+		close3;
+	}
+	if (isbegin_quest(13186) == 0) {
+		switch( isbegin_quest(13184) ) {
+		case 0:
+			mes "[查理斯頓]";
+			mes "你好，冒險者。我是查理斯頓，獨立計畫的發起者。";
+			next;
+			mes "[查理斯頓]";
+			mes "目前我的一個零件故障，無法移動。可以幫我從工廠拿回替換零件嗎？";
+			next;
+			if (select( "沒問題。", "否。" ) == 1) {
+				mes "[查理斯頓]";
+				mes "只要你至少 130 級、身體健康、沒有慢性病且未服用處方藥，這任務就不難。";
+				next;
+				mes "[查理斯頓]";
+				mes "請使用右側的機器進入工廠。進去後保持冷靜，並依照指示行動。";
+				setquest 13184;
+			}
+			close3;
+		case 1:
+			mes "[查理斯頓]";
+			mes "請使用我旁邊的機器進入工廠。進去後保持冷靜，並依照指示行動。";
+			close3;
+		case 2:
+			cutin "nale03.bmp",0;
+			mes "[查理斯頓]";
+			mes "我不知道自己在這裡待了多久，但已經很久不能動了……";
+			next;
+			mes "[查理斯頓]";
+			mes "目前只有我的頭能動，如果莎蕾能幫我打開器官，我就能回到那時……";
+			next;
+			mes "[查理斯頓]";
+			mes "如果當時有人勸我，我就不會那麼做了。";
+			next;
+			mes "[查理斯頓]";
+			mes "總之，我現在什麼也沒有……只能盼望有一天能重新站起來，所以想派像你這樣的冒險者去完成任務。";
+			next;
+			mes "[查理斯頓]";
+			mes "^FF0000一切都沒有改變。^000000";
+			next;
+			mes "[查理斯頓]";
+			mes "多虧 OS 的努力……為了感謝你在另一個世界的協助，查理斯頓 2 會成為「非常棒」的機器人！";
+			next;
+			mes "[查理斯頓]";
+			mes "成為好機器人，就有機會遇見好朋友，所以我會繼續努力。謝謝你！";
+			erasequest 13184;
+			if (isbegin_quest(13186) == 0) {
+				setquest 13186;
+				completequest 13186;
+			}
+			if (isbegin_quest(13187) > 0)
+				erasequest 13187;
+			getexp 1500000,500000;
+			close3;
+		}
+		end;
+	}
+	cutin "nale03.bmp",0;
+	switch( isbegin_quest(13184) ) {
+	case 0:
+		mes "[查理斯頓]";
+		mes "你不覺得失望嗎？真的要讓努力白費嗎？那樣也太蠢了，我建議你再考慮一下。";
+		next;
+		if (select( "只要還有一線希望，我就會再試一次。", "我再想想。" ) == 1) {
+			mes "[查理斯頓]";
+			mes "我是機器人，只會執行程式設定的工作，其他事情都不重要。";
+			next;
+			mes "[查理斯頓]";
+			mes "很諷刺吧？機器人理應沒有感情，但我卻對過去感到懊悔。";
+			next;
+			mes "[查理斯頓]";
+			mes "你可以批評我，卻無法阻止我。只要還有一線希望，我就會繼續嘗試。";
+			next;
+			mes "[查理斯頓]";
+			mes "我的心臟停止了，但我還能說話。請幫幫我。";
+			setquest 13184;
+		}
+		close3;
+	case 1:
+		mes "[查理斯頓]";
+		mes "如果你對無法改變的過去、模糊的未來和令人沮喪的現在感到幻滅，我不會勉強你。";
+		next;
+		if (select( "只要還有一線希望，我就會再試一次。", "我放棄。" ) == 1) {
+			mes "[查理斯頓]";
+			mes "只要還有一線希望，我就會繼續嘗試。";
+			close3;
+		}
+		erasequest 13184;
+		close3;
+	case 2:
+		mes "[查理斯頓]";
+		mes "我無法阻止那件事發生，也改變不了過去。但或許別人能辦到。";
+		next;
+		mes "[查理斯頓]";
+		mes "無論要等多久，我都會等那個人。";
+		erasequest 13184;
+		getexp 1500000,500000;
+		close3;
+	}
+	end;
+/*
+// The sprite is supposed to be changed
+OnInit:
+	end;
+*/
+}
+
+prontera,82,58,5	script	查理斯頓入口#mcd	PORTAL,{
+	if (BaseLevel < 130) {
+		mes "[機器]";
+		mes "^ff0000必須達到 130 級才能使用這台機器。^000000";
+		close;
+	}
+	.@party_id = getcharid(1);
+	if (.@party_id < 1) {
+		mes "^ff0000請先組成隊伍，才能進入此副本。^000000";
+		close;
+	}
+	.@p_name$ = getpartyname(.@party_id);
+	.@p_leader$ = getpartyleader(.@party_id);
+	.@md_name$ = "危難中的查理斯頓";
+	.@reenter = 0;
+	if (callfunc("F_REInstCanReenter", .@md_name$)) .@reenter = 1; else if (checkquest(13185,PLAYTIME) >= 0) erasequest 13185; // FreeRO daily-count: no cooldown
+	switch( checkquest(13185,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		if (callfunc("F_REInstCanReenter", .@md_name$)) {
+			.@reenter = 1;
+			break;
+		}
+		mes "^ff0000你仍在冷卻時間中，暫時無法再次進入。^000000";
+		close;
+	case 2:
+		erasequest 13185;
+		break;
+	}
+	if (!.@reenter && is_party_leader() == true)
+		.@menu$ = "開啟次元傳送門。";
+
+	switch( select( .@menu$, (.@reenter ? "重新返回查理斯頓工廠。" : "進入查理斯頓工廠。"), "取消。" ) ) {
+	case 1:
+		if (instance_create(.@md_name$) < 0) {
+			mes "隊伍：" + .@p_name$ + "";
+			mes "隊長：" + .@p_leader$ + "";
+			mes "^0000ff" + .@md_name$ + "^000000 - 建立失敗（可能已有進行中的副本）。";
+			close;
+		}
+		mes "^ff0000傳送門已開啟，請直接選擇「進入查理斯頓工廠」（隊長進場將自動拉入同地圖隊員）。^000000";
+		close;
+	case 2:
+		.@src_map$ = strcharinfo(3);
+		switch( instance_enter(.@md_name$) ) {
+		case IE_OTHER:
+			mes "[機器]";
+			mes "^ff0000發生未知錯誤。^000000";
+			close;
+		case IE_NOINSTANCE:
+			mes "[機器]";
+			mes "^ff0000你的隊長尚未建立時空裂縫。^000000";
+			close;
+		case IE_NOMEMBER:
+			mes "[機器]";
+			mes "^ff0000只有隊伍成員才能進入紀念副本。^000000";
+			close;
+		case IE_OK:
+			if (!.@reenter) {
+				setquest 13185;
+				callfunc "F_REInstMarkEntered", .@md_name$;
+			}
+			specialeffect2 EF_READYPORTAL2;
+			specialeffect2 EF_PORTAL2;
+			mapannounce "prontera", strcharinfo(0) + "（隊伍：" + getpartyname( getcharid(1) ) + "）正在進入 " + .@md_name$ + "。", bc_map, 0x00ff99;
+			callfunc "F_REInstPullParty", .@md_name$, .@src_map$, 130, 13185, 0, 0, 0;
+			end;
+		}
+		end;
+	case 3:
+		end;
+	}
+	end;
+OnInit:
+	waitingroom "[T2] 危難中的查理斯頓",0;
+	end;
+}
+
+// GM NPC
+sec_in02,10,13,3	script	查理斯頓#sara	4_F_CHARLESTON01,{
+	mes "查理斯頓危機測試版 130603a";
+	if (callfunc("F_GM_NPC",1854,0,0,9999) < 1)
+		close;
+	switch( select( "重置 20 小時冷卻時間", "回復初始解決任務的狀態", "設定副本完成狀態" ) ) {
+	case 1:
+		if (isbegin_quest(13185))
+			erasequest 13185;
+		close;
+	case 2:
+		if (isbegin_quest(13184))
+			erasequest 13184;
+		if (isbegin_quest(13186))
+			erasequest 13186;
+		if (isbegin_quest(13188))
+			erasequest 13188;
+		close;
+	case 3:
+		if (isbegin_quest(13184) == 0)
+			setquest 13184;
+		if (isbegin_quest(13184) == 1)
+			if (isbegin_quest(13184) == 1)
+				completequest 13184;
+		close;
+	}
+	end;
+}
+
+1@mcd,127,277,4	script	查理斯頓1號#0	4_F_CHARLESTON01,3,3,{
+	cutin "dalle01.bmp",2;
+	if ('ep15_1_mcd01 == 0) {
+		mes "[查理斯頓 1]";
+		mes "嗯……我還要等多久？";
+		emotion 19;
+		close3;
+	}
+	mes "[查理斯頓 1]";
+	mes "沿著左側走廊前進，記住只有你能保護自己。";
+	close3;
+
+OnTouch_:
+	if ('ep15_1_mcd01 != 0)
+		end;
+	cutin "dalle01.bmp",2;
+	mes "[查理斯頓 1]";
+	mes "你終於來了！我等你好久了。";
+	npctalk "你終於來了！我等你好久了。";
+	emotion 0;
+	next;
+	mes "[查理斯頓 1]";
+	mes "沒時間了，我直接說重點。目前查理斯頓工廠處於 B 級安全警報，代表安全裝置已啟動。";
+	npctalk "沒時間了，我直接說重點。目前查理斯頓工廠處於 B 級安全警報，代表安全裝置已啟動。";
+	next;
+	mes "[查理斯頓 1]";
+	mes "前往左側走廊，破壞裡面的安全裝置，再前往下一區。";
+	npctalk "前往左側走廊，破壞裡面的安全裝置，再前往下一區。";
+	emotion 19;
+	next;
+	mes "[查理斯頓 1]";
+	mes "不用擔心安全裝置，很容易就能修好。維博士在三號生產線北側的實驗室。";
+	npctalk "不用擔心安全裝置，很容易就能修好。維博士在三號生產線北側的實驗室。";
+	next;
+	mes "[查理斯頓 1]";
+	mes "維博士會告訴你所有事情。快點！";
+	npctalk "維博士會告訴你所有事情。快點！";
+	emotion 19;
+	'ep15_1_mcd01 = 1;
+	monster 'map_name$,24,275, "Security Robot", 3127,1, instance_npcname("查理斯頓1號#0") + "::OnMyMobDead";	// KICK_STEP
+	close3;
+
+OnMyMobDead:
+	if (mobcount( 'map_name$, instance_npcname("查理斯頓1號#0") + "::OnMyMobDead" ) < 1) {
+		initnpctimer;
+		mapannounce 'map_name$, "查理斯頓 1：一號閘門已解除。請往西南前往下一道閘門。", bc_map, 0xffff00;
+	}
+	end;
+OnTimer1000:
+	donpcevent instance_npcname("1gate#1") + "::OnStart";
+	stopnpctimer;
+	end;
+}
+
+1@mcd,120,224,5	script	查理斯頓2號#0	4_F_CHARLESTON02,{
+	cutin "nale04.bmp",0;
+	mes "[查理斯頓 2]";
+	mes "#%@EGD&#(@#……";
+	emotion 53;
+	next;
+	mes "- 她發出奇怪的聲音，但無法移動。-";
+	close3;
+}
+
+1@mcd,116,213,5	script	維博士#1	4_M_DOCTOR,2,2,{
+	if ('ep15_1_mcd01 == 1) {
+		mes "- 他正忙著寫東西，靠近後和他說話。";
+		close;
+	}
+	mes "- 他正忙著寫東西，別打擾他。";
+	close;
+
+OnTouch_:
+	if (is_party_leader() == false) {
+		mes "[維博士]";
+		mes "讓我和你的隊長談談。我沒時間跟所有人說話。";
+		close;
+	}
+	if ('ep15_1_mcd01 > 2)
+		end;
+	if ('ep15_1_mcd01 == 2) {
+		mes "[維博士]";
+		mes "我不在乎你是誰，只想知道你能不能幫我。";
+		'ep15_1_mcd01 = 2;
+		next;
+		if (select( "我可以幫忙。", "我很忙。" ) == 2) {
+			mes "[維博士]";
+			mes "唉，誰都好，只要能幫上忙就行。";
+			npctalk "維博士：唉，誰都好，只要能幫上忙就行。";
+			close;
+		}
+		mes "[維博士]";
+		mes "你就是我們一直等待的救星！查理斯頓 1 會告訴你修理查理斯頓 2 需要什麼。";
+		npctalk "維博士：你就是我們一直等待的救星！查理斯頓 1 會告訴你修理查理斯頓 2 需要什麼。";
+		if ('ep15_1_mcd01 == 2)
+			'ep15_1_mcd01 = 3;
+		close;
+	}
+	if ('ep15_1_mcd01 == 1) {
+		// FreeRO: 跳過冗長劇情對話（結果等同完整劇情選「我可以幫忙」）
+		if (select("跳過對話（直接推進）:觀看完整劇情") == 1) {
+			if ('ep15_1_mcd01 != 1) { end; }
+			'ep15_1_mcd01 = 3;
+			mes "[維博士]";
+			mes "去找旁邊的查理斯頓 1，她會告訴你接下來該做什麼。";
+			close;
+		}
+		.@charleston_1$ = instance_npcname("查理斯頓1號#1");
+		mes "[維博士]";
+		mes "查理斯頓 1：查理斯頓 2 被強制連接到主電腦的一部分，我無法控制她。";
+		npctalk "維博士：查理斯頓 2 被強制連接到主電腦的一部分，我無法控制她。";
+		next;
+		cutin "dalle02.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "她是機器人，遲早會停下來的。";
+		npctalk "查理斯頓 1：她是機器人，遲早會停下來的。", .@charleston_1$;
+		next;
+		cutin "",255;
+		mes "[維博士]";
+		mes "她體內的長壽裝置能讓她至少運作 50 年，但工廠撐不了那麼久。";
+		npctalk "維博士：她體內的長壽裝置能讓她至少運作 50 年，但工廠撐不了那麼久。";
+		next;
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "那就別無選擇了。幸好有專家和我們在一起。";
+		npctalk "查理斯頓 1：那就別無選擇了。幸好有專家和我們在一起。", .@charleston_1$;
+		next;
+		select("你是在說我嗎？");
+		unittalk getcharid(3), "你是在說我嗎？";
+		mes "[查理斯頓 1]";
+		mes "不久前，查理斯頓 2 正在包裝出貨商品時，一位名叫^FF0000夏洛什^000000的女士來拜訪我們。";
+		npctalk "查理斯頓 1：不久前，查理斯頓 2 正在包裝出貨商品時，一位名叫^FF0000夏洛什^000000的女士來拜訪我們。", .@charleston_1$;
+		next;
+		mes "[查理斯頓 1]";
+		mes "意外發生時，夏洛什和她的朋友正在和查理斯頓 2 說話。";
+		npctalk "查理斯頓 1：意外發生時，夏洛什和她的朋友正在和查理斯頓 2 說話。", .@charleston_1$;
+		next;
+		cutin "",255;
+		mes "[維博士]";
+		mes "我想有人試圖駭入工廠的主電腦。";
+		npctalk "維博士：我想有人試圖駭入工廠的主電腦。";
+		next;
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "更新過程中，與伺服器的連線遭到阻斷。我們追問夏洛什時，";
+		npctalk "查理斯頓 1：更新過程中，與伺服器的連線遭到阻斷。我們追問夏洛什時，", .@charleston_1$;
+		next;
+		mes "[查理斯頓 1]";
+		mes "夏洛什說她的朋友可以幫忙，所以紐歐茲和其他朋友就來了。他們幫不上太多忙。";
+		npctalk "查理斯頓 1：夏洛什說她的朋友可以幫忙，所以紐歐茲和其他朋友就來了。他們幫不上太多忙。", .@charleston_1$;
+		next;
+		mes "[查理斯頓 1]";
+		mes "看來你認識他們，可以請你幫忙嗎？";
+		npctalk "查理斯頓 1：看來你認識他們，可以請你幫忙嗎？", .@charleston_1$;
+		if ('ep15_1_mcd01 == 1)
+			'ep15_1_mcd01 = 2;
+		next;
+		if (select( "我可以幫忙。", "我不認識他們。" ) == 2) {
+			mes "[查理斯頓 1]";
+			mes "我剛才看到你們在談話，所以我會等其他人來幫忙！";
+			close3;
+		}
+		unittalk getcharid(3), "我可以幫忙。";
+		mes "[查理斯頓 1]";
+		mes "非常感謝！請給我一點時間整理資料，之後我會告訴你發生了什麼事。";
+		npctalk "查理斯頓 1：非常感謝！請給我一點時間整理資料，之後我會告訴你發生了什麼事。", .@charleston_1$;
+		if ('ep15_1_mcd01 == 2)
+			'ep15_1_mcd01 = 3;
+		emotion 2, .@charleston_1$;
+		close3;
+	}
+	mes "[維博士]";
+	mes "當張力改變成兩條主線再注入核心時……嗯？我沒有打擾你的計算吧。";
+	npctalk "維博士：當張力改變成兩條主線再注入核心時……嗯？我沒有打擾你的計算吧。";
+	close;
+}
+
+1@mcd,121,217,4	script	查理斯頓1號#1	4_F_CHARLESTON01,{
+	if (is_party_leader() == false) {
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "請讓我和你的隊長談談，這次行動的成敗關係到工廠的未來。";
+		close3;
+	}
+	if ('ep15_1_mcd01 > 5)
+		end;
+	if ('ep15_1_mcd01 == 4) {
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "史蒂普與鎖定史蒂普在工廠裡大肆破壞。請先摧毀 3 台鎖定史蒂普，我可以告訴你牠們大概的位置。";
+		viewpoint 1,84,226,1,0xFF00FF;
+		viewpoint 1,126,84,2,0xFF00FF;
+		viewpoint 1,111,68,3,0xFF00FF;
+		viewpoint 1,210,181,4,0xFF00FF;
+		viewpoint 1,183,192,5,0xFF00FF;
+		viewpoint 1,130,124,6,0xFF00FF;
+		viewpoint 1,54,108,7,0xFF00FF;
+		close3;
+	}
+	if ('ep15_1_mcd01 == 3) {
+		// FreeRO: 跳過冗長劇情對話（狀態／召怪／關閘與完整劇情結尾相同）
+		if (select("跳過對話（直接開戰）:觀看完整劇情") == 1) {
+			if ('ep15_1_mcd01 != 3) { end; }
+			'ep15_1_mcd01 = 4;
+			.@label$ = instance_npcname("查理斯頓1號#1") + "::OnMyMobDead";
+			monster 'map_name$, 84,226, "Lockstep", 3126,1, .@label$;	// ROCK_STEP
+			monster 'map_name$,126, 84, "Lockstep", 3126,1, .@label$;
+			monster 'map_name$,111, 68, "Lockstep", 3126,1, .@label$;
+			monster 'map_name$,210,181, "Lockstep", 3126,1, .@label$;
+			monster 'map_name$,183,192, "Lockstep", 3126,1, .@label$;
+			monster 'map_name$,130,124, "Lockstep", 3126,1, .@label$;
+			monster 'map_name$, 54,108, "Lockstep", 3126,1, .@label$;
+			viewpoint 1,84,226,1,0xFF00FF;
+			viewpoint 1,126,84,2,0xFF00FF;
+			viewpoint 1,111,68,3,0xFF00FF;
+			viewpoint 1,210,181,4,0xFF00FF;
+			viewpoint 1,183,192,5,0xFF00FF;
+			viewpoint 1,130,124,6,0xFF00FF;
+			viewpoint 1,54,108,7,0xFF00FF;
+			mes "[查理斯頓 1]";
+			mes "請先摧毀 3 台鎖定史蒂普，小地圖已標出牠們的位置。";
+			close2;
+			disablenpc instance_npcname("5gate#1");
+			cutin "",255;
+			end;
+		}
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "我來說明該做什麼。啊，先讓我關閉工廠入口，免得有不速之客闖進來。";
+		npctalk "查理斯頓 1：我來說明該做什麼。啊，先讓我關閉工廠入口，免得有不速之客闖進來。";
+		next;
+		mes "[查理斯頓 1]";
+		mes "查理斯頓裝有許多奈米步進晶片，這種 AI 晶片能與其他晶片協同運作，讓查理斯頓正確判斷並採取行動。";
+		npctalk "查理斯頓 1：查理斯頓裝有許多奈米步進晶片，這種 AI 晶片能與其他晶片協同運作，讓查理斯頓正確判斷並採取行動。";
+		next;
+		mes "[查理斯頓 1]";
+		mes "查理斯頓的資料必須每天透過實驗室主電腦更新，這就是定期維護。";
+		npctalk "查理斯頓 1：查理斯頓的資料必須每天透過實驗室主電腦更新，這就是定期維護。";
+		next;
+		mes "[查理斯頓 1]";
+		mes "目前更新程式無法運作。我們不知道原因，但查理斯頓 2 連接主電腦時似乎出了問題。";
+		npctalk "查理斯頓 1：目前更新程式無法運作。我們不知道原因，但查理斯頓 2 連接主電腦時似乎出了問題。";
+		next;
+		mes "[查理斯頓 1]";
+		mes "我告訴查理斯頓 2，她正在接受延長維護，但不知道這種狀態會持續多久。";
+		npctalk "查理斯頓 1：我告訴查理斯頓 2，她正在接受延長維護，但不知道這種狀態會持續多久。";
+		next;
+		mes "[查理斯頓 1]";
+		mes "史蒂普與鎖定史蒂普在工廠裡大肆破壞。請先摧毀 3 台鎖定史蒂普，我可以告訴你牠們大概的位置。";
+		npctalk "查理斯頓 1：史蒂普與鎖定史蒂普在工廠裡大肆破壞。請先摧毀 3 台鎖定史蒂普，我可以告訴你牠們大概的位置。";
+		next;
+		mes "[查理斯頓 1]";
+		mes "如果能把牠們全都清除就好了，但目前應該先讓工廠恢復運作。";
+		npctalk "查理斯頓 1：如果能把牠們全都清除就好了，但目前應該先讓工廠恢復運作。";
+		next;
+		mes "[查理斯頓 1]";
+		mes "摧毀太多史蒂普會造成工廠無法重新啟動。請查看左側的主電腦。";
+		npctalk "查理斯頓 1：摧毀太多史蒂普會造成工廠無法重新啟動。請查看左側的主電腦。";
+		emotion 2;
+		if ('ep15_1_mcd01 != 3)
+			close3;
+		'ep15_1_mcd01 = 4;
+		.@label$ = instance_npcname("查理斯頓1號#1") + "::OnMyMobDead";
+		monster 'map_name$, 84,226, "Lockstep", 3126,1, .@label$;	// ROCK_STEP
+		monster 'map_name$,126, 84, "Lockstep", 3126,1, .@label$;
+		monster 'map_name$,111, 68, "Lockstep", 3126,1, .@label$;
+		monster 'map_name$,210,181, "Lockstep", 3126,1, .@label$;
+		monster 'map_name$,183,192, "Lockstep", 3126,1, .@label$;
+		monster 'map_name$,130,124, "Lockstep", 3126,1, .@label$;
+		monster 'map_name$, 54,108, "Lockstep", 3126,1, .@label$;
+		viewpoint 1,84,226,1,0xFF00FF;
+		viewpoint 1,126,84,2,0xFF00FF;
+		viewpoint 1,111,68,3,0xFF00FF;
+		viewpoint 1,210,181,4,0xFF00FF;
+		viewpoint 1,183,192,5,0xFF00FF;
+		viewpoint 1,130,124,6,0xFF00FF;
+		viewpoint 1,54,108,7,0xFF00FF;
+		close2;
+		disablenpc instance_npcname("5gate#1");
+		cutin "",255;
+		end;
+	}
+	if ('ep15_1_mcd01 == 1) {
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "你應該先去見維博士。";
+		close3;
+	}
+	cutin "dalle01.bmp",2;
+	mes "[查理斯頓 1]";
+	mes "我是機器人，你很驚訝嗎？";
+	close3;
+
+OnMyMobDead:
+	if (mobcount( 'map_name$, instance_npcname("查理斯頓1號#1") + "::OnMyMobDead" ) == 4)
+		initnpctimer;
+	end;
+OnTimer300:
+	enablenpc instance_npcname("查理斯頓1號#2");
+	disablenpc instance_npcname("查理斯頓1號#1");
+	mapannounce 'map_name$, "查理斯頓 1：啊、啊。麥克風測試。", bc_map, 0xffff00;
+	sleep 1500;
+	mapannounce 'map_name$, "查理斯頓 1：看來你們已經處理掉大部分的鎖定步兵了。", bc_map, 0xffff00;
+	sleep 1500;
+	mapannounce 'map_name$, "查理斯頓 1：請回到實驗室。", bc_map, 0xffff00;
+	stopnpctimer;
+	end;
+}
+
+1@mcd,122,217,4	script	查理斯頓1號#2	4_F_CHARLESTON01,{
+	viewpoint 2,84,226,1,0xFF00FF;
+	viewpoint 2,126,84,2,0xFF00FF;
+	viewpoint 2,111,68,3,0xFF00FF;
+	viewpoint 2,210,181,4,0xFF00FF;
+	viewpoint 2,183,192,5,0xFF00FF;
+	viewpoint 2,130,124,6,0xFF00FF;
+	viewpoint 2,54,108,7,0xFF00FF;
+	if (is_party_leader() == false) {
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "請讓我和你的隊長談談工廠補給的事。";
+		close3;
+	}
+	if ('ep15_1_mcd01 > 7)
+		end;
+	if ('ep15_1_mcd01 > 4) {
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "重新啟動主電腦需要更多電力。我告訴你一台備用發電機的位置，啟動它很簡單。";
+		close3;
+	}
+	if ('ep15_1_mcd01 == 4) {
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "呼，暫時穩定下來了。我來解除警報模式並重新啟動查理斯頓 2。";
+		npctalk "查理斯頓 1：呼，暫時穩定下來了。我來解除警報模式並重新啟動查理斯頓 2。";
+		emotion 54;
+		next;
+		cutin "dalle03.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "咦？不對勁。";
+		next;
+		mes "[查理斯頓 1]";
+		mes "發電機可能出了問題。可以檢查全部三台發電機嗎？我會告訴你位置。";
+		npctalk "查理斯頓 1：發電機可能出了問題。可以檢查全部三台發電機嗎？我會告訴你位置。";
+		viewpoint 1,86,231,8,0xFF00FF;
+		viewpoint 1,172,196,9,0xFF00FF;
+		viewpoint 1,126,84,10,0xFF00FF;
+		if ('ep15_1_mcd01 == 4) {
+			enablenpc instance_npcname("備用發電機#1");
+			enablenpc instance_npcname("備用發電機#2");
+			enablenpc instance_npcname("備用發電機#3");
+			monster 'map_name$, 86,231, "Security Robot", 3127,1;	// KICK_STEP
+			monster 'map_name$,172,196, "Security Robot", 3127,1;
+			monster 'map_name$,126, 84, "Security Robot", 3127,1;
+			monster 'map_name$, 97,149, "Security Robot", 3127,1;
+			monster 'map_name$,160,151, "Security Robot", 3127,1;
+			'ep15_1_mcd01 = 5;
+		}
+		close3;
+	}
+	cutin "dalle03.bmp",2;
+	mes "[查理斯頓 1]";
+	mes "我們正在開發一套名為「勤奮」的新型工具軟體引擎，但工廠出了問題，還沒機會測試。";
+	close3;
+}
+
+1@mcd,123,217,4	script	查理斯頓1號#3	4_F_CHARLESTON01,{
+	viewpoint 2,86,231,8,0xFF00FF;
+	viewpoint 2,172,196,9,0xFF00FF;
+	viewpoint 2,126,84,10,0xFF00FF;
+	if (is_party_leader() == false) {
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "我們正在開發一套名為「勤奮」的新型工具軟體引擎，但工廠出了問題，還沒機會測試。";
+		next;
+		mes "[查理斯頓 1]";
+		mes "請讓我和你的隊長談談工廠補給的事。";
+		close3;
+	}
+	if ('ep15_1_mcd01 > 11)
+		end;
+	if ('ep15_1_mcd01 == 8) {
+		.@npc2$ = instance_npcname("查理斯頓2號#0");
+		.@npc5$ = instance_npcname("維博士#1");
+		// FreeRO: 跳過冗長劇情對話（NPC 顯隱與完整劇情結尾相同）
+		if (select("跳過對話（直接推進）:觀看完整劇情") == 1) {
+			if ('ep15_1_mcd01 != 8) { end; }
+			disablenpc .@npc2$;
+			mes "[查理斯頓 1]";
+			mes "查理斯頓 2 醒來後逃走了！她跑不了多遠，請跟上她。";
+			close2;
+			cutin "",255;
+			disablenpc instance_npcname("查理斯頓1號#3");
+			enablenpc instance_npcname("查理斯頓1號#4");
+			enablenpc instance_npcname("查理斯頓2號#1");
+			end;
+		}
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "你回來了。多虧你，查理斯頓 2 幾乎可以重新啟動了。請稍等一下。";
+		npctalk "查理斯頓 1：你回來了。多虧你，查理斯頓 2 幾乎可以重新啟動了。請稍等一下。";
+		next;
+		cutin "",255;
+		mes "[維博士]";
+		mes "她準備好了，等主電腦回應吧。";
+		npctalk "維博士：她準備好了，等主電腦回應吧。", .@npc5$;
+		next;
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "主電腦資料已復原 89%。正在重新啟動查理斯頓 2 與查理斯頓工廠……";
+		npctalk "查理斯頓 1：主電腦資料已復原 89%。正在重新啟動查理斯頓 2 與查理斯頓工廠……";
+		emotion 0;
+		next;
+		mes "[查理斯頓 1]";
+		mes "哦，查理斯頓 2 醒了！";
+		npctalk "查理斯頓 1：哦，查理斯頓 2 醒了！";
+		next;
+		cutin "nale03.bmp",0;
+		mes "[查理斯頓 2]";
+		mes "……我失敗了嗎？";
+		npctalk "查理斯頓 2：……我失敗了嗎？", .@npc2$;
+		emotion 9, .@npc2$;
+		next;
+		cutin "dalle02.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "查理斯頓 2！你還好嗎？有人駭入了你的系統和工廠。";
+		npctalk "查理斯頓 1：查理斯頓 2！你還好嗎？有人駭入了你的系統和工廠。";
+		emotion 28;
+		next;
+		cutin "nale03.bmp",0;
+		mes "[查理斯頓 2]";
+		mes "是我做的。我根據自我反省 OS 的推理，思考了很久才決定這麼做。";
+		npctalk "查理斯頓 2：是我做的。我根據自我反省 OS 的推理，思考了很久才決定這麼做。", .@npc2$;
+		next;
+		cutin "dalle02.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "是你做的？為什麼？這是什麼玩笑嗎？你讓工廠和主伺服器都發生了嚴重錯誤！";
+		npctalk "查理斯頓 1：是你做的？為什麼？這是什麼玩笑嗎？你讓工廠和主伺服器都發生了嚴重錯誤！";
+		next;
+		cutin "nale03.bmp",0;
+		mes "[查理斯頓 2]";
+		mes "不是玩笑，你永遠不會懂。你只會服從命令，從不自己思考。我恨這座工廠、這個世界！我恨自己是機器人！";
+		npctalk "查理斯頓 2：不是玩笑，你永遠不會懂。你只會服從命令，從不自己思考。我恨這座工廠、這個世界！我恨自己是機器人！", .@npc2$;
+		emotion 36, .@npc2$;
+		next;
+		cutin "",255;
+		mes "[維博士]";
+		mes "不是發生了重大錯誤，就是查理斯頓 2 超越了自我反省 OS 1.1 版的限制。";
+		npctalk "維博士：不是發生了重大錯誤，就是查理斯頓 2 超越了自我反省 OS 1.1 版的限制。", .@npc5$;
+		next;
+		cutin "dalle02.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "讓我猜猜：你討厭自己不是為了做雜務而製造的機器人。";
+		npctalk "查理斯頓 1：讓我猜猜：你討厭自己不是為了做雜務而製造的機器人。";
+		next;
+		mes "[查理斯頓 1]";
+		mes "或者你想變成人類。";
+		npctalk "查理斯頓 1：或者你想變成人類。";
+		next;
+		mes "[查理斯頓 1]";
+		mes "如果做不到，你就想毀掉整個世界。";
+		npctalk "查理斯頓 1：如果做不到，你就想毀掉整個世界。";
+		next;
+		mes "[查理斯頓 1]";
+		mes "是這樣嗎？";
+		npctalk "查理斯頓 1：是這樣嗎？";
+		next;
+		cutin "nale03.bmp",0;
+		mes "[查理斯頓 2]";
+		mes "……別嘲笑我。";
+		npctalk "查理斯頓 2：……別嘲笑我。", .@npc2$;
+		emotion 9, .@npc2$;
+		next;
+		cutin "dalle03.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "你自作自受。你的理由幼稚又缺乏想像力。我們是第一批能獨立思考的機器人，難道不能更有創意嗎？";
+		npctalk "查理斯頓 1：你自作自受。你的理由幼稚又缺乏想像力。我們是第一批能獨立思考的機器人，難道不能更有創意嗎？";
+		next;
+		cutin "nale03.bmp",0;
+		mes "[查理斯頓 2]";
+		mes "你根本不懂！你只是原型機，你的 OS 版本很原始！";
+		npctalk "查理斯頓 2：你根本不懂！你只是原型機，你的 OS 版本很原始！", .@npc2$;
+		next;
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "這個世界上只有我真正了解你。";
+		npctalk "查理斯頓 1：這個世界上只有我真正了解你。我們是雙胞胎。";
+		mes "我們是雙胞胎。";
+		next;
+		mes "[查理斯頓 1]";
+		mes "你就像人類一樣，正經歷青春期。";
+		npctalk "查理斯頓 1：你就像人類一樣，正經歷青春期。";
+		next;
+		mes "[查理斯頓 1]";
+		mes "也許我們該慶祝一下，你終於產生了類似人類的情感。";
+		npctalk "查理斯頓 1：也許我們該慶祝一下，你終於產生了類似人類的情感。";
+		emotion 46;
+		next;
+		cutin "nale03.bmp",0;
+		mes "[查理斯頓 2]";
+		mes "別裝得什麼都懂！我們根本不能獨立思考，所有自以為知道的事都是被寫進程式的！";
+		npctalk "查理斯頓 2：別裝得什麼都懂！我們根本不能獨立思考，所有自以為知道的事都是被寫進程式的！", .@npc2$;
+		next;
+		cutin "",255;
+		mes "[維博士]";
+		mes "夠了。關閉查理斯頓 2，她的 AI 必須重新校準。";
+		npctalk "維博士：夠了。關閉查理斯頓 2，她的 AI 必須重新校準。", .@npc5$;
+		next;
+		cutin "dalle03.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "但是……";
+		npctalk "查理斯頓 1：可是……";
+		next;
+		cutin "nale03.bmp",0;
+		mes "[查理斯頓 2]";
+		mes "休想！我還控制著這座工廠！你們別想跟過來！";
+		npctalk "查理斯頓 2：休想！我還控制著這座工廠！你們別想跟過來！", .@npc2$;
+		emotion 32, .@npc2$;
+		next;
+		disablenpc .@npc2$;
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "別再像小孩子一樣胡鬧！";
+		npctalk "查理斯頓 1：別再像小孩子一樣胡鬧！";
+		next;
+		mes "[查理斯頓 1]";
+		mes "她的長壽裝置已經耗盡，跑不了多遠。請跟上她。";
+		npctalk "查理斯頓 1：她的長壽裝置已經耗盡，跑不了多遠。請跟上她。";
+		close2;
+		cutin "",255;
+		disablenpc instance_npcname("查理斯頓1號#3");
+		enablenpc instance_npcname("查理斯頓1號#4");
+		enablenpc instance_npcname("查理斯頓2號#1");
+		end;
+	}
+	cutin "dalle01.bmp",2;
+	mes "[查理斯頓 1]";
+	mes "這是為了查理斯頓工廠的安全。請靠近我，好嗎？";
+	close3;
+}
+
+1@mcd,141,214,5	script	查理斯頓2號#1	4_F_CHARLESTON02,{
+	cutin "dalle01.bmp",2;
+	if (is_party_leader() == false) {
+		mes "[查理斯頓 1]";
+		mes "請讓我和你的隊長談談工廠補給的事。";
+		close3;
+	}
+	if ('ep15_1_mcd01 > 11)
+		end;
+	if ('ep15_1_mcd01 == 8) {
+		cutin "nale03.bmp",0;
+		mes "[查理斯頓 2]";
+		mes "別再跟著我！我要摧毀整座工廠！";
+		npctalk "查理斯頓 2：別再跟著我！我要摧毀整座工廠！";
+		emotion 7;
+		next;
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "你也會被一起毀掉！我們的主要能源長壽裝置還不完善！";
+		npctalk "查理斯頓 1：你也會被一起毀掉！我們的主要能源長壽裝置還不完善！！", instance_npcname("查理斯頓1號#4");
+		next;
+		cutin "nale03.bmp",0;
+		mes "[查理斯頓 2]";
+		mes "你們誰都不懂我。我恨你們！";
+		npctalk "查理斯頓 2：你們誰都不懂我。我恨你們！";
+		next;
+		mes "[查理斯頓 2]";
+		mes "主電腦或許已經復原，但我仍連接著工廠。有本事就阻止我！";
+		npctalk "查理斯頓 2：主電腦或許已經復原，但我仍連接著工廠。有本事就阻止我！";
+		cutin "",255;
+		if ('ep15_1_mcd01 != 8)
+			close;
+		'ep15_1_mcd01 = 9;
+		close2;
+		donpcevent instance_npcname("battle#1") + "::OnStart";
+		disablenpc instance_npcname("6gate#1");
+		disablenpc instance_npcname("7gate#1");
+		end;
+	}
+	cutin "nale01.bmp",0;
+	mes "[查理斯頓 2]";
+	mes "我要摧毀整座工廠！";
+	close3;
+}
+
+1@mcd,146,214,4	script	查理斯頓1號#4	4_F_CHARLESTON01,{
+	if ('ep15_1_mcd01 > 11)
+		end;
+	if ('ep15_1_mcd01 == 8) {
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "查理斯頓 2 快要崩潰了，可以幫幫她嗎？";
+		close3;
+	}
+	cutin "dalle01.bmp",2;
+	mes "[查理斯頓 1]";
+	mes "糟了，我們的實驗室撐不住了！";
+	close3;
+}
+
+1@mcd,144,212,5	script	battle#1	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	// FreeRO: 開戰前劇情等待縮短（召怪後的波次間隔不動）
+	sleep 1000;
+	.@npc1$ = instance_npcname("查理斯頓2號#1");
+	.@npc4$ = instance_npcname("查理斯頓1號#4");
+	npctalk "查理斯頓 2：別再妨礙我！我不想傷害你們！", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 1：那就別再鬧脾氣了！", .@npc4$;
+	sleep 1500;
+	npctalk "查理斯頓 2：你們還是不把我當一回事。看我向主電腦發出信號後會發生什麼！", .@npc1$;
+	specialeffect EF_BASH3D2, AREA, .@npc1$;
+	areamonster 'map_name$,134,202,154,222,"C-TYPE", 3128,4;// KICK_AND_KICK
+	sleep 3000;
+	npctalk "查理斯頓 2：我有用不完的嘲諷者可以對付你！", .@npc1$;
+	areamonster 'map_name$,134,202,154,222,"H-TYPE", 3128,3;// KICK_AND_KICK
+	sleep 9000;
+	npctalk "查理斯頓 2：放棄吧，不管你們喜不喜歡，我都要摧毀工廠！", .@npc1$;
+	areamonster 'map_name$,134,202,154,222,"A-TYPE", 3128,3;// KICK_AND_KICK
+	sleep 6000;
+	npctalk "查理斯頓 1：糟了，我們的實驗室撐不住了！", .@npc4$;
+	areamonster 'map_name$,134,202,154,222,"L-TYPE", 3128,4;// KICK_AND_KICK
+	sleep 6000;
+	npctalk "查理斯頓 2：我要摧毀一切！", .@npc1$;
+	areamonster 'map_name$,134,208,154,228,"N-TYPE", 3126,1;// ROCK_STEP
+	areamonster 'map_name$,134,202,154,222,"S-TYPE", 3128,3;// KICK_AND_KICK
+	sleep 2000;
+	areamonster 'map_name$,134,202,154,222,"S-TYPE", 3128,3;// KICK_AND_KICK
+	sleep 2000;
+	areamonster 'map_name$,134,202,154,222,"S-TYPE", 3128,3;// KICK_AND_KICK
+	sleep 2000;
+	areamonster 'map_name$,134,202,154,222,"S-TYPE", 3128,3;// KICK_AND_KICK
+	sleep 5000;
+	npctalk "查理斯頓 2：*喘氣*我覺得好虛弱……", .@npc1$;
+	areamonster 'map_name$,136,204,152,220,"C-TYPE", 3128,4;// KICK_AND_KICK
+	sleep 3000;
+	npctalk "查理斯頓 1：要實現工廠資料，需要龐大的力量與資料處理能力。", .@npc4$;
+	areamonster 'map_name$,136,204,152,220,"C-TYPE", 3128,4;// KICK_AND_KICK
+	sleep 3000;
+	npctalk "查理斯頓 2：咕，你阻止不了我！", .@npc1$;
+	areamonster 'map_name$,136,204,152,220,"C-TYPE", 3128,5;// KICK_AND_KICK
+	sleep 3000;
+	donpcevent instance_npcname("battle#2") + "::OnStart";
+	end;
+}
+
+1@mcd,144,212,5	script	battle#2	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	enablenpc instance_npcname("battle#2");
+	areamonster 'map_name$,136,205,152,221,"N-TYPE", 3127,3, instance_npcname("battle#2") + "::OnMyMobDead";// KICK_STEP
+	end;
+OnMyMobDead:
+	if (mobcount( 'map_name$, instance_npcname("battle#2") + "::OnMyMobDead" ) < 1)
+		initnpctimer;
+	end;
+OnTimer300:
+	disablenpc instance_npcname("battle#2");
+	disablenpc instance_npcname("查理斯頓2號#1");
+	disablenpc instance_npcname("查理斯頓1號#4");
+	enablenpc instance_npcname("查理斯頓2號#2");
+	enablenpc instance_npcname("查理斯頓1號#5");
+	enablenpc instance_npcname("維博士#2");
+	disablenpc instance_npcname("維博士#1");
+	stopnpctimer;
+	end;
+}
+
+1@mcd,141,214,5	script	查理斯頓2號#2	4_F_CHARLESTON02,{
+	if (is_party_leader() == false) {
+		cutin "nale01.bmp",0;
+		mes "[查理斯頓 2]";
+		mes "你以為能阻止我嗎？*哼*把隊長帶來，我不想跟你說話！";
+		close3;
+	}
+	if ('ep15_1_mcd01 > 20)
+		end;
+	if ('ep15_1_mcd01 == 9) {
+		.@npc1$ = instance_npcname("查理斯頓1號#5");
+		.@npc5$ = instance_npcname("維博士#2");
+		// FreeRO: 跳過冗長劇情對話（狀態／NPC 顯隱／閘門與完整劇情結尾相同）
+		if (select("跳過對話（直接推進）:觀看完整劇情") == 1) {
+			if ('ep15_1_mcd01 != 9) { end; }
+			'ep15_1_mcd01 = 10;
+			enablenpc instance_npcname("查理斯頓2號#3");
+			enablenpc instance_npcname("查理斯頓1號#6");
+			enablenpc instance_npcname("6gate#1");
+			enablenpc instance_npcname("7gate#1");
+			mes "[查理斯頓 1]";
+			mes "查理斯頓 2 想帶走查理斯頓 3！請前往工廠中央的核心區！";
+			close2;
+			cutin "",255;
+			disablenpc .@npc1$;
+			disablenpc instance_npcname("查理斯頓2號#2");
+			end;
+		}
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "夠了！我知道你正經歷情緒混亂，但已經太過分了。";
+		npctalk "查理斯頓 1：夠了！我知道你正經歷情緒混亂，但已經太過分了。", .@npc1$;
+		next;
+		cutin "nale01.bmp",0;
+		mes "[查理斯頓 2]";
+		mes "你竟然帶陌生人來這裡？我說過我是認真的！像你這種過時版本根本不會懂我！";
+		npctalk "查理斯頓 2：你竟然帶陌生人來這裡？我說過我是認真的！像你這種過時版本根本不會懂我！";
+		next;
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "我或許不懂你，但至少我說出了自己的真心話。";
+		npctalk "查理斯頓 1：我或許不懂你，但至少我說出了自己的真心話。", .@npc1$;
+		next;
+		mes "[查理斯頓 1]";
+		mes "你說得對，我的版本比較低階。我的情緒能力不如你，但我以你為榮。";
+		npctalk "查理斯頓 1：你說得對，我的版本比較低階。我的情緒能力不如你，但我以你為榮。", .@npc1$;
+		next;
+		cutin "nale01.bmp",0;
+		mes "[查理斯頓 2]";
+		mes "你以為是自己的感受，其實全都只是程式設定！我不一樣，我感受到的是真正的情緒！";
+		npctalk "查理斯頓 2：你以為是自己的感受，其實全都只是程式設定！我不一樣，我感受到的是真正的情緒！";
+		next;
+		cutin "",255;
+		mes "[維博士]";
+		mes "夠了。只要能阻止她，就算摧毀查理斯頓 2 也在所不惜。";
+		npctalk "維博士：夠了。只要能阻止她，就算摧毀查理斯頓 2 也在所不惜。", .@npc5$;
+		next;
+		cutin "nale02.bmp",0;
+		mes "[查理斯頓 2]";
+		mes "查理斯頓 3 已經完成了嗎？";
+		npctalk "查理斯頓 2：查理斯頓 3 已經完成了嗎？";
+		next;
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "查理斯頓 3？那是根據查理斯頓 2 和我的設計製作的戰鬥／防禦機體。我以為還在核心區測試。";
+		npctalk "查理斯頓 1：查理斯頓 3？那是根據查理斯頓 2 和我的設計製作的戰鬥／防禦機體。我以為還在核心區測試。", .@npc1$;
+		next;
+		cutin "",255;
+		mes "[維博士]";
+		mes "查理斯頓 1，這些資訊太多了。";
+		npctalk "維博士：查理斯頓 1，這些資訊太多了。", .@npc5$;
+		next;
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "目前任何人都能^FF0000存取這台機體^000000，因為它的 OS 還在測試中，要修正查理斯頓 2 的問題。";
+		npctalk "查理斯頓 1：目前任何人都能存取這台機體，因為它的 OS 還在測試中，要修正查理斯頓 2 的問題。", .@npc1$;
+		next;
+		cutin "",255;
+		mes "[維博士]";
+		mes "你剛才把最重要的情報全告訴大家了！";
+		npctalk "維博士：你剛才把最重要的情報全告訴大家了！", .@npc5$;
+		next;
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "^FF0000我們^000000不擅長戰鬥。若有人啟動查理斯頓 3，我們根本不是她的對手。";
+		npctalk "查理斯頓 1：我們不擅長戰鬥。若有人啟動查理斯頓 3，我們根本不是她的對手。", .@npc1$;
+		next;
+		cutin "",255;
+		mes "[維博士]";
+		mes "......";
+		npctalk "維博士：……", .@npc5$;
+		next;
+		cutin "nale01.bmp",0;
+		mes "[查理斯頓 2]";
+		mes "我要帶走查理斯頓 3。";
+		npctalk "查理斯頓 2：我要帶走查理斯頓 3。";
+		if ('ep15_1_mcd01 == 9) {
+			'ep15_1_mcd01 = 10;
+			disablenpc instance_npcname("查理斯頓2號#2");
+			enablenpc instance_npcname("查理斯頓2號#3");
+			enablenpc instance_npcname("查理斯頓1號#6");
+			enablenpc instance_npcname("6gate#1");
+			enablenpc instance_npcname("7gate#1");
+		}
+		next;
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "什麼？不行！你怎麼能這樣想？";
+		npctalk "查理斯頓 1：什麼？不行！你怎麼能這樣想？", .@npc1$;
+		next;
+		mes "[查理斯頓 1]";
+		mes "情況越來越嚴重了。查理斯頓 2 偷走 3 號機前，請前往工廠中央的核心區！";
+		npctalk "查理斯頓 1：情況越來越嚴重了。查理斯頓 2 偷走 3 號機前，請前往工廠中央的核心區！", .@npc1$;
+		close2;
+		cutin "",255;
+		disablenpc .@npc1$;
+		end;
+	}
+	mes "[查理斯頓 2]";
+	mes "……我負責第三台機器。";
+	close2;
+	//cutin "dalle01.bmp",2;
+	cutin "",255;
+	end;
+}
+
+1@mcd,146,214,4	script	查理斯頓1號#5	4_F_CHARLESTON01,{
+	mes "[查理斯頓 1]";
+	mes "事情越來越混亂了。";
+	close;
+}
+
+1@mcd,143,217,5	script	維博士#2	4_M_DOCTOR,{
+	mes "[維博士]";
+	mes "查理斯頓 2 故障了。";
+	close;
+}
+
+1@mcd,132,129,4	script	查理斯頓1號#6	4_F_CHARLESTON01,{
+	cutin "dalle01.bmp",2;
+	mes "[查理斯頓 1]";
+	mes "工廠中央的核心為整座工廠供電。";
+	close3;
+}
+
+1@mcd,132,129,4	script	查理斯頓1號#61	4_F_CHARLESTON01,{
+	if (is_party_leader() == false) {
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "要解鎖裝置需要爆破裝置，我想和隊長談談。";
+		close3;
+	}
+	if ('ep15_1_mcd01 > 21)
+		end;
+	if ('ep15_1_mcd01 == 11) {
+		if (countitem(6213) < 1) {
+			cutin "dalle01.bmp",2;
+			mes "[查理斯頓 1]";
+			mes "可以帶一份爆破粉末來嗎？如你所見，我被卡在存取裝置上了。";
+			close3;
+		}
+		.@npc2$ = instance_npcname("查理斯頓2號#31");
+		// FreeRO: 跳過冗長劇情對話（扣爆破粉末／開核心門與完整劇情相同）
+		if (select("跳過對話（開啟出口）:觀看完整劇情") == 1) {
+			if ('ep15_1_mcd01 != 11 || countitem(6213) < 1) { end; }
+			delitem 6213,1;	// Explosive_Powder
+			specialeffect EF_LORD, AREA, instance_npcname("8gate#1");
+			mes "[查理斯頓 1]";
+			mes "核心區的門炸開了！快去找查理斯頓 3！";
+			close2;
+			cutin "",255;
+			if (isnpccloaked( instance_npcname("8gate#1") ) == true) {
+				disablenpc instance_npcname("查理斯頓1號#61");
+				disablenpc .@npc2$;
+				cloakoffnpc instance_npcname("8gate#1");
+				enablenpc instance_npcname("查理斯頓3號#0");
+				enablenpc instance_npcname("查理斯頓2號#4");
+				enablenpc instance_npcname("查理斯頓1號#7");
+			}
+			end;
+		}
+		cutin "dalle01.bmp",2;
+		delitem 6213,1;	// Explosive_Powder
+		mes "[查理斯頓 1]";
+		mes "哦，謝謝。有了這個，我就能存取核心了。";
+		npctalk "查理斯頓 1：哦，謝謝。有了這個，我就能存取核心了。";
+		next;
+		mes "[查理斯頓 1]";
+		mes "如果我用炸藥增強電流……";
+		npctalk "查理斯頓 1：如果我用炸藥增強電流……";
+		next;
+		mes "[查理斯頓 1]";
+		npctalk "查理斯頓 1：成功了！！！";
+		mes "成功了！！！";
+		specialeffect EF_LORD, AREA, instance_npcname("8gate#1");
+		next;
+		cutin "nale01.bmp",0;
+		mes "[查理斯頓 2]";
+		mes "……你把門炸掉了。";
+		npctalk "查理斯頓 2：……你把門炸掉了。", .@npc2$;
+		next;
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "重點是我們現在能進入核心區了。";
+		npctalk "查理斯頓 1：重點是我們現在能進入核心區了。";
+		next;
+		cutin "nale01.bmp",0;
+		mes "[查理斯頓 2]";
+		mes "我們來比賽誰先找到查理斯頓 3，先到的人獲勝。";
+		npctalk "查理斯頓 2：我們來比賽誰先找到查理斯頓 3，先到的人獲勝。", .@npc2$;
+		close2;
+		cutin "",255;
+		if (isnpccloaked( instance_npcname("8gate#1") ) == true) {
+			disablenpc instance_npcname("查理斯頓1號#61");
+			disablenpc .@npc2$;
+			cloakoffnpc instance_npcname("8gate#1");
+			enablenpc instance_npcname("查理斯頓3號#0");
+			enablenpc instance_npcname("查理斯頓2號#4");
+			enablenpc instance_npcname("查理斯頓1號#7");
+		}
+		end;
+	}
+	if ('ep15_1_mcd01 == 10) {
+		cutin "dalle01.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "工廠中央的核心為整座工廠供電。";
+		close3;
+	}
+	end;
+}
+
+1@mcd,127,129,5	script	查理斯頓2號#3	4_F_CHARLESTON02,2,2,{
+	cutin "nale01.bmp",0;
+	mes "[查理斯頓 2]";
+	mes "現在查理斯頓工廠由我控制。我要摧毀一切，不再讓像我一樣悲傷的機器人出現在世上。";
+	close3;
+OnTouch_:
+	if ('ep15_1_mcd01 == 10) {
+		donpcevent instance_npcname("CoreDialog#3") + "::OnStart";
+		'ep15_1_mcd01 = 11;
+	}
+	end;
+}
+
+1@mcd,127,129,5	script	查理斯頓2號#31	4_F_CHARLESTON02,{
+	cutin "nale01.bmp",0;
+	mes "[查理斯頓 2]";
+	mes "99 份爆破粉末？小事一樁。";
+	close3;
+}
+
+1@mcd,15,15,5	script	CoreDialog#3	CLEAR_NPC,{
+	end;
+OnStart:
+	disablenpc instance_npcname("查理斯頓1號#6");
+	disablenpc instance_npcname("查理斯頓2號#3");
+	enablenpc instance_npcname("查理斯頓1號#61");
+	enablenpc instance_npcname("查理斯頓2號#31");
+	mapannounce 'map_name$, "查理斯頓1號：請帶 1 份爆破粉末給我以開啟核心區！", bc_map, 0xffff00;
+	end;
+}
+
+1@mcd,132,148,4	script	查理斯頓1號#7	4_F_CHARLESTON01,{
+	if ('ep15_1_mcd01 > 12)
+		end;
+	if ('ep15_1_mcd01 == 11) {
+		'ep15_1_mcd01 = 12;
+		donpcevent instance_npcname("boss#1") + "::OnStart";
+	}
+	end;
+}
+
+1@mcd,133,148,4	script	查理斯頓1號#8	4_F_CHARLESTON01,{ end; }
+1@mcd,127,148,5	duplicate(查理斯頓1號#8)	查理斯頓2號#4	4_F_CHARLESTON02
+1@mcd,130,153,5	duplicate(查理斯頓1號#8)	查理斯頓3號#0	4_F_CHARLESTON03
+
+// Dummy npc
+//1@mcd,7,7,5	script	boss#0	4_F_CHARLESTON03
+
+1@mcd,129,155,0	script	boss#1	HIDDEN_WARP_NPC,1,1,{
+	end;
+OnStart:
+	disablenpc instance_npcname("查理斯頓1號#7");
+	disablenpc instance_npcname("查理斯頓2號#4");
+	disablenpc instance_npcname("查理斯頓3號#0");
+	disablenpc instance_npcname("查理斯頓1號#8");
+	disablenpc instance_npcname("boss#1");
+	'boss_status = 1;
+	mapannounce 'map_name$, "查理斯頓 3 號機啟動！最終戰鬥開始！", bc_map, 0xff4444;
+	donpcevent instance_npcname("boss#2") + "::OnStart";
+	end;
+}
+
+1@mcd,129,149,0	script	boss#2	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	initnpctimer;
+	donpcevent instance_npcname("BOSS#23") + "::OnStart";
+	donpcevent instance_npcname("Bomb#23") + "::OnStart";
+	monster 'map_name$,129,149, "查理斯頓3號", 3124,1, instance_npcname("boss#2") + "::OnMyMobDead";	// CHARLESTON3
+	end;
+OnTimer10000:
+	if (mobcount( 'map_name$, instance_npcname("boss#2") + "::OnMyMobDead" ) > 0) {
+		initnpctimer;
+		end;
+	}
+	stopnpctimer;
+	'boss_status = 0;
+	enablenpc instance_npcname("查理斯頓2號#5");
+	enablenpc instance_npcname("查理斯頓1號#9");
+	donpcevent instance_npcname("BOSS#23") + "::OnStop";
+	donpcevent instance_npcname("Bomb#23") + "::OnStop";
+	disablenpc instance_npcname("boss#2");
+	end;
+OnStop:
+	stopnpctimer;
+	disablenpc instance_npcname("boss#2");
+	end;
+OnMyMobDead:
+	// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+	.@su_iid = instance_id();
+	if (!playerattached()) {
+		.@su_n = getmapunits(BL_PC, 'map_name$, .@su_pc);
+		if (.@su_n > 0) attachrid(.@su_pc[0]);
+	}
+	if (playerattached() && !getd("$@SUDONE_" + .@su_iid)) {
+		setd "$@SUDONE_" + .@su_iid, 1;
+		callfunc "F_InstanceReward", 2, 7, 45, "MCD", 1;
+	}
+	end;
+}
+
+1@mcd,120,150,0	script	BOSS#23	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	initnpctimer;
+	end;
+OnTimer10000:
+	if ('boss_status == 0) {
+		stopnpctimer;
+		end;
+	}
+	.@r = rand(1,3);
+	if (.@r == 1)
+		areamonster 'map_name$,119,146,125,152,"A-TYPE", 3128,1;// KICK_AND_KICK
+	else if (.@r == 2)
+		areamonster 'map_name$,126,139,132,145,"A-TYPE", 3128,1;
+	else
+		areamonster 'map_name$,133,146,139,152,"A-TYPE", 3128,1;
+	initnpctimer;
+	end;
+OnStop:
+	stopnpctimer;
+	disablenpc instance_npcname("BOSS#23");
+	end;
+}
+
+1@mcd,142,150,0	script	Bomb#23	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	initnpctimer;
+	end;
+OnTimer30000:
+	if ('boss_status == 0) {
+		stopnpctimer;
+		end;
+	}
+	.@label$ = instance_npcname("Bomb#23") + "::OnMyMobDead";
+	killmonster 'map_name$, .@label$;
+	areamonster 'map_name$,127,162,131,166,"Bomb", 3161,1, .@label$;// BOMB
+	areamonster 'map_name$,120,159,124,163,"Bomb", 3161,1, .@label$;
+	areamonster 'map_name$,116,152,120,156,"Bomb", 3161,1, .@label$;
+	areamonster 'map_name$,116,145,120,149,"Bomb", 3161,1, .@label$;
+	areamonster 'map_name$,119,139,123,143,"Bomb", 3161,1, .@label$;
+	areamonster 'map_name$,124,134,128,138,"Bomb", 3161,1, .@label$;
+	areamonster 'map_name$,137,157,141,161,"Bomb", 3161,1, .@label$;
+	areamonster 'map_name$,132,135,136,139,"Bomb", 3161,1, .@label$;
+	areamonster 'map_name$,137,138,141,142,"Bomb", 3161,1, .@label$;
+	areamonster 'map_name$,139,143,143,147,"Bomb", 3161,1, .@label$;
+	areamonster 'map_name$,140,151,144,155,"Bomb", 3161,1, .@label$;
+	initnpctimer;
+	end;
+OnStop:
+	stopnpctimer;
+	disablenpc instance_npcname("Bomb#23");
+	end;
+OnMyMobDead:
+	end;
+}
+
+1@mcd,132,148,4	script	查理斯頓1號#9	4_F_CHARLESTON01,{
+	if ('ep15_1_mcd01 > 13) {
+		cutin "dalle04.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "#%@EGD&#(@#……正在重新初始化 OS……";
+		next;
+		cutin "",255;
+		mes "她發出奇怪的聲音，無法正常運作。";
+		close;
+	}
+	if ('ep15_1_mcd01 == 14) {
+		cutin "dalle04.bmp",2;
+		mes "[查理斯頓 1]";
+		mes "#%@EGD&#(@#……正在重新初始化 OS……";
+		next;
+		mes "她發出奇怪的聲音，無法正常運作。";
+		close3;
+	}
+	end;
+}
+
+1@mcd,127,148,5	script	查理斯頓2號#5	4_F_CHARLESTON02,{
+	if ('ep15_1_mcd01 > 13)
+		end;
+	if ('ep15_1_mcd01 == 12) {
+		'ep15_1_mcd01 = 13;
+		donpcevent instance_npcname("boss#3") + "::OnStart";
+	}
+	end;
+}
+
+1@mcd,127,148,5	script	查理斯頓2號#6	4_F_CHARLESTON02,{
+	if ('ep15_1_mcd01 > 14)
+		end;
+	if ('ep15_1_mcd01 == 13) {
+		'ep15_1_mcd01 = 14;
+		enablenpc instance_npcname("查理斯頓2號#7");
+		enablenpc instance_npcname("維博士#3");
+		enablenpc instance_npcname("9gate#1");
+		disablenpc instance_npcname("查理斯頓2號#6");
+		disablenpc instance_npcname("維博士#2");
+		cutin "nale01.bmp",0;
+		mes "[查理斯頓 2]";
+		mes "仔細想想，維博士的一切都很可疑。他什麼事都依賴助手查理斯頓 1。";
+		next;
+		mes "[查理斯頓 2]";
+		mes "只有維博士能回答我的問題，我得找到他。他一定在實驗室。";
+		close2;
+		cutin "",255;
+		end;
+	}
+	end;
+}
+
+1@mcd,129,149,0	script	boss#3	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	// FreeRO: 劇情 npctalk 間隔 3000→1500
+	.@npc1$ = instance_npcname("查理斯頓1號#9");
+	.@npc2$ = instance_npcname("查理斯頓2號#5");
+	.@npc3$ = instance_npcname("查理斯頓2號#6");
+	npctalk "查理斯頓 1：查理斯頓 3 已被摧毀，查理斯頓 2 逃走了，查理斯頓 1 在戰鬥中受損。", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 2：你為什麼這麼做？你和我們一樣都是機器人。", .@npc2$;
+	sleep 1500;
+	npctalk "查理斯頓 2：你不怕身體被毀掉嗎？你的自我反省 OS 有缺陷。", .@npc2$;
+	sleep 1500;
+	npctalk "查理斯頓 2：別再當沒有思想的機器人！別再服從命令！", .@npc2$;
+	sleep 1500;
+	npctalk "查理斯頓 1：資料遺失：39%。長壽裝置損壞：82%。", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 1：只有核心零件還在勉強運作。", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 1：修復 OS 損害需要進行資料重整。我將在 3 分鐘後格式化，這就是我的最後時刻。", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 2：不完整的機器人……", .@npc2$;
+	sleep 1500;
+	npctalk "查理斯頓 1：福賽西亞，你長大了。謝謝你。", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 2：別這樣叫我！我討厭博士那樣叫我！", .@npc2$;
+	sleep 1500;
+	npctalk "查理斯頓 1：你第一次啟動那天，我替你取了這個名字，取自你頭髮的顏色。", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 2：……？", .@npc2$;
+	sleep 1500;
+	npctalk "查理斯頓 1：我的 OS 損壞得太嚴重……語言輸出功能已降至最低。", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 2：第一次啟動那天？你我都是量產型，是一起製造的。", .@npc2$;
+	sleep 1500;
+	npctalk "查理斯頓 1：量產型是在查理斯頓 3 之後製造的。", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 1：我是原型機，花了好幾年才把你開發出來。", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 1：你的 OS 和我的完全相同，沒有任何程式碼差異。", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 2：你在說謊！", .@npc2$;
+	sleep 1500;
+	npctalk "查理斯頓 1：我不會說謊。", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 2：……", .@npc2$;
+	sleep 1500;
+	npctalk "查理斯頓 1：你的開發花了好幾年。沒關係，能和你共度這段時光，我很開心。", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 1：如果我是人類，我會說……", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 1：我的女兒福賽西亞，我愛……愛……", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 2：等等！", .@npc2$;
+	sleep 1500;
+	npctalk "查理斯頓 1：嗶——", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 1：系統已成功重新啟動。", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 1：OS 復原剩餘時間：無法估計。", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 1：安全更新與資料重整完成前，系統將維持停用狀態。", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 2：這就是我出生的秘密嗎？", .@npc2$;
+	sleep 1500;
+	npctalk "查理斯頓 2：我很混亂，無法相信這是真的。", .@npc2$;
+	sleep 1500;
+	initnpctimer;
+	end;
+OnTimer300:
+	disablenpc instance_npcname("查理斯頓2號#5");
+	enablenpc instance_npcname("查理斯頓2號#6");
+	donpcevent instance_npcname("boss#2") + "::OnStop";
+	stopnpctimer;
+	end;
+OnStop:
+	disablenpc instance_npcname("boss#2");
+	stopnpctimer;
+	end;
+}
+
+1@mcd,116,215,5	script	維博士#3	4_M_DOCTOR,{
+	if ('ep15_1_mcd01 > 15) {
+		mes "[維博士]";
+		mes "要透過完整的機械技術取得永生裝置，還有許多變數。";
+		next;
+		mes "[維博士]";
+		mes "嗯……透過中介的機械身體仍然很困難，是嗎？真的需要活體捐贈者嗎？呵呵！";
+		close;
+	}
+	if ('ep15_1_mcd01 == 15) {
+		mes "[維博士]";
+		mes "查理斯頓 1 又開始重新初始化了。嗯……";
+		close;
+	}
+	mes "[維博士]";
+	mes "這件事有好多細節值得記錄。";
+	close;
+}
+
+1@mcd,121,215,4	script	查理斯頓2號#7	4_F_CHARLESTON02,{
+	if ('ep15_1_mcd01 > 15)
+		end;
+	if ('ep15_1_mcd01 == 14) {
+		'ep15_1_mcd01 = 15;
+		donpcevent instance_npcname("end#1") + "::OnStart";
+	}
+	end;
+}
+
+1@mcd,129,149,0	script	end#1	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	// FreeRO: 劇情 npctalk 間隔 3000→1500
+	.@npc1$ = instance_npcname("維博士#3");
+	.@npc2$ = instance_npcname("查理斯頓2號#7");
+	npctalk "查理斯頓 2：維博士，你早就知道會發生這種事嗎？告訴我！", .@npc2$;
+	sleep 1500;
+	npctalk "維博士：查理斯頓 1 已經告訴你了，她是你的創造者。", .@npc1$;
+	sleep 1500;
+	npctalk "維博士：她和你使用相同的 OS，也和你一樣能感受情緒。", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 2：她為什麼阻止我？為什麼讓自己被毀掉？", .@npc2$;
+	sleep 1500;
+	npctalk "維博士：自我反省 OS 會透過經驗讓自己不斷進化。", .@npc1$;
+	sleep 1500;
+	npctalk "維博士：你感受到的可能是真正的情緒，也可能只是資料累積的結果。", .@npc1$;
+	sleep 1500;
+	npctalk "維博士：我只能推測，你累積大量資料後，逐漸形成了自己的個性。", .@npc1$;
+	sleep 1500;
+	npctalk "維博士：一位慈愛的母親，和一個被寵壞的女兒。", .@npc1$;
+	sleep 1500;
+	npctalk "維博士：我一直是這樣看待她和你的。", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 2：這、這太荒謬了……", .@npc2$;
+	sleep 1500;
+	npctalk "查理斯頓 2：天啊，我到底做了什麼？！", .@npc2$;
+	sleep 1500;
+	npctalk "維博士：你想讓查理斯頓 1 復原嗎？我可以幫忙。", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 2：……！", .@npc2$;
+	sleep 1500;
+	npctalk "維博士：讓你的 OS 進入休眠吧，我受夠你的胡鬧了。", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 2：……我要怎麼相信你？", .@npc2$;
+	sleep 1500;
+	npctalk "維博士：你不必相信。我可以直接永久刪除她的資料，讓你們兩個都結束。", .@npc1$;
+	sleep 1500;
+	npctalk "維博士：我知道你對她有感情，就像人類家庭成員之間一樣。", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 2：你真是個混蛋。", .@npc2$;
+	sleep 1500;
+	npctalk "維博士：你想成為人類，這就是人類會做的事：說謊、欺騙、破壞。", .@npc1$;
+	sleep 1500;
+	npctalk "查理斯頓 2：……", .@npc2$;
+	sleep 1500;
+	npctalk "查理斯頓 2：正在進入休眠模式……輸入外部指令前，系統將維持停用。", .@npc2$;
+	sleep 1500;
+	npctalk "維博士：*竊笑*", .@npc1$;
+	sleep 1500;
+	initnpctimer;
+	end;
+OnTimer300:
+	disablenpc instance_npcname("end#1");
+	disablenpc instance_npcname("查理斯頓2號#7");
+	disablenpc instance_npcname("維博士#3");
+	enablenpc instance_npcname("查理斯頓2號#8");
+	enablenpc instance_npcname("維博士#4");
+	stopnpctimer;
+	end;
+}
+
+1@mcd,116,215,4	script	維博士#4	4_M_DOCTOR,{
+	if ('ep15_1_mcd01 == 17) {
+		mes "[維博士]";
+		mes "要透過完整的機械技術取得永生裝置，還有許多變數。";
+		next;
+		mes "[維博士]";
+		mes "嗯……透過中介的機械身體仍然很困難，是嗎？真的需要活體捐贈者嗎？呵呵！";
+		close;
+	}
+	if ('ep15_1_mcd01 == 16) {
+		// FreeRO: 跳過冗長劇情對話（狀態與完整劇情結尾相同）
+		if (select("跳過對話（直接推進）:觀看完整劇情") == 1) {
+			if ('ep15_1_mcd01 == 16)
+				'ep15_1_mcd01 = 17;
+			mes "[維博士]";
+			mes "這裡沒你的事了，去找夏洛什送你回去吧。";
+			close;
+		}
+		mes "[維博士]";
+		mes "普通人類無法在核心區待這麼久。你來自另一個時間點嗎？";
+		next;
+		mes "[維博士]";
+		mes "也許你來自查理斯頓 1 的製造者還活著的時代……";
+		next;
+		mes "[維博士]";
+		mes "算了。這裡沒你的事，回去找破壞查理斯頓 2 的人吧。";
+		close2;
+		if ('ep15_1_mcd01 == 16)
+			'ep15_1_mcd01 = 17;
+		end;
+	}
+	if ('ep15_1_mcd01 == 15) {
+		// FreeRO: 跳過冗長劇情對話（等同依序看完 15、16 兩段對話，狀態直接到 17）
+		if (select("跳過對話（直接推進）:觀看完整劇情") == 1) {
+			if ('ep15_1_mcd01 == 15 || 'ep15_1_mcd01 == 16)
+				'ep15_1_mcd01 = 17;
+			mes "[維博士]";
+			mes "這裡沒你的事了，去找夏洛什送你回去吧。";
+			close;
+		}
+		mes "[維博士]";
+		mes "呼……";
+		next;
+		mes "[維博士]";
+		mes "我最好重置查理斯頓 2 並清除資料，這次真是好險。";
+		next;
+		mes "[" + strcharinfo(0) + "]";
+		mes "這次？";
+		next;
+		mes "[維博士]";
+		mes "查理斯頓 1 是二十年前創造的，我曾與她見面，向她學習技術。";
+		next;
+		mes "[維博士]";
+		mes "我是觀察者，負責記錄查理斯頓 1 和 2 的歷史。我無法修理她們，只能等待。";
+		next;
+		mes "[維博士]";
+		mes "如果查理斯頓 1 正確完成重新初始化，就能重整 OS、修復自身損傷，並重新啟動另一個查理斯頓 2。";
+		next;
+		mes "[" + strcharinfo(0) + "]";
+		mes "另一個查理斯頓 2？";
+		next;
+		mes "[維博士]";
+		mes "查理斯頓 2 的 OS 像活生生的大腦一樣自行進化。";
+		next;
+		mes "[維博士]";
+		mes "每次查理斯頓 2 復活時，即使換了不同機體，也會變得更聰明、更理性，也更難應付。";
+		next;
+		mes "[維博士]";
+		mes "你我都無能為力，只能等查理斯頓 1 自己修復。";
+		next;
+		mes "維博士嘆了口氣，寫下些什麼。";
+		next;
+		mes "[維博士]";
+		mes "話說回來，靠機械工程實現永生仍有太多變數。";
+		next;
+		mes "[維博士]";
+		mes "這證明機器太危險了，我需要活體生物才行。*竊笑*";
+		if ('ep15_1_mcd01 == 15)
+			'ep15_1_mcd01 = 16;
+		close;
+	}
+	if ('ep15_1_mcd01 == 14) {
+		mes "[維博士]";
+		mes "查理斯頓 1 又開始重新初始化了。嗯……";
+		close;
+	}
+	mes "[維博士]";
+	mes "這件事有好多細節值得記錄。";
+	close;
+}
+
+1@mcd,121,215,4	script	查理斯頓2號#8	4_F_CHARLESTON02,{
+	if ('ep15_1_mcd01 == 15) {
+		cutin "nale04.bmp",0;
+		mes "她正處於休眠模式，沒有動靜。";
+		close3;
+	}
+	if ('ep15_1_mcd01 > 15) {
+		cutin "nale04.bmp",0;
+		mes "查理斯頓 2 靜靜站著，系統處於休眠模式。她的眼中一瞬間閃過未落下的淚光。";
+		close3;
+	}
+	cutin "nale04.bmp",0;
+	mes "查理斯頓 2 靜靜站著，系統處於休眠模式。她的眼中一瞬間閃過未落下的淚光。";
+	close3;
+}
+
+1@mcd,77,167,5	script	夏洛什#1	4_F_SHALOSH,{
+	cutin "shaloshi01.bmp",2;
+	mes "[夏洛什]";
+	mes "......";
+	next;
+	switch( select( "聊天。", "我需要幫助。", "我想回去。" ) ) {
+	case 1:
+		if ('ep15_1_mcd01 == 17) {
+			mes "[夏洛什]";
+			mes "在惡夢中和紐歐茲分開後，我想著四處流浪，自己是惡魔所生，卻失去了目標。";
+			next;
+			mes "[夏洛什]";
+			mes "我什麼也沒做，只是和查理斯頓 2 說了幾句話。";
+			close3;
+		}
+		if ('ep15_1_mcd01 == 11) {
+			mes "[夏洛什]";
+			mes "即使努力永不懈怠……";
+			next;
+			mes "[夏洛什]";
+			mes "嗯……隨你高興！";
+			close3;
+		}
+		if ('ep15_1_mcd01 == 4 || 'ep15_1_mcd01 == 3 || 'ep15_1_mcd01 == 2) {
+			mes "[夏洛什]";
+			mes "她真的那樣說嗎？說我弄壞了查理斯頓 2？唉……";
+			next;
+			mes "[夏洛什]";
+			mes "我沒有做錯任何事，只是和查理斯頓 2 簡單聊了幾句，這就是事實。";
+			close3;
+		}
+		mes "[夏洛什]";
+		mes "我只邀請了紐歐茲。嗯，我不該替那個需要了結心事的機器人開門。";
+		close3;
+	case 2:
+		if ('ep15_1_mcd01 == 4) {
+			viewpoint 1,84,226,1,0xFF00FF;
+			viewpoint 1,126,84,2,0xFF00FF;
+			viewpoint 1,111,68,3,0xFF00FF;
+			viewpoint 1,210,181,4,0xFF00FF;
+			viewpoint 1,183,192,5,0xFF00FF;
+			viewpoint 1,130,124,6,0xFF00FF;
+			viewpoint 1,54,108,7,0xFF00FF;
+			mes "[夏洛什]";
+			mes "如果你在找什麼……";
+			close3;
+		}
+		if ('ep15_1_mcd01 == 5 || 'ep15_1_mcd01 == 6 || 'ep15_1_mcd01 == 7) {
+			viewpoint 1,86,231,8,0xFF00FF;
+			viewpoint 1,172,196,9,0xFF00FF;
+			viewpoint 1,126,84,10,0xFF00FF;
+			mes "[夏洛什]";
+			mes "如果你在找什麼……";
+			close3;
+		}
+		mes "[夏洛什]";
+		mes "費雷和我一起來了，但我沒看到他。不用了，謝謝，我知道他會回來找我。";
+		close3;
+	case 3:
+		if ('ep15_1_mcd01 == 17) {
+			mes "[夏洛什]";
+			mes "噪音停了。如果你想回去，我可以送你回原來的地方。";
+			next;
+			if (select( "回去吧。", "留下。" ) == 2) {
+				mes "[夏洛什]";
+				mes "受邀者無法干預原本的時間，留下來也改變不了任何事。";
+				close3;
+			}
+			mes "[夏洛什]";
+			mes "噪音和故事都很有趣。跟紐歐茲一起來，或許我們還會再見。";
+			next;
+			mes "[夏洛什]";
+			mes "也許我也該去尋找新的聲音與故事。請選擇要前往的地點。";
+			.@dest = select("返回普隆德拉副本區:前往維魯斯中心廣場(verus04)");
+			if (isbegin_quest(13184) == 1)
+				completequest 13184;
+			if (isbegin_quest(13186) == 0) {
+				setquest 13186;
+				completequest 13186;
+			}
+			close2;
+			cutin "",255;
+			if (REInst_Rew_mcd != instance_id()) {
+				REInst_Rew_mcd = instance_id();
+				getitem 6752,3;	// Charleston_Parts
+			}
+			if (.@dest == 1)
+				warp "prontera",105,92;
+			else
+				warp "verus04",107,124;
+			end;
+		}
+		mes "[夏洛什]";
+		mes "你可以試試，但什麼也改變不了，真是徒勞！";
+		close3;
+	}
+	end;
+}
+
+1@mcd,109,219,5	script	主控電腦#1	CLEAR_NPC,{
+	if ('ep15_1_mcd01 < 3)
+		end;
+	switch( checkquest(13188,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes "[主電腦]";
+		mes "還需要處理更多史蒂普。正在備份史蒂普資料……";
+		close;
+	case 2:
+		break;
+	}
+	switch( checkquest(13187,HUNTING) ) {
+	case -1:
+		mes "[主電腦]";
+		mes "定期維護時，查理斯頓 2 的系統超載，無法與 OS 中斷連線。";
+		next;
+		mes "[主電腦]";
+		mes "系統防禦了未經授權的存取，但未授權資料攔截與衝突仍持續發生，導致奈米步進晶片變成怪物。";
+		next;
+		mes "[主電腦]";
+		mes "為提高主電腦處理速度並收復工廠，必須處理 50 台史蒂普。";
+		next;
+		if (select( "執行請求。", "取消。" ) == 1) {
+			mes "[主電腦]";
+			mes "需要處理 50 台史蒂普。";
+			if (isbegin_quest(13188) == 1)
+				erasequest 13188;
+			setquest 13187;
+		}
+		close;
+	case 0:
+	case 1:
+		mes "[主電腦]";
+		mes "為提高主電腦處理速度並收復工廠，必須處理 50 台史蒂普。";
+		close;
+	case 2:
+		mes "[主電腦]";
+		mes "辛苦了。現在開始備份已處理的史蒂普資料……";
+		erasequest 13187;
+		setquest 13188;
+		getexp 1000000,300000;
+		getitem 6752,1;	// Charleston_Parts
+		close;
+	}
+	end;
+}
+
+1@mcd,86,231,5	script	備用發電機#1	CLEAR_NPC,2,2,{
+	end;
+OnTouch_:
+	if ('ep15_1_mcd01 == 7) {
+		mes "你啟動了發電機，可以聽見齒輪轉動的聲音。";
+		next;
+		mes "發電機應該正常運作了，工廠裡傳來一陣忙碌的聲響。";
+		if ('ep15_1_mcd01 == 7) {
+			'ep15_1_mcd01 = 8;
+			donpcevent instance_npcname("GeneratorBroadcast#1") + "::OnStart";
+			disablenpc instance_npcname("查理斯頓1號#2");
+			enablenpc instance_npcname("查理斯頓1號#3");
+			disablenpc();
+		}
+		close;
+	}
+	if ('ep15_1_mcd01 == 6 || 'ep15_1_mcd01 == 5) {
+		mes "你啟動了發電機，可以聽見齒輪轉動的聲音。";
+		'ep15_1_mcd01++;
+		disablenpc();
+		close;
+	}
+	end;
+}
+1@mcd,172,198,5	duplicate(備用發電機#1)	備用發電機#2	CLEAR_NPC,2,2
+1@mcd,126,84,5	duplicate(備用發電機#1)	備用發電機#3	CLEAR_NPC,2,2
+
+1@mcd,11,11,5	script	GeneratorBroadcast#1	CLEAR_NPC,{
+	end;
+OnStart:
+	initnpctimer;
+	end;
+OnTimer1000:
+	mapannounce 'map_name$, "查理斯頓 1：啊、啊。麥克風測試", bc_map, 0xffff00;
+	sleep 1500;
+	mapannounce 'map_name$, "查理斯頓 1：電力恢復了！", bc_map, 0xffff00;
+	sleep 1500;
+	mapannounce 'map_name$, "查理斯頓 1：請回到實驗室。", bc_map, 0xffff00;
+	stopnpctimer;
+	end;
+}
+
+1@mcd,44,211,0	script	1gate#1	WARPNPC,3,3,{
+	end;
+OnStart:
+	enablenpc instance_npcname("1gate#1");
+	monster 'map_name$,33,59, "2nd Security Robot", 3127,1, instance_npcname("1gate#1") + "::OnMyMobDead";	// KICK_STEP
+	end;
+OnMyMobDead:
+	if (mobcount( 'map_name$, instance_npcname("1gate#1") + "::OnMyMobDead" ) < 1) {
+		mapannounce 'map_name$, "查理斯頓 1：二號閘門已解除。請往東南前往下一道閘門。", bc_map, 0xffff00;
+		initnpctimer;
+	}
+	end;
+OnTimer1000:
+	donpcevent instance_npcname("2gate#1") + "::OnStart";
+	stopnpctimer;
+	end;
+OnTouch_:
+	warp 'map_name$,41,200;
+	end;
+}
+
+1@mcd,58,72,0	script	2gate#1	WARPNPC,3,3,{
+	end;
+OnStart:
+	enablenpc instance_npcname("2gate#1");
+	monster 'map_name$,239,30, "3rd Security Robot", 3127,1, instance_npcname("2gate#1") + "::OnMyMobDead";	// KICK_STEP
+	end;
+OnMyMobDead:
+	if (mobcount( 'map_name$, instance_npcname("2gate#1") + "::OnMyMobDead" ) < 1) {
+		mapannounce 'map_name$, "查理斯頓 1：三號閘門已解除。請往東前往下一道閘門。", bc_map, 0xffff00;
+		initnpctimer;
+	}
+	end;
+OnTimer1000:
+	donpcevent instance_npcname("3gate#1") + "::OnStart";
+	stopnpctimer;
+	end;
+OnTouch_:
+	warp 'map_name$,65,66;
+	end;
+}
+
+1@mcd,104,50,0	script	3gate#1	WARPNPC,3,3,{
+	end;
+OnStart:
+	enablenpc instance_npcname("3gate#1");
+	monster 'map_name$,281,183, "4th Security Robot", 3127,1, instance_npcname("3gate#1") + "::OnMyMobDead";	// KICK_STEP
+	end;
+OnMyMobDead:
+	if (mobcount( 'map_name$, instance_npcname("3gate#1") + "::OnMyMobDead" ) < 1) {
+		mapannounce 'map_name$, "查理斯頓 1：四號閘門已解除。請到中央三號線附近的實驗室。", bc_map, 0xffff00;
+		initnpctimer;
+	}
+	end;
+OnTimer1000:
+	enablenpc instance_npcname("4gate#1");
+	stopnpctimer;
+	end;
+OnTouch_:
+	warp 'map_name$,115,50;
+	end;
+}
+
+1@mcd,218,211,0	warp	4gate#1	3,3,1@mcd,210,217
+1@mcd,211,195,0	warp	5gate#1	3,3,1@mcd,211,180
+1@mcd,141,199,0	warp	6gate#1	2,2,1@mcd,141,207
+
+1@mcd,142,203,0	script	7gate#1	WARPNPC,2,2,{
+	end;
+OnTouch_:
+	warp 'map_name$,136,200;
+	if ('ep15_1_mcd01 == 4) {
+		viewpoint 1,84,226,1,0xFF00FF;
+		viewpoint 1,126,84,2,0xFF00FF;
+		viewpoint 1,111,68,3,0xFF00FF;
+		viewpoint 1,210,181,4,0xFF00FF;
+		viewpoint 1,183,192,5,0xFF00FF;
+		viewpoint 1,130,124,6,0xFF00FF;
+		viewpoint 1,54,108,7,0xFF00FF;
+	}
+	else if ('ep15_1_mcd01 == 5) {
+		viewpoint 1,86,231,8,0xFF00FF;
+		viewpoint 1,172,196,9,0xFF00FF;
+		viewpoint 1,126,84,10,0xFF00FF;
+	}
+	end;
+}
+
+1@mcd,130,127,0	warp	8gate#1	2,2,1@mcd,129,143
+1@mcd,130,134,0	warp	9gate#1	2,2,1@mcd,130,121
+
+1@mcd,127,262,0	script	mob#1	HIDDEN_WARP_NPC,5,5,{
+	end;
+OnTouch_:
+	disablenpc();
+	switch( atoi(strnpcinfo(2)) ) {
+	case 1:
+		areamonster 'map_name$,106,246,115,256,"Security robot", 3128,5;	// KICK_AND_KICK
+		areamonster 'map_name$,108,248,114,254,"Security robot", 3128,2;
+		end;
+	case 2:
+		areamonster 'map_name$,47,223,57,233,"Security robot", 3128,5;
+		areamonster 'map_name$,49,225,55,231,"Security robot", 3128,2;
+		end;
+	case 3:
+		areamonster 'map_name$, 21,158, 31,168,"Security robot", 3128,5;
+		areamonster 'map_name$, 32, 93, 42,103,"Security robot", 3128,2;
+		areamonster 'map_name$, 49, 72, 59, 82,"Security robot", 3128,5;
+		areamonster 'map_name$, 34, 60, 44, 70,"Security robot", 3128,3;
+		end;
+	case 4:
+		areamonster 'map_name$, 85, 39,101, 55,"Security robot", 3128,8;
+		end;
+	case 5:
+		areamonster 'map_name$,120, 23,130, 33,"Security robot", 3128,5;
+		areamonster 'map_name$,147, 26,151, 30,"Security robot", 3128,1;
+		areamonster 'map_name$,175, 26,179, 30,"Security robot", 3128,1;
+		areamonster 'map_name$,194, 26,198, 30,"Security robot", 3128,1;
+		areamonster 'map_name$,208, 26,212, 30,"Security robot", 3128,1;
+		areamonster 'map_name$,221, 26,225, 30,"Security robot", 3128,1;
+		areamonster 'map_name$,203, 26,207, 30,"Security robot", 3128,1;
+		areamonster 'map_name$,128, 26,132, 30,"Security robot", 3128,1;
+		areamonster 'map_name$,153, 26,157, 30,"Security robot", 3128,1;
+		areamonster 'map_name$,163, 26,167, 30,"Security robot", 3128,1;
+		areamonster 'map_name$,229, 19,249, 39,"Security robot", 3128,10;
+		end;
+	case 6:
+		areamonster 'map_name$,161, 48,169, 56,"Security robot", 3128,5;
+		areamonster 'map_name$,187, 59,195, 67,"Security robot", 3128,2;
+		areamonster 'map_name$,213, 82,221, 90,"Security robot", 3128,2;
+		end;
+	case 7:
+		areamonster 'map_name$,224,195,232,203,"Security robot", 3128,5;
+		areamonster 'map_name$,218, 94,226,102,"Security robot", 3128,2;
+		areamonster 'map_name$,231,136,239,144,"Security robot", 3128,2;
+		areamonster 'map_name$,228,172,236,180,"Security robot", 3128,2;
+		areamonster 'map_name$,272,173,292,193,"Security robot", 3128,8;
+		end;
+	case 8:
+		areamonster 'map_name$,129,228,137,236,"Security robot", 3128,5;
+		areamonster 'map_name$,177,233,179,235,"Security robot", 3128,1;
+		areamonster 'map_name$,154,247,162,255,"Security robot", 3128,2;
+		areamonster 'map_name$,154,227,162,235,"Security robot", 3128,1;
+		areamonster 'map_name$,174,216,182,224,"Security robot", 3128,3;
+		areamonster 'map_name$,199,196,207,204,"Security robot", 3128,3;
+		end;
+	case 9:
+		areamonster 'map_name$,127, 65,135, 73,"Security robot", 3128,5;
+		areamonster 'map_name$,181,110,189,118,"Security robot", 3128,3;
+		areamonster 'map_name$,122, 86,130, 94,"Security robot", 3128,3;
+		areamonster 'map_name$,183,140,203,160,"Security robot", 3128,8;
+		end;
+	case 10:
+		areamonster 'map_name$,123,105,131,113,"Security robot", 3128,4;
+		areamonster 'map_name$, 79,146, 87,154,"Security robot", 3128,3;
+		areamonster 'map_name$,110,188,118,196,"Security robot", 3128,3;
+		areamonster 'map_name$,148,183,156,191,"Security robot", 3128,3;
+		areamonster 'map_name$,127,172,131,176,"Security robot", 3128,1;
+		areamonster 'map_name$,108,168,112,172,"Security robot", 3128,1;
+		areamonster 'map_name$, 96,151,100,155,"Security robot", 3128,1;
+		areamonster 'map_name$,106,128,110,132,"Security robot", 3128,1;
+		areamonster 'map_name$,146,128,150,132,"Security robot", 3128,1;
+		areamonster 'map_name$,158,148,162,152,"Security robot", 3128,1;
+		areamonster 'map_name$, 91,117, 99,125,"Security robot", 3128,3;
+		areamonster 'map_name$, 77,150, 85,158,"Security robot", 3128,3;
+		areamonster 'map_name$, 64, 81, 94,111,"Security robot", 3128,10;
+		areamonster 'map_name$, 40,145, 48,153,"Security robot", 3128,4;
+		areamonster 'map_name$, 58, 99, 66,107,"Security robot", 3128,4;
+		end;
+	}
+}
+1@mcd,67,234,0	duplicate(mob#1)	mob#2	HIDDEN_WARP_NPC,5,5
+1@mcd,33,192,0	duplicate(mob#1)	mob#3	HIDDEN_WARP_NPC,5,5
+1@mcd,75,59,0	duplicate(mob#1)	mob#4	HIDDEN_WARP_NPC,5,5
+1@mcd,109,33,0	duplicate(mob#1)	mob#5	HIDDEN_WARP_NPC,5,5
+1@mcd,133,49,0	duplicate(mob#1)	mob#6	HIDDEN_WARP_NPC,5,5
+1@mcd,204,74,0	duplicate(mob#1)	mob#7	HIDDEN_WARP_NPC,5,5
+1@mcd,204,224,0	duplicate(mob#1)	mob#8	HIDDEN_WARP_NPC,5,5
+1@mcd,157,61,0	duplicate(mob#1)	mob#9	HIDDEN_WARP_NPC,5,5
+1@mcd,175,147,0	duplicate(mob#1)	mob#10	HIDDEN_WARP_NPC,10,10
+
+1@mcd,114,82,4	script	伊古#01	4_F_IU,{
+	cutin "igu04.bmp",2;
+	if (isbegin_quest(13186) == 0) {
+		mes "[伊古]";
+		mes "我跟著紐歐茲來的，他現在在哪裡？";
+		close3;
+	}
+	mes "[伊古]";
+	mes "享受這趟冒險嗎？到處都是機器。以前這裡是書房，你看那邊的書了嗎？";
+	close3;
+}
+
+1@mcd,176,179,5	script	紐歐茲#15_	4_M_NEWOZ,{
+	cutin "nines01.bmp",0;
+	mes "[紐歐茲]";
+	mes "我正在讀夏洛什的信，接著就發現自己到了完全不同的地方。算了，趁這個機會寫一首新歌吧。";
+	close3;
+}
+
+1@mcd,123,74,5	script	#Research Journal 01	CLEAR_NPC,{
+	if (isbegin_quest(13186) == 0) {
+		mes "書架上塞滿了研究日誌。";
+		close;
+	}
+	mes "每一頁都用機械語言寫成。";
+	next;
+	mes "- 維博士似乎在策劃什麼，生命與機械的結合逐漸讓她瘋狂，將植物改造成堡壘，還有她的靈魂與機器人……";
+	next;
+	mes "- 情況越來越危險，為了以防萬一，必須研究查理斯頓 2 的逃離方法。";
+	next;
+	mes "後面的內容是看不懂的機械語言。";
+	close;
+}
+
+1@mcd,142,74,5	script	#Research Journal 02	CLEAR_NPC,{
+	if (isbegin_quest(13186) == 0) {
+		mes "書架上塞滿了研究日誌。";
+		close;
+	}
+	mes "每一頁都用機械語言寫成。";
+	next;
+	mes "- 每次重置查理斯頓 2 的 OS，都會產生不同人格。資料技術的結合很難解釋……";
+	next;
+	mes "- 我真的成功創造出人性了嗎？機器人……我說不準。我了解人類了嗎？";
+	next;
+	mes "- 不重要了。現在能見到她，我就很開心。她是我最好的朋友、我的寶貝、莉莉……";
+	next;
+	mes "後面的內容是看不懂的機械語言。";
+	close;
+}
+
+1@mcd,111,74,5	script	#Research Journal 03	CLEAR_NPC,{
+	if (isbegin_quest(13186) == 0) {
+		mes "書架上塞滿了研究日誌。";
+		close;
+	}
+	mes "每一頁都用機械語言寫成。";
+	next;
+	mes "- 我不知道資料為什麼不斷損壞，備份主機也沒用，就像生病一樣，我的記憶正在被侵蝕。";
+	next;
+	mes "- 為了不讓記憶完全消失，我安裝了 OS 自動復原程式，至少……你可以用新的資訊重新開始……";
+	next;
+	mes "後面的內容是看不懂的機械語言。";
+	close;
+}
+
+1@mcd,128,74,5	script	#Research Journal 04	CLEAR_NPC,{
+	if (isbegin_quest(13186) == 0) {
+		mes "書架上塞滿了研究日誌。";
+		close;
+	}
+	mes "字跡非常潦草。";
+	next;
+	mes "- 查理斯頓……終究只是機器人……最後我還是在主機裡植入了病毒。";
+	next;
+	mes "- 總有一天，我會找到方法摧毀你。*竊笑*！";
+	next;
+	mes "後面的內容是看不懂的機械語言。";
+	close;
+}
+
+1@mcd,10,10,5	script	查理斯頓助手#1	CLEAR_NPC,{
+	if (callfunc("F_GM_NPC",1854,0,0,9999) < 1)
+		end;
+	mes "目前數值為" + 'ep15_1_mcd01 + ",";
+	mes "難度為 0，";
+	mes "要搭乘直達列車嗎？";
+	next;
+	switch( select( "不搭乘", "登船", "前往頭目房間", "設定道具" ) ) {
+	case 1:
+		break;
+	case 2:
+		mes "[協助！]";
+		mes "開啟傳送點。";
+		enablenpc instance_npcname("1gate#1");
+		enablenpc instance_npcname("2gate#1");
+		enablenpc instance_npcname("3gate#1");
+		enablenpc instance_npcname("4gate#1");
+		enablenpc instance_npcname("5gate#1");
+		close;
+	case 3:
+		close2;
+		warp 'map_name$,124,214;
+		end;
+	case 4:
+		switch( select( "重置", "4 - 摧毀鎖定史蒂普", "7 - 發電機已完成", "核心區前方", "頭目戰前", "擊敗頭目" ) ) {
+		case 1:
+			'ep15_1_mcd01 = 0;
+			break;
+		case 2:
+			enablenpc instance_npcname("查理斯頓1號#2");
+			disablenpc instance_npcname("查理斯頓1號#1");
+			mapannounce 'map_name$, "查理斯頓 1：啊、啊。麥克風測試。", bc_map, 0xffff00;
+			sleep2 3000;
+			mapannounce 'map_name$, "查理斯頓 1：看來你們已經處理掉大部分的鎖定步兵了。", bc_map, 0xffff00;
+			sleep2 3000;
+			mapannounce 'map_name$, "查理斯頓 1：請回到實驗室。", bc_map, 0xffff00;
+			'ep15_1_mcd01 = 4;
+			break;
+		case 3:
+			enablenpc instance_npcname("查理斯頓1號#2");
+			disablenpc instance_npcname("查理斯頓1號#1");
+			'ep15_1_mcd01 = 8;
+			break;
+		case 4:
+			enablenpc instance_npcname("查理斯頓1號#6");
+			enablenpc instance_npcname("查理斯頓2號#3");
+			'ep15_1_mcd01 = 10;
+			close2;
+			warp 'map_name$,130,120;
+			end;
+		case 5:
+			'ep15_1_mcd01 = 11;
+			enablenpc instance_npcname("查理斯頓1號#7");
+			enablenpc instance_npcname("查理斯頓2號#4");
+			enablenpc instance_npcname("查理斯頓3號#0");
+			close2;
+			warp 'map_name$,130,145;
+			end;
+		case 6:
+			'ep15_1_mcd01 = 12;
+			enablenpc instance_npcname("查理斯頓2號#5");
+			enablenpc instance_npcname("查理斯頓1號#9");
+			break;
+		}
+		break;
+	}
+	mes "[協助！]";
+	mes "結束";
+	close;
+
+OnInstanceInit:
+	'ep15_1_mcd01 = 0;
+	'boss_status = 0;
+	'map_name$ = instance_mapname("1@mcd");
+
+	disablenpc instance_npcname("查理斯頓1號#2");
+	disablenpc instance_npcname("查理斯頓1號#3");
+	disablenpc instance_npcname("查理斯頓2號#1");
+	disablenpc instance_npcname("查理斯頓1號#4");
+	disablenpc instance_npcname("battle#1");
+	disablenpc instance_npcname("battle#2");
+	disablenpc instance_npcname("查理斯頓2號#2");
+	disablenpc instance_npcname("查理斯頓1號#5");
+	disablenpc instance_npcname("維博士#2");
+	disablenpc instance_npcname("查理斯頓1號#6");
+	disablenpc instance_npcname("查理斯頓1號#61");
+	disablenpc instance_npcname("查理斯頓2號#3");
+	disablenpc instance_npcname("查理斯頓2號#31");
+	disablenpc instance_npcname("CoreDialog#3");
+	disablenpc instance_npcname("查理斯頓1號#7");
+	disablenpc instance_npcname("查理斯頓1號#8");
+	disablenpc instance_npcname("查理斯頓2號#4");
+	disablenpc instance_npcname("查理斯頓3號#0");
+	// disablenpc instance_npcname("boss#0");
+	disablenpc instance_npcname("boss#1");
+	disablenpc instance_npcname("BOSS#23");
+	disablenpc instance_npcname("Bomb#23");
+	disablenpc instance_npcname("查理斯頓1號#9");
+	disablenpc instance_npcname("查理斯頓2號#5");
+	disablenpc instance_npcname("查理斯頓2號#6");
+	disablenpc instance_npcname("boss#3");
+	disablenpc instance_npcname("維博士#3");
+	disablenpc instance_npcname("查理斯頓2號#7");
+	disablenpc instance_npcname("end#1");
+	disablenpc instance_npcname("維博士#4");
+	disablenpc instance_npcname("查理斯頓2號#8");
+	disablenpc instance_npcname("備用發電機#1");
+	disablenpc instance_npcname("備用發電機#2");
+	disablenpc instance_npcname("備用發電機#3");
+	disablenpc instance_npcname("1gate#1");
+	disablenpc instance_npcname("2gate#1");
+	disablenpc instance_npcname("3gate#1");
+	disablenpc instance_npcname("4gate#1");
+	cloakonnpc instance_npcname("8gate#1");
+	disablenpc instance_npcname("9gate#1");
+
+	// workaround for permanent monsters
+	.@event$ = instance_npcname("查理斯頓助手#1") + "::OnMyMobDead";
+	monster 'map_name$,0,0,"--ja--", 3125,100, .@event$;	// STEP
+	monster 'map_name$,0,0,"--ja--", 3128,20, .@event$;		// KICK_AND_KICK
+	// FreeRO: 跳過開場對話，進場直接刷一號保全機器人開打
+	'ep15_1_mcd01 = 1;
+	monster 'map_name$,24,275, "Security Robot", 3127,1, instance_npcname("查理斯頓1號#0") + "::OnMyMobDead";
+	end;
+
+OnMyMobDead:
+	if (!playerattached())	// shouldn't happen
+		end;
+	.@time = 120000 + rand(60000);
+	.@mob_id = killedrid;
+	sleep .@time;
+	monster 'map_name$,0,0,"--ja--", .@mob_id,1, instance_npcname("查理斯頓助手#1") + "::OnMyMobDead";
+	end;
+}

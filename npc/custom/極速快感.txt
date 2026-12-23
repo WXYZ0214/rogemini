@@ -1,0 +1,327 @@
+//===== 極速快感（Speed Rush）================================
+//= 入口：prontera 231,53 ｜ 場地：quiz_02
+//= 定時：23:00（2026-10-23 改為每天一場；本檔 conf 已停用，現行跑酷為 快感.txt）
+//= 改編自經典 EA 腳本，適配 rAthena（bc_all／bc_map）
+//============================================================
+
+// 活動地圖限制
+quiz_02	mapflag	noteleport
+quiz_02	mapflag	nodrop
+quiz_02	mapflag	nomemo
+quiz_02	mapflag	monster_noteleport
+quiz_02	mapflag	nosave	SavePoint
+quiz_02	mapflag	nobranch
+quiz_02	mapflag	nochat
+quiz_02	mapflag	novending
+quiz_02	mapflag	notoken
+quiz_02	mapflag	noicewall
+quiz_02	mapflag	noskill
+quiz_02	mapflag	nocostume
+
+prontera,231,53,4	script	極速快感	608,{
+	if ($@handfast == 1) {
+		warp "quiz_02", 363, 345;
+		end;
+	}
+	if (getgmlevel() >= 1)
+		goto L_GM;
+
+	mes "[極速快感]";
+	mes "現在不是開放時間喔";
+	mes "01:30／04:30／06:30／08:30／12:30／19:30／22:30";
+	mes "感謝您的參與！";
+	close;
+
+L_GM:
+	mes "[極速快感主持人]";
+	mes "歡迎進入 GM 控制選單";
+	mes "在這裡你可以隨時啟動遊戲";
+	mes "最好不要在遊戲原本固定的時間開啟";
+	mes "以免發生錯誤！";
+	next;
+	if (select("離開", "開啟遊戲") == 1)
+		close;
+
+startgame:
+	if ($@handok != 0)
+		close;
+	mes "[極速快感主持人]";
+	mes "啟動遊戲！";
+	close2;
+	set $@handfast, 1;
+	announce "[極速快感主持人]：極速快感遊戲開始，請開始入場。獎勵：道館轉蛋", 0, "0xFF6600", FW_NORMAL, 12;
+	sleep 2000;
+	announce "[極速快感主持人]：極速快感遊戲開始，三分鐘後關閉入口", 0, "0xFF6600", FW_NORMAL, 12;
+	sleep 120000;
+	announce "[極速快感主持人]：極速快感遊戲開始，一分鐘後關閉入口", 0, "0xFF6600", FW_NORMAL, 12;
+	sleep 60000;
+	set $@handfast, 0;
+	announce "[極速快感主持人]：極速快感遊戲已經開始，關閉入場！", 0, "0xFF6600", FW_NORMAL, 12;
+	sleep 3000;
+	donpcevent "handgame::OnStart";
+	end;
+
+OnInit:
+	waitingroom "極速快感", 0;
+	end;
+}
+
+-	script	極速快感_排程	-1,{
+OnClock2300:
+	set $@handfast, 1;
+	announce "[極速快感]：極速快感遊戲開始，請開始入場。獎勵：道館轉蛋", 0, "0xFF6600", FW_NORMAL, 12;
+	sleep 2000;
+	announce "[極速快感]：極速快感遊戲開始，三分鐘後關閉入口", 0, "0xFF6600", FW_NORMAL, 12;
+	sleep 120000;
+	announce "[極速快感]：極速快感遊戲開始，一分鐘後關閉入口", 0, "0xFF6600", FW_NORMAL, 12;
+	sleep 60000;
+	set $@handfast, 0;
+	announce "[極速快感]：極速快感遊戲已經開始，關閉入場！", 0, "0xFF6600", FW_NORMAL, 12;
+	sleep 3000;
+	donpcevent "handgame::OnStart";
+	end;
+}
+
+-	script	handgame	-1,{
+OnStart:
+	mapannounce "quiz_02", "[極速快感]：遊戲開始後請點選 NPC 傳送到下個區域", bc_map, "0xFF6600";
+	sleep 3000;
+	mapannounce "quiz_02", "[極速快感]：NPC 會以高速移動來混淆你", bc_map, "0xFF6600";
+	sleep 3000;
+	mapannounce "quiz_02", "[極速快感]：如果你一直點不到的話將會被傳送出去", bc_map, "0xFF6600";
+	sleep 3000;
+	mapannounce "quiz_02", "[極速快感]：請注意要在 NPC 身旁點他才會傳送", bc_map, "0xFF6600";
+	sleep 3000;
+	mapannounce "quiz_02", "[極速快感]：每過 10 秒就會封鎖一塊區域", bc_map, "0xFF6600";
+	sleep 3000;
+	mapannounce "quiz_02", "[極速快感]：請注意不要裝備武器與騎乘寵物哦！", bc_map, "0xFF6600";
+
+	donpcevent "mynameissolong::OnStart2";
+	donpcevent "mynameisso::OnStart2";
+	donpcevent "mynameis::OnStart2";
+	donpcevent "myname::OnStart2";
+	donpcevent "my::OnStart2";
+
+	$canpass = 4;
+	$passguy = 0;
+	sleep 500;
+
+	set $@handok, 1;
+	sleep 10000;
+
+	mapannounce "quiz_02", "[極速快感]：第一區域－清除", bc_map, "0xFF0000";
+	areawarp "quiz_02", 352, 334, 375, 357, "prontera", 156, 177;
+	sleep 10000;
+
+	mapannounce "quiz_02", "[極速快感]：第二區域－清除", bc_map, "0xFF0000";
+	areawarp "quiz_02", 252, 334, 275, 357, "prontera", 156, 177;
+	sleep 10000;
+
+	mapannounce "quiz_02", "[極速快感]：第三區域－清除", bc_map, "0xFF0000";
+	areawarp "quiz_02", 150, 336, 173, 359, "prontera", 156, 177;
+	sleep 10000;
+
+	mapannounce "quiz_02", "[極速快感]：第四區域－清除", bc_map, "0xFF0000";
+	areawarp "quiz_02", 48, 334, 71, 357, "prontera", 156, 177;
+	sleep 10000;
+
+	mapannounce "quiz_02", "[極速快感]：第五區域－清除", bc_map, "0xFF0000";
+	areawarp "quiz_02", 359, 59, 311, 87, "prontera", 156, 177;
+	set $@handok, 0;
+	donpcevent "mynameissolong::OnStart3";
+	donpcevent "mynameisso::OnStart3";
+	donpcevent "mynameis::OnStart3";
+	donpcevent "myname::OnStart3";
+	donpcevent "my::OnStart3";
+	sleep 1000;
+	end;
+}
+
+quiz_02,352,334,5	script	mynameissolong	1002,{
+	if (checkriding()) {
+		mes "禁止騎乘寵物";
+		close;
+	}
+	if (getequipid(EQI_HAND_R) != -1) {
+		mes "禁止武器裝備";
+		close;
+	}
+	if ($@handok == 1) {
+		warp "quiz_02", 275, 356;
+		end;
+	}
+	end;
+
+OnStart3:
+	stopnpctimer;
+	end;
+
+OnStart2:
+	initnpctimer;
+
+OnTimer300:
+	npcwalkto 352 + rand(30), 334 + rand(30);
+	initnpctimer;
+	end;
+
+OnInit:
+	npcspeed 30;
+	waitingroom "快點我阿哈", 0;
+	end;
+}
+
+quiz_02,252,334,5	script	mynameisso	1008,{
+	if (checkriding()) {
+		mes "禁止騎乘寵物";
+		close;
+	}
+	if (getequipid(EQI_HAND_R) != -1) {
+		mes "禁止武器裝備";
+		close;
+	}
+	if ($@handok == 1) {
+		warp "quiz_02", 173, 359;
+		end;
+	}
+	end;
+
+OnStart3:
+	stopnpctimer;
+	end;
+
+OnStart2:
+	initnpctimer;
+
+OnTimer300:
+	npcwalkto 252 + rand(30), 334 + rand(30);
+	initnpctimer;
+	end;
+
+OnInit:
+	npcspeed 20;
+	waitingroom "點不到就去睡覺啦", 0;
+	end;
+}
+
+quiz_02,150,336,5	script	mynameis	1083,{
+	if (checkriding()) {
+		mes "禁止騎乘寵物";
+		close;
+	}
+	if (getequipid(EQI_HAND_R) != -1) {
+		mes "禁止武器裝備";
+		close;
+	}
+	if ($@handok == 1) {
+		warp "quiz_02", 71, 357;
+		end;
+	}
+	end;
+
+OnStart3:
+	stopnpctimer;
+	end;
+
+OnStart2:
+	initnpctimer;
+
+OnTimer200:
+	npcwalkto 150 + rand(30), 336 + rand(30);
+	initnpctimer;
+	end;
+
+OnInit:
+	npcspeed 20;
+	waitingroom "我才是最終 Boss！", 0;
+	end;
+}
+
+quiz_02,48,334,5	script	myname	1085,{
+	if (checkriding()) {
+		mes "禁止騎乘寵物";
+		close;
+	}
+	if (getequipid(EQI_HAND_R) != -1) {
+		mes "禁止武器裝備";
+		close;
+	}
+	if ($@handok == 1) {
+		warp "quiz_02", 335, 71;
+		end;
+	}
+	end;
+
+OnStart3:
+	stopnpctimer;
+	end;
+
+OnStart2:
+	initnpctimer;
+
+OnTimer100:
+	npcwalkto 48 + rand(30), 334 + rand(30);
+	initnpctimer;
+	end;
+
+OnInit:
+	npcspeed 20;
+	end;
+}
+
+quiz_02,324,59,5	script	my	1627,{
+	if (checkriding()) {
+		mes "禁止騎乘寵物";
+		close;
+	}
+	if (getequipid(EQI_HAND_R) != -1) {
+		mes "禁止武器裝備";
+		close;
+	}
+	if ($@handok == 1) {
+		callfunc "Giveitem";
+		end;
+	}
+	end;
+
+OnStart3:
+	stopnpctimer;
+	end;
+
+OnStart2:
+	initnpctimer;
+
+OnTimer50:
+	npcwalkto 324 + rand(30), 59 + rand(20);
+	initnpctimer;
+	end;
+
+OnInit:
+	npcspeed 20;
+	end;
+}
+
+function	script	Giveitem	{
+	if ($canpass <= 0) {
+		warp "SavePoint", 0, 0;
+		end;
+	}
+
+	announce "[極速快感]：玩家 " + strcharinfo(0) + " 以第 " + ($passguy + 1) + " 名通過了遊戲！", 0, "0x00AAFF", FW_NORMAL, 12;
+
+	if ($canpass > 0) {
+		.@n = 4 - $passguy;
+		if (checkweight(39084, .@n)) {
+			getitem 39084, .@n;
+			dispbottom "恭喜您！以第 " + ($passguy + 1) + " 名完成挑戰，獲得 遊戲轉蛋 x" + .@n + "！";
+		} else {
+			setarray .@mi[0], 39084;
+			setarray .@ma[0], .@n;
+			mail getcharid(0), "遊戲區", "遊戲轉蛋獎勵", "極速快感第 " + ($passguy + 1) + " 名獎勵：遊戲轉蛋 x" + .@n + "。背包空間或負重不足，改以郵件寄送。", 0, .@mi, .@ma;
+			dispbottom "恭喜您！以第 " + ($passguy + 1) + " 名完成挑戰！背包空間或負重不足，遊戲轉蛋 x" + .@n + " 已寄到 RODEX 信箱。";
+		}
+		$canpass--;
+		$passguy++;
+	}
+	warp "SavePoint", 0, 0;
+	end;
+}

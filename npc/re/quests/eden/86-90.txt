@@ -1,0 +1,201 @@
+//===== rAthena Script =======================================
+//= Eden Group Quests - Mission [86 - 90]
+//===== By: ==================================================
+//= Chilly
+//===== Current Version: =====================================
+//= 1.5
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= Repetable Quests for Players between Baselevel 86 - 90.
+//===== Additional Comments: =================================
+//= 1.0 First Version. [Chilly]
+//= 1.1 Some little improvements here and there. [Masao]
+//= 1.2 Optimized. [Euphy]
+//= 1.3 Updated to match the official script. [Euphy]
+//= 1.4 Added support to Para_Team_Mark_ in Eden Group. [Ragno]
+//= 1.5 Added use of F_HasEdenGroupMark function. [Ragno]
+//============================================================
+
+moc_para01,48,175,3	script	86-90 Mission Board	857,{
+	if (!callfunc("F_HasEdenGroupMark")) {
+		mes "等一下！";
+		mes "-你需要持有-";
+		mes "-^4d4dff'伊甸園徽章'^000000-";
+		mes "-才能領取這些任務。-";
+		next;
+		switch(select("就此離開。:^0000FF伊甸園^000000 任務是什麼？:要如何成為 ^0000FF伊甸園^000000 的成員？")) {
+		case 1:
+			close;
+		case 2:
+			mes "::伊甸園的任務";
+			mes "::基本上是";
+			mes "::來自王國各地的";
+			mes "::人們所委託的任務。";
+			mes "::我們只是加以分類。";
+			next;
+			mes "::在伊甸園裡，";
+			mes "::我們依難度";
+			mes "::將任務整理分級。";
+			mes "::依照這個等級，";
+			mes "::你可以找到";
+			mes "::適合你的";
+			mes "::任務。";
+			next;
+			mes "::完成後，";
+			mes "::你可以回到";
+			mes "::任務看板。";
+			next;
+			mes "::就能領取";
+			mes "::獎勵！！";
+			mes "::很簡單，對吧！！";
+			mes "::不用手續費！！";
+			close;
+		case 3:
+			mes "::你可以找";
+			mes "::伊甸園的成員";
+			mes "::^0000FF萊姆·伊布諾^000000，";
+			mes "::她在 1 樓等候。";
+			next;
+			mes "::若你成為成員，";
+			mes "::你會得到";
+			mes "::\"^006400伊甸園徽章^000000\".";
+			mes "::就能";
+			mes "::查看任務看板。";
+			close;
+		}
+	}
+	if (BaseLevel < 86  || BaseLevel > 90) {
+		// Quest IDs: 4167-4180
+		// Quest cooldown IDs: 4198-4211
+		setarray .@names$[0],
+			"Dragon Tail","Spring Rabbit","Pest",
+			"Bathory","Alarm",
+			"Baba Yaga","Yao Jun","Firelock Soldier","Zipper Bear",
+			"Ground Petite","Rafflesia","Venomous","Pitman","Yellow Novus";
+		setarray .@exp[0],
+			76000,82000,82000,
+			72000,76000,
+			72000,78000,82000,80000,
+			72000,72000,72000,86000,80000;
+		mes "必須在 86～90 等級才能接受這些任務。";
+		for(set .@quest,4167; .@quest<=4180; set .@quest,.@quest+1) {
+			set .@hunting, checkquest(.@quest,HUNTING);
+			if (.@hunting == 0 || .@hunting == 1) {
+				next;
+				mes ":: 你無法繼續進行";
+				mes ":: ^0000FF"+.@names$[.@quest-4167]+"狩獵^000000.";
+				mes ":: 該任務的登記";
+				mes ":: 已取消。";
+				erasequest .@quest;
+				close;
+			} else if (.@hunting == 2) {
+				next;
+				mes ":: 你已在任務看板上";
+				mes ":: 新增了";
+				mes ":: ^0000FF"+.@names$[.@quest-4167]+"狩獵^000000";
+				mes ":: 的任務資訊。";
+				mes ":: 你獲得了";
+				mes ":: 有益的經驗。";
+				erasequest .@quest;
+				getexp .@exp[.@quest-4167],0;
+				close;
+			}
+		}
+		close;
+	}
+	mes "[86-90 任務看板]";
+	mes "這個看板上有好幾則委託。";
+	next;
+	switch(select("^8B4513烏龜島^000000:^8B4513鐘塔地下城^000000:^8B4513擴充城鎮^000000:^8B4513其他地區^000000")) {
+	case 1:
+		mes "^8B4513烏龜島^000000.";
+		mes "你要狩獵哪種魔物，或已經狩獵完成了嗎？";
+		next;
+		switch(select("^0000FF龍尾^000000:^0000FF春兔^000000:^0000FF害蟲^000000")) {
+			case 1: callsub L_Quest,4167,"Dragon Tail",76000,"???????","There is a monster that only can be found on ^8B4513Turtle Island^000000.","s";
+			case 2: callsub L_Quest,4168,"Spring Rabbit",82000,"???????","There is a monster that only can be found on ^8B4513Turtle Island^000000.","s";
+			case 3: callsub L_Quest,4169,"Pest",82000,"?????","There is a monster that only can be found on ^8B4513Turtle Island^000000.","s";
+		}
+	case 2:
+		mes "^8B4513鐘塔地下城^000000.";
+		mes "你要狩獵哪種魔物，或已經狩獵完成了嗎？";
+		next;
+		switch(select("^0000FF巴特勒^000000:^0000FF鬧鐘^000000")) {
+			case 1: callsub L_Quest,4170,"Bathory",72000,"?????","The Clock Tower Dungeon is full of dangerous monsters.";
+			case 2: callsub L_Quest,4171,"Alarm",76000,"????","The Clock Tower Dungeon is full of dangerous monsters.";
+		}
+	case 3:
+		mes "^8B4513擴充城鎮^000000";
+		mes "你要狩獵哪種魔物，或已經狩獵完成了嗎？";
+		next;
+		switch(select("^0000FF芭芭雅加^000000:^0000FF姚君^000000:^0000FF火槍兵^000000:^0000FF拉鍊熊^000000")) {
+			case 1: callsub L_Quest,4172,"Baba Yaga",72000,"","The witch Baba Yaga can be found in the outskirts of Moscovia.";
+			case 2: callsub L_Quest,4173,"Yao Jun",117000,"????","There are human-like monsters that roam around the dungeon in Luoyang.";
+			case 3: callsub L_Quest,4174,"Firelock Soldier",82000,"???????","There are human-like monsters that roam around the dungeon in Amatsu.","s";
+			case 4: callsub L_Quest,4175,"Zipper Bear",120000,"??????","There are bear monsters swarming in the Kunlun dungeon.";
+		}
+	case 4:
+		mes "[86-90 任務看板]";
+		mes "以下是米德加爾特其他地區隨機的狩獵魔物委託列表。";
+		mes "你要狩獵哪種魔物，或已經狩獵完成了嗎？";
+		next;
+		switch(select("^0000FF地波利^000000:^0000FF食人花^000000:^0000FF毒液^000000:^0000FF坑道工人^000000:^0000FF黃諾布斯^000000")) {
+			case 1: callsub L_Quest,4176,"Ground Petite",72000,"??????","There are dragon type monsters swarming the western region of Geffen.";
+			case 2: callsub L_Quest,4177,"Rafflesia",72000,"???????","There are plant type monsters infesting the fields of Lighthalzen.";
+			case 3: callsub L_Quest,4178,"Venomous",72000,"????","There are formless monsters floating around the fields of Einbroch.";
+			case 4: callsub L_Quest,4179,"Pitman",86000,"??","There are undead monsters pushing a cart around the fields and dungeons of Einbroch.";
+			case 5: callsub L_Quest,4180,"Yellow Novus",80000,"??????","There are yellow dragon type monsters terrorizing the fields of Hugel.";
+		}
+	}
+	end;
+
+//callsub L_Quest,<quest ID>,"<monster name>",<reward EXP>,"<cutin image>","<description>"{,"s"};
+L_Quest:
+	set .@quest1, getarg(0);
+	set .@quest2, .@quest1+31;
+	.@cutin$ = getarg(3);
+	set .@playtime, checkquest(.@quest2,PLAYTIME);
+	if (.@playtime == 0 || .@playtime == 1) {
+		mes "[86-90 任務看板]";
+		mes "再次承接此任務前，需要等待 3 小時。";
+		close;
+	}
+	set .@hunting, checkquest(.@quest1,HUNTING);
+	if (.@hunting == 0 || .@hunting == 1) {
+		mes "[86-90 任務看板]";
+		mes "你已經狩獵完 30 隻"+getarg(1)+getarg(5,"")+"了嗎？";
+		close;
+	} else if (.@hunting == 2) {
+		mes "[86-90 任務看板]";
+		mes "你已完成狩獵。";
+		mes "請收下這份獎勵作為報酬。";
+		erasequest .@quest1;
+		if (.@playtime > -1) erasequest .@quest2;
+		setquest .@quest2;
+		getexp getarg(2),0;
+		close;
+	}/* else if (.@hunting == 3) {
+//		recall_completequest .@quest1
+		erasequest .@quest1;
+		mes "[86-90 任務看板]";
+		mes "你重新接受了"+getarg(1)+"狩獵任務。";
+		close;
+	}*/ else {
+		mes "[86-90 任務看板]";
+		mes getarg(4);
+		next;
+		if (.@cutin$ != "") cutin .@cutin$,3;
+		mes "[86-90 任務看板]";
+		mes "請到那裡狩獵 30 隻"+getarg(1)+"，完成後在此看板上登記成果。";
+		next;
+		if (.@cutin$ != "") cutin .@cutin$,255;
+		if(select("我去狩獵。:不用了。") == 1) {
+			mes "[86-90 任務看板]";
+			mes "完成任務後，請在此看板上登記並領取獎勵。";
+			if (.@playtime > -1) erasequest .@quest2;
+			setquest .@quest1;
+		}
+		close;
+	}
+}

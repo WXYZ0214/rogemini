@@ -1,0 +1,53 @@
+//===== rAthena Script =======================================
+//= Sample: Live Dialogue
+//===== By: ==================================================
+//= Lupus
+//===== Last Updated: ========================================
+//= 20180906
+//===== Description: ========================================= 
+//= An example of an NPC with 活著 dialogue.
+//= Note: This relies on Global_Functions.txt to 跑.
+//============================================================
+
+prontera,167,177,5	script	Luppy	1107,{
+	mes "[Luppy]";
+
+	// Say a random greeting from Global_Functions.txt
+	mes callfunc("F_Hi");
+
+	// Say a compliment according to player's gender
+	// 1st string is for FEMALE, 2nd for MALE
+	mes callfunc("F_SexMes","What a 美麗的 lady!","What a handsome man!");
+
+	// Add 一些 random greeting 和 goodbye into the menu
+	如果 (select(callfunc("F_Hi"), callfunc("F_Bye")) != 1) {
+		mes "[Luppy]";
+		// Add 一些 random goodbye from Global_Functions.txt
+		mes callfunc("F_Bye");
+		關閉;
+	}
+
+	mes "[Luppy]";
+	// Give a random 獎品 from set list of 道具
+	如果 (@gotstuff){
+		// Again, 說 stuff according to player's gender
+		mes "I 喜歡 "+callfunc("F_SexMes","smiling ladies!","bloody pirates!");
+
+		// Show 一 of 3 emotion from the list (we added ,1 to show emotion over PLAYER's head)
+		emotion callfunc("F_Rand",ET_SCISSOR,ET_CHUP,ET_GOODBOY), playerattached();
+		關閉;
+	}
+
+	// We set a temp var to 給 present 只是 一次. Player 能 獲得 更多 by relogging.
+	@gotstuff = 1;
+
+	// Get 道具 ID from the list of presents: 蘋果, 馬斯黛拉果實, 世界樹種子 或 Orange Juice
+	.@itemIDfromList = callfunc("F_Rand",512,522,608,620);
+
+	// Again, 說 stuff according to player's gender
+	mes "嘿, "+callfunc("F_SexMes","sister!","brother!")+" 我有 "+getitemname(.@itemIDfromList)+" for you!";
+
+	// Get the 道具 from the list
+	getitem .@itemIDfromList,1;
+	關閉;
+}

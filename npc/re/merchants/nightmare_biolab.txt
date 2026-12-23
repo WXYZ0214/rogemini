@@ -1,0 +1,2135 @@
+//===== rAthena Script =======================================
+//= Nightmare Biolab NPCs
+//===== Description: =========================================
+//= [Walkthrough Conversion]
+//= Nightmare Biolab exchange NPCs
+//  NOTE: The nightmare biolab monsters are currently missing
+//  some items used in the file.
+//    Silent Energy Particles (ID: 25127)
+//    Weak Energy Particles (ID: 25128)
+//    Unstable Energy Particles (ID: 25129)
+//    Sinister Energy Particles (ID: 25130)
+//    Cursed Crystal (ID: 23080)
+//===== Changelogs: ==========================================
+//= 1.0 First version. [Capuche]
+//= 1.1 Added some missing warp points and lore pieces [akaineko]
+//============================================================
+
+// Item Functions
+//============================================================
+function	script	F_Pieces_Of_Sentiment	{	// 22687
+	if (strcharinfo(3) == "lhz_dun_n")// usage forbidden on the same map
+		return;
+	specialeffect2 EF_HIT4;
+	.@r = rand(1,23);
+	if (.@r == 1)
+		warp "lhz_dun_n",140,89;
+	else if (.@r == 2)
+		warp "lhz_dun_n",75,138;
+	else if (.@r == 3)
+		warp "lhz_dun_n",198,151;
+	else if (.@r == 4)
+		warp "lhz_dun_n",200,189;
+	else if (.@r == 5)
+		warp "lhz_dun_n",87,84;
+	else if (.@r == 6)
+		warp "lhz_dun_n",201,101;
+	else if (.@r == 7)
+		warp "lhz_dun_n",230,138;
+	else if (.@r == 8)
+		warp "lhz_dun_n",239,220;
+	else if (.@r == 9)
+		warp "lhz_dun_n",162,252;
+	else if (.@r == 10)
+		warp "lhz_dun_n",99,106;
+	else if (.@r == 11)
+		warp "lhz_dun_n",40,212;
+	else if (.@r == 12)
+		warp "lhz_dun_n",140,191;
+	else if (.@r == 13)
+		warp "lhz_dun_n",164,77;
+	else if (.@r == 14)
+		warp "lhz_dun_n",124,138;
+	else if (.@r == 15)
+		warp "lhz_dun_n",28,140;
+	else if (.@r == 16)
+		warp "lhz_dun_n",78,189;
+	else if (.@r == 17)
+		warp "lhz_dun_n",137,262;
+	else if (.@r == 18)
+		warp "lhz_dun_n",115,253;
+	else if (.@r == 19)
+		warp "lhz_dun_n",140,39;
+	else if (.@r == 20)
+		warp "lhz_dun_n",240,64;
+	else if (.@r == 21)
+		warp "lhz_dun_n",131,235;
+	else if (.@r == 22)
+		warp "lhz_dun_n",34,70;
+	else
+		warp "lhz_dun_n",176,202;
+	delitem 22687,1;
+	return;
+}
+
+function	script	F_Cursed_Fragment	{	// 23016
+	.@r = rand(1,12);
+	if (.@r == 1) {
+		showscript "我絕不會原諒你們……！";
+		sc_start SC_ATKPOTION,600000,50;
+		sc_start SC_MATKPOTION,600000,50;
+	}
+	else if (.@r == 2) {
+		showscript "誰來救救我……";
+		sc_start SC_CURSE,10000,0;
+	}
+	else if (.@r == 3) {
+		showscript "住手……好痛……";
+		sc_start SC_BLEEDING,5000,0;
+	}
+	else if (.@r == 4) {
+		showscript "這裡好冷……";
+		sc_start SC_FREEZE,5000,0;
+	}
+	else if (.@r == 5) {
+		showscript "求求你……陪在我身邊……";
+		itemskill "AL_TELEPORT",1;
+	}
+	else if (.@r == 6) {
+		showscript "留下來……陪著我……";
+		itemskill "AL_TELEPORT",1;
+	}
+	else if (.@r == 7) {
+		showscript "你不該來這裡的……";
+		sc_start SC_STUN,5000,0;
+	}
+	else if (.@r == 8) {
+		showscript "喂……有人在嗎……？";
+		sc_start SC_BLIND,5000,0;
+	}
+	else if (.@r == 9) {
+		showscript "我好害怕……好害怕……";
+		sc_start SC_CONFUSION,10000,0;
+	}
+	else if (.@r == 10) {
+		showscript "親愛的奧丁……";
+		sc_start SC_ASSUMPTIO,100000,5;
+		specialeffect2 EF_ASSUMPTIO;
+	}
+	else if (.@r == 11) {
+		showscript "醒醒！";
+		percentheal 0,20;
+	}
+	else {
+		showscript "對不起……我現在要走了……謝謝你……";
+		getitem 6820,1;// Energy_Fragment
+	}
+	return;
+}
+
+
+// Nightmare Biolab Entrances
+lighthalzen,321,218,4	script	Ohno Tohiro#1	4_M_RASWORD,{
+	disable_items;
+	mes "[大野俊博]";
+	.@r = rand(1,10);
+	if (.@r < 6)
+		mes "我奉命來收集某種研究圖表……";
+	else if (.@r < 7) {
+		mes "- 聽到有人在說話 - - 遠端通訊 -";
+		next;
+		mes "[大野俊博]";
+		mes "是……一切都很順利。";
+		mes "報告的收集狀況沒問題。";
+		mes "是，長官。";
+		next;
+		mes "[大野俊博]";
+		mes "我會優先回報與實驗室有關的情報。";
+		mes "是，長官……我會照辦。";
+		next;
+		mes "[大野俊博]";
+		mes "喔，有人來了！我晚點再打給你。";
+	}
+	else {
+		mes "[大野俊博]";
+		mes "我的肩膀好沉重。";
+		mes "我們長久以來的心願……";
+		mes "一個一個，慢慢來……";
+	}
+	next;
+	mes "[大野俊博]";
+	mes "呃……？我沒發現已經有人來了……";
+	mes "嗯……嗯……";
+	mes "你有什麼事找我嗎？";
+	while(true) {
+		next;
+		switch( select( "結束對話。", "詢問榮譽之墓的事。", "我要前往榮譽之墓。", "說 Zeny 不夠。" ) ) {
+		case 1:
+			mes "[大野俊博]";
+			mes "除了你之外，還有很多冒險者在找這條裂隙！";
+			mes "如果你改變心意，再來找我！";
+			close;
+		case 2:
+			mes "[大野俊博]";
+			mes "你也聽說過通往那個地方的裂隙吧？";
+			mes "最近像你這樣的冒險者真多！";
+			next;
+			mes "[大野俊博]";
+			mes "我第一次進入這條裂隙，結果你猜怎麼著？裡面是一大群怪物橫行的場所。";
+			next;
+			mes "[大野俊博]";
+			mes "我通知了一位認識的冒險者。他對這件事表現出濃厚的興趣！";
+			mes "他嘴裡一直唸著什麼生物醫學研究、實驗室之類的。";
+			next;
+			mes "[大野俊博]";
+			mes "他不斷拜託我告訴他怎麼去。我原本不太願意讓他知道這條裂隙，因為我不想讓其他人知道。但最後我還是以 100,000 Zeny 的代價把情報賣給了他。";
+			next;
+			mes "[大野俊博]";
+			mes "沒過多久，他帶著一身重傷回來。能活著回來簡直是奇蹟……太可怕了……";
+			mes "不過，他手上拿著幾件道具。乍看之下強大到連我都感到害怕。";
+			next;
+			mes "[大野俊博]";
+			mes "從那之後，許多冒險者聽到傳聞，都從這條裂隙進入那個危險的地方。我幾乎沒再看到有冒險者從裂隙出來。從此以後，那個地方就被稱為榮譽之墓。";
+			mes "不過，托他們的福，我也賺了一些錢。";
+			next;
+			mes "[大野俊博]";
+			mes "你想知道我為什麼賺了錢？";
+			mes "這地方是我第一個發現的，所以所有權也有我的一份！你有意見嗎？";
+			next;
+			mes "[大野俊博]";
+			mes "嗯嗯……總之，給我 100,000 Zeny。這樣我就會為像你這樣的冒險者打開通往裂隙的門……";
+			continue;
+		case 3:
+			if (Zeny < 100000) {
+				mes "[大野俊博]";
+				mes "你的錢不夠！";
+				mes "這世上沒有白吃的午餐！";
+				continue;
+			}
+			mes "[大野俊博]";
+			mes "我看看……一……二……三";
+			mes "好。Zeny 我收到了，我這就打開裂隙。";
+			mes "希望你能活著回來！……";
+			next;
+			if (Zeny >= 100000) {
+				Zeny -= 100000;
+				warp "lhz_dun_n",100,202;
+			}
+			end;
+		case 4:
+			mes "[大野俊博]";
+			mes "什麼？你的 Zeny 不夠，卻還是想進去？";
+			mes "嗯……那麼……你該不會有研究圖表吧？";
+			next;
+			mes "[大野俊博]";
+			mes "噓，小聲點。附近的人可能會聽到。你到底有沒有？";
+			next;
+			mes "[大野俊博]";
+			mes "別問我為什麼需要。只要帶 10 張研究圖表給我，我就免費送你進榮譽之墓。你覺得如何？";
+			next;
+			if (select( "回到上一個選單。", "交出 10 張研究圖表。" ) == 1) {
+				mes "[大野俊博]";
+				mes "你還有別的事找我嗎？";
+				continue;
+			}
+			if (countitem(7347) < 10) {
+				mes "[大野俊博]";
+				mes "看來現在缺少 10 張研究圖表。";
+				mes "說不定你沒從倉庫撿回來。";
+				next;
+				mes "[大野俊博]";
+				mes "你還有什麼別的事找我嗎？";
+				continue;
+			}
+			mes "[大野俊博]";
+			mes "喔……對，就是這個……這正是我要的……呼呼……";
+			next;
+			mes "[大野俊博]";
+			mes "我會照約定送你到裂隙。";
+			mes "我希望你能活著回來。再見！";
+			next;
+			delitem 7347,10;// Lab_Staff_Record
+			warp "lhz_dun_n",100,202;
+			end;
+		}
+	}
+}
+
+lighthalzen,320,204,3	script	A kid with black finger	4_F_04,{
+	disable_items;
+	mes "[露娜]";
+	mes "你在找什麼？你在找死者徘徊的地方嗎？";
+	next;
+	mes "[露娜]";
+	mes "如果你想去的話，我可以帶你去。需要^0000cd20 個邪念碎片和 150K Zeny^000000。";
+	next;
+	mes "[露娜]";
+	mes "或者你也可以在不受死者打擾的情況下，安全地看看邪念。這需要^0000cd30 個邪念碎片和 2M Zeny^000000。";
+	next;
+	mes "[露娜]";
+	mes "你想去哪裡？";
+	next;
+	switch( select( "死者徘徊的地方。", "只有意念能相遇的地方。", "那是什麼樣的地方？", "我不介意。" ) ) {
+	case 1:
+		mes "[露娜]";
+		mes "東西都帶齊了吧？";
+		next;
+		if (countitem(22687) < 20 || Zeny < 150000) {
+			mes "[露娜]";
+			mes "我看看。";
+			next;
+			mes "[露娜]";
+			mes "不夠。你需要^0000cd20 個邪念碎片和 150K Zeny^000000。我不能免費帶你去。";
+			close;
+		}
+		mes "[露娜]";
+		mes "東西都帶齊了吧？";
+		next;
+		mes "[露娜]";
+		mes "很好。東西都齊了。我帶你去。";
+		next;
+		mes "[露娜]";
+		mes "不過……我是收錢帶你去的……你自己要小心。";
+		next;
+		mes "[露娜]";
+		mes "所以……進去之後，你會看到一台^0000cd水晶般的奇妙機器^000000。";
+		next;
+		mes "[露娜]";
+		mes "使用那台機器就能恢復 HP。它救了我一命。不過我也不知道為什麼那種地方會有這種東西……";
+		next;
+		mes "[露娜]";
+		mes "我把機器關掉了，所以沒有人能用，不過我特別通融讓你使用。";
+		next;
+		mes "[露娜]";
+		mes "請務必小心，有需要就用那台機器！！";
+		delitem 22687,20;// Sentimental Fragment
+		Zeny = Zeny - 150000;
+		if (isbegin_quest(14683) > 0)
+			erasequest 14683;
+		setquest 14683;// Mysterious Device
+		close2;
+		warp "lhz_dun_n",162,254;
+		end;
+	case 2:
+		mes "[露娜]";
+		mes "道具和錢都帶齊了？？";
+		next;
+		if (countitem(22687) < 30 || Zeny < 2000000) {
+			mes "[露娜]";
+			mes "我看看。";
+			next;
+			mes "[露娜]";
+			mes "不夠。需要^0000cd30 個邪念碎片和 2M Zeny^000000。我不能免費帶你去。";
+			close;
+		}
+		mes "[露娜]";
+		mes "很好。東西都齊了。我帶你去。";
+		next;
+		mes "[露娜]";
+		mes "出口在牆外。";
+		next;
+		mes "[露娜]";
+		mes "^EE0000另外我也要警告你。在裡面無法儲存位置，所以如果你登出或斷線，就會被傳送到儲存點。";
+		close2;
+		delitem 22687,30;
+		Zeny = Zeny - 2000000;
+		warp "lhz_d_n2",60,44;
+		end;
+	case 3:
+		mes "[露娜]";
+		mes "我為了找吃的而挖地，結果找到了更好的東西。";
+		next;
+		mes "[露娜]";
+		mes "活人無法在那裡生存。只有死者在徘徊。";
+		next;
+		mes "[露娜]";
+		mes "有傳聞說……去過那裡的人都沒有回來……";
+		next;
+		mes "[露娜]";
+		mes "我原本很害怕……但很明顯那裡是冒險者常去的地方。";
+		next;
+		mes "[露娜]";
+		mes "我到達的地方是^0000cd奇異情感的附近^000000。";
+		next;
+		mes "[露娜]";
+		mes "因為太多死者想殺我，所以我逃走了。";
+		next;
+		mes "[露娜]";
+		mes "但後來我迷了路，掉到一個奇怪的地方。";
+		next;
+		mes "[露娜]";
+		mes "那個地方和死者徘徊的地方一樣，^0000cd只不過那裡只有邪念^000000。我太害怕了，所以馬上就出來了。";
+		next;
+		mes "[露娜]";
+		mes "只要你給我錢和道具，我就帶你去。";
+		next;
+		mes "[露娜]";
+		mes "沒有他的幫助，你可能會更輕鬆。";
+		close;
+	case 4:
+		mes "[露娜]";
+		mes "歡迎隨時來找我。反正我們也沒什麼好損失的。";
+		close;
+	}
+}
+
+lighthalzen,327,216,3	script	Crevice#1	4_CRACK,{
+	end;
+OnInit:
+	initnpctimer;
+	end;
+OnTimer5000:
+	specialeffect EF_AGIUP3;
+	end;
+OnTimer6000:
+	initnpctimer;
+	end;
+}
+
+// Dungeon exit
+lhz_dun_n,96,203,3	script	Dungeon gateway#1	4_CRACK,{
+	if (select( "不要離開地下城。", "離開地下城。" ) == 1) {
+		mes "- 你在這裡還有事情要處理 -";
+		close;
+	}
+	warp "lighthalzen",310,228;
+	end;
+OnInit:
+	initnpctimer;
+	end;
+OnTimer5000:
+	specialeffect EF_AGIUP3;
+	end;
+OnTimer6000:
+	initnpctimer;
+	end;
+}
+
+// Lighthalzen Exchange NPCs
+lighthalzen,319,213,4	script	Veteran Adventurer#JCv2	4_M_MELODY,2,2,{
+	disable_items;
+	mes "[老練冒險者]";
+	mes "喔！你想交換邪念碎片或咒怨碎片嗎？";
+	next;
+	setarray .@items[0],
+		6469,200,	// Will of Warrior
+		6470,200,	// Blood Thirst
+		6471,300;	// Ghost Chill
+	.@color$[0] = countitem(6820) < 200 ? "^777777" : "^000000";
+	.@color$[1] = countitem(6820) < 300 ? "^777777" : "^000000";
+	.@s = select( "聽聽他的故事。", .@color$[0] + "1 個勇士的意志（200 個能量碎片）", .@color$[0] + "1 個血的飢渴（200 個能量碎片）", .@color$[1] + "1 個亡者的寒氣（300 個能量碎片）^000000" ) - 2;
+	if (.@s == -1) {
+		emotion ET_QUESTION;
+		mes "[老練冒險者]";
+		mes "你看起來很閒嘛？嗯，我最近的生意也很清淡……";
+		next;
+		mes "[老練冒險者]";
+		mes "有一天，公會長突然闖進我的公會……";
+		next;
+		mes "[老練冒險者]";
+		mes "'^1F294D我要讓所有公會的所有成員都穿上戰死者斗篷！！^000000'。";
+		next;
+		mes "[老練冒險者]";
+		mes "如你所知，這件裝備需要大量的材料，所以所有公會成員都不得不被困在地下城裡強制勞動。";
+		next;
+		mes "[老練冒險者]";
+		mes "誰知道最後會不會走運。我下定決心投入挖掘工作，結果找到了好多稀有碎片。";
+		next;
+		mes "[老練冒險者]";
+		mes "副公會長小姐看堆積的碎片越來越多，就派我來跟別人交換。";
+		next;
+		mes "[老練冒險者]";
+		mes "當然，交換的數量是公會長強調";
+		mes "'^1F294D少於這個數量我絕不接受！！^000000'……";
+		next;
+		emotion ET_HNG;
+		mes "[老練冒險者]";
+		mes "副公會長小姐想對公會長耍手段。我們費了好大一番工夫才阻止她。";
+		next;
+		mes "[老練冒險者]";
+		mes "要是他把數量調低一點，我們應該就能很快解決了。（嘆氣）……事情就是這樣。";
+		close;
+	}
+	.@s *= 2;
+	mes "[老練冒險者]";
+	mes "^3300661 " + callfunc("F_NmBio_ItemCn",.@items[.@s]) + "^000000 可用 ^CC3333" + .@items[.@s+1] + "個能量碎片^000000。";
+	next;
+	if (select( "交換。", "不要交換。" ) == 2) {
+		emotion ET_OTL;
+		mes "[老練冒險者]";
+		mes "什麼？……我還以為你要交換。";
+		close;
+	}
+	while(true) {
+		if (countitem(6820) < .@items[.@s+1]) {
+			emotion ET_SORRY;
+			mes "[老練冒險者]";
+			mes "抱歉，公會長下了命令，我也沒辦法。你需要" + .@items[.@s+1] + "個，否則我不能擅自交換。";
+			close;
+		}
+		delitem 6820, .@items[.@s+1];// Energy Pieces
+		getitem .@items[.@s],1;
+		mes "[老練冒險者]";
+		mes "要繼續交換嗎？";
+		next;
+		if (select( "繼續交換。", "停止交換。" ) == 2) {
+			emotion ET_THANKS;
+			mes "[老練冒險者]";
+			mes "謝謝你……多虧了你，我想我不會被公會長處罰了。";
+			close;
+		}
+	}
+	end;
+
+OnTouch:
+	.@r = rand(4);
+	if (.@r == 0)
+		npctalk "我想用 200 個能量碎片交換 1 個勇士的意志。", "", bc_self;
+	else if (.@r == 1)
+		npctalk "我想用 300 個能量碎片交換 1 個亡者的寒氣。", "", bc_self;
+	else if (.@r == 2)
+		npctalk "我想用 200 個能量碎片交換 1 個血的飢渴。", "", bc_self;
+	else {
+		emotion ET_OHNO;
+		npctalk "喔！……為什麼碎片這麼難找？", "", bc_self;
+	}
+	end;
+}
+
+lighthalzen,312,296,4	script	Bully#JCv2	4_M_LGTPOOR,{
+	disable_items;
+	mes "[惡霸]";
+	mes "嘿，夥計。你手邊還有能量碎片嗎？想要的話，我可以拿差不多的東西跟你換。";
+	next;
+	.@s = select(
+		"聽聽他的故事。",
+		( countitem(25127) < 2000 ? "^777777" : "^000000" ) + "1 個能量碎片（2000 個寧靜的能量碎片）",
+		( countitem(25128) < 1000 ? "^777777" : "^000000" ) + "1 個能量碎片（1000 個微弱的能量碎片）",
+		( countitem(25129) < 500 ? "^777777" : "^000000" ) + "1 個能量碎片（500 個不穩的能量碎片）",
+		( countitem(25130) < 500 ? "^777777" : "^000000" ) + "1 個能量碎片（500 個不祥的能量碎片）",
+		( countitem(25131) < 50 ? "^777777" : "^000000" ) + "1 個能量碎片（50 個墮落的能量碎片）",
+		( countitem(6820) < 50 ? "^777777" : "^000000" ) + "1 個邪念碎片（50 個能量碎片）",
+		( countitem(6820) < 666 ? "^777777" : "^000000" ) + "1 個咒怨碎片（666 個能量碎片）"
+	) - 2;
+	if (.@s == -1) {
+		emotion ET_THINK;
+		mes "[惡霸]";
+		mes ". . . . . . .";
+		next;
+		mes "[惡霸]";
+		mes "嗯……這還真出乎意料。";
+		mes "他平常都無視我，只顧做自己的工作。";
+		next;
+		mes "[惡霸]";
+		mes "抱歉，我沒什麼好說的。我這麼做只是因為可以賺很多錢。";
+		close;
+	}
+	setarray .@exchange[0],
+		6820, 25127,2000,	// Silent Energy Particle -> Energy Fragment
+		6820, 25128,1000,	// Weak Energy Particles -> Energy Fragment
+		6820, 25129,500,	// Unstable Energy Particle -> Energy Fragment
+		6820, 25130,500,	// Sinister Energy Particle -> Energy Fragment
+		6820, 25131,50,		// Fallen Energy Particle -> Energy Fragment
+		22687, 6820,50,		// Energy Fragment -> Sentimental Fragment
+		23016, 6820,666;	// Energy Fragment -> Cursed Fragment
+	.@index = .@s * 3;
+	mes "[惡霸]";
+	mes "你確定要用 ^330066" + .@exchange[.@index+2] + " " + callfunc("F_NmBio_ItemCn",.@exchange[.@index+1]) + "^000000 交換 ^CC33331" + callfunc("F_NmBio_ItemCn",.@exchange[.@index]) + "^000000？";
+	next;
+	if (select( "交換。", "不要交換。" ) == 2) {
+		emotion ET_HNG;
+		mes "[惡霸]";
+		mes "嗯……如果不喜歡，那就算了。";
+		close;
+	}
+	while(true) {
+		if (countitem(.@exchange[.@index+1]) < .@exchange[.@index+2]) {
+			emotion ET_SCRATCH;
+			mes "[惡霸]";
+			mes "不……不行……你不能這樣。";
+			mes "你明明說要用" + .@exchange[.@index+2] + "個來交換的。";
+			close;
+		}
+		delitem .@exchange[.@index+1], .@exchange[.@index+2];
+		getitem .@exchange[.@index], 1;
+		emotion ET_SEXY;
+		mes "[惡霸]";
+		mes "喔，謝謝。你還有什麼想交換的嗎？";
+		next;
+		if (select( "繼續交換。", "停止交換。" ) == 2) {
+			mes "[惡霸]";
+			mes "等你有剩下的能量碎片，再來找我。";
+			close;
+		}
+	}
+}
+
+// Enchants NPCs
+lhz_dun_n,145,265,4	script	Silent Mind#JCv2	4_CENERE,{
+	if (0) {
+OnInit:
+		if (compare(strnpcinfo(0), "#craft") || compare(strnpcinfo(0), "#bio5"))
+			waitingroom strnpcinfo(1), 0;
+		end;
+	}
+	disable_items;
+	mes "[沉默的意念]";
+	mes "^FF0000*將 3 個相同種類的靈魂交給意念，就能獲得亡魂之匭。*^000000";
+	setarray .@item[0],6814,6815,6816,6817,6818,6819;
+	for ( .@i = 0; .@i < 6; ++.@i ) {
+		if (countitem(.@item[.@i]) < 3)
+			.@menu$ += "^777777數量不足 " + callfunc("F_NmBio_ItemCn",.@item[.@i]) + "。^000000:";
+		else
+			.@menu$ += "交出 3 個 " + callfunc("F_NmBio_ItemCn",.@item[.@i]) + "。:";
+	}
+	.@s = select(.@menu$) - 1;
+	while(true) {
+		if (countitem(.@item[.@s]) < 3) {
+			emotion ET_HNG;
+			mes "[沉默的意念]";
+			mes "!. . . . . .";
+			mes "^FF0000*要交換亡魂之匭，需要 3 個相同種類的靈魂。*^000000";
+			close;
+		}
+		delitem .@item[.@s],3;
+		getitem 22679,1;// Chest_of_Death
+		emotion ET_HUNGRY;
+		mes "[沉默的意念]";
+		mes ". . . . . .";
+		mes "...";
+		mes "^FF0000*你獲得了亡魂之匭。要繼續交換嗎？*^000000";
+		next;
+		if (select( "繼續交換。", "停止交換。" ) == 2) {
+			mes "[沉默的意念]";
+			mes ". . . . . .";
+			close;
+		}
+	}
+}
+
+lhz_dun_n,134,265,2	script	Wandering Mind#JCv2	4_CENERE,{
+	if (0) {
+OnInit:
+		if (compare(strnpcinfo(0), "#craft") || compare(strnpcinfo(0), "#bio5"))
+			waitingroom strnpcinfo(1), 0;
+		end;
+	}
+	disable_items;
+	mes "[徘徊的意念]";
+	mes "咕……怨念……交給我……";
+	switch( select( "神秘頭盔附魔", "神秘頭盔重置", "神秘頭盔附魔說明" ) ) {
+	case 1:
+		.@equip_id = getequipid(EQI_HEAD_TOP);
+		switch(.@equip_id) {
+			case 18971:// Old_Rune_Circlet
+			case 18972:// Old_Mitra
+			case 18973:// Old_Driver_Band_R
+			case 18974:// Old_Driver_Band_Y
+			case 18975:// Old_Shadow_Handicraft
+			case 18976:// Old_Minstrel_Song_Hat
+			case 18977:// Old_Midas_Whisper
+			case 18978:// Old_Magic_Stone_Hat
+			case 18979:// Old_Blazing_Soul
+			case 18980:// Old_Wind_Whisper
+			case 18981:// Old_Dying_Swan
+			case 18982:// Old_Circlet_Of_Bone
+			case 18983:// Old_Protect_Of_Crown
+			case 18984:// Old_Camo_RabbitHood
+				break;
+			default:
+				npctalk "毀掉它……毀掉它……", "", bc_self;
+				mes "[徘徊的意念]";
+				mes "這……有意思……那頂頭盔裡……沒有……特殊力量的……氣息……你想要……毀掉它嗎？……咕……";
+				mes "^FF0000*使用咒怨碎片的附魔只能用在神秘頭盔上。*^000000";
+				close;
+		}
+		mes "[徘徊的意念]";
+	
+		.@requirement = 10;	// 10 Cursed Fragments by default
+		setarray .@card[0], getequipcardid(EQI_HEAD_TOP,0), getequipcardid(EQI_HEAD_TOP,1), getequipcardid(EQI_HEAD_TOP,2), getequipcardid(EQI_HEAD_TOP,3);
+		.@refine = getequiprefinerycnt(EQI_HEAD_TOP);
+	
+		if (.@card[3] == 0) {
+			.@slot = 3;
+			mes "^FF0000*嘗試對第 4 個插槽附魔。會隨機附上 6 種狀態其中之一。*^000000";
+		}
+		else if (.@card[2] == 0) {
+			.@slot = 2;
+			mes "^FF0000*嘗試對第 3 個插槽附魔。會隨機附上 6 種狀態其中之一。*^000000";
+		}
+		else if (.@card[1] == 0) {
+			.@slot = 1;
+			mes "^FF0000*嘗試對第 2 個插槽附魔。";
+			mes "成功附上霸氣、魔精、銳氣、精弓、金剛、博愛其中之一後，才能進行強化。*^000000";
+		}
+		else {
+			// enchant leveling
+			switch( .@card[1] ) {
+			case 29061:	// Ambition1Lv
+			case 29071:	// Tab1Lv
+			case 29081:	// Expect1Lv
+			case 29091:	// ArchLine1Lv
+			case 29101:	// Steel1Lv
+			case 29111:	// Mercy1Lv
+				mes "第 2 級強化？失敗會降低一級。";
+				.@requirement = 20;
+				.@enchant_level = 1;
+				.@enchant_rate = 80;
+				break;
+			case 29062:	// Ambition2Lv
+			case 29072:	// Tab2Lv
+			case 29082:	// Expect2Lv
+			case 29092:	// ArchLine2Lv
+			case 29102:	// Steel2Lv
+			case 29112:	// Mercy2Lv
+				mes "第 3 級強化？失敗會降低一級。";
+				.@requirement = 40;
+				.@enchant_level = 2;
+				.@enchant_rate = 70;
+				break;
+			case 29063:	// Ambition3Lv
+			case 29073:	// Tab3Lv
+			case 29083:	// Expect3Lv
+			case 29093:	// ArchLine3Lv
+			case 29103:	// Steel3Lv
+			case 29113:	// Mercy3Lv
+				mes "第 4 級強化？失敗會降低一級。";
+				.@requirement = 50;
+				.@enchant_level = 3;
+				.@enchant_rate = 50;
+				break;
+			case 29064:	// Ambition4Lv
+			case 29074:	// Tab4Lv
+			case 29084:	// Expect4Lv
+			case 29094:	// ArchLine4Lv
+			case 29104:	// Steel4Lv
+			case 29114:	// Mercy4Lv
+				mes "第 5 級強化？失敗會降低一級。";
+				.@requirement = 70;
+				.@enchant_level = 4;
+				.@enchant_rate = 20;
+				break;
+			case 29065:	// Ambition5Lv
+			case 29075:	// Tab5Lv
+			case 29085:	// Expect5Lv
+			case 29095:	// ArchLine5Lv
+			case 29105:	// Steel5Lv
+			case 29115:	// Mercy5Lv
+				mes "第 6 級強化？失敗會降低一級。";
+				.@requirement = 100;
+				.@enchant_level = 5;
+				.@enchant_rate = 20;	// unknown rates
+				break;
+			case 29066:	// Ambition6Lv
+			case 29076:	// Tab6Lv
+			case 29086:	// Expect6Lv
+			case 29096:	// ArchLine6Lv
+			case 29106:	// Steel6Lv
+			case 29116:	// Mercy6Lv
+				// custom text
+				mes "第 7 級強化？失敗會降低一級。";
+				.@requirement = 150;
+				.@enchant_level = 6;
+				.@enchant_rate = 20;	// unknown rates
+				break;
+			case 29067:	// Ambition7Lv
+			case 29077:	// Tab7Lv
+			case 29087:	// Expect7Lv
+			case 29097:	// ArchLine7Lv
+			case 29107:	// Steel7Lv
+			case 29117:	// Mercy7Lv
+				// custom text
+				mes "第 8 級強化？失敗會降低一級。";
+				.@requirement = 250;
+				.@enchant_level = 7;
+				.@enchant_rate = 20;	// unknown rates
+				break;
+			case 29068:	// Ambition8Lv
+			case 29078:	// Tab8Lv
+			case 29088:	// Expect8Lv
+			case 29098:	// ArchLine8Lv
+			case 29108:	// Steel8Lv
+			case 29118:	// Mercy8Lv
+				// custom text
+				mes "第 9 級強化？失敗會降低一級。";
+				.@requirement = 500;
+				.@enchant_level = 8;
+				.@enchant_rate = 20;	// unknown rates
+				break;
+			case 29069:	// Ambition9Lv
+			case 29079:	// Tab9Lv
+			case 29089:	// Expect9Lv
+			case 29099:	// ArchLine9Lv
+			case 29109:	// Steel9Lv
+			case 29119:	// Mercy9Lv
+				// custom text
+				mes "第 10 級強化？失敗會降低一級。";
+				.@requirement = 1000;
+				.@enchant_level = 9;
+				.@enchant_rate = 20;	// unknown rates
+				break;
+			case 29070:	// Ambition10Lv
+			case 29080:	// Tab10Lv
+			case 29090:	// Expect10Lv
+			case 29100:	// ArchLine10Lv
+			case 29110:	// Steel10Lv
+			case 29120:	// Mercy10Lv
+				// custom text
+			default:
+				mes "咕嚕嘿嘿……這股力量……已經無法……再強化了……剩下的辦法……只有……重置……";
+				mes "^FF0000*霸氣、魔精、銳氣、精弓、金剛、博愛";
+				mes "只有裝備已附魔時，才能強化附魔等級。*^000000";
+				close;
+			}
+			.@slot = 999;
+		}
+		mes "^FF0000*需要咒怨碎片 " + .@requirement + " 個（目前 " + countitem(23016) + " 個）。*^000000";
+		next;
+		if (countitem(23016) < .@requirement) {// Cursed Fragment
+			mes "[徘徊的意念]";
+			mes "咕……咕……你……在開玩笑嗎？……只帶這麼一點……怨念……就想要……力量？……";
+			mes "^FF0000*附魔時需要 10 個咒怨碎片。";
+			mes "請確認你持有的咒怨碎片數量。*^000000";
+			close;
+		}
+		mes "^FF0000*不會損失裝備的精煉度、卡片，裝備也不會損毀。但附魔等級可能會依成功或失敗而降低。*^000000";
+		next;
+		if (select( "進行附魔。", "不進行附魔。" ) == 2) {
+			mes "[徘徊的意念]";
+			mes "咕……咕……看來……你……還沒準備好……接受……如此龐大的力量……";
+			close;
+		}
+		delitem 23016, .@requirement;// Cursed Fragment
+
+		// anti-hack
+		if (callfunc("F_IsEquipIDHack", EQI_HEAD_TOP, .@equip_id) || callfunc("F_IsEquipCardHack", EQI_HEAD_TOP, .@card[0], .@card[1], .@card[2], .@card[3]) || callfunc("F_IsEquipRefineHack", EQI_HEAD_TOP, .@refine))
+			close;
+
+		switch(.@slot) {
+		case 3:
+		case 2:
+			setarray .@enchant[0],
+				4700,	// Strength1
+				4701,	// Strength2
+				4702,	// Strength3
+				4703,	// Strength4
+				4704,	// Strength5
+				4710,	// Inteligence1
+				4711,	// Inteligence2
+				4712,	// Inteligence3
+				4713,	// Inteligence4
+				4714,	// Inteligence5
+				4720,	// Dexterity1
+				4721,	// Dexterity2
+				4722,	// Dexterity3
+				4723,	// Dexterity4
+				4724,	// Dexterity5
+				4730,	// Agility1
+				4731,	// Agility2
+				4732,	// Agility3
+				4733,	// Agility4
+				4734,	// Agility5
+				4740,	// Vitality1
+				4741,	// Vitality2
+				4742,	// Vitality3
+				4743,	// Vitality4
+				4744,	// Vitality5
+				4750,	// Luck1
+				4751,	// Luck2
+				4752,	// Luck3
+				4753,	// Luck4
+				4754;	// Luck5
+			.@card[.@slot] = .@enchant[ rand( getarraysize(.@enchant) ) ];	// unknown rates
+			break;
+		case 1:
+			setarray .@enchant[0],
+				4703,	// Strength4
+				4704,	// Strength5
+				4713,	// Inteligence4
+				4714,	// Inteligence5
+				4723,	// Dexterity4
+				4724,	// Dexterity5
+				4733,	// Agility4
+				4734,	// Agility5
+				4743,	// Vitality4
+				4744,	// Vitality5
+				4753,	// Luck4
+				4754,	// Luck5
+				29061,	// Ambition1Lv
+				29071,	// Tab1Lv
+				29081,	// Expect1Lv
+				29091,	// ArchLine1Lv
+				29101,	// Steel1Lv
+				29111;	// Mercy1Lv
+			.@card[1] = .@enchant[ rand( getarraysize(.@enchant) ) ];	// unknown rates
+			break;
+		case 999:
+			// enchant leveling
+			if (.@enchant_rate > rand(100))
+				.@level_dt = 1;
+			else
+				.@level_dt = -1;
+			.@enchant_level += .@level_dt;
+			.@card[1] += .@level_dt;
+			if (.@card[1] < 29061 || .@card[1] > 29120) {
+				mes "[徘徊的意念]";
+				mes "發生了不好的事。";
+				close;
+			}
+			if (.@enchant_level < 1 || .@enchant_level > 10) {
+				// item not deleted
+				specialeffect2 EF_SUI_EXPLOSION;
+				mes "[徘徊的意念]";
+				mes "咕……啊啊……！！怨念的力量……陷入……狂暴……不過……幸好因為力量……很弱……沒有爆炸。";
+				close;
+			}
+			break;
+		default:
+			mes "[徘徊的意念]";
+			mes "發生了不好的事。";
+			close;
+		}
+		// 2026-12-13 fix: keep random options/bound/unique id (old delequip+getitem2 wiped options); only change the enchanted slot in place
+		.@idx = getequipidx(EQI_HEAD_TOP);
+		.@cs = (.@slot == 999) ? 1 : .@slot;
+		if (.@idx < 0 || getequipid(EQI_HEAD_TOP) != .@equip_id) {
+			mes "[Wandering Mind]";
+			mes "Equip changed. Please contact GM.";
+			close;
+		}
+		unequipidx .@idx;
+		if (setinventoryinfo(.@idx, 6 + .@cs, .@card[.@cs], 4) != 1) {
+			logmes "nightmare_biolab enchant FAIL idx=" + .@idx + " slot=" + .@cs + " card=" + .@card[.@cs];
+			mes "[Wandering Mind]";
+			mes "Enchant failed. Please contact GM.";
+			close;
+		}
+		if (.@level_dt == -1) {// can only happens during enchant leveling
+			specialeffect2 EF_SUI_EXPLOSION;
+			mes "[徘徊的意念]";
+			mes "咕……啊啊……！！怨念的力量……陷入……狂暴……原本……穩定的……力量……也跟著……降了一級……";
+			mes "^FF0000*由於附魔失敗，等級降低了一級。*^000000";
+			close;
+		}
+		specialeffect2 EF_FIREHIT;
+		mes "[徘徊的意念]";
+		mes "……成功了。我能感覺到怨念的力量變得更強了。";
+		mes "^FF0000*恭喜，你附魔成功了。*^000000";
+		close;
+	case 2:
+		.@equip_id = getequipid(EQI_HEAD_TOP);
+		switch(.@equip_id) {
+			case 18971:// Old_Rune_Circlet
+			case 18972:// Old_Mitra
+			case 18973:// Old_Driver_Band_R
+			case 18974:// Old_Driver_Band_Y
+			case 18975:// Old_Shadow_Handicraft
+			case 18976:// Old_Minstrel_Song_Hat
+			case 18977:// Old_Midas_Whisper
+			case 18978:// Old_Magic_Stone_Hat
+			case 18979:// Old_Blazing_Soul
+			case 18980:// Old_Wind_Whisper
+			case 18981:// Old_Dying_Swan
+			case 18982:// Old_Circlet_Of_Bone
+			case 18983:// Old_Protect_Of_Crown
+			case 18984:// Old_Camo_RabbitHood
+				break;
+			default:
+				npctalk "毀掉它……毀掉它……", "", bc_self;
+				mes "[徘徊的意念]";
+				mes "這……有意思……那頂頭盔裡……沒有……特殊力量的……氣息……你想要……毀掉它嗎？……咕……";
+				mes "^FF0000*使用咒怨碎片的附魔只能用在神秘頭盔上。*^000000";
+				close;
+		}
+		setarray .@card[0], getequipcardid(EQI_HEAD_TOP,0), getequipcardid(EQI_HEAD_TOP,1), getequipcardid(EQI_HEAD_TOP,2), getequipcardid(EQI_HEAD_TOP,3);
+		.@refine = getequiprefinerycnt(EQI_HEAD_TOP);
+
+		if (.@card[3] < 1) {// one enchant required
+			npctalk "你……非常平靜……", "", bc_self;
+			mes "[徘徊的意念]";
+			mes "咕……你看起來很平靜……我給你的……那個東西裡……沒有……蘊含任何力量……";
+			mes "^FF0000*這頂頭盔沒有附魔，因此無法重置。*^000000";
+			close;
+		}
+		mes "[徘徊的意念]";
+		mes "^FF0000*重置需要 10 個邪念碎片。";
+		mes "除了裝備的精煉度與 1 個插槽的卡片之外，頭盔上的所有附魔都會被重置。*^000000";
+		next;
+		if (select( "不理他。", "支付費用。" ) == 1) {
+			npctalk "永遠……", "", bc_self;
+			mes "[徘徊的意念]";
+			mes "我會……等……你……如果你需要我……我就會……永遠等你……咕……";
+			close;
+		}
+		if (countitem(22687) < 10) {// Sentimental Fragment
+			mes "咕……咕……如果你……沒帶來……";
+			mes "10 個邪念碎片……我會……很為難的……";
+			mes "^FF0000*重置需要 10 個邪念碎片。";
+			mes "請確認你持有的邪念碎片數量。*^000000";
+			close;
+		}
+		specialeffect2 EF_FIREHIT;
+		delitem 22687,10;// Sentimental Fragment
+
+		if (callfunc("F_IsEquipIDHack", EQI_HEAD_TOP, .@equip_id) || callfunc("F_IsEquipCardHack", EQI_HEAD_TOP, .@card[0], .@card[1], .@card[2], .@card[3]) || callfunc("F_IsEquipRefineHack", EQI_HEAD_TOP, .@refine))
+			close;
+
+		// 2026-12-13 fix: reset only clears enchant slots 2~4 in place (keeps random options/bound/unique id)
+		.@idx = getequipidx(EQI_HEAD_TOP);
+		if (.@idx < 0 || getequipid(EQI_HEAD_TOP) != .@equip_id) {
+			mes "[Wandering Mind]";
+			mes "Equip changed. Please contact GM.";
+			close;
+		}
+		unequipidx .@idx;
+		setinventoryinfo(.@idx, 7, 0, 4);
+		setinventoryinfo(.@idx, 8, 0, 4);
+		setinventoryinfo(.@idx, 9, 0, 4);
+		mes "[徘徊的意念]";
+		mes "咕……咕……強大怨念的……力量……被吸收了……我失去的東西……咕……啊啊……";
+		close;
+	case 3:
+		for ( .@i = 18971; .@i <= 18984; ++.@i ) {
+			if (.@i < 18977)
+				.@string$[0] += callfunc("F_NmBio_ItemCn",.@i) + ", ";
+			else if (.@i < 18984)
+				.@string$[1] += callfunc("F_NmBio_ItemCn",.@i) + ", ";
+			else
+				.@string$[2] = callfunc("F_NmBio_ItemCn",.@i);
+		}
+		mes "[徘徊的意念]";
+		mes "^FF0000*可以附魔的道具：" + .@string$[0];
+		mes "" + .@string$[1];
+		mes "" + .@string$[2] + ".*^000000";
+		mes "^FF0000*附魔需要咒怨碎片。附魔會依第 4、3、2 個插槽的順序進行。第一次對各插槽附魔時，需要 10 個咒怨碎片。*^000000";
+		next;
+		mes "[徘徊的意念]";
+		mes "如果……有機會……你或許能……提升……附魔等級……";
+		mes "^FF0000*強化附魔等級時會消耗咒怨碎片：第 2 級 20 個、第 3 級 40 個，";
+		mes "之後依序為 50、70、100、150、250、500、1000 個。*^000000";
+		close;
+	}
+}
+
+lhz_dun_n,143,269,4	script	Victimized Soul's Mind#1	4_M_DEATH2,{
+	if (0) {
+OnInit:
+		if (compare(strnpcinfo(0), "#craft") || compare(strnpcinfo(0), "#bio5"))
+			waitingroom strnpcinfo(1), 0;
+		end;
+	}
+	disable_items;
+	mes "[受害靈魂的意念]";
+	mes "帶來一把武器……我就把它……還原成……能量碎片……";
+	while(true) {
+		next;
+		if (checkweight(2677,5) == 0) {
+			mes "[受害靈魂的意念]";
+			mes "你的背包……";
+			mes "已經滿了……";
+			close;
+		}
+		if (select( "交出武器。", "結束對話。" ) == 2) {
+			mes "[受害靈魂的意念]";
+			mes "……你……還會……再來找我的……";
+			close;
+		}
+		mes "[受害靈魂的意念]";
+		mes "這把武器裡……蘊含著……什麼樣的……意念？……";
+		next;
+		while(true) {
+			switch( select( "回到上一個選單。", "拳刃", "弓", "斧、鈍器、書", "魔杖", "劍、短劍", "矛、雙手劍", "樂器、鞭子、指虎" ) ) {
+			case 1:
+				break;
+			case 2:
+				callsub S_Exchange,
+					1284,	// Krishna
+					1290,	// Agent_Katar
+					1285,	// Chakram
+					1291;	// Guillotine_Katar
+				continue;
+			case 3:
+				callsub S_Exchange,
+					18109,	// Catapult
+					18110,	// Big_CrossBow
+					1745,	// Falken_Blitz
+					18103,	// Mystic_Bow
+					18111;	// Creeper_Bow
+				continue;
+			case 4:
+				callsub S_Exchange,
+					1311,	// Vecer_Axe
+					1392,	// Ygnus_Stale
+					1393,	// End_Sektura
+					16017,	// Bloody_Cross
+					16010,	// Red_Ether_Bag
+					2161,	// Geffenia_Book_Water
+					1584,	// Chilly_Spell_Book
+					16000,	// Erde
+					16001;	// Red_Square_Bag
+				continue;
+			case 5:
+				callsub S_Exchange,
+					2005,	// Dea_Staff
+					2004,	// Kronos
+					1647,	// Croce_Staff
+					1659,	// Recovery_Light
+					1646,	// La'cryma_Stick
+					1654;	// Mental_Stick
+				continue;
+			case 6:
+				callsub S_Exchange,
+					13431,	// Chrome_Sword
+					13421,	// Ruber
+					13061,	// Black_Wing
+					13062,	// Ancient_Dagger
+					13070,	// Scarletto_Nail
+					13069,	// Aztoe_Nail
+					13046,	// Krieg
+					13047;	// Weihna
+				continue;
+			case 7:
+				callsub S_Exchange,
+					1433,	// Imperial_Spear
+					1435,	// Cannon_Spear
+					1490,	// Giant_Lance
+					1196,	// Chrome_Twohand_Sword
+					1189;	// Krasnaya
+				continue;
+			case 8:
+				callsub S_Exchange,
+					1930,	// Green_Whistle
+					1984,	// Stem_Whip
+					1985,	// Rosebine
+					1830;	// Sura_Rampage
+				continue;
+			}
+			break;
+		}
+	}
+	end;
+
+S_Exchange:
+	.@size = getargcount();
+	.@menu$ = "回到上一個選單。:";
+	for ( .@i = 0; .@i < .@size; .@i++ ) {
+		if (countitem(getarg(.@i)) < 1)
+			.@menu$ += "^999999數量不足 " + callfunc("F_NmBio_ItemCn",getarg(.@i)) + "。^000000:";
+		else
+			.@menu$ += "你擁有 " + callfunc("F_NmBio_ItemCn",getarg(.@i)) + "。:";
+	}
+	.@s = select(.@menu$) - 2;
+	if (.@s == -1)
+		return;
+	mes "[受害靈魂的意念]";
+	mes "你……選了……這把……似乎蘊含著……強大意念的……武器……我想……把它還原成……能量碎片……你……同意嗎？";
+	next;
+	if (select( "不同意。", "取得能量碎片。" ) == 2) {
+		if (countitem(getarg(.@s)) < 1) {
+			mes "[受害靈魂的意念]";
+			mes "你……沒有……^006400" + callfunc("F_NmBio_ItemCn",getarg(.@s)) + "^000000...";
+			mes "你……還有……別的事……找我嗎？……";
+			next;
+			return;
+		}
+		donpcevent strnpcinfo(0) + "::OnBar";
+		sleep2 5000;
+		specialeffect EF_BLACKBODY;
+		specialeffect EF_GUMGANG4;
+		specialeffect EF_DARKCASTING2;
+		specialeffect EF_RG_COIN7;
+		percentheal -50,-50;
+		specialeffect2 EF_POISONSMOKE;
+		specialeffect2 EF_NPC_BURNT;
+		delitem getarg(.@s),1;
+		.@r = rand(100);
+		if (.@r < 70)
+			.@amount = 1;
+		else if (.@r < 90)
+			.@amount = 2;
+		else
+			.@amount = 3;
+		getitem 6820, .@amount;// Energy Fragment
+		mes "[受害靈魂的意念]";
+		mes "我已經……把……^006400" + callfunc("F_NmBio_ItemCn",getarg(.@s)) + "^000000……還原成……能量碎片了……";
+		next;
+		mes "- 我受到重創 - - 意念的強大波長 - - 滲入了我的身體 -";
+		next;
+	}
+	mes "[受害靈魂的意念]";
+	mes "你……還有……別的事……找我嗎？……";
+	next;
+	return;
+
+OnBar:
+	progressbar_npc "000000",5;
+	end;
+}
+
+lhz_dun_n,136,269,6	script	Sorrowful Soul's Mind#1	4_M_DEATH,{
+	if (0) {
+OnInit:
+		if (compare(strnpcinfo(0), "#craft") || compare(strnpcinfo(0), "#bio5"))
+			waitingroom strnpcinfo(1), 0;
+		end;
+	}
+	disable_items;
+	mes "[悲傷靈魂的意念]";
+	mes "帶來靈魂……我就給你……需要的東西……";
+	setarray .@item_name$[0],
+		callfunc("F_NmBio_ItemCn",18971),	// Old_Rune_Circlet
+		callfunc("F_NmBio_ItemCn",18972),	// Old_Mitra
+		callfunc("F_NmBio_ItemCn",18973),	// Old_Driver_Band_R
+		callfunc("F_NmBio_ItemCn",18974),	// Old_Driver_Band_Y
+		callfunc("F_NmBio_ItemCn",18975),	// Old_Shadow_Handicraft
+		callfunc("F_NmBio_ItemCn",18976),	// Old_Minstrel_Song_Hat
+		callfunc("F_NmBio_ItemCn",18977),	// Old_Midas_Whisper
+		callfunc("F_NmBio_ItemCn",18978),	// Old_Magic_Stone_Hat
+		callfunc("F_NmBio_ItemCn",18979),	// Old_Blazing_Soul
+		callfunc("F_NmBio_ItemCn",18980),	// Old_Wind_Whisper
+		callfunc("F_NmBio_ItemCn",18981),	// Old_Dying_Swan
+		callfunc("F_NmBio_ItemCn",18984),	// Old_Camo_RabbitHood
+		callfunc("F_NmBio_ItemCn",18982),	// Old_Circlet_Of_Bone
+		callfunc("F_NmBio_ItemCn",18983),	// Old_Protect_Of_Crown
+		callfunc("F_NmBio_ItemCn",20749);	// Cloak of the Fallen Soldier[1]
+	while(true) {
+		if (checkweight(2677,5) == 0) {
+			mes "[悲傷靈魂的意念]";
+			mes "你的背包……";
+			mes "已經滿了……";
+			close;
+		}
+		if (select( "交出靈魂。", "結束對話。" ) == 2) {
+			mes "[悲傷靈魂的意念]";
+			mes "……希望……你……還能……再來找我……";
+			close;
+		}
+		mes "[悲傷靈魂的意念]";
+		mes "請選擇要製作的裝備。";
+		while(true) {
+			next;
+			switch( select( "回到上一個選單。", .@item_name$[0], .@item_name$[1], .@item_name$[2], .@item_name$[3], .@item_name$[4], .@item_name$[5], .@item_name$[6], .@item_name$[7], .@item_name$[8], .@item_name$[9], .@item_name$[10], .@item_name$[11], .@item_name$[12], .@item_name$[13], .@item_name$[14] + "[1]" ) ) {
+			case 1:
+				break;
+			case 2:
+				mes "- " + .@item_name$[0] + " -";
+				mes "^006400此道具無法與其他帳號交易。^000000";
+				mes "^006400全能力 +1、MDEF +5^000000";
+				mes "^006400精煉度每提升 1，ATK +4^000000";
+				mes "^006400精煉度每提升 5，ASPD +1^000000";
+				mes "^006400精煉度每提升 2，MHP、MSP 各增加 1%^000000";
+				mes "^006400致命爆裂的傷害增加 20%^000000";
+				mes "^006400（精煉度每提升 2）^000000";
+				mes "^006400百矛穿刺的傷害增加 15%^000000";
+				mes "^006400（精煉度每提升 2）^000000";
+				mes "^006400類型：頭盔 防禦：10^000000";
+				mes "^006400位置：頭上 重量：10^000000";
+				mes "^006400插槽：1^000000";
+				mes "^006400需求等級：170 職業：盧恩騎士^000000";
+				callsub S_Make,
+					18971,	// Old_Rune_Circlet
+					19961,	// C_Rune_Circlet
+					6814;	// Swordman_Soul
+				continue;
+			case 3:
+				mes "- " + .@item_name$[1] + " -";
+				mes "^006400此道具無法與其他帳號交易。^000000";
+				mes "^006400全能力 +1、MDEF +5^000000";
+				mes "^006400精煉度每提升 1，MATK +2、ATK +4、治癒量 +2%。^000000";
+				mes "^006400精煉度每提升 2，MHP、MSP 各增加 1%^000000";
+				mes "^006400精煉度每提升 2，審判的傷害增加 20%。^000000";
+				mes "^006400精煉度每提升 2，十字驅魔攻擊的傷害增加 10%。^000000";
+				mes "^006400類型：頭盔 防禦：10^000000";
+				mes "^006400位置：頭上 重量：10^000000";
+				mes "^006400插槽：1^000000";
+				mes "^006400需求等級：170 職業：大主教^000000";
+				callsub S_Make,
+					18972,	// Old_Mitra
+					19962,	// C_Mitra
+					6819;	// Acolyte_Soul
+				continue;
+			case 4:
+				mes "- " + .@item_name$[2] + " -";
+				mes "^006400此道具無法與其他帳號交易。^000000";
+				mes "^006400全能力 +1^000000";
+				mes "^006400精煉度每提升 1，ATK +4^000000";
+				mes "^006400精煉度每提升 5，ASPD +1^000000";
+				mes "^006400精煉度每提升 2，MHP、MSP 各增加 1%^000000";
+				mes "^006400精煉度每提升 2，揮斧重擊的傷害增加 20%。^000000";
+				mes "^006400精煉度每提升 2，戰斧颶風的傷害增加 20%。^000000";
+				mes "^006400類型：頭盔 防禦：10^000000";
+				mes "^006400位置：頭上 重量：10^000000";
+				mes "^006400插槽：1^000000";
+				mes "^006400需求等級：170 職業：機匠^000000";
+				callsub S_Make,
+					18973,	// Old_Driver_Band_R
+					19963,	// C_Driver_Band_R
+					6815;	// Merchant_Soul
+				continue;
+			case 5:
+				mes "- " + .@item_name$[3] + " -";
+				mes "^006400此道具無法與其他帳號交易。^000000";
+				mes "^006400全能力 +1^000000";
+				mes "^006400精煉度每提升 1，ATK +4^000000";
+				mes "^006400精煉度每提升 5，ASPD +1^000000";
+				mes "^006400精煉度每提升 2，MHP、MSP 各增加 1%^000000";
+				mes "^006400精煉度每提升 2，加農砲的傷害增加 5%。^000000";
+				mes "^006400精煉度每提升 4，自我摧毀的冷卻時間減少 10 秒。^000000";
+				mes "^006400類型：頭盔 防禦：10^000000";
+				mes "^006400位置：頭上 重量：10^000000";
+				mes "^006400插槽：1^000000";
+				mes "^006400需求等級：170 職業：機匠^000000";
+				callsub S_Make,
+					18974,	// Old_Driver_Band_Y
+					19964,	// C_Driver_Band_Y
+					6815;	// Merchant_Soul
+				continue;
+			case 6:
+				mes "- " + .@item_name$[4] + " -";
+				mes "^006400此道具無法與其他帳號交易。^000000";
+				mes "^006400全能力 +1^000000";
+				mes "^006400精煉度每提升 1，ATK +4、MATK +4。^000000";
+				mes "^006400精煉度每提升 2，MHP、MSP 各增加 1%^000000";
+				mes "^006400精煉度每提升 2，三角射擊的傷害增加 25%。^000000";
+				mes "^006400角色精煉度達到 6 時，面具:無力的冷卻時間減少 1 秒。^000000";
+				mes "^006400角色精煉度達到 8 時，面具:懶散與面具:衰弱的冷卻時間減少 1 秒。^000000";
+				mes "^006400角色精煉度達到 10 時，面具:無知與面具:憂鬱的冷卻時間減少 1 秒。^000000";
+				mes "^006400類型：頭盔 防禦：10^000000";
+				mes "^006400位置：頭上 重量：10^000000";
+				mes "^006400插槽：1^000000";
+				mes "^006400需求等級：170 職業：影狼^000000";
+				callsub S_Make,
+					18975,	// Old_Shadow_Handicraft
+					19965,	// C_Shadow_Handicraft
+					6816;	// Thief_Soul
+				continue;
+			case 7:
+				mes "- " + .@item_name$[5] + " -";
+				mes "^006400此道具無法與其他帳號交易。^000000";
+				mes "^006400全能力 +1^000000";
+				mes "^006400精煉度每提升 1，遠距離物理傷害增加 1%。^000000";
+				mes "^006400精煉度每提升 2，MHP、MSP 各增加 1%^000000";
+				mes "^006400精煉度每提升 2，奧義箭亂舞的傷害增加 20%。^000000";
+				mes "^006400精煉度每提升 2，大暴雨的傷害增加 5%。^000000";
+				mes "^006400類型：頭盔 防禦：10^000000";
+				mes "^006400位置：頭上 重量：10^000000";
+				mes "^006400插槽：1^000000";
+				mes "^006400需求等級：170 職業：吟遊詩人^000000";
+				callsub S_Make,
+					18976,	// Old_Minstrel_Song_Hat
+					19966,	// C_Minstrel_Song_Hat
+					6818;	// Archer_Soul
+				continue;
+			case 8:
+				mes "- " + .@item_name$[6] + " -";
+				mes "^006400此道具無法與其他帳號交易。^000000";
+				mes "^006400全能力 +1^000000";
+				mes "^006400精煉度每提升 1，ATK +4^000000";
+				mes "^006400精煉度每提升 2，遠距離物理傷害增加 1%^000000";
+				mes "^006400精煉度每提升 2，MHP、MSP 各增加 1%^000000";
+				mes "^006400精煉度每提升 2，手推車加農砲的傷害增加 15%。^000000";
+				mes "^006400類型：頭盔 防禦：10^000000";
+				mes "^006400位置：頭上 重量：10^000000";
+				mes "^006400插槽：1^000000";
+				mes "^006400需求等級：170 職業：通用^000000";
+				callsub S_Make,
+					18977,	// Old_Midas_Whisper
+					19967,	// C_Midas_Whisper
+					6815;	// Merchant_Soul
+				continue;
+			case 9:
+				mes "- " + .@item_name$[7] + " -";
+				mes "^006400此道具無法與其他帳號交易。^000000";
+				mes "^006400全能力 +1、MDEF +5^000000";
+				mes "^006400SP 恢復力增加 20%。^000000";
+				mes "^006400精煉度每提升 1，MATK +1%。^000000";
+				mes "^006400精煉度每提升 2，MHP、MSP 各增加 1%^000000";
+				mes "^006400精煉度每提升 2，靈魂爆炸的傷害增加 5%。^000000";
+				mes "^006400碧血隕石的冷卻時間減少 1 秒。^000000";
+				mes "^006400碧血隕石的冷卻時間會依精煉度減少 0.1 秒。^000000";
+				mes "^006400類型：頭盔 防禦：10^000000";
+				mes "^006400位置：頭上 重量：10^000000";
+				mes "^006400插槽：1^000000";
+				mes "^006400需求等級：170 職業：咒術士^000000";
+				callsub S_Make,
+					18978,	// Old_Magic_Stone_Hat
+					19968,	// C_Magic_Stone_Hat
+					6817;	// Mage_Soul
+				continue;
+			case 10:
+				mes "- " + .@item_name$[8] + " -";
+				mes "^006400此道具無法與其他帳號交易。^000000";
+				mes "^006400全能力 +1^000000";
+				mes "^006400精煉度每提升 1，ATK +4、CRI +2。^000000";
+				mes "^006400精煉度每提升 2，MHP、MSP 各增加 1%^000000";
+				mes "^006400精煉度每提升 2，爆氣散彈的傷害增加 15%。^000000";
+				mes "^006400精煉度每提升 2，雷光彈的傷害增加 20%。^000000";
+				mes "^006400類型：頭盔 防禦：10^000000";
+				mes "^006400位置：頭上 重量：10^000000";
+				mes "^006400插槽：1^000000";
+				mes "^006400需求等級：170 職業：武道家^000000";
+				callsub S_Make,
+					18979,	// Old_Blazing_Soul
+					19969,	// C_Blazing_Soul
+					6819;	// Acolyte_Soul
+				continue;
+			case 11:
+				mes "- " + .@item_name$[9] + " -";
+				mes "^006400此道具無法與其他帳號交易。^000000";
+				mes "^006400全能力 +1、MDEF +5。^000000";
+				mes "^006400精煉度每提升 1，MATK +1%、ATK +4。^000000";
+				mes "^006400精煉度每提升 2，MHP、MSP 各增加 1%^000000";
+				mes "^006400精煉度每提升 2，劇毒猛擊的傷害增加 15%。^000000";
+				mes "^006400精煉度每提升 2，聖槍刺擊的傷害增加 20%。^000000";
+				mes "^006400類型：頭盔 防禦：10^000000";
+				mes "^006400位置：頭上 重量：10^000000";
+				mes "^006400插槽：1^000000";
+				mes "^006400需求等級：170 職業：賢者^000000";
+				callsub S_Make,
+					18980,	// Old_Wind_Whisper
+					19970,	// C_Wind_Whisper
+					6817;	// Mage_Soul
+				continue;
+			case 12:
+				mes "- " + .@item_name$[10] + " -";
+				mes "^006400此道具無法與其他帳號交易。^000000";
+				mes "^006400全能力 +1^000000";
+				mes "^006400精煉度每提升 1，遠距離物理傷害增加 1%。^000000";
+				mes "^006400精煉度每提升 2，MHP、MSP 各增加 1%^000000";
+				mes "^006400精煉度每提升 2，奧義箭亂舞的傷害增加 20%。^000000";
+				mes "^006400精煉度每提升 2，大暴雨的傷害增加 5%。^000000";
+				mes "^006400類型：頭盔 防禦：10^000000";
+				mes "^006400位置：頭上 重量：10^000000";
+				mes "^006400插槽：1^000000";
+				mes "^006400需求等級：170 職業：浪跡舞者^000000";
+				callsub S_Make,
+					18981,	// Old_Dying_Swan
+					19971,	// C_Dying_Swan
+					6818;	// Archer_Soul
+				continue;
+			case 13:
+				mes "- " + .@item_name$[11] + " -";
+				mes "^006400此道具無法與其他帳號交易。^000000";
+				mes "^006400全能力 +1^000000";
+				mes "^006400精煉度每提升 1，遠距離物理傷害增加 1%。^000000";
+				mes "^006400精煉度每提升 3，完全迴避 +1。^000000";
+				mes "^006400精煉度每提升 2，MHP、MSP 各增加 1%^000000";
+				mes "^006400精煉度每提升 2，榴霰彈的傷害增加 15%。^000000";
+				mes "^006400精煉度每提升 2，狼突擊的傷害增加 10%。^000000";
+				mes "^006400類型：頭盔 防禦：10^000000";
+				mes "^006400位置：頭上 重量：10^000000";
+				mes "^006400插槽：1^000000";
+				mes "^006400需求等級：170 職業：遊俠^000000";
+				callsub S_Make,
+					18984,	// Old_Camo_RabbitHood
+					19974,	// C_Camouflage_RabbitHood
+					6818;	// Archer_Soul
+				continue;
+			case 14:
+				mes "- " + .@item_name$[12] + " -";
+				mes "^006400此道具無法與其他帳號交易。^000000";
+				mes "^006400全能力 +1^000000";
+				mes "^006400精煉度每提升 1，暴擊傷害增加 1%、攻速提升（攻擊延遲減少 1%）^000000";
+				mes "^006400精煉度每提升 2，MHP、MSP 各增加 1%^000000";
+				mes "^006400精煉度每提升 2，十字斬的傷害增加 10%。^000000";
+				mes "^006400精煉度每提升 2，迴旋十字斬的傷害增加 20%。^000000";
+				mes "^006400類型：頭盔 防禦：10^000000";
+				mes "^006400位置：頭上 重量：10^000000";
+				mes "^006400插槽：1^000000";
+				mes "^006400需求等級：170 職業：十字斬首者^000000";
+				callsub S_Make,
+					18982,	// Old_Circlet_Of_Bone
+					19973,	// C_Circlet_Of_Bone
+					6816;	// Thief_Soul
+				continue;
+			case 15:
+				mes "- " + .@item_name$[13] + " -";
+				mes "^006400此道具無法與其他帳號交易。^000000";
+				mes "^006400全能力 +1、MDEF +5。^000000";
+				mes "^006400精煉度每提升 1，ATK +4^000000";
+				mes "^006400精煉度每提升 5，ASPD +1^000000";
+				mes "^006400精煉度每提升 2，MHP、MSP 各增加 1%^000000";
+				mes "^006400精煉度每提升 2，加農砲攻擊的傷害增加 20%。^000000";
+				mes "^006400精煉度每提升 2，支配烙印的傷害增加 5%。^000000";
+				mes "^006400類型：頭盔 防禦：10^000000";
+				mes "^006400位置：頭上 重量：10^000000";
+				mes "^006400插槽：1^000000";
+				mes "^006400需求等級：170 職業：皇家衛士^000000";
+				callsub S_Make,
+					18983,	// Old_Protect_Of_Crown
+					19972,	// C_Protect_Of_Crown
+					6814;	// Swordman_Soul
+				continue;
+			case 16:
+				mes "- " + .@item_name$[14] + "[1] -";
+				mes "^006400相傳是英勇戰死沙場者^000000 ^006400所穿的傳說斗篷。";
+				mes "精煉度每提升 2，MHP、MSP 各增加 1%";
+				mes "角色純 STR 達到 90 時，ATK +10。";
+				mes "（精煉度每提升 1，ATK 額外 +2）";
+				mes "角色純 INT 達到 90 時，MATK +20。";
+				mes "（精煉度每提升 1，MATK 額外 +3）";
+				mes "角色純 VIT 達到 90 時";
+				mes "對一般攻擊的抗性增加 3%";
+				mes "（精煉度達到 8 時額外增加 3%，";
+				mes "精煉度達到 10 時額外增加 4%）";
+				mes "角色純 AGI 達到 90 時";
+				mes "攻速提升（攻擊延遲減少 3%）";
+				mes "（精煉度每提升 2，攻擊延遲額外減少 1%）";
+				mes "（角色精煉度達到 10 時，ASPD 額外 +1。）";
+				mes "角色純 DEX 達到 90 時";
+				mes "遠距離攻擊力增加 3%";
+				mes "（精煉度每提升 2，額外增加 1%）";
+				mes "角色 LUK 達到 90 時";
+				mes "暴擊傷害增加 5%。";
+				mes "（精煉度每提升 1，額外增加 1%）";
+				mes "類型：披肩 防禦：30";
+				mes "重量：60";
+				mes "插槽：1";
+				mes "需求等級：170 職業：全部^000000";
+				callsub S_Make,
+					20749,	// Manteau_Of_Fallen_
+					20748,	// Manteau_Of_Fallen
+					6471,	// Goast_Chill
+					true;
+				continue;
+			}
+			break;
+		}
+	}
+
+S_Make:
+	.@reward_id = getarg(0);
+	.@equipment_req = getarg(1);
+	.@item_misc_req = getarg(2);
+	if (getarg(3,0)) {
+		setarray .@string$[0], "寒氣", "斗篷";
+		setarray .@material[0],20,100;	// chill, energy
+	}
+	else {
+		setarray .@string$[0], "靈魂", "頭盔";
+		setarray .@material[0],1,20;	// soul, energy
+	}
+	next;
+	mes "[悲傷靈魂的意念]";
+	mes "製作 ^006400" + callfunc("F_NmBio_ItemCn",.@reward_id) + "^000000 需要：";
+	mes "1 個 " + callfunc("F_NmBio_ItemCn",.@equipment_req) + "、" + .@material[0] + " 個 " + callfunc("F_NmBio_ItemCn",.@item_misc_req) + "、" + .@material[1] + " 個 " + callfunc("F_NmBio_ItemCn",6820);
+	mes "使用 5 倍的" + callfunc("F_NmBio_ItemCn",6820) + "和" + .@string$[0] + "就絕對不會失敗。";
+	next;
+	switch( select( "回到上一個選單。", "使用" + .@material[1] + "個能量碎片，" + .@material[0] + " 個" + .@string$[0], "使用" + (.@material[1] * 5) + "個能量碎片，" + (.@material[0] * 5) + " 個" + .@string$[0] + "" ) ) {
+	case 1:
+		mes "[悲傷靈魂的意念]";
+		mes "我還以為……你……也能……看看……其他的東西……";
+		return;
+	case 2:
+		.@rate = 1;
+		break;
+	case 3:
+		.@rate = 5;
+		break;
+	}
+	if (countitem(.@equipment_req) < 1 || countitem(.@item_misc_req) < (.@material[0] * .@rate) || countitem(6820) < (.@material[1] * .@rate)) {
+		mes "[悲傷靈魂的意念]";
+		mes "你……沒有……足夠的材料……來製作……^006400" + callfunc("F_NmBio_ItemCn",.@reward_id) + "^000000...";
+		return;
+	}
+	percentheal -50,-50;
+	specialeffect2 EF_POISONSMOKE;
+	specialeffect2 EF_NPC_BURNT;
+	delitem .@equipment_req, 1;
+	delitem .@item_misc_req, (.@material[0] * .@rate);
+	delitem 6820, (.@material[1] * .@rate);// Energy Fragment
+
+	if ((20*.@rate) > rand(100)) {
+		specialeffect EF_BLACKBODY;
+		specialeffect EF_GUMGANG4;
+		specialeffect EF_DARKCASTING2;
+		specialeffect EF_RG_COIN7;
+		mes "[悲傷靈魂的意念]";
+		mes "這是……^006400" + callfunc("F_NmBio_ItemCn",.@reward_id) + "^000000...";
+		getitem .@reward_id,1;
+	}
+	else {
+		specialeffect EF_POISONSMOKE;
+		specialeffect EF_GUMGANG4;
+		mes "[悲傷靈魂的意念]";
+		mes "^006400" + callfunc("F_NmBio_ItemCn",.@reward_id) + "^000000……失敗了……";
+	}
+	next;
+	mes "[悲傷靈魂的意念]";
+	mes "還有……什麼……需要我……幫忙的嗎？……";
+	return;
+}
+
+// Exchange npcs - safe map (no mobs)
+lhz_d_n2,53,49,4	duplicate(Silent Mind#JCv2)	Silent Mind#JCv2C	4_CENERE
+lhz_d_n2,42,49,2	duplicate(Wandering Mind#JCv2)	Wandering Mind#JCv2C	4_CENERE
+lhz_d_n2,51,53,4	duplicate(Victimized Soul's Mind#1)	Victimized Soul's Mind#1C	4_M_DEATH2
+lhz_d_n2,44,53,6	duplicate(Sorrowful Soul's Mind#1)	Sorrowful Soul's Mind#1C	4_M_DEATH
+
+// Safe map - Exit
+lhz_d_n2,34,45,3	script	#lhzdw	1_SHADOW_NPC,{
+	mes "[芭絲特]";
+	mes "可以看到出口了。";
+	next;
+	if (select( "回里希塔樂鎮。", "不要回去。" ) == 1)
+		warp "lighthalzen",310,228;
+	end;
+}
+
+// Heal
+lhz_dun_n,167,259,2	script	A Questionable Device#l	4_SYSTEM_BOX,3,3,{
+	if (isbegin_quest(14683) == 1) {
+		mes "[系統訊息]";
+		mes "緊急應變程序已啟動。使用者可以執行 RT-223。";
+		next;
+		if (select( "不執行。", "執行。" ) == 2) {
+			mes "[系統訊息]";
+			mes "所有人員請依緊急規則行動。";
+			close;
+		}
+		specialeffect EF_MAPPILLAR;
+		mes "[系統訊息]";
+		mes "正在對使用者執行 RT-223。此程序結束後將進入待機模式。";
+		specialeffect2 EF_BABY;
+		percentheal 100,100;
+		completequest 14683;// Mysterious Device
+		close;
+	}
+	end;
+
+OnTouch:
+	npctalk "所有人員請依緊急規則行動。", "", bc_self;
+	end;
+
+OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(14683) == 1" );
+	end;
+}
+
+// Misc
+lhz_dun_n,75,121,0	script	#Alphoccio_Basil_A1	HIDDEN_WARP_NPC,3,3,{
+	end;
+OnTouch:
+	specialeffect EF_BAT2;
+	disablenpc();
+	initnpctimer;
+	end;
+OnTimer1000:
+	.@npc_name$ = strnpcinfo(0);
+	if (.@npc_name$ == "#Alphoccio_Basil_A1") {
+		.@talker_name$ = "#lhz_dun_talk_A23"; 
+		switch (rand(5)) {
+			case 0:	 .@msg$ = "我以為這只是一趟旅行……是我錯了……"; break;
+			case 1:	 .@msg$ = "哈……那又怎樣？……我聽我妻子的話……"; break;
+			case 2:	 .@msg$ = "這裡的人……全都怎麼了？……為什麼是那種眼神？……"; break;
+			case 3:	 .@msg$ = "我聽得見……音樂和歌聲……哈哈……"; break;
+			default: .@msg$ = "我在哪裡？……有出口嗎？……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Alphoccio_Basil_A2") {
+		.@talker_name$ = "#lhz_dun_talk_A24";
+		switch (rand(5)) {
+			case 0:	 .@msg$ = "我以為我們可以……永遠一起作曲、環遊世界……"; break;
+			case 1:	 .@msg$ = "只要……你在我身邊……我們在哪裡都無所謂……"; break;
+			case 2:	 .@msg$ = "特倫蒂尼……你在哪裡……"; break;
+			case 3: .@msg$ = "歌聲……正在漸漸消失……"; break;
+			default: .@msg$ = "而現在……我還剩下什麼？……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Catherine Cheiron_A1") {
+		.@talker_name$ = "#lhz_dun_talk_A5";
+		switch (rand(5)) {
+			case 0:	 .@msg$ = "真是……非常奇怪的把戲……"; break;
+			case 1:	 .@msg$ = "嗚嗚……誰來……求求你……"; break;
+			case 2:	 .@msg$ = "好冷……這裡……是倉庫嗎？……"; break;
+			case 3:	 .@msg$ = "我的聲音……出不來……"; break;
+			default: .@msg$ = "朋友們……我好害怕……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Katrinn Chiron_A2") {
+		.@talker_name$ = "#lhz_dun_talk_A6";
+		switch (rand(5)) {
+			case 0:	 .@msg$ = "賽連……你在哪裡……"; break;
+			case 1:	 .@msg$ = "痛苦……黑暗……我好害怕……"; break;
+			case 2:  .@msg$ = "我那麼努力學會的魔法……現在卻……毫無用處……"; break;
+			case 3:  .@msg$ = "那些……不是人類的傢伙……"; break;
+			default: .@msg$ = "朋友們……太暗了……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Celia_Alde_A1") {
+		.@talker_name$ = "#lhz_dun_talk_A17";
+		switch (rand(5)) {
+			case 0:  .@msg$ = "該死……這太瘋狂了……這一切……"; break;
+			case 1:  .@msg$ = "我……不確定能分辨出……是誰……"; break;
+			case 2:	 .@msg$ = "這裡……有好多可憐的靈魂……但願……"; break;
+			case 3:  .@msg$ = "太荒謬了……這種事……怎麼可能發生？……"; break;
+			default: .@msg$ = "可惡……這已經……超出我的分析能力了……不可能……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Celia_Alde_A2") {
+		.@talker_name$ = "#lhz_dun_talk_A18";
+		switch (rand(4)) {
+			case 0:  .@msg$ = "周圍……沒有人……這是……"; break;
+			case 1:  .@msg$ = "我的……生存……與逃脫……分析結果……"; break;
+			case 2:	 .@msg$ = "哪裡……什麼……不，不……絕對不行……"; break;
+			default: .@msg$ = "我想……盡快離開這裡……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Chen_Liu_A1") {
+		.@talker_name$ = "#lhz_dun_talk_A19";
+		switch (rand(5)) {
+			case 0:  .@msg$ = "我的頭……覺得有點奇怪……"; break;
+			case 1:  .@msg$ = "這裡……好像是廢棄的地窖……"; break;
+			case 2:	 .@msg$ = "我的胸口……有傷口……這是怎麼……"; break;
+			case 3:	 .@msg$ = "我快要……失去自我了……"; break;
+			default: .@msg$ = "我是……武僧……神罰的代理人……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Chen_Liu_A2") {
+		.@talker_name$ = "#lhz_dun_talk_A20";
+		switch (rand(4)) {
+			case 0:  .@msg$ = "敵人的臉……那是……同伴的臉……"; break;
+			case 1:  .@msg$ = "聖卡皮托利納修道院……還有……未完成的工作……"; break;
+			case 2:	 .@msg$ = "我的傷口……被縫起來了……他們……到底對我做了什麼？……"; break;
+			default: .@msg$ = "神聖之力……心靈的力量……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Eremes_Guille_A1") {
+		.@talker_name$ = "#lhz_dun_talk_A7";
+		switch (rand(5)) {
+			case 0:  .@msg$ = "專心……活下去……"; break;
+			case 1:  .@msg$ = "我身負……十字斬首者的紋章……我必須活下去！……"; break;
+			case 2:	 .@msg$ = "別放棄……記住……任務……"; break;
+			case 3:	 .@msg$ = "出口……一點也不近……我看不到……"; break;
+			default: .@msg$ = "這一切……一定是……經過精心策劃的……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Eremes_Guille_A2") {
+		.@talker_name$ = "#lhz_dun_talk_A8";
+		switch (rand(5)) {
+			case 0:  .@msg$ = "卡特琳……沒事吧……我必須……保護她……"; break;
+			case 1:  .@msg$ = "我必須……完成任務……我的命令……"; break;
+			case 2:	 .@msg$ = "刺客公會……在等我……"; break;
+			case 3: .@msg$ = "真不敢相信……我竟落入了……這樣的陷阱……"; break;
+			default: .@msg$ = "我的眼睛……模糊了……我撐不了多久了……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Flamel_Emule_A1") {
+		.@talker_name$ = "#lhz_dun_talk_A15";
+		switch (rand(5)) {
+			case 0:	 .@msg$ = "我……從沒感到……如此無助過……"; break;
+			case 1:	 .@msg$ = "希莉亞……我好害怕……"; break;
+			case 2:	 .@msg$ = "我的身體……滿是……手術的疤痕……"; break;
+			case 3:	 .@msg$ = "沒有人……出現……這裡……一個人都沒有……"; break;
+			default: .@msg$ = "我……撐得住……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Flamel_Emule_A2") {
+		.@talker_name$ = "#lhz_dun_talk_A16";
+		switch (rand(5)) {
+			case 0:  .@msg$ = "我的家族……遺傳學家們……一定會……很難堪……"; break;
+			case 1:  .@msg$ = "我覺得……我的意識……已經……不再是我了……"; break;
+			case 2:	 .@msg$ = "我的意識……正在……消失……"; break;
+			case 3:	 .@msg$ = "現在……用最後……剩下的力氣……"; break;
+			default: .@msg$ = "我的身體……怎麼……不會吧……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Gertie_Wie_A1") {
+		.@talker_name$ = "#lhz_dun_talk_A21";
+		switch (rand(4)) {
+			case 0:	 .@msg$ = "我們……被利用了……"; break;
+			case 1:	 .@msg$ = "你們……到底想幹什麼……"; break;
+			case 2:	 .@msg$ = "太大了……看不到……任何出口……"; break;
+			default: .@msg$ = "哈……真是……天大的不幸……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Gertie_Wie_A2") {
+		.@talker_name$ = "#lhz_dun_talk_A22";
+		switch (rand(5)) {
+			case 0:	 .@msg$ = "早知道……會變成這樣……我就該多要一點錢的……"; break;
+			case 1:	 .@msg$ = "我的臉頰……好燙……不管我們……發生了什麼事……這是對的……"; break;
+			case 2:	 .@msg$ = "我的歲月……已經過去了……年輕人……將會……成長為戰士……"; break;
+			case 3:	 .@msg$ = "我會……仔細看著……我必須……記住……"; break;
+			default: .@msg$ = "如果我們……早知道會變成這樣……而我們會得到這個……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Harword_AltEisen_A1") {
+		.@talker_name$ = "#lhz_dun_talk_A9";
+		switch (rand(5)) {
+			case 0:  .@msg$ = "現在……是什麼在驅動我的身體……真的是……我的意志嗎？……"; break;
+			case 1:  .@msg$ = "這裡……是什麼地方？……我什麼……都沒被告知……"; break;
+			case 2:  .@msg$ = "我……哪裡也不去……我會……待在你身邊……"; break;
+			case 3:  .@msg$ = "我必須……找到我妹妹……賽希爾……無論如何……"; break;
+			default: .@msg$ = "危險……我的意識……要中斷了……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Harword Alt-Eisen_A2") {
+		.@talker_name$ = "#lhz_dun_talk_A10";
+		switch (rand(3)) {
+			case 0:	 .@msg$ = "我……再也看不到……我的未來了……"; break;
+			case 1: .@msg$ = "我的眼睛……一直……閉上……"; break;
+			default: .@msg$ = "該死……振作一點……別……失去意志……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Magaleta_Sorin_A1") {
+		.@talker_name$ = "#lhz_dun_talk_A3";
+		switch (rand(5)) {
+			case 0:  .@msg$ = "親愛的奧丁……請讓……賽連……平安……"; break;
+			case 1:  .@msg$ = "這一切……讓我……恐懼……"; break;
+			case 2:	 .@msg$ = "那不是……我的意志……這不是我……"; break;
+			case 3:	 .@msg$ = "神聖之力……也無法……治好……這黑色的血……"; break;
+			default: .@msg$ = "親愛的奧丁……願我們……願他……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Magaleta_Sorin_A2") {
+		.@talker_name$ = "#lhz_dun_talk_A4";
+		switch (rand(4)) {
+			case 0:  .@msg$ = "親愛的奧丁……請成為……我僅存的力量……"; break;
+			case 1:  .@msg$ = "我的身體……不斷……失去力氣……"; break;
+			case 2:	 .@msg$ = "神聖之力……不斷……變弱……"; break;
+			default: .@msg$ = "我的賽連……你在哪裡……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Randel_Lawrence_A1") {
+		.@talker_name$ = "#lhz_dun_talk_A13";
+		switch (rand(4)) {
+			case 0:  .@msg$ = "我是……以指揮官的身分……被派到這裡的……"; break;
+			case 1:  .@msg$ = "現在……已經不可能了……真的……"; break;
+			case 2:	 .@msg$ = "讓你們見識……聖殿十字軍的力量……"; break;
+			default: .@msg$ = "我的部下……在哪裡……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Randel_Lawrence_A2") {
+		.@talker_name$ = "#lhz_dun_talk_A14";
+		switch (rand(5)) {
+			case 0:  .@msg$ = "被派來的……部下們……如果你們……有人活下來……一定要……逃出這裡……這是命令……"; break;
+			case 1:  .@msg$ = "我的力量……現在……已經消失了……"; break;
+			case 2:	 .@msg$ = "那是什麼？……我……正在改變……"; break;
+			case 3:	 .@msg$ = "我是……這裡……最後的倖存者嗎？……"; break;
+			default: .@msg$ = "我……倒下了嗎？……眼前……漸漸變暗……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Seyren_Windsor_A1") {
+		.@talker_name$ = "#lhz_dun_talk_A1";
+		switch (rand(4)) {
+			case 0:  .@msg$ = "我必須……找到……我的同伴……我必須……"; break;
+			case 1:  .@msg$ = "索琳……在哪裡？……我的朋友們……都還好嗎？……"; break;
+			case 2:	 .@msg$ = "我們的……首領之中……有叛徒……不能……相信任何人……"; break;
+			default: .@msg$ = "必須……把這件事……通知我父親……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Seyren_Windsor_A2") {
+		.@talker_name$ = "#lhz_dun_talk_A2";
+		switch (rand(5)) {
+			case 0:  .@msg$ = "我的……罪惡感……越來越重……"; break;
+			case 1:  .@msg$ = "我是……溫莎……榮譽之子……我絕不……玷污我的名字……"; break;
+			case 2:	 .@msg$ = "得……從他們手中……逃走……這種事……絕不能……"; break;
+			case 3:	 .@msg$ = "我們……不能……死在這種地方……"; break;
+			default: .@msg$ = "我的愛人……瑪格麗特……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Shecil_Damon_A1") {
+		.@talker_name$ = "#lhz_dun_talk_A11";
+		switch (rand(5)) {
+			case 0:  .@msg$ = "冷靜……沒事的……"; break;
+			case 1:  .@msg$ = "這條走廊……也不是……出口……"; break;
+			case 2:	 .@msg$ = "我會去的……等我……索琳……"; break;
+			case 3:  .@msg$ = "我好害怕……非常……害怕……"; break;
+			default: .@msg$ = "我……還有……我的弓和箭……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Shecil_Damon_A2") {
+		.@talker_name$ = "#lhz_dun_talk_A12";
+		switch (rand(5)) {
+			case 0:	 .@msg$ = "我……不能……就這樣死在這裡……"; break;
+			case 1:	 .@msg$ = "索琳……你……到哪裡去了……"; break;
+			case 2:	 .@msg$ = "朋友們……我……好想念……"; break;
+			case 3:	 .@msg$ = "那個空間裡……有什麼？……會……從哪裡……出來？……"; break;
+			default: .@msg$ = "我……做得到……這還沒結束……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Trentini_A1") {
+		.@talker_name$ = "#lhz_dun_talk_A25";
+		switch (rand(5)) {
+			case 0:  .@msg$ = "我能……感覺到……他在哪裡……"; break;
+			case 1:  .@msg$ = "我現在……該怎麼辦？……我的頭……痛得厲害……"; break;
+			case 2:	 .@msg$ = "都是我的錯……我最後……應該……和亞弗西歐……分手的……"; break;
+			case 3:	 .@msg$ = "這是……終結……也是……壓迫……這就是……結果……"; break;
+			default: .@msg$ = "我好想你……非常……想……"; break;
+		}
+	}
+	else if (.@npc_name$ == "#Trentini_A2") {
+		.@talker_name$ = "#lhz_dun_talk_A26";
+		switch (rand(4)) {
+			case 0:  .@msg$ = "有人在嗎？……朋友們……求求你們……啊……"; break;
+			case 1:  .@msg$ = "那個……塔羅牌的占卜……好可怕……"; break;
+			case 2:	 .@msg$ = "我……好喜歡……他們所有人的聲音……"; break;
+			default: .@msg$ = "我的身體……完全……動不了……"; break;
+		}
+	}
+	npctalk .@msg$, .@talker_name$;
+	end;
+OnTimer40000:
+	stopnpctimer;
+	enablenpc();
+	end;
+}
+
+lhz_dun_n,92,102,0	duplicate(#Alphoccio_Basil_A1)	#Alphoccio_Basil_A2	HIDDEN_WARP_NPC,3,3
+lhz_dun_n,150,74,0	duplicate(#Alphoccio_Basil_A1)	#Catherine Cheiron_A1	HIDDEN_WARP_NPC,3,3
+lhz_dun_n,174,98,0	duplicate(#Alphoccio_Basil_A1)	#Katrinn Chiron_A2	HIDDEN_WARP_NPC,3,3
+lhz_dun_n,25,65,0	duplicate(#Alphoccio_Basil_A1)	#Celia_Alde_A1	HIDDEN_WARP_NPC,3,3
+lhz_dun_n,60,102,0	duplicate(#Alphoccio_Basil_A1)	#Celia_Alde_A2	HIDDEN_WARP_NPC,3,3
+lhz_dun_n,194,188,0	duplicate(#Alphoccio_Basil_A1)	#Chen_Liu_A1	HIDDEN_WARP_NPC,3,3
+lhz_dun_n,255,206,0	duplicate(#Alphoccio_Basil_A1)	#Chen_Liu_A2	HIDDEN_WARP_NPC,3,3
+lhz_dun_n,81,184,0	duplicate(#Alphoccio_Basil_A1)	#Eremes_Guille_A1	HIDDEN_WARP_NPC,3,3
+lhz_dun_n,113,191,0	duplicate(#Alphoccio_Basil_A1)	#Eremes_Guille_A2	HIDDEN_WARP_NPC,3,3
+lhz_dun_n,84,87,0	duplicate(#Alphoccio_Basil_A1)	#Flamel_Emule_A1	HIDDEN_WARP_NPC,3,3
+lhz_dun_n,39,55,0	duplicate(#Alphoccio_Basil_A1)	#Flamel_Emule_A2	HIDDEN_WARP_NPC,3,3
+lhz_dun_n,232,198,0	duplicate(#Alphoccio_Basil_A1)	#Gertie_Wie_A1	HIDDEN_WARP_NPC,3,3
+lhz_dun_n,130,148,0	duplicate(#Alphoccio_Basil_A1)	#Gertie_Wie_A2	HIDDEN_WARP_NPC,3,3
+lhz_dun_n,119,195,0	duplicate(#Alphoccio_Basil_A1)	#Harword Alt-Eisen_A1	HIDDEN_WARP_NPC,3,3
+lhz_dun_n,158,210,0	duplicate(#Alphoccio_Basil_A1)	#Harword Alt-Eisen_A2	HIDDEN_WARP_NPC,3,3
+lhz_dun_n,159,122,0	duplicate(#Alphoccio_Basil_A1)	#Magaleta_Sorin_A1	HIDDEN_WARP_NPC,3,3
+lhz_dun_n,133,39,0	duplicate(#Alphoccio_Basil_A1)	#Magaleta_Sorin_A2	HIDDEN_WARP_NPC,3,3
+lhz_dun_n,168,193,0	duplicate(#Alphoccio_Basil_A1)	#Randel_Lawrence_A1	HIDDEN_WARP_NPC,3,3
+lhz_dun_n,188,188,0	duplicate(#Alphoccio_Basil_A1)	#Randel_Lawrence_A2	HIDDEN_WARP_NPC,3,3
+lhz_dun_n,44,155,0	duplicate(#Alphoccio_Basil_A1)	#Seyren Windsor_A1	HIDDEN_WARP_NPC,3,3
+lhz_dun_n,54,221,0	duplicate(#Alphoccio_Basil_A1)	#Seyren Windsor_A2	HIDDEN_WARP_NPC,3,3
+lhz_dun_n,249,66,0	duplicate(#Alphoccio_Basil_A1)	#Shecil_Damon_A1	HIDDEN_WARP_NPC,3,3
+lhz_dun_n,213,97,0	duplicate(#Alphoccio_Basil_A1)	#Shecil_Damon_A2	HIDDEN_WARP_NPC,3,3
+lhz_dun_n,191,129,0	duplicate(#Alphoccio_Basil_A1)	#Trentini_A1	HIDDEN_WARP_NPC,3,3
+lhz_dun_n,259,132,0	duplicate(#Alphoccio_Basil_A1)	#Trentini_A2	HIDDEN_WARP_NPC,3,3
+
+lhz_dun_n,44,155,6	script	#lhz_dun_talk_A1	CLEAR_NPC,{ end; }
+lhz_dun_n,54,221,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A2	CLEAR_NPC
+lhz_dun_n,159,122,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A3	CLEAR_NPC
+lhz_dun_n,133,39,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A4	CLEAR_NPC
+lhz_dun_n,150,74,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A5	CLEAR_NPC
+lhz_dun_n,174,98,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A6	CLEAR_NPC
+lhz_dun_n,81,184,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A7	CLEAR_NPC
+lhz_dun_n,113,191,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A8	CLEAR_NPC
+lhz_dun_n,119,195,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A9	CLEAR_NPC
+lhz_dun_n,158,210,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A10	CLEAR_NPC
+lhz_dun_n,249,66,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A11	CLEAR_NPC
+lhz_dun_n,213,97,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A12	CLEAR_NPC
+lhz_dun_n,168,193,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A13	CLEAR_NPC
+lhz_dun_n,188,188,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A14	CLEAR_NPC
+lhz_dun_n,84,87,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A15	CLEAR_NPC
+lhz_dun_n,39,55,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A16	CLEAR_NPC
+lhz_dun_n,25,65,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A17	CLEAR_NPC
+lhz_dun_n,60,102,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A18	CLEAR_NPC
+lhz_dun_n,194,188,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A19	CLEAR_NPC
+lhz_dun_n,255,206,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A20	CLEAR_NPC
+lhz_dun_n,232,198,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A21	CLEAR_NPC
+lhz_dun_n,130,148,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A22	CLEAR_NPC
+lhz_dun_n,75,121,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A23	CLEAR_NPC
+lhz_dun_n,92,102,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A24	CLEAR_NPC
+lhz_dun_n,191,129,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A25	CLEAR_NPC
+lhz_dun_n,259,132,6	duplicate(#lhz_dun_talk_A1)	#lhz_dun_talk_A26	CLEAR_NPC
+
+// npc location -> quest ID inaccurate
+lhz_dun_n,132,61,2	script	A Questionable Device#14684	4_SYSTEM_BOX,5,5,{
+	end;
+OnTouch:
+	.@quest_id = atoi(strnpcinfo(2));
+	switch( checkquest(.@quest_id,PLAYTIME) ) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		npctalk "……目前……需要……冷卻……時間……";
+		end;
+	case 2:
+		erasequest .@quest_id;
+		break;
+	}
+	specialeffect EF_MAPPILLAR;
+	npctalk "緊急應變程序……已對……RT-017……啟動……冷卻時間……1 小時……";
+	specialeffect2 EF_BABY;
+	setquest .@quest_id;// Mysterious Device
+	switch( .@quest_id ) {
+	case 14684:
+		// atk dmg+10%, def+10% on monsters (inaccurates, unknown values)
+		// atk+: Swordman, Thief / def+: Acolyte, Merchant
+		sc_start2 SC_LHZ_DUN_N1,1800000,10,10,10000,SCSTART_NOTICKDEF;	/// last 30 mins
+		break;
+	case 14685:
+		// atk+: Acolyte, Merchant / def+: Mage, Archer
+		sc_start2 SC_LHZ_DUN_N2,1800000,10,10,10000,SCSTART_NOTICKDEF;
+		break;
+	case 14686:
+		// atk+: Mage, Archer / def+: Swordman, Thief
+		sc_start2 SC_LHZ_DUN_N3,1800000,10,10,10000,SCSTART_NOTICKDEF;
+		break;
+	case 14687:
+		// atk+: MvPs / def+: MvPs
+		sc_start2 SC_LHZ_DUN_N4,1800000,10,10,10000,SCSTART_NOTICKDEF;
+		break;
+	}
+	end;
+
+OnInit:
+	.@condition$ = "!isbegin_quest(" + strnpcinfo(2) + ")";
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, .@condition$ );
+	end;
+}
+
+lhz_dun_n,53,127,2	duplicate(A Questionable Device#14684)	A Questionable Device#14685	4_SYSTEM_BOX,5,5
+lhz_dun_n,214,127,2	duplicate(A Questionable Device#14684)	A Questionable Device#14686	4_SYSTEM_BOX,5,5
+lhz_dun_n,148,148,2	duplicate(A Questionable Device#14684)	A Questionable Device#14687	4_SYSTEM_BOX,5,5
+
+/*
+// Unknown effects
+lhz_dun_n,130,204,2	script	Dead Man#lhzd01	4_TOWER_06,5,5
+lhz_dun_n,78,133,2	script	Dead Man#lhzd02	4_TOWER_06,5,5
+lhz_dun_n,47,65,2	script	Dead Man#lhzd03	4_TOWER_06,5,5
+lhz_dun_n,141,39,2	script	Dead Man#lhzd04	4_TOWER_06,5,5
+lhz_dun_n,123,85,2	script	Dead Man#lhzd05	4_TOWER_06,5,5
+lhz_dun_n,212,71,2	script	Dead Man#lhzd06	4_TOWER_06,5,5
+lhz_dun_n,213,109,2	script	Dead Man#lhzd07	4_TOWER_06,5,5
+lhz_dun_n,145,179,2	script	Dead Man#lhzd08	4_TOWER_06,5,5
+lhz_dun_n,233,135,2	script	Dead Man#lhzd09	4_TOWER_06,5,5
+lhz_dun_n,241,201,2	script	Dead Man#lhzd10	4_TOWER_06,5,5
+lhz_dun_n,150,211,2	script	Dead Man#lhzd11	4_TOWER_03,5,5
+lhz_dun_n,69,144,2	script	Dead Man#lhzd12	4_TOWER_03,5,5
+lhz_dun_n,113,81,2	script	Dead Man#lhzd13	4_TOWER_03,5,5
+lhz_dun_n,144,64,2	script	Dead Man#lhzd14	4_TOWER_03,5,5
+lhz_dun_n,157,93,2	script	Dead Man#lhzd15	4_TOWER_03,5,5
+lhz_dun_n,231,69,2	script	Dead Man#lhzd16	4_TOWER_03,5,5
+lhz_dun_n,179,107,2	script	Dead Man#lhzd17	4_TOWER_03,5,5
+lhz_dun_n,172,175,2	script	Dead Man#lhzd18	4_TOWER_03,5,5
+lhz_dun_n,228,149,2	script	Dead Man#lhzd19	4_TOWER_03,5,5
+lhz_dun_n,248,218,2	script	Dead Man#lhzd20	4_TOWER_03,5,5
+lhz_dun_n,139,233,2	script	Dead Man#lhzd21	4_TOWER_08,5,5
+lhz_dun_n,69,110,2	script	Dead Man#lhzd22	4_TOWER_08,5,5
+lhz_dun_n,100,109,2	script	Dead Man#lhzd23	4_TOWER_08,5,5
+lhz_dun_n,137,72,2	script	Dead Man#lhzd24	4_TOWER_08,5,5
+lhz_dun_n,169,85,2	script	Dead Man#lhzd25	4_TOWER_08,5,5
+lhz_dun_n,245,63,2	script	Dead Man#lhzd26	4_TOWER_08,5,5
+lhz_dun_n,182,126,2	script	Dead Man#lhzd27	4_TOWER_08,5,5
+lhz_dun_n,182,154,2	script	Dead Man#lhzd28	4_TOWER_08,5,5
+lhz_dun_n,246,141,2	script	Dead Man#lhzd29	4_TOWER_08,5,5
+lhz_dun_n,236,226,2	script	Dead Man#lhzd30	4_TOWER_08,5,5
+lhz_dun_n,38,200,2	script	Dead Man#lhzd31	4_TOWER_11,5,5
+lhz_dun_n,95,86,2	script	Dead Man#lhzd32	4_TOWER_11,5,5
+lhz_dun_n,98,138,2	script	Dead Man#lhzd33	4_TOWER_11,5,5
+lhz_dun_n,145,89,2	script	Dead Man#lhzd34	4_TOWER_11,5,5
+lhz_dun_n,186,92,2	script	Dead Man#lhzd35	4_TOWER_11,5,5
+lhz_dun_n,181,148,2	script	Dead Man#lhzd36	4_TOWER_11,5,5
+lhz_dun_n,181,148,2	script	Dead Man#lhzd37	4_TOWER_11,5,5
+lhz_dun_n,203,144,2	script	Dead Man#lhzd38	4_TOWER_11,5,5
+lhz_dun_n,240,134,2	script	Dead Man#lhzd39	4_TOWER_11,5,5
+lhz_dun_n,141,129,2	script	Dead Man#lhzd40	4_TOWER_11,5,5
+lhz_dun_n,81,160,2	script	Dead Man#lhzd41	4_TOWER_13,5,5
+lhz_dun_n,41,77,2	script	Dead Man#lhzd42	4_TOWER_13,5,5
+lhz_dun_n,99,162,2	script	Dead Man#lhzd43	4_TOWER_13,5,5
+lhz_dun_n,136,95,2	script	Dead Man#lhzd44	4_TOWER_13,5,5
+lhz_dun_n,184,80,2	script	Dead Man#lhzd45	4_TOWER_13,5,5
+lhz_dun_n,202,102,2	script	Dead Man#lhzd46	4_TOWER_13,5,5
+lhz_dun_n,157,143,2	script	Dead Man#lhzd47	4_TOWER_13,5,5
+lhz_dun_n,202,133,2	script	Dead Man#lhzd48	4_TOWER_13,5,5
+lhz_dun_n,220,178,2	script	Dead Man#lhzd49	4_TOWER_13,5,5
+lhz_dun_n,131,148,2	script	Dead Man#lhzd50	4_TOWER_13,5,5
+*/
+
+// ---- 道具名稱繁體化對照（本服修改）：道具ID→客戶端中文名，查不到退回 getitemname ----
+function	script	F_NmBio_ItemCn	{
+	.@id = getarg(0);
+	switch (.@id) {
+	case 666: return "禮盒";
+	case 1189: return "克拉斯拿雅劍";
+	case 1196: return "鉻合金雙手巨劍";
+	case 1284: return "克裡希納拳刃";
+	case 1285: return "恰克蘭拳刃";
+	case 1290: return "特務拳刃";
+	case 1291: return "斬首拳刃";
+	case 1311: return "貝伽勒巨斧";
+	case 1392: return "火焰戰斧";
+	case 1393: return "急凍戰斧";
+	case 1433: return "帝國長矛";
+	case 1435: return "鈣礦石長矛";
+	case 1490: return "守護巨人長矛";
+	case 1584: return "寒氣篇魔法書";
+	case 1646: return "暴風雪法杖";
+	case 1647: return "克羅琪聖杖";
+	case 1654: return "心靈智慧魔杖";
+	case 1659: return "元氣之光魔杖";
+	case 1745: return "獵鷹閃電弓";
+	case 1830: return "黃龍拳套";
+	case 1930: return "綠花草梗笛";
+	case 1984: return "植物梗鞭";
+	case 1985: return "紅玫瑰鞭";
+	case 2000: return "破壞之杖";
+	case 2004: return "克羅納斯魔杖";
+	case 2005: return "女神之杖";
+	case 2161: return "葛帔尼亞的古書(水)";
+	case 2677: return "神明戒指";
+	case 6469: return "勇士的意志";
+	case 6470: return "血的飢渴";
+	case 6471: return "亡者的寒氣";
+	case 6814: return "劍士之魂";
+	case 6815: return "商人之魂";
+	case 6816: return "盜賊之魂";
+	case 6817: return "魔法師之魂";
+	case 6818: return "弓箭手之魂";
+	case 6819: return "服事之魂";
+	case 6820: return "能量碎片";
+	case 7347: return "研究員紀錄表";
+	case 13046: return "刺針短劍";
+	case 13047: return "毒鋸短劍";
+	case 13061: return "齒輪短劍";
+	case 13062: return "遠古短劍";
+	case 13069: return "綠光魔短劍";
+	case 13070: return "紅光魔短劍";
+	case 13421: return "紅寶石劍";
+	case 13431: return "鉻合金長劍";
+	case 16000: return "智慧之錘";
+	case 16001: return "紅手提包";
+	case 16010: return "紅色乙太包";
+	case 16017: return "嗜血十字錘";
+	case 18103: return "水靈天弓";
+	case 18109: return "元戎弩";
+	case 18110: return "超異能十字弓";
+	case 18111: return "束縛之弓";
+	case 18971: return "神秘符文頭箍";
+	case 18972: return "神秘主教冠";
+	case 18973: return "神秘螺絲起子髮夾(紅)";
+	case 18974: return "神秘螺絲起子髮夾(黃)";
+	case 18975: return "神秘影子冠冕";
+	case 18976: return "神秘宮廷樂師天籟帽子";
+	case 18977: return "神秘麥得斯之耳語";
+	case 18978: return "神秘魔力石帽子";
+	case 18979: return "神秘燃燒之魂";
+	case 18980: return "神秘徐風之耳語";
+	case 18981: return "神秘垂死天鵝";
+	case 18982: return "神秘骸骨頭箍";
+	case 18983: return "神秘守護之冠";
+	case 18984: return "神秘斑紋兔連帽披肩";
+	case 19961: return "(服飾)符文頭箍";
+	case 19962: return "(服飾)主教冠";
+	case 19963: return "(服飾)螺絲起子髮夾(紅)";
+	case 19964: return "(服飾)螺絲起子髮夾(黃)";
+	case 19965: return "(服飾)影子冠冕";
+	case 19966: return "(服飾)宮廷樂師天籟帽子";
+	case 19967: return "(服飾)麥得斯之耳語";
+	case 19968: return "(服飾)魔力石帽子";
+	case 19969: return "(服飾)燃燒之魂";
+	case 19970: return "(服飾)徐風之耳語";
+	case 19971: return "(服飾)垂死天鵝";
+	case 19972: return "(服飾)守護之冠";
+	case 19973: return "(服飾)骸骨頭箍";
+	case 19974: return "(服飾)斑紋兔連帽披肩";
+	case 20748: return "戰死者斗篷";
+	case 20749: return "戰死者斗篷";
+	case 22679: return "亡魂之匭";
+	case 22687: return " 邪念碎片";
+	case 23016: return "咒怨碎片";
+	case 25127: return "寧靜的能量碎片";
+	case 25128: return "微弱的能量碎片";
+	case 25129: return "不穩的能量碎片";
+	case 25130: return "不祥的能量碎片";
+	case 25131: return "墮落的能量碎片";
+	}
+	return getitemname(.@id);
+}

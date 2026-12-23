@@ -1,0 +1,992 @@
+//===== rAthena Script =======================================
+//= Friday Memorial Dungeon
+//===== Description: =========================================
+//= [Walkthrough Conversion]
+//= Friday Memorial Dungeon
+//===== Changelogs: ==========================================
+//= 1.0 Initial release [Everade]
+//= 1.1 Clean-up [Capuche]
+//============================================================
+
+gef_tower,57,170,3	script	瑪莉潔::Marry Jay	4_F_JOB_BLACKSMITH,{
+	if (BaseLevel < 130) {
+		mes "[瑪莉潔]";
+		mes "你的等級太低了，等到 130 級再來吧。";
+		close;
+	}
+	mes "^ff0000在副本內進行馴服怪物等任何處理怪物的行為，都不會計入攻略進度。請特別注意。^000000";
+	next;
+	.@day = gettime(DT_DAYOFWEEK);
+	if (.@day != FRIDAY) {
+		mes "[瑪莉潔]";
+		mes "哦，有好奇的觀眾嗎？我是瑪莉潔，一週之中負責週五的人。";
+		next;
+		select( "開放時間是什麼時候？" );
+		mes "[瑪莉潔]";
+		mes "副本開放時間：";
+		mes "^0000FF週五 00:00 ～ 週五 23:59^000000";
+		next;
+		mes "[瑪莉潔]";
+		mes "週五到來時，期待你的光臨～";
+		close;
+	}
+	.@md_name$ = "Friday Dungeon";
+
+	if (checkquest(12379,PLAYTIME) >= 0) erasequest 12379; // FreeRO daily-count: no cooldown
+	switch(checkquest(12379,PLAYTIME)) {
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes "[瑪莉潔]";
+		mes "抱歉，" + .@md_name$ + " 的入場時間已結束。";
+		mes "請休息一下，等副本再次開放吧。";
+		close;
+	case 2:
+		erasequest 12379;
+		mes "[瑪莉潔]";
+		mes "冷卻時間已結束。";
+		mes "你可以再次進入紀念副本了。";
+		close;
+	}
+	mes "[瑪莉潔]";
+	mes "你來得正好。";
+	mes "紀念副本剛好準備好可以開啟了。";
+	mes "要現在進入嗎？";
+	next;
+
+	if (is_party_leader() == true)
+		.@menu$ = "準備週五紀念副本";
+
+	switch( select( .@menu$, "進入週五紀念副本", "取消" ) ) {
+	case 1:
+		instance_create(.@md_name$);
+		mes "[瑪莉潔]";
+		mes "紀念副本已建立。";
+		mes "現在可以進入了。";
+		close;
+	case 2:
+		switch( instance_enter(.@md_name$) ) {
+		case IE_NOMEMBER:
+			if (is_party_leader() == true)
+				end;
+			mes "只有隊伍成員可以進入這個紀念副本。";
+			close;
+		case IE_NOINSTANCE:
+			if (is_party_leader() == true) {
+				mes "目前沒有登記的紀念副本。";
+				close;
+			}
+			mes "週五紀念副本不存在。";
+			mes "你的隊長還沒有建立紀念副本。";
+			close;
+		case IE_OTHER:
+			mes "發生未知錯誤。";
+			close;
+		case IE_OK:
+			mes "[瑪莉潔]";
+			mes "出發吧！";
+			mapannounce "gef_tower", "" + strcharinfo(0) + " 隊伍「" + getpartyname( getcharid(1) ) + "」的成員正在進入週五紀念副本。", bc_map, 0xFF99;
+			if (isbegin_quest(12379) < 1)
+				setquest 12379;
+			end;
+		}
+		end;
+	case 3:
+		mes "[瑪莉潔]";
+		mes "你還沒準備好？";
+		mes "那也沒辦法了";
+		close;
+	}
+	end;
+}
+
+//Instance
+1@md_gef,185,81	monster	Shining Plant	1083,1,1800000,900000
+
+1@md_gef,110,129,6	script	瑪莉潔#0_1::Marry Jay#0_1	4_F_JOB_BLACKSMITH,{
+	if (is_party_leader() == false)
+		end;
+	mes "[瑪莉潔]";
+	mes "歡迎來到^0000FF週五紀念副本^000000！玩法說明如下：";
+	mes "1. 選擇難度後，全圖會出現大量魔物供你自由狩獵練等。";
+	mes "2. ^FF0000每累積擊殺 100 隻魔物^000000，地圖四角會出現限時 3 分鐘的^0000FF寶箱^000000（掉落工藝石）。";
+	mes "3. 擊殺滿 100 隻後，攜帶 10 顆工藝石調查^0000FF奇異石像 (199,73)^000000 有機會召喚 MVP ^FF0000巫妖王 (210,110)^000000！";
+	mes "（調查 ^0000FF陌生人屍體 (183,222)^000000 可免費獲得數顆工藝石）";
+	next;
+	mes "[瑪莉潔]";
+	mes "請先選擇適合的副本難度：";
+	next;
+	switch( select( "取消", "LV130 ~ 199", "LV200 + " ) ) {
+	case 1:
+		close;
+	case 2:
+		//MinLevel, Lich Lord, Nightmare, Jakk, Ghoul, Drainliar
+		'hard = 0;
+		setarray 'mob[0],130,3658,3660,3662,3664,3666;
+		break;
+	case 3:
+		if (BaseLevel < 200) {
+			mes "[瑪莉潔]";
+			mes "你不能選擇這個難度，因為你的等級未滿 200。";
+			close;
+		}
+		'hard = 1;
+		setarray 'mob[0],200,3659,3661,3663,3665,3667;
+		break;
+	}
+	if (BaseLevel < 'mob[0]) {
+		mes "[瑪莉潔]";
+		mes "你的等級太低，不能選這個，需要達到等級 " + 'mob[0] + " 以上。";
+		close;
+	}
+	close2;
+	npctalk "好了，這裡馬上就要變成狩獵場了。我出去把大門關上。";
+	sleep 4000;
+	npctalk "祝你好運～";
+	sleep 3000;
+	if ('step == 0) {
+		'step = 1;
+		donpcevent instance_npcname("md_gef_mobs_spawn") + "::OnStart";
+		instance_announce 0, "【週五副本指引】請自由狩獵魔物！每累積擊殺 100 隻將出現寶箱（掉落工藝石），滿 100 隻可帶 10 顆工藝石至 (199,73) 召喚巫妖王，(183,222) 可免費撿工藝石！", bc_map, "0x00FF99";
+		disablenpc();
+		enablenpc instance_npcname("這個Stranger#cadaver");
+		enablenpc instance_npcname("Bizzare Sculpture#boss");
+	}
+	end;
+}
+
+1@md_gef,1,1,6	script	md_gef_mobs_spawn	-1,{
+	end;
+OnStart:
+	.@npc_name$ = instance_npcname("md_gef_mobs_spawn");
+	monster 'map_md_gef$,0,0,"Nightmare",'mob[2],20, .@npc_name$ + "::OnNightmareDead";
+	monster 'map_md_gef$,0,0,"Jakk",'mob[3],30, .@npc_name$ + "::OnJakkDead";
+	monster 'map_md_gef$,0,0,"Ghoul",'mob[4],30, .@npc_name$ + "::OnGhoulDead";
+	monster 'map_md_gef$,0,0,"Drainliar",'mob[5],20, .@npc_name$ + "::OnDrainliarDead";
+	end;
+
+OnNightmareDead:
+	callsub( S_Mob, 'mob[2], "Nightmare", "OnNightmareDead" );
+OnJakkDead:
+	callsub( S_Mob, 'mob[3], "Jakk", "OnJakkDead" );
+OnGhoulDead:
+	callsub( S_Mob, 'mob[4], "Ghoul", "OnGhoulDead" );
+OnDrainliarDead:
+	callsub( S_Mob, 'mob[5], "Drainliar", "OnDrainliarDead" );
+
+S_Mob:
+	'count++;
+	if (('count % 100) == 0) {
+		'rand_chest++;
+		if ('rand_chest > 4)
+			'rand_chest = 1;
+		// Treasure Chest Spawn
+		donpcevent instance_npcname("#fd_box" + 'rand_chest) + "::OnStart";
+	}
+	sleep 10000;
+	monster 'map_md_gef$,0,0, getarg(1), getarg(0),1, instance_npcname("md_gef_mobs_spawn") + "::" + getarg(2);
+	end;
+
+OnInstanceInit:
+	'step = 0;
+	'hard = 0;
+	'count = 0;
+	'rand_chest = 0;
+	'freestones = 0;
+	'boss_actv = 0;
+	'map_md_gef$ = instance_mapname("1@md_gef");
+	end;
+}
+
+
+1@md_gef,110,129,6	script(DISABLED)	Mary Juj#0_2	4_F_JOB_BLACKSMITH,{
+	npctalk "你好";
+	end;
+}
+
+1@md_gef,183,222,5	script(DISABLED)	這個Stranger#cadaver	4_TOWER_11,{
+	mes "那是一具陌生人的屍體。";
+	mes "他大概是在這裡尋寶時迷了路，不幸喪命。";
+	next;
+	if (select( "冷靜下來", "調查屍體" ) == 1) {
+		mes "你尊重死者，決定不打擾遺體。";
+		close;
+	}
+	mes "看著他口袋裡匆匆寫下的紙條，這位冒險者應該叫華特。";
+	next;
+	mes "[冒險者手記]";
+	mes "我叫華特。留給未來會造訪此地的冒險者們，希望你們不要再犯和我一樣的錯。";
+	next;
+	mes "[冒險者手記]";
+	mes "第一天，我好奇地把手放上了附近一座奇妙石像的石板上。";
+	mes "……然後我喚醒了不該喚醒的東西。";
+	next;
+	mes "[冒險者手記]";
+	mes "現在，復活的古代之王正在我面前徘徊。";
+	mes "他大概沒有前世的記憶。";
+	mes "唯一可以確定的是，他會殺了我。";
+	next;
+	mes "[冒險者手記]";
+	mes "留給未來會造訪此地的冒險者們，希望你們不要重蹈我的覆轍。";
+	mes "如果你看到可疑的石板，千萬別表現出興趣，直接走過去。";
+	next;
+	mes "[冒險者手記]";
+	mes "再說一次，無論有多大的誘惑，都絕對不要碰那塊石板。";
+	if ('freestones != 0)
+		close;
+	next;
+	mes "幾顆工藝石從他的身上掉了下來。應該是他在探索這裡時收集的。";
+	close2;
+	if ('freestones == 0) {
+		'freestones = 1;
+		if ('hard == 1)
+			.@num = rand(7,9);
+		else
+			.@num = rand(5,7);
+		for ( .@i = 0; .@i < .@num; ++.@i )
+			makeitem 25235,1, 'map_md_gef$, rand(181,183), rand(221,224);
+	}
+	end;
+}
+
+1@md_gef,199,73,0	script(DISABLED)	Bizzare Sculpture#boss	CLEAR_NPC,{
+	if ('count < 100) {
+		mes "那是一座積滿灰塵的奇妙石像。看不出有什麼可疑之處。";
+		close;
+	}
+	if ('boss_actv >= 1) {
+		mes "工藝石被一股強大的力量熔進了插槽裡。";
+		mes "那些插槽看來短時間內是沒辦法再用了。";
+		close;
+	}
+	mes "不知何時，積存的灰塵散去，石像下方的石板上顯露出 10 個空洞。";
+	next;
+	mes "那 10 個空洞的插槽，每個都剛好能放進一顆工藝石。";
+	next;
+	if (select( "不理會", "試著插入工藝石" ) == 1)
+		end;
+	if (countitem(25235) < 10) {
+		mes "工藝石被一股強大的力量熔進了插槽裡。";
+		mes "那些插槽看來短時間內是沒辦法再用了。";
+		close;
+	}
+	mes "當你把工藝石放進洞裡，它發出耀眼的光芒後熔化了。";
+	next;
+	delitem 25235,10;
+	specialeffect EF_ANGELUS;
+
+	if (rand(1,10) == 10) {
+		mes "四周的空氣似乎起了什麼變化。";
+		instance_announce 0, "亡者之王 : 是誰喚醒了我？我會親自去找你，問問你為什麼。", bc_map, "0xFFFF00";
+		if ('boss_actv == 0) {
+			'boss_actv = 1;
+			monster 'map_md_gef$,210,110,"巫妖王",'mob[1],1;
+		}
+	}
+	else {
+		mes "但其他什麼事都沒發生。";
+		close2;
+		if ('boss_actv == 0) {
+			disablenpc();	// Disable NPC for 5 minutes when MVP didn't spawn.
+			initnpctimer;
+		}
+		end;
+	}
+	close;
+
+OnTimer300000:
+	stopnpctimer;
+	enablenpc();
+	end;
+}
+
+
+// Treasure Chest Reward
+1@md_gef,212,212,3	script(DISABLED)	#fd_box1	4_TREASURE_BOX,{
+	specialeffect EF_COIN;
+	disablenpc();
+	stopnpctimer;
+	sleep 500;
+
+	if ('hard == 1)
+		.@num = rand(7,9);
+	else
+		.@num = rand(5,7);
+
+	.@npc_name$ = strnpcinfo(2);
+
+	if (.@npc_name$ == "fd_box1") {
+		for ( .@i = 0; .@i < .@num; ++.@i )
+			makeitem 25235,1, 'map_md_gef$, rand(210,214), rand(210,214);
+	}
+	if (.@npc_name$ == "fd_box2") {
+		for ( .@i = 0; .@i < .@num; ++.@i )
+			makeitem 25235,1, 'map_md_gef$, rand(188,192), rand(54,58);
+	}
+	if (.@npc_name$ == "fd_box3") {
+		for ( .@i = 0; .@i < .@num; ++.@i )
+			makeitem 25235,1, 'map_md_gef$, rand(47,51), rand(55,59);
+	}
+	if (.@npc_name$ == "fd_box4") {
+		for ( .@i = 0; .@i < .@num; ++.@i )
+			makeitem 25235,1, 'map_md_gef$, rand(42,46), rand(209,213);
+	}
+	end;
+
+OnStart:
+	enablenpc();
+	.@bn$ = strnpcinfo(2);
+	.@pos$ = (.@bn$ == "fd_box1" ? "(212,212)" : (.@bn$ == "fd_box2" ? "(190,56)" : (.@bn$ == "fd_box3" ? "(49,57)" : "(44,211)")));
+	instance_announce 0, "【寶箱出現】座標 " + .@pos$ + " 出現了寶箱！（3 分鐘後消失，目前總擊殺數：" + 'count + "）", bc_map, "0xff5500";
+	initnpctimer;
+	end;
+OnTimer180000:	//3min before chest disappears
+	disablenpc();
+	stopnpctimer;
+	end;
+}
+1@md_gef,190,56,3	duplicate(#fd_box1)	#fd_box2	4_TREASURE_BOX
+1@md_gef,49,57,3	duplicate(#fd_box1)	#fd_box3	4_TREASURE_BOX
+1@md_gef,44,211,3	duplicate(#fd_box1)	#fd_box4	4_TREASURE_BOX
+
+
+//Merchant
+gef_tower,57,167,3	script	業餘收藏家#pa0829::Amateur Collector#pa0829	1_F_01,{
+	disable_items;
+	function F_equip_menu;
+	function F_enchant;
+
+	if (checkweight(1201,1) == 0) {
+		mes "你攜帶的物品種類太多。請清空背包。";
+		close;
+	}
+	if (MaxWeight - Weight < 10000) {
+		mes "你攜帶的物品太重，無法繼續。請清空背包減輕總重量。";
+		close;
+	}
+	mes "[業餘收藏家]";
+	mes "如果你帶給我 " + mesitemlink(25235, false) + "，我就能為你的飾品附上美妙的效果！";
+	next;
+	switch( select( "你能用這顆工藝石做什麼？", "飾品附魔", "重置附魔" ) ) {
+	case 1:
+		mes "[業餘收藏家]";
+		mes "我用副本裡的昂貴寶石交換我的手藝。我雖然還是個新手，但技術還過得去。";
+		mes "請多多關照。";
+		next;
+		if (select( "這段我聽過了。", "我聽著呢。" ) == 1) {
+			mes "[業餘收藏家]";
+			mes "是這樣啊？";
+			close;
+		}
+		mes "[業餘收藏家]";
+		mes "使用工藝石，我可以為你的飾品附上能力。";
+		next;
+		mes "[業餘收藏家]";
+		mes "我需要 10 個 " + mesitemlink(25235, false) + " 和 100,000 Zeny。";
+		mes "附魔過程不會失敗。";
+		next;
+		mes "[業餘收藏家]";
+		mes "不過 ^0000FF如果飾品帶有隨機選項，附魔後隨機選項將會消失。^000000";
+		next;
+		select( "還有其他的嗎？" );
+		mes "[業餘收藏家]";
+		mes "飾品上插的卡片在附魔後會保留。";
+		next;
+		mes "[業餘收藏家]";
+		mes "重置是可以的，但我不能說自己很熟練。";
+		mes "我的勝算如下:";
+		mes "皇家戒指：80%";
+		mes "其他飾品：20%";
+		next;
+		mes "[業餘收藏家]";
+		mes "^0000FF如果飾品帶有隨機選項，初始化後隨機選項將會消失。^000000";
+		close;
+	case 2:
+		.@type = 1;
+		.@type_name$ = "enchant";
+		break;
+	case 3:
+		.@type = 2;
+		.@type_name$ = "reset";
+		break;
+	}
+
+	.@slot = F_equip_menu();
+	.@equip_id = getequipid(.@slot);
+	setarray .@equip_card[0], getequipcardid(.@slot,0), getequipcardid(.@slot,1), getequipcardid(.@slot,2), getequipcardid(.@slot,3);
+    copyarray .@card[0], .@equip_card[0], 4;
+	
+	switch( .@equip_id ) {
+	case 0:
+		mes "[業餘收藏家]";
+		mes "請裝備你的飾品。";
+		close;
+	case 28483:
+	case 2601:
+	case 2602:
+	case 2603:
+	case 2605:
+	case 2607:
+	case 2608:
+	case 2609:
+	case 2610:
+	case 2611:
+	case 2612:
+	case 2613:
+	case 2614:
+	case 2615:
+	case 2616:
+	case 2617:
+	case 2618:
+	case 2619:
+	case 2620:
+	case 2621:
+	case 2622:
+	case 2623:
+	case 2625:
+	case 2626:
+	case 2627:
+	case 2628:
+	case 2636:
+	case 2637:
+	case 2638:
+	case 2639:
+	case 2640:
+	case 2641:
+	case 2645:
+	case 2648:
+	case 2649:
+	case 2650:
+	case 2651:
+	case 2652:
+	case 2653:
+	case 2654:
+	case 2655:
+	case 2656:
+	case 2658:
+	case 2663:
+	case 2664:
+	case 2665:
+	case 2666:
+	case 2667:
+	case 2671:
+	case 2680:
+	case 2692:
+	case 2700:
+	case 2701:
+	case 2702:
+	case 2703:
+	case 2712:
+	case 2714:
+	case 2715:
+	case 2716:
+	case 2718:
+	case 2719:
+	case 2720:
+	case 2721:
+	case 2722:
+	case 2723:
+	case 2724:
+	case 2725:
+	case 2726:
+	case 2727:
+	case 2728:
+	case 2729:
+	case 2730:
+	case 2731:
+	case 2732:
+	case 2736:
+	case 2737:
+	case 2743:
+	case 2744:
+	case 2745:
+	case 2746:
+	case 2747:
+	case 2748:
+	case 2749:
+	case 2766:
+	case 2767:
+	case 2768:
+	case 2769:
+	case 2770:
+	case 2771:
+	case 2772:
+	case 2773:
+	case 2774:
+	case 2777:
+	case 2778:
+	case 2779:
+	case 2780:
+	case 2781:
+	case 2783:
+	case 2784:
+	case 2787:
+	case 2788:
+	case 2789:
+	case 2790:
+	case 2794:
+	case 2795:
+	case 2800:
+	case 2801:
+	case 2802:
+	case 2803:
+	case 2804:
+	case 2805:
+	case 2807:
+	case 2808:
+	case 2809:
+	case 2810:
+	case 2826:
+	case 2827:
+	case 2843:
+	case 2853:
+	case 2854:
+	case 2881:
+	case 2956:
+		break;
+	default:
+		mes "[業餘收藏家]";
+		mes "我沒辦法" + .@type_name$ + " 這個 " + mesitemlink(.@equip_id, false) + " 飾品。";
+		close;
+	}
+
+	if (.@type == 1) {	// enchant
+		switch( .@equip_id ) {
+		case 28483:	//Royal Ring Enchantment
+			if (.@equip_card[2] != 0) {
+				mes "[業餘收藏家]";
+				mes "這個" + mesitemlink(.@equip_id, false) + " 已達到附魔上限。";
+				mes "我沒辦法再加工了。";
+				close;
+			}
+			.@pos = .@equip_card[3] != 0 ? 2 : 3;
+			mes "[業餘收藏家]";
+			mes "請選擇附魔類型～";
+			next;
+			switch( select( "物理", "魔法", "遠距離" ) ) {
+			case 1:
+				if (.@pos == 2)
+					.@equip_card[2] = F_enchant(2);
+				else
+					.@equip_card[3] = F_enchant(3);
+				break;
+			case 2:
+				if (.@pos == 2)
+					.@equip_card[2] = F_enchant(4);
+				else
+					.@equip_card[3] = F_enchant(5);
+				break;
+			case 3:
+				if (.@pos == 2)
+					.@equip_card[2] = F_enchant(6);
+				else
+					.@equip_card[3] = F_enchant(7);
+				break;
+			}
+			if (.@pos == 2) {
+				mes "[業餘收藏家]";
+				mes "確定要強化 " + mesitemlink(.@equip_id, false) + "?";
+				mes "^0000FF不會有失敗的可能^000000。";
+				next;
+				if (select( "好，請繼續", "取消" ) == 2)
+					end;
+			}
+			if (countitem(25235) < 10) {
+				mes "[業餘收藏家]";
+				mes "請帶 10 個 " + mesitemlink(25235, false) + ".";
+				close;
+			}
+			if (Zeny < 100000) {
+				mes "[業餘收藏家]";
+				mes "我需要 100,000 Zeny！";
+				close;
+			}
+			delitem 25235,10; //Catalyst
+			Zeny -= 100000;
+
+			// anti-hack
+			if (callfunc("F_IsEquipIDHack", .@slot, .@equip_id) || callfunc("F_IsEquipCardHack", .@slot, .@card[0], .@card[1], .@card[2], .@card[3]))
+				end;
+
+			delequip .@slot;
+			specialeffect2 EF_REPAIRWEAPON;
+			mes "[業餘收藏家]";
+			mes "這個" + mesitemlink(.@equip_id, false) + " 已完成附魔！！";
+			getitem2 .@equip_id,1,1,0,0,.@equip_card[0],.@equip_card[1],.@equip_card[2],.@equip_card[3];
+			close;
+
+		default:	// Normal 飾品附魔
+			if (.@equip_card[3] != 0) {
+				mes "[業餘收藏家]";
+				mes "這個" + mesitemlink(.@equip_id, false) + " 已經有附魔了。";
+				mes "我沒辦法再加工了。";
+				close;
+			}
+			mes "[業餘收藏家]";
+			mes "確定要強化 " + mesitemlink(.@equip_id, false) + "?";
+			mes "^0000FF不會有失敗的可能^000000。";
+			next;
+			if (select( "好，請繼續", "取消") == 2)
+				end;
+			if (countitem(25235) < 10) {
+				mes "[業餘收藏家]";
+				mes "請帶 10 個 " + mesitemlink(25235, false) + ".";
+				close;
+			}
+			if (Zeny < 100000) {
+				mes "[業餘收藏家]";
+				mes "我需要 100,000 Zeny！";
+				close;
+			}
+			delitem 25235,10; //Catalyst
+			Zeny -= 100000;
+
+			// anti-hack
+			if (callfunc("F_IsEquipIDHack", .@slot, .@equip_id) || callfunc("F_IsEquipCardHack", .@slot, .@card[0], .@card[1], .@card[2], .@card[3]))
+				end;
+
+			delequip .@slot;
+			.@enchant = F_enchant(1);
+			specialeffect2 EF_REPAIRWEAPON;
+			mes "[業餘收藏家]";
+			mes "這個" + mesitemlink(.@equip_id, false) + " 已附上 " + mesitemlink(.@enchant, false) + ".";
+			getitem2 .@equip_id,1,1,0,0,.@equip_card[0],.@equip_card[1],.@equip_card[2],.@enchant;
+			close;
+		}
+		end;
+	}
+	else {	// reset
+		if (.@equip_id == 28483) {
+			.@pos = 2;
+			.@success = 80;	// success royal
+		} else {
+			.@pos = 3;
+			.@success = 20;	// success normal
+		}
+		if (.@equip_card[.@pos] == 0) {
+			mes "[業餘收藏家]";
+			mes "這個" + mesitemlink(.@equip_id, false) + " 尚未達到附魔上限。";
+			mes "我沒辦法重置這個飾品。";
+			close;
+		}
+		mes "[業餘收藏家]";
+		mes "所有附魔效果將從 " + mesitemlink(.@equip_id, false) + "?";
+		mes "^FF0000成功率為 " + .@success + "%，若重置失敗飾品將會損毀！^000000";
+		next;
+		if (select( "我待會再來", "請繼續") == 1)
+			end;
+		if (countitem(25235) < 10) {
+			mes "[業餘收藏家]";
+			mes "請帶 10 個 " + mesitemlink(25235, false) + "";
+			close;
+		}
+		if (Zeny < 100000) {
+			mes "[業餘收藏家]";
+			mes "我需要 100,000 Zeny！";
+			close;
+		}
+		delitem 25235,10; //Catalyst
+		Zeny -= 100000;
+
+		// anti-hack
+		if (callfunc("F_IsEquipIDHack", .@slot, .@equip_id) || callfunc("F_IsEquipCardHack", .@slot, .@card[0], .@card[1], .@card[2], .@card[3]))
+			end;
+
+		delequip .@slot;
+		if (rand(100) > .@success) {
+			specialeffect2 EF_SUI_EXPLOSION;
+			mes "[業餘收藏家]";
+			mes "可惡……";
+			mes "我失敗了，飾品也被摧毀了。真是非常抱歉。";
+			close;
+		}
+		specialeffect2 EF_REPAIRWEAPON;
+		mes "[業餘收藏家]";
+		mes "我辦到了。";
+		mes "這個" + mesitemlink(.@equip_id, false) + " 已完成初始化。";
+		getitem2 .@equip_id,1,1,0,0,.@equip_card[0],.@equip_card[1],0,0;
+		close;
+	}
+	end;
+
+function	F_equip_menu {
+	.@l$ = getitemname(getequipid(EQI_ACC_L));
+	.@r$ = getitemname(getequipid(EQI_ACC_R));
+	.@acc_l$ = .@l$ == "null" ? "" : "左邊飾品 - " + .@l$;
+	.@acc_r$ = .@r$ == "null" ? "" : "右邊飾品 - " + .@r$;
+
+	switch( select( .@acc_l$, .@acc_r$ ) ) {
+	case 1:
+		.@slot = EQI_ACC_L;
+		break;
+	case 2:
+		.@slot = EQI_ACC_R;
+		break;
+	}
+	return .@slot;
+}
+
+function	F_enchant {
+	.@type = getarg(0);
+
+	switch(.@type) {
+	case 1: //Normal Enchant
+		.@i = rand(920);
+			 if (.@i < 30) .@enchant = 4701; //STR+2
+		else if (.@i < 60) .@enchant = 4702; //STR+3
+		else if (.@i < 90) .@enchant = 4703; //STR+4
+		else if (.@i < 120) .@enchant = 4711; //INT+2
+		else if (.@i < 150) .@enchant = 4712; //INT+3
+		else if (.@i < 180) .@enchant = 4713; //INT+4
+		else if (.@i < 210) .@enchant = 4721; //DEX+2
+		else if (.@i < 240) .@enchant = 4722; //DEX+3
+		else if (.@i < 270) .@enchant = 4723; //DEX+4
+		else if (.@i < 300) .@enchant = 4731; //AGI+2
+		else if (.@i < 330) .@enchant = 4732; //AGI+3
+		else if (.@i < 360) .@enchant = 4733; //AGI+4
+		else if (.@i < 390) .@enchant = 4741; //VIT+2
+		else if (.@i < 420) .@enchant = 4742; //VIT+3
+		else if (.@i < 450) .@enchant = 4743; //VIT+4
+		else if (.@i < 480) .@enchant = 4796; //HP+200
+		else if (.@i < 510) .@enchant = 4798; //HP+400
+		else if (.@i < 540) .@enchant = 4792; //DEF+6
+		else if (.@i < 570) .@enchant = 4794; //DEF+12
+		else if (.@i < 600) .@enchant = 4800; //SP+50
+		else if (.@i < 630) .@enchant = 4801; //SP+100
+		else if (.@i < 660) .@enchant = 4786; //MDEF+2
+		else if (.@i < 690) .@enchant = 4787; //MDEF+4
+		else if (.@i < 710) .@enchant = 4861; //MHP+1%
+		else if (.@i < 730) .@enchant = 4862; //MHP+2%
+		else if (.@i < 750) .@enchant = 4929; //MSP+1%
+		else if (.@i < 770) .@enchant = 4882; //ATK+1%
+		else if (.@i < 790) .@enchant = 4883; //MATK+1%
+		else if (.@i < 800) .@enchant = 4817; //Sharp2
+		else if (.@i < 810) .@enchant = 4816; //Sharp3
+		else if (.@i < 815) .@enchant = 4843; //Sharp4
+		else if (.@i < 825) .@enchant = 29047; //Fatal
+		else if (.@i < 835) .@enchant = 4863; //Fatal1Lv
+		else if (.@i < 840) .@enchant = 4864; //Fatal2Lv
+		else if (.@i < 850) .@enchant = 4832; //Expert Archer1
+		else if (.@i < 860) .@enchant = 4813; //Spell3
+		else if (.@i < 870) .@enchant = 4812; //Spell4
+		else if (.@i < 875) .@enchant = 4826; //Spell5
+		else if (.@i < 885) .@enchant = 4805; //Archbishop1Lv
+		else if (.@i < 895) .@enchant = 4850; //Heal Amount2
+		else if (.@i < 905) .@enchant = 4809; //Fighting Spirit3
+		else if (.@i < 915) .@enchant = 4808; //Fighting Spirit4
+		else .@enchant = 4820; //Fighting Spirit5
+		break;
+	case 2: //Royal 物理 Slot 3
+		.@i = rand(225);
+			 if (.@i < 30) .@enchant = 4809; //Fighting Spirit3
+		else if (.@i < 60) .@enchant = 4808; //Fighting Spirit4
+		else if (.@i < 70) .@enchant = 4820; //Fighting Spirit5
+		else if (.@i < 80) .@enchant = 4821; //Fighting Spirit6
+		else if (.@i < 85) .@enchant = 4822; //Fighting Spirit7
+		else if (.@i < 115) .@enchant = 4818; //Sharp1
+		else if (.@i < 145) .@enchant = 4817; //Sharp2
+		else if (.@i < 155) .@enchant = 4816; //Sharp3
+		else if (.@i < 165) .@enchant = 4843; //Sharp4
+		else if (.@i < 170) .@enchant = 4844; //Sharp5
+		else if (.@i < 200) .@enchant = 4819; //Atk1
+		else if (.@i < 210) .@enchant = 4766; //ATK+2%
+		else if (.@i < 215) .@enchant = 4767; //ATK+3%
+		else if (.@i < 220) .@enchant = 4807; //Atk Speed1
+		else .@enchant = 4842; //Atk Speed2
+		break;
+	case 3: //Royal 物理 Slot 4
+		.@i = rand(375);
+			 if (.@i < 50) .@enchant = 4702; //STR+3
+		else if (.@i < 100) .@enchant = 4703; //STR+4
+		else if (.@i < 110) .@enchant = 4704; //STR+5
+		else if (.@i < 120) .@enchant = 4705; //STR+6
+		else if (.@i < 125) .@enchant = 4706; //STR+7
+		else if (.@i < 175) .@enchant = 4732; //AGI+3
+		else if (.@i < 225) .@enchant = 4733; //AGI+4
+		else if (.@i < 235) .@enchant = 4734; //AGI+5
+		else if (.@i < 245) .@enchant = 4735; //AGI+6
+		else if (.@i < 250) .@enchant = 4736; //AGI+7
+		else if (.@i < 300) .@enchant = 4742; //VIT+3
+		else if (.@i < 350) .@enchant = 4743; //VIT+4
+		else if (.@i < 360) .@enchant = 4744; //VIT+5
+		else if (.@i < 370) .@enchant = 4745; //VIT+6
+		else .@enchant = 4746; //VIT+7
+		break;
+	case 4: //Royal 魔法 Slot 3
+		.@i = rand(230);
+			 if (.@i < 30) .@enchant = 4813; //Spell3
+		else if (.@i < 60) .@enchant = 4812; //Spell4
+		else if (.@i < 70) .@enchant = 4826; //Spell5
+		else if (.@i < 80) .@enchant = 4827; //Spell6
+		else if (.@i < 85) .@enchant = 4828; //Spell7
+		else if (.@i < 115) .@enchant = 4929; //MSP+1%
+		else if (.@i < 145) .@enchant = 4805; //Archbishop1Lv
+		else if (.@i < 155) .@enchant = 4850; //Archbishop2Lv
+		else if (.@i < 165) .@enchant = 4851; //Archbishop3Lv
+		else if (.@i < 170) .@enchant = 4852; //Archbishop4Lv
+		else if (.@i < 200) .@enchant = 4883; //MATK + 1%
+		else if (.@i < 210) .@enchant = 4896; //MATK + 2%
+		else if (.@i < 215) .@enchant = 4897; //MATK + 3%
+		else if (.@i < 225) .@enchant = 4760; //MATK 1Lv
+		else .@enchant = 4761; //MATK 2Lv
+		break;
+	case 5: //Royal 魔法 Slot 4
+		.@i = rand(375);
+			 if (.@i < 50) .@enchant = 4712; //INT+3
+		else if (.@i < 100) .@enchant = 4713; //INT+4
+		else if (.@i < 110) .@enchant = 4714; //INT+5
+		else if (.@i < 120) .@enchant = 4715; //INT+6
+		else if (.@i < 125) .@enchant = 4716; //INT+7
+		else if (.@i < 175) .@enchant = 4722; //DEX+3
+		else if (.@i < 225) .@enchant = 4723; //DEX+4
+		else if (.@i < 235) .@enchant = 4724; //DEX+5
+		else if (.@i < 245) .@enchant = 4725; //DEX+6
+		else if (.@i < 250) .@enchant = 4726; //DEX+7
+		else if (.@i < 300) .@enchant = 4742; //VIT+3
+		else if (.@i < 350) .@enchant = 4743; //VIT+4
+		else if (.@i < 360) .@enchant = 4744; //VIT+5
+		else if (.@i < 370) .@enchant = 4745; //VIT+6
+		else .@enchant = 4746; //VIT+7
+		break;
+	case 6: //Royal 遠距離 Slot 3
+		.@i = rand(225);
+			 if (.@i < 30) .@enchant = 29047; //Fatal
+		else if (.@i < 60) .@enchant = 4863; //Fatal1Lv
+		else if (.@i < 70) .@enchant = 4864; //Fatal2Lv
+		else if (.@i < 80) .@enchant = 4865; //Fatal3Lv
+		else if (.@i < 85) .@enchant = 4866; //Fatal4Lv
+		else if (.@i < 115) .@enchant = 4818; //Sharp1
+		else if (.@i < 145) .@enchant = 4817; //Sharp2
+		else if (.@i < 155) .@enchant = 4816; //Sharp3
+		else if (.@i < 165) .@enchant = 4843; //Sharp4
+		else if (.@i < 170) .@enchant = 4844; //Sharp5
+		else if (.@i < 200) .@enchant = 4832; //Expert Archer1
+		else if (.@i < 210) .@enchant = 4833; //Expert Archer2
+		else if (.@i < 215) .@enchant = 4834; //Expert Archer3
+		else if (.@i < 220) .@enchant = 4807; //Atk Speed1
+		else .@enchant = 4842; //Atk Speed2
+		break;
+	case 7: //Royal 遠距離 Slot 4
+		.@i = rand(375);
+			 if (.@i < 50) .@enchant = 4732; //AGI+3
+		else if (.@i < 100) .@enchant = 4733; //AGI+4
+		else if (.@i < 110) .@enchant = 4734; //AGI+5
+		else if (.@i < 120) .@enchant = 4735; //AGI+6
+		else if (.@i < 125) .@enchant = 4736; //AGI+7
+		else if (.@i < 175) .@enchant = 4722; //DEX+3
+		else if (.@i < 225) .@enchant = 4723; //DEX+4
+		else if (.@i < 235) .@enchant = 4724; //DEX+5
+		else if (.@i < 245) .@enchant = 4725; //DEX+6
+		else if (.@i < 250) .@enchant = 4726; //DEX+7
+		else if (.@i < 300) .@enchant = 4752; //LUK+3
+		else if (.@i < 350) .@enchant = 4753; //LUK+4
+		else if (.@i < 360) .@enchant = 4754; //LUK+5
+		else if (.@i < 370) .@enchant = 4755; //LUK+6
+		else .@enchant = 4756; //LUK+7
+		break;
+	}
+	return .@enchant;
+}
+}
+
+// 副本內離開出口（原版無出口 NPC）
+1@md_gef,103,129,4	script	副本出口#md_gef	PORTAL,{
+	mes "[週五副本指引／出口]";
+	mes "目前隊伍累積擊殺數：^0000FF" + 'count + "^000000 隻";
+	mes "要查看攻略還是離開副本？";
+	next;
+	switch( select( "離開並返回普隆德拉", "離開並返回吉芬塔（gef_tower）", "查看副本玩法與座標", "留在副本內" ) ) {
+	case 3:
+		mes "[週五副本玩法攻略]";
+		mes "1. 找入口 ^0000FF瑪莉潔 (110,129)^000000 選難度即可開始刷怪。";
+		mes "2. 每擊殺 ^FF0000100 隻^000000 會在四角 (212,212)／(190,56)／(49,57)／(44,211) 出現限時寶箱，掉落工藝石。";
+		mes "3. 調查 ^0000FF陌生人屍體 (183,222)^000000 可免費拿取工藝石。";
+		mes "4. 累積擊殺 100 隻後，帶 10 顆工藝石點 ^0000FF奇異石像 (199,73)^000000 有機會召喚 MVP ^FF0000巫妖王 (210,110)^000000！";
+		close;
+	case 1:
+		warp "prontera",205,50;
+		end;
+	case 2:
+		warp "gef_tower",57,170;
+		end;
+	default:
+		close;
+	}
+}
+
+//============================================================
+// 普隆德拉快速入口：週五副本
+//============================================================
+prontera,88,58,4	script	週五副本	4_F_LGTGIRL,{
+	.@md_name$ = "Friday Dungeon";
+	.@disp$ = "週五副本";
+	mes "[瑪莉傑伊]";
+	mes "這裡是^0000FF" + .@disp$ + "^000000快速入口。";
+	mes "需求等級：Lv 130 以上｜無冷卻｜材料每帳號每日 1 次（04:00 重置）";
+	mes "全天候開放（免限週五）｜高經驗值練功與飾品附魔副本";
+	if (BaseLevel < 130) {
+		mes "^FF0000需要基本等級 130 以上才可挑戰。^000000";
+		close;
+	}
+	if (getcharid(1) < 1) {
+		mes "^FF0000請先組成隊伍（1 人亦可）再前來挑戰。^000000";
+		close;
+	}
+	.@reenter = callfunc("F_REInstCanReenter", .@md_name$);
+	if (checkquest(12379,PLAYTIME) >= 0) erasequest 12379; // FreeRO daily-count: no cooldown
+	.@pt = checkquest(12379, PLAYTIME);
+	if (.@pt == 2) {
+		erasequest 12379;
+		.@pt = -1;
+	}
+	if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+		mes "^FF0000你目前仍在冷卻時間中（每日 04:00 重置）。^000000";
+		close;
+	}
+	next;
+	.@menu$ = (is_party_leader() ? "開啟副本" : "") + ":進入副本:取消";
+	switch( select(.@menu$) ) {
+	case 1:
+		if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+			mes "[瑪莉傑伊]";
+			mes "^FF0000你目前仍在冷卻時間中。^000000";
+			close;
+		}
+		if (instance_create(.@md_name$) < 0) {
+			mes "[瑪莉傑伊]";
+			mes "^FF0000副本建立失敗，請確認隊伍尚未開啟其他副本。^000000";
+			close;
+		}
+		mes "[瑪莉傑伊]";
+		mes "副本已開啟！請選擇「進入副本」出發。";
+		close;
+	case 2:
+		switch( instance_enter(.@md_name$) ) {
+		case IE_NOMEMBER:
+			mes "[瑪莉傑伊]";
+			mes "^FF0000請先組成隊伍。^000000";
+			close;
+		case IE_NOINSTANCE:
+			mes "[瑪莉傑伊]";
+			mes "^FF0000隊伍尚未開啟此副本，請由隊長先開啟。^000000";
+			close;
+		case IE_OTHER:
+			mes "[瑪莉傑伊]";
+			mes "^FF0000發生未知錯誤，請稍後再試。^000000";
+			close;
+		case IE_OK:
+			if (!.@reenter) {
+				setquest 12379;
+				callfunc "F_REInstMarkEntered", .@md_name$;
+			}
+			callfunc "F_REInstPullParty", .@md_name$, "prontera", 130, 12379, 0, 0, 0;
+			end;
+		}
+	default:
+		close;
+	}
+OnInit:
+	waitingroom "[T2] 週五副本",0;
+	end;
+}

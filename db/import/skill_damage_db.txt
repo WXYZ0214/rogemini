@@ -1,0 +1,93 @@
+// Skill Damage Adjustment Database
+//
+// Structure of Database:
+// SkillName,Caster,Map,Damage against Players{,Damage against Mobs{,Damage against Bosses{,Damage against Other}}}
+//
+// Caster: The groups for which the adjustment takes effect. (bitmask)
+//		BL_PC = Player
+//		BL_MOB = Monster
+//		BL_PET = Pet
+//		BL_HOM = Homunculus
+//		BL_MER = Mercenary
+//		BL_ELEM = Elemental
+//
+// Map:
+// 		1    - Normal (the maps that aren't classified as these maps below)
+// 		2    - PVP
+// 		4    - GVG
+// 		8    - Battlegrounds
+// 		16   - 'skill_damage' mapflag
+// Restricted zones - they're configured by 'restricted <number>' mapflag
+// 		32   - Zone 1
+// 		64   - Zone 2
+// 		128  - Zone 3
+// 		256  - Zone 4
+// 		512  - Zone 5
+// 		1024 - Zone 6
+// 		2048 - Zone 7
+//
+// Notes:
+//  	Damage is a percentage between -100 and 100000.
+//  	Negative values decrease damage and positive values increase it (0 = no change).
+//
+// Examples:
+// MC_MAMMONITE,BL_PC,1,50 // In normal maps, players deal +50% damage to other players with Mammonite.
+// MO_EXTREMITYFIST,BL_PC,6,-50 // In PVP and GVG, players deal -50% (half) damage to other players with Asura Strike.
+// AB_ADORAMUS,BL_PC,6,50,0,10,15 // In PVP and GVG, players deal +50% damage to other players, +0% to mobs, +10% to bosses, and +15% to other with Adoramus.
+
+
+// FreeRO 9505 Thunder Cloud Storm: players deal -82% damage to other players (normal/duel, PVP, GVG, BG). 2026-10-06 -30, 2026-10-11 -82 (PvP nerf)
+FR_THUNDER_CLOUD_STORM,BL_PC,15,-82
+
+// FreeRO 自創一／二轉技能對玩家減傷（2026-10-11 PvP nerf）：目標 Lv5 單發對脆皮 ≤ 約 90% HP（約音速投擲 Lv10 同級）
+// Map 15 = 一般地圖（含決鬥）＋PVP＋GVG＋戰場；只填「Players」欄＝只對玩家目標生效，打怪／BOSS 不變
+FR_PIERCING_ARROW,BL_PC,15,-80
+FR_SHADOW_STEP,BL_PC,15,-75
+FR_ASSASSINATE,BL_PC,15,-75
+FR_WHIRLWIND_SLASH,BL_PC,15,-60
+FR_COIN_BLAST,BL_PC,15,-60
+FR_FAN_OF_KNIVES,BL_PC,15,-25
+FR_GREAT_ECHO,BL_PC,15,-25
+FR_WINDMILL_WHIP,BL_PC,15,-25
+FR_PYROBLAST,BL_PC,15,-30
+
+// FreeRO 三轉技能格：滿級 2000% 以上的技能，打玩家 -50%（打怪不變）。2026-10-08
+// 2026-10-24 PvP防秒殺專用減傷（只對玩家目標生效，打怪100%威力不變，保護常規技能不被削弱）
+// MO_EXTREMITYFIST,BL_PC,15,-65 // 主人指定：阿修羅霸凰拳 PVP 不減傷
+// 2026-12-09：-40→-60（EDP×2 打脆皮約 130%→約 87%，對齊 FR 技能 ≤90%）
+AS_SONICBLOW,BL_PC,15,-60
+LK_SPIRALPIERCE,BL_PC,15,-40
+WS_CARTTERMINATION,BL_PC,15,-40
+SN_SHARPSHOOTING,BL_PC,15,-35
+ASC_BREAKER,BL_PC,15,-40
+
+RK_SONICWAVE,BL_PC,15,-50
+RK_IGNITIONBREAK,BL_PC,15,-50
+RK_HUNDREDSPEAR,BL_PC,15,-50
+LG_SHIELDPRESS,BL_PC,15,-50
+LG_HESPERUSLIT,BL_PC,15,-50
+GN_CART_TORNADO,BL_PC,15,-50
+GN_SPORE_EXPLOSION,BL_PC,15,-50
+GC_CROSSIMPACT,BL_PC,15,-50
+WL_EARTHSTRAIN,BL_PC,15,-50
+WL_JACKFROST,BL_PC,15,-50
+WL_CRIMSONROCK,BL_PC,15,-50
+WL_HELLINFERNO,BL_PC,15,-50
+AB_ADORAMUS,BL_PC,15,-50
+SO_EARTHGRAVE,BL_PC,15,-50
+SO_DIAMONDDUST,BL_PC,15,-50
+SO_POISON_BUSTER,BL_PC,15,-50
+WM_SEVERE_RAINSTORM,BL_PC,15,-50
+SR_GATEOFHELL,BL_PC,15,-50
+SR_HOWLINGOFLION,BL_PC,15,-50
+SR_RAMPAGEBLASTER,BL_PC,15,-50
+SC_TRIANGLESHOT,BL_PC,15,-50
+// 2026-10-12 隨機附魔關鍵附魔自動施放技能：對玩家 -50%
+// 2026-12-09：三重矢 1950%（3×650%）無額外 PvP 砍；模擬滿配單發脆皮約 240%→-65% 後約 84%（目標穿雲箭 ≤90%）
+FR_TRIPLE_ARROW,BL_PC,15,-65
+FR_GODSLAYER_ARROW,BL_PC,15,-50
+FR_THUNDER_WRATH,BL_PC,15,-50
+FR_WISDOM_STRIKE,BL_PC,15,-50
+
+// 2026-10-14 Storm Gust -20% vs mobs/bosses (player + roguelike proxy caster = 3 BL_PC|BL_MOB) only on restricted zone 8 (4096) = roguelike instance (setmapflag mf_restricted 8)
+WZ_STORMGUST,3,4096,0,-20,-20,0

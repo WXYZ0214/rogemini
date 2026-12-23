@@ -1,0 +1,163 @@
+//============================================================================
+//= 整形師
+//= 換髮型/髮色/衣服染色：服裝染色兌換券 6046 x1(可先看樣式再確認扣券)
+//= 變性：10000000 Zeny(changecharsex，強制下線後生效)
+//= 髮型/髮色範圍對齊 conf/battle/client.conf getbattleflag
+//= 座標：prontera 151,216
+//= 對話本體在 F_Stylist：NPC 與 6046 背包點擊（item_db Script callfunc）共用
+//============================================================================
+
+function	script	F_Stylist	{
+	.@ticket = 6046;
+	.@sex_cost = 10000000;
+
+	mes "[整形師]";
+	mes "我可以幫你改髮型、髮色、衣服顏色，";
+	mes "也可以進行變性手術。";
+	mes " ";
+	mes "換髮型/髮色/衣服染色需 ^0000FF服裝染色兌換券^000000 x1";
+	mes "變性需 ^FF000010,000,000 Zeny^000000";
+	next;
+	switch (select("換髮型:換髮色:衣服染色:變性:離開")) {
+	case 1:
+		callsub S_Style, LOOK_HAIR, getbattleflag("max_hair_style"), .@ticket, "髮型";
+		end;
+	case 2:
+		callsub S_Style, LOOK_HAIR_COLOR, getbattleflag("max_hair_color"), .@ticket, "髮色";
+		end;
+	case 3:
+		.@cmax = getbattleflag("max_cloth_color");
+		.@note$ = "";
+		if ((eaclass()&EAJ_THIRDMASK) == EAJ_MECHANIC) {
+			if (.@cmax > 3)
+				.@cmax = 3;
+			.@note$ = "機工匠系染色僅提供 0~3（魔導機甲染色限制）。";
+			if (getlook(LOOK_CLOTHES_COLOR) > 3) {
+				mes "[整形師]";
+				mes "機工匠系衣服染色僅提供 0~3，";
+				mes "你目前的顏色編號為 " + getlook(LOOK_CLOTHES_COLOR) + "，";
+				mes "穿魔導機甲可能造成客戶端錯誤。";
+				mes "可免費改回 0。";
+				next;
+				if (select("免費改回 0:不用，繼續染色") == 1) {
+					setlook LOOK_CLOTHES_COLOR, 0;
+					mes "[整形師]";
+					mes "已改回 0。";
+					close;
+				}
+			}
+		}
+		callsub S_Style, LOOK_CLOTHES_COLOR, .@cmax, .@ticket, "衣服顏色", getbattleflag("min_cloth_color"), .@note$;
+		end;
+	case 4:
+		break;
+	case 5:
+		mes "[整形師]";
+		mes "有需要再來找我。";
+		close;
+	}
+
+	mes "[整形師]";
+	mes "變性手術費用為 ^FF000010,000,000 Zeny^000000。";
+	mes "完成後會立即強制下線，";
+	mes "請重新登入後才會生效。";
+	mes " ";
+	mes "若角色為舞者/冷笑舞者/";
+	mes "吟遊詩人/搞笑藝人，技能會被重置。";
+	mes " ";
+	mes "目前性別：" + (Sex ? "男" : "女");
+	mes "持有 Zeny：^0000FF" + Zeny + "^000000";
+	next;
+	if (select("確定變性:取消") == 2) {
+		mes "[整形師]";
+		mes "已取消。";
+		close;
+	}
+	if (Zeny < .@sex_cost) {
+		mes "[整形師]";
+		mes "Zeny 不足，無法變性。";
+		close;
+	}
+	close2;
+	set Zeny, Zeny - .@sex_cost;
+	changecharsex;
+	end;
+
+S_Style:
+	.@look = getarg(0);
+	.@max = getarg(1);
+	.@ticket = getarg(2);
+	.@what$ = getarg(3);
+	.@min = getarg(4, 1);
+	.@note$ = getarg(5, "");
+
+	if (.@max < .@min) {
+		mes "[整形師]";
+		mes "目前無法變更" + .@what$ + "。";
+		close;
+	}
+	if (countitem(.@ticket) < 1) {
+		mes "[整形師]";
+		mes "需要 ^0000FF服裝染色兌換券^000000 x1。";
+		mes "可至線上積分商店兌換，售價 10 點。";
+		close;
+	}
+
+	.@revert = getlook(.@look);
+	.@style = .@revert;
+	if (.@style < .@min)
+		.@style = .@min;
+	if (.@style > .@max)
+		.@style = .@max;
+
+	mes "[整形師]";
+	mes "請先挑選" + .@what$ + "，滿意後再確認扣券。";
+	mes "範圍：" + .@min + " ~ " + .@max;
+	if (.@note$ != "")
+		mes .@note$;
+	mes "目前券數：^0000FF" + countitem(.@ticket) + "^000000";
+	next;
+
+	while (1) {
+		setlook .@look, .@style;
+		message strcharinfo(0), .@what$ + " 編號 " + .@style + " / " + .@max;
+		switch (select("下一個:上一個:跳至編號:確定使用券:取消還原")) {
+		case 1:
+			.@style = (.@style != .@max) ? .@style + 1 : .@min;
+			break;
+		case 2:
+			.@style = (.@style != .@min) ? .@style - 1 : .@max;
+			break;
+		case 3:
+			message strcharinfo(0), "請輸入 " + .@min + " 到 " + .@max + " 的編號。";
+			input .@style, .@min, .@max;
+			break;
+		case 4:
+			if (countitem(.@ticket) < 1) {
+				setlook .@look, .@revert;
+				mes "[整形師]";
+				mes "券不足，已還原外貌。";
+				close;
+			}
+			close2;
+			delitem .@ticket, 1;
+			setlook .@look, .@style;
+			dispbottom "[整形師] 已更換" + .@what$ + "，編號 " + .@style + "。";
+			end;
+		case 5:
+			setlook .@look, .@revert;
+			mes "[整形師]";
+			mes "已還原外貌。";
+			close;
+		}
+	}
+	end;
+}
+
+prontera,151,216,3	script	整形師	122,{
+	callfunc "F_Stylist";
+	end;
+OnInit:
+	waitingroom "整形師", 0;
+	end;
+}

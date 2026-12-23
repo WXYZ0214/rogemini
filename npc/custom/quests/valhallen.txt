@@ -1,0 +1,193 @@
+//===== rAthena Script =======================================
+//= Valhallen / God Artifact Craft (Barter-style menu)
+//= Display name: Shenqi Craft Master; waitingroom: Shenqi Craft
+//= Recipes keep official FAQ materials (Euphy/Jey mix list)
+//============================================================
+
+// 2026-12-13 item names in zh-TW (client iteminfo); do NOT touch item_db Name
+function	script	F_ValhallenCnName	{
+	switch (getarg(0)) {
+		case 726: return "藍寶石";
+		case 727: return "白寶石";
+		case 994: return "火靈原石";
+		case 996: return "風靈原石";
+		case 1161: return "神器 三十二朔月";
+		case 1166: return "龍牙劍";
+		case 1473: return "大巫師之杖";
+		case 1522: return "昏迷之錘";
+		case 1530: return "雷神之錘";
+		case 2115: return "巴基力亞鋼盾";
+		case 2357: return "巴基力的鎧甲";
+		case 2383: return "布林喜德";
+		case 2406: return "戰士長靴";
+		case 2410: return "史雷普尼爾之靴";
+		case 2513: return "薄紗圍巾";
+		case 2541: return "阿斯富力咖";
+		case 2603: return "體力項鏈";
+		case 2627: return "皮帶";
+		case 2629: return "雷神腰帶";
+		case 2630: return "女神頸鍊";
+		case 7058: return "魔法鐵鏈";
+		case 7073: return "菲力亞寶石";
+		case 7074: return "拖爾的鐵手套";
+		case 7075: return "拷問器具";
+		case 7076: return "未知的鋸齒輪子";
+		case 7077: return "銀飾品";
+		case 7078: return "巴基力的憤怒";
+		case 7079: return "天使翅膀羽毛";
+		case 7080: return "貓腳步聲音";
+		case 7081: return "女人的鬍鬚";
+		case 7082: return "石頭的根";
+		case 7083: return "魚的靈魂";
+		case 7084: return "鳥的口水";
+		case 7085: return "熊的筋";
+		case 7087: return "靈魂的呼吸聲音";
+		case 7088: return "雪的結晶";
+		case 7089: return "爆風雨的徵兆";
+		case 7090: return "安靜的水波";
+		case 7091: return "海浪雕像";
+		case 7092: return "空氣雕像";
+		case 7510: return "巴哈拉的花";
+		case 7830: return "女神的眼淚";
+		case 7831: return "巴基力的象徵";
+		case 7832: return "布林喜德的鎧甲一角";
+		case 7833: return "英雄的遺骸";
+		case 7834: return "安德巴里的戒指";
+		case 7835: return "黃昏的光芒";
+		case 7836: return "黎明的清水";
+		case 7837: return "冰冷的月光";
+		case 7838: return "黑螢螢的星光";
+		case 12735: return "古代盧恩原石";
+		case 12736: return "神秘盧恩原石";
+	}
+	return getitemname(getarg(0));
+}
+
+prontera,143,131,5	script	神器製作大師	811,{
+	mes "[神器製作大師]";
+	mes "這裡以^3355FF以物易物^000000方式製作神器。";
+	mes "湊齊材料即可兌換對應的瓦爾哈拉物品。";
+	mes "請選擇想兌換的目標：";
+	next;
+	switch(select("雷神之錘:史雷普尼爾之靴:女神頸鍊:魔法鐵鏈:雷神腰帶:阿斯富力咖:布林喜德:海爾伯樂神盾:耶夢加得法杖:神奇金屬:盧恩魔力精髓:神器 三十二朔月:瓦爾哈拉之心●布林喜德:離開")) {
+		case 1:
+			mes "[神器製作大師]";
+			mes "^3355FF雷神之錘^000000 是索爾的強大戰鎚。";
+			setarray .@Items[0],1530,1522,2,984,20,985,5,969,40,7074,2,7075,4,7078,5,7091,5,7089,5;
+			break;
+		case 2:
+			mes "[神器製作大師]";
+			mes "^3355FF史雷普尼爾之靴^000000 是以奧丁的戰馬為藍本製作的靴子。";
+			setarray .@Items[0],2410,2406,2,969,20,985,10,7076,3,7079,5,7083,3,7086,4,7087,3;
+			break;
+		case 3:
+			mes "[神器製作大師]";
+			mes "^3355FF女神頸鍊^000000 是美之女神芙蕾雅的魔法項鍊。";
+			setarray .@Items[0],2630,2603,1,726,2,722,3,727,10,724,5,969,20,7073,4,7077,4,7088,3,7090,3,7092,3;
+			break;
+		case 4:
+			mes "[神器製作大師]";
+			mes "^3355FF魔法鐵鏈^000000 是一條輕便卻堅韌的繩索，是製作^3355FF雷神腰帶^000000所需的材料";
+			setarray .@Items[0],7058,7080,4,7081,5,7082,4,7084,3,7085,3;
+			break;
+		case 5:
+			mes "[神器製作大師]";
+			mes "^3355FF雷神腰帶^000000 是索爾的強力腰帶。";
+			setarray .@Items[0],2629,7058,1,2627,1,969,20,726,10,984,10;
+			break;
+		case 6:
+			mes "[神器製作大師]";
+			mes "^3355FF阿斯富力咖^000000 是眾神之光。";
+			setarray .@Items[0],2541,7835,1,7836,1,7837,1,7838,1,2513,1,7063,100,7291,10,7293,10,985,20;
+			break;
+		case 7:
+			mes "[神器製作大師]";
+			mes "^3355FF布林喜德^000000 是戰士的鎧甲。";
+			setarray .@Items[0],2383,7830,1,7831,1,7832,1,7833,1,7834,1,7510,100,2357,1,969,10,985,20;
+			break;
+		case 8:
+			mes "[神器製作大師]";
+			mes "^3355FF海爾伯樂神盾^000000 以確保戰士勝利的女武神之名命名。";
+			setarray .@Items[0],2181,6595,2,6596,1,6594,4,6597,3,6602,1,6604,1,6605,1,2115,1;
+			break;
+		case 9:
+			mes "[神器製作大師]";
+			mes "^3355FF耶夢加得法杖^000000 以其毒殺敵人的能力而聞名。";
+			setarray .@Items[0],2020,6603,4,6599,1,6598,1,6601,4,6600,1,6604,1,6605,1,1473,1;
+			break;
+		case 10:
+			mes "[神器製作大師]";
+			mes "製作^3355FF耶夢加得法杖^000000和^3355FF海爾伯樂神盾^000000需要^3355FF神奇金屬^000000。";
+			setarray .@Items[0],6605,984,50,985,50;
+			break;
+		case 11:
+			mes "[神器製作大師]";
+			mes "製作^3355FF耶夢加得法杖^000000和^3355FF海爾伯樂神盾^000000需要^3355FF盧恩魔力精髓^000000。";
+			setarray .@Items[0],6604,12735,200,12736,100;
+			break;
+		case 12:
+			mes "[神器製作大師]";
+			mes "^3355FF神器 三十二朔月^000000 是傳說中的巴魯蒙克神劍。";
+			setarray .@Items[0],1161,1166,1,984,20,985,10,969,40,7078,5,7075,4,7089,5,7091,5,994,10,995,10,996,10,997,10;
+			break;
+		case 13:
+			mes "[神器製作大師]";
+			mes "^3355FF瓦爾哈拉之心●布林喜德^000000 是經由布林喜德鍛造升級的新神器鎧甲。";
+			setarray .@Items[0],450187,2383,1,7510,200,2357,3;
+			break;
+		default:
+			close;
+	}
+
+	mes "^FF0000以物易物所需材料：^000000";
+	set .@itemmissing,0;
+	for(set .@i,1; .@i<getarraysize(.@Items); set .@i,.@i+2) {
+		set .@amount,.@Items[.@i+1];
+		set .@id,.@Items[.@i];
+		mes " ~ "+.@amount+"x "+((countitem(.@id)<.@amount)?("^dd3355"):("^33dd55"))+callfunc("F_ValhallenCnName",.@id)+((getitemslots(.@id)>0)?" ["+getitemslots(.@id)+"]":"")+"^000000";
+		if (countitem(.@id) < .@amount)
+			set .@itemmissing,1;
+	}
+	if (.@itemmissing) {
+		next;
+		mes "[神器製作大師]";
+		mes "材料不足，請湊齊後再來兌換。";
+		close;
+	}
+	next;
+	mes "[神器製作大師]";
+	mes "確定用上述材料兌換";
+	mes "^3355FF"+callfunc("F_ValhallenCnName",.@Items[0])+"^000000 ×1 嗎？";
+	next;
+	if(select("確定兌換:取消")==2) {
+		mes "[神器製作大師]";
+		mes "若改變主意，再來找我。";
+		close;
+	}
+	if (!checkweight(.@Items[0],1)) {
+		mes "[神器製作大師]";
+		mes "負重或背包空間不足，請整理後再來。";
+		close;
+	}
+	// Second check before delete
+	for(set .@i,1; .@i<getarraysize(.@Items); set .@i,.@i+2) {
+		set .@amount,.@Items[.@i+1];
+		set .@id,.@Items[.@i];
+		if (countitem(.@id) < .@amount)
+			close;
+	}
+	for(set .@i,1; .@i<getarraysize(.@Items); set .@i,.@i+2) {
+		set .@amount,.@Items[.@i+1];
+		set .@id,.@Items[.@i];
+		delitem .@id, .@amount;
+	}
+	getitem .@Items[0],1;
+	mes "[神器製作大師]";
+	mes "兌換成功！獲得^3355FF"+callfunc("F_ValhallenCnName",.@Items[0])+"^000000 ×1。";
+	mes "願它好好侍奉你。";
+	close;
+
+OnInit:
+	waitingroom "神器製作", 0;
+	end;
+}

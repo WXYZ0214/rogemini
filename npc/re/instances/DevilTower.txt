@@ -1,0 +1,2311 @@
+//===== rAthena Script =======================================
+//= Devil Tower
+//===== Description: =========================================
+//= [Walkthrough Conversion]
+//= Devil Tower Instance
+//===== Changelogs: ==========================================
+//= 1.0 First version. [Capuche]
+//============================================================
+
+dali02,134,119,5	script	歷史學家謝普#tnm01::Historian Shep#tnm01	4_F_NOVICE,{
+	if (BaseLevel < 130) {
+		mes "[謝普]";
+		mes "你要志願探索魔神之塔嗎？";
+		mes "那裡極度危險，你至少需要 ^4d4dff130 級^000000。";
+		next;
+		mes "[謝普]";
+		mes "等你變強後再回來好嗎？";
+		mes "你懂我的意思吧？";
+		close;
+	}
+	if (checkquest(7577,PLAYTIME) >= 0) erasequest 7577; // FreeRO daily-count: no cooldown
+	switch( checkquest(7577,PLAYTIME) ) {// daily timer
+	case -1:
+		break;
+	case 0:
+	case 1:
+		mes "[謝普]";
+		mes "你這麼快又想探索了？";
+		mes "你的身體需要從時光旅行中恢復。";
+		next;
+		mes "[謝普]";
+		mes "休息一天，明天再來吧！";
+		mes "明白嗎？";
+		close;
+	case 2:
+		mes "[謝普]";
+		mes "你休息得夠久了嗎？";
+		mes "我今天排定要探索了！";
+		mes "我一直在等探險隊的成員！";
+		erasequest 7577;// Space distortion
+		devil_tower_can_reenter = 0;
+		devil_tower_enter = 0;
+		next;
+		mes "!- 通知 -!";
+		mes "你現在可以再次進入魔神之塔了。";
+		close;
+	}
+	if (isbegin_quest(7576) > 0) {// instance completed
+		mes "[謝普]";
+		mes "所以時間與空間似乎在那裡交會了？";
+		mes "時光旅行竟然是可能的，真是令人驚嘆。";
+		next;
+		mes "[謝普]";
+		mes "你的情報就只有這些嗎？";
+		mes "你做得很好。";
+		mes "期待你有更多發現！";
+		setquest 7577;// Space distortion
+		erasequest 7568;// Explore the tower
+		erasequest 7571;// Tower Expedition
+		erasequest 7574;// Thanatos Tower
+		erasequest 7576;// Morocc castle seal
+		getexp 450000,450000;
+		devil_tower_can_reenter = 0;
+		devil_tower_enter = 0;
+		mes "請明天再來！";
+		close;
+	}
+	if (isbegin_quest(7574) > 0) {// failed after seal
+		mes "[謝普]";
+		mes "喔，你回來得也太快了……";
+		mes "好，我知道發生什麼事了。";
+		next;
+		mes "[謝普]";
+		mes "你的情報就只有這些嗎？";
+		mes "你做得很好。";
+		mes "期待你有更多發現！";
+		setquest 7577;// Space distortion
+		erasequest 7568;// Explore the tower
+		erasequest 7571;// Tower Expedition
+		erasequest 7574;// Thanatos Tower
+		getexp 300000,300000;
+		devil_tower_can_reenter = 0;
+		devil_tower_enter = 0;
+		mes "請明天再來！";
+		close;
+	}
+	if (isbegin_quest(7571) > 0) {// failed at stair 2 tnm1
+		mes "[謝普]";
+		mes "喔，你回來了。";
+		mes "讓我想想……你是說這座塔有一條通往魔界的通道。";
+		next;
+		mes "[謝普]";
+		mes "你的情報就只有這些嗎？";
+		mes "你做得很好。";
+		mes "期待你有更多發現！";
+		setquest 7577;// Space distortion
+		erasequest 7568;// Explore the tower
+		erasequest 7571;// Tower Expedition
+		if (isbegin_quest(7572)) erasequest 7572;// Lucile...?
+		if (isbegin_quest(7573)) erasequest 7573;// Magic Swordman Thanatos
+		getexp 200000,200000;
+		devil_tower_can_reenter = 0;
+		devil_tower_enter = 0;
+		mes "請明天再來！";
+		close;
+	}
+	switch( checkquest(7568,PLAYTIME) ) {// entrance timer - 1h30 to enter
+	case -1:
+		mes "[謝普]";
+		mes "你要志願探索魔神之塔嗎？我一直都在等你這種人！";
+		next;
+		mes "[謝普]";
+		mes "終於有人可以為我揭開這座塔的謎團了。";
+		mes "到目前為止都沒有人自願，我都快擔心死了。";
+		next;
+		mes "[謝普]";
+		mes "在塔裡發現的任何事都請回報給我。";
+		mes "情報越詳細～我付的 Zeny 就越多！";
+		next;
+		mes "[謝普]";
+		mes "那邊的拉菲妮學者會用這個時光裝置開啟次元裂縫。";
+		mes "它還不穩定，所以你的探索時間會有限制。";
+		next;
+		mes "[謝普]";
+		mes "如果你意外被彈回這裡，請盡快返回。";
+		mes "能否再次進入，取決於你的速度夠不夠快。";
+		next;
+		mes "[謝普]";
+		mes "但若時間用完，通往塔的入口就會消失。";
+		mes "所以你要自願參加嗎？";
+		next;
+		if (select( "自願報名", "不用了，謝謝" ) == 2) {
+			mes "[謝普]";
+			mes "喔，真可惜";
+			mes "我想我也沒辦法了。";
+			mes "我只好另找其他人……";
+			close;
+		}
+		mes "[謝普]";
+		mes "謝謝你。";
+		mes "好，集合你的隊伍，記得把發現回報給我。";
+		next;
+		mes "[謝普]";
+		mes "^4d4dff探索時限是為了你的安全^000000！";
+		setquest 7568;// Explore the tower
+		close;
+	case 0:
+	case 1:
+		if (devil_tower_can_reenter == 0)// player can re-enter
+			break;
+		// fall through
+	case 2:
+		mes "[謝普]";
+		mes "你似乎遲到了。";
+		mes "你花了異常久的時間。";
+		mes "……";
+		mes "你的情報我一點也用不上。";
+		next;
+		mes "[謝普]";
+		mes "我們也無能為力。";
+		mes "之後還會有其他探險的機會。";
+		setquest 7577;// Space distortion
+		erasequest 7568;
+		if (isbegin_quest(7569)) erasequest 7569;// Treat the injured
+		if (isbegin_quest(7570)) erasequest 7570;// Destroy the demons
+		devil_tower_can_reenter = 0;
+		devil_tower_enter = 0;
+		close;
+	}
+	mes "[謝普]";
+	mes "首先，你需要在閘門預約排隊。";
+	mes "拉菲妮學者阿蒂會幫你預約排隊。";
+	next;
+	mes "[謝普]";
+	mes "時間有限，因為次元裂縫還不穩定。";
+	mes "探索請速戰速決。";
+	next;
+	mes "[謝普]";
+	mes "獎勵會依你的時間而有所不同。";
+	mes "祝好運！";
+	next;
+	if (select( "相信我！", "取消我的預約" ) == 1) {
+		mes "[謝普]";
+		mes "我相信你在這些限制下也能搞定。";
+		mes "我相信你！";
+		close;
+	}
+	if (devil_tower_enter == 1) {
+		mes "[謝普]";
+		mes "你似乎對探索感到疲累了。";
+		mes "^4d4dff如果現在取消，一天後才能再次挑戰。^000000";
+		mes "可以嗎？";
+		next;
+		if (select( "好，取消。", "等等，不要取消！" ) == 2) {
+			mes "[謝普]";
+			mes "好，我不取消了。";
+			close;
+		}
+		mes "[謝普]";
+		mes "真的。";
+		mes "那麼，明天再來吧。";
+		setquest 7577;// Space distortion
+		erasequest 7568;
+		if (isbegin_quest(7569)) erasequest 7569;// Treat the injured
+		if (isbegin_quest(7570)) erasequest 7570;// Destroy the demons
+		devil_tower_enter = 0;
+		devil_tower_can_reenter = 0;
+		close;
+	}
+	mes "[謝普]";
+	mes "真的嗎？";
+	mes "聽完這麼多說明之後？";
+	erasequest 7568;// Explore the tower
+	close;
+}
+
+dali02,137,121,3	script	魔法學者阿蒂#tnm::Magic Scholar Artie#tnm	4_M_FAIRYKID6,{
+	.@party_id = getcharid(1);
+	if (.@party_id == 0) {
+		mes "[阿蒂]";
+		mes "我們剛離開畢弗羅斯特，就來玩得開心點吧。";
+		mes "不要嗎？";
+		mes "你是來應徵志願者的？";
+		mes "這次探險你最好組個隊伍。";
+		next;
+		mes "[阿蒂]";
+		mes "別冒不必要的險，好嗎？";
+		close;
+	}
+	if (is_party_leader() == false) {
+		mes "[阿蒂]";
+		mes "把探險隊長帶來。";
+		mes "魔神之塔不是可以獨自造訪的地方。";
+		mes "把負責人帶來。";
+		close;
+	}
+	if (devil_tower_enter == 1) {
+		mes "[阿蒂]";
+		mes "你已經透過連接進入過了。";
+		mes "再次連接那個空間？我辦不到。";
+		close;
+	}
+	switch( checkquest(7568,PLAYTIME) ) {
+	case 0:
+	case 1:
+		break;
+	case -1:
+	case 2:
+		mes "[阿蒂]";
+		mes "唔……除非是排定的探索時間，否則很難連接上。";
+		mes "更別說還非常危險。";
+		close;
+	}
+	mes "[阿蒂]";
+	mes "你是來志願探索魔神之塔的嗎？";
+	mes "要我啟動次元裝置嗎？";
+	next;
+	mes "[阿蒂]";
+	mes "快做決定，你在裡面的時間是有限的。";
+	next;
+	if (select( "好，啟動裝置。", "請等一下。" ) == 2) {
+		mes "[阿蒂]";
+		mes "你的探索時間正在減少。";
+		mes "時間非常重要。";
+		mes "你還在等什麼？";
+		close;
+	}
+	mes "[阿蒂]";
+	mes "次元裝置已啟動。";
+	mes "運氣好的話，你可以很快完成。";
+	mes "我期待聽到好消息。";
+	instance_create("Devil's Tower");
+	close;
+}
+
+dali02,141,120,3	script	次元裝置#tnm0::Dimensional Device#tnm0	PORTAL,{
+	if (devil_tower_can_reenter == 1) {// can't re-enter
+		mes "[阿蒂]";
+		mes "喂，喂";
+		mes "現在透過裝置把你們送過去有困難。";
+		mes "我們今天就探索到這裡，改天再來吧。";
+		close;
+	}
+	switch( checkquest(7568,PLAYTIME) ) {
+	case 0:
+	case 1:
+		break;
+	case -1:
+	case 2:
+		mes "[阿蒂]";
+		mes "聽著，很抱歉，除了指定時間外一律禁止進入，魔神之塔很危險。";
+		close;
+	}
+	mes "[阿蒂]";
+	mes "對，這就是次元裝置。";
+	mes "它是用來穿越時間的。";
+	mes "你離開後就很難再進去了。";
+	next;
+	mes "[阿蒂]";
+	mes "不過別擔心，我可是天才學者～";
+	mes "總之，準備好進入了嗎？";
+	next;
+	if (select( "進入裝置。", "住手。" ) == 2) {
+		mes "[阿蒂]";
+		mes "好的。";
+		mes "從你啟動裝置算起，似乎已經過了相當長的時間。我說得對嗎？";
+		close;
+	}
+	.@md_name$ = "Devil's Tower";
+	switch( instance_enter(.@md_name$) ) {
+	case IE_OTHER:
+		mes "發生未知錯誤。";
+		close;
+	case IE_NOINSTANCE:
+		mes "[謝普]";
+		mes "進入前必須先啟動次元裝置。";
+		mes "裝置似乎還沒啟動。";
+		next;
+		mes "[謝普]";
+		mes "請跟魔法學者阿蒂交談，取得啟動授權。";
+		close;
+	case IE_NOMEMBER:
+		mes "[阿蒂]";
+		mes "只有組隊的探險隊才能獲准探索魔神之塔。";
+		mes "請確認你已準備就緒。";
+		close;
+	case IE_OK:
+		mapannounce "dali02", "隊伍「" + getpartyname( getcharid(1) ) + "」的成員 " + strcharinfo(0) + " 進入了副本「" + .@md_name$ + "」。", bc_map,0xFF99;
+		// warp "1@tnm1",50,104;
+		devil_tower_enter = 1;
+		end;
+	}
+}
+
+dali02,134,112,3	script	#tnmtks01	HIDDEN_WARP_NPC,3,3,{
+	end;
+OnTouch_:
+	disablenpc "#tnmtks01";
+	initnpctimer;
+	end;
+OnTimer1000:
+	npctalk "阿蒂 : 喂，就是你！你的研究進展如何啊？", "Magic Scholar Artie#tnm";
+	end;
+OnTimer3000:
+	npctalk "謝普 : 誰是你喊的「就是你」？你不過是隻灰扑扑的小妖精！", "Historian Shep#tnm01";
+	end;
+OnTimer6000:
+	npctalk "阿蒂 : 灰扑扑的小什麼？我告訴你，我的基因比你們人類優越多了，你這隻猿猴！", "Magic Scholar Artie#tnm";
+	end;
+OnTimer9000:
+	npctalk "謝普 : 我管你說什麼？我們的小孩都比你們這些小不點妖精大隻！", "Historian Shep#tnm01";
+	end;
+OnTimer12000:
+	npctalk "謝普 : 以為當了魔法學者就了不起嗎？", "Historian Shep#tnm01";
+	end;
+OnTimer14000:
+	npctalk "阿蒂 : 你懂什麼，人類。再提醒我一次，是誰找到這座塔的入口？", "Magic Scholar Artie#tnm";
+	end;
+OnTimer18000:
+	npctalk "謝普 : （嘆氣）……是……是你。", "Historian Shep#tnm01";
+	end;
+OnTimer21000:
+	npctalk "阿蒂 : 是……是你？我結巴了嗎？那算出這座塔所連接的次元裂縫公式的又是誰？", "Magic Scholar Artie#tnm";
+	end;
+OnTimer24000:
+	npctalk "謝普 : 是，是你，都是你！", "Historian Shep#tnm01";
+	end;
+OnTimer27000:
+	npctalk "阿蒂 : 那你應該不會再質疑我有多聰明了吧？", "Magic Scholar Artie#tnm";
+	end;
+OnTimer30000:
+	npctalk "謝普 : 好啦好啦。我需要一位冒險者替我們探索那座塔。", "Historian Shep#tnm01";
+	end;
+OnTimer33000:
+	npctalk "謝普 : 沒有人自願，因為大家都說太危險了！", "Historian Shep#tnm01";
+	end;
+OnTimer36000:
+	npctalk "阿蒂 : 沒有志願者？拜託，發揮你鼓舞人心的本事，找個人來吧。", "Magic Scholar Artie#tnm";
+	end;
+OnTimer37000:
+	emotion ET_KIK, getnpcid(0, "Magic Scholar Artie#tnm");
+	end;
+OnTimer39000:
+	npctalk "謝普 : 喂喂喂！！現在招募探索魔神之塔的新成員！", "Historian Shep#tnm01";
+	end;
+OnTimer42000:
+	npctalk "謝普 : 快來吧！現在正是有機會與惡名昭彰的魔神魔羅克麾下爪牙面對面的好時機！", "Historian Shep#tnm01";
+	end;
+OnTimer45000:
+	npctalk "阿蒂 : 你確定該這樣說嗎？可能你的招募話術需要再磨練一下……", "Magic Scholar Artie#tnm";
+	stopnpctimer;
+	enablenpc "#tnmtks01";
+	end;
+}
+
+// Entrance
+1@tnm1,50,104,0	script	#event01	HIDDEN_WARP_NPC,1,1,{
+	end;
+OnTouch:
+	disablenpc instance_npcname("#event01");
+	initnpctimer;
+	end;
+OnTimer2000:
+	npctalk "海姆軍官 : 這是緊急狀況……情況怎麼樣了？", instance_npcname("Officer Heim#heim0");
+	end;
+OnTimer5000:
+	npctalk "散兵 : 下一層就是最高層了……但惡魔實在太多了……", instance_npcname("A tirailleur#tnm01");
+	end;
+OnTimer6000:
+	emotion ET_THINK, getnpcid(0, instance_npcname("Officer Heim#heim0"));
+	end;
+OnTimer8000:
+	npctalk "散兵 : 以我們的人數根本不可能突破。", instance_npcname("A tirailleur#tnm01");
+	emotion ET_PROFUSELY_SWEAT, getnpcid(0, instance_npcname("A tirailleur#tnm01"));
+	end;
+OnTimer11000:
+	npctalk "海姆軍官 : 現在還有多少士兵活著？支援隊什麼時候到？", instance_npcname("Officer Heim#heim0");
+	end;
+OnTimer12000:
+	emotion ET_THINK, getnpcid(0, instance_npcname("An aide#tnm02"));
+	end;
+OnTimer16000:
+	npctalk "副官 : 根本叫不到足夠的兵力……", instance_npcname("An aide#tnm02");
+	end;
+OnTimer17000:
+	npctalk "副官 : 好消息是惡魔們停止攻擊了。", instance_npcname("An aide#tnm02");
+	end;
+OnTimer21000:
+	npctalk "海姆軍官 : 我們不能一直卡在這裡沒辦法前進。惡魔為什麼停止攻擊？", instance_npcname("Officer Heim#heim0");
+	end;
+OnTimer24000:
+	npctalk "散兵 : 樓上似乎發生了什麼事……", instance_npcname("A tirailleur#tnm01");
+	end;
+OnTimer26000:
+	disablenpc instance_npcname("Officer Heim#heim0");
+	enablenpc instance_npcname("Officer Heim#heim");
+	npctalk "海姆軍官 : 你們是誰？", instance_npcname("Officer Heim#heim");
+	stopnpctimer;
+	end;
+}
+
+1@tnm1,57,112,5	script	海姆軍官#heim0::Officer Heim#heim0	4_TOWER_05,{ end; }
+
+1@tnm1,56,110,3	script	海姆軍官#heim::Officer Heim#heim	4_TOWER_05,{
+	if (is_party_leader() == false) {
+		mes "[海姆軍官]";
+		mes "是誰帶你們來這裡的？";
+		mes "我只跟代表說話。";
+		close;
+	}
+	switch('devil_tower) {
+	case 0:
+		mes "[海姆軍官]";
+		mes "支援士兵？那你們為什麼只是站在那裡？";
+		npctalk "海姆軍官 : 支援士兵？那你們為什麼只是站在那裡？";
+		next;
+		select("現在就去？");
+		if (is_party_leader() == true && 'devil_tower == 0) {
+			enablenpc instance_npcname("Healer Fama#feima");
+			'devil_tower = 1;
+		}
+		mes "[治療師法瑪]";
+		mes "指揮官請幫幫我。我一個人忙不過來～！";
+		npctalk "治療師法瑪 : 指揮官請幫幫我。我一個人忙不過來～！", instance_npcname("Healer Fama#feima");
+		next;
+		mes "[海姆軍官]";
+		mes "你聽到了嗎？";
+		mes "幫法瑪照顧受傷的士兵。";
+		mes "法瑪會給你急救包，用它來幫助傷者。";
+		close2;
+		setpcblock PCBLOCK_NPC, true;
+		npctalk "海姆軍官 : 你聽到了嗎？";
+		sleep2 2000;
+		npctalk "海姆軍官 : 幫法瑪照顧受傷的士兵。";
+		sleep2 2000;
+		npctalk "治療師法瑪 : 好～你要幫我嗎？過來領取急救包～！";
+		setpcblock PCBLOCK_NPC, false;
+		end;
+	case 1:
+		mes "[海姆軍官]";
+		mes "當務之急是協助法瑪治療受傷的士兵。";
+		mes "即使環境再糟，也請盡全力。";
+		close;
+	default:
+		mes "[海姆軍官]";
+		mes "幸運的是，目前還沒有人死亡。";
+		mes "我不想看到我的士兵死去。";
+		close;
+	}
+}
+
+1@tnm1,47,109,3	script	治療師法瑪#feima::Healer Fama#feima	4_TOWER_10,{
+	if ('devil_tower == 1) {
+		if (countitem(7641) < 1) {
+			mes "[治療師法瑪]";
+			mes "請用這個急救包治療傷者。";
+			mes "並不難，照著指示做就行。";
+			next;
+			mes "[治療師法瑪]";
+			mes "我們的補給不足，所以我一次只能給一份。";
+			mes "抱歉，用完了請再跟我拿。";
+			if ('devil_tower == 1)
+				getitem 7641,1;// Medical_Cure_Box
+			close;
+		}
+		mes "[治療師法瑪]";
+		mes "抱歉……目前補給不順，我一次只能提供一份急救包。";
+		mes "用完了請再跟我拿。";
+		close;
+	}
+	mes "[治療師法瑪]";
+	mes "呼……好了，現在可以休息一下了。";
+	mes "非常感謝！";
+	close;
+}
+
+1@tnm1,39,114,3	script	Injured Soldier#1_1	4_TOWER_01,3,3,{
+	if ('devil_tower != 1)
+		end;
+	if (countitem(7641) < 1) {
+		mes "治療這名傷兵需要 1 份急救包。";
+		close;
+	}
+	mes "這名士兵失去意識，正在呻吟。";
+	mes "要使用急救包嗎？";
+	next;
+	if (select( "使用急救包。", "觀察狀況。" ) == 2) {
+		mes "你決定再多觀察一下傷兵的狀況。";
+		close;
+	}
+	mes "你為士兵施用了急救包。";
+	next;
+	specialeffect EF_SPHERE;
+	progressbar "000000",10;
+	if ('devil_tower == 1) {
+		delitem 7641,1;
+		specialeffect EF_ENTRY;
+		disablenpc();
+		enablenpc instance_npcname( strnpcinfo(1) + "#" + replacestr( strnpcinfo(2), "_1", "" ) );
+		specialeffect EF_ENTRY,AREA, instance_npcname( strnpcinfo(1) + "#" + replacestr( strnpcinfo(2), "_1", "" ) );
+		mes "見效了。";
+		'heal_count++;
+		if ('heal_count == 7) {
+			'devil_tower = 2;
+			npctalk "治療師法瑪 : 刺客？！", instance_npcname("Healer Fama#feima");
+			enablenpc instance_npcname("Lucile#tnm01");
+			enablenpc instance_npcname("Magic Swordman#tnm01");
+			enablenpc instance_npcname("Assassin Huey#tnm01");
+			enablenpc instance_npcname("Assassin Louie#tnm01");
+		}
+	}
+	close;
+
+OnTouch:
+	.@num = atoi( replacestr( strnpcinfo(2), "_1", "" ) );
+	if (.@num == 1)
+		npctalk "受傷的士兵 : 呻吟……";
+	else if (.@num == 2)
+		npctalk "受傷的士兵 : 好痛……";
+	else if (.@num == 3)
+		npctalk "受傷的士兵 : ……啊……啊……";
+	else if (.@num == 4)
+		npctalk "受傷的士兵 : 好痛……";
+	else if (.@num == 5)
+		npctalk "受傷的士兵 : 我不想死……";
+	else if (.@num == 6)
+		npctalk "受傷的士兵 : 好痛～";
+	else
+		npctalk "受傷的士兵 : 呻吟……";
+	end;
+}
+
+1@tnm1,30,120,3	duplicate(Injured Soldier#1_1)	Injured Soldier#2_1	4_TOWER_03,3,3
+1@tnm1,25,117,5	duplicate(Injured Soldier#1_1)	Injured Soldier#3_1	4_TOWER_06,3,3
+1@tnm1,19,118,4	duplicate(Injured Soldier#1_1)	Injured Soldier#4_1	4_TOWER_08,3,3
+1@tnm1,18,110,4	duplicate(Injured Soldier#1_1)	Injured Soldier#5_1	4_TOWER_11,3,3
+1@tnm1,24,104,7	duplicate(Injured Soldier#1_1)	Injured Soldier#6_1	4_TOWER_13,3,3
+1@tnm1,31,110,3	duplicate(Injured Soldier#1_1)	Injured Soldier#7_1	4_TOWER_03,3,3
+
+1@tnm1,39,114,3	script	受傷的士兵#1::Injured Soldier#1	4_TOWER_02,{
+	mes "[受傷的士兵]";
+	mes "呼……現在似乎沒事了。";
+	mes "謝謝你。";
+	close;
+}
+
+1@tnm1,30,120,3	script	受傷的士兵#2::Injured Soldier#2	4_TOWER_04,{
+	mes "[受傷的士兵]";
+	mes "呻吟……讓我死吧。";
+	mes "不，實在太痛了。";
+	close;
+}
+
+1@tnm1,25,117,5	script	受傷的士兵#3::Injured Soldier#3	4_TOWER_07,{
+	mes "[受傷的士兵]";
+	mes "他的意識似乎還很模糊。";
+	mes "讓他休息一下吧。";
+	close;
+}
+
+1@tnm1,19,118,4	script	受傷的士兵#4::Injured Soldier#4	4_TOWER_09,{
+	mes "[受傷的士兵]";
+	mes "我以為我死定了。";
+	mes "但我活下來了！";
+	close;
+}
+
+1@tnm1,18,110,4	script	受傷的士兵#5::Injured Soldier#5	4_TOWER_12,{
+	mes "[受傷的士兵]";
+	mes "我不能死在這裡。我回家後還要向我摯愛的人求婚。";
+	mes "我們一定會幸福的吧？";
+	close;
+}
+
+1@tnm1,24,104,7	script	受傷的士兵#6::Injured Soldier#6	4_TOWER_14,{
+	mes "[受傷的士兵]";
+	mes "我感覺好多了，但還是動不了。";
+	mes "至少我活著已經很幸運了。";
+	close;
+}
+
+1@tnm1,31,110,3	script	受傷的士兵#7::Injured Soldier#7	4_TOWER_04,{
+	mes "[受傷的士兵]";
+	mes "謝謝你。. 謝謝你。.";
+	close;
+}
+
+1@tnm1,61,110,3	script	副官#tnm02::An aide#tnm02	4_M_MOCASS2,{
+	mes "[副官]";
+	mes "數百年前發生的災難，不會再重演了吧？";
+	mes "惡魔為什麼又突然出現了？";
+	close;
+}
+
+1@tnm1,61,113,3	script	散兵#tnm01::A tirailleur#tnm01	4_M_MOCASS1,{
+	mes "[散兵]";
+	mes "你是支援隊的成員嗎？";
+	mes "好。這裡的情況越來越糟了。";
+	mes "很高興你們都來幫忙。";
+	close;
+}
+
+1@tnm1,46,105,5	script	露西爾#tnm01::Lucile#tnm01	4_F_LUCILE,{
+	if (is_party_leader() == false) {
+		cutin "tnm_lucile01.bmp",2;
+		mes "[露西爾]";
+		mes "支援隊由誰負責？";
+		close3;
+	}
+	if ('devil_tower == 2) {
+		.@lucile$ = instance_npcname("Lucile#tnm01");
+		.@heim$ = instance_npcname("Officer Heim#heim");
+		'devil_tower = 3;
+		setpcblock PCBLOCK_NPC, true;
+		cutin "tnm_lucile01.bmp",2;
+		sleep2 1500;
+		npctalk "露西爾 : 我是刺客公會的露西爾。", .@lucile$;
+		sleep2 2000;
+		npctalk "海姆軍官 : 我們的支援是刺客公會？謝謝你們及時趕到。", .@heim$;
+		sleep2 3000;
+		npctalk "露西爾 : 情況似乎不太樂觀。", .@lucile$;
+		sleep2 3000;
+		npctalk "露西爾 : 普隆德拉英勇的騎士們怎麼了？", .@lucile$;
+		sleep2 3000;
+		npctalk "海姆軍官 : 你在嘲諷我嗎？", .@heim$;
+		sleep2 3000;
+		npctalk "露西爾 : 完全沒有。我只是真的想知道。樓上怎麼了？", .@lucile$;
+		sleep2 2500;
+		emotion ET_OHNO, getnpcid(0, .@heim$);
+		sleep2 1000;
+		npctalk "海姆軍官 : 你怎麼知道？沒錯，樓上的惡魔已經停止攻擊了。", .@heim$;
+		sleep2 3000;
+		emotion ET_SMILE, getnpcid(0, .@lucile$);
+		npctalk "露西爾 : 你怎麼看現在的情勢，魔法劍士？", .@lucile$;
+		cutin "tnm_lucile01.bmp",0;
+		sleep2 3000;
+		npctalk "魔法劍士 : 嗯，我去調查看看。", instance_npcname("Magic Swordman#tnm01");
+		cutin "tnm_loki.bmp",2;
+		sleep2 2000;
+		cutin "",255;
+		disablenpc instance_npcname("Magic Swordman#tnm01");
+		sleep2 1000;
+		npctalk "露西爾 : 你怎麼那麼快？", .@lucile$;
+		cutin "tnm_lucile01.bmp",2;
+		sleep2 2000;
+		npctalk "海姆軍官 : 你在做什麼？你獨自去會被殺的！", .@heim$;
+		sleep2 3000;
+		npctalk "露西爾 : 我不是一個人。還有一些沒受傷的士兵！", .@lucile$;
+		sleep2 2500;
+		npctalk "露西爾 : 好，那就請你當我的支援。哈哈哈，是吧杜威？", .@lucile$;
+		sleep2 500;
+		enablenpc instance_npcname("Assassin Dewey#tnm01");
+		enablenpc instance_npcname("#tnm1stepmob");
+		npctalk "杜威 : 好，我來。", instance_npcname("Assassin Dewey#tnm01");
+		'devil_tower = 4;
+		sleep2 500;
+		cutin "",255;
+		disablenpc .@lucile$;
+		disablenpc instance_npcname("Assassin Huey#tnm01");
+		disablenpc instance_npcname("Assassin Louie#tnm01");
+		sleep2 2000;
+		npctalk "海姆軍官 : 他們真是讓人捉摸不透。你知道狀況對吧？掩護他們……", .@heim$;
+		sleep2 2500;
+		npctalk "海姆軍官 : 幫我們對付從樓上下來的惡魔。", .@heim$;
+		setpcblock PCBLOCK_NPC, false;
+		end;
+	}
+}
+
+1@tnm1,52,104,2	duplicate(Officer Heim#heim0)	魔法劍士#tnm01::Magic Swordman#tnm01	4_M_ROKI
+1@tnm1,42,104,4	duplicate(Officer Heim#heim0)	刺客休伊#tnm01::Assassin Huey#tnm01	4_TOWER_15
+1@tnm1,44,101,5	duplicate(Officer Heim#heim0)	刺客路易#tnm01::Assassin Louie#tnm01	4_M_ACROSS
+
+1@tnm1,70,108,3	script	刺客杜威#tnm01::Assassin Dewey#tnm01	4_M_ACROSS,{
+	if ('devil_tower < 4)
+		end;
+	if (isbegin_quest(7569) == 0)
+		setquest 7569;// Treat the injured
+	if (isbegin_quest(7570) == 0)
+		setquest 7570;// Destroy the demons
+	mes "[杜威]";
+	mes "我會帶你到樓上。";
+	mes "路上遇到的惡魔，別忘了全部清掉。";
+	next;
+	if (select( "現在就移動", "我需要更多時間準備。" ) == 2) {
+		mes "[杜威]";
+		mes "做好萬全準備。";
+		close;
+	}
+	mes "[杜威]";
+	mes "小心前行。";
+	close2;
+	warp 'map_tnm1$,91,23;
+	devil_tower_can_reenter = 1;// nb. different from official (condition overcomplicated)
+	end;
+}
+
+// Stairs tnm1
+// spawn inaccurate
+1@tnm1,91,23,0	script	#tnm1stepmob	HIDDEN_WARP_NPC,1,1,{
+	end;
+OnTouch:
+	if ('devil_tower != 4)
+		end;
+	disablenpc instance_npcname("#tnm1stepmob");
+	enablenpc instance_npcname("Assassin Louie#tnm02");
+	enablenpc instance_npcname("Lucile#tnm02");
+	initnpctimer;
+	monster 'map_tnm1$,99,24,"邪影",2939,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW1
+	'mob_id = $@mobid[0];
+	end;
+OnTimer2000:
+	if (unitexists('mob_id) == true)
+		unittalk 'mob_id, "什麼？人類？真敢啊，簡直是瘋了！";
+	end;
+OnTimer5000:
+	monster 'map_tnm1$,103,21,"邪影",2940,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW2
+	unittalk $@mobid[0], "你下定決心了嗎？";
+	monster 'map_tnm1$,103,26,"邪影",2941,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW3
+	unittalk $@mobid[0], "哈哈哈哈……來戰吧！！！";
+	end;
+OnTimer11000:
+	monster 'map_tnm1$,106,25,"邪影",2939,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW1
+	monster 'map_tnm1$,106,27,"邪影",2939,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW1
+	monster 'map_tnm1$,110,20,"邪影",2940,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW2
+	monster 'map_tnm1$,112,24,"邪影",2940,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW2
+	monster 'map_tnm1$,107,22,"邪影",2941,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW3
+	monster 'map_tnm1$,114,24,"邪影",2941,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW3
+	end;
+OnTimer17000:
+	monster 'map_tnm1$,120,20,"邪影",2939,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW1
+	monster 'map_tnm1$,122,23,"邪影",2939,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW1
+	end;
+OnTimer23000:
+	monster 'map_tnm1$,116,25,"邪影",2940,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW2
+	monster 'map_tnm1$,116,21,"邪影",2940,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW2
+	end;
+OnTimer29000:
+	monster 'map_tnm1$,134,21,"邪影",2939,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW1
+	monster 'map_tnm1$,130,25,"邪影",2939,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW1
+	monster 'map_tnm1$,129,27,"邪影",2940,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW2
+	monster 'map_tnm1$,120,27,"邪影",2941,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW3
+	monster 'map_tnm1$,118,22,"邪影",2941,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW3
+	end;
+OnTimer35000:
+	monster 'map_tnm1$,138,27,"邪影",2939,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW1
+	monster 'map_tnm1$,144,23,"邪影",2939,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW1
+	monster 'map_tnm1$,129,20,"邪影",2940,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW2
+	end;
+OnTimer41000:
+	monster 'map_tnm1$,140,24,"邪影",2940,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW2
+	monster 'map_tnm1$,144,20,"邪影",2940,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW2
+	monster 'map_tnm1$,130,27,"邪影",2941,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW3
+	monster 'map_tnm1$,127,24,"邪影",2941,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW3
+	monster 'map_tnm1$,142,27,"邪影",2941,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW3
+	monster 'map_tnm1$,140,22,"邪影",2941,1, instance_npcname("#tnm1stepmob") + "::OnMobDead";	// MM_EVIL_SHADOW3
+	stopnpctimer;
+	end;
+OnMobDead:
+	end;
+}
+
+1@tnm1,158,24,3	script	刺客路易#tnm02::Assassin Louie#tnm02	4_M_ACROSS,{
+	if ('devil_tower < 4)
+		end;
+	if (checkquest(7570,HUNTING) != 2) {
+		mes "[路易]";
+		mes "隊長說我們必須把惡魔全部清光……";
+		mes "那就趕快動手吧。";
+		close;
+	}
+	mes "[路易]";
+	mes "還有很多士兵在襲擊中倖存。";
+	mes "他們把惡魔全清掉了。";
+	next;
+	mes "[路易]";
+	mes "我在確保沒有人上樓，我怕又出事。";
+	next;
+	mes "[路易]";
+	mes "希望你來幫我。";
+	mes "我來帶路。";
+	if (isbegin_quest(7571) == 0) {
+		erasequest 7569;// Treat the injured
+		erasequest 7570;// Destroy the demons
+		setquest 7571;// Tower Expedition
+	}
+	next;
+	mes "我在這座塔的通道裡探索了一段時間了。";
+	close2;
+	warp 'map_tnm1$,124,86;
+	end;
+}
+
+// Stairs 2 tnm1
+1@tnm1,138,96,3	script	露西爾#tnm02::Lucile#tnm02	4_F_LUCILE,{
+	if (isbegin_quest(7571) == 0)
+		end;
+	if (is_party_leader() == false) {
+		mes "你在她面前揮手，但她沒有反應。";
+		close;
+	}
+	if ('devil_tower < 4)
+		end;
+	if ('devil_tower < 6) {
+		if ('devil_tower == 4) {
+			mes "[露西爾]";
+			mes "如果我態度不好請見諒，但我動不了。";
+			npctalk "露西爾 : 如果我態度不好請見諒，但我動不了。";
+			cutin "tnm_lucile02.bmp",2;
+			next;
+			select("我能幫忙嗎？");
+			mes "[露西爾]";
+			mes "我可以自我修復，但沒時間等了。";
+			mes "你願意分我一些力量嗎？";
+			npctalk "露西爾 : 我可以自我修復，但沒時間等了。你願意分我一些力量嗎？";
+			next;
+			mes "[露西爾]";
+			mes "我需要你的幫助來啟動我的修復系統。";
+			mes "請撐住。";
+			npctalk "露西爾 : 我需要你的幫助來啟動我的修復系統。";
+			next;
+			sleep2 750;
+			npctalk "露西爾 : 請撐住。";
+			if (is_party_leader() == true && 'devil_tower == 4) {
+				donpcevent instance_npcname("Huey#hui02") + "::OnEnable";
+				'devil_tower = 5;
+			}
+			percentheal -30,0;
+		}
+		cutin "tnm_lucile03.bmp",2;
+		mes "露西爾似乎是一台機器。";
+		mes "突然聽到了機械運轉的聲音。";
+		specialeffect EF_LEVEL99_3;
+		progressbar "000000",40;
+		if (is_party_leader() == true && 'devil_tower == 5) {
+			if (isbegin_quest(7572) == 0)
+				setquest 7572;// Lucile...?
+			'devil_tower = 6;
+		}
+		mes "系統已修復。";
+		next;
+		mes "[露西爾]";
+		mes "哇！你修好的速度比我想的還快。";
+		mes "是不是嚇了一跳？";
+		mes "我沒有正常的身體，所以偶爾需要修復";
+		cutin "tnm_lucile02.bmp",2;
+		next;
+		mes "[露西爾]";
+		mes "這具身體是眾神的贈禮。";
+		mes "你看到中間的門了嗎？";
+		cutin "tnm_lucile01.bmp",2;
+		next;
+		mes "[露西爾]";
+		mes "快一點，否則這個世界會陷入危險。";
+		close2;
+		cutin "",255;
+		// continue
+	}
+	if ('devil_tower == 6) {
+		sleep 1500;
+		npctalk "露西爾 : 我先走一步，想拯救世界就跟上來。";
+		sleep 2000;
+		npctalk "休伊 : 姐姐……", instance_npcname("Huey#hui02");
+		if ('devil_tower == 6) {
+			disablenpc instance_npcname("Lucile#tnm02");
+			enablenpc instance_npcname("Lucile#tnm03");
+			enablenpc instance_npcname("Magic Swordman#tnm02");
+			enablenpc instance_npcname("Demon Morocc#tnm01");
+			'devil_tower = 7;
+		}
+	}
+	end;
+}
+	
+1@tnm1,135,99,5	script	休伊#hui02::Huey#hui02	4_TOWER_15,{
+	if ('devil_tower < 5)
+		end;
+	if ('devil_tower == 5 || 'devil_tower == 6) {
+		mes "[休伊]";
+		mes "我很擔心她。";
+		mes "她每次受傷都會這樣。";
+		mes "因為她幾乎都是機械……";
+		close;
+	}
+	if ('mob_count > 0) {
+		mes "[休伊]";
+		mes "我知道往上的路……";
+		mes "首先，我們必須把這些惡魔清掉！";
+		close;
+	}
+	mes "[休伊]";
+	mes "不知道其他人怎麼樣了……";
+	mes "只有塔納托斯和露西爾上過最高層……";
+	next;
+	mes "[休伊]";
+	mes "如果你想支援他們，必須快點。";
+	mes "我來為你帶路。";
+	next;
+	if (select( "立刻移動。", "不要跟來。" ) == 2) {
+		mes "[休伊]";
+		mes "……原來如此。";
+		close;
+	}
+	mes "[休伊]";
+	mes "這邊走。";
+	mes "小心。";
+	close2;
+	warp 'map_tnm2$,152,130;
+	end;
+
+OnEnable:
+	enablenpc instance_npcname("Huey#hui02");
+	initnpctimer;
+	end;
+OnTimer3000:
+	npctalk "休伊 : 糟了，姐姐小心！惡魔突然出現了！";
+	'mob_count = 16;
+	monster 'map_tnm1$,142,90,"邪影",2939,1, instance_npcname("Huey#hui02") + "::OnMobDead";	// MM_EVIL_SHADOW1
+	monster 'map_tnm1$,139,91,"邪影",2940,1, instance_npcname("Huey#hui02") + "::OnMobDead";	// MM_EVIL_SHADOW2
+	monster 'map_tnm1$,130,86,"邪影",2940,1, instance_npcname("Huey#hui02") + "::OnMobDead";
+	monster 'map_tnm1$,143,95,"邪影",2941,1, instance_npcname("Huey#hui02") + "::OnMobDead";	// MM_EVIL_SHADOW3
+	monster 'map_tnm1$,134,90,"邪影",2941,1, instance_npcname("Huey#hui02") + "::OnMobDead";
+	end;
+OnTimer6000:
+	npctalk "休伊 : 它們從哪來的？又是惡魔……";
+	end;
+OnTimer8000:
+	monster 'map_tnm1$,137,103,"邪影",2939,1, instance_npcname("Huey#hui02") + "::OnMobDead";	// MM_EVIL_SHADOW1
+	monster 'map_tnm1$,140,102,"邪影",2939,1, instance_npcname("Huey#hui02") + "::OnMobDead";
+	monster 'map_tnm1$,132,103,"邪影",2940,1, instance_npcname("Huey#hui02") + "::OnMobDead";	// MM_EVIL_SHADOW2
+	monster 'map_tnm1$,146,100,"邪影",2940,1, instance_npcname("Huey#hui02") + "::OnMobDead";
+	monster 'map_tnm1$,142,105,"邪影",2940,1, instance_npcname("Huey#hui02") + "::OnMobDead";
+	monster 'map_tnm1$,135,107,"邪影",2941,1, instance_npcname("Huey#hui02") + "::OnMobDead";	// MM_EVIL_SHADOW3
+	end;
+OnTimer11000:
+	npctalk "休伊 : 糟了……";
+	end;
+OnTimer12000:
+	monster 'map_tnm1$,135,107,"邪影",2939,1, instance_npcname("Huey#hui02") + "::OnMobDead";	// MM_EVIL_SHADOW1
+	monster 'map_tnm1$,146,100,"邪影",2939,1, instance_npcname("Huey#hui02") + "::OnMobDead";
+	monster 'map_tnm1$,130,86,"邪影",2940,1, instance_npcname("Huey#hui02") + "::OnMobDead";		// MM_EVIL_SHADOW2
+	monster 'map_tnm1$,137,103,"邪影",2940,1, instance_npcname("Huey#hui02") + "::OnMobDead";
+	monster 'map_tnm1$,143,95,"邪影",2941,1, instance_npcname("Huey#hui02") + "::OnMobDead";		// MM_EVIL_SHADOW3
+	stopnpctimer;
+	end;
+OnMobDead:
+	'mob_count--;
+	if ('mob_count == 0)
+		npctalk "休伊 : 這邊走，這邊走……我們可以利用惡魔出來的裂縫上樓！";
+	end;
+}
+
+// Morocc - Thanatos Battle
+1@tnm2,136,139,3	script	魔法劍士#tnm02::Magic Swordman#tnm02	THANATOS_KEEP,{
+	mes "[魔法劍士塔納托斯]";
+	mes "抱歉，我經歷過一段艱難的時期……";
+	close;
+}
+
+1@tnm2,133,139,5	duplicate(Officer Heim#heim0)	魔神魔羅克#tnm01::Demon Morocc#tnm01	1916
+
+1@tnm2,144,137,3	script	露西爾#tnm03::Lucile#tnm03	4_F_LUCILE,{
+	if (is_party_leader() == false) {
+		mes "[露西爾]";
+		mes "我現在正在跟你的隊長說話，請先退後一下。";
+		cutin "tnm_lucile01.bmp",2;
+		close3;
+	}
+	if ('devil_tower == 7) {
+		mes "[露西爾]";
+		mes "喔，你來得正是時候。";
+		mes "你想看看那邊嗎？";
+		cutin "tnm_lucile01.bmp",2;
+		next;
+		mes "[露西爾]";
+		mes "我們必須阻止那個惡魔……";
+		mes "你做得到嗎？";
+		npctalk "露西爾 : 我們必須阻止那個惡魔……你做得到嗎？";
+		if (is_party_leader() == true && 'devil_tower == 7) {
+			if (isbegin_quest(7573) == 0)
+				setquest 7573;// Magic Swordman Thanatos
+			'demon$ = instance_npcname("Demon Morocc#tnm01");
+			'thanatos$ = instance_npcname("Magic Swordman#tnm02");
+			initnpctimer;
+			'devil_tower = 8;
+		}
+		close3;
+	}
+	mes "[露西爾]";
+	mes "我們必須守住這裡，直到魔法劍士設好陷阱。";
+	cutin "tnm_lucile01.bmp",2;
+	close3;
+
+OnTimer2000:
+	npctalk "魔神魔羅克 : 愚蠢的人類。你以為你能困住我多久！", 'demon$;
+	end;
+OnTimer5000:
+	npctalk "魔神魔羅克 : 暗影們！出來殺光黑暗之敵！", 'demon$;
+	end;
+OnTimer6000:
+	donpcevent instance_npcname("#devil_seal_timer") + "::OnStart";
+	end;
+OnTimer8000:
+	npctalk "塔納托斯 : 你絕望到開口求我饒你了。", 'thanatos$;
+	end;
+OnTimer11500:
+	npctalk "露西爾 : 塔納托斯，大人，您可以這樣虛張聲勢嗎？";
+	end;
+OnTimer12000:
+	npctalk "魔神魔羅克 : 恐懼吧，等我脫困之日，就是我帶來毀滅之時！", 'demon$;
+	end;
+OnTimer15000:
+	npctalk "塔納托斯 : 閉嘴！除非我殺了你，否則你別想離開這裡！", 'thanatos$;
+	end;
+OnTimer16500:
+	npctalk "塔納托斯 : 露西爾！我結成封印盾困住他的時候，你掩護我！", 'thanatos$;
+	end;
+OnTimer19500:
+	npctalk "露西爾 : 遵命。";
+	end;
+OnTimer22500:
+	npctalk "露西爾 : 好，各位，我們知道該做什麼了。絕不能讓魔法封印抵達這裡！";
+	stopnpctimer;
+	end;
+}
+
+1@tnm2,1,1,0	script	#devil_flamecross	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	npctalk "魔神魔羅克 : 不可能！！你們這群搗蛋鬼！", 'demon$;
+	mapannounce 'map_tnm2$, "魔神魔羅克 : 不可能！！你們這群搗蛋鬼！", bc_map,0xFF0000;
+	initnpctimer;
+	end;
+OnTimer1000:
+	setarray .@north[0], 138,151, 138,160, 140,165, 140,176, 140,170, 140,181, 140,186, 140,191;
+	setarray .@north_west[0], 126,149, 122,151, 118,153, 113,154, 107,156, 101,158, 96,160, 91,161, 86,162, 81,163;
+	setarray .@south_west[0], 128,130, 125,127, 122,124, 118,121, 115,118, 112,115, 109,114, 106,106, 102,102, 99,98;
+	setarray .@south_east[0], 145,130, 148,126, 151,122, 156,120, 160,117, 164,113, 168,109, 172,105, 176,101, 180,97;
+	setarray .@north_east[0], 146,149, 148,149, 150,151, 155,152, 162,153, 167,154, 173,156, 179,158, 185,160, 191,161;
+	.@label$ = instance_npcname("#devil_flamecross") + "::OnFlameDead";
+	for ( .@i = 0; .@i < 20; .@i += 2 ) {
+		if (.@north[.@i] > 0)	// 8 mobs for north
+			monster 'map_tnm2$,.@north[.@i],.@north[.@i+1], "",2960,1, .@label$;
+		monster 'map_tnm2$,.@north_west[.@i],.@north_west[.@i+1], "",2960,1, .@label$;
+		monster 'map_tnm2$,.@south_west[.@i],.@south_west[.@i+1], "",2960,1, .@label$;	
+		monster 'map_tnm2$,.@south_east[.@i],.@south_east[.@i+1], "",2960,1, .@label$;	
+		monster 'map_tnm2$,.@north_east[.@i],.@north_east[.@i+1], "",2960,1, .@label$;	
+		sleep 200;
+	}
+	end;
+OnTimer6000:
+	killmonster 'map_tnm2$, instance_npcname("#devil_flamecross") + "::OnFlameDead";
+	end;
+OnTimer20000:
+	stopnpctimer;
+	donpcevent instance_npcname("#devil_flamecross") + "::OnStart";
+	end;
+OnStop:
+	stopnpctimer;
+	killmonster 'map_tnm2$, instance_npcname("#devil_flamecross") + "::OnFlameDead";
+	end;
+OnFlameDead:
+	end;
+}
+
+1@tnm2,1,1,0	script	#devil_seal_timer	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	enablenpc instance_npcname("#devil_seal_timer");
+	enablenpc instance_npcname("#devil_flamecross");
+	setarray .@direction$[0], "DIR_NORTHWEST", "DIR_SOUTHWEST", "DIR_SOUTHEAST", "DIR_NORTHEAST", "DIR_NORTH";
+	for ( .@i = 0; .@i < 5; .@i++ ) {
+		enablenpc instance_npcname("devil_seal_spawn#" + .@direction$[.@i]);
+		enablenpc instance_npcname("seal_reach_center#" + .@direction$[.@i]);
+	}
+	enablenpc instance_npcname("#devil_seal_dead");
+	donpcevent instance_npcname("#devil_seal_spawn_global") + "::OnCoord";
+	initnpctimer;
+	end;
+OnTimer5000:
+	mapannounce 'map_tnm2$, "一座魔法封印剛剛出現在塔的東南方。", bc_map,0xFFFFFF;
+	donpcevent instance_npcname("#devil_seal_spawn_global") + "::OnFirstSpawn";
+	end;
+OnTimer10000:
+	donpcevent instance_npcname("#devil_flamecross") + "::OnStart";
+	end;
+OnTimer25000:
+	mapannounce 'map_tnm2$, "露西爾 : 我們得在魔法封印再次移動之前攔住它。", bc_map,0xFFFFFF;
+	end;
+OnTimer65000:
+	mapannounce 'map_tnm2$, "露西爾 : 我們得在魔法封印抵達中央前攔住它。", bc_map,0xFFFFFF;
+	end;
+OnTimer95000:
+	mapannounce 'map_tnm2$, "露西爾 : 魔法封印剛剛又開始移動了。", bc_map,0xFFFFFF;
+	end;
+OnTimer125000:
+	mapannounce 'map_tnm2$, "露西爾 : 它越來越近了……不……太危險了。", bc_map,0xFFFFFF;
+	end;
+OnTimer155000:
+	mapannounce 'map_tnm2$, "露西爾 : 魔法封印快接近中央了！！", bc_map,0xFFFFFF;
+	end;
+OnTimer180000:
+	donpcevent instance_npcname("#devil_flamecross") + "::OnStop";
+	end;
+OnTimer185000:
+	mapannounce 'map_tnm2$, "露西爾 : 我們現在就得攔住它！", bc_map,0xFFFFFF;
+	end;
+OnTimer191000:
+	npctalk "塔納托斯 : 你在幹什麼！！！現在是在玩遊戲嗎？！", 'thanatos$;
+	mapannounce 'map_tnm2$, "塔納托斯 : 你在幹什麼！！！現在是在玩遊戲嗎？！", bc_map,0xFF00;
+	end;
+OnTimer193000:
+	specialeffect EF_MAGNUMBREAK,AREA, 'thanatos$;
+	specialeffect EF_LORD,AREA, 'thanatos$;
+	setarray .@direction$[0], "DIR_NORTHWEST", "DIR_SOUTHWEST", "DIR_SOUTHEAST", "DIR_NORTHEAST", "DIR_NORTH";
+	for ( .@i = 0; .@i < 5; .@i++ )
+		donpcevent instance_npcname("devil_seal_spawn#" + .@direction$[.@i]) + "::OnStop";
+	end;
+OnTimer195000:
+	npctalk "魔神魔羅克 : 你還要繼續打擾我！！！", 'demon$;
+	mapannounce 'map_tnm2$, "魔神魔羅克 : 你還要繼續打擾我！！！", bc_map,0xFF0000;
+	end;
+OnTimer198000:
+	npctalk "魔神魔羅克 : 好，那就來看看誰會贏！！！出來吧！", 'demon$;
+	mapannounce 'map_tnm2$, "魔神魔羅克 : 好，那就來看看誰會贏！！！出來吧！", bc_map,0xFF0000;
+	end;
+OnTimer201000:
+	npctalk "塔納托斯 : 你試多少次都一樣！放棄吧，滾回魔界去！！", 'thanatos$;
+	mapannounce 'map_tnm2$, "塔納托斯 : 你試多少次都一樣！放棄吧，滾回魔界去！！", bc_map,0xFF00;
+	initnpctimer;
+	end;
+OnStop:
+	stopnpctimer;
+	donpcevent instance_npcname("#devil_flamecross") + "::OnStop";
+	disablenpc instance_npcname("#devil_flamecross");
+	disablenpc instance_npcname("#devil_seal_timer");
+	end;
+}
+
+1@tnm2,1,1,0	script	#devil_seal_spawn_global	HIDDEN_WARP_NPC,{
+	end;
+OnCoord:
+	enablenpc instance_npcname("#devil_seal_spawn_global");
+	// setarray 'coord_seal_DIR_NORTHWEST[0],  68,167,	 78,165,	88,163,		98,160,		108,156,	118,152,	127,147;
+	setarray 'coord_seal_DIR_NORTHWEST[0],  68,167,	 78,165,	88,163,		98,160,		108,156,	118,152,	118,152;// officially
+	setarray 'coord_seal_DIR_SOUTHWEST[0],  90, 86,	 96, 95,	103,103,	110,110,	116,116,	122,122,	129,130;
+	setarray 'coord_seal_DIR_SOUTHEAST[0], 191,86,	183, 94,	174,103,	165,112,	156,120,	147,128,	143,131;
+	setarray 'coord_seal_DIR_NORTHEAST[0], 197,162,	188,161,	179,158,	170,155,	161,152,	152,149,	144,148;
+	setarray 'coord_seal_DIR_NORTH[0], 142,214,	140,205,	140,195,	140,185,	140,173,	139,161,	138,150;
+	end;
+OnFirstSpawn:
+	'round[DIR_NORTHWEST] = 'round[DIR_SOUTHWEST] = 'round[DIR_SOUTHEAST] = 'round[DIR_NORTHEAST] = 'round[DIR_NORTH] = 0;
+	donpcevent instance_npcname("devil_seal_spawn#DIR_NORTHWEST") + "::OnFirstSpawn";
+	donpcevent instance_npcname("devil_seal_spawn#DIR_SOUTHWEST") + "::OnFirstSpawn";
+	donpcevent instance_npcname("devil_seal_spawn#DIR_SOUTHEAST") + "::OnFirstSpawn";
+	donpcevent instance_npcname("devil_seal_spawn#DIR_NORTHEAST") + "::OnFirstSpawn";
+	donpcevent instance_npcname("devil_seal_spawn#DIR_NORTH") + "::OnFirstSpawn";
+	initnpctimer;
+	end;
+OnTimer2000:
+	donpcevent instance_npcname("devil_seal_spawn#DIR_NORTHWEST") + "::OnSlaves";
+	donpcevent instance_npcname("devil_seal_spawn#DIR_SOUTHWEST") + "::OnSlaves";
+	donpcevent instance_npcname("devil_seal_spawn#DIR_SOUTHEAST") + "::OnSlaves";
+	donpcevent instance_npcname("devil_seal_spawn#DIR_NORTHEAST") + "::OnSlaves";
+	donpcevent instance_npcname("devil_seal_spawn#DIR_NORTH") + "::OnSlaves";
+	end;
+OnTimer20000:
+	donpcevent instance_npcname("devil_seal_spawn#DIR_NORTHWEST") + "::OnStart";
+	donpcevent instance_npcname("devil_seal_spawn#DIR_SOUTHEAST") + "::OnStart";
+	donpcevent instance_npcname("devil_seal_spawn#DIR_NORTH") + "::OnStart";
+	end;
+OnTimer30000:
+	donpcevent instance_npcname("devil_seal_spawn#DIR_SOUTHWEST") + "::OnStart";
+	donpcevent instance_npcname("devil_seal_spawn#DIR_NORTHEAST") + "::OnStart";
+	end;
+OnStop:
+	stopnpctimer;
+	disablenpc instance_npcname("#devil_seal_spawn_global");
+	end;
+}
+
+1@tnm2,1,1,0	script	devil_seal_spawn#DIR_NORTHWEST	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	.@num = getd( strnpcinfo(2) );
+	if ('seal_id[.@num] == 0 || unitexists('seal_id[.@num]) == 0)
+		stopnpctimer;
+	else {
+		getunitdata 'seal_id[.@num], .@data;
+		'seal_hp[.@num] = .@data[UMOB_HP];
+		killmonster 'map_tnm2$, instance_npcname("#devil_seal_dead") + "::OnSeal_" + strnpcinfo(2);
+		initnpctimer;
+	}
+	end;
+OnFirstSpawn:
+OnTimer5000:
+	.@num = getd( strnpcinfo(2) );
+	.@index = 'round[.@num] * 2;
+	if (.@index == 0 || 'seal_id[.@num]) {
+		.@direction$ = strnpcinfo(2);
+		.@x = getd( "'coord_seal_" + .@direction$ + "[" + .@index + "]" );
+		.@y = getd( "'coord_seal_" + .@direction$ + "[" + (.@index+1) + "]" );
+
+		monster 'map_tnm2$,.@x,.@y,"魔法封印",2938,1, instance_npcname("#devil_seal_dead") + "::OnSeal_" + .@direction$;	// MM_MAGIC_SEAL
+		'seal_id[.@num] = $@mobid[0];
+		if (.@index == 0)
+			setunitdata 'seal_id[.@num], UMOB_HP, 3000000;
+		else if ('seal_hp[.@num] > 0)
+			setunitdata 'seal_id[.@num], UMOB_HP, 'seal_hp[.@num];
+		else
+			stopnpctimer;
+		'round[.@num]++;
+		if ('round[.@num] == 7)
+			donpcevent instance_npcname("seal_reach_center#" + .@direction$) + "::OnStart";
+	}
+	end;
+OnSlaves:
+OnTimer7000:
+	killmonster 'map_tnm2$, instance_npcname(strnpcinfo(0)) + "::OnMobDead";
+	.@num = getd( strnpcinfo(2) );
+	if ('seal_id[.@num] && unitexists('seal_id[.@num])) {
+		.@direction$ = strnpcinfo(2);
+		.@index = ('round[.@num] - 1) * 2;
+		.@x = getd( "'coord_seal_" + .@direction$ + "[" + .@index + "]" );
+		.@y = getd( "'coord_seal_" + .@direction$ + "[" + (.@index+1) + "]" );
+		areamonster 'map_tnm2$,(.@x-1),(.@y-1),(.@x+1),(.@y+1),"邪影",2939,2, instance_npcname(strnpcinfo(0)) + "::OnMobDead";	// MM_EVIL_SHADOW1
+		areamonster 'map_tnm2$,(.@x-1),(.@y-1),(.@x+1),(.@y+1),"邪影",2940,2, instance_npcname(strnpcinfo(0)) + "::OnMobDead";	// MM_EVIL_SHADOW2
+		if ('round[.@num] == 7)
+			stopnpctimer;
+	}
+	end;
+OnTimer30000:
+	donpcevent instance_npcname("devil_seal_spawn#" + strnpcinfo(2)) + "::OnStart";
+	end;
+
+OnDisable:
+	stopnpctimer;
+	killmonster 'map_tnm2$, instance_npcname(strnpcinfo(0)) + "::OnMobDead";	// note : officially still alive
+	killmonster 'map_tnm2$, instance_npcname("#devil_seal_dead") + "::OnSeal_" + strnpcinfo(2);	// note : officially still alive
+	disablenpc();
+	end;
+OnStop:
+	stopnpctimer;
+	killmonster 'map_tnm2$, instance_npcname(strnpcinfo(0)) + "::OnMobDead";
+	killmonster 'map_tnm2$, instance_npcname("#devil_seal_dead") + "::OnSeal_" + strnpcinfo(2);
+	end;
+OnMobDead:
+	end;
+}
+1@tnm2,1,1,0	duplicate(devil_seal_spawn#DIR_NORTHWEST)	devil_seal_spawn#DIR_SOUTHWEST	HIDDEN_WARP_NPC
+1@tnm2,1,1,0	duplicate(devil_seal_spawn#DIR_NORTHWEST)	devil_seal_spawn#DIR_SOUTHEAST	HIDDEN_WARP_NPC
+1@tnm2,1,1,0	duplicate(devil_seal_spawn#DIR_NORTHWEST)	devil_seal_spawn#DIR_NORTHEAST	HIDDEN_WARP_NPC
+1@tnm2,1,1,0	duplicate(devil_seal_spawn#DIR_NORTHWEST)	devil_seal_spawn#DIR_NORTH	HIDDEN_WARP_NPC
+
+1@tnm2,1,1,0	script	seal_reach_center#DIR_NORTHWEST	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	enablenpc();
+	initnpctimer;
+	end;
+OnTimer2000:
+	npctalk "魔神魔羅克 : 咭哈哈哈哈，我力量的碎片們！再次聚集於此！！！", 'demon$;
+	mapannounce 'map_tnm2$, "魔神魔羅克 : 咭哈哈哈哈，我力量的碎片們！再次聚集於此！！！", bc_map,0xFF0000;
+	end;
+OnTimer4000:
+	npctalk "塔納托斯 : 攔住他！別讓他靠近！！！", 'thanatos$;
+	mapannounce 'map_tnm2$, "塔納托斯 : 攔住他！別讓他靠近！！！", bc_map,0xFF00;
+	stopnpctimer;
+	disablenpc();
+	end;
+}
+1@tnm2,1,1,0	duplicate(seal_reach_center#DIR_NORTHWEST)	seal_reach_center#DIR_SOUTHWEST	HIDDEN_WARP_NPC
+1@tnm2,1,1,0	duplicate(seal_reach_center#DIR_NORTHWEST)	seal_reach_center#DIR_SOUTHEAST	HIDDEN_WARP_NPC
+1@tnm2,1,1,0	duplicate(seal_reach_center#DIR_NORTHWEST)	seal_reach_center#DIR_NORTHEAST	HIDDEN_WARP_NPC
+1@tnm2,1,1,0	duplicate(seal_reach_center#DIR_NORTHWEST)	seal_reach_center#DIR_NORTH	HIDDEN_WARP_NPC
+
+1@tnm2,1,1,0	script	#devil_seal_dead	HIDDEN_WARP_NPC,{
+	end;
+OnSeal_DIR_NORTHWEST: callsub( S_Sealdead, DIR_NORTHWEST );
+OnSeal_DIR_SOUTHWEST: callsub( S_Sealdead, DIR_SOUTHWEST );
+OnSeal_DIR_SOUTHEAST: callsub( S_Sealdead, DIR_SOUTHEAST );
+OnSeal_DIR_NORTHEAST: callsub( S_Sealdead, DIR_NORTHEAST );
+OnSeal_DIR_NORTH: callsub( S_Sealdead, DIR_NORTH );
+
+S_Sealdead:
+	'seal_id[ getarg(0) ] = 0;
+	'seal_dead[ getarg(0) ] = 1;
+	.@total_seal = 'seal_dead[DIR_NORTHWEST] + 'seal_dead[DIR_SOUTHWEST] + 'seal_dead[DIR_SOUTHEAST] + 'seal_dead[DIR_NORTHEAST] + 'seal_dead[DIR_NORTH];
+	if (.@total_seal != 5) {
+		if (getarg(0) == DIR_NORTHWEST)
+			mapannounce 'map_tnm2$, "露西爾 : 現在放心還太早！還有魔法封印沒有被摧毀。", bc_map,0xFF00;
+		else
+			mapannounce 'map_tnm2$, "還有魔法封印尚未摧毀。", bc_map,0xFF00;
+	}
+	else {
+		donpcevent instance_npcname("#devil_seal_spawn_global") + "::OnStop";
+		donpcevent instance_npcname("#devil_seal_timer") + "::OnStop";	// stop timer of npc #devil_flamecross as well
+		donpcevent instance_npcname("devil_seal_spawn#DIR_NORTHWEST") + "::OnDisable";// note: on official seals and slaves are alive
+		donpcevent instance_npcname("devil_seal_spawn#DIR_SOUTHWEST") + "::OnDisable";
+		donpcevent instance_npcname("devil_seal_spawn#DIR_SOUTHEAST") + "::OnDisable";
+		donpcevent instance_npcname("devil_seal_spawn#DIR_NORTHEAST") + "::OnDisable";
+		donpcevent instance_npcname("devil_seal_spawn#DIR_NORTH") + "::OnDisable";
+		mapannounce 'map_tnm2$, "魔神魔羅克 : 不……這不可能……你到底是……什麼人！", bc_map,0xFF0000;
+		npctalk "魔神魔羅克 : 不……這不可能……你到底是……什麼人！", 'demon$;
+		initnpctimer;
+	}
+	end;
+OnTimer3000:
+	mapannounce 'map_tnm2$, "塔納托斯 : 這是你最後一次囂張！！永別了！！！", bc_map,0xFF0000;
+	npctalk "塔納托斯 : 這是你最後一次囂張！！永別了！！！", 'thanatos$;
+	end;
+OnTimer5000:
+	specialeffect EF_LORD,AREA, 'thanatos$;
+	end;
+OnTimer7000:
+	stopnpctimer;
+	disablenpc 'demon$;
+	disablenpc 'thanatos$;
+	disablenpc instance_npcname("Lucile#tnm03");
+	enablenpc instance_npcname("Lucile#tnm04");
+	enablenpc instance_npcname("#tnm3event01");
+	enablenpc instance_npcname("Young Girl#tnm01");
+	'devil_tower = 9;
+
+	'demon$ = 'thanatos$ = "";
+	'round[DIR_NORTHWEST] = 'round[DIR_SOUTHWEST] = 'round[DIR_SOUTHEAST] = 'round[DIR_NORTHEAST] = 'round[DIR_NORTH] = 0;
+	'seal_id[DIR_NORTHWEST] = 'seal_id[DIR_SOUTHWEST] = 'seal_id[DIR_SOUTHEAST] = 'seal_id[DIR_NORTHEAST] = 'seal_id[DIR_NORTH] = 0;
+	'seal_hp[DIR_NORTHWEST] = 'seal_hp[DIR_SOUTHWEST] = 'seal_hp[DIR_SOUTHEAST] = 'seal_hp[DIR_NORTHEAST] = 'seal_hp[DIR_NORTH] = 0;
+	'seal_dead[DIR_NORTHWEST] = 'seal_dead[DIR_SOUTHWEST] = 'seal_dead[DIR_SOUTHEAST] = 'seal_dead[DIR_NORTHEAST] = 'seal_dead[DIR_NORTH] = 0;
+	deletearray 'coord_seal_DIR_NORTHWEST[0],14;
+	deletearray 'coord_seal_DIR_SOUTHWEST[0],14;
+	deletearray 'coord_seal_DIR_SOUTHEAST[0],14;
+	deletearray 'coord_seal_DIR_NORTHEAST[0],14;
+	deletearray 'coord_seal_DIR_NORTH[0],14;
+	end;
+}
+
+1@tnm2,144,137,3	script	露西爾#tnm04::Lucile#tnm04	4_F_LUCILE,{
+	if ('devil_tower < 9)
+		end;
+	if (isbegin_quest(7574) == 0) {
+		if (isbegin_quest(7572) == 1)
+			erasequest 7572;// Lucile...?
+		if (isbegin_quest(7573) == 1)	// leader
+			erasequest 7573;// Magic Swordman Thanatos
+		setquest 7574;// Thanatos Tower
+		mes "[露西爾]";
+		mes "魔神魔羅克擊破封印盾的力量，似乎和塔納托斯撞擊在了一起。";
+		cutin "tnm_lucile01.bmp",2;
+		next;
+		mes "[露西爾]";
+		mes "它飛到了南方某個很遠的地方";
+		mes "你要去那裡嗎？";
+	}
+	else {
+		mes "[露西爾]";
+		mes "那兩股力量的碰撞太過劇烈了。";
+		mes "可能已經影響到盧恩米德加特的南部。";
+	}
+	next;
+	if (select( "跟著來。", "住手。" ) == 2) {
+		mes "[露西爾]";
+		mes "……我想你也就這點本事？";
+		cutin "tnm_lucile02.bmp",2;
+		close3;
+	}
+	mes "[露西爾]";
+	mes "祝好運。";
+	close2;
+	warp 'map_tnm3$,21,171;
+	end;
+}
+
+// tnm3 Stairs 1
+1@tnm3,21,171,0	script	#tnm3event01	HIDDEN_NPC,1,1,{
+	end;
+OnTouch:
+	if ('devil_tower != 9)
+		end;
+	setpcblock PCBLOCK_NPC, true;
+	disablenpc instance_npcname("#tnm3event01");
+	enablenpc instance_npcname("Young Girl#tnm01");
+	sleep2 4000;
+	mapannounce 'map_tnm3$, "少女 : 奧丁保佑我！惡魔！！救救我！", bc_map,0xFF00;
+	'mob_count = 12;
+	initnpctimer;
+	setpcblock PCBLOCK_NPC, false;
+	end;
+OnTimer1000:
+	monster 'map_tnm3$,33,171,"邪影",2939,1, instance_npcname("Young Girl#tnm01") + "::OnMobDead";// MM_EVIL_SHADOW1
+	end;
+OnTimer2000:
+	monster 'map_tnm3$,39,172,"邪影",2939,1, instance_npcname("Young Girl#tnm01") + "::OnMobDead";// MM_EVIL_SHADOW1
+	end;
+OnTimer3000:
+	monster 'map_tnm3$,34,177,"邪影",2940,1, instance_npcname("Young Girl#tnm01") + "::OnMobDead";// MM_EVIL_SHADOW2
+	end;
+OnTimer4000:
+	monster 'map_tnm3$,36,176,"邪影",2940,1, instance_npcname("Young Girl#tnm01") + "::OnMobDead";// MM_EVIL_SHADOW2
+	end;
+OnTimer5000:
+	monster 'map_tnm3$,37,175,"邪影",2940,1, instance_npcname("Young Girl#tnm01") + "::OnMobDead";// MM_EVIL_SHADOW2
+	end;
+OnTimer6000:
+	monster 'map_tnm3$,37,173,"邪影",2941,1, instance_npcname("Young Girl#tnm01") + "::OnMobDead";// MM_EVIL_SHADOW3
+	monster 'map_tnm3$,36,172,"邪影",2941,1, instance_npcname("Young Girl#tnm01") + "::OnMobDead";// MM_EVIL_SHADOW3
+	end;
+OnTimer7000:
+	monster 'map_tnm3$,29,178,"邪影",2941,1, instance_npcname("Young Girl#tnm01") + "::OnMobDead";// MM_EVIL_SHADOW3
+	monster 'map_tnm3$,35,172,"邪影",2941,1, instance_npcname("Young Girl#tnm01") + "::OnMobDead";// MM_EVIL_SHADOW3
+	end;
+OnTimer8000:
+	monster 'map_tnm3$,34,173,"邪影",2941,1, instance_npcname("Young Girl#tnm01") + "::OnMobDead";// MM_EVIL_SHADOW3
+	monster 'map_tnm3$,35,172,"邪影",2939,1, instance_npcname("Young Girl#tnm01") + "::OnMobDead";// MM_EVIL_SHADOW1
+	end;
+OnTimer9000:
+	monster 'map_tnm3$,34,173,"邪影",2941,1, instance_npcname("Young Girl#tnm01") + "::OnMobDead";// MM_EVIL_SHADOW3
+	stopnpctimer;
+	end;
+}
+
+1@tnm3,43,175,3	script	少女#tnm01::Young Girl#tnm01	4_F_DST_CHILD,{
+	if ('devil_tower < 9)
+		end;
+	if ('devil_tower == 9) {
+		mes "[少女]";
+		mes "為什麼城堡裡會有惡魔？！";
+		mes "救救我！";
+		close;
+	}
+	if ('devil_tower == 10) {
+		if (is_party_leader() == false) {
+			mes "[少女]";
+			mes "（哭泣）惡魔好可怕。";
+			close;
+		}
+		mes "[少女]";
+		mes "惡魔為什麼會突然出現，";
+		mes "好多衛兵都受傷了。";
+		npctalk "少女 : 惡魔為什麼會突然出現，好多衛兵都受傷了。";
+		next;
+		select("它們在哪裡？");
+		unittalk getcharid(3), "" + strcharinfo(0) + " : 它們在哪裡？";
+		mes "[少女]";
+		mes "它們在魔羅克城裡。我爸爸是騎士。";
+		npctalk "它們在魔羅克城裡。我爸爸是騎士。";
+		next;
+		mes "[少女]";
+		mes "好像發生了什麼事，我聽到樓下有奇怪的聲音。";
+		npctalk "少女 : 好像發生了什麼事，我聽到樓下有奇怪的聲音。";
+		next;
+		mes "[少女]";
+		mes "我看到幾個黑衣人走了進來。城堡裡到底發生什麼事了？";
+		npctalk "少女 : 我看到幾個黑衣人走了進來。城堡裡到底發生什麼事了？";
+		next;
+		mes "[少女]";
+		mes "爸爸……爸爸，拜託平安。 （啜泣）";
+		mes "請跟我來，從那個書架後面的通道走！";
+		npctalk "少女 : 請跟我來，從那個書架後面的通道走！";
+		close2;
+		if (is_party_leader() == true && 'devil_tower == 10) {
+			enablenpc instance_npcname("#tnm3gate01");
+			enablenpc instance_npcname("#tnm3event02ect");
+			'devil_tower = 11;
+		}
+		end;
+	}
+	if ('devil_tower == 11) {
+		mes "[少女]";
+		mes "那個書架後面有一條通往地下室的密道！";
+		mes "請跟我一起確認爸爸是否平安。";
+		close;
+	}
+	end;
+
+OnMobDead:
+	'mob_count--;
+	if ('mob_count == 0) {
+		'devil_tower = 10;
+		npctalk "少女 : 謝謝你救了我……但為什麼會有惡魔？";
+	}
+	end;
+}
+
+1@tnm3,52,176,0	warp	#tnm3gate01	2,2,1@tnm3,85,178
+
+// tnm3 Stairs 2
+1@tnm3,85,178,0	script	#tnm3event02ect	HIDDEN_NPC,1,1,{
+	end;
+OnTouch:
+	if ('devil_tower != 11)
+		end;
+	disablenpc instance_npcname("#tnm3event02ect");
+	enablenpc instance_npcname("Young Girl#tnm02");
+	npctalk "少女 : 你看！更多惡魔了，它們很快就會淹沒整座城！", instance_npcname("Young Girl#tnm02");
+	'mob_count = 18;
+	initnpctimer;
+	end;
+OnTimer1000:
+	.@label$ = instance_npcname("Young Girl#tnm02") + "::OnMobDead";
+	monster 'map_tnm3$,97,174,"邪影",2939,1, .@label$;
+	monster 'map_tnm3$,98,175,"邪影",2939,1, .@label$;
+	monster 'map_tnm3$,100,166,"邪影",2939,1, .@label$;
+	monster 'map_tnm3$,108,171,"邪影",2940,1, .@label$;
+	monster 'map_tnm3$,104,172,"邪影",2940,1, .@label$;
+	end;
+OnTimer3000:
+	.@label$ = instance_npcname("Young Girl#tnm02") + "::OnMobDead";
+	monster 'map_tnm3$,109,169,"邪影",2941,1, .@label$;
+	monster 'map_tnm3$,111,173,"邪影",2941,1, .@label$;
+	monster 'map_tnm3$,113,167,"邪影",2941,1, .@label$;
+	monster 'map_tnm3$,101,176,"邪影",2939,1, .@label$;
+	monster 'map_tnm3$,116,170,"邪影",2941,1, .@label$;
+	end;
+OnTimer5000:
+	.@label$ = instance_npcname("Young Girl#tnm02") + "::OnMobDead";
+	monster 'map_tnm3$,107,175,"邪影",2940,1, .@label$;
+	monster 'map_tnm3$,106,174,"邪影",2940,1, .@label$;
+	monster 'map_tnm3$,106,169,"邪影",2939,1, .@label$;
+	monster 'map_tnm3$,103,177,"邪影",2940,1, .@label$;
+	end;
+OnTimer7000:
+	stopnpctimer;
+	.@label$ = instance_npcname("Young Girl#tnm02") + "::OnMobDead";
+	monster 'map_tnm3$,121,171,"邪影",2941,1, .@label$;
+	monster 'map_tnm3$,119,173,"邪影",2941,1, .@label$;
+	monster 'map_tnm3$,127,166,"邪影",2941,1, .@label$;
+	monster 'map_tnm3$,125,166,"邪影",2941,1, .@label$;
+	end;
+}
+
+1@tnm3,89,179,4	script	少女#tnm02::Young Girl#tnm02	4_F_DST_CHILD,{
+	end;
+OnMobDead:
+	'mob_count--;
+	if ('mob_count == 0) {
+		mapannounce 'map_tnm3$, "少女 : 下去地下的路就在這條通道！", bc_map,0xFF00;
+		disablenpc instance_npcname("Young Girl#tnm02");
+		enablenpc instance_npcname("Young Girl#tnm03");
+		npctalk "少女 : 下去地下的路就在這條通道！", instance_npcname("Young Girl#tnm03");
+		enablenpc instance_npcname("#tnm3gate02");
+		enablenpc instance_npcname("Evil Shadow#tnm3mob01");
+	}
+	end;
+}
+
+1@tnm3,128,164,3	script	少女#tnm03::Young Girl#tnm03	4_F_DST_CHILD,{
+	mes "[少女]";
+	mes "從這裡之後……我就不清楚了……";
+	mes "我看到好多樓梯……";
+	mes "你看有這麼多惡魔。我爸爸會有危險的！";
+	mes "請救救他。";
+	close;
+}
+
+1@tnm3,134,156,0	warp	#tnm3gate02	1,1,1@tnm3,169,165
+
+// tnm3 Stairs 3
+1@tnm3,179,172,3	script	邪影#tnm3mob01::Evil Shadow#tnm3mob01	2941,4,4,{
+	end;
+OnTouch_:
+	if ('devil_tower == 11) {
+		'devil_tower = 12;
+		setpcblock PCBLOCK_NPC, true;
+		sleep2 1000;
+		npctalk "邪影 : 我就聞到有老鼠偷偷溜進來的味道。我沒猜錯！！";
+		sleep2 3000;
+		npctalk "邪影 : 你會為你的好奇心和多管閒事感到悔恨。該進食了！";
+		sleep2 3000;
+		npctalk "邪影 : 我召喚黑暗！！";
+		disablenpc instance_npcname("Evil Shadow#tnm3mob01");
+		donpcevent instance_npcname("Evil Shadow kill#tnm3mob01") + "::OnSummon";
+		setpcblock PCBLOCK_NPC, false;
+	}
+	end;
+}
+
+1@tnm3,1,1,0	script	Evil Shadow kill#tnm3mob01	HIDDEN_WARP_NPC,{
+	end;
+OnSummon:
+	enablenpc instance_npcname("Evil Shadow kill#tnm3mob01");
+	'mob_count = 5;
+	initnpctimer;
+	monster 'map_tnm3$,179,172, "邪影",2941,1, instance_npcname("Evil Shadow kill#tnm3mob01") + "::OnMobDead";// MM_EVIL_SHADOW3
+	end;
+OnTimer1000:
+	monster 'map_tnm3$,181,172, "邪影",2940,1, instance_npcname("Evil Shadow kill#tnm3mob01") + "::OnMobDead";// MM_EVIL_SHADOW2
+	monster 'map_tnm3$,178,172, "邪影",2940,1, instance_npcname("Evil Shadow kill#tnm3mob01") + "::OnMobDead";
+	end;
+OnTimer2000:
+	monster 'map_tnm3$,179,172, "邪影",2939,1, instance_npcname("Evil Shadow kill#tnm3mob01") + "::OnMobDead";// MM_EVIL_SHADOW1
+	monster 'map_tnm3$,176,173, "邪影",2939,1, instance_npcname("Evil Shadow kill#tnm3mob01") + "::OnMobDead";
+	stopnpctimer;
+	end;
+OnMobDead:
+	'mob_count--;
+	if ('mob_count == 0) {
+		enablenpc instance_npcname("#tnm3gate03");
+		enablenpc instance_npcname("Demonic Shade#mobmaster");
+		enablenpc instance_npcname("Morocc Lord Knight#mocl");
+		enablenpc instance_npcname("Loki#tnmloki01");
+	}
+	end;
+}
+
+1@tnm3,183,177,0	warp	#tnm3gate03	1,1,1@tnm3,97,6
+
+// Demonic Shade (Boss room)
+1@tnm3,97,18,3	script	魔影#mobmaster::Demonic Shade#mobmaster	2939,5,5,{
+	end;
+OnTouch_:// possibility to skip this step
+	if ('devil_tower < 12)
+		end;
+	if ('shade == 0) {
+		'shade = 1;
+		setpcblock PCBLOCK_NPC, true;
+		sleep2 1000;
+		npctalk "魔影 : 原來你們就是搗蛋鬼！";
+		sleep2 2000;
+		npctalk "魔影 : 嘖，連自己的東西都護不住……算了……你們全部都會死在這裡。";
+		sleep2 3000;
+		npctalk "魔影 : 永恆的真理就是——我將用你們心的鮮血，把你們的死化為魔神的生！！！";
+		disablenpc instance_npcname("Demonic Shade#mobmaster");
+		donpcevent instance_npcname("#mobmaster_kill") + "::OnSummon";
+		setpcblock PCBLOCK_NPC, false;
+	}
+	end;
+}
+
+1@tnm3,1,1,0	script	#mobmaster_kill	HIDDEN_WARP_NPC,{
+	end;
+OnSummon:
+	enablenpc instance_npcname("#mobmaster_kill");
+	initnpctimer;
+	monster 'map_tnm3$,97,18, "魔影",2939,1, instance_npcname("#mobmaster_kill") + "::OnMobDead";
+	end;
+OnTimer1000:
+	.@label$ = instance_npcname("#mobmaster_kill") + "::OnMobDead";
+	stopnpctimer;
+	monster 'map_tnm3$,94,18, "魔影",2940,1, .@label$;
+	monster 'map_tnm3$,96,18, "魔影",2940,1, .@label$;
+	monster 'map_tnm3$,113,18, "魔影",2939,1, .@label$;
+	monster 'map_tnm3$,119,22, "魔影",2939,1, .@label$;
+	monster 'map_tnm3$,116,18, "魔影",2940,1, .@label$;
+	monster 'map_tnm3$,116,18, "魔影",2941,1, .@label$;
+	monster 'map_tnm3$,114,12, "魔影",2941,1, .@label$;
+	monster 'map_tnm3$,116,21, "魔影",2940,1, .@label$;
+	monster 'map_tnm3$,74,18, "魔影",2939,1, .@label$;
+	monster 'map_tnm3$,75,12, "魔影",2940,1, .@label$;
+	monster 'map_tnm3$,76,21, "魔影",2940,1, .@label$;
+	monster 'map_tnm3$,69,16, "魔影",2941,1, .@label$;
+	monster 'map_tnm3$,57,43, "魔影",2941,1, .@label$;
+	monster 'map_tnm3$,58,44, "魔影",2939,1, .@label$;
+	monster 'map_tnm3$,59,46, "魔影",2939,1, .@label$;
+	monster 'map_tnm3$,60,48, "魔影",2941,1, .@label$;
+	monster 'map_tnm3$,56,45, "魔影",2940,1, .@label$;
+	monster 'map_tnm3$,57,44, "魔影",2940,1, .@label$;
+	monster 'map_tnm3$,80,71, "魔影",2940,1, .@label$;
+	monster 'map_tnm3$,59,77, "魔影",2940,1, .@label$;
+	monster 'map_tnm3$,77,73, "魔影",2941,1, .@label$;
+	monster 'map_tnm3$,77,72, "魔影",2940,1, .@label$;
+	monster 'map_tnm3$,59,70, "魔影",2939,1, .@label$;
+	monster 'map_tnm3$,81,66, "魔影",2941,1, .@label$;
+	monster 'map_tnm3$,60,69, "魔影",2939,1, .@label$;
+	monster 'map_tnm3$,57,73, "魔影",2940,1, .@label$;
+	monster 'map_tnm3$,62,74, "魔影",2941,1, .@label$;
+	monster 'map_tnm3$,78,67, "魔影",2939,1, .@label$;
+	monster 'map_tnm3$,75,22, "魔影",2941,1, .@label$;
+	monster 'map_tnm3$,81,69, "魔影",2939,1, .@label$;
+	monster 'map_tnm3$,77,11, "魔影",2939,1, .@label$;
+	monster 'map_tnm3$,58,74, "魔影",2941,1, .@label$;
+	end;
+
+OnMobDead:
+	end;
+}
+
+1@tnm3,93,52,4	script	魔羅克騎士團長#mocl::Morocc Lord Knight#mocl	1_M_MOC_LORD,{
+	mes "[魔羅克騎士團長]";
+	mes "原來偷偷摸摸的老鼠就是你們！";
+	close;
+}
+
+1@tnm3,97,48,3	script	洛基#tnmloki01::Loki#tnmloki01	4_M_ROKI2,{
+	if ('devil_tower == 12) {
+		'devil_tower = 13;
+		donpcevent instance_npcname("#morocc_lord_talk") + "::OnStart";
+		end;
+	}
+	mes "[洛基]";
+	mes "你在這裡沒有任何力量。";
+	close;
+}
+
+1@tnm3,94,51,4	duplicate(Officer Heim#heim0)	少女#tnm04::Young Girl#tnm04	4_F_DST_CHILD
+
+1@tnm2,1,1,0	script	#morocc_lord_talk	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	enablenpc instance_npcname("#morocc_lord_talk");
+	'Morocc$ = instance_npcname("Morocc Lord Knight#mocl");
+	'loki$ = instance_npcname("Loki#tnmloki01");
+	npctalk "魔羅克騎士團長 : 所以……老鼠原來是刺客？你是來送死的？", 'Morocc$;
+	initnpctimer;
+	end;
+OnTimer3000:
+	npctalk "洛基 : 喚醒牆中的魔神，你能得到什麼？", 'loki$;
+	end;
+OnTimer6000:
+	npctalk "洛基 : 我的任務把我帶到這裡，再次把它埋葬。", 'loki$;
+	end;
+OnTimer9000:
+	npctalk "魔羅克騎士團長 : 是嗎……我一直以為刺客公會是以平衡世界勢力為使命的。", 'Morocc$;
+	end;
+OnTimer12000:
+	npctalk "魔羅克騎士團長 : 復活魔神就能帶來平衡！再強大的人在神面前也不過是奴隸……", 'Morocc$;
+	end;
+OnTimer15000:
+	npctalk "魔羅克騎士團長 : 眾神有自己的計畫。你知道神為你我安排了什麼嗎？", 'Morocc$;
+	end;
+OnTimer18000:
+	npctalk "魔羅克騎士團長 : 祂們要這個世界只按照祂們的模樣存在。我們算什麼？！", 'Morocc$;
+	end;
+OnTimer20000:
+	npctalk "洛基 : 閉嘴！", 'loki$;
+	end;
+OnTimer22000:
+	npctalk "洛基 : 神也好魔也好，他們的計畫我都不在乎。唯一重要的，就是殺了你。", 'loki$;
+	end;
+OnTimer25000:
+	npctalk "洛基 : 這就是我的任務！", 'loki$;
+	end;
+OnTimer28000:
+	npctalk "魔羅克騎士團長 : 所以你只想完成你那該死的任務？……", 'Morocc$;
+	end;
+OnTimer31000:
+	npctalk "洛基 : （咧嘴一笑）當然！！", 'loki$;
+	specialeffect EF_BEGINSPELL3,AREA, 'loki$;
+	end;
+OnTimer33000:
+	npctalk "洛基 : 心靈爆破——！！！", 'loki$;
+	end;
+OnTimer34000:
+	enablenpc instance_npcname("Young Girl#tnm04");
+	npctalk "少女 : 不……！！不要傷害我爸爸！！！", instance_npcname("Young Girl#tnm04");
+	specialeffect EF_HIT3,AREA, instance_npcname("Young Girl#tnm04");
+	end;
+OnTimer34500:
+	specialeffect EF_HIT2,AREA, instance_npcname("Young Girl#tnm04");
+	end;
+OnTimer35500:
+	specialeffect EF_ICECRASH,AREA, instance_npcname("Young Girl#tnm04");
+	end;
+OnTimer36500:
+	npctalk "！！！", 'loki$;
+	end;
+OnTimer38500:
+	npctalk "魔羅克騎士團長 : 噢呀……這任務他們真該派個比你強的來，刺客先生。", 'Morocc$;
+	end;
+OnTimer41500:
+	npctalk "少女 : 有哪裡不對勁……", instance_npcname("Young Girl#tnm04");
+	end;
+OnTimer44500:
+	npctalk "少女 : 我爸爸絕不會這樣……唔……", instance_npcname("Young Girl#tnm04");
+	end;
+OnTimer47500:
+	npctalk "魔羅克騎士團長 : 人類……做出這種蠢事……當祭品。", 'Morocc$;
+	end;
+OnTimer50500:
+	npctalk "魔羅克騎士團長 : 你知道嗎，說實話，這毫無用處。", 'Morocc$;
+	end;
+OnTimer53500:
+	npctalk "魔羅克騎士團長 : 咕哇哈哈哈。愚蠢的人類們，我要把你們全部殺了當魔神的祭品！！", 'Morocc$;
+	specialeffect EF_COUPLECASTING,AREA, 'Morocc$;
+	specialeffect EF_VOLCANO,AREA, 'Morocc$;
+	end;
+OnTimer54500:
+	npctalk "洛基 : ……嘖！沒用的東西……！", 'loki$;
+	end;
+OnTimer55500:
+	enablenpc instance_npcname("Loki#tnmloki02");
+	mapwarp 'map_tnm3$, 'map_tnm3$,136,62;// todo area 1x1
+	'devil_tower = 13;
+	stopnpctimer;
+	disablenpc instance_npcname("#morocc_lord_talk");
+	disablenpc instance_npcname("Morocc Lord Knight#mocl");
+	disablenpc instance_npcname("Loki#tnmloki01");
+	disablenpc instance_npcname("Young Girl#tnm04");
+	end;
+}
+
+1@tnm3,137,65,3	script	洛基#tnmloki02::Loki#tnmloki02	4_M_ROKI2,{
+	if ('devil_tower != 13)
+		end;
+	if (is_party_leader() == false) {
+		mes "[洛基]";
+		mes "我在跟你的頭兒說話。";
+		close;
+	}
+	if (getmercinfo(0) > 0) {
+		mes "[洛基]";
+		mes "……真丟人。";
+		mes "如果你想在這個任務裡幫我，應該先 ^4d4dff解除傭兵契約^000000。";
+		close;
+	}
+	mes "[洛基]";
+	mes "你從哪裡來的？";
+	mes "我這裡可能需要幫手。";
+	npctalk "洛基 : 你從哪裡來的？我這裡可能需要幫手。", instance_npcname("Loki#tnmloki02");
+	next;
+	mes "[洛基]";
+	mes "那個騎士團長已經不再是人類了。為了他的惡魔追隨，我必須送他歸於永恆。";
+	npctalk "洛基 : 那個騎士團長已經不再是人類了。我必須送他歸於永恆。", instance_npcname("Loki#tnmloki02");
+	next;
+	mes "[洛基]";
+	mes "^4d4dff受惡魔賜福者不可戰勝。我們可以用心靈爆破切斷賜福。^000000";
+	npctalk "洛基 : 受惡魔賜福者不可戰勝。我們可以用心靈爆破切斷賜福。", instance_npcname("Loki#tnmloki02");
+	next;
+	mes "[洛基]";
+	mes "啟動心靈爆破就交給你了。";
+	npctalk "洛基 : 啟動心靈爆破就交給你了。", instance_npcname("Loki#tnmloki02");
+	next;
+	if (is_party_leader() == true && 'devil_tower == 13) {
+		disablenpc instance_npcname("Loki#tnmloki02");
+		mes "^4d4dff刺客公會的十字斬首者——洛基，加入了你的隊伍。";
+		mes "我們要用洛基的心靈爆破技能，收拾惡魔化的騎士團長。^000000";
+		'devil_tower = 14;
+		mercenary_create 2937,1800000;// M_LOKI
+		mapannounce 'map_tnm3$, "魔神信徒之聲 : 垃圾東西！你把自己藏在哪裡？", bc_map,0xFF00;
+		initnpctimer;
+	}
+	close;
+OnTimer500:
+	enablenpc instance_npcname("#boss_skills_timer");
+	monster 'map_tnm3$,93,52,"邪信徒",2942,1, instance_npcname("#boss_skills_timer") + "::OnBossDead";// MM_EVIL_FANATICS
+	'boss_id = $@mobid[0];
+	end;
+OnTimer2000:
+	mapannounce 'map_tnm3$, "魔神崇拜者的聲音：你們全都會成為喚醒魔神的祭品！！！", bc_map,0xFF00;
+	end;
+OnTimer12000:
+	donpcevent instance_npcname("#boss_skills_timer") + "::OnStart";
+	stopnpctimer;
+	end;
+}
+
+1@tnm3,1,1,0	script	#boss_skills_timer	HIDDEN_WARP_NPC,{
+	end;
+OnStart:
+	'label$ = instance_npcname("#boss_skills_timer") + "::OnMobDead";
+	initnpctimer;
+	end;
+OnTimer1000:// + form
+	getunitdata 'boss_id, .@data;
+	'x_boss = .@data[UMOB_X];
+	'y_boss = .@data[UMOB_Y];
+	monster 'map_tnm3$, 'x_boss, 'y_boss, "",2943,1, 'label$;// MM_ICE_MINE
+	monster 'map_tnm3$, ('x_boss-5), 'y_boss, "",2943,1, 'label$;
+	monster 'map_tnm3$, ('x_boss+5), 'y_boss, "",2943,1, 'label$;
+	monster 'map_tnm3$, 'x_boss, ('y_boss-5), "",2943,1, 'label$;
+	monster 'map_tnm3$, 'x_boss, ('y_boss+5), "",2943,1, 'label$;
+	end;
+OnTimer3000:
+	monster 'map_tnm3$, ('x_boss-10), 'y_boss, "",2943,1, 'label$;// MM_ICE_MINE
+	monster 'map_tnm3$, ('x_boss+10), 'y_boss, "",2943,1, 'label$;
+	monster 'map_tnm3$, 'x_boss, ('y_boss-10), "",2943,1, 'label$;
+	monster 'map_tnm3$, 'x_boss, ('y_boss+10), "",2943,1, 'label$;
+	end;
+OnTimer6000:
+	killmonster 'map_tnm3$, 'label$;
+	end;
+OnTimer21000:// X form
+	getunitdata 'boss_id, .@data;
+	'x_boss = .@data[UMOB_X];
+	'y_boss = .@data[UMOB_Y];
+	monster 'map_tnm3$, ('x_boss+3), ('y_boss+3), "",2960,1, 'label$;// MM_FLAMECROSS
+	monster 'map_tnm3$, ('x_boss+3), ('y_boss-3), "",2960,1, 'label$;
+	monster 'map_tnm3$, ('x_boss-3), ('y_boss+3), "",2960,1, 'label$;
+	monster 'map_tnm3$, ('x_boss-3), ('y_boss-3), "",2960,1, 'label$;
+	end;
+OnTimer21350:
+	monster 'map_tnm3$, ('x_boss+6), ('y_boss+6), "",2960,1, 'label$;// MM_FLAMECROSS
+	monster 'map_tnm3$, ('x_boss+6), ('y_boss-6), "",2960,1, 'label$;
+	monster 'map_tnm3$, ('x_boss-6), ('y_boss+6), "",2960,1, 'label$;
+	monster 'map_tnm3$, ('x_boss-6), ('y_boss-6), "",2960,1, 'label$;
+	end;
+OnTimer21700:
+	monster 'map_tnm3$, ('x_boss+9), ('y_boss+9), "",2960,1, 'label$;// MM_FLAMECROSS
+	monster 'map_tnm3$, ('x_boss+9), ('y_boss-9), "",2960,1, 'label$;
+	monster 'map_tnm3$, ('x_boss-9), ('y_boss+9), "",2960,1, 'label$;
+	monster 'map_tnm3$, ('x_boss-9), ('y_boss-9), "",2960,1, 'label$;
+	end;
+OnTimer22050:
+	monster 'map_tnm3$, ('x_boss+13), ('y_boss+13), "",2960,1, 'label$;// MM_FLAMECROSS
+	monster 'map_tnm3$, ('x_boss+13), ('y_boss-13), "",2960,1, 'label$;
+	monster 'map_tnm3$, ('x_boss-13), ('y_boss+13), "",2960,1, 'label$;
+	monster 'map_tnm3$, ('x_boss-13), ('y_boss-13), "",2960,1, 'label$;
+	end;
+OnTimer30000:
+	killmonster 'map_tnm3$, 'label$;
+	end;
+OnTimer51000:// X form
+	getunitdata 'boss_id, .@data;
+	'x_boss = .@data[UMOB_X];
+	'y_boss = .@data[UMOB_Y];
+	monster 'map_tnm3$, 'x_boss, 'y_boss, "",2943,1, 'label$;// MM_ICE_MINE
+	monster 'map_tnm3$, ('x_boss+5), ('y_boss+5), "",2943,1, 'label$;
+	monster 'map_tnm3$, ('x_boss-5), ('y_boss-5), "",2943,1, 'label$;
+	monster 'map_tnm3$, ('x_boss+10), ('y_boss+10), "",2943,1, 'label$;
+	monster 'map_tnm3$, ('x_boss-10), ('y_boss-10), "",2943,1, 'label$;
+	end;
+OnTimer53000:
+	monster 'map_tnm3$, ('x_boss-5), ('y_boss+5), "",2943,1, 'label$;// MM_ICE_MINE
+	monster 'map_tnm3$, ('x_boss+5), ('y_boss-5), "",2943,1, 'label$;
+	monster 'map_tnm3$, ('x_boss-10), ('y_boss+10), "",2943,1, 'label$;
+	monster 'map_tnm3$, ('x_boss+10), ('y_boss-10), "",2943,1, 'label$;
+	end;
+OnTimer56000:
+	killmonster 'map_tnm3$, 'label$;
+	end;
+OnTimer81000:// S form
+	getunitdata 'boss_id, .@data;
+	'x_boss = .@data[UMOB_X];
+	'y_boss = .@data[UMOB_Y];
+	monster 'map_tnm3$, ('x_boss-2), ('y_boss+5), "",2960,1, 'label$;// MM_FLAMECROSS
+	end;
+OnTimer81300:
+	monster 'map_tnm3$, ('x_boss+4), ('y_boss+8), "",2960,1, 'label$;
+	end;
+OnTimer81600:
+	monster 'map_tnm3$, ('x_boss+10), ('y_boss+2), "",2960,1, 'label$;
+	end;
+OnTimer82000:
+	monster 'map_tnm3$, ('x_boss+10), ('y_boss-1), "",2960,1, 'label$;
+	end;
+OnTimer82300:
+	monster 'map_tnm3$, ('x_boss+7), ('y_boss-7), "",2960,1, 'label$;
+	end;
+OnTimer82600:
+	monster 'map_tnm3$, ('x_boss+1), ('y_boss-10), "",2960,1, 'label$;
+	end;
+OnTimer83000:
+	monster 'map_tnm3$, ('x_boss-11), ('y_boss-1), "",2960,1, 'label$;
+	end;
+OnTimer83300:
+	monster 'map_tnm3$, ('x_boss-11), ('y_boss+5), "",2960,1, 'label$;
+	end;
+OnTimer83600:
+	monster 'map_tnm3$, ('x_boss-8), ('y_boss+11), "",2960,1, 'label$;
+	end;
+OnTimer84000:
+	monster 'map_tnm3$, ('x_boss-2), ('y_boss+17), "",2960,1, 'label$;
+	end;
+OnTimer84300:
+	monster 'map_tnm3$, ('x_boss+7), ('y_boss+20), "",2960,1, 'label$;
+	end;
+OnTimer90000:
+	killmonster 'map_tnm3$, 'label$;
+	initnpctimer;
+	end;
+OnMobDead:
+	end;
+OnBossDead:
+	stopnpctimer;
+	// FreeRO 2026-12-22：王帶死亡標籤不觸發 OnNPCKillEvent（always_trigger_npc_killevent: 0），套裝材料改在此直接發；$@SUDONE_ 與 #SetUniDropHook 共用防重複
+	.@su_iid = instance_id();
+	if (!playerattached()) {
+		.@su_n = getmapunits(BL_PC, 'map_tnm3$, .@su_pc);
+		if (.@su_n > 0) attachrid(.@su_pc[0]);
+	}
+	if (playerattached() && !getd("$@SUDONE_" + .@su_iid)) {
+		setd "$@SUDONE_" + .@su_iid, 1;
+		callfunc "F_InstanceReward", 2, 7, 45, "TNM", 1;
+	}
+	killmonster 'map_tnm3$, 'label$;
+	'x_boss = 'y_boss = 'boss_id = 0;
+	'label$ = "";
+	mapannounce 'map_tnm3$, "魔神信徒之聲 : 不，不可能。不會的……這股氣息……力量……你……說不定……說不定你是……", bc_map,0xFF0000;
+	sleep2 1000;
+	warpparty 'map_tnm3$,71,70, getcharid(1), 'map_tnm3$,1,1;
+	enablenpc instance_npcname("Loki#tnmloki03");
+	enablenpc instance_npcname("box#tnmbosang");
+	disablenpc instance_npcname("#boss_skills_timer");
+	'devil_tower = 15;
+	end;
+}
+
+1@tnm3,69,70,3	script	box#tnmbosang	4_TREASURE_BOX,{
+	if ('devil_tower != 15)
+		end;
+	specialeffect EF_COIN;
+	disablenpc instance_npcname("box#tnmbosang");
+	makeitem 7293,1, 'map_tnm3$, (69 + rand(-5,5)), (70 + rand(-5,5));	// Rose Quartz
+	makeitem 749,1, 'map_tnm3$, (69 + rand(-5,5)), (70 + rand(-5,5));	// Frozen Rose
+	makeitem 7511,1, 'map_tnm3$, (69 + rand(-5,5)), (70 + rand(-5,5));	// Rune of Darkness
+	if (rand(100) < 75)
+		makeitem 616,1, 'map_tnm3$, (69 + rand(-5,5)), (70 + rand(-5,5));	// Old Card Album
+	if (rand(100) < 50)
+		makeitem 748,1, 'map_tnm3$, (69 + rand(-5,5)), (70 + rand(-5,5));	// Witherless_Rose
+
+	setarray .@item_id_list[0],
+		1671,	// Devil_Won_Staff
+		13094,	// Devil_Pierced_Dagger
+		16027,	// Hammer_Of_Evil_Slayer
+		18120, 	// Bow_Of_Evil_Slayer
+		21010, 	// Tw_Sword_Of_Evil_Slayer
+		28001; 	// Katar_Of_Evil_Slayer
+	setarray .@bonus_list1[0],
+		4800,	// SP50
+		4811,	// Fighting_Spirit1
+		4810,	// Fighting_Spirit2
+		4809,	// Fighting_Spirit3
+		4808,	// Fighting_Spirit4
+		4820,	// Fighting_Spirit5
+		4821,	// Fighting_Spirit6
+		4815,	// Spell1
+		4814,	// Spell2
+		4813,	// Spell3
+		4812,	// Spell4
+		4786;	// Mdef2
+	setarray .@bonus_list2[0],
+		4815,	// Spell1
+		4814,	// Spell2
+		4813,	// Spell3
+		4812,	// Spell4
+		4826,	// Spell5
+		4811,	// Fighting_Spirit1
+		4810,	// Fighting_Spirit2
+		4809,	// Fighting_Spirit3
+		4808,	// Fighting_Spirit4
+		4820,	// Fighting_Spirit5
+		4786;	// Mdef2
+	setarray .@bonus_list3[0],
+		4815,	// Spell1
+		4814,	// Spell2
+		4813,	// Spell3
+		4812,	// Spell4
+		4811,	// Fighting_Spirit1
+		4810,	// Fighting_Spirit2
+		4809,	// Fighting_Spirit3
+		4808,	// Fighting_Spirit4
+		4820,	// Fighting_Spirit5
+		4821,	// Fighting_Spirit6
+		4791,	// DEF+3
+		4786;	// Mdef2
+	.@item_id = .@item_id_list[ rand( getarraysize(.@item_id_list) ) ];
+	.@refine = rand(1,6);
+	.@bonus1 = .@bonus_list1[ rand( getarraysize(.@bonus_list1) ) ];
+	.@bonus2 = .@bonus_list2[ rand( getarraysize(.@bonus_list2) ) ];
+	.@bonus3 = .@bonus_list3[ rand( getarraysize(.@bonus_list3) ) ];
+
+	makeitem2 .@item_id,1, 'map_tnm3$, (69 + rand(-5,5)), (70 + rand(-5,5)), 0, .@refine,0, 0,.@bonus1,.@bonus2,.@bonus3;
+	end;
+}
+
+//1@tnm3,69,72,3	script	Loki#tnmloki03	4_M_ROKI2,5,5,{
+1@tnm3,69,72,3	script	洛基#tnmloki03::Loki#tnmloki03	4_M_ROKI2,{
+	if ('devil_tower != 15)
+		end;
+	if (isbegin_quest(7576) == 0) {
+		mes "[洛基]";
+		mes "……真煩";
+		mes "魔神在復活儀式完成前就被摧毀了。";
+		mes "暫時應該不會有事了。";
+		setquest 7576;// Morocc castle seal
+		next;
+		mes "我在探索這座塔的過程中得到了意想不到的情報。";
+		next;
+		mes "[洛基]";
+		mes "我會再讓自己的良知沉睡一陣子";
+		mes "總有一天我會讓自己再次感受，而今天將占據我的思緒……";
+		close;
+	}
+	mes "[洛基]";
+	mes "有趣……還有個女兒……";
+	mes "該拿這件事怎麼辦？";
+	mes "我還不確定下一步該怎麼做……";
+	next;
+	mes "[洛基]";
+	mes "不過無所謂，你顯然不該出現在這裡，現在。";
+	mes "還要繼續待在這裡嗎？";
+	mes "我可以把你送回屬於你的時間與地方。";
+	next;
+	if (select( "離開這裡。", "四處看看。" ) == 2) {
+		mes "[洛基]";
+		mes "在時間扭曲之地逗留是不明智的。";
+		close;
+	}
+	mes "[洛基]";
+	mes "搞不好，未來我們的任務還會讓我們再度聯手……";
+	next;
+	switch( select( "離開並返回普隆德拉", "離開並返回次元裂縫（dali02）", "留在副本內" ) ) {
+	case 1:
+		warp "prontera",60,44;
+		end;
+	case 2:
+		warp "dali02",134,112;
+		end;
+	default:
+		close;
+	}
+
+OnInstanceInit:
+	'heal_count = 0;
+	'devil_tower = 0;
+	'mob_count = 0;
+	'shade = 0;
+
+	'map_tnm1$ = instance_mapname("1@tnm1");
+	'map_tnm2$ = instance_mapname("1@tnm2");
+	'map_tnm3$ = instance_mapname("1@tnm3");
+
+	// Entrance
+	disablenpc instance_npcname("Officer Heim#heim");
+	disablenpc instance_npcname("Healer Fama#feima");
+	for ( .@i = 1; .@i < 8; .@i++ )
+		disablenpc instance_npcname( "Injured Soldier#" + .@i );
+	disablenpc instance_npcname("Lucile#tnm01");
+	disablenpc instance_npcname("Magic Swordman#tnm01");
+	disablenpc instance_npcname("Assassin Huey#tnm01");
+	disablenpc instance_npcname("Assassin Louie#tnm01");
+	disablenpc instance_npcname("Assassin Dewey#tnm01");
+
+	// Stairs tnm1
+	disablenpc instance_npcname("#tnm1stepmob");
+	disablenpc instance_npcname("Assassin Louie#tnm02");
+
+	// Stairs 2 tnm1
+	disablenpc instance_npcname("Lucile#tnm02");
+	disablenpc instance_npcname("Huey#hui02");
+
+	// Morocc - Thanatos Battle
+	disablenpc instance_npcname("Magic Swordman#tnm02");
+	disablenpc instance_npcname("Demon Morocc#tnm01");
+	disablenpc instance_npcname("Lucile#tnm03");
+	disablenpc instance_npcname("Lucile#tnm04");
+	disablenpc instance_npcname("#devil_flamecross");
+	disablenpc instance_npcname("#devil_seal_timer");
+	disablenpc instance_npcname("#devil_seal_spawn_global");
+	setarray .@direction$[0], "DIR_NORTHWEST", "DIR_SOUTHWEST", "DIR_SOUTHEAST", "DIR_NORTHEAST", "DIR_NORTH";
+	for ( .@i = 0; .@i < 5; .@i++ ) {
+		disablenpc instance_npcname("devil_seal_spawn#" + .@direction$[.@i]);
+		disablenpc instance_npcname("seal_reach_center#" + .@direction$[.@i]);
+	}
+	disablenpc instance_npcname("#devil_seal_dead");
+
+	'demon$ = 'thanatos$ = "";
+	'round[DIR_NORTHWEST] = 'round[DIR_SOUTHWEST] = 'round[DIR_SOUTHEAST] = 'round[DIR_NORTHEAST] = 'round[DIR_NORTH] = 0;
+	'seal_id[DIR_NORTHWEST] = 'seal_id[DIR_SOUTHWEST] = 'seal_id[DIR_SOUTHEAST] = 'seal_id[DIR_NORTHEAST] = 'seal_id[DIR_NORTH] = 0;
+	'seal_hp[DIR_NORTHWEST] = 'seal_hp[DIR_SOUTHWEST] = 'seal_hp[DIR_SOUTHEAST] = 'seal_hp[DIR_NORTHEAST] = 'seal_hp[DIR_NORTH] = 0;
+	'seal_dead[DIR_NORTHWEST] = 'seal_dead[DIR_SOUTHWEST] = 'seal_dead[DIR_SOUTHEAST] = 'seal_dead[DIR_NORTHEAST] = 'seal_dead[DIR_NORTH] = 0;
+	deletearray 'coord_seal_DIR_NORTHWEST[0],14;
+	deletearray 'coord_seal_DIR_SOUTHWEST[0],14;
+	deletearray 'coord_seal_DIR_SOUTHEAST[0],14;
+	deletearray 'coord_seal_DIR_NORTHEAST[0],14;
+	deletearray 'coord_seal_DIR_NORTH[0],14;
+
+	// tnm3 Stairs 1
+	disablenpc instance_npcname("#tnm3event01");
+	disablenpc instance_npcname("Young Girl#tnm01");
+	disablenpc instance_npcname("#tnm3gate01");
+
+	// tnm3 Stairs 2
+	disablenpc instance_npcname("#tnm3event02ect");
+	disablenpc instance_npcname("Young Girl#tnm02");
+	disablenpc instance_npcname("Young Girl#tnm03");
+	disablenpc instance_npcname("#tnm3gate02");
+
+	// tnm3 Stairs 3
+	disablenpc instance_npcname("Evil Shadow#tnm3mob01");
+	disablenpc instance_npcname("Evil Shadow kill#tnm3mob01");
+	disablenpc instance_npcname("#tnm3gate03");
+
+	// Demonic Shade (Boss room)
+	disablenpc instance_npcname("Demonic Shade#mobmaster");
+	disablenpc instance_npcname("#mobmaster_kill");
+
+	// Boss
+	disablenpc instance_npcname("Morocc Lord Knight#mocl");
+	disablenpc instance_npcname("#morocc_lord_talk");
+	disablenpc instance_npcname("Loki#tnmloki01");
+	disablenpc instance_npcname("Young Girl#tnm04");
+	disablenpc instance_npcname("Loki#tnmloki02");
+	disablenpc instance_npcname("#boss_skills_timer");
+	'x_boss = 'y_boss = 'boss_id = 0;
+	'label$ = "";
+
+	// Final
+	disablenpc instance_npcname("Loki#tnmloki03");
+	disablenpc instance_npcname("box#tnmbosang");
+	end;
+}
+//============================================================
+// 普隆德拉快速入口：魔神之塔
+//============================================================
+prontera,94,58,4	script	魔神之塔	512,{
+	.@md_name$ = "Devil's Tower";
+	.@disp$ = "魔神之塔";
+	mes "[歷史學家謝普]";
+	mes "這裡是^0000FF達納托斯塔台（" + .@disp$ + "）^000000快速入口。";
+	mes "需求等級：Lv 130 以上｜無冷卻｜材料每帳號每日 1 次（04:00 重置）";
+	mes "產出魔神系列裝備與卡片";
+	if (BaseLevel < 130) {
+		mes "^FF0000需要基本等級 130 以上才可挑戰。^000000";
+		close;
+	}
+	if (getcharid(1) < 1) {
+		mes "^FF0000請先組成隊伍（1 人亦可）再前來挑戰。^000000";
+		close;
+	}
+	.@reenter = callfunc("F_REInstCanReenter", .@md_name$);
+	if (checkquest(7577,PLAYTIME) >= 0) erasequest 7577; // FreeRO daily-count: no cooldown
+	.@pt = checkquest(7577, PLAYTIME);
+	if (.@pt == 2) {
+		erasequest 7577;
+		.@pt = -1;
+	}
+	if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+		mes "^FF0000你目前仍在冷卻時間中（4 小時）。^000000";
+		close;
+	}
+	next;
+	.@menu$ = (is_party_leader() ? "開啟副本" : "") + ":進入副本:取消";
+	switch( select(.@menu$) ) {
+	case 1:
+		if ((.@pt == 0 || .@pt == 1) && !.@reenter) {
+			mes "[歷史學家謝普]";
+			mes "^FF0000你目前仍在冷卻時間中。^000000";
+			close;
+		}
+		if (instance_create(.@md_name$) < 0) {
+			mes "[歷史學家謝普]";
+			mes "^FF0000副本建立失敗，請確認隊伍尚未開啟其他副本。^000000";
+			close;
+		}
+		mes "[歷史學家謝普]";
+		mes "副本已開啟！請選擇「進入副本」出發。";
+		close;
+	case 2:
+		switch( instance_enter(.@md_name$) ) {
+		case IE_NOMEMBER:
+			mes "[歷史學家謝普]";
+			mes "^FF0000請先組成隊伍。^000000";
+			close;
+		case IE_NOINSTANCE:
+			mes "[歷史學家謝普]";
+			mes "^FF0000隊伍尚未開啟此副本，請由隊長先開啟。^000000";
+			close;
+		case IE_OTHER:
+			mes "[歷史學家謝普]";
+			mes "^FF0000發生未知錯誤，請稍後再試。^000000";
+			close;
+		case IE_OK:
+			if (!.@reenter) {
+				setquest 7577;
+				callfunc "F_REInstMarkEntered", .@md_name$;
+				for (.@q = 7568; .@q <= 7576; .@q++)
+					if (isbegin_quest(.@q) > 0) erasequest .@q;
+				devil_tower_can_reenter = 0;
+				devil_tower_enter = 0;
+			}
+			callfunc "F_REInstPullParty", .@md_name$, "prontera", 130, 7577, 0, 0, 32;
+			end;
+		}
+	default:
+		close;
+	}
+OnInit:
+	waitingroom "[T2] 魔神之塔",0;
+	end;
+}

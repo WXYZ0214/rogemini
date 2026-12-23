@@ -1,0 +1,1419 @@
+//===== rAthena Script ======================================= 
+//= Refining NPCs
+//===== By: ==================================================
+//= Syrus22 (1.1) dafide18 (1.4) Skotlex (1.5)
+//===== Current Version: =====================================
+//= 3.4
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= Refining NPCs and Metal Salesmen.
+//===== Additional Comments: =================================
+//= 3.0 Updated several NPC names and locations. [Xantara]
+//=     Added WoE map Refiners.
+//= 3.1 Added the new refinement & Ore creation NPC's for +11 and above Refinement. [Masao]
+//= 3.2 Moved some scripts to Renewal file, other minor changes. [Euphy]
+//= 3.2a Added 'disable_items' command. [Euphy]
+//= 3.3 Some official script updates. [Euphy]
+//= 3.4 Added VIP features. [Euphy]
+//= 3.5 Added Refine UI [Atemo, Lemongrass]
+//============================================================
+
+// Christopher: Geffen Blacksmith
+//============================================================
+geffen_in,110,172,0	script	Christopher#1	63,{
+	mes "[克里斯多夫．基蘭羅]";
+	mes "歡迎來到克里斯多夫工房。打鐵要用的傢伙這裡通通有，";
+	mes "說吧，你來找我有啥事？";
+	next;
+	switch(select("購買鐵砧:購買鍛造道具:購買金屬:提煉原礦:取消")) {
+	case 1:
+		mes "[克里斯多夫．基蘭羅]";
+		mes "鐵砧愈好，打出好武器的機會就愈大，懂吧？當然啦，價錢也愈貴。別扭扭捏捏的，挑一個最適合你的吧，小子。";
+		next;
+		switch(select("鐵砧 - 30,000 Zeny:神之金屬鐵砧 - 120,000 Zeny:黃金鐵砧 - 300,000 Zeny:還有更好的鐵砧嗎？:取消。")) {
+		case 1:
+			if (Zeny < 30000) {
+				mes "[克里斯多夫．基蘭羅]";
+				mes "就你身上那點 Zeny 可買不起這個。我可不能為了你虧本。";
+				close;
+			}
+			getitem 986,1; // Anvil
+			Zeny = Zeny-30000;
+			mes "[克里斯多夫．基蘭羅]";
+			mes "這是最便宜的一款，不過拿來打大部分的東西也夠用了。謝謝你光顧我的工房，需要的時候隨時再來。";
+			close;
+		case 2:
+			if (Zeny < 120000) {
+				mes "[克里斯多夫．基蘭羅]";
+				mes "就你身上那點 Zeny 可買不起這個。我可不能為了你虧本。";
+				close;
+			}
+			getitem 987,1; // Oridecon_Anvil
+			Zeny = Zeny-120000;
+			mes "[克里斯多夫．基蘭羅]";
+			mes "哦，朋友，你挺有眼光。這才是配得上鐵匠的鐵砧，是吧？謝謝你光顧我的工房，需要的時候隨時再來。";
+			close;
+		case 3:
+			if (Zeny < 300000) {
+				mes "[克里斯多夫．基蘭羅]";
+				mes "就你身上那點 Zeny 可買不起這個。我可不能為了你虧本。";
+				close;
+			}
+			getitem 988,1; // Golden_Anvil
+			Zeny = Zeny-300000;
+			mes "[克里斯多夫．基蘭羅]";
+			mes "這可是我工房裡最頂級的貨色！有了它，鐵匠界任你橫著走！謝謝你光顧我的工房，需要的時候隨時再來。";
+			close;
+		case 4:
+			mes "[克里斯多夫．基蘭羅]";
+			mes "抱歉囉，比黃金鐵砧更硬的玩意兒我可沒有。";
+			next;
+			mes "[克里斯多夫．基蘭羅]";
+			mes "我想傳說中的鐵砧工匠『林格爾』手上應該有，不過他人在世界的某個角落，你大概找不著他。";
+			close;
+		case 5:
+			mes "[克里斯多夫．基蘭羅]";
+			mes "好吧，需要的時候隨時再來。保重啦。";
+			close;
+		}
+	case 2:
+		mes "[克里斯多夫．基蘭羅]";
+		mes "像樣的鐵匠都用好工具。用我的傢伙，你也能成為那樣的人。隨便挑吧。";
+		next;
+		switch(select("小型熔爐 - 150 Zeny:鋼鐵錘子 - 1000 Zeny:黃金錘子 - 3000 Zeny:神之金屬錘子 - 5000 Zeny:取消。")) {
+		case 1:
+			mes "[克里斯多夫．基蘭羅]";
+			mes "這可是提煉金屬時少不了的工具！你要買幾個？不想買的話，輸入『0』就行了。";
+			next;
+			while(1) {
+				input .@input;
+				if (.@input == 0) {
+					mes "[克里斯多夫．基蘭羅]";
+					mes "好，這筆交易取消了。保重啦。";
+					close;
+				}
+				else if ((.@input < 0) || (.@input > 500)) {
+					mes "[克里斯多夫．基蘭羅]";
+					mes "一次最多只能買 500 個。";
+					next;
+				}
+				else {
+					break;
+				}
+			}
+			.@sell = .@input * 150;
+			if (Zeny < .@sell) {
+				mes "[克里斯多夫．基蘭羅]";
+				mes "就你身上那點 Zeny 可買不起這個。我可不能為了你虧本。";
+				close;
+			}
+			if (checkweight(612,.@input) == 0) {
+				mes "[克里斯多夫．基蘭羅]";
+				mes "看樣子你的道具欄裝不下了。先把一些東西放進卡普拉倉庫吧，如何？";
+				close;
+			}
+			getitem 612,.@input; // Portable_Furnace
+			Zeny = Zeny-.@sell;
+			mes "[克里斯多夫．基蘭羅]";
+			mes "謝謝你光顧我的工房，需要的時候隨時再來。";
+			close;
+		case 2:
+			if (Zeny < 1000) {
+				mes "[克里斯多夫．基蘭羅]";
+				mes "就你身上那點 Zeny 可買不起這個。我可不能為了你虧本。";
+				close;
+			}
+			getitem 613,1; // Iron_Hammer
+			Zeny = Zeny-1000;
+			mes "[克里斯多夫．基蘭羅]";
+			mes "謝謝你光顧我的工房，需要的時候隨時再來。";
+			close;
+		case 3:
+			if (Zeny < 3000) {
+				mes "[克里斯多夫．基蘭羅]";
+				mes "就你身上那點 Zeny 可買不起這個。我可不能為了你虧本。";
+				close;
+			}
+			getitem 614,1; // Golden_Hammer
+			Zeny = Zeny-3000;
+			mes "[克里斯多夫．基蘭羅]";
+			mes "謝謝你光顧我的工房，需要的時候隨時再來。";
+			close;
+		case 4:
+			if (Zeny < 5000) {
+				mes "[克里斯多夫．基蘭羅]";
+				mes "就你身上那點 Zeny 可買不起這個。我可不能為了你虧本。";
+				close;
+			}
+			getitem 615,1; // Oridecon_Hammer
+			Zeny = Zeny-5000;
+			mes "[克里斯多夫．基蘭羅]";
+			mes "謝謝你光顧我的工房，需要的時候隨時再來。";
+			close;
+		case 5:
+			mes "[克里斯多夫．基蘭羅]";
+			mes "需要的時候隨時再來。保重啦。";
+			close;
+		}
+	case 3:
+		mes "[克里斯多夫．基蘭羅]";
+		mes "各種金屬我都備齊了，而且全是上等貨。那麼，你需要哪一種？";
+		next;
+		switch(select("強化武器金屬-級數一 - 200 Zeny:強化武器金屬-級數二 - 1000 Zeny:取消。")) {
+		case 1:
+			mes "[克里斯多夫．基蘭羅]";
+			mes "那麼，你要買幾個？不想買的話，輸入『0』就行了。";
+			next;
+			while(1) {
+				input .@input;
+				if (.@input == 0) {
+					mes "[克里斯多夫．基蘭羅]";
+					mes "這筆交易";
+					mes "取消了。";
+					mes "保重啦。";
+					close;
+				}
+				else if ((.@input < 0) || (.@input > 500)) {
+					mes "[克里斯多夫．基蘭羅]";
+					mes "一次最多只能買 500 個。";
+					next;
+				}
+				else {
+					break;
+				}
+			}
+			.@sell = .@input * 200;
+			if (Zeny < .@sell) {
+				mes "[克里斯多夫．基蘭羅]";
+				mes "你的錢不夠。我可沒辦法算你便宜……你也知道我家那口子有多會唸錢的事。";
+				close;
+			}
+			if (checkweight(1010,.@input) == 0) {
+				mes "[克里斯多夫．基蘭羅]";
+				mes "看樣子你已經拿不動更多東西了。先把一些東西放進卡普拉倉庫再回來吧。";
+				close;
+			}
+			getitem 1010,.@input; // Phracon
+			Zeny = Zeny-.@sell;
+			mes "[克里斯多夫．基蘭羅]";
+			mes "謝謝你光顧我的工房，需要的時候隨時再來。";
+			close;
+		case 2:
+			mes "[克里斯多夫．基蘭羅]";
+			mes "那麼，你要買幾個？完全不想買的話，輸入『0』就行了。";
+			next;
+			while(1) {
+				input .@input;
+				if (.@input == 0) {
+					mes "[克里斯多夫．基蘭羅]";
+					mes "這筆交易";
+					mes "取消了。";
+					mes "保重啦。";
+					close;
+				}
+				else if ((.@input < 0) || (.@input > 500)) {
+					mes "[克里斯多夫．基蘭羅]";
+					mes "一次最多只能買 500 個。";
+					next;
+				}
+				else {
+					break;
+				}
+			}
+			.@sell = .@input * 1000;
+			if (Zeny < .@sell) {
+				mes "[克里斯多夫．基蘭羅]";
+				mes "就你身上那點 Zeny 可買不起這個。我可不能為了你虧本。";
+				close;
+			}
+			if (checkweight(1011,.@input) == 0) {
+				mes "[克里斯多夫．基蘭羅]";
+				mes "朋友啊……看來你的道具欄沒空位了。先把一些東西放進卡普拉倉庫吧？";
+				close;
+			}
+			getitem 1011,.@input; // Emveretarcon
+			Zeny = Zeny-.@sell;
+			mes "[克里斯多夫．基蘭羅]";
+			mes "謝謝你光顧我的工房，不管什麼時候需要，隨時都歡迎再來。";
+			close;
+		case 3:
+			mes "[克里斯多夫．基蘭羅]";
+			mes "需要的時候隨時再來。保重啦。";
+			close;
+		}
+	case 4:
+		mes "[克里斯多夫．基蘭羅]";
+		mes "我可以幫你提煉神之金屬和鋁。每 5 個原礦能煉出 1 個精煉礦石。那麼……你想煉哪一種？";
+		next;
+		switch(select("提煉神之金屬:提煉鋁:取消。")) {
+		case 1:
+			if (countitem(756) < 5) {
+				mes "[克里斯多夫．基蘭羅]";
+				mes "都跟你說了，1 個神之金屬要用 5 個原礦才煉得出來。";
+				close;
+			}
+			else {
+				delitem 756,5;  //Oridecon_Stone
+				getitem 984,1; // Oridecon
+				mes "[克里斯多夫．基蘭羅]";
+				mes "神之金屬給你。這裡隨時歡迎你，我等著你再來。";
+				close;
+			}
+		case 2:
+			if (countitem(757) < 5) {
+				mes "[克里斯多夫．基蘭羅]";
+				mes "都跟你說了，1 個鋁要用 5 個原礦才煉得出來。";
+				close;
+			}
+			else {
+				delitem 757,5;  //Elunium_Stone
+				getitem 985,1; // Elunium
+				mes "[克里斯多夫．基蘭羅]";
+				mes "喏，你的鋁。隨時歡迎你再來交關。";
+				close;
+			}
+		case 3:
+			mes "[克里斯多夫．基蘭羅]";
+			mes "需要的時候隨時再來。保重啦。";
+			close;
+		}
+	case 5:
+		mes "[克里斯多夫．基蘭羅]";
+		mes "不管什麼時候需要，隨時都歡迎再來。保重啦。";
+		close;
+	}
+}
+
+// Paul Spanner: Einbroch Blacksmith Supplier
+//============================================================
+ein_in01,38,29,0	script	Paul Spanner	63,{
+	if (checkweight(1201,1) == 0) {
+		mes "- 等一下！！ -";
+		mes "- 你現在身上的道具 -";
+		mes "- 實在太多了。 -";
+		mes "- 請減輕一些重量 -";
+		mes "- 之後再試一次。 -";
+		close;
+	}
+	mes "[保羅．史班納]";
+	mes "歡迎，我的朋友。";
+	mes "在我的店裡，你可以找到鍛造需要的一切。";
+	mes "說說你需要什麼吧。";
+	next;
+	switch(select("購買鐵砧。:購買鍛造道具。:購買金屬。:提煉礦石。:結束。")) {
+	case 1:
+		mes "[保羅．史班納]";
+		mes "鐵砧是鐵匠最不可或缺的道具。";
+		mes "反正鐵砧會用上很多次，還是買個好一點的吧。";
+		next;
+		switch(select("鐵砧 - 30,000 Zeny:神之金屬鐵砧 - 120,000 Zeny:黃金鐵砧 - 300,000 Zeny:我要更好的鐵砧。:取消。")) {
+		case 1:
+			if (Zeny < 30000) {
+				mes "[保羅．史班納]";
+				mes "就你那點錢，連玩具鐵砧都買不起！";
+				close;
+			}
+			getitem 986,1; //Anvil
+			Zeny = Zeny-30000;
+			mes "[保羅．史班納]";
+			mes "這是最便宜的鐵砧，只有最基本的性能。";
+			mes "感謝你的惠顧。有任何需要，儘管告訴我。";
+			close;
+		case 2:
+			if (Zeny < 120000) {
+				mes "[保羅．史班納]";
+				mes "就你那點錢，連玩具鐵砧都買不起！";
+				close;
+			}
+			getitem 987,1; //Oridecon_Anvil
+			Zeny = Zeny-120000;
+			mes "[保羅．史班納]";
+			mes "啊，你很有眼光。鐵匠至少也該用這種等級的鐵砧。";
+			mes "感謝你的惠顧。有任何需要，儘管告訴我。";
+			close;
+		case 3:
+			if (Zeny < 300000) {
+				mes "[保羅．史班納]";
+				mes "就你那點錢，連玩具鐵砧都買不起！";
+				close;
+			}
+			getitem 988,1; //Golden_Anvil
+			Zeny = Zeny-300000;
+			mes "[保羅．史班納]";
+			mes "光看你挑了黃金鐵砧，就知道你有成為一流鐵匠的野心！";
+			mes "這把鐵砧一定能幫你打造出最棒的武器。";
+			close;
+		case 4:
+			mes "[保羅．史班納]";
+			mes "很抱歉，比黃金鐵砧更好的鐵砧我這裡沒有賣。";
+			mes "除非你找到傳說中『林格爾』的鐵砧，否則別的地方也找不到比黃金鐵砧更好的了。";
+			close;
+		case 5:
+			mes "[保羅．史班納]";
+			mes "有任何需要，儘管告訴我。";
+			close;
+		}
+	case 2:
+		mes "[保羅．史班納]";
+		mes "提煉礦石和鍛造武器都需要各式各樣的材料。";
+		mes "你需要的東西這裡通通有，看看吧。";
+		next;
+		switch(select("小型熔爐 - 150 Zeny:鋼鐵錘子 - 1,000 Zeny:黃金錘子 - 3,000 Zeny:神之金屬錘子 - 5,000 Zeny:取消。")) {
+		case 1:
+			.@item = 612;
+			.@item_cost = 150;
+			.@item_weight = 200;
+			mes "[保羅．史班納]";
+			mes "要提煉礦石，這座熔爐絕對少不了！";
+			next;
+			break;
+		case 2:
+			.@item = 613;
+			.@item_cost = 1000;
+			.@item_weight = 200;
+			break;
+		case 3:
+			.@item = 614;
+			.@item_cost = 3000;
+			.@item_weight = 300;
+			break;
+		case 4:
+			.@item = 615;
+			.@item_cost = 5000;
+			.@item_weight = 400;
+			break;
+		case 5:
+			mes "[保羅．史班納]";
+			mes "有任何需要，儘管告訴我。";
+			close;
+		}
+		mes "[保羅．史班納]";
+		mes "那麼，你需要幾個？想取消交易的話，請輸入『0』。";
+		next;
+		while(1) {
+			input .@input;
+			if (.@input == 0) {
+				mes "[保羅．史班納]";
+				mes "交易已取消。有任何需要，儘管告訴我。";
+				close;
+			}
+			else if ((.@input < 0) || (.@input > 500)) {
+				mes "[保羅．史班納]";
+				mes "一次最多只能買 500 個。";
+				next;
+			}
+			else {
+				break;
+			}
+		}
+		.@sell = .@input * .@item_cost;
+		if (Zeny < .@sell) {
+			mes "[保羅．史班納]";
+			mes "你的錢不夠。抱歉，我不能虧本賣。";
+			close;
+		}
+		if (checkweight(.@item,.@input) == 0) {
+			mes "[保羅．史班納]";
+			mes "喂，你的臉色好差。先去減輕一點重量吧。";
+			close;
+		}
+		Zeny = Zeny-.@sell;
+		getitem .@item,.@input;
+		mes "[保羅．史班納]";
+		mes "感謝你的惠顧。有任何需要，儘管告訴我。";
+		close;
+	case 3:
+		mes "[保羅．史班納]";
+		mes "我這裡有品質很好的金屬。";
+		mes "那麼，你要買哪一種金屬呢？";
+		next;
+		switch(select("強化武器金屬-級數一 - 200 Zeny:強化武器金屬-級數二 - 1,000 Zeny:結束。")) {
+		case 1:
+			.@item = 1010;
+			.@item_price = 200;
+			break;
+		case 2:
+			.@item = 1011;
+			.@item_price = 1000;
+			break;
+		case 3:
+			mes "[保羅．史班納]";
+			mes "有任何需要，儘管告訴我。";
+			close;
+		}
+		mes "[保羅．史班納]";
+		mes "那麼，你需要幾個？想取消交易的話，請輸入『0』。";
+		next;
+		while(1) {
+			input .@input;
+			if (.@input == 0) {
+				mes "[保羅．史班納]";
+				mes "交易已取消。有任何需要，儘管告訴我。";
+				close;
+			}
+			else if ((.@input < 0) || (.@input > 500)) {
+				mes "[保羅．史班納]";
+				mes "一次最多只能買 500 個。";
+				next;
+			}
+			else {
+				break;
+			}
+		}
+		.@sell = .@input * .@item_price;
+		if (Zeny < .@sell) {
+			mes "[保羅．史班納]";
+			mes "你的錢不夠。抱歉，我不能虧本賣。";
+			close;
+		}
+		if (checkweight(.@item,.@input) == 0) {
+			mes "[保羅．史班納]";
+			mes "喂，你的臉色好差，先去減輕一點重量吧？";
+			close;
+		}
+		getitem .@item,.@input;
+		Zeny = Zeny-.@sell;
+		mes "[保羅．史班納]";
+		mes "感謝你的惠顧。有任何需要，儘管告訴我。";
+		close;
+	case 4:
+		mes "[保羅．史班納]";
+		mes "我可以幫你提煉神之金屬和鋁。";
+		mes "每 5 個原礦才能煉出 1 個神之金屬或鋁。";
+		mes "那麼，你想提煉哪一種？";
+		switch(select("神之金屬:鋁:結束。")) {
+		case 1:
+			if (countitem(756) < 5) {
+				mes "[保羅．史班納]";
+				mes "每 5 個原礦才能煉出 1 個純淨的神之金屬。";
+				close;
+			}
+			else {
+				delitem 756,5; //Oridecon_Stone
+				getitem 984,1; //Oridecon
+				mes "[保羅．史班納]";
+				mes "拿去吧。感謝你的惠顧。";
+				close;
+			}
+		case 2:
+			if (countitem(757) < 5) {
+				mes "[保羅．史班納]";
+				mes "每 5 個原礦才能煉出 1 個純淨的鋁。";
+				close;
+			}
+			else {
+				delitem 757,5; //Elunium_Stone
+				getitem 985,1; //Elunium
+				mes "[保羅．史班納]";
+				mes "拿去吧。感謝你的惠顧。";
+				close;
+			}
+		case 3:
+			mes "[保羅．史班納]";
+			mes "有任何需要，儘管告訴我。";
+			close;
+		}
+	case 5:
+		mes "[保羅．史班納]";
+		mes "有任何需要，儘管告訴我。";
+		close;
+	}
+}
+
+// Weapon/Armor Refiners
+//============================================================
+amatsu,121,155,0	script	霍爾格雷亨	4_M_03,{
+	if( getbattleflag( "feature.refineui" ) ){
+		mes "[霍爾格雷亨]";
+		mes "我是一名可以精鍊武器和裝備的鐵匠。";
+		mes "你有什麼想要精鍊的物品嗎？";
+		close2;
+		refineui();
+		end;
+	}else{
+		callfunc "refinemain","霍爾格雷亨",0;
+		end;
+	}
+OnInit:
+	waitingroom "精鍊裝備",0;
+	end;
+}
+
+morocc_in,73,38,6	script	Aragham	4W_M_03,{
+	if( getbattleflag( "feature.refineui" ) ){
+		mes "[阿拉罕]";
+		mes "沙～漠～鐵～匠～";
+		mes "什麼都能精煉的阿拉罕，沙勒～";
+		mes "讓我看看你想精煉什麼吧～";
+		close2;
+		refineui();
+		end;
+	}else{
+		callfunc "refinemain","Aragham",0;
+		end;
+	}
+}
+
+payon,144,173,5	script	Antonio	4_M_ORIENT01,{
+	if( getbattleflag( "feature.refineui" ) ){
+		mes "[安東尼奧]";
+		mes "別囉嗦了，把你要精煉的裝備拿過來。";
+		close2;
+		refineui();
+		end;
+	}else{
+		callfunc "refinemain","Antonio",0;
+		end;
+	}
+}
+
+alberta_in,28,58,0	script	Fredrik	4_M_03,{
+	if( getbattleflag( "feature.refineui" ) ){
+		mes "[佛雷德里克．赫曼索恩]";
+		mes "我是能為你精煉武器與裝備的鐵匠。";
+		mes "有什麼想精煉的東西嗎？";
+		close2;
+		refineui();
+		end;
+	}else{
+		callfunc "refinemain","Fredrik",0;
+		end;
+	}
+}
+
+yuno_in01,171,21,4	script	Lambert	4_M_ORIENT01,{
+	if( getbattleflag( "feature.refineui" ) ){
+		mes "[藍伯特]";
+		mes "歡……迎……這裡是……朱諾……最好的……鐵匠鋪……";
+		close2;
+		refineui();
+		end;
+	}else{
+		callfunc "refinemain","Lambert",0;
+		end;
+	}
+}
+
+ein_in01,24,87,5	script	Manthasman	4_M_DWARF,{
+	if( getbattleflag( "feature.refineui" ) ){
+		mes "[曼薩斯曼．普魯哈格]";
+		mes "哈哈哈，你早就知道了吧。所以是想精煉什麼囉？";
+		mes "今天就來玩點刺激的吧！";
+		close2;
+		refineui();
+		end;
+	}else{
+		callfunc "refinemain","Manthasman Pruhag",0;
+		end;
+	}
+}
+
+lhz_in02,282,20,7	script	Fulerr	4_M_LGTMAN,{
+	if( getbattleflag( "feature.refineui" ) ){
+		mes "[弗勒爾]";
+		mes "嘿嘿……想精煉嗎？";
+		mes "嘿嘿……包在我身上……";
+		mes "嘿嘿……";
+		close2;
+		refineui();
+		end;
+	}else{
+		callfunc "refinemain","Fulerr",0;
+		end;
+	}
+}
+
+//============================================================
+//= Main Refiner Function
+//============================================================
+//= To allow auto safe refining/multiple refining set the
+//= second argument to '1' in the function call.
+//= If you enable this function, be sure to edit the value of
+//= .@safe to the max safe refine in refine.yml as well.
+//============================================================
+function	script	refinemain	{
+	disable_items;
+	.@npc_name$ = getarg(0);
+	.@features = getarg(1);
+	mes "["+ .@npc_name$ +"]";
+	mes "我是武器鍛造師。";
+	mes "我可以精鍊各種武器、防具和裝備，所以告訴";
+	mes "我你想精鍊什麼吧。";
+	next;
+
+	setarray .@indices[1], EQI_HEAD_TOP, EQI_ARMOR, EQI_HAND_L, EQI_HAND_R, EQI_GARMENT, EQI_SHOES, EQI_ACC_L, EQI_ACC_R, EQI_HEAD_MID, EQI_HEAD_LOW;
+	for(.@i = 1; .@i<getarraysize(.@indices); ++.@i) {
+		if(getequipisequiped(.@indices[.@i])) {
+			.@menu$ = .@menu$ + F_getpositionname(.@indices[.@i]) + "-[" + getequipname(.@indices[.@i]) + "]";
+			.@equipped = 1;
+		}
+		.@menu$ = .@menu$ + ":";
+	}
+	if (.@equipped == 0) {
+		mes "["+ .@npc_name$ +"]";
+		mes "我想我沒辦法精鍊你身上的任何物品......";
+		close;
+	}
+	.@part = .@indices[select(.@menu$)];
+
+	if(!getequipisequiped(.@part)) { //custom check
+		mes "["+ .@npc_name$ +"]";
+		mes "你那個位置沒有";
+		mes "裝備任何我可以";
+		mes "精鍊的東西。";
+		emotion ET_FRET;
+		close;
+	}
+	//Check if the item is refinable...
+	if(!getequipisenableref(.@part)) {
+		mes "["+ .@npc_name$ +"]";
+		mes "我想我根本";
+		mes "沒辦法精鍊這個物品......";
+		close;
+	}
+	//Check to see if the items is already +10
+	if(getequiprefinerycnt(.@part) >= 10) {
+		mes "["+ .@npc_name$ +"]";
+		mes "這個沒辦法再";
+		mes "精鍊了。已經到";
+		mes "精鍊的極限了！";
+		close;
+	}
+	.@refineitemid = getequipid(.@part); // save id of the item
+	.@refinerycnt = getequiprefinerycnt(.@part); //save refinery count
+	setarray .@card[0], getequipcardid(.@part,0), getequipcardid(.@part,1), getequipcardid(.@part,2), getequipcardid(.@part,3);
+	.@price = getequiprefinecost(.@part, REFINE_COST_NORMAL, REFINE_ZENY_COST);
+	.@material = getequiprefinecost(.@part, REFINE_COST_NORMAL, REFINE_MATERIAL_ID);
+	.@itemtype = getiteminfo( .@refineitemid, ITEMINFO_TYPE );
+
+	if( .@itemtype == IT_ARMOR ){
+		.@equip_lv = getequiparmorlv( .@part );
+
+		switch( .@equip_lv ){
+			case 1:
+				.@safe = 4;
+				break;
+			default:
+				// TODO:
+				close;
+		}
+
+		// If the VIP system is enabled, the prices for non-VIP players are considerably higher.
+		if( VIP_SCRIPT && !vip_status(VIP_STATUS_ACTIVE) ){
+			switch( .@equip_lv ){
+				case 1:
+					.@price = .@price * 10;
+					break;
+				default:
+					// TODO:
+					close;
+			}
+		}
+	}else if( .@itemtype == IT_WEAPON ){
+		.@equip_lv = getequipweaponlv( .@part );
+
+		switch( .@equip_lv ){
+			case 1:
+				.@safe = 7;
+				break;
+			case 2:
+				.@safe = 6;
+				break;
+			case 3:
+				.@safe = 5;
+				break;
+			case 4:
+				.@safe = 4;
+				break;
+			default:
+				// TODO:
+				close;
+		}
+
+		// If the VIP system is enabled, the prices for non-VIP players are considerably higher.
+		if( VIP_SCRIPT && !vip_status(VIP_STATUS_ACTIVE) ){
+			switch( .@equip_lv ){
+				case 1:
+					.@price = .@price * 40;
+					break;
+				case 2:
+					.@price = .@price * 50;
+					break;
+				case 3:
+					.@price = .@price * 2;
+					break;
+				case 4:
+					.@price = .@price * 2;
+					break;
+				default:
+					// TODO:
+					close;
+			}
+		}
+	}else{
+		.@safe = 4;
+	}
+
+	// TODO: What was this? Maybe shadow?
+	// case 5: .@price = .@price * 10; break;
+
+	if(.@features != 1) {
+		mes "["+ .@npc_name$ +"]";
+		mes "要精鍊這個我需要";
+		mes "一個^003366"+callfunc("F_RefPre_ItemCn",.@material)+"^000000和";
+		mes .@price + " Zeny的手續費。";
+		mes "你真的要繼續嗎？";
+		next;
+		if(select("是的:不") == 2){
+			mes "["+ .@npc_name$ +"]";
+			mes "嗯......";
+			mes "不用急。";
+			mes "慢慢來。";
+			close;
+		}
+		if(getequippercentrefinery(.@part) < 100) {
+			mes "["+ .@npc_name$ +"]";
+			mes "噢不！如果我繼續";
+			mes "精鍊這個，有可能會";
+			switch(.@material) {
+			case 985:
+				mes "損壞！那就是說^FF0000這件裝備^000000，以及^FF0000任何卡片^000000或加在這件防具上的特殊屬性，^FF0000都會消失^000000。";
+				break;
+			default:
+				mes "損壞，你會^FF0000失去這件武器^000000、^FF0000武器中的任何卡片^000000，";
+				mes "或任何附加的特殊屬性。";
+				break;
+			}
+			next;
+			mes "["+getarg(0)+"]";
+			mes "我不能再說得更清楚了。";
+			mes "一旦武器損壞了，";
+			mes "就再也無法挽回了。";
+			mes "你真的有可能";
+			mes "^FF0000永遠失去這件武器^000000。";
+			mes "你還想繼續精鍊嗎？";
+			next;
+			if(select("是的:不") == 2){
+				mes "["+ .@npc_name$ +"]";
+				mes "我完全同意......";
+				mes "我也許是個了不起的精鍊師，但有時候連我也會犯錯。";
+				close;
+			}
+		}
+		if((countitem(.@material) < 1) || (Zeny < .@price)) {
+			mes "["+ .@npc_name$ +"]";
+			mes "你看起來沒有";
+			mes "足夠的Zeny或"+callfunc("F_RefPre_ItemCn",.@material)+"......";
+			mes "去多準備一些吧。我會";
+			mes "在這裡待一整天。";
+			close;
+		}
+		Zeny = Zeny-.@price;
+		delitem .@material,1;
+
+		// anti-hack
+		if (callfunc("F_IsEquipIDHack", .@part, .@refineitemid) || callfunc("F_IsEquipCardHack", .@part, .@card[0], .@card[1], .@card[2], .@card[3]) ||
+		    callfunc("F_IsEquipRefineHack", .@part, .@refinerycnt)) {
+			mes "["+ .@npc_name$ +"]";
+			emotion ET_FRET;
+			mes "等一下......";
+			mes "你以為我是笨蛋嗎？！";
+			mes "我沒注意的時候你把物品換掉了！出去！";
+			close;
+		}
+
+		if(getequippercentrefinery(.@part) <= rand(100)) {
+			failedrefitem .@part;
+			mes "["+ .@npc_name$ +"]";
+			emotion (!rand(5))?ET_MONEY:ET_HUK;
+			.@lose = rand(1,3);
+			if (.@lose == 1) {
+				mes "噢！天啊！";
+				mes "該死！又來了！";
+				mes "我非常抱歉，但你知道熟能生巧嘛。";
+				mes "呃，對吧？嘿嘿......";
+			} else if(.@lose == 2) {
+				mes "不────！";
+				mes "壞掉了！";
+				mes "對......對不起！";
+			} else {
+				mes "可惡！";
+				mes "它承受不了";
+				mes "更多的鍛造了！";
+				mes "真的很抱歉......";
+			}
+			close;
+		}
+		mes "["+getarg(0)+"]";
+		successrefitem .@part;
+		emotion ET_SMILE;
+		.@win = rand(1,3);
+		if (.@win == 1) {
+			mes "完美！";
+			mes "嘿嘿！";
+			mes "再一次，";
+			mes "大師的";
+			mes "完美作品～";
+		} else if(.@win == 2) {
+			mes "成功了......！";
+			mes "再一次，我驚人的";
+			mes "才華今天真是";
+			mes "閃閃發光。";
+		} else {
+			mes "嘿嘿！";
+			mes "完成了。";
+			mes "毫無疑問，我的作品";
+			mes "令你滿意。";
+			mes "純粹的完美～";
+		}
+		close;
+	}
+
+// New Refining Functions ========================
+	if (.@refinerycnt < .@safe) {
+		mes "["+ .@npc_name$ +"]";
+		mes "我可以精鍊到安全上限或你想要的次數。由你選擇。";
+		next;
+		.@menu2 = select("精鍊到安全上限。","我自己決定次數。","我改變主意了......");
+	} else
+		.@menu2 = 2;
+	switch(.@menu2){
+	case 1: 
+		.@refinecnt = .@safe - .@refinerycnt;
+		break;
+	case 2:
+		next;
+		mes "["+ .@npc_name$ +"]";
+		mes "你想讓我精鍊幾次？";
+		next;
+		input .@refinecnt;
+		.@refinecheck = .@refinecnt + .@refinerycnt;
+		if (.@refinecnt < 1 || .@refinecheck > 10) {
+			mes "["+ .@npc_name$ +"]";
+			mes "我不能精鍊那麼多次。";
+			close;
+		}
+		if(.@refinecheck > .@safe) {
+			.@refinecheck = .@refinecheck - .@safe;
+			mes "["+ .@npc_name$ +"]";
+			mes "這將嘗試在安全上限之上精鍊" + .@refinecheck + "次。你的裝備可能會損壞......可以嗎？";
+			next;
+			if(select("可以......","不行......") == 2){
+				mes "["+ .@npc_name$ +"]";
+				mes "你說的......那就這樣吧。";
+				close;
+			}
+		}
+		break;
+	case 3:
+		next;
+		mes "["+ .@npc_name$ +"]";
+		mes "你說的......那就這樣吧。";
+		close;
+	}
+	.@fullprice = .@price * .@refinecnt;
+	mes "["+ .@npc_name$ +"]";
+	mes "那將需要" + .@refinecnt + "個" + callfunc("F_RefPre_ItemCn",.@material) + "和" + .@fullprice + " Zeny。可以嗎？";
+	next;
+	if(select("可以","不行......") == 2){
+		mes "["+ .@npc_name$ +"]";
+		mes "你說的......那就這樣吧。";
+		close;
+	}
+	if(countitem(.@material) < .@refinecnt || Zeny < .@fullprice) {
+		mes "["+ .@npc_name$ +"]";
+		mes "你就只有這些嗎？很遺憾我不能降價為你服務。試著站在我的立場想想吧。";
+		close;
+	}
+	Zeny = Zeny - .@fullprice;
+	delitem .@material,.@refinecnt;
+	while(.@refinecnt){
+		if (getequipisequiped(.@part) == 0) {
+			mes "["+ .@npc_name$ +"]";
+			mes "你看......你沒有裝備任何物品......";
+			close;
+		}
+		// anti-hack
+		if (callfunc("F_IsEquipIDHack", .@part, .@refineitemid) || callfunc("F_IsEquipCardHack", .@part, .@card[0], .@card[1], .@card[2], .@card[3]) ||
+				callfunc("F_IsEquipRefineHack", .@part, .@refinerycnt) || (.@menu2 == 1 && getequippercentrefinery(.@part) < 100)) {
+			mes "["+ .@npc_name$ +"]";
+			mes "鏘......不，你以為我那麼笨嗎？！";
+			mes "你換掉了......";
+			mes "在我用鎚子敲昏你之前快滾！！";
+			close;
+		} 
+		mes "鏘、鏘！！！";
+		if(.@menu2 == 2 && getequippercentrefinery(.@part) <= rand(100)) {
+			failedrefitem .@part;
+			emotion ET_HUK;
+			mes "["+ .@npc_name$ +"]";
+			mes "哇啊啊！！！對不起......我警告過你可能會這樣......";
+			.@refinecnt = .@refinecnt - 1;
+			if(.@refinecnt == 0) close;
+			mes "這是未使用的Zeny和材料退還給你......";
+			getitem .@material,.@refinecnt;
+			.@fullprice = .@refinecnt * .@price;
+			Zeny = Zeny + .@fullprice;
+			close;
+		}
+		successrefitem .@part;
+		emotion ET_BEST;
+		.@refinecnt = .@refinecnt - 1;
+		.@refinerycnt = getequiprefinerycnt(.@part);
+		next;
+	}
+	mes "["+ .@npc_name$ +"]";
+	mes "全部完成了......歡迎再來。";
+	close;
+}
+
+// Material Salesmen
+//============================================================
+prt_in,56,68,5	script	武瑞威爾	86,{
+	callfunc "phramain","武瑞威爾";
+	end;
+}
+payon,145,178,3	script	Begnahd	88,{
+	callfunc "phramain","Begnahd";
+	end;
+}
+morocc_in,63,32,6	script	Sade	99,{
+	callfunc "phramain","Sade";
+	end;
+}
+alberta_in,13,71,3	script	Kahlamanlith	86,{
+	callfunc "phramain","Kahlamanlith";
+	end;
+}
+yuno_in01,171,27,4	script	Dilemma	88,{
+	callfunc "phramain","Dilemma";
+	end;
+}
+ein_in01,15,87,3	script	Tirehaus	86,{
+	callfunc "phramain","Tirehaus";
+	end;
+}
+lhz_in02,278,24,3	script	Krugg	86,{
+	callfunc "phramain","Krugg";
+	end;
+}
+
+// Material Salesmen Functions
+//============================================================
+function	script	phramain	{
+	if (checkweight(1201,1) == 0) {
+		mes "- 等一下！！ -";
+		mes "- 你現在帶了 -";
+		mes "- 太多物品了。 -";
+		mes "- 請先減輕一些重量 -";
+		mes "- 後再來。 -";
+		close;
+	}
+	.@npc_name$ = getarg(0);
+	mes "["+ .@npc_name$ +"]";
+	mes "我賣兩種金屬，";
+	mes "用來鍛造武器。";
+	mes "我有用於1級武器的";
+	mes "^007777鋁原礦^000000，";
+	mes "和用於2級武器的";
+	mes "^007777神之金屬原礦^000000。";
+	next;
+	switch(select("鋁原礦 - 200 Zeny:神之金屬原礦 - 1000 Zeny:詢問其他金屬")) {
+	case 1:
+		.@material = 1010;
+		.@price = 200;
+		break;
+	case 2:
+		.@material = 1011;
+		.@price = 1000;
+		break;
+	case 3:
+		mes "["+ .@npc_name$ +"]";
+		mes "其他金屬？";
+		mes "嗯，你需要特殊的金屬來升級更高級的武器，或任何種類的防具。但你知道，鈾里迪肯和艾魯尼姆真的";
+		mes "很難找到......";
+		close;
+	}
+	mes "["+ .@npc_name$ +"]";
+	mes "那麼你想買多少？";
+	mes "如果不想買的話，請輸入數字'0'。";
+	next;
+	while(1) {
+		input .@input;
+		if (.@input == 0) {
+			mes "["+ .@npc_name$ +"]";
+			mes "交易";
+			mes "已取消。";
+			close;
+		}
+		else if (.@input < 0 || .@input > 500) {
+			mes "["+ .@npc_name$ +"]";
+			mes "好吧，你最多";
+			mes "可以購買500個。";
+			mes "不能超過這個數量，";
+			mes "明白了嗎？好的。";
+			next;
+		}
+		else {
+			break;
+		}
+	}
+	.@sell = .@input * .@price;
+	if (Zeny < .@sell) {
+		mes "["+ .@npc_name$ +"]";
+		mes "呃......";
+		mes "你沒有足夠的";
+		mes "Zeny來買";
+		mes ""+ .@input +"個。";
+		close;
+	}
+	if (checkweight(.@material,.@input) == 0) {
+		mes "["+ .@npc_name$ +"]";
+		mes "嗯......";
+		mes "如果你的背包空間不夠，我沒辦法給你東西。何不把多餘的物品存到卡普拉倉庫後再來？";
+		close;
+	}
+	getitem .@material,.@input;
+	Zeny = Zeny-.@sell;
+	mes "["+ .@npc_name$ +"]";
+	mes "給你！";
+	mes "感謝你的";
+	mes "惠顧。";
+	close;
+}
+
+// Ori/Elu Refiners
+//============================================================
+prt_in,63,69,3	script	迪特里希	84,{
+	callfunc "orimain","迪特里希";
+	end;
+}
+payon,137,178,5	script	Hakhim	88,{
+	callfunc "orimain","Hakhim";
+	end;
+}
+morocc_in,72,32,6	script	Abdula	99,{
+	callfunc "orimain","Abdula";
+	end;
+}
+alberta_in,21,63,5	script	Xenophon	84,{
+	callfunc "orimain","Xenophon Zolotas";
+	end;
+}
+yuno_in01,164,27,4	script	Delight	88,{
+	callfunc "orimain","Delight";
+	end;
+}
+ein_in01,18,82,6	script	Matestein	84,{
+	callfunc "orimain","Matestein";
+	end;
+}
+lhz_in02,281,24,5	script	Fruel	84,{
+	callfunc "orimain","Fruel";
+	end;
+}
+
+// Ori/Elu Functions
+//============================================================
+function	script	orimain	{
+	if (checkweight(1201,1) == 0) {
+		mes "- 等一下！！ -";
+		mes "- 你現在帶了 -";
+		mes "- 太多物品了。 -";
+		mes "- 請先減輕一些重量 -";
+		mes "- 後再來。 -";
+		close;
+	}
+	.@npc_name$ = getarg(0);
+	mes "["+ .@npc_name$ +"]";
+	mes "我可以幫你精鍊";
+	mes "神之金屬原石或";
+	mes "鋁原石。我需要";
+	mes "5個原石才能";
+	mes "為你做出1個純的。";
+	next;
+	switch(select("精鍊神之金屬:精鍊鋁:詢問屬性石")) {
+	case 1:
+		if (countitem(756) > 4) {
+			delitem 756,5;  //Oridecon_Stone
+			getitem 984,1; // Oridecon
+			mes "["+ .@npc_name$ +"]";
+			mes "這是你的神之金屬。";
+			mes "歡迎你隨時";
+			mes "再來。";
+			close;
+		}
+		else {
+			mes "["+ .@npc_name$ +"]";
+			mes "你在開玩笑吧？";
+			mes "我剛才告訴過你需要5個神之金屬原石才能做出一個純的神之金屬。";
+			close;
+		}
+	case 2:
+		if (countitem(757) > 4) {
+			delitem 757,5;  //Elunium_Stone
+			getitem 985,1; // Elunium
+			mes "["+ .@npc_name$ +"]";
+			mes "這是你的鋁。";
+			mes "歡迎你隨時";
+			mes "再來。";
+			close;
+		}
+		else {
+			mes "["+ .@npc_name$ +"]";
+			mes "你在開玩笑吧？";
+			mes "我剛才告訴過你需要5個鋁原石才能做出一個純的鋁。";
+			close;
+		}
+	case 3:
+		mes "["+ .@npc_name$ +"]";
+		mes "屬性石......？";
+		mes "我當了20年的石匠，聽過很多關於它們的事。據說有";
+		mes "四種不同的屬性石。";
+		next;
+		mes "["+ .@npc_name$ +"]";
+		mes "每顆屬性石擁有下列其中一種元素屬性：地、風、水和火。";
+		next;
+		mes "["+ .@npc_name$ +"]";
+		mes "如果有人在鍛造時將屬性石與武器結合，那把武器就會擁有與屬性石相同的屬性。";
+		next;
+		mes "["+ .@npc_name$ +"]";
+		mes "不用說，你需要有一定的鍛造技能才能製作出這種屬性武器。";
+		close;
+	}
+}
+// Equipment Repairmen
+//============================================================
+alberta_in,31,65,4	script	Repairman#alb	86,{
+	callfunc "repairmain","Repairman";
+	end;
+}
+
+moc_ruins,107,94,4	script	Repairman#moc	99,{
+	callfunc "repairmain","Repairman";
+	end;
+}
+
+payon,143,165,4	script	Repairman#pay	88,{
+	callfunc "repairmain","Repairman";
+	end;
+}
+
+prt_in,63,54,2	script	修理技師#prt	86,{
+	callfunc "repairmain","格倫達爾";
+	end;
+}
+
+yuno_in01,175,28,3	script	Repairman#juno	86,{
+	callfunc "repairmain","Repairman";
+	end;
+}
+
+geffen_in,34,166,3	script	Repairman#gef	99,{
+	callfunc "repairmain","Repairman";
+	end;
+}
+
+aldeba_in,38,60,3	script	Repairman#alde	86,{
+	callfunc "repairmain","Repairman";
+	end;
+}
+
+lhz_in02,284,14,3	script	Repairman#lhz	86,{
+	callfunc "repairmain","Repairman";
+	end;
+}
+
+prt_gld,139,117,4	script	Repairman#prt_gld	86,{
+	callfunc "repairmain","Repairman";
+	end;
+}
+
+gef_fild13,263,117,4	script	Repairman#gef_fild	86,{
+	callfunc "repairmain","Repairman";
+	end;
+}
+
+pay_gld,295,183,4	script	Repairman#pay_gld	86,{
+	callfunc "repairmain","Repairman";
+	end;
+}
+
+alde_gld,220,152,4	script	Repairman#alde_gld	86,{
+	callfunc "repairmain","Repairman";
+	end;
+}
+
+aru_gld,189,336,4	script	Repairman#aru_gld	86,{
+	callfunc "repairmain","Repairman";
+	end;
+}
+
+sch_gld,340,80,7	script	Repairman#sch_gld	86,{
+	callfunc "repairmain","Repairman";
+	end;
+}
+
+// Equipment Repair Function
+//============================================================
+function	script	repairmain	{
+	.@repairprice = 5000;
+	.@npc_name$ = getarg(0);
+	mes "["+ .@npc_name$ +"]";
+	mes "嘿！";
+	mes "你要我";
+	mes "修理什麼物品嗎？";
+	mes "修理物品就";
+	mes "交給我吧！";
+	next;
+	switch(select("嗯，我確實有些物品......:現在沒有。")) {
+	case 1:
+		.@checkitem = 1;
+		while (1) {
+			if (getbrokenid(.@checkitem) == 0) {
+				break;
+			}
+			.@checkitem = .@checkitem+1;
+		}
+		.@checkitem = .@checkitem-1;
+		if (!.@checkitem) {
+			mes "["+ .@npc_name$ +"]";
+			mes "哇，太厲害了！";
+			mes "你一定很愛惜自己的東西。你的物品沒有一件是損壞的！";
+			next;
+			mes "["+ .@npc_name$ +"]";
+			mes "如果大家都像你一樣，我就要失業了！！哈哈～！";
+			close;
+		}
+		mes "["+ .@npc_name$ +"]";
+		mes "嗯......";
+		mes "讓我看看......";
+		mes "在你的所有物品中，";
+		mes "有" + .@checkitem + "件損壞了。";
+		mes "要修理嗎？";
+		next;
+		.@totalcost = .@repairprice*.@checkitem;
+		mes "["+ .@npc_name$ +"]";
+		mes "每次修理費用是" + .@repairprice + " Zeny。所以要修理所有損壞的物品需要" + .@totalcost + " Zeny！你要修理嗎？";
+		next;
+		switch(select("是的:不")) {
+		case 1:
+			if (Zeny < .@totalcost) {
+				mes "["+ .@npc_name$ +"]";
+				mes "哇哇......";
+				mes "收到修理帳單前先檢查一下錢包吧！你的Zeny不夠，我沒辦法修理任何東西。";
+				close;
+			}
+			.@checkitem2 = 1;
+			while (1) {
+				if (getbrokenid(.@checkitem2) == 0) {
+					break;
+				}
+				.@checkitem2 = .@checkitem2+1;
+			}
+			.@checkitem2 = .@checkitem2-1;
+			if (.@checkitem == .@checkitem2) {
+				Zeny = Zeny-.@totalcost;
+				while (.@checkitem) {
+					repair(.@checkitem);
+					.@checkitem = .@checkitem-1;
+				}
+				mes "["+ .@npc_name$ +"]";
+				mes "好了！全部完成了。以後小心一點。物品也是有生命的，你知道嗎。";
+				close;
+			}
+			else {
+				mes "["+ .@npc_name$ +"]";
+				mes "嗯？有點不對勁。等等......把需要修理的物品裝備上再來找我。";
+				close;
+			}
+		case 2:
+			mes "["+ .@npc_name$ +"]";
+			mes "嗯，這不關我的事，但讓物品一直損壞著可不好。你應該盡快把它們修好！";
+			close;
+		}
+	case 2:
+		mes "["+ .@npc_name$ +"]";
+		mes "呵呵......";
+		mes "如果你沒有";
+		mes "物品要修理，";
+		mes "那就沒什麼事";
+		mes "好談了。";
+		close;
+	}
+}
+
+//============================================================ 
+// Old changelog
+//============================================================ 
+//= 1.0 by A bunch of people!
+//=     Syrus22 - Completely redid the script using functions... also
+//=     added the option for auto safe refining and multiple refining.
+//= 1.1 Negative input bug fixed [Lupus]
+//= 1.2 Added additional reparimen in Morocc and payon. Added
+//=     Christopher the blacksmith in Geffen. Edited some dialogue [kobra_k88]
+//= 1.3 New Payon Locations [Darkchild]
+//=     Corrected zeny subtraction thx to jpnmania77.[kobra_k88]
+//= 1.3a Temporary corrected an exploit. Need to check sources
+//=     to fully fix bug [Shinigami]
+//=     Fixed repairman prices [shadowlady]
+//=     Fixed bug that skips requirements thanks to sir_loon [massdriller]
+//=     Fixed itemid error thanks to -Vitamin- [massdriller]
+//= 1.4 check again item in refining procedure to avoid
+//=     hacker that can change item [dafide18]
+//= 1.5 Fixed crashing due to badly used callfunc's [Skotlex]
+//=     Lupus, don't rollback this important fix again! >.<
+//= 1.5a Corrected an unneeded callfunc, fixed the anti-bot 
+//=     exploit ruining the safe refine loop. [Skotlex]
+//= 1.5b Fixed Spelling mistakes. [Nexon] 
+//= 1.6 Replaced all breaks for ends as per the new script engine [Skotlex]
+//= 1.7 Added Einbroch Refiners (Custom names ^^;) and a duplicated BS Shop. [Poki#3]
+//= 1.8 Added Lighthalzen Refiners (Custom names again ^^;) [Poki#3]
+//= 1.8a Fixed wrong indication thanks to NeoSaro [Lupus]
+//= 1.9 Rewrote repairman, removed the Steel from repair cost [DracoRPG]
+//= 2.0 Fixed missed equppment presence check. Thx2 Coltaro [Lupus]
+//= 2.0a Added weight checks thanks to Neouni [Playtester]
+//= 2.0b Fixed the names of Lighthalzen and Einbroch refiners thanks to Maud_Dib [Kargha]
+//= 2.1 Removed Duplicates [Silent]
+//= 2.2 Changed name from "Emvertacon" to "Emveretarcon". [Samuray22]
+//=     Thanks to Barron-Monster.
+//= 2.2b Changed name from "Pharacon" to "Phracon". [Samuray22]
+//=     Thanks to Barron-Monster.
+//= 2.3 Corrected NPC names to fall within proper restrictions. [L0ne_W0lf]
+//= 2.4 Updated Refiner function. cleaner, and less dated. [L0ne_w0lf]
+//= 2.5 Rather large update to the refiner and merchants. :D [L0ne_W0lf]
+//= 2.6 Fixed a few bugs with creating pure stones. [L0ne_W0lf]
+//= 2.7 Refiner function accepts additional paramater. [L0ne_W0lf]
+//=     0 = No special features; 1 = new refining features
+//=     Updated Repairmen and function. No longer shows menu.
+//= 2.7a A couple touch-ups to the repairman function. [L0ne_w0lf]
+//= 2.8 Changed the nonexistent variable .@matname$ for getitemname(.@material). (bugreport:2340) [Samuray22]
+//= 2.8 Added proper Blacksmith Supplier to Einroch. [L0ne_W0lf]
+//=     Updated dated features comment to reflect new usage.
+//= 2.8a Small bugfix. (bugreport:2418) [Paradox924X]
+//= 2.9 Moved Morocc repairman to Morocc Ruins. [L0ne_W0lf]
+//============================================================
+
+// ---- 道具名稱繁體化對照（本服修改）：道具ID→客戶端中文名，查不到退回 getitemname ----
+function	script	F_RefPre_ItemCn	{
+	.@id = getarg(0);
+	switch (.@id) {
+	case 1010: return "強化武器金屬-級數一";
+	case 1011: return "強化武器金屬-級數二";
+	case 6090: return "精製鈽鐳";
+	case 6223: return "鈣礦石";
+	case 6224: return "鈽鐳礦石";
+	case 6225: return "高密度鈣礦石";
+	case 6226: return "高密度鈽鐳礦石";
+	case 6240: return "高濃縮神之金屬";
+	case 6241: return "高濃縮鋁";
+	case 7619: return "濃縮鋁";
+	case 7620: return "濃縮神之金屬";
+	case 25728: return "影子神秘原石";
+	case 25729: return "影子神秘金屬";
+	case 25730: return "鍺金原石";
+	case 25731: return "鍺金石";
+	}
+	return getitemname(.@id);
+}

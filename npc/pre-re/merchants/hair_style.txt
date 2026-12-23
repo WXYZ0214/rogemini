@@ -1,0 +1,946 @@
+//===== rAthena Script =======================================
+//= Hair Dresser
+//===== By: ==================================================
+//= Muad_Dib, Samuray22, Kisuka
+//===== Current Version: =====================================
+//= 1.4
+//===== Compatible With: =====================================
+//= rAthena Project
+//===== Description: =========================================
+//= [Official Conversion]
+//= Allows you to change your hairstyle.
+//===== Additional Comments: =================================
+//= 1.2 Rescripted to the Aegis 10.3 Standards. [Samuray22]
+//= 1.3 Updated to match AEGIS script. [Kisuka]
+//= 1.4 Added Lighthalzen Hair Dresser. [L0ne_W0lf]
+//= 1.5 Moving NPC Hair Dresser to Pre-Renewal [JohnnyPlayy]
+//============================================================
+
+// Hair Dresser Veronica
+// ============================================================
+alberta_in,55,142,7	script	Hair Dresser	91,{
+	mes "[維若妮卡]";
+	mes "歡迎來到維若妮卡的美髮沙龍。";
+	mes "我能幫您什麼嗎？";
+	next;
+	switch(select("查看可用髮型。:更改髮型。:結束對話。")) {
+	case 1:
+		mes "[維若妮卡]";
+		mes "我們總共有 19 種髮型，編號 1 到 19。";
+		mes "你想看哪一種呢？";
+		mes "想取消的話，";
+		mes "請輸入 0。";
+		next;
+		input .@style;
+		if(.@style > 19) {
+			mes "[維若妮卡]";
+			mes "哎呀，很抱歉，";
+			mes "沒有那種髮型。";
+			mes "請記得輸入 1 到 19";
+			mes "之間的數字。";
+			next;
+		} else if(.@style == 0) {
+			mes "[維若妮卡]";
+			mes "那麼，你喜歡這個髮型嗎？";
+			mes "任何一款髮型都歡迎問我，";
+			mes "能為你打理頭髮";
+			mes "是我的";
+			mes "榮幸。";
+			close;
+		}
+		else {
+			callsub L_cutin,.@style;
+			mes "[維若妮卡]";
+			switch(.@style) {
+			case 1:
+				if(Sex == SEX_MALE) {
+					mes "喔，那是『裝死』風格！";
+					mes "是很不錯的基本款髮型。";
+					mes "我發現通常是可愛、";
+					mes "保守型的人";
+					mes "比較喜歡這款。";
+					close2; cutin "",255; end;
+				}
+					mes "喔，那是『急救術』風格！";
+					mes "及肩的直髮，";
+					mes "很適合";
+					mes "務實的冒險者，";
+					mes "似乎也是初心者";
+					mes "最愛的款式。";
+					close2; cutin "",255; end;
+			case 2:
+				if(Sex == SEX_MALE) {
+					mes "喔，那是『雙手劍修練』";
+					mes "風格！非常適合";
+					mes "整天揮劍、";
+					mes "容易把頭髮弄亂的";
+					mes "劍士。";
+					close2; cutin "",255; end;
+				}
+					mes "喔，那是『猛擊』風格！";
+					mes "適合不怕手上沾血、";
+					mes "同時又清楚自己";
+					mes "揮劍時頭髮有多好看的";
+					mes "強悍";
+					mes "女性。";
+					close2; cutin "",255; end;
+			case 3:
+				if(Sex == SEX_MALE) {
+					mes "喔，那是『汽油彈』風格！";
+					mes "獨特的造型，帶著一點";
+					mes "古怪，又被優雅感";
+					mes "中和得恰到好處。";
+					close2; cutin "",255; end;
+				}
+					mes "喔，那是『急凍術』風格！";
+					mes "雙馬尾帶來天真、";
+					mes "嫻靜的感覺，適合那些";
+					mes "常常用法術嚇跑男生的";
+					mes "魔法師和巫師。";
+					close2; cutin "",255; end;
+			case 4:
+				if(Sex == SEX_MALE) {
+					mes "喔，那是『二連矢』";
+					mes "風格！這種髮型的排列";
+					mes "能導走空氣中的靜電，";
+					mes "自然而然讓人思緒清明。";
+					mes "至少美容學校";
+					mes "是這樣教我的。";
+					close2; cutin "",255; end;
+				}
+					mes "喔，那是『箭雨』風格！";
+					mes "適合不希望造型";
+					mes "影響距離判斷的";
+					mes "女弓箭手，";
+					mes "比那些可怕的老奶奶包頭";
+					mes "迷人多了。";
+					close2; cutin "",255; end;
+			case 5:
+				if(Sex == SEX_MALE) {
+					mes "喔，那是『天使之護』風格！";
+					mes "適合沉穩虔誠的人，";
+					mes "也適合害羞、";
+					mes "性格溫和的類型。";
+					close2; cutin "",255; end;
+				}
+					mes "喔，那是『治癒術』風格！";
+					mes "這在祭司和服事之間";
+					mes "很流行，因為它";
+					mes "既適合正式場合，";
+					mes "在戰鬥中";
+					mes "也很實用。";
+					close2; cutin "",255; end;
+			case 6:
+				if(Sex == SEX_MALE) {
+					mes "喔，那是『手推車』風格！";
+					mes "它的靈感來自手推車的造型……";
+					mes "至少美容學校";
+					mes "是這樣教我的。";
+					close2; cutin "",255; end;
+				}
+					mes "喔，那是『開店』風格！";
+					mes "這是賺錢高手的髮型……";
+					mes "而且容我說一句，";
+					mes "它也很省錢。";
+					close2; cutin "",255; end;
+			case 7:
+				if(Sex == SEX_MALE) {
+					mes "喔，那是『淬毒攻擊』風格！";
+					mes "盜賊和刺客在對人或動物";
+					mes "下毒的時候，";
+					mes "這款特別好看。";
+					mes "是屬於進取又獨特品味者的";
+					mes "時尚～！";
+					close2; cutin "",255; end;
+				}
+					mes "喔，那是『二段掌』風格！";
+					mes "可愛的馬尾配上撩人的瀏海，";
+					mes "一定能偷走";
+					mes "某個可愛男生的";
+					mes "心。";
+					close2; cutin "",255; end;
+			case 8:
+				if(Sex == SEX_MALE) {
+					mes "喔，那是『亂突刺』風格！";
+					mes "騎士很愛的款式，";
+					mes "陽剛粗獷的外型";
+					mes "很吸引女性，";
+					mes "尤其適合";
+					mes "下巴線條剛毅的男性。";
+					close2; cutin "",255; end;
+				}
+					mes "喔，那是『幸運祝福』風格！";
+					mes "非常優雅，";
+					mes "很適合聖潔的祭司。";
+					mes "這款對不太習慣";
+					mes "親自動手戰鬥的女性";
+					mes "特別有吸引力。";
+					close2; cutin "",255; end;
+			case 9:
+				if(Sex == SEX_MALE) {
+					mes "喔，那是『毒粉』風格！";
+					mes "絕對是叛逆者的造型，";
+					mes "飄逸卻又奢華的髮絲";
+					mes "似乎能讓女孩們";
+					mes "陷入致命的吸引力。";
+					close2; cutin "",255; end;
+				}
+					mes "喔，那是『SP 自然回復』風格！";
+					mes "為了讓這款特別的瀏海更蓬鬆，";
+					mes "我會用一種特殊的護髮素，";
+					mes "讓你感覺";
+					mes "好像在回復 SP……";
+					mes "……雖然實際上並不會。";
+					close2; cutin "",255; end;
+			case 10:
+				if(Sex == SEX_MALE) {
+					mes "喔，那是『驅魔聖光』風格！";
+					mes "這在想要嚴肅中";
+					mes "帶點狂野、進攻感的祭司間";
+					mes "很受歡迎，";
+					mes "絕對比『聖光』那種";
+					mes "鯔魚頭好看多了。";
+					close2; cutin "",255; end;
+				}
+					mes "喔，那是『藥水製造』風格！";
+					mes "這種外翹的髮絲很受";
+					mes "新手鍊金術士歡迎，";
+					mes "畢竟早期那些會爆炸的實驗";
+					mes "反正也會把頭髮炸得亂翹。";
+					close2; cutin "",255; end;
+			case 11:
+				if(Sex == SEX_MALE) {
+					mes "喔，那是『龍族學』風格！";
+					mes "俐落乾淨，";
+					mes "很適合好學的人，";
+					mes "搭配眼鏡也很好看。";
+					mes "這款很適合";
+					mes "知性型的人。";
+					close2; cutin "",255; end;
+				}
+					mes "喔，那是『大十字架』風格！";
+					mes "在虔誠的十字軍之間很流行，";
+					mes "因為他們需要戰鬥時";
+					mes "不會亂掉、";
+					mes "又能得體出席宗教儀式的";
+					mes "髮型。";
+					close2; cutin "",255; end;
+			case 12:
+				if(Sex == SEX_MALE) {
+					mes "喔，那是『錘子修練』風格！";
+					mes "要把頭髮弄得這麼凌亂，";
+					mes "讓它散發出『我一點都不在乎";
+					mes "自己的樣子』，其實很費工夫。";
+					close2; cutin "",255; end;
+				}
+					mes "喔，那是『掠奪』風格！";
+					mes "女流氓似乎很喜歡這款……";
+					mes "不過我猜她們之中";
+					mes "應該有不少人更想要";
+					mes "更狂野、能搭配那些長襪的";
+					mes "造型……";
+					close2; cutin "",255; end;
+			case 13:
+				if(Sex == SEX_MALE) {
+					mes "喔，那是『雷擊之陣』風格！";
+					mes "這款火辣華麗的髮型";
+					mes "像雷電一樣狂放外擴，";
+					mes "……換上這個新造型，你也會一樣搶眼。";
+					close2; cutin "",255; end;
+				}
+					mes "喔，那是『氣功吸收』";
+					mes "風格！這款帶著一股";
+					mes "獨特的魅力：";
+					mes "強悍、有點男孩子氣，";
+					mes "但又不至於";
+					mes "失去可愛感。";
+					close2; cutin "",255; end;
+			case 14:
+				if(Sex == SEX_MALE) {
+					mes "喔，那是『安可』風格！";
+					mes "優雅飄逸的髮絲";
+					mes "很適合詩人，或是懂得欣賞";
+					mes "男性之美的";
+					mes "男士。";
+					close2; cutin "",255; end;
+				}
+					mes "喔，那是『吉普賽之吻』風格！";
+					mes "舞孃似乎很喜歡這款，";
+					mes "不過就我個人來說，";
+					mes "我覺得它跟眼鏡";
+					mes "很搭。";
+					close2; cutin "",255; end;
+			case 15:
+				if(Sex == SEX_MALE) {
+					mes "喔，那是『地面之槍』風格！";
+					mes "尖刺凌亂的造型，";
+					mes "是很受歡迎的";
+					mes "次文化街頭風。";
+					mes "不過婚禮上";
+					mes "大概不太適合這樣。";
+					close2; cutin "",255; end;
+				}
+					mes "喔，那是『反擊』風格！";
+					mes "這是很有威嚇感的造型，";
+					mes "適合想說「你敢打我，";
+					mes "我就打回去！」的女生，";
+					mes "特別能強調堅毅的";
+					mes "額頭與顴骨線條。";
+					close2; cutin "",255; end;
+			case 16:
+				if(Sex == SEX_MALE) {
+					mes "喔，那是『鷹爪攻擊』風格！";
+					mes "活潑俏皮的造型，";
+					mes "是為了一位喜歡超長瀏海、";
+					mes "又想同時看得見前方的獵人";
+					mes "所開發出來的";
+					mes "款式。";
+					close2; cutin "",255; end;
+				}
+					mes "喔，那是『腳部陷阱』風格！";
+					mes "這款是特別為了";
+					mes "不喜歡頭髮打結的獵人";
+					mes "設計的……";
+					mes "畢竟，哪有獵人";
+					mes "會讓自己的頭髮被纏住呢？";
+					close2; cutin "",255; end;
+			case 17:
+				if(Sex == SEX_MALE) {
+					mes "喔，那是『尋找礦石』風格！";
+					mes "實用又省錢的造型，";
+					mes "在鐵匠之間很受歡迎。";
+					mes "有些人發誓這款髮型";
+					mes "能幫他們找到礦石，";
+					mes "但這哪有什麼科學根據啊？？";
+					close2; cutin "",255; end;
+				}
+					mes "喔，那是『大鎚攻擊』風格！";
+					mes "適合不希望在狠狠揮舞";
+					mes "重物時被頭髮擋住的";
+					mes "女性。當然，";
+					mes "這是鐵匠的";
+					mes "最愛。";
+					close2; cutin "",255; end;
+			case 18:
+				if(Sex == SEX_MALE) {
+					mes "喔，那是『火柱』風格！";
+					mes "這是流行的造型，";
+					mes "用頭髮遮住一隻眼睛";
+					mes "營造神祕感。";
+					mes "神祕感永遠不退流行，";
+					mes "你不覺得嗎？";
+					close2; cutin "",255; end;
+				}
+					mes "喔，那是『神之雷』";
+					mes "風格！造型如閃電般";
+					mes "劃過天際，卻不會有惱人的";
+					mes "靜電或亂翹。";
+					mes "這款搭配魔法師帽";
+					mes "特別好看。";
+					close2; cutin "",255; end;
+			case 19:
+				if(Sex == SEX_MALE) {
+					mes "喔，那是『阿修羅霸凰拳』";
+					mes "風格！服貼上梳的油頭";
+					mes "展現出你對格鬥……";
+					mes "或者說對熱情本身";
+					mes "有多認真。";
+					close2; cutin "",255; end;
+				}
+					mes "喔，那是『旋風』風格！";
+					mes "好學的賢者最愛的款式，";
+					mes "頭髮往後編成時髦的辮子，";
+					mes "這樣施放風系法術後";
+					mes "就不會";
+					mes "亂飛。";
+					close2; cutin "",255; end;
+			}
+		}
+	case 2:
+		if(BaseLevel < 60) {
+			mes "[維若妮卡]";
+			mes "哎呀親愛的，你現在的髮型已經很美了。";
+			mes "與其換造型，要不要";
+			mes "試試新的髮飾呢？";
+			close;
+		} else if((countitem(973) < 3) || (countitem(974) < 3) || (countitem(901) <100) || (countitem(1094) <100) || (countitem(1020) <100) || (countitem(1060) <100) || (countitem(7152) <100) || (Zeny < 99800)) {
+			mes "[維若妮卡]";
+			mes "如果你想換髮型，";
+			mes "必須符合一些條件。";
+			mes "建議你把需要的道具";
+			mes "全部";
+			mes "記下來。";
+			next;
+			mes "[維若妮卡]";
+			mes "3 個中和劑、";
+			mes "3 個混合物、";
+			mes "100 個長髮、";
+			mes "100 個短髮、";
+			mes "100 個黑髮、";
+			mes "100 個金髮、";
+			mes "100 個光澤毛髮，最後......";
+			next;
+			mes "[維若妮卡]";
+			mes "您需要 99,800 zenys。";
+			mes "準備好之後再回來，";
+			mes "我會讓你美得";
+			mes "不得了。呵呵呵呵～";
+			close;
+		}
+		mes "[維若妮卡]";
+		mes "好的，請從 1 號到 19 號";
+		mes "中選出你想要的髮型，";
+		mes "我會盡全力讓你";
+		mes "呈現最好的樣子。";
+		next;
+		input .@style;
+		if(.@style > 19) {
+			mes "[維若妮卡]";
+			mes "很抱歉，你選了不存在的髮型。";
+			mes "請確認輸入正確的號碼。";
+			close;
+		} else if(.@style == 0) {
+			mes "[維若妮卡]";
+			mes "你取消了這次的要求。";
+			close;
+		} else if(getlook(1) == .@style) {
+			mes "[維若妮卡]";
+			mes "很抱歉，你現在的髮型";
+			mes "就是你選的這一款，";
+			mes "可以請你選";
+			mes "別的款式嗎？";
+			close;
+		}
+			callsub L_cutin,.@style;
+			mes "[維若妮卡]";
+			mes "你選擇的是 (" + .@style + ").";
+			mes "那我就照你的要求進行了。";
+			mes "可以嗎？";
+			next;
+			if(select("不，我不介意。:是，讓我重選。") == 1) {
+				if(getlook(6) == 0) {
+					mes "[維若妮卡]";
+					mes "哎呀，你完全沒有染過頭髮呢。";
+					mes "如果染個顏色，";
+					mes "一定會更美……";
+					mes "好吧，這次我免費幫你染。";
+					mes "那麼你想要什麼顏色呢？";
+					next;
+					switch(select("紅色。:黃色。:紫色。:橘色。:綠色。:藍色。:白色。:深棕色。:取消。")) {
+					case 1:
+						set .@pallete,8;
+						break;
+					case 2:
+						set .@pallete,1;
+						break;
+					case 3:
+						set .@pallete,2;
+						break;
+					case 4:
+						set .@pallete,3;
+						break;
+					case 5:
+						set .@pallete,4;
+						break;
+					case 6:
+						set .@pallete,5;
+						break;
+					case 7:
+						set .@pallete,6;
+						break;
+					case 8:
+						set .@pallete,7;
+						break;
+					case 9:
+						mes "[維若妮卡]";
+						mes "喔，我本來還要免費幫你染的。";
+						mes "嗯，如果你改變主意，歡迎再來。";
+						mes "你的髮色讓整體造型更出色。";
+						close;
+					}
+				}
+				nude;
+				mes "[維若妮卡]";
+				mes "好，我們開始吧。";
+				mes "親愛的，盡量別動喔。你一動，";
+				mes "可能就會毀了我要給你的";
+				mes "完美造型。相信我，";
+				mes "我會讓你美翻天～";
+				next;
+				mes "[維若妮卡]";
+				mes "- *喀嚓喀嚓喀嚓喀嚓* -";
+				mes "- *嗡嗡嗡嗡 嗡嗡嗡嗡* -";
+				mes "- *喀嚓喀嚓喀嚓喀嚓* -";
+				mes "- *嗡嗡嗡嗡 嗡嗡嗡嗡* -";
+				next;
+				set Zeny, Zeny-99800;
+				delitem 973,3;	// Counteragent
+				delitem 974,3;	// Mixture
+				delitem 901,100;	// Danggie
+				delitem 1094,100;	// Short_Daenggie
+				delitem 1020,100;	// Long_Hair
+				delitem 1060,100;	// Golden_Hair
+				delitem 7152,100;	// Glossy_Hair
+				setlook 1,.@style;
+				setlook 6,.@pallete;
+				cutin "",255;
+				mes "[維若妮卡]";
+				mes "好了，完成～";
+				mes "希望你喜歡";
+				mes "這款 (" + .@style + ").";
+				mes "想換新髮型的時候";
+				mes "隨時歡迎再來。呵呵呵呵呵～";
+				setlook 1,.@style;
+				setlook 6,.@pallete;
+				close;
+			}
+			mes "[維若妮卡]";
+			mes "那麼，請再選一次髮型吧。";
+			mes "我相信你一定能找到";
+			mes "最適合自己的造型。";
+			close;
+	case 3:
+		mes "[維若妮卡]";
+		mes "每個人都有追求美麗的權利，";
+		mes "希望你總有一天";
+		mes "能找到最適合自己的";
+		mes "髮型。";
+		close;
+	}
+
+L_cutin:
+	.@num = getarg(0);
+	if(Sex == SEX_MALE) {
+		if (.@num  < 10)
+			cutin "hair_m_0"+ .@num,4;
+		else
+			cutin "hair_m_"+ .@num,4;
+	} else {
+		if (.@num < 10)
+			cutin "hair_f_0"+ .@num,4;
+		else
+			cutin "hair_f_"+ .@num,4;
+	}
+	return;
+}
+
+
+// Lighthalzen
+lhz_in02,100,143,3	script	髮型師#li	122,{
+	mes "[夏米王子]";
+	mes "歡迎光臨夏米王子美髮沙龍，";
+	mes "想擁有超～美麗的秀髮就來這裡。";
+	mes "別害羞，";
+	mes "直接告訴我你想變得";
+	mes "多迷人～";
+	next;
+	switch(select("查看所有髮型:更改髮型:取消")) {
+	case 1:
+		mes "[夏米王子]";
+		mes "喔，你想看看我提供的";
+		mes "所有時髦新髮型嗎？";
+		mes " ";
+		next;
+		mes "[夏米王子]";
+		mes "拜託拜託，從以下款式中選一個，我讓你先看看效果。";
+		next;
+		switch(select("舊髮型:新髮型")) {
+		case 1:
+			if (Sex == SEX_MALE) {
+				switch(select("嬌小造型:劊子手造型:王子造型:迪維亞斯造型:取消")) {
+				case 1:
+					cutin "hair_m_20",4;
+					mes "[夏米王子]";
+					mes "This is the ^3131FF嬌小造型^000000,";
+					mes "它能柔化男士的外表，";
+					mes "用長辮子";
+					mes "營造蓬鬆的感覺。";
+					break;
+				case 2:
+					cutin "hair_m_21",4;
+					mes "[夏米王子]";
+					mes "Oh, the ^3131FF劊子手造型^000000!";
+					mes "這是粗獷蓬亂的造型，";
+					mes "最近很流行的";
+					mes "硬漢風。";
+					mes "每個女孩都愛硬漢，";
+					mes "對吧？^333333*嘻嘻～*^000000";
+					break;
+				case 3:
+					cutin "hair_m_22",4;
+					mes "[夏米王子]";
+					mes "你的時尚眼光真好！";
+					mes "沒錯，這款是性感與品味的";
+					mes "is the ^3131FF王子造型^000000, the";
+					mes "極致。";
+					mes "太出色了，不是嗎？";
+					mes "對，就選這款、這款！";
+					break;
+				case 4:
+					cutin "hair_m_23",4;
+					mes "[夏米王子]";
+					mes "A-ha~! The ^3131FF迪維亞斯造型^000000!";
+					mes "這款很像王子風格，";
+					mes "只是後面的頭髮短一些。";
+					mes "沒錯，這造型";
+					mes "俐落又體面。";
+					break;
+				case 5:
+					cutin "hair_f_01",255;
+					mes "[夏米王子]";
+					mes "不要嗎？你不想看看？";
+					mes "拜託，";
+					mes "你可是冒險者，";
+					mes "我知道你可以更大膽的！";
+					mes "時尚一點、冒險一點嘛，時尚的冒險者～";
+					emotion ET_THROB;
+					close;
+				}
+			}
+			else {
+				switch(select("春兔造型:哈比造型:梅杜莎造型:伊西斯造型:取消")) {
+				case 1:
+					cutin "hair_f_20",4;
+					mes "[夏米王子]";
+					mes "喔對，這就是 ";
+					mes "^3131FF春兔造型^000000.";
+					mes "晃動的前髮";
+					mes "增添了時髦、可愛";
+					mes "又俏皮的氣息。";
+					mes "要嗎？不要？要？不要？喔，就是它！";
+					break;
+				case 2:
+					cutin "hair_f_21",4;
+					mes "[夏米王子]";
+					mes "喔，你有興趣嗎";
+					mes "in the ^3131FF哈比造型^000000? The";
+					mes "自然的捲度搭配馬尾，";
+					mes "營造出精緻";
+					mes "卻又非常自然、";
+					mes "放鬆的感覺～";
+					break;
+				case 3:
+					cutin "hair_f_22",4;
+					mes "[夏米王子]";
+					mes "Ahh, the ^3131FF梅杜莎造型^000000~";
+					mes "這頭大膽飄逸的秀髮";
+					mes "散發著力量與主導感，";
+					mes "最適合想要對男人";
+					mes "無法抗拒的……";
+					mes "女強人～";
+					break;
+				case 4:
+					cutin "hair_f_23",4;
+					mes "[夏米王子]";
+					mes "Ooh, the ^3131FF伊西斯造型^000000~";
+					mes "沒錯，把頭髮在兩側綁成包包頭，";
+					mes "你一定會";
+					mes "非常可愛。";
+					mes "這款在你身上一定超迷人！";
+					break;
+				case 5:
+					mes "[夏米王子]";
+					mes "不要嗎？你不想看看？";
+					mes "拜託，";
+					mes "你可是冒險者，";
+					mes "我知道你可以更大膽的！";
+					mes "時尚一點、冒險一點嘛，時尚的冒險者～";
+					emotion ET_THROB;
+					close;
+				}
+			}
+			break;
+		case 2:
+			if (Sex == SEX_MALE) {
+				switch(select("緊急治癒燙:靈息劍剪:強力揮擊剪:復甦剪:取消")) {
+				case 1:
+					cutin "hair_m_24",4;
+					mes "[夏米王子]";
+					mes "This is the ^3131FF緊急治癒燙^000000";
+					mes "這在治癒系職業之間相當受歡迎。";
+					break;
+				case 2:
+					cutin "hair_m_25",4;
+					mes "[夏米王子]";
+					mes "你是想追某位小姐吧？";
+					mes "The ^3131FF靈息劍剪^000000";
+					mes "這款可是出了名地讓女士們神魂顛倒，你這隻小老虎！";
+					break;
+				case 3:
+					cutin "hair_m_26",4;
+					mes "[夏米王子]";
+					mes "喔，你這個壞傢伙！";
+					mes "^3131FF強力揮擊剪^000000";
+					mes "用這款髮型展現你的時尚肌肉吧，這絕對就是你的造型。";
+					break;
+				case 4:
+					cutin "hair_m_27",4;
+					mes "[夏米王子]";
+					mes "啊！看來你只對最新的流行有興趣。";
+					mes "Straight from the runway is the ^3131FF復甦剪^000000.";
+					break;
+				case 5:
+					mes "[夏米王子]";
+					mes "不要嗎？你不想看看？";
+					mes "拜託，";
+					mes "你可是冒險者，";
+					mes "我知道你可以更大膽的！";
+					mes "時尚一點、冒險一點嘛，時尚的冒險者～";
+					emotion ET_THROB;
+					close;
+				}
+			}
+			else {
+				switch(select("聖母祈福燙:靈魂轉換剪:X龍捲剪:祈禱剪:取消")) {
+				case 1:
+					cutin "hair_f_24",4;
+					mes "[夏米王子]";
+					mes "This is the ^3131FF聖母祈福燙^000000";
+					mes "這是較短的燙髮造型，能讓詠唱發揮到極致。";
+					break;
+				case 2:
+					cutin "hair_f_25",4;
+					mes "[夏米王子]";
+					mes "你肯定是個萬人迷吧？";
+					mes "The ^3131FF靈魂轉換剪^000000";
+					mes "這款會讓任何男人為你打開他的錢包……呃，是心房！";
+					break;
+				case 3:
+					cutin "hair_f_26",4;
+					mes "[夏米王子]";
+					mes "這款算是比較潮流的造型，";
+					mes "^3131FFX龍捲剪^000000";
+					mes "適合喜歡改變、勇於冒險的人。";
+					break;
+				case 4:
+					cutin "hair_f_27",4;
+					mes "[夏米王子]";
+					mes "啊！看來你只對最新的流行有興趣。";
+					mes "Straight from the runway is the ^3131FF祈禱剪^000000.";
+					mes "換上這款髮型，你會讓所有朋友都羨慕不已。";
+					break;
+				case 5:
+					mes "[夏米王子]";
+					mes "不要嗎？你不想看看？";
+					mes "拜託，";
+					mes "你可是冒險者，";
+					mes "我知道你可以更大膽的！";
+					mes "時尚一點、冒險一點嘛，時尚的冒險者～";
+					emotion ET_THROB;
+					close;
+				}
+			}
+		}
+		close2;
+		cutin "",255;
+		end;
+	case 2:
+		if (BaseLevel < 60) {
+			mes "[夏米王子]";
+			mes "喔，非常抱歉，";
+			mes "我只能為已經成熟到";
+			mes "能找到內在之美的";
+			mes "客人服務。";
+			mes "等你長大一點";
+			mes "再回來，好嗎？";
+			close;
+		}
+		else if ((countitem(973) < 3) || (countitem(974) < 3) || (countitem(901) < 100) || (countitem(1094) < 100) || (countitem(1020) < 100) || (countitem(1060) < 100) || (countitem(7152) < 100) || (Zeny < 99800)) {
+			mes "[夏米王子]";
+			mes "如果你已經決定好";
+			mes "想要的髮型，";
+			mes "請準備好我的服務費，";
+			mes "以及施作時";
+			mes "需要的材料，";
+			mes "好嗎？請帶來……";
+			next;
+			mes "[夏米王子]";
+			mes "^3355FF3 個中和劑^000000、";
+			mes "^3355FF3 個混合物^000000、";
+			mes "^3355FF100 個長髮^000000、";
+			mes "^3355FF100 個短髮^000000......";
+			next;
+			mes "[夏米王子]";
+			mes "^3355FF100 個黑髮^000000、";
+			mes "^3355FF100 個金髮^000000、";
+			mes "^3355FF100 個光澤毛髮^000000";
+			mes "和^3355FF99,800 zenys^000000。";
+			mes "只要你準備好，我就能";
+			mes "為你的頭髮創造奇蹟！";
+			close;
+		}
+		mes "[夏米王子]";
+		mes "好的，請從 20 號到 25 號";
+		mes "之中選出你想要的";
+		mes "髮型。";
+		mes "這是款式名稱一覽，需要的話請參考～";
+		next;
+		mes "[夏米王子]";
+		if (Sex == SEX_MALE) {
+			mes "No. 20: 嬌小造型";
+			mes "No. 21: 劊子手造型";
+			mes "No. 22: 王子造型";
+			mes "No. 23: 迪維亞斯造型";
+			mes "No. 24: 緊急治癒燙";
+			mes "No. 25: 靈息劍剪";
+			mes "No. 26: 強力揮擊剪和";
+			mes "No. 27: 復甦剪。";
+		}
+		else {
+			mes "No. 20: 春兔造型";
+			mes "No. 21: 哈比造型";
+			mes "No. 22: 梅杜莎造型";
+			mes "No. 23: 伊西斯造型";
+			mes "No. 24: 聖母祈福燙";
+			mes "No. 25: 靈魂轉換剪";
+			mes "No. 26: X龍捲剪和";
+			mes "No. 27: 祈禱剪。";
+		}
+		next;
+		input .@input;
+		if (.@input == 0) {
+			mes "[夏米王子]";
+			mes "喔……？";
+			mes "你決定取消了？";
+			mes "嗯，我想你最清楚";
+			mes "什麼最適合自己。";
+			mes "不過我還是好失望～";
+			close;
+		}
+		else if ((.@input < 20) || (.@input > 27)) {
+			mes "[夏米王子]";
+			mes "親愛的，請輸入";
+			mes "『20』到『25』";
+			mes "之間的數字，好嗎？";
+			mes "這樣我才能馬上動手";
+			mes "把你變得超～級～美！";
+			close;
+		}
+		else if (getlook(VAR_HEAD) == .@input) {
+			mes "[夏米王子]";
+			mes "哎呀，你不會是打算";
+			mes "花錢換成和現在一模一樣的";
+			mes "髮型吧？";
+			mes "髮色的話，";
+			mes "可以找別人";
+			mes "幫你換喔。";
+			close;
+		}
+		else {
+			if (Sex == SEX_MALE)
+				cutin "hair_m_"+.@input+".BMP",4;
+			else
+				cutin "hair_f_"+.@input+".BMP",4;
+			mes "[夏米王子]";
+			mes "喔喔！這就是你想要的";
+			mes "髮型嗎？";
+			mes "這是第 "+.@input+" 號。";
+			next;
+			switch(select("是。:否。")) {
+			case 1:
+				if (getlook(VAR_HEADPALETTE) == 0) {
+					mes "[夏米王子]";
+					mes "喔，我的老天，";
+					mes "我差點忘了！";
+					mes "要不要順便免費";
+					mes "幫你染髮呢？";
+					mes "這也是服務的一部分，";
+					mes "請選個顏色吧～";
+					next;
+					switch(select("紅色:黃色:紫色:橘色:綠色:藍色:白色:深棕色")) {
+					case 1:
+						set .@headpalette,8;
+						break;
+					case 2:
+						set .@headpalette,1;
+						break;
+					case 3:
+						set .@headpalette,2;
+						break;
+					case 4:
+						set .@headpalette,3;
+						break;
+					case 5:
+						set .@headpalette,4;
+						break;
+					case 6:
+						set .@headpalette,5;
+						break;
+					case 7:
+						set .@headpalette,6;
+						break;
+					case 8:
+						set .@headpalette,7;
+						break;
+					}
+				}
+				mes "[夏米王子]";
+				mes "好，那我們";
+				mes "開始囉？";
+				mes "頭別動喔，";
+				mes "對，就是這樣……";
+				next;
+				mes "^3355FF*喀嚓喀嚓*";
+				mes "*沙沙沙*";
+				mes "*喀嚓喀嚓喀嚓*";
+				mes "*嗡嗡嗡嗡嗡嗡*^000000";
+				next;
+				set Zeny, Zeny-99800;
+				delitem 973,3; //Counteragent
+				delitem 974,3; //Mixture
+				delitem 901,100; //Danggie
+				delitem 1094,100; //Short_Daenggie
+				delitem 1020,100; //Long_Hair
+				delitem 1060,100; //Golden_Hair
+				delitem 7152,100; //Glossy_Hair
+				setlook VAR_HEAD,.@input;
+				setlook VAR_HEADPALETTE,.@headpalette;
+				mes "[夏米王子]";
+				mes "好了，全部完成！";
+				mes "哎呀哎呀，你比我想像中";
+				mes "還要更美！";
+				mes "喔，真不敢相信";
+				if (Sex == SEX_MALE) {
+					mes "你竟然這麼帥氣又優雅～";
+					mes "真是粗獷、man 又帥氣！";
+				}
+				else {
+					mes "你看起來多麼";
+					mes "高雅出眾！美極了！";
+				}
+				emotion ET_CHUP;
+				next;
+				mes "[夏米王子]";
+				mes "你很喜歡新髮型吧？";
+				mes "隨時";
+				mes "歡迎再來。";
+				mes "我會把你變成全世界";
+				mes "最好看的人！";
+				emotion ET_BEST;
+				close;
+			case 2:
+				mes "[夏米王子]";
+				mes "喔，你是不是忘了";
+				mes "哪個號碼對應哪款髮型？";
+				mes "沒關係，請再確認一次！";
+				mes "找出最適合你的那一款，";
+				mes "好嗎？";
+				close;
+			}
+		}
+		break;
+	case 3:
+		mes "[夏米王子]";
+		mes "嗯？";
+		mes "或許你還無法理解";
+		mes "我這些前衛的造型吧。";
+		mes "再見！";
+		close;
+	}
+}
+
+//===== Old Changelog: =================================
+//= 07/06/05 : Added 1st Version. [Muad_Dib]
+//= Converted to rAthena format by Dr.Evil Fixed typos [Nexon]
+//= 1.1 Removed Duplicates [Silent]
+//============================================================

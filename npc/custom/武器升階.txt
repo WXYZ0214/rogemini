@@ -1,0 +1,539 @@
+//===== 自由仙境 武器升階（裂界）==================================
+//= 2026-10-27（10.25 需求）：武器升階系統，NPC 在 amatsu 121,145
+//= 規格：自由仙境_裂界武器升階方案_精煉上限10_v1.txt（v1.4；2026-11-19 機率x0.8、必成+2）
+//= 階級：無階→D→C→B→A，不可跳階；材料＋Zeny 每次嘗試都扣（含保底那次）
+//=   無階→D 精煉+7  裂界殘片x50  200萬   80%（連敗2次，第3次必成）
+//=   D→C    精煉+8  裂界結晶x30  500萬   64%（連敗4次，第5次必成）
+//=   C→B    精煉+9  裂界晶核x15 1200萬   48%（連敗6次，第7次必成）
+//=   B→A    精煉+10 界源之心x8  2500萬   32%（連敗8次，第9次必成）
+//= 狀態儲存（每一把武器獨立）：永久全域變數 $FRW_<unique id> = 階級x100 + 目前目標階的連敗次數
+//=   unique id 取自 getinventoryinfo(idx,11)／getequipuniqueid；不占用卡片洞、不占用附魔欄
+//= 能力套用：本檔 OnPCStatCalcEvent（只讀「右手＝主手」武器一份，雙持副手與雙手武器都只算一份）
+//=   有效階級 = min(已取得階級, 精煉允許階級)：+7 D、+8 C、+9 B、+10 A；+0~+6 暫不啟用
+//=   PvP／GvG／戰場地圖不套用（地圖旗標在重算能力時判定）
+//=   本服是 Pre-Re，bAtkRate 在 Pre-Re 不生效，所以「ATK +n%」改用 bAddRace RC_All（對全種族物理傷害 +n%）
+//= 武器 ID／路線白名單在 OnInit：.en[]=0 的 ID 不能升階、不扣材料，已升階的也暫停能力
+//=   路線（已定案，.en=1 開放）：1=物理 2=魔法 3=混合 4=支援（目前沒有武器使用混合）
+//= 打洞換 ID：裝備打洞師.txt 成功換新 ID 時呼叫 F_FRW_Snap／F_FRW_Xfer 把階級與保底搬到新武器
+//= 2026-11-21 orphan 防呆：F_FRW_Clear；打洞失敗刪裝必清；OnPCDropItemFilter 禁止丟有階級武器；
+//=   打洞師檢查 Xfer 回傳；OnHour00 掃描 orphan（UID 不在任何容器）只 logmes，不自動掛回
+//====================================================================
+amatsu,121,145,4	script	武器升階師	4_M_03,{
+	disable_items;
+	mes .n$;
+	mes "我可以用 ^0000FF裂界材料^000000 替 ^0000FF強化武器^000000 升階。";
+	mes "階級：無階 → D → C → B → A，不可跳階。";
+	mes "武器請 ^FF0000放在背包、不要穿在身上^000000。";
+	next;
+	.@mode = select("升階武器:查詢武器階級:升階說明:離開");
+	if (.@mode == 4)
+		close;
+	if (.@mode == 3) {
+		mes .n$;
+		for (.@s = 1; .@s <= 4; .@s++) {
+			mes "^0000FF" + .tn$[.@s - 1] + " → " + .tn$[.@s] + "^000000：精煉 +" + .need_ref[.@s] + " 以上";
+			mes "　" + callfunc("F_ItemCn_All",.mat[.@s]) + " x" + .mat_n[.@s] + "、" + callfunc("F_InsertComma", .zeny[.@s]) + " Zeny";
+			if (.pity[.@s] <= 1)
+				mes "　成功率 " + .rate[.@s] + "%";
+			else
+				mes "　成功率 " + .rate[.@s] + "%，連敗 " + (.pity[.@s] - 1) + " 次後第 " + .pity[.@s] + " 次必成";
+		}
+		next;
+		mes .n$;
+		mes "．失敗只扣當次材料與 Zeny；不爆裝、不降階、不降精煉。";
+		mes "．保底次數記在「那一把武器」上，換武器要重算。";
+		mes "．階級跟著武器走（存倉、交易、打洞換新武器都保留）。";
+		mes "．能力受精煉限制：+7 最多 D、+8 最多 C、+9 最多 B、+10 才有 A。";
+		mes "．雙持只算 ^FF0000主手^000000 一份；雙手武器也只算一份。";
+		mes "．雙手強化武器（拳刃／雙手斧／騎士長矛／左輪／弓／雙手巨劍）能力 ^0000FFx1.3^000000（四捨五入）。";
+		mes "．PvP／GvG／戰場不套用階級能力。";
+		mes "．升階不會刪卡片、附魔、精煉與洞數。";
+		next;
+		mes .n$;
+		mes "^0000FF物理型^000000 D／C／B／A（累計總效果）";
+		mes "　ATK +20／40／60／80、物理傷害 +2／4／6／8%";
+		mes "　HIT +5／10／15／20、CRI +5／10／15／20";
+		mes "^0000FF魔法型^000000 MATK +20／40／60／80、MATK +3／6／9／12%";
+		mes "　MaxSP +50／100／150／200";
+		mes "^0000FF混合型^000000 ATK、MATK 各 +10／20／30／40";
+		mes "　物理傷害 +1／2／3／4%、MATK +1／3／4／6%";
+		mes "^0000FF支援型^000000 MaxHP +250／500／750／1000";
+		mes "　MaxSP +50／100／150／200";
+		mes "^777777（CRI 是固定爆擊值，不是爆擊傷害％）^000000";
+		close;
+	}
+
+	// ---- 掃描背包內名單上的武器 ----
+	.@n = 0;
+	.@menu$ = "";
+	getinventorylist getcharid(0), INV_IDX;
+	for (.@i = 0; .@i < @inventorylist_count; .@i++) {
+		.@ix = @inventorylist_idx[.@i];
+		.@id = getinventoryinfo(.@ix, 0);
+		.@k = inarray(.ids, .@id);
+		if (.@k < 0)
+			continue;
+		.@eq = getinventoryinfo(.@ix, 2);
+		if (.@mode == 1 && .@eq)
+			continue;
+		.@u$ = "" + getinventoryinfo(.@ix, 11);
+		.@st = (.@u$ == "0") ? 0 : getd("$FRW_" + .@u$);
+		.@list[.@n] = .@ix;
+		.@menu$ = .@menu$ + (.@eq ? "[穿戴中] " : "") + "+" + getinventoryinfo(.@ix, 3) + " " + callfunc("F_ItemCn_All",.@id) + "[" + getitemslots(.@id) + "]　" + .tn$[.@st / 100] + "階:";
+		.@n++;
+	}
+	mes .n$;
+	if (.@n == 0) {
+		mes "背包裡沒有可處理的強化武器。";
+		if (.@mode == 1)
+			mes "（穿在身上的請先脫下來放進背包。）";
+		close;
+	}
+	mes "請選擇一把武器。";
+	next;
+	.@sel = select(.@menu$ + "取消") - 1;
+	if (.@sel >= .@n)
+		close;
+	.@ix = .@list[.@sel];
+	.@id = getinventoryinfo(.@ix, 0);
+	.@u$ = "" + getinventoryinfo(.@ix, 11);
+	.@ref = getinventoryinfo(.@ix, 3);
+	.@k = inarray(.ids, .@id);
+	if (.@k < 0 || .@u$ == "0") {
+		mes .n$;
+		mes "這把武器無法處理。";
+		close;
+	}
+	.@state = getd("$FRW_" + .@u$);
+	.@tier = .@state / 100;
+	.@fail = .@state % 100;
+	.@route = .route[.@k];
+	.@m2 = (inarray(.th2, .@id) >= 0) ? 13 : 10;
+	.@lim = (.@ref >= 10) ? 4 : (.@ref == 9) ? 3 : (.@ref == 8) ? 2 : (.@ref == 7) ? 1 : 0;
+	.@eff = (.@tier < .@lim) ? .@tier : .@lim;
+
+	if (.@mode == 2) {
+		mes .n$;
+		mes "武器：^0000FF+" + .@ref + " " + callfunc("F_ItemCn_All",.@id) + "^000000";
+		mes "路線：" + .rn$[.@route];
+		mes "已取得階級：^0000FF" + .tn$[.@tier] + "^000000（目前精煉有效：" + .tn$[.@eff] + "）";
+		if (!.en[.@k])
+			mes "^FF0000此武器尚未開放升階能力。^000000";
+		if (.@tier < 4) {
+			mes "下一階 " + .tn$[.@tier + 1] + "：已連敗 " + .@fail + " 次，第 " + .pity[.@tier + 1] + " 次必成";
+		} else {
+			mes "已是最高階 A。";
+		}
+		if (.@eff > 0)
+			mes "目前效果：" + callsub(S_Desc, .@route, .@eff, .@m2);
+		close;
+	}
+
+	// ---- 升階 ----
+	mes .n$;
+	if (!.en[.@k]) {
+		mes "這把武器的升階尚未開放。";
+		close;
+	}
+	if (.@tier >= 4) {
+		mes "這把武器已經是 A 階，不能再升。";
+		close;
+	}
+	if (BaseLevel < 99) {
+		mes "需要 Base Lv.99。";
+		close;
+	}
+	if (getinventoryinfo(.@ix, 2) || getinventoryinfo(.@ix, 10) > 0) {
+		mes "穿戴中或租借／到期型的武器不能升階。";
+		close;
+	}
+	.@s = .@tier + 1;
+	.@try = .@fail + 1;
+	.@sure = (.@try >= .pity[.@s]) ? 1 : 0;
+	mes "武器：^0000FF+" + .@ref + " " + callfunc("F_ItemCn_All",.@id) + "^000000（" + .rn$[.@route] + "）";
+	mes "升階：^0000FF" + .tn$[.@tier] + " → " + .tn$[.@s] + "^000000";
+	mes "精煉需求：+" + .need_ref[.@s] + " 以上（目前 +" + .@ref + "）";
+	mes "材料：" + callfunc("F_ItemCn_All",.mat[.@s]) + " x" + .mat_n[.@s] + "（持有 " + countitem(.mat[.@s]) + "）";
+	mes "費用：" + callfunc("F_InsertComma", .zeny[.@s]) + " Zeny";
+	if (.@sure)
+		mes "機率：^FF0000本次保底必定成功^000000";
+	else
+		mes "機率：^FF0000" + .rate[.@s] + "%^000000（已連敗 " + .@fail + " 次，第 " + .pity[.@s] + " 次必成）";
+	mes "成功後總效果：" + callsub(S_Desc, .@route, .@s, .@m2);
+	mes "^777777失敗只扣材料與 Zeny，不爆裝、不降精煉。能力要精煉夠高才會生效。^000000";
+	if (.@ref < .need_ref[.@s]) {
+		mes "^FF0000精煉不足。^000000";
+		close;
+	}
+	if (countitem(.mat[.@s]) < .mat_n[.@s]) {
+		mes "^FF0000" + callfunc("F_ItemCn_All",.mat[.@s]) + "不足。^000000";
+		close;
+	}
+	if (Zeny < .zeny[.@s]) {
+		mes "^FF0000Zeny 不足。^000000";
+		close;
+	}
+	next;
+	if (select("確定升階:取消") == 2)
+		close;
+
+	// 執行前再驗證同一把武器與資源
+	if (getinventoryinfo(.@ix, 0) != .@id || "" + getinventoryinfo(.@ix, 11) != .@u$ || getinventoryinfo(.@ix, 3) != .@ref || getinventoryinfo(.@ix, 2) || getd("$FRW_" + .@u$) != .@state) {
+		mes .n$;
+		mes "武器有變動，請重新操作。";
+		close;
+	}
+	if (countitem(.mat[.@s]) < .mat_n[.@s] || Zeny < .zeny[.@s]) {
+		mes .n$;
+		mes "材料或 Zeny 不足。";
+		close;
+	}
+	// 扣款、扣材料、寫入結果在同一段腳本內完成（中間沒有 next／close，不會被中斷）
+	delitem .mat[.@s], .mat_n[.@s];
+	Zeny -= .zeny[.@s];
+	.@ok = (.@sure || rand(100) < .rate[.@s]) ? 1 : 0;
+	if (.@ok)
+		setd("$FRW_" + .@u$, .@s * 100);
+	else
+		setd("$FRW_" + .@u$, .@tier * 100 + .@fail + 1);
+	logmes "武器升階 uid=" + .@u$ + " id=" + .@id + " " + .tn$[.@tier] + "→" + .tn$[.@s] + " try=" + .@try + " " + (.@ok ? "成功" : "失敗") + (.@sure ? "(保底)" : "");
+	mes .n$;
+	if (.@ok) {
+		specialeffect2 EF_REFINEOK;
+		mes "^0000FF升階成功！^000000";
+		mes callfunc("F_ItemCn_All",.@id) + " 現在是 ^0000FF" + .tn$[.@s] + " 階^000000。";
+		if (.@ref < .need_ref[.@s])
+			mes "（精煉要 +" + .need_ref[.@s] + " 才會生效）";
+		if (.@s == 4)
+			announce "[武器升階師] 恭喜 " + strcharinfo(0) + " 的 " + callfunc("F_ItemCn_All",.@id) + " 升到 A 階！", bc_all, "0x00FFFF";
+		recalculatestat;
+	} else {
+		specialeffect2 EF_REFINEFAIL;
+		mes "^FF0000升階失敗……^000000";
+		mes "武器完好，已連敗 " + (.@fail + 1) + " 次；第 " + .pity[.@s] + " 次必成。";
+	}
+	close;
+
+OnPCDropItemFilter:
+	.@u$ = "" + getinventoryinfo(@drop_idx, 11);
+	if (.@u$ == "0" || .@u$ == "")
+		end;
+	.@st = getd("$FRW_" + .@u$);
+	if (.@st <= 0)
+		end;
+	dispbottom "[武器升階] 此武器有 " + .tn$[.@st / 100] + " 階資料，無法丟棄（避免階級變成幽靈資料）。";
+	processhalt;
+	end;
+
+OnHour00:
+	// 每小時整點掃 orphan：改批次 IN，避免 N+1 打 4 表
+	.@n = query_sql("SELECT `varname`,`value` FROM `mapreg` WHERE `varname` LIKE '$FRW_%' AND `value` > 0", .@vn$, .@vv);
+	deletearray .@uids$;
+	deletearray .@uval;
+	.@m = 0;
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@len = getstrlen(.@vn$[.@i]);
+		if (.@len <= 5) continue;
+		.@uid$ = substr(.@vn$[.@i], 5, .@len - 1);
+		if (.@uid$ == "" || .@uid$ == "0") continue;
+		.@uids$[.@m] = .@uid$;
+		.@uval[.@m] = .@vv[.@i];
+		.@m++;
+	}
+	.@orph = 0;
+	.@bs = 40;
+	for (.@o = 0; .@o < .@m; .@o += .@bs) {
+		.@in$ = "";
+		.@end = .@o + .@bs;
+		if (.@end > .@m) .@end = .@m;
+		for (.@j = .@o; .@j < .@end; .@j++) {
+			if (.@in$ != "") .@in$ = .@in$ + ",";
+			.@in$ = .@in$ + .@uids$[.@j];
+		}
+		deletearray .@found$;
+		query_sql("SELECT `unique_id` FROM `inventory` WHERE `unique_id` IN (" + .@in$ + ") UNION SELECT `unique_id` FROM `cart_inventory` WHERE `unique_id` IN (" + .@in$ + ") UNION SELECT `unique_id` FROM `storage` WHERE `unique_id` IN (" + .@in$ + ") UNION SELECT `unique_id` FROM `guild_storage` WHERE `unique_id` IN (" + .@in$ + ")", .@found$);
+		for (.@j = .@o; .@j < .@end; .@j++) {
+			if (inarray(.@found$, .@uids$[.@j]) >= 0) continue;
+			logmes "武器升階 orphan FRW uid=" + .@uids$[.@j] + " val=" + .@uval[.@j];
+			.@orph++;
+		}
+	}
+	if (.@orph > 0)
+		logmes "武器升階 orphan 掃描：共 " + .@orph + " 筆（請人工核對是否需掛回）";
+	end;
+
+OnPCStatCalcEvent:
+	.@id = getequipid(EQI_HAND_R);
+	if (.@id <= 0)
+		end;
+	.@k = inarray(.ids, .@id);
+	if (.@k < 0)
+		end;
+	if (!.en[.@k])
+		end;
+	.@u$ = getequipuniqueid(EQI_HAND_R);
+	if (.@u$ == "0" || .@u$ == "")
+		end;
+	.@tier = getd("$FRW_" + .@u$) / 100;
+	if (.@tier <= 0)
+		end;
+	.@ref = getequiprefinerycnt(EQI_HAND_R);
+	.@lim = (.@ref >= 10) ? 4 : (.@ref == 9) ? 3 : (.@ref == 8) ? 2 : (.@ref == 7) ? 1 : 0;
+	if (.@lim < .@tier)
+		.@tier = .@lim;
+	if (.@tier <= 0)
+		end;
+	.@map$ = strcharinfo(3);
+	if (getmapflag(.@map$, mf_pvp) || getmapflag(.@map$, mf_gvg) || getmapflag(.@map$, mf_gvg_castle) || getmapflag(.@map$, mf_gvg_dungeon) || getmapflag(.@map$, mf_battleground))
+		end;
+	.@x = (.route[.@k] - 1) * 5 + .@tier;
+	// 雙手強化武器 x1.3（四捨五入：(值*13+5)/10）；其他武器 .@m=10 數值不變
+	.@m = (inarray(.th2, .@id) >= 0) ? 13 : 10;
+	if (.b_atk[.@x])
+		bonus bAtk, (.b_atk[.@x] * .@m + 5) / 10;
+	if (.b_atkp[.@x])
+		bonus2 bAddRace, RC_All, (.b_atkp[.@x] * .@m + 5) / 10;
+	if (.b_hit[.@x])
+		bonus bHit, (.b_hit[.@x] * .@m + 5) / 10;
+	if (.b_cri[.@x])
+		bonus bCritical, (.b_cri[.@x] * .@m + 5) / 10;
+	if (.b_matk[.@x])
+		bonus bMatk, (.b_matk[.@x] * .@m + 5) / 10;
+	if (.b_matkp[.@x])
+		bonus bMatkRate, (.b_matkp[.@x] * .@m + 5) / 10;
+	if (.b_hp[.@x])
+		bonus bMaxHP, (.b_hp[.@x] * .@m + 5) / 10;
+	if (.b_sp[.@x])
+		bonus bMaxSP, (.b_sp[.@x] * .@m + 5) / 10;
+	end;
+
+OnInit:
+	.n$ = "[武器升階師]";
+	setarray .tn$[0], "無", "D", "C", "B", "A";
+	setarray .rn$[1], "物理型", "魔法型", "混合型", "支援型";
+	// 階段 1~4：無→D、D→C、C→B、B→A
+	setarray .need_ref[1], 7, 8, 9, 10;
+	setarray .mat[1], 39445, 39446, 39447, 39448;
+	setarray .mat_n[1], 50, 30, 15, 8;
+	setarray .zeny[1], 2000000, 5000000, 12000000, 25000000;
+	setarray .rate[1], 80, 64, 48, 32;
+	// 最晚第幾次必成
+	setarray .pity[1], 3, 5, 7, 9;
+	// 能力表：索引＝(路線-1)*5＋有效階級（0~4）；第 0 階全 0
+	setarray .b_atk[0],   0, 20, 40, 60, 80,   0, 0, 0, 0, 0,   0, 10, 20, 30, 40,   0, 0, 0, 0, 0;
+	setarray .b_atkp[0],  0, 2, 4, 6, 8,       0, 0, 0, 0, 0,   0, 1, 2, 3, 4,       0, 0, 0, 0, 0;
+	setarray .b_hit[0],   0, 5, 10, 15, 20,    0, 0, 0, 0, 0,   0, 0, 0, 0, 0,       0, 0, 0, 0, 0;
+	setarray .b_cri[0],   0, 5, 10, 15, 20,    0, 0, 0, 0, 0,   0, 0, 0, 0, 0,       0, 0, 0, 0, 0;
+	setarray .b_matk[0],  0, 0, 0, 0, 0,       0, 20, 40, 60, 80,   0, 10, 20, 30, 40,   0, 0, 0, 0, 0;
+	setarray .b_matkp[0], 0, 0, 0, 0, 0,       0, 3, 6, 9, 12,  0, 1, 3, 4, 6,       0, 0, 0, 0, 0;
+	setarray .b_hp[0],    0, 0, 0, 0, 0,       0, 0, 0, 0, 0,   0, 0, 0, 0, 0,       0, 250, 500, 750, 1000;
+	setarray .b_sp[0],    0, 0, 0, 0, 0,       0, 50, 100, 150, 200,   0, 0, 0, 0, 0,   0, 50, 100, 150, 200;
+	// 白名單：30 個 Upg_* 武器＋18 個 v2 新強化武器（1S／2S／3S）。.route 路線已定案，.en=1＝開放（2026-10-28）
+	// 順序：Katar、2hAxe、2hSpear、Book、Staff、Dagger、Revolver、Mace、Bow、2hSword；每系列 1洞、2洞(39320~)、3洞(39330~)
+	setarray .ids[0], 1292,1394,1491,1585,2015,13071,13115,16019,18112,21000;
+	setarray .ids[10], 39320,39321,39322,39323,39324,39325,39326,39327,39328,39329;
+	setarray .ids[20], 39330,39331,39332,39333,39334,39335,39336,39337,39338,39339;
+	// 2026-10-28 定案（主人）：Katar／2hAxe／2hSpear／Dagger／Revolver／Mace／Bow／2hSword＝物理；Staff＝魔法；Book＝魔法（主人 10-28 改，原混合）；v2 電路板（拳聖專用書籍）＝物理
+	setarray .route[0], 1,1,1,2,2,1,1,1,1,1;
+	setarray .route[10], 1,1,1,2,2,1,1,1,1,1;
+	setarray .route[20], 1,1,1,2,2,1,1,1,1,1;
+	setarray .en[0], 1,1,1,1,1,1,1,1,1,1;
+	setarray .en[10], 1,1,1,1,1,1,1,1,1,1;
+	setarray .en[20], 1,1,1,1,1,1,1,1,1,1;
+	// 2026-10-28 強化武器 v2（單手矛／單手斧／忍刀武鬥／忍刀忍術／拳套／電路板）1S／2S／3S；路線：忍刀忍術＝魔法，其餘＝物理（電路板拳聖專用＝物理）
+	setarray .ids[30], 39451,39452,39453,39454,39455,39456;
+	setarray .ids[36], 39457,39458,39459,39460,39461,39462;
+	setarray .ids[42], 39463,39464,39465,39466,39467,39468;
+	setarray .route[30], 1,1,1,2,1,1;
+	setarray .route[36], 1,1,1,2,1,1;
+	setarray .route[42], 1,1,1,2,1,1;
+	setarray .en[30], 1,1,1,1,1,1;
+	setarray .en[36], 1,1,1,1,1,1;
+	setarray .en[42], 1,1,1,1,1,1;
+	// 2026-12-06 強化單手劍（1S／2S／3S）；路線＝物理
+	setarray .ids[48], 39642,39660,39661;
+	setarray .route[48], 1,1,1;
+	setarray .en[48], 1,1,1;
+	// 2026-12-22 雙手強化武器（無法持盾）升階能力 x1.3：拳刃／雙手斧／騎士長矛／左輪／弓／雙手巨劍 各 1S／2S／3S
+	setarray .th2[0], 1292,39320,39330,1394,39321,39331,1491,39322,39332,13115,39326,39336,18112,39328,39338,21000,39329,39339;
+	end;
+
+// 子程式：回傳「該路線在某階的累計總效果」文字
+S_Desc:
+	.@x = (getarg(0) - 1) * 5 + getarg(1);
+	.@m = getarg(2, 10);
+	.@t$ = "";
+	if (.b_atk[.@x]) .@t$ += "ATK+" + ((.b_atk[.@x] * .@m + 5) / 10) + " ";
+	if (.b_atkp[.@x]) .@t$ += "物理傷害+" + ((.b_atkp[.@x] * .@m + 5) / 10) + "% ";
+	if (.b_hit[.@x]) .@t$ += "HIT+" + ((.b_hit[.@x] * .@m + 5) / 10) + " ";
+	if (.b_cri[.@x]) .@t$ += "CRI+" + ((.b_cri[.@x] * .@m + 5) / 10) + " ";
+	if (.b_matk[.@x]) .@t$ += "MATK+" + ((.b_matk[.@x] * .@m + 5) / 10) + " ";
+	if (.b_matkp[.@x]) .@t$ += "MATK+" + ((.b_matkp[.@x] * .@m + 5) / 10) + "% ";
+	if (.b_hp[.@x]) .@t$ += "MaxHP+" + ((.b_hp[.@x] * .@m + 5) / 10) + " ";
+	if (.b_sp[.@x]) .@t$ += "MaxSP+" + ((.b_sp[.@x] * .@m + 5) / 10) + " ";
+	if (.@m == 13) .@t$ += "(雙手x1.3)";
+	return .@t$;
+}
+
+// 打洞前記下背包內某道具 ID 現有的 unique id（之後用來找出新換發的那一把）
+function	script	F_FRW_Snap	{
+	.@id = getarg(0);
+	deletearray @frw_snap$;
+	getinventorylist getcharid(0), INV_IDX;
+	for (.@i = 0; .@i < @inventorylist_count; .@i++) {
+		.@ix = @inventorylist_idx[.@i];
+		if (getinventoryinfo(.@ix, 0) != .@id)
+			continue;
+		@frw_snap$[getarraysize(@frw_snap$)] = "" + getinventoryinfo(.@ix, 11);
+	}
+	return;
+}
+
+// 打洞換新武器後：把舊 unique id 的階級＋保底搬到新武器；找不到新武器就保留舊資料並記錄
+function	script	F_FRW_Xfer	{
+	.@old$ = getarg(0);
+	.@id = getarg(1);
+	.@st = getd("$FRW_" + .@old$);
+	if (.@st <= 0) {
+		deletearray @frw_snap$;
+		return 0;
+	}
+	getinventorylist getcharid(0), INV_IDX;
+	for (.@i = 0; .@i < @inventorylist_count; .@i++) {
+		.@ix = @inventorylist_idx[.@i];
+		if (getinventoryinfo(.@ix, 0) != .@id)
+			continue;
+		.@u$ = "" + getinventoryinfo(.@ix, 11);
+		if (.@u$ == "0" || inarray(@frw_snap$, .@u$) >= 0)
+			continue;
+		setd("$FRW_" + .@u$, .@st);
+		setd("$FRW_" + .@old$, 0);
+		logmes "武器升階資料轉移 " + .@old$ + " -> " + .@u$ + " 值=" + .@st;
+		deletearray @frw_snap$;
+		return 1;
+	}
+	deletearray @frw_snap$;
+	logmes "武器升階資料轉移失敗 舊uid=" + .@old$ + " 值=" + .@st + "（找不到新武器，舊資料保留）";
+	dispbottom "[武器升階] 階級資料轉移失敗，請聯絡 GM（舊資料已保留）。";
+	return 0;
+}
+
+// 物品銷毀／確認放棄時清掉 $FRW_（避免 orphan）
+function	script	F_FRW_Clear	{
+	.@u$ = getarg(0);
+	if (.@u$ == "" || .@u$ == "0")
+		return 0;
+	.@st = getd("$FRW_" + .@u$);
+	if (.@st <= 0)
+		return 0;
+	setd("$FRW_" + .@u$, 0);
+	logmes "武器升階資料清除 uid=" + .@u$ + " 值=" + .@st;
+	return 1;
+}
+
+// 直升A級升階書（39683）：選背包內白名單武器，直接把階級設成 A（保底歸零）
+// 規則同武器升階師：白名單＋.en 開放、Base Lv.99、不可穿戴中／租借；已是 A 階、取消或任何不符都不消耗道具
+function	script	F_FRW_DirectA	{
+	freeloop(true);
+	.@item = getarg(0);
+	.@npc$ = "武器升階師";
+	.@t$ = "[直升A級升階書]";
+	.@cnt = getarraysize(getvariableofnpc(.ids, .@npc$));
+	if (.@cnt <= 0) {
+		dispbottom "[武器升階] 升階系統尚未就緒，請稍後再試（道具未消耗）。";
+		end;
+	}
+	copyarray .@ids[0], getvariableofnpc(.ids[0], .@npc$), .@cnt;
+	if (BaseLevel < 99) {
+		dispbottom "[武器升階] 需要 Base Lv.99 才能使用（道具未消耗）。";
+		end;
+	}
+	.@n = 0;
+	.@worn = 0;
+	.@menu$ = "";
+	getinventorylist getcharid(0), INV_IDX;
+	for (.@i = 0; .@i < @inventorylist_count; .@i++) {
+		.@ix = @inventorylist_idx[.@i];
+		.@id = getinventoryinfo(.@ix, 0);
+		if (inarray(.@ids, .@id) < 0)
+			continue;
+		if (getinventoryinfo(.@ix, 2)) {
+			.@worn++;
+			continue;
+		}
+		.@u$ = "" + getinventoryinfo(.@ix, 11);
+		.@st = (.@u$ == "0") ? 0 : getd("$FRW_" + .@u$);
+		.@list[.@n] = .@ix;
+		.@menu$ += "+" + getinventoryinfo(.@ix, 3) + " " + callfunc("F_ItemCn_All",.@id) + "[" + getitemslots(.@id) + "]　" + getvariableofnpc(.tn$[.@st / 100], .@npc$) + "階:";
+		.@n++;
+	}
+	freeloop(false);
+	mes .@t$;
+	if (.@n == 0) {
+		mes "背包裡沒有可升階的強化武器。";
+		if (.@worn)
+			mes "（穿在身上的請先脫下來放進背包。）";
+		mes "道具未消耗。";
+		close;
+	}
+	mes "請選擇要直升 ^0000FFA 階^000000 的武器。";
+	mes "^777777（只列出武器升階師可升階的強化武器）^000000";
+	next;
+	.@sel = select(.@menu$ + "取消") - 1;
+	if (.@sel >= .@n)
+		close;
+	.@ix = .@list[.@sel];
+	.@id = getinventoryinfo(.@ix, 0);
+	.@u$ = "" + getinventoryinfo(.@ix, 11);
+	.@ref = getinventoryinfo(.@ix, 3);
+	.@k = inarray(.@ids, .@id);
+	mes .@t$;
+	if (.@k < 0 || .@u$ == "0") {
+		mes "這把武器無法處理，道具未消耗。";
+		close;
+	}
+	if (!getvariableofnpc(.en[.@k], .@npc$)) {
+		mes "這把武器的升階尚未開放，道具未消耗。";
+		close;
+	}
+	.@state = getd("$FRW_" + .@u$);
+	.@tier = .@state / 100;
+	if (.@tier >= 4) {
+		mes "這把武器已經是 A 階，不需要使用。";
+		mes "道具未消耗。";
+		close;
+	}
+	if (getinventoryinfo(.@ix, 2) || getinventoryinfo(.@ix, 10) > 0) {
+		mes "穿戴中或租借／到期型的武器不能升階，道具未消耗。";
+		close;
+	}
+	mes "武器：^0000FF+" + .@ref + " " + callfunc("F_ItemCn_All",.@id) + "^000000";
+	mes "升階：^0000FF" + getvariableofnpc(.tn$[.@tier], .@npc$) + " → A^000000（100% 成功）";
+	mes "消耗：" + callfunc("F_ItemCn_All",.@item) + " x1（不扣裂界材料與 Zeny）";
+	if (.@ref < 10)
+		mes "^FF0000A 階能力要精煉 +10 才生效（目前 +" + .@ref + "）。^000000";
+	next;
+	if (select("確定直升 A 階:取消") == 2)
+		close;
+	if (getinventoryinfo(.@ix, 0) != .@id || "" + getinventoryinfo(.@ix, 11) != .@u$ || getinventoryinfo(.@ix, 2) || getd("$FRW_" + .@u$) != .@state) {
+		mes .@t$;
+		mes "武器有變動，請重新操作（道具未消耗）。";
+		close;
+	}
+	if (countitem(.@item) < 1) {
+		mes .@t$;
+		mes "背包裡沒有" + callfunc("F_ItemCn_All",.@item) + "。";
+		close;
+	}
+	delitem .@item, 1;
+	setd("$FRW_" + .@u$, 400);
+	logmes "武器直升A uid=" + .@u$ + " id=" + .@id + " " + getvariableofnpc(.tn$[.@tier], .@npc$) + "→A item=" + .@item;
+	specialeffect2 EF_REFINEOK;
+	mes .@t$;
+	mes "^0000FF升階成功！^000000";
+	mes callfunc("F_ItemCn_All",.@id) + " 現在是 ^0000FFA 階^000000。";
+	if (.@ref < 10)
+		mes "（精煉要 +10 才會生效）";
+	recalculatestat;
+	close;
+}

@@ -1,0 +1,46 @@
+//============================================================
+// 12/09-12/10 DB reload 肉鴿補償（組隊 20 波最高檔）
+// 獎：#DUNGEON_POINT +25、天賦點 +3（對照 L_Reward mode=2 IM_PARTY）
+// 防重：#RG_COMP_20261210_DB
+//============================================================
+
+-	script	_RG_Comp_20261210_DB	-1,{
+OnInit:
+	setarray .aids[0], 2000359, 2000008, 2000305, 2000531, 2000597;
+	.n = getarraysize(.aids);
+	.sender$ = "自由仙境";
+	.title$ = "綿綿島肉鴿異常補償";
+	.body$ = "12/09、12/10 維護期間重載資料庫導致肉鴿進行中替身技能中斷，特此補發組隊 20 波通關獎勵：副本積分 +25、天賦點 +3。若已領取請忽略。";
+	freeloop(1);
+	.@on = 0;
+	for (.@i = 0; .@i < .n; .@i++) {
+		if (!attachrid(.aids[.@i]))
+			continue;
+		.@on += callsub(L_Give);
+		detachrid;
+	}
+	freeloop(0);
+	debugmes "[RG Comp 20261210_DB] targets=" + .n + " online_gave=" + .@on;
+	end;
+
+OnPCLoginEvent:
+	callsub L_Give;
+	end;
+
+L_Give:
+	if (#RG_COMP_20261210_DB)
+		return 0;
+	.@ok = 0;
+	for (.@i = 0; .@i < getarraysize(.aids); .@i++)
+		if (.aids[.@i] == getcharid(3))
+			.@ok = 1;
+	if (!.@ok)
+		return 0;
+	.@cid = getcharid(0);
+	#DUNGEON_POINT += 25;
+	callfunc "F_TalentGrantPoints", 3, .@cid, 1;
+	mail .@cid, .sender$, .title$, .body$, 0;
+	#RG_COMP_20261210_DB = 1;
+	dispbottom "【肉鴿補償】副本積分 +25、天賦點 +3 已補發（信箱已通知）。";
+	return 1;
+}

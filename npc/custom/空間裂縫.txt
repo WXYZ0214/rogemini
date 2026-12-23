@@ -1,0 +1,494 @@
+//===== Freedom RO Script =======================================
+//= Space Rift (world timed instance)
+//= See: 空間裂縫.md | instance_db 18-37
+//============================================================
+
+function	script	F_SR_MobScale	{
+	.@g = getarg(0);
+	.@rate = getarg(1, 130);
+	if (.@g <= 0 || !unitexists(.@g))
+		return;
+	getunitdata .@g, .@d;
+	.@hp = .@d[UMOB_MAXHP] / 10 * .@rate / 10;
+	if (.@hp < 1) .@hp = 1;
+	setunitdata .@g, UMOB_MAXHP, .@hp;
+	setunitdata .@g, UMOB_HP, .@hp;
+	setunitdata .@g, UMOB_ATKMIN, max(1, .@d[UMOB_ATKMIN] * .@rate / 100);
+	setunitdata .@g, UMOB_ATKMAX, max(1, .@d[UMOB_ATKMAX] * .@rate / 100);
+	setunitdata .@g, UMOB_MATKMIN, max(1, .@d[UMOB_MATKMIN] * .@rate / 100);
+	setunitdata .@g, UMOB_MATKMAX, max(1, .@d[UMOB_MATKMAX] * .@rate / 100);
+	setunitdata .@g, UMOB_DEF, min(450, max(100, .@d[UMOB_DEF] * .@rate / 100));
+	setunitdata .@g, UMOB_MDEF, min(160, max(40, .@d[UMOB_MDEF] * .@rate / 100));
+	return;
+}
+
+function	script	F_SR_SetupMap	{
+	.@dst$ = getarg(0);
+	setmapflag .@dst$, mf_noteleport;
+	setmapflag .@dst$, mf_noreturn;
+	setmapflag .@dst$, mf_nowarp;
+	setmapflag .@dst$, mf_nowarpto;
+	setmapflag .@dst$, mf_nomemo;
+	setmapflag .@dst$, mf_nosave;
+	setmapflag .@dst$, mf_nobranch;
+	setmapflag .@dst$, mf_partylock;
+	setmapflag .@dst$, mf_monster_noteleport;
+	setmapflag .@dst$, mf_mobdroprate, 200;
+	setmapflag .@dst$, mf_mvpdroprate, 200;
+	setmapflag .@dst$, mf_bexp, 200;
+	setmapflag .@dst$, mf_jexp, 200;
+	setmapflag .@dst$, mf_loadevent;
+	return;
+}
+
+function	script	F_SR_CopySpawns	{
+	freeloop(1);
+	.@src$ = getarg(0);
+	.@dst$ = getarg(1);
+	.@n = getmapspawns(.@src$);
+	if (.@n <= 0)
+		return 0;
+	if (.@n > 4096)
+		.@n = 4096;
+	for (.@i = 0; .@i < .@n; .@i++) {
+		.@smid[.@i] = $@spawn_mobid[.@i];
+		.@sname$[.@i] = $@spawn_name$[.@i];
+		.@snum[.@i] = $@spawn_num[.@i];
+		.@sx[.@i] = $@spawn_x[.@i];
+		.@sy[.@i] = $@spawn_y[.@i];
+		.@sxs[.@i] = $@spawn_xs[.@i];
+		.@sys[.@i] = $@spawn_ys[.@i];
+		.@sboss[.@i] = $@spawn_isboss[.@i];
+	}
+	.@total = 0;
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (.@sboss[.@i])
+			continue;
+		if (.@smid[.@i] == 1039)
+			continue;
+		if (.@snum[.@i] < 1)
+			.@snum[.@i] = 1;
+		$@mobid[0] = 0;
+		if (.@sxs[.@i] > 0 && .@sys[.@i] > 0)
+			areamonster .@dst$, .@sx[.@i], .@sy[.@i], .@sx[.@i] + .@sxs[.@i], .@sy[.@i] + .@sys[.@i], .@sname$[.@i], .@smid[.@i], .@snum[.@i];
+		else
+			monster .@dst$, .@sx[.@i], .@sy[.@i], .@sname$[.@i], .@smid[.@i], .@snum[.@i];
+		for (.@j = 0; .@j < .@snum[.@i]; .@j++) {
+			if ($@mobid[.@j] > 0) {
+				callfunc "F_SR_MobScale", $@mobid[.@j], 300;
+				.@total++;
+			}
+		}
+	}
+	freeloop(0);
+	return .@total;
+}
+
+function	script	F_SR_SpawnBoss	{
+	.@dst$ = getarg(0);
+	.@bx = getarg(1);
+	.@by = getarg(2);
+	.@iid = getarg(3);
+	$@mobid[0] = 0;
+	monster .@dst$, .@bx, .@by, "--ja--", 1039, 1, "空間裂縫#ctrl::OnBossDead";
+	if ($@mobid[0] > 0) {
+		setinstancevar('sr_boss_gid, $@mobid[0], .@iid);
+		callfunc "F_SR_MobScale", $@mobid[0], 1200;
+	}
+	return $@mobid[0];
+}
+
+function	script	F_SR_FindEntry	{
+	.@map$ = getarg(0);
+	.@n = getmapspawns(.@map$);
+	if (.@n <= 0)
+		return 0;
+	.@tries = 40;
+	while (.@tries--) {
+		.@i = rand(.@n);
+		.@x = $@spawn_x[.@i];
+		.@y = $@spawn_y[.@i];
+		if (checkcell(.@map$, .@x, .@y, cell_chkpass)) {
+			$SR_PORTAL_X = .@x;
+			$SR_PORTAL_Y = .@y;
+			return 1;
+		}
+	}
+	$SR_PORTAL_X = 150;
+	$SR_PORTAL_Y = 150;
+	return 0;
+}
+
+function	script	F_SR_End	{
+	if (!$SR_ACTIVE || $SR_IID <= 0)
+		return;
+	if (getnpcid(0, "空間裂縫#ctrl") > 0)
+		donpcevent "空間裂縫#ctrl::OnClearDmg";
+	.@iid = $SR_IID;
+	.@map$ = $SR_IMAP$;
+	.@valid = 0;
+	if (.@iid > 0 && .@map$ != "" && $SR_SRC$ != "") {
+		if (instance_mapname($SR_SRC$, .@iid) != "")
+			.@valid = 1;
+	}
+	// 2026-12-02: instance TimeLimit(3600s) 與 OnTimer3600000 同秒，副本可能已被系統先銷毀；無效就不呼叫 warpall/destroy
+	if (.@valid)
+		instance_warpall "prontera", 156, 191, .@iid;
+	stopnpctimer "空間裂縫#ctrl";
+	if (.@valid)
+		instance_destroy .@iid;
+	if ($SR_PORTNPC$ != "")
+		disablenpc $SR_PORTNPC$;
+	$SR_ACTIVE = 0;
+	$SR_IID = 0;
+	$SR_SRC$ = "";
+	$SR_IMAP$ = "";
+	$SR_INST$ = "";
+	$SR_PORTNPC$ = "";
+	$SR_ENTRY_END = 0;
+	$SR_END_AT = 0;
+	$SR_ENTRY_CLOSED = 0;
+	return;
+}
+
+
+function	script	sr_rift_drop_onkill	{
+	if (!$SR_ACTIVE || $SR_IID <= 0)
+		return;
+	if (instance_id() != $SR_IID)
+		return;
+	if (killedrid <= 0)
+		return;
+	if (rand(1, 10000) <= 50) {
+		if (checkweight(39495, 1)) {
+			getitem 39495, 1;
+			dispbottom "【空間裂縫】獲得裂縫寶箱(上) x1。";
+		} else {
+			dispbottom "【空間裂縫】背包空間不足，未獲得裂縫寶箱(上)。";
+		}
+	}
+	if (rand(1, 10000) <= 50) {
+		if (checkweight(39496, 1)) {
+			getitem 39496, 1;
+			dispbottom "【空間裂縫】獲得裂縫寶箱(下) x1。";
+		} else {
+			dispbottom "【空間裂縫】背包空間不足，未獲得裂縫寶箱(下)。";
+		}
+	}
+	return;
+}
+
+-	script	空間裂縫#ctrl	-1,{
+OnInit:
+	setarray .sr_maps$, "prt_fild01", "prt_fild02", "prt_fild03", "prt_fild04", "prt_fild05", "pay_fild01", "pay_fild02", "pay_fild03", "moc_fild01", "moc_fild02", "prt_fild06", "prt_fild08", "prt_fild09", "gef_fild00", "gef_fild01", "gef_fild02", "pay_fild04", "pay_fild07", "moc_fild03", "moc_fild07";
+	setarray .sr_inst$, "空間裂縫_prt_fild01", "空間裂縫_prt_fild02", "空間裂縫_prt_fild03", "空間裂縫_prt_fild04", "空間裂縫_prt_fild05", "空間裂縫_pay_fild01", "空間裂縫_pay_fild02", "空間裂縫_pay_fild03", "空間裂縫_moc_fild01", "空間裂縫_moc_fild02", "空間裂縫_prt_fild06", "空間裂縫_prt_fild08", "空間裂縫_prt_fild09", "空間裂縫_gef_fild00", "空間裂縫_gef_fild01", "空間裂縫_gef_fild02", "空間裂縫_pay_fild04", "空間裂縫_pay_fild07", "空間裂縫_moc_fild03", "空間裂縫_moc_fild07";
+	setarray .sr_port$, "空間裂縫#prt_fild01", "空間裂縫#prt_fild02", "空間裂縫#prt_fild03", "空間裂縫#prt_fild04", "空間裂縫#prt_fild05", "空間裂縫#pay_fild01", "空間裂縫#pay_fild02", "空間裂縫#pay_fild03", "空間裂縫#moc_fild01", "空間裂縫#moc_fild02", "空間裂縫#prt_fild06", "空間裂縫#prt_fild08", "空間裂縫#prt_fild09", "空間裂縫#gef_fild00", "空間裂縫#gef_fild01", "空間裂縫#gef_fild02", "空間裂縫#pay_fild04", "空間裂縫#pay_fild07", "空間裂縫#moc_fild03", "空間裂縫#moc_fild07";
+	$SR_MAX_PLAYERS = 0;
+	.gm_lv = 60;
+	for (.@i = 0; .@i < getarraysize(.sr_port$); .@i++) {
+		if (getnpcid(0, .sr_port$[.@i]) > 0)
+			disablenpc .sr_port$[.@i];
+	}
+	if ($SR_ACTIVE && $SR_IID > 0 && $SR_PORTNPC$ != "")
+		enablenpc $SR_PORTNPC$;
+	end;
+
+OnPCAttackExpress:
+	if (!$SR_ACTIVE || $SR_IID <= 0)
+		end;
+	if (instance_id() != $SR_IID)
+		end;
+	.@bg = getinstancevar('sr_boss_gid, $SR_IID);
+	if (.@bg <= 0 || @attack_target_gid != .@bg)
+		end;
+	.@d = @attack_damage_right + @attack_damage_left;
+	if (.@d <= 0)
+		end;
+	.@aid = getcharid(3);
+	.@cid = getcharid(0);
+	.@k = inarray(.sr_d_cid, .@cid);
+	if (.@k < 0) {
+		if (getarraysize(.sr_d_cid) >= 512)
+			end;
+		.@k = getarraysize(.sr_d_cid);
+		.sr_d_cid[.@k] = .@cid;
+		.sr_d_aid[.@k] = .@aid;
+		.sr_d_val[.@k] = 0;
+	}
+	.sr_d_val[.@k] = min(.sr_d_val[.@k] + .@d, 2000000000);
+	end;
+
+S_ClearDmg:
+	deletearray .sr_d_aid;
+	deletearray .sr_d_cid;
+	deletearray .sr_d_val;
+	return;
+
+OnClearDmg:
+	callsub S_ClearDmg;
+	end;
+
+L_BossReward:
+	.@n = getarraysize(.sr_d_aid);
+	if (.@n <= 0)
+		return;
+	freeloop(1);
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (.sr_d_val[.@i] <= 0)
+			continue;
+		.@aid = .sr_d_aid[.@i];
+		.@cid = .sr_d_cid[.@i];
+		.@on = attachrid(.@aid);
+		.@given = 0;
+		if (.@on && getcharid(0) == .@cid && checkweight(39497, 3)) {
+			getitem 39497, 3;
+			dispbottom "【空間裂縫】巴風特訖伏獎勵：裂縫寶箱 x3 已放入背包。", 0x66FF66;
+			.@given = 1;
+		}
+		if (!.@given) {
+			setarray .@mi[0], 39497;
+			setarray .@ma[0], 3;
+			mail .@cid, "空間裂縫", "巴風特訂伏獎勵", "感謝參與空間裂縫！對巴風特造成傷害的獎勵：裂縫寶箱 x3。", 0, .@mi, .@ma;
+			if (.@on && getcharid(0) == .@cid)
+				dispbottom "【空間裂縫】巴風特訂伏獎勵：裂縫寶箱 x3 已寄至信箱。", 0x66FF66;
+		}
+		if (playerattached())
+			detachrid;
+	}
+	freeloop(0);
+	callsub S_ClearDmg;
+	return;
+
+OnClock0400:
+OnClock0800:
+OnClock1200:
+OnClock1600:
+OnClock2000:
+OnClock0000:
+	callsub L_Open;
+	end;
+
+OnTimer1800000:
+	if (!$SR_ACTIVE)
+		end;
+	$SR_ENTRY_CLOSED = 1;
+	announce "【空間裂縫】入場時間已結束（開場後 30 分鐘），入口關閉；場內請在時限內擊敗巴風特。", bc_all, "0xFFAA00";
+	if ($SR_PORTNPC$ != "")
+		disablenpc $SR_PORTNPC$;
+	end;
+
+OnTimer3600000:
+	if (!$SR_ACTIVE)
+		end;
+	announce "【空間裂縫】時限已到，裂縫關閉。", bc_all, "0xFF6666";
+	callfunc "F_SR_End";
+	end;
+
+OnBossDead:
+	if (!$SR_ACTIVE || $SR_IID <= 0)
+		end;
+	if (getinstancevar('sr_boss_gid, $SR_IID) != killedgid)
+		end;
+	callfunc "sr_rift_drop_onkill";
+	callsub L_BossReward;
+	announce "【空間裂縫】巴風特已被擊倒！空間裂縫即將關閉。", bc_all, "0x66FF66";
+	callfunc "F_SR_End";
+	end;
+
+L_Open:
+	callsub S_ClearDmg;
+	if ($SR_ACTIVE)
+		callfunc "F_SR_End";
+	.@sz = getarraysize(.sr_maps$);
+	if (.@sz < 1)
+		return;
+	.@idx = rand(.@sz);
+	.@src$ = .sr_maps$[.@idx];
+	.@inst$ = .sr_inst$[.@idx];
+	.@port$ = .sr_port$[.@idx];
+	callfunc "F_SR_FindEntry", .@src$;
+	.@iid = instance_create(.@inst$, IM_NONE);
+	if (.@iid <= 0) {
+		debugmes "[SR] instance_create fail " + .@iid + " map=" + .@src$;
+		end;
+	}
+	.@imap$ = instance_mapname(.@src$, .@iid);
+	if (.@imap$ == "") {
+		instance_destroy .@iid;
+		end;
+	}
+	callfunc "F_SR_SetupMap", .@imap$;
+	.@mcnt = callfunc("F_SR_CopySpawns", .@src$, .@imap$);
+	callfunc "F_SR_SpawnBoss", .@imap$, $SR_PORTAL_X, $SR_PORTAL_Y, .@iid;
+	$SR_ACTIVE = 1;
+	$SR_IID = .@iid;
+	$SR_SRC$ = .@src$;
+	$SR_IMAP$ = .@imap$;
+	$SR_INST$ = .@inst$;
+	$SR_PORTNPC$ = .@port$;
+	$SR_ENTRY_CLOSED = 0;
+	$SR_ENTRY_END = gettimetick(2) + 1800;
+	$SR_END_AT = gettimetick(2) + 3600;
+	for (.@i = 0; .@i < .@sz; .@i++)
+		disablenpc .sr_port$[.@i];
+	movenpc .@port$, $SR_PORTAL_X, $SR_PORTAL_Y, 0;
+	enablenpc .@port$;
+	initnpctimer;
+	announce "【空間裂縫】請至 " + .@src$ + " (" + $SR_PORTAL_X + "," + $SR_PORTAL_Y + ") 找空間裂縫入口進入！30 分鐘內可入場，總時限 60 分鐘。獎勵：裂縫寶箱部件／擊殺巴風特得裂縫寶箱。", bc_all, "0x00CCFF";
+	debugmes "[SR] Open iid=" + .@iid + " src=" + .@src$ + " mobs=" + .@mcnt;
+	return;
+}
+
+-	script	空間裂縫入口	-1,{
+	mes "[空間裂縫]";
+	if (!$SR_ACTIVE) {
+		mes "裂縫已經關閉。";
+		close;
+	}
+	if (strcharinfo(3) != $SR_SRC$) {
+		mes "這裡沒有裂縫反應……";
+		close;
+	}
+	if ($SR_ENTRY_CLOSED || gettimetick(2) > $SR_ENTRY_END) {
+		mes "入場時間已過，入口已關閉。";
+		close;
+	}
+	if ($SR_MAX_PLAYERS > 0) {
+		.@n = getmapunits(BL_PC, $SR_IMAP$, .@aid);
+		if (.@n >= $SR_MAX_PLAYERS) {
+			mes "裂縫內人數已達上限（" + $SR_MAX_PLAYERS + " 人）。";
+			close;
+		}
+	}
+	mes "是否進入空間裂縫？";
+	mes "免組隊、可晚進；場內掉落與經驗為 2 倍，怪物強化。";
+	next;
+	if (select("進入裂縫:取消") == 2)
+		close;
+	close2;
+	if (instance_enter($SR_INST$, $SR_PORTAL_X, $SR_PORTAL_Y, getcharid(0), $SR_IID) != IE_OK) {
+		dispbottom "【空間裂縫】進場失敗，請稍後再試。";
+		end;
+	}
+	#ADV_SR_DATE = gettime(DT_YYYYMMDD);
+	dispbottom "【空間裂縫】已進入副本。";
+	end;
+}
+
+prt_fild01,1,1,0	duplicate(空間裂縫入口)	空間裂縫#prt_fild01	902
+prt_fild02,1,1,0	duplicate(空間裂縫入口)	空間裂縫#prt_fild02	902
+prt_fild03,1,1,0	duplicate(空間裂縫入口)	空間裂縫#prt_fild03	902
+prt_fild04,1,1,0	duplicate(空間裂縫入口)	空間裂縫#prt_fild04	902
+prt_fild05,1,1,0	duplicate(空間裂縫入口)	空間裂縫#prt_fild05	902
+pay_fild01,1,1,0	duplicate(空間裂縫入口)	空間裂縫#pay_fild01	902
+pay_fild02,1,1,0	duplicate(空間裂縫入口)	空間裂縫#pay_fild02	902
+pay_fild03,1,1,0	duplicate(空間裂縫入口)	空間裂縫#pay_fild03	902
+moc_fild01,1,1,0	duplicate(空間裂縫入口)	空間裂縫#moc_fild01	902
+moc_fild02,1,1,0	duplicate(空間裂縫入口)	空間裂縫#moc_fild02	902
+prt_fild06,1,1,0	duplicate(空間裂縫入口)	空間裂縫#prt_fild06	902
+prt_fild08,1,1,0	duplicate(空間裂縫入口)	空間裂縫#prt_fild08	902
+prt_fild09,1,1,0	duplicate(空間裂縫入口)	空間裂縫#prt_fild09	902
+gef_fild00,1,1,0	duplicate(空間裂縫入口)	空間裂縫#gef_fild00	902
+gef_fild01,1,1,0	duplicate(空間裂縫入口)	空間裂縫#gef_fild01	902
+gef_fild02,1,1,0	duplicate(空間裂縫入口)	空間裂縫#gef_fild02	902
+pay_fild04,1,1,0	duplicate(空間裂縫入口)	空間裂縫#pay_fild04	902
+pay_fild07,1,1,0	duplicate(空間裂縫入口)	空間裂縫#pay_fild07	902
+moc_fild03,1,1,0	duplicate(空間裂縫入口)	空間裂縫#moc_fild03	902
+moc_fild07,1,1,0	duplicate(空間裂縫入口)	空間裂縫#moc_fild07	902
+
+prontera,168,198,4	script	裂縫補給員	4_M_SAGE_C,{
+	mes "[裂縫補給員]";
+	if ($STORY_ACTIVE && $STORY_DAY_END == 2)
+		mes "補給價格不變；結界外溢僅是監測讀數，與鑰匙無關。";
+	if ($STORY_ACTIVE && $STORY_DAY_END == 3)
+		mes "補給價格不變；臨界讀數不代表裂縫掉落改變。";
+	mes "販售裂縫鑰匙，每把 10 萬 Zeny。";
+	mes "鑰匙僅用於開啟裂縫寶箱，進入裂縫不需鑰匙。";
+	next;
+	switch (select("購買裂縫鑰匙:活動說明:離開")) {
+	case 1:
+		callshop "裂縫鑰匙店", 1;
+		npcshopattach "裂縫鑰匙店";
+		end;
+	case 2:
+		mes "[裂縫補給員]";
+		mes "每天 04／08／12／16／20／00 點於隨機野圖開裂縫。";
+		mes "場內怪物各 0.5% 掉落寶箱上／下半；合成後以鑰匙開箱。";
+		close;
+	}
+	close;
+
+OnInit:
+	waitingroom "裂縫補給／鑰匙", 0;
+	end;
+
+OnBuyItem:
+	for (.@i = 0; .@i < getarraysize(@bought_nameid); .@i++) {
+		if (@bought_nameid[.@i] != 39498)
+			continue;
+		.@qty = @bought_quantity[.@i];
+		.@cost = 100000 * .@qty;
+		if (Zeny < .@cost) {
+			dispbottom "Zeny 不足（需要 " + .@cost + "）。";
+			continue;
+		}
+		if (checkweight(39498, .@qty) == 0) {
+			dispbottom "背包空間不足。";
+			continue;
+		}
+		Zeny -= .@cost;
+		getitem 39498, .@qty;
+	}
+	end;
+}
+
+-	shop	裂縫鑰匙店	-1,39498:-1
+
+prontera,168,203,4	script	裂縫觀測員	4_F_VALKYRIE,{
+	mes "[裂縫觀測員]";
+	if ($STORY_ACTIVE) {
+		mes "【結界監測】今日結界指數：" + $STORY_STABILITY + "／100";
+		if ($STORY_DAY_END == 1)
+			mes "讀數顯示：今日結界趨於穩定。感謝各位協助。";
+		else if ($STORY_DAY_END == 2)
+			mes "讀數顯示：今日有外溢跡象。請明日 08:00 再協助監測。";
+		else if ($STORY_DAY_END == 3)
+			mes "讀數顯示：今日臨界徘徊。請持續至委託處記錄。";
+		else if ($STORY_PHASE >= 1 && $STORY_PHASE <= 4)
+			mes "第 " + $STORY_PHASE + " 監測窗進行中。監測任務不影響裂縫掉落。";
+		else
+			mes "結界監測與野圖裂縫讀數分開計算，請向委託處洽詢。";
+		next;
+	}
+	if ($SR_ACTIVE) {
+		mes "目前裂縫：" + $SR_SRC$ + " (" + $SR_PORTAL_X + "," + $SR_PORTAL_Y + ")";
+		mes "入場剩餘約 " + max(0, ($SR_ENTRY_END - gettimetick(2)) / 60 + 1) + " 分鐘";
+		mes "場內剩餘約 " + max(0, ($SR_END_AT - gettimetick(2)) / 60 + 1) + " 分鐘";
+	} else
+		mes "目前沒有開啟中的空間裂縫。";
+	next;
+	.@gm = (getgmlevel() >= 60);
+	if (!.@gm) {
+		close;
+	}
+	switch (select("GM 手動開縫:GM 強制關閉:離開")) {
+	case 1:
+		mes "確定手動開啟一場？";
+		next;
+		if (select("確定:取消") == 2)
+			close;
+		close2;
+		donpcevent "空間裂縫#ctrl::OnClock1200";
+		end;
+	case 2:
+		close2;
+		callfunc "F_SR_End";
+		announce "【空間裂縫】GM 已強制關閉裂縫。", bc_all, "0xFF6666";
+		end;
+	}
+	close;
+OnInit:
+	waitingroom "裂縫觀測", 0;
+	end;
+
+}

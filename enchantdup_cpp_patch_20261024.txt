@@ -1,0 +1,34 @@
+﻿// 2026-10-24 附魔不重複（怪物掉落用）— 只是準備好的修改，尚未套用、尚未編譯。待測試，不可上線。
+// 檔案：src/map/itemdb.cpp  函式：void s_random_opt_group::apply( struct item& item )
+// 掉落附魔（mob.cpp Pandas_BattleConfig_AutoEnchantDrop）與 NPC 的 randomoptgroup 都會呼叫這裡。
+//
+// 1) 在 apply() 前面加一個分組函式（和 NPC 的 F_EnchOptFam 規則一致）：
+static int16 randomopt_family( int16 id ){
+	switch( id ){
+		case 1: case 9:    return 1;   // MaxHP / MaxHP%
+		case 2: case 263:  return 2;   // MaxSP / MaxSP%
+		case 15: case 16:  return 15;  // ASPD / ASPD%
+		case 13: case 166: return 13;  // 物理攻擊% / 遠距攻擊%
+		case 22: case 23:  return 22;  // 迴避 / 完全迴避
+	}
+	if( id >= 176 && id <= 184 ) return 176; // 武器屬性
+	return id;
+}
+//
+// 2) 把 "Apply Random options" 迴圈裡的
+//        if ( rnd_chance<uint16>(option->chance, 10000) ){
+//            apply_sub( item.option[i], option );
+//        }
+//    改成：
+//        if ( rnd_chance<uint16>(option->chance, 10000) ){
+//            bool dup = false;
+//            for( size_t k = 0; k < MAX_ITEM_RDM_OPT; k++ ){
+//                if( item.option[k].id > 0 && randomopt_family( item.option[k].id ) == randomopt_family( option->id ) ){
+//                    dup = true;
+//                    break;
+//                }
+//            }
+//            if( !dup )
+//                apply_sub( item.option[i], option );
+//        }
+//    （重複時該條直接不給，條數可能少一條；不影響 NPC 腳本，NPC 腳本另外有補抽）

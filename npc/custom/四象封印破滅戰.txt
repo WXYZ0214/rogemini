@@ -1,0 +1,315 @@
+//===== 自由仙境 Script =======================================
+//= 四象封印破滅戰（測服 2026-12-12；待 GEMINI 檢查／未上正式）
+//= 地圖 guild_vs3；每日 14:30、22:30 各約 30 分
+//= 入口 prontera 143,155
+//============================================================
+
+guild_vs3	mapflag	nowarp
+guild_vs3	mapflag	nowarpto
+guild_vs3	mapflag	noteleport
+guild_vs3	mapflag	monster_noteleport
+guild_vs3	mapflag	nosave	SavePoint
+guild_vs3	mapflag	nomemo
+guild_vs3	mapflag	nobranch
+guild_vs3	mapflag	nopenalty
+guild_vs3	mapflag	noicewall
+
+prontera,143,155,4	script	四象封印傳送員	4_M_MANAGER,{
+	.@gm = 99;
+	mes "[四象封印傳送員]";
+	mes "四象封印破滅戰入口。";
+	mes "開放時段：^0000FF每天 14:30～15:00、22:30～23:00^000000。";
+	if (.@act = getvariableofnpc(.active, "FC_Control"))
+		mes "^009900目前活動進行中^000000。";
+	else
+		mes "^999999目前未開放^000000。";
+	next;
+	if (getgmlevel() >= .@gm)
+		.@c = select("進入戰場:活動說明:GM 管理:離開");
+	else
+		.@c = select("進入戰場:活動說明:離開");
+	switch (.@c) {
+	case 1:
+		if (!getvariableofnpc(.active, "FC_Control")) {
+			mes "活動尚未開始。";
+			close;
+		}
+		if (BaseLevel < 70) {
+			mes "需要基本等級 70 以上。";
+			close;
+		}
+		.@why$ = callsub(L_CanWarp);
+		if (.@why$ != "") {
+			mes .@why$;
+			close;
+		}
+		#FC_SEAL_RUN = getvariableofnpc(.run_id, "FC_Control");
+		warp "guild_vs3", 50, 50;
+		close;
+	case 2:
+		mes "東南西北四座封印石有階段護盾；";
+		mes "血量降至 75％／40％／15％會召喚護法王，王滅盾除。";
+		mes "四石全破後 5 秒召喚終極王；場內通關者另有郵件獎勵（同 IP 限 2 帳）。";
+		close;
+	case 3:
+		if (getgmlevel() < .@gm) close;
+		mes "[GM] 四象封印";
+		next;
+		switch (select("立即開場:立即結束:查看狀態:離開")) {
+		case 1:
+			donpcevent "FC_Control::OnManualStart";
+			mes "已要求開場。";
+			close;
+		case 2:
+			donpcevent "FC_Control::OnStop";
+			mes "已要求結束。";
+			close;
+		case 3:
+			mes "active=" + getvariableofnpc(.active, "FC_Control");
+			mes "stones_left=" + getvariableofnpc(.stones_left, "FC_Control");
+			mes "run_id=" + getvariableofnpc(.run_id, "FC_Control");
+			close;
+		}
+	}
+	close;
+
+L_CanWarp:
+	if (Hp < 1) return "角色死亡中。";
+	if (checkvending()) return "開店中無法進入。";
+	if (strcharinfo(3) == "guild_vs3") return "你已經在戰場。";
+	if (getmapflag(strcharinfo(3), MF_NOWARP))
+		return "目前地圖無法傳送（副本／特殊區）。";
+	return "";
+
+OnInit:
+	.@a = getvariableofnpc(.active, "FC_Control");
+	delwaitingroom; // 2026-12-17 nightly fix: avoid duplicate chatroom on donpcevent
+	waitingroom (.@a ? "四象封印 進行中" : "四象封印 14:30/22:30"), 0;
+	end;
+}
+
+-	script	FC_Control	-1,{
+OnInit:
+	.map$ = "guild_vs3";
+	killmonsterall .map$;
+	mapwarp .map$, "prontera", 168, 181;
+	.stone_hp = 8000000;
+	.active = 0;
+	.run_id = 0;
+	.stones_left = 0;
+	deletearray .stone_gid[0], 4;
+	deletearray .stone_max[0], 4;
+	deletearray .stone_phs[0], 4;
+	deletearray .guard_gid[0], 4;
+	deletearray .guard_on[0], 4;
+	// 方位：0東 1南 2西 3北
+	setarray .sx[0], 74, 50, 26, 50;
+	setarray .sy[0], 50, 74, 50, 26;
+	setarray .gx[0], 82, 50, 18, 50;
+	setarray .gy[0], 50, 82, 50, 18;
+	setarray .stone_mob[0], 1915, 1914, 1913, 1912;
+	setarray .guard_mob[0], 20419, 3804, 20922, 20811;
+	setarray .pfx$[0], "東", "南", "西", "北";
+	end;
+
+OnClock1430:
+OnClock2230:
+	callsub L_Start;
+	end;
+
+OnClock1500:
+OnClock2300:
+	if (!.active) end;
+	callsub L_Stop;
+	end;
+
+OnManualStart:
+	if (.active) end;
+	callsub L_Start;
+	end;
+
+L_Start:
+	if (.active) end;
+	.run_id++;
+	.active = 1;
+	.stones_left = 4;
+	deletearray .stone_gid[0], 4;
+	deletearray .stone_max[0], 4;
+	deletearray .stone_phs[0], 4;
+	deletearray .guard_gid[0], 4;
+	deletearray .guard_on[0], 4;
+	.final_spawned = 0;
+	killmonsterall .map$;
+	mapwarp .map$, "prontera", 168, 181;
+	announce "【四象封印】破滅戰開始！請至普隆德拉 prontera 143,155 找四象封印傳送員報名。獎勵：道館轉蛋／服飾抽獎券／星芒碎片／套裝碎片等。", bc_all | bc_blue;
+	for (.@i = 0; .@i < 4; .@i++) {
+		$@mobid[0] = 0;
+		monster .map$, .sx[.@i], .sy[.@i], "四象封印石[" + .pfx$[.@i] + "]", .stone_mob[.@i], 1, "FC_Control::OnStoneDead" + .@i;
+		.@g = $@mobid[0];
+		.stone_gid[.@i] = .@g;
+		if (.@g > 0 && unitexists(.@g)) {
+			getunitdata .@g, .@d;
+			.@hp = .stone_hp + getmapusers(.map$) * 1000000;
+			setunitdata .@g, UMOB_MAXHP, .@hp;
+			setunitdata .@g, UMOB_HP, .@hp;
+			setunitdata .@g, UMOB_MODE, MD_AGGRESSIVE | MD_FIXEDITEMDROP | MD_LOOTER;
+			setunitdata .@g, UMOB_SPEED, 0;
+		}
+		.stone_max[.@i] = .@hp;
+		.stone_phs[.@i] = 0;
+	}
+	initnpctimer;
+	donpcevent "四象封印傳送員::OnInit";
+	end;
+
+L_Stop:
+	stopnpctimer;
+	.active = 0;
+	killmonsterall .map$;
+	mapwarp .map$, "prontera", 168, 181;
+	announce "【四象封印】本場活動結束。", bc_all | bc_blue;
+	donpcevent "四象封印傳送員::OnInit";
+	end;
+
+OnStop:
+	callsub L_Stop;
+	end;
+
+OnTimer1000:
+	if (!.active) {
+		stopnpctimer;
+		end;
+	}
+	for (.@i = 0; .@i < 4; .@i++) {
+		if (.stone_gid[.@i] <= 0) continue;
+		if (!unitexists(.stone_gid[.@i])) continue;
+		if (.guard_on[.@i]) continue;
+		getunitdata .stone_gid[.@i], .@d;
+		.@pct = .@d[UMOB_HP] * 100 / max(1, .stone_max[.@i]);
+		if (.@pct <= 15 && .stone_phs[.@i] < 3) callsub L_Phase, .@i, 3;
+		else if (.@pct <= 40 && .stone_phs[.@i] < 2) callsub L_Phase, .@i, 2;
+		else if (.@pct <= 75 && .stone_phs[.@i] < 1) callsub L_Phase, .@i, 1;
+	}
+	initnpctimer;
+	end;
+
+L_Phase:
+	.@i = getarg(0);
+	.@p = getarg(1);
+	.stone_phs[.@i] = .@p;
+	setunitdata .stone_gid[.@i], UMOB_DMGIMMUNE, 1;
+	.guard_on[.@i] = 1;
+	$@mobid[0] = 0;
+	monster .map$, .gx[.@i], .gy[.@i], "四象護法[" + .pfx$[.@i] + "]", .guard_mob[.@i], 1, "FC_Control::OnGuardDead" + .@i;
+	.guard_gid[.@i] = $@mobid[0];
+	mapannounce .map$, "【四象封印】" + .pfx$[.@i] + "方封印觸發第 " + .@p + " 階段護法！護盾啟動。", bc_map, 0xFFCC00;
+	return;
+
+OnStoneDead0: callsub L_StoneDead, 0; end;
+OnStoneDead1: callsub L_StoneDead, 1; end;
+OnStoneDead2: callsub L_StoneDead, 2; end;
+OnStoneDead3: callsub L_StoneDead, 3; end;
+
+L_StoneDead:
+	.@i = getarg(0);
+	.stone_gid[.@i] = 0;
+	.stones_left--;
+	mapannounce .map$, "【四象封印】" + .pfx$[.@i] + "方封印石已摧毀！（剩餘 " + .stones_left + "）", bc_map, 0x66FF66;
+	if (playerattached()) {
+		getitem 6379, 5;
+		getitem 39117, 3;
+		getitem 39118, 1;
+	}
+	if (.stones_left <= 0 && !.final_spawned) {
+		.final_spawned = 1;
+		mapannounce .map$, "【四象封印】四石俱滅！5 秒後終極王降臨！", bc_map, 0xFF0000;
+		sleep 5000; // 2026-12-17 nightly fix: sleep2 fails without RID
+		if (!.active) end;
+		monster .map$, 50, 50, "四象終極王", 3074, 1, "FC_Control::OnFinalBossDead";
+	}
+	end;
+
+OnGuardDead0: callsub L_GuardDead, 0; end;
+OnGuardDead1: callsub L_GuardDead, 1; end;
+OnGuardDead2: callsub L_GuardDead, 2; end;
+OnGuardDead3: callsub L_GuardDead, 3; end;
+
+L_GuardDead:
+	.@i = getarg(0);
+	.guard_on[.@i] = 0;
+	if (.stone_gid[.@i] > 0 && unitexists(.stone_gid[.@i]))
+		setunitdata .stone_gid[.@i], UMOB_DMGIMMUNE, 0;
+	mapannounce .map$, "【四象封印】" + .pfx$[.@i] + "方護法已滅，封印護盾解除！", bc_map, 0x00CCFF;
+	if (playerattached()) {
+		getitem 6379, rand(3, 5);
+		getitem 39117, rand(2, 4);
+		getitem 39118, 1;
+	}
+	end;
+
+OnFinalBossDead:
+	mapannounce .map$, "【四象封印】終極王被擊敗！感謝參與！", bc_all, 0xFFD700;
+	if (playerattached()) {
+		getitem 39473, 1;
+		getitem 39474, 1;
+		getitem 7058, 1;
+		getitem rand(7073, 7092), 1;
+		if (rand(1, 100) <= 15)
+			getitem 39481, 1;
+	}
+	callsub L_MapClearReward;
+	sleep 10000; // 2026-12-17 nightly fix: RID detached by L_MapClearReward
+	callsub L_Stop;
+	end;
+
+L_MapClearReward:
+	.@n = getmapunits(BL_PC, .map$, .@aid);
+	deletearray .@ips$[0], 128;
+	deletearray .@ipc[0], 128;
+	for (.@i = 0; .@i < .@n; .@i++) {
+		if (!attachrid(.@aid[.@i])) continue;
+		if (#FC_SEAL_RUN != .run_id) continue;
+		.@ip$ = getcharip();
+		if (.@ip$ == "" || .@ip$ == "127.0.0.1") {
+			callsub L_GiveClearMail;
+			detachrid;
+			continue;
+		}
+		.@k = inarray(.@ips$, .@ip$);
+		if (.@k < 0) {
+			.@k = getarraysize(.@ips$);
+			.@ips$[.@k] = .@ip$;
+			.@ipc[.@k] = 0;
+		}
+		if (.@ipc[.@k] >= 2) {
+			detachrid;
+			continue;
+		}
+		.@ipc[.@k]++;
+		callsub L_GiveClearMail;
+		detachrid;
+	}
+	return;
+
+L_GiveClearMail:
+	.@cid = getcharid(0);
+	.@gacha = 39084;
+	.@amt = rand(2, 3);
+	.@mi[0] = .@gacha;
+	.@ma[0] = .@amt;
+	.@mi[1] = 39080;
+	.@ma[1] = 1;
+	if (checkweight(.@gacha, .@amt, 39080, 1))
+		getitem .@gacha, .@amt;
+	else
+		mail .@cid, "四象封印", "通關獎勵", "四象封印破滅戰通關：遊戲轉蛋 x" + .@amt + "。", 0, .@mi, .@ma;
+	if (checkweight(39080, 1))
+		getitem 39080, 1;
+	else {
+		setarray .@mi2[0], 39080;
+		setarray .@ma2[0], 1;
+		mail .@cid, "四象封印", "通關獎勵", "服飾抽獎券 x1。", 0, .@mi2, .@ma2;
+	}
+	dispbottom "【四象封印】通關獎勵已發放（遊戲轉蛋 x" + .@amt + "、服飾抽獎券 x1）。", 0x66FF66;
+	return;
+}

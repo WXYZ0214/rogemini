@@ -1,0 +1,55 @@
+//============================================================
+// FreeRO 召喚術（技能 9569 FR_SUMMON_ART）選單
+// 施放後由 skill.cpp 呼叫 OnCast（@fr_summon_lv＝技能等級）
+// 每一級解鎖一種（Lv9、Lv10 各兩種）；高等級仍可選低等級魔物
+// 數值都在 OnInit，改完 @reloadnpcfile 後「下一次召喚」生效：
+//   單下 ATK＝(基礎攻擊＋主人 MATK×係數%)×(100＋技能等級×.lvper)%
+//   HIT＝max(魔物、主人 HIT、主人 BaseLv×.hitmul)
+//   DEF／MDEF／FLEE（含軟防）＝max(魔物、主人對應值×.defrate%)，硬 DEF／MDEF 不超過 max_def
+//   HP＝主人 MaxHP×HP%；數量＝min(2+INT/20, 8, 上限)，至少 1；持續 30 分鐘；再次施放先清掉舊的整組重叫
+//============================================================
+-	script	FR_SummonArt	-1,{
+	end;
+OnInit:
+	// 陣列一一對應：.need 解鎖等級、.mob 魔物、.tier 階級(5＝BOSS，需 Lv10、會放自身技能)、.cap 隻數上限
+	// .adelay 每下間隔(毫秒 100~1000)、.base 基礎攻擊、.coef MATK 係數%、.hpp HP%(主人 MaxHP)
+	setarray .need[0],   1,    2,    3,    4,    5,    6,    7,    8,    9,    9,    10,   10;
+	setarray .mob[0],    1002, 1113, 1031, 1110, 1109, 1101, 1163, 1132, 1219, 1268, 1115, 1190;
+	setarray .tier[0],   1,    1,    1,    2,    2,    2,    3,    3,    4,    4,    5,    5;
+	setarray .cap[0],    3,    3,    3,    2,    2,    2,    2,    2,    2,    2,    1,    1;
+	setarray .adelay[0], 750,  700,  650,  600,  550,  500,  450,  400,  350,  350,  300,  300;
+	setarray .base[0],   250,  280,  310,  520,  570,  620,  670,  720,  750,  750,  1550, 1550;
+	setarray .coef[0],   50,   56,   62,   104,  114,  124,  134,  143,  150,  150,  310,  310;
+	setarray .hpp[0],    35,   40,   45,   65,   75,   85,   110,  120,  150,  150,  400,  400;
+	.lvper = 2;	// 技能等級加成：每級 +2% 傷害
+	.hitmul = 2;	// HIT 保底＝主人 BaseLv × 此值
+	.defrate = 50;	// DEF／MDEF／FLEE 保底＝主人對應值 × 此 %
+	end;
+OnCast:
+	.@lv = @fr_summon_lv;
+	@fr_summon_lv = 0;
+	if (.@lv < 1) end;
+	if (BaseJob != Job_Priest) {
+		dispbottom "召喚術：僅限祭司／神官使用。";
+		end;
+	}
+	.@size = getarraysize(.mob);
+	.@menu$ = "";
+	.@n = 0;
+	for (.@i = 0; .@i < .@size; .@i++) {
+		if (.need[.@i] > .@lv)
+			continue;
+		.@idx[.@n] = .@i;
+		.@n++;
+		.@menu$ += (.tier[.@i] == 5 ? "[BOSS] " : "[Lv" + .need[.@i] + "] ") + strmobinfo(1,.mob[.@i]) + " x" + frsummon(0,.tier[.@i],.cap[.@i]) + " (" + .base[.@i] + "+MATK" + .coef[.@i] + "%)" + ":";
+	}
+	.@menu$ += "取消";
+	.@c = select(.@menu$) - 1;
+	if (.@c < 0 || .@c >= .@n) end;
+	.@s = .@idx[.@c];
+	// SP 只在真的選了魔物時才扣（取消選單不扣）
+	.@k = frsummon(.mob[.@s],.tier[.@s],.cap[.@s],200 - .adelay[.@s] / 10,.coef[.@s],.@lv,.base[.@s],.hpp[.@s],.lvper,.hitmul,.defrate);
+	if (.@k < 1) end;
+	dispbottom "召喚術：召喚了 " + .@k + " 隻" + strmobinfo(1,.mob[.@s]) + "，持續 30 分鐘。";
+	end;
+}
